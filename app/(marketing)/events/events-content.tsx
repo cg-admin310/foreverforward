@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EVENT_SERIES } from "@/lib/constants";
+import { EASE, SectionHeading } from "@/components/marketing/blocks";
 import type { Event, EventTicketType, EventAddon } from "@/types/database";
 
 interface EventWithDetails extends Event {
@@ -57,16 +58,6 @@ function formatDate(dateString: string): string {
     weekday: "short",
     month: "short",
     day: "numeric",
-  });
-}
-
-function formatFullDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
   });
 }
 
@@ -104,7 +95,8 @@ const itemVariants = {
   visible: { opacity: 1, y: 0 },
 };
 
-// The three Making Moments series, driven by EVENT_SERIES in lib/constants
+// The three Making Moments series, driven by EVENT_SERIES in lib/constants.
+// Light cards: photo on top, who it's for + what it is underneath.
 function SeriesGrid() {
   return (
     <div className="grid sm:grid-cols-2 gap-6">
@@ -116,51 +108,53 @@ function SeriesGrid() {
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: i * 0.1 }}
+            transition={{ duration: 0.6, delay: i * 0.1, ease: EASE }}
             className={isFlagship ? "sm:col-span-2" : ""}
           >
             <Link
               href={series.href}
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/30 bg-[#141413]"
+              className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all duration-300 ${
+                isFlagship ? "lg:flex-row" : ""
+              }`}
             >
-              <div className="absolute inset-0 opacity-60">
-                <Image
-                  src={series.image}
-                  alt=""
-                  fill
-                  sizes={isFlagship ? "100vw" : "(max-width: 640px) 100vw, 50vw"}
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/70 to-transparent" />
               <div
-                className={`relative flex flex-col justify-end px-6 py-8 sm:px-8 ${
-                  isFlagship ? "min-h-[240px] sm:min-h-[280px] sm:py-10" : "min-h-[240px]"
+                className={`relative overflow-hidden ${
+                  isFlagship ? "aspect-[16/9] lg:aspect-auto lg:w-[55%] lg:min-h-[320px]" : "aspect-[16/10]"
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#C9A84C]/20 border border-[#C9A84C]/40 text-[#E8D48B] text-[11px] font-semibold uppercase tracking-[0.18em]">
+                <Image
+                  src={series.image}
+                  alt={`${series.name}: ${series.tagline}`}
+                  fill
+                  sizes={isFlagship ? "(max-width: 1024px) 100vw, 55vw" : "(max-width: 640px) 100vw, 50vw"}
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/45 via-transparent to-transparent" />
+                <div className="absolute left-4 top-4 flex items-center gap-2">
+                  <span className="rounded-full bg-white/90 backdrop-blur px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
                     {series.audience}
                   </span>
                   {isFlagship && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-[11px] font-bold uppercase tracking-[0.18em]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#C9A84C] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
                       <Star className="h-3 w-3 fill-current" />
                       Signature
                     </span>
                   )}
                 </div>
+              </div>
+              <div className={`flex flex-1 flex-col p-6 sm:p-7 ${isFlagship ? "lg:p-10 lg:justify-center" : ""}`}>
                 <h3
-                  className={`mt-3 text-white font-bold tracking-tight ${
+                  className={`font-semibold tracking-tight text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors ${
                     isFlagship ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"
                   }`}
                 >
                   {series.name}
                 </h3>
-                <p className="mt-1 text-[#E8D48B] font-medium">{series.tagline}</p>
-                <p className="mt-1.5 text-white/60 text-sm sm:text-base max-w-lg">
+                <p className="mt-2 font-medium text-[#A68A2E]">{series.tagline}</p>
+                <p className="mt-2 text-sm sm:text-base text-[#555555] leading-relaxed max-w-lg">
                   {series.description}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-2 font-semibold text-white group-hover:text-[#E8D48B] transition-colors">
+                <span className="mt-auto pt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
                   See how it feels
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </span>
@@ -390,9 +384,9 @@ export function EventsContent({
                   The Next Moment Is in the Works
                 </h2>
                 <p className="text-lg text-[#555555] mb-8 max-w-lg mx-auto leading-relaxed">
-                  The next movie night, dad outing, or family takeover is coming
-                  together right now. Leave your name and you&apos;ll be the first
-                  to know the moment the date drops.
+                  The next movie night, grown-folks outing, or family takeover is
+                  coming together right now. Leave your name and you&apos;ll be
+                  the first to know the moment the date drops.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -415,17 +409,15 @@ export function EventsContent({
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
-            className="mt-10"
+            className="mt-14 scroll-mt-24"
+            id="series"
           >
-            <div className="mb-6">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#C9A84C] uppercase tracking-[0.28em]">
-                <span className="inline-block h-px w-8 bg-current opacity-60" />
-                The Series
-              </span>
-              <h2 className="mt-2 text-2xl lg:text-3xl font-bold text-[#1A1A1A]">
-                Three Ways We Make Moments
-              </h2>
-            </div>
+            <SectionHeading
+              eyebrow="The Series"
+              title="Three ways we"
+              highlight="make moments."
+              className="mb-8"
+            />
             <SeriesGrid />
           </motion.div>
         </div>
@@ -436,24 +428,23 @@ export function EventsContent({
   return (
     <>
       {/* Series + Upcoming Events */}
-      <section className="py-16 lg:py-24 bg-[#FAFAF8]">
+      <section className="relative py-16 lg:py-24 bg-[#FAFAF8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* The Series grid */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mb-14"
+            className="mb-16 scroll-mt-24"
+            id="series"
           >
-            <div className="mb-8">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#C9A84C] uppercase tracking-[0.28em]">
-                <span className="inline-block h-px w-8 bg-current opacity-60" />
-                The Series
-              </span>
-              <h2 className="mt-2 text-3xl lg:text-4xl font-bold text-[#1A1A1A]">
-                Three Ways We Make Moments
-              </h2>
-            </div>
+            <SectionHeading
+              eyebrow="The Series"
+              title="Three ways we"
+              highlight="make moments."
+              intro="Pick the one that fits your crew. Every series is free or low-cost, and every one is built around showing up together."
+              className="mb-8"
+            />
             <SeriesGrid />
           </motion.div>
 
@@ -464,14 +455,12 @@ export function EventsContent({
             viewport={{ once: true }}
             className="mb-8"
           >
-            <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#C9A84C] uppercase tracking-[0.28em]">
-              <span className="inline-block h-px w-8 bg-current opacity-60" />
-              <Calendar className="h-4 w-4" />
-              On the Calendar
-            </span>
-            <h2 className="mt-2 text-3xl lg:text-4xl font-bold text-[#1A1A1A]">
-              Upcoming Events
-            </h2>
+            <SectionHeading
+              eyebrow="On the Calendar"
+              title="Upcoming"
+              highlight="events."
+              intro="Grab your spot. Free events still need a quick registration so we save you a seat."
+            />
           </motion.div>
 
           {/* Events Grid */}
@@ -731,7 +720,7 @@ export function EventsContent({
                 Moments We&apos;ve Made
               </h2>
               <p className="text-[#888888]">
-                A look back at recent gatherings, and the families who showed up
+                A look back at recent gatherings, and the neighbors who showed up
                 and made them real
               </p>
             </motion.div>
@@ -1138,7 +1127,7 @@ export function EventsContent({
                   {grandTotal === 0 && totalTickets > 0 && (
                     <div className="flex items-center justify-center p-4 rounded-xl bg-[#EFF4EB] border border-[#5A7247]">
                       <CheckCircle className="h-5 w-5 text-[#5A7247] mr-2" />
-                      <span className="font-semibold text-[#5A7247]">Free Event - No Payment Required</span>
+                      <span className="font-semibold text-[#5A7247]">Free event. No payment required.</span>
                     </div>
                   )}
 

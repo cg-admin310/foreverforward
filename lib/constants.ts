@@ -21,43 +21,80 @@ export const BRAND_COLORS = {
 
 // The one-line mission that anchors every page.
 export const MISSION = {
-  headline: "The future belongs to our families.",
+  headline: "The future belongs to our community.",
   statement:
-    "Forever Forward uses technology to empower families in Black and brown communities, turning that first spark of exposure into careers, confidence, and legacy.",
+    "Forever Forward introduces underserved communities to the technologies and trades shaping tomorrow, and trains people to use them. Real tools in real hands, in Black and brown neighborhoods first, so our community doesn't just watch the future happen. We build it.",
+  short:
+    "We introduce our community to the technologies and trades shaping tomorrow, then train people to master them.",
   founderNote:
     "I'm a Black father, born in Compton in the late 1900s. I started with what I knew and built forward from there.",
   mantra: "Progress over perfection.",
 } as const;
 
-// The three pillars everything on the site rolls up to.
+// The five pillars everything on the site rolls up to.
 export const PILLARS = [
   {
     id: "careers",
-    kicker: "For Fathers",
+    kicker: "For Adults",
     name: "Career Forward",
     headline: "Real training. Real credentials. Real careers.",
+    who: "Mothers, fathers, and anyone ready for a better-paying career.",
     description:
-      "A whole program of professional events for fathers, from a free CompTIA Tech+ certification course to lunch-and-learns, range days, and money workshops, all built around your life so you never miss a shift or a bedtime. It's the start of a real career in tech and beyond: work that pays well and can't be outsourced. HVAC, auto, and the trades are coming next. You just need to show up. We'll figure out the rest together.",
-    image: "/images/future/pillar-careers.jpg",
-    href: "/programs/father-forward",
+      "Free, hands-on training in the tech and trades that pay well and can't be outsourced. Earn a CompTIA Tech+, build a real network with your own hands, open a door into security work, and get ready for HVAC, auto, and the skilled trades. Built around work and family, never the other way around.",
+    outcomes: ["A recognized credential", "Hands-on skills you can use Monday", "Introductions to employers"],
+    icon: "briefcase",
+    image: "/images/community/career-forward.jpg",
+    href: "/programs/career-forward",
   },
   {
     id: "future-tech",
-    kicker: "For Kids & Youth",
-    name: "Future Builders",
-    headline: "The first time a kid sees the future, everything changes.",
+    kicker: "For Everyone",
+    name: "Future Tech",
+    headline: "See tomorrow's tech. Then learn to use it.",
+    who: "Every age, every background. No experience required.",
     description:
-      "Robots, AI, 3D printers, satellites: the same tools shaping the world, put directly into a kid's hands. They stop watching the future happen and start building it themselves. We hand them tomorrow's tools, then get out of the way.",
+      "AI, robots, 3D printing, rockets in low Earth orbit, the storage that will hold tomorrow's data. We bring the future into the neighborhood, show exactly how it works, and teach you to use it, so the next wave of technology lands with our community in the room.",
+    outcomes: ["Hands-on demos, not lectures", "Plain-language explanations", "A clear next step to go deeper"],
+    icon: "rocket",
+    image: "/images/community/future-tech.jpg",
+    href: "/programs/future-tech",
+  },
+  {
+    id: "youth",
+    kicker: "For Kids & Youth",
+    name: "Tech-Ready Youth",
+    headline: "The first time a kid sees the future, everything changes.",
+    who: "Kids and teens who are curious about how things work.",
+    description:
+      "Robots they program, AI they direct, designs they 3D-print, stories they write and hold in their hands. Young people stop watching the future happen and start building it.",
+    outcomes: ["Projects they built themselves", "A look inside a real tech company", "Confidence to create"],
+    icon: "robot",
     image: "/images/future/pillar-future-tech.jpg",
     href: "/programs/tech-ready-youth",
+  },
+  {
+    id: "orgs",
+    kicker: "For Organizations",
+    name: "Tech for Organizations",
+    headline: "We help organizations power up.",
+    who: "Nonprofits, churches, schools, and community groups.",
+    description:
+      "IT that works, AI that saves real hours, and custom tools built for your mission. We modernize systems, train your team, and partner with you to build the tech projects your community needs.",
+    outcomes: ["IT and devices that just work", "AI put to work on real tasks", "Custom solutions, built with you"],
+    icon: "network",
+    image: "/images/community/tech-for-orgs.jpg",
+    href: "/programs/tech-for-organizations",
   },
   {
     id: "moments",
     kicker: "For Everybody",
     name: "Making Moments",
     headline: "Joy is a strategy.",
+    who: "Families, couples, grown folks, and the whole neighborhood.",
     description:
-      "Movie nights with dinner on us. Dad outings, no kids allowed. Family takeovers of the fun spots. Strong families are built in moments, so we make them on purpose, all year long.",
+      "Movie nights with dinner on us, grown-folks outings, and takeovers of the fun spots. Strong communities are built in moments, so we make them on purpose, all year long.",
+    outcomes: ["Free community events", "New people in your corner", "Memories that last"],
+    icon: "spark",
     image: "/images/future/pillar-moments.jpg",
     href: "/events",
   },
@@ -68,22 +105,22 @@ export const EVENT_SERIES = [
   {
     id: "motm",
     name: "Movies on the Menu",
-    audience: "Families",
+    audience: "Everybody",
     flagship: true,
     tagline: "Dinner. A movie. Your people.",
     description:
-      "Our flagship night: chef-made dinner, a movie under the stars, and your family in it. Free, always.",
+      "Our flagship night: chef-made dinner, a movie under the stars, and your people front and center. Families, couples, neighbors. Free, always.",
     href: "/events/movies-on-the-menu",
     image: "/images/motm/motm-hero.jpg",
   },
   {
     id: "off-the-clock",
     name: "Off the Clock",
-    audience: "Dads Only",
+    audience: "Grown Folks",
     flagship: false,
-    tagline: "Grown-man time, on the calendar.",
+    tagline: "Grown-folks time, on the calendar.",
     description:
-      "Fishing trips, range days, cigar lounges, golf. Fellowship, a few new skills, and zero agenda.",
+      "Fishing trips, golf, range days, and game nights for moms, dads, and adults. Good company, a few new skills, and zero agenda.",
     href: "/events/off-the-clock",
     image: "/images/events/otc-hero.jpg",
   },
@@ -100,7 +137,7 @@ export const EVENT_SERIES = [
   },
 ] as const;
 
-// Career tracks inside Father Forward. IT is live; the trades are next.
+// Career tracks inside Career Forward. IT is live; the trades are next.
 export const CAREER_PATHWAYS = [
   {
     id: "it",
@@ -129,65 +166,130 @@ export const CAREER_PATHWAYS = [
   },
 ] as const;
 
-// The technologies we put in front of the community.
+// The technologies we put in front of the community. `learn` is the practical
+// "what you'll actually be able to do" line used on utility grids.
 export const FUTURE_TECH = [
   {
     id: "ai",
-    name: "AI & Machine Learning",
+    name: "AI",
+    icon: "chip",
     line: "Command it. Don't just scroll past it.",
+    learn: "Use AI to write, plan, research, and build, in your own words.",
     field: "Intelligence",
   },
   {
     id: "robotics",
     name: "Robotics",
+    icon: "robot",
     line: "Code that gets up and moves.",
+    learn: "Program a robot to sense the world and act on it.",
     field: "Machines",
   },
   {
     id: "printing",
     name: "3D Printing",
+    icon: "printer3d",
     line: "An idea you can hold by dinnertime.",
+    learn: "Design an object on a screen and print it for real.",
     field: "Fabrication",
   },
   {
     id: "orbit",
     name: "Rockets & Low Earth Orbit",
-    line: "The internet lives overhead now. We watch it pass.",
+    icon: "satellite",
+    line: "The internet lives overhead now.",
+    learn: "Track the satellites crossing your sky and see how space internet works.",
     field: "Space",
   },
   {
-    id: "blockchain",
-    name: "Blockchain",
-    line: "Ownership with receipts. Rails for what's next.",
-    field: "Trust",
+    id: "storage",
+    name: "Future Storage",
+    icon: "blocks",
+    line: "Where tomorrow's memories will live.",
+    learn: "Understand the cloud, data, and the new ways the world stores information.",
+    field: "Data",
   },
   {
-    id: "energy",
-    name: "Renewable Energy",
-    line: "The grid is changing. So are the paychecks.",
-    field: "Power",
+    id: "everyday",
+    name: "Phones, Networks & Smart Homes",
+    icon: "network",
+    line: "Make the tech you already own work for you.",
+    learn: "Secure your phone, fix your Wi-Fi, and set up a home that runs smarter.",
+    field: "Everyday",
   },
 ] as const;
 
-// How we show up for the wider nonprofit community — collaboration, not sales.
+// Tech for Organizations: how we help nonprofits and community groups.
+// (Key kept as COMMUNITY_TECH for existing consumers.)
 export const COMMUNITY_TECH = {
-  kicker: "Stronger Together",
-  headline: "We help fellow nonprofits power up, too.",
+  kicker: "Tech for Organizations",
+  headline: "We help organizations power up.",
   description:
-    "So many organizations are doing heroic work with tools that hold them back. So we roll up our sleeves and help. We get fellow nonprofits onto modern platforms, tighten up their tech, build small custom tools, and put AI to work so every limited dollar stretches further. We're not selling anything. We're joining forces. When one organization levels up, every family it serves rises with it.",
+    "So many organizations do heroic work with tools that hold them back. We roll up our sleeves and help: modern systems, IT that just works, AI put to work on real tasks, and custom tools built for your mission. When one organization levels up, everyone it serves rises with it.",
 } as const;
+
+// What Tech for Organizations actually delivers.
+export const ORG_SERVICES = [
+  {
+    id: "it",
+    name: "IT That Just Works",
+    icon: "network",
+    description: "Networks, devices, phones, email, accounts, and security, set up right and kept running.",
+  },
+  {
+    id: "ai",
+    name: "AI, Put to Work",
+    icon: "chip",
+    description: "Practical AI for grant writing, intake, scheduling, and reporting. Real hours back every week.",
+  },
+  {
+    id: "solutions",
+    name: "Custom Solutions",
+    icon: "blocks",
+    description: "Small apps, portals, and automations built around how your team actually works.",
+  },
+  {
+    id: "modernize",
+    name: "Modernize Your Systems",
+    icon: "route",
+    description: "Move off spreadsheets and aging tools onto modern platforms your whole team can use.",
+  },
+  {
+    id: "training",
+    name: "Train Your Team",
+    icon: "crew",
+    description: "Hands-on sessions so your staff and volunteers feel confident with the tools you rely on.",
+  },
+  {
+    id: "projects",
+    name: "Build Together",
+    icon: "rocket",
+    description: "Partner with us on community tech projects, from a youth lab to a neighborhood-wide rollout.",
+  },
+] as const;
 
 export const PROGRAMS = [
   {
-    slug: "father-forward",
-    name: "Father Forward",
-    tagline: "Career. Leadership. Brotherhood.",
-    audience: "fathers" as const,
+    slug: "career-forward",
+    name: "Career Forward",
+    tagline: "Real training. Real credentials. Real careers.",
+    audience: "adults" as const,
     duration: "Ongoing",
-    format: "Events & Courses",
+    format: "Courses & Training",
     description:
-      "A whole program of professional events for dads: a free CompTIA Tech+ certification course, networking lunch-and-learns, range days for the security path, money workshops, and a brotherhood that has your back. HVAC, auto, and the trades are coming next.",
+      "Free training in tech and the trades for mothers, fathers, and anyone ready for a better career: a CompTIA Tech+ course, hands-on networking, the security path, and the Father Forward track. HVAC, auto, and the trades are coming next.",
     icon: "briefcase",
+  },
+  {
+    slug: "future-tech",
+    name: "Future Tech",
+    tagline: "See tomorrow's tech. Then learn to use it.",
+    audience: "everyone" as const,
+    duration: "Ongoing",
+    format: "Sessions & Labs",
+    description:
+      "AI, robots, 3D printing, satellites, and future storage, brought into the neighborhood and explained in plain language, with a clear path to go deeper.",
+    icon: "rocket",
   },
   {
     slug: "tech-ready-youth",
@@ -211,6 +313,17 @@ export const PROGRAMS = [
       "A guided creative writing adventure. With a mentor's help, kids invent a hero, build a full story with an AI writing partner, then draw their character and 3D-print it to take home, along with their digital story.",
     icon: "spark",
   },
+  {
+    slug: "tech-for-organizations",
+    name: "Tech for Organizations",
+    tagline: "We help organizations power up.",
+    audience: "organizations" as const,
+    duration: "Ongoing",
+    format: "Partnership",
+    description:
+      "IT, AI, and custom solutions for nonprofits, churches, schools, and community groups, plus partners to build community tech projects with.",
+    icon: "network",
+  },
 ];
 
 export const CONTACT_INFO = {
@@ -225,15 +338,16 @@ export const CONTACT_INFO = {
 // Donation designations. Every dollar is tagged with a fund so giving can be
 // tracked per program in Stripe and in the admin Donations module.
 export const DONATION_FUNDS = [
+  // NOTE: ids map to Stripe products (STRIPE_FUND_PRODUCT_*). Change labels only.
   {
     id: "general",
     label: "Where It's Needed Most",
-    blurb: "Trust us to put it exactly where a family needs it most that week: programs, events, and the people in them.",
+    blurb: "Trust us to put it exactly where the community needs it most: training, tech sessions, events, and the people in them.",
   },
   {
     id: "father-forward",
-    label: "Father Forward",
-    blurb: "Send a father through free IT training toward a CompTIA Tech+, a real career, and a future his kids get to watch.",
+    label: "Career Forward",
+    blurb: "Put an adult through free training toward a CompTIA Tech+ or a trade, and a career that changes what their family can do.",
   },
   {
     id: "tech-ready-youth",
@@ -248,7 +362,7 @@ export const DONATION_FUNDS = [
   {
     id: "making-moments",
     label: "Making Moments",
-    blurb: "Movie nights, dad outings, and family takeovers, free for families.",
+    blurb: "Movie nights, community outings, and family takeovers, free for the neighborhood.",
   },
 ] as const;
 
@@ -263,7 +377,7 @@ export const SOCIAL_LINKS = {
 
 // These are our GOALS - what we're working toward
 export const IMPACT_GOALS = [
-  { label: "Fathers to Train", value: 500, suffix: "+", current: 0 },
+  { label: "Adults to Train", value: 500, suffix: "+", current: 0 },
   { label: "Youth to Reach", value: 5000, suffix: "+", current: 0 },
   { label: "Events Annually", value: 50, suffix: "+", current: 0 },
   { label: "Partner Organizations", value: 25, suffix: "+", current: 0 },

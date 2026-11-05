@@ -4,21 +4,21 @@ import { PartnerContent } from "./partner-content";
 export const metadata: Metadata = {
   title: "Partner With Us | Join Forces on the Mission",
   description:
-    "Join forces with Forever Forward: community organizations co-running programs and sharing tech, employers hiring graduates and hosting apprenticeships, sponsors funding cohorts and events, and schools hosting future-tech workshops.",
+    "Partner with Forever Forward: nonprofits, churches, and schools get IT and AI help through Tech for Organizations and host Future Tech Sessions; employers hire graduates and host facility visits; sponsors fund training cohorts and community events across Greater Los Angeles.",
   keywords: [
     "nonprofit partnership",
-    "community collaboration",
+    "nonprofit IT help",
+    "AI for nonprofits",
+    "community tech partner",
     "hire workforce program graduates",
-    "apprenticeship partner",
-    "sponsor a cohort",
-    "nonprofit technology collaboration",
+    "sponsor a training cohort",
+    "Future Tech Sessions",
     "school STEM workshops",
-    "social impact partnership",
   ],
   openGraph: {
     title: "Join Forces with Forever Forward",
     description:
-      "Community organizations, employers, sponsors, and schools, joining forces so the whole neighborhood levels up.",
+      "Organizations, employers, sponsors, and schools, joining forces so the whole community levels up.",
     type: "website",
     url: "/get-involved/partner",
   },
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Join Forces with Forever Forward",
     description:
-      "Partnerships for community orgs, employers, sponsors, and schools.",
+      "IT and AI help for organizations, Future Tech Sessions, cohort sponsorship, and hiring partnerships.",
   },
   alternates: {
     canonical: "/get-involved/partner",

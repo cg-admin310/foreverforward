@@ -4,21 +4,22 @@ import { OtcContent } from "./otc-content";
 export const metadata: Metadata = {
   title: "Off the Clock",
   description:
-    "Dads-only outings from Forever Forward: fishing trips, range days, cigar lounges, golf. No kids, no pressure, no agenda. Fellowship, a few new skills, and grown-man time on the calendar. Free for enrolled fathers.",
+    "Grown-folks outings from Forever Forward for moms, dads, and adults: fishing trips, golf, range days, and game nights. No pressure, no agenda. Good company, a few new skills, and grown-folks time on the calendar across Greater Los Angeles.",
   keywords: [
     "Off the Clock",
-    "dads only events Los Angeles",
-    "fatherhood fellowship LA",
-    "fishing trips for dads",
+    "adult community events Los Angeles",
+    "grown folks events LA",
+    "events for parents Los Angeles",
+    "fishing trips Los Angeles",
     "range day events",
+    "game night Los Angeles",
     "Forever Forward events",
     "Making Moments",
-    "father community Los Angeles",
   ],
   openGraph: {
     title: "Off the Clock | Forever Forward",
     description:
-      "No kids. No pressure. No agenda. Just dads, doing something worth leaving the house for.",
+      "Grown-folks time for moms, dads, and adults. Fishing, golf, range days, and game nights. No pressure. No agenda.",
     type: "website",
     url: "/events/off-the-clock",
     images: [
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
         url: "/images/events/otc-hero.jpg",
         width: 1200,
         height: 630,
-        alt: "Fathers fishing off a pier at golden hour, laughing together",
+        alt: "Friends fishing off a pier at golden hour, laughing together",
       },
     ],
   },
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Off the Clock | Forever Forward",
     description:
-      "No kids. No pressure. No agenda. Just dads, doing something worth leaving the house for.",
+      "Grown-folks time for moms, dads, and adults. Fishing, golf, range days, and game nights. No pressure. No agenda.",
     images: ["/images/events/otc-hero.jpg"],
   },
   alternates: {

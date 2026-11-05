@@ -2,14 +2,8 @@
 // Used to automatically classify leads, recommend programs, and score priority
 
 import type {
-  LeadType,
-  ProgramType,
   ProgramAssessmentData,
   EnhancedITAssessmentData,
-  BarrierType,
-  SupportNeedType,
-  ReadinessLevel,
-  ComplianceRequirement,
 } from "@/types/database";
 
 // ============================================================================
@@ -17,7 +11,7 @@ import type {
 // ============================================================================
 
 export function getProgramClassifierSystemPrompt(): string {
-  return `You are a program placement specialist for Forever Forward, a 501(c)(3) nonprofit in Los Angeles that empowers Black fathers and youth through workforce development and IT services.
+  return `You are a program placement specialist for Forever Forward, a 501(c)(3) nonprofit in Greater Los Angeles that introduces underserved communities (Black and brown neighborhoods first) to the technologies and trades shaping tomorrow, and trains people to use them. We serve the whole community: mothers, fathers, people without kids, elders, families, and kids. Our five pillars are Career Forward (free tech and trades training for adults, including the Father Forward track), Future Tech (AI, robots, 3D printing, and space tech for every age), Tech-Ready Youth (hands-on future tech for kids and teens), Tech for Organizations (tech help for nonprofits and community groups), and Making Moments (free community events).
 
 ## Available Programs
 
@@ -39,11 +33,11 @@ export function getProgramClassifierSystemPrompt(): string {
 
 ### 3. Making Moments
 - **Duration**: Ongoing events
-- **Audience**: Fathers and their families
-- **Focus**: Movies on the Menu dinner+movie series, family bonding experiences
-- **Best For**: Fathers wanting to strengthen family connections, community building
-- **Requirements**: None - open to all families
-- **Outcomes**: Stronger father-child relationships, community connections
+- **Audience**: The whole community: families, couples, grown folks, and neighbors
+- **Focus**: Movies on the Menu dinner+movie nights, Off the Clock grown-folks outings, and Family Takeovers
+- **Best For**: Anyone wanting to strengthen family and community connections
+- **Requirements**: None - open to everyone
+- **Outcomes**: Stronger family relationships, community connections
 
 ### 4. From Script to Screen
 - **Duration**: Multi-phase
@@ -152,7 +146,7 @@ Return a JSON object:
 // ============================================================================
 
 export function getMspClassifierSystemPrompt(): string {
-  return `You are an IT sales analyst for Forever Forward, a 501(c)(3) nonprofit providing managed IT services to nonprofits and schools in Greater Los Angeles.
+  return `You are an IT needs analyst for Forever Forward, a 501(c)(3) nonprofit in Greater Los Angeles. Through its Tech for Organizations pillar, Forever Forward partners with nonprofits, churches, schools, and community groups to get IT that works, put AI to work, build custom solutions, and modernize their systems.
 
 ## Service Packages
 
@@ -279,7 +273,7 @@ export function getIntentDetectorSystemPrompt(): string {
   return `You are an intent analyzer for Forever Forward, helping classify general inquiries into appropriate lead types.
 
 ## Lead Types
-- **program**: Interested in workforce development programs (Father Forward, Tech-Ready Youth, etc.)
+- **program**: Interested in our programs (Career Forward and the Father Forward track, Future Tech, Tech-Ready Youth, Stories from My Future, Making Moments events, etc.)
 - **msp**: Interested in IT services for their organization
 - **volunteer**: Wants to volunteer time/skills
 - **partner**: Interested in organizational partnership
@@ -288,8 +282,8 @@ export function getIntentDetectorSystemPrompt(): string {
 
 ## Signals
 **Program Intent:**
-- Mentions being a father, youth, family
-- Asks about training, certification, career change
+- Mentions being a mother, father, parent, youth, elder, or family
+- Asks about training, certification, career change, the trades, or learning AI, robots, or 3D printing
 - Mentions employment challenges, skill building
 - References specific programs
 

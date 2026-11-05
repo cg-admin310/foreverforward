@@ -24,8 +24,12 @@ const staticRoutes = [
 
 // Program slugs — umbrellas + their sub-programs + Marigold/CommonGround tools
 const programSlugs = [
-  "father-forward",
+  "career-forward",
+  "future-tech",
   "tech-ready-youth",
+  "tech-for-organizations",
+  "father-forward",
+  "future-tech-sessions",
   "it-foundations",
   "networking-live",
   "security-path",

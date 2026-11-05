@@ -1,33 +1,23 @@
 "use client";
 
 /**
- * Off the Clock — dads-only outings under the Making Moments banner.
- * Same observatory design language as MOTM, half the words.
- * Fathers glance, they don't read.
+ * Off the Clock: grown-folks outings under the Making Moments banner.
+ * Moms, dads, and adults. Dark observatory hero, then light-first sections.
+ * Grown folks glance, they don't read.
  */
 
 import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, CalendarDays, Handshake, Heart } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
-      )}
-    >
-      <span className="inline-block h-px w-8 bg-current opacity-60" />
-      {children}
-    </div>
-  );
-}
+import {
+  EASE,
+  Eyebrow,
+  OutcomeStrip,
+  Reveal,
+  SectionHeading,
+} from "@/components/marketing/blocks";
 
 /* ----------------------------------------------------------------------------
  * 1. Hero
@@ -47,7 +37,7 @@ function OtcHero() {
       <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
         <Image
           src="/images/events/otc-hero.jpg"
-          alt="A group of fathers fishing off a pier at golden hour, lines in the water, laughing together"
+          alt="Four friends fishing off a pier at golden hour, laughing together around a cooler"
           fill
           priority
           sizes="100vw"
@@ -67,7 +57,7 @@ function OtcHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
           >
-            <Eyebrow light>A Making Moments Series · Dads Only</Eyebrow>
+            <Eyebrow light>A Making Moments Series · Grown Folks</Eyebrow>
           </motion.div>
 
           <h1 className="mt-5 font-bold tracking-tight leading-[0.95]">
@@ -99,8 +89,8 @@ function OtcHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
           >
-            No kids. No pressure. No agenda. Just dads and good company, doing
-            something worth leaving the house for.
+            Grown-folks time for moms, dads, and adults. No pressure. No agenda.
+            Just good company, doing something worth leaving the house for.
           </motion.p>
 
           <motion.div
@@ -134,13 +124,7 @@ function OtcHero() {
  * 2. Marquee strip
  * ------------------------------------------------------------------------- */
 
-const STRIP = [
-  "Fishing Trips",
-  "Cigar Lounges",
-  "Paintball",
-  "Golf",
-  "Good Company",
-];
+const STRIP = ["Fishing Trips", "Golf", "Range Days", "Game Nights", "Paintball", "Good Company"];
 
 function MarqueeStrip() {
   const row = [...STRIP, ...STRIP, ...STRIP];
@@ -163,114 +147,104 @@ function MarqueeStrip() {
 }
 
 /* ----------------------------------------------------------------------------
- * 3. What a night looks like
+ * 3. What a day looks like
  * ------------------------------------------------------------------------- */
 
-const NIGHTS = [
+const OUTINGS = [
   {
     kicker: "The Pier",
     title: "Cast a line, let it go quiet.",
     text: "Fishing trips where the only rush is the bite.",
     image: "/images/events/otc-fishing.jpg",
-    alt: "A father and a friend fishing off a pier at golden hour, close on their hands and the rods",
+    alt: "Two friends fishing off a pier at golden hour, close on their hands and the rods",
   },
   {
-    kicker: "The Lounge",
+    kicker: "The Green",
+    title: "Eighteen holes, zero pressure.",
+    text: "Golf mornings that have a way of turning into golf all-days. First-timers welcome.",
+    image: "/images/events/otc-golf.jpg",
+    alt: "Two friends golfing together on a green fairway at golden hour",
+  },
+  {
+    kicker: "The Range",
+    title: "Step up. Take aim.",
+    text: "Range days where nobody needs to know what they're doing yet. That's half the fun.",
+    image: "/images/events/otc-range.jpg",
+    alt: "An instructor showing two adults how to hold a compound bow at an indoor archery range",
+  },
+  {
+    kicker: "Game Night",
     title: "Slow down. Talk it out.",
-    text: "Dominoes, a good cigar, and conversation that goes somewhere.",
+    text: "Dominoes, cards, and conversation that goes somewhere.",
     image: "/images/events/otc-lounge.jpg",
-    alt: "Fathers laughing over a game of dominoes in a warm lounge, cigars and good conversation",
+    alt: "Friends laughing over a game of dominoes in a warm, book-lined lounge",
   },
   {
     kicker: "The Field",
     title: "Suit up, split up, go to work.",
     text: "Paintball with the crew. Bragging rights stay on the line.",
     image: "/images/events/otc-paintball.jpg",
-    alt: "A group of fathers playing paintball together in a wooded field at golden hour",
-  },
-  {
-    kicker: "The Green",
-    title: "Eighteen holes, zero pressure.",
-    text: "Golf mornings that have a way of turning into golf all-days.",
-    image: "/images/events/otc-golf.jpg",
-    alt: "Two fathers golfing together on a green fairway at golden hour",
+    alt: "A group of adults playing paintball together in a wooded field at golden hour",
   },
 ] as const;
 
-function WhatANightLooksLike() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
-
+function WhatADayLooksLike() {
   return (
-    <section className="relative bg-[#141413] py-20 sm:py-28 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
-      <div
-        className="aurora-blob absolute top-1/3 -right-40 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/10"
-        aria-hidden
-      />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
-        <Eyebrow light>What a Night Looks Like</Eyebrow>
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="mt-5 font-semibold text-white text-3xl sm:text-5xl leading-[1.1] tracking-tight max-w-2xl"
-        >
-          Grown-man time,{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-            on the calendar.
-          </span>
-        </motion.h2>
+    <section className="relative bg-[#FAFAF8] py-20 sm:py-28 overflow-hidden">
+      <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="What an Outing Looks Like"
+            title="Grown-folks time,"
+            highlight="on the calendar."
+            intro="Moms, dads, couples, and any adult who could use a day that's just for them. Come with a friend or come solo and meet the crew."
+          />
+        </Reveal>
 
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {NIGHTS.map((item, i) => (
-            <motion.article
-              key={item.title}
-              initial={{ opacity: 0, y: 36 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.1 + i * 0.12, ease: EASE }}
-              className="group"
-            >
-              <div className="grain-overlay image-zoom relative aspect-[3/2] rounded-3xl overflow-hidden border border-white/10">
-                <Image
-                  src={item.image}
-                  alt={item.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/50 via-transparent to-transparent" />
-              </div>
-              <p className="mt-5 text-[11px] font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
-                {item.kicker}
-              </p>
-              <h3 className="mt-2 font-semibold text-white text-xl sm:text-2xl tracking-tight">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-white/60 leading-relaxed">{item.text}</p>
-            </motion.article>
+          {OUTINGS.map((item, i) => (
+            <Reveal key={item.title} delay={(i % 3) * 0.08}>
+              <article className="group h-full overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all duration-300">
+                <div className="relative aspect-[3/2] overflow-hidden">
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="p-6">
+                  <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
+                    {item.kicker}
+                  </p>
+                  <h3 className="mt-2 font-semibold text-[#1A1A1A] text-xl tracking-tight">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[#555555] leading-relaxed">{item.text}</p>
+                </div>
+              </article>
+            </Reveal>
           ))}
 
           {/* Text card: the fellowship */}
-          <motion.article
-            initial={{ opacity: 0, y: 36 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.34, ease: EASE }}
-            className="relative flex flex-col justify-between rounded-3xl border border-[#C9A84C]/30 bg-[#C9A84C]/[0.06] p-8 sm:col-span-2 lg:col-span-2"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C9A84C]/15 border border-[#C9A84C]/30">
-              <Heart className="h-5 w-5 text-[#E8D48B]" />
-            </span>
-            <div className="mt-8">
-              <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
-                The Fellowship
-              </p>
-              <h3 className="mt-2 font-semibold text-white text-xl sm:text-2xl tracking-tight leading-snug">
-                Some nights you learn something. Some nights you just talk.
-              </h3>
-              <p className="mt-2 text-white/60 leading-relaxed">Both count.</p>
-            </div>
-          </motion.article>
+          <Reveal delay={0.16}>
+            <article className="flex h-full flex-col justify-between rounded-3xl border border-[#C9A84C]/30 bg-[#FBF6E9] p-8">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white border border-[#C9A84C]/30">
+                <Heart className="h-5 w-5 text-[#A68A2E]" />
+              </span>
+              <div className="mt-8">
+                <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
+                  The Fellowship
+                </p>
+                <h3 className="mt-2 font-semibold text-[#1A1A1A] text-xl sm:text-2xl tracking-tight leading-snug">
+                  Some days you learn something. Some days you just talk.
+                </h3>
+                <p className="mt-2 text-[#555555] leading-relaxed">Both count.</p>
+              </div>
+            </article>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -282,33 +256,28 @@ function WhatANightLooksLike() {
  * ------------------------------------------------------------------------- */
 
 function WhyBlock() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
-
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28 overflow-hidden">
-      <div className="relative max-w-4xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
-        <Eyebrow>Why This Exists</Eyebrow>
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-5xl leading-[1.12] tracking-tight"
-        >
-          Fathers pour out all week.{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-            This is where we refill.
-          </span>
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.15, ease: EASE }}
-          className="mt-6 text-[#555555] text-base sm:text-lg leading-relaxed max-w-2xl"
-        >
-          Strong dads make strong families. And a dad with a crew doesn&apos;t
-          carry it alone.
-        </motion.p>
+    <section className="relative bg-white py-20 sm:py-28 overflow-hidden">
+      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Why This Exists"
+            title="Grown folks pour out all week."
+            highlight="This is where we refill."
+            intro="Parents, caregivers, and working adults carry a lot. A day off the clock with good people sends you home lighter, and the people who count on you feel it."
+          />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <OutcomeStrip
+            items={[
+              "A day built around you",
+              "New people in your corner",
+              "A few new skills",
+              "Zero agenda",
+            ]}
+            className="mt-10"
+          />
+        </Reveal>
       </div>
     </section>
   );
@@ -320,78 +289,60 @@ function WhyBlock() {
 
 function OtcCTA() {
   return (
-    <section className="relative bg-[#141413] py-20 sm:py-28 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield" aria-hidden />
-      <div
-        className="aurora-blob absolute -top-32 right-1/4 w-[30rem] h-[30rem] rounded-full bg-[#C9A84C]/12"
-        aria-hidden
-      />
+    <section className="relative bg-[#F5F3EF] py-20 sm:py-28 overflow-hidden">
+      <div className="absolute inset-0 bg-warm-glow" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
+          <Reveal>
             <Link
               href="/events"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/30 bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(201,168,76,0.35)] transition-shadow"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-gradient-to-br from-[#C9A84C] to-[#E8D48B] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(201,168,76,0.35)] transition-shadow"
             >
               <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                For Dads
+                For Grown Folks
               </p>
-              <h3 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
                 Pull up to the next one.
-              </h3>
-              <p className="mt-2 text-[#1A1A1A]/75 max-w-md">
-                Check the calendar and claim a spot. Free for enrolled fathers.
+              </h2>
+              <p className="mt-2 text-[#1A1A1A]/80 max-w-md">
+                Check the calendar and claim a spot. Moms, dads, and any adult
+                ready for a day off the clock.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
                 See upcoming events
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
             </Link>
-          </motion.div>
+          </Reveal>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-          >
+          <Reveal delay={0.1}>
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/50 transition-colors"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#E6E1D6] bg-white p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all"
             >
-              <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[#A68A2E] text-xs font-semibold tracking-[0.3em] uppercase">
                 For Believers
               </p>
-              <h3 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
-                Send a dad on the trip.
-              </h3>
-              <p className="mt-2 text-white/60 max-w-md">
-                Your gift covers the boat, the field, the round. A father gets a
-                day that fills him back up, and goes home lighter for his kids.
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+                Send someone on the trip.
+              </h2>
+              <p className="mt-2 text-[#555555] max-w-md">
+                Your gift covers the boat, the range, the round. A parent or
+                neighbor gets a day that fills them back up, and goes home
+                lighter for the people who count on them.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#E8D48B]">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
                 Sponsor an outing
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
             </Link>
-          </motion.div>
+          </Reveal>
         </div>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-8 text-white/40 text-sm"
-        >
-          Forever Forward is a 501(c)(3). Events are free for the fathers in our
+        <p className="mt-8 text-[#555555] text-sm">
+          Forever Forward is a 501(c)(3). Outings are free for the adults in our
           programs.
-        </motion.p>
+        </p>
       </div>
     </section>
   );
@@ -406,7 +357,7 @@ export function OtcContent() {
     <>
       <OtcHero />
       <MarqueeStrip />
-      <WhatANightLooksLike />
+      <WhatADayLooksLike />
       <WhyBlock />
       <OtcCTA />
     </>

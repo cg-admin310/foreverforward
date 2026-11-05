@@ -2,9 +2,10 @@
 
 /**
  * Enroll — the front door to every program.
- * Observatory design language around an untouched enrollment flow:
- * the three-step state machine, validation, routeFormSubmission and
- * createParticipant server actions are preserved exactly.
+ * Open to the whole community: adults (mothers, fathers, anyone), everyone
+ * curious about future tech, and kids and teens. Copy is community-wide; the
+ * three-step state machine, validation, and the createEnrollmentRequest
+ * server action are preserved exactly.
  */
 
 import { useState } from "react";
@@ -50,7 +51,7 @@ interface FormData {
   state: string;
   zip: string;
   dateOfBirth: string;
-  // Father Forward specific
+  // Adult programs (Career Forward) specific
   employmentStatus: string;
   itExperience: string;
   // Youth specific
@@ -99,7 +100,7 @@ type EnrollableProgram = {
   slug: string;
   name: string;
   umbrella: string;
-  audience: "fathers" | "youth" | "kids";
+  audience: "adults" | "fathers" | "everyone" | "youth" | "kids";
   blurb: string;
   duration: string;
   format: string;
@@ -111,8 +112,8 @@ const enrollablePrograms: EnrollableProgram[] = [
   {
     slug: "it-foundations",
     name: "IT & Cybersecurity Foundations",
-    umbrella: "Father Forward",
-    audience: "fathers",
+    umbrella: "Career Forward",
+    audience: "adults",
     blurb: "Earn your CompTIA Tech+ and start a real tech career, help desk to network engineer.",
     duration: "12 weeks",
     format: "Hybrid",
@@ -122,8 +123,8 @@ const enrollablePrograms: EnrollableProgram[] = [
   {
     slug: "networking-live",
     name: "Networking Live",
-    umbrella: "Father Forward",
-    audience: "fathers",
+    umbrella: "Career Forward",
+    audience: "adults",
     blurb: "Build a live network by hand, then tour the Cosm LED dome in Inglewood.",
     duration: "Half-day",
     format: "Hands-on + trip",
@@ -133,12 +134,34 @@ const enrollablePrograms: EnrollableProgram[] = [
   {
     slug: "security-path",
     name: "The Security Path",
-    umbrella: "Father Forward",
-    audience: "fathers",
+    umbrella: "Career Forward",
+    audience: "adults",
     blurb: "Certified safety training and a real door into an armed-security career.",
     duration: "One-day",
     format: "Training",
     icon: "bolt",
+    programType: "father_forward",
+  },
+  {
+    slug: "father-forward",
+    name: "Father Forward",
+    umbrella: "Career Forward",
+    audience: "fathers",
+    blurb: "The fathers track: the same free training plus brotherhood, mentorship, and leadership.",
+    duration: "Ongoing",
+    format: "Fathers track",
+    icon: "crew",
+    programType: "father_forward",
+  },
+  {
+    slug: "future-tech-sessions",
+    name: "Future Tech Sessions",
+    umbrella: "Future Tech",
+    audience: "everyone",
+    blurb: "Free hands-on introductions to AI, robots, 3D printing, satellites, and more.",
+    duration: "90 minutes",
+    format: "Community sites",
+    icon: "rocket",
     programType: "father_forward",
   },
   {
@@ -289,7 +312,8 @@ export function EnrollContent() {
   const isYouthProgram =
     selectedProgram?.audience === "youth" || selectedProgram?.audience === "kids";
 
-  const isFatherProgram = selectedProgram?.audience === "fathers";
+  const isAdultProgram =
+    selectedProgram?.audience === "fathers" || selectedProgram?.audience === "adults";
 
   const stepIndex = STEPS.findIndex((s) => s.key === step);
 
@@ -328,11 +352,14 @@ export function EnrollContent() {
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
-              Pick a program, tell us about you, and we take it from there.
+              Free training and hands-on tech for the whole community: mothers,
+              fathers, anyone ready for a new career, and kids and teens ready to
+              build. Pick a program, tell us about you, and we take it from there.
             </p>
             <div className="mt-7 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm text-white/55">
               {[
                 "Free for qualifying participants",
+                "Adults, youth, and families welcome",
                 "Real humans review every application",
               ].map((chip) => (
                 <span key={chip} className="inline-flex items-center gap-2">
@@ -341,6 +368,12 @@ export function EnrollContent() {
                 </span>
               ))}
             </div>
+            <p className="mt-6 text-sm text-white/65">
+              Want to start learning today?{" "}
+              <Link href="/portal/signup" className="font-semibold text-[#E8D48B] hover:underline">
+                Free self-paced courses are waiting in the member portal.
+              </Link>
+            </p>
           </motion.div>
         </div>
 
@@ -415,8 +448,9 @@ export function EnrollContent() {
                     Choose your door.
                   </h2>
                   <p className="mt-3 text-[#555555] max-w-xl mx-auto">
-                    Career training for fathers, future tech for kids and youth.
-                    Pick the one that fits. You can&apos;t get this wrong.
+                    Career training for adults, hands-on future tech for
+                    everyone, and programs built for kids and teens. Pick the one
+                    that fits. You can&apos;t get this wrong.
                   </p>
                 </div>
 
@@ -501,12 +535,21 @@ export function EnrollContent() {
                 </div>
 
                 <p className="text-center text-sm text-[#888888] mt-6">
-                  Looking for Making Moments family events?{" "}
+                  Looking for Making Moments community events?{" "}
                   <Link
                     href="/events"
                     className="text-[#A68A2E] font-semibold hover:underline"
                   >
                     View upcoming events
+                  </Link>
+                </p>
+                <p className="text-center text-sm text-[#888888] mt-2">
+                  Rather learn at your own pace?{" "}
+                  <Link
+                    href="/portal/signup"
+                    className="text-[#A68A2E] font-semibold hover:underline"
+                  >
+                    Create a free account for self-paced courses
                   </Link>
                 </p>
               </motion.div>
@@ -662,10 +705,14 @@ export function EnrollContent() {
                     </div>
                   </FormSection>
 
-                  {/* Father Forward Specific Fields */}
-                  {isFatherProgram && (
-                    <FormSection icon="briefcase" title="Background Information">
+                  {/* Adult program fields (all Career Forward programs) */}
+                  {isAdultProgram && (
+                    <FormSection icon="briefcase" title="Work & Tech Background">
                       <div className="space-y-4">
+                        <p className="-mt-3 text-sm text-[#888888]">
+                          For adult programs. This helps us meet you where you are.
+                          No experience is required.
+                        </p>
                         <div>
                           <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
                             Current Employment Status *
@@ -956,6 +1003,13 @@ export function EnrollContent() {
                   Your application to {selectedProgram?.name} is in. A real
                   person will reach out within a week. We save the robots for
                   the workshops.
+                </p>
+                <p className="mt-3 text-sm text-[#888888] max-w-lg mx-auto">
+                  Can&apos;t wait to start?{" "}
+                  <Link href="/portal/signup" className="text-[#A68A2E] font-semibold hover:underline">
+                    Make a free member portal account
+                  </Link>{" "}
+                  and jump into self-paced courses today.
                 </p>
 
                 <div className="mt-8 bg-white rounded-2xl p-6 sm:p-7 border border-[#DDDDDD] text-left max-w-md mx-auto">

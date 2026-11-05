@@ -905,3 +905,18 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Community redesign — light-first utilities
+   The dark observatory effects above are accents; these carry light sections.
+   ========================================================================== */
+.bg-dots {
+  background-image: radial-gradient(rgba(166, 138, 46, 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.bg-warm-glow {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(232, 212, 139, 0.35), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 110%, rgba(122, 154, 99, 0.16), transparent 60%),
+    #FAFAF8;
+}

@@ -4,13 +4,13 @@ import { MotmContent } from "./motm-content";
 export const metadata: Metadata = {
   title: "Movies on the Menu",
   description:
-    "Our signature family night: dinner made by chefs who love what they do, a movie under the stars, and your family front and center. Free, always. Dinner's handled, the movie's picked, and your only job is to be there.",
+    "Our signature community night: dinner made by chefs who love what they do, a movie under the stars, and your people front and center. Families, couples, and neighbors across Greater Los Angeles. Free, always. Dinner's handled, the movie's picked, and your only job is to be there.",
   keywords: [
     "Movies on the Menu",
     "family movie night Los Angeles",
     "free family events LA",
     "outdoor movie night",
-    "father child events",
+    "community movie night LA",
     "Forever Forward events",
     "Making Moments",
     "free dinner and movie",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Movies on the Menu | Forever Forward",
     description:
-      "Dinner by real chefs. A movie under the stars. Your family, front and center. Free, always.",
+      "Dinner by real chefs. A movie under the stars. Your people, front and center. Free, always.",
     type: "website",
     url: "/events/movies-on-the-menu",
     images: [
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Movies on the Menu | Forever Forward",
     description:
-      "Dinner by real chefs. A movie under the stars. Your family, front and center. Free, always.",
+      "Dinner by real chefs. A movie under the stars. Your people, front and center. Free, always.",
     images: ["/images/motm/motm-hero.jpg"],
   },
   alternates: {

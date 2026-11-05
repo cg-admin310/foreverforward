@@ -11,15 +11,16 @@ import {
   Clock,
   Send,
   CheckCircle2,
-  MessageSquare,
-  ArrowRight,
   GraduationCap,
   Handshake,
   Heart,
   Calendar,
+  Laptop,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CtaBand, EASE, Eyebrow } from "@/components/marketing/blocks";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,7 @@ const inquiryTypes = [
   { value: "programs", label: "Programs & Enrollment" },
   { value: "events", label: "Events & Making Moments" },
   { value: "volunteer", label: "Volunteering" },
-  { value: "partnership", label: "Partner With Us" },
+  { value: "partnership", label: "Partner With Us / Tech for Organizations" },
   { value: "donation", label: "Donations" },
   { value: "media", label: "Media & Press" },
 ];
@@ -60,28 +61,42 @@ const inquiryTypes = [
 const quickLinks = [
   {
     title: "Enroll in a Program",
-    description: "Career Forward, Future Builders, and more",
+    description: "Free training for adults, future tech for all ages",
     href: "/get-involved/enroll",
     icon: GraduationCap,
     color: "gold",
   },
   {
-    title: "Join Forces With Us",
-    description: "Sponsor, hire, or build alongside us",
-    href: "/get-involved/partner",
+    title: "Free Self-Paced Courses",
+    description: "Create a free member portal account",
+    href: "/portal/signup",
+    icon: Laptop,
+    color: "olive",
+  },
+  {
+    title: "Tech for Organizations",
+    description: "IT, AI, and custom tools for your mission",
+    href: "/programs/tech-for-organizations",
     icon: Handshake,
+    color: "gold",
+  },
+  {
+    title: "Volunteer",
+    description: "Teach, mentor, or crew an event",
+    href: "/get-involved/volunteer",
+    icon: Users,
     color: "olive",
   },
   {
     title: "Make a Donation",
-    description: "Fuel careers, robots, and family nights",
+    description: "Fuel careers, kids' tech, and community nights",
     href: "/get-involved/donate",
     icon: Heart,
     color: "gold",
   },
   {
     title: "Attend an Event",
-    description: "Movies on the Menu, robot races, and more",
+    description: "Movies on the Menu, Future Tech Sessions, and more",
     href: "/events",
     icon: Calendar,
     color: "olive",
@@ -134,126 +149,98 @@ export function ContactContentPremium() {
 
   return (
     <>
-      {/* Hero Section - Split Screen */}
-      <section className="relative min-h-[70vh] bg-[#141413] overflow-hidden">
-        <div className="absolute inset-0 bg-starfield bg-starfield-twinkle" aria-hidden />
-        <div
-          className="aurora-blob absolute -top-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/12"
-          aria-hidden
-        />
-        <div className="absolute inset-0 grid lg:grid-cols-2">
-          {/* Left - Content */}
-          <div className="relative z-10 flex items-center px-6 sm:px-12 lg:px-16 xl:px-24 pt-32 pb-16 lg:py-0">
-            <div className="max-w-lg">
-              {/* Badge */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="mb-8"
-              >
-                <span className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
-                  <span className="inline-block h-px w-8 bg-current opacity-60" />
-                  <MessageSquare className="h-4 w-4" />
-                  Get in Touch
-                </span>
-              </motion.div>
-
-              {/* Headline */}
-              <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.1 }}
-                className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.1] mb-6"
-              >
-                We&apos;d Love to
-                <span className="block mt-2 text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]">
-                  Hear From You
-                </span>
-              </motion.h1>
-
-              {/* Subtitle */}
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="text-lg text-white/60 leading-relaxed mb-10"
-              >
-                A question, an idea, or a kid who won&apos;t stop talking about
-                robots. Whatever brings you here, talk to us.
-              </motion.p>
-
-              {/* Contact Cards */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-                className="space-y-4"
-              >
-                {contactInfo.map((info) => (
-                  <a
-                    key={info.label}
-                    href={info.href}
-                    target={info.label === "Address" ? "_blank" : undefined}
-                    rel={info.label === "Address" ? "noopener noreferrer" : undefined}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-[#C9A84C]/30 transition-all group"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-[#C9A84C]/20 flex items-center justify-center flex-shrink-0 group-hover:bg-[#C9A84C]/30 transition-colors">
-                      <info.icon className="h-6 w-6 text-[#C9A84C]" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-white">{info.value}</p>
-                      <p className="text-sm text-white/50">{info.detail}</p>
-                    </div>
-                  </a>
-                ))}
-              </motion.div>
-            </div>
-          </div>
-
-          {/* Right - Image */}
-          <div className="relative hidden lg:block grain-overlay">
-            <Image
-              src="/images/future/about-legacy.jpg"
-              alt="A father and child looking toward the future together"
-              fill
-              className="object-cover"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/60 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/40 via-transparent to-[#141413]/20" />
-
-            {/* Floating card */}
+      {/* Hero: light split screen */}
+      <section className="relative overflow-hidden bg-[#FAFAF8] bg-warm-glow">
+        <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:px-8 lg:py-28">
+          <div className="max-w-lg">
             <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE }}
+            >
+              <Eyebrow>Get in Touch</Eyebrow>
+            </motion.div>
+
+            <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8, duration: 0.6 }}
-              className="absolute bottom-24 left-8 bg-white rounded-2xl p-5 shadow-2xl max-w-[280px]"
+              transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
+              className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1A1A1A] leading-[1.06] tracking-tight"
             >
-              <div className="text-[#C9A84C] text-3xl font-serif mb-2">&ldquo;</div>
+              We&apos;d love to{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] via-[#C9A84C] to-[#A68A2E]">
+                hear from you.
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
+              className="mt-6 text-lg text-[#555555] leading-relaxed"
+            >
+              Ready to train for a new career? Curious about AI, robots, or 3D
+              printing? Running an organization that needs its tech to work? Have
+              a kid who won&apos;t stop talking about robots? Whatever brings you
+              here, talk to us.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
+              className="mt-8 space-y-3"
+            >
+              {contactInfo.map((info) => (
+                <a
+                  key={info.label}
+                  href={info.href}
+                  target={info.label === "Address" ? "_blank" : undefined}
+                  rel={info.label === "Address" ? "noopener noreferrer" : undefined}
+                  className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] transition-all group"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 flex items-center justify-center flex-shrink-0 group-hover:bg-[#C9A84C]/20 transition-colors">
+                    <info.icon className="h-6 w-6 text-[#A68A2E]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#1A1A1A] break-words">{info.value}</p>
+                    <p className="text-sm text-[#888888]">{info.detail}</p>
+                  </div>
+                </a>
+              ))}
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
+            className="relative"
+          >
+            <div className="relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-[2rem] border border-[#E6E1D6] shadow-[0_24px_70px_rgba(26,26,26,0.12)]">
+              <Image
+                src="/images/community/about-hero.jpg"
+                alt="Neighbors of all ages at a lively Saturday learning day in a neighborhood tech hub"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="absolute -bottom-5 left-5 right-5 sm:left-6 sm:right-auto sm:max-w-[280px] rounded-2xl border border-[#E6E1D6] bg-white p-5 shadow-[0_14px_40px_rgba(26,26,26,0.10)]">
+              <div className="text-[#C9A84C] text-3xl font-serif leading-none mb-2" aria-hidden>&ldquo;</div>
               <p className="text-[#1A1A1A] font-medium text-sm leading-relaxed">
                 Every message reaches a real person on our team.
               </p>
               <p className="text-[#888888] text-xs mt-3">The Forever Forward Team</p>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Mobile hero overlay */}
-        <div className="absolute inset-0 lg:hidden">
-          <Image
-            src="/images/future/about-legacy.jpg"
-            alt="A father and child looking toward the future together"
-            fill
-            className="object-cover opacity-20"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#141413]/80 to-[#141413]" />
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Form Section */}
-      <section className="py-20 lg:py-28 bg-[#FAFAF8]">
+      <section className="py-20 lg:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
             {/* Form */}
@@ -267,15 +254,19 @@ export function ContactContentPremium() {
                 Send a Message
               </span>
 
-              <h2 className="text-3xl sm:text-4xl font-bold text-[#1A1A1A] mb-8">
-                How Can We Help?
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#1A1A1A] mb-3">
+                How can we help?
               </h2>
+              <p className="text-[#555555] mb-8">
+                Programs, events, volunteering, partnerships, tech help for your
+                organization, or just a question. Pick a topic and tell us a little.
+              </p>
 
               {isSubmitted ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-white rounded-2xl p-10 text-center border border-[#DDDDDD]"
+                  className="bg-[#FAFAF8] rounded-3xl p-10 text-center border border-[#E6E1D6]"
                 >
                   <div className="w-20 h-20 rounded-full bg-[#EFF4EB] flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="h-10 w-10 text-[#5A7247]" />
@@ -288,7 +279,7 @@ export function ContactContentPremium() {
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  className="bg-white rounded-2xl p-8 border border-[#DDDDDD] shadow-sm"
+                  className="bg-[#FAFAF8] rounded-3xl p-6 sm:p-8 border border-[#E6E1D6]"
                 >
                   <div className="space-y-6">
                     <div className="grid sm:grid-cols-2 gap-4">
@@ -427,7 +418,7 @@ export function ContactContentPremium() {
               {/* Map */}
               <div>
                 <h3 className="text-xl font-bold text-[#1A1A1A] mb-4">Visit Our Office</h3>
-                <div className="aspect-video rounded-2xl overflow-hidden bg-[#2D2D2D] relative">
+                <div className="aspect-video rounded-3xl overflow-hidden bg-[#F5F3EF] border border-[#E6E1D6] relative">
                   <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3307.1234567890123!2d-118.29876543210987!3d33.98765432109876!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzPCsDU5JzE1LjYiTiAxMTjCsDE3JzU1LjYiVw!5e0!3m2!1sen!2sus!4v1234567890123"
                     width="100%"
@@ -443,7 +434,7 @@ export function ContactContentPremium() {
               </div>
 
               {/* Office Hours */}
-              <div className="bg-[#EFF4EB] rounded-2xl p-6 border border-[#5A7247]/20">
+              <div className="bg-[#EFF4EB] rounded-3xl p-6 border border-[#5A7247]/20">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-[#5A7247]/20 flex items-center justify-center flex-shrink-0">
                     <Clock className="h-6 w-6 text-[#5A7247]" />
@@ -462,12 +453,12 @@ export function ContactContentPremium() {
               {/* Quick Links */}
               <div>
                 <h3 className="text-xl font-bold text-[#1A1A1A] mb-4">Quick Links</h3>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   {quickLinks.map((link) => (
                     <Link
                       key={link.title}
                       href={link.href}
-                      className="p-4 rounded-xl bg-white border border-[#DDDDDD] hover:border-[#C9A84C]/30 hover:shadow-md transition-all group"
+                      className="p-4 rounded-2xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-md transition-all group"
                     >
                       <div
                         className={cn(
@@ -480,11 +471,11 @@ export function ContactContentPremium() {
                         <link.icon
                           className={cn(
                             "h-5 w-5",
-                            link.color === "gold" ? "text-[#C9A84C]" : "text-[#5A7247]"
+                            link.color === "gold" ? "text-[#A68A2E]" : "text-[#5A7247]"
                           )}
                         />
                       </div>
-                      <h4 className="font-semibold text-[#1A1A1A] text-sm mb-1 group-hover:text-[#C9A84C] transition-colors">
+                      <h4 className="font-semibold text-[#1A1A1A] text-sm mb-1 group-hover:text-[#A68A2E] transition-colors">
                         {link.title}
                       </h4>
                       <p className="text-xs text-[#888888]">{link.description}</p>
@@ -497,44 +488,14 @@ export function ContactContentPremium() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="relative py-20 lg:py-24 bg-[#141413] overflow-hidden">
-        <div className="absolute inset-0 bg-starfield opacity-70" aria-hidden />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6">
-              Ready to Move{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-                Forward?
-              </span>
-            </h2>
-            <p className="text-lg text-white/60 mb-10 max-w-2xl mx-auto">
-              You don&apos;t need to have it all figured out. Just show up and
-              we&apos;ll take it from there.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild size="lg" className="group px-8">
-                <Link href="/get-involved/enroll">
-                  Enroll in a Program
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="px-8 border-white/20 text-white hover:bg-white/10"
-              >
-                <Link href="/events">See Upcoming Events</Link>
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      {/* Closing CTA (the page's one dark accent) */}
+      <CtaBand
+        eyebrow="Ready When You Are"
+        title="You don't need it all figured out."
+        body="Mothers, fathers, elders, kids, and organizations: just show up and we'll take it from there."
+        primary={{ href: "/get-involved/enroll", label: "Enroll in a Program" }}
+        secondary={{ href: "/events", label: "See Upcoming Events" }}
+      />
     </>
   );
 }

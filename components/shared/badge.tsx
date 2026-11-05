@@ -8,6 +8,8 @@ const badgeVariants = cva(
       variant: {
         // Audience badges
         fathers: "bg-[#FBF6E9] text-[#A68A2E] border border-[#E8D48B]",
+        adults: "bg-[#FBF6E9] text-[#A68A2E] border border-[#E8D48B]",
+        everyone: "bg-[#F5F3EF] text-[#1A1A1A] border border-[#C9A84C]",
         youth: "bg-[#EFF4EB] text-[#3D5030] border border-[#7A9A63]",
         families: "bg-[#FBF6E9] text-[#A68A2E] border border-[#E8D48B]",
         kids: "bg-[#EFF4EB] text-[#3D5030] border border-[#7A9A63]",
@@ -51,6 +53,8 @@ interface BadgeProps
 // Audience labels for badge variants
 const audienceLabels: Record<string, string> = {
   fathers: "Fathers",
+  adults: "Adults",
+  everyone: "All Ages",
   youth: "Youth (16+)",
   families: "Families",
   kids: "Kids",

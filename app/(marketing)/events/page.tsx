@@ -3,30 +3,43 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Heart, Handshake } from "lucide-react";
 import { getPublishedEvents } from "@/lib/actions/events";
+import { PILLARS } from "@/lib/constants";
+import { OutcomeStrip, Reveal, SectionHeading } from "@/components/marketing/blocks";
 import { EventsContent } from "./events-content";
 
 export const metadata = {
   title: "Making Moments",
   description:
-    "Making Moments is how Forever Forward turns joy into a strategy: Movies on the Menu dinner-and-a-movie nights, dads-only Off the Clock outings, and Family Takeovers of the fun spots. Free for families across Greater Los Angeles, all year long.",
+    "Making Moments is how Forever Forward turns joy into a strategy: Movies on the Menu dinner-and-a-movie nights, Off the Clock grown-folks outings, and Family Takeovers of the fun spots. Free community events for families, couples, grown folks, and neighbors across Greater Los Angeles, all year long.",
   keywords: [
     "Making Moments",
-    "family events Los Angeles",
+    "community events Los Angeles",
     "Movies on the Menu",
-    "father child events",
     "free family events LA",
-    "community events",
+    "grown folks events Los Angeles",
+    "South LA community events",
+    "free events Los Angeles",
   ],
   openGraph: {
     title: "Making Moments | Forever Forward",
     description:
-      "Movie nights, dad outings, and family takeovers. Free for families, and joy is the whole point.",
+      "Movie nights, grown-folks outings, and takeovers of the fun spots. Free community events, and joy is the whole point.",
     type: "website",
     url: "/events",
     images: [{ url: "/images/motm/motm-hero.jpg", width: 1200, height: 630 }],
   },
   alternates: { canonical: "/events" },
 };
+
+// Who Making Moments is for, in plain words.
+const AUDIENCES = [
+  { name: "Families", line: "Bring the kids, the cousins, and grandma." },
+  { name: "Couples", line: "A night out that's already planned for you." },
+  { name: "Grown Folks", line: "Moms, dads, and adults who need a day off the clock." },
+  { name: "Neighbors", line: "Come solo. Leave with new people in your corner." },
+] as const;
+
+const MOMENTS_PILLAR = PILLARS.find((p) => p.id === "moments");
 
 const eventTypeLabels: Record<string, string> = {
   movies_on_the_menu: "Movies on the Menu",
@@ -43,10 +56,10 @@ function EventsSkeleton() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div className="animate-pulse space-y-8">
-        <div className="h-64 bg-[#2D2D2D] rounded-3xl" />
+        <div className="h-64 bg-[#EEEAE2] rounded-3xl" />
         <div className="grid sm:grid-cols-2 gap-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-56 bg-[#2D2D2D] rounded-3xl" />
+            <div key={i} className="h-56 bg-[#EEEAE2] rounded-3xl" />
           ))}
         </div>
       </div>
@@ -65,13 +78,13 @@ export default async function EventsPage() {
 
   return (
     <>
-      {/* Hero — Making Moments, observatory style */}
+      {/* Hero: Making Moments, observatory accent */}
       <section className="relative bg-[#141413] overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
         {/* Full-bleed festival night */}
         <div className="absolute inset-0">
           <Image
             src="/images/future/events-scene.jpg"
-            alt="Families at a golden-hour community festival, kids racing robots while fathers cheer"
+            alt="Neighbors at a golden-hour community festival, kids racing robot cars while grown-ups cheer and a drone flies overhead"
             fill
             priority
             sizes="100vw"
@@ -89,7 +102,7 @@ export default async function EventsPage() {
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
             <span className="inline-block h-px w-8 bg-current opacity-60" />
-            Our Events · Free for Families · Greater LA
+            Our Events · For Everybody · Greater LA
           </div>
 
           <h1 className="mt-6 font-bold leading-[0.95] tracking-tight max-w-4xl">
@@ -101,14 +114,65 @@ export default async function EventsPage() {
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg sm:text-xl text-white/70 leading-relaxed">
-            Joy is a strategy, and we plan it like one. Movie nights, dad
-            outings, and family takeovers, on the calendar all year long.
+          <p className="mt-6 max-w-xl text-lg sm:text-xl text-white/75 leading-relaxed">
+            Joy is a strategy, and we plan it like one. Movie nights with dinner
+            on us, grown-folks outings, and takeovers of the fun spots, on the
+            calendar all year long.
           </p>
 
-          <p className="mt-4 text-sm text-white/40">
-            Free for families. Founded by a father. 501(c)(3) nonprofit.
+          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <a
+              href="#series"
+              className="group inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] shadow-[0_8px_30px_rgba(201,168,76,0.25)] hover:shadow-[0_10px_40px_rgba(201,168,76,0.45)] transition-shadow"
+            >
+              See What&apos;s Coming Up
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+            </a>
+            <Link
+              href="/get-involved/donate?fund=making-moments"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold border border-white/25 text-white hover:border-[#C9A84C]/70 hover:bg-white/5 transition-colors"
+            >
+              Sponsor a Moment
+            </Link>
+          </div>
+
+          <p className="mt-6 text-sm text-white/50">
+            Free community events from a 501(c)(3) nonprofit.
           </p>
+        </div>
+      </section>
+
+      {/* Who it's for + what you get */}
+      <section className="relative bg-[#FAFAF8] py-16 sm:py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Who It's For"
+              title="Bring whoever you call"
+              highlight="your people."
+              intro="Making Moments is for the whole community. Strong neighborhoods are built in moments, so we make them on purpose."
+            />
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {AUDIENCES.map((a, i) => (
+              <Reveal key={a.name} delay={i * 0.06}>
+                <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6">
+                  <h3 className="text-lg font-semibold text-[#1A1A1A]">{a.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">{a.line}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          {MOMENTS_PILLAR && (
+            <Reveal delay={0.1}>
+              <OutcomeStrip
+                title="Every moment comes with"
+                items={MOMENTS_PILLAR.outcomes}
+                className="mt-6"
+              />
+            </Reveal>
+          )}
         </div>
       </section>
 
@@ -123,52 +187,53 @@ export default async function EventsPage() {
         />
       </Suspense>
 
-      {/* Partner / sponsor CTA */}
-      <section className="relative bg-[#141413] py-20 sm:py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
-        <div
-          className="aurora-blob absolute -top-32 left-1/4 w-[30rem] h-[30rem] rounded-full bg-[#C9A84C]/10"
-          aria-hidden
-        />
+      {/* Sponsor / host CTA */}
+      <section className="relative bg-[#F5F3EF] py-20 sm:py-24 overflow-hidden">
+        <div className="absolute inset-0 bg-warm-glow" aria-hidden />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-6">
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group relative block rounded-3xl overflow-hidden border border-[#C9A84C]/30 bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] p-8 sm:p-10 min-h-[14rem]"
+              className="group relative block rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-gradient-to-br from-[#C9A84C] to-[#E8D48B] p-8 sm:p-10 min-h-[14rem] hover:shadow-[0_18px_50px_rgba(201,168,76,0.35)] transition-shadow"
             >
-              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#1A1A1A]/15 flex items-center justify-center text-[#1A1A1A] group-hover:bg-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
+              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#1A1A1A]/10 flex items-center justify-center text-[#1A1A1A] group-hover:bg-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
                 <Heart className="h-5 w-5" />
               </div>
               <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
                 Sponsor a Night
               </p>
-              <h3 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
                 Put a family in the front row.
-              </h3>
-              <p className="mt-2 text-[#1A1A1A]/75 max-w-md">
+              </h2>
+              <p className="mt-2 text-[#1A1A1A]/80 max-w-md">
                 $500 covers a full Movies on the Menu night: dinner, seats, and a
-                memory a kid carries for years. You can be the reason it happens.
+                memory people carry for years. You can be the reason it happens.
               </p>
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
+                Sponsor a night
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </span>
             </Link>
 
             <Link
               href="/get-involved/partner"
-              className="group relative block rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[14rem] hover:border-[#C9A84C]/50 transition-colors"
+              className="group relative block rounded-3xl overflow-hidden border border-[#E6E1D6] bg-white p-8 sm:p-10 min-h-[14rem] hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all"
             >
-              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
+              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#FBF6E9] border border-[#C9A84C]/30 flex items-center justify-center text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
                 <Handshake className="h-5 w-5" />
               </div>
-              <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[#A68A2E] text-xs font-semibold tracking-[0.3em] uppercase">
                 Host With Us
               </p>
-              <h3 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring a moment to your block.
-              </h3>
-              <p className="mt-2 text-white/60 max-w-md">
-                Organizations, venues, and community leaders: partner with us and
-                let&apos;s put joy on your neighborhood&apos;s calendar together.
+              </h2>
+              <p className="mt-2 text-[#555555] max-w-md">
+                Organizations, venues, churches, and community leaders: partner
+                with us and let&apos;s put joy on your neighborhood&apos;s
+                calendar together.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#E8D48B]">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
                 Start the conversation
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>

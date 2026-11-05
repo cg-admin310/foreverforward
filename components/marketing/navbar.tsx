@@ -6,8 +6,6 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
-  Menu,
-  X,
   ChevronDown,
   Heart,
   Users,
@@ -15,10 +13,20 @@ import {
   GraduationCap,
   ArrowRight,
   Sparkles,
+  LogIn,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PROGRAMS } from "@/lib/constants";
 import { timing } from "@/lib/animations";
+
+// Short "who it's for / what you get" lines for the Programs dropdown. Falls
+// back to the program tagline for anything not listed here.
+const PROGRAM_MENU_DESCRIPTIONS: Record<string, string> = {
+  "career-forward": "Tech and trades training for adults",
+  "future-tech": "AI, robots, and space tech for all ages",
+  "tech-ready-youth": "Robots, AI, and 3D printing for kids",
+  "tech-for-organizations": "IT and AI help for nonprofits",
+};
 
 const navLinks = [
   { href: "/about", label: "Our Mission" },
@@ -30,7 +38,7 @@ const navLinks = [
       ...PROGRAMS.filter((p) => p.slug !== "stories-from-my-future").map((p) => ({
         href: `/programs/${p.slug}`,
         label: p.name,
-        description: p.tagline,
+        description: PROGRAM_MENU_DESCRIPTIONS[p.slug] ?? p.tagline,
       })),
       {
         href: "/programs/marigold",
@@ -40,7 +48,7 @@ const navLinks = [
       {
         href: "/programs/commonground",
         label: "CommonGround",
-        description: "Calmer co-parenting app",
+        description: "A calmer co-parenting app",
       },
     ],
     viewAllHref: "/programs",
@@ -205,7 +213,7 @@ function GlowButton({ children, className, ...props }: React.ButtonHTMLAttribute
         <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12" />
       </span>
 
-      <span className="relative flex items-center gap-1.5">
+      <span className="relative flex items-center gap-1.5 whitespace-nowrap">
         {children}
       </span>
     </button>
@@ -271,7 +279,7 @@ export function Navbar() {
           isScrolled && "shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
         )}
         style={{
-          backgroundColor: headerBg as any,
+          backgroundColor: headerBg,
           backdropFilter: `blur(${headerBlur.get()}px)`,
           WebkitBackdropFilter: `blur(${headerBlur.get()}px)`,
         }}
@@ -330,7 +338,7 @@ export function Navbar() {
                     <>
                       <button
                         className={cn(
-                          "relative flex items-center gap-1 px-4 py-2 text-sm font-medium transition-colors",
+                          "relative flex items-center gap-1 px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                           openDropdown === link.label
                             ? "text-[#C9A84C]"
                             : "text-white/90 hover:text-white"
@@ -372,7 +380,7 @@ export function Navbar() {
                                     <Link
                                       href={item.href}
                                       className={cn(
-                                        "group block px-4 py-3 rounded-xl transition-all duration-200",
+                                        "group block px-4 py-2.5 rounded-xl transition-all duration-200",
                                         isActive(item.href)
                                           ? "bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB]"
                                           : "hover:bg-[#F5F3EF]"
@@ -410,7 +418,7 @@ export function Navbar() {
                     <Link
                       href={link.href!}
                       className={cn(
-                        "relative px-4 py-2 text-sm font-medium transition-colors",
+                        "relative px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                         isActive(link.href!)
                           ? "text-[#C9A84C]"
                           : "text-white/90 hover:text-white"
@@ -424,84 +432,108 @@ export function Navbar() {
               ))}
             </div>
 
-            {/* Get Involved Button (Desktop) */}
-            <motion.div
-              className="hidden lg:block relative"
-              variants={navItemVariants}
-              initial="hidden"
-              animate={isLoaded ? "visible" : "hidden"}
-              custom={navLinks.length}
-              onMouseEnter={() => setOpenDropdown("get-involved")}
-              onMouseLeave={() => setOpenDropdown(null)}
-            >
-              <GlowButton>
-                <Sparkles className="h-4 w-4" />
-                Get Involved
-                <motion.span
-                  animate={{ rotate: openDropdown === "get-involved" ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
+            {/* Member Login + Get Involved (Desktop) */}
+            <div className="hidden lg:flex items-center gap-2">
+              <motion.div
+                variants={navItemVariants}
+                initial="hidden"
+                animate={isLoaded ? "visible" : "hidden"}
+                custom={navLinks.length}
+              >
+                <Link
+                  href="/portal/login"
+                  className={cn(
+                    "relative inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                    isActive("/portal")
+                      ? "text-[#C9A84C]"
+                      : "text-white/75 hover:text-white"
+                  )}
                 >
-                  <ChevronDown className="h-4 w-4" />
-                </motion.span>
-              </GlowButton>
+                  <LogIn className="h-4 w-4" aria-hidden />
+                  <span className="hidden xl:inline">Member Login</span>
+                  <span className="xl:hidden">Log in</span>
+                  <AnimatedUnderline isActive={isActive("/portal")} />
+                </Link>
+              </motion.div>
 
-              <AnimatePresence>
-                {openDropdown === "get-involved" && (
-                  <motion.div
-                    variants={dropdownVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    className="absolute top-full right-0 mt-2 w-72 origin-top-right"
+              <motion.div
+                className="relative"
+                variants={navItemVariants}
+                initial="hidden"
+                animate={isLoaded ? "visible" : "hidden"}
+                custom={navLinks.length + 1}
+                onMouseEnter={() => setOpenDropdown("get-involved")}
+                onMouseLeave={() => setOpenDropdown(null)}
+              >
+                <GlowButton>
+                  <Sparkles className="h-4 w-4" />
+                  Get Involved
+                  <motion.span
+                    animate={{ rotate: openDropdown === "get-involved" ? 180 : 0 }}
+                    transition={{ duration: 0.2 }}
                   >
-                    <div className="relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
-                      {/* Gradient accent */}
-                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#5A7247] to-[#C9A84C]" />
+                    <ChevronDown className="h-4 w-4" />
+                  </motion.span>
+                </GlowButton>
 
-                      <div className="p-3">
-                        {getInvolvedLinks.map((item, i) => (
-                          <motion.div
-                            key={item.href}
-                            variants={dropdownItemVariants}
-                            initial="hidden"
-                            animate="visible"
-                            custom={i}
-                          >
-                            <Link
-                              href={item.href}
-                              className={cn(
-                                "group flex items-start gap-3 px-4 py-3 rounded-xl transition-all duration-200",
-                                isActive(item.href)
-                                  ? "bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB]"
-                                  : "hover:bg-[#F5F3EF]"
-                              )}
+                <AnimatePresence>
+                  {openDropdown === "get-involved" && (
+                    <motion.div
+                      variants={dropdownVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      className="absolute top-full right-0 mt-2 w-72 origin-top-right"
+                    >
+                      <div className="relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
+                        {/* Gradient accent */}
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#5A7247] to-[#C9A84C]" />
+
+                        <div className="p-3">
+                          {getInvolvedLinks.map((item, i) => (
+                            <motion.div
+                              key={item.href}
+                              variants={dropdownItemVariants}
+                              initial="hidden"
+                              animate="visible"
+                              custom={i}
                             >
-                              <div className={cn(
-                                "p-2 rounded-lg bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D]",
-                                "group-hover:scale-110 transition-transform duration-200"
-                              )}>
-                                <item.icon className={cn("h-5 w-5", item.color)} />
-                              </div>
-                              <div className="flex-1">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-semibold text-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
-                                    {item.label}
-                                  </span>
-                                  <ArrowRight className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                              <Link
+                                href={item.href}
+                                className={cn(
+                                  "group flex items-start gap-3 px-4 py-3 rounded-xl transition-all duration-200",
+                                  isActive(item.href)
+                                    ? "bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB]"
+                                    : "hover:bg-[#F5F3EF]"
+                                )}
+                              >
+                                <div className={cn(
+                                  "p-2 rounded-lg bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D]",
+                                  "group-hover:scale-110 transition-transform duration-200"
+                                )}>
+                                  <item.icon className={cn("h-5 w-5", item.color)} />
                                 </div>
-                                <span className="block text-sm text-[#555555]">
-                                  {item.description}
-                                </span>
-                              </div>
-                            </Link>
-                          </motion.div>
-                        ))}
+                                <div className="flex-1">
+                                  <div className="flex items-center justify-between">
+                                    <span className="font-semibold text-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
+                                      {item.label}
+                                    </span>
+                                    <ArrowRight className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                                  </div>
+                                  <span className="block text-sm text-[#555555]">
+                                    {item.description}
+                                  </span>
+                                </div>
+                              </Link>
+                            </motion.div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            </div>
 
             {/* Mobile Menu Button */}
             <motion.button
@@ -651,7 +683,7 @@ export function Navbar() {
                                     href={link.viewAllHref}
                                     className="flex items-center gap-2 py-3 px-4 text-[#C9A84C] font-semibold"
                                   >
-                                    View all
+                                    View all {link.label.toLowerCase()}
                                     <ArrowRight className="h-4 w-4" />
                                   </Link>
                                 )}
@@ -723,6 +755,32 @@ export function Navbar() {
                 </div>
               </motion.div>
 
+              {/* Member Login (Mobile) */}
+              <motion.div
+                className="mt-4"
+                variants={mobileNavItemVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                custom={navLinks.length + 1}
+              >
+                <Link
+                  href="/portal/login"
+                  className={cn(
+                    "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl border font-semibold transition-colors",
+                    isActive("/portal")
+                      ? "border-[#C9A84C]/60 text-[#C9A84C] bg-[#C9A84C]/10"
+                      : "border-white/15 text-white hover:border-[#C9A84C]/50 hover:text-[#C9A84C]"
+                  )}
+                >
+                  <LogIn className="h-5 w-5" aria-hidden />
+                  Member Login
+                </Link>
+                <p className="mt-2 text-center text-xs text-white/45">
+                  Free self-paced courses for members
+                </p>
+              </motion.div>
+
               {/* Contact Info */}
               <motion.div
                 className="mt-8 pt-6 border-t border-white/10 text-center"
@@ -730,7 +788,7 @@ export function Navbar() {
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                custom={navLinks.length + 1}
+                custom={navLinks.length + 2}
               >
                 <p className="text-white/50 text-sm">Need help?</p>
                 <a

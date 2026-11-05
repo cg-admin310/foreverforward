@@ -2,35 +2,43 @@
 
 /**
  * Forever Forward — Program Detail
- * Design language: "Afro-futurist observatory" — dark hero, gold starlight,
- * animated curriculum timeline, and a pull-quote testimonial.
+ * Light-first: a dark image hero and the curriculum timeline are the only
+ * "observatory" accents. Everything else is warm, bright, and utility-forward:
+ * who it's for, what you get, how it runs, and one clear next step.
  */
 
-import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
-  ArrowUpRight,
   Clock,
   MapPin,
   CalendarDays,
   Users,
   BadgeCheck,
   Gift,
-  Compass,
-  Sparkles,
   Check,
+  ChevronRight,
 } from "lucide-react";
 import { CAREER_PATHWAYS } from "@/lib/constants";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
+import {
+  EASE,
+  Eyebrow,
+  SectionHeading,
+  Reveal,
+  PrimaryButton,
+  SecondaryButton,
+  IconChip,
+  CtaBand,
+} from "@/components/marketing/blocks";
 import type { ProgramDetail, ProgramAudience } from "@/lib/data/programs";
-import { cn } from "@/lib/utils";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { UMBRELLAS } from "@/lib/data/umbrellas";
 
 const AUDIENCE_LABELS: Record<ProgramAudience, string> = {
+  adults: "For Adults",
+  everyone: "For Everyone",
   fathers: "For Fathers",
   youth: "For Youth",
   families: "For Families",
@@ -38,165 +46,160 @@ const AUDIENCE_LABELS: Record<ProgramAudience, string> = {
   students: "For Students",
 };
 
+/** Fallback pillar label when a program has no umbrella mapping. */
 const PILLAR_LABELS: Record<ProgramAudience, string> = {
+  adults: "Career Forward",
+  everyone: "Future Tech",
   fathers: "Career Forward",
-  youth: "Future Builders",
-  kids: "Future Builders",
-  students: "Future Builders",
+  youth: "Tech-Ready Youth",
+  kids: "Tech-Ready Youth",
+  students: "Tech-Ready Youth",
   families: "Making Moments",
 };
+
+/** Which umbrella each program's breadcrumb and back link point to. */
+const PROGRAM_UMBRELLA: Record<string, keyof typeof UMBRELLAS> = {
+  "it-foundations": "career-forward",
+  "networking-live": "career-forward",
+  "security-path": "career-forward",
+  "father-forward": "career-forward",
+  "future-tech-sessions": "future-tech",
+  "future-tech-lab": "tech-ready-youth",
+  "stories-from-my-future": "tech-ready-youth",
+};
+
+function getParent(program: ProgramDetail): { name: string; href: string } | null {
+  const key = PROGRAM_UMBRELLA[program.slug];
+  const umbrella = key ? UMBRELLAS[key] : undefined;
+  return umbrella ? { name: umbrella.name, href: `/programs/${umbrella.slug}` } : null;
+}
 
 interface ProgramPageClientProps {
   program: ProgramDetail;
 }
 
-/* ----------------------------------------------------------------------------
- * Shared bits
- * ------------------------------------------------------------------------- */
-
-function Eyebrow({
-  children,
-  light = false,
-}: {
-  children: React.ReactNode;
-  light?: boolean;
-}) {
+/** Small gold chevron used on bullet lists. */
+function Chevron({ className }: { className?: string }) {
   return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
-      )}
-    >
-      <span className="inline-block h-px w-8 bg-current opacity-60" />
-      {children}
-    </div>
+    <svg width="12" height="12" viewBox="0 0 14 14" className={className} aria-hidden>
+      <path d="M2 1l6 6-6 6M7 1l6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" />
+    </svg>
   );
 }
 
 /* ----------------------------------------------------------------------------
- * 1. Hero — the program, seen from orbit
+ * 1. Hero — image with a dark scrim (accent)
  * ------------------------------------------------------------------------- */
 
 function ProgramHero({ program }: { program: ProgramDetail }) {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "35%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const parent = getParent(program);
+  const pillar = parent?.name ?? PILLAR_LABELS[program.audience];
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-[88svh] bg-[#141413] overflow-hidden flex items-end"
-    >
-      {/* Hero image, full-bleed with cinematic scrims */}
-      <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
-        <Image
-          src={program.heroImage}
-          alt={program.name}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-      </motion.div>
+    <section className="relative overflow-hidden bg-[#141413]">
+      <Image
+        src={program.heroImage}
+        alt={`${program.name}: ${program.tagline}`}
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/70 to-[#141413]/25"
+        className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/80 to-[#141413]/30"
         aria-hidden
       />
       <div
-        className="absolute inset-0 bg-gradient-to-t from-[#141413] via-transparent to-[#141413]/50"
+        className="absolute inset-0 bg-gradient-to-t from-[#141413]/90 via-transparent to-[#141413]/50"
         aria-hidden
       />
-      <div className="grain-overlay absolute inset-0" aria-hidden />
-      <div className="absolute inset-0 bg-starfield bg-starfield-twinkle opacity-60" aria-hidden />
 
-      {/* Orbit accent */}
-      <div className="absolute top-24 right-8 w-40 h-40 hidden lg:block" aria-hidden>
-        <div className="absolute inset-0 orbit-ring opacity-60" />
-        <div className="absolute inset-0 orbit-carrier-slow">
-          <span className="orbit-satellite absolute -top-1 left-1/2 w-2 h-2" />
-        </div>
-      </div>
+      <div className="relative mx-auto max-w-7xl px-5 pb-32 pt-32 sm:px-6 sm:pb-36 sm:pt-36 lg:px-8">
+        <motion.nav
+          aria-label="Breadcrumb"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, ease: EASE }}
+        >
+          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
+            <li>
+              <Link href="/programs" className="transition-colors hover:text-[#E8D48B]">
+                Programs
+              </Link>
+            </li>
+            {parent && (
+              <>
+                <li aria-hidden>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </li>
+                <li>
+                  <Link href={parent.href} className="transition-colors hover:text-[#E8D48B]">
+                    {parent.name}
+                  </Link>
+                </li>
+              </>
+            )}
+            <li aria-hidden>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </li>
+            <li aria-current="page" className="text-white/90">
+              {program.name}
+            </li>
+          </ol>
+        </motion.nav>
 
-      <motion.div
-        style={{ y: textY, opacity: fade }}
-        className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full pt-36 pb-16 sm:pb-20"
-      >
         <motion.div
+          className="mt-8"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
         >
           <Eyebrow light>
-            {PILLAR_LABELS[program.audience]} · {AUDIENCE_LABELS[program.audience]} ·{" "}
-            {program.duration}
+            {pillar} · {AUDIENCE_LABELS[program.audience]} · {program.duration}
           </Eyebrow>
         </motion.div>
 
-        <h1 className="mt-5 font-bold leading-[0.95] tracking-tight max-w-4xl">
-          <span className="block overflow-hidden pb-1">
-            <motion.span
-              className="block text-white text-[13vw] sm:text-7xl lg:text-[5.8rem]"
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
-            >
-              {program.name}
-            </motion.span>
+        <motion.h1
+          className="mt-5 max-w-4xl font-bold leading-[0.98] tracking-tight"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.18, ease: EASE }}
+        >
+          <span className="block text-5xl text-white sm:text-7xl lg:text-[5.5rem]">
+            {program.name}
           </span>
-          <span className="block overflow-hidden pb-2">
-            <motion.span
-              className="block text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] animate-gradient text-[6.5vw] sm:text-3xl lg:text-[2.6rem] font-semibold"
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
-            >
-              {program.tagline}
-            </motion.span>
+          <span className="mt-3 block text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] sm:text-3xl lg:text-[2.5rem]">
+            {program.tagline}
           </span>
-        </h1>
+        </motion.h1>
 
         <motion.p
-          className="mt-5 max-w-2xl text-base sm:text-lg text-white/75 leading-relaxed"
+          className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
+          transition={{ duration: 0.8, delay: 0.32, ease: EASE }}
         >
           {program.heroDescription}
         </motion.p>
 
         <motion.div
-          className="mt-8 flex flex-col sm:flex-row gap-4"
+          className="mt-8 flex flex-col gap-3 sm:flex-row"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
+          transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
         >
-          <Link
-            href="/get-involved/enroll"
-            className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_0_40px_rgba(201,168,76,0.25)] hover:shadow-[0_0_60px_rgba(201,168,76,0.45)] transition-shadow"
-          >
-            Apply Now
-            <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/20 text-white font-semibold hover:border-[#C9A84C]/60 hover:bg-white/5 transition-colors"
-          >
-            Ask a Question
-          </Link>
+          <PrimaryButton href="/get-involved/enroll">Apply now</PrimaryButton>
+          <SecondaryButton href="/contact" light>
+            Ask a question
+          </SecondaryButton>
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }
 
 /* ----------------------------------------------------------------------------
- * 2. At a glance — mission telemetry
+ * 2. At a glance — lifted over the hero edge
  * ------------------------------------------------------------------------- */
 
 function AtAGlance({ program }: { program: ProgramDetail }) {
@@ -209,37 +212,33 @@ function AtAGlance({ program }: { program: ProgramDetail }) {
     items.push({ icon: Users, label: "Ages", value: program.atAGlance.ageRange });
   }
   if (program.atAGlance.certification) {
-    items.push({
-      icon: BadgeCheck,
-      label: "Credential",
-      value: program.atAGlance.certification,
-    });
+    items.push({ icon: BadgeCheck, label: "Credential", value: program.atAGlance.certification });
   }
   items.push({ icon: Gift, label: "Cost", value: program.atAGlance.cost });
 
   return (
-    <section className="relative bg-[#FBF6E9] border-y border-[#C9A84C]/25 overflow-hidden">
-      <div className="absolute inset-0 bg-blueprint opacity-70" aria-hidden />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-8">
-          {items.map((item, i) => (
-            <motion.div
-              key={item.label}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
-            >
-              <item.icon className="h-5 w-5 text-[#A68A2E]" aria-hidden />
-              <p className="mt-2.5 text-[10px] font-semibold tracking-[0.25em] uppercase text-[#888888]">
-                {item.label}
-              </p>
-              <p className="mt-1 font-semibold text-[#1A1A1A] text-sm leading-snug">
-                {item.value}
-              </p>
-            </motion.div>
-          ))}
-        </div>
+    <section className="relative bg-[#FAFAF8]" aria-label="At a glance">
+      <div className="relative z-10 mx-auto -mt-20 max-w-6xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="rounded-3xl border border-[#E6E1D6] bg-white p-6 shadow-[0_24px_60px_rgba(26,26,26,0.10)] sm:p-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A68A2E]">
+              At a glance
+            </p>
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+              {items.map((item) => (
+                <div key={item.label}>
+                  <dt className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#888888]">
+                    <item.icon className="h-4 w-4 text-[#A68A2E]" aria-hidden />
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1.5 text-sm font-semibold leading-snug text-[#1A1A1A]">
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -252,33 +251,56 @@ function AtAGlance({ program }: { program: ProgramDetail }) {
 function Overview({ program }: { program: ProgramDetail }) {
   const [lead, ...rest] = program.overview;
   return (
-    <section className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-mesh" aria-hidden />
-      <div className="relative max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Eyebrow>The Story</Eyebrow>
-        {lead && (
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-12%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-            className="mt-6 text-[#1A1A1A] font-medium text-xl sm:text-2xl lg:text-[1.7rem] leading-[1.45] tracking-tight"
-          >
-            {lead}
-          </motion.p>
+    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-8">
+        <Reveal>
+          <Eyebrow>The Story</Eyebrow>
+          {lead && (
+            <p className="mt-5 text-xl font-medium leading-[1.45] tracking-tight text-[#1A1A1A] sm:text-2xl lg:text-[1.65rem]">
+              {lead}
+            </p>
+          )}
+        </Reveal>
+        {rest.length > 0 && (
+          <div className="space-y-5 lg:pt-10">
+            {rest.map((paragraph, index) => (
+              <Reveal key={index} delay={index * 0.08}>
+                <p className="text-base leading-relaxed text-[#555555] sm:text-lg">{paragraph}</p>
+              </Reveal>
+            ))}
+          </div>
         )}
-        <div className="mt-8 space-y-6 border-l-2 border-[#C9A84C]/40 pl-6 sm:pl-8">
-          {rest.map((paragraph, index) => (
-            <motion.p
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{ duration: 0.7, delay: index * 0.1, ease: EASE }}
-              className="text-[#555555] leading-relaxed text-base sm:text-lg"
-            >
-              {paragraph}
-            </motion.p>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. Who it's for — help a reader see themselves in it
+ * ------------------------------------------------------------------------- */
+
+function WhoItsFor({ program }: { program: ProgramDetail }) {
+  const items = program.forYou;
+  if (!items || items.length === 0) return null;
+  return (
+    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+      <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="Who It's For"
+          title="This is for you if"
+          highlight="any of this sounds like you."
+        />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          {items.map((item, i) => (
+            <Reveal key={i} delay={(i % 2) * 0.06}>
+              <div className="flex h-full items-start gap-3.5 rounded-3xl border border-[#E6E1D6] bg-white p-5 sm:p-6">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C9A84C] text-[#1A1A1A]">
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                </span>
+                <p className="text-base leading-relaxed text-[#1A1A1A]">{item}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -287,7 +309,7 @@ function Overview({ program }: { program: ProgramDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
- * 3.5 The events — a program is a slate of events, not one class
+ * 5. The events — a program is a slate of experiences, not one class
  * ------------------------------------------------------------------------- */
 
 function ProgramEvents({ program }: { program: ProgramDetail }) {
@@ -299,310 +321,134 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
   const plain = events.filter((e) => !e.flagship && !e.image);
 
   return (
-    <section className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-blueprint opacity-50" aria-hidden />
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <Eyebrow>{program.eventsEyebrow ?? "The Events"}</Eyebrow>
-          <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
-            {program.eventsTitle ?? "One program. Many ways forward."}
-          </h2>
-          {program.eventsIntro && (
-            <p className="mt-5 text-[#555555] text-base sm:text-lg leading-relaxed">
-              {program.eventsIntro}
-            </p>
-          )}
-        </div>
+    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow={program.eventsEyebrow ?? "The Experiences"}
+          title={program.eventsTitle ?? "One program. Many ways forward."}
+          intro={program.eventsIntro}
+        />
 
         {/* Flagship event — featured with imagery */}
         {flagship && (
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-            className="mt-12 group relative rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-[#141413] grid lg:grid-cols-2"
-          >
-            <div className="grain-overlay relative aspect-[16/10] lg:aspect-auto lg:min-h-[22rem] overflow-hidden">
-              {flagship.image && (
-                <Image
-                  src={flagship.image}
-                  alt={flagship.imageAlt ?? flagship.name}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 600px"
-                  className="object-cover"
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-[#141413]/20 to-transparent lg:bg-gradient-to-r" />
-            </div>
-            <div className="relative p-7 sm:p-10 flex flex-col justify-center">
-              <div className="absolute inset-0 bg-starfield opacity-30" aria-hidden />
-              <div className="relative">
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-[11px] font-bold tracking-[0.16em] uppercase">
+          <Reveal className="mt-12">
+            <div className="grid overflow-hidden rounded-3xl border border-[#C9A84C]/40 bg-white lg:grid-cols-2">
+              <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[22rem]">
+                {flagship.image && (
+                  <Image
+                    src={flagship.image}
+                    alt={flagship.imageAlt ?? flagship.name}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 600px"
+                    className="object-cover"
+                  />
+                )}
+              </div>
+              <div className="flex flex-col justify-center bg-[#FBF6E9] p-7 sm:p-10">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#C9A84C] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
                   <FFIcon
                     name={isFFIconName(flagship.icon) ? flagship.icon : "spark"}
                     className="h-3.5 w-3.5"
                   />
                   {flagship.kind}
                 </span>
-                <h3 className="mt-5 font-semibold text-white text-2xl sm:text-3xl leading-tight">
+                <h3 className="mt-5 text-2xl font-semibold leading-tight text-[#1A1A1A] sm:text-3xl">
                   {flagship.name}
                 </h3>
-                <p className="mt-4 text-white/70 text-base leading-relaxed max-w-md">
+                <p className="mt-4 max-w-md text-base leading-relaxed text-[#555555]">
                   {flagship.description}
                 </p>
+                {flagship.highlights && flagship.highlights.length > 0 && (
+                  <ul className="mt-4 space-y-2">
+                    {flagship.highlights.map((h, hi) => (
+                      <li key={hi} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#1A1A1A]">
+                        <Chevron className="mt-1 shrink-0 text-[#A68A2E]" />
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
-          </motion.div>
+          </Reveal>
         )}
 
         {/* Featured events — imagery + highlights */}
         {featured.length > 0 && (
-          <div className="mt-6 grid md:grid-cols-2 gap-6">
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
             {featured.map((event, index) => (
-              <motion.div
-                key={event.name}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-8%" }}
-                transition={{ duration: 0.7, delay: (index % 2) * 0.1, ease: EASE }}
-                className="group flex flex-col rounded-3xl overflow-hidden border border-[#DDDDDD] bg-white hover:border-[#C9A84C]/60 hover:shadow-[0_14px_44px_rgba(201,168,76,0.16)] transition-all duration-300"
-              >
-                <div className="grain-overlay relative aspect-[16/9] overflow-hidden">
-                  {event.image && (
-                    <Image
-                      src={event.image}
-                      alt={event.imageAlt ?? event.name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 560px"
-                      className="object-cover"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/85 via-[#141413]/10 to-transparent" />
-                  <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-[10px] font-bold tracking-[0.16em] uppercase">
-                    <FFIcon
-                      name={isFFIconName(event.icon) ? event.icon : "spark"}
-                      className="h-3.5 w-3.5"
-                    />
-                    {event.kind}
-                  </span>
-                  <h3 className="absolute bottom-4 left-5 right-5 text-white font-semibold text-xl sm:text-2xl leading-tight">
-                    {event.name}
-                  </h3>
+              <Reveal key={event.name} delay={(index % 2) * 0.08}>
+                <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)]">
+                  <div className="relative aspect-[16/9] overflow-hidden">
+                    {event.image && (
+                      <Image
+                        src={event.image}
+                        alt={event.imageAlt ?? event.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 560px"
+                        className="object-cover"
+                      />
+                    )}
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                      <FFIcon
+                        name={isFFIconName(event.icon) ? event.icon : "spark"}
+                        className="h-3.5 w-3.5 text-[#A68A2E]"
+                      />
+                      {event.kind}
+                    </span>
+                  </div>
+                  <div className="flex-1 p-6 sm:p-7">
+                    <h3 className="text-xl font-semibold leading-tight text-[#1A1A1A] sm:text-2xl">
+                      {event.name}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-[#555555] sm:text-base">
+                      {event.description}
+                    </p>
+                    {event.highlights && event.highlights.length > 0 && (
+                      <ul className="mt-4 space-y-2">
+                        {event.highlights.map((h, hi) => (
+                          <li key={hi} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#1A1A1A]">
+                            <Chevron className="mt-1 shrink-0 text-[#A68A2E]" />
+                            {h}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </div>
-                <div className="flex-1 p-6 sm:p-7">
-                  <p className="text-[#555555] text-sm sm:text-base leading-relaxed">
-                    {event.description}
-                  </p>
-                  {event.highlights && event.highlights.length > 0 && (
-                    <ul className="mt-4 space-y-2">
-                      {event.highlights.map((h, hi) => (
-                        <li
-                          key={hi}
-                          className="flex items-start gap-2.5 text-[#1A1A1A] text-sm leading-relaxed"
-                        >
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 14 14"
-                            className="text-[#A68A2E] shrink-0 mt-1"
-                            aria-hidden
-                          >
-                            <path
-                              d="M2 1l6 6-6 6M7 1l6 6-6 6"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              fill="none"
-                            />
-                          </svg>
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </motion.div>
+              </Reveal>
             ))}
           </div>
         )}
 
         {/* Remaining events — icon cards */}
         {plain.length > 0 && (
-          <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {plain.map((event, index) => (
-              <motion.div
-                key={event.name}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-8%" }}
-                transition={{ duration: 0.6, delay: (index % 3) * 0.08, ease: EASE }}
-                className="group relative rounded-3xl bg-white border border-[#DDDDDD] p-6 sm:p-7 overflow-hidden hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(201,168,76,0.15)] transition-all duration-300"
-              >
-                <div
-                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] opacity-0 group-hover:opacity-100 transition-opacity"
-                  aria-hidden
-                />
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E]">
-                    <FFIcon
-                      name={isFFIconName(event.icon) ? event.icon : "spark"}
-                      className="h-6 w-6"
-                    />
-                  </span>
-                  <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#888888] text-right">
-                    {event.kind}
-                  </span>
+              <Reveal key={event.name} delay={(index % 3) * 0.06}>
+                <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] sm:p-7">
+                  <div className="flex items-center justify-between gap-3">
+                    <IconChip icon={event.icon} />
+                    <span className="text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[#888888]">
+                      {event.kind}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-lg font-semibold leading-snug text-[#1A1A1A]">
+                    {event.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">{event.description}</p>
                 </div>
-                <h3 className="mt-4 font-semibold text-[#1A1A1A] text-base sm:text-lg leading-snug">
-                  {event.name}
-                </h3>
-                <p className="mt-2 text-[#555555] text-sm leading-relaxed">
-                  {event.description}
-                </p>
-              </motion.div>
+              </Reveal>
             ))}
           </div>
         )}
-
       </div>
     </section>
   );
 }
 
 /* ----------------------------------------------------------------------------
- * 3.55 Who it's for — help a reader see themselves in it
- * ------------------------------------------------------------------------- */
-
-function WhoItsFor({ program }: { program: ProgramDetail }) {
-  const items = program.forYou;
-  if (!items || items.length === 0) return null;
-  return (
-    <section className="relative bg-[#FBF6E9] py-20 sm:py-28 overflow-hidden border-y border-[#C9A84C]/20">
-      <div className="absolute inset-0 bg-blueprint opacity-60" aria-hidden />
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Eyebrow>Who It&rsquo;s For</Eyebrow>
-        <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight max-w-2xl">
-          This is for you if{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-            any of this sounds like you.
-          </span>
-        </h2>
-        <div className="mt-10 grid sm:grid-cols-2 gap-x-8 gap-y-5">
-          {items.map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-8%" }}
-              transition={{ duration: 0.5, delay: (i % 2) * 0.08, ease: EASE }}
-              className="flex items-start gap-3.5"
-            >
-              <span className="mt-0.5 shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-[#C9A84C] text-[#1A1A1A]">
-                <Check className="h-3.5 w-3.5" strokeWidth={3} />
-              </span>
-              <p className="text-[#1A1A1A] text-base sm:text-lg leading-relaxed">
-                {item}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 3.58 Real talk — honest answers to the worries that hold people back
- * ------------------------------------------------------------------------- */
-
-function ProgramFaq({ program }: { program: ProgramDetail }) {
-  const faqs = program.faqs;
-  if (!faqs || faqs.length === 0) return null;
-  return (
-    <section className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-mesh" aria-hidden />
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <Eyebrow>Real Talk</Eyebrow>
-          <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
-            The stuff you&rsquo;re{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-              actually wondering.
-            </span>
-          </h2>
-        </div>
-        <div className="mt-12 grid md:grid-cols-2 gap-5">
-          {faqs.map((faq, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-8%" }}
-              transition={{ duration: 0.6, delay: (i % 2) * 0.08, ease: EASE }}
-              className="group rounded-3xl bg-white border border-[#DDDDDD] p-6 sm:p-7 hover:border-[#C9A84C]/50 hover:shadow-[0_12px_40px_rgba(201,168,76,0.12)] transition-all duration-300"
-            >
-              <div className="flex items-start gap-3">
-                <span
-                  className="shrink-0 text-outline-gold font-bold text-2xl leading-none select-none"
-                  aria-hidden
-                >
-                  Q
-                </span>
-                <h3 className="font-semibold text-[#1A1A1A] text-base sm:text-lg leading-snug pt-0.5">
-                  {faq.q}
-                </h3>
-              </div>
-              <p className="mt-3 pl-9 text-[#555555] text-sm sm:text-base leading-relaxed">
-                {faq.a}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 3.6 Sponsor CTA — put a company in the room (career + youth programs)
- * ------------------------------------------------------------------------- */
-
-function SponsorCta() {
-  return (
-    <section className="relative bg-[#FBF6E9] py-16 sm:py-20 overflow-hidden">
-      <div className="absolute inset-0 bg-blueprint opacity-60" aria-hidden />
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-10%" }}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="rounded-3xl border border-[#C9A84C]/40 bg-white p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center gap-5 justify-between"
-        >
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-[#A68A2E]">
-              For Partners &amp; Sponsors
-            </p>
-            <p className="mt-2 text-[#1A1A1A] font-semibold text-lg sm:text-xl leading-snug max-w-xl">
-              Put your company in the room. Sponsor this program, send a speaker,
-              or host the visit.
-            </p>
-          </div>
-          <Link
-            href="/get-involved/partner"
-            className="group shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1A1A1A] text-[#E8D48B] font-semibold hover:bg-[#2D2D2D] transition-colors"
-          >
-            Sponsor this program
-            <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 4. The track — IT Foundations only (IT now, trades next)
+ * 6. The track — IT Foundations only (IT now, trades next)
  * ------------------------------------------------------------------------- */
 
 function CareerPathways() {
@@ -610,89 +456,73 @@ function CareerPathways() {
   const comingTracks = CAREER_PATHWAYS.filter((p) => p.status === "coming");
 
   return (
-    <section className="relative bg-[#F5F3EF] py-20 sm:py-28 overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-20 bg-chevron-band opacity-60" aria-hidden />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Eyebrow>The Track</Eyebrow>
-        <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight max-w-2xl">
-          Right now, this one&rsquo;s about{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-            IT.
-          </span>{" "}
-          The trades are next.
-        </h2>
+    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+      <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="The Track"
+          title="Right now, this one's about IT."
+          highlight="The trades are next."
+        />
 
-        <div className="mt-12 grid lg:grid-cols-2 gap-6 items-start">
-          {/* Live IT track */}
+        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
           {openTrack && (
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{ duration: 0.7, ease: EASE }}
-              className="relative rounded-3xl bg-[#141413] border border-[#C9A84C]/40 p-7 sm:p-9 overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-starfield opacity-40" aria-hidden />
-              <div className="relative">
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-[11px] font-bold tracking-[0.18em] uppercase">
+            <Reveal className="h-full">
+              <div className="flex h-full flex-col rounded-3xl border border-[#C9A84C]/40 bg-[#FBF6E9] p-7 sm:p-9">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#C9A84C] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   Enrolling Now
                 </span>
-                <h3 className="mt-5 font-semibold text-white text-2xl sm:text-3xl">
+                <h3 className="mt-5 text-2xl font-semibold text-[#1A1A1A] sm:text-3xl">
                   {openTrack.name}
                 </h3>
-                <p className="mt-3 text-white/65 text-base leading-relaxed max-w-md">
+                <p className="mt-3 max-w-md text-base leading-relaxed text-[#555555]">
                   {openTrack.detail}
                 </p>
-                <p className="mt-5 inline-flex items-center gap-2 text-[#E8D48B] text-sm font-semibold">
+                <p className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#5A7247]">
                   <BadgeCheck className="h-4 w-4" />
-                  You walk out CompTIA Tech+ certified and job-ready.
+                  You walk out with CompTIA Tech+ prep and a job-ready portfolio.
                 </p>
               </div>
-            </motion.div>
+            </Reveal>
           )}
 
-          {/* Coming tracks + tradesman CTA */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.7, delay: 0.12, ease: EASE }}
-            className="rounded-3xl bg-white border border-[#DDDDDD] p-7 sm:p-9"
-          >
-            <p className="text-xs font-semibold tracking-[0.25em] uppercase text-[#888888]">
-              Expanding Soon
-            </p>
-            <ul className="mt-4 space-y-3">
-              {comingTracks.map((track) => (
-                <li key={track.id} className="flex items-center justify-between gap-3">
-                  <span className="font-semibold text-[#1A1A1A] text-sm sm:text-base">
-                    {track.name}
-                  </span>
-                  <span className="shrink-0 rounded-full border border-[#DDDDDD] bg-[#F5F3EF] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#888888]">
-                    Coming Soon
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-6 pt-6 border-t border-[#DDDDDD]">
-              <h3 className="font-semibold text-[#1A1A1A] text-lg">
-                Know a trade? Help us build it.
-              </h3>
-              <p className="mt-2 text-[#555555] text-sm leading-relaxed">
-                If you&rsquo;re a father who&rsquo;s mastered HVAC, auto, plumbing, or another
-                trade and you want to teach the next man up, we want to hear from you.
+          <Reveal delay={0.1} className="h-full">
+            <div className="flex h-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-7 sm:p-9">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#888888]">
+                Expanding Soon
               </p>
-              <Link
-                href="/contact"
-                className="mt-4 group inline-flex items-center gap-2 font-semibold text-[#5A7247] hover:text-[#3D5030] transition-colors"
-              >
-                Reach out to us
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              <ul className="mt-4 space-y-3">
+                {comingTracks.map((track) => (
+                  <li key={track.id} className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-[#1A1A1A] sm:text-base">
+                      {track.name}
+                    </span>
+                    <span className="shrink-0 rounded-full border border-[#E6E1D6] bg-[#F5F3EF] px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#888888]">
+                      Coming Soon
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-6">
+                <div className="border-t border-[#E6E1D6] pt-6">
+                  <h3 className="text-lg font-semibold text-[#1A1A1A]">Know a trade? Help us build it.</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">
+                    If you&rsquo;ve mastered HVAC, auto, plumbing, or another trade and want to
+                    teach the next generation, we want to hear from you.
+                  </p>
+                  <Link
+                    href="/contact"
+                    className="group mt-4 inline-flex items-center gap-2 font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+                  >
+                    Reach out to us
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </div>
             </div>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -700,47 +530,39 @@ function CareerPathways() {
 }
 
 /* ----------------------------------------------------------------------------
- * 5. Curriculum — the journey, plotted
+ * 7. Curriculum — the journey, plotted (the dark accent)
  * ------------------------------------------------------------------------- */
 
 function Curriculum({ program }: { program: ProgramDetail }) {
   const isWeekBased = program.curriculum.some((item) => item.week !== undefined);
   return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield opacity-70" aria-hidden />
+    <section className="relative overflow-hidden bg-[#141413] py-24 sm:py-32">
+      <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
       <div
-        className="aurora-blob absolute top-1/4 -right-48 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/10"
-        aria-hidden
-      />
-      <div
-        className="aurora-blob absolute -bottom-40 -left-32 w-[26rem] h-[26rem] rounded-full bg-[#5A7247]/15"
-        style={{ animationDelay: "-10s" }}
+        className="aurora-blob absolute -right-48 top-1/4 h-[32rem] w-[32rem] rounded-full bg-[#C9A84C]/10"
         aria-hidden
       />
 
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Eyebrow light>{program.curriculumEyebrow ?? "The Journey"}</Eyebrow>
-        <h2 className="mt-6 font-semibold text-white text-3xl sm:text-5xl tracking-tight leading-[1.08]">
-          {program.curriculumTitle ??
-            (isWeekBased ? "Plotted week by week," : "One step at a time,")}{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-            built to finish.
-          </span>
-        </h2>
-        {program.curriculumSubtitle && (
-          <p className="mt-5 max-w-2xl text-white/60 text-base sm:text-lg leading-relaxed">
-            {program.curriculumSubtitle}
-          </p>
-        )}
+      <div className="relative mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
+        <SectionHeading
+          light
+          eyebrow={program.curriculumEyebrow ?? "The Journey"}
+          title={
+            program.curriculumTitle ??
+            (isWeekBased ? "Plotted week by week," : "One step at a time,")
+          }
+          highlight="built to finish."
+          intro={program.curriculumSubtitle}
+        />
 
-        <div className="mt-14 relative">
+        <div className="relative mt-14">
           {/* Timeline spine */}
           <div
-            className="absolute left-[19px] sm:left-6 top-2 bottom-2 w-px bg-gradient-to-b from-[#C9A84C] via-[#C9A84C]/40 to-transparent"
+            className="absolute bottom-2 left-[19px] top-2 w-px bg-gradient-to-b from-[#C9A84C] via-[#C9A84C]/40 to-transparent sm:left-6"
             aria-hidden
           />
 
-          <div className="space-y-6 sm:space-y-8">
+          <ol className="space-y-6 sm:space-y-8">
             {program.curriculum.map((item, index) => {
               const label = item.week !== undefined ? `Week ${item.week}` : item.phase;
               const number =
@@ -748,23 +570,50 @@ function Curriculum({ program }: { program: ProgramDetail }) {
                   ? String(item.week).padStart(2, "0")
                   : String(index + 1).padStart(2, "0");
 
-              if (item.image) {
-                return (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 28 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-8%" }}
-                    transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: EASE }}
-                    className="relative pl-12 sm:pl-16"
-                  >
-                    <span
-                      className="absolute left-3 sm:left-[17px] top-7 h-3.5 w-3.5 rounded-full bg-[#C9A84C] shadow-[0_0_14px_3px_rgba(201,168,76,0.55)] ring-4 ring-[#141413]"
-                      aria-hidden
-                    />
+              const header = (
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <span className="text-outline-gold select-none text-3xl font-bold leading-none sm:text-4xl">
+                    {number}
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#E8D48B]">
+                      {label}
+                    </p>
+                    <h3 className="text-lg font-semibold text-white sm:text-xl">{item.title}</h3>
+                  </div>
+                </div>
+              );
 
-                    <div className="group rounded-3xl border border-[#C9A84C]/40 bg-white/[0.04] backdrop-blur overflow-hidden hover:border-[#C9A84C]/70 transition-colors relative">
-                      <div className="grain-overlay relative aspect-[16/9] sm:aspect-[21/9] overflow-hidden">
+              const topics = (
+                <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                  {item.topics.map((topic, topicIndex) => (
+                    <li
+                      key={topicIndex}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-white/65"
+                    >
+                      <Chevron className="mt-1 shrink-0 text-[#C9A84C]" />
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
+              );
+
+              return (
+                <motion.li
+                  key={index}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-8%" }}
+                  transition={{ duration: 0.65, delay: (index % 4) * 0.06, ease: EASE }}
+                  className="relative pl-12 sm:pl-16"
+                >
+                  <span
+                    className="absolute left-3 top-7 h-3.5 w-3.5 rounded-full bg-[#C9A84C] shadow-[0_0_14px_3px_rgba(201,168,76,0.55)] ring-4 ring-[#141413] sm:left-[17px]"
+                    aria-hidden
+                  />
+                  {item.image ? (
+                    <div className="overflow-hidden rounded-3xl border border-[#C9A84C]/40 bg-white/[0.04] transition-colors hover:border-[#C9A84C]/70">
+                      <div className="relative aspect-[16/9] overflow-hidden sm:aspect-[21/9]">
                         <Image
                           src={item.image}
                           alt={item.imageAlt ?? item.title}
@@ -773,116 +622,25 @@ function Curriculum({ program }: { program: ProgramDetail }) {
                           className="object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-[#141413]/20 to-transparent" />
-                        <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-[10px] font-bold tracking-[0.2em] uppercase">
+                        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1A1A1A]">
                           Milestone
                         </span>
                       </div>
                       <div className="p-6 sm:p-8">
-                        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                          <span className="text-outline-gold font-bold text-3xl sm:text-4xl leading-none select-none">
-                            {number}
-                          </span>
-                          <div>
-                            <p className="text-[#E8D48B] text-[10px] font-semibold tracking-[0.25em] uppercase">
-                              {label}
-                            </p>
-                            <h3 className="text-white font-semibold text-xl sm:text-2xl">
-                              {item.title}
-                            </h3>
-                          </div>
-                        </div>
-                        <ul className="mt-4 grid sm:grid-cols-2 gap-x-6 gap-y-2">
-                          {item.topics.map((topic, topicIndex) => (
-                            <li
-                              key={topicIndex}
-                              className="flex items-start gap-2.5 text-white/60 text-sm leading-relaxed"
-                            >
-                              <svg
-                                width="12"
-                                height="12"
-                                viewBox="0 0 14 14"
-                                className="text-[#C9A84C] shrink-0 mt-1"
-                                aria-hidden
-                              >
-                                <path
-                                  d="M2 1l6 6-6 6M7 1l6 6-6 6"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  fill="none"
-                                />
-                              </svg>
-                              {topic}
-                            </li>
-                          ))}
-                        </ul>
+                        {header}
+                        {topics}
                       </div>
                     </div>
-                  </motion.div>
-                );
-              }
-
-              return (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-8%" }}
-                  transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: EASE }}
-                  className="relative pl-12 sm:pl-16"
-                >
-                  {/* Timeline node */}
-                  <span
-                    className="absolute left-3 sm:left-[17px] top-7 h-3.5 w-3.5 rounded-full bg-[#C9A84C] shadow-[0_0_14px_3px_rgba(201,168,76,0.55)] ring-4 ring-[#141413]"
-                    aria-hidden
-                  />
-
-                  <div className="group rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur p-6 sm:p-7 hover:border-[#C9A84C]/40 transition-colors overflow-hidden relative">
-                    <div
-                      className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
-                      aria-hidden
-                    />
-                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <span className="text-outline-gold font-bold text-3xl sm:text-4xl leading-none select-none">
-                        {number}
-                      </span>
-                      <div>
-                        <p className="text-[#E8D48B] text-[10px] font-semibold tracking-[0.25em] uppercase">
-                          {label}
-                        </p>
-                        <h3 className="text-white font-semibold text-lg sm:text-xl">
-                          {item.title}
-                        </h3>
-                      </div>
+                  ) : (
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition-colors hover:border-[#C9A84C]/40 sm:p-7">
+                      {header}
+                      {topics}
                     </div>
-                    <ul className="mt-4 grid sm:grid-cols-2 gap-x-6 gap-y-2">
-                      {item.topics.map((topic, topicIndex) => (
-                        <li
-                          key={topicIndex}
-                          className="flex items-start gap-2.5 text-white/60 text-sm leading-relaxed"
-                        >
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 14 14"
-                            className="text-[#C9A84C] shrink-0 mt-1"
-                            aria-hidden
-                          >
-                            <path
-                              d="M2 1l6 6-6 6M7 1l6 6-6 6"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              fill="none"
-                            />
-                          </svg>
-                          {topic}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </motion.div>
+                  )}
+                </motion.li>
               );
             })}
-          </div>
+          </ol>
         </div>
       </div>
     </section>
@@ -890,52 +648,23 @@ function Curriculum({ program }: { program: ProgramDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
- * 6. Deliverables — what you walk away with
+ * 8. Deliverables — what you walk away with
  * ------------------------------------------------------------------------- */
 
 function Deliverables({ program }: { program: ProgramDetail }) {
   return (
-    <section className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-blueprint opacity-50" aria-hidden />
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <Eyebrow>What You Walk Away With</Eyebrow>
-          <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
-            Not promises.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-              Proof.
-            </span>
-          </h2>
-        </div>
-
-        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <section className="relative bg-white py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <SectionHeading eyebrow="What You Walk Away With" title="Not promises." highlight="Proof." />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {program.deliverables.map((item, index) => (
-            <motion.div
-              key={item.title}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{ duration: 0.7, delay: index * 0.1, ease: EASE }}
-              className="group relative rounded-3xl bg-white border border-[#DDDDDD] p-6 sm:p-7 overflow-hidden hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(201,168,76,0.15)] transition-all duration-300"
-            >
-              <div
-                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] opacity-0 group-hover:opacity-100 transition-opacity"
-                aria-hidden
-              />
-              <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E]">
-                {isFFIconName(item.icon) ? (
-                  <FFIcon name={item.icon} className="h-6 w-6" />
-                ) : (
-                  <FFIcon name="spark" className="h-6 w-6" />
-                )}
-              </span>
-              <h3 className="mt-4 font-semibold text-[#1A1A1A] text-base sm:text-lg leading-snug">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-[#555555] text-sm leading-relaxed">
-                {item.description}
-              </p>
-            </motion.div>
+            <Reveal key={item.title} delay={index * 0.06}>
+              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] sm:p-7">
+                <IconChip icon={item.icon} />
+                <h3 className="mt-4 text-lg font-semibold leading-snug text-[#1A1A1A]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#555555]">{item.description}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -944,7 +673,7 @@ function Deliverables({ program }: { program: ProgramDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
- * 7. Testimonial — one voice, out loud
+ * 9. Testimonial — one voice, out loud
  * ------------------------------------------------------------------------- */
 
 function Testimonial({
@@ -953,109 +682,133 @@ function Testimonial({
   testimonial: NonNullable<ProgramDetail["testimonial"]>;
 }) {
   return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield" aria-hidden />
-      <div
-        className="aurora-blob absolute -top-24 right-1/4 w-[30rem] h-[30rem] rounded-full bg-[#C9A84C]/12"
-        aria-hidden
-      />
-      <div className="relative max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-12%" }}
-          transition={{ duration: 0.9, ease: EASE }}
-        >
-          <span
-            className="block text-outline-gold font-bold text-7xl sm:text-8xl leading-none select-none mx-auto"
-            aria-hidden
-          >
-            &ldquo;
-          </span>
-          <blockquote className="mt-2 font-semibold text-white text-2xl sm:text-3xl lg:text-4xl leading-[1.3] tracking-tight">
-            {testimonial.quote}
-          </blockquote>
-          <div className="mt-8 inline-flex flex-col items-center">
-            <span className="h-px w-10 bg-[#C9A84C]/60" aria-hidden />
-            <p className="mt-4 text-[#E8D48B] font-semibold">{testimonial.name}</p>
-            <p className="mt-1 text-white/50 text-sm">{testimonial.role}</p>
-          </div>
-        </motion.div>
+    <section className="relative overflow-hidden bg-warm-glow py-20 sm:py-28">
+      <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-6 lg:px-8">
+        <Reveal>
+          <figure>
+            <span
+              className="text-outline-gold mx-auto block select-none text-7xl font-bold leading-none sm:text-8xl"
+              aria-hidden
+            >
+              &ldquo;
+            </span>
+            <blockquote className="mt-2 text-2xl font-semibold leading-[1.3] tracking-tight text-[#1A1A1A] sm:text-3xl lg:text-4xl">
+              {testimonial.quote}
+            </blockquote>
+            <figcaption className="mt-8 inline-flex flex-col items-center">
+              <span className="h-px w-10 bg-[#C9A84C]" aria-hidden />
+              <span className="mt-4 font-semibold text-[#A68A2E]">{testimonial.name}</span>
+              <span className="mt-1 text-sm text-[#888888]">{testimonial.role}</span>
+            </figcaption>
+          </figure>
+        </Reveal>
       </div>
     </section>
   );
 }
 
 /* ----------------------------------------------------------------------------
- * 8. CTA — step through
+ * 10. Real talk — honest answers to the worries that hold people back
+ * ------------------------------------------------------------------------- */
+
+function ProgramFaq({ program }: { program: ProgramDetail }) {
+  const faqs = program.faqs;
+  if (!faqs || faqs.length === 0) return null;
+  return (
+    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <SectionHeading eyebrow="Real Talk" title="The stuff you're" highlight="actually wondering." />
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {faqs.map((faq, i) => (
+            <Reveal key={i} delay={(i % 2) * 0.06}>
+              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 sm:p-7">
+                <div className="flex items-start gap-3">
+                  <span
+                    className="text-outline-gold shrink-0 select-none text-2xl font-bold leading-none"
+                    aria-hidden
+                  >
+                    Q
+                  </span>
+                  <h3 className="pt-0.5 text-base font-semibold leading-snug text-[#1A1A1A] sm:text-lg">
+                    {faq.q}
+                  </h3>
+                </div>
+                <p className="mt-3 pl-9 text-sm leading-relaxed text-[#555555] sm:text-base">{faq.a}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 11. Sponsor CTA — put a company in the room
+ * ------------------------------------------------------------------------- */
+
+function SponsorCta() {
+  return (
+    <section className="relative bg-[#FAFAF8] pb-4">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#C9A84C]/35 bg-[#FBF6E9] p-7 sm:flex-row sm:items-center sm:p-9">
+            <div>
+              <Eyebrow>For Partners &amp; Sponsors</Eyebrow>
+              <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#1A1A1A] sm:text-xl">
+                Put your company in the room. Sponsor this program, send a speaker, or host
+                the visit.
+              </p>
+            </div>
+            <Link
+              href="/get-involved/partner"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1A1A1A] px-6 py-3.5 font-semibold text-[#E8D48B] transition-colors hover:bg-[#2D2D2D]"
+            >
+              Sponsor this program
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 12. Closing CTA
  * ------------------------------------------------------------------------- */
 
 function ProgramCTA({ program }: { program: ProgramDetail }) {
+  const parent = getParent(program);
   return (
-    <section className="relative bg-[#F5F3EF] py-20 sm:py-28 overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-20 bg-chevron-band opacity-60" aria-hidden />
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-10%" }}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] p-8 sm:p-12 lg:p-14"
-        >
-          <div className="absolute inset-0 bg-chevron-band opacity-30" aria-hidden />
-          <div className="relative grid lg:grid-cols-[1fr_auto] gap-8 items-center">
-            <div>
-              <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                {AUDIENCE_LABELS[program.audience]} · {program.atAGlance.cost}
-              </p>
-              <h2 className="mt-3 font-bold text-[#1A1A1A] text-3xl sm:text-4xl leading-tight tracking-tight max-w-xl">
-                Ready for {program.name}? The door is open.
-              </h2>
-              <p className="mt-3 text-[#1A1A1A]/75 max-w-xl">
-                Applications are open now. One step through, and you&rsquo;re not
-                walking alone anymore.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 w-full lg:w-auto">
-              <Link
-                href="/get-involved/enroll"
-                className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-[#1A1A1A] text-[#E8D48B] font-semibold hover:bg-[#2D2D2D] transition-colors"
-              >
-                Apply Now
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link
-                href="/get-involved/assess"
-                className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border-2 border-[#1A1A1A]/25 text-[#1A1A1A] font-semibold hover:border-[#1A1A1A] transition-colors"
-              >
-                <Compass className="h-4 w-4" />
-                Not sure? Take the fit quiz
-              </Link>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
-          className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
-        >
+    <>
+      <CtaBand
+        eyebrow={`${AUDIENCE_LABELS[program.audience]} · ${program.atAGlance.cost}`}
+        title={`Ready for ${program.name}? The door is open.`}
+        body="Applications are open now. Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
+        primary={{ href: "/get-involved/enroll", label: "Apply now" }}
+        secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
+      />
+      <div className="bg-[#FAFAF8] pb-16">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 sm:px-6 lg:px-8">
+          {parent && (
+            <Link
+              href={parent.href}
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+            >
+              <ArrowRight className="h-4 w-4 rotate-180 transition-transform group-hover:-translate-x-1" />
+              Back to {parent.name}
+            </Link>
+          )}
           <Link
             href="/programs"
-            className="group inline-flex items-center gap-2 font-semibold text-[#5A7247] hover:text-[#3D5030] transition-colors"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#888888] transition-colors hover:text-[#1A1A1A]"
           >
-            <ArrowUpRight className="h-4 w-4 rotate-[225deg] group-hover:-translate-x-1 transition-transform" />
-            Back to all programs
+            All programs
           </Link>
-          <p className="text-[#888888] text-sm flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#A68A2E]" />
-            Every program carries the same thread: leadership, family, future tech.
-          </p>
-        </motion.div>
+        </div>
       </div>
-    </section>
+    </>
   );
 }
 

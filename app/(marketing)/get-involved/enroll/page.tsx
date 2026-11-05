@@ -4,19 +4,20 @@ import { EnrollContent } from "./enroll-content";
 export const metadata: Metadata = {
   title: "Enroll | Start Your Path Forward",
   description:
-    "Apply for Forever Forward programs: Father Forward free IT training toward your CompTIA Tech+, Tech-Ready Youth robotics and future tech, and Stories from My Future for kids.",
+    "Apply for free Forever Forward programs: Career Forward IT training toward your CompTIA Tech+ for adults, Future Tech Sessions for everyone, and Tech-Ready Youth and Stories from My Future for kids and teens.",
   keywords: [
-    "enroll Father Forward",
-    "free IT training for fathers",
+    "free IT training Los Angeles",
     "CompTIA Tech+ training Los Angeles",
+    "Career Forward enroll",
+    "adult career training",
+    "Future Tech Sessions",
     "youth robotics program apply",
-    "Los Angeles tech training",
     "STEM program kids",
   ],
   openGraph: {
     title: "Enroll in Forever Forward Programs",
     description:
-      "Career pathways for fathers, future tech for kids and youth. It costs nothing but the decision.",
+      "Career training for adults, future tech for everyone, and programs for kids and teens. It costs nothing but the decision.",
     type: "website",
     url: "/get-involved/enroll",
   },
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Enroll in Forever Forward Programs",
     description:
-      "Apply for career pathways, robotics, filmmaking, and youth programs.",
+      "Apply for free career training, future tech sessions, and youth programs.",
   },
   alternates: {
     canonical: "/get-involved/enroll",

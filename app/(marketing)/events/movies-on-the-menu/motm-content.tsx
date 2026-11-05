@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * Movies on the Menu — the signature Making Moments night.
- * Cinema flavor on the observatory design language: marquee gold, deep dusk,
- * poster rail, and one job for dad: be there.
+ * Movies on the Menu: the signature Making Moments night.
+ * Cinema flavor: dark dusk hero, light-first story sections, one dark poster
+ * showcase, and one job for everybody: be there.
  */
 
 import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   Clapperboard,
@@ -20,22 +20,13 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
-      )}
-    >
-      <span className="inline-block h-px w-8 bg-current opacity-60" />
-      {children}
-    </div>
-  );
-}
+import {
+  EASE,
+  Eyebrow,
+  OutcomeStrip,
+  Reveal,
+  SectionHeading,
+} from "@/components/marketing/blocks";
 
 /* ----------------------------------------------------------------------------
  * 1. Hero — the night, wide open
@@ -56,7 +47,7 @@ function MotmHero() {
       <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
         <Image
           src="/images/motm/motm-hero.jpg"
-          alt="Families at long candlelit dinner tables under string lights, watching a glowing outdoor movie screen at dusk"
+          alt="Families and neighbors at long candlelit dinner tables under string lights, watching a glowing outdoor movie screen at dusk"
           fill
           priority
           sizes="100vw"
@@ -109,8 +100,8 @@ function MotmHero() {
             transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
           >
             Dinner by chefs who love what they do. A movie under the stars. Your
-            family, front and center. Always free. Your only job is to show up
-            and be present.
+            people, front and center. Families, couples, neighbors. Always free.
+            Your only job is to show up and be present.
           </motion.p>
 
           <motion.div
@@ -147,7 +138,7 @@ function MotmHero() {
 const STRIP = [
   "Now Seating",
   "Dinner Included",
-  "Free for Families",
+  "Free, Always",
   "Chef-Made Menu",
   "You're In the Movie",
   "Bring the Whole Crew",
@@ -177,43 +168,41 @@ function MarqueeStrip() {
  * 3. Why it matters
  * ------------------------------------------------------------------------- */
 
-function WhyItMatters() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
+const WHY_POINTS = [
+  "Life piles up on parents, caregivers, and working folks, and presence is the first thing that gets squeezed out. So we clear the runway: dinner's handled, the movie's picked, the seats are saved. All you carry is your people.",
+  "When the answer to \"how much?\" is \"nothing, you're our guest,\" that says you matter. No lecture, no catch. Just a warm night your crew will bring up at breakfast for a month.",
+];
 
+function WhyItMatters() {
   return (
     <section className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-mesh" aria-hidden />
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
-        <Eyebrow>Why This Night Exists</Eyebrow>
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-5xl leading-[1.12] tracking-tight"
-        >
-          Kids don&apos;t remember every dinner. They remember the night dad was{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-            all the way there.
-          </span>
-        </motion.h2>
+      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <Eyebrow>Why This Night Exists</Eyebrow>
+          <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-5xl leading-[1.12] tracking-tight">
+            Nobody remembers every dinner. They remember the night everyone was{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
+              all the way there.
+            </span>
+          </h2>
+        </Reveal>
 
         <div className="mt-10 grid sm:grid-cols-2 gap-x-12 gap-y-6 max-w-4xl">
-          {[
-            "Life piles up on fathers, and presence is the first thing that gets squeezed out. So we clear the runway: dinner's handled, the movie's picked, the seats are saved. All you carry is your family.",
-            "When the answer to \"how much?\" is \"nothing, you're our guest,\" that says your family matters. No lecture about fatherhood, just a warm night your kids will bring up at breakfast for a month.",
-          ].map((text, i) => (
-            <motion.p
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.15 + i * 0.1, ease: EASE }}
-              className="text-[#555555] text-base sm:text-lg leading-relaxed"
-            >
-              {text}
-            </motion.p>
+          {WHY_POINTS.map((text, i) => (
+            <Reveal key={i} delay={0.15 + i * 0.1}>
+              <p className="text-[#555555] text-base sm:text-lg leading-relaxed">{text}</p>
+            </Reveal>
           ))}
         </div>
+
+        <Reveal delay={0.2}>
+          <OutcomeStrip
+            title="Every night comes with"
+            items={["A chef-made dinner", "A movie under the stars", "Your crew on the big screen", "Zero cost to you"]}
+            className="mt-12"
+          />
+        </Reveal>
       </div>
     </section>
   );
@@ -228,7 +217,7 @@ const EXPERIENCE = [
     icon: Sparkles,
     kicker: "The Showstopper",
     title: "You're in the movie.",
-    text: "Before showtime, our photo booth AI drops your family straight into scenes from the night's film. Then the lights dim and there's your crew, twenty feet tall, getting cheered by the whole park.",
+    text: "Before showtime, our photo booth AI drops you and your crew straight into scenes from the night's film. Then the lights dim and there you are, twenty feet tall, getting cheered by the whole park.",
     image: "/images/motm/motm-inthemovie.jpg",
     alt: "A father and his kids laughing as their own faces appear inside a movie scene on the giant outdoor screen",
   },
@@ -236,7 +225,7 @@ const EXPERIENCE = [
     icon: ChefHat,
     kicker: "The Menu",
     title: "Real chefs. Real dinner. Real love.",
-    text: "Chefs who genuinely love feeding people build a menu around the movie and plate it like your family's the premiere party. Because tonight, you are.",
+    text: "Chefs who genuinely love feeding people build a menu around the movie and plate it like your table is the premiere party. Because tonight, you are.",
     image: "/images/motm/motm-chef.jpg",
     alt: "A joyful chef flame-searing a dish at an outdoor event kitchen while kids watch in delight",
   },
@@ -244,7 +233,7 @@ const EXPERIENCE = [
     icon: Heart,
     kicker: "The Point",
     title: "Made for memories, on purpose.",
-    text: "Blankets out, string lights on, phones optional. We set the stage, your family makes the movie.",
+    text: "Blankets out, string lights on, phones optional. We set the stage, your people make the movie.",
     image: "/images/motm/motm-memories.jpg",
     alt: "A father and daughter wrapped in one blanket, laughing over popcorn in the glow of the movie screen",
   },
@@ -252,25 +241,18 @@ const EXPERIENCE = [
 
 function ExperienceSection() {
   return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
-      <div
-        className="aurora-blob absolute top-1/4 -right-40 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/10"
-        aria-hidden
-      />
+    <section className="relative bg-white py-24 sm:py-32 overflow-hidden">
+      <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <Eyebrow light>The Experience</Eyebrow>
-          <h2 className="mt-6 font-semibold text-white text-3xl sm:text-5xl leading-[1.1] tracking-tight">
-            We go{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-              all out.
-            </span>{" "}
-            Here&apos;s what that looks like.
-          </h2>
-        </div>
+        <Reveal>
+          <SectionHeading
+            eyebrow="The Experience"
+            title="We go all out."
+            highlight="Here's what that looks like."
+          />
+        </Reveal>
 
-        <div className="mt-16 space-y-20 sm:space-y-24">
+        <div className="mt-16 space-y-16 sm:space-y-24">
           {EXPERIENCE.map((item, i) => {
             const flip = i % 2 === 1;
             return (
@@ -286,7 +268,7 @@ function ExperienceSection() {
                 )}
               >
                 <div className="[direction:ltr]">
-                  <div className="grain-overlay image-zoom relative aspect-[3/2] rounded-3xl overflow-hidden border border-white/10">
+                  <div className="image-zoom relative aspect-[3/2] rounded-3xl overflow-hidden border border-[#E6E1D6] shadow-[0_18px_50px_rgba(26,26,26,0.08)]">
                     <Image
                       src={item.image}
                       alt={item.alt}
@@ -294,22 +276,21 @@ function ExperienceSection() {
                       sizes="(max-width: 1024px) 100vw, 50vw"
                       className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/50 via-transparent to-transparent" />
                   </div>
                 </div>
                 <div className="[direction:ltr]">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C9A84C]/15 border border-[#C9A84C]/30">
-                      <item.icon className="h-5 w-5 text-[#E8D48B]" />
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBF6E9] border border-[#C9A84C]/30">
+                      <item.icon className="h-5 w-5 text-[#A68A2E]" />
                     </span>
-                    <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
+                    <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
                       {item.kicker}
                     </p>
                   </div>
-                  <h3 className="mt-5 font-semibold text-white text-2xl sm:text-3xl lg:text-4xl leading-tight tracking-tight">
+                  <h3 className="mt-5 font-semibold text-[#1A1A1A] text-2xl sm:text-3xl lg:text-4xl leading-tight tracking-tight">
                     {item.title}
                   </h3>
-                  <p className="mt-4 text-white/60 text-base sm:text-lg leading-relaxed max-w-xl">
+                  <p className="mt-4 text-[#555555] text-base sm:text-lg leading-relaxed max-w-xl">
                     {item.text}
                   </p>
                 </div>
@@ -329,7 +310,7 @@ function ExperienceSection() {
 const POSTERS = [
   {
     title: "A Goofy Movie",
-    line: "A dad, a kid, a road trip. Basically our whole mission with a soundtrack.",
+    line: "A parent, a kid, a road trip, and a soundtrack the whole crew knows by heart.",
     image: "/images/motm/poster-goofy.jpg",
   },
   {
@@ -362,8 +343,8 @@ function NowShowing() {
             </h2>
           </div>
           <p className="text-white/50 text-sm sm:text-base max-w-xs">
-            Dates drop soon. Join the newsletter below and your family will hear
-            it first.
+            Dates drop soon. Join the newsletter below and you&apos;ll hear it
+            first.
           </p>
         </div>
 
@@ -412,7 +393,7 @@ function NowShowing() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-10 text-white/40 text-sm"
         >
-          More titles on the way. Got a movie your family loves?{" "}
+          More titles on the way. Got a movie your crew loves?{" "}
           <Link href="/contact" className="text-[#E8D48B] hover:underline">
             Pitch us.
           </Link>
@@ -428,31 +409,22 @@ function NowShowing() {
 
 function MotmCTA() {
   return (
-    <section className="relative bg-[#141413] py-24 sm:py-28 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield" aria-hidden />
-      <div
-        className="aurora-blob absolute -top-32 right-1/4 w-[30rem] h-[30rem] rounded-full bg-[#C9A84C]/12"
-        aria-hidden
-      />
+    <section className="relative bg-[#F5F3EF] py-24 sm:py-28 overflow-hidden">
+      <div className="absolute inset-0 bg-warm-glow" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
+          <Reveal>
             <Link
               href="/events"
-              className="group relative block rounded-3xl overflow-hidden border border-[#C9A84C]/30 bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(201,168,76,0.35)] transition-shadow"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-gradient-to-br from-[#C9A84C] to-[#E8D48B] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(201,168,76,0.35)] transition-shadow"
             >
               <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                For Families
+                For Everybody
               </p>
-              <h3 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring your crew to the next one.
-              </h3>
-              <p className="mt-2 text-[#1A1A1A]/75 max-w-md">
+              </h2>
+              <p className="mt-2 text-[#1A1A1A]/80 max-w-md">
                 Seats are free and they go fast. Check upcoming events and claim yours.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
@@ -460,34 +432,29 @@ function MotmCTA() {
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
             </Link>
-          </motion.div>
+          </Reveal>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-          >
+          <Reveal delay={0.1}>
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group relative block rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/50 transition-colors"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#E6E1D6] bg-white p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all"
             >
-              <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[#A68A2E] text-xs font-semibold tracking-[0.3em] uppercase">
                 For Believers
               </p>
-              <h3 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
                 Put a family in the front row.
-              </h3>
-              <p className="mt-2 text-white/60 max-w-md">
+              </h2>
+              <p className="mt-2 text-[#555555] max-w-md">
                 $500 covers a family movie night: dinner, seats, and the moment. You
                 can be the reason it happens.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#E8D48B]">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
                 Sponsor a night
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
             </Link>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

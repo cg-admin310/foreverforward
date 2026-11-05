@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SectionHeading } from "@/components/shared/section-heading";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import { PROGRAMS } from "@/lib/constants";
 import { submitProgramAssessment } from "@/lib/actions/lead-routing";
@@ -322,7 +321,7 @@ export default function AssessPage() {
     // Only active programs map to enrollable pages. Making Moments lives at
     // /events now; from_script_to_screen and lula are retired.
     const slugMap: Partial<Record<ProgramType, string>> = {
-      father_forward: "father-forward",
+      father_forward: "career-forward",
       tech_ready_youth: "tech-ready-youth",
       stories_from_my_future: "stories-from-my-future",
     };
@@ -385,8 +384,10 @@ export default function AssessPage() {
               </span>
             </h1>
             <p className="text-lg text-white/70 max-w-2xl mx-auto">
-              A few honest questions, two minutes, and we&apos;ll point you to the
-              program built for you. All you need to do is start here.
+              Mothers, fathers, anyone ready for a new career, and young people
+              ready to build. A few honest questions, two minutes, and we&apos;ll
+              point you to the program built for you. All you need to do is start
+              here.
             </p>
           </motion.div>
         </div>
@@ -521,6 +522,10 @@ export default function AssessPage() {
                       <label className="block text-sm font-medium text-[#555555] mb-3">
                         Are you a father? *
                       </label>
+                      <p className="-mt-1 mb-3 text-sm text-[#888888]">
+                        We ask because we run a dedicated fathers track, Father
+                        Forward. Every program is open to everyone.
+                      </p>
                       <div className="flex gap-4">
                         <button
                           type="button"
@@ -1103,7 +1108,8 @@ export default function AssessPage() {
                           Here&apos;s Your Path Forward
                         </h2>
                         <p className="text-[#888888]">
-                          Based on your answers, these are the doors we&apos;d knock on first
+                          Based on your answers, these are the doors we&apos;d knock on first.
+                          Every one of them is open to you.
                         </p>
                       </div>
 
@@ -1128,7 +1134,7 @@ export default function AssessPage() {
                                     <div className="flex items-center gap-2 mb-1">
                                       <span className="text-2xl">🍿</span>
                                       <h3 className="text-lg font-semibold text-[#1A1A1A]">
-                                        Making Moments Family Events
+                                        Making Moments Community Events
                                       </h3>
                                       {idx === 0 && (
                                         <span className="px-2 py-0.5 bg-[#C9A84C] text-black text-xs font-semibold rounded-full">
@@ -1137,7 +1143,7 @@ export default function AssessPage() {
                                       )}
                                     </div>
                                     <p className="text-sm text-[#C9A84C] font-medium">
-                                      Free family nights, all year long
+                                      Free community events for everybody, all year long
                                     </p>
                                   </div>
                                   <div className="text-right">
@@ -1236,6 +1242,16 @@ export default function AssessPage() {
                         <p className="text-sm text-[#5A7247]">
                           <strong>Still torn?</strong> A real person will reach out within
                           24 hours to talk it through. No pressure, no pitch.
+                        </p>
+                      </div>
+
+                      <div className="mt-4 p-4 bg-[#FBF6E9] border border-[#C9A84C]/30 rounded-lg">
+                        <p className="text-sm text-[#555555]">
+                          <strong className="text-[#1A1A1A]">Want to start learning today?</strong>{" "}
+                          Free self-paced courses are waiting in the member portal.{" "}
+                          <Link href="/portal/signup" className="font-semibold text-[#A68A2E] hover:underline">
+                            Create your free account
+                          </Link>
                         </p>
                       </div>
 

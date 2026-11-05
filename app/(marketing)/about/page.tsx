@@ -1,43 +1,46 @@
 import type { Metadata } from "next";
 import { AboutContentPremium } from "./about-content-premium";
 
+const DESCRIPTION =
+  "Forever Forward is a Los Angeles 501(c)(3) founded in 2023 by Thomas \"TJ\" Wilform, a father from Compton who built data centers for a living. It started with fathers. Now we introduce the whole community, Black and brown neighborhoods first, to the technologies and trades shaping tomorrow, and train people to use them.";
+
+const SHARE_DESCRIPTION =
+  "We started with fathers. Now we open doors for everyone: mothers, fathers, elders, families, kids, and the organizations that serve them. Meet the LA nonprofit putting tomorrow's technology in our community's hands.";
+
 export const metadata: Metadata = {
   title: "Our Mission",
-  description:
-    "Forever Forward is a Los Angeles 501(c)(3) founded in 2023 by TJ Wilform, a Black father from Compton who built data centers for a living. We introduce Black and brown communities to AI, robotics, 3D printing, and satellites, and turn that exposure into careers, confidence, and legacy.",
+  description: DESCRIPTION,
   keywords: [
     "Forever Forward about",
     "TJ Wilform",
-    "nonprofit founder",
     "Los Angeles nonprofit",
-    "Black fathers nonprofit",
+    "community technology nonprofit",
+    "Black community tech education",
+    "tech training Black and brown communities",
+    "free career training Los Angeles",
     "future technology education",
-    "career training for fathers",
-    "youth robotics Los Angeles",
-    "community empowerment",
-    "STEM nonprofit",
+    "nonprofit IT help Los Angeles",
+    "Father Forward",
   ],
   openGraph: {
     title: "Our Mission | Forever Forward",
-    description:
-      "We started with what we knew. We're building what comes next. Meet the LA nonprofit putting tomorrow's technology in today's families' hands.",
+    description: SHARE_DESCRIPTION,
     type: "website",
     url: "/about",
     images: [
       {
-        url: "/images/future/about-legacy.jpg",
-        width: 1200,
-        height: 630,
-        alt: "A father carries his daughter on his shoulders at sunrise, looking out over the Los Angeles skyline",
+        url: "/images/community/about-hero.jpg",
+        width: 2048,
+        height: 1360,
+        alt: "A lively Saturday learning day at a neighborhood tech hub, with people of all ages learning together",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Our Mission | Forever Forward",
-    description:
-      "We started with what we knew. We're building what comes next. Meet the LA nonprofit putting tomorrow's technology in today's families' hands.",
-    images: ["/images/future/about-legacy.jpg"],
+    description: SHARE_DESCRIPTION,
+    images: ["/images/community/about-hero.jpg"],
   },
   alternates: {
     canonical: "/about",

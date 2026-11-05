@@ -4,15 +4,27 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import { ArrowRight, Mail, Phone, MapPin, Linkedin, Twitter, Instagram, Facebook, CheckCircle } from 'lucide-react'
+import { Mail, Phone, MapPin, Linkedin, Twitter, Instagram, Facebook, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { subscribeToNewsletter } from '@/lib/actions/newsletter'
+import { PILLARS } from '@/lib/constants'
+
+// The five pillars, straight from lib/constants so the footer never drifts.
+const PILLAR_LINKS = PILLARS.map((p) => ({ label: p.name, href: p.href }))
+
+const FREE_TOOLS = [
+  { label: 'Marigold: free IEP help', href: '/programs/marigold' },
+  { label: 'CommonGround: co-parenting app', href: '/programs/commonground' },
+  { label: 'Free online courses', href: '/portal/signup' },
+]
 
 const QUICK_LINKS = [
   { label: 'Our Mission', href: '/about' },
-  { label: 'Programs', href: '/programs' },
-  { label: 'Making Moments', href: '/events' },
+  { label: 'All Programs', href: '/programs' },
+  { label: 'Enroll', href: '/get-involved/enroll' },
+  { label: 'Volunteer', href: '/get-involved/volunteer' },
+  { label: 'Partner With Us', href: '/get-involved/partner' },
   { label: 'Donate', href: '/get-involved/donate' },
   { label: 'Contact', href: '/contact' },
 ]
@@ -86,9 +98,9 @@ export function FooterPremium() {
 
       {/* Main footer content */}
       <div className="max-w-7xl mx-auto px-6 lg:px-12 py-16">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand column */}
-          <div className="lg:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-4">
             <Link href="/" className="inline-block mb-6">
               <Image
                 src="/images/brand/ff-logo-stacked-tagline-dark-bg.svg"
@@ -98,8 +110,8 @@ export function FooterPremium() {
                 className="h-24 w-auto"
               />
             </Link>
-            <p className="text-white/60 text-sm leading-relaxed mb-6">
-              Introducing underserved communities to the technologies shaping tomorrow, and turning that spark into careers, confidence, and legacy.
+            <p className="text-white/60 text-sm leading-relaxed mb-6 max-w-sm">
+              The future belongs to our community. We introduce mothers, fathers, elders, kids, and whole neighborhoods to the technologies and trades shaping tomorrow, train people to use them, and help local organizations power up. Black and brown neighborhoods across Greater Los Angeles first.
             </p>
             <p className="text-white/40 text-xs">
               501(c)(3) Nonprofit Organization · EIN 87-0944016
@@ -128,9 +140,39 @@ export function FooterPremium() {
             </p>
           </div>
 
+          {/* The five pillars + free tools */}
+          <div className="lg:col-span-3">
+            <h4 className="text-white font-semibold mb-6">What We Do</h4>
+            <ul className="space-y-3">
+              {PILLAR_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-white/60 hover:text-[#C9A84C] transition-colors text-sm"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <h4 className="text-white font-semibold mt-8 mb-4">Free Tools We Built</h4>
+            <ul className="space-y-3">
+              {FREE_TOOLS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-white/60 hover:text-[#C9A84C] transition-colors text-sm"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Quick links */}
-          <div>
-            <h4 className="text-white font-semibold mb-6">Quick Links</h4>
+          <div className="lg:col-span-2">
+            <h4 className="text-white font-semibold mb-6">Get Involved</h4>
             <ul className="space-y-3">
               {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
@@ -146,7 +188,7 @@ export function FooterPremium() {
           </div>
 
           {/* Contact */}
-          <div>
+          <div className="lg:col-span-3">
             <h4 className="text-white font-semibold mb-6">Contact</h4>
             <ul className="space-y-4">
               <li>
@@ -177,11 +219,8 @@ export function FooterPremium() {
                 </div>
               </li>
             </ul>
-          </div>
 
-          {/* Social */}
-          <div>
-            <h4 className="text-white font-semibold mb-6">Connect</h4>
+            <h4 className="text-white font-semibold mt-8 mb-4">Connect</h4>
             <div className="flex gap-3">
               {SOCIAL_LINKS.map((social) => (
                 <a

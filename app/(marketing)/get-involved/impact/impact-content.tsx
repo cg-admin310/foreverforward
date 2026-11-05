@@ -1,17 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import {
   Heart,
   Users,
   GraduationCap,
   Briefcase,
   Building2,
-  ArrowRight,
-  TrendingUp,
   Award,
-  DollarSign,
   Calendar,
   Target,
   UserCheck,
@@ -21,6 +17,7 @@ import {
   Crown,
   Star,
 } from "lucide-react";
+import { Eyebrow } from "@/components/marketing/blocks";
 import type { ImpactMetric, DonationAllocation } from "@/types/database";
 
 interface ImpactContentProps {
@@ -54,8 +51,6 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
   // Format metrics by type
   const getMetricsByType = (type: string) => metrics.filter(m => m.metric_type === type);
   const programMetrics = getMetricsByType("program_outcome");
-  const communityMetrics = getMetricsByType("community_impact");
-  const financialMetrics = getMetricsByType("financial");
 
   // Get icon for metric
   const getMetricIcon = (name: string) => {
@@ -73,10 +68,10 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
 
   // Goal stats shown until real metrics land in the DB
   const defaultStats = [
-    { name: "Fathers to Train", value: "500+", icon: GraduationCap, description: "Career pathways in IT, skilled trades, and auto/EV" },
+    { name: "Adults to Train", value: "500+", icon: GraduationCap, description: "Mothers, fathers, anyone: free Career Forward training in IT and the skilled trades" },
     { name: "Youth to Reach", value: "5,000+", icon: Users, description: "Robotics, AI, 3D printing, and satellite workshops" },
-    { name: "Events Every Year", value: "50+", icon: Calendar, description: "Movies on the Menu, robot races, and festivals" },
-    { name: "Partner Organizations", value: "25+", icon: Building2, description: "Nonprofits, employers, and schools joining forces" },
+    { name: "Events Every Year", value: "50+", icon: Calendar, description: "Movies on the Menu, Future Tech Sessions, and community gatherings" },
+    { name: "Partner Organizations", value: "25+", icon: Building2, description: "Nonprofits, churches, schools, and employers joining forces" },
   ];
 
   const hasRealMetrics = metrics.length > 0;
@@ -84,23 +79,28 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
   return (
     <>
       {/* Key Impact Numbers */}
-      <section className="py-16 lg:py-24 bg-[#FAFAF8]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative py-16 lg:py-24 bg-[#FAFAF8]">
+        <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-4">
-              Goals We Say{" "}
+            <div className="flex justify-center">
+              <Eyebrow>{hasRealMetrics ? "By the Numbers" : "Our Goals"}</Eyebrow>
+            </div>
+            <h2 className="mt-4 text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-4">
+              {hasRealMetrics ? "Impact You Can" : "Goals We Say"}{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-                Out Loud
+                {hasRealMetrics ? "Count" : "Out Loud"}
               </span>
             </h2>
             <p className="text-[#555555] max-w-2xl mx-auto">
-              These are the numbers we&apos;re building toward, so you can hold us to
-              them. Every donation, volunteer hour, and partnership moves the count.
+              {hasRealMetrics
+                ? "Real numbers from our programs across the community. Every donation, volunteer hour, and partnership moves the count."
+                : "These are goals, not results yet: the numbers we're building toward, so you can hold us to them. Every donation, volunteer hour, and partnership moves the count."}
             </p>
           </motion.div>
 
@@ -118,7 +118,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                   <motion.div
                     key={metric.id}
                     variants={itemVariants}
-                    className="bg-white rounded-2xl p-6 border border-[#DDDDDD] hover:border-[#C9A84C] hover:shadow-lg transition-all group"
+                    className="bg-white rounded-3xl p-6 border border-[#E6E1D6] hover:border-[#C9A84C] hover:shadow-lg transition-all group"
                   >
                     <div className="w-12 h-12 rounded-xl bg-[#FBF6E9] flex items-center justify-center mb-4 group-hover:bg-[#C9A84C] transition-colors">
                       <Icon className="h-6 w-6 text-[#C9A84C] group-hover:text-white transition-colors" />
@@ -143,13 +143,18 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 <motion.div
                   key={index}
                   variants={itemVariants}
-                  className="bg-white rounded-2xl p-6 border border-[#DDDDDD] hover:border-[#C9A84C] hover:shadow-lg transition-all group"
+                  className="bg-white rounded-3xl p-6 border border-[#E6E1D6] hover:border-[#C9A84C] hover:shadow-lg transition-all group"
                 >
                   <div className="w-12 h-12 rounded-xl bg-[#FBF6E9] flex items-center justify-center mb-4 group-hover:bg-[#C9A84C] transition-colors">
                     <stat.icon className="h-6 w-6 text-[#C9A84C] group-hover:text-white transition-colors" />
                   </div>
                   <p className="text-4xl font-bold text-[#1A1A1A] mb-2">{stat.value}</p>
-                  <p className="font-semibold text-[#1A1A1A] mb-1">{stat.name}</p>
+                  <p className="font-semibold text-[#1A1A1A] mb-1">
+                    {stat.name}
+                    <span className="ml-2 align-middle rounded-full bg-[#EFF4EB] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3D5030]">
+                      Goal
+                    </span>
+                  </p>
                   <p className="text-sm text-[#888888]">{stat.description}</p>
                 </motion.div>
               ))
@@ -172,7 +177,8 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               </h2>
               <p className="text-[#555555] mb-8">
                 No mystery math. Here&apos;s exactly where every dollar you give
-                ends up.
+                ends up: training for adults, tech for kids, and moments for the
+                whole community.
               </p>
 
               {/* Allocation Breakdown */}
@@ -183,7 +189,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     percent: allocation?.programs_percent || 70,
                     amount: allocation?.programs_amount || null,
                     color: "bg-[#5A7247]",
-                    description: "Direct support for Father Forward, Tech-Ready Youth, and all educational programs",
+                    description: "Direct support for Career Forward, Future Tech, Tech-Ready Youth, and all learning programs",
                   },
                   {
                     name: "Operations",
@@ -197,7 +203,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     percent: allocation?.events_percent || 10,
                     amount: allocation?.events_amount || null,
                     color: "bg-[#7A9A63]",
-                    description: "Movies on the Menu, workshops, and family gatherings",
+                    description: "Movies on the Menu, Future Tech Sessions, and community gatherings",
                   },
                   {
                     name: "Administration",
@@ -329,8 +335,8 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               Our Donor Community
             </h2>
             <p className="text-[#555555] max-w-2xl mx-auto">
-              These are the people who put their money where the mission is.
-              We don&apos;t take a single one for granted.
+              These are the people and organizations who put their money where
+              the mission is. We don&apos;t take a single one for granted.
             </p>
           </motion.div>
 
@@ -370,7 +376,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 tier: "Friends",
                 count: tierStats.friend,
                 icon: Heart,
-                color: "bg-white border-2 border-[#DDDDDD]",
+                color: "bg-white border-2 border-[#E6E1D6]",
                 textColor: "text-[#1A1A1A]",
                 description: "All Contributors",
               },
@@ -378,7 +384,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               <motion.div
                 key={tier.tier}
                 variants={itemVariants}
-                className={`rounded-2xl p-6 ${tier.color} hover:shadow-xl transition-all`}
+                className={`rounded-3xl p-6 ${tier.color} hover:shadow-xl transition-all`}
               >
                 <tier.icon className={`h-10 w-10 ${tier.textColor} mb-4 ${tier.tier === "Friends" ? "text-[#C9A84C]" : ""}`} />
                 <p className={`text-4xl font-bold ${tier.textColor} mb-1`}>
@@ -407,7 +413,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               </h2>
               <p className="text-[#555555] max-w-2xl mx-auto">
                 We count what matters: careers started, certifications earned,
-                families showing up for each other.
+                kids building, and neighbors showing up for each other.
               </p>
             </motion.div>
 
@@ -424,7 +430,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                   <motion.div
                     key={metric.id}
                     variants={itemVariants}
-                    className="bg-[#FAFAF8] rounded-2xl p-6 border border-[#DDDDDD]"
+                    className="bg-[#FAFAF8] rounded-3xl p-6 border border-[#E6E1D6]"
                   >
                     <div className="flex items-start gap-4">
                       <div className="w-14 h-14 rounded-xl bg-[#EFF4EB] flex items-center justify-center shrink-0">

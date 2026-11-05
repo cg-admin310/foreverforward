@@ -84,9 +84,9 @@ export default function DonationSuccessPage() {
               transition={{ delay: 0.4 }}
               className="text-lg sm:text-xl text-white/70 max-w-2xl mx-auto"
             >
-              Your donation is making a real difference in the lives of fathers,
-              youth, and families in Los Angeles. Together, we&apos;re building
-              brighter futures.
+              Your donation is making a real difference for adults in training,
+              kids building with tech, and families across Los Angeles. Together,
+              we&apos;re building brighter futures.
             </motion.p>
           </motion.div>
         </div>
@@ -250,7 +250,7 @@ export default function DonationSuccessPage() {
                   <ArrowRight className="h-5 w-5 text-[#C9A84C] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[#555555] text-sm">
-                  See the movie nights, dad outings, and family takeovers you just helped fund.
+                  See the movie nights, community outings, and family takeovers you just helped fund.
                 </p>
               </Link>
             </motion.div>

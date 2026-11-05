@@ -1,10 +1,10 @@
 // Detailed program data for individual program pages
 
-export type ProgramAudience = "fathers" | "youth" | "families" | "kids" | "students";
+export type ProgramAudience = "adults" | "everyone" | "fathers" | "youth" | "families" | "kids" | "students";
 
 /**
  * A single event or experience inside a program. Programs are umbrellas: a slate
- * of these events is what makes up Father Forward or Tech-Ready Youth. One event
+ * of these events is what makes up Career Forward, Future Tech, or Tech-Ready Youth. One event
  * can be flagged `flagship` to render larger with imagery.
  */
 export interface ProgramEvent {
@@ -81,17 +81,17 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     slug: "it-foundations",
     name: "IT & Cybersecurity Foundations",
     tagline: "Your First Cert. Your Next Career.",
-    audience: "fathers",
+    audience: "adults",
     duration: "12 weeks",
     format: "Hybrid",
     icon: "certificate",
     heroImage: "/images/future/program-it-pathway.jpg",
     heroDescription:
-      "Twelve weeks of free, hands-on IT training built around a father's real life. Earn your CompTIA Tech+, stand inside a working data center, and walk out with a credential, a portfolio, and a room full of people in your corner. IT is the first track. HVAC, auto, and the trades are next.",
+      "Twelve weeks of free, hands-on IT training built around real life: work, family, and everything else. Earn your CompTIA Tech+, stand inside a working data center, and walk out with a credential, a portfolio, and a room full of people in your corner. IT is the first track. HVAC, auto, and the trades are next.",
     overview: [
-      "IT & Cybersecurity Foundations is the flagship program inside Father Forward, built on one belief: the fastest way to change a family's future is to hand its father a real career. Right now, that career is IT. You'll earn your CompTIA Tech+, learn how networks actually run the world, stand inside a working data center, and see the road from help desk to network and systems engineer laid out clearly in front of you.",
-      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for your kids, and Travis, our AI mentor, on call around the clock. It's completely free, and IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
-      "For a company, this is more than goodwill. It's a pipeline of certified, motivated talent and a direct line into the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or hire a graduate, and your name goes on a father's fresh start.",
+      "IT & Cybersecurity Foundations is the flagship program inside Career Forward, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. You'll earn your CompTIA Tech+, learn how networks actually run the world, stand inside a working data center, and see the road from help desk to network and systems engineer laid out clearly in front of you.",
+      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, our AI mentor, on call around the clock. It's completely free, and IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
+      "For a company, this is more than goodwill. It's a pipeline of certified, motivated talent and a direct line into the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or hire a graduate, and your name goes on someone's fresh start.",
     ],
     atAGlance: {
       duration: "12 weeks",
@@ -102,7 +102,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     },
     sponsorCta: true,
     forYou: [
-      "You're a father who wants a career, not just a job, and you're ready to show up for it.",
+      "You're a mother, a father, or anyone who wants a career, not just a job, and you're ready to show up for it.",
       "You've never worked in tech, and you're the one your family calls when the Wi-Fi goes down.",
       "You need training that fits around a shift and a bedtime, not the other way around.",
       "You want your kids to watch you build something real.",
@@ -110,7 +110,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     faqs: [
       {
         q: "I've never worked in IT. Am I already behind?",
-        a: "You're right on time. We start at zero: no degree, no experience, no jargon. Most of our fathers walk in not knowing what an IP address is and walk out certified.",
+        a: "You're right on time. We start at zero: no degree, no experience, no jargon. Most of our learners walk in not knowing what an IP address is and walk out certified.",
       },
       {
         q: "What does it cost?",
@@ -138,7 +138,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Meet Travis, your 24/7 AI mentor",
         ],
         image: "/images/programs/ff-orientation.jpg",
-        imageAlt: "Fathers in a bright classroom on orientation day, laptops open, building their Path Forward Plan",
+        imageAlt: "Adults in a bright classroom on orientation day, laptops open, building their Path Forward Plan",
       },
       {
         week: 2,
@@ -157,7 +157,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Windows administration, hands-on",
           "Linux and the command line, made simple",
           "Files, users, and permissions",
-          "Leadership thread: money talk, financial literacy for fathers",
+          "Leadership thread: money talk, financial literacy for your household",
         ],
       },
       {
@@ -190,7 +190,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Leadership thread: showing your kids what work looks like",
         ],
         image: "/images/programs/ff-datacenter.jpg",
-        imageAlt: "A father standing among glowing server racks inside a real data center, looking up in awe",
+        imageAlt: "A learner standing among glowing server racks inside a real data center, looking up in awe",
       },
       {
         week: 7,
@@ -222,7 +222,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Leadership thread: handling pressure without passing it down",
         ],
         image: "/images/programs/ff-certprep.jpg",
-        imageAlt: "A study group of fathers around a table with laptops and notebooks, prepping for their Tech+ exam together",
+        imageAlt: "A study group of adults around a table with laptops and notebooks, prepping for their Tech+ exam together",
       },
       {
         week: 10,
@@ -249,12 +249,12 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Graduation & Beyond",
         topics: [
           "Capstone: present what you built",
-          "Graduation ceremony: bring the kids, they earned this too",
+          "Graduation ceremony: bring your people, they earned this too",
           "Alumni network and continued mentorship",
           "Your next cert, on the calendar before you leave",
         ],
         image: "/images/programs/ff-graduation.jpg",
-        imageAlt: "A father holding his certificate on graduation day while his kids and family cheer from the front row",
+        imageAlt: "A graduate holding their certificate on graduation day while family cheers from the front row",
       },
     ],
     deliverables: [
@@ -295,16 +295,16 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     slug: "networking-live",
     name: "Networking Live",
     tagline: "Build It. Then Watch It Work.",
-    audience: "fathers",
+    audience: "adults",
     duration: "Half-day",
     format: "Hands-On + Field Trip",
     icon: "network",
     heroImage: "/images/programs/ff-event-networking.jpg",
     heroDescription:
-      "A hands-on day where dads learn how networks really work, build a live demo rig that sends video over ethernet until every screen lights up in sync, then head to Cosm in Inglewood to see that exact skill powering one of the wildest LED screens on earth.",
+      "A hands-on day where adults learn how networks really work, build a live demo rig that sends video over ethernet until every screen lights up in sync, then head to Cosm in Inglewood to see that exact skill powering one of the wildest LED screens on earth.",
     overview: [
-      "Networking Live turns a lunch into a launchpad. Over a meal, dads learn the real fundamentals: what an IP address is, what a router actually does, and how data moves across ethernet and fiber. No jargon, no lecture. Just the stuff that runs the modern world, explained like you belong in the room, because you do.",
-      "Then it gets physical. With mentors from the field, each dad builds and tests a working network, wiring up a live demo rig that pushes video over ethernet across displays until they all move as one. From there, we roll to Cosm in Inglewood for a behind-the-scenes look at how a massive LED dome is run, and dads see the exact skill they just learned powering it. Suddenly a tech career isn't a far-off idea. It's a room they're standing in.",
+      "Networking Live turns a lunch into a launchpad. Over a meal, you learn the real fundamentals: what an IP address is, what a router actually does, and how data moves across ethernet and fiber. No jargon, no lecture. Just the stuff that runs the modern world, explained like you belong in the room, because you do.",
+      "Then it gets physical. With mentors from the field, each person builds and tests a working network, wiring up a live demo rig that pushes video over ethernet across displays until they all move as one. From there, we roll to Cosm in Inglewood for a behind-the-scenes look at how a massive LED dome is run, and everyone sees the exact skill they just learned powering it. Suddenly a tech career isn't a far-off idea. It's a room they're standing in.",
     ],
     atAGlance: {
       duration: "Half-day experience",
@@ -359,7 +359,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         ],
         image: "/images/programs/ff-event-networking.jpg",
         imageAlt:
-          "Black fathers building network cables and a demo rig with bright synced displays at a lunch-and-learn",
+          "Black and brown adults building network cables and a demo rig with bright synced displays at a lunch-and-learn",
       },
       {
         phase: "See It Live",
@@ -394,7 +394,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         icon: "crew",
         title: "The Brotherhood",
         description:
-          "A day with mentors and other dads who show up, and keep showing up.",
+          "A day with mentors and other people who show up, and keep showing up.",
       },
     ],
     testimonial: {
@@ -409,7 +409,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     slug: "security-path",
     name: "The Security Path",
     tagline: "Safety First. Career Next.",
-    audience: "fathers",
+    audience: "adults",
     duration: "One-day",
     format: "Safety Training + Career",
     icon: "bolt",
@@ -417,8 +417,8 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     heroDescription:
       "A safety-first day built with Swift Security Solutions that opens the door to a real career in armed security. Certified training, discipline and respect on every rep, and targets made of donated e-waste, old office gear destroyed for good.",
     overview: [
-      "The Security Path is about a real doorway to a career. Built with Swift Security Solutions, it starts where every professional starts: safety. Dads learn the fundamentals with a certified instructor, the four safety rules, safe handling, and the discipline the job demands, before anything else happens.",
-      "From there it becomes a day of focus, respect, and brotherhood, and a real look at what an armed-security career takes and pays. The targets? Donated e-waste from organizations retiring old office equipment, hard drives and hardware destroyed for good. A career door for the dads, a clean data-disposal win for our partners, and a story everybody takes home.",
+      "The Security Path is about a real doorway to a career. Built with Swift Security Solutions, it starts where every professional starts: safety. You learn the fundamentals with a certified instructor, the four safety rules, safe handling, and the discipline the job demands, before anything else happens.",
+      "From there it becomes a day of focus, respect, and brotherhood, and a real look at what an armed-security career takes and pays. The targets? Donated e-waste from organizations retiring old office equipment, hard drives and hardware destroyed for good. A career door for every participant, a clean data-disposal win for our partners, and a story everybody takes home.",
     ],
     atAGlance: {
       duration: "One-day experience",
@@ -508,7 +508,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         icon: "crew",
         title: "The Brotherhood",
         description:
-          "A day of discipline, respect, and fellowship with dads walking the same road.",
+          "A day of discipline, respect, and fellowship with people walking the same road.",
       },
     ],
     testimonial: {
@@ -861,6 +861,280 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     },
   },
 
+  // ---------------------------------------------------------------------------
+  // Father Forward — the fathers track inside Career Forward.
+  // ---------------------------------------------------------------------------
+  "father-forward": {
+    slug: "father-forward",
+    name: "Father Forward",
+    tagline: "Career. Leadership. Brotherhood.",
+    audience: "fathers",
+    duration: "Ongoing",
+    format: "Fathers Track",
+    icon: "crew",
+    heroImage: "/images/programs/ff-graduation.jpg",
+    heroDescription:
+      "The fathers track inside Career Forward. The same free training in tech and the trades, plus a brotherhood of dads, mentors who have walked the road, and a leadership thread on money, goals, and showing up for your kids.",
+    overview: [
+      "Father Forward is where it all started, and it's still close to our heart. The idea is simple: when a father moves forward, his whole family moves with him. So fathers in Career Forward can join a track built just for them.",
+      "You take the same training everyone does, whether that's IT & Cybersecurity Foundations, Networking Live, or The Security Path. Around it, you get a crew of dads who keep each other accountable, mentors who answer the phone, and monthly sessions on money, goals, communication, and leading at home. Your kids get a front-row seat when you graduate.",
+      "For a company, this is a direct line to motivated, newly trained talent who are building something bigger than themselves. Sponsor the cohort, send a speaker, or hire a graduate.",
+    ],
+    atAGlance: {
+      duration: "Ongoing, alongside your training",
+      format: "Cohort + monthly brotherhood sessions",
+      schedule: "Evenings & Saturdays, built around work and kids",
+      cost: "Free for qualifying participants",
+    },
+    sponsorCta: true,
+    forYou: [
+      "You're a father who wants a career, not just a job, and you're ready to show up for it.",
+      "You want other dads in your corner while you do it.",
+      "You want your kids to watch you build something real.",
+      "You're ready to grow as a leader at home and at work.",
+    ],
+    faqs: [
+      {
+        q: "Is this a separate program from Career Forward?",
+        a: "It's a track inside it. You take the same free training, and you also get the brotherhood, mentorship, and leadership sessions built for fathers.",
+      },
+      {
+        q: "Do I need to pick a training program first?",
+        a: "Pick whichever fits: IT & Cybersecurity Foundations, Networking Live, or The Security Path. We'll help you choose on your first call.",
+      },
+      {
+        q: "What does it cost?",
+        a: "Nothing, for qualifying participants. No tuition and no hidden fees. Your only investment is showing up.",
+      },
+      {
+        q: "Can my kids be part of it?",
+        a: "Yes. Graduations, Making Moments events, and family days are built to include them. They earned it too.",
+      },
+    ],
+    curriculumEyebrow: "How the Track Works",
+    curriculumTitle: "One step at a time,",
+    curriculum: [
+      {
+        phase: "Join the Crew",
+        title: "Your Path Forward Plan",
+        topics: [
+          "Meet your cohort and your mentor",
+          "Build a personal plan for career, family, and money",
+          "Choose your Career Forward training program",
+        ],
+        image: "/images/programs/ff-orientation.jpg",
+        imageAlt: "Fathers in a bright classroom on orientation day, laptops open",
+      },
+      {
+        phase: "Train",
+        title: "Earn the Skill",
+        topics: [
+          "Complete your training alongside other dads",
+          "Study crew sessions so nobody preps alone",
+          "Hands-on labs and field trips",
+        ],
+      },
+      {
+        phase: "Lead",
+        title: "Grow at Home and at Work",
+        topics: [
+          "Money talk: budgeting, credit, and building for your family",
+          "Communication and handling pressure without passing it down",
+          "Being the example your kids study",
+        ],
+      },
+      {
+        phase: "Launch",
+        title: "Career Launch & Graduation",
+        topics: [
+          "Resume, interviews, and introductions to employers",
+          "Graduation with your family in the front row",
+          "Alumni brotherhood that keeps showing up",
+        ],
+        image: "/images/programs/ff-graduation.jpg",
+        imageAlt: "A father holding his certificate while his family cheers",
+      },
+    ],
+    deliverables: [
+      {
+        icon: "certificate",
+        title: "A Real Credential",
+        description: "The same certification and skills as every Career Forward graduate.",
+      },
+      {
+        icon: "route",
+        title: "Path Forward Plan",
+        description: "A personal roadmap for career, family, and finances, built with your mentor.",
+      },
+      {
+        icon: "crew",
+        title: "A Brotherhood",
+        description: "A cohort and alumni network of dads who keep each other accountable.",
+      },
+      {
+        icon: "compass",
+        title: "Leadership",
+        description: "Practical tools for leading at home and at work.",
+      },
+    ],
+    testimonial: {
+      quote:
+        "I came in not knowing what an IP address was. Twelve weeks later I passed my Tech+ and my son watched me walk across a stage. Now he tells everybody his dad works in tech.",
+      name: "Marcus J.",
+      role: "Father Forward Graduate",
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  // Future Tech Sessions — community introductions to tomorrow's technology.
+  // ---------------------------------------------------------------------------
+  "future-tech-sessions": {
+    slug: "future-tech-sessions",
+    name: "Future Tech Sessions",
+    tagline: "The Future, Explained in Your Neighborhood.",
+    audience: "everyone",
+    duration: "90 minutes",
+    format: "In-person, community sites",
+    icon: "rocket",
+    heroImage: "/images/community/future-tech-sessions.jpg",
+    heroDescription:
+      "Free, hands-on introductions to the technology shaping tomorrow, held at churches, community centers, schools, and partner sites. AI, robots, 3D printing, satellites, future storage, and the phones and networks you already use. Plain language, real tools, and a clear next step.",
+    overview: [
+      "New technology has a way of arriving everywhere except our neighborhoods, and when it finally shows up, nobody explains it. Future Tech Sessions fix that. We bring the tools to you, set them on the table, and show you exactly how they work.",
+      "Each session is ninety minutes and built the same way: see it, try it, use it. You'll watch a live demo, get your own hands on it, and leave with something practical you can do at home that night. No experience needed, no jargon, and no question is too basic.",
+      "Organizations can host a session for their members, congregation, or staff. Tell us your audience and we'll bring the gear and the people.",
+    ],
+    atAGlance: {
+      duration: "90 minutes per session",
+      format: "Hands-on, at community sites",
+      schedule: "Evenings & weekends, rotating locations",
+      ageRange: "All ages (kids with an adult)",
+      cost: "Free",
+    },
+    sponsorCta: true,
+    forYou: [
+      "You've heard about AI and robots but nobody's ever shown you how they work.",
+      "You learn best when you can touch it and try it.",
+      "You want to keep up with the world your kids and grandkids are growing up in.",
+      "You run an organization and want your people to see what's possible.",
+    ],
+    faqs: [
+      {
+        q: "Do I need any tech experience?",
+        a: "None. Sessions are built for people who are brand new. If you can use a phone, you can do this.",
+      },
+      {
+        q: "What does it cost?",
+        a: "Nothing. Sessions are free, and we bring all the equipment.",
+      },
+      {
+        q: "Where are they held?",
+        a: "At churches, community centers, schools, libraries, and partner sites across Greater Los Angeles. Request one and we'll tell you the next one near you.",
+      },
+      {
+        q: "Can my organization host one?",
+        a: "Yes. Tell us who your audience is and which topics matter most, and we'll build a session for them.",
+      },
+    ],
+    eventsEyebrow: "The Sessions",
+    eventsTitle: "Pick a topic. Get your hands on it.",
+    eventsIntro:
+      "Every session is hands-on and plain-language. Come to one, or come to all of them.",
+    events: [
+      {
+        name: "Satellites & the Internet Overhead",
+        kind: "Space Session",
+        description:
+          "Track live satellites crossing your own sky and see how rockets and low-Earth-orbit networks are bringing internet to places cables never reached.",
+        icon: "satellite",
+        flagship: true,
+        image: "/images/community/orbit-night.jpg",
+        imageAlt: "Neighbors on a rooftop at dusk watching a satellite cross the sky",
+      },
+      {
+        name: "AI for Everyday Life",
+        kind: "AI Session",
+        description: "Use AI to write a letter, plan a budget, research a question, and spot what it gets wrong.",
+        icon: "chip",
+      },
+      {
+        name: "Robots Up Close",
+        kind: "Robotics Session",
+        description: "Meet real robots, see how sensors and code make them move, and program one yourself.",
+        icon: "robot",
+      },
+      {
+        name: "Print Your Idea",
+        kind: "3D Printing Session",
+        description: "Design a simple object on a screen and watch a 3D printer make it real.",
+        icon: "printer3d",
+      },
+      {
+        name: "Where Data Lives",
+        kind: "Future Storage Session",
+        description: "The cloud, your photos, and the new ways the world will store information for centuries.",
+        icon: "blocks",
+      },
+      {
+        name: "Your Phone & Home, Secured",
+        kind: "Everyday Tech Session",
+        description: "Lock down your phone, fix your Wi-Fi, avoid scams, and set up a smarter home.",
+        icon: "network",
+      },
+    ],
+    curriculumEyebrow: "How a Session Works",
+    curriculumTitle: "Ninety minutes, start to finish,",
+    curriculum: [
+      {
+        phase: "See It",
+        title: "A Live Demo",
+        topics: ["Watch the technology in action", "Learn what it is in plain language", "Ask anything"],
+      },
+      {
+        phase: "Try It",
+        title: "Hands On",
+        topics: ["Get the tools in your own hands", "Mentors at every table", "Mistakes welcome"],
+        image: "/images/community/future-tech-sessions.jpg",
+        imageAlt: "An instructor demonstrating a drone and robot to a community audience",
+      },
+      {
+        phase: "Use It",
+        title: "Something for Tonight",
+        topics: ["A practical way to use it at home", "A take-home guide", "Free tools to keep exploring"],
+      },
+      {
+        phase: "Go Deeper",
+        title: "Your Next Step",
+        topics: [
+          "Self-paced courses in the member portal",
+          "Career Forward training for adults",
+          "Future Tech Lab for young people",
+        ],
+      },
+    ],
+    deliverables: [
+      {
+        icon: "spark",
+        title: "Hands-On Time",
+        description: "Real tools in your hands, not a slideshow.",
+      },
+      {
+        icon: "book",
+        title: "Plain-Language Understanding",
+        description: "Know what it is, how it works, and why it matters to you.",
+      },
+      {
+        icon: "route",
+        title: "A Take-Home Guide",
+        description: "Something practical you can do the same night.",
+      },
+      {
+        icon: "rocket",
+        title: "A Next Step",
+        description: "A clear path into courses, training, or the lab.",
+      },
+    ],
+  },
 };
 
 export function getProgramBySlug(slug: string): ProgramDetail | undefined {

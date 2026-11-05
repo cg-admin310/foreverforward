@@ -10,7 +10,8 @@ export function generateOrganizationSchema() {
     alternateName: "Forever Forward",
     url: siteConfig.url,
     logo: `${siteConfig.url}/logo.png`,
-    description: siteConfig.description,
+    description:
+      "Forever Forward introduces underserved communities to the technologies and trades shaping tomorrow, and trains people to use them. Introductions to AI, robots, 3D printing, and space tech for every age. Training in tech and the skilled trades for mothers, fathers, and anyone ready. Future tech for kids and youth. Tech help for nonprofits and community organizations. Black and brown neighborhoods across Greater Los Angeles first.",
     foundingDate: "2023",
     founder: {
       "@type": "Person",
@@ -47,7 +48,7 @@ export function generateLocalBusinessSchema() {
     "@id": siteConfig.url,
     name: "Forever Forward Foundation",
     description:
-      "A 501(c)(3) nonprofit introducing underserved communities to future technology: career training for fathers, robotics and AI for youth, and community events for families across Greater Los Angeles.",
+      "A 501(c)(3) nonprofit introducing underserved communities across Greater Los Angeles to the technologies and trades shaping tomorrow: introductions to AI, robots, 3D printing, and space tech for every age; free training in tech and the skilled trades for adults; hands-on future tech for kids and youth; tech help for nonprofits and community organizations; and free community events.",
     url: siteConfig.url,
     telephone: siteConfig.phone,
     email: siteConfig.email,
@@ -228,7 +229,7 @@ export function generateDonateActionSchema() {
     "@type": "DonateAction",
     name: "Donate to Forever Forward",
     description:
-      "Support workforce development programs for Black fathers and youth in Los Angeles",
+      "Support free tech and trades training, future tech for kids and youth, and community events in Black and brown neighborhoods across Los Angeles",
     recipient: {
       "@type": "NonProfit",
       name: "Forever Forward Foundation",

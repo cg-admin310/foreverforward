@@ -1,33 +1,23 @@
 "use client";
 
 /**
- * Family Takeovers — the whole crew, and we rent out the fun spot.
- * Same observatory design language as MOTM, half the words.
+ * Family Takeovers: the whole crew, and we rent out the fun spot.
+ * Dark observatory hero, then light-first sections.
  * Families glance, they don't read.
  */
 
 import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, CalendarDays, PartyPopper, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
-      )}
-    >
-      <span className="inline-block h-px w-8 bg-current opacity-60" />
-      {children}
-    </div>
-  );
-}
+import {
+  EASE,
+  Eyebrow,
+  OutcomeStrip,
+  Reveal,
+  SectionHeading,
+} from "@/components/marketing/blocks";
 
 /* ----------------------------------------------------------------------------
  * 1. Hero
@@ -99,7 +89,8 @@ function FtHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
           >
-            We rent out the whole fun spot. You just bring everybody.
+            We rent out the whole fun spot. You bring everybody: kids, cousins,
+            couples, grandparents, and the neighbors next door.
           </motion.p>
 
           <motion.div
@@ -171,7 +162,7 @@ const TAKEOVERS = [
   {
     kicker: "The Squad",
     title: "Paintball, family edition.",
-    text: "Cousins on your team, dad calling the play. Nobody forgets this one.",
+    text: "Cousins on your team, your uncle calling the play. Nobody forgets this one.",
     image: "/images/events/ft-paintball.jpg",
     alt: "A family paintball squad in masks and gear, huddled up planning their next move",
   },
@@ -192,7 +183,7 @@ const TAKEOVERS = [
   {
     kicker: "The Park",
     title: "Ride till your legs shake.",
-    text: "A full day at the theme park, gates open just for our families.",
+    text: "A full day at the theme park with the whole crew.",
     image: "/images/events/ft-theme-park.jpg",
     alt: "A family riding a theme park ride together, arms up and laughing",
   },
@@ -206,81 +197,62 @@ const TAKEOVERS = [
 ] as const;
 
 function WhatItLooksLike() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
-
   return (
-    <section className="relative bg-[#141413] py-20 sm:py-28 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
-      <div
-        className="aurora-blob absolute top-1/3 -left-40 w-[32rem] h-[32rem] rounded-full bg-[#5A7247]/12"
-        aria-hidden
-      />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
-        <Eyebrow light>What a Takeover Looks Like</Eyebrow>
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="mt-5 font-semibold text-white text-3xl sm:text-5xl leading-[1.1] tracking-tight max-w-2xl"
-        >
-          The whole spot,{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-            just for our families.
-          </span>
-        </motion.h2>
+    <section className="relative bg-[#FAFAF8] py-20 sm:py-28 overflow-hidden">
+      <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="What a Takeover Looks Like"
+            title="The whole spot,"
+            highlight="just for our people."
+            intro="We book it, cover it, and open the doors. All you have to do is round up your crew."
+          />
+        </Reveal>
 
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {TAKEOVERS.map((item, i) => (
-            <motion.article
-              key={item.title}
-              initial={{ opacity: 0, y: 36 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.1 + i * 0.12, ease: EASE }}
-              className="group"
-            >
-              <div className="grain-overlay image-zoom relative aspect-[3/2] rounded-3xl overflow-hidden border border-white/10">
-                <Image
-                  src={item.image}
-                  alt={item.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/50 via-transparent to-transparent" />
-              </div>
-              <p className="mt-5 text-[11px] font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
-                {item.kicker}
-              </p>
-              <h3 className="mt-2 font-semibold text-white text-xl sm:text-2xl tracking-tight">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-white/60 leading-relaxed">{item.text}</p>
-            </motion.article>
+            <Reveal key={item.title} delay={(i % 3) * 0.08}>
+              <article className="group h-full overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all duration-300">
+                <div className="relative aspect-[3/2] overflow-hidden">
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="p-6">
+                  <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
+                    {item.kicker}
+                  </p>
+                  <h3 className="mt-2 font-semibold text-[#1A1A1A] text-xl tracking-tight">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[#555555] leading-relaxed">{item.text}</p>
+                </div>
+              </article>
+            </Reveal>
           ))}
 
           {/* Text card: the point */}
-          <motion.article
-            initial={{ opacity: 0, y: 36 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.34, ease: EASE }}
-            className="relative flex flex-col justify-between rounded-3xl border border-[#C9A84C]/30 bg-[#C9A84C]/[0.06] p-8"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C9A84C]/15 border border-[#C9A84C]/30">
-              <Users className="h-5 w-5 text-[#E8D48B]" />
-            </span>
-            <div className="mt-8">
-              <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
-                The Point
-              </p>
-              <h3 className="mt-2 font-semibold text-white text-xl sm:text-2xl tracking-tight leading-snug">
-                Everybody in. Nobody watching from the car.
-              </h3>
-              <p className="mt-2 text-white/60 leading-relaxed">
-                Grandma included.
-              </p>
-            </div>
-          </motion.article>
+          <Reveal delay={0.16}>
+            <article className="flex h-full flex-col justify-between rounded-3xl border border-[#C9A84C]/30 bg-[#FBF6E9] p-8">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white border border-[#C9A84C]/30">
+                <Users className="h-5 w-5 text-[#A68A2E]" />
+              </span>
+              <div className="mt-8">
+                <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
+                  The Point
+                </p>
+                <h3 className="mt-2 font-semibold text-[#1A1A1A] text-xl sm:text-2xl tracking-tight leading-snug">
+                  Everybody in. Nobody watching from the car.
+                </h3>
+                <p className="mt-2 text-[#555555] leading-relaxed">Grandma included.</p>
+              </div>
+            </article>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -292,32 +264,28 @@ function WhatItLooksLike() {
  * ------------------------------------------------------------------------- */
 
 function WhyBlock() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
-
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28 overflow-hidden">
-      <div className="relative max-w-4xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
-        <Eyebrow>Why This Exists</Eyebrow>
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-5xl leading-[1.12] tracking-tight"
-        >
-          Kids remember the day{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-            the whole family showed up.
-          </span>
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.15, ease: EASE }}
-          className="mt-6 text-[#555555] text-base sm:text-lg leading-relaxed max-w-2xl"
-        >
-          Joy is a strategy. We plan it like one.
-        </motion.p>
+    <section className="relative bg-white py-20 sm:py-28 overflow-hidden">
+      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Why This Exists"
+            title="People remember the day"
+            highlight="everybody showed up."
+            intro="Joy is a strategy. We plan it like one, so families and neighbors get a day together that nobody had to pay for or plan."
+          />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <OutcomeStrip
+            items={[
+              "The whole spot, booked for us",
+              "Room for the whole crew",
+              "New friends for the kids and the grown-ups",
+              "A day nobody forgets",
+            ]}
+            className="mt-10"
+          />
+        </Reveal>
       </div>
     </section>
   );
@@ -329,31 +297,22 @@ function WhyBlock() {
 
 function FtCTA() {
   return (
-    <section className="relative bg-[#141413] py-20 sm:py-28 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield" aria-hidden />
-      <div
-        className="aurora-blob absolute -top-32 left-1/4 w-[30rem] h-[30rem] rounded-full bg-[#C9A84C]/12"
-        aria-hidden
-      />
+    <section className="relative bg-[#F5F3EF] py-20 sm:py-28 overflow-hidden">
+      <div className="absolute inset-0 bg-warm-glow" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
+          <Reveal>
             <Link
               href="/events"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/30 bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(201,168,76,0.35)] transition-shadow"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-gradient-to-br from-[#C9A84C] to-[#E8D48B] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(201,168,76,0.35)] transition-shadow"
             >
               <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                For Families
+                For the Whole Crew
               </p>
-              <h3 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring everybody to the next one.
-              </h3>
-              <p className="mt-2 text-[#1A1A1A]/75 max-w-md">
+              </h2>
+              <p className="mt-2 text-[#1A1A1A]/80 max-w-md">
                 Spots go fast when the whole park is ours. Check the calendar and
                 claim yours.
               </p>
@@ -362,46 +321,35 @@ function FtCTA() {
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
             </Link>
-          </motion.div>
+          </Reveal>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-          >
+          <Reveal delay={0.1}>
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/50 transition-colors"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#E6E1D6] bg-white p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all"
             >
-              <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[#A68A2E] text-xs font-semibold tracking-[0.3em] uppercase">
                 For Believers
               </p>
-              <h3 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
-                Rent the fun spot for a family.
-              </h3>
-              <p className="mt-2 text-white/60 max-w-md">
-                Your gift books the lanes, the park, the whole day. Families just
-                show up and play, no cost and no catch.
+              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+                Rent the fun spot for a neighborhood.
+              </h2>
+              <p className="mt-2 text-[#555555] max-w-md">
+                Your gift books the lanes, the park, the whole day. Families and
+                neighbors just show up and play, no cost and no catch.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#E8D48B]">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
                 Sponsor a takeover
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
             </Link>
-          </motion.div>
+          </Reveal>
         </div>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-8 text-white/40 text-sm"
-        >
+        <p className="mt-8 text-[#555555] text-sm">
           Forever Forward is a 501(c)(3). Takeovers are free or low-cost for
           families, always.
-        </motion.p>
+        </p>
       </div>
     </section>
   );

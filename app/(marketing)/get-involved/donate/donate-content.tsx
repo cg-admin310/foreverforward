@@ -2,11 +2,13 @@
 
 /**
  * Donate — fund the mission.
- * Observatory design language wrapped around untouched checkout logic:
+ * Light-first community design wrapped around untouched checkout logic:
  * amount selection state, one-time/monthly toggle, POST /api/stripe/checkout,
- * and Stripe redirect handling all preserved exactly. Gifts are directed to
- * one of three areas (Fathers / Youth / Family) or where it's needed most,
- * each mapped to an existing tracked fund so Stripe attribution is unchanged.
+ * ?fund= deep links, and Stripe redirect handling all preserved exactly.
+ * Gifts are directed to one of three areas (Adults / Youth / Families &
+ * Community) or where it's needed most. Each area maps to an existing tracked
+ * fund id (father-forward is labeled Career Forward) so Stripe attribution is
+ * unchanged.
  */
 
 import { useState, useEffect, useRef } from "react";
@@ -31,24 +33,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FFIcon, type FFIconName } from "@/components/shared/ff-icons";
+import { EASE, Eyebrow, Reveal, SectionHeading } from "@/components/marketing/blocks";
 import { IMPACT_GOALS, DONATION_FUNDS, type DonationFundId } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
-      )}
-    >
-      <span className="inline-block h-px w-8 bg-current opacity-60" />
-      {children}
-    </div>
-  );
-}
+/**
+ * IMPACT_GOALS labels live in lib/constants.ts. The adult training goal is
+ * displayed community-wide here (Career Forward serves all adults).
+ */
+const GOAL_LABELS: Record<string, string> = {
+  "Fathers to Train": "Adults to Train",
+};
 
 /** Animated counter that spins up when scrolled into view. */
 function GoalCounter({ value, suffix, label }: { value: number; suffix: string; label: string }) {
@@ -68,12 +63,13 @@ function GoalCounter({ value, suffix, label }: { value: number; suffix: string; 
   }, [spring]);
 
   return (
-    <div ref={ref} className="text-center">
-      <div className="font-bold text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-[#E8D48B] to-[#C9A84C] tabular-nums">
+    <div ref={ref} className="rounded-3xl border border-[#E6E1D6] bg-white p-6 text-center">
+      <div className="font-bold text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-[#C9A84C] to-[#A68A2E] tabular-nums">
         {display.toLocaleString()}
         {suffix}
       </div>
-      <div className="mt-2 text-xs sm:text-sm tracking-[0.2em] uppercase text-white/50">{label}</div>
+      <div className="mt-2 text-xs sm:text-sm tracking-[0.16em] uppercase text-[#555555]">{label}</div>
+      <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5A7247]">Goal</div>
     </div>
   );
 }
@@ -93,26 +89,26 @@ const AMOUNT_TIERS: {
     amount: 50,
     icon: "robot",
     title: "The Spark",
-    impact: "Puts a robotics kit in a kid's hands.",
+    impact: "Puts a robotics kit in a young person's hands.",
   },
   {
     amount: 200,
     icon: "certificate",
     title: "The Builder",
-    impact: "Covers a father's certification exam. A career for $200.",
+    impact: "Covers an adult learner's certification exam. A career for $200.",
     popular: true,
   },
   {
     amount: 500,
     icon: "spark",
     title: "The Moment",
-    impact: "Funds a full family movie night, dinner included.",
+    impact: "Funds a full community movie night, dinner included.",
   },
   {
     amount: 1000,
     icon: "route",
     title: "The Launch",
-    impact: "Carries a father through a month of training.",
+    impact: "Carries an adult learner through a month of training.",
   },
 ];
 
@@ -125,6 +121,7 @@ const GIVING_AREAS: {
   fund: DonationFundId;
   icon: FFIconName;
   label: string;
+  who: string;
   blurb: string;
   includes: string;
 }[] = [
@@ -133,69 +130,77 @@ const GIVING_AREAS: {
     fund: "general",
     icon: "compass",
     label: "Where It's Needed Most",
-    blurb: "We put it where the mission needs it that week. The most flexible, highest-impact way to give.",
-    includes: "Fathers · Youth · Family",
+    who: "The whole community",
+    blurb: "We put it where the community needs it that week. The most flexible, highest-impact way to give.",
+    includes: "Adults · Youth · Families & Community",
   },
   {
-    id: "fathers",
+    id: "adults",
     fund: "father-forward",
     icon: "briefcase",
-    label: "Fathers",
-    blurb: "Free IT training toward a CompTIA Tech+ and a real career. The bulk of our work goes here.",
-    includes: "Father Forward · career training",
+    label: "Adults",
+    who: "Mothers, fathers, anyone ready",
+    blurb: "Career Forward: free training in tech and the trades, toward a CompTIA Tech+ and a real career.",
+    includes: "Career Forward · tech + trades training",
   },
   {
     id: "youth",
     fund: "tech-ready-youth",
     icon: "chip",
     label: "Youth",
-    blurb: "Robotics, AI, and 3D printing for kids, plus Marigold, our free tool for parents navigating IEPs.",
+    who: "Kids and teens",
+    blurb: "Tech-Ready Youth: robotics, AI, and 3D printing for kids, plus Marigold, our free tool for parents navigating IEPs.",
     includes: "Tech-Ready Youth · Stories from My Future · Marigold",
   },
   {
-    id: "family",
+    id: "community",
     fund: "making-moments",
     icon: "crew",
-    label: "Family",
-    blurb: "Movie nights and events that keep families close, plus our CommonGround co-parenting partnership.",
-    includes: "Making Moments · CommonGround",
+    label: "Families & Community",
+    who: "Everybody, all ages",
+    blurb: "Making Moments events, Future Tech Sessions for the neighborhood, and our CommonGround co-parenting app.",
+    includes: "Making Moments · Future Tech Sessions · CommonGround",
   },
 ];
 
 function areaForFund(fund: DonationFundId): string {
-  if (fund === "father-forward") return "fathers";
+  if (fund === "father-forward") return "adults";
   if (fund === "tech-ready-youth" || fund === "stories-from-my-future") return "youth";
-  if (fund === "making-moments") return "family";
+  if (fund === "making-moments") return "community";
   return "general";
 }
 
 const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "briefcase",
-    title: "Three programs, built and running",
-    text: "Father Forward, Tech-Ready Youth, and Stories from My Future, free for the families in them.",
+    title: "Programs built and running",
+    text: "Career Forward training, Tech-Ready Youth, and Stories from My Future, free for the people in them.",
   },
   {
     icon: "spark",
     title: "Two tech tools, shipped free",
-    text: "Marigold decodes a child's IEP. CommonGround, our partner, calms co-parenting. Real tools, in real hands.",
+    text: "Marigold decodes a child's IEP. CommonGround calms co-parenting. Real tools, in real hands.",
   },
   {
     icon: "crew",
     title: "A calendar full of moments",
-    text: "Movies on the Menu, Off the Clock, and Family Takeovers keep dads and kids in the same room all year.",
+    text: "Movies on the Menu, Off the Clock, and Family Takeovers bring neighbors, families, and kids into the same room all year.",
   },
   {
     icon: "network",
     title: "A growing network of partners",
-    text: "We collaborate with fellow nonprofits and organizations so the whole community levels up together.",
+    text: "We work with fellow nonprofits, churches, schools, and organizations so the whole community levels up together.",
   },
 ];
 
 const MAJOR_GIFTS: { title: string; text: string }[] = [
   {
-    title: "Sponsor a cohort or a program",
-    text: "Underwrite a full Father Forward class or a season of youth builds, and see exactly what your name makes possible.",
+    title: "Sponsor a training cohort",
+    text: "Underwrite a full Career Forward cohort or a season of youth builds, and see exactly what your name makes possible.",
+  },
+  {
+    title: "Sponsor Future Tech Sessions",
+    text: "Bring hands-on AI, robotics, and 3D printing sessions to a church hall, school, or community center, with your company's support named.",
   },
   {
     title: "Corporate partnership & matching",
@@ -319,86 +324,99 @@ export function DonateContent() {
 
   return (
     <>
-      {/* 1. Hero — the night sky, the ask */}
-      <section className="relative min-h-[72vh] lg:min-h-[82vh] bg-[#141413] overflow-hidden flex items-center">
-        <div className="absolute inset-0 grain-overlay">
-          <Image
-            src="/images/future/impact-hands.jpg"
-            alt="Hands joined together over future technology"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/85 to-[#141413]/35" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#141413] to-transparent" />
-        </div>
-        <div className="absolute inset-0 bg-starfield opacity-50" aria-hidden />
-        <div
-          className="aurora-blob absolute -top-40 -right-40 w-[34rem] h-[34rem] rounded-full bg-[#C9A84C]/12"
-          aria-hidden
-        />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full py-24 lg:py-32">
+      {/* 1. Hero — light, human, the ask */}
+      <section className="relative overflow-hidden bg-[#FAFAF8] bg-warm-glow">
+        <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:py-28">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="max-w-2xl"
           >
-            <Eyebrow light>Fund the Mission</Eyebrow>
-            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4.25rem] font-bold text-white leading-[1.02] tracking-tight">
+            <Eyebrow>Fund the Mission</Eyebrow>
+            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#1A1A1A] leading-[1.04] tracking-tight">
               Put your gift where{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] via-[#C9A84C] to-[#A68A2E]">
                 futures get built.
               </span>
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-white/75 leading-relaxed max-w-xl">
-              Give to fathers, youth, or the whole family, or let us put it where the
-              mission needs it most. Every dollar is tracked, and every gift is
-              tax-deductible.
+            <p className="mt-6 text-lg sm:text-xl text-[#555555] leading-relaxed max-w-xl">
+              Train an adult for a new career. Put robotics in a kid&apos;s hands.
+              Bring the whole neighborhood together around the tech shaping
+              tomorrow. Pick the area, or let us put it where the community needs
+              it most. Every dollar is tracked, and every gift is tax-deductible.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row gap-4">
               <a
                 href="#give"
-                className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_0_40px_rgba(201,168,76,0.3)] hover:shadow-[0_0_60px_rgba(201,168,76,0.5)] transition-shadow"
+                className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_8px_30px_rgba(201,168,76,0.25)] hover:shadow-[0_10px_40px_rgba(201,168,76,0.45)] transition-shadow"
               >
                 Give Now
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </a>
               <a
                 href="#major-gifts"
-                className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#C9A84C]/60 hover:bg-white/5 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-[#1A1A1A]/15 text-[#1A1A1A] font-semibold hover:border-[#C9A84C] hover:bg-[#FBF6E9] transition-colors"
               >
-                <Building2 className="h-4 w-4 text-[#C9A84C]" />
+                <Building2 className="h-4 w-4 text-[#A68A2E]" />
                 Corporate & major gifts
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/55">
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#555555]">
               {["501(c)(3) nonprofit", "EIN 87-0944016", "Tax-deductible", "Receipt by email"].map((chip) => (
                 <span key={chip} className="inline-flex items-center gap-2">
-                  <span className="h-1 w-1 rounded-full bg-[#C9A84C]" aria-hidden />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C9A84C]" aria-hidden />
                   {chip}
                 </span>
               ))}
             </div>
           </motion.div>
-        </div>
 
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#C9A84C]" />
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
+            className="relative"
+          >
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-[#E6E1D6] shadow-[0_24px_70px_rgba(26,26,26,0.12)]">
+              <Image
+                src="/images/community/home-hero.jpg"
+                alt="A multigenerational Black family and neighbors gathered around a robot arm, laptops, and a 3D printer"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="absolute -bottom-5 left-5 right-5 sm:left-auto sm:right-6 sm:max-w-xs rounded-2xl border border-[#E6E1D6] bg-white/95 backdrop-blur p-4 shadow-[0_14px_40px_rgba(26,26,26,0.10)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A68A2E]">Your gift reaches</p>
+              <p className="mt-1 text-sm font-medium text-[#1A1A1A]">
+                Adults in training, kids building with tech, and families across Greater Los Angeles.
+              </p>
+            </div>
+          </motion.div>
+        </div>
       </section>
 
       {/* 2. The give — untouched checkout logic in a premium shell */}
-      <section id="give" className="relative py-16 lg:py-24 bg-[#FAFAF8] scroll-mt-20">
+      <section id="give" className="relative py-20 lg:py-24 bg-white scroll-mt-20">
         <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Give in a minute"
+            title="Choose the area. Pick the amount."
+            highlight="Done."
+            intro="Secure checkout through Stripe. One-time or monthly, your call."
+            align="center"
+            className="mb-10"
+          />
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="relative bg-white rounded-3xl p-6 sm:p-8 lg:p-12 shadow-[0_20px_60px_rgba(26,26,26,0.08)] border border-[#DDDDDD] overflow-hidden"
+            className="relative bg-white rounded-3xl p-6 sm:p-8 lg:p-12 shadow-[0_20px_60px_rgba(26,26,26,0.08)] border border-[#E6E1D6] overflow-hidden"
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]" aria-hidden />
 
@@ -420,7 +438,7 @@ export function DonateContent() {
                 1. Choose where your gift goes
               </p>
               <p className="text-xs text-[#888888] mb-4">
-                Every dollar is tracked to the area you pick.
+                Adults, youth, or the whole community. Every dollar is tracked to the area you pick.
               </p>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {GIVING_AREAS.map((area) => {
@@ -450,6 +468,9 @@ export function DonateContent() {
                       </span>
                       <span className="mt-3 block font-semibold text-[#1A1A1A] text-sm leading-tight">
                         {area.label}
+                      </span>
+                      <span className="mt-1 block text-xs text-[#888888] leading-snug">
+                        {area.who}
                       </span>
                     </button>
                   );
@@ -582,7 +603,7 @@ export function DonateContent() {
                 <p className="text-[#3D5030] text-center text-sm sm:text-base">
                   <span className="font-semibold">Your ${currentAmount.toLocaleString()}</span>{" "}
                   {donationType === "monthly" ? "monthly " : ""}gift will help
-                  us {currentAmount >= 1000 ? "carry a father through a month of training" : currentAmount >= 500 ? "host a family movie night or a full 3D-printing workshop" : currentAmount >= 200 ? "cover a father's certification exam" : "put a robotics kit in a kid's hands"}.
+                  us {currentAmount >= 1000 ? "carry an adult learner through a month of training" : currentAmount >= 500 ? "host a community movie night or a full 3D-printing workshop" : currentAmount >= 200 ? "cover an adult learner's certification exam" : "put a robotics kit in a young person's hands"}.
                 </p>
               </motion.div>
             )}
@@ -647,46 +668,46 @@ export function DonateContent() {
 
       {/* 3. Where every dollar goes — the three areas */}
       <section className="relative py-20 lg:py-28 bg-[#F5F3EF] overflow-hidden">
-        <div className="absolute inset-0 bg-mesh" aria-hidden />
+        <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
-            <Eyebrow>Where Every Dollar Goes</Eyebrow>
-            <h2 className="mt-5 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-5xl leading-tight tracking-tight max-w-2xl">
-              Three areas.{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-                Zero mystery.
-              </span>
-            </h2>
-            <p className="mt-4 text-[#555555] text-base sm:text-lg max-w-2xl">
-              We&apos;re a 501(c)(3) and we like receipts as much as you do. Your gift
-              lands in one of three places, or wherever the mission needs it most.
-            </p>
-          </motion.div>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Where Every Dollar Goes"
+              title="Three areas."
+              highlight="Zero mystery."
+              intro="We're a 501(c)(3) and we like receipts as much as you do. Your gift lands with adults, youth, or the whole community, or wherever the need is greatest."
+            />
+          </Reveal>
 
-          <div className="mt-12 grid md:grid-cols-3 gap-6">
+          <div className="mt-12 grid md:grid-cols-3 gap-5">
             {GIVING_AREAS.filter((a) => a.id !== "general").map((area, i) => (
-              <motion.div
-                key={area.id}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-10%" }}
-                transition={{ duration: 0.7, delay: i * 0.1, ease: EASE }}
-                className="group bg-white rounded-2xl p-7 border border-[#DDDDDD] hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(26,26,26,0.08)] transition-all flex flex-col"
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
-                  <FFIcon name={area.icon} className="h-6 w-6" />
-                </span>
-                <h3 className="mt-5 text-lg font-semibold text-[#1A1A1A]">{area.label}</h3>
-                <p className="mt-2 text-[#555555] text-sm leading-relaxed flex-1">{area.blurb}</p>
-                <p className="mt-4 pt-4 border-t border-[#DDDDDD] text-[11px] font-semibold tracking-[0.12em] uppercase text-[#A68A2E]">
-                  {area.includes}
-                </p>
-              </motion.div>
+              <Reveal key={area.id} delay={i * 0.08}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFund(area.fund);
+                    document.getElementById("give")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="group flex h-full w-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-7 text-left transition-all hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
+                    <FFIcon name={area.icon} className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-5 text-xl font-semibold text-[#1A1A1A]">{area.label}</h3>
+                  <p className="mt-1 text-sm">
+                    <span className="font-semibold text-[#5A7247]">Who it&apos;s for:</span>{" "}
+                    <span className="text-[#888888]">{area.who}</span>
+                  </p>
+                  <p className="mt-3 text-[#555555] text-sm leading-relaxed flex-1">{area.blurb}</p>
+                  <p className="mt-5 pt-4 border-t border-[#E6E1D6] text-[11px] font-semibold tracking-[0.12em] uppercase text-[#A68A2E]">
+                    {area.includes}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
+                    Give to {area.label}
+                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </button>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -695,78 +716,53 @@ export function DonateContent() {
       {/* 4. Proof — what we've already put into the world */}
       <section className="relative py-20 lg:py-28 bg-[#FAFAF8] overflow-hidden">
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
-            <Eyebrow>Proof, Not Promises</Eyebrow>
-            <h2 className="mt-5 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl tracking-tight max-w-2xl">
-              What your support has already put into the world.
-            </h2>
-            <p className="mt-4 text-[#555555] text-base sm:text-lg max-w-2xl">
-              We&apos;re young, and we move. Here&apos;s what&apos;s real and running
-              today, and what your gift keeps growing.
-            </p>
-          </motion.div>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Proof, Not Promises"
+              title="What your support has already"
+              highlight="put into the world."
+              intro="We're young, and we move. Here's what's real and running today, and what your gift keeps growing."
+            />
+          </Reveal>
 
           <div className="mt-12 grid sm:grid-cols-2 gap-5">
             {PROOF.map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-10%" }}
-                transition={{ duration: 0.7, delay: i * 0.08, ease: EASE }}
-                className="group flex items-start gap-4 p-6 rounded-2xl bg-white border border-[#DDDDDD] hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(26,26,26,0.08)] transition-all"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
-                  <FFIcon name={item.icon} className="h-6 w-6" />
-                </span>
-                <div>
-                  <h3 className="font-semibold text-[#1A1A1A]">{item.title}</h3>
-                  <p className="mt-1.5 text-[#555555] text-sm leading-relaxed">{item.text}</p>
+              <Reveal key={item.title} delay={i * 0.06}>
+                <div className="group flex h-full items-start gap-4 p-6 rounded-3xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] transition-all">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
+                    <FFIcon name={item.icon} className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-[#1A1A1A]">{item.title}</h3>
+                    <p className="mt-1.5 text-[#555555] text-sm leading-relaxed">{item.text}</p>
+                  </div>
                 </div>
-              </motion.div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* 5. The goals your gift moves */}
-      <section className="relative py-20 lg:py-28 bg-[#141413] overflow-hidden">
-        <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
-        <div
-          className="aurora-blob absolute -bottom-40 left-1/4 w-[30rem] h-[30rem] rounded-full bg-[#5A7247]/12"
-          aria-hidden
-        />
+      <section className="relative py-20 lg:py-28 bg-[#F5F3EF] bg-warm-glow overflow-hidden">
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-            className="text-center"
-          >
-            <div className="flex justify-center">
-              <Eyebrow light>The Mission, In Numbers</Eyebrow>
-            </div>
-            <h2 className="mt-5 font-semibold text-white text-3xl sm:text-4xl tracking-tight">
-              This is what we&apos;re building toward.
-            </h2>
-            <p className="mt-3 text-white/50 text-sm max-w-xl mx-auto">
-              Our north-star goals. Every gift moves a number.
-            </p>
-          </motion.div>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Our Goals"
+              title="This is what we're"
+              highlight="building toward."
+              intro="These are goals, not results yet. Every gift moves a number."
+              align="center"
+            />
+          </Reveal>
 
-          <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+          <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
             {IMPACT_GOALS.map((goal) => (
               <GoalCounter
                 key={goal.label}
                 value={goal.value}
                 suffix={goal.suffix}
-                label={goal.label}
+                label={GOAL_LABELS[goal.label] ?? goal.label}
               />
             ))}
           </div>
@@ -776,9 +772,8 @@ export function DonateContent() {
       {/* 6. Major gifts & corporate partnership */}
       <section
         id="major-gifts"
-        className="relative py-20 lg:py-28 bg-[#F5F3EF] overflow-hidden scroll-mt-20"
+        className="relative py-20 lg:py-28 bg-[#FAFAF8] overflow-hidden scroll-mt-20"
       >
-        <div className="absolute top-0 inset-x-0 h-20 bg-chevron-band opacity-60" aria-hidden />
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
             <motion.div
@@ -796,9 +791,10 @@ export function DonateContent() {
               </h2>
               <p className="mt-5 text-[#555555] text-base sm:text-lg leading-relaxed">
                 Companies, foundations, and major donors move whole programs, not
-                just single gifts. We&apos;ll sit down with you, shape the impact
-                around your goals, and show you exactly what your name makes
-                possible.
+                just single gifts. Sponsor a training cohort, bring Future Tech
+                Sessions to a neighborhood, or back a full season of youth builds.
+                We&apos;ll shape the impact around your goals and show you exactly
+                what your name makes possible.
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
@@ -826,7 +822,7 @@ export function DonateContent() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-10%" }}
                   transition={{ duration: 0.7, delay: i * 0.1, ease: EASE }}
-                  className="group flex items-start gap-4 p-6 rounded-2xl bg-white border border-[#DDDDDD] hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(26,26,26,0.08)] transition-all"
+                  className="group flex items-start gap-4 p-6 rounded-3xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(26,26,26,0.08)] transition-all"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
                     <Building2 className="h-5 w-5" />
@@ -843,7 +839,7 @@ export function DonateContent() {
       </section>
 
       {/* 7. Other ways to give */}
-      <section className="py-20 lg:py-28 bg-[#FAFAF8]">
+      <section className="py-20 lg:py-28 bg-[#F5F3EF]">
         <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -853,7 +849,7 @@ export function DonateContent() {
           >
             <Eyebrow>Other Ways In</Eyebrow>
             <h2 className="mt-5 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl tracking-tight">
-              Cash isn&apos;t the only way to move a family forward.
+              Cash isn&apos;t the only way to move the community forward.
             </h2>
           </motion.div>
 
@@ -865,7 +861,7 @@ export function DonateContent() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-10%" }}
                 transition={{ duration: 0.6, delay: i * 0.08, ease: EASE }}
-                className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-[#DDDDDD] hover:border-[#C9A84C]/50 transition-colors"
+                className="flex items-start gap-4 p-5 rounded-3xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/50 transition-colors"
               >
                 <CheckCircle2 className="h-5 w-5 text-[#5A7247] shrink-0 mt-0.5" />
                 <div>
@@ -919,8 +915,9 @@ export function DonateContent() {
                   Give monthly. Build steady.
                 </h3>
                 <p className="mt-2 text-[#1A1A1A]/75 max-w-md">
-                  Monthly donors keep cohorts funded and movie nights on the
-                  calendar all year. Cancel anytime.
+                  Monthly donors keep training cohorts funded, tech sessions
+                  running, and movie nights on the calendar all year. Cancel
+                  anytime.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
                   Start a monthly gift
@@ -946,8 +943,9 @@ export function DonateContent() {
                   Bring your company to the table.
                 </h3>
                 <p className="mt-2 text-white/60 max-w-md">
-                  Sponsor a cohort, an event series, or a whole program. We&apos;ll
-                  show you exactly what your name makes possible.
+                  Sponsor a training cohort, Future Tech Sessions, an event
+                  series, or a whole program. We&apos;ll show you exactly what
+                  your name makes possible.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#E8D48B]">
                   Explore partnership

@@ -2,722 +2,493 @@
 
 /**
  * Forever Forward — Programs Hub
- * Design language: "Afro-futurist observatory" — three programs organized as
- * three doors (pillars): Career Forward, Future Builders, Making Moments.
+ * Community redesign: organized around the five pillars. Light-first, with
+ * Future Tech as the single dark showcase section. Every section answers who
+ * it's for, what you get, and where to go next.
  */
 
-import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
+import { ArrowRight, ArrowDown, Sprout } from "lucide-react";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  ArrowDown,
-  Clock,
-  MapPin,
-  Sparkles,
-  Compass,
-  Users,
-  Heart,
-  Cpu,
-  Sprout,
-} from "lucide-react";
-import { PROGRAMS, CAREER_PATHWAYS } from "@/lib/constants";
+  MISSION,
+  PILLARS,
+  CAREER_PATHWAYS,
+  FUTURE_TECH,
+  ORG_SERVICES,
+  EVENT_SERIES,
+} from "@/lib/constants";
 import { UMBRELLAS, type UmbrellaProgramCard } from "@/lib/data/umbrellas";
+import {
+  EASE,
+  Eyebrow,
+  Highlight,
+  SectionHeading,
+  Reveal,
+  PrimaryButton,
+  SecondaryButton,
+  IconChip,
+  UtilityGrid,
+  CtaBand,
+} from "@/components/marketing/blocks";
 import { cn } from "@/lib/utils";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+type PillarId = (typeof PILLARS)[number]["id"];
 
-const programsBySlug = new Map(PROGRAMS.map((p) => [p.slug, p]));
+function getPillar(id: PillarId) {
+  return PILLARS.find((p) => p.id === id) ?? PILLARS[0];
+}
 
 /* ----------------------------------------------------------------------------
- * Shared bits
+ * Shared local bits
  * ------------------------------------------------------------------------- */
 
-function Eyebrow({
-  children,
+/** Section header for a pillar: number + kicker, name, description, who. */
+function PillarHeader({
+  id,
+  number,
   light = false,
 }: {
-  children: React.ReactNode;
+  id: PillarId;
+  number: string;
   light?: boolean;
 }) {
+  const pillar = getPillar(id);
   return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
-      )}
-    >
-      <span className="inline-block h-px w-8 bg-current opacity-60" />
-      {children}
-    </div>
-  );
-}
-
-function MetaChip({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide",
-        light
-          ? "border border-white/15 bg-white/[0.05] text-white/70"
-          : "border border-[#DDDDDD] bg-white/70 text-[#555555]"
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 1. Hero — three doors under one sky
- * ------------------------------------------------------------------------- */
-
-const DOORS = [
-  {
-    number: "01",
-    name: "Career Forward",
-    kicker: "For Fathers",
-    line: "Free IT training to your CompTIA Tech+ and a real career.",
-    href: "#career-forward",
-    icon: Users,
-  },
-  {
-    number: "02",
-    name: "Future Builders",
-    kicker: "For Kids & Youth",
-    line: "Robotics, AI, and 3D-printed futures.",
-    href: "#future-builders",
-    icon: Cpu,
-  },
-  {
-    number: "03",
-    name: "Making Moments",
-    kicker: "Our Events",
-    line: "Movie nights, dad outings, family takeovers.",
-    href: "#making-moments",
-    icon: Heart,
-  },
-] as const;
-
-function ProgramsHero() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-
-  return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-[92svh] bg-[#141413] overflow-hidden flex items-center"
-    >
-      <div className="absolute inset-0 bg-starfield bg-starfield-twinkle" aria-hidden />
-      <div className="absolute inset-0 bg-blueprint opacity-40" aria-hidden />
-      <div
-        className="aurora-blob absolute -top-48 right-[-10%] w-[38rem] h-[38rem] rounded-full bg-[#C9A84C]/15"
-        aria-hidden
+    <Reveal>
+      <SectionHeading
+        eyebrow={`${number} · ${pillar.kicker}`}
+        title={`${pillar.name}.`}
+        highlight={pillar.headline}
+        intro={pillar.description}
+        light={light}
       />
-      <div
-        className="aurora-blob absolute -bottom-56 -left-40 w-[30rem] h-[30rem] rounded-full bg-[#5A7247]/20"
-        style={{ animationDelay: "-8s" }}
-        aria-hidden
-      />
-
-      {/* Orbit rings drifting behind the headline */}
-      <div
-        className="absolute -right-56 -top-56 w-[44rem] h-[44rem] hidden lg:block"
-        aria-hidden
-      >
-        <div className="absolute inset-0 orbit-ring opacity-50" />
-        <div className="absolute inset-20 orbit-ring opacity-30" />
-        <div className="absolute inset-0 orbit-carrier">
-          <span className="orbit-satellite absolute -bottom-1 left-1/2 w-2.5 h-2.5" />
-        </div>
-        <div className="absolute inset-20 orbit-carrier-reverse">
-          <span className="orbit-satellite absolute top-1/3 -left-1 w-1.5 h-1.5" />
-        </div>
-      </div>
-
-      <motion.div
-        style={{ y: textY, opacity: fade }}
-        className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full pt-28 pb-16 lg:py-32"
-      >
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-        >
-          <Eyebrow light>Programs · Free for Families · Greater LA + Virtual</Eyebrow>
-        </motion.div>
-
-        <h1 className="mt-6 font-bold leading-[0.95] tracking-tight">
-          <span className="block overflow-hidden">
-            <motion.span
-              className="block text-outline-gold text-[12vw] sm:text-6xl lg:text-[5.6rem]"
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
-            >
-              THREE PROGRAMS.
-            </motion.span>
-          </span>
-          <span className="block overflow-hidden">
-            <motion.span
-              className="block text-white text-[12vw] sm:text-6xl lg:text-[5.6rem]"
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.33, ease: EASE }}
-            >
-              EVENTS ALL YEAR.
-            </motion.span>
-          </span>
-          <span className="block overflow-hidden pb-2">
-            <motion.span
-              className="block text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] animate-gradient text-[12vw] sm:text-6xl lg:text-[5.6rem]"
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.46, ease: EASE }}
-            >
-              ONE DIRECTION: FORWARD.
-            </motion.span>
-          </span>
-        </h1>
-
-        <motion.p
-          className="mt-6 max-w-2xl text-base sm:text-lg text-white/70 leading-relaxed"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
-        >
-          Career training for fathers. Future tech in young hands. Events all year
-          for the whole family. Every door opens onto the same house, built on one
-          belief: progress over perfection. Pick yours and step through.
-        </motion.p>
-
-        {/* Door index */}
-        <motion.div
-          className="mt-10 grid sm:grid-cols-3 gap-3 max-w-4xl"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.85, ease: EASE }}
-        >
-          {DOORS.map((door) => (
-            <a
-              key={door.number}
-              href={door.href}
-              className="group glass-dark rounded-2xl p-4 sm:p-5 border border-white/10 hover:border-[#C9A84C]/50 transition-colors"
-            >
-              <div className="flex items-start justify-between">
-                <span className="text-outline-gold font-bold text-3xl leading-none select-none">
-                  {door.number}
-                </span>
-                <ArrowDown className="h-4 w-4 text-white/30 group-hover:text-[#C9A84C] group-hover:translate-y-0.5 transition-all" />
-              </div>
-              <p className="mt-3 text-[#E8D48B] text-[10px] font-semibold tracking-[0.25em] uppercase">
-                {door.kicker}
-              </p>
-              <p className="mt-1 text-white font-semibold">{door.name}</p>
-              <p className="mt-1 text-white/50 text-xs leading-relaxed">{door.line}</p>
-            </a>
-          ))}
-        </motion.div>
-      </motion.div>
-    </section>
+      <p className={cn("mt-4 max-w-3xl text-sm sm:text-base", light ? "text-white/60" : "text-[#888888]")}>
+        <span className={cn("font-semibold", light ? "text-[#E8D48B]" : "text-[#5A7247]")}>
+          Who it&rsquo;s for:
+        </span>{" "}
+        {pillar.who}
+      </p>
+    </Reveal>
   );
 }
 
-/* ----------------------------------------------------------------------------
- * 2. Door 01 — Career Forward / Father Forward (flagship)
- * ------------------------------------------------------------------------- */
-
-function CareerForwardSection() {
-  const fatherForward = programsBySlug.get("father-forward");
-  const fatherPrograms = UMBRELLAS["father-forward"].programs;
-  const comingTracks = CAREER_PATHWAYS.filter((p) => p.status === "coming");
-
-  if (!fatherForward) return null;
-
+/** A program card from an umbrella: image, kind, name, who, blurb, link. */
+function ProgramCard({
+  card,
+  light = false,
+  index = 0,
+}: {
+  card: UmbrellaProgramCard;
+  light?: boolean;
+  index?: number;
+}) {
   return (
-    <section
-      id="career-forward"
-      className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden scroll-mt-20"
-    >
-      <div className="absolute inset-0 bg-blueprint opacity-60" aria-hidden />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="flex items-baseline gap-5 flex-wrap">
-          <span
-            className="font-bold text-7xl sm:text-8xl leading-none select-none"
-            style={{
-              WebkitTextStroke: "1.5px rgba(166,138,46,0.5)",
-              WebkitTextFillColor: "transparent",
-            }}
-            aria-hidden
-          >
-            01
-          </span>
-          <div>
-            <Eyebrow>Door One · For Fathers</Eyebrow>
-            <h2 className="mt-2 font-semibold text-[#1A1A1A] text-3xl sm:text-5xl tracking-tight">
-              Career Forward
-            </h2>
-          </div>
-        </div>
-
-        <div className="mt-12 sm:mt-16 grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Copy */}
-          <motion.div
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-12%" }}
-            transition={{ duration: 0.9, ease: EASE }}
-            className="lg:col-span-5"
-          >
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1A1A1A] text-[#E8D48B] text-[11px] font-semibold tracking-[0.2em] uppercase">
-              <Sparkles className="h-3.5 w-3.5" />
-              Flagship Program
-            </span>
-            <h3 className="mt-5 font-semibold text-[#1A1A1A] text-2xl sm:text-3xl lg:text-4xl leading-tight tracking-tight">
-              Father Forward:{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-                one umbrella, three ways up.
-              </span>
-            </h3>
-            <p className="mt-5 text-[#555555] text-base sm:text-lg leading-relaxed">
-              {fatherForward.description}
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              <MetaChip>
-                <Clock className="h-3.5 w-3.5 text-[#A68A2E]" />
-                {fatherForward.duration}
-              </MetaChip>
-              <MetaChip>
-                <MapPin className="h-3.5 w-3.5 text-[#A68A2E]" />
-                {fatherForward.format} · evenings &amp; Saturdays
-              </MetaChip>
-              <MetaChip>
-                <Heart className="h-3.5 w-3.5 text-[#A68A2E]" />
-                Free for qualifying fathers
-              </MetaChip>
-            </div>
-
-            {/* The three programs inside Father Forward */}
-            <p className="mt-8 text-xs font-semibold tracking-[0.25em] uppercase text-[#888888]">
-              The programs
-            </p>
-            <div className="mt-3 space-y-2.5">
-              {fatherPrograms.map((program) => (
-                <Link
-                  key={program.slug}
-                  href={`/programs/${program.slug}`}
-                  className="group flex items-center justify-between gap-3 rounded-2xl border border-[#DDDDDD] bg-white/70 px-4 py-3.5 hover:border-[#C9A84C]/60 hover:bg-[#FBF6E9] transition-colors"
-                >
-                  <span>
-                    <span className="block font-semibold text-[#1A1A1A] text-sm sm:text-base group-hover:text-[#A68A2E] transition-colors">
-                      {program.name}
-                    </span>
-                    <span className="block text-[#888888] text-xs mt-0.5">
-                      {program.kind}
-                    </span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 text-[#C9A84C] shrink-0 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              ))}
-            </div>
-
-            {/* Expanding soon */}
-            <p className="mt-6 text-xs font-semibold tracking-[0.25em] uppercase text-[#888888]">
-              Career tracks expanding soon
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {comingTracks.map((track) => (
-                <span
-                  key={track.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DDDDDD] bg-white/70 px-3 py-1.5 text-xs font-medium text-[#555555]"
-                >
-                  {track.name}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-              <Link
-                href="/programs/father-forward"
-                className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_0_30px_rgba(201,168,76,0.2)] hover:shadow-[0_0_50px_rgba(201,168,76,0.4)] transition-shadow"
-              >
-                Explore Father Forward
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link
-                href="/contact"
-                className="text-sm font-semibold text-[#5A7247] hover:text-[#3D5030] transition-colors"
-              >
-                Know a trade? Help us build it.
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* Image */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-12%" }}
-            transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-            className="lg:col-span-7 lg:sticky lg:top-28"
-          >
-            <div className="grain-overlay relative aspect-[3/2] rounded-3xl overflow-hidden border border-[#DDDDDD] shadow-xl">
-              <Image
-                src="/images/future/program-it-pathway.jpg"
-                alt="A father in IT training, hands-on with networks and hardware"
-                fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/75 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 top-0 h-1/3 pointer-events-none overflow-hidden opacity-30">
-                <div className="holo-sweep absolute inset-x-0 h-20 bg-gradient-to-b from-transparent via-[#E8D48B]/25 to-transparent" />
-              </div>
-              <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 sm:right-7">
-                <p className="text-[#E8D48B] text-xs font-semibold tracking-[0.25em] uppercase">
-                  IT &amp; Cybersecurity
-                </p>
-                <p className="text-white text-lg sm:text-2xl font-semibold mt-1 max-w-lg">
-                  From your CompTIA Tech+ to a hire-ready network engineer.
-                </p>
-              </div>
-            </div>
-            <p className="mt-4 text-[#888888] text-sm flex items-center gap-2">
-              <Compass className="h-4 w-4 text-[#A68A2E] shrink-0" />
-              The leadership thread of goals, family, and finances runs through every
-              event. So does Travis, your 24/7 AI mentor.
-            </p>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 3. Door 02 — Future Builders (youth & kids programs)
- * ------------------------------------------------------------------------- */
-
-function FutureBuilderCard({ card, index }: { card: UmbrellaProgramCard; index: number }) {
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10%" }}
-      transition={{ duration: 0.8, delay: (index % 2) * 0.12, ease: EASE }}
-      className={cn("group", index % 2 === 1 && "lg:translate-y-14")}
-    >
-      <Link href={`/programs/${card.slug}`} className="block">
-        <div className="grain-overlay image-zoom relative aspect-[3/2] rounded-3xl overflow-hidden border border-white/10">
+    <Reveal delay={(index % 4) * 0.06} className="h-full">
+      <Link
+        href={`/programs/${card.slug}`}
+        className={cn(
+          "group flex h-full flex-col overflow-hidden rounded-3xl border transition-all duration-300",
+          light
+            ? "border-white/10 bg-white/[0.04] hover:border-[#C9A84C]/50 hover:bg-white/[0.07]"
+            : "border-[#E6E1D6] bg-white hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+        )}
+      >
+        <div className="relative aspect-[16/10] overflow-hidden">
           <Image
             src={card.image}
             alt={card.imageAlt}
             fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/70 via-transparent to-transparent" />
-          <span className="absolute top-5 left-5 text-[10px] font-semibold tracking-[0.25em] uppercase text-white bg-[#1A1A1A]/60 backdrop-blur px-3 py-1.5 rounded-full border border-white/15">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/50 via-transparent to-transparent" />
+          <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1A1A1A] backdrop-blur">
             {card.kind}
           </span>
-          <div className="absolute top-5 right-5 w-10 h-10 rounded-full bg-[#C9A84C] text-[#1A1A1A] flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-            <ArrowUpRight className="h-5 w-5" />
-          </div>
         </div>
-        <div className="mt-5 flex items-start gap-4">
-          <span className="text-outline-gold font-bold text-3xl sm:text-4xl leading-none select-none pt-0.5">
-            {String(index + 1).padStart(2, "0")}
+        <div className="flex flex-1 flex-col p-6">
+          <h3
+            className={cn(
+              "text-lg font-semibold transition-colors sm:text-xl",
+              light ? "text-white group-hover:text-[#E8D48B]" : "text-[#1A1A1A] group-hover:text-[#A68A2E]"
+            )}
+          >
+            {card.name}
+          </h3>
+          <p className={cn("mt-1 text-sm", light ? "text-white/55" : "text-[#888888]")}>
+            <span className={cn("font-semibold", light ? "text-[#E8D48B]" : "text-[#5A7247]")}>For:</span>{" "}
+            {card.who}
+          </p>
+          <p className={cn("mt-3 text-sm leading-relaxed", light ? "text-white/65" : "text-[#555555]")}>
+            {card.blurb}
+          </p>
+          <span
+            className={cn(
+              "mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold transition-colors",
+              light ? "text-white group-hover:text-[#E8D48B]" : "text-[#1A1A1A] group-hover:text-[#A68A2E]"
+            )}
+          >
+            See the program
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
-          <div>
-            <h3 className="text-white font-semibold text-xl sm:text-2xl tracking-tight group-hover:text-[#E8D48B] transition-colors">
-              {card.name}
-            </h3>
-            <p className="text-[#C9A84C] text-sm font-semibold mt-0.5">
-              {card.tagline}
-            </p>
-            <p className="mt-2 text-white/55 text-sm sm:text-base leading-relaxed max-w-md">
-              {card.blurb}
-            </p>
-          </div>
         </div>
       </Link>
-    </motion.article>
+    </Reveal>
   );
 }
 
-function FutureBuildersSection() {
-  const youth = UMBRELLAS["tech-ready-youth"];
+/* ----------------------------------------------------------------------------
+ * 1. Hero — find your way forward
+ * ------------------------------------------------------------------------- */
+
+const ANCHORS: Record<PillarId, string> = {
+  careers: "#career-forward",
+  "future-tech": "#future-tech",
+  youth: "#tech-ready-youth",
+  orgs: "#tech-for-organizations",
+  moments: "#making-moments",
+};
+
+function ProgramsHero() {
   return (
-    <section
-      id="future-builders"
-      className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden scroll-mt-20"
-    >
-      <div className="absolute inset-0 bg-starfield opacity-70" aria-hidden />
-      <div
-        className="aurora-blob absolute top-1/4 -right-40 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/12"
-        aria-hidden
-      />
-      <div
-        className="aurora-blob absolute -bottom-40 -left-32 w-[26rem] h-[26rem] rounded-full bg-[#5A7247]/15"
-        style={{ animationDelay: "-11s" }}
-        aria-hidden
-      />
+    <section className="relative overflow-hidden bg-warm-glow pt-28 pb-16 sm:pt-36 sm:pb-20">
+      <div className="absolute inset-0 bg-dots opacity-40" aria-hidden />
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <motion.div
+          className="max-w-3xl"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: EASE }}
+        >
+          <Eyebrow>Programs · Greater Los Angeles + Virtual</Eyebrow>
+          <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-[#1A1A1A] sm:text-5xl lg:text-6xl">
+            Find your <Highlight>way forward.</Highlight>
+          </h1>
+          <p className="mt-6 text-base leading-relaxed text-[#555555] sm:text-lg">
+            {MISSION.short} Five pillars, one for every part of the community. Find the one that
+            fits you today and jump straight to it.
+          </p>
+        </motion.div>
 
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="flex items-baseline gap-5 flex-wrap">
-          <span className="text-outline-gold font-bold text-7xl sm:text-8xl leading-none select-none" aria-hidden>
-            02
-          </span>
-          <div>
-            <Eyebrow light>Door Two · Tech-Ready Youth</Eyebrow>
-            <h2 className="mt-2 font-semibold text-white text-3xl sm:text-5xl tracking-tight">
-              Future Builders
-            </h2>
-          </div>
-        </div>
-
-        <p className="mt-6 max-w-2xl text-white/60 text-base sm:text-lg leading-relaxed">
-          A robot answering their code. A story printed into something they can hold.
-          The first time a kid sees the future, everything changes. Under the{" "}
-          <Link
-            href="/programs/tech-ready-youth"
-            className="text-[#E8D48B] font-semibold underline decoration-[#C9A84C]/40 underline-offset-4 hover:decoration-[#C9A84C]"
-          >
-            Tech-Ready Youth
-          </Link>{" "}
-          umbrella, two ways in.
-        </p>
-
-        <div className="mt-14 sm:mt-16 grid lg:grid-cols-2 gap-x-10 gap-y-14 lg:gap-y-10 lg:pb-14">
-          {youth.programs.map((card, i) => (
-            <FutureBuilderCard key={card.slug} card={card} index={i} />
+        <motion.nav
+          aria-label="Jump to a pillar"
+          className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
+        >
+          {PILLARS.map((p, i) => (
+            <a
+              key={p.id}
+              href={ANCHORS[p.id]}
+              className="group flex h-full flex-col rounded-3xl border border-[#E6E1D6] bg-white/90 p-5 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)]"
+            >
+              <div className="flex items-start justify-between">
+                <IconChip icon={p.icon} className="h-10 w-10 rounded-xl" />
+                <span className="text-outline-gold select-none text-2xl font-bold leading-none" aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <span className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A68A2E]">
+                {p.kicker}
+              </span>
+              <span className="mt-1 font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                {p.name}
+              </span>
+              <span className="mt-1 text-xs leading-relaxed text-[#555555]">{p.who}</span>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-[#1A1A1A]">
+                Jump to it
+                <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
+              </span>
+            </a>
           ))}
-        </div>
+        </motion.nav>
+
+        <p className="mt-5 text-sm text-[#555555]">
+          Also here:{" "}
+          <a
+            href="#free-tools"
+            className="font-semibold text-[#1A1A1A] underline decoration-[#C9A84C]/50 underline-offset-4 hover:decoration-[#C9A84C]"
+          >
+            free tools for families
+          </a>
+          , including one we built ourselves.
+        </p>
       </div>
     </section>
   );
 }
 
 /* ----------------------------------------------------------------------------
- * 4. Door 03 — Making Moments (families)
+ * 2. Career Forward
+ * ------------------------------------------------------------------------- */
+
+function CareerForwardSection() {
+  const career = UMBRELLAS["career-forward"];
+  return (
+    <section id="career-forward" className="relative scroll-mt-20 bg-white py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <PillarHeader id="careers" number="01" />
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {career.programs.map((card, i) => (
+            <ProgramCard key={card.slug} card={card} index={i} />
+          ))}
+        </div>
+
+        {/* Career pathways: IT open, trades coming */}
+        <Reveal delay={0.05}>
+          <div className="mt-10 grid overflow-hidden rounded-[2rem] border border-[#E6E1D6] bg-[#F5F3EF] lg:grid-cols-12">
+            <div className="relative min-h-[16rem] lg:col-span-5">
+              <Image
+                src="/images/community/trades.jpg"
+                alt="A woman servicing an HVAC unit while a man wires an electrical panel"
+                fill
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="p-6 sm:p-8 lg:col-span-7 lg:p-10">
+              <Eyebrow>Career Pathways</Eyebrow>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#1A1A1A] sm:text-3xl">
+                IT is open now. The trades are next.
+              </h3>
+              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                {CAREER_PATHWAYS.map((path) => (
+                  <li key={path.id} className="rounded-2xl border border-[#E6E1D6] bg-white p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-semibold text-[#1A1A1A]">{path.name}</p>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]",
+                          path.status === "open"
+                            ? "bg-[#EFF4EB] text-[#3D5030]"
+                            : "bg-[#FBF6E9] text-[#A68A2E]"
+                        )}
+                      >
+                        {path.status === "open" ? "Open now" : "Coming soon"}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-[#555555]">{path.detail}</p>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <PrimaryButton href="/programs/career-forward">Explore Career Forward</PrimaryButton>
+                <Link
+                  href="/contact"
+                  className="text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+                >
+                  Know a trade? Help us build it.
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. Future Tech (the one dark showcase)
+ * ------------------------------------------------------------------------- */
+
+function FutureTechSection() {
+  const futureTech = UMBRELLAS["future-tech"];
+  return (
+    <section id="future-tech" className="relative scroll-mt-20 overflow-hidden bg-[#141413] py-20 sm:py-28">
+      <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
+      <div
+        className="aurora-blob absolute -right-40 top-10 h-[30rem] w-[30rem] rounded-full bg-[#C9A84C]/12"
+        aria-hidden
+      />
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <PillarHeader id="future-tech" number="02" light />
+
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {futureTech.programs.map((card, i) => (
+            <ProgramCard key={card.slug} card={card} index={i} light />
+          ))}
+        </div>
+
+        <Reveal>
+          <h3 className="mt-16 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            What you&rsquo;ll get your hands on
+          </h3>
+          <p className="mt-2 max-w-2xl text-white/60">
+            Six areas of technology, each with something practical you&rsquo;ll be able to do.
+          </p>
+        </Reveal>
+        <UtilityGrid items={FUTURE_TECH} light className="mt-8" />
+
+        <Reveal>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <PrimaryButton href="/programs/future-tech">Explore Future Tech</PrimaryButton>
+            <SecondaryButton href="/programs/future-tech-sessions" light>
+              Find a session near you
+            </SecondaryButton>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. Tech-Ready Youth
+ * ------------------------------------------------------------------------- */
+
+function TechReadyYouthSection() {
+  const youth = UMBRELLAS["tech-ready-youth"];
+  return (
+    <section id="tech-ready-youth" className="relative scroll-mt-20 bg-[#F5F3EF] py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <PillarHeader id="youth" number="03" />
+
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {youth.programs.map((card, i) => (
+            <ProgramCard key={card.slug} card={card} index={i} />
+          ))}
+        </div>
+
+        <Reveal>
+          <div className="mt-10">
+            <PrimaryButton href="/programs/tech-ready-youth">Explore Tech-Ready Youth</PrimaryButton>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. Tech for Organizations
+ * ------------------------------------------------------------------------- */
+
+function TechForOrgsSection() {
+  return (
+    <section id="tech-for-organizations" className="relative scroll-mt-20 bg-white py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-6">
+            <PillarHeader id="orgs" number="04" />
+            <Reveal delay={0.05}>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <PrimaryButton href="/programs/tech-for-organizations">
+                  Explore Tech for Organizations
+                </PrimaryButton>
+                <SecondaryButton href="/get-involved/partner">Partner with us</SecondaryButton>
+              </div>
+            </Reveal>
+          </div>
+          <Reveal delay={0.1} className="lg:col-span-6">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border border-[#E6E1D6] shadow-[0_18px_50px_rgba(26,26,26,0.08)]">
+              <Image
+                src="/images/community/tech-for-orgs.jpg"
+                alt="A nonprofit team working alongside a tech partner, reviewing dashboards together"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+          </Reveal>
+        </div>
+
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {ORG_SERVICES.map((s, i) => (
+            <li key={s.id}>
+              <Reveal delay={(i % 3) * 0.06} className="h-full">
+                <div className="h-full rounded-3xl border border-[#E6E1D6] bg-[#FAFAF8] p-6">
+                  <IconChip icon={s.icon} />
+                  <h3 className="mt-4 text-lg font-semibold text-[#1A1A1A]">{s.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">{s.description}</p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 6. Making Moments
  * ------------------------------------------------------------------------- */
 
 function MakingMomentsSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
-
   return (
-    <section
-      id="making-moments"
-      ref={sectionRef}
-      className="relative bg-[#141413] overflow-hidden scroll-mt-20"
-    >
-      <div className="relative h-[68svh] sm:h-[76svh] overflow-hidden">
-        <motion.div style={{ y: imgY }} className="absolute -inset-y-[10%] inset-x-0">
-          <Image
-            src="/images/future/events-scene.jpg"
-            alt="Families at a Forever Forward festival at golden hour, kids racing robots while fathers cheer"
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-[#141413]/25 to-[#141413]/45" />
+    <section id="making-moments" className="relative scroll-mt-20 overflow-hidden bg-[#FAFAF8] py-20 sm:py-28">
+      <div className="absolute inset-0 bg-dots opacity-40" aria-hidden />
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <PillarHeader id="moments" number="05" />
 
-        <div className="absolute inset-0 flex items-end">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full pb-12 sm:pb-16">
-            <motion.div
-              initial={{ opacity: 0, y: 32 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.9, ease: EASE }}
-            >
-              <div className="flex items-baseline gap-5 flex-wrap">
-                <span className="text-outline-white font-bold text-6xl sm:text-8xl leading-none select-none" aria-hidden>
-                  03
-                </span>
-                <div>
-                  <Eyebrow light>Door Three · Our Events</Eyebrow>
-                  <h2 className="mt-2 font-bold text-white text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[0.98]">
-                    Making{" "}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-                      Moments
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {EVENT_SERIES.map((series, i) => (
+            <Reveal key={series.id} delay={i * 0.06} className="h-full">
+              <Link
+                href={series.href}
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image
+                    src={series.image}
+                    alt={`${series.name}: ${series.tagline}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/50 via-transparent to-transparent" />
+                  <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                    <span className="rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1A1A1A] backdrop-blur">
+                      {series.audience}
                     </span>
-                  </h2>
+                    {series.flagship && (
+                      <span className="rounded-full bg-[#C9A84C] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1A1A1A]">
+                        Flagship
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </motion.div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-lg font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E] sm:text-xl">
+                    {series.name}
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-[#A68A2E]">{series.tagline}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-[#555555]">{series.description}</p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                    See {series.name}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal>
+          <div className="mt-10">
+            <PrimaryButton href="/events">See all events</PrimaryButton>
           </div>
-        </div>
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pb-24 sm:pb-28 pt-8">
-        <div className="grid lg:grid-cols-12 gap-10 items-start">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-            className="lg:col-span-7"
-          >
-            <p className="text-white/70 text-lg sm:text-xl leading-relaxed max-w-2xl">
-              Not a program. A promise: joy, on the calendar, all year. Three
-              series, one house.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <MetaChip light>Movies on the Menu · dinner + a movie, free</MetaChip>
-              <MetaChip light>Off the Clock · dads-only outings</MetaChip>
-              <MetaChip light>Family Takeovers · we rent the fun spots</MetaChip>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
-            className="lg:col-span-5 flex flex-col gap-3"
-          >
-            <Link
-              href="/events"
-              className="group flex items-center justify-between rounded-2xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] px-6 py-5 text-[#1A1A1A]"
-            >
-              <span className="font-semibold">Explore the events</span>
-              <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <Link
-              href="/events/movies-on-the-menu"
-              className="group flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.04] px-6 py-5 text-white hover:border-[#C9A84C]/50 transition-colors"
-            >
-              <span className="font-semibold">Movies on the Menu, our flagship night</span>
-              <ArrowUpRight className="h-5 w-5 text-[#C9A84C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </Link>
-            <p className="text-white/40 text-sm px-1">
-              Free for families · Across Greater Los Angeles
-            </p>
-          </motion.div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
 }
 
 /* ----------------------------------------------------------------------------
- * 4b. Tech Initiatives — free tools we build (Marigold + more coming)
+ * 7. Free tools for families — Marigold (built by FF) + CommonGround (partner)
  * ------------------------------------------------------------------------- */
-
-function TechInitiativesSection() {
-  return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-blueprint opacity-40" aria-hidden />
-      <div className="absolute inset-0 bg-starfield opacity-50" aria-hidden />
-      <div
-        className="aurora-blob absolute -top-32 right-1/4 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/12"
-        aria-hidden
-      />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <Eyebrow light>New · Tech Initiatives</Eyebrow>
-          <h2 className="mt-6 font-semibold text-white text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] tracking-tight">
-            We don&rsquo;t just teach the tools.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-              We build them.
-            </span>
-          </h2>
-          <p className="mt-5 text-white/60 text-base sm:text-lg leading-relaxed">
-            Forever Forward builds and backs technology that solves problems
-            families actually face. These are the first. They won&rsquo;t be the
-            last.
-          </p>
-        </div>
-
-        <div className="mt-12 grid md:grid-cols-2 gap-6 items-stretch">
-          {TECH_TOOLS.map((tool, i) => (
-            <motion.div
-              key={tool.href}
-              initial={{ opacity: 0, y: 32 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{ duration: 0.8, delay: i * 0.12, ease: EASE }}
-            >
-              <Link
-                href={tool.href}
-                className="group relative block h-full rounded-3xl overflow-hidden border border-white/10 hover:border-[#C9A84C]/50 transition-colors"
-              >
-                <div className="grain-overlay relative aspect-[16/11] overflow-hidden">
-                  <Image
-                    src={tool.image}
-                    alt={tool.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-[#141413]/35 to-transparent" />
-                  <span className="absolute top-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C] text-[#1A1A1A] px-3 py-1 text-[10px] font-bold tracking-[0.18em] uppercase">
-                    {tool.badge}
-                  </span>
-                  <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 sm:right-7">
-                    <p className="text-[#E8D48B] text-xs font-semibold tracking-[0.25em] uppercase">
-                      {tool.eyebrow}
-                    </p>
-                    <h3 className="mt-2 text-white text-2xl sm:text-3xl font-semibold leading-tight">
-                      {tool.title}
-                    </h3>
-                    <p className="mt-2 text-white/70 text-sm sm:text-base leading-relaxed">
-                      {tool.text}
-                    </p>
-                    <span className="mt-4 inline-flex items-center gap-2 font-semibold text-white group-hover:text-[#E8D48B] transition-colors">
-                      {tool.cta}
-                      <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-10%" }}
-          transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
-          className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur px-6 py-5"
-        >
-          <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#C9A84C]/12 border border-[#C9A84C]/25 text-[#E8D48B] shrink-0">
-            <Sprout className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-white font-semibold">More tools are growing.</p>
-            <p className="text-white/50 text-sm leading-relaxed">
-              We keep pointing today&rsquo;s technology at the everyday barriers our
-              families run into. When the next one is ready, it lands here.
-            </p>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
 
 const TECH_TOOLS = [
   {
     href: "/programs/marigold",
     image: "/images/programs/marigold-hero.jpg",
     alt: "A parent and child understanding an IEP together with Marigold",
-    badge: "Free Tool",
+    badge: "Built by Forever Forward · Free, always",
     eyebrow: "Marigold · For Youth & Families",
     title: "Your child's IEP, in plain language.",
     text: "Decode the plan, understand every line, and get matched to the right resources. Free for every parent.",
@@ -727,7 +498,7 @@ const TECH_TOOLS = [
     href: "/programs/commonground",
     image: "/images/programs/commonground-hero.jpg",
     alt: "A father laughing with his child, co-parenting at peace with CommonGround",
-    badge: "Partner",
+    badge: "A Forever Forward partner · Free to start",
     eyebrow: "CommonGround · For Families",
     title: "Co-parenting, made a whole lot calmer.",
     text: "Cools tense messages, keeps the schedule straight, and keeps kids out of the middle. Free to start.",
@@ -735,180 +506,70 @@ const TECH_TOOLS = [
   },
 ] as const;
 
-/* ----------------------------------------------------------------------------
- * 5. The leadership thread — one DNA across all three
- * ------------------------------------------------------------------------- */
-
-const DNA_STRANDS = [
-  {
-    title: "Leadership, woven in",
-    text: "Goal setting, accountability, and showing up: every curriculum carries the same leadership thread, whether you're 6 or 46.",
-  },
-  {
-    title: "Family at the center",
-    text: "Fathers and kids grow side by side. Graduations happen in public, out loud, with the whole family in the room.",
-  },
-  {
-    title: "Future tech in hand",
-    text: "AI, robotics, 3D printing, satellites overhead. Real tools in real hands, because exposure is where every career begins.",
-  },
-] as const;
-
-function LeadershipThreadSection() {
+function FreeToolsSection() {
   return (
-    <section className="relative bg-[#F5F3EF] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-24 bg-chevron-band opacity-60" aria-hidden />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -32 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.9, ease: EASE }}
-            className="order-2 lg:order-1"
-          >
-            <div className="grain-overlay image-zoom relative aspect-[16/11] rounded-3xl overflow-hidden shadow-xl">
-              <Image
-                src="/images/future/impact-hands.jpg"
-                alt="Hands holding a hard-earned certification, proof of a path forward"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          </motion.div>
+    <section id="free-tools" className="relative scroll-mt-20 bg-[#F5F3EF] py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Free Tools for Families"
+            title="Tech that solves"
+            highlight="real family problems."
+            intro="Forever Forward builds and backs technology that solves problems families actually face. Marigold is ours, built by Forever Forward. CommonGround is a partner app we stand behind."
+          />
+        </Reveal>
 
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.9, ease: EASE }}
-            className="order-1 lg:order-2"
-          >
-            <Eyebrow>The Leadership Thread</Eyebrow>
-            <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] tracking-tight">
-              Three programs.{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-                One shared DNA.
-              </span>
-            </h2>
-
-            <div className="mt-8 relative space-y-7 pl-8">
-              <span
-                className="absolute left-[5px] top-2 bottom-2 w-px bg-gradient-to-b from-[#C9A84C] via-[#C9A84C]/50 to-transparent"
-                aria-hidden
-              />
-              {DNA_STRANDS.map((strand, i) => (
-                <motion.div
-                  key={strand.title}
-                  initial={{ opacity: 0, x: 16 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-10%" }}
-                  transition={{ duration: 0.7, delay: 0.15 + i * 0.12, ease: EASE }}
-                  className="relative"
-                >
-                  <span
-                    className="absolute -left-8 top-1.5 h-3 w-3 rounded-full bg-[#C9A84C] shadow-[0_0_12px_2px_rgba(201,168,76,0.5)]"
-                    aria-hidden
+        <div className="mt-12 grid items-stretch gap-5 md:grid-cols-2">
+          {TECH_TOOLS.map((tool, i) => (
+            <Reveal key={tool.href} delay={i * 0.08} className="h-full">
+              <Link
+                href={tool.href}
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+              >
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <Image
+                    src={tool.image}
+                    alt={tool.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                   />
-                  <h3 className="font-semibold text-[#1A1A1A] text-lg sm:text-xl">
-                    {strand.title}
-                  </h3>
-                  <p className="mt-1.5 text-[#555555] text-sm sm:text-base leading-relaxed">
-                    {strand.text}
+                  <span className="absolute left-4 right-4 top-4 w-fit rounded-full bg-[#C9A84C] px-3 py-1 text-[10px] font-bold uppercase leading-relaxed tracking-[0.14em] text-[#1A1A1A]">
+                    {tool.badge}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A68A2E]">
+                    {tool.eyebrow}
                   </p>
-                </motion.div>
-              ))}
-            </div>
-
-            <p className="mt-8 text-sm text-[#888888] flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#A68A2E] shrink-0" />
-              And in every cohort, Travis, our AI mentor, rides along, 24/7.
-            </p>
-          </motion.div>
+                  <h3 className="mt-2 text-xl font-semibold leading-snug text-[#1A1A1A] sm:text-2xl">
+                    {tool.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#555555] sm:text-base">{tool.text}</p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-5 font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                    {tool.cta}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
         </div>
-      </div>
-    </section>
-  );
-}
 
-/* ----------------------------------------------------------------------------
- * 6. CTA — which door is yours?
- * ------------------------------------------------------------------------- */
-
-function ProgramsCTA() {
-  return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-starfield" aria-hidden />
-      <div
-        className="aurora-blob absolute -top-32 left-1/4 w-[34rem] h-[34rem] rounded-full bg-[#C9A84C]/12"
-        aria-hidden
-      />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <Eyebrow light>Your Move</Eyebrow>
-          <h2 className="mt-5 font-semibold text-white text-3xl sm:text-5xl tracking-tight leading-[1.08]">
-            Not sure which door is yours?{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
-              Knock on both.
+        <Reveal delay={0.1}>
+          <div className="mt-5 flex flex-col gap-4 rounded-3xl border border-[#E6E1D6] bg-white px-6 py-5 sm:flex-row sm:items-center">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#5A7247]/20 bg-[#EFF4EB] text-[#5A7247]">
+              <Sprout className="h-5 w-5" aria-hidden />
             </span>
-          </h2>
-        </div>
-
-        <div className="mt-14 grid lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
-            <Link
-              href="/get-involved/enroll"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/30 bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(201,168,76,0.35)] transition-shadow"
-            >
-              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#1A1A1A]/15 flex items-center justify-center text-[#1A1A1A] group-hover:bg-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
-                <ArrowUpRight className="h-5 w-5" />
-              </div>
-              <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                Ready Now
+            <div>
+              <p className="font-semibold text-[#1A1A1A]">More tools are growing.</p>
+              <p className="text-sm leading-relaxed text-[#555555]">
+                We keep pointing today&rsquo;s technology at the everyday barriers our community runs
+                into. When the next one is ready, it lands here.
               </p>
-              <h3 className="mt-4 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-sm">
-                Enroll. It costs nothing but the decision.
-              </h3>
-              <p className="mt-3 text-[#1A1A1A]/75 max-w-sm text-sm sm:text-base">
-                Every program is free for qualifying participants, backed by people
-                who believe in this. Tell us who you are and we&rsquo;ll take it from
-                there.
-              </p>
-            </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
-          >
-            <Link
-              href="/get-involved/assess"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/50 transition-colors"
-            >
-              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
-                <Compass className="h-5 w-5" />
-              </div>
-              <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.3em] uppercase">
-                Still Deciding
-              </p>
-              <h3 className="mt-4 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-sm">
-                Take the two-minute program-fit quiz.
-              </h3>
-              <p className="mt-3 text-white/60 max-w-sm text-sm sm:text-base">
-                A few quick questions, and we&rsquo;ll point you at the door that fits
-                your family best. No wrong answers, just forward.
-              </p>
-            </Link>
-          </motion.div>
-        </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -923,11 +584,18 @@ export function ProgramsContentPremium() {
     <>
       <ProgramsHero />
       <CareerForwardSection />
-      <FutureBuildersSection />
+      <FutureTechSection />
+      <TechReadyYouthSection />
+      <TechForOrgsSection />
       <MakingMomentsSection />
-      <TechInitiativesSection />
-      <LeadershipThreadSection />
-      <ProgramsCTA />
+      <FreeToolsSection />
+      <CtaBand
+        eyebrow="Not sure where to start?"
+        title="Take the two-minute fit quiz. We'll point you to your first step."
+        body="A few quick questions and we'll match you with the program that fits. Already know? Enroll today."
+        primary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
+        secondary={{ href: "/get-involved/enroll", label: "Enroll now" }}
+      />
     </>
   );
 }
