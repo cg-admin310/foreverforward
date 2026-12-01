@@ -159,6 +159,11 @@ export function FooterPremium() {
               </Link>
             </li>
             <li>
+              <Link href="/how-we-built-this" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
+                How we built this
+              </Link>
+            </li>
+            <li>
               <Link href="/network" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
                 Sign in
               </Link>

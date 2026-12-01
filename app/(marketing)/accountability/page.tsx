@@ -179,6 +179,10 @@ export default function AccountabilityPage() {
                   reach the right person.
                 </li>
                 <li>
+                  The program finder on the Programs page reads what you type
+                  to suggest programs from our list. It isn&apos;t saved.
+                </li>
+                <li>
                   Travis, an AI resource manager, is a prototype in
                   development.
                 </li>
@@ -197,7 +201,11 @@ export default function AccountabilityPage() {
                 <Link href="/privacy" className={link}>
                   privacy policy
                 </Link>{" "}
-                for the details.
+                for the details, and{" "}
+                <Link href="/how-we-built-this" className={link}>
+                  how we built this site
+                </Link>{" "}
+                for the tools behind it.
               </p>
 
               <h2 id="accessibility" className={h2}>

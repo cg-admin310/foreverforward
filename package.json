@@ -12,7 +12,8 @@
     "check:content": "tsx scripts/check-content.ts",
     "smoke:network": "tsx scripts/smoke-network.ts",
     "check:scenes": "tsx scripts/check-scenes.ts",
-    "check:block": "tsx scripts/block/check.ts"
+    "check:block": "tsx scripts/block/check.ts",
+    "check:finder": "tsx scripts/check-finder.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",

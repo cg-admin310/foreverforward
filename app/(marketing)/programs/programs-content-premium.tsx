@@ -7,6 +7,7 @@
  * it's for, what you get, and where to go next.
  */
 
+import { ProgramFinder } from "@/components/programs/program-finder";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -221,6 +222,10 @@ function ProgramsHero() {
           </a>
           , including one we built ourselves.
         </p>
+
+        <div className="mt-10">
+          <ProgramFinder />
+        </div>
       </div>
     </section>
   );
