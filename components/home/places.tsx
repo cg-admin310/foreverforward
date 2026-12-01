@@ -7,11 +7,11 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BLOCK } from "@/lib/data/block";
+import { BLOCK, PLACE_CROP } from "@/lib/data/block";
 import { cn } from "@/lib/utils";
 
-const img = (id: string, w: number, ext: "avif" | "webp") => `/images/block/v1/place-${id}-${w}.${ext}`;
-const set = (id: string, ext: "avif" | "webp") => `${img(id, 800, ext)} 800w, ${img(id, 1200, ext)} 1200w`;
+const img = (id: keyof typeof PLACE_CROP, w: number, ext: "avif" | "webp") => `/images/block/v1/${PLACE_CROP[id]}-${w}.${ext}`;
+const set = (id: keyof typeof PLACE_CROP, ext: "avif" | "webp") => `${img(id, 800, ext)} 800w, ${img(id, 1200, ext)} 1200w`;
 
 export function BlockPlaces() {
   return (

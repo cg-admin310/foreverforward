@@ -24,6 +24,18 @@ export interface BlockPlace {
   reveal: "up" | "across" | "fade";
 }
 
+/**
+ * File names of the close-ups on the "five ways in" cards (scripts/block/crops.ts).
+ * The pictures are cached for a year, so a changed close-up gets a new name.
+ */
+export const PLACE_CROP: Record<BlockPlace["id"], string> = {
+  learn: "place-learn",
+  train: "place-train",
+  explore: "place-explore",
+  help: "place-help",
+  gather: "place-gather-screen",
+};
+
 /** The outdoor movie screen in the painting (measured by scripts/block/lights.ts). */
 export const SCREEN = { x: 0.8791, y: 0.5269, w: 0.096, h: 0.1207 };
 

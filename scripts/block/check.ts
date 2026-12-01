@@ -9,7 +9,7 @@
 //   npm run check:block
 
 import { existsSync, readFileSync, statSync } from "fs";
-import { BLOCK, SCREEN, STORY } from "../../lib/data/block";
+import { BLOCK, PLACE_CROP, SCREEN, STORY } from "../../lib/data/block";
 import { BLOCK_ITEMS } from "../../lib/data/block-items";
 import { PHASES, sunPosition } from "../../lib/block/sun";
 import plates from "../../lib/data/block-plates.json";
@@ -90,7 +90,7 @@ for (const ph of PHASES) for (const w of plates.widths) for (const ext of ["avif
 for (const w of [1600, 2688]) need.push(`/images/block/v1/lights-${w}.webp`);
 for (const id of ["bus", "car", "lowrider", "cargo-bike", "robot", "drone"]) need.push(`/images/block/v1/sprite-${id}.webp`);
 for (const n of [1, 2, 3, 4, 5]) need.push(`/images/block/v1/screen-${n}.webp`);
-for (const p of BLOCK) for (const w of [800, 1200]) for (const ext of ["avif", "webp"]) need.push(`/images/block/v1/place-${p.id}-${w}.${ext}`);
+for (const p of BLOCK) for (const w of [800, 1200]) for (const ext of ["avif", "webp"]) need.push(`/images/block/v1/${PLACE_CROP[p.id]}-${w}.${ext}`);
 for (const it of BLOCK_ITEMS) need.push(it.thumb);
 const missing = [...new Set(need)].filter((p) => !existsSync(pub(p)));
 const untagged = [...new Set(need)].filter((p) => existsSync(pub(p)) && !readFileSync(pub(p)).includes("digitalsourcetype/"));
