@@ -22,6 +22,7 @@
 
 import type { CSSProperties } from "react";
 import { BLOCK, SCREEN, STORY, type BlockPlace } from "@/lib/data/block";
+import { BLOCK_ITEMS } from "@/lib/data/block-items";
 import type { Phase } from "@/lib/block/sun";
 
 const W = 2688;
@@ -92,17 +93,18 @@ function Vehicle({ lane, dark }: { lane: Lane; dark: boolean }) {
   );
 }
 
-function Bus({ dark }: { dark: boolean }) {
+function Bus({ dark, parked }: { dark: boolean; parked: boolean }) {
   return (
     <div
       className="bl-anim bl-move absolute inset-x-0 h-0"
       style={
         {
           top: pct(BUS.y),
-          animation: `bl-bus ${BUS.seconds}s linear ${BUS.delay}s infinite`,
+          // While Explore is open the bus waits at the stop, so you can find it.
+          ...(parked ? { animation: "none", transform: `translateX(${BUS.stop})` } : { animation: `bl-bus ${BUS.seconds}s linear ${BUS.delay}s infinite` }),
           "--stop": BUS.stop,
           "--park": BUS.stop,
-        } as CSSProperties
+        } as unknown as CSSProperties
       }
     >
       <div className="absolute bottom-0 left-0" style={{ width: pct(BUS.w) }}>
@@ -121,9 +123,20 @@ function Bus({ dark }: { dark: boolean }) {
   );
 }
 
-function Drone() {
+// (Custom properties like --park aren't in the CSSProperties type, hence the casts.)
+function Drone({ parked }: { parked: boolean }) {
   return (
-    <div className="bl-anim bl-move absolute inset-x-0 h-0" style={{ top: "22%", animation: "bl-fly 38s linear -12s infinite", "--park": "70%" } as CSSProperties}>
+    <div
+      className="bl-anim bl-move absolute inset-x-0 h-0"
+      style={
+        {
+          top: "22%",
+          "--park": "46.7%",
+          // While Explore is open it hovers over the data center.
+          ...(parked ? { animation: "none", transform: "translateX(46.7%)" } : { animation: "bl-fly 38s linear -12s infinite" }),
+        } as unknown as CSSProperties
+      }
+    >
       <div className="bl-anim absolute bottom-0 left-0" style={{ width: pct(0.026), animation: "bl-bob 2.4s ease-in-out infinite" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized sprite */}
         <img src={sprite("drone")} alt="" className="block w-full" loading="lazy" decoding="async" />
@@ -169,12 +182,6 @@ function Lights({ place }: { place: BlockPlace }) {
 
 const MARIGOLD = "#FFC85C";
 
-function curve(a: { x: number; y: number }, b: { x: number; y: number }, lift = 0.12) {
-  const ax = a.x * W, ay = a.y * H, bx = b.x * W, by = b.y * H;
-  const cx = (ax + bx) / 2;
-  const cy = Math.min(ay, by) - lift * H;
-  return `M${ax.toFixed(0)},${ay.toFixed(0)} Q${cx.toFixed(0)},${cy.toFixed(0)} ${bx.toFixed(0)},${by.toFixed(0)}`;
-}
 
 function ExploreStory() {
   const d = STORY.dish, s = STORY.satellite;
@@ -194,65 +201,16 @@ function ExploreStory() {
       />
       <g transform={`translate(${s.x * W} ${s.y * H})`}>
         <circle r={40} fill="none" stroke={MARIGOLD} strokeWidth={3} className="bl-anim bl-loop" style={{ transformBox: "fill-box", transformOrigin: "center", animation: "bl-ping 2s ease-out 1.1s infinite" }} />
-        <g className="bl-anim bl-story" style={{ animation: "bl-fade-in 0.4s ease-out 1s both" }}>
-          <rect x={-34} y={-7} width={22} height={14} fill="#8FA9E8" />
-          <rect x={12} y={-7} width={22} height={14} fill="#8FA9E8" />
-          <rect x={-10} y={-10} width={20} height={20} rx={3} fill="#F5F7FC" />
-        </g>
+        <image
+          href="/images/block/v1/item-satellite.webp"
+          x={-55}
+          y={-55}
+          width={110}
+          height={110}
+          className="bl-anim bl-story"
+          style={{ animation: "bl-fade-in 0.4s ease-out 1s both" }}
+        />
       </g>
-      {/* signals back down to the homes */}
-      {STORY.signalTo.map((t, i) => (
-        <g key={i}>
-          <path d={curve(d, t)} pathLength={1} stroke={MARIGOLD} strokeOpacity={0.35} strokeWidth={3} fill="none" strokeDasharray="1" className="bl-anim bl-story" style={{ animation: `bl-draw 1s ease-out ${1.2 + i * 0.2}s both`, strokeDashoffset: 1 }} />
-          <path
-            d={curve(d, t)}
-            pathLength={1}
-            stroke={MARIGOLD}
-            strokeWidth={7}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray="0.06 1"
-            className="bl-anim bl-loop"
-            style={{ animation: `bl-pulse-travel 1.8s ease-in ${1.4 + i * 0.35}s infinite`, strokeDashoffset: 0.06 }}
-          />
-          <circle cx={t.x * W} cy={t.y * H} r={9} fill={MARIGOLD} className="bl-anim bl-story" style={{ animation: `bl-fade-in 0.4s ease-out ${2 + i * 0.2}s both` }} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-function HelpStory() {
-  const o = STORY.office;
-  return (
-    <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-      {STORY.neighbors.map((n, i) => (
-        <g key={i}>
-          <path
-            d={curve(o, n, 0.08)}
-            pathLength={1}
-            stroke={MARIGOLD}
-            strokeWidth={4}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray="1"
-            className="bl-anim bl-story"
-            style={{ animation: `bl-draw 0.8s ease-out ${0.4 + i * 0.3}s both`, strokeDashoffset: 1 }}
-          />
-          <circle cx={n.x * W} cy={n.y * H} r={11} fill={MARIGOLD} className="bl-anim bl-story" style={{ animation: `bl-fade-in 0.3s ease-out ${1.1 + i * 0.3}s both` }} />
-          <circle
-            cx={n.x * W}
-            cy={n.y * H}
-            r={11}
-            fill="none"
-            stroke={MARIGOLD}
-            strokeWidth={3}
-            className="bl-anim bl-loop"
-            style={{ transformBox: "fill-box", transformOrigin: "center", animation: `bl-ping 1.8s ease-out ${1.2 + i * 0.3}s infinite` }}
-          />
-        </g>
-      ))}
-      <circle cx={o.x * W} cy={o.y * H} r={13} fill="#F5F7FC" stroke={MARIGOLD} strokeWidth={4} />
     </svg>
   );
 }
@@ -278,20 +236,22 @@ export type ScreenEvent = { title: string; when: string } | null;
 
 /** Photos from movie nights (scripts/block/crops.ts). Real event photos replace these as they come in. */
 const SLIDES = [1, 2, 3, 4, 5].map((n) => `/images/block/v1/screen-${n}.webp`);
-const SLIDE_SECONDS = 5;
+const SLIDE_SECONDS = 9;
 
 function MovieScreen({ dark, on }: { dark: boolean; on: boolean }) {
   const total = SLIDES.length * SLIDE_SECONDS;
+  // A projected picture: washed out a little in daylight, glowing after dark.
+  const lit = dark || on;
   return (
     <div
-      className="absolute overflow-hidden rounded-[2%] bg-[#0F1E45] ff-dark transition-[filter,box-shadow] duration-700"
+      className="absolute overflow-hidden"
       style={{
-        left: pct(SCREEN.x),
-        top: pct(SCREEN.y),
-        width: pct(SCREEN.w),
-        height: pct(SCREEN.h),
-        boxShadow: dark || on ? "0 0 1.2cqw 0.4cqw rgba(255,200,92,0.35)" : "none",
-        filter: on ? "brightness(1.1)" : dark ? undefined : "brightness(0.95)",
+        // Just inside the painted screen's white area, so its frame still shows.
+        left: pct(SCREEN.x + SCREEN.w * 0.035),
+        top: pct(SCREEN.y + SCREEN.h * 0.05),
+        width: pct(SCREEN.w * 0.93),
+        height: pct(SCREEN.h * 0.9),
+        boxShadow: lit ? "0 0 1.4cqw 0.3cqw rgba(255,214,150,0.35)" : "inset 0 0 0.6cqw rgba(0,0,0,0.25)",
       }}
     >
       {SLIDES.map((src, i) => (
@@ -307,9 +267,12 @@ function MovieScreen({ dark, on }: { dark: boolean; on: boolean }) {
             // Each slide is up for its share of the loop, then cross-fades out.
             animation: `bl-slide ${total}s linear ${i * SLIDE_SECONDS - total}s infinite`,
             opacity: i === 0 ? 1 : 0,
+            filter: lit ? "saturate(1.05)" : "saturate(0.8) contrast(0.85) brightness(1.08)",
           }}
         />
       ))}
+      {/* soft edge, like light on fabric */}
+      <span className="absolute inset-0" style={{ boxShadow: "inset 0 0 0.8cqw rgba(15,30,69,0.35)" }} />
     </div>
   );
 }
@@ -319,10 +282,13 @@ function MovieScreen({ dark, on }: { dark: boolean; on: boolean }) {
 export function BlockLife({
   phase,
   active,
+  item,
   paused,
 }: {
   phase: Phase;
   active: BlockPlace["id"] | null;
+  /** The Explore or Tech help item picked, if any. */
+  item: string | null;
   paused: boolean;
 }) {
   const dark = phase === "night" || phase === "dusk";
@@ -337,17 +303,30 @@ export function BlockLife({
           <Lights place={place} />
           {place.id === "learn" && <LearnCard />}
           {place.id === "explore" && <ExploreStory />}
-          {place.id === "help" && <HelpStory />}
         </div>
       )}
 
+      {/* Things on the block the painting doesn't already have (Explore and Tech help items) */}
+      {BLOCK_ITEMS.filter((it) => it.sprite).map((it) => (
+        // eslint-disable-next-line @next/next/no-img-element -- small pre-sized drawing
+        <img
+          key={it.id}
+          src={it.thumb}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={it.id === item ? "absolute drop-shadow-[0_0_0.4cqw_rgba(255,200,92,0.9)]" : "absolute"}
+          style={{ left: pct(it.sprite!.x), bottom: pct(1 - it.sprite!.bottom), width: pct(it.sprite!.w) }}
+        />
+      ))}
+
       {/* Street life */}
-      <Drone />
+      <Drone parked={active === "explore"} />
       {/* back to front: sidewalk, the bus in the far lane, then the near lane */}
       {LANES.filter((l) => l.y < BUS.y).map((l) => (
         <Vehicle key={l.id} lane={l} dark={dark} />
       ))}
-      <Bus dark={dark} />
+      <Bus dark={dark} parked={active === "explore"} />
       {LANES.filter((l) => l.y >= BUS.y).map((l) => (
         <Vehicle key={l.id} lane={l} dark={dark} />
       ))}

@@ -1242,5 +1242,149 @@
     "started": "2026-12-01T19:28:23.099Z",
     "sha256": "ec40a5f6d3eedb14311136ae1b36519b040eaf746cbab170ff0f58104f83a703",
     "verdict": "candidate"
+  },
+  {
+    "id": "item-access-point",
+    "file": "art/block/candidates/item-access-point.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A white ceiling-and-wall Wi-Fi access point, a flat rounded square disc with a small status light, on a short wall bracket, seen from a front three-quarter view, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "63d2f983-7070-4ab1-875f-377e577263df",
+    "status": "completed",
+    "started": "2026-12-01T19:47:18.825Z",
+    "sha256": "fe99732124739349aca466817a8001420de5bbad6770d309b61cdb839e4890f1",
+    "verdict": "candidate"
+  },
+  {
+    "id": "item-camera",
+    "file": "art/block/candidates/item-camera.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A white outdoor security camera on a short wall-mount arm, bullet style with a small sun hood, seen from the side, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "314a4a85-90ab-492c-8a21-01bf5b88c262",
+    "status": "completed",
+    "started": "2026-12-01T19:48:21.051Z",
+    "sha256": "f164bb737d1e1b7997913b9669eabff02586255c3d630ae4684ad9cf51b28d84",
+    "verdict": "candidate"
+  },
+  {
+    "id": "item-satellite-dish",
+    "file": "art/block/candidates/item-satellite-dish.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A small white satellite internet dish on a short roof mount, seen from a front three-quarter view, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "bd3abdf3-afc5-4c78-bd30-397f86bb6f97",
+    "status": "completed",
+    "started": "2026-12-01T19:49:23.199Z",
+    "sha256": "b081c49a1f85e2700c29b2e88cb97608b6acb562cddaa793494476b6fabad1ee",
+    "verdict": "candidate"
+  },
+  {
+    "id": "item-solar-panel",
+    "file": "art/block/candidates/item-solar-panel.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A single dark blue rooftop solar panel with a silver frame, tilted on a low mount, seen from a front three-quarter view, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "d2414e8e-1962-4b0d-8cca-0b4144fc7e0b",
+    "status": "completed",
+    "started": "2026-12-01T19:50:30.831Z",
+    "sha256": "68115e676b29cd66f4dc14ffb67575ee361a561c02c692237c1c8dd651326b25",
+    "verdict": "candidate"
+  },
+  {
+    "id": "item-server-rack",
+    "file": "art/block/candidates/item-server-rack.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A black network rack cabinet with its glass door open, neat blue patch cables, a switch with small green lights and two servers, seen from a front three-quarter view, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "0c2400dc-1ea8-4f4b-9ca5-391b6ef1a97d",
+    "status": "completed",
+    "started": "2026-12-01T19:51:33.663Z",
+    "sha256": "102629dd6c387fbaa4fa11ab8429a7de4b334373e60d4ef83297a1a144e6aac9",
+    "verdict": "candidate"
+  },
+  {
+    "id": "item-ev-charger",
+    "file": "art/block/candidates/item-ev-charger.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A slim public electric vehicle charging post on the sidewalk, white and midnight blue with a coiled charging cable and a small green light, seen from the side, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "ce5fd8f3-ee3f-41ee-abd5-fe35f249a910",
+    "status": "completed",
+    "started": "2026-12-01T19:52:38.253Z",
+    "sha256": "a19d89cb99242a5906c277d498bcb52f44451d498619a737c95efdd141dbbfe5",
+    "verdict": "candidate"
+  },
+  {
+    "id": "item-scooter",
+    "file": "art/block/candidates/item-scooter.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A parked electric kick scooter standing on its kickstand, midnight blue with a marigold stem, seen exactly from the side facing right, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "bd4eee03-03b9-4f86-b5a2-abc6e2c88b72",
+    "status": "completed",
+    "started": "2026-12-01T19:56:49.223Z",
+    "sha256": "9abb25539201af38679355b9db5a4c7f5d6848d335d362808a663632f3e9239b",
+    "verdict": "candidate"
+  },
+  {
+    "id": "item-satellite",
+    "file": "art/block/candidates/item-satellite.png",
+    "model": "gpt_image_2",
+    "aspect": "1:1",
+    "resolution": "1k",
+    "quality": "medium",
+    "references": [
+      "art/block/masters/day-src.webp"
+    ],
+    "extra": "--background transparent",
+    "prompt": "A small boxy satellite with two blue solar panel wings and a little dish, floating, seen from a front three-quarter view, alone and isolated on a fully transparent background: no ground, no wall, no scenery, no shadow, no text, no logos, no brand names. Drawn in the same matte, hand-painted anime background-art style as the reference image (a hopeful solarpunk Los Angeles street): clean linework, soft cel shading, warm daylight, true colors, not glossy, not a 3D render.",
+    "job": "1b718f0f-5d2d-44df-83a4-df79ed25b7a8",
+    "status": "completed",
+    "started": "2026-12-01T19:58:16.101Z",
+    "sha256": "89bd08b7718b025302bf709a8d27c60a85a46f8faa15483558eb77980188ed76",
+    "verdict": "candidate"
   }
 ]

@@ -6,18 +6,22 @@
 
 import sharp from "sharp";
 
-const IDS = ["bus", "car", "lowrider", "cargo-bike", "robot", "drone"];
+const SPRITES = ["bus", "car", "lowrider", "cargo-bike", "robot", "drone"].map((id) => `sprite-${id}`);
+// Things to find on the block under Explore and Tech help (lib/data/block-items.ts).
+const ITEMS = ["access-point", "camera", "satellite-dish", "solar-panel", "server-rack", "ev-charger", "scooter", "satellite"].map((id) => `item-${id}`);
 const SRC = "art/block/candidates/sprites-full";
 const OUT = "public/images/block/v1";
 
 async function main() {
-  for (const id of IDS) {
-    const trimmed = await sharp(`${SRC}/sprite-${id}-cut.png`).trim({ threshold: 1 }).toBuffer();
-    const img = sharp(trimmed).resize({ width: 560, withoutEnlargement: true });
+  for (const id of [...SPRITES, ...ITEMS]) {
+    const trimmed = await sharp(`${SRC}/${id}-cut.png`).trim({ threshold: 1 }).toBuffer();
+    // Items show on cards and tiny on the street: 320 is plenty.
+    const max = id.startsWith("item-") ? 320 : 560;
+    const img = sharp(trimmed).resize({ width: max, height: max, fit: "inside", withoutEnlargement: true });
     const buf = await img.webp({ quality: 86, alphaQuality: 90 }).toBuffer();
-    await sharp(buf).toFile(`${OUT}/sprite-${id}.webp`);
+    await sharp(buf).toFile(`${OUT}/${id}.webp`);
     const m = await sharp(buf).metadata();
-    console.log(`sprite-${id}: ${m.width}x${m.height}, ${(buf.length / 1024).toFixed(0)} KB`);
+    console.log(`${id}: ${m.width}x${m.height}, ${(buf.length / 1024).toFixed(0)} KB`);
   }
 }
 

@@ -2,11 +2,17 @@
 // how, how it's measured, what it lines up with and where it leads. No
 // sign-in. Only published host-owned signature courses with public_syllabus
 // set; everything else is a 404.
+//
+// Layout: a cover with a photo, a short section menu, then one card per
+// chapter (what you'll be able to do, with the lessons folded away), the
+// measures as tiles, each framework as a card with its map folded away, where
+// it leads, and one closing band for learners and for organizations.
 
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Download, Mail } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Check, Clock, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
 import { orgPath } from "@/lib/network/constants";
 import {
@@ -50,11 +56,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const display = "font-[family-name:var(--font-ff-display)]";
 
-function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
+/** A documentary photo for the cover (illustrations, per the Accountability page). */
+const COVER: Record<string, { src: string; alt: string }> = {
+  "father-forward-project": {
+    src: "/images/community/home-hero.jpg",
+    alt: "A father helping his daughter on a laptop at the kitchen table in the evening",
+  },
+  "tech-ready-youth": {
+    src: "/images/programs/try-robotics.jpg",
+    alt: "Two teenagers' hands wiring a small wheeled robot on a classroom table",
+  },
+};
+
+function SectionTitle({ id, children, sub }: { id: string; children: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <h2 id={id} className={`${display} text-4xl font-extrabold leading-none tracking-tight sm:text-5xl`}>
-      {children}
-    </h2>
+    <div className="max-w-3xl">
+      <h2 id={id} className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight sm:text-5xl`}>
+        {children}
+      </h2>
+      {sub && <p className="mt-4 text-[17px] leading-relaxed text-[#33405F]">{sub}</p>}
+    </div>
   );
 }
 
@@ -62,23 +83,25 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 // join page runs the age check and, for under-18s, the parent-consent email.
 const LEARNER_JOIN = orgPath("forever-forward", "join");
 
-/** The learner's way in: a "Start free" button and one plain line under it. */
-function StartFree({ look, note }: { look: StageLook; note: string }) {
+function StartFree({ look }: { look: StageLook }) {
   return (
-    <div>
-      <Link
-        href={LEARNER_JOIN}
-        className="inline-flex min-h-12 items-center gap-2 rounded-lg px-6 text-lg font-bold hover:opacity-90"
-        style={{ background: look.signal, color: look.stage }}
-      >
-        Start free
-        <ArrowUpRight className="h-5 w-5" aria-hidden />
-      </Link>
-      <p className="mt-3 max-w-xl text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
-        {note}
-      </p>
-    </div>
+    <Link
+      href={LEARNER_JOIN}
+      className="inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90"
+      style={{ background: look.signal, color: look.stage }}
+    >
+      Start free
+      <ArrowUpRight className="h-5 w-5" aria-hidden />
+    </Link>
   );
+}
+
+/** "Chapters 2 and 3" from objective keys, instead of raw codes. */
+function chapterList(keys: string[], chapterOf: Map<string, number>) {
+  const nums = [...new Set(keys.map((k) => chapterOf.get(k)).filter((n): n is number => !!n))].sort((a, b) => a - b);
+  if (!nums.length) return "";
+  if (nums.length === 1) return `Chapter ${nums[0]}`;
+  return `Chapters ${nums.slice(0, -1).join(", ")} and ${nums[nums.length - 1]}`;
 }
 
 export default async function SyllabusPage({ params }: Props) {
@@ -94,6 +117,7 @@ export default async function SyllabusPage({ params }: Props) {
   const measures = measurement(sy);
   const careers = leadsToCareers(look);
   const pdfHref = `/api/network/syllabus/${course.slug}`;
+  const cover = COVER[course.slug];
   const careerSources = [
     ...new Map(
       [...CAREER_ROLES.flatMap((r) => (r.outlook ? [r.pay, r.outlook] : [r.pay])), LA_HELP_DESK].map(
@@ -101,22 +125,35 @@ export default async function SyllabusPage({ params }: Props) {
       )
     ).values(),
   ];
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const facts = [
-    selfPaced && { big: selfPaced.charAt(0).toUpperCase() + selfPaced.slice(1), small: "at your own pace" },
-    sessions > 0 && { big: `${sessions} sessions`, small: led ? `if led, ${led} in all` : "if led by a facilitator" },
-    { big: "Free", small: "for every partner organization" },
+    selfPaced && { big: cap(selfPaced), small: "at your own pace" },
+    sessions > 0 && { big: `${sessions} sessions`, small: led ? `with a facilitator, ${led} in all` : "with a facilitator" },
+    { big: "Free", small: "for learners and partner organizations" },
   ].filter((x): x is { big: string; small: string } => !!x);
-  // Tech Ready Youth (orbit) is for teens; Father Forward (ember) is for dads
-  // and is also read by funders, so it keeps the objective codes.
-  const forTeens = !leadsToCareers(look);
+  const forTeens = !careers;
   const learnerNote = forTeens
     ? "Ages 13 to 18. Under 18? A parent or guardian says yes by email before you start."
     : selfPaced
-      ? `Free. ${selfPaced.charAt(0).toUpperCase() + selfPaced.slice(1)} at your own pace.`
+      ? `Free. ${cap(selfPaced)} at your own pace.`
       : "Free, at your own pace.";
 
+  const chapterOf = new Map<string, number>();
+  sy.chapters.forEach((ch, i) => ch.objectives.forEach((o) => chapterOf.set(o.key, i + 1)));
+  const comptia = sy.standards.find((fw) => /comptia/i.test(fw.name));
+  const comptiaExam = comptia?.name.match(/\(([^)]+)\)/)?.[1];
+
+  const sections = [
+    { id: "chapters", label: "Chapters" },
+    measures.length ? { id: "measure", label: "How it's measured" } : null,
+    sy.standards.length ? { id: "aligned", label: "Standards" } : null,
+    { id: "leads", label: "Where it leads" },
+    extras.sample ? { id: "sample", label: "Try one" } : null,
+    { id: "bring", label: "For organizations" },
+  ].filter((x): x is { id: string; label: string } => !!x);
+
   return (
-    <div className={`${ffDisplay.variable} syllabus-page`}>
+    <div className={`${ffDisplay.variable} syllabus-page bg-[#F5F7FC] ff-light`}>
       <style>{`
         @media print {
           @page { margin: 16mm; }
@@ -125,14 +162,15 @@ export default async function SyllabusPage({ params }: Props) {
           .syllabus-page section { break-inside: auto; }
           .syllabus-page h2, .syllabus-page h3 { break-after: avoid; }
           .syllabus-page li, .syllabus-page tr { break-inside: avoid; }
+          .syllabus-page details > *:not(summary) { display: block !important; }
         }
       `}</style>
 
       {/* Cover */}
-      <header className="syllabus-cover" style={{ background: look.stage, color: look.onStage }}>
-        <div className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-6 sm:pb-20">
+      <header className="syllabus-cover relative overflow-hidden" style={{ background: look.stage, color: look.onStage }}>
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16">
           <nav className="flex flex-wrap items-center justify-between gap-3 print:hidden" aria-label="Syllabus">
-            <Link href="/network" className="text-sm font-semibold" style={{ color: look.mutedOnStage }}>
+            <Link href="/network" className="text-sm font-semibold hover:underline" style={{ color: look.mutedOnStage }}>
               Forever Forward Learning Network
             </Link>
             <a
@@ -144,39 +182,69 @@ export default async function SyllabusPage({ params }: Props) {
               Download as PDF
             </a>
           </nav>
-          <p className="mt-12 text-sm font-semibold sm:mt-16" style={{ color: look.signal }}>
-            Syllabus
-          </p>
-          <h1 className={`${display} mt-2 text-6xl font-extrabold leading-[0.9] tracking-tight sm:text-8xl`}>
-            {course.title}
-          </h1>
-          {course.tagline && (
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl" style={{ color: look.onStage }}>
-              {course.tagline}
-            </p>
-          )}
-          <div className="mt-6 h-[3px] w-20" style={{ background: look.signal }} aria-hidden />
-          {course.audience && (
-            <p className="mt-6 max-w-2xl text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
-              <span className="font-semibold" style={{ color: look.onStage }}>
-                For:{" "}
-              </span>
-              {course.audience}
-            </p>
-          )}
-          <div className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-4 print:hidden">
-            <StartFree look={look} note={learnerNote} />
-            <a
-              href="#bring"
-              className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
-              style={{ color: look.onStage }}
-            >
-              Run it with your group
-            </a>
+
+          <div className="mt-10 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
+            <div>
+              <p className="text-sm font-semibold" style={{ color: look.signal }}>
+                Free course syllabus
+              </p>
+              <h1 className={`${display} mt-2 text-6xl font-extrabold leading-[0.9] tracking-tight sm:text-7xl lg:text-8xl`}>
+                {course.title}
+              </h1>
+              {course.tagline && (
+                <p className="mt-5 max-w-xl text-lg leading-relaxed sm:text-xl" style={{ color: look.onStage }}>
+                  {course.tagline}
+                </p>
+              )}
+              {course.audience && (
+                <p className="mt-4 max-w-xl text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
+                  <span className="font-semibold" style={{ color: look.onStage }}>
+                    For:{" "}
+                  </span>
+                  {course.audience}
+                </p>
+              )}
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
+                <StartFree look={look} />
+                <a
+                  href="#bring"
+                  className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
+                  style={{ color: look.onStage }}
+                >
+                  Run it with your group
+                </a>
+              </div>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed print:hidden" style={{ color: look.mutedOnStage }}>
+                {learnerNote}
+              </p>
+            </div>
+
+            {cover && (
+              <figure className="relative print:hidden">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl ring-1 ring-white/15">
+                  <Image src={cover.src} alt={cover.alt} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />
+                </div>
+                {comptia && (
+                  <div
+                    className="absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[0_12px_32px_rgba(7,15,38,0.35)] sm:left-auto sm:right-6"
+                    style={{ background: "#F5F7FC", color: "#0F1E45" }}
+                  >
+                    <BadgeCheck className="h-7 w-7 shrink-0" style={{ color: look.stage }} aria-hidden />
+                    <div className="leading-tight">
+                      <p className="text-xs font-semibold text-[#4A5677]">Aligned to</p>
+                      <p className="font-bold">
+                        CompTIA Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> {comptiaExam}</span> : null}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </figure>
+            )}
           </div>
-          <dl className="mt-10 grid gap-6 border-t pt-6 sm:grid-cols-3" style={{ borderColor: look.mutedOnStage }}>
+
+          <dl className="mt-14 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-3" style={{ background: `${look.mutedOnStage}55` }}>
             {facts.map((x) => (
-              <div key={x.small}>
+              <div key={x.small} className="px-5 py-4" style={{ background: look.stage }}>
                 <dt className="sr-only">{x.small}</dt>
                 <dd>
                   <span className={`${display} block text-4xl font-extrabold leading-none`}>{x.big}</span>
@@ -190,72 +258,102 @@ export default async function SyllabusPage({ params }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-20 px-4 py-14 sm:px-6 sm:py-20">
-        {course.summary && <p className="max-w-3xl text-lg leading-relaxed text-[#1B2D5C]">{course.summary}</p>}
+      {/* Section menu */}
+      <nav aria-label="On this page" className="sticky top-0 z-30 border-b border-[#D5DBEA] bg-[#F5F7FC]/95 ff-light backdrop-blur print:hidden">
+        <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6">
+          {sections.map((s) => (
+            <li key={s.id} className="shrink-0">
+              <a href={`#${s.id}`} className="inline-flex min-h-12 items-center px-3 text-sm font-semibold text-[#33405F] hover:text-[#0F1E45]">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-        {/* Objectives */}
-        <section aria-labelledby="objectives">
-          <SectionTitle id="objectives">What you&apos;ll be able to do</SectionTitle>
-          <div className="mt-8 grid gap-8 md:grid-cols-2">
-            {sy.chapters.map((ch, i) => (
-              <div key={ch.id}>
-                <h3 className="text-lg font-semibold">
-                  <span className="text-[var(--ff-subtle)]">Chapter {i + 1}.</span> {ch.title}
-                </h3>
-                {ch.objectives.length ? (
-                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[#1B2D5C] marker:text-[var(--ff-subtle)]">
-                    {ch.objectives.map((o) => (
-                      <li key={o.key}>
-                        {o.text}
-                        {/* Codes like "future.1" read as jargon to teens; funders reading Father Forward use them. */}
-                        {!forTeens && (
-                          <>
-                            {" "}
-                            <span className="whitespace-nowrap font-mono text-xs text-[var(--ff-subtle)]">{o.key}</span>
-                          </>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="mt-2 text-sm text-[var(--ff-subtle)]">Objectives for this chapter are being written.</p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+      <main className="mx-auto max-w-6xl space-y-24 px-4 py-14 sm:px-6 sm:py-20">
+        {course.summary && <p className="max-w-3xl text-xl leading-relaxed text-[#1B2D5C] sm:text-2xl">{course.summary}</p>}
 
-        {/* How it's taught */}
-        <section aria-labelledby="taught">
-          <SectionTitle id="taught">How it&apos;s taught</SectionTitle>
-          <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-[#26345F]">
-            Learners take each chapter on their own, at their own pace, or as a class with a facilitator. The steps are the
-            same either way.
-          </p>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2">
+        {/* Chapters: what you'll be able to do, with the lessons folded away */}
+        <section aria-labelledby="chapters">
+          <SectionTitle
+            id="chapters"
+            sub="Take each chapter on your own, at your own pace, or as a class with a facilitator. The steps are the same either way."
+          >
+            {sy.chapters.length} chapters
+          </SectionTitle>
+          <ol className="mt-10 grid gap-5 md:grid-cols-2">
             {sy.chapters.map((ch, i) => {
               const chips = ch.steps.map(stepChip).filter((x): x is string => !!x);
+              const reflections = chips.filter((c) => c === "Reflection").length;
+              const missions = chips.filter((c) => c === "Mission").length;
+              const lessons = [...new Set(chips.filter((c) => c !== "Reflection" && c !== "Mission"))];
+              const extra = [
+                reflections ? `${reflections} ${reflections === 1 ? "reflection" : "reflections"}` : null,
+                missions ? `${missions === 1 ? "a mission" : `${missions} missions`}` : null,
+              ].filter(Boolean);
               return (
-                <li key={ch.id} className="flex flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-5">
-                  <p className="text-sm font-semibold text-[var(--ff-subtle)]">Chapter {i + 1}</p>
-                  <h3 className={`${display} mt-1 text-3xl font-extrabold leading-none`}>{ch.title}</h3>
-                  {ch.summary && <p className="mt-3 text-[15px] leading-relaxed text-[#26345F]">{ch.summary}</p>}
-                  <p className="mt-3 text-sm text-[var(--ff-muted)]">
-                    {[
-                      ch.contactMinutes ? `${ch.contactMinutes} min self-paced` : null,
-                      ch.ledMinutes ? `${ch.ledMinutes} min led` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ") || "Time to be set"}
-                  </p>
-                  {chips.length > 0 && (
-                    <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Steps">
-                      {chips.map((c, n) => (
-                        <li key={n} className="rounded-full bg-[#EBEFF8] ff-light px-2.5 py-1 text-xs font-medium text-[#26345F]">
-                          {c}
-                        </li>
-                      ))}
-                    </ul>
+                <li key={ch.id} className="flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 sm:p-7">
+                  <div className="flex items-start gap-4">
+                    <span
+                      aria-hidden
+                      className={`${display} grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl font-extrabold`}
+                      style={{ background: look.stage, color: look.signal }}
+                    >
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h3 className={`${display} text-3xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
+                        <span className="sr-only">Chapter {i + 1}: </span>
+                        {ch.title}
+                      </h3>
+                      {ch.contactMinutes || ch.ledMinutes ? (
+                        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
+                          {ch.contactMinutes ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <Clock className="h-3.5 w-3.5" aria-hidden /> {ch.contactMinutes} min on your own
+                            </span>
+                          ) : null}
+                          {ch.ledMinutes ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <Users className="h-3.5 w-3.5" aria-hidden /> {ch.ledMinutes} min as a class
+                            </span>
+                          ) : null}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  {ch.summary && <p className="mt-4 text-[15px] leading-relaxed text-[#33405F]">{ch.summary}</p>}
+
+                  {ch.objectives.length > 0 && (
+                    <>
+                      <p className="mt-5 text-sm font-semibold text-[#0F1E45]">You&apos;ll be able to</p>
+                      <ul className="mt-2 space-y-2">
+                        {ch.objectives.map((o) => (
+                          <li key={o.key} className="flex gap-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
+                            <Check className="mt-1 h-4 w-4 shrink-0" style={{ color: look.stage }} aria-hidden />
+                            <span>{o.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+
+                  {lessons.length > 0 && (
+                    <details className="group mt-auto pt-5">
+                      <summary className="cursor-pointer list-none text-sm font-semibold text-[#0F1E45] underline decoration-[#C2CADD] underline-offset-4 hover:decoration-[#0F1E45] [&::-webkit-details-marker]:hidden">
+                        <span className="group-open:hidden">See the {lessons.length} lessons and labs</span>
+                        <span className="hidden group-open:inline">Hide the lessons</span>
+                      </summary>
+                      <ul className="mt-3 flex flex-wrap gap-1.5">
+                        {lessons.map((c) => (
+                          <li key={c} className="rounded-full bg-[#EBEFF8] ff-light px-2.5 py-1 text-xs font-medium text-[#26345F]">
+                            {c}
+                          </li>
+                        ))}
+                      </ul>
+                      {extra.length > 0 && <p className="mt-2 text-xs text-[#4A5677]">Plus {extra.join(" and ")}.</p>}
+                    </details>
                   )}
                 </li>
               );
@@ -264,117 +362,122 @@ export default async function SyllabusPage({ params }: Props) {
         </section>
 
         {/* How we measure it */}
-        <section aria-labelledby="measure">
-          <SectionTitle id="measure">How we measure it</SectionTitle>
-          {measures.length ? (
-            <dl className="mt-8 divide-y divide-[#D5DBEA] border-y border-[#D5DBEA]">
+        {measures.length > 0 && (
+          <section aria-labelledby="measure">
+            <SectionTitle id="measure" sub="Every learner is measured the same way, so organizations can see real skill gain.">
+              How it&apos;s measured
+            </SectionTitle>
+            <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {measures.map((m) => (
-                <div key={m.label} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr] sm:gap-6">
-                  <dt className="font-semibold">{m.label}</dt>
-                  <dd className="text-[15px] leading-relaxed text-[#26345F]">{m.text}</dd>
+                <div key={m.label} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5">
+                  <dt className="font-semibold text-[#0F1E45]">{m.label}</dt>
+                  <dd className="mt-1.5 text-[15px] leading-relaxed text-[#33405F]">{m.text}</dd>
                 </div>
               ))}
             </dl>
-          ) : (
-            <p className="mt-4 text-[var(--ff-muted)]">This course has no tests yet.</p>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* Standards */}
-        <section aria-labelledby="aligned">
-          <SectionTitle id="aligned">Aligned to</SectionTitle>
-          <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-[#26345F]">
-            Which objective maps to which code is Forever Forward&apos;s own judgment. The course is aligned to these
-            frameworks; it is not approved or certified by their publishers.
-          </p>
-          {sy.standards.length === 0 && <p className="mt-4 text-[var(--ff-muted)]">No standards are mapped yet.</p>}
-          <div className="mt-8 space-y-10">
-            {sy.standards.map((fw) => (
-              <div key={fw.id}>
-                <h3 className="text-lg font-semibold">{fw.name}</h3>
-                <p className="mt-1 text-sm text-[var(--ff-muted)]">
-                  {[fw.publisher, fw.checked ? `checked ${checkedDate(fw.checked)}` : null].filter(Boolean).join(", ")}
-                  {fw.sourceUrl && (
-                    <>
-                      {". "}
+        {sy.standards.length > 0 && (
+          <section aria-labelledby="aligned">
+            <SectionTitle
+              id="aligned"
+              sub="Which lesson maps to which standard is Forever Forward's own judgment. The course is aligned to these frameworks; it is not approved or certified by their publishers."
+            >
+              Standards it lines up with
+            </SectionTitle>
+            <div className="mt-10 grid gap-5 lg:grid-cols-3">
+              {sy.standards.map((fw) => (
+                <article key={fw.id} className="flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
+                  <h3 className="text-lg font-bold leading-snug text-[#0F1E45]">{fw.name}</h3>
+                  <p className="mt-1 text-sm text-[#4A5677]">
+                    {[fw.publisher, fw.checked ? `checked ${checkedDate(fw.checked)}` : null].filter(Boolean).join(", ")}
+                  </p>
+                  <p className={`${display} mt-5 text-4xl font-extrabold leading-none`} style={{ color: look.stage }}>
+                    {fw.rows.length}
+                  </p>
+                  <p className="text-sm text-[#4A5677]">{fw.rows.length === 1 ? "standard covered" : "standards covered"}</p>
+                  {fw.note && <p className="mt-4 text-sm leading-relaxed text-[#33405F]">{fw.note}</p>}
+                  <div className="mt-auto pt-5">
+                    {fw.rows.length > 0 && (
+                      <details>
+                        <summary className="cursor-pointer text-sm font-semibold text-[#0F1E45] underline decoration-[#C2CADD] underline-offset-4 hover:decoration-[#0F1E45]">
+                          See the map
+                        </summary>
+                        <ul className="mt-3 divide-y divide-[#E9EDF6] text-sm">
+                          {fw.rows.map((r) => (
+                            <li key={r.fullCode} className="grid grid-cols-[3.25rem_1fr] gap-2 py-2.5">
+                              <span className="font-semibold tabular-nums text-[#0F1E45]">{r.code}</span>
+                              <span className="text-[#33405F]">
+                                {r.label}
+                                <span className="block text-xs text-[#4A5677]">{chapterList(r.objectives, chapterOf)}</span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    {fw.sourceUrl && (
                       <a
                         href={fw.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-[#0F1E45] underline underline-offset-4"
+                        className="mt-3 inline-block text-sm font-medium text-[#33405F] underline underline-offset-4"
                       >
                         Source
                       </a>
-                    </>
-                  )}
-                </p>
-                {fw.note && <p className="mt-1 text-sm text-[var(--ff-muted)]">{fw.note}</p>}
-                {fw.rows.length ? (
-                  <div className="mt-4 overflow-x-auto rounded-xl border border-[#D5DBEA] bg-white ff-light">
-                    <table className="w-full min-w-[520px] text-left text-[15px]">
-                      <thead>
-                        <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
-                          <th scope="col" className="px-4 py-3 font-medium">Code</th>
-                          <th scope="col" className="px-4 py-3 font-medium">What it covers</th>
-                          <th scope="col" className="px-4 py-3 font-medium">Objectives</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {fw.rows.map((r) => (
-                          <tr key={r.fullCode} className="border-b border-[#E9EDF6] align-top last:border-0">
-                            <td className="whitespace-nowrap px-4 py-3 font-mono text-sm">{r.code}</td>
-                            <td className="px-4 py-3">{r.label}</td>
-                            <td className="px-4 py-3 font-mono text-xs leading-relaxed text-[var(--ff-muted)]">
-                              {r.objectives.join(", ")}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    )}
                   </div>
-                ) : (
-                  <p className="mt-3 text-sm text-[var(--ff-subtle)]">No objectives mapped to this framework yet.</p>
-                )}
-              </div>
-            ))}
-          </div>
-          <p className="mt-8 text-[15px]">
-            <span className="font-semibold">Mapping reviewed by:</span> {extras.reviewer}
-          </p>
-        </section>
+                </article>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-[#4A5677]">
+              <span className="font-semibold text-[#0F1E45]">Mapping reviewed by:</span> {extras.reviewer}
+            </p>
+          </section>
+        )}
 
         {/* Where this leads */}
         <section aria-labelledby="leads">
-          <SectionTitle id="leads">Where this leads</SectionTitle>
+          <SectionTitle
+            id="leads"
+            sub={
+              careers
+                ? "A common path into IT work. Figures are medians or averages from public sources, not a promise of pay."
+                : undefined
+            }
+          >
+            Where it leads
+          </SectionTitle>
           {careers ? (
             <>
-              <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-[#26345F]">
-                A common path into IT work. Figures are medians or averages from public sources, not a promise of pay.
-              </p>
-              <ol className="mt-8 grid gap-4 md:grid-cols-3">
+              <ol className="mt-10 grid gap-4 md:grid-cols-3">
                 {CAREER_ROLES.map((r, i) => (
-                  <li key={r.key} className="flex flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-5">
-                    <p className="text-sm font-semibold text-[var(--ff-subtle)]">Rung {i + 1}</p>
-                    <h3 className={`${display} mt-1 text-3xl font-extrabold leading-none`}>{r.rung}</h3>
-                    <p className="mt-2 text-xs text-[var(--ff-subtle)]">
-                      {r.socTitle} ({r.soc})
+                  <li key={r.key} className="relative flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
+                    <p className="text-sm font-semibold text-[#4A5677]">Step {i + 1}</p>
+                    <h3 className={`${display} mt-1 text-3xl font-extrabold leading-none text-[#0F1E45]`}>{r.rung}</h3>
+                    <p className={`${display} mt-5 text-4xl font-extrabold tabular-nums`} style={{ color: look.stage }}>
+                      {r.pay.value}
                     </p>
-                    <p className={`${display} mt-4 text-3xl font-extrabold tabular-nums`}>{r.pay.value}</p>
-                    <p className="text-sm text-[var(--ff-muted)]">{r.pay.label}</p>
+                    <p className="text-sm text-[#4A5677]">{r.pay.label}</p>
                     {r.outlook && (
-                      <p className="mt-2 text-sm text-[var(--ff-muted)]">
+                      <p className="mt-2 text-sm text-[#4A5677]">
                         {r.outlook.label}: <span className="font-semibold text-[#0F1E45]">{r.outlook.value}</span>
                       </p>
                     )}
-                    <p className="mt-3 text-sm leading-relaxed text-[#26345F]">{r.entry}</p>
+                    <p className="mt-4 text-sm leading-relaxed text-[#33405F]">{r.entry}</p>
+                    <p className="mt-auto pt-4 text-xs text-[#4A5677]">
+                      {r.socTitle} ({r.soc})
+                    </p>
                   </li>
                 ))}
               </ol>
-              <p className="mt-4 text-sm text-[var(--ff-muted)]">
+              <p className="mt-5 text-sm text-[#4A5677]">
                 {LA_HELP_DESK.label}: <span className="font-semibold text-[#0F1E45]">{LA_HELP_DESK.value}</span>.
               </p>
-              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--ff-muted)]">{TECH_PLUS.next}</p>
-              <details className="mt-4 text-sm text-[var(--ff-muted)]">
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#4A5677]">{TECH_PLUS.next}</p>
+              <details className="mt-3 text-sm text-[#4A5677]">
                 <summary className="cursor-pointer font-semibold text-[#0F1E45]">Sources</summary>
                 <ul className="mt-2 space-y-1.5">
                   {careerSources.map((x) => (
@@ -389,12 +492,12 @@ export default async function SyllabusPage({ params }: Props) {
               </details>
             </>
           ) : (
-            <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-[#26345F]">
+            <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-[#33405F]">
               Finishing is a start. Learners leave with a certificate, a plan in their own words, and a next step to take.
             </p>
           )}
           {course.alignment?.credential && (
-            <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-[#26345F]">
+            <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-[#33405F]">
               <span className="font-semibold text-[#0F1E45]">{course.alignment.credential.name}.</span>{" "}
               {course.alignment.credential.note}
             </p>
@@ -402,7 +505,7 @@ export default async function SyllabusPage({ params }: Props) {
           {extras.nextStepLabel && extras.nextStepUrl && (
             <Link
               href={extras.nextStepUrl}
-              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-5 font-semibold hover:opacity-90"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-5 font-semibold hover:opacity-90"
               style={{ background: look.stage, color: look.onStage }}
             >
               {extras.nextStepLabel}
@@ -411,17 +514,31 @@ export default async function SyllabusPage({ params }: Props) {
           )}
         </section>
 
+        {/* Sample interactive */}
+        {extras.sample && (
+          <section aria-labelledby="sample" className="print:hidden">
+            <SectionTitle id="sample" sub="Every chapter has hands-on labs like this one. It opens as a diagram; switch to 3D to walk around it.">
+              Try one
+            </SectionTitle>
+            <div className="mt-8">
+              <SampleScene scene={extras.sample.scene} label={extras.sample.label} theme={look.theme} config={extras.sample.config} />
+            </div>
+          </section>
+        )}
+
         {/* Glossary */}
         {sy.glossary.length > 0 && (
           <section aria-labelledby="glossary">
-            <SectionTitle id="glossary">Glossary</SectionTitle>
-            <details className="mt-6 rounded-xl border border-[#D5DBEA] bg-white ff-light print:hidden">
-              <summary className="cursor-pointer px-5 py-4 font-semibold">
-                {sy.glossary.length} terms, A to Z
+            <details className="rounded-3xl border border-[#D5DBEA] bg-white ff-light print:hidden">
+              <summary className="flex cursor-pointer items-center justify-between gap-4 px-6 py-5">
+                <h2 id="glossary" className={`${display} text-3xl font-extrabold leading-none tracking-tight`}>
+                  Glossary
+                </h2>
+                <span className="text-sm font-semibold text-[#4A5677]">{sy.glossary.length} terms, A to Z</span>
               </summary>
               <dl className="divide-y divide-[#E9EDF6] border-t border-[#D5DBEA]">
                 {sy.glossary.map((g) => (
-                  <div key={g.term} className="grid gap-1 px-5 py-3 sm:grid-cols-[200px_1fr] sm:gap-6">
+                  <div key={g.term} className="grid gap-1 px-6 py-3 sm:grid-cols-[200px_1fr] sm:gap-6">
                     <dt className="font-semibold">{g.term}</dt>
                     <dd className="text-[15px] leading-relaxed text-[#26345F]">{g.meaning}</dd>
                   </div>
@@ -440,71 +557,59 @@ export default async function SyllabusPage({ params }: Props) {
           </section>
         )}
 
-        {/* Bring it to your organization */}
-        <section aria-labelledby="bring" className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-6 sm:p-10">
-          <SectionTitle id="bring">Bring it to your organization</SectionTitle>
-          <ul className="mt-6 max-w-3xl list-disc space-y-2 pl-5 text-[17px] leading-relaxed text-[#1B2D5C]">
-            <li>Free for every partner organization on the Forever Forward Learning Network.</li>
-            <li>A facilitator guide and printable worksheets come with it.</li>
-            <li>
-              Your members sign up on your organization&apos;s own page. You see their progress and outcomes in your
-              reports.
-            </li>
-          </ul>
-          <div className="mt-8 flex flex-wrap items-center gap-3 print:hidden">
-            <Link
-              href="/network/join-the-network"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[#0F1E45] bg-white ff-light px-5 font-semibold text-[#0F1E45] hover:bg-[#EBEFF8]"
-            >
-              Run it with your group
-            </Link>
-            {extras.ownerContactEmail && (
-              <a
-                href={`mailto:${extras.ownerContactEmail}?subject=${encodeURIComponent(course.title)}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#C2CADD] bg-white ff-light px-5 font-semibold hover:border-[#0F1E45]/50"
-              >
-                <Mail className="h-4 w-4" aria-hidden />
-                Email {extras.ownerName}
-              </a>
-            )}
-          </div>
-          {extras.ownerContactEmail && (
-            <p className="mt-4 hidden text-sm print:block">Questions: {extras.ownerContactEmail}</p>
-          )}
-        </section>
-
-        {/* Sample interactive */}
-        {extras.sample && (
-          <section aria-labelledby="sample" className="print:hidden">
-            <SectionTitle id="sample">Try one</SectionTitle>
-            <p className="mt-4 mb-6 max-w-3xl text-[15px] leading-relaxed text-[#26345F]">
-              Every chapter has hands-on steps like this one. It opens as a diagram; switch to 3D to walk around it.
+        {/* Closing: for learners and for organizations, side by side */}
+        <section aria-labelledby="bring" className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-3xl p-7 sm:p-10 print:hidden" style={{ background: look.stage, color: look.onStage }}>
+            <h2 className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>Take it yourself</h2>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
+              {learnerNote}
             </p>
-            <SampleScene
-              scene={extras.sample.scene}
-              label={extras.sample.label}
-              theme={look.theme}
-              config={extras.sample.config}
-            />
-          </section>
-        )}
-
-        {/* Start free, again at the end */}
-        <section
-          aria-labelledby="start"
-          className="rounded-2xl p-6 sm:p-10 print:hidden"
-          style={{ background: look.stage, color: look.onStage }}
-        >
-          <SectionTitle id="start">Take it yourself</SectionTitle>
-          <div className="mt-6">
-            <StartFree look={look} note={learnerNote} />
+            <div className="mt-7">
+              <StartFree look={look} />
+            </div>
+          </div>
+          <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">
+            <h2 id="bring" className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
+              Run it with your group
+            </h2>
+            <ul className="mt-5 space-y-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
+              {[
+                "Free for every partner organization on the Forever Forward Learning Network.",
+                "A facilitator guide and printable worksheets come with it.",
+                "Your members sign up on your organization's own page, and you see their progress and outcomes in your reports.",
+              ].map((t) => (
+                <li key={t} className="flex gap-2.5">
+                  <Check className="mt-1 h-4 w-4 shrink-0" style={{ color: look.stage }} aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 flex flex-wrap items-center gap-3 print:hidden">
+              <Link
+                href="/network/join-the-network"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-5 font-semibold text-[#F5F7FC] hover:bg-[#1B2D5C]"
+              >
+                Bring it to your organization
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </Link>
+              {extras.ownerContactEmail && (
+                <a
+                  href={`mailto:${extras.ownerContactEmail}?subject=${encodeURIComponent(course.title)}`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#C2CADD] px-5 font-semibold text-[#0F1E45] hover:border-[#0F1E45]/50"
+                >
+                  <Mail className="h-4 w-4" aria-hidden />
+                  Email {extras.ownerName}
+                </a>
+              )}
+            </div>
+            {extras.ownerContactEmail && <p className="mt-4 hidden text-sm print:block">Questions: {extras.ownerContactEmail}</p>}
           </div>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DBEA] pt-8 text-sm text-[var(--ff-subtle)]">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DBEA] pt-8 text-sm text-[#4A5677]">
           <span>
             {course.title}
-            {course.version ? `, version ${course.version}` : ""}. Made by {extras.ownerName}.
+            {course.version ? `, version ${course.version}` : ""}. Made by {extras.ownerName}. Photos are illustrations.
           </span>
           <a href={pdfHref} className="font-medium text-[#0F1E45] underline-offset-4 hover:underline print:hidden">
             Download as PDF
