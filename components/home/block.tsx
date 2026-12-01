@@ -11,7 +11,8 @@
  * satellites hold still and the signal appears without travelling.
  */
 
-import { useId, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BLOCK, type BlockPlace } from "@/lib/data/block";
@@ -41,6 +42,35 @@ function subscribeReducedMotion(cb: () => void) {
   mq.addEventListener("change", cb);
   return () => mq.removeEventListener("change", cb);
 }
+// The 3D street loads only on devices that can run it; everyone else keeps
+// the drawing (which is also the first frame while the 3D loads).
+const BlockScene = dynamic(() => import("./block-scene"), { ssr: false });
+
+type Capability = "none" | "medium" | "high";
+let capabilityCache: Capability | null = null;
+function readCapability(): Capability {
+  if (capabilityCache) return capabilityCache;
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const memory = nav.deviceMemory ?? 8;
+  const cores = nav.hardwareConcurrency ?? 8;
+  const slow = nav.connection?.saveData || /2g/.test(nav.connection?.effectiveType ?? "");
+  let webgl = false;
+  try {
+    const c = document.createElement("canvas");
+    webgl = !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    webgl = false;
+  }
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  capabilityCache =
+    !webgl || reduced || slow || memory <= 2 || cores <= 2 ? "none" : memory >= 8 && cores >= 8 && !coarse ? "high" : "medium";
+  return capabilityCache;
+}
+function useCapability(): Capability {
+  return useSyncExternalStore(subscribeReducedMotion, readCapability, () => "none");
+}
+
 function useReducedMotion() {
   return useSyncExternalStore(
     subscribeReducedMotion,
@@ -228,10 +258,52 @@ export function NeighborhoodBlock() {
 
   const toggle = (id: BlockPlace["id"]) => setActive((cur) => (cur === id ? null : id));
 
+  // Mount the 3D street once the page is idle and the hero is near the screen;
+  // pause it whenever it scrolls away.
+  const capability = useCapability();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [mount, setMount] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (capability === "none") return;
+    const el = stageRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    let idle = 0;
+    const io = new IntersectionObserver((entries) => {
+      const on = entries.some((e) => e.isIntersecting);
+      setVisible(on);
+      if (on && !idle) {
+        const start = () => setMount(true);
+        const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+        idle = w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 600);
+      }
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [capability]);
+  const live = mount && ready;
+
   return (
     <div>
-      <div className="relative overflow-hidden rounded-3xl border border-[#1B2D5C]" style={{ aspectRatio: `${W} / ${H}` }}>
-        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true" focusable="false">
+      <div ref={stageRef} className="relative overflow-hidden rounded-3xl border border-[#1B2D5C]" style={{ aspectRatio: `${W} / ${H}` }}>
+        {mount && capability !== "none" && (
+          <div className={cn("absolute inset-0 transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}>
+            <BlockScene
+              active={active}
+              onPick={toggle}
+              onReady={() => setReady(true)}
+              quality={capability === "high" ? "high" : "medium"}
+              paused={!visible}
+            />
+          </div>
+        )}
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className={cn("absolute inset-0 h-full w-full transition-opacity duration-700", live && "pointer-events-none opacity-0")}
+          aria-hidden="true"
+          focusable="false"
+        >
           <defs>
             <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={C.sky0} />
@@ -318,7 +390,7 @@ export function NeighborhoodBlock() {
         </svg>
 
         {/* The places, as real buttons over the drawing (tablet and up) */}
-        <nav aria-label="Explore the block" className="absolute inset-0 hidden sm:block">
+        <nav aria-label="Explore the block" className={cn("absolute inset-0 hidden", !live && "sm:block")}>
           <ul>
             {BLOCK.map((p) => (
               <li key={p.id} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: `${(p.roof.x / W) * 100}%`, top: `${((p.roof.y - 14) / H) * 100}%` }}>
@@ -331,14 +403,14 @@ export function NeighborhoodBlock() {
                     "flex min-h-11 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold shadow-[0_8px_24px_rgba(7,15,38,0.45)] transition-colors",
                     active === p.id
                       ? "border-[#FFC85C] bg-[#FFC85C] text-[#0F1E45]"
-                      : "border-[#FFC85C]/60 bg-[#0F1E45]/85 text-[#F5F7FC] hover:border-[#FFC85C] hover:bg-[#1B2D5C]",
+                      : "border-[#FFC85C]/60 bg-[#0F1E45]/85 ff-dark text-[#F5F7FC] hover:border-[#FFC85C] hover:bg-[#1B2D5C]",
                   )}
                 >
                   <span
                     aria-hidden
                     className={cn(
                       "grid h-7 w-7 place-items-center rounded-full text-xs font-bold tabular-nums",
-                      active === p.id ? "bg-[#0F1E45] text-[#FFC85C]" : "bg-[#F2A93B] text-[#0F1E45]",
+                      active === p.id ? "bg-[#0F1E45] ff-dark text-[#FFC85C]" : "bg-[#F2A93B] text-[#0F1E45]",
                     )}
                   >
                     {p.n}
@@ -352,7 +424,7 @@ export function NeighborhoodBlock() {
       </div>
 
       {/* Phones: the same places as a row of buttons under the drawing */}
-      <nav aria-label="Explore the block" className="mt-4 sm:hidden">
+      <nav aria-label="Explore the block" className={cn("mt-4", !live && "sm:hidden")}>
         <ul className="flex flex-wrap gap-2">
           {BLOCK.map((p) => (
             <li key={p.id}>
@@ -376,7 +448,7 @@ export function NeighborhoodBlock() {
         </ul>
       </nav>
 
-      <div id={panelId} aria-live="polite" className="mt-5 min-h-[7.5rem] rounded-2xl border border-[#1B2D5C] bg-[#0A1533] p-5 sm:p-6">
+      <div id={panelId} aria-live="polite" className="mt-5 min-h-[7.5rem] rounded-2xl border border-[#1B2D5C] bg-[#0A1533] ff-dark p-5 sm:p-6">
         {place ? (
           <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
             <div>

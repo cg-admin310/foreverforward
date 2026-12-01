@@ -21,7 +21,7 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
         ) : req.status !== "waiting" ? (
           <Notice tone={req.status === "confirmed" ? "good" : "warn"}>
             {req.status === "confirmed"
-              ? `You already said yes. ${req.memberFirstName} can get into ${req.orgName}.`
+              ? `You already said yes. Thank you. If ${req.orgName} approves each new member, ${req.memberFirstName} can get in once they do.`
               : `You already said no. ${req.memberFirstName}'s request won't go through. If that was a mistake, contact ${req.orgName}.`}
           </Notice>
         ) : (

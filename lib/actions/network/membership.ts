@@ -6,7 +6,15 @@ import { getAuthUser } from "@/lib/auth";
 import { authorizeOrg, getOrgBySlug, NOT_ALLOWED } from "@/lib/network/access";
 import { findOrCreateMemberAccount } from "@/lib/network/accounts";
 import { orgPath } from "@/lib/network/constants";
-import { ageOn, ADULT_AGE, checkAge, requestGuardianConsent, siteOrigin, type JoinDetails } from "@/lib/network/safety";
+import {
+  ageOn,
+  ADULT_AGE,
+  checkAge,
+  requestGuardianConsent,
+  siteOrigin,
+  tellMemberGuardianAgreed,
+  type JoinDetails,
+} from "@/lib/network/safety";
 import type { ActionResult, OrgMemberStatus, OrgRole } from "@/lib/network/types";
 
 /* --------------------------------------------------------------------------
@@ -385,24 +393,75 @@ export async function getGuardianRequest(token: string): Promise<GuardianRequest
   };
 }
 
-/** The guardian agrees or says no, from the link in their email. */
-export async function respondAsGuardian(token: string, agree: boolean): Promise<ActionResult<{ status: "confirmed" | "declined" }>> {
+/**
+ * The guardian agrees or says no, from the link in their email.
+ *
+ * A yes covers the parent-consent requirement only. It never stands in for an
+ * org's own approval: in orgs with join_mode "approval", a pending membership
+ * stays pending until an admin approves it on the Members page. Admins can't
+ * approve a teen before the guardian agrees (updateMembership refuses, and the
+ * Members page shows no Approve button), so a membership that is still
+ * pending here hasn't been approved by the org; one that is already active was
+ * let in by an admin (added directly, or a paper form recorded). `memberAccess`
+ * says where the teen stands afterwards: null when nothing changed for them
+ * (a no, a repeat yes, or access turned off).
+ */
+export async function respondAsGuardian(
+  token: string,
+  agree: boolean
+): Promise<ActionResult<{ status: "confirmed" | "declined"; memberAccess: "active" | "pending" | null }>> {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return { success: false, error: "That link isn't valid." };
   const db = createAdminClient();
-  const { data: c } = await db.from("net_guardian_consents").select("id, org_id, member_id, status").eq("token", token).maybeSingle();
+  const { data: c } = await db
+    .from("net_guardian_consents")
+    .select("id, org_id, member_id, guardian_name, status")
+    .eq("token", token)
+    .maybeSingle();
   if (!c) return { success: false, error: "That link isn't valid." };
   const now = new Date().toISOString();
   const status = agree ? "confirmed" : "declined";
-  await db
+  const { error } = await db
     .from("net_guardian_consents")
     .update({ status, confirmed_by: agree ? "guardian" : null, confirmed_at: agree ? now : null, updated_at: now })
     .eq("id", c.id);
-  if (agree) {
-    // In open orgs the teen gets in now; orgs that approve members still review them.
-    const { data: org } = await db.from("net_orgs").select("join_mode").eq("id", c.org_id).maybeSingle();
-    if (org?.join_mode === "open") {
-      await db.from("net_org_members").update({ status: "active" }).eq("org_id", c.org_id).eq("member_id", c.member_id).eq("status", "pending");
+  if (error) return { success: false, error: "That didn't go through. Try again." };
+  // Only a new yes changes anything for the teen (and sends them an email).
+  if (!agree || c.status === "confirmed") return { success: true, data: { status, memberAccess: null } };
+
+  const [{ data: org }, { data: membership }, { data: member }] = await Promise.all([
+    db.from("net_orgs").select("name, slug, join_mode").eq("id", c.org_id).maybeSingle(),
+    db.from("net_org_members").select("id, status").eq("org_id", c.org_id).eq("member_id", c.member_id).maybeSingle(),
+    db.from("members").select("email, full_name").eq("id", c.member_id).maybeSingle(),
+  ]);
+  if (!org || !membership) return { success: true, data: { status, memberAccess: null } };
+
+  let memberAccess: "active" | "pending" | null = null;
+  if (membership.status === "active") {
+    memberAccess = "active";
+  } else if (membership.status === "pending") {
+    if (org.join_mode === "approval") {
+      memberAccess = "pending";
+    } else {
+      const { error: activateError } = await db
+        .from("net_org_members")
+        .update({ status: "active" })
+        .eq("id", membership.id)
+        .eq("status", "pending");
+      memberAccess = activateError ? "pending" : "active";
     }
   }
-  return { success: true, data: { status } };
+  // "disabled": an admin turned their access off; a guardian's yes doesn't undo that.
+
+  if (memberAccess && member?.email) {
+    await tellMemberGuardianAgreed({
+      memberEmail: member.email as string,
+      memberName: (member.full_name as string | null) ?? "",
+      guardianName: c.guardian_name as string,
+      orgName: org.name as string,
+      orgSlug: org.slug as string,
+      next: memberAccess === "active" ? "start" : "org_approval",
+    });
+    revalidatePath(orgPath(org.slug as string, "manage/members"));
+  }
+  return { success: true, data: { status, memberAccess } };
 }

@@ -52,14 +52,29 @@ export function useSceneSupport() {
 export type SceneView = "3d" | "diagram";
 
 /**
+ * Lets a page that embeds a scene (a syllabus sample, a "try it" on the main
+ * site) ask it to open in its Diagram view. null = the scene decides.
+ */
+export const SceneViewDefault = createContext<SceneView | null>(null);
+
+/**
  * Starts in 3D when the device supports it and the member hasn't asked for
  * less motion; the diagram is always one click away.
  */
 export function useSceneView() {
   const support = useSceneSupport();
+  const requested = useContext(SceneViewDefault);
   const [choice, setChoice] = useState<SceneView | null>(null);
+  // An embedding page's explicit request wins (someone pressed "Show in 3D");
+  // otherwise 3D only when the device can and motion is welcome.
   const preferred: SceneView =
-    support.webgl && !support.reducedMotion && !support.forcedFlat ? "3d" : "diagram";
+    requested === "diagram"
+      ? "diagram"
+      : requested === "3d" && support.webgl
+        ? "3d"
+        : support.webgl && !support.reducedMotion && !support.forcedFlat
+          ? "3d"
+          : "diagram";
   const view: SceneView = !support.webgl ? "diagram" : choice ?? preferred;
   return { view, setView: setChoice, support };
 }

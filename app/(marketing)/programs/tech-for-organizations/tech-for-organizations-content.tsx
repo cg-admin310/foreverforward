@@ -24,6 +24,8 @@ import {
   Steps,
   CtaBand,
 } from "@/components/marketing/blocks";
+import { LABS } from "@/lib/data/labs";
+import { TryItLab } from "@/components/site/try-it-lab";
 
 export interface OrgFaq {
   q: string;
@@ -523,6 +525,7 @@ export function TechForOrganizationsContent({ faqs }: { faqs: OrgFaq[] }) {
       <WhoWeServe />
       <Services />
       <HowWeWork />
+      <TryItLab lab={LABS["tech-for-organizations"]} />
       <Costs />
       <Proof />
       <BuildTogether />

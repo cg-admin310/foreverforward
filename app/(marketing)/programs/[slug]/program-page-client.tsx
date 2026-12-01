@@ -22,6 +22,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { CAREER_PATHWAYS } from "@/lib/constants";
+import { LABS } from "@/lib/data/labs";
+import { TryItLab } from "@/components/site/try-it-lab";
+import { HowToJoin } from "@/components/site/how-to-join";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import {
   EASE,
@@ -188,7 +191,7 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
         >
-          <PrimaryButton href="/get-involved/enroll">I&rsquo;m interested</PrimaryButton>
+          <PrimaryButton href={`/get-involved/enroll?program=${program.slug}`}>I&rsquo;m interested</PrimaryButton>
           <SecondaryButton href="/contact" light>
             Ask a question
           </SecondaryButton>
@@ -829,7 +832,7 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
         eyebrow={`${AUDIENCE_LABELS[program.audience]} · ${program.atAGlance.cost}`}
         title={`Ready for ${program.name}? The door is open.`}
         body="Tell us you're interested and we'll contact you about the next start date. Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
-        primary={{ href: "/get-involved/enroll", label: "I'm interested" }}
+        primary={{ href: `/get-involved/enroll?program=${program.slug}`, label: "I'm interested" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />
       <div className="bg-[#F5F7FC] ff-light pb-16">
@@ -869,8 +872,10 @@ export function ProgramPageClient({ program }: ProgramPageClientProps) {
       {program.forYou && <WhoItsFor program={program} />}
       <ProgramEvents program={program} />
       {program.slug === "it-foundations" && <CareerPathways />}
+      {LABS[program.slug] && <TryItLab lab={LABS[program.slug]} />}
       <Curriculum program={program} />
       <Deliverables program={program} />
+      <HowToJoin slug={program.slug} name={program.name} />
       {program.testimonial && <Testimonial testimonial={program.testimonial} />}
       {program.faqs && <ProgramFaq program={program} />}
       {program.sponsorCta && <SponsorCta />}

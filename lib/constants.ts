@@ -32,8 +32,7 @@ export const MISSION = {
   /** For search results and share cards (under 160 characters). */
   meta:
     "Free tech courses, career training and hands-on AI help for families, organizations and small businesses in South Los Angeles.",
-  founderNote:
-    "I'm a Black father, born in Compton in the late 1900s. I started with what I knew and built forward from there.",
+  founderNote: "You don't have to know everything to start. Start with what you know, and keep building forward.",
   mantra: "Progress over perfection.",
 } as const;
 

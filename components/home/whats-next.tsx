@@ -24,7 +24,7 @@ export async function WhatsNext() {
   const where = next.is_virtual ? "Online" : [next.venue_name, next.city].filter(Boolean).join(", ");
 
   return (
-    <section aria-label="What's next" className="ff-dark border-y border-[#1B2D5C] bg-[#0A1533]">
+    <section aria-label="What's next" className="border-y border-[#1B2D5C] bg-[#0A1533] ff-dark">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p className="text-[#F5F7FC]">
           <span className="mr-2 font-semibold text-[#FFC85C]">Next up</span>

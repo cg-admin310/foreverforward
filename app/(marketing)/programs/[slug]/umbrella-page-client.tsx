@@ -12,6 +12,8 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, ChevronRight } from "lucide-react";
 import { CAREER_PATHWAYS, FUTURE_TECH } from "@/lib/constants";
+import { LABS } from "@/lib/data/labs";
+import { TryItLab } from "@/components/site/try-it-lab";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import {
   EASE,
@@ -114,7 +116,7 @@ function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
           transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
         >
           <PrimaryButton href="#programs">See the programs</PrimaryButton>
-          <SecondaryButton href="/get-involved/enroll" light>
+          <SecondaryButton href={`/get-involved/enroll?program=${umbrella.slug}`} light>
             I&rsquo;m interested
           </SecondaryButton>
         </motion.div>
@@ -496,7 +498,7 @@ function UmbrellaCTA({ umbrella }: { umbrella: UmbrellaDetail }) {
         eyebrow={umbrella.kicker}
         title={`Ready for ${umbrella.name}? Pick your program.`}
         body="Tell us you're interested and we'll contact you about the next start date. Not sure which program fits? Take the fit quiz and we'll point you to the right one."
-        primary={{ href: "/get-involved/enroll", label: "I'm interested" }}
+        primary={{ href: `/get-involved/enroll?program=${umbrella.slug}`, label: "I'm interested" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />
       <div className="bg-[#F5F7FC] ff-light pb-16">
@@ -526,6 +528,7 @@ export function UmbrellaPageClient({ umbrella }: { umbrella: UmbrellaDetail }) {
       <Overview umbrella={umbrella} />
       {umbrella.slug === "future-tech" && <TechGrid />}
       <Programs umbrella={umbrella} />
+      {LABS[umbrella.slug] && <TryItLab lab={LABS[umbrella.slug]} />}
       {umbrella.slug === "career-forward" && <CareerPathways />}
       {umbrella.sponsorCta && <SponsorCta umbrella={umbrella} />}
       <UmbrellaCTA umbrella={umbrella} />

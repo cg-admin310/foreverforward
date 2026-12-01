@@ -8,6 +8,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "Almost there" };
 
+/** "jane@gmail.com" -> "j***@gmail.com". Null when there's nothing usable. */
+function maskEmail(email: string | null | undefined): string | null {
+  const at = email?.indexOf("@") ?? -1;
+  if (!email || at < 1 || at === email.length - 1) return null;
+  return `${email[0]}***${email.slice(at)}`;
+}
+
 /** Where a member lands while they wait for approval, or if access was turned off. */
 export default async function WaitingPage({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
@@ -28,7 +35,12 @@ export default async function WaitingPage({ params }: { params: Promise<{ org: s
         .maybeSingle()
     : { data: null };
   const guardianWait = consent && consent.status !== "confirmed";
+  const guardianAgreed = consent?.status === "confirmed";
   const paused = access.status === "active" && org.status !== "active";
+  // Waiting on someone else's yes: offer a reload, so a teen whose parent just
+  // agreed (or who an admin just approved) can get in.
+  const canCheckAgain = pending && consent?.status !== "declined";
+  const guardianWho = maskEmail(consent?.guardian_email as string | null | undefined) ?? "your parent or guardian";
   const title = guardianWait
     ? "Waiting for your parent or guardian"
     : pending
@@ -39,9 +51,9 @@ export default async function WaitingPage({ params }: { params: Promise<{ org: s
   const message = guardianWait
     ? consent.status === "declined"
       ? `Your parent or guardian said no to joining ${org.name}. If that was a mistake, ask them to contact ${org.name}.`
-      : `We emailed ${consent.guardian_email} to ask if it's OK for you to join ${org.name}. As soon as they agree, you can get in. If it didn't arrive, ask them to check their spam folder, or ask ${org.name} about a paper consent form.`
+      : `We emailed ${guardianWho} to ask if it's OK for you to join ${org.name}. When they say yes, we'll email you too. You can close this page.`
     : pending
-    ? `${org.name} approves each new member. You'll be able to get in as soon as an admin approves you. Nothing else to do for now.`
+    ? `${guardianAgreed ? "Your parent or guardian said yes. " : ""}${org.name} approves each new member. You'll be able to get in as soon as an admin approves you. Nothing else to do for now.`
     : paused
       ? `${org.name}'s member site is paused right now. Your account and progress are safe.`
       : `An admin at ${org.name} has turned off your access. Your account and progress are safe. Reach out to them to get back in.`;
@@ -49,6 +61,22 @@ export default async function WaitingPage({ params }: { params: Promise<{ org: s
   return (
     <AuthFrame org={org} title={title}>
       <p className="text-[15px] leading-relaxed text-[#26345F]">{message}</p>
+      {guardianWait && consent.status !== "declined" && (
+        <p className="mt-3 text-sm leading-relaxed text-[#5B6785]">
+          If the email didn&apos;t arrive, ask them to check their spam folder, or ask {org.name} about a paper consent form.
+        </p>
+      )}
+      {canCheckAgain && (
+        <p className="mt-6">
+          {/* A plain link, so the page loads fresh from the server. */}
+          <a
+            href={orgPath(slug, "waiting")}
+            className="inline-flex min-h-11 items-center rounded-lg border border-[#C2CADD] bg-white ff-light px-5 font-semibold text-[var(--org-ink)] hover:border-[var(--org-ink)]"
+          >
+            Check again
+          </a>
+        </p>
+      )}
       {org.contact_email && (
         <p className="mt-4 text-[15px] text-[#26345F]">
           Questions?{" "}

@@ -14,6 +14,7 @@ import { randomBytes } from "crypto";
 import { headers } from "next/headers";
 import type { AdminClient } from "@/lib/supabase/admin";
 import { generateEmailTemplate, sendEmail } from "@/lib/resend";
+import { orgPath } from "@/lib/network/constants";
 
 export const MIN_AGE = 13;
 export const ADULT_AGE = 18;
@@ -120,6 +121,46 @@ export async function requestGuardianConsent(
     subject: `${first} would like to join ${input.orgName}`,
     html,
     text: `${first} would like to join ${input.orgName} on the Forever Forward Learning Network. Review and decide: ${link}`,
+  });
+  return { emailed: sent.success };
+}
+
+/**
+ * Tells a teen their parent or guardian said yes, with a link to sign in.
+ * `next` says whether they can start now or still wait for the org to approve
+ * them. Skips quietly when email isn't set up.
+ */
+export async function tellMemberGuardianAgreed(input: {
+  memberEmail: string;
+  memberName: string;
+  guardianName: string;
+  orgName: string;
+  orgSlug: string;
+  next: "start" | "org_approval";
+}): Promise<{ emailed: boolean }> {
+  if (!input.memberEmail) return { emailed: false };
+  const link = `${await siteOrigin()}${orgPath(input.orgSlug, "sign-in")}`;
+  const first = input.memberName.split(/\s+/)[0] || "there";
+  const said = `${input.guardianName.trim() || "Your parent or guardian"} said yes.`;
+  const then =
+    input.next === "start" ? "You can start now." : `Next, ${input.orgName} will approve your membership.`;
+  const detail =
+    input.next === "start"
+      ? `Sign in to ${input.orgName} and pick up your first course.`
+      : `We'll let you in as soon as an admin at ${input.orgName} approves you. You can sign in any time to check.`;
+  const html = generateEmailTemplate({
+    heading: escapeHtml(`${said} ${then}`),
+    body: `<p>Hi ${escapeHtml(first)},</p>
+<p>${escapeHtml(said)} ${escapeHtml(then)}</p>
+<p>${escapeHtml(detail)}</p>`,
+    ctaText: "Sign in",
+    ctaUrl: link,
+  });
+  const sent = await sendEmail({
+    to: input.memberEmail,
+    subject: `${said} ${then}`,
+    html,
+    text: `${said} ${then} ${detail} Sign in: ${link}`,
   });
   return { emailed: sent.success };
 }

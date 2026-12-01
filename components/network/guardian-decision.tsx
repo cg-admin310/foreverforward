@@ -7,6 +7,7 @@ import { Button, Notice } from "@/components/network/ui";
 export function GuardianDecision({ token, firstName, orgName }: { token: string; firstName: string; orgName: string }) {
   const [busy, setBusy] = useState<"yes" | "no" | null>(null);
   const [result, setResult] = useState<"confirmed" | "declined" | null>(null);
+  const [orgApprovesNext, setOrgApprovesNext] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const decide = async (agree: boolean) => {
@@ -16,10 +17,17 @@ export function GuardianDecision({ token, firstName, orgName }: { token: string;
     setBusy(null);
     if (!res.success || !res.data) return setError(res.error ?? "That didn't go through. Try again.");
     setResult(res.data.status);
+    setOrgApprovesNext(res.data.memberAccess === "pending");
   };
 
   if (result === "confirmed") {
-    return <Notice tone="good">Thank you. {firstName} can get into {orgName} now. You can close this page.</Notice>;
+    return (
+      <Notice tone="good">
+        {orgApprovesNext
+          ? `Thank you. Next, ${orgName} approves each new member; ${firstName} can get in once they do. You can close this page.`
+          : `Thank you. ${firstName} can get into ${orgName} now, and we've emailed them to say so. You can close this page.`}
+      </Notice>
+    );
   }
   if (result === "declined") {
     return <Notice tone="warn">Got it. {firstName}&apos;s request won&apos;t go through. You can close this page.</Notice>;

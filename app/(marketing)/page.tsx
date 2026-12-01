@@ -32,7 +32,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero: the headline paints first; the block draws under it */}
-      <section className="ff-dark relative overflow-hidden bg-[#0F1E45] pb-12 pt-28 sm:pt-36">
+      <section className="relative overflow-hidden bg-[#0F1E45] ff-dark pb-12 pt-28 sm:pt-36">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-end">
             <h1 className="text-[2.6rem] font-extrabold leading-[0.98] tracking-tight text-[#F5F7FC] sm:text-6xl lg:text-7xl">
@@ -65,7 +65,7 @@ export default function HomePage() {
       <WhatsNext />
 
       {/* The five things, in the same order as the lit places */}
-      <section aria-labelledby="what-we-do" className="bg-[#F5F7FC] py-16 sm:py-24">
+      <section aria-labelledby="what-we-do" className="bg-[#F5F7FC] ff-light py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <h2 id="what-we-do" className="max-w-3xl text-3xl font-extrabold tracking-tight text-[#0F1E45] sm:text-5xl">
             Five things we do, all in the neighborhood.
@@ -91,7 +91,7 @@ export default function HomePage() {
       </section>
 
       {/* Proof: organizations we're already building with */}
-      <section aria-labelledby="our-work" className="bg-white py-16 sm:py-24">
+      <section aria-labelledby="our-work" className="bg-white ff-light py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <h2 id="our-work" className="max-w-2xl text-3xl font-extrabold tracking-tight text-[#0F1E45] sm:text-4xl">
@@ -115,7 +115,7 @@ export default function HomePage() {
       </section>
 
       {/* Free tools we built */}
-      <section aria-labelledby="tools" className="ff-dark bg-[#0F1E45] py-16 sm:py-24">
+      <section aria-labelledby="tools" className="bg-[#0F1E45] ff-dark py-16 sm:py-24">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-8">
           <div>
             <p className="font-semibold text-[#FFC85C]">Free for parents</p>
@@ -137,7 +137,7 @@ export default function HomePage() {
             <p className="mt-4 text-sm text-[#B8C2DC]">It explains; it isn&apos;t legal or educational advice.</p>
           </div>
           {/* An example of what Marigold shows, drawn in markup (not a screenshot) */}
-          <figure className="rounded-2xl border border-[#33447A] bg-[#0A1533] p-5 sm:p-6">
+          <figure className="rounded-2xl border border-[#33447A] bg-[#0A1533] ff-dark p-5 sm:p-6">
             <figcaption className="text-xs font-semibold text-[#B8C2DC]">Example of a plain-language summary</figcaption>
             <dl className="mt-4 divide-y divide-[#1B2D5C]">
               {[
@@ -172,9 +172,9 @@ export default function HomePage() {
       </section>
 
       {/* TJ's own words (MISSION.founderNote) */}
-      <section aria-labelledby="founder" className="bg-[#F5F7FC] py-16 sm:py-24">
+      <section aria-labelledby="founder" className="bg-[#F5F7FC] ff-light py-16 sm:py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-6 md:grid-cols-[14rem_1fr] lg:px-8">
-          <div className="relative aspect-square w-full max-w-[14rem] overflow-hidden rounded-3xl bg-[#ECEFF7]">
+          <div className="relative aspect-square w-full max-w-[14rem] overflow-hidden rounded-3xl bg-[#ECEFF7] ff-light">
             <Image
               src="/images/brand/founderpic.jpg"
               alt="Thomas TJ Wilform, founder of Forever Forward, holding a smiling child"

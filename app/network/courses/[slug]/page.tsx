@@ -8,6 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Download, Mail } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
+import { orgPath } from "@/lib/network/constants";
 import {
   aboutHours,
   checkedDate,
@@ -16,6 +17,7 @@ import {
   measurement,
   sessionCount,
   stepChip,
+  type StageLook,
 } from "@/components/network/syllabus/data";
 import { SampleScene } from "@/components/network/syllabus/sample-scene";
 import { CAREER_ROLES, LA_HELP_DESK, TECH_PLUS } from "@/scripts/network-content/career-facts";
@@ -56,6 +58,29 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
   );
 }
 
+// Learners start on Forever Forward's own member site (the host org). Its
+// join page runs the age check and, for under-18s, the parent-consent email.
+const LEARNER_JOIN = orgPath("forever-forward", "join");
+
+/** The learner's way in: a "Start free" button and one plain line under it. */
+function StartFree({ look, note }: { look: StageLook; note: string }) {
+  return (
+    <div>
+      <Link
+        href={LEARNER_JOIN}
+        className="inline-flex min-h-12 items-center gap-2 rounded-lg px-6 text-lg font-bold hover:opacity-90"
+        style={{ background: look.signal, color: look.stage }}
+      >
+        Start free
+        <ArrowUpRight className="h-5 w-5" aria-hidden />
+      </Link>
+      <p className="mt-3 max-w-xl text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
+        {note}
+      </p>
+    </div>
+  );
+}
+
 export default async function SyllabusPage({ params }: Props) {
   const { slug } = await params;
   const loaded = await getPublicSyllabus(slug);
@@ -81,6 +106,14 @@ export default async function SyllabusPage({ params }: Props) {
     sessions > 0 && { big: `${sessions} sessions`, small: led ? `if led, ${led} in all` : "if led by a facilitator" },
     { big: "Free", small: "for every partner organization" },
   ].filter((x): x is { big: string; small: string } => !!x);
+  // Tech Ready Youth (orbit) is for teens; Father Forward (ember) is for dads
+  // and is also read by funders, so it keeps the objective codes.
+  const forTeens = !leadsToCareers(look);
+  const learnerNote = forTeens
+    ? "Ages 13 to 18. Under 18? A parent or guardian says yes by email before you start."
+    : selfPaced
+      ? `Free. ${selfPaced.charAt(0).toUpperCase() + selfPaced.slice(1)} at your own pace.`
+      : "Free, at your own pace.";
 
   return (
     <div className={`${ffDisplay.variable} syllabus-page`}>
@@ -131,6 +164,16 @@ export default async function SyllabusPage({ params }: Props) {
               {course.audience}
             </p>
           )}
+          <div className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-4 print:hidden">
+            <StartFree look={look} note={learnerNote} />
+            <a
+              href="#bring"
+              className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
+              style={{ color: look.onStage }}
+            >
+              Run it with your group
+            </a>
+          </div>
           <dl className="mt-10 grid gap-6 border-t pt-6 sm:grid-cols-3" style={{ borderColor: look.mutedOnStage }}>
             {facts.map((x) => (
               <div key={x.small}>
@@ -163,7 +206,14 @@ export default async function SyllabusPage({ params }: Props) {
                   <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[#1B2D5C] marker:text-[var(--ff-subtle)]">
                     {ch.objectives.map((o) => (
                       <li key={o.key}>
-                        {o.text} <span className="whitespace-nowrap font-mono text-xs text-[var(--ff-subtle)]">{o.key}</span>
+                        {o.text}
+                        {/* Codes like "future.1" read as jargon to teens; funders reading Father Forward use them. */}
+                        {!forTeens && (
+                          <>
+                            {" "}
+                            <span className="whitespace-nowrap font-mono text-xs text-[var(--ff-subtle)]">{o.key}</span>
+                          </>
+                        )}
                       </li>
                     ))}
                   </ol>
@@ -404,9 +454,9 @@ export default async function SyllabusPage({ params }: Props) {
           <div className="mt-8 flex flex-wrap items-center gap-3 print:hidden">
             <Link
               href="/network/join-the-network"
-              className="inline-flex min-h-11 items-center rounded-lg bg-[#0F1E45] ff-dark px-5 font-semibold text-white hover:opacity-90"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[#0F1E45] bg-white ff-light px-5 font-semibold text-[#0F1E45] hover:bg-[#EBEFF8]"
             >
-              Ask to join the network
+              Run it with your group
             </Link>
             {extras.ownerContactEmail && (
               <a
@@ -438,6 +488,18 @@ export default async function SyllabusPage({ params }: Props) {
             />
           </section>
         )}
+
+        {/* Start free, again at the end */}
+        <section
+          aria-labelledby="start"
+          className="rounded-2xl p-6 sm:p-10 print:hidden"
+          style={{ background: look.stage, color: look.onStage }}
+        >
+          <SectionTitle id="start">Take it yourself</SectionTitle>
+          <div className="mt-6">
+            <StartFree look={look} note={learnerNote} />
+          </div>
+        </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DBEA] pt-8 text-sm text-[var(--ff-subtle)]">
           <span>

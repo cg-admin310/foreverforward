@@ -3,33 +3,47 @@
 /**
  * Enroll — the front door to every program.
  * Open to the whole community: adults (mothers, fathers, anyone), everyone
- * curious about future tech, and kids and teens. Copy is community-wide; the
- * three-step state machine, validation, and the createEnrollmentRequest
- * server action are preserved exactly.
+ * curious about future tech, and kids and teens. Three steps (choose a program,
+ * your details, all set) feeding the createEnrollmentRequest server action.
+ *
+ * - `initialProgram` (from `?program=<slug>`) preselects a program and starts on
+ *   the details step; `umbrella` (from `?program=<umbrella>`) filters the cards.
+ * - Drop-ins (Future Tech Sessions, Networking Live) get a short form; cohort
+ *   programs get the full one; youth programs are filled in by a parent or
+ *   guardian.
+ * - Errors are inline (aria-invalid + aria-describedby), focus moves to the
+ *   first invalid field on submit, and to the new step's heading on each step.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/shared/badge";
 import { FFIcon, isFFIconName, type FFIconName } from "@/components/shared/ff-icons";
+import {
+  ErrorSummary,
+  FieldError,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/components/forms/fields";
 import { createEnrollmentRequest } from "@/lib/actions/program-access";
-import type { ProgramType } from "@/types/database";
 import { cn } from "@/lib/utils";
+import {
+  enrollablePrograms,
+  getEnrollableProgram,
+  type EnrollableProgram,
+  type EnrollUmbrellaFilter,
+} from "./enrollable-programs";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[var(--ff-accent)]" : "text-[var(--ff-accent)]"
-      )}
-    >
+    <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[var(--ff-accent)]">
       <span className="inline-block h-px w-8 bg-current opacity-60" />
       {children}
     </div>
@@ -39,166 +53,72 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 type FormStep = "program" | "details" | "confirmation";
 
 interface FormData {
-  // Step 1: Program Selection
   program: string;
-  // Step 2: Personal Details
+  // Participant (for youth programs: the young person)
   firstName: string;
   lastName: string;
+  dateOfBirth: string;
+  // Contact (for youth programs: the parent or guardian's email and phone)
   email: string;
   phone: string;
+  // Address
   address: string;
   city: string;
   state: string;
   zip: string;
-  dateOfBirth: string;
-  // Adult programs (Career Forward) specific
+  // Adult cohort programs
   employmentStatus: string;
   itExperience: string;
-  // Youth specific
+  // Youth programs
   parentGuardianName: string;
-  parentGuardianPhone: string;
-  parentGuardianEmail: string;
   schoolName: string;
   gradeLevel: string;
   // General
   howDidYouHear: string;
   goals: string;
   barriers: string;
+  notes: string;
   emergencyContactName: string;
   emergencyContactPhone: string;
 }
+
+type FieldKey = Exclude<keyof FormData, "program">;
 
 const initialFormData: FormData = {
   program: "",
   firstName: "",
   lastName: "",
+  dateOfBirth: "",
   email: "",
   phone: "",
   address: "",
   city: "",
   state: "CA",
   zip: "",
-  dateOfBirth: "",
   employmentStatus: "",
   itExperience: "",
   parentGuardianName: "",
-  parentGuardianPhone: "",
-  parentGuardianEmail: "",
   schoolName: "",
   gradeLevel: "",
   howDidYouHear: "",
   goals: "",
   barriers: "",
+  notes: "",
   emergencyContactName: "",
   emergencyContactPhone: "",
 };
 
-// The programs a person can apply to, grouped under their umbrella. Each maps to
-// a CRM ProgramType (kept stable) while the specific program name is passed
-// through as the interest so the admin sees exactly which one they chose.
-type EnrollableProgram = {
-  slug: string;
-  name: string;
-  umbrella: string;
-  audience: "adults" | "fathers" | "everyone" | "youth" | "kids";
-  blurb: string;
-  duration: string;
-  format: string;
-  icon: string;
-  programType: ProgramType;
-};
-
-const enrollablePrograms: EnrollableProgram[] = [
-  {
-    slug: "it-foundations",
-    name: "IT & Cybersecurity Foundations",
-    umbrella: "Career Forward",
-    audience: "adults",
-    blurb: "Earn your CompTIA Tech+ and start a real tech career, help desk to network engineer.",
-    duration: "12 weeks",
-    format: "Hybrid",
-    icon: "certificate",
-    programType: "father_forward",
-  },
-  {
-    slug: "networking-live",
-    name: "Networking Live",
-    umbrella: "Career Forward",
-    audience: "adults",
-    blurb: "Build a live network by hand, then tour the Cosm LED dome in Inglewood.",
-    duration: "Half-day",
-    format: "Hands-on + trip",
-    icon: "network",
-    programType: "father_forward",
-  },
-  {
-    slug: "security-path",
-    name: "The Security Path",
-    umbrella: "Career Forward",
-    audience: "adults",
-    blurb: "Certified safety training and a real door into an armed-security career.",
-    duration: "One-day",
-    format: "Training",
-    icon: "bolt",
-    programType: "father_forward",
-  },
-  {
-    slug: "father-forward",
-    name: "Father Forward",
-    umbrella: "Career Forward",
-    audience: "fathers",
-    blurb: "The fathers track: the same free training plus brotherhood, mentorship, and leadership.",
-    duration: "Ongoing",
-    format: "Fathers track",
-    icon: "crew",
-    programType: "father_forward",
-  },
-  {
-    slug: "future-tech-sessions",
-    name: "Future Tech Sessions",
-    umbrella: "Future Tech",
-    audience: "everyone",
-    blurb: "Free hands-on introductions to AI, robots, 3D printing, satellites, and more.",
-    duration: "90 minutes",
-    format: "Community sites",
-    icon: "rocket",
-    programType: "father_forward",
-  },
-  {
-    slug: "future-tech-lab",
-    name: "Future Tech Lab",
-    umbrella: "Tech-Ready Youth",
-    audience: "youth",
-    blurb: "Robots, AI, 3D printing, and a field trip inside a real tech company.",
-    duration: "8 weeks",
-    format: "Hybrid",
-    icon: "robot",
-    programType: "tech_ready_youth",
-  },
-  {
-    slug: "stories-from-my-future",
-    name: "Stories from My Future",
-    umbrella: "Tech-Ready Youth",
-    audience: "kids",
-    blurb: "Kids write a story with an AI partner and 3D-print their own hero.",
-    duration: "Workshop",
-    format: "In-person",
-    icon: "spark",
-    programType: "stories_from_my_future",
-  },
-];
-
 const STEPS: { key: FormStep; label: string }[] = [
-  { key: "program", label: "Pick Your Program" },
-  { key: "details", label: "Tell Us About You" },
-  { key: "confirmation", label: "You're In Motion" },
+  { key: "program", label: "Choose a program" },
+  { key: "details", label: "Your details" },
+  { key: "confirmation", label: "All set" },
 ];
 
 const NEXT_STEPS: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "route",
     title: "You apply",
-    text: "Five minutes, no essays, no fees. Done from your phone.",
+    text: "A few minutes, no essays, no fees. Done from your phone.",
   },
   {
     icon: "crew",
@@ -212,110 +132,584 @@ const NEXT_STEPS: { icon: FFIconName; title: string; text: string }[] = [
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Field definitions
+// ---------------------------------------------------------------------------
+
+type Option = [value: string, label: string];
+
+const EMPLOYMENT_OPTIONS: Option[] = [
+  ["employed-full", "Employed full-time"],
+  ["employed-part", "Employed part-time"],
+  ["unemployed-looking", "Not working, looking for work"],
+  ["unemployed-not", "Not working, not looking right now"],
+  ["self-employed", "Self-employed"],
+  ["student", "Student"],
+];
+
+const IT_OPTIONS: Option[] = [
+  ["none", "No IT experience"],
+  ["basic", "Basic (can use computers)"],
+  ["intermediate", "Intermediate (some tech skills)"],
+  ["advanced", "Advanced (worked in tech)"],
+];
+
+const HEAR_OPTIONS: Option[] = [
+  ["social-media", "Social media"],
+  ["friend-family", "Friend or family"],
+  ["community-event", "Community event"],
+  ["school", "School"],
+  ["church", "Church"],
+  ["partner-org", "Partner organization"],
+  ["google", "Google search"],
+  ["other", "Other"],
+];
+
+function ordinal(n: number): string {
+  const suffix = n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th";
+  return `${n}${suffix}`;
+}
+
+const GRADE_OPTIONS: Option[] = [
+  ["K", "Kindergarten"],
+  ...Array.from({ length: 12 }, (_, i): Option => [String(i + 1), `${ordinal(i + 1)} grade`]),
+  ["not-in-school", "Not in school right now"],
+];
+
+type Check = "email" | "phone" | "zip" | "pastDate";
+
+type FieldSpec = {
+  label: string;
+  required: boolean;
+  /** Error when a required field is empty. */
+  missing?: string;
+  check?: Check;
+  hint?: string;
+  type?: "text" | "email" | "tel" | "date";
+  autoComplete?: string;
+  inputMode?: "numeric" | "tel" | "email";
+  options?: Option[];
+  rows?: number;
+};
+
+type SectionDef = {
+  title: string;
+  icon: FFIconName;
+  intro?: string;
+  /** Each inner array is one row; two keys render side by side on wider screens. */
+  rows: FieldKey[][];
+};
+
+type FormLayout = {
+  sections: SectionDef[];
+  fields: Partial<Record<FieldKey, FieldSpec>>;
+};
+
+function getFormLayout(program: EnrollableProgram): FormLayout {
+  if (program.formKind === "short") {
+    return {
+      sections: [
+        {
+          title: "About you",
+          icon: "compass",
+          rows: [["firstName", "lastName"], ["email", "phone"], ["zip"], ["notes"]],
+        },
+      ],
+      fields: {
+        firstName: { label: "First name", required: true, missing: "Enter your first name", autoComplete: "given-name" },
+        lastName: { label: "Last name", required: true, missing: "Enter your last name", autoComplete: "family-name" },
+        email: { label: "Email", required: true, missing: "Enter your email address", check: "email", type: "email", autoComplete: "email" },
+        phone: { label: "Phone", required: false, check: "phone", type: "tel", autoComplete: "tel", hint: "For a text reminder before it starts." },
+        zip: { label: "ZIP code", required: true, missing: "Enter your ZIP code", check: "zip", autoComplete: "postal-code", inputMode: "numeric" },
+        notes: {
+          label: "Anything we should know?",
+          required: false,
+          hint: "Questions, access needs, or who's coming with you.",
+          rows: 3,
+        },
+      },
+    };
+  }
+
+  const isYouth = program.formKind === "youth";
+  const noun = program.participantNoun ?? "child";
+
+  const addressFields: Partial<Record<FieldKey, FieldSpec>> = {
+    address: { label: "Street address", required: true, missing: "Enter your street address", autoComplete: "street-address" },
+    city: { label: "City", required: true, missing: "Enter your city", autoComplete: "address-level2" },
+    state: { label: "State", required: true, missing: "Enter your state", autoComplete: "address-level1" },
+    zip: { label: "ZIP code", required: true, missing: "Enter your ZIP code", check: "zip", autoComplete: "postal-code", inputMode: "numeric" },
+  };
+
+  const goalFields: Partial<Record<FieldKey, FieldSpec>> = {
+    howDidYouHear: { label: "How did you hear about us?", required: true, missing: "Choose how you heard about us", options: HEAR_OPTIONS },
+    goals: {
+      label: isYouth
+        ? `What does your ${noun} hope to get out of it?`
+        : "What do you hope to achieve through this program?",
+      required: true,
+      missing: isYouth
+        ? `Tell us what your ${noun} hopes to get out of it`
+        : "Tell us what you hope to achieve",
+      hint: "A sentence or two is plenty. No wrong answers here.",
+      rows: 3,
+    },
+    barriers: {
+      label: "Anything that could get in the way?",
+      required: false,
+      hint: "Transportation, childcare, work schedule: tell us and our team will help you plan around it.",
+      rows: 2,
+    },
+    emergencyContactName: {
+      label: "Emergency contact name",
+      required: true,
+      missing: "Enter an emergency contact's name",
+    },
+    emergencyContactPhone: {
+      label: "Emergency contact phone",
+      required: true,
+      missing: "Enter an emergency contact's phone number",
+      check: "phone",
+      type: "tel",
+    },
+  };
+
+  const closingSections: SectionDef[] = [
+    {
+      title: "Goals",
+      icon: "route",
+      rows: [["howDidYouHear"], ["goals"], ["barriers"]],
+    },
+    {
+      title: "Emergency contact",
+      icon: "spark",
+      intro: isYouth
+        ? "Someone besides you we can call if we can't reach you."
+        : "Someone we can call if we can't reach you.",
+      rows: [["emergencyContactName", "emergencyContactPhone"]],
+    },
+  ];
+
+  if (isYouth) {
+    return {
+      sections: [
+        {
+          title: "You (parent or guardian)",
+          icon: "crew",
+          intro: "We'll contact you, not your " + noun + ".",
+          rows: [["parentGuardianName"], ["email", "phone"]],
+        },
+        {
+          title: `Your ${noun}`,
+          icon: "compass",
+          rows: [["firstName", "lastName"], ["dateOfBirth"], ["schoolName", "gradeLevel"]],
+        },
+        {
+          title: "Home address",
+          icon: "network",
+          rows: [["address"], ["city"], ["state", "zip"]],
+        },
+        ...closingSections,
+      ],
+      fields: {
+        parentGuardianName: { label: "Your full name", required: true, missing: "Enter your full name", autoComplete: "name" },
+        email: { label: "Your email", required: true, missing: "Enter your email address", check: "email", type: "email", autoComplete: "email" },
+        phone: { label: "Your phone", required: true, missing: "Enter your phone number", check: "phone", type: "tel", autoComplete: "tel" },
+        firstName: { label: `Your ${noun}'s first name`, required: true, missing: `Enter your ${noun}'s first name`, autoComplete: "off" },
+        lastName: { label: `Your ${noun}'s last name`, required: true, missing: `Enter your ${noun}'s last name`, autoComplete: "off" },
+        dateOfBirth: {
+          label: `Your ${noun}'s date of birth`,
+          required: true,
+          missing: `Enter your ${noun}'s date of birth`,
+          check: "pastDate",
+          type: "date",
+          autoComplete: "off",
+        },
+        schoolName: { label: "School", required: false, autoComplete: "off" },
+        gradeLevel: { label: "Grade", required: false, options: GRADE_OPTIONS },
+        ...addressFields,
+        ...goalFields,
+      },
+    };
+  }
+
+  // Adult cohort programs: the full form.
+  return {
+    sections: [
+      {
+        title: "About you",
+        icon: "compass",
+        rows: [["firstName", "lastName"], ["email", "phone"], ["dateOfBirth"]],
+      },
+      {
+        title: "Address",
+        icon: "network",
+        rows: [["address"], ["city"], ["state", "zip"]],
+      },
+      {
+        title: "Work and tech background",
+        icon: "briefcase",
+        intro: "This helps us meet you where you are. No experience is required.",
+        rows: [["employmentStatus"], ["itExperience"]],
+      },
+      ...closingSections,
+    ],
+    fields: {
+      firstName: { label: "First name", required: true, missing: "Enter your first name", autoComplete: "given-name" },
+      lastName: { label: "Last name", required: true, missing: "Enter your last name", autoComplete: "family-name" },
+      email: { label: "Email", required: true, missing: "Enter your email address", check: "email", type: "email", autoComplete: "email" },
+      phone: { label: "Phone", required: true, missing: "Enter your phone number", check: "phone", type: "tel", autoComplete: "tel" },
+      dateOfBirth: {
+        label: "Date of birth",
+        required: true,
+        missing: "Enter your date of birth",
+        check: "pastDate",
+        type: "date",
+        autoComplete: "bday",
+      },
+      ...addressFields,
+      employmentStatus: {
+        label: "Current employment status",
+        required: true,
+        missing: "Choose your employment status",
+        options: EMPLOYMENT_OPTIONS,
+      },
+      itExperience: {
+        label: "IT and tech experience",
+        required: true,
+        missing: "Choose your tech experience level",
+        options: IT_OPTIONS,
+      },
+      ...goalFields,
+    },
+  };
+}
+
+/** Field keys in the order they appear on the page. */
+function fieldOrder(layout: FormLayout): FieldKey[] {
+  return layout.sections.flatMap((s) => s.rows.flat());
+}
+
+const fieldId = (key: FieldKey) => `enroll-${key}`;
+
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
+function validate(data: FormData, layout: FormLayout): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const key of fieldOrder(layout)) {
+    const spec = layout.fields[key];
+    if (!spec) continue;
+    const value = data[key].trim();
+    if (!value) {
+      if (spec.required) errors[key] = spec.missing ?? `Enter ${spec.label.toLowerCase()}`;
+      continue;
+    }
+    switch (spec.check) {
+      case "email":
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          errors[key] = "Enter a full email address, including the @ and the part after it";
+        }
+        break;
+      case "phone": {
+        const digits = value.replace(/\D/g, "");
+        if (!(digits.length === 10 || (digits.length === 11 && digits.startsWith("1")))) {
+          errors[key] = "Enter a 10-digit phone number, including the area code";
+        }
+        break;
+      }
+      case "zip":
+        if (!/^\d{5}(-\d{4})?$/.test(value)) errors[key] = "Enter a 5-digit ZIP code";
+        break;
+      case "pastDate": {
+        const date = new Date(`${value}T00:00:00`);
+        const time = date.getTime();
+        if (Number.isNaN(time) || time > Date.now() || date.getFullYear() < 1900) {
+          errors[key] = "Enter a real date of birth, in the past";
+        }
+        break;
+      }
+    }
+  }
+  return errors;
+}
+
 /** Section card wrapper for the details form. */
 function FormSection({
   icon,
   title,
+  intro,
   children,
 }: {
   icon: FFIconName;
   title: string;
+  intro?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3]">
-      <h3 className="flex items-center gap-3 text-lg font-semibold text-[#0F1E45] mb-6">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F2A93B]/10 border border-[#F2A93B]/30 text-[var(--ff-accent)]">
+      <h3 className="flex items-center gap-3 text-lg font-semibold text-[#0F1E45]">
+        <span
+          className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F2A93B]/10 border border-[#F2A93B]/30 text-[var(--ff-accent)]"
+          aria-hidden
+        >
           <FFIcon name={icon} className="h-5 w-5" />
         </span>
         {title}
       </h3>
-      {children}
+      {intro && <p className="mt-2 text-sm text-[var(--ff-muted)]">{intro}</p>}
+      <div className="mt-6 space-y-4">{children}</div>
     </div>
   );
 }
 
-export function EnrollContent() {
-  const [step, setStep] = useState<FormStep>("program");
-  const [formData, setFormData] = useState<FormData>(initialFormData);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export function EnrollContent({
+  initialProgram,
+  umbrella,
+}: {
+  initialProgram?: string;
+  umbrella?: EnrollUmbrellaFilter;
+}) {
+  const preselected = initialProgram ? getEnrollableProgram(initialProgram) : undefined;
 
-  const selectedProgram = enrollablePrograms.find((p) => p.slug === formData.program);
+  const [step, setStep] = useState<FormStep>(preselected ? "details" : "program");
+  const [formData, setFormData] = useState<FormData>({
+    ...initialFormData,
+    program: preselected?.slug ?? "",
+  });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [programError, setProgramError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [showAllPrograms, setShowAllPrograms] = useState(false);
+
+  // Set when the step changes from a user action, so the new step's heading
+  // (matched by its data-step) takes focus once it mounts, after the old step's
+  // exit animation. Not set on first load, so landing on the page doesn't move
+  // focus.
+  const focusStepHeading = useRef<FormStep | null>(null);
+  const stepHeadingRef = (el: HTMLHeadingElement | null) => {
+    if (el && focusStepHeading.current && el.dataset.step === focusStepHeading.current) {
+      focusStepHeading.current = null;
+      el.focus();
+    }
+  };
+
+  const goToStep = (next: FormStep) => {
+    focusStepHeading.current = next;
+    setStep(next);
+  };
+
+  const selectedProgram = getEnrollableProgram(formData.program);
+  const layout = selectedProgram ? getFormLayout(selectedProgram) : null;
+
+  const visiblePrograms =
+    umbrella && !showAllPrograms
+      ? enrollablePrograms.filter((p) => umbrella.slugs.includes(p.slug))
+      : enrollablePrograms;
+
+  const updateField = (field: FieldKey, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
+  const chooseProgram = (slug: string) => {
+    setFormData((prev) => ({ ...prev, program: slug }));
+    setProgramError(null);
+    setErrors({});
+  };
+
+  const handleContinue = () => {
+    if (!selectedProgram) {
+      flushSync(() => setProgramError("Choose a program to continue."));
+      const first = visiblePrograms[0];
+      if (first) document.getElementById(`program-${first.slug}`)?.focus();
+      return;
+    }
+    setProgramError(null);
+    goToStep("details");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+
+    if (!selectedProgram || !layout) {
+      setProgramError("Choose a program to continue.");
+      goToStep("program");
+      return;
+    }
+
+    const found = validate(formData, layout);
+    const firstInvalid = fieldOrder(layout).find((key) => found[key]);
+    if (firstInvalid) {
+      // Render aria-invalid and the error text before focus lands on the field.
+      flushSync(() => setErrors(found));
+      document.getElementById(fieldId(firstInvalid))?.focus();
+      return;
+    }
+    setErrors({});
     setIsSubmitting(true);
 
+    const kind = selectedProgram.formKind;
+    const trimmed = Object.fromEntries(
+      Object.entries(formData).map(([k, v]) => [k, v.trim()])
+    ) as unknown as FormData;
+    const participantName = `${trimmed.firstName} ${trimmed.lastName}`.trim();
+
+    // The application lands directly in Program Requests, keyed by email, with
+    // every field the applicant filled in. Approving it grants program access.
+    const details: Record<string, unknown> =
+      kind === "short"
+        ? {
+            firstName: trimmed.firstName,
+            lastName: trimmed.lastName,
+            email: trimmed.email,
+            phone: trimmed.phone,
+            zip: trimmed.zip,
+            programName: selectedProgram.name,
+            umbrella: selectedProgram.umbrella,
+            formKind: kind,
+          }
+        : {
+            firstName: trimmed.firstName,
+            lastName: trimmed.lastName,
+            email: trimmed.email,
+            phone: trimmed.phone,
+            dateOfBirth: trimmed.dateOfBirth,
+            address: trimmed.address,
+            city: trimmed.city,
+            state: trimmed.state,
+            zip: trimmed.zip,
+            programName: selectedProgram.name,
+            umbrella: selectedProgram.umbrella,
+            formKind: kind,
+            ...(kind === "adult"
+              ? {
+                  employmentStatus: trimmed.employmentStatus,
+                  itExperience: trimmed.itExperience,
+                }
+              : {
+                  filledInBy: "parent or guardian",
+                  parentGuardianName: trimmed.parentGuardianName,
+                  parentGuardianPhone: trimmed.phone,
+                  parentGuardianEmail: trimmed.email,
+                  schoolName: trimmed.schoolName,
+                  gradeLevel: trimmed.gradeLevel,
+                }),
+            goals: trimmed.goals,
+            barriers: trimmed.barriers,
+            emergencyContactName: trimmed.emergencyContactName,
+            emergencyContactPhone: trimmed.emergencyContactPhone,
+            howDidYouHear: trimmed.howDidYouHear,
+          };
+
     try {
-      if (!selectedProgram) {
-        alert("Please pick a program.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      // The application lands directly in Program Requests, keyed by email, with
-      // every field the applicant filled in. Approving it grants program access.
-      const details: Record<string, unknown> = {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        phone: formData.phone,
-        dateOfBirth: formData.dateOfBirth,
-        address: formData.address,
-        city: formData.city,
-        state: formData.state,
-        zip: formData.zip,
-        programName: selectedProgram.name,
-        umbrella: selectedProgram.umbrella,
-        employmentStatus: formData.employmentStatus,
-        itExperience: formData.itExperience,
-        parentGuardianName: formData.parentGuardianName,
-        parentGuardianPhone: formData.parentGuardianPhone,
-        parentGuardianEmail: formData.parentGuardianEmail,
-        schoolName: formData.schoolName,
-        gradeLevel: formData.gradeLevel,
-        goals: formData.goals,
-        barriers: formData.barriers,
-        emergencyContactName: formData.emergencyContactName,
-        emergencyContactPhone: formData.emergencyContactPhone,
-        howDidYouHear: formData.howDidYouHear,
-      };
-
       const result = await createEnrollmentRequest({
-        email: formData.email,
-        fullName: `${formData.firstName} ${formData.lastName}`.trim(),
+        email: trimmed.email,
+        fullName: participantName,
+        contactName: kind === "youth" ? trimmed.parentGuardianName : undefined,
         program: selectedProgram.slug,
         source: "website",
-        phone: formData.phone || undefined,
-        message: formData.goals || undefined,
+        phone: trimmed.phone || undefined,
+        message: (kind === "short" ? trimmed.notes : trimmed.goals) || undefined,
         details,
       });
 
       if (result.success) {
-        setStep("confirmation");
+        setEmailSent(Boolean(result.data?.emailSent));
+        goToStep("confirmation");
       } else {
         console.error("Failed to submit application:", result.error);
-        alert("Something went wrong. Please try again.");
+        setSubmitError(
+          "Something went wrong and your sign-up wasn't sent. Please try again, or call us at (951) 877-5196."
+        );
       }
     } catch (error) {
       console.error("Error submitting enrollment:", error);
-      alert("Something went wrong. Please try again.");
+      setSubmitError(
+        "Something went wrong and your sign-up wasn't sent. Please try again, or call us at (951) 877-5196."
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const updateField = (field: keyof FormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+  const stepIndex = STEPS.findIndex((s) => s.key === step);
+  const isYouth = selectedProgram?.formKind === "youth";
+  const isShort = selectedProgram?.formKind === "short";
+  const noun = selectedProgram?.participantNoun ?? "child";
+
+  const errorItems = layout
+    ? fieldOrder(layout)
+        .filter((key) => errors[key])
+        .map((key) => ({ id: fieldId(key), message: errors[key] as string }))
+    : [];
+
+  const renderField = (key: FieldKey) => {
+    const spec = layout?.fields[key];
+    if (!spec) return null;
+    const common = {
+      id: fieldId(key),
+      label: spec.label,
+      required: spec.required,
+      hint: spec.hint,
+      error: errors[key],
+      name: key,
+      value: formData[key],
+    };
+    if (spec.options) {
+      return (
+        <SelectField
+          key={key}
+          {...common}
+          onChange={(e) => updateField(key, e.target.value)}
+        >
+          <option value="">Select one</option>
+          {spec.options.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </SelectField>
+      );
+    }
+    if (spec.rows) {
+      return (
+        <TextAreaField
+          key={key}
+          {...common}
+          rows={spec.rows}
+          onChange={(e) => updateField(key, e.target.value)}
+        />
+      );
+    }
+    return (
+      <TextField
+        key={key}
+        {...common}
+        type={spec.type ?? "text"}
+        autoComplete={spec.autoComplete}
+        inputMode={spec.inputMode}
+        onChange={(e) => updateField(key, e.target.value)}
+      />
+    );
   };
 
-  const isYouthProgram =
-    selectedProgram?.audience === "youth" || selectedProgram?.audience === "kids";
-
-  const isAdultProgram =
-    selectedProgram?.audience === "fathers" || selectedProgram?.audience === "adults";
-
-  const stepIndex = STEPS.findIndex((s) => s.key === step);
+  const confirmationItems = [
+    emailSent ? "Check your inbox: a confirmation email is on its way" : null,
+    "Our team reads what you sent, every word",
+    isShort
+      ? "We get in touch with the date, time, and place"
+      : "We set up a quick call (more conversation than interview)",
+    isShort ? "You show up and build something" : "You get your acceptance and next steps",
+  ].filter((item): item is string => Boolean(item));
 
   return (
     <>
@@ -340,7 +734,7 @@ export function EnrollContent() {
             transition={{ duration: 0.8, ease: EASE }}
           >
             <div className="flex justify-center">
-              <Eyebrow light>
+              <Eyebrow>
                 Program Enrollment
                 <span className="inline-block h-px w-8 bg-current opacity-60" />
               </Eyebrow>
@@ -356,7 +750,7 @@ export function EnrollContent() {
               fathers, anyone ready for a new career, and kids and teens ready to
               build. Pick a program, tell us about you, and we take it from there.
             </p>
-            <div className="mt-7 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm text-white/55">
+            <div className="mt-7 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm text-white/70">
               {[
                 "Free for qualifying participants",
                 "Adults, youth, and families welcome",
@@ -368,36 +762,40 @@ export function EnrollContent() {
                 </span>
               ))}
             </div>
-            <p className="mt-6 text-sm text-white/65">
+            <p className="mt-6 text-sm text-white/70">
               Want to start learning today?{" "}
-              <Link href="/portal/signup" className="font-semibold text-[#FFC85C] hover:underline">
+              <Link href="/portal/signup" className="font-semibold text-[#FFC85C] underline-offset-2 hover:underline">
                 Free self-paced courses are waiting in the member portal.
               </Link>
             </p>
           </motion.div>
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" aria-hidden />
       </section>
 
-      {/* Step indicator — gold progress */}
+      {/* Step indicator: the current step in text, with a visual track beside it */}
       <section className="py-8 bg-white ff-light border-b border-[#CBD2E3]">
         <div className="max-w-2xl mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center">
+          <p className="text-center text-sm font-semibold text-[#0F1E45]">
+            Step {stepIndex + 1} of {STEPS.length}: {STEPS[stepIndex]?.label}
+          </p>
+          <div className="mt-4 flex items-center justify-center" aria-hidden>
             {STEPS.map((s, index) => {
               const done = index < stepIndex;
               const active = index === stepIndex;
               return (
-                <div key={s.key} className={cn("flex items-center", index < 2 && "flex-1 sm:flex-initial")}>
+                <div
+                  key={s.key}
+                  className={cn("flex items-center", index < STEPS.length - 1 && "flex-1 sm:flex-initial")}
+                >
                   <div className="flex items-center gap-2.5">
                     <div
                       className={cn(
                         "flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold transition-all",
-                        active &&
-                          "bg-[#F2A93B] text-[#0F1E45] shadow-[0_0_20px_rgba(242,169,59,0.4)]",
+                        active && "bg-[#F2A93B] text-[#0F1E45] shadow-[0_0_20px_rgba(242,169,59,0.4)]",
                         done && "bg-[#2B4C9B] text-white",
-                        !active && !done &&
-                          "bg-transparent border-2 border-[#CBD2E3] text-[var(--ff-subtle)]"
+                        !active && !done && "bg-transparent border-2 border-[#CBD2E3] text-[var(--ff-subtle)]"
                       )}
                     >
                       {done ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
@@ -411,7 +809,7 @@ export function EnrollContent() {
                       {s.label}
                     </span>
                   </div>
-                  {index < 2 && (
+                  {index < STEPS.length - 1 && (
                     <div className="relative flex-1 sm:w-14 lg:w-20 h-0.5 mx-3 sm:mx-4 bg-[#CBD2E3] overflow-hidden rounded-full">
                       <div
                         className={cn(
@@ -444,7 +842,12 @@ export function EnrollContent() {
                   <div className="flex justify-center">
                     <Eyebrow>Step One</Eyebrow>
                   </div>
-                  <h2 className="mt-4 font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight">
+                  <h2
+                    ref={stepHeadingRef}
+                    data-step="program"
+                    tabIndex={-1}
+                    className="mt-4 font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight"
+                  >
                     Choose your door.
                   </h2>
                   <p className="mt-3 text-[var(--ff-muted)] max-w-xl mx-auto">
@@ -454,83 +857,124 @@ export function EnrollContent() {
                   </p>
                 </div>
 
-                <div className="mt-12 space-y-4">
-                  {enrollablePrograms.map((program) => {
-                    const active = formData.program === program.slug;
-                    return (
-                      <button
-                        key={program.slug}
-                        type="button"
-                        onClick={() => updateField("program", program.slug)}
-                        className={cn(
-                          "w-full text-left p-6 rounded-2xl border-2 transition-all",
-                          active
-                            ? "border-[#F2A93B] bg-[#FEF4E2] ff-light shadow-[0_8px_30px_rgba(242,169,59,0.2)]"
-                            : "border-[#CBD2E3] bg-white ff-light hover:border-[#F2A93B]/50"
-                        )}
-                      >
-                        <div className="flex items-start gap-4">
-                          {isFFIconName(program.icon) && (
+                <fieldset
+                  className="mt-12"
+                  aria-describedby={programError ? "program-error" : undefined}
+                >
+                  <legend className="text-sm font-semibold text-[#0F1E45]">
+                    Choose one program
+                    <span className="ml-1.5 text-xs font-normal text-[var(--ff-muted)]">(required)</span>
+                  </legend>
+
+                  {umbrella && (
+                    <p className="mt-2 text-sm text-[var(--ff-muted)]">
+                      {showAllPrograms ? (
+                        "Showing every program."
+                      ) : (
+                        <>
+                          Showing {umbrella.name} programs.{" "}
+                          <button
+                            type="button"
+                            onClick={() => setShowAllPrograms(true)}
+                            className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
+                          >
+                            Show all programs
+                          </button>
+                        </>
+                      )}
+                    </p>
+                  )}
+
+                  {programError && <FieldError id="program-error">{programError}</FieldError>}
+
+                  <div className="mt-4 space-y-4">
+                    {visiblePrograms.map((program) => {
+                      const active = formData.program === program.slug;
+                      const inputId = `program-${program.slug}`;
+                      return (
+                        <label
+                          key={program.slug}
+                          htmlFor={inputId}
+                          className={cn(
+                            "relative block w-full cursor-pointer text-left p-6 rounded-2xl border-2 transition-all",
+                            "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[color:var(--ff-ring)]",
+                            active
+                              ? "border-[#F2A93B] bg-[#FEF4E2] ff-light shadow-[0_8px_30px_rgba(242,169,59,0.2)]"
+                              : "border-[#CBD2E3] bg-white ff-light hover:border-[#F2A93B]/50"
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            id={inputId}
+                            name="program"
+                            value={program.slug}
+                            checked={active}
+                            onChange={() => chooseProgram(program.slug)}
+                            aria-labelledby={`${inputId}-name`}
+                            aria-describedby={programError ? `${inputId}-desc program-error` : `${inputId}-desc`}
+                            className="sr-only"
+                          />
+                          <span className="flex items-start gap-4">
+                            {isFFIconName(program.icon) && (
+                              <span
+                                aria-hidden
+                                className={cn(
+                                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-colors",
+                                  active
+                                    ? "bg-[#F2A93B] border-[#D98A1C] text-[#0F1E45]"
+                                    : "bg-[#F2A93B]/10 border-[#F2A93B]/30 text-[var(--ff-accent)]"
+                                )}
+                              >
+                                <FFIcon name={program.icon} className="h-6 w-6" />
+                              </span>
+                            )}
+                            <span className="flex-1">
+                              <span className="block text-[10px] font-semibold tracking-[0.2em] uppercase text-[var(--ff-accent)] mb-1">
+                                {program.umbrella}
+                              </span>
+                              <span className="flex flex-wrap items-center gap-2 mb-1">
+                                <span
+                                  id={`${inputId}-name`}
+                                  className="text-lg font-semibold text-[#0F1E45]"
+                                >
+                                  {program.name}
+                                </span>
+                                <Badge variant={program.audience} size="sm" />
+                              </span>
+                              <span id={`${inputId}-desc`} className="block">
+                                <span className="block text-[var(--ff-muted)] text-sm mb-3 leading-relaxed">
+                                  {program.blurb}
+                                </span>
+                                <span className="flex flex-wrap items-center gap-2">
+                                  <span className="inline-flex items-center rounded-full border border-[#F2A93B]/40 bg-[#F2A93B]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--ff-accent)]">
+                                    {program.duration}
+                                  </span>
+                                  <span className="inline-flex items-center rounded-full border border-[#CBD2E3] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
+                                    {program.format}
+                                  </span>
+                                </span>
+                              </span>
+                            </span>
                             <span
+                              aria-hidden
                               className={cn(
-                                "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-colors",
-                                active
-                                  ? "bg-[#F2A93B] border-[#D98A1C] text-[#0F1E45]"
-                                  : "bg-[#F2A93B]/10 border-[#F2A93B]/30 text-[var(--ff-accent)]"
+                                "w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center transition-colors",
+                                active ? "border-[#F2A93B] bg-[#F2A93B]" : "border-[#CBD2E3]"
                               )}
                             >
-                              <FFIcon name={program.icon} className="h-6 w-6" />
+                              {active && <CheckCircle2 className="h-4 w-4 text-[#0F1E45]" />}
                             </span>
-                          )}
-                          <div className="flex-1">
-                            <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[var(--ff-accent)] mb-1">
-                              {program.umbrella}
-                            </p>
-                            <div className="flex items-center gap-2 mb-1">
-                              <h3 className="text-lg font-semibold text-[#0F1E45]">
-                                {program.name}
-                              </h3>
-                              <Badge variant={program.audience} size="sm" />
-                            </div>
-                            <p className="text-[var(--ff-muted)] text-sm mb-3 leading-relaxed">
-                              {program.blurb}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="inline-flex items-center rounded-full border border-[#F2A93B]/40 bg-[#F2A93B]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--ff-accent)]">
-                                {program.duration}
-                              </span>
-                              <span className="inline-flex items-center rounded-full border border-[#CBD2E3] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
-                                {program.format}
-                              </span>
-                            </div>
-                          </div>
-                          <div
-                            className={cn(
-                              "w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center transition-colors",
-                              active
-                                ? "border-[#F2A93B] bg-[#F2A93B]"
-                                : "border-[#CBD2E3]"
-                            )}
-                          >
-                            {active && (
-                              <CheckCircle2 className="h-4 w-4 text-white" />
-                            )}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
 
                 <div className="mt-8 text-center">
-                  <Button
-                    onClick={() => setStep("details")}
-                    disabled={!formData.program}
-                    size="lg"
-                    className="min-w-[200px]"
-                  >
+                  <Button type="button" onClick={handleContinue} size="lg" className="min-w-[200px]">
                     Continue
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                    <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
                   </Button>
                 </div>
 
@@ -538,7 +982,7 @@ export function EnrollContent() {
                   Looking for Making Moments community events?{" "}
                   <Link
                     href="/events"
-                    className="text-[var(--ff-accent)] font-semibold hover:underline"
+                    className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
                     View upcoming events
                   </Link>
@@ -547,7 +991,7 @@ export function EnrollContent() {
                   Rather learn at your own pace?{" "}
                   <Link
                     href="/portal/signup"
-                    className="text-[var(--ff-accent)] font-semibold hover:underline"
+                    className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
                     Create a free account for self-paced courses
                   </Link>
@@ -556,420 +1000,117 @@ export function EnrollContent() {
             )}
 
             {/* Step 2: Details Form */}
-            {step === "details" && (
+            {step === "details" && selectedProgram && layout && (
               <motion.div
                 key="details"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
               >
-                <div className="mb-8 p-4 rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/40">
-                  <div className="flex items-center gap-3">
-                    {selectedProgram && isFFIconName(selectedProgram.icon) && (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F2A93B] text-[#0F1E45]">
+                <h2
+                  ref={stepHeadingRef}
+                  data-step="details"
+                  tabIndex={-1}
+                  className="font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight"
+                >
+                  {isYouth ? `Tell us about your ${noun}.` : "Tell us about you."}
+                </h2>
+
+                <div className="mt-6 p-4 rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/40">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {isFFIconName(selectedProgram.icon) && (
+                      <span
+                        aria-hidden
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F2A93B] text-[#0F1E45]"
+                      >
                         <FFIcon name={selectedProgram.icon} className="h-5 w-5" />
                       </span>
                     )}
                     <div>
-                      <h3 className="font-semibold text-[#0F1E45]">
-                        {selectedProgram?.name}
-                      </h3>
+                      <p className="text-sm text-[var(--ff-muted)]">You&apos;re signing up for</p>
+                      <p className="font-semibold text-[#0F1E45]">{selectedProgram.name}</p>
                       <p className="text-sm text-[var(--ff-muted)]">
-                        {selectedProgram?.duration} &middot; {selectedProgram?.format}
+                        {selectedProgram.duration} &middot; {selectedProgram.format}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => setStep("program")}
-                      className="ml-auto text-sm text-[var(--ff-accent)] font-semibold hover:underline"
+                      onClick={() => goToStep("program")}
+                      className="ml-auto text-sm text-[var(--ff-accent)] font-semibold underline underline-offset-2"
                     >
-                      Change
+                      Change program
                     </button>
                   </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  {/* Personal Information */}
-                  <FormSection icon="compass" title="Personal Information">
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          First Name *
-                        </label>
-                        <Input
-                          value={formData.firstName}
-                          onChange={(e) =>
-                            updateField("firstName", e.target.value)
-                          }
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          Last Name *
-                        </label>
-                        <Input
-                          value={formData.lastName}
-                          onChange={(e) =>
-                            updateField("lastName", e.target.value)
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
+                {isYouth && (
+                  <div className="mt-4 rounded-2xl bg-white ff-light border border-[#CBD2E3] p-5 text-sm text-[var(--ff-muted)] space-y-2">
+                    <p className="font-semibold text-[#0F1E45]">
+                      A parent or guardian fills in this form.
+                    </p>
+                    <p>
+                      Fill it in yourself, or sit down and do it together with your {noun}.
+                      {selectedProgram.slug === "future-tech-lab"
+                        ? " Future Tech Lab is for ages 16 and up."
+                        : " Stories from My Future is for ages 6 to 12."}
+                    </p>
+                    <p>
+                      Looking for something your teen can start online today?{" "}
+                      <Link
+                        href="/network/courses/tech-ready-youth"
+                        className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
+                      >
+                        Tech Ready Youth online
+                      </Link>{" "}
+                      is free for ages 13 to 18.
+                    </p>
+                  </div>
+                )}
 
-                    <div className="grid sm:grid-cols-2 gap-4 mt-4">
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          Email *
-                        </label>
-                        <Input
-                          type="email"
-                          value={formData.email}
-                          onChange={(e) => updateField("email", e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          Phone *
-                        </label>
-                        <Input
-                          type="tel"
-                          value={formData.phone}
-                          onChange={(e) => updateField("phone", e.target.value)}
-                          required
-                        />
-                      </div>
-                    </div>
+                <p className="mt-6 text-sm text-[var(--ff-muted)]">
+                  {isShort ? "This is a short sign-up. " : ""}
+                  All fields are required unless marked optional.
+                </p>
 
-                    <div className="mt-4">
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                        Date of Birth *
-                      </label>
-                      <Input
-                        type="date"
-                        value={formData.dateOfBirth}
-                        onChange={(e) =>
-                          updateField("dateOfBirth", e.target.value)
-                        }
-                        required
-                      />
-                    </div>
-                  </FormSection>
+                <ErrorSummary errors={errorItems} className="mt-6" />
 
-                  {/* Address */}
-                  <FormSection icon="network" title="Address">
-                    <div>
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                        Street Address *
-                      </label>
-                      <Input
-                        value={formData.address}
-                        onChange={(e) => updateField("address", e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
-                      <div className="col-span-2">
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          City *
-                        </label>
-                        <Input
-                          value={formData.city}
-                          onChange={(e) => updateField("city", e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          State *
-                        </label>
-                        <Input
-                          value={formData.state}
-                          onChange={(e) => updateField("state", e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          ZIP *
-                        </label>
-                        <Input
-                          value={formData.zip}
-                          onChange={(e) => updateField("zip", e.target.value)}
-                          required
-                        />
-                      </div>
-                    </div>
-                  </FormSection>
-
-                  {/* Adult program fields (all Career Forward programs) */}
-                  {isAdultProgram && (
-                    <FormSection icon="briefcase" title="Work & Tech Background">
-                      <div className="space-y-4">
-                        <p className="-mt-3 text-sm text-[var(--ff-subtle)]">
-                          For adult programs. This helps us meet you where you are.
-                          No experience is required.
-                        </p>
-                        <div>
-                          <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                            Current Employment Status *
-                          </label>
-                          <select
-                            value={formData.employmentStatus}
-                            onChange={(e) =>
-                              updateField("employmentStatus", e.target.value)
-                            }
-                            className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-                            required
-                          >
-                            <option value="">Select status</option>
-                            <option value="employed-full">
-                              Employed Full-Time
-                            </option>
-                            <option value="employed-part">
-                              Employed Part-Time
-                            </option>
-                            <option value="unemployed-looking">
-                              Unemployed, Looking for Work
-                            </option>
-                            <option value="unemployed-not">
-                              Unemployed, Not Looking
-                            </option>
-                            <option value="self-employed">Self-Employed</option>
-                            <option value="student">Student</option>
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                            IT/Tech Experience Level *
-                          </label>
-                          <select
-                            value={formData.itExperience}
-                            onChange={(e) =>
-                              updateField("itExperience", e.target.value)
-                            }
-                            className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-                            required
-                          >
-                            <option value="">Select experience level</option>
-                            <option value="none">No IT experience</option>
-                            <option value="basic">
-                              Basic (can use computers)
-                            </option>
-                            <option value="intermediate">
-                              Intermediate (some tech skills)
-                            </option>
-                            <option value="advanced">
-                              Advanced (worked in tech)
-                            </option>
-                          </select>
-                        </div>
-                      </div>
+                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-8">
+                  {layout.sections.map((section) => (
+                    <FormSection
+                      key={section.title}
+                      icon={section.icon}
+                      title={section.title}
+                      intro={section.intro}
+                    >
+                      {section.rows.map((row) =>
+                        row.length > 1 ? (
+                          <div key={row.join("-")} className="grid sm:grid-cols-2 gap-4">
+                            {row.map((key) => renderField(key))}
+                          </div>
+                        ) : (
+                          renderField(row[0])
+                        )
+                      )}
                     </FormSection>
-                  )}
+                  ))}
 
-                  {/* Youth Program Specific Fields */}
-                  {isYouthProgram && (
-                    <FormSection icon="crew" title="Parent/Guardian Information">
-                      <div className="space-y-4">
-                        <div>
-                          <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                            Parent/Guardian Name *
-                          </label>
-                          <Input
-                            value={formData.parentGuardianName}
-                            onChange={(e) =>
-                              updateField("parentGuardianName", e.target.value)
-                            }
-                            required
-                          />
-                        </div>
-
-                        <div className="grid sm:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                              Parent/Guardian Phone *
-                            </label>
-                            <Input
-                              type="tel"
-                              value={formData.parentGuardianPhone}
-                              onChange={(e) =>
-                                updateField(
-                                  "parentGuardianPhone",
-                                  e.target.value
-                                )
-                              }
-                              required
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                              Parent/Guardian Email *
-                            </label>
-                            <Input
-                              type="email"
-                              value={formData.parentGuardianEmail}
-                              onChange={(e) =>
-                                updateField(
-                                  "parentGuardianEmail",
-                                  e.target.value
-                                )
-                              }
-                              required
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid sm:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                              School Name
-                            </label>
-                            <Input
-                              value={formData.schoolName}
-                              onChange={(e) =>
-                                updateField("schoolName", e.target.value)
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                              Grade Level
-                            </label>
-                            <select
-                              value={formData.gradeLevel}
-                              onChange={(e) =>
-                                updateField("gradeLevel", e.target.value)
-                              }
-                              className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-                            >
-                              <option value="">Select grade</option>
-                              <option value="9">9th Grade</option>
-                              <option value="10">10th Grade</option>
-                              <option value="11">11th Grade</option>
-                              <option value="12">12th Grade</option>
-                              <option value="graduated">
-                                High School Graduate
-                              </option>
-                              <option value="college">In College</option>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-                    </FormSection>
-                  )}
-
-                  {/* Goals & Additional Info */}
-                  <FormSection icon="route" title="Your Goals">
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          How did you hear about us? *
-                        </label>
-                        <select
-                          value={formData.howDidYouHear}
-                          onChange={(e) =>
-                            updateField("howDidYouHear", e.target.value)
-                          }
-                          className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-                          required
-                        >
-                          <option value="">Select one</option>
-                          <option value="social-media">Social Media</option>
-                          <option value="friend-family">
-                            Friend or Family
-                          </option>
-                          <option value="community-event">
-                            Community Event
-                          </option>
-                          <option value="school">School</option>
-                          <option value="church">Church</option>
-                          <option value="partner-org">
-                            Partner Organization
-                          </option>
-                          <option value="google">Google Search</option>
-                          <option value="other">Other</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          What do you hope to achieve through this program? *
-                        </label>
-                        <textarea
-                          value={formData.goals}
-                          onChange={(e) => updateField("goals", e.target.value)}
-                          rows={3}
-                          placeholder="What does forward look like for you? No wrong answers here."
-                          className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          Anything that could get in the way?
-                        </label>
-                        <textarea
-                          value={formData.barriers}
-                          onChange={(e) =>
-                            updateField("barriers", e.target.value)
-                          }
-                          rows={2}
-                          placeholder="Transportation, childcare, work schedule: tell us and our team will help you plan around it."
-                          className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-                        />
-                      </div>
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="rounded-2xl border-2 border-destructive bg-white ff-light p-4 text-sm font-medium text-destructive"
+                    >
+                      {submitError}
                     </div>
-                  </FormSection>
-
-                  {/* Emergency Contact */}
-                  <FormSection icon="spark" title="Emergency Contact">
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          Contact Name *
-                        </label>
-                        <Input
-                          value={formData.emergencyContactName}
-                          onChange={(e) =>
-                            updateField("emergencyContactName", e.target.value)
-                          }
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
-                          Contact Phone *
-                        </label>
-                        <Input
-                          type="tel"
-                          value={formData.emergencyContactPhone}
-                          onChange={(e) =>
-                            updateField("emergencyContactPhone", e.target.value)
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
-                  </FormSection>
+                  )}
 
                   {/* Submit Buttons */}
-                  <div className="flex items-center justify-between pt-4">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setStep("program")}
-                    >
-                      <ArrowLeft className="mr-2 h-4 w-4" />
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+                    <Button type="button" variant="outline" onClick={() => goToStep("program")}>
+                      <ArrowLeft className="mr-2 h-4 w-4" aria-hidden />
                       Back
                     </Button>
                     <Button type="submit" size="lg" disabled={isSubmitting}>
-                      {isSubmitting ? "Submitting..." : "Submit Application"}
+                      {isSubmitting ? "Sending..." : isShort ? "Save my spot" : "Submit application"}
                     </Button>
                   </div>
                 </form>
@@ -984,56 +1125,61 @@ export function EnrollContent() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center"
               >
-                <div className="relative w-24 h-24 mx-auto mb-8">
-                  <div className="absolute inset-0 rounded-full bg-[#F2A93B]/15 animate-pulse-glow-subtle" aria-hidden />
+                <div className="relative w-24 h-24 mx-auto mb-8" aria-hidden>
+                  <div className="absolute inset-0 rounded-full bg-[#F2A93B]/15 animate-pulse-glow-subtle" />
                   <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] flex items-center justify-center text-[#0F1E45] shadow-[0_0_40px_rgba(242,169,59,0.4)]">
                     <FFIcon name="rocket" className="h-11 w-11" />
                   </div>
                 </div>
 
                 <div className="flex justify-center">
-                  <Eyebrow>Application Received</Eyebrow>
+                  <Eyebrow>Sign-up received</Eyebrow>
                 </div>
 
-                <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-[#0F1E45] tracking-tight">
+                <h2
+                  ref={stepHeadingRef}
+                  data-step="confirmation"
+                  tabIndex={-1}
+                  className="mt-4 text-3xl sm:text-4xl font-bold text-[#0F1E45] tracking-tight"
+                >
                   That was the hard part.
                 </h2>
 
                 <p className="mt-4 text-[var(--ff-muted)] text-lg max-w-lg mx-auto">
-                  Your application to {selectedProgram?.name} is in. A real
-                  person will reach out within a week. We save the robots for
-                  the workshops.
+                  You&apos;re on the list for {selectedProgram?.name ?? "your program"}. A
+                  real person from Forever Forward will reach out within a week.
                 </p>
+                {emailSent && (
+                  <p className="mt-2 text-[var(--ff-muted)] max-w-lg mx-auto">
+                    We sent a confirmation email to {formData.email.trim()}.
+                  </p>
+                )}
                 <p className="mt-3 text-sm text-[var(--ff-subtle)] max-w-lg mx-auto">
                   Can&apos;t wait to start?{" "}
-                  <Link href="/portal/signup" className="text-[var(--ff-accent)] font-semibold hover:underline">
+                  <Link
+                    href="/portal/signup"
+                    className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
+                  >
                     Make a free member portal account
                   </Link>{" "}
                   and jump into self-paced courses today.
                 </p>
 
                 <div className="mt-8 bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3] text-left max-w-md mx-auto">
-                  <h3 className="font-semibold text-[#0F1E45] mb-4">
-                    What happens next
-                  </h3>
-                  <ul className="space-y-3">
-                    {[
-                      "A confirmation email lands in your inbox shortly",
-                      "Our team reads your application, every word",
-                      "We set up a quick call (more conversation than interview)",
-                      "You get your acceptance and next steps",
-                    ].map((item, index) => (
-                      <li
-                        key={index}
-                        className="flex items-start gap-3 text-sm text-[var(--ff-muted)]"
-                      >
-                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#F2A93B] text-[#0F1E45] text-xs font-bold shrink-0">
+                  <h3 className="font-semibold text-[#0F1E45] mb-4">What happens next</h3>
+                  <ol className="space-y-3">
+                    {confirmationItems.map((item, index) => (
+                      <li key={item} className="flex items-start gap-3 text-sm text-[var(--ff-muted)]">
+                        <span
+                          aria-hidden
+                          className="flex items-center justify-center w-5 h-5 rounded-full bg-[#F2A93B] text-[#0F1E45] text-xs font-bold shrink-0"
+                        >
                           {index + 1}
                         </span>
                         {item}
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
 
                 <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -1067,7 +1213,7 @@ export function EnrollContent() {
               className="text-center"
             >
               <div className="flex justify-center">
-                <Eyebrow light>What Happens Next</Eyebrow>
+                <Eyebrow>What Happens Next</Eyebrow>
               </div>
               <h2 className="mt-5 font-semibold text-white text-3xl sm:text-4xl tracking-tight">
                 Three steps. That&apos;s the whole thing.
@@ -1087,11 +1233,14 @@ export function EnrollContent() {
                   <span className="absolute top-5 right-6 text-outline-gold font-bold text-4xl leading-none select-none" aria-hidden>
                     0{i + 1}
                   </span>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F2A93B]/15 border border-[#F2A93B]/30 text-[#FFC85C]">
+                  <span
+                    aria-hidden
+                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F2A93B]/15 border border-[#F2A93B]/30 text-[#FFC85C]"
+                  >
                     <FFIcon name={item.icon} className="h-6 w-6" />
                   </span>
                   <h3 className="mt-5 text-lg font-semibold text-white">{item.title}</h3>
-                  <p className="mt-2 text-white/60 text-sm leading-relaxed">{item.text}</p>
+                  <p className="mt-2 text-white/70 text-sm leading-relaxed">{item.text}</p>
                 </motion.div>
               ))}
             </div>
@@ -1107,14 +1256,14 @@ export function EnrollContent() {
               Stuck on a question? Happens to everybody.{" "}
               <Link
                 href="/contact"
-                className="text-[var(--ff-accent)] font-semibold hover:underline"
+                className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
               >
                 Contact us
               </Link>{" "}
               or call{" "}
               <a
                 href="tel:+19518775196"
-                className="text-[var(--ff-accent)] font-semibold hover:underline"
+                className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
               >
                 (951) 877-5196
               </a>
