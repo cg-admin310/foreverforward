@@ -10,6 +10,7 @@
 //   npx tsx scripts/block/bake.ts
 
 import sharp from "sharp";
+import { aiXmp } from "../art/provenance";
 import { mkdirSync, writeFileSync } from "fs";
 
 const DAY = "art/block/masters/day-src.webp";
@@ -85,10 +86,12 @@ async function main() {
   let total = 0;
   for (const phase of ["day", "night", "golden", "dusk", "dawn"] as Phase[]) {
     const full = await make(phase, w, h, day, night);
+    // Day and night are the generated paintings; the other three are our blends of them.
+    const kind = phase === "day" || phase === "night" ? "generated" : "composite";
     for (const width of WIDTHS) {
       const img = sharp(full).resize(width);
-      const webp = await img.clone().webp({ quality: 80 }).toBuffer();
-      const avif = await img.clone().avif({ quality: 55 }).toBuffer();
+      const webp = await img.clone().webp({ quality: 80 }).withXmp(aiXmp(kind)).toBuffer();
+      const avif = await img.clone().avif({ quality: 55 }).withXmp(aiXmp(kind)).toBuffer();
       writeFileSync(`${OUT}/plate-${phase}-${width}.webp`, webp);
       writeFileSync(`${OUT}/plate-${phase}-${width}.avif`, avif);
       total += webp.length + avif.length;
@@ -98,7 +101,7 @@ async function main() {
     plates[phase] = { placeholder: `data:image/webp;base64,${tiny.toString("base64")}` };
     if (phase === "day") {
       // A JPEG for social share cards.
-      writeFileSync(`${OUT}/plate-day-1600.jpg`, await sharp(full).resize(1600).jpeg({ quality: 82 }).toBuffer());
+      writeFileSync(`${OUT}/plate-day-1600.jpg`, await sharp(full).resize(1600).jpeg({ quality: 82 }).withXmp(aiXmp(kind)).toBuffer());
     }
   }
   writeFileSync(

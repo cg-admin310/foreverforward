@@ -12,6 +12,7 @@ import { spawn } from "child_process";
 import { existsSync, readFileSync, mkdirSync, readdirSync } from "fs";
 import path from "path";
 import sharp from "sharp";
+import { aiXmp } from "./provenance";
 
 type Photo = { out: string; aspect: string; from?: string; scene?: string };
 const SET: { photos: Photo[] } = JSON.parse(readFileSync("art/photos/set.json", "utf8"));
@@ -75,7 +76,7 @@ async function install() {
       h = m.height!;
     }
     mkdirSync(path.dirname(dest), { recursive: true });
-    await sharp(src).resize(w, h, { fit: "cover", position: "attention" }).jpeg({ quality: 82, mozjpeg: true }).toFile(dest + ".tmp");
+    await sharp(src).resize(w, h, { fit: "cover", position: "attention" }).jpeg({ quality: 82, mozjpeg: true }).withXmp(aiXmp()).toFile(dest + ".tmp");
     const { renameSync } = await import("fs");
     renameSync(dest + ".tmp", dest);
     console.log(`${dest} <- ${src} (${w}x${h})`);

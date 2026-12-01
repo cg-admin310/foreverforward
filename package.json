@@ -11,7 +11,8 @@
     "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhooks",
     "check:content": "tsx scripts/check-content.ts",
     "smoke:network": "tsx scripts/smoke-network.ts",
-    "check:scenes": "tsx scripts/check-scenes.ts"
+    "check:scenes": "tsx scripts/check-scenes.ts",
+    "check:block": "tsx scripts/block/check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",

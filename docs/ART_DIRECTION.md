@@ -139,3 +139,26 @@ where, and the scene for each) is `art/photos/set.json`, built by
 - No studio film posters or other people's artwork.
 - The Accountability page says the pictures are AI illustrations. Each real
   photo from an event replaces a generated one.
+
+## Rights and provenance
+
+Read December 1, 2026 from Higgsfield's Terms of Use (last updated October
+23, 2026, https://higgsfield.ai/terms):
+
+- We own what we generate, and commercial use (a nonprofit's site and
+  marketing included) isn't restricted (section 4.4).
+- Disclose that an output is AI-generated where the law requires it, and
+  never present it as human-made (5.2, 5.5). The Accountability page says
+  the pictures are AI illustrations.
+- Don't remove or obscure provenance markings (5.5). Higgsfield's full-size
+  results carry a C2PA record; resizing can't keep it (it's bound to the
+  original bytes), so every published file instead carries the IPTC tag for
+  AI images ("trainedAlgorithmicMedia", or "composite..." for our blends) and
+  a credit line, written by `scripts/art/provenance.ts`. Every image script
+  adds it; `scripts/art/stamp.ts` tags anything made by hand. The originals
+  stay in `art/` (candidates are git-ignored, so keep a backup).
+- Higgsfield may train its models on what we generate (4.4); only
+  enterprise accounts are excluded. Nothing private goes into a prompt or a
+  reference image.
+- Pictures of people must not depict real, identifiable people without
+  their consent (4.2, 5.1). Our prompts describe made-up people only.

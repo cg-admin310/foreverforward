@@ -7,6 +7,7 @@
 // movie screen's slides (screen-{n}.webp) from the movie night photos.
 
 import sharp from "sharp";
+import { aiXmp } from "../art/provenance";
 import { mkdirSync } from "fs";
 
 const DAY = "art/block/masters/day-src.webp";
@@ -37,8 +38,8 @@ async function main() {
     const region = sharp(await source.toBuffer()).extract({ left, top, width, height });
     for (const w of [800, 1200]) {
       const img = region.clone().resize(w);
-      await img.clone().webp({ quality: 82 }).toFile(`${OUT}/place-${id}-${w}.webp`);
-      await img.clone().avif({ quality: 58 }).toFile(`${OUT}/place-${id}-${w}.avif`);
+      await img.clone().webp({ quality: 82 }).withXmp(aiXmp()).toFile(`${OUT}/place-${id}-${w}.webp`);
+      await img.clone().avif({ quality: 58 }).withXmp(aiXmp()).toFile(`${OUT}/place-${id}-${w}.avif`);
     }
     console.log(`${id}: ${width}x${height} from (${left}, ${top})`);
   }
@@ -53,7 +54,7 @@ async function main() {
     "art/photos/candidates/set/motm-memories.webp",
   ];
   for (const [i, file] of SLIDES.entries()) {
-    await sharp(file).resize(520, 280, { fit: "cover", position: "attention" }).webp({ quality: 80 }).toFile(`${OUT}/screen-${i + 1}.webp`);
+    await sharp(file).resize(520, 280, { fit: "cover", position: "attention" }).webp({ quality: 80 }).withXmp(aiXmp()).toFile(`${OUT}/screen-${i + 1}.webp`);
   }
   console.log(`screen: ${SLIDES.length} slides`);
 }

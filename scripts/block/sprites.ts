@@ -5,6 +5,8 @@
 //   npx tsx scripts/block/sprites.ts
 
 import sharp from "sharp";
+import { writeFileSync } from "fs";
+import { aiXmp } from "../art/provenance";
 
 const SPRITES = ["bus", "car", "lowrider", "cargo-bike", "robot", "drone"].map((id) => `sprite-${id}`);
 // Things to find on the block under Explore and Tech help (lib/data/block-items.ts).
@@ -18,8 +20,8 @@ async function main() {
     // Items show on cards and tiny on the street: 320 is plenty.
     const max = id.startsWith("item-") ? 320 : 560;
     const img = sharp(trimmed).resize({ width: max, height: max, fit: "inside", withoutEnlargement: true });
-    const buf = await img.webp({ quality: 86, alphaQuality: 90 }).toBuffer();
-    await sharp(buf).toFile(`${OUT}/${id}.webp`);
+    const buf = await img.webp({ quality: 86, alphaQuality: 90 }).withXmp(aiXmp()).toBuffer();
+    writeFileSync(`${OUT}/${id}.webp`, buf); // not re-encoded, so the AI tag stays
     const m = await sharp(buf).metadata();
     console.log(`${id}: ${m.width}x${m.height}, ${(buf.length / 1024).toFixed(0)} KB`);
   }

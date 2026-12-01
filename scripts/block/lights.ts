@@ -9,7 +9,8 @@
 //   npx tsx scripts/block/lights.ts
 
 import sharp from "sharp";
-import { mkdirSync } from "fs";
+import { aiXmp } from "../art/provenance";
+import { mkdirSync, writeFileSync } from "fs";
 
 const DAY = "art/block/masters/day-src.webp";
 const NIGHT = "art/block/masters/night-src.webp";
@@ -62,8 +63,8 @@ async function main() {
   }
   const full = await sharp(out, { raw: { width: W, height: H, channels: 3 } }).blur(0.6).png().toBuffer();
   for (const w of [1600, 2688]) {
-    const buf = await sharp(full).resize(w).webp({ quality: 72 }).toBuffer();
-    await sharp(buf).toFile(`${OUT}/lights-${w}.webp`);
+    const buf = await sharp(full).resize(w).webp({ quality: 72 }).withXmp(aiXmp("composite")).toBuffer();
+    writeFileSync(`${OUT}/lights-${w}.webp`, buf); // not re-encoded, so the AI tag stays
     console.log(`lights ${w}: ${(buf.length / 1024).toFixed(0)} KB`);
   }
 }
