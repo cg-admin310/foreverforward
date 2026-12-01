@@ -14,11 +14,14 @@ export function NotifyForm({
   label = "Your email",
   button = "Tell me when it's ready",
   light = false,
+  inline = false,
 }: {
   source: string;
   label?: string;
   button?: string;
   light?: boolean;
+  /** Keep the field and button on one row even on phones. */
+  inline?: boolean;
 }) {
   const id = useId();
   const [email, setEmail] = useState("");
@@ -52,7 +55,7 @@ export function NotifyForm({
       <label htmlFor={`${id}-email`} className={cn("block text-sm font-semibold", light ? "text-white" : "text-[#0F1E45]")}>
         {label}
       </label>
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+      <div className={cn("mt-2 flex gap-2", inline ? "flex-row" : "flex-col sm:flex-row")}>
         <input
           id={`${id}-email`}
           type="email"

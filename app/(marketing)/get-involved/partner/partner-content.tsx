@@ -113,8 +113,8 @@ const PARTNERS: { name: string; work: string; logo?: string; url?: string }[] = 
     work: "Emerging-tech programs for children.",
   },
   {
-    name: "A Riverside ABA clinic (starting)",
-    work: "Internal tools and a website.",
+    name: "Data Driven Educators (starting)",
+    work: "An ABA clinic in Riverside: internal tools and a website.",
   },
 ];
 
