@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Sparkles,
   LogIn,
+  Landmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PROGRAMS } from "@/lib/constants";
@@ -107,6 +108,13 @@ const getInvolvedLinks = [
     label: "Enroll",
     icon: GraduationCap,
     description: "Join a program",
+    color: "text-[#C9A84C]",
+  },
+  {
+    href: "/for-funders",
+    label: "For funders",
+    icon: Landmark,
+    description: "Need, outcomes, accountability",
     color: "text-[#C9A84C]",
   },
 ];
