@@ -112,6 +112,7 @@ export const EVENT_SERIES = [
     name: "Movies on the Menu",
     audience: "Everybody",
     flagship: true,
+    isNew: false,
     tagline: "Dinner. A movie. Your people.",
     description:
       "Our flagship night: chef-made dinner, a movie under the stars, and your people front and center. Families, couples, neighbors. Free, always.",
@@ -123,6 +124,7 @@ export const EVENT_SERIES = [
     name: "Off the Clock",
     audience: "Grown Folks",
     flagship: false,
+    isNew: false,
     tagline: "Grown-folks time, on the calendar.",
     description:
       "Fishing trips, golf, and game nights for moms, dads, and adults. Good company, a few new skills, and zero agenda.",
@@ -134,11 +136,24 @@ export const EVENT_SERIES = [
     name: "Family Takeovers",
     audience: "The Whole Crew",
     flagship: false,
+    isNew: false,
     tagline: "We take over the fun spots.",
     description:
       "Trampoline parks, paintball, bowling, theme parks, block parties. We rent it out, you show up.",
     href: "/events/family-takeovers",
     image: "/images/events/ft-hero.jpg",
+  },
+  {
+    id: "crown-work",
+    name: "Crown Work",
+    audience: "Dads + Kids",
+    flagship: false,
+    isNew: true,
+    tagline: "A hair day for dads and their kids.",
+    description:
+      "A barber and a stylist show dads, granddads and uncles how to wash, keep up and style their kids' hair. Free line-ups and ponytails for the kids, and games for everybody.",
+    href: "/events/crown-work",
+    image: "/images/events/crown-work-hero.jpg",
   },
 ] as const;
 

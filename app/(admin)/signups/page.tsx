@@ -42,6 +42,7 @@ const SOURCE: Record<string, string> = {
   footer: "Footer (every page)",
   events: "Events page",
   travis: "Travis page",
+  "crown-work": "Crown Work page",
   website: "Website (no page recorded)",
 };
 const nice = (k: string | null) => (k ? (SOURCE[k] ?? k.replace(/[_-]/g, " ")) : "Not recorded");

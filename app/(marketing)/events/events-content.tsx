@@ -95,13 +95,15 @@ const itemVariants = {
   visible: { opacity: 1, y: 0 },
 };
 
-// The three Making Moments series, driven by EVENT_SERIES in lib/constants.
+// The Making Moments series, driven by EVENT_SERIES in lib/constants. The
+// signature series and a new one get a full-width card.
 // Light cards: photo on top, who it's for + what it is underneath.
 function SeriesGrid() {
   return (
     <div className="grid sm:grid-cols-2 gap-6">
       {EVENT_SERIES.map((series, i) => {
         const isFlagship = series.flagship;
+        const wide = isFlagship || series.isNew;
         return (
           <motion.div
             key={series.id}
@@ -109,24 +111,24 @@ function SeriesGrid() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: i * 0.1, ease: EASE }}
-            className={isFlagship ? "sm:col-span-2" : ""}
+            className={wide ? "sm:col-span-2" : ""}
           >
             <Link
               href={series.href}
               className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all duration-300 ${
-                isFlagship ? "lg:flex-row" : ""
+                isFlagship ? "lg:flex-row" : series.isNew ? "lg:flex-row-reverse" : ""
               }`}
             >
               <div
                 className={`relative overflow-hidden ${
-                  isFlagship ? "aspect-[16/9] lg:aspect-auto lg:w-[55%] lg:min-h-[320px]" : "aspect-[16/10]"
+                  wide ? "aspect-[16/9] lg:aspect-auto lg:w-[55%] lg:min-h-[320px]" : "aspect-[16/10]"
                 }`}
               >
                 <Image
                   src={series.image}
                   alt={`${series.name}: ${series.tagline}`}
                   fill
-                  sizes={isFlagship ? "(max-width: 1024px) 100vw, 55vw" : "(max-width: 640px) 100vw, 50vw"}
+                  sizes={wide ? "(max-width: 1024px) 100vw, 55vw" : "(max-width: 640px) 100vw, 50vw"}
                   className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/45 via-transparent to-transparent" />
@@ -140,12 +142,17 @@ function SeriesGrid() {
                       Signature
                     </span>
                   )}
+                  {series.isNew && (
+                    <span className="rounded-full bg-[#F2A93B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
+                      New · Date soon
+                    </span>
+                  )}
                 </div>
               </div>
-              <div className={`flex flex-1 flex-col p-6 sm:p-7 ${isFlagship ? "lg:p-10 lg:justify-center" : ""}`}>
+              <div className={`flex flex-1 flex-col p-6 sm:p-7 ${wide ? "lg:p-10 lg:justify-center" : ""}`}>
                 <h3
                   className={`font-semibold tracking-tight text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors ${
-                    isFlagship ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"
+                    wide ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"
                   }`}
                 >
                   {series.name}

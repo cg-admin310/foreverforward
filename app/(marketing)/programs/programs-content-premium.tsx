@@ -465,7 +465,7 @@ function MakingMomentsSection() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <PillarHeader id="moments" number="05" />
 
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {EVENT_SERIES.map((series, i) => (
             <Reveal key={series.id} delay={i * 0.06} className="h-full">
               <Link
