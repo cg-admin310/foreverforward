@@ -3,13 +3,78 @@
 // in lib/data/programs.ts as ProgramDetail entries and get their own pages).
 // An umbrella page introduces the umbrella and links out to each program.
 
+/**
+ * A free online course from the Learning Network that goes with a program or
+ * umbrella. Links to the course's public syllabus page.
+ */
+export interface OnlineCourseLink {
+  /** Course name, e.g. "The Father Forward Project". */
+  name: string;
+  /** Small badge, e.g. "Free Online Course · Ages 13 to 18". */
+  kind: string;
+  /** One line under the name. */
+  tagline: string;
+  /** What you do in it, in plain words. */
+  blurb: string;
+  /** Plain-words audience. */
+  who: string;
+  /** Extra line, e.g. the parent's OK needed for under-18s. */
+  fineprint?: string;
+  /** One sentence on how this relates to the in-person program with a similar name. */
+  nameNote?: string;
+  /** The course's public syllabus page. */
+  href: string;
+  linkLabel: string;
+  /** FFIconName. */
+  icon: string;
+  /** Used when it renders as a full card with an image. */
+  image?: string;
+  imageAlt?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Free online courses (Learning Network signature courses with a public
+// syllabus). Facts come from scripts/network-content/*.ts.
+// ---------------------------------------------------------------------------
+
+export const FATHER_FORWARD_PROJECT: OnlineCourseLink = {
+  name: "The Father Forward Project",
+  kind: "Free Online Course",
+  tagline: "A free online course you can start today.",
+  blurb:
+    "Learn the technology running your house and your job, see what IT work asks and pays, and build a plan for your career, your family, and your money. Six chapters, about five and a half hours, at your own pace.",
+  who: "Fathers and other adults",
+  nameNote:
+    "Father Forward is the in-person track; The Father Forward Project is its free online course, open to any adult.",
+  href: "/network/courses/father-forward-project",
+  linkLabel: "See the syllabus",
+  icon: "book",
+};
+
+export const TECH_READY_YOUTH_ONLINE: OnlineCourseLink = {
+  name: "Tech Ready Youth online",
+  kind: "Free Online Course · Ages 13 to 18",
+  tagline: "Free, ages 13 to 18, start today.",
+  blurb:
+    "Take apart a computer, follow a signal into space, learn to spot scams, and build with AI, all in hands-on 3D labs. Earn points and levels as you go, and add a part to your own machine every chapter. Seven chapters, about seven hours, at your own pace, with a certificate when you finish.",
+  who: "Teens 13 to 18",
+  fineprint: "Under 18? A parent or guardian gives the OK by email before you start.",
+  nameNote:
+    "Tech-Ready Youth is our set of in-person youth programs; Tech Ready Youth online is the free course that shares its name.",
+  href: "/network/courses/tech-ready-youth",
+  linkLabel: "See what's inside",
+  icon: "satellite",
+  image: "/images/programs/try-satellite.jpg",
+  imageAlt: "A teenager looking through a telescope at night, tablet in hand tracking a satellite overhead",
+};
+
 export interface UmbrellaProgramCard {
   /** Links to /programs/[slug] — a ProgramDetail page. */
   slug: string;
   name: string;
   tagline: string;
   blurb: string;
-  /** Small badge, e.g. "Certification Course · 12 Weeks". */
+  /** Small badge, e.g. "Exam Prep Course · 12 Weeks". */
   kind: string;
   /** Plain-words audience, e.g. "Mothers, fathers, anyone". */
   who: string;
@@ -35,6 +100,13 @@ export interface UmbrellaDetail {
   programsTitle: string;
   programsIntro: string;
   programs: UmbrellaProgramCard[];
+  /** A free online course that goes with this umbrella. */
+  onlineCourse?: OnlineCourseLink;
+  /**
+   * true: show the course as one more card beside the programs (it needs an
+   * image). false or unset: show it as a small block under the programs.
+   */
+  onlineCourseAsDoor?: boolean;
   sponsorCta?: boolean;
 }
 
@@ -45,20 +117,20 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     kicker: "For Adults",
     pillar: "Training & Careers",
     audience: "adults",
-    tagline: "Real training. Real credentials. Real careers.",
+    tagline: "Real training. Real skills. Built around your life.",
     heroImage: "/images/community/career-forward.jpg",
     heroDescription:
-      "Free, hands-on training in the tech and trades that pay well and can't be outsourced. For mothers, fathers, and anyone ready for more. Earn a credential, build real skills with your own hands, and walk into rooms with employers who are hiring.",
+      "Hands-on training in IT, with HVAC, auto, and the trades coming next. For mothers, fathers, and anyone ready for more. Prepare for a recognized exam, build real skills with your own hands, and meet people who hire for this work. Free for people who qualify.",
     outcomes: [
-      "A recognized credential, like the CompTIA Tech+",
+      "Preparation for a recognized credential (CompTIA Tech+)",
       "Hands-on skills you can use the next day",
-      "Introductions to employers and apprenticeships",
+      "Time with employers and apprenticeship programs",
       "A crew and mentors who keep showing up",
     ],
     overview: [
-      "Career Forward is built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Not a pamphlet. Not a someday. A credential, a skill set, and a door that opens.",
-      "Start with IT & Cybersecurity Foundations and earn your CompTIA Tech+. Come to Networking Live and wire a real network with your own hands. Step onto The Security Path toward a security career. Fathers can join the Father Forward track for the brotherhood and leadership that come with it. HVAC, auto, and the skilled trades are next. Every program is free, and every schedule is built around work and family.",
-      "For a company, this is a pipeline of trained, motivated people from the neighborhoods you want to reach. Sponsor a cohort, send a speaker, host a visit, or hire a graduate, and your name goes on someone's fresh start.",
+      "Career Forward is built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Not a pamphlet. Not a someday. Real skills, a recognized exam to aim for, and people in your corner.",
+      "Start with IT & Cybersecurity Foundations, which prepares you to sit for the CompTIA Tech+ exam. Come to Networking Live and wire a real network with your own hands. Fathers can join the Father Forward track for the brotherhood and leadership that come with it. HVAC, auto, and the skilled trades are next. Free for people who qualify. We'll tell you on your first call whether you do. Every schedule is built around work and family.",
+      "For a company, this is a way to meet motivated people training for real work, from the neighborhoods you want to reach. Sponsor a cohort, send a speaker, host a visit, or talk with us about hiring people who finish.",
     ],
     programsEyebrow: "The Programs",
     programsTitle: "Pick your way forward.",
@@ -68,11 +140,11 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
       {
         slug: "it-foundations",
         name: "IT & Cybersecurity Foundations",
-        tagline: "Your first cert. Your next career.",
-        kind: "Certification Course · 12 Weeks",
+        tagline: "Start from zero. Build toward a career.",
+        kind: "Exam Prep Course · 12 Weeks",
         who: "Adults new to tech",
         blurb:
-          "Earn your CompTIA Tech+, stand inside a real data center, and start the climb from help desk to network engineer.",
+          "Prepare to sit for the CompTIA Tech+ exam, stand inside a real data center, and see the road from help desk to network engineer.",
         image: "/images/future/program-it-pathway.jpg",
         imageAlt: "An adult in IT training, hands-on with networks and hardware",
         icon: "certificate",
@@ -82,24 +154,12 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         name: "Networking Live",
         tagline: "Build it. Then watch it work.",
         kind: "Hands-On + Field Trip",
-        who: "Anyone curious about how the internet works",
+        who: "Adults curious about how the internet works",
         blurb:
           "Learn networking over lunch, build a live demo rig that sends video over ethernet, then tour the Cosm LED dome in Inglewood.",
         image: "/images/programs/ff-event-networking.jpg",
         imageAlt: "Adults building network cables and a demo rig with synced displays",
         icon: "network",
-      },
-      {
-        slug: "security-path",
-        name: "The Security Path",
-        tagline: "Safety first. Career next.",
-        kind: "Safety Training + Career Door",
-        who: "Adults exploring security careers",
-        blurb:
-          "Certified safety training with Swift Security Solutions that opens the door to an armed-security career. Targets are donated e-waste.",
-        image: "/images/programs/ff-event-security.jpg",
-        imageAlt: "A security professional with safety glasses beside a certified instructor at a range",
-        icon: "bolt",
       },
       {
         slug: "father-forward",
@@ -113,7 +173,20 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         imageAlt: "A father holding his certificate while his family cheers",
         icon: "crew",
       },
+      {
+        slug: "security-path",
+        name: "The Security Path",
+        tagline: "Safety first. Know the steps.",
+        kind: "Firearm Safety · One Day",
+        who: "Adults curious about security work",
+        blurb:
+          "One day of firearm safety with a licensed partner, plus the steps California requires for security work.",
+        image: "/images/programs/ff-event-security.jpg",
+        imageAlt: "A man in a security uniform with safety glasses beside an instructor at a range",
+        icon: "bolt",
+      },
     ],
+    onlineCourse: FATHER_FORWARD_PROJECT,
     sponsorCta: true,
   },
 
@@ -179,7 +252,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     tagline: "The future, in their hands.",
     heroImage: "/images/future/pillar-future-tech.jpg",
     heroDescription:
-      "How we spark the next generation. One program puts real technology in their hands and takes them inside a real tech company. The other turns their imagination into a story and a 3D-printed hero they take home. Both prove the future belongs to them.",
+      "How we spark the next generation, with a door for each age. Future Tech Lab (16 and up) puts real technology in their hands and takes them inside a real tech company. Stories from My Future (6 to 12) turns their imagination into a story and a 3D-printed hero they take home. Tech Ready Youth online (13 to 18) is a free course teens can start today.",
     outcomes: [
       "Projects they built themselves",
       "A look inside a real tech company",
@@ -187,20 +260,20 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
       "The confidence to create",
     ],
     overview: [
-      "The first time a kid sees the future up close, everything changes. Tech-Ready Youth is how we make that moment happen, through two programs built around curiosity, creativity, and encouragement.",
-      "In Future Tech Lab, young people build robots, direct AI, print their own designs, and step inside a real tech company to meet the people who do this for a living. In Stories from My Future, kids invent a hero, write a full story with an AI partner, and watch it become a figure they can hold. Pick one, or do both.",
+      "The first time a kid sees the future up close, everything changes. Tech-Ready Youth is how we make that moment happen, through two in-person programs and a free online course, all built around curiosity, creativity, and encouragement.",
+      "In Future Tech Lab, for ages 16 and up, young people build robots, direct AI, print their own designs, and step inside a real tech company to meet the people who do this for a living. In Stories from My Future, for ages 6 to 12, kids invent a hero, write a full story with an AI partner, and watch it become a figure they can hold. Teens 13 to 18 can start Tech Ready Youth online, free, on their own time.",
     ],
     programsEyebrow: "The Programs",
-    programsTitle: "Two doors into what's next.",
+    programsTitle: "Three doors into what's next.",
     programsIntro:
-      "Each is its own program. Click to see what a young person builds, makes, and takes home.",
+      "Each door has its own ages. Stories from My Future: 6 to 12. Tech Ready Youth online: 13 to 18. Future Tech Lab: 16 and up.",
     programs: [
       {
         slug: "future-tech-lab",
         name: "Future Tech Lab",
         tagline: "Get your hands on the future.",
         kind: "Intro to Tech · 8 Weeks",
-        who: "Youth 16 and up",
+        who: "Ages 16 and up",
         blurb:
           "Robots, AI, 3D printing, and satellites in real hands, plus a field trip inside a real tech company and a capstone gaming tournament.",
         image: "/images/programs/try-facility.jpg",
@@ -212,7 +285,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         name: "Stories from My Future",
         tagline: "Dream it. Write it. Hold it.",
         kind: "Creative Writing · AI + 3D Printing",
-        who: "Kids 6 to 12",
+        who: "Ages 6 to 12",
         blurb:
           "Kids invent a hero, build a full story with an AI writing partner, then 3D-print their character to take home along with their digital story.",
         image: "/images/programs/sfmf-character.jpg",
@@ -220,6 +293,8 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         icon: "spark",
       },
     ],
+    onlineCourse: TECH_READY_YOUTH_ONLINE,
+    onlineCourseAsDoor: true,
     sponsorCta: true,
   },
 };

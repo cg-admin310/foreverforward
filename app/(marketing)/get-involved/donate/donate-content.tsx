@@ -11,16 +11,11 @@
  * unchanged.
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
+import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -45,31 +40,19 @@ const GOAL_LABELS: Record<string, string> = {
   "Fathers to Train": "Adults to Train",
 };
 
-/** Animated counter that spins up when scrolled into view. */
-function GoalCounter({ value, suffix, label }: { value: number; suffix: string; label: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
-  const motionVal = useMotionValue(0);
-  const spring = useSpring(motionVal, { duration: 2200, bounce: 0 });
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (inView) motionVal.set(value);
-  }, [inView, motionVal, value]);
-
-  useEffect(() => {
-    const unsub = spring.on("change", (v) => setDisplay(Math.round(v)));
-    return () => unsub();
-  }, [spring]);
-
+/**
+ * One goal, shown as a plain static figure. These are targets, not results,
+ * so nothing counts up or animates.
+ */
+function GoalCard({ value, suffix, label }: { value: number; suffix: string; label: string }) {
   return (
-    <div ref={ref} className="rounded-3xl border border-[#E6E1D6] bg-white p-6 text-center">
-      <div className="font-bold text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-[#C9A84C] to-[#A68A2E] tabular-nums">
-        {display.toLocaleString()}
+    <div className="rounded-3xl border border-[#E6E1D6] bg-white p-6 text-center">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5A7247]">Goal</div>
+      <div className="mt-1 font-bold text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-[#C9A84C] to-[#A68A2E] tabular-nums">
+        {value.toLocaleString()}
         {suffix}
       </div>
       <div className="mt-2 text-xs sm:text-sm tracking-[0.16em] uppercase text-[#555555]">{label}</div>
-      <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5A7247]">Goal</div>
     </div>
   );
 }
@@ -95,14 +78,14 @@ const AMOUNT_TIERS: {
     amount: 200,
     icon: "certificate",
     title: "The Builder",
-    impact: "Covers an adult learner's certification exam. A career for $200.",
+    impact: "Helps cover an adult learner's certification exam fee.",
     popular: true,
   },
   {
     amount: 500,
     icon: "spark",
     title: "The Moment",
-    impact: "Funds a full community movie night, dinner included.",
+    impact: "Helps fund a community movie night, dinner included.",
   },
   {
     amount: 1000,
@@ -140,7 +123,7 @@ const GIVING_AREAS: {
     icon: "briefcase",
     label: "Adults",
     who: "Mothers, fathers, anyone ready",
-    blurb: "Career Forward: free training in tech and the trades, toward a CompTIA Tech+ and a real career.",
+    blurb: "Career Forward: free training in tech and the trades, working toward a CompTIA Tech+ certification.",
     includes: "Career Forward · tech + trades training",
   },
   {
@@ -173,23 +156,23 @@ function areaForFund(fund: DonationFundId): string {
 const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "briefcase",
-    title: "Programs built and running",
+    title: "Free programs",
     text: "Career Forward training, Tech-Ready Youth, and Stories from My Future, free for the people in them.",
   },
   {
     icon: "spark",
-    title: "Two tech tools, shipped free",
-    text: "Marigold decodes a child's IEP. CommonGround calms co-parenting. Real tools, in real hands.",
+    title: "Free tech tools",
+    text: "Marigold decodes a child's IEP. CommonGround calms co-parenting. Both free for the families who use them.",
   },
   {
     icon: "crew",
-    title: "A calendar full of moments",
-    text: "Movies on the Menu, Off the Clock, and Family Takeovers bring neighbors, families, and kids into the same room all year.",
+    title: "Community moments",
+    text: "Movies on the Menu, Off the Clock, and Family Takeovers bring neighbors, families, and kids into the same room.",
   },
   {
     icon: "network",
-    title: "A growing network of partners",
-    text: "We work with fellow nonprofits, churches, schools, and organizations so the whole community levels up together.",
+    title: "Help for local organizations",
+    text: "Free courses and tech help for fellow nonprofits, churches, and schools, so the whole community levels up together.",
   },
 ];
 
@@ -341,7 +324,7 @@ export function DonateContent() {
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-[#555555] leading-relaxed max-w-xl">
-              Train an adult for a new career. Put robotics in a kid&apos;s hands.
+              Help an adult train for a new career. Put robotics in a kid&apos;s hands.
               Bring the whole neighborhood together around the tech shaping
               tomorrow. Pick the area, or let us put it where the community needs
               it most. Every dollar is tracked, and every gift is tax-deductible.
@@ -603,7 +586,7 @@ export function DonateContent() {
                 <p className="text-[#3D5030] text-center text-sm sm:text-base">
                   <span className="font-semibold">Your ${currentAmount.toLocaleString()}</span>{" "}
                   {donationType === "monthly" ? "monthly " : ""}gift will help
-                  us {currentAmount >= 1000 ? "carry an adult learner through a month of training" : currentAmount >= 500 ? "host a community movie night or a full 3D-printing workshop" : currentAmount >= 200 ? "cover an adult learner's certification exam" : "put a robotics kit in a young person's hands"}.
+                  us {currentAmount >= 1000 ? "carry an adult learner through a month of training" : currentAmount >= 500 ? "fund a community movie night, dinner included" : currentAmount >= 200 ? "cover an adult learner's certification exam fee" : "put a robotics kit in a young person's hands"}.
                 </p>
               </motion.div>
             )}
@@ -713,15 +696,15 @@ export function DonateContent() {
         </div>
       </section>
 
-      {/* 4. Proof — what we've already put into the world */}
+      {/* 4. What a gift pays for */}
       <section className="relative py-20 lg:py-28 bg-[#FAFAF8] overflow-hidden">
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Proof, Not Promises"
-              title="What your support has already"
-              highlight="put into the world."
-              intro="We're young, and we move. Here's what's real and running today, and what your gift keeps growing."
+              eyebrow="Where It Goes"
+              title="What your gift"
+              highlight="pays for."
+              intro="We're young, and we move. These are the things your gift keeps going."
             />
           </Reveal>
 
@@ -743,7 +726,7 @@ export function DonateContent() {
         </div>
       </section>
 
-      {/* 5. The goals your gift moves */}
+      {/* 5. Our goals (targets, shown as static figures; not results) */}
       <section className="relative py-20 lg:py-28 bg-[#F5F3EF] bg-warm-glow overflow-hidden">
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
@@ -751,14 +734,14 @@ export function DonateContent() {
               eyebrow="Our Goals"
               title="This is what we're"
               highlight="building toward."
-              intro="These are goals, not results yet. Every gift moves a number."
+              intro="These are goals, not results. Every gift moves us toward them."
               align="center"
             />
           </Reveal>
 
           <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
             {IMPACT_GOALS.map((goal) => (
-              <GoalCounter
+              <GoalCard
                 key={goal.label}
                 value={goal.value}
                 suffix={goal.suffix}

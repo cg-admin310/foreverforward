@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { SITE_URL } from "@/lib/site";
 
 // =============================================================================
 // RESEND CLIENT
@@ -18,7 +19,6 @@ export const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 const FROM_EMAIL = process.env.EMAIL_FROM_ADDRESS || "4ever4wardfoundation@gmail.com";
 const FROM_NAME = process.env.EMAIL_FROM_NAME || "Forever Forward";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://forever4ward.org";
 
 // =============================================================================
 // SEND EMAIL HELPER

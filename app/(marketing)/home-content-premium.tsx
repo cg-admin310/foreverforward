@@ -466,17 +466,17 @@ function OrgsSection() {
           <Reveal className="order-1 lg:order-2" delay={0.08}>
             <SectionHeading
               eyebrow={COMMUNITY_TECH.kicker}
-              title="We help organizations"
-              highlight="power up."
+              title="AI and tech help for"
+              highlight="local organizations and businesses."
               intro={COMMUNITY_TECH.description}
             />
-            <p className="mt-4 text-sm text-[#888888]">
-              <span className="font-semibold text-[#5A7247]">Who it&rsquo;s for:</span> Nonprofits,
-              churches, schools, and community groups.
+            <p className="mt-4 text-sm text-[#555555]">
+              Already building with A New Day Foundation, Eve&rsquo;s Garden of Wellness, Jaden&rsquo;s Place,
+              Carson Arts Foundation, Julia Lee Performing Arts Academy and more.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <PrimaryButton href="/programs/tech-for-organizations">Bring us to your organization</PrimaryButton>
-              <SecondaryButton href="/get-involved/partner">Partner with us</SecondaryButton>
+              <PrimaryButton href="/our-work">See our work</PrimaryButton>
+              <SecondaryButton href="/programs/tech-for-organizations">Bring us one task</SecondaryButton>
             </div>
           </Reveal>
         </div>
@@ -509,7 +509,7 @@ const TOOLS = [
     name: "Marigold",
     badge: "Built by Forever Forward · Free, always",
     tagline: "Their plan. Your language.",
-    body: "Your child's IEP, decoded. Upload the plan your school gave you and Marigold explains it in plain language, then connects your family to therapies and programs that fit your child.",
+    body: "Your child's IEP, decoded. Upload the plan your school gave you and Marigold explains it in plain language, then points your family to programs and supports that may fit your child.",
     who: "Parents and caregivers of kids with an IEP.",
     href: "/programs/marigold",
     cta: "Meet Marigold",
@@ -538,7 +538,7 @@ function ToolsSection() {
             eyebrow="Free tools for families"
             title="Real solutions to"
             highlight="real problems."
-            intro="We don't just teach technology. We put it to work on the walls our families keep running into. Two tools are ready today, and we're building the next ones right now."
+            intro="We don't just teach technology. We put it to work on the walls our families keep running into. Two tools are ready today, and we're building the next one right now."
           />
         </Reveal>
 
@@ -583,19 +583,19 @@ function ToolsSection() {
             <div className="flex items-start gap-4">
               <IconChip icon="spark" className="bg-white" />
               <div>
-                <p className="font-semibold text-[#1A1A1A]">More tools are on the way.</p>
+                <p className="font-semibold text-[#1A1A1A]">In development: Travis</p>
                 <p className="mt-1 text-sm text-[#555555]">
-                  Is there a problem our community keeps running into? Tell us. It might be the next thing
-                  we build.
+                  An AI resource manager that will answer calls and match people to local help for housing,
+                  food, jobs and child care.
                 </p>
               </div>
             </div>
             <Link
-              href="/contact"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#A68A2E]"
+              href="/about/travis"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#1A1A1A] underline decoration-[#C9A84C] decoration-2 underline-offset-4"
             >
-              Share an idea
-              <ArrowRight className="h-4 w-4" />
+              Meet Travis
+              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         </Reveal>
@@ -685,10 +685,10 @@ const INVOLVE: readonly {
   {
     title: "Learn",
     icon: "book",
-    body: "Join a program near you, or start a free self-paced course online tonight.",
+    body: "Join a program near you, or start a free online course tonight.",
     links: [
-      { href: "/get-involved/enroll", label: "Enroll in a program" },
-      { href: "/portal/signup", label: "Start a free course" },
+      { href: "/get-involved/enroll", label: "Join a program" },
+      { href: "/network", label: "Start a free online course" },
     ],
   },
   {
@@ -700,8 +700,11 @@ const INVOLVE: readonly {
   {
     title: "Partner",
     icon: "network",
-    body: "Community organizations, employers, schools, and sponsors: build something with us.",
-    links: [{ href: "/get-involved/partner", label: "Become a partner" }],
+    body: "Run our free courses with your members, or build something with us.",
+    links: [
+      { href: "/network/join-the-network", label: "Courses for organizations" },
+      { href: "/get-involved/partner", label: "Become a partner" },
+    ],
   },
   {
     title: "Donate",

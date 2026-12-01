@@ -8,9 +8,9 @@ const PATH = "/programs/tech-for-organizations";
 const HERO_IMAGE = "/images/community/tech-for-orgs.jpg";
 
 export const metadata: Metadata = {
-  title: "Tech for Organizations: IT, AI & Custom Solutions for Nonprofits",
+  title: "AI and tech help for local organizations and businesses",
   description:
-    "Forever Forward helps nonprofits, churches, schools, and community groups power up: IT that just works, AI put to work on real tasks, custom tools built for your mission, and a team trained to use them.",
+    "Bring Forever Forward one task that eats your week. We build the fix with your team, put AI to work where it saves real hours, and leave you able to run it. For nonprofits, churches, schools, community groups and small businesses in Los Angeles.",
   keywords: [
     "nonprofit IT support Los Angeles",
     "church technology help",
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
     "Tech for Organizations",
   ],
   openGraph: {
-    title: "Tech for Organizations: We help organizations power up. | Forever Forward",
+    title: "AI and tech help for local organizations and businesses | Forever Forward",
     description:
-      "IT that just works, AI put to work, and custom solutions built with you. For nonprofits, churches, schools, and community groups.",
+      "One real task, built with your team, often with AI doing the heavy lifting. For nonprofits, churches, schools, community groups and small businesses.",
     type: "website",
     url: PATH,
     images: [
@@ -37,9 +37,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tech for Organizations | Forever Forward",
+    title: "AI and tech help for local organizations | Forever Forward",
     description:
-      "IT that just works, AI put to work, and custom solutions built with you. For nonprofits, churches, schools, and community groups.",
+      "One real task, built with your team, often with AI doing the heavy lifting. For nonprofits, churches, schools, community groups and small businesses.",
     images: [HERO_IMAGE],
   },
   alternates: {
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
 const FAQS: OrgFaq[] = [
   {
     q: "What does it cost?",
-    a: "Every organization is different, so we talk cost case by case once we understand what you need. We're a nonprofit too. For nonprofits, churches, and community groups, we work to find an arrangement that fits your budget.",
+    a: "A first conversation, our online courses for your members, and Future Tech Sessions are free. Websites, member systems, custom tools and ongoing IT are planned and priced with you before any work starts. We're a nonprofit too, and we work to fit what a community organization can afford.",
   },
   {
     q: "We're not a tech organization. Is that a problem?",

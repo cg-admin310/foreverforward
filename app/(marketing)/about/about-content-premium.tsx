@@ -569,7 +569,6 @@ function WhoWeServeSection() {
           <div className="mt-8 flex flex-col gap-4 rounded-3xl border border-[#E6E1D6] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
               <p className="font-semibold text-[#1A1A1A]">In person across Greater Los Angeles.</p>
-              <p className="mt-1 text-sm text-[#555555]">Virtual programs available nationwide.</p>
             </div>
             <ul className="flex flex-wrap gap-2">
               {SERVICE_AREAS.map((area) => (

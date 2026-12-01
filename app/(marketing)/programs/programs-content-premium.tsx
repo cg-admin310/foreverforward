@@ -79,15 +79,20 @@ function ProgramCard({
   card,
   light = false,
   index = 0,
+  href,
+  cta = "See the program",
 }: {
   card: UmbrellaProgramCard;
   light?: boolean;
   index?: number;
+  /** Defaults to the program page, /programs/[slug]. */
+  href?: string;
+  cta?: string;
 }) {
   return (
     <Reveal delay={(index % 4) * 0.06} className="h-full">
       <Link
-        href={`/programs/${card.slug}`}
+        href={href ?? `/programs/${card.slug}`}
         className={cn(
           "group flex h-full flex-col overflow-hidden rounded-3xl border transition-all duration-300",
           light
@@ -130,7 +135,7 @@ function ProgramCard({
               light ? "text-white group-hover:text-[#E8D48B]" : "text-[#1A1A1A] group-hover:text-[#A68A2E]"
             )}
           >
-            See the program
+            {cta}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
         </div>
@@ -343,15 +348,44 @@ function FutureTechSection() {
 
 function TechReadyYouthSection() {
   const youth = UMBRELLAS["tech-ready-youth"];
+  const course = youth.onlineCourse;
+  const courseCard: UmbrellaProgramCard | null =
+    course && youth.onlineCourseAsDoor && course.image
+      ? {
+          slug: course.href,
+          name: course.name,
+          tagline: course.tagline,
+          blurb: `${course.blurb} ${course.fineprint ?? ""}`.trim(),
+          kind: course.kind,
+          who: course.who,
+          image: course.image,
+          imageAlt: course.imageAlt ?? course.name,
+          icon: course.icon,
+        }
+      : null;
   return (
     <section id="tech-ready-youth" className="relative scroll-mt-20 bg-[#F5F3EF] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <PillarHeader id="youth" number="03" />
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div
+          className={
+            courseCard
+              ? "mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+              : "mt-12 grid gap-5 md:grid-cols-2"
+          }
+        >
           {youth.programs.map((card, i) => (
             <ProgramCard key={card.slug} card={card} index={i} />
           ))}
+          {courseCard && course && (
+            <ProgramCard
+              card={courseCard}
+              index={youth.programs.length}
+              href={course.href}
+              cta={course.linkLabel}
+            />
+          )}
         </div>
 
         <Reveal>
@@ -592,9 +626,9 @@ export function ProgramsContentPremium() {
       <CtaBand
         eyebrow="Not sure where to start?"
         title="Take the two-minute fit quiz. We'll point you to your first step."
-        body="A few quick questions and we'll match you with the program that fits. Already know? Enroll today."
+        body="A few quick questions and we'll match you with the program that fits. Already know? Tell us you're interested and we'll contact you about the next start date."
         primary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
-        secondary={{ href: "/get-involved/enroll", label: "Enroll now" }}
+        secondary={{ href: "/get-involved/enroll", label: "I'm interested" }}
       />
     </>
   );

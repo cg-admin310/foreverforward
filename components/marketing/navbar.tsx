@@ -28,7 +28,14 @@ const PROGRAM_MENU_DESCRIPTIONS: Record<string, string> = {
   "tech-for-organizations": "IT and AI help for nonprofits",
 };
 
-const navLinks = [
+type NavLink = {
+  label: string;
+  href?: string;
+  dropdown?: { href: string; label: string; description: string }[];
+  viewAllHref?: string;
+};
+
+const navLinks: NavLink[] = [
   { href: "/about", label: "Our Mission" },
   {
     label: "Programs",
@@ -40,6 +47,11 @@ const navLinks = [
         label: p.name,
         description: PROGRAM_MENU_DESCRIPTIONS[p.slug] ?? p.tagline,
       })),
+      {
+        href: "/network",
+        label: "Free online courses",
+        description: "Self-paced courses in the Learning Network",
+      },
       {
         href: "/programs/marigold",
         label: "Marigold",
@@ -53,8 +65,20 @@ const navLinks = [
     ],
     viewAllHref: "/programs",
   },
+  { href: "/our-work", label: "Our work" },
   { href: "/events", label: "Making Moments" },
 ];
+
+// Keys for the two desktop dropdowns. The mobile accordions reuse the
+// Programs key (its label) for their open state.
+const GET_INVOLVED_KEY = "get-involved";
+const slug = (key: string) => key.toLowerCase().replace(/\s+/g, "-");
+const desktopMenuId = (key: string) => `nav-menu-${slug(key)}`;
+const mobileSectionId = (key: string) => `mobile-nav-${slug(key)}`;
+const MOBILE_MENU_ID = "mobile-menu";
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const getInvolvedLinks = [
   {
@@ -192,9 +216,10 @@ function AnimatedUnderline({ isActive }: { isActive: boolean }) {
 }
 
 // Glowing button component
-function GlowButton({ children, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: React.ReactNode }) {
+function GlowButton({ children, className, type = "button", ...props }: React.ComponentProps<"button">) {
   return (
     <button
+      type={type}
       className={cn(
         "relative group px-5 py-2.5 rounded-lg font-semibold text-sm",
         "bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A]",
@@ -224,9 +249,16 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  // Desktop dropdown triggers and their wrappers, keyed by dropdown key.
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const dropdownRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  // True when the open dropdown was opened by mouse hover, so the click that
+  // usually follows doesn't immediately toggle it shut.
+  const hoverOpenedRef = useRef(false);
 
   // Scroll-based opacity for glassmorphism
   const { scrollY } = useScroll();
@@ -238,10 +270,6 @@ export function Navbar() {
   const headerBlur = useTransform(scrollY, [0, 100], [8, 16]);
 
   useEffect(() => {
-    setIsLoaded(true);
-  }, []);
-
-  useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
@@ -250,11 +278,14 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close mobile menu on route change
-  useEffect(() => {
+  // Close menus when the route changes (adjusting state during render, the
+  // React-recommended alternative to a setState-in-effect).
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setIsMobileMenuOpen(false);
     setOpenDropdown(null);
-  }, [pathname]);
+  }
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
@@ -268,7 +299,124 @@ export function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
+  // Desktop dropdowns: Escape closes the open one (hover- or click-opened) and,
+  // if focus was inside it, hands focus back to its trigger.
+  useEffect(() => {
+    if (!openDropdown || isMobileMenuOpen) return;
+    const key = openDropdown;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const wrapper = dropdownRefs.current[key];
+      const focusWasInside = !!wrapper && wrapper.contains(document.activeElement);
+      hoverOpenedRef.current = false;
+      setOpenDropdown(null);
+      if (focusWasInside) triggerRefs.current[key]?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [openDropdown, isMobileMenuOpen]);
+
+  // Mobile menu as a modal dialog: focus moves to the first link, Tab cycles
+  // between the toggle and the menu, Escape closes and returns focus to the
+  // toggle, and the page behind (skip link, main, footer) is inert.
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const menu = mobileMenuRef.current;
+    const toggle = mobileToggleRef.current;
+    const header = headerRef.current;
+    if (!menu || !toggle) return;
+
+    const inerted: HTMLElement[] = [];
+    const parent = header?.parentElement;
+    if (parent) {
+      for (const el of Array.from(parent.children)) {
+        if (!(el instanceof HTMLElement) || el === header || el === menu) continue;
+        const isPageContent =
+          el.tagName === "MAIN" || el.tagName === "FOOTER" || el.classList.contains("skip-link");
+        if (isPageContent && !el.inert) {
+          el.inert = true;
+          inerted.push(el);
+        }
+      }
+    }
+
+    const focusables = () => [
+      toggle,
+      ...Array.from(menu.querySelectorAll<HTMLElement>(FOCUSABLE)),
+    ];
+    focusables()[1]?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setIsMobileMenuOpen(false);
+        toggle.focus();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      const first = items[0];
+      const last = items[items.length - 1];
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      if (index === -1) {
+        e.preventDefault();
+        (items[1] ?? first).focus();
+      } else if (e.shiftKey && index === 0) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && index === items.length - 1) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      for (const el of inerted) el.inert = false;
+    };
+  }, [isMobileMenuOpen]);
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+
+  // Desktop dropdown behavior shared by Programs and Get Involved.
+  const toggleDropdown = (key: string, e: React.MouseEvent) => {
+    // A mouse click on a menu that hover just opened keeps it open. Keyboard
+    // activation (Enter/Space) reports detail 0 and always toggles.
+    if (e.detail > 0 && hoverOpenedRef.current && openDropdown === key) {
+      hoverOpenedRef.current = false;
+      return;
+    }
+    hoverOpenedRef.current = false;
+    setOpenDropdown(openDropdown === key ? null : key);
+  };
+
+  const dropdownWrapperProps = (key: string) => ({
+    ref: (el: HTMLDivElement | null) => {
+      dropdownRefs.current[key] = el;
+    },
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (openDropdown !== key) hoverOpenedRef.current = true;
+      setOpenDropdown(key);
+    },
+    onPointerLeave: (e: React.PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      hoverOpenedRef.current = false;
+      setOpenDropdown((current) => (current === key ? null : current));
+    },
+    // Close when keyboard focus moves somewhere outside this dropdown.
+    onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && e.currentTarget.contains(next)) return;
+      hoverOpenedRef.current = false;
+      setOpenDropdown((current) => (current === key ? null : current));
+    },
+  });
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <>
@@ -290,13 +438,13 @@ export function Navbar() {
         {/* Gold accent line */}
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/30 to-transparent" />
 
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Main" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Animated Logo */}
             <motion.div
               variants={logoVariants}
               initial="hidden"
-              animate={isLoaded ? "visible" : "hidden"}
+              animate="visible"
             >
               <Link
                 href="/"
@@ -329,14 +477,20 @@ export function Navbar() {
                   className="relative"
                   variants={navItemVariants}
                   initial="hidden"
-                  animate={isLoaded ? "visible" : "hidden"}
+                  animate="visible"
                   custom={index}
-                  onMouseEnter={() => link.dropdown && setOpenDropdown(link.label)}
-                  onMouseLeave={() => setOpenDropdown(null)}
+                  {...(link.dropdown ? dropdownWrapperProps(link.label) : {})}
                 >
                   {link.dropdown ? (
                     <>
                       <button
+                        type="button"
+                        ref={(el) => {
+                          triggerRefs.current[link.label] = el;
+                        }}
+                        aria-expanded={openDropdown === link.label}
+                        aria-controls={desktopMenuId(link.label)}
+                        onClick={(e) => toggleDropdown(link.label, e)}
                         className={cn(
                           "relative flex items-center gap-1 px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                           openDropdown === link.label
@@ -346,6 +500,7 @@ export function Navbar() {
                       >
                         {link.label}
                         <motion.span
+                          aria-hidden
                           animate={{ rotate: openDropdown === link.label ? 180 : 0 }}
                           transition={{ duration: 0.2 }}
                         >
@@ -357,6 +512,7 @@ export function Navbar() {
                       <AnimatePresence>
                         {openDropdown === link.label && (
                           <motion.div
+                            id={desktopMenuId(link.label)}
                             variants={dropdownVariants}
                             initial="hidden"
                             animate="visible"
@@ -368,9 +524,9 @@ export function Navbar() {
                               {/* Gradient accent at top */}
                               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]" />
 
-                              <div className="p-3">
+                              <ul className="p-3">
                                 {link.dropdown.map((item, i) => (
-                                  <motion.div
+                                  <motion.li
                                     key={item.href}
                                     variants={dropdownItemVariants}
                                     initial="hidden"
@@ -379,6 +535,7 @@ export function Navbar() {
                                   >
                                     <Link
                                       href={item.href}
+                                      aria-current={isActive(item.href) ? "page" : undefined}
                                       className={cn(
                                         "group block px-4 py-2.5 rounded-xl transition-all duration-200",
                                         isActive(item.href)
@@ -390,15 +547,15 @@ export function Navbar() {
                                         <span className="font-semibold text-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
                                           {item.label}
                                         </span>
-                                        <ArrowRight className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                                        <ArrowRight aria-hidden className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                                       </div>
                                       <span className="block text-sm text-[#555555] mt-0.5">
                                         {item.description}
                                       </span>
                                     </Link>
-                                  </motion.div>
+                                  </motion.li>
                                 ))}
-                              </div>
+                              </ul>
 
                               {link.viewAllHref && (
                                 <Link
@@ -406,7 +563,7 @@ export function Navbar() {
                                   className="flex items-center justify-between px-6 py-3 text-sm font-semibold text-[#5A7247] border-t border-[#DDDDDD] hover:bg-[#EFF4EB] transition-colors group"
                                 >
                                   <span>View all {link.label.toLowerCase()}</span>
-                                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                                  <ArrowRight aria-hidden className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                                 </Link>
                               )}
                             </div>
@@ -417,6 +574,7 @@ export function Navbar() {
                   ) : (
                     <Link
                       href={link.href!}
+                      aria-current={isActive(link.href!) ? "page" : undefined}
                       className={cn(
                         "relative px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                         isActive(link.href!)
@@ -432,27 +590,27 @@ export function Navbar() {
               ))}
             </div>
 
-            {/* Member Login + Get Involved (Desktop) */}
+            {/* Sign in + Get Involved (Desktop) */}
             <div className="hidden lg:flex items-center gap-2">
               <motion.div
                 variants={navItemVariants}
                 initial="hidden"
-                animate={isLoaded ? "visible" : "hidden"}
+                animate="visible"
                 custom={navLinks.length}
               >
+                {/* Courses live in the Learning Network; /portal still works. */}
                 <Link
-                  href="/portal/login"
+                  href="/network"
                   className={cn(
                     "relative inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
-                    isActive("/portal")
+                    isActive("/network")
                       ? "text-[#C9A84C]"
                       : "text-white/75 hover:text-white"
                   )}
                 >
                   <LogIn className="h-4 w-4" aria-hidden />
-                  <span className="hidden xl:inline">Member Login</span>
-                  <span className="xl:hidden">Log in</span>
-                  <AnimatedUnderline isActive={isActive("/portal")} />
+                  <span>Sign in</span>
+                  <AnimatedUnderline isActive={isActive("/network")} />
                 </Link>
               </motion.div>
 
@@ -460,16 +618,23 @@ export function Navbar() {
                 className="relative"
                 variants={navItemVariants}
                 initial="hidden"
-                animate={isLoaded ? "visible" : "hidden"}
+                animate="visible"
                 custom={navLinks.length + 1}
-                onMouseEnter={() => setOpenDropdown("get-involved")}
-                onMouseLeave={() => setOpenDropdown(null)}
+                {...dropdownWrapperProps(GET_INVOLVED_KEY)}
               >
-                <GlowButton>
-                  <Sparkles className="h-4 w-4" />
+                <GlowButton
+                  ref={(el) => {
+                    triggerRefs.current[GET_INVOLVED_KEY] = el;
+                  }}
+                  aria-expanded={openDropdown === GET_INVOLVED_KEY}
+                  aria-controls={desktopMenuId(GET_INVOLVED_KEY)}
+                  onClick={(e) => toggleDropdown(GET_INVOLVED_KEY, e)}
+                >
+                  <Sparkles className="h-4 w-4" aria-hidden />
                   Get Involved
                   <motion.span
-                    animate={{ rotate: openDropdown === "get-involved" ? 180 : 0 }}
+                    aria-hidden
+                    animate={{ rotate: openDropdown === GET_INVOLVED_KEY ? 180 : 0 }}
                     transition={{ duration: 0.2 }}
                   >
                     <ChevronDown className="h-4 w-4" />
@@ -477,8 +642,9 @@ export function Navbar() {
                 </GlowButton>
 
                 <AnimatePresence>
-                  {openDropdown === "get-involved" && (
+                  {openDropdown === GET_INVOLVED_KEY && (
                     <motion.div
+                      id={desktopMenuId(GET_INVOLVED_KEY)}
                       variants={dropdownVariants}
                       initial="hidden"
                       animate="visible"
@@ -489,9 +655,9 @@ export function Navbar() {
                         {/* Gradient accent */}
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#5A7247] to-[#C9A84C]" />
 
-                        <div className="p-3">
+                        <ul className="p-3">
                           {getInvolvedLinks.map((item, i) => (
-                            <motion.div
+                            <motion.li
                               key={item.href}
                               variants={dropdownItemVariants}
                               initial="hidden"
@@ -500,6 +666,7 @@ export function Navbar() {
                             >
                               <Link
                                 href={item.href}
+                                aria-current={isActive(item.href) ? "page" : undefined}
                                 className={cn(
                                   "group flex items-start gap-3 px-4 py-3 rounded-xl transition-all duration-200",
                                   isActive(item.href)
@@ -511,23 +678,23 @@ export function Navbar() {
                                   "p-2 rounded-lg bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D]",
                                   "group-hover:scale-110 transition-transform duration-200"
                                 )}>
-                                  <item.icon className={cn("h-5 w-5", item.color)} />
+                                  <item.icon aria-hidden className={cn("h-5 w-5", item.color)} />
                                 </div>
                                 <div className="flex-1">
                                   <div className="flex items-center justify-between">
                                     <span className="font-semibold text-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
                                       {item.label}
                                     </span>
-                                    <ArrowRight className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                                    <ArrowRight aria-hidden className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                                   </div>
                                   <span className="block text-sm text-[#555555]">
                                     {item.description}
                                   </span>
                                 </div>
                               </Link>
-                            </motion.div>
+                            </motion.li>
                           ))}
-                        </div>
+                        </ul>
                       </div>
                     </motion.div>
                   )}
@@ -537,16 +704,20 @@ export function Navbar() {
 
             {/* Mobile Menu Button */}
             <motion.button
+              ref={mobileToggleRef}
+              type="button"
               className="lg:hidden relative p-2 rounded-lg"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls={MOBILE_MENU_ID}
               whileTap={{ scale: 0.9 }}
               variants={navItemVariants}
               initial="hidden"
-              animate={isLoaded ? "visible" : "hidden"}
+              animate="visible"
               custom={0}
             >
-              <div className="relative w-6 h-6">
+              <div className="relative w-6 h-6" aria-hidden>
                 <motion.span
                   className="absolute top-1 left-0 w-6 h-0.5 bg-[#C9A84C] rounded-full"
                   animate={isMobileMenuOpen
@@ -577,10 +748,15 @@ export function Navbar() {
         </nav>
       </motion.header>
 
-      {/* Full-Screen Mobile Menu Overlay */}
+      {/* Full-Screen Mobile Menu Overlay (a modal dialog; see the effect above) */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
+            ref={mobileMenuRef}
+            id={MOBILE_MENU_ID}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
             className="fixed inset-0 z-40 lg:hidden"
             variants={mobileMenuVariants}
             initial="hidden"
@@ -596,7 +772,7 @@ export function Navbar() {
             />
 
             {/* Decorative elements */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
               {/* Gradient orbs */}
               <div className="absolute -top-32 -right-32 w-64 h-64 bg-[#C9A84C]/10 rounded-full blur-3xl" />
               <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-[#5A7247]/10 rounded-full blur-3xl" />
@@ -616,7 +792,7 @@ export function Navbar() {
             {/* Menu Content */}
             <div className="relative h-full flex flex-col pt-20 pb-8 px-6 overflow-y-auto">
               {/* Main Navigation */}
-              <div className="flex-1 space-y-2">
+              <nav aria-label="Main" className="flex-1 space-y-2">
                 {navLinks.map((link, index) => (
                   <motion.div
                     key={link.label}
@@ -629,6 +805,9 @@ export function Navbar() {
                     {link.dropdown ? (
                       <div>
                         <button
+                          type="button"
+                          aria-expanded={openDropdown === link.label}
+                          aria-controls={mobileSectionId(link.label)}
                           onClick={() =>
                             setOpenDropdown(
                               openDropdown === link.label ? null : link.label
@@ -638,6 +817,7 @@ export function Navbar() {
                         >
                           {link.label}
                           <motion.span
+                            aria-hidden
                             animate={{ rotate: openDropdown === link.label ? 180 : 0 }}
                             transition={{ duration: 0.2 }}
                           >
@@ -648,15 +828,16 @@ export function Navbar() {
                         <AnimatePresence>
                           {openDropdown === link.label && (
                             <motion.div
+                              id={mobileSectionId(link.label)}
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
                               exit={{ opacity: 0, height: 0 }}
                               transition={{ duration: 0.25 }}
                               className="overflow-hidden"
                             >
-                              <div className="pl-4 pb-4 space-y-1 border-l-2 border-[#C9A84C]/30">
+                              <ul className="pl-4 pb-4 space-y-1 border-l-2 border-[#C9A84C]/30">
                                 {link.dropdown.map((item, i) => (
-                                  <motion.div
+                                  <motion.li
                                     key={item.href}
                                     initial={{ opacity: 0, x: -10 }}
                                     animate={{ opacity: 1, x: 0 }}
@@ -664,6 +845,8 @@ export function Navbar() {
                                   >
                                     <Link
                                       href={item.href}
+                                      onClick={closeMobileMenu}
+                                      aria-current={isActive(item.href) ? "page" : undefined}
                                       className={cn(
                                         "block py-3 px-4 rounded-lg transition-all",
                                         isActive(item.href)
@@ -676,18 +859,21 @@ export function Navbar() {
                                         {item.description}
                                       </span>
                                     </Link>
-                                  </motion.div>
+                                  </motion.li>
                                 ))}
                                 {link.viewAllHref && (
-                                  <Link
-                                    href={link.viewAllHref}
-                                    className="flex items-center gap-2 py-3 px-4 text-[#C9A84C] font-semibold"
-                                  >
-                                    View all {link.label.toLowerCase()}
-                                    <ArrowRight className="h-4 w-4" />
-                                  </Link>
+                                  <li>
+                                    <Link
+                                      href={link.viewAllHref}
+                                      onClick={closeMobileMenu}
+                                      className="flex items-center gap-2 py-3 px-4 text-[#C9A84C] font-semibold"
+                                    >
+                                      View all {link.label.toLowerCase()}
+                                      <ArrowRight aria-hidden className="h-4 w-4" />
+                                    </Link>
+                                  </li>
                                 )}
-                              </div>
+                              </ul>
                             </motion.div>
                           )}
                         </AnimatePresence>
@@ -695,6 +881,8 @@ export function Navbar() {
                     ) : (
                       <Link
                         href={link.href!}
+                        onClick={closeMobileMenu}
+                        aria-current={isActive(link.href!) ? "page" : undefined}
                         className={cn(
                           "block py-4 text-xl font-semibold transition-colors",
                           isActive(link.href!)
@@ -707,7 +895,7 @@ export function Navbar() {
                     )}
                   </motion.div>
                 ))}
-              </div>
+              </nav>
 
               {/* Get Involved Section (Mobile) */}
               <motion.div
@@ -718,10 +906,10 @@ export function Navbar() {
                 exit="exit"
                 custom={navLinks.length}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[#C9A84C] mb-4">
-                  <Sparkles className="h-4 w-4" />
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-[#C9A84C] mb-4">
+                  <Sparkles className="h-4 w-4" aria-hidden />
                   Get Involved
-                </span>
+                </h2>
 
                 <div className="grid grid-cols-2 gap-3">
                   {getInvolvedLinks.map((item, i) => (
@@ -733,6 +921,8 @@ export function Navbar() {
                     >
                       <Link
                         href={item.href}
+                        onClick={closeMobileMenu}
+                        aria-current={isActive(item.href) ? "page" : undefined}
                         className={cn(
                           "flex flex-col items-center gap-2 py-4 px-3 rounded-xl",
                           "bg-gradient-to-b from-white/10 to-white/5 border border-white/10",
@@ -744,7 +934,7 @@ export function Navbar() {
                           "p-2 rounded-lg bg-[#1A1A1A]",
                           "group-hover:scale-110 transition-transform duration-200"
                         )}>
-                          <item.icon className={cn("h-5 w-5", item.color)} />
+                          <item.icon aria-hidden className={cn("h-5 w-5", item.color)} />
                         </div>
                         <span className="font-semibold text-white text-sm">
                           {item.label}
@@ -755,7 +945,7 @@ export function Navbar() {
                 </div>
               </motion.div>
 
-              {/* Member Login (Mobile) */}
+              {/* Sign in (Mobile) */}
               <motion.div
                 className="mt-4"
                 variants={mobileNavItemVariants}
@@ -765,19 +955,20 @@ export function Navbar() {
                 custom={navLinks.length + 1}
               >
                 <Link
-                  href="/portal/login"
+                  href="/network"
+                  onClick={closeMobileMenu}
                   className={cn(
                     "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl border font-semibold transition-colors",
-                    isActive("/portal")
+                    isActive("/network")
                       ? "border-[#C9A84C]/60 text-[#C9A84C] bg-[#C9A84C]/10"
                       : "border-white/15 text-white hover:border-[#C9A84C]/50 hover:text-[#C9A84C]"
                   )}
                 >
                   <LogIn className="h-5 w-5" aria-hidden />
-                  Member Login
+                  Sign in
                 </Link>
                 <p className="mt-2 text-center text-xs text-white/45">
-                  Free self-paced courses for members
+                  Free online courses in the Learning Network
                 </p>
               </motion.div>
 

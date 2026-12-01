@@ -34,7 +34,7 @@ import {
   CtaBand,
 } from "@/components/marketing/blocks";
 import type { ProgramDetail, ProgramAudience } from "@/lib/data/programs";
-import { UMBRELLAS } from "@/lib/data/umbrellas";
+import { UMBRELLAS, type OnlineCourseLink } from "@/lib/data/umbrellas";
 
 const AUDIENCE_LABELS: Record<ProgramAudience, string> = {
   adults: "For Adults",
@@ -188,7 +188,7 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
         >
-          <PrimaryButton href="/get-involved/enroll">Apply now</PrimaryButton>
+          <PrimaryButton href="/get-involved/enroll">I&rsquo;m interested</PrimaryButton>
           <SecondaryButton href="/contact" light>
             Ask a question
           </SecondaryButton>
@@ -211,8 +211,8 @@ function AtAGlance({ program }: { program: ProgramDetail }) {
   if (program.atAGlance.ageRange) {
     items.push({ icon: Users, label: "Ages", value: program.atAGlance.ageRange });
   }
-  if (program.atAGlance.certification) {
-    items.push({ icon: BadgeCheck, label: "Credential", value: program.atAGlance.certification });
+  if (program.atAGlance.examPrep) {
+    items.push({ icon: BadgeCheck, label: "Exam prep", value: program.atAGlance.examPrep });
   }
   items.push({ icon: Gift, label: "Cost", value: program.atAGlance.cost });
 
@@ -270,6 +270,49 @@ function Overview({ program }: { program: ProgramDetail }) {
             ))}
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 3.5 Free online course — a small block linking to the course syllabus
+ * ------------------------------------------------------------------------- */
+
+function OnlineCourseBlock({ course }: { course: OnlineCourseLink }) {
+  return (
+    <section className="relative bg-[#FAFAF8] pb-20 sm:pb-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#C9A84C]/35 bg-[#FBF6E9] p-7 sm:flex-row sm:items-center sm:p-9">
+            <div className="flex items-start gap-4">
+              <IconChip icon={course.icon} />
+              <div>
+                <Eyebrow>{course.kind}</Eyebrow>
+                <h2 className="mt-2 text-lg font-semibold leading-snug text-[#1A1A1A] sm:text-xl">
+                  {course.name}
+                </h2>
+                <p className="mt-1 text-sm font-semibold text-[#A68A2E] sm:text-base">{course.tagline}</p>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#555555] sm:text-base">
+                  {course.blurb}
+                </p>
+                {course.fineprint && (
+                  <p className="mt-2 text-sm text-[#555555]">{course.fineprint}</p>
+                )}
+                {course.nameNote && (
+                  <p className="mt-2 text-sm text-[#888888]">{course.nameNote}</p>
+                )}
+              </div>
+            </div>
+            <Link
+              href={course.href}
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1A1A1A] px-6 py-3.5 font-semibold text-[#E8D48B] transition-colors hover:bg-[#2D2D2D]"
+            >
+              {course.linkLabel}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -471,7 +514,7 @@ function CareerPathways() {
               <div className="flex h-full flex-col rounded-3xl border border-[#C9A84C]/40 bg-[#FBF6E9] p-7 sm:p-9">
                 <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#C9A84C] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
                   <BadgeCheck className="h-3.5 w-3.5" />
-                  Enrolling Now
+                  First Track
                 </span>
                 <h3 className="mt-5 text-2xl font-semibold text-[#1A1A1A] sm:text-3xl">
                   {openTrack.name}
@@ -481,7 +524,7 @@ function CareerPathways() {
                 </p>
                 <p className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#5A7247]">
                   <BadgeCheck className="h-4 w-4" />
-                  You walk out with CompTIA Tech+ prep and a job-ready portfolio.
+                  It prepares you to sit for the CompTIA Tech+ exam, and you build a portfolio of your work.
                 </p>
               </div>
             </Reveal>
@@ -509,8 +552,8 @@ function CareerPathways() {
                 <div className="border-t border-[#E6E1D6] pt-6">
                   <h3 className="text-lg font-semibold text-[#1A1A1A]">Know a trade? Help us build it.</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#555555]">
-                    If you&rsquo;ve mastered HVAC, auto, plumbing, or another trade and want to
-                    teach the next generation, we want to hear from you.
+                    If you work in HVAC, auto, plumbing, or another trade and want to teach the
+                    next generation, we want to hear from you.
                   </p>
                   <Link
                     href="/contact"
@@ -655,7 +698,7 @@ function Deliverables({ program }: { program: ProgramDetail }) {
   return (
     <section className="relative bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="What You Walk Away With" title="Not promises." highlight="Proof." />
+        <SectionHeading eyebrow="What You Walk Away With" title="What you" highlight="leave with." />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {program.deliverables.map((item, index) => (
             <Reveal key={item.title} delay={index * 0.06}>
@@ -673,7 +716,7 @@ function Deliverables({ program }: { program: ProgramDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
- * 9. Testimonial — one voice, out loud
+ * 9. Testimonial — only a real, consented quote. Renders nothing without one.
  * ------------------------------------------------------------------------- */
 
 function Testimonial({
@@ -785,8 +828,8 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
       <CtaBand
         eyebrow={`${AUDIENCE_LABELS[program.audience]} · ${program.atAGlance.cost}`}
         title={`Ready for ${program.name}? The door is open.`}
-        body="Applications are open now. Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
-        primary={{ href: "/get-involved/enroll", label: "Apply now" }}
+        body="Tell us you're interested and we'll contact you about the next start date. Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
+        primary={{ href: "/get-involved/enroll", label: "I'm interested" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />
       <div className="bg-[#FAFAF8] pb-16">
@@ -822,6 +865,7 @@ export function ProgramPageClient({ program }: ProgramPageClientProps) {
       <ProgramHero program={program} />
       <AtAGlance program={program} />
       <Overview program={program} />
+      {program.onlineCourse && <OnlineCourseBlock course={program.onlineCourse} />}
       {program.forYou && <WhoItsFor program={program} />}
       <ProgramEvents program={program} />
       {program.slug === "it-foundations" && <CareerPathways />}

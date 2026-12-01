@@ -54,53 +54,80 @@ const WHO_WE_SERVE = [
     line: "Associations, block clubs, and volunteer crews getting organized and staying connected.",
   },
   {
-    name: "Small Organizations",
+    name: "Small Businesses",
     icon: "briefcase",
-    line: "Mission-driven teams with no IT department and no time to become one.",
+    line: "Shops, restaurants and service businesses with no IT department and no time to become one.",
   },
 ] as const;
 
+// What a first visit looks like.
 const HOW_WE_WORK = [
   {
-    title: "Listen to your mission",
-    body: "We start with your people, your goals, and the pain points slowing your team down, before we touch a single setting.",
+    title: "Bring us one task",
+    body: "Intake, sign-ups, follow-up emails, reporting, a website that doesn't work for you. Pick the one that eats your week.",
   },
   {
-    title: "Build or fix it with you",
-    body: "We set up, repair, modernize, or build the tech side by side with your team, explained in plain language the whole way.",
+    title: "We build the fix with you",
+    body: "At your place or online, side by side with your team, using the tools you already have where we can and AI where it saves real hours.",
   },
   {
-    title: "Train your team and stay close",
-    body: "Your staff and volunteers learn the tools hands-on, and we stay in your corner as your organization grows.",
+    title: "You leave able to run it",
+    body: "Your staff learn how it works and how to change it, in plain language. Then we pick the next task, if you want one.",
+  },
+] as const;
+
+const COSTS = [
+  {
+    label: "Free",
+    items: [
+      "A first conversation about your one task",
+      "Our online courses, run with your own members",
+      "Future Tech Sessions for your community",
+    ],
+  },
+  {
+    label: "Planned and priced with you",
+    items: [
+      "Websites and member systems",
+      "Custom tools and automations",
+      "Ongoing IT for your team",
+    ],
   },
 ] as const;
 
 const PROOF = [
   {
+    name: "Our work",
+    badge: "With organizations around LA",
+    tagline: "Websites, member systems and AI tools.",
+    description:
+      "A New Day Foundation, Eve's Garden of Wellness, Jaden's Place, Carson Arts Foundation, Julia Lee Performing Arts Academy and more: the problem, what we built, and what changed.",
+    image: "/images/community/tech-for-orgs.jpg",
+    imageAlt: "",
+    href: "/our-work",
+    meta: "See the stories",
+  },
+  {
     name: "Marigold",
     badge: "Built by Forever Forward",
     tagline: "Their plan. Your language.",
     description:
-      "Free IEP help for parents. Marigold decodes a child's IEP into plain language and connects families to matched therapies and programs.",
+      "Free IEP help for parents. Marigold reads a child's IEP and explains it in plain language, then points families to programs that fit.",
     image: "/images/programs/marigold-hero.jpg",
-    imageAlt: "A parent and child understanding an IEP together with Marigold",
+    imageAlt: "",
     href: "/programs/marigold",
     meta: "Free, always",
-  },
-  {
-    name: "CommonGround",
-    badge: "A Forever Forward Partner",
-    tagline: "Less conflict. More childhood.",
-    description:
-      "A co-parenting app that cools tense messages, keeps the schedule straight, splits shared costs, and keeps kids out of the middle.",
-    image: "/images/programs/commonground-hero.jpg",
-    imageAlt: "A father laughing with his child, co-parenting at peace",
-    href: "/programs/commonground",
-    meta: "Free to start",
   },
 ] as const;
 
 const PARTNER_WAYS = [
+  {
+    title: "Run our free courses with your members",
+    body: "Courses with hands-on 3D labs, a facilitator guide, class tools and outcome reports for your funders. Under your own name, free.",
+    href: "/network/join-the-network",
+    cta: "See the courses for organizations",
+    icon: "book",
+  },
   {
     title: "Host a Future Tech Session",
     body: "Bring hands-on AI, robots, 3D printing, and satellites to your members, congregation, or staff. Tell us your audience and we bring the gear and the people.",
@@ -114,13 +141,6 @@ const PARTNER_WAYS = [
     href: "/get-involved/partner",
     cta: "Start a project",
     icon: "blocks",
-  },
-  {
-    title: "Put your people in the room",
-    body: "Sponsor a Career Forward or Tech-Ready Youth cohort, send a speaker, or host a visit.",
-    href: "/get-involved/partner",
-    cta: "Become a partner",
-    icon: "crew",
   },
 ] as const;
 
@@ -176,20 +196,15 @@ function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
         >
-          <Eyebrow light>{COMMUNITY_TECH.kicker} · For Nonprofits &amp; Community Groups</Eyebrow>
+          <Eyebrow light>For organizations and small businesses</Eyebrow>
         </motion.div>
 
-        <motion.h1
-          className="mt-5 max-w-4xl text-5xl font-bold leading-[0.98] tracking-tight text-white sm:text-7xl lg:text-[5.5rem]"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.18, ease: EASE }}
-        >
-          We help organizations{" "}
+        <h1 className="mt-5 max-w-4xl text-4xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
+          AI and tech help for{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]">
-            power up.
+            local organizations and businesses.
           </span>
-        </motion.h1>
+        </h1>
 
         <motion.p
           className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg"
@@ -206,9 +221,9 @@ function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
         >
-          <PrimaryButton href="/get-involved/partner">Partner with us</PrimaryButton>
-          <SecondaryButton href="/contact" light>
-            Talk to our team
+          <PrimaryButton href="/get-involved/partner#partner-form">Bring us one task</PrimaryButton>
+          <SecondaryButton href="/our-work" light>
+            See our work
           </SecondaryButton>
         </motion.div>
       </div>
@@ -237,9 +252,9 @@ function WhoWeServe() {
       <div className="mx-auto mt-20 max-w-6xl px-5 sm:mt-28 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Who We Serve"
-          title="For the organizations that"
+          title="For the organizations and businesses that"
           highlight="hold a community together."
-          intro="If your team is doing heroic work with tools that hold you back, you're who we built this for."
+          intro="If your team does important work with tools that hold you back, this is for you. No technical experience needed."
         />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {WHO_WE_SERVE.map((who, i) => (
@@ -297,13 +312,48 @@ function HowWeWork() {
     <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="How We Work"
-          title="Listen. Build."
-          highlight="Stay in your corner."
+          eyebrow="What a first visit looks like"
+          title="One task. Built with you."
+          highlight="Yours to run."
           intro="No jargon and no disappearing act. We work with your team, not around it."
         />
         <div className="mt-12">
           <Steps steps={HOW_WE_WORK} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 4b. What it costs
+ * ------------------------------------------------------------------------- */
+
+function Costs() {
+  return (
+    <section className="relative bg-white py-20 sm:py-24" aria-labelledby="costs-heading">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <h2 id="costs-heading" className="text-3xl font-semibold tracking-tight text-[#1A1A1A] sm:text-4xl">
+          What it costs
+        </h2>
+        <p className="mt-3 max-w-2xl text-[#555555]">
+          We&apos;re a nonprofit. We tell you the price before any work starts, and we work to fit what a community
+          organization can afford.
+        </p>
+        <div className="mt-10 grid gap-8 border-t border-[#1A1A1A]/12 pt-8 md:grid-cols-2">
+          {COSTS.map((c) => (
+            <div key={c.label}>
+              <h3 className="text-lg font-semibold text-[#1A1A1A]">{c.label}</h3>
+              <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-[#1A1A1A]">
+                {c.items.map((item) => (
+                  <li key={item} className="flex gap-2.5">
+                    <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A1A1A]" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -322,7 +372,7 @@ function Proof() {
           eyebrow="Proof of What We Build"
           title="We don't just talk tech."
           highlight="We build it."
-          intro="Marigold is a free tool Forever Forward built for parents. CommonGround is a co-parenting app we proudly partner with. Both are ready for families today."
+          intro="Websites, member systems and AI tools for organizations around LA, and free tools we built for families."
         />
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           {PROOF.map((item, i) => (
@@ -473,15 +523,16 @@ export function TechForOrganizationsContent({ faqs }: { faqs: OrgFaq[] }) {
       <WhoWeServe />
       <Services />
       <HowWeWork />
+      <Costs />
       <Proof />
       <BuildTogether />
       <Faq faqs={faqs} />
       <CtaBand
         eyebrow="Tech for Organizations"
-        title="Let's power up your organization."
-        body="Tell us about your mission and what's getting in the way. We'll listen first, then help you build what's next."
-        primary={{ href: "/get-involved/partner", label: "Partner with us" }}
-        secondary={{ href: "/contact", label: "Contact us" }}
+        title="Bring us one task you'd like to make easier."
+        body="Tell us about your organization and what's getting in the way. We'll tell you honestly whether we can help, and what it would take."
+        primary={{ href: "/get-involved/partner#partner-form", label: "Start the conversation" }}
+        secondary={{ href: "/our-work", label: "See our work" }}
       />
     </>
   );

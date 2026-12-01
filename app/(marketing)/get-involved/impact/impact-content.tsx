@@ -8,7 +8,6 @@ import {
   Briefcase,
   Building2,
   Award,
-  Calendar,
   Target,
   UserCheck,
   Laptop,
@@ -66,19 +65,24 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
     return Target;
   };
 
-  // Goal stats shown until real metrics land in the DB
-  const defaultStats = [
-    { name: "Adults to Train", value: "500+", icon: GraduationCap, description: "Mothers, fathers, anyone: free Career Forward training in IT and the skilled trades" },
-    { name: "Youth to Reach", value: "5,000+", icon: Users, description: "Robotics, AI, 3D printing, and satellite workshops" },
-    { name: "Events Every Year", value: "50+", icon: Calendar, description: "Movies on the Menu, Future Tech Sessions, and community gatherings" },
-    { name: "Partner Organizations", value: "25+", icon: Building2, description: "Nonprofits, churches, schools, and employers joining forces" },
-  ];
-
+  // Only real numbers from the database are shown. Nothing here falls back to
+  // goals or placeholder figures: a section without data is left out.
   const hasRealMetrics = metrics.length > 0;
+  const hasDonorCounts = tierStats.total > 0;
+  const hasAnyData = hasRealMetrics || allocation !== null || hasDonorCounts;
 
   return (
     <>
-      {/* Key Impact Numbers */}
+      {!hasAnyData && (
+        <section className="py-16 lg:py-20 bg-[#FAFAF8]">
+          <p className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-lg text-[#555555]">
+            We&apos;ll publish our numbers here as they come in.
+          </p>
+        </section>
+      )}
+
+      {/* Key Impact Numbers (real metrics only) */}
+      {hasRealMetrics && (
       <section className="relative py-16 lg:py-24 bg-[#FAFAF8]">
         <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -89,18 +93,16 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
             className="text-center mb-12"
           >
             <div className="flex justify-center">
-              <Eyebrow>{hasRealMetrics ? "By the Numbers" : "Our Goals"}</Eyebrow>
+              <Eyebrow>By the Numbers</Eyebrow>
             </div>
             <h2 className="mt-4 text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-4">
-              {hasRealMetrics ? "Impact You Can" : "Goals We Say"}{" "}
+              Impact You Can{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-                {hasRealMetrics ? "Count" : "Out Loud"}
+                Count
               </span>
             </h2>
             <p className="text-[#555555] max-w-2xl mx-auto">
-              {hasRealMetrics
-                ? "Real numbers from our programs across the community. Every donation, volunteer hour, and partnership moves the count."
-                : "These are goals, not results yet: the numbers we're building toward, so you can hold us to them. Every donation, volunteer hour, and partnership moves the count."}
+              Real numbers from our programs across the community.
             </p>
           </motion.div>
 
@@ -111,59 +113,39 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
             viewport={{ once: true }}
             className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
           >
-            {hasRealMetrics ? (
-              metrics.slice(0, 8).map((metric) => {
-                const Icon = getMetricIcon(metric.metric_name);
-                return (
-                  <motion.div
-                    key={metric.id}
-                    variants={itemVariants}
-                    className="bg-white rounded-3xl p-6 border border-[#E6E1D6] hover:border-[#C9A84C] hover:shadow-lg transition-all group"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-[#FBF6E9] flex items-center justify-center mb-4 group-hover:bg-[#C9A84C] transition-colors">
-                      <Icon className="h-6 w-6 text-[#C9A84C] group-hover:text-white transition-colors" />
-                    </div>
-                    <p className="text-4xl font-bold text-[#1A1A1A] mb-2">
-                      {metric.metric_value.toLocaleString()}
-                      {metric.metric_unit && (
-                        <span className="text-lg text-[#888888] font-normal ml-1">
-                          {metric.metric_unit}
-                        </span>
-                      )}
-                    </p>
-                    <p className="font-semibold text-[#1A1A1A] mb-1">{metric.metric_name}</p>
-                    {metric.description && (
-                      <p className="text-sm text-[#888888]">{metric.description}</p>
-                    )}
-                  </motion.div>
-                );
-              })
-            ) : (
-              defaultStats.map((stat, index) => (
+            {metrics.slice(0, 8).map((metric) => {
+              const Icon = getMetricIcon(metric.metric_name);
+              return (
                 <motion.div
-                  key={index}
+                  key={metric.id}
                   variants={itemVariants}
                   className="bg-white rounded-3xl p-6 border border-[#E6E1D6] hover:border-[#C9A84C] hover:shadow-lg transition-all group"
                 >
                   <div className="w-12 h-12 rounded-xl bg-[#FBF6E9] flex items-center justify-center mb-4 group-hover:bg-[#C9A84C] transition-colors">
-                    <stat.icon className="h-6 w-6 text-[#C9A84C] group-hover:text-white transition-colors" />
+                    <Icon className="h-6 w-6 text-[#C9A84C] group-hover:text-white transition-colors" />
                   </div>
-                  <p className="text-4xl font-bold text-[#1A1A1A] mb-2">{stat.value}</p>
-                  <p className="font-semibold text-[#1A1A1A] mb-1">
-                    {stat.name}
-                    <span className="ml-2 align-middle rounded-full bg-[#EFF4EB] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3D5030]">
-                      Goal
-                    </span>
+                  <p className="text-4xl font-bold text-[#1A1A1A] mb-2">
+                    {metric.metric_value.toLocaleString()}
+                    {metric.metric_unit && (
+                      <span className="text-lg text-[#888888] font-normal ml-1">
+                        {metric.metric_unit}
+                      </span>
+                    )}
                   </p>
-                  <p className="text-sm text-[#888888]">{stat.description}</p>
+                  <p className="font-semibold text-[#1A1A1A] mb-1">{metric.metric_name}</p>
+                  {metric.description && (
+                    <p className="text-sm text-[#888888]">{metric.description}</p>
+                  )}
                 </motion.div>
-              ))
-            )}
+              );
+            })}
           </motion.div>
         </div>
       </section>
+      )}
 
-      {/* Fund Allocation */}
+      {/* Fund Allocation (only a published allocation from the database) */}
+      {allocation && (
       <section className="py-16 lg:py-24 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -176,9 +158,9 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 Where Your Dollar Goes
               </h2>
               <p className="text-[#555555] mb-8">
-                No mystery math. Here&apos;s exactly where every dollar you give
-                ends up: training for adults, tech for kids, and moments for the
-                whole community.
+                No mystery math. Here&apos;s where the dollars given in this
+                period went: training for adults, tech for kids, and moments for
+                the whole community.
               </p>
 
               {/* Allocation Breakdown */}
@@ -186,29 +168,29 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 {[
                   {
                     name: "Programs",
-                    percent: allocation?.programs_percent || 70,
-                    amount: allocation?.programs_amount || null,
+                    percent: allocation.programs_percent,
+                    amount: allocation.programs_amount,
                     color: "bg-[#5A7247]",
                     description: "Direct support for Career Forward, Future Tech, Tech-Ready Youth, and all learning programs",
                   },
                   {
                     name: "Operations",
-                    percent: allocation?.operations_percent || 15,
-                    amount: allocation?.operations_amount || null,
+                    percent: allocation.operations_percent,
+                    amount: allocation.operations_amount,
                     color: "bg-[#C9A84C]",
                     description: "Facilities, equipment, and program materials",
                   },
                   {
                     name: "Community Events",
-                    percent: allocation?.events_percent || 10,
-                    amount: allocation?.events_amount || null,
+                    percent: allocation.events_percent,
+                    amount: allocation.events_amount,
                     color: "bg-[#7A9A63]",
                     description: "Movies on the Menu, Future Tech Sessions, and community gatherings",
                   },
                   {
                     name: "Administration",
-                    percent: allocation?.admin_percent || 5,
-                    amount: allocation?.admin_amount || null,
+                    percent: allocation.admin_percent,
+                    amount: allocation.admin_amount,
                     color: "bg-[#A68A2E]",
                     description: "Essential overhead and compliance",
                   },
@@ -239,12 +221,10 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 ))}
               </div>
 
-              {allocation && (
-                <p className="mt-6 text-sm text-[#888888]">
-                  Based on allocation period: {new Date(allocation.period_start).toLocaleDateString()} -{" "}
-                  {new Date(allocation.period_end).toLocaleDateString()}
-                </p>
-              )}
+              <p className="mt-6 text-sm text-[#888888]">
+                Based on allocation period: {new Date(allocation.period_start).toLocaleDateString()} -{" "}
+                {new Date(allocation.period_end).toLocaleDateString()}
+              </p>
             </motion.div>
 
             <motion.div
@@ -257,7 +237,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               <div className="relative w-full aspect-square max-w-md mx-auto">
                 {/* Donut Chart */}
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                  {/* Programs - 70% */}
+                  {/* Programs */}
                   <circle
                     cx="50"
                     cy="50"
@@ -265,11 +245,11 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     fill="none"
                     stroke="#5A7247"
                     strokeWidth="20"
-                    strokeDasharray={`${(allocation?.programs_percent || 70) * 2.2} 220`}
+                    strokeDasharray={`${allocation.programs_percent * 2.2} 220`}
                     strokeDashoffset="0"
                     className="transition-all duration-1000"
                   />
-                  {/* Operations - 15% */}
+                  {/* Operations */}
                   <circle
                     cx="50"
                     cy="50"
@@ -277,11 +257,11 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     fill="none"
                     stroke="#C9A84C"
                     strokeWidth="20"
-                    strokeDasharray={`${(allocation?.operations_percent || 15) * 2.2} 220`}
-                    strokeDashoffset={`${-((allocation?.programs_percent || 70) * 2.2)}`}
+                    strokeDasharray={`${allocation.operations_percent * 2.2} 220`}
+                    strokeDashoffset={`${-(allocation.programs_percent * 2.2)}`}
                     className="transition-all duration-1000"
                   />
-                  {/* Events - 10% */}
+                  {/* Events */}
                   <circle
                     cx="50"
                     cy="50"
@@ -289,11 +269,11 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     fill="none"
                     stroke="#7A9A63"
                     strokeWidth="20"
-                    strokeDasharray={`${(allocation?.events_percent || 10) * 2.2} 220`}
-                    strokeDashoffset={`${-(((allocation?.programs_percent || 70) + (allocation?.operations_percent || 15)) * 2.2)}`}
+                    strokeDasharray={`${allocation.events_percent * 2.2} 220`}
+                    strokeDashoffset={`${-((allocation.programs_percent + allocation.operations_percent) * 2.2)}`}
                     className="transition-all duration-1000"
                   />
-                  {/* Admin - 5% */}
+                  {/* Admin */}
                   <circle
                     cx="50"
                     cy="50"
@@ -301,8 +281,8 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     fill="none"
                     stroke="#A68A2E"
                     strokeWidth="20"
-                    strokeDasharray={`${(allocation?.admin_percent || 5) * 2.2} 220`}
-                    strokeDashoffset={`${-(((allocation?.programs_percent || 70) + (allocation?.operations_percent || 15) + (allocation?.events_percent || 10)) * 2.2)}`}
+                    strokeDasharray={`${allocation.admin_percent * 2.2} 220`}
+                    strokeDashoffset={`${-((allocation.programs_percent + allocation.operations_percent + allocation.events_percent) * 2.2)}`}
                     className="transition-all duration-1000"
                   />
                 </svg>
@@ -311,7 +291,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
                     <p className="text-5xl font-bold text-[#1A1A1A]">
-                      {allocation?.programs_percent || 70}%
+                      {allocation.programs_percent}%
                     </p>
                     <p className="text-[#555555]">to Programs</p>
                   </div>
@@ -321,8 +301,10 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
           </div>
         </div>
       </section>
+      )}
 
-      {/* Donor Community */}
+      {/* Donor Community (only once there are donors to count) */}
+      {hasDonorCounts && (
       <section className="py-16 lg:py-24 bg-[#FAFAF8]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -380,7 +362,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 textColor: "text-[#1A1A1A]",
                 description: "All Contributors",
               },
-            ].map((tier, index) => (
+            ].map((tier) => (
               <motion.div
                 key={tier.tier}
                 variants={itemVariants}
@@ -397,6 +379,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
           </motion.div>
         </div>
       </section>
+      )}
 
       {/* Program Outcomes */}
       {programMetrics.length > 0 && (

@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/marketing/navbar";
 import { FooterPremium } from "@/components/marketing/footer-premium";
-import { SmoothScrollProvider } from "@/lib/smooth-scroll";
+import { MotionProvider } from "@/components/marketing/motion-provider";
 
 export default function MarketingLayout({
   children,
@@ -8,10 +8,16 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SmoothScrollProvider>
+    <MotionProvider>
+      {/* First focusable element on every page. Styled in app/globals.css. */}
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
       <FooterPremium />
-    </SmoothScrollProvider>
+    </MotionProvider>
   );
 }

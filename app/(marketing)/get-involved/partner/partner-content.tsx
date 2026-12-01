@@ -2,10 +2,11 @@
 
 /**
  * Partner — "Join forces with us."
- * Light-first community design: who partners with us, Tech for Organizations
- * (IT and AI help, Future Tech Sessions, cohort sponsorship, hiring graduates,
- * facility visits), partner lanes, our goals and the company we keep, and the
- * conversation-starter form (submission logic unchanged).
+ * Light-first community design: the free-courses offer, Tech for
+ * Organizations (IT and AI help, Future Tech Sessions, cohort sponsorship,
+ * hiring graduates, facility visits), partner lanes, the organizations we
+ * actually work with, and the conversation-starter form (submission logic
+ * unchanged). Only confirmed partners are named here.
  */
 
 import { useState } from "react";
@@ -81,8 +82,8 @@ const ORG_WAYS: { icon: FFIconName; title: string; text: string }[] = [
   },
   {
     icon: "briefcase",
-    title: "Hire our graduates",
-    text: "Meet trained, motivated people ready for IT and skilled trades roles.",
+    title: "Meet our learners",
+    text: "Talk with people in our IT training about entry-level and apprenticeship roles.",
   },
   {
     icon: "compass",
@@ -91,33 +92,29 @@ const ORG_WAYS: { icon: FFIconName; title: string; text: string }[] = [
   },
 ];
 
-const GOALS = [
-  { value: "500+", label: "Adults to Train" },
-  { value: "5,000+", label: "Youth to Reach" },
-  { value: "50+", label: "Events Every Year" },
-  { value: "25+", label: "Partner Orgs Strong" },
-];
-
-const CURRENT_PARTNERS = [
+/**
+ * Organizations we actually work with, and what we do with them. Plain text
+ * cards: only A New Day Foundation has a logo file we're cleared to show.
+ * Add an organization here only once the work is real.
+ */
+const PARTNERS: { name: string; work: string; logo?: string; url?: string }[] = [
   {
     name: "A New Day Foundation",
+    work: "Programs, website, member management system, and tech workshops for kids.",
     logo: "/images/partners/a-new-day-foundation.png",
     url: "https://anewdayfoundation.net/",
   },
   {
-    name: "Google.org",
-    logo: "/images/partners/google.svg",
-    url: "https://www.google.org/",
+    name: "Eve's Garden of Wellness",
+    work: "Website and member portal.",
   },
   {
-    name: "Microsoft Philanthropies",
-    logo: "/images/partners/microsoft.svg",
-    url: "https://www.microsoft.com/en-us/corporate-responsibility/philanthropies",
+    name: "Julia Lee Performing Arts Academy",
+    work: "Emerging-tech programs for children.",
   },
   {
-    name: "Los Angeles Unified School District",
-    logo: "/images/partners/lausd.png",
-    url: "https://www.lausd.org/",
+    name: "A Riverside ABA clinic (starting)",
+    work: "Internal tools and a website.",
   },
 ];
 
@@ -145,11 +142,11 @@ function PartnerHero() {
           <p className="mt-6 max-w-xl text-lg sm:text-xl text-[#555555] leading-relaxed">
             Nonprofits, churches, schools, employers, and sponsors. Get IT and AI
             help for your organization, bring Future Tech Sessions to your people,
-            sponsor a cohort, or hire our graduates. When one organization levels
-            up, everyone it serves rises with it.
+            sponsor a cohort, or meet the people in our training. When one
+            organization levels up, everyone it serves rises with it.
           </p>
           <p className="mt-4 text-sm text-[#888888] tracking-wide">
-            501(c)(3) nonprofit · Greater Los Angeles · Virtual nationwide
+            501(c)(3) nonprofit · Greater Los Angeles
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
             <a
@@ -180,6 +177,39 @@ function PartnerHero() {
             className="object-cover"
           />
         </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * 1b. The free-courses offer
+ * ------------------------------------------------------------------------- */
+
+function CoursesOffer() {
+  return (
+    <section className="relative bg-white pt-16 sm:pt-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="flex flex-col gap-6 rounded-3xl border border-[#C9A84C]/40 bg-[#FBF6E9] p-7 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A68A2E]">
+                Free for your members
+              </p>
+              <h2 className="mt-3 text-2xl sm:text-3xl font-semibold text-[#1A1A1A] tracking-tight">
+                Run our free courses with your members.
+              </h2>
+              <p className="mt-2 text-[#555555] leading-relaxed">
+                Facilitator guide, class tools and outcome reports included.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <PrimaryButton href="/network/join-the-network">
+                Bring the courses to your organization
+              </PrimaryButton>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -304,64 +334,65 @@ function PartnerLanes() {
 }
 
 /* ----------------------------------------------------------------------------
- * 4. Goals + the company we keep
+ * 4. Organizations we work with
  * ------------------------------------------------------------------------- */
 
-function CompanyWeKeep() {
+function OrganizationsWeWorkWith() {
   return (
     <section className="relative bg-white py-24 sm:py-28 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="What We're Building Toward"
-            title="Big goals need"
-            highlight="good company."
-            intro="These are our goals, not results yet. Every contribution is tax-deductible, every outcome gets reported, and every partner gets the credit they earned."
+            eyebrow="Our Partners"
+            title="Organizations"
+            highlight="we work with."
+            intro="The organizations we build with today, and what we do together."
           />
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {GOALS.map((stat, i) => (
-            <Reveal key={stat.label} delay={i * 0.06}>
-              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-[#FAFAF8] p-6 text-center">
-                <span className="block text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
-                  {stat.value}
-                </span>
-                <p className="mt-1.5 text-[#555555] text-xs sm:text-sm">{stat.label}</p>
-                <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5A7247]">Goal</p>
+        <div className="mt-12 grid sm:grid-cols-2 gap-5">
+          {PARTNERS.map((partner, i) => (
+            <Reveal key={partner.name} delay={(i % 2) * 0.06}>
+              <div className="flex h-full items-start gap-5 rounded-3xl border border-[#E6E1D6] bg-[#FAFAF8] p-6 sm:p-7">
+                {partner.logo && (
+                  <Image
+                    src={partner.logo}
+                    alt=""
+                    width={96}
+                    height={48}
+                    className="h-12 w-auto shrink-0 object-contain"
+                  />
+                )}
+                <div>
+                  <h3 className="text-lg font-semibold text-[#1A1A1A]">
+                    {partner.url ? (
+                      <a
+                        href={partner.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-[#A68A2E] transition-colors"
+                      >
+                        {partner.name}
+                      </a>
+                    ) : (
+                      partner.name
+                    )}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#555555]">{partner.work}</p>
+                </div>
               </div>
             </Reveal>
           ))}
         </div>
 
-        <div className="mt-20">
-          <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
-            The Company We Keep
-          </p>
-          <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-            {CURRENT_PARTNERS.map((partner, i) => (
-              <Reveal key={partner.name} delay={i * 0.06}>
-                <a
-                  href={partner.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex aspect-[3/2] items-center justify-center rounded-3xl border border-[#E6E1D6] bg-white p-6 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] transition-all"
-                >
-                  <Image
-                    src={partner.logo}
-                    alt={partner.name}
-                    width={140}
-                    height={50}
-                    className="max-h-10 w-auto object-contain opacity-75 group-hover:opacity-100 transition-opacity"
-                  />
-                </a>
-              </Reveal>
-            ))}
-          </div>
-          <p className="mt-5 text-[#888888] text-sm">
-            A New Day Foundation, founded by Dawnn Lewis, is a key ally for events
-            and laptop donations. Your logo could be next to theirs.
-          </p>
+        <div className="mt-8">
+          <Link
+            href="/our-work"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#A68A2E] hover:text-[#1A1A1A] transition-colors"
+          >
+            See the work
+            <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
         </div>
       </div>
     </section>
@@ -444,7 +475,7 @@ function PartnerForm() {
           </h2>
           <p className="mt-4 text-[#555555] text-base sm:text-lg max-w-xl mx-auto">
             Tell us what your organization does and what you need: IT help, a
-            Future Tech Session, a cohort to sponsor, graduates to hire. We&apos;ll
+            Future Tech Session, a cohort to sponsor, roles to fill. We&apos;ll
             bring ideas, and probably snacks.
           </p>
         </div>
@@ -548,6 +579,7 @@ function PartnerForm() {
                   required
                 >
                   <option value="">Select a partnership type</option>
+                  <option value="offer_courses">Offer our courses to our members</option>
                   <option value="community_org">Community Organization</option>
                   <option value="employer">Employer / Trade Program</option>
                   <option value="sponsor">Sponsor</option>
@@ -680,9 +712,10 @@ export function PartnerContent() {
   return (
     <>
       <PartnerHero />
+      <CoursesOffer />
       <OrgPartnership />
       <PartnerLanes />
-      <CompanyWeKeep />
+      <OrganizationsWeWorkWith />
       <PartnerForm />
       <PartnerCTA />
     </>
