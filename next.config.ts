@@ -11,6 +11,7 @@ const PDF_FONTS = [
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/network/**/*": PDF_FONTS,
+    "/api/funders-summary": PDF_FONTS,
   },
   async redirects() {
     return [

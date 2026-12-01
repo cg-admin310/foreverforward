@@ -267,6 +267,12 @@ export function FooterPremium() {
               <Link href="/terms" className="hover:text-white/60 transition-colors">
                 Terms
               </Link>
+              <Link href="/accountability" className="hover:text-white/60 transition-colors">
+                Accountability
+              </Link>
+              <Link href="/for-funders" className="hover:text-white/60 transition-colors">
+                For funders
+              </Link>
               <Link href="/network" className="hover:text-white/60 transition-colors">
                 Sign in
               </Link>

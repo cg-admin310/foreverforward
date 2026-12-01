@@ -11,6 +11,8 @@ const staticRoutes = [
   "/about",
   "/about/travis",
   "/our-work",
+  "/accountability",
+  "/for-funders",
   "/programs",
   "/events",
   "/events/movies-on-the-menu",
