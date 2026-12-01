@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CtaBand } from "@/components/marketing/blocks";
 import { NeighborhoodBlock } from "@/components/home/block";
+import { BlockPlaces } from "@/components/home/places";
 import { WhatsNext } from "@/components/home/whats-next";
-import { BLOCK } from "@/lib/data/block";
 import { phaseAt } from "@/lib/block/sun";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { MISSION } from "@/lib/constants";
@@ -68,26 +68,15 @@ export default function HomePage() {
       {/* The five things, in the same order as the lit places */}
       <section aria-labelledby="what-we-do" className="bg-[#F5F7FC] ff-light py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-          <h2 id="what-we-do" className="max-w-3xl text-3xl font-extrabold tracking-tight text-[#0F1E45] sm:text-5xl">
-            Five things we do, all in the neighborhood.
-          </h2>
-          <ol className="mt-10 border-b border-[#CBD2E3]">
-            {BLOCK.map((p) => (
-              <li key={p.id} className="grid gap-4 border-t border-[#CBD2E3] py-7 md:grid-cols-[4.5rem_minmax(0,16rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8">
-                <span aria-hidden className="text-4xl font-extrabold tabular-nums text-[#8A5300]">
-                  {p.n}
-                </span>
-                <div>
-                  <h3 className="text-xl font-extrabold text-[#0F1E45]">{p.name}</h3>
-                  <p className="mt-1 text-sm text-[#4A5677]">{p.who}</p>
-                </div>
-                <p className="leading-relaxed text-[#0F1E45]">{p.line}</p>
-                <Link href={p.links[0].href} className={`${LINK} whitespace-nowrap`}>
-                  {p.links[0].label}
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+            <h2 id="what-we-do" className="text-3xl font-extrabold tracking-tight text-[#0F1E45] sm:text-5xl">
+              One block, five ways in.
+            </h2>
+            <p className="max-w-xl text-lg leading-relaxed text-[#4A5677]">
+              Every place on the block is something you can do with Forever Forward. Start with the one that fits you.
+            </p>
+          </div>
+          <BlockPlaces />
         </div>
       </section>
 
