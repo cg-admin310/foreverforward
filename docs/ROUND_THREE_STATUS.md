@@ -87,10 +87,13 @@ machine): migrations 019–022 are pasted into its SQL editor by hand.
 - Committed on the `learning-network` branch (not merged into main yet).
   Migrations 019 to 022 were applied to the live Forever Forward project on
   2026-12-01 through the dashboard's SQL editor; its Learning Network tables,
-  functions, policies and columns match the local test database. The live
-  database has no course content yet: run the seed (without `--demo`)
-  against it once, and with `--sync` after any content change, before any
-  funded class starts.
+  functions, policies and columns match the local test database. The same
+  day the host org's content (17 lessons, the three courses, tests, sample
+  sponsors, offerings) was copied in as SQL exported from the local database
+  after a `--sync`, because the live service-role key isn't on this machine.
+  After any content change, run the seed with `--sync` against live (it
+  needs the live URL and service-role key) before any funded class starts.
+  No one is an admin of the live host org yet.
 - STORY spots in both courses, and who "qualifies" for the free IT program.
 - A credentialed reviewer (CTE teacher or CompTIA instructor) for the
   standards table, before a grant goes out.
