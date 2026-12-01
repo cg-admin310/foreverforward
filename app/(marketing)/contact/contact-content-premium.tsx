@@ -119,10 +119,12 @@ export function ContactContentPremium() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
 
     try {
       const result = await routeFormSubmission({
@@ -142,10 +144,10 @@ export function ContactContentPremium() {
       if (result.success) {
         setIsSubmitted(true);
       } else {
-        alert("Something went wrong. Please try again.");
+        setError("That didn't go through, and nothing was sent. Please try again, or call or email us.");
       }
     } catch {
-      alert("Something went wrong. Please try again.");
+      setError("That didn't go through, and nothing was sent. Please try again, or call or email us.");
     } finally {
       setIsSubmitting(false);
     }
@@ -288,10 +290,11 @@ export function ContactContentPremium() {
                   <div className="space-y-6">
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
+                        <label htmlFor="cf-first-name" className="block text-sm font-medium text-[#0F1E45] mb-2">
                           First Name *
                         </label>
                         <Input
+ id="cf-first-name"
                           value={formData.firstName}
                           onChange={(e) =>
                             setFormData({ ...formData, firstName: e.target.value })
@@ -301,10 +304,11 @@ export function ContactContentPremium() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
+                        <label htmlFor="cf-last-name" className="block text-sm font-medium text-[#0F1E45] mb-2">
                           Last Name *
                         </label>
                         <Input
+ id="cf-last-name"
                           value={formData.lastName}
                           onChange={(e) =>
                             setFormData({ ...formData, lastName: e.target.value })
@@ -317,10 +321,11 @@ export function ContactContentPremium() {
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
+                        <label htmlFor="cf-email" className="block text-sm font-medium text-[#0F1E45] mb-2">
                           Email *
                         </label>
                         <Input
+ id="cf-email"
                           type="email"
                           value={formData.email}
                           onChange={(e) =>
@@ -331,10 +336,11 @@ export function ContactContentPremium() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
+                        <label htmlFor="cf-phone" className="block text-sm font-medium text-[#0F1E45] mb-2">
                           Phone
                         </label>
                         <Input
+ id="cf-phone"
                           type="tel"
                           value={formData.phone}
                           onChange={(e) =>
@@ -346,10 +352,11 @@ export function ContactContentPremium() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-2">
+                      <label htmlFor="cf-inquiry-type" className="block text-sm font-medium text-[#0F1E45] mb-2">
                         What can we help you with? *
                       </label>
                       <select
+ id="cf-inquiry-type"
                         value={formData.inquiryType}
                         onChange={(e) =>
                           setFormData({ ...formData, inquiryType: e.target.value })
@@ -367,10 +374,11 @@ export function ContactContentPremium() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-2">
+                      <label htmlFor="cf-subject" className="block text-sm font-medium text-[#0F1E45] mb-2">
                         Subject *
                       </label>
                       <Input
+ id="cf-subject"
                         value={formData.subject}
                         onChange={(e) =>
                           setFormData({ ...formData, subject: e.target.value })
@@ -382,10 +390,11 @@ export function ContactContentPremium() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-2">
+                      <label htmlFor="cf-message" className="block text-sm font-medium text-[#0F1E45] mb-2">
                         Message *
                       </label>
                       <textarea
+ id="cf-message"
                         value={formData.message}
                         onChange={(e) =>
                           setFormData({ ...formData, message: e.target.value })
@@ -397,6 +406,11 @@ export function ContactContentPremium() {
                       />
                     </div>
 
+                    {error && (
+                      <p role="alert" className="rounded-xl border border-[#B42318]/30 bg-[#FEF3F2] ff-light px-4 py-3 text-sm font-medium text-[#B42318]">
+                        {error}
+                      </p>
+                    )}
                     <Button type="submit" disabled={isSubmitting} className="w-full h-12" size="lg">
                       {isSubmitting ? (
                         "Sending..."

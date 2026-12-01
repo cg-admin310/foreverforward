@@ -14,7 +14,8 @@ import path from "path";
 import sharp from "sharp";
 import { aiXmp } from "./provenance";
 
-type Photo = { out: string; aspect: string; from?: string; scene?: string };
+/** `real: true` marks a spot that now holds a real photo: generate and install skip it. */
+type Photo = { out: string; aspect: string; from?: string; scene?: string; real?: boolean };
 const SET: { photos: Photo[] } = JSON.parse(readFileSync("art/photos/set.json", "utf8"));
 const STYLE = readFileSync("art/photos/prompts/_style.txt", "utf8").trim();
 const CAND = "art/photos/candidates";
@@ -45,7 +46,7 @@ function run(p: Photo): Promise<void> {
 
 async function generate() {
   mkdirSync(SETDIR, { recursive: true });
-  const todo = SET.photos.filter((p) => p.scene && !source(p));
+  const todo = SET.photos.filter((p) => p.scene && !p.real && !source(p));
   console.log(`${todo.length} to generate (about ${todo.length * 2} credits)`);
   let i = 0;
   await Promise.all(
@@ -62,6 +63,10 @@ function ratio(aspect: string) {
 
 async function install() {
   for (const p of SET.photos) {
+    if (p.real) {
+      console.log(`real photo, left alone: ${p.out}`);
+      continue;
+    }
     const src = source(p);
     if (!src) {
       console.log(`missing ${name(p)}`);

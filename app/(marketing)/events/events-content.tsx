@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,7 +17,6 @@ import {
   X,
   Loader2,
   CheckCircle,
-  Sparkles,
   ArrowRight,
   Plus,
   Minus,
@@ -25,6 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NotifyForm } from "@/components/marketing/notify-form";
 import { EVENT_SERIES } from "@/lib/constants";
 import { EASE, SectionHeading } from "@/components/marketing/blocks";
 import type { Event, EventTicketType, EventAddon } from "@/types/database";
@@ -176,6 +176,8 @@ export function EventsContent({
 }: EventsContentProps) {
   const [selectedEvent, setSelectedEvent] = useState<EventWithDetails | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
   const [formData, setFormData] = useState({
@@ -256,7 +258,46 @@ export function EventsContent({
     setIsModalOpen(false);
     setSelectedEvent(null);
     setRegistrationSuccess(false);
+    setFormError(null);
   };
+
+  // The sign-up window is a real dialog: focus moves into it, Tab stays inside,
+  // Escape closes it, and focus goes back to the button that opened it.
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    dialog?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setIsModalOpen(false);
+        setSelectedEvent(null);
+        setRegistrationSuccess(false);
+        setFormError(null);
+        return;
+      }
+      if (e.key !== "Tab" || !dialog) return;
+      const focusable = [...dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      opener?.focus?.();
+    };
+  }, [isModalOpen]);
 
   const updateTicketQuantity = (ticketTypeId: string, delta: number) => {
     setTicketSelections(prev => {
@@ -308,10 +349,11 @@ export function EventsContent({
     e.preventDefault();
     if (!selectedEvent) return;
     if (totalTickets === 0) {
-      alert("Please select at least one ticket");
+      setFormError("Pick at least one ticket.");
       return;
     }
 
+    setFormError(null);
     setIsSubmitting(true);
 
     try {
@@ -350,7 +392,9 @@ export function EventsContent({
       }
     } catch (error) {
       console.error("Registration error:", error);
-      alert(error instanceof Error ? error.message : "Failed to process registration. Please try again.");
+      setFormError(
+        error instanceof Error ? error.message : "That didn't go through, and nothing was charged. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -385,21 +429,19 @@ export function EventsContent({
                 </h2>
                 <p className="text-lg text-[var(--ff-muted)] mb-8 max-w-lg mx-auto leading-relaxed">
                   The next movie night, grown-folks outing, or family takeover is
-                  coming together right now. Leave your name and you&apos;ll be
-                  the first to know the moment the date drops.
+                  coming together right now. Leave your email and you&apos;ll be
+                  the first to know when the date drops.
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <Button asChild size="lg" className="min-w-[200px]">
-                    <Link href="/get-involved/enroll">
-                      <Sparkles className="h-5 w-5 mr-2" />
-                      Get Notified
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/contact">Contact Us</Link>
-                  </Button>
+                <div className="mx-auto max-w-md text-left">
+                  <NotifyForm source="events" label="Your email" button="Notify me" />
                 </div>
+                <p className="mt-5 text-sm text-[var(--ff-muted)]">
+                  Questions?{" "}
+                  <Link href="/contact" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+                    Contact us
+                  </Link>
+                </p>
               </div>
             </div>
           </motion.div>
@@ -788,21 +830,28 @@ export function EventsContent({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="relative bg-white ff-light rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden"
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ev-dialog-title"
+            tabIndex={-1}
+            className="relative bg-white ff-light rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden focus:outline-none"
           >
             {/* Modal Header */}
             <div className="relative bg-[#0F1E45] ff-dark text-white p-6">
               <button
+                type="button"
                 onClick={handleCloseModal}
+                aria-label="Close"
                 className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-lg transition-colors"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
               </button>
               <div className="pr-8">
                 <span className="inline-block px-2 py-1 rounded bg-[#F2A93B]/20 text-[var(--ff-accent)] text-xs font-semibold uppercase tracking-wider mb-2">
                   {eventTypeLabels[selectedEvent.event_type] || selectedEvent.event_type}
                 </span>
-                <h2 className="text-xl font-bold mb-2">{selectedEvent.title}</h2>
+                <h2 id="ev-dialog-title" className="text-xl font-bold mb-2">{selectedEvent.title}</h2>
                 <div className="flex flex-wrap gap-3 text-sm text-white/70">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 text-[var(--ff-accent)]" />
@@ -843,10 +892,10 @@ export function EventsContent({
                   {/* Ticket Types Selection */}
                   {hasTicketTypes ? (
                     <div>
-                      <label className="block text-sm font-semibold text-[#0F1E45] mb-3">
-                        <Ticket className="h-4 w-4 inline-block mr-2 text-[var(--ff-accent)]" />
-                        Select Tickets <span className="text-red-500">*</span>
-                      </label>
+                      <p className="block text-sm font-semibold text-[#0F1E45] mb-3">
+                        <Ticket className="h-4 w-4 inline-block mr-2 text-[var(--ff-accent)]" aria-hidden />
+                        Select tickets <span className="text-red-500" aria-hidden>*</span>
+                      </p>
                       <div className="space-y-3">
                         {selectedEvent.ticket_types?.map((ticketType) => {
                           const selection = ticketSelections.find(s => s.ticketTypeId === ticketType.id);
@@ -891,15 +940,17 @@ export function EventsContent({
                                       <button
                                         type="button"
                                         onClick={() => updateTicketQuantity(ticketType.id, -1)}
+                                        aria-label={`One fewer ${ticketType.name} ticket`}
                                         className="w-8 h-8 rounded-lg bg-[#EEEEEE] hover:bg-[#CBD2E3] flex items-center justify-center transition-colors"
                                         disabled={quantity === 0}
                                       >
                                         <Minus className="h-4 w-4 text-[var(--ff-muted)]" />
                                       </button>
-                                      <span className="w-8 text-center font-semibold">{quantity}</span>
+                                      <span aria-live="polite" className="w-8 text-center font-semibold">{quantity}</span>
                                       <button
                                         type="button"
                                         onClick={() => updateTicketQuantity(ticketType.id, 1)}
+                                        aria-label={`One more ${ticketType.name} ticket`}
                                         className="w-8 h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D98A1C] flex items-center justify-center transition-colors"
                                       >
                                         <Plus className="h-4 w-4 text-white" />
@@ -927,10 +978,11 @@ export function EventsContent({
                         )}
                       </div>
                       <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
-                          Number of Tickets <span className="text-red-500">*</span>
+                        <label htmlFor="ev-ticket-count" className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                          Number of tickets <span className="text-red-500" aria-hidden>*</span>
                         </label>
                         <select
+                          id="ev-ticket-count"
                           value={ticketSelections[0]?.quantity || 1}
                           onChange={(e) => setTicketSelections([{ ticketTypeId: "default", quantity: parseInt(e.target.value) }])}
                           className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)] focus:border-transparent"
@@ -948,10 +1000,10 @@ export function EventsContent({
                   {/* Add-ons Section */}
                   {hasAddons && totalTickets > 0 && (
                     <div>
-                      <label className="block text-sm font-semibold text-[#0F1E45] mb-3">
-                        <Package className="h-4 w-4 inline-block mr-2 text-[var(--ff-secondary)]" />
+                      <p className="block text-sm font-semibold text-[#0F1E45] mb-3">
+                        <Package className="h-4 w-4 inline-block mr-2 text-[var(--ff-secondary)]" aria-hidden />
                         Add-ons <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
-                      </label>
+                      </p>
                       <div className="space-y-3">
                         {selectedEvent.addons?.map((addon) => {
                           const selection = addonSelections.find(s => s.addonId === addon.id);
@@ -998,15 +1050,17 @@ export function EventsContent({
                                       <button
                                         type="button"
                                         onClick={() => updateAddonQuantity(addon.id, -1)}
+                                        aria-label={`One fewer ${addon.name}`}
                                         className="w-8 h-8 rounded-lg bg-[#EEEEEE] hover:bg-[#CBD2E3] flex items-center justify-center transition-colors"
                                         disabled={quantity === 0}
                                       >
                                         <Minus className="h-4 w-4 text-[var(--ff-muted)]" />
                                       </button>
-                                      <span className="w-8 text-center font-semibold">{quantity}</span>
+                                      <span aria-live="polite" className="w-8 text-center font-semibold">{quantity}</span>
                                       <button
                                         type="button"
                                         onClick={() => updateAddonQuantity(addon.id, 1)}
+                                        aria-label={`One more ${addon.name}`}
                                         className="w-8 h-8 rounded-lg bg-[#2B4C9B] hover:bg-[#1F3A7A] flex items-center justify-center transition-colors"
                                       >
                                         <Plus className="h-4 w-4 text-white" />
@@ -1025,10 +1079,11 @@ export function EventsContent({
                   {/* Name Fields */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                      <label htmlFor="ev-first-name" className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                         First Name <span className="text-red-500">*</span>
                       </label>
                       <Input
+ id="ev-first-name"
                         value={formData.firstName}
                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                         placeholder="John"
@@ -1036,10 +1091,11 @@ export function EventsContent({
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                      <label htmlFor="ev-last-name" className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                         Last Name <span className="text-red-500">*</span>
                       </label>
                       <Input
+ id="ev-last-name"
                         value={formData.lastName}
                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                         placeholder="Doe"
@@ -1050,10 +1106,11 @@ export function EventsContent({
 
                   {/* Email */}
                   <div>
-                    <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                    <label htmlFor="ev-email" className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                       Email <span className="text-red-500">*</span>
                     </label>
                     <Input
+ id="ev-email"
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -1064,10 +1121,11 @@ export function EventsContent({
 
                   {/* Phone */}
                   <div>
-                    <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                    <label htmlFor="ev-phone" className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                       Phone <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
                     </label>
                     <Input
+ id="ev-phone"
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -1078,10 +1136,11 @@ export function EventsContent({
                   {/* Dietary Restrictions for Movies on the Menu */}
                   {selectedEvent.event_type === "movies_on_the_menu" && (
                     <div>
-                      <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                      <label htmlFor="ev-dietary-restrictions" className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                         Dietary Restrictions <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
                       </label>
                       <Input
+ id="ev-dietary-restrictions"
                         value={formData.dietaryRestrictions}
                         onChange={(e) => setFormData({ ...formData, dietaryRestrictions: e.target.value })}
                         placeholder="Vegetarian, allergies, etc."
@@ -1091,10 +1150,11 @@ export function EventsContent({
 
                   {/* Accessibility */}
                   <div>
-                    <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                    <label htmlFor="ev-accessibility-needs" className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                       Accessibility Needs <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
                     </label>
                     <Input
+ id="ev-accessibility-needs"
                       value={formData.accessibilityNeeds}
                       onChange={(e) => setFormData({ ...formData, accessibilityNeeds: e.target.value })}
                       placeholder="Tell us what you need and we'll make it work"
@@ -1129,6 +1189,12 @@ export function EventsContent({
                       <CheckCircle className="h-5 w-5 text-[var(--ff-secondary)] mr-2" />
                       <span className="font-semibold text-[var(--ff-secondary)]">Free event. No payment required.</span>
                     </div>
+                  )}
+
+                  {formError && (
+                    <p role="alert" className="rounded-lg border border-[#B42318]/30 bg-[#FEF3F2] ff-light px-4 py-3 text-sm font-medium text-[#B42318]">
+                      {formError}
+                    </p>
                   )}
 
                   {/* Submit */}

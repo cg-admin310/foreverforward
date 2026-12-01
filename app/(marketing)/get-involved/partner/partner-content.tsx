@@ -2,11 +2,11 @@
 
 /**
  * Partner — "Join forces with us."
- * Light-first community design: the free-courses offer, Tech for
- * Organizations (IT and AI help, Future Tech Sessions, cohort sponsorship,
- * hiring graduates, facility visits), partner lanes, the organizations we
- * actually work with, and the conversation-starter form (submission logic
- * unchanged). Only confirmed partners are named here.
+ * Light-first community design: three ways to work with us (free courses,
+ * a Future Tech session, tech help), each with what it takes and what it
+ * costs; the host checklist; more ways in for employers, sponsors and
+ * schools; the organizations we actually work with; and the form. Only
+ * confirmed partners are named here.
  */
 
 import { useState } from "react";
@@ -24,7 +24,6 @@ import {
   SecondaryButton,
   SectionHeading,
 } from "@/components/marketing/blocks";
-import { ORG_SERVICES } from "@/lib/constants";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 
 /* ----------------------------------------------------------------------------
@@ -38,12 +37,6 @@ const PARTNER_TYPES: {
   text: string;
 }[] = [
   {
-    icon: "crew",
-    title: "Community Organizations",
-    who: "Nonprofits, churches, community groups",
-    text: "Join forces with us. Get IT and AI help through Tech for Organizations, host Future Tech Sessions for your members, and build community tech projects together.",
-  },
-  {
     icon: "briefcase",
     title: "Employers & Trade Programs",
     who: "Companies, unions, trade schools",
@@ -53,7 +46,7 @@ const PARTNER_TYPES: {
     icon: "spark",
     title: "Sponsors",
     who: "Companies, foundations, individuals",
-    text: "Sponsor a training cohort, a run of Future Tech Sessions, a youth robotics build, or a community movie night. You see exactly where every dollar lands.",
+    text: "Sponsor a training cohort, a run of Future Tech Sessions, a youth robotics build, or a community movie night. Tell us what you want to fund and we'll show you what it covers.",
   },
   {
     icon: "book",
@@ -63,33 +56,49 @@ const PARTNER_TYPES: {
   },
 ];
 
-/** The concrete ways an organization can work with us. */
-const ORG_WAYS: { icon: FFIconName; title: string; text: string }[] = [
+/** The three ways an organization works with us, each with what it takes. */
+const OFFERS: {
+  icon: FFIconName;
+  title: string;
+  text: string;
+  takes: string;
+  cost: string;
+  cta: { label: string; href: string };
+}[] = [
   {
-    icon: "network",
-    title: "Get IT and AI help",
-    text: "Systems that work, AI that saves your team real hours, and custom tools built for your mission.",
+    icon: "book",
+    title: "Run our free courses with your members",
+    text: "Your members take the Learning Network's courses on your organization's own page, on their own or as a class you lead.",
+    takes: "One staff contact. Each course comes with a facilitator guide and printable worksheets, and you see your members' progress in your reports.",
+    cost: "Free",
+    cta: { label: "Bring the courses to your organization", href: "/network/join-the-network" },
   },
   {
     icon: "robot",
-    title: "Host Future Tech Sessions",
-    text: "We bring AI, robots, drones, and 3D printing to your hall, campus, or center for your people to try hands-on.",
+    title: "Book a Future Tech session",
+    text: "We bring AI, robots, drones and 3D printing to your hall, campus or center for your people to try with their own hands.",
+    takes: "A room and the basics in the host checklist below.",
+    cost: "We work it out with you on the first call",
+    cta: { label: "Ask about a session", href: "#partner-form" },
   },
   {
-    icon: "certificate",
-    title: "Sponsor a training cohort",
-    text: "Underwrite free Career Forward training in tech and the trades for adults in your community.",
+    icon: "network",
+    title: "Get tech help",
+    text: "Bring us the one task that eats your week. We build the fix with your team, often with AI, and stay with it until you can run it yourselves.",
+    takes: "A first conversation about the task, and the person on your team who will use the fix.",
+    cost: "Scoped with you before any work starts",
+    cta: { label: "See Tech for Organizations", href: "/programs/tech-for-organizations" },
   },
-  {
-    icon: "briefcase",
-    title: "Meet our learners",
-    text: "Talk with people in our IT training about entry-level and apprenticeship roles.",
-  },
-  {
-    icon: "compass",
-    title: "Host a facility visit",
-    text: "Open your doors so learners of all ages can see real tech and trades work happening.",
-  },
+];
+
+/** What a host organization provides for a Future Tech session. */
+const HOST_CHECKLIST = [
+  "A room that fits your group, with tables and chairs",
+  "Power outlets near the tables (extension cords are fine)",
+  "Wi-Fi we can connect to, or a heads-up if there isn't any",
+  "A screen, a TV or a blank wall for a projector",
+  "Someone from your team who knows the space and can open up",
+  "For groups under 18: one of your staff in the room the whole time",
 ];
 
 /**
@@ -183,95 +192,74 @@ function PartnerHero() {
 }
 
 /* ----------------------------------------------------------------------------
- * 1b. The free-courses offer
+ * 2. Three ways to work with us, and the host checklist
  * ------------------------------------------------------------------------- */
 
-function CoursesOffer() {
+function ThreeOffers() {
   return (
-    <section className="relative bg-white ff-light pt-16 sm:pt-20">
+    <section aria-labelledby="offers" className="relative bg-white ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col gap-6 rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ff-accent)]">
-                Free for your members
-              </p>
-              <h2 className="mt-3 text-2xl sm:text-3xl font-semibold text-[#0F1E45] tracking-tight">
-                Run our free courses with your members.
-              </h2>
-              <p className="mt-2 text-[var(--ff-muted)] leading-relaxed">
-                Facilitator guide, class tools and outcome reports included.
-              </p>
-            </div>
-            <div className="shrink-0">
-              <PrimaryButton href="/network/join-the-network">
-                Bring the courses to your organization
-              </PrimaryButton>
-            </div>
-          </div>
+          <h2 id="offers" className="max-w-3xl text-3xl font-bold tracking-tight text-[#0F1E45] sm:text-5xl">
+            Three ways to work with us.
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--ff-muted)]">
+            Each one says what it takes from your side, so you know before we talk.
+          </p>
         </Reveal>
+        <ol className="mt-12 grid gap-5 lg:grid-cols-3">
+          {OFFERS.map((o, i) => (
+            <Reveal key={o.title} delay={i * 0.06}>
+              <li className="flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-7">
+                <IconChip icon={o.icon} />
+                <h3 className="mt-5 text-xl font-semibold leading-snug text-[#0F1E45]">{o.title}</h3>
+                <p className="mt-2 leading-relaxed text-[var(--ff-muted)]">{o.text}</p>
+                <dl className="mt-6 space-y-4 border-t border-[#D5DBEA] pt-5 text-sm">
+                  <div>
+                    <dt className="font-semibold text-[#0F1E45]">What it takes</dt>
+                    <dd className="mt-1 leading-relaxed text-[var(--ff-muted)]">{o.takes}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#0F1E45]">Cost</dt>
+                    <dd className="mt-1 leading-relaxed text-[var(--ff-muted)]">{o.cost}</dd>
+                  </div>
+                </dl>
+                <div className="mt-auto pt-7">
+                  <PrimaryButton href={o.cta.href}>{o.cta.label}</PrimaryButton>
+                </div>
+              </li>
+            </Reveal>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
 
-/* ----------------------------------------------------------------------------
- * 2. Tech for Organizations — what organizations get, and how to work with us
- * ------------------------------------------------------------------------- */
-
-function OrgPartnership() {
+function HostChecklist() {
   return (
-    <section className="relative bg-white ff-light py-24 sm:py-28 overflow-hidden">
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Tech for Organizations"
-              title="We help organizations"
-              highlight="power up."
-              intro="So many organizations do heroic work with tools that hold them back. We roll up our sleeves: IT that works, AI put to work on real tasks, modern systems, and custom tools built for your mission."
-            />
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-              {ORG_SERVICES.map((svc) => (
-                <li key={svc.id} className="flex items-start gap-2.5 text-sm text-[#333333]">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ff-accent)]" strokeWidth={3} />
-                  <span>
-                    <span className="font-semibold text-[#0F1E45]">{svc.name}.</span>{" "}
-                    {svc.description}
-                  </span>
+    <section aria-labelledby="host" className="relative bg-white ff-light pb-20 sm:pb-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="grid gap-8 rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-10 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 id="host" className="text-2xl font-bold tracking-tight text-[#0F1E45] sm:text-3xl">
+                Hosting a session? Here&apos;s what you provide.
+              </h2>
+              <p className="mt-3 leading-relaxed text-[var(--ff-muted)]">
+                We bring the tech and run the session. We&apos;ll confirm what your space needs on the first call.
+              </p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {HOST_CHECKLIST.map((item) => (
+                <li key={item} className="flex gap-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-[#8A5300]" strokeWidth={3} aria-hidden />
+                  {item}
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <PrimaryButton href="/programs/tech-for-organizations">
-                See Tech for Organizations
-              </PrimaryButton>
-            </div>
-          </Reveal>
-
-          <div>
-            <Reveal>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ff-accent)]">
-                Five ways your organization can work with us
-              </p>
-            </Reveal>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {ORG_WAYS.map((way, i) => (
-                <Reveal
-                  key={way.title}
-                  delay={(i % 2) * 0.06}
-                  className={i === ORG_WAYS.length - 1 ? "sm:col-span-2" : undefined}
-                >
-                  <div className="h-full rounded-3xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-6 transition-all hover:border-[#F2A93B]/60 hover:bg-white hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)]">
-                    <IconChip icon={way.icon} />
-                    <h3 className="mt-4 text-lg font-semibold text-[#0F1E45]">{way.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ff-muted)]">{way.text}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -288,14 +276,14 @@ function PartnerLanes() {
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="Four Ways In"
-            title="Pick your lane, or"
-            highlight="invent a fifth."
+            eyebrow="More ways in"
+            title="Employers, sponsors"
+            highlight="and schools."
             intro="Every partnership starts the same way: what are you great at, and what could we build together for the community?"
           />
         </Reveal>
 
-        <div className="mt-12 grid sm:grid-cols-2 gap-5">
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
           {PARTNER_TYPES.map((type, i) => (
             <Reveal key={type.title} delay={(i % 2) * 0.08}>
               <div className="group relative h-full bg-white ff-light rounded-3xl p-7 sm:p-9 border border-[#D5DBEA] hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] hover:border-[#F2A93B]/60 transition-all duration-300 overflow-hidden">
@@ -409,6 +397,9 @@ const fieldClass =
 const labelClass =
   "block text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--ff-muted)] mb-2";
 
+const SEND_FAILED =
+  "That didn't go through, and nothing was sent. Please try again, or email us using the contact page.";
+
 function PartnerForm() {
   const [formData, setFormData] = useState({
     name: "",
@@ -420,10 +411,12 @@ function PartnerForm() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
 
     try {
       // Split name into first and last
@@ -449,11 +442,11 @@ function PartnerForm() {
         setIsSubmitted(true);
       } else {
         console.error("Failed to create lead:", result.error);
-        setIsSubmitted(true);
+        setError(SEND_FAILED);
       }
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      setIsSubmitted(true);
+    } catch (err) {
+      console.error("Error submitting form:", err);
+      setError(SEND_FAILED);
     } finally {
       setIsSubmitting(false);
     }
@@ -510,8 +503,10 @@ function PartnerForm() {
             <div className="space-y-6">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <label className={labelClass}>Your Name</label>
+                  <label htmlFor="pf-name" className={labelClass}>Your Name</label>
                   <input
+                    id="pf-name"
+                    autoComplete="name"
                     className={fieldClass}
                     value={formData.name}
                     onChange={(e) =>
@@ -522,8 +517,10 @@ function PartnerForm() {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Email</label>
+                  <label htmlFor="pf-email" className={labelClass}>Email</label>
                   <input
+                    id="pf-email"
+                    autoComplete="email"
                     className={fieldClass}
                     type="email"
                     value={formData.email}
@@ -538,8 +535,10 @@ function PartnerForm() {
 
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <label className={labelClass}>Organization</label>
+                  <label htmlFor="pf-org" className={labelClass}>Organization</label>
                   <input
+                    id="pf-org"
+                    autoComplete="organization"
                     className={fieldClass}
                     value={formData.organization}
                     onChange={(e) =>
@@ -553,8 +552,10 @@ function PartnerForm() {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Your Title</label>
+                  <label htmlFor="pf-title" className={labelClass}>Your Title</label>
                   <input
+                    id="pf-title"
+                    autoComplete="organization-title"
                     className={fieldClass}
                     value={formData.title}
                     onChange={(e) =>
@@ -566,8 +567,9 @@ function PartnerForm() {
               </div>
 
               <div>
-                <label className={labelClass}>Partnership Interest</label>
+                <label htmlFor="pf-type" className={labelClass}>Partnership Interest</label>
                 <select
+                  id="pf-type"
                   value={formData.partnershipType}
                   onChange={(e) =>
                     setFormData({
@@ -589,8 +591,9 @@ function PartnerForm() {
               </div>
 
               <div>
-                <label className={labelClass}>Your Partnership Ideas</label>
+                <label htmlFor="pf-ideas" className={labelClass}>Your Partnership Ideas</label>
                 <textarea
+                  id="pf-ideas"
                   value={formData.message}
                   onChange={(e) =>
                     setFormData({ ...formData, message: e.target.value })
@@ -602,6 +605,11 @@ function PartnerForm() {
                 />
               </div>
 
+              {error && (
+                <p role="alert" className="rounded-xl border border-[#B42318]/30 bg-[#FEF3F2] ff-light px-4 py-3 text-sm font-medium text-[#B42318]">
+                  {error}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -620,8 +628,7 @@ function PartnerForm() {
                 )}
               </button>
               <p className="text-center text-xs text-[var(--ff-subtle)]">
-                501(c)(3) nonprofit. We reply to every inquiry, usually within a
-                few business days.
+                501(c)(3) nonprofit. We usually reply within a few business days.
               </p>
             </div>
           </motion.form>
@@ -712,8 +719,8 @@ export function PartnerContent() {
   return (
     <>
       <PartnerHero />
-      <CoursesOffer />
-      <OrgPartnership />
+      <ThreeOffers />
+      <HostChecklist />
       <PartnerLanes />
       <OrganizationsWeWorkWith />
       <PartnerForm />

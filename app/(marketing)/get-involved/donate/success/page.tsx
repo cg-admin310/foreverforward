@@ -39,8 +39,9 @@ export default function DonationSuccessPage() {
                 opacity: 0,
               }}
               animate={{
-                x: `${Math.random() * 100}vw`,
-                y: `${Math.random() * 100}vh`,
+                // Spread evenly without randomness, so every render draws the same burst.
+                x: `${(i * 37 + 11) % 100}vw`,
+                y: `${(i * 61 + 17) % 100}vh`,
                 scale: [0, 1, 0.5],
                 opacity: [0, 1, 0],
               }}

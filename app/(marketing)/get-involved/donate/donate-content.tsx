@@ -79,7 +79,6 @@ const AMOUNT_TIERS: {
     icon: "certificate",
     title: "The Builder",
     impact: "Helps cover an adult learner's certification exam fee.",
-    popular: true,
   },
   {
     amount: 500,
@@ -141,7 +140,7 @@ const GIVING_AREAS: {
     icon: "crew",
     label: "Families & Community",
     who: "Everybody, all ages",
-    blurb: "Making Moments events, Future Tech Sessions for the neighborhood, and our CommonGround co-parenting app.",
+    blurb: "Making Moments events, Future Tech Sessions for the neighborhood, and CommonGround, a co-parenting app we partner with.",
     includes: "Making Moments · Future Tech Sessions · CommonGround",
   },
 ];
@@ -162,7 +161,7 @@ const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "spark",
     title: "Free tech tools",
-    text: "Marigold decodes a child's IEP. CommonGround calms co-parenting. Both free for the families who use them.",
+    text: "Marigold explains a child's IEP in plain language, free for families. We also partner with CommonGround, a co-parenting app.",
   },
   {
     icon: "crew",
@@ -327,7 +326,7 @@ export function DonateContent() {
               Help an adult train for a new career. Put robotics in a kid&apos;s hands.
               Bring the whole neighborhood together around the tech shaping
               tomorrow. Pick the area, or let us put it where the community needs
-              it most. Every dollar is tracked, and every gift is tax-deductible.
+              it most. Every gift is tax-deductible.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row gap-4">
@@ -408,6 +407,7 @@ export function DonateContent() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
+                role="alert"
                 className="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 flex items-start gap-3"
               >
                 <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
@@ -421,7 +421,7 @@ export function DonateContent() {
                 1. Choose where your gift goes
               </p>
               <p className="text-xs text-[var(--ff-subtle)] mb-4">
-                Adults, youth, or the whole community. Every dollar is tracked to the area you pick.
+                Adults, youth, or the whole community. Your gift goes to the area you pick.
               </p>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {GIVING_AREAS.map((area) => {
@@ -468,6 +468,8 @@ export function DonateContent() {
             <div className="flex justify-center mb-8">
               <div className="inline-flex rounded-xl bg-[#ECEFF7] ff-light p-1.5 border border-[#CBD2E3]">
                 <button
+                  type="button"
+                  aria-pressed={donationType === "one_time"}
                   onClick={() => setDonationType("one_time")}
                   className={cn(
                     "px-6 sm:px-8 py-3 rounded-lg text-sm font-semibold transition-all",
@@ -479,6 +481,8 @@ export function DonateContent() {
                   One-Time Gift
                 </button>
                 <button
+                  type="button"
+                  aria-pressed={donationType === "monthly"}
                   onClick={() => setDonationType("monthly")}
                   className={cn(
                     "px-6 sm:px-8 py-3 rounded-lg text-sm font-semibold transition-all",
@@ -507,6 +511,7 @@ export function DonateContent() {
                     <button
                       key={tier.amount}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => {
                         setSelectedAmount(tier.amount);
                         setCustomAmount("");
@@ -555,6 +560,7 @@ export function DonateContent() {
                   </span>
                   <Input
                     type="number"
+                    aria-label="Your own amount, in dollars"
                     placeholder="Or name your own amount"
                     value={customAmount}
                     onChange={(e) => {
@@ -599,12 +605,16 @@ export function DonateContent() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <Input
                   type="text"
+                  aria-label="First name"
+                  autoComplete="given-name"
                   placeholder="First Name"
                   value={donorFirstName}
                   onChange={(e) => setDonorFirstName(e.target.value)}
                 />
                 <Input
                   type="text"
+                  aria-label="Last name"
+                  autoComplete="family-name"
                   placeholder="Last Name"
                   value={donorLastName}
                   onChange={(e) => setDonorLastName(e.target.value)}
@@ -612,6 +622,8 @@ export function DonateContent() {
               </div>
               <Input
                 type="email"
+                aria-label="Email address"
+                autoComplete="email"
                 placeholder="Email Address"
                 value={donorEmail}
                 onChange={(e) => setDonorEmail(e.target.value)}
@@ -642,8 +654,7 @@ export function DonateContent() {
 
             {/* Security Note */}
             <p className="text-center text-sm text-[var(--ff-subtle)] mt-4">
-              Secure checkout via Stripe. Tax-deductible, and the receipt hits
-              your inbox before you can ask for it.
+              Secure checkout through Stripe. Every gift is tax-deductible.
             </p>
           </motion.div>
         </div>

@@ -448,8 +448,8 @@ function MotmCTA() {
                 Put a family in the front row.
               </h2>
               <p className="mt-2 text-[var(--ff-muted)] max-w-md">
-                $500 covers a family movie night: dinner, seats, and the moment. You
-                can be the reason it happens.
+                A $500 gift helps fund a family movie night: dinner, seats, and the
+                moment. You can be the reason it happens.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 Sponsor a night

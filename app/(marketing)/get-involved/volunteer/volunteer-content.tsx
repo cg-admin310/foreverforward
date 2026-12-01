@@ -226,10 +226,12 @@ function VolunteerForm() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
 
     try {
       // Split name into first and last
@@ -255,13 +257,11 @@ function VolunteerForm() {
         setIsSubmitted(true);
       } else {
         console.error("Failed to create lead:", result.error);
-        // Still show success to user, but log error
-        setIsSubmitted(true);
+        setError("That didn't go through, and nothing was sent. Please try again, or reach us through the contact page.");
       }
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      // Still show success to avoid blocking user
-      setIsSubmitted(true);
+    } catch (err) {
+      console.error("Error submitting form:", err);
+      setError("That didn't go through, and nothing was sent. Please try again, or reach us through the contact page.");
     } finally {
       setIsSubmitting(false);
     }
@@ -325,8 +325,9 @@ function VolunteerForm() {
             <div className="space-y-6">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <label className={labelClass}>Full Name</label>
+                  <label htmlFor="vf-name" className={labelClass}>Full Name</label>
                   <input
+ id="vf-name"
                     className={fieldClass}
                     value={formData.name}
                     onChange={(e) =>
@@ -337,8 +338,9 @@ function VolunteerForm() {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Email</label>
+                  <label htmlFor="vf-email" className={labelClass}>Email</label>
                   <input
+ id="vf-email"
                     className={fieldClass}
                     type="email"
                     value={formData.email}
@@ -352,8 +354,9 @@ function VolunteerForm() {
               </div>
 
               <div>
-                <label className={labelClass}>Phone Number</label>
+                <label htmlFor="vf-phone" className={labelClass}>Phone Number</label>
                 <input
+ id="vf-phone"
                   className={fieldClass}
                   type="tel"
                   value={formData.phone}
@@ -364,10 +367,10 @@ function VolunteerForm() {
                 />
               </div>
 
-              <div>
-                <label className={labelClass}>
+              <fieldset>
+                <legend className={labelClass}>
                   Areas of Interest (select all that apply)
-                </label>
+                </legend>
                 <div className="grid sm:grid-cols-2 gap-2.5">
                   {VOLUNTEER_ROLES.map((role) => {
                     const selected = formData.interests.includes(role.title);
@@ -399,11 +402,12 @@ function VolunteerForm() {
                     );
                   })}
                 </div>
-              </div>
+              </fieldset>
 
               <div>
-                <label className={labelClass}>Availability</label>
+                <label htmlFor="vf-availability" className={labelClass}>Availability</label>
                 <select
+ id="vf-availability"
                   value={formData.availability}
                   onChange={(e) =>
                     setFormData({ ...formData, availability: e.target.value })
@@ -420,8 +424,9 @@ function VolunteerForm() {
               </div>
 
               <div>
-                <label className={labelClass}>Relevant Experience</label>
+                <label htmlFor="vf-experience" className={labelClass}>Relevant Experience</label>
                 <textarea
+ id="vf-experience"
                   value={formData.experience}
                   onChange={(e) =>
                     setFormData({ ...formData, experience: e.target.value })
@@ -433,6 +438,11 @@ function VolunteerForm() {
                 />
               </div>
 
+              {error && (
+                <p role="alert" className="rounded-xl border border-[#B42318]/30 bg-[#FEF3F2] ff-light px-4 py-3 text-sm font-medium text-[#B42318]">
+                  {error}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={isSubmitting}
