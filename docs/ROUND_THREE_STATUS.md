@@ -93,7 +93,8 @@ machine): migrations 019–022 are pasted into its SQL editor by hand.
   after a `--sync`, because the live service-role key isn't on this machine.
   After any content change, run the seed with `--sync` against live (it
   needs the live URL and service-role key) before any funded class starts.
-  No one is an admin of the live host org yet.
+  TJ's staff account has a member record and is
+  an admin of the live host org; staff are treated as admin everywhere anyway.
 - STORY spots in both courses, and who "qualifies" for the free IT program.
 - A credentialed reviewer (CTE teacher or CompTIA instructor) for the
   standards table, before a grant goes out.
