@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hair day with Dad: flyer B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Public+Sans:wght@400..800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="flyer.css">
+<style>
+  body { background: var(--paper); color: var(--midnight); display: flex; flex-direction: column; }
+  .photo { position: relative; height: 690px; overflow: hidden; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 34%; }
+  .photo::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 160px;
+    background: linear-gradient(to bottom, rgba(245, 247, 252, 0), var(--paper));
+  }
+  .tag {
+    position: absolute; top: 44px; left: 56px; z-index: 1;
+    font-weight: 700; font-size: 22px; color: var(--midnight);
+    background: var(--lamp); padding: 10px 20px; border-radius: 999px;
+  }
+  .content { padding: 0 64px 56px; margin-top: -70px; position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; }
+  h1 { font-size: 150px; line-height: 0.95; color: var(--midnight); }
+  h1 span { color: #c27a12; }
+  .sub { font-size: 32px; font-weight: 600; margin-top: 18px; }
+  .who { font-size: 23px; color: var(--muted); margin-top: 8px; }
+  .row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; margin-top: 30px; }
+  .learn p { font-size: 21px; color: var(--muted); }
+  .learn ul { list-style: none; margin-top: 10px; }
+  .learn li { font-size: 25px; font-weight: 650; padding: 9px 0 9px 34px; position: relative; border-top: 1.5px solid #d5dbea; }
+  .learn li::before {
+    content: ""; position: absolute; left: 0; top: 17px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--marigold);
+  }
+  .perks { display: flex; flex-direction: column; gap: 12px; }
+  .perk { background: var(--midnight); color: var(--paper); border-radius: 18px; padding: 16px 20px; font-size: 23px; font-weight: 650; line-height: 1.25; }
+  .perk b { color: var(--lamp); }
+  .bottom { margin-top: auto; display: flex; align-items: center; gap: 26px; padding-top: 26px; border-top: 2px solid #d5dbea; }
+  .bottom img.qr { width: 118px; height: 118px; }
+  .when { font-size: 50px; color: var(--midnight); }
+  .when-sub { font-size: 21px; color: var(--muted); margin-top: 6px; }
+  .when-sub b { color: var(--midnight); }
+  .logo { margin-left: auto; height: 46px; }
+</style>
+</head>
+<body>
+  <div class="photo">
+    <span class="tag">Making Moments · Free</span>
+    <img src="photo-dad-ponytails.jpg" alt="">
+  </div>
+  <div class="content">
+    <h1 class="display">Hair day<br>with <span>Dad.</span></h1>
+    <p class="sub">Learn their hair from the pros. Then stay and play.</p>
+    <p class="who">For dads, granddads, uncles and the kids they're raising.</p>
+
+    <div class="row">
+      <div class="learn">
+        <p>A barber and a stylist show you how to:</p>
+        <ul>
+          <li>Wash and care for their hair</li>
+          <li>Keep his cut fresh between visits</li>
+          <li>Do simple styles for her</li>
+        </ul>
+      </div>
+      <div class="perks">
+        <div class="perk"><b>Free</b> line-ups and ponytails for the kids</div>
+        <div class="perk">Games and fun for the whole family</div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <img class="qr" src="qr-midnight.svg" alt="QR code to 4everforward.net/events">
+      <div>
+        <p class="display when">Date coming soon</p>
+        <p class="when-sub">Scan to get the date first · <b>4everforward.net/events</b></p>
+      </div>
+      <img class="logo" src="../../../public/images/brand/ff-logo-horizontal-light-bg.svg" alt="Forever Forward">
+    </div>
+  </div>
+</body>
+</html>

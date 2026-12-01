@@ -47,3 +47,4 @@ art/block/candidates/
 art/photos/candidates/
 art/block/masters/*.png
 supabase/.temp/
+art/flyers/*/candidates/

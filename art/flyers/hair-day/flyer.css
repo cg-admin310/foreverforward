@@ -1,0 +1,26 @@
+/* Shared base for the hair day flyers: Lamplight colors, the site's fonts. 1080 x 1350. */
+:root {
+  --midnight: #0f1e45;
+  --deep: #0a1533;
+  --navy: #1b2d5c;
+  --marigold: #f2a93b;
+  --lamp: #ffc85c;
+  --paper: #f5f7fc;
+  --steel: #b8c2dc;
+  --muted: #4a5677;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; }
+body {
+  font-family: "Public Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.display {
+  font-family: "Archivo", sans-serif;
+  font-variation-settings: "wdth" 72;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+}
+.qr { display: block; }

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wash. Line up. Ponytail.: flyer C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Public+Sans:wght@400..800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="flyer.css">
+<style>
+  body { background: var(--marigold); color: var(--midnight); display: flex; flex-direction: column; position: relative; }
+  /* A barber-pole band down the left edge, in brand colors */
+  .pole {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 64px;
+    background: repeating-linear-gradient(-45deg, var(--midnight) 0 26px, var(--paper) 26px 52px, var(--lamp) 52px 78px);
+  }
+  .wrap { margin-left: 64px; padding: 60px 64px 0 72px; display: flex; flex-direction: column; flex: 1; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .tag { font-weight: 800; font-size: 22px; color: var(--paper); background: var(--midnight); padding: 10px 20px; border-radius: 999px; }
+  .kicker { font-size: 26px; font-weight: 700; }
+  h1 { font-size: 200px; line-height: 0.9; margin-top: 52px; }
+  h1 .n { display: block; }
+  h1 .n:nth-child(2) { color: var(--paper); -webkit-text-stroke: 0; text-shadow: none; }
+  .sub { font-size: 34px; font-weight: 650; line-height: 1.25; margin-top: 30px; max-width: 820px; }
+  .who { font-size: 23px; margin-top: 12px; color: #3d2a06; }
+  .perks { display: flex; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+  .perk { background: var(--paper); border-radius: 16px; padding: 14px 20px; font-size: 24px; font-weight: 700; }
+  .perk b { color: #8a5300; }
+  .bottom {
+    margin: auto -64px 0 -72px; background: var(--midnight); color: var(--paper);
+    padding: 30px 64px 40px 72px; display: flex; align-items: center; gap: 30px;
+  }
+  .qrbox { background: var(--paper); padding: 12px; border-radius: 16px; }
+  .qrbox img { width: 132px; height: 132px; }
+  .when { font-size: 56px; }
+  .when-sub { font-size: 22px; color: var(--steel); margin-top: 8px; }
+  .when-sub b { color: var(--lamp); }
+  .logo { margin-left: auto; height: 44px; }
+</style>
+</head>
+<body>
+  <div class="pole" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="top">
+      <span class="kicker">A hair day for dads and their kids</span>
+      <span class="tag">Making Moments · Free</span>
+    </div>
+
+    <h1 class="display"><span class="n">Wash.</span><span class="n">Line up.</span><span class="n">Ponytail.</span></h1>
+
+    <p class="sub">A barber and a stylist show you the basics of your kids' hair: wash day, keeping his cut fresh between visits, and simple styles for her.</p>
+    <p class="who">For dads, granddads, uncles and the kids they're raising.</p>
+
+    <div class="perks">
+      <span class="perk"><b>Free</b> line-ups and ponytails for the kids</span>
+      <span class="perk">Games and fun for the whole family</span>
+    </div>
+
+    <div class="bottom">
+      <div class="qrbox"><img src="qr-midnight.svg" alt="QR code to 4everforward.net/events"></div>
+      <div>
+        <p class="display when">Date coming soon</p>
+        <p class="when-sub">Scan to get the date first · <b>4everforward.net/events</b></p>
+      </div>
+      <img class="logo" src="../../../public/images/brand/ff-logo-horizontal-dark-bg.svg" alt="Forever Forward">
+    </div>
+  </div>
+</body>
+</html>
