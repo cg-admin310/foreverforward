@@ -8,14 +8,6 @@
 export type Phase = "night" | "dawn" | "day" | "golden" | "dusk";
 export const PHASES: Phase[] = ["dawn", "day", "golden", "dusk", "night"];
 
-export const PHASE_LABEL: Record<Phase, string> = {
-  dawn: "Sunrise",
-  day: "Day",
-  golden: "Golden hour",
-  dusk: "Dusk",
-  night: "Night",
-};
-
 // South Los Angeles.
 const LAT = 33.99;
 const LON = -118.3;
@@ -61,9 +53,4 @@ export function phaseAt(date: Date): Phase {
   if (elevation > 12) return "day";
   if (elevation > 1) return "golden";
   return "dusk";
-}
-
-/** "7:42 PM", in Los Angeles. */
-export function laTime(date: Date): string {
-  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }).format(date);
 }

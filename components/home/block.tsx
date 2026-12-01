@@ -9,7 +9,8 @@
  *
  * - The painting is one image per time of day (public/images/block/v1). The
  *   server picks a first guess; the browser corrects it to the real LA time
- *   and fades between looks.
+ *   and fades between looks. It happens in the background: no clock, no
+ *   controls (`?block=night` or `?block=19:30` forces a look, for testing).
  * - Places are real buttons (keyboard and screen reader), plus a row of the
  *   same buttons under the picture.
  * - Phones see a 4:5 window onto the wide painting and swipe sideways;
@@ -21,7 +22,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSPrope
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BLOCK, type BlockPlace } from "@/lib/data/block";
-import { PHASES, PHASE_LABEL, laTime, phaseAt, type Phase } from "@/lib/block/sun";
+import { PHASES, phaseAt, type Phase } from "@/lib/block/sun";
 import plates from "@/lib/data/block-plates.json";
 import { cn } from "@/lib/utils";
 
@@ -67,14 +68,6 @@ function useLivePhase(serverPhase: Phase): Phase {
     subscribeMinute,
     () => overridePhase() ?? phaseAt(new Date()),
     () => serverPhase,
-  );
-}
-
-function useClock(): string {
-  return useSyncExternalStore(
-    subscribeMinute,
-    () => laTime(new Date()),
-    () => "",
   );
 }
 
@@ -131,11 +124,9 @@ function Plate({ phase, visible, onLoad }: { phase: Phase; visible: boolean; onL
 /* ------------------------------------------------------------------------ */
 
 export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
-  const live = useLivePhase(serverPhase);
-  const clock = useClock();
+  // The look follows the time in LA on its own; nothing to click.
+  const phase = useLivePhase(serverPhase);
   const reduced = useReducedMotion();
-  const [preview, setPreview] = useState<Phase | null>(null);
-  const phase = preview ?? live;
 
   // Two layers: the look on screen, and the next one fading in over it once loaded.
   const [shown, setShown] = useState<Phase>(serverPhase);
@@ -289,49 +280,8 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
         </div>
       </div>
 
-      {/* Time in LA, and a way to see the other times of day */}
-      <div className="mt-3 flex flex-col gap-2 text-sm text-[#B8C2DC] lg:flex-row lg:items-center lg:justify-between">
-        <p className="min-h-5">
-          {clock ? (
-            <>
-              It&apos;s {clock} in Los Angeles.{" "}
-              <span className="text-[#F5F7FC]">
-                {preview ? `Showing ${PHASE_LABEL[preview].toLowerCase()}.` : `${PHASE_LABEL[live]} on the block.`}
-              </span>
-            </>
-          ) : null}
-        </p>
-        <div role="group" aria-label="See the block at another time of day" className="flex flex-wrap gap-1.5">
-          {PHASES.map((ph) => (
-            <button
-              key={ph}
-              type="button"
-              aria-pressed={phase === ph}
-              onClick={() => setPreview(ph === live ? null : ph)}
-              className={cn(
-                "min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors",
-                phase === ph
-                  ? "border-[#FFC85C] bg-[#FFC85C]/15 text-[#F5F7FC]"
-                  : "border-[#33447A] text-[#B8C2DC] hover:border-[#B8C2DC] hover:text-[#F5F7FC]",
-              )}
-            >
-              {PHASE_LABEL[ph]}
-            </button>
-          ))}
-          {preview && (
-            <button
-              type="button"
-              onClick={() => setPreview(null)}
-              className="min-h-9 rounded-full px-3 text-xs font-semibold text-[#F5F7FC] underline decoration-[#F2A93B] underline-offset-4"
-            >
-              Back to now
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* The same places as a row, always visible */}
-      <nav aria-label="The five places" className="mt-4">
+      <nav aria-label="The five places" className="mt-5">
         <ul className="flex flex-wrap gap-2">
           {BLOCK.map((p) => (
             <li key={p.id}>
