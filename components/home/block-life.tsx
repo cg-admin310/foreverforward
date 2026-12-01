@@ -28,7 +28,7 @@ import type { Phase } from "@/lib/block/sun";
 const W = 2688;
 const H = 1152;
 const pct = (n: number) => `${n * 100}%`;
-const LIGHTS = "/images/block/v1/lights-2688.webp";
+const LIGHTS = "/images/block/v1/lights-alpha-1600.webp";
 const sprite = (id: string) => `/images/block/v1/sprite-${id}.webp`;
 
 type Lane = {
@@ -160,7 +160,7 @@ function Lights({ place }: { place: BlockPlace }) {
         : "bl-fade-in 1s ease-out 0.2s both";
   return (
     <div
-      className="bl-anim bl-story absolute overflow-hidden mix-blend-screen"
+      className="bl-anim bl-story absolute overflow-hidden"
       style={{ left: pct(b.x), top: pct(b.y), width: pct(b.w), height: pct(b.h), animation: anim }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- the shared lights layer, positioned to this building */}

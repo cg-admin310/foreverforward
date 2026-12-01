@@ -87,7 +87,7 @@ console.log("Files");
 const pub = (p: string) => `public${p}`;
 const need: string[] = [];
 for (const ph of PHASES) for (const w of plates.widths) for (const ext of ["avif", "webp"]) need.push(`/images/block/v1/plate-${ph}-${w}.${ext}`);
-for (const w of [1600, 2688]) need.push(`/images/block/v1/lights-${w}.webp`);
+need.push("/images/block/v1/lights-alpha-1600.webp");
 for (const id of ["bus", "car", "lowrider", "cargo-bike", "robot", "drone"]) need.push(`/images/block/v1/sprite-${id}.webp`);
 for (const n of [1, 2, 3, 4, 5]) need.push(`/images/block/v1/screen-${n}.webp`);
 for (const p of BLOCK) for (const w of [800, 1200]) for (const ext of ["avif", "webp"]) need.push(`/images/block/v1/${PLACE_CROP[p.id]}-${w}.${ext}`);

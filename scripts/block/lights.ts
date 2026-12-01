@@ -1,7 +1,7 @@
 // The neighborhood's "lights" layer: only the warm, bright light from the night
-// painting (windows, street lamps, string lights) on black. The page lays it
-// over any time of day with `mix-blend-mode: screen` (black adds nothing) and
-// reveals one building at a time when its place is picked.
+// painting (windows, street lamps, string lights), with everything else
+// transparent. The page lays it over any time of day and reveals one building
+// at a time when its place is picked.
 //
 // Also measures the movie screen in the day painting and prints its box, for
 // lib/data/block.ts.
@@ -48,7 +48,9 @@ async function main() {
   const screen = { x: +(x0 / W).toFixed(4), y: +(y0 / H).toFixed(4), w: +((x1 - x0) / W).toFixed(4), h: +((y1 - y0) / H).toFixed(4) };
   console.log("screen", JSON.stringify(screen));
 
-  const out = Buffer.alloc(W * H * 3);
+  // Light as color plus transparency: no blend mode needed on the page
+  // (iPhone Safari drops "screen" blending inside zoomed, animated layers).
+  const out = Buffer.alloc(W * H * 4);
   for (let p = 0; p < W * H; p++) {
     const x = p % W;
     const y = Math.floor(p / W);
@@ -57,14 +59,19 @@ async function main() {
     const r = night[p * 3], g = night[p * 3 + 1], b = night[p * 3 + 2];
     const lum = 0.299 * r + 0.587 * g + 0.114 * b;
     const k = Math.max(0, Math.min(1, (lum - 120) / 90)) * Math.max(0, Math.min(1, (r - b + 10) / 60));
-    out[p * 3] = r * k;
-    out[p * 3 + 1] = g * k;
-    out[p * 3 + 2] = b * k;
+    if (k < 0.02) continue; // fully clear (and black, which compresses far better)
+    out[p * 4] = r;
+    out[p * 4 + 1] = g;
+    out[p * 4 + 2] = b;
+    out[p * 4 + 3] = Math.round(k * 255);
   }
-  const full = await sharp(out, { raw: { width: W, height: H, channels: 3 } }).blur(0.6).png().toBuffer();
-  for (const w of [1600, 2688]) {
-    const buf = await sharp(full).resize(w).webp({ quality: 72 }).withXmp(aiXmp("composite")).toBuffer();
-    writeFileSync(`${OUT}/lights-${w}.webp`, buf); // not re-encoded, so the AI tag stays
+  const full = await sharp(out, { raw: { width: W, height: H, channels: 4 } }).blur(0.6).png().toBuffer();
+  // One size: it only loads when a place is picked, and even pushed in on a
+  // desktop the painting is shown about 1,600 pixels wide.
+  for (const w of [1600]) {
+    const buf = await sharp(full).resize(w).webp({ quality: 70, alphaQuality: 60, smartSubsample: true, effort: 6 }).withXmp(aiXmp("composite")).toBuffer();
+    // A new name: the old black-backed file is cached in browsers for a year.
+    writeFileSync(`${OUT}/lights-alpha-${w}.webp`, buf); // not re-encoded, so the AI tag stays
     console.log(`lights ${w}: ${(buf.length / 1024).toFixed(0)} KB`);
   }
 }
