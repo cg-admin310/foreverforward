@@ -21,7 +21,7 @@ const H = 128;
 const PAD = 18;
 
 function fontFamily(): string {
-  // The page's body face (Poppins, loaded by the app under its own family name).
+  // The page's body face (Public Sans, loaded by the app under its own family name).
   const family = typeof document !== "undefined" ? getComputedStyle(document.body).fontFamily : "";
   return family || "system-ui, sans-serif";
 }

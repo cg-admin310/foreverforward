@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = {
-  title: "Tickets Confirmed | Forever Forward",
+  title: "Tickets confirmed",
   description: "Your event tickets have been confirmed. See you there!",
 };
 

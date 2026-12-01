@@ -1,5 +1,11 @@
 // Detailed program data for individual program pages
 
+import {
+  FATHER_FORWARD_PROJECT,
+  TECH_READY_YOUTH_ONLINE,
+  type OnlineCourseLink,
+} from "./umbrellas";
+
 export type ProgramAudience = "adults" | "everyone" | "fathers" | "youth" | "families" | "kids" | "students";
 
 /**
@@ -36,7 +42,8 @@ export interface ProgramDetail {
     duration: string;
     format: string;
     schedule: string;
-    certification?: string;
+    /** The exam a program prepares you to sit for. Never a promise you'll pass it. */
+    examPrep?: string;
     ageRange?: string;
     cost: string;
   };
@@ -69,6 +76,12 @@ export interface ProgramDetail {
     title: string;
     description: string;
   }[];
+  /** A free online course that goes with this program. */
+  onlineCourse?: OnlineCourseLink;
+  /**
+   * Only real quotes from real participants who agreed to be quoted. Leave it
+   * out until there is one; the page renders nothing without it.
+   */
   testimonial?: {
     quote: string;
     name: string;
@@ -80,25 +93,25 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
   "it-foundations": {
     slug: "it-foundations",
     name: "IT & Cybersecurity Foundations",
-    tagline: "Your First Cert. Your Next Career.",
+    tagline: "Start From Zero. Build Toward a Career.",
     audience: "adults",
     duration: "12 weeks",
     format: "Hybrid",
     icon: "certificate",
     heroImage: "/images/future/program-it-pathway.jpg",
     heroDescription:
-      "Twelve weeks of free, hands-on IT training built around real life: work, family, and everything else. Earn your CompTIA Tech+, stand inside a working data center, and walk out with a credential, a portfolio, and a room full of people in your corner. IT is the first track. HVAC, auto, and the trades are next.",
+      "Twelve weeks of hands-on IT training built around work and family. It prepares you to sit for the CompTIA Tech+ exam. You stand inside a working data center, build a portfolio, and get people in your corner. Free for people who qualify. IT is the first track. HVAC, auto, and the trades are next.",
     overview: [
-      "IT & Cybersecurity Foundations is the flagship program inside Career Forward, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. You'll earn your CompTIA Tech+, learn how networks actually run the world, stand inside a working data center, and see the road from help desk to network and systems engineer laid out clearly in front of you.",
-      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, our AI mentor, on call around the clock. It's completely free, and IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
-      "For a company, this is more than goodwill. It's a pipeline of certified, motivated talent and a direct line into the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or hire a graduate, and your name goes on someone's fresh start.",
+      "IT & Cybersecurity Foundations is the main program inside Career Forward, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. The course prepares you to sit for the CompTIA Tech+ exam. You learn how networks run, stand inside a working data center, and see the road from help desk to network and systems engineer laid out in front of you.",
+      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, our AI mentor, on call around the clock. It's free for people who qualify. We'll tell you on your first call whether you do. IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
+      "For a company, this is more than goodwill. It's a way to meet motivated people training in IT, from the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or talk with us about hiring people who finish.",
     ],
     atAGlance: {
       duration: "12 weeks",
       format: "Hybrid (in-person labs + online)",
       schedule: "Evenings & Saturdays, built around work and kids",
-      certification: "CompTIA Tech+ certification prep",
-      cost: "Free for qualifying participants",
+      examPrep: "Prepares you to sit for the CompTIA Tech+ exam",
+      cost: "Free for people who qualify",
     },
     sponsorCta: true,
     forYou: [
@@ -110,11 +123,11 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     faqs: [
       {
         q: "I've never worked in IT. Am I already behind?",
-        a: "You're right on time. We start at zero: no degree, no experience, no jargon. Most of our learners walk in not knowing what an IP address is and walk out certified.",
+        a: "You're right on time. We start at zero: no degree, no experience, no jargon. Week one starts with how the internet works, top to bottom.",
       },
       {
         q: "What does it cost?",
-        a: "Nothing, for qualifying participants. No tuition, no hidden fees. We're a 501(c)(3) nonprofit. Your only investment is showing up.",
+        a: "Nothing, if you qualify. No tuition, no hidden fees. We'll tell you on your first call whether you do. We're a 501(c)(3) nonprofit.",
       },
       {
         q: "I work full-time. When are classes?",
@@ -122,7 +135,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "What do I actually walk away with?",
-        a: "A CompTIA Tech+ certification, a portfolio, interview reps, and real introductions to employers, plus a crew and mentors who don't disappear at graduation.",
+        a: "Twelve weeks of preparation to sit for the CompTIA Tech+ exam, a portfolio of what you built, interview practice, and time with employers and apprenticeship programs in career week. Plus a crew and mentors who stay in touch after the course ends. Ask us whether the exam fee is covered for your cohort.",
       },
     ],
     curriculumEyebrow: "The Course",
@@ -214,7 +227,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         week: 9,
-        title: "Tech+ Certification Prep I",
+        title: "Tech+ Exam Prep I",
         topics: [
           "CompTIA Tech+ deep prep and practice exams",
           "Knock out the topics that scare you",
@@ -251,7 +264,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Capstone: present what you built",
           "Graduation ceremony: bring your people, they earned this too",
           "Alumni network and continued mentorship",
-          "Your next cert, on the calendar before you leave",
+          "Your next step, on the calendar before you leave",
         ],
         image: "/images/programs/ff-graduation.jpg",
         imageAlt: "A graduate holding their certificate on graduation day while family cheers from the front row",
@@ -260,9 +273,9 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     deliverables: [
       {
         icon: "certificate",
-        title: "CompTIA Tech+",
+        title: "CompTIA Tech+ Exam Prep",
         description:
-          "Certification prep and exam support for CompTIA Tech+, your first real credential in tech.",
+          "Practice exams and a study crew that prepare you to sit for the CompTIA Tech+ exam. Ask us whether the exam fee is covered for your cohort.",
       },
       {
         icon: "route",
@@ -280,15 +293,9 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         icon: "briefcase",
         title: "Job-Ready Portfolio",
         description:
-          "Resume, interview reps, and direct introductions to employers and apprenticeship programs.",
+          "Resume, interview reps, and time with employers and apprenticeship programs.",
       },
     ],
-    testimonial: {
-      quote:
-        "I came in not knowing what an IP address was. Twelve weeks later I passed my Tech+ and my son watched me walk across a stage. Now he tells everybody his dad works in tech.",
-      name: "Marcus J.",
-      role: "IT & Cybersecurity Foundations Graduate",
-    },
   },
 
   "networking-live": {
@@ -310,7 +317,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       duration: "Half-day experience",
       format: "Hands-on + field trip",
       schedule: "Scheduled cohorts, evenings & weekends",
-      cost: "Free for qualifying participants",
+      cost: "Free for people who qualify",
     },
     sponsorCta: true,
     forYou: [
@@ -326,7 +333,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "Is it really free, including the Cosm trip?",
-        a: "Yes. Lunch, materials, the build, and the field trip are all on us.",
+        a: "If you qualify, yes. Lunch, materials, the build, and the field trip are covered. We'll tell you on your first call whether you do.",
       },
       {
         q: "What if I've never touched networking gear?",
@@ -392,63 +399,53 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         icon: "crew",
-        title: "The Brotherhood",
+        title: "A Crew",
         description:
           "A day with mentors and other people who show up, and keep showing up.",
       },
     ],
-    testimonial: {
-      quote:
-        "I made a cable, plugged it in, and every screen lit up together. Then we're standing in Cosm looking at the same thing on a screen the size of a building. My son will not stop talking about it.",
-      name: "Andre P.",
-      role: "Networking Live participant",
-    },
   },
 
   "security-path": {
     slug: "security-path",
     name: "The Security Path",
-    tagline: "Safety First. Career Next.",
+    tagline: "Safety First. Know the Steps.",
     audience: "adults",
     duration: "One-day",
-    format: "Safety Training + Career",
+    format: "Firearm Safety Day",
     icon: "bolt",
     heroImage: "/images/programs/ff-event-security.jpg",
     heroDescription:
-      "A safety-first day built with Swift Security Solutions that opens the door to a real career in armed security. Certified training, discipline and respect on every rep, and targets made of donated e-waste, old office gear destroyed for good.",
+      "One day of firearm safety with a licensed partner, Swift Security Solutions. You learn safe handling first. Then we walk you through the steps California requires for security work: a BSIS guard card, and a separate firearm permit for armed work.",
     overview: [
-      "The Security Path is about a real doorway to a career. Built with Swift Security Solutions, it starts where every professional starts: safety. You learn the fundamentals with a certified instructor, the four safety rules, safe handling, and the discipline the job demands, before anything else happens.",
-      "From there it becomes a day of focus, respect, and brotherhood, and a real look at what an armed-security career takes and pays. The targets? Donated e-waste from organizations retiring old office equipment, hard drives and hardware destroyed for good. A career door for every participant, a clean data-disposal win for our partners, and a story everybody takes home.",
+      "The Security Path is a one-day introduction for adults curious about security work. It's run with Swift Security Solutions, a licensed partner, and it starts where any professional starts: safety. The four safety rules, safe handling, and range commands come first, with dry practice before anything else.",
+      "Then we talk straight about the work. In California, a security guard needs a guard card from the Bureau of Security and Investigative Services (BSIS). Armed work needs a separate firearm permit on top of that. We walk you through what each step involves and where to start. This day is not a guard card or a firearm permit. It shows you the road so you can decide if it's yours.",
     ],
     atAGlance: {
-      duration: "One-day experience",
-      format: "Safety training + career door",
+      duration: "One day",
+      format: "Firearm safety + career information",
       schedule: "Scheduled cohorts",
-      cost: "Free for qualifying participants",
+      cost: "Free for people who qualify",
     },
     sponsorCta: true,
     forYou: [
       "You're drawn to work with discipline, structure, and a clear path.",
       "You've thought about security work but never knew where to start.",
       "You want a respectful, safety-first introduction, not a stunt.",
-      "You value a brotherhood that has your back.",
+      "You want the real steps laid out before you spend time or money on them.",
     ],
     faqs: [
       {
         q: "Do I need any experience with firearms?",
-        a: "No. We start with safety: the four rules, safe handling, respect, before anything else. A certified instructor leads every minute.",
+        a: "No. The day starts with safety: the four rules, safe handling, and respect, before anything else. Our licensed partner leads every part of it.",
       },
       {
-        q: "Is this really a path to a job?",
-        a: "Yes. Built with Swift Security Solutions, the day opens the door to armed-security and installer roles, with applications you can start on the spot.",
-      },
-      {
-        q: "What's the deal with the e-waste targets?",
-        a: "They're donated old drives and office hardware from partner orgs, destroyed for good. A real data-disposal win, and a genuinely fun day.",
+        q: "Will this get me a security job?",
+        a: "Not on its own. In California, security work needs a BSIS guard card, and armed work also needs a separate firearm permit. This day introduces those steps and the training each one asks for, so you know what comes next. It doesn't issue either one.",
       },
       {
         q: "What does it cost?",
-        a: "Free for qualifying participants, safety gear included. You bring focus and respect; we handle the rest.",
+        a: "Nothing, if you qualify, and safety gear is included. We'll tell you on your first call whether you do.",
       },
     ],
     curriculumEyebrow: "How the Day Flows",
@@ -459,7 +456,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Ground Rules & Respect",
         topics: [
           "Sign in, gear up, and set expectations",
-          "The four firearm-safety rules with a certified instructor",
+          "The four firearm-safety rules with a licensed instructor",
           "Safe handling and range commands, dry practice first",
         ],
       },
@@ -473,50 +470,38 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         ],
         image: "/images/programs/ff-event-security.jpg",
         imageAlt:
-          "A proud man in a professional security uniform with safety glasses beside a certified instructor at a range",
+          "A man in a security uniform with safety glasses beside an instructor at a range",
       },
       {
-        phase: "The Career Door",
-        title: "Where This Leads",
+        phase: "What Comes Next",
+        title: "The Steps California Requires",
         topics: [
-          "What an armed-security career takes and pays",
-          "Start a guard-card or installer application with Swift Security",
-          "Fellowship, food, and what comes next",
+          "What a BSIS guard card is, and the training it takes",
+          "Why armed work needs a separate firearm permit",
+          "Questions, food, and where to start if you want to go further",
         ],
       },
     ],
     deliverables: [
       {
-        icon: "certificate",
-        title: "Certified Safety Training",
-        description:
-          "Hands-on firearm-safety training with a certified instructor, the foundation every security career is built on.",
-      },
-      {
-        icon: "briefcase",
-        title: "A Real Career Door",
-        description:
-          "A path toward armed-security and installer roles, with applications you can start on the spot.",
-      },
-      {
         icon: "bolt",
-        title: "E-Waste, Destroyed for Good",
+        title: "Firearm Safety Basics",
         description:
-          "Old drives and hardware from partner orgs, wiped and physically retired. A disposal need turned into a win.",
+          "A day of hands-on safety with a licensed partner: the four rules, safe handling, and range commands.",
+      },
+      {
+        icon: "route",
+        title: "The Steps, Laid Out",
+        description:
+          "What California requires for security work, a BSIS guard card plus a separate firearm permit for armed work, and where to start.",
       },
       {
         icon: "crew",
-        title: "The Brotherhood",
+        title: "A Crew",
         description:
-          "A day of discipline, respect, and fellowship with people walking the same road.",
+          "A day of discipline, respect, and fellowship with people asking the same questions.",
       },
     ],
-    testimonial: {
-      quote:
-        "I came in nervous and left with a plan. They taught safety first, treated us like men, and showed me a real career I could actually see myself in.",
-      name: "Terrance W.",
-      role: "The Security Path participant",
-    },
   },
 
   "future-tech-lab": {
@@ -533,15 +518,16 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     overview: [
       "Talent is everywhere. Access isn't. Future Tech Lab throws the doors wide open. Over eight weeks, young people get their hands on the tools most kids only ever see on a screen: they build and program robots, direct AI instead of scrolling past it, design and 3D-print their own creations, and track the satellites crossing their own sky.",
       "The heart of it is exposure. We take the whole crew inside a real tech company, one of our sponsors, to see the machines up close and meet the engineers, builders, and creatives who run them. Suddenly a career in tech stops being a far-off idea. It becomes a real person, doing real work, in a room these kids are standing in.",
-      "It all builds to a capstone gaming tournament on rigs they set up themselves, with the whole community cheering them on. Free for qualifying participants, and proof that this world is theirs to step into.",
+      "It all builds to a capstone gaming tournament on rigs they set up themselves, with the whole community cheering them on. Free for people who qualify, and proof that this world is theirs to step into.",
     ],
     atAGlance: {
       duration: "8 weeks",
       format: "Hybrid (labs + a tech sponsor site visit)",
       schedule: "After school & Saturdays",
       ageRange: "16+",
-      cost: "Free for qualifying participants",
+      cost: "Free for people who qualify",
     },
+    onlineCourse: TECH_READY_YOUTH_ONLINE,
     sponsorCta: true,
     forYou: [
       "You're a young person curious about how things actually work.",
@@ -556,7 +542,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "How much does it cost?",
-        a: "Free for qualifying participants. Nothing to buy, we provide everything.",
+        a: "Nothing, if they qualify, and there's nothing to buy. We'll tell you on your first call whether they do.",
       },
       {
         q: "What's the field trip?",
@@ -564,7 +550,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "What age is this for?",
-        a: "Built for ages 16 and up, after school and Saturdays, so it fits around school.",
+        a: "Ages 16 and up, after school and Saturdays, so it fits around school. Ages 13 to 15 can start Tech Ready Youth, our free online course, today.",
       },
     ],
     eventsEyebrow: "The Experiences",
@@ -731,12 +717,6 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Hands-on exposure to the tools, fields, and careers most kids never get to touch.",
       },
     ],
-    testimonial: {
-      quote:
-        "I thought coding was for other people. Then our robot finished the maze on my code. Mine. I haven't stopped building since.",
-      name: "Jaylen T.",
-      role: "Future Tech Lab Graduate, 17",
-    },
   },
 
   "stories-from-my-future": {
@@ -853,12 +833,6 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         description: "You carried an idea from your head all the way to something you can hold.",
       },
     ],
-    testimonial: {
-      quote:
-        "She drew this wild three-eyed dragon, and by the end she was holding it. A real figure, straight out of her own head. She reads me her story every single night now.",
-      name: "Denise R.",
-      role: "Mother of a Stories from My Future author",
-    },
   },
 
   // ---------------------------------------------------------------------------
@@ -874,18 +848,19 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     icon: "crew",
     heroImage: "/images/programs/ff-graduation.jpg",
     heroDescription:
-      "The fathers track inside Career Forward. The same free training in tech and the trades, plus a brotherhood of dads, mentors who have walked the road, and a leadership thread on money, goals, and showing up for your kids.",
+      "The fathers track inside Career Forward. The same Career Forward training, plus a brotherhood of dads, mentors who have walked the road, and a leadership thread on money, goals, and showing up for your kids. Free for people who qualify.",
     overview: [
       "Father Forward is where it all started, and it's still close to our heart. The idea is simple: when a father moves forward, his whole family moves with him. So fathers in Career Forward can join a track built just for them.",
-      "You take the same training everyone does, whether that's IT & Cybersecurity Foundations, Networking Live, or The Security Path. Around it, you get a crew of dads who keep each other accountable, mentors who answer the phone, and monthly sessions on money, goals, communication, and leading at home. Your kids get a front-row seat when you graduate.",
-      "For a company, this is a direct line to motivated, newly trained talent who are building something bigger than themselves. Sponsor the cohort, send a speaker, or hire a graduate.",
+      "You take the same training everyone does, starting with IT & Cybersecurity Foundations, plus hands-on days like Networking Live. Around it, you get a crew of dads who keep each other accountable, mentors who answer the phone, and monthly sessions on money, goals, communication, and leading at home. Your kids get a front-row seat when you finish.",
+      "For a company, this is a way to meet motivated fathers who are training for something bigger than themselves. Sponsor the cohort, send a speaker, or talk with us about hiring people who finish.",
     ],
     atAGlance: {
       duration: "Ongoing, alongside your training",
       format: "Cohort + monthly brotherhood sessions",
       schedule: "Evenings & Saturdays, built around work and kids",
-      cost: "Free for qualifying participants",
+      cost: "Free for people who qualify",
     },
+    onlineCourse: FATHER_FORWARD_PROJECT,
     sponsorCta: true,
     forYou: [
       "You're a father who wants a career, not just a job, and you're ready to show up for it.",
@@ -896,15 +871,19 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     faqs: [
       {
         q: "Is this a separate program from Career Forward?",
-        a: "It's a track inside it. You take the same free training, and you also get the brotherhood, mentorship, and leadership sessions built for fathers.",
+        a: "It's a track inside it. You take the same training, and you also get the brotherhood, mentorship, and leadership sessions built for fathers.",
       },
       {
         q: "Do I need to pick a training program first?",
-        a: "Pick whichever fits: IT & Cybersecurity Foundations, Networking Live, or The Security Path. We'll help you choose on your first call.",
+        a: "Most fathers start with IT & Cybersecurity Foundations. We'll help you choose on your first call.",
       },
       {
         q: "What does it cost?",
-        a: "Nothing, for qualifying participants. No tuition and no hidden fees. Your only investment is showing up.",
+        a: "Nothing, if you qualify. No tuition and no hidden fees. We'll tell you on your first call whether you do.",
+      },
+      {
+        q: "Can I start before a cohort begins?",
+        a: "Yes. The Father Forward Project is a free online course you can start today, on your own time.",
       },
       {
         q: "Can my kids be part of it?",
@@ -958,8 +937,9 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     deliverables: [
       {
         icon: "certificate",
-        title: "A Real Credential",
-        description: "The same certification and skills as every Career Forward graduate.",
+        title: "Tech+ Exam Prep",
+        description:
+          "In IT & Cybersecurity Foundations, the same preparation to sit for the CompTIA Tech+ exam as everyone else in the course.",
       },
       {
         icon: "route",
@@ -977,12 +957,6 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         description: "Practical tools for leading at home and at work.",
       },
     ],
-    testimonial: {
-      quote:
-        "I came in not knowing what an IP address was. Twelve weeks later I passed my Tech+ and my son watched me walk across a stage. Now he tells everybody his dad works in tech.",
-      name: "Marcus J.",
-      role: "Father Forward Graduate",
-    },
   },
 
   // ---------------------------------------------------------------------------

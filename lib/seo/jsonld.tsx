@@ -1,5 +1,12 @@
 import React from "react";
 import { siteConfig } from "./metadata";
+import { MISSION, SOCIAL_LINKS } from "@/lib/constants";
+
+// Only the social profiles that actually exist (SOCIAL_LINKS starts empty).
+const SAME_AS = Object.values(SOCIAL_LINKS).filter((url): url is string => Boolean(url));
+
+// A logo file that exists under /public.
+const LOGO_URL = `${siteConfig.url}/images/brand/ff-logo-horizontal-light-bg.svg`;
 
 // Organization Schema
 export function generateOrganizationSchema() {
@@ -9,9 +16,8 @@ export function generateOrganizationSchema() {
     name: "Forever Forward Foundation",
     alternateName: "Forever Forward",
     url: siteConfig.url,
-    logo: `${siteConfig.url}/logo.png`,
-    description:
-      "Forever Forward introduces underserved communities to the technologies and trades shaping tomorrow, and trains people to use them. Introductions to AI, robots, 3D printing, and space tech for every age. Training in tech and the skilled trades for mothers, fathers, and anyone ready. Future tech for kids and youth. Tech help for nonprofits and community organizations. Black and brown neighborhoods across Greater Los Angeles first.",
+    logo: LOGO_URL,
+    description: MISSION.statement,
     foundingDate: "2023",
     founder: {
       "@type": "Person",
@@ -31,11 +37,7 @@ export function generateOrganizationSchema() {
       email: siteConfig.email,
       contactType: "customer service",
     },
-    sameAs: [
-      "https://www.facebook.com/foreverforward",
-      "https://www.instagram.com/foreverforward",
-      "https://www.linkedin.com/company/foreverforward",
-    ],
+    ...(SAME_AS.length > 0 && { sameAs: SAME_AS }),
     nonprofitStatus: "501(c)(3)",
   };
 }
@@ -47,8 +49,7 @@ export function generateLocalBusinessSchema() {
     "@type": "LocalBusiness",
     "@id": siteConfig.url,
     name: "Forever Forward Foundation",
-    description:
-      "A 501(c)(3) nonprofit introducing underserved communities across Greater Los Angeles to the technologies and trades shaping tomorrow: introductions to AI, robots, 3D printing, and space tech for every age; free training in tech and the skilled trades for adults; hands-on future tech for kids and youth; tech help for nonprofits and community organizations; and free community events.",
+    description: MISSION.meta,
     url: siteConfig.url,
     telephone: siteConfig.phone,
     email: siteConfig.email,
@@ -211,7 +212,7 @@ export function generateArticleSchema({
       name: "Forever Forward Foundation",
       logo: {
         "@type": "ImageObject",
-        url: `${siteConfig.url}/logo.png`,
+        url: LOGO_URL,
       },
     },
     ...(category && { articleSection: category }),

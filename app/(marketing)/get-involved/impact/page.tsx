@@ -7,9 +7,9 @@ import { CtaBand, Eyebrow } from "@/components/marketing/blocks";
 import { ImpactContent } from "./impact-content";
 
 export const metadata: Metadata = {
-  title: "Impact Dashboard | Forever Forward",
+  title: "Impact report",
   description:
-    "See where your support goes. Track Forever Forward's goals and real-world impact across Greater Los Angeles: free career training for adults, future tech for kids and youth, and events for the whole community.",
+    "Where support for Forever Forward goes and what it does, published as the numbers come in.",
   keywords: [
     "nonprofit impact",
     "donation transparency",
@@ -67,7 +67,8 @@ export default async function ImpactDashboardPage() {
           <p className="mt-6 text-lg sm:text-xl text-[var(--ff-muted)] max-w-3xl mx-auto leading-relaxed">
             Every dollar you give moves the community forward: adults training for
             new careers, kids building with AI and robots, and neighbors gathering
-            around the tech shaping tomorrow. See exactly where your support goes.
+            around the tech shaping tomorrow. We publish where your support goes,
+            with real numbers only.
           </p>
         </div>
       </section>

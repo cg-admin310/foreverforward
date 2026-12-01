@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
   if (!event) {
     return {
-      title: "Event Not Found | Forever Forward",
+      title: "Event not found",
     };
   }
 
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   });
 
   return {
-    title: `${event.title} | Forever Forward Events`,
+    title: event.title,
     description: event.short_description || event.description || `Join us for ${event.title} on ${eventDate}`,
     openGraph: {
       title: event.title,

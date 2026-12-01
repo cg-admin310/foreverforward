@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Archivo, Geist_Mono, Public_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { MISSION } from "@/lib/constants";
+import { SITE_URL } from "@/lib/site";
 
 // Lamplight type: Public Sans for text, Archivo (with its width axis) for headings.
 const publicSans = Public_Sans({ variable: "--font-public-sans", subsets: ["latin"], display: "swap" });
@@ -17,8 +19,7 @@ export const metadata: Metadata = {
     default: "Forever Forward | The Future Belongs to Our Community",
     template: "%s | Forever Forward",
   },
-  description:
-    "Forever Forward is a 501(c)(3) nonprofit in Greater Los Angeles. We introduce our community to the technologies shaping tomorrow (AI, robots, 3D printing, and space tech), train mothers, fathers, and anyone ready for real careers in tech and the skilled trades, help nonprofits and community organizations get technology that works, and spark kids and youth to create, not just consume.",
+  description: MISSION.meta,
   keywords: [
     "Forever Forward",
     "nonprofit",
@@ -39,9 +40,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Thomas TJ Wilform" }],
   creator: "Forever Forward Foundation",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  ),
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: [
       { url: "/images/brand/ff-favicon-gold.svg", type: "image/svg+xml" },
@@ -53,8 +52,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: "Forever Forward",
     title: "Forever Forward | The Future Belongs to Our Community",
-    description:
-      "Introductions to AI, robots, 3D printing, and space tech. Training in tech and the trades. Tech help for nonprofits. For our whole community across Greater Los Angeles.",
+    description: MISSION.meta,
     images: [
       {
         url: "/images/brand/ff-social-og-image.svg",
@@ -67,8 +65,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Forever Forward | The Future Belongs to Our Community",
-    description:
-      "Introductions to AI, robots, 3D printing, and space tech. Training in tech and the trades. Tech help for nonprofits. Across Greater LA.",
+    description: MISSION.meta,
     images: ["/images/brand/ff-social-og-image.svg"],
   },
   robots: {

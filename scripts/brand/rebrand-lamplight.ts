@@ -57,6 +57,8 @@ const FIXED: Record<string, string> = {
   "8A867A": "5B6785",
   "9A968B": "5B6785",
   "7A5A0C": "8A5300", // dark gold text -> deep marigold
+  "8B6F1E": "8A5300",
+  "6B6B6B": "5B6785",
   "3F3F3A": "26345F",
   "2B2A26": "1B2D5C",
   E4E1D8: "D5DBEA",
@@ -82,6 +84,8 @@ const TEXT_VARS: Record<string, string> = {
   C9A84C: "--ff-accent",
   A68A2E: "--ff-accent",
   "7A5A0C": "--ff-accent",
+  "8B6F1E": "--ff-accent",
+  "6B6B6B": "--ff-subtle",
   "5A7247": "--ff-secondary",
   "7A9A63": "--ff-secondary",
   "3D5030": "--ff-secondary",

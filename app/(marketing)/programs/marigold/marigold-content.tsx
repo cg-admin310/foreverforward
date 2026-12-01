@@ -130,9 +130,9 @@ function MarigoldHero() {
           transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
         >
           Your child&rsquo;s IEP, decoded. Marigold turns a dense special-education
-          document into plain language you can actually use, then connects you to the
-          therapies and programs that fit your child. So you walk into every meeting
-          knowing exactly what&rsquo;s happening, and what to ask for.
+          document into plain language you can actually use, then points you to
+          programs and supports that may fit your child. So you walk into every meeting
+          knowing what the plan says, and what to ask.
         </motion.p>
 
         <motion.div
@@ -148,7 +148,8 @@ function MarigoldHero() {
             className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_40px_rgba(242,169,59,0.3)] hover:shadow-[0_0_60px_rgba(242,169,59,0.5)] transition-shadow"
           >
             Open Marigold, it&rsquo;s free
-            <ArrowUpRight className="h-5 w-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            <ArrowUpRight className="h-5 w-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden />
+            <span className="sr-only">(opens a new tab)</span>
           </a>
           <a
             href="#how"
@@ -166,6 +167,11 @@ function MarigoldHero() {
         >
           Free, always. Built by Forever Forward, a 501(c)(3) nonprofit.
         </motion.p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
+          Marigold explains your child&rsquo;s plan. It isn&rsquo;t legal or educational advice, and it
+          doesn&rsquo;t replace your child&rsquo;s IEP team or an advocate. Have a question about how an
+          uploaded document is kept? <Link href="/contact" className="underline underline-offset-4 hover:text-white">Ask us first</Link>.
+        </p>
       </motion.div>
     </section>
   );
@@ -264,12 +270,12 @@ const FEATURES = [
   {
     icon: BookOpen,
     title: "Parent Playbook",
-    text: "Guidance from real educators and advocates, always in your corner.",
+    text: "Plain-language guides to the IEP process, your rights and what to ask.",
   },
   {
     icon: Compass,
     title: "Resource Directory",
-    text: "Therapies and programs matched to your child's actual goals.",
+    text: "Programs and supports that may fit your child's goals.",
   },
 ] as const;
 
@@ -642,7 +648,7 @@ function MarigoldCTA() {
             </span>
           </h2>
           <p className="mt-6 text-white/65 text-base sm:text-lg leading-relaxed max-w-xl mx-auto">
-            Marigold is free, private, and ready when you are. Upload your
+            Marigold is free and ready when you are. Upload your
             child&rsquo;s plan and see it clearly today.
           </p>
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -653,7 +659,8 @@ function MarigoldCTA() {
               className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_50px_rgba(242,169,59,0.35)] hover:shadow-[0_0_70px_rgba(242,169,59,0.55)] transition-shadow"
             >
               Open Marigold
-              <ArrowUpRight className="h-5 w-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="h-5 w-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden />
+              <span className="sr-only">(opens a new tab)</span>
             </a>
             <Link
               href="/programs"

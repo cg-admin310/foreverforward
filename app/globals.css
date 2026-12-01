@@ -199,15 +199,61 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  /* Keyboard focus: a solid 2px ring, offset from the element. var(--ff-ring)
+     is midnight on light surfaces and lamplight on .ff-dark ones (see the
+     Lamplight surface colors above), at least 8:1 on every page surface we
+     use. Components that draw their own focus ring (shadcn's
+     focus-visible:ring + outline-none) override this with utilities. */
+  :focus-visible {
+    outline: 2px solid var(--ff-ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
   html {
-    @apply font-sans scroll-smooth;
+    @apply font-sans;
+    /* Keep anchor targets and focused elements clear of the fixed header
+       (h-16 below lg, h-20 from lg up). */
+    scroll-padding-top: 4.5rem;
   }
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-top: 5.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Skip link: the first thing a keyboard user reaches. Hidden until focused,
+   then shown top-left above the fixed header (z-50). */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: #F5F7FC;
+  color: #0F1E45;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
 }
 
 /* Gold Shimmer Loading Animation */

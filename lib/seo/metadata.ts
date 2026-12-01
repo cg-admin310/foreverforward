@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { CONTACT_INFO, MISSION } from "@/lib/constants";
+import { SITE_URL } from "@/lib/site";
 
 const siteConfig = {
   name: "Forever Forward",
-  description:
-    "Introducing underserved communities to the technologies and trades shaping tomorrow: free training for adults, AI and robotics for every age, tech help for nonprofits, and community events across Greater Los Angeles.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://forever4ward.org",
-  ogImage: "/og-image.jpg",
+  description: MISSION.meta,
+  url: SITE_URL,
+  ogImage: "/images/brand/ff-social-og-image.svg",
   author: "Forever Forward Foundation",
-  phone: "(951) 877-5196",
-  email: "4ever4wardfoundation@gmail.com",
-  address: "6111 S Gramercy Pl, Suite 4, Los Angeles, CA 90047",
+  phone: CONTACT_INFO.phone,
+  email: CONTACT_INFO.email,
+  address: CONTACT_INFO.address,
   founder: "Thomas 'TJ' Wilform",
 };
 
@@ -42,7 +43,10 @@ export function generateSiteMetadata({
   const fullTitle = title === "Home" ? siteConfig.name : `${title} | ${siteConfig.name}`;
 
   return {
-    title: fullTitle,
+    // The root layout's title template adds "| Forever Forward", so the page
+    // title stays plain here. Share cards don't use the template, so they keep
+    // the full title.
+    title: title === "Home" ? { absolute: siteConfig.name } : title,
     description,
     metadataBase: new URL(siteConfig.url),
     alternates: {

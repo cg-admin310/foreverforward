@@ -142,7 +142,7 @@ export function generateEmailTemplate(params: {
   <title>${heading || "Forever Forward"}</title>
   ${preheader ? `<span style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">${preheader}</span>` : ""}
   <style>
-    body { margin: 0; padding: 0; font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F5F7FC; }
+    body { margin: 0; padding: 0; font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F5F7FC; }
     .container { max-width: 600px; margin: 0 auto; background-color: #FFFFFF; }
     .header { background-color: #0F1E45; padding: 24px; text-align: center; }
     .header img { height: 40px; }

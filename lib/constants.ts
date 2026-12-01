@@ -19,13 +19,19 @@ export const BRAND_COLORS = {
   border: "#CBD2E3",
 } as const;
 
-// The one-line mission that anchors every page.
+// The mission and vision. This is the only place they're worded: every page,
+// the site metadata, structured data and the footer read from here.
 export const MISSION = {
   headline: "The future belongs to our community.",
   statement:
-    "Forever Forward introduces underserved communities to the technologies and trades shaping tomorrow, and trains people to use them. Real tools in real hands, in Black and brown neighborhoods first, so our community doesn't just watch the future happen. We build it.",
+    "Forever Forward puts tomorrow's technology in our community's hands. We teach people to use it, train them for careers in it, and help local organizations and businesses run on it.",
+  vision:
+    "A South LA where every family, business and organization builds with technology instead of just buying it.",
   short:
-    "We introduce our community to the technologies and trades shaping tomorrow, then train people to master them.",
+    "We put tomorrow's technology in our community's hands: we teach people to use it, train them for careers in it, and help local organizations run on it.",
+  /** For search results and share cards (under 160 characters). */
+  meta:
+    "Free tech courses, career training and hands-on AI help for families, organizations and small businesses in South Los Angeles.",
   founderNote:
     "I'm a Black father, born in Compton in the late 1900s. I started with what I knew and built forward from there.",
   mantra: "Progress over perfection.",
@@ -37,11 +43,11 @@ export const PILLARS = [
     id: "careers",
     kicker: "For Adults",
     name: "Career Forward",
-    headline: "Real training. Real credentials. Real careers.",
+    headline: "Real training. Real skills. Built around your life.",
     who: "Mothers, fathers, and anyone ready for a better-paying career.",
     description:
-      "Free, hands-on training in the tech and trades that pay well and can't be outsourced. Earn a CompTIA Tech+, build a real network with your own hands, open a door into security work, and get ready for HVAC, auto, and the skilled trades. Built around work and family, never the other way around.",
-    outcomes: ["A recognized credential", "Hands-on skills you can use Monday", "Introductions to employers"],
+      "Free, hands-on training in the tech and trades that pay well and can't be outsourced. Prepare for the CompTIA Tech+ exam, build a real network with your own hands, and meet people who hire for this work, with HVAC, auto and the skilled trades coming next. Built around work and family, never the other way around.",
+    outcomes: ["Preparation for a recognized credential (CompTIA Tech+)", "Hands-on skills you can use Monday", "Introductions to employers"],
     icon: "briefcase",
     image: "/images/community/career-forward.jpg",
     href: "/programs/career-forward",
@@ -76,11 +82,11 @@ export const PILLARS = [
     id: "orgs",
     kicker: "For Organizations",
     name: "Tech for Organizations",
-    headline: "We help organizations power up.",
-    who: "Nonprofits, churches, schools, and community groups.",
+    headline: "AI and tech help for local organizations and businesses.",
+    who: "Nonprofits, churches, schools, community groups and small businesses.",
     description:
-      "IT that works, AI that saves real hours, and custom tools built for your mission. We modernize systems, train your team, and partner with you to build the tech projects your community needs.",
-    outcomes: ["IT and devices that just work", "AI put to work on real tasks", "Custom solutions, built with you"],
+      "Bring us one task that eats your week. We build the fix with your team, put AI to work where it saves real hours, and leave you able to run it. Websites, member systems, custom tools and training.",
+    outcomes: ["One real task, solved with you", "AI put to work on real tasks", "Your team able to run it"],
     icon: "network",
     image: "/images/community/tech-for-orgs.jpg",
     href: "/programs/tech-for-organizations",
@@ -120,7 +126,7 @@ export const EVENT_SERIES = [
     flagship: false,
     tagline: "Grown-folks time, on the calendar.",
     description:
-      "Fishing trips, golf, range days, and game nights for moms, dads, and adults. Good company, a few new skills, and zero agenda.",
+      "Fishing trips, golf, and game nights for moms, dads, and adults. Good company, a few new skills, and zero agenda.",
     href: "/events/off-the-clock",
     image: "/images/events/otc-hero.jpg",
   },
@@ -144,7 +150,7 @@ export const CAREER_PATHWAYS = [
     name: "IT & Cybersecurity",
     status: "open" as const,
     detail:
-      "CompTIA Tech+ certification, networks, data centers, and security. The runway from help desk to network and systems engineer.",
+      "Preparation for the CompTIA Tech+ exam, plus networks, data centers and security basics. The first step toward help desk, network and systems work.",
   },
   {
     id: "auto",
@@ -223,9 +229,9 @@ export const FUTURE_TECH = [
 // (Key kept as COMMUNITY_TECH for existing consumers.)
 export const COMMUNITY_TECH = {
   kicker: "Tech for Organizations",
-  headline: "We help organizations power up.",
+  headline: "AI and tech help for local organizations and businesses.",
   description:
-    "So many organizations do heroic work with tools that hold them back. We roll up our sleeves and help: modern systems, IT that just works, AI put to work on real tasks, and custom tools built for your mission. When one organization levels up, everyone it serves rises with it.",
+    "Bring us one task that eats your week. We'll sit down with your team, build the fix with you, often with AI doing the heavy lifting, and leave you able to run it yourselves. For nonprofits, churches, schools, community groups and small businesses around Los Angeles.",
 } as const;
 
 // What Tech for Organizations actually delivers.
@@ -240,13 +246,13 @@ export const ORG_SERVICES = [
     id: "ai",
     name: "AI, Put to Work",
     icon: "chip",
-    description: "Practical AI for grant writing, intake, scheduling, and reporting. Real hours back every week.",
+    description: "Practical AI for grant writing, intake, scheduling, follow-ups and reporting, set up with your team and your tools.",
   },
   {
     id: "solutions",
-    name: "Custom Solutions",
+    name: "Websites and Member Systems",
     icon: "blocks",
-    description: "Small apps, portals, and automations built around how your team actually works.",
+    description: "Websites, member portals, sign-ups and small apps built around how your team actually works.",
   },
   {
     id: "modernize",
@@ -272,12 +278,12 @@ export const PROGRAMS = [
   {
     slug: "career-forward",
     name: "Career Forward",
-    tagline: "Real training. Real credentials. Real careers.",
+    tagline: "Real training. Real skills. Built around your life.",
     audience: "adults" as const,
     duration: "Ongoing",
     format: "Courses & Training",
     description:
-      "Free training in tech and the trades for mothers, fathers, and anyone ready for a better career: a CompTIA Tech+ course, hands-on networking, the security path, and the Father Forward track. HVAC, auto, and the trades are coming next.",
+      "Free training in tech and the trades for mothers, fathers, and anyone ready for a better career: a CompTIA Tech+ prep course, hands-on networking, and the Father Forward track. HVAC, auto, and the trades are coming next.",
     icon: "briefcase",
   },
   {
@@ -297,9 +303,9 @@ export const PROGRAMS = [
     tagline: "The Future, in Their Hands.",
     audience: "youth" as const,
     duration: "Ongoing",
-    format: "Two Programs",
+    format: "In person and online",
     description:
-      "The umbrella over how we spark the next generation. Future Tech Lab puts robotics, AI, and 3D printing in their hands with a real tech-company field trip. Stories from My Future turns their imagination into a story and a 3D-printed hero.",
+      "Three ways in, by age. Stories from My Future (6 to 12) turns a kid's imagination into a story and a 3D-printed hero. Tech Ready Youth online (13 to 18) is a free course you can start today. Future Tech Lab (16 and up) puts robotics, AI and 3D printing in their hands.",
     icon: "robot",
   },
   {
@@ -316,12 +322,12 @@ export const PROGRAMS = [
   {
     slug: "tech-for-organizations",
     name: "Tech for Organizations",
-    tagline: "We help organizations power up.",
+    tagline: "AI and tech help for local organizations and businesses.",
     audience: "organizations" as const,
     duration: "Ongoing",
     format: "Partnership",
     description:
-      "IT, AI, and custom solutions for nonprofits, churches, schools, and community groups, plus partners to build community tech projects with.",
+      "Hands-on AI and tech help for nonprofits, churches, schools, community groups and small businesses: websites, member systems, custom tools, and training your team to run them.",
     icon: "network",
   },
 ];
@@ -331,7 +337,7 @@ export const CONTACT_INFO = {
   address: "6111 S Gramercy Pl, Suite 4, Los Angeles, CA 90047",
   phone: "(951) 877-5196",
   email: "4ever4wardfoundation@gmail.com",
-  website: "forever4ward.org",
+  website: "4everforward.net",
   ein: "87-0944016",
 } as const;
 
@@ -368,12 +374,8 @@ export const DONATION_FUNDS = [
 
 export type DonationFundId = (typeof DONATION_FUNDS)[number]["id"];
 
-export const SOCIAL_LINKS = {
-  instagram: "https://instagram.com/foreverforward",
-  facebook: "https://facebook.com/foreverforward",
-  linkedin: "https://linkedin.com/company/foreverforward",
-  youtube: "https://youtube.com/@foreverforward",
-} as const;
+// Add real profile URLs here; icons show only for links that exist
+export const SOCIAL_LINKS: Partial<Record<"instagram" | "facebook" | "linkedin" | "youtube", string>> = {};
 
 // These are our GOALS - what we're working toward
 export const IMPACT_GOALS = [

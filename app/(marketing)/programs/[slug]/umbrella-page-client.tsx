@@ -23,8 +23,9 @@ import {
   OutcomeStrip,
   UtilityGrid,
   CtaBand,
+  IconChip,
 } from "@/components/marketing/blocks";
-import type { UmbrellaDetail } from "@/lib/data/umbrellas";
+import type { OnlineCourseLink, UmbrellaDetail } from "@/lib/data/umbrellas";
 
 /* ----------------------------------------------------------------------------
  * 1. Hero — the one dark accent
@@ -114,7 +115,7 @@ function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
         >
           <PrimaryButton href="#programs">See the programs</PrimaryButton>
           <SecondaryButton href="/get-involved/enroll" light>
-            Apply now
+            I&rsquo;m interested
           </SecondaryButton>
         </motion.div>
       </div>
@@ -197,7 +198,86 @@ function TechGrid() {
  * 4. The programs — the whole point of an umbrella
  * ------------------------------------------------------------------------- */
 
+/** The free online course as one more door beside the program cards. */
+function OnlineCourseDoor({ course }: { course: OnlineCourseLink }) {
+  return (
+    <Link
+      href={course.href}
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)]"
+    >
+      {course.image && (
+        <div className="relative aspect-[16/10] overflow-hidden">
+          <Image
+            src={course.image}
+            alt={course.imageAlt ?? course.name}
+            fill
+            sizes="(max-width: 768px) 100vw, 560px"
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/50 via-transparent to-transparent" />
+          <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
+            <FFIcon
+              name={isFFIconName(course.icon) ? course.icon : "spark"}
+              className="h-3.5 w-3.5 text-[var(--ff-accent)]"
+            />
+            {course.kind}
+          </span>
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-6 sm:p-8">
+        <h3 className="text-2xl font-semibold leading-tight text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
+          {course.name}
+        </h3>
+        <p className="mt-1.5 text-sm font-semibold text-[var(--ff-accent)] sm:text-base">{course.tagline}</p>
+        <p className="mt-4 text-base leading-relaxed text-[var(--ff-muted)]">{course.blurb}</p>
+        {course.fineprint && <p className="mt-3 text-sm text-[var(--ff-muted)]">{course.fineprint}</p>}
+        <p className="mt-4 text-sm text-[var(--ff-subtle)]">
+          <span className="font-semibold text-[var(--ff-secondary)]">Who it&rsquo;s for:</span> {course.who}
+        </p>
+        {course.nameNote && <p className="mt-2 text-sm text-[var(--ff-subtle)]">{course.nameNote}</p>}
+        <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
+          {course.linkLabel}
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/** The free online course as a small block under the program cards. */
+function OnlineCourseBlock({ course }: { course: OnlineCourseLink }) {
+  return (
+    <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#F2A93B]/35 bg-[#FEF4E2] ff-light p-7 sm:flex-row sm:items-center sm:p-9">
+      <div className="flex items-start gap-4">
+        <IconChip icon={course.icon} />
+        <div>
+          <Eyebrow>{course.kind}</Eyebrow>
+          <h3 className="mt-2 text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
+            {course.name}
+          </h3>
+          <p className="mt-1 text-sm font-semibold text-[var(--ff-accent)] sm:text-base">{course.tagline}</p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--ff-muted)] sm:text-base">
+            {course.blurb}
+          </p>
+          {course.fineprint && <p className="mt-2 text-sm text-[var(--ff-muted)]">{course.fineprint}</p>}
+          {course.nameNote && <p className="mt-2 text-sm text-[var(--ff-subtle)]">{course.nameNote}</p>}
+        </div>
+      </div>
+      <Link
+        href={course.href}
+        className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 py-3.5 font-semibold text-[#FFC85C] transition-colors hover:bg-[#1B2D5C]"
+      >
+        {course.linkLabel}
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+      </Link>
+    </div>
+  );
+}
+
 function Programs({ umbrella }: { umbrella: UmbrellaDetail }) {
+  const course = umbrella.onlineCourse;
+  const courseAsDoor = Boolean(course && umbrella.onlineCourseAsDoor && course.image);
+  const doorCount = umbrella.programs.length + (courseAsDoor ? 1 : 0);
   return (
     <section id="programs" className="relative scroll-mt-20 bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="absolute inset-x-0 top-0 h-px bg-[#D5DBEA]" aria-hidden />
@@ -208,7 +288,13 @@ function Programs({ umbrella }: { umbrella: UmbrellaDetail }) {
           intro={umbrella.programsIntro}
         />
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
+        <div
+          className={
+            doorCount === 3
+              ? "mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+              : "mt-12 grid gap-6 md:grid-cols-2"
+          }
+        >
           {umbrella.programs.map((program, index) => (
             <Reveal key={program.slug} delay={(index % 2) * 0.08}>
               <Link
@@ -252,7 +338,18 @@ function Programs({ umbrella }: { umbrella: UmbrellaDetail }) {
               </Link>
             </Reveal>
           ))}
+          {course && courseAsDoor && (
+            <Reveal delay={(umbrella.programs.length % 2) * 0.08}>
+              <OnlineCourseDoor course={course} />
+            </Reveal>
+          )}
         </div>
+
+        {course && !courseAsDoor && (
+          <Reveal className="mt-6">
+            <OnlineCourseBlock course={course} />
+          </Reveal>
+        )}
       </div>
     </section>
   );
@@ -274,7 +371,7 @@ function CareerPathways() {
           eyebrow="The Tracks"
           title="IT is open now."
           highlight="The trades are next."
-          intro="Start with a credential that's enrolling today, and get first in line for the trade tracks we're building."
+          intro="Start with IT, our first track, and get first in line for the trade tracks we're building next."
         />
 
         <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
@@ -283,7 +380,7 @@ function CareerPathways() {
               <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9">
                 <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                   <BadgeCheck className="h-3.5 w-3.5" />
-                  Enrolling Now
+                  First Track
                 </span>
                 <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] sm:text-3xl">
                   {openTrack.name}
@@ -336,8 +433,8 @@ function CareerPathways() {
                   <div className="border-t border-[#D5DBEA] pt-6">
                     <p className="font-semibold text-[#0F1E45]">Know a trade? Help us build it.</p>
                     <p className="mt-1.5 text-sm leading-relaxed text-[var(--ff-muted)]">
-                      If you&rsquo;ve mastered HVAC, auto, plumbing, or another trade and want to
-                      teach the next generation, we want to hear from you.
+                      If you work in HVAC, auto, plumbing, or another trade and want to teach the
+                      next generation, we want to hear from you.
                     </p>
                     <Link
                       href="/contact"
@@ -396,10 +493,10 @@ function UmbrellaCTA({ umbrella }: { umbrella: UmbrellaDetail }) {
   return (
     <>
       <CtaBand
-        eyebrow={`${umbrella.kicker} · Applications open`}
+        eyebrow={umbrella.kicker}
         title={`Ready for ${umbrella.name}? Pick your program.`}
-        body="Applications are open now. Not sure which program fits? Take the fit quiz and we'll point you to the right one."
-        primary={{ href: "/get-involved/enroll", label: "Apply now" }}
+        body="Tell us you're interested and we'll contact you about the next start date. Not sure which program fits? Take the fit quiz and we'll point you to the right one."
+        primary={{ href: "/get-involved/enroll", label: "I'm interested" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />
       <div className="bg-[#F5F7FC] ff-light pb-16">

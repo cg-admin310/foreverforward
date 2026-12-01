@@ -4,19 +4,24 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import { Mail, Phone, MapPin, Linkedin, Twitter, Instagram, Facebook, CheckCircle } from 'lucide-react'
+import { Mail, Phone, MapPin, Linkedin, Instagram, Facebook, Youtube, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { subscribeToNewsletter } from '@/lib/actions/newsletter'
-import { PILLARS } from '@/lib/constants'
+import { MISSION, PILLARS, SOCIAL_LINKS } from '@/lib/constants'
 
-// The five pillars, straight from lib/constants so the footer never drifts.
-const PILLAR_LINKS = PILLARS.map((p) => ({ label: p.name, href: p.href }))
+// The five pillars, straight from lib/constants so the footer never drifts,
+// followed by the work we've done for organizations.
+const PILLAR_LINKS = [
+  ...PILLARS.map((p) => ({ label: p.name, href: p.href })),
+  { label: 'Our work', href: '/our-work' },
+]
 
 const FREE_TOOLS = [
   { label: 'Marigold: free IEP help', href: '/programs/marigold' },
-  { label: 'CommonGround: co-parenting app', href: '/programs/commonground' },
-  { label: 'Free online courses', href: '/portal/signup' },
+  { label: 'Free online courses', href: '/network' },
+  { label: 'Courses for organizations', href: '/network/join-the-network' },
+  { label: 'Travis (in development)', href: '/about/travis' },
 ]
 
 const QUICK_LINKS = [
@@ -29,12 +34,19 @@ const QUICK_LINKS = [
   { label: 'Contact', href: '/contact' },
 ]
 
-const SOCIAL_LINKS = [
-  { icon: Linkedin, href: '#', label: 'LinkedIn' },
-  { icon: Twitter, href: '#', label: 'Twitter' },
-  { icon: Instagram, href: '#', label: 'Instagram' },
-  { icon: Facebook, href: '#', label: 'Facebook' },
-]
+// Icons render only for profiles listed in SOCIAL_LINKS (lib/constants), so
+// the row stays hidden until real URLs are added there.
+const SOCIAL_ICONS = [
+  { key: 'linkedin', icon: Linkedin, label: 'LinkedIn' },
+  { key: 'instagram', icon: Instagram, label: 'Instagram' },
+  { key: 'facebook', icon: Facebook, label: 'Facebook' },
+  { key: 'youtube', icon: Youtube, label: 'YouTube' },
+] as const
+
+const SOCIALS = SOCIAL_ICONS.flatMap((s) => {
+  const href = SOCIAL_LINKS[s.key]
+  return href ? [{ ...s, href }] : []
+})
 
 export function FooterPremium() {
   const [email, setEmail] = useState('')
@@ -103,15 +115,15 @@ export function FooterPremium() {
           <div className="sm:col-span-2 lg:col-span-4">
             <Link href="/" className="inline-block mb-6">
               <Image
-                src="/images/brand/ff-logo-stacked-tagline-dark-bg.svg"
+                src="/images/brand/ff-logo-horizontal-dark-bg.svg"
                 alt="Forever Forward"
-                width={180}
-                height={120}
-                className="h-24 w-auto"
+                width={320}
+                height={50}
+                className="h-10 w-auto"
               />
             </Link>
             <p className="text-white/60 text-sm leading-relaxed mb-6 max-w-sm">
-              The future belongs to our community. We introduce mothers, fathers, elders, kids, and whole neighborhoods to the technologies and trades shaping tomorrow, train people to use them, and help local organizations power up. Black and brown neighborhoods across Greater Los Angeles first.
+              {MISSION.short}
             </p>
             <p className="text-white/40 text-xs">
               501(c)(3) Nonprofit Organization · EIN 87-0944016
@@ -220,19 +232,25 @@ export function FooterPremium() {
               </li>
             </ul>
 
-            <h4 className="text-white font-semibold mt-8 mb-4">Connect</h4>
-            <div className="flex gap-3">
-              {SOCIAL_LINKS.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  aria-label={social.label}
-                  className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-white/60 hover:bg-[#F2A93B] hover:text-[#0F1E45] transition-all"
-                >
-                  <social.icon className="h-5 w-5" />
-                </a>
-              ))}
-            </div>
+            {SOCIALS.length > 0 && (
+              <>
+                <h4 className="text-white font-semibold mt-8 mb-4">Connect</h4>
+                <div className="flex gap-3">
+                  {SOCIALS.map((social) => (
+                    <a
+                      key={social.key}
+                      href={social.href}
+                      aria-label={social.label}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-white/60 hover:bg-[#F2A93B] hover:text-[#0F1E45] transition-all"
+                    >
+                      <social.icon className="h-5 w-5" aria-hidden />
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -249,8 +267,8 @@ export function FooterPremium() {
               <Link href="/terms" className="hover:text-white/60 transition-colors">
                 Terms
               </Link>
-              <Link href="/portal/login" className="hover:text-white/60 transition-colors">
-                Member Login
+              <Link href="/network" className="hover:text-white/60 transition-colors">
+                Sign in
               </Link>
             </div>
           </div>

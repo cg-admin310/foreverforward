@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { SITE_URL } from "@/lib/site";
 
 // =============================================================================
 // RESEND CLIENT
@@ -18,7 +19,6 @@ export const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 const FROM_EMAIL = process.env.EMAIL_FROM_ADDRESS || "4ever4wardfoundation@gmail.com";
 const FROM_NAME = process.env.EMAIL_FROM_NAME || "Forever Forward";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://forever4ward.org";
 
 // =============================================================================
 // SEND EMAIL HELPER
@@ -96,7 +96,7 @@ export function donationThankYouEmail(data: {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thank You for Your Donation</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #F5F7FC; font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+<body style="margin: 0; padding: 0; background-color: #F5F7FC; font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #F5F7FC;">
     <tr>
       <td align="center" style="padding: 40px 20px;">
@@ -225,7 +225,7 @@ export function donationReceiptEmail(data: {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Donation Receipt</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #F5F7FC; font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+<body style="margin: 0; padding: 0; background-color: #F5F7FC; font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #F5F7FC;">
     <tr>
       <td align="center" style="padding: 40px 20px;">
@@ -328,7 +328,7 @@ export function generateEmailTemplate(data: {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${data.heading}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #F5F7FC; font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+<body style="margin: 0; padding: 0; background-color: #F5F7FC; font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #F5F7FC;">
     <tr>
       <td align="center" style="padding: 40px 20px;">
