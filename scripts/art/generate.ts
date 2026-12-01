@@ -64,7 +64,9 @@ try {
   parsed = start >= 0 ? JSON.parse(text.slice(start)) : null;
 }
 const flat = JSON.stringify(parsed);
-const url = (flat.match(/https:\/\/[^"]+\.(?:png|jpg|jpeg|webp)/i) ?? [])[0];
+// Prefer the full result over the compressed preview ("min_result_url", which drops transparency).
+const url =
+  (flat.match(/"result_url"\s*:\s*"(https:\/\/[^"]+)"/) ?? [])[1] ?? (flat.match(/https:\/\/[^"]+\.(?:png|jpg|jpeg|webp)/i) ?? [])[0];
 const job = (flat.match(/"(?:id|job_id|jobId)"\s*:\s*"([^"]+)"/) ?? [])[1] ?? null;
 const status = (flat.match(/"status"\s*:\s*"([^"]+)"/) ?? [])[1] ?? null;
 if (!url) {

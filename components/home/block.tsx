@@ -20,7 +20,8 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
+import { BlockLife, type ScreenEvent } from "./block-life";
 import { BLOCK, type BlockPlace } from "@/lib/data/block";
 import { PHASES, phaseAt, type Phase } from "@/lib/block/sun";
 import plates from "@/lib/data/block-plates.json";
@@ -123,7 +124,13 @@ function Plate({ phase, visible, onLoad }: { phase: Phase; visible: boolean; onL
 /* The block                                                                 */
 /* ------------------------------------------------------------------------ */
 
-export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
+const noop = () => () => {};
+/** True once running in the browser (the street life is client-only). */
+function useMounted() {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
+
+export function NeighborhoodBlock({ serverPhase, next = null }: { serverPhase: Phase; next?: ScreenEvent }) {
   // The look follows the time in LA on its own; nothing to click.
   const phase = useLivePhase(serverPhase);
   const reduced = useReducedMotion();
@@ -137,6 +144,18 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
   const uid = useId();
   const panelId = `${uid}-panel`;
   const scroller = useRef<HTMLDivElement>(null);
+  const mounted = useMounted();
+  const [userPaused, setUserPaused] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+
+  // Motion stops while the block is scrolled out of view.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const toggle = (id: BlockPlace["id"]) => setActive((cur) => (cur === id ? null : id));
 
@@ -156,6 +175,14 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
   const zoom = place && !reduced ? ZOOM : 1;
   const dark = phase === "night" || phase === "dusk";
   const fading = phase !== shown;
+  // Where a point on the painting lands once the view is pushed in (desktop only).
+  const inView = (pin: { x: number; y: number }) => {
+    if (!place || zoom === 1) return true;
+    const sx = place.spot.x + (pin.x - place.spot.x) * zoom;
+    const sy = place.spot.y + (pin.y - place.spot.y) * zoom;
+    // A label is about 9% wide and sits above its pin.
+    return sx > 0.09 && sx < 0.91 && sy > 0.16;
+  };
 
   return (
     <div>
@@ -165,7 +192,8 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
         className="relative aspect-[4/5] overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-3xl border border-[#1B2D5C] bg-[#0A1533] ff-dark [scrollbar-width:none] sm:aspect-auto sm:overflow-hidden"
       >
         <div
-          className="relative w-[var(--strip)] sm:w-full"
+          // overflow-hidden: vehicles waiting off the edge must not make the stage scrollable
+          className="relative w-[var(--strip)] overflow-hidden sm:w-full"
           style={
             {
               "--strip": `${125 * ASPECT}%`,
@@ -218,7 +246,7 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
               )}
               style={{
                 background: place
-                  ? `radial-gradient(ellipse 15% 32% at ${place.spot.x * 100}% ${place.spot.y * 100}%, transparent 0%, transparent 55%, rgba(7,15,38,${dark ? 0.6 : 0.42}) 100%)`
+                  ? `radial-gradient(ellipse 15% 32% at ${place.spot.x * 100}% ${place.spot.y * 100}%, transparent 0%, transparent 55%, rgba(7,15,38,${dark ? 0.62 : 0.52}) 100%)`
                   : undefined,
               }}
             />
@@ -229,10 +257,12 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
                 style={{
                   left: `${place.spot.x * 100}%`,
                   top: `${place.spot.y * 100}%`,
-                  background: `radial-gradient(circle, rgba(255,200,92,${dark ? 0.45 : 0.3}) 0%, rgba(255,200,92,0) 65%)`,
+                  background: `radial-gradient(circle, rgba(255,200,92,${dark ? 0.45 : 0.42}) 0%, rgba(255,200,92,0) 65%)`,
                 }}
               />
             )}
+
+            {mounted && <BlockLife phase={phase} active={active} paused={userPaused || !onScreen} />}
 
             {/* The places, as real buttons on the painting */}
             <nav aria-label="Explore the block" className="absolute inset-0">
@@ -240,7 +270,11 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
                 {BLOCK.map((p) => (
                   <li
                     key={p.id}
-                    className="absolute transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none"
+                    className={cn(
+                      "absolute transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none",
+                      // Pushed in on desktop: labels that would sit off the edge step aside (the row below has them all).
+                      !inView(p.pin) && "sm:pointer-events-none sm:invisible sm:opacity-0",
+                    )}
                     style={{
                       left: `${p.pin.x * 100}%`,
                       top: `${p.pin.y * 100}%`,
@@ -280,8 +314,9 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
         </div>
       </div>
 
-      {/* The same places as a row, always visible */}
-      <nav aria-label="The five places" className="mt-5">
+      {/* The same places as a row, always visible, and the motion control */}
+      <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
+      <nav aria-label="The five places">
         <ul className="flex flex-wrap gap-2">
           {BLOCK.map((p) => (
             <li key={p.id}>
@@ -306,6 +341,18 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
           ))}
         </ul>
       </nav>
+      {mounted && !reduced && (
+        <button
+          type="button"
+          aria-pressed={userPaused}
+          onClick={() => setUserPaused((v) => !v)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#33447A] px-4 text-sm font-semibold text-[#B8C2DC] hover:border-[#B8C2DC] hover:text-[#F5F7FC]"
+        >
+          {userPaused ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+          {userPaused ? "Play motion" : "Pause motion"}
+        </button>
+      )}
+      </div>
 
       <div id={panelId} aria-live="polite" className="mt-5 min-h-[7.5rem] rounded-2xl border border-[#1B2D5C] bg-[#0A1533] ff-dark p-5 sm:p-6">
         {place ? (
@@ -316,6 +363,11 @@ export function NeighborhoodBlock({ serverPhase }: { serverPhase: Phase }) {
               </p>
               <p className="mt-1 text-sm text-[#B8C2DC]">{place.who}</p>
               <p className="mt-2 max-w-2xl leading-relaxed text-[#F5F7FC]">{place.line}</p>
+              {place.id === "gather" && next && (
+                <p className="mt-2 text-sm text-[#B8C2DC]">
+                  On the screen: <span className="font-semibold text-[#F5F7FC]">{next.title}</span>, {next.when}.
+                </p>
+              )}
             </div>
             <ul className="flex flex-wrap gap-3">
               {place.links.map((l, i) => (

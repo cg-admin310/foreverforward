@@ -185,7 +185,7 @@ export default function OurWorkPage() {
           <div className="relative aspect-square w-full max-w-xs overflow-hidden rounded-3xl bg-[#ECEFF7] ff-light">
             <Image
               src="/images/brand/founderpic.jpg"
-              alt="Thomas TJ Wilform, founder of Forever Forward, holding a smiling child"
+              alt="Thomas TJ Wilform, founder of Forever Forward, smiling in a playground selfie with two kids"
               fill
               sizes="(min-width: 1024px) 18rem, 80vw"
               className="object-cover"

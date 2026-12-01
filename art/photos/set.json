@@ -1,0 +1,265 @@
+{
+  "note": "The site photo set. Each entry replaces the image at `out` (under public/). `from` reuses an approved sample from art/photos/candidates; `scene` is generated with art/photos/prompts/_style.txt appended. Kids appear small, from behind, or hands only. No generated image shows an outcome (graduations, certificates, awards). Run with scripts/art/photo-set.ts.",
+  "photos": [
+    {
+      "out": "/images/community/about-hero.jpg",
+      "aspect": "3:2",
+      "from": "p8-storefront-b.webp"
+    },
+    {
+      "out": "/images/programs/try-facility.jpg",
+      "aspect": "3:2",
+      "from": "p1-tech-room.webp"
+    },
+    {
+      "out": "/images/programs/ff-event-networking.jpg",
+      "aspect": "3:2",
+      "from": "p2-crimp-hands-b.webp"
+    },
+    {
+      "out": "/images/future/program-it-pathway.jpg",
+      "aspect": "3:2",
+      "from": "p3-learner-laptop.webp"
+    },
+    {
+      "out": "/images/programs/try-robotics.jpg",
+      "aspect": "3:2",
+      "from": "p4-robot-kit-b.webp"
+    },
+    {
+      "out": "/images/programs/try-3dprint.jpg",
+      "aspect": "3:2",
+      "from": "p5-3d-printer-b.webp"
+    },
+    {
+      "out": "/images/programs/marigold-hero.jpg",
+      "aspect": "16:9",
+      "from": "p6-iep-kitchen-b.webp"
+    },
+    {
+      "out": "/images/future/pillar-moments.jpg",
+      "aspect": "4:3",
+      "from": "p7-movie-night-c.webp"
+    },
+    {
+      "out": "/images/community/home-hero.jpg",
+      "aspect": "3:2",
+      "from": "p9-dad-daughter-laptop.webp"
+    },
+    {
+      "out": "/images/community/future-tech.jpg",
+      "aspect": "3:2",
+      "from": "p10-dad-son-robot.webp"
+    },
+    {
+      "out": "/images/motm/motm-hero.jpg",
+      "aspect": "16:9",
+      "from": "p11-dad-shoulders-movie.webp"
+    },
+    {
+      "out": "/images/programs/commonground-hero.jpg",
+      "aspect": "16:9",
+      "from": "p12-dad-school-walk.webp"
+    },
+    {
+      "out": "/images/community/orbit-night.jpg",
+      "aspect": "3:2",
+      "from": "p13-dad-telescope.webp"
+    },
+    {
+      "out": "/images/community/career-forward.jpg",
+      "aspect": "3:2",
+      "scene": "An evening IT class in a community center classroom: a Black woman in her thirties still in hospital scrubs from work and a Latino man in a work jacket lean over an open desktop computer tower on a table, seating a stick of memory, while the instructor, a Black man in his forties, watches from beside them. Other adult learners at tables behind them."
+    },
+    {
+      "out": "/images/community/future-tech-sessions.jpg",
+      "aspect": "3:2",
+      "scene": "A free community tech talk in a church fellowship hall on a weeknight: a projector screen showing a simple drawing of a satellite circling the earth, neighbors of all ages in folding chairs seen from behind, a presenter standing to one side gesturing at the screen, a coffee table at the back."
+    },
+    {
+      "out": "/images/community/tech-for-orgs.jpg",
+      "aspect": "3:2",
+      "scene": "The small back office of a neighborhood food pantry: the director, a Black woman in her fifties with reading glasses, and a younger technician sit side by side at a desk working through a simple spreadsheet of colored blocks on a laptop, shelves of canned goods and file boxes behind them, a printer on a side table."
+    },
+    {
+      "out": "/images/community/trades.jpg",
+      "aspect": "3:2",
+      "scene": "A trades training yard behind a community college: a Black woman in safety glasses and work gloves connects pressure gauges to an outdoor air conditioning unit while a classmate holds a clipboard, other condensing units and toolboxes around them, overcast daylight."
+    },
+    {
+      "out": "/images/events/ft-hero.jpg",
+      "aspect": "16:9",
+      "scene": "A family takeover of an indoor trampoline park: parents and kids of all ages mid-jump and laughing, seen across the floor from a distance, a father holding his young son's hands as they bounce, padded walls and bright overhead lights."
+    },
+    {
+      "out": "/images/events/ft-beach-day.jpg",
+      "aspect": "3:2",
+      "scene": "A family day at a Los Angeles beach in late morning: a Black father running toward the water with his two young kids, all three seen from behind, towels, a cooler and a beach umbrella on the sand, other families nearby."
+    },
+    {
+      "out": "/images/events/ft-bowling.jpg",
+      "aspect": "3:2",
+      "scene": "Family night at a neighborhood bowling alley: a Black father crouches beside his young daughter as she pushes a ball down the lane with both hands, both seen from behind, other families at the next lanes, shoes and sodas on the bench."
+    },
+    {
+      "out": "/images/events/ft-paintball.jpg",
+      "aspect": "3:2",
+      "scene": "Parents and teenagers crouched together behind an inflatable bunker on an outdoor paintball field, seen from behind, mid-game, everyone wearing full-face paintball masks pulled down over their faces and padded vests, a referee in an orange vest in the distance."
+    },
+    {
+      "out": "/images/events/ft-theme-park.jpg",
+      "aspect": "3:2",
+      "scene": "A family walking through a theme park in the late afternoon, seen from behind: a Black father carrying his daughter on his shoulders, a mother holding her son's hand, rides and crowds in the distance, churro wrappers in hand."
+    },
+    {
+      "out": "/images/events/ft-vr-arcade.jpg",
+      "aspect": "3:2",
+      "scene": "A Black father and his teenage son wearing VR headsets side by side in an arcade play area, reaching out with handheld controllers, seen from the side, an attendant watching from the counter."
+    },
+    {
+      "out": "/images/events/otc-hero.jpg",
+      "aspect": "16:9",
+      "scene": "Grown folks' night out: a group of moms and dads in their thirties and forties laughing around a long table on a restaurant patio in the evening, plates of food and drinks, string lights overhead, candid, nobody posing."
+    },
+    {
+      "out": "/images/events/otc-fishing.jpg",
+      "aspect": "3:2",
+      "scene": "Two Black men in their forties fishing off a Los Angeles pier early in the morning, seen from the side, one baiting a hook while the other watches his line, a cooler and bait bucket at their feet, gulls and gray ocean."
+    },
+    {
+      "out": "/images/events/otc-golf.jpg",
+      "aspect": "3:2",
+      "scene": "Two friends at a public golf driving range in the late afternoon, one mid-swing seen from behind, the other leaning on his club laughing, buckets of range balls, the netting and palm trees in the distance."
+    },
+    {
+      "out": "/images/events/otc-lounge.jpg",
+      "aspect": "3:2",
+      "scene": "Grown folks' game night in a neighborhood lounge: four friends at a small table playing dominoes, one slapping a tile down, drinks and a bowl of snacks, warm lamplight, other tables in soft focus."
+    },
+    {
+      "out": "/images/events/otc-paintball.jpg",
+      "aspect": "3:2",
+      "scene": "Adults running between wooden bunkers on an outdoor paintball field, mid-game, seen from behind, everyone wearing full-face paintball masks pulled down over their faces and padded vests, dust in the air, a referee in an orange vest at the edge."
+    },
+    {
+      "out": "/images/events/otc-range.jpg",
+      "aspect": "3:2",
+      "scene": "An outdoor archery range: an instructor in a cap adjusts a Black woman's elbow as she draws a recurve bow, both seen from the side, straw targets in the distance, a rack of bows behind them."
+    },
+    {
+      "out": "/images/future/events-scene.jpg",
+      "aspect": "16:9",
+      "scene": "A Saturday community tech fair in a park: families walking between pop-up tents, a table where kids drive small robots, a teenager flying a small drone inside a netted area while parents watch, a plain food truck with no writing on it."
+    },
+    {
+      "out": "/images/future/pillar-future-tech.jpg",
+      "aspect": "4:3",
+      "scene": "Teens and adults around a workbench in a community makerspace: a desktop 3D printer mid-print, a small wheeled robot kit, a laptop, and a woman soldering a circuit board with a small fume extractor, pegboard of tools behind them."
+    },
+    {
+      "out": "/images/motm/motm-chef.jpg",
+      "aspect": "3:2",
+      "scene": "Dinner before an outdoor community movie night: a Black cook in an apron serving plates of food from folding tables under string lights, families lining up with paper plates, a large blank inflatable screen in the background at dusk."
+    },
+    {
+      "out": "/images/motm/motm-inthemovie.jpg",
+      "aspect": "3:2",
+      "scene": "Families on blankets and folding chairs watching an outdoor movie at night, seen from behind and to the side, faces lit softly by the glow of the screen, a little girl leaning on her father's shoulder, popcorn bags."
+    },
+    {
+      "out": "/images/motm/motm-memories.jpg",
+      "aspect": "3:2",
+      "scene": "After an outdoor community movie night, a Black father folds a blanket while his young son carries a folding chair, both seen from the side, other families packing up under the string lights."
+    },
+    {
+      "out": "/images/motm/night-family.jpg",
+      "aspect": "2:3",
+      "scene": "Vertical photograph: a father and his two young kids sharing one big blanket on the grass at an outdoor movie night, seen from behind, the glowing screen far ahead, string lights above."
+    },
+    {
+      "out": "/images/motm/night-grown-folks.jpg",
+      "aspect": "2:3",
+      "scene": "Vertical photograph: grown folks in their forties and fifties laughing together in folding chairs at an outdoor movie night, seen from the side, drinks in cup holders, string lights and the glow of the screen."
+    },
+    {
+      "out": "/images/motm/night-under-stars.jpg",
+      "aspect": "2:3",
+      "scene": "Vertical photograph: wide view of a neighborhood park at blue hour, rows of families on blankets facing a large inflatable screen, palm trees silhouetted against the sky, string lights, the first stars."
+    },
+    {
+      "out": "/images/programs/commonground-app.jpg",
+      "aspect": "3:2",
+      "scene": "Close-up of a parent's hands holding a phone at a kitchen counter, the screen showing a simple calendar made of colored blocks and no text, a coffee mug and school papers beside it, morning window light."
+    },
+    {
+      "out": "/images/programs/commonground-family.jpg",
+      "aspect": "3:2",
+      "scene": "A Black father and his young daughter doing homework together at a small dining table, seen from the side and slightly behind so her face is turned to her worksheet, a pencil cup, a lamp, a backpack on the chair."
+    },
+    {
+      "out": "/images/programs/ff-orientation.jpg",
+      "aspect": "3:2",
+      "scene": "The first night of an adult IT class in a community center: an instructor at a whiteboard drawing boxes and arrows, adult learners at tables taking notes, coats on chairs, a coffee urn, evening outside the windows."
+    },
+    {
+      "out": "/images/programs/ff-datacenter.jpg",
+      "aspect": "3:2",
+      "scene": "A small group of adult learners on a guided tour inside a data center, seen from behind, walking down a cold aisle between tall black server racks with blinking status lights, a guide in a polo shirt pointing at neatly bundled cables."
+    },
+    {
+      "out": "/images/programs/ff-certprep.jpg",
+      "aspect": "3:2",
+      "scene": "An adult study group on a Saturday morning around a library table: three learners in their thirties and forties with laptops, flash cards and a printed practice exam, one explaining something to the others, paper coffee cups."
+    },
+    {
+      "out": "/images/programs/ff-graduation.jpg",
+      "aspect": "3:2",
+      "scene": "A learner in his forties presenting a simple network diagram on a projector screen to a small group of classmates and family members in folding chairs, seen from the back of the room, a child on her mother's lap in the audience."
+    },
+    {
+      "out": "/images/programs/ff-event-security.jpg",
+      "aspect": "3:2",
+      "scene": "A safety classroom at a training center: adult learners at tables listening to an instructor in a polo shirt, ear protection and safety glasses laid out on the table in front of them, a whiteboard with simple drawn diagrams, no weapons visible."
+    },
+    {
+      "out": "/images/programs/marigold-app.jpg",
+      "aspect": "3:2",
+      "scene": "Close-up of a mother's hands holding a tablet at a kitchen table, the screen showing a simple layout of soft colored blocks and no text, a stapled school document and a highlighter beside it."
+    },
+    {
+      "out": "/images/programs/marigold-meeting.jpg",
+      "aspect": "3:2",
+      "scene": "A small, quiet school meeting room with only three people in it: a Black mother sits at a table across from two school staff members, a folder and a phone in front of her, seen from behind her shoulder, the staff looking at papers, a window with blinds, a closed door."
+    },
+    {
+      "out": "/images/programs/sfmf-mentor.jpg",
+      "aspect": "3:2",
+      "scene": "A storytelling workshop in a library corner: a Black woman mentor reads from a picture book to four kids sitting on a rug, the kids seen from behind, shelves of books and paper stars on the wall."
+    },
+    {
+      "out": "/images/programs/sfmf-character.jpg",
+      "aspect": "3:2",
+      "scene": "Overhead close-up of a child's hands coloring a hand-drawn hero character with markers on paper at a classroom table, crayons, a pencil case and scraps of paper around it."
+    },
+    {
+      "out": "/images/programs/sfmf-aistory.jpg",
+      "aspect": "3:2",
+      "scene": "A kid and a mentor at a classroom table looking at a laptop together, seen from behind, the screen showing a simple colorful picture of a hero and a city, a sketchbook open beside it."
+    },
+    {
+      "out": "/images/programs/sfmf-figure.jpg",
+      "aspect": "3:2",
+      "scene": "Close-up of a child's hands holding a small orange 3D-printed figure of a hero character, a desktop 3D printer with no logos in soft focus behind, a crayon drawing of the same character on the table."
+    },
+    {
+      "out": "/images/programs/try-satellite.jpg",
+      "aspect": "3:2",
+      "scene": "Teenagers on a school rooftop at dusk around a small satellite dish antenna on a tripod connected to a laptop, seen from behind and the side, one pointing at the sky, an adult mentor holding a printed sky chart."
+    },
+    {
+      "out": "/images/programs/try-tournament.jpg",
+      "aspect": "3:2",
+      "scene": "A friendly video game tournament in a community center: teenagers at rows of laptops with headsets, seen from behind, a projector showing a blurred colorful game, parents and friends standing along the wall cheering."
+    }
+  ]
+}

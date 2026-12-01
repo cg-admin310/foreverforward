@@ -304,24 +304,27 @@ function ExperienceSection() {
 }
 
 /* ----------------------------------------------------------------------------
- * 5. Now showing — the poster rail
+ * 5. The kinds of nights we host (our own photos; no studio posters)
  * ------------------------------------------------------------------------- */
 
 const POSTERS = [
   {
-    title: "A Goofy Movie",
-    line: "A parent, a kid, a road trip, and a soundtrack the whole crew knows by heart.",
-    image: "/images/motm/poster-goofy.jpg",
+    title: "Family night",
+    line: "A movie the kids can quote and the grown folks still love. Bring the big blanket.",
+    image: "/images/motm/night-family.jpg",
+    alt: "A father and his two kids sharing a blanket at an outdoor movie night",
   },
   {
-    title: "I'm Gonna Git You Sucka",
-    line: "For the grown folks' laugh. Bring your funniest uncle.",
-    image: "/images/motm/poster-sucka.jpg",
+    title: "Grown folks' night",
+    line: "A comedy for the adults, chairs out, laughing loud. Bring your funniest uncle.",
+    image: "/images/motm/night-grown-folks.jpg",
+    alt: "Adults laughing together in folding chairs at an outdoor movie night",
   },
   {
-    title: "The Princess and the Frog",
-    line: "Big dreams, hard work, and New Orleans jazz under the stars.",
-    image: "/images/motm/poster-princessfrog.jpg",
+    title: "Under the stars",
+    line: "The whole neighborhood on the grass, dinner first, the screen lighting up at dusk.",
+    image: "/images/motm/night-under-stars.jpg",
+    alt: "Families on blankets in a park at blue hour facing a big outdoor screen",
   },
 ];
 
@@ -338,8 +341,7 @@ function NowShowing() {
           <div>
             <Eyebrow light>On the Marquee</Eyebrow>
             <h2 className="mt-5 font-bold text-white text-4xl sm:text-6xl tracking-tight leading-[0.98]">
-              NOW{" "}
-              <span className="text-outline-gold">SHOWING</span>
+              Three kinds of nights
             </h2>
           </div>
           <p className="text-white/50 text-sm sm:text-base max-w-xs">
@@ -362,7 +364,7 @@ function NowShowing() {
               <div className="grain-overlay relative aspect-[2/3] rounded-2xl overflow-hidden border border-[#F2A93B]/25 shadow-[0_20px_60px_rgba(0,0,0,0.5)] group-hover:shadow-[0_24px_80px_rgba(242,169,59,0.25)] transition-shadow duration-300">
                 <Image
                   src={poster.image}
-                  alt={`Movies on the Menu event flyer for ${poster.title}`}
+                  alt={poster.alt}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover"
@@ -393,7 +395,7 @@ function NowShowing() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-10 text-white/40 text-sm"
         >
-          More titles on the way. Got a movie your crew loves?{" "}
+          We announce each movie with its date. Got a movie your crew loves?{" "}
           <Link href="/contact" className="text-[#FFC85C] hover:underline">
             Pitch us.
           </Link>

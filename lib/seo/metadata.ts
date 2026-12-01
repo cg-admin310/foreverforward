@@ -6,7 +6,7 @@ const siteConfig = {
   name: "Forever Forward",
   description: MISSION.meta,
   url: SITE_URL,
-  ogImage: "/images/brand/ff-social-og-image.svg",
+  ogImage: "/images/brand/ff-social-og.jpg",
   author: "Forever Forward Foundation",
   phone: CONTACT_INFO.phone,
   email: CONTACT_INFO.email,

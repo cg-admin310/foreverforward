@@ -105,7 +105,7 @@ export function donationThankYouEmail(data: {
           <!-- Header -->
           <tr>
             <td style="background-color: #0F1E45; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <img src="${SITE_URL}/images/logo/ff-logo-horizontal-dark-bg.svg" alt="Forever Forward" style="height: 40px; width: auto;">
+              <img src="${SITE_URL}/images/brand/ff-logo-horizontal-dark-bg.png" alt="Forever Forward" width="171" height="40" style="height: 40px; width: auto;">
             </td>
           </tr>
 
@@ -234,7 +234,7 @@ export function donationReceiptEmail(data: {
           <!-- Header -->
           <tr>
             <td style="background-color: #0F1E45; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <img src="${SITE_URL}/images/logo/ff-logo-horizontal-dark-bg.svg" alt="Forever Forward" style="height: 40px; width: auto;">
+              <img src="${SITE_URL}/images/brand/ff-logo-horizontal-dark-bg.png" alt="Forever Forward" width="171" height="40" style="height: 40px; width: auto;">
             </td>
           </tr>
 
@@ -337,7 +337,7 @@ export function generateEmailTemplate(data: {
           <!-- Header -->
           <tr>
             <td style="background-color: #0F1E45; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <img src="${SITE_URL}/images/logo/ff-logo-horizontal-dark-bg.svg" alt="Forever Forward" style="height: 40px; width: auto;">
+              <img src="${SITE_URL}/images/brand/ff-logo-horizontal-dark-bg.png" alt="Forever Forward" width="171" height="40" style="height: 40px; width: auto;">
             </td>
           </tr>
 

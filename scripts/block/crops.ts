@@ -3,7 +3,8 @@
 //
 //   npx tsx scripts/block/crops.ts
 //
-// Writes public/images/block/v1/place-{id}-{800,1200}.{avif,webp}.
+// Writes public/images/block/v1/place-{id}-{800,1200}.{avif,webp}, and the
+// movie screen's slides (screen-{n}.webp) from the movie night photos.
 
 import sharp from "sharp";
 import { mkdirSync } from "fs";
@@ -41,6 +42,20 @@ async function main() {
     }
     console.log(`${id}: ${width}x${height} from (${left}, ${top})`);
   }
+
+  // The movie screen in the painting is about 1.86:1. Our own movie night photos,
+  // never studio film stills or posters.
+  const SLIDES = [
+    "art/photos/candidates/p11-dad-shoulders-movie.webp",
+    "art/photos/candidates/set/motm-chef.webp",
+    "art/photos/candidates/set/motm-inthemovie.webp",
+    "art/photos/candidates/p7-movie-night-c.webp",
+    "art/photos/candidates/set/motm-memories.webp",
+  ];
+  for (const [i, file] of SLIDES.entries()) {
+    await sharp(file).resize(520, 280, { fit: "cover", position: "attention" }).webp({ quality: 80 }).toFile(`${OUT}/screen-${i + 1}.webp`);
+  }
+  console.log(`screen: ${SLIDES.length} slides`);
 }
 
 main().catch((e) => {

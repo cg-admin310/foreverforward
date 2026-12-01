@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     description: MISSION.meta,
     images: [
       {
-        url: "/images/brand/ff-social-og-image.svg",
+        url: "/images/brand/ff-social-og.jpg",
         width: 1200,
         height: 630,
         alt: "Forever Forward: the future belongs to our community",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Forever Forward | The Future Belongs to Our Community",
     description: MISSION.meta,
-    images: ["/images/brand/ff-social-og-image.svg"],
+    images: ["/images/brand/ff-social-og.jpg"],
   },
   robots: {
     index: true,

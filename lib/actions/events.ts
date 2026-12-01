@@ -83,9 +83,11 @@ export async function getPublishedEvents(): Promise<
 
     // Separate into featured, upcoming, and past
     const upcoming = eventsWithDetails.filter((e) => new Date(e.start_datetime) >= new Date(now));
-    const past = eventsWithDetails.filter((e) => new Date(e.start_datetime) < new Date(now));
+    // Past events newest first (the query is oldest first), so "last 5" really are the latest.
+    const past = eventsWithDetails.filter((e) => new Date(e.start_datetime) < new Date(now)).reverse();
 
-    // Featured is the soonest upcoming event, or most recent if none upcoming
+    // Featured is the soonest upcoming event, or the most recent past one if none upcoming
+    // (in which case it also stays in `past`; components/home/whats-next.tsx relies on that).
     const featured = upcoming.length > 0 ? upcoming[0] : past.length > 0 ? past[0] : null;
 
     // Remove featured from upcoming list

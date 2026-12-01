@@ -91,3 +91,51 @@ short, so they can be translated later.
   reading pages, generous margins.
 - One idea per page in PDFs; tables over paragraphs for anything a facilitator
   scans in the room.
+
+## The home page neighborhood
+
+The home page opens on one painted block: a hopeful solarpunk South Los
+Angeles street in a mostly Black community, drawn in an anime background-art
+style (matte, hand-painted, no gloss). Five buildings are the five things we
+do, left to right: a bungalow home (Learn), a training center (Train), a
+mural-wrapped community data center (Explore), an office on a block of shops
+(Tech help) and a pocket park with an outdoor movie screen (Gather).
+
+- Two masters in `art/block/masters/`: day and a night edit of the same
+  picture that lines up pixel for pixel (`scripts/block/register.ts` checks).
+  Prompts are in `art/block/prompts/`; every generation is logged in
+  `docs/brand/art-log.json`.
+- `scripts/block/bake.ts` builds five looks (sunrise, day, golden hour, dusk,
+  night) and the web sizes under `public/images/block/v1/`. The page picks one
+  from the sun's real position over Los Angeles (`lib/block/sun.ts`) with no
+  clock or controls; `?block=night` or `?block=19:30` forces a look for
+  testing.
+- `scripts/block/crops.ts` cuts the close-ups for the "One block, five ways
+  in" cards. Pin and focus positions live in `lib/data/block.ts`.
+- A new painting goes in a new folder (`v2`), so cached files never change.
+
+## Site photos
+
+Every photo on the public site follows one documentary style. The shared
+wording is in `art/photos/prompts/_style.txt` and the whole set (what goes
+where, and the scene for each) is `art/photos/set.json`, built by
+`scripts/art/photo-set.ts generate | sheet | install`.
+
+- Looks like a documentary photo: eye level, a normal lens, the light that
+  is really there. No glowing rim behind anyone, no golden haze, no movie
+  grade. A little grain; skin that looks like skin.
+- Caught mid-task. People look at what they're doing, not the camera.
+- Real rooms in South LA: community centers, classrooms, libraries, garages,
+  kitchens, porches, parks, storefronts.
+- The people are our community: mostly Black, some Latino, every age and
+  body type. Fathers with their kids show up often.
+- Equipment that exists and is used correctly. Screens show simple shapes,
+  never readable text. No readable signs, logos or brand names, and never a
+  real business's name.
+- Kids are small in the frame, seen from behind, or hands only.
+- Never proof. No graduations, certificates, awards or "after" moments; those
+  spots show a place or a moment in progress until a real photo exists.
+  Funder-facing pages use places, tools and real photos.
+- No studio film posters or other people's artwork.
+- The Accountability page says the pictures are AI illustrations. Each real
+  photo from an event replaces a generated one.

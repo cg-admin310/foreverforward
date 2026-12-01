@@ -182,6 +182,13 @@ export default function AccountabilityPage() {
                   Travis, an AI resource manager, is a prototype in
                   development.
                 </li>
+                <li>
+                  Most pictures on this site are illustrations made with AI:
+                  the painted neighborhood on the home page and the photos
+                  of rooms, tools and people at work. They show what our
+                  programs look like, not real participants or results. We
+                  swap in real photos from our events as we take them.
+                </li>
               </ul>
               <p className={p}>
                 AI output in our tools is reviewed or explained, as with

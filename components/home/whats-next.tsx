@@ -1,16 +1,22 @@
+import { cache } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getPublishedEvents } from "@/lib/actions/events";
 
-/** "What's next": the next real event on the calendar, or nothing at all. */
-export async function WhatsNext() {
+/** The next real event on the calendar, or null. Shared with the neighborhood's movie screen. */
+export const getNextEvent = cache(async () => {
   const res = await getPublishedEvents();
   // getPublishedEvents puts the soonest upcoming event in `featured` (or the
   // latest past one when nothing is coming up, in which case it's also in
   // `past`).
   const data = res.success ? res.data : undefined;
   const featured = data?.featured ?? null;
-  const next = featured && !data?.past.some((e) => e.id === featured.id) ? featured : null;
+  return featured && !data?.past.some((e) => e.id === featured.id) ? featured : null;
+});
+
+/** "What's next": the next real event on the calendar, or nothing at all. */
+export async function WhatsNext() {
+  const next = await getNextEvent();
   if (!next) return null;
 
   const when = new Intl.DateTimeFormat("en-US", {

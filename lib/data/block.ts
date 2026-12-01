@@ -18,7 +18,35 @@ export interface BlockPlace {
   building: string;
   pin: { x: number; y: number };
   spot: { x: number; y: number };
+  /** The building's box; its windows light up inside it when the place is picked. */
+  lights: { x: number; y: number; w: number; h: number };
+  /** How the lights come on: from the ground up, left to right, or all at once. */
+  reveal: "up" | "across" | "fade";
 }
+
+/** The outdoor movie screen in the painting (measured by scripts/block/lights.ts). */
+export const SCREEN = { x: 0.8791, y: 0.5269, w: 0.096, h: 0.1207 };
+
+/** Story geometry, in fractions of the painting. */
+export const STORY = {
+  /** The dish on the data center roof, and where its satellite sits when it answers. */
+  dish: { x: 0.586, y: 0.503 },
+  satellite: { x: 0.7, y: 0.25 },
+  /** Homes and buildings the data center's signal reaches. */
+  signalTo: [
+    { x: 0.13, y: 0.6 },
+    { x: 0.31, y: 0.44 },
+    { x: 0.745, y: 0.56 },
+  ],
+  /** The tech help office, and the neighbors its lines reach. */
+  office: { x: 0.735, y: 0.6 },
+  neighbors: [
+    { x: 0.66, y: 0.62 },
+    { x: 0.8, y: 0.64 },
+    { x: 0.52, y: 0.64 },
+    { x: 0.31, y: 0.62 },
+  ],
+};
 
 export const BLOCK: BlockPlace[] = [
   {
@@ -35,6 +63,8 @@ export const BLOCK: BlockPlace[] = [
     building: "A bungalow home with a solar roof and a garden",
     pin: { x: 0.132, y: 0.47 },
     spot: { x: 0.132, y: 0.64 },
+    lights: { x: 0.04, y: 0.5, w: 0.18, h: 0.3 },
+    reveal: "up",
   },
   {
     id: "train",
@@ -50,6 +80,8 @@ export const BLOCK: BlockPlace[] = [
     building: "A four-story training center with hanging gardens",
     pin: { x: 0.314, y: 0.19 },
     spot: { x: 0.314, y: 0.5 },
+    lights: { x: 0.24, y: 0.21, w: 0.165, h: 0.56 },
+    reveal: "up",
   },
   {
     id: "explore",
@@ -62,6 +94,8 @@ export const BLOCK: BlockPlace[] = [
     building: "A community data center with a dish on the roof",
     pin: { x: 0.548, y: 0.45 },
     spot: { x: 0.52, y: 0.66 },
+    lights: { x: 0.39, y: 0.42, w: 0.26, h: 0.38 },
+    reveal: "fade",
   },
   {
     id: "help",
@@ -77,6 +111,8 @@ export const BLOCK: BlockPlace[] = [
     building: "An office on a block of shops, by the church",
     pin: { x: 0.735, y: 0.43 },
     spot: { x: 0.735, y: 0.63 },
+    lights: { x: 0.69, y: 0.5, w: 0.15, h: 0.3 },
+    reveal: "across",
   },
   {
     id: "gather",
@@ -89,5 +125,7 @@ export const BLOCK: BlockPlace[] = [
     building: "A pocket park with an outdoor movie screen",
     pin: { x: 0.932, y: 0.47 },
     spot: { x: 0.932, y: 0.6 },
+    lights: { x: 0.84, y: 0.55, w: 0.16, h: 0.27 },
+    reveal: "fade",
   },
 ];

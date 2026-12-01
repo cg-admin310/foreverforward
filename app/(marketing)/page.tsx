@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CtaBand } from "@/components/marketing/blocks";
 import { NeighborhoodBlock } from "@/components/home/block";
 import { BlockPlaces } from "@/components/home/places";
-import { WhatsNext } from "@/components/home/whats-next";
+import { WhatsNext, getNextEvent } from "@/components/home/whats-next";
 import { phaseAt } from "@/lib/block/sun";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { MISSION } from "@/lib/constants";
@@ -27,7 +27,20 @@ const FEATURED_WORK = ["a-new-day-foundation", "eves-garden-of-wellness", "carso
 
 const LINK = "font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]";
 
-export default function HomePage() {
+export default async function HomePage() {
+  // The movie screen in the neighborhood shows the next event, when there is one.
+  const nextEvent = await getNextEvent();
+  const screenEvent = nextEvent
+    ? {
+        title: nextEvent.title,
+        when: new Intl.DateTimeFormat("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          timeZone: nextEvent.timezone || "America/Los_Angeles",
+        }).format(new Date(nextEvent.start_datetime)),
+      }
+    : null;
   const work = FEATURED_WORK.map((slug) => PUBLISHED_WORK.find((w) => w.slug === slug)).filter((w) => w !== undefined);
 
   return (
@@ -58,7 +71,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mt-10 sm:mt-12">
-            <NeighborhoodBlock serverPhase={phaseAt(new Date())} />
+            <NeighborhoodBlock serverPhase={phaseAt(new Date())} next={screenEvent} />
           </div>
         </div>
       </section>
@@ -167,7 +180,7 @@ export default function HomePage() {
           <div className="relative aspect-square w-full max-w-[14rem] overflow-hidden rounded-3xl bg-[#ECEFF7] ff-light">
             <Image
               src="/images/brand/founderpic.jpg"
-              alt="Thomas TJ Wilform, founder of Forever Forward, holding a smiling child"
+              alt="Thomas TJ Wilform, founder of Forever Forward, smiling in a playground selfie with two kids"
               fill
               sizes="14rem"
               className="object-cover"

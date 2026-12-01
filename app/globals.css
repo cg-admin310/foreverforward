@@ -1014,3 +1014,87 @@
     radial-gradient(40rem 24rem at -10% 110%, rgba(122, 154, 99, 0.16), transparent 60%),
     #F5F7FC;
 }
+
+/* ---------------------------------------------------------------------------
+ * Home page neighborhood: street life and the five stories
+ * (components/home/block-life.tsx). Everything pauses with [data-paused] on
+ * the life layer; reduced motion parks the street and shows each story's end.
+ * ------------------------------------------------------------------------- */
+.bl-anim {
+  animation-play-state: running;
+}
+[data-paused] .bl-anim,
+[data-paused] .bl-anim * {
+  animation-play-state: paused !important;
+}
+
+/* Lanes: a full-width track slides its vehicle across the painting. */
+@keyframes bl-drive-right {
+  from { transform: translateX(-16%); }
+  to { transform: translateX(112%); }
+}
+@keyframes bl-drive-left {
+  from { transform: translateX(112%); }
+  to { transform: translateX(-16%); }
+}
+/* The bus comes in from the right in the far lane, pulls in at the stop in front
+   of the training center, waits, and goes on to the left. */
+@keyframes bl-bus {
+  0% { transform: translateX(112%); animation-timing-function: cubic-bezier(.3,.6,.4,1); }
+  40% { transform: translateX(var(--stop)); }
+  58% { transform: translateX(var(--stop)); animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+  100% { transform: translateX(-16%); }
+}
+@keyframes bl-fly {
+  0% { transform: translate(-8%, 0); }
+  50% { transform: translate(50%, -2.5%); }
+  100% { transform: translate(108%, 1%); }
+}
+@keyframes bl-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6%; }
+}
+
+/* Stories */
+@keyframes bl-reveal-up {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes bl-reveal-across {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes bl-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes bl-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes bl-pulse-travel {
+  from { stroke-dashoffset: 0.06; }
+  to { stroke-dashoffset: -1; }
+}
+@keyframes bl-ping {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+@keyframes bl-pop {
+  0% { opacity: 0; transform: translate(-50%, -80%) scale(0.85); }
+  100% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+}
+/* The movie screen cycles five photos; each holds for a fifth of the loop. */
+@keyframes bl-slide {
+  0% { opacity: 0; }
+  3%, 20% { opacity: 1; }
+  23%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-move { animation: none !important; transform: translateX(var(--park, 30%)) !important; }
+  .bl-story { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+  .bl-loop { animation: none !important; opacity: 0 !important; }
+  .bl-slide { animation: none !important; opacity: 0 !important; }
+  .bl-slide:first-child { opacity: 1 !important; }
+}

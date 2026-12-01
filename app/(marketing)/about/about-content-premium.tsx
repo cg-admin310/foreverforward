@@ -233,10 +233,10 @@ function FounderSection() {
             <div className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-3xl ring-1 ring-[#D5DBEA]">
               <Image
                 src="/images/brand/founderpic.jpg"
-                alt="Thomas 'TJ' Wilform, Founder and CEO of Forever Forward"
+                alt="Thomas TJ Wilform, founder of Forever Forward, smiling in a playground selfie with two kids"
                 fill
                 sizes="(max-width: 1024px) 320px, 30vw"
-                className="object-cover"
+                className="object-cover object-right"
               />
             </div>
             <p className="mt-4 text-center font-semibold text-[#0F1E45]">Thomas &ldquo;TJ&rdquo; Wilform</p>
