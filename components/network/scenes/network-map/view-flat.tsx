@@ -40,7 +40,7 @@ export interface MapViewProps {
 
 const DW = 96;
 const LINE_H = 11;
-const FONT = "var(--font-poppins), system-ui, sans-serif";
+const FONT = "var(--font-public-sans), system-ui, sans-serif";
 
 /** Splits a label into lines of about `max` characters, at spaces. Never cuts a word. */
 function wrap(text: string, max: number): string[] {

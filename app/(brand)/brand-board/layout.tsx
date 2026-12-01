@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Big_Shoulders, Public_Sans, Rethink_Sans, Unbounded } from "next/font/google";
+import { Archivo, Big_Shoulders, Poppins, Public_Sans, Rethink_Sans, Unbounded } from "next/font/google";
 import "@/components/brand/brand-board.css";
 
 // Candidate faces for the three directions. Loaded only on this private page,
@@ -11,6 +11,15 @@ const aDisplay = Big_Shoulders({
   display: "swap",
   preload: false,
   adjustFontFallback: false,
+});
+
+// Direction A keeps the pre-rebrand text face, which the root layout no longer loads.
+const aBody = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-poppins",
+  display: "swap",
+  preload: false,
 });
 
 const bDisplay = Archivo({
@@ -49,6 +58,6 @@ export const metadata: Metadata = {
 };
 
 export default function BrandBoardLayout({ children }: { children: React.ReactNode }) {
-  const fonts = [aDisplay, bDisplay, bBody, cDisplay, cBody].map((f) => f.variable).join(" ");
+  const fonts = [aDisplay, aBody, bDisplay, bBody, cDisplay, cBody].map((f) => f.variable).join(" ");
   return <div className={`bb-root ${fonts}`}>{children}</div>;
 }

@@ -12,7 +12,7 @@ import type { DataCenterViewProps } from "./index";
 import { hallTones, withAlpha } from "./tones";
 import { COPY } from "./copy";
 
-const FONT = { fontFamily: "var(--font-poppins), system-ui, sans-serif" };
+const FONT = { fontFamily: "var(--font-public-sans), system-ui, sans-serif" };
 const N = COPY.names;
 const ST = COPY.diagramStatus;
 

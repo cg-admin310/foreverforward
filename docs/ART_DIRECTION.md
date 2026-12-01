@@ -14,15 +14,21 @@ only things that glow. Nothing is a cartoon, nothing is a billboard.
 
 ## Color
 
-| Role | Father Forward (ember) | Tech Ready Youth (orbit) | Rule |
+Forever Forward's brand is **Lamplight** (chosen December 2026): midnight blue
+for trust, marigold for welcome. On a stage that means a midnight room lit by
+lamplight. The full palette and its contrast checks live in
+`lib/brand/directions.ts` (direction `b`).
+
+| Role | Father Forward (stored as `ember`) | Tech Ready Youth (orbit) | Rule |
 | --- | --- | --- | --- |
-| Stage | `#121211` | `#070D1C` | Every scene, page hero and PDF cover uses its course's stage color |
-| Signal (the one glowing color) | `#E8D48B` | `#41E0FF` | Data, beams, the thing you're following. Never decoration |
+| Stage | `#0F1E45` | `#070D1C` | Every scene, page hero and PDF cover uses its course's stage color |
+| Signal (the one glowing color) | `#FFC85C` | `#41E0FF` | Data, beams, the thing you're following. Never decoration |
 | Danger / OK | `#FF6B57` / `#7BD88F` | `#FF5C7A` / `#6CF2B0` | Only for state: broken, wrong, fixed, right |
 | Sponsor color | sponsor primary | sponsor primary | An accent on that sponsor's chapter: a trim, a sign, a mat edge. Never a whole surface |
 
-Palettes live in `components/network/scenes/theme.ts`. Scenes never hard-code
-a color that should follow the course or the sponsor.
+Forever Forward's own scene brand is marigold `#F2A93B` with lamplight
+`#FFC85C`. Palettes live in `components/network/scenes/theme.ts`. Scenes never
+hard-code a color that should follow the course or the sponsor.
 
 ## Light and finish
 
@@ -68,8 +74,9 @@ texture drawn in code; no downloaded images in scenes.
 - Labels in 3D are DOM pills (`Pill3D`): short, sentence case, never more than
   four words.
 - Display type is the course's display face (Big Shoulders for Father Forward,
-  the same face for Tech Ready Youth headings); body is Poppins. PDFs use the
-  same faces.
+  the same face for Tech Ready Youth headings); body is Public Sans, the
+  site's text face. PDFs still embed Poppins for body text until they move to
+  Public Sans.
 - Numbers that change (seconds, speeds, percent) use tabular figures.
 
 ## Words

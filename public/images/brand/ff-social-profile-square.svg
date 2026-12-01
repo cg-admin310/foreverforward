@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
-  <title>Forever Forward - Social Media Profile</title>
-  <rect width="1080" height="1080" fill="#1A1A1A"/>
-  <g transform="translate(310,290)">
-    <path d="M30,120 L120,24 L120,78 L210,0 L210,240 L120,144 L120,198 Z" fill="#C9A84C"/>
-    <path d="M84,120 L174,24 L174,78 L264,0 L264,240 L174,144 L174,198 Z" fill="#5A7247" opacity="0.85"/>
-  </g>
-  <text x="540" y="640" font-family="Poppins, sans-serif" font-weight="700" font-size="56" fill="#FFFFFF" text-anchor="middle" letter-spacing="3">FOREVER</text>
-  <text x="540" y="710" font-family="Poppins, sans-serif" font-weight="700" font-size="56" fill="#C9A84C" text-anchor="middle" letter-spacing="3">FORWARD</text>
-  <text x="540" y="780" font-family="Poppins, sans-serif" font-weight="400" font-size="20" fill="#888888" text-anchor="middle" letter-spacing="4">forever4ward.org</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Forever Forward"><title>Forever Forward</title><rect width="1080" height="1080" fill="#0F1E45"/><g transform="translate(230 230) scale(6.2)"><path d="M0 22L0.33 18.18L1.33 14.48L2.95 11L5.15 7.86L7.86 5.15L11 2.95L14.48 1.33L18.18 0.33L22 0L78 0L81.44 0.27L84.8 1.08L87.99 2.4L90.93 4.2L93.56 6.44L95.8 9.07L97.6 12.01L98.92 15.2L99.73 18.56L100 22L100 78L99.67 81.82L98.67 85.52L97.05 89L94.85 92.14L92.14 94.85L89 97.05L85.52 98.67L81.82 99.67L78 100L22 100L18.18 99.67L14.48 98.67L11 97.05L7.86 94.85L5.15 92.14L2.95 89L1.33 85.52L0.33 81.82L0 78Z" fill="#F2A93B" fill-rule="evenodd"/><path d="M26 22L74 22L74 37L42 37L42 48L58 48L58 63L42 63L42 78L26 78Z" fill="#0F1E45" fill-rule="evenodd"/><path d="M77.5 55.5L77.44 56.48L77.24 57.44L76.93 58.37L76.5 59.25L75.95 60.07L75.3 60.8L74.57 61.45L73.75 62L72.87 62.43L71.94 62.74L70.98 62.94L70 63L69.02 62.94L68.06 62.74L67.13 62.43L66.25 62L65.43 61.45L64.7 60.8L64.05 60.07L63.5 59.25L63.07 58.37L62.76 57.44L62.56 56.48L62.5 55.5L62.56 54.52L62.76 53.56L63.07 52.63L63.5 51.75L64.05 50.93L64.7 50.2L65.43 49.55L66.25 49L67.13 48.57L68.06 48.26L69.02 48.06L70 48L70.98 48.06L71.94 48.26L72.87 48.57L73.75 49L74.57 49.55L75.3 50.2L75.95 50.93L76.5 51.75L76.93 52.63L77.24 53.56L77.44 54.52Z" fill="#0F1E45" fill-rule="evenodd"/></g></svg>

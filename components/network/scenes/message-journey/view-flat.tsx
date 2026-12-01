@@ -59,7 +59,7 @@ export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palett
         role="group"
         aria-label={copy.diagram.label}
         className="relative mx-auto w-full max-w-[520px]"
-        style={{ aspectRatio: `${W} / ${H}`, fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
+        style={{ aspectRatio: `${W} / ${H}`, fontFamily: "var(--font-public-sans), system-ui, sans-serif" }}
       >
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
           {LINKS.filter(([a, b]) => at.has(a) && at.has(b)).map(([a, b]) => {

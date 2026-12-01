@@ -167,7 +167,7 @@ export const directions: Direction[] = [
       family: "Poppins",
       cssVar: "--font-poppins",
       weight: 400,
-      why: "Kept from today's site. An evolution should change what people notice, not everything at once.",
+      why: "Kept from the pre-rebrand site. An evolution should change what people notice, not everything at once.",
     },
     logo: {
       concept: "A symbol that stands alone: the loop, with one piece breaking out ahead of it.",

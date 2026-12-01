@@ -10,28 +10,33 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Font System */
-  --font-sans: var(--font-poppins);
+  /* Font System: Lamplight. Public Sans for text, Archivo (wide) for display. */
+  --font-sans: var(--font-public-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-poppins);
+  --font-heading: var(--font-archivo);
+  --font-display: var(--font-archivo);
 
-  /* Forever Forward Brand Colors */
-  --color-brand-black: #1A1A1A;
-  --color-brand-black-soft: #2D2D2D;
-  --color-brand-black-light: #444444;
-  --color-brand-gold: #C9A84C;
-  --color-brand-gold-light: #E8D48B;
-  --color-brand-gold-dark: #A68A2E;
-  --color-brand-gold-bg: #FBF6E9;
-  --color-brand-olive: #5A7247;
-  --color-brand-olive-light: #7A9A63;
-  --color-brand-olive-dark: #3D5030;
-  --color-brand-olive-bg: #EFF4EB;
-  --color-brand-offwhite: #FAFAF8;
-  --color-brand-warm: #F5F3EF;
-  --color-brand-text-medium: #555555;
-  --color-brand-text-light: #888888;
-  --color-brand-border: #DDDDDD;
+  /* Forever Forward brand colors: the Lamplight palette (chosen 2026-12-01,
+     see lib/brand/directions.ts). The token names predate the rebrand and are
+     kept so existing classes keep working: "black" is midnight, "gold" is
+     marigold, "olive" is the secondary blue. Marigold is never text on a
+     light surface; use text-[var(--ff-accent)] for accent text instead. */
+  --color-brand-black: #0F1E45;
+  --color-brand-black-soft: #1B2D5C;
+  --color-brand-black-light: #33447A;
+  --color-brand-gold: #F2A93B;
+  --color-brand-gold-light: #FFC85C;
+  --color-brand-gold-dark: #D98A1C;
+  --color-brand-gold-bg: #FEF4E2;
+  --color-brand-olive: #2B4C9B;
+  --color-brand-olive-light: #5B7FD1;
+  --color-brand-olive-dark: #1F3A7A;
+  --color-brand-olive-bg: #E8EEFB;
+  --color-brand-offwhite: #F5F7FC;
+  --color-brand-warm: #ECEFF7;
+  --color-brand-text-medium: #4A5677;
+  --color-brand-text-light: #5B6785;
+  --color-brand-border: #CBD2E3;
 
   /* Sidebar Colors */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -79,74 +84,113 @@
 }
 
 :root {
-  /* Forever Forward Light Theme */
-  --background: #FAFAF8;
-  --foreground: #1A1A1A;
-  --card: #FAFAF8;
-  --card-foreground: #1A1A1A;
-  --popover: #FAFAF8;
-  --popover-foreground: #1A1A1A;
-  --primary: #C9A84C;
-  --primary-foreground: #1A1A1A;
-  --secondary: #5A7247;
-  --secondary-foreground: #FFFFFF;
-  --muted: #F5F3EF;
-  --muted-foreground: #555555;
-  --accent: #EFF4EB;
-  --accent-foreground: #1A1A1A;
-  --destructive: #DC2626;
-  --border: #DDDDDD;
-  --input: #DDDDDD;
-  --ring: #C9A84C;
-  --chart-1: #C9A84C;
-  --chart-2: #5A7247;
-  --chart-3: #7A9A63;
-  --chart-4: #E8D48B;
-  --chart-5: #A68A2E;
+  /* Forever Forward light theme (Lamplight) */
+  --background: #F5F7FC;
+  --foreground: #0F1E45;
+  --card: #FFFFFF;
+  --card-foreground: #0F1E45;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F1E45;
+  --primary: #F2A93B;
+  --primary-foreground: #0F1E45;
+  --secondary: #0F1E45;
+  --secondary-foreground: #F5F7FC;
+  --muted: #ECEFF7;
+  --muted-foreground: #4A5677;
+  --accent: #E8EEFB;
+  --accent-foreground: #0F1E45;
+  --destructive: #C2362B;
+  --border: #CBD2E3;
+  --input: #CBD2E3;
+  --ring: #0F1E45;
+  --chart-1: #F2A93B;
+  --chart-2: #2B4C9B;
+  --chart-3: #5B7FD1;
+  --chart-4: #FFC85C;
+  --chart-5: #0F1E45;
   --radius: 0.75rem;
-  --sidebar: #1A1A1A;
+  --sidebar: #0F1E45;
   --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #C9A84C;
-  --sidebar-primary-foreground: #1A1A1A;
-  --sidebar-accent: #2D2D2D;
+  --sidebar-primary: #F2A93B;
+  --sidebar-primary-foreground: #0F1E45;
+  --sidebar-accent: #1B2D5C;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #444444;
-  --sidebar-ring: #C9A84C;
+  --sidebar-border: #33447A;
+  --sidebar-ring: #FFC85C;
 }
 
 .dark {
-  /* Forever Forward Dark Theme */
-  --background: #1A1A1A;
-  --foreground: #FAFAF8;
-  --card: #2D2D2D;
-  --card-foreground: #FAFAF8;
-  --popover: #2D2D2D;
-  --popover-foreground: #FAFAF8;
-  --primary: #C9A84C;
-  --primary-foreground: #1A1A1A;
-  --secondary: #5A7247;
+  /* Forever Forward dark theme (Lamplight) */
+  --background: #0F1E45;
+  --foreground: #F5F7FC;
+  --card: #1B2D5C;
+  --card-foreground: #F5F7FC;
+  --popover: #1B2D5C;
+  --popover-foreground: #F5F7FC;
+  --primary: #F2A93B;
+  --primary-foreground: #0F1E45;
+  --secondary: #2B4C9B;
   --secondary-foreground: #FFFFFF;
-  --muted: #2D2D2D;
-  --muted-foreground: #888888;
-  --accent: #3D5030;
-  --accent-foreground: #FAFAF8;
-  --destructive: #DC2626;
-  --border: #444444;
-  --input: #444444;
-  --ring: #C9A84C;
-  --chart-1: #C9A84C;
-  --chart-2: #7A9A63;
-  --chart-3: #5A7247;
-  --chart-4: #E8D48B;
-  --chart-5: #A68A2E;
-  --sidebar: #1A1A1A;
-  --sidebar-foreground: #FAFAF8;
-  --sidebar-primary: #C9A84C;
-  --sidebar-primary-foreground: #1A1A1A;
-  --sidebar-accent: #2D2D2D;
-  --sidebar-accent-foreground: #FAFAF8;
-  --sidebar-border: #444444;
-  --sidebar-ring: #C9A84C;
+  --muted: #1B2D5C;
+  --muted-foreground: #B8C2DC;
+  --accent: #1F3A7A;
+  --accent-foreground: #F5F7FC;
+  --destructive: #FF6B57;
+  --border: #33447A;
+  --input: #33447A;
+  --ring: #FFC85C;
+  --chart-1: #F2A93B;
+  --chart-2: #5B7FD1;
+  --chart-3: #2B4C9B;
+  --chart-4: #FFC85C;
+  --chart-5: #D98A1C;
+  --sidebar: #0F1E45;
+  --sidebar-foreground: #F5F7FC;
+  --sidebar-primary: #F2A93B;
+  --sidebar-primary-foreground: #0F1E45;
+  --sidebar-accent: #1B2D5C;
+  --sidebar-accent-foreground: #F5F7FC;
+  --sidebar-border: #33447A;
+  --sidebar-ring: #FFC85C;
+}
+
+/* Lamplight surface colors. Muted text, accent text and focus rings change
+   with the surface they sit on, so one class reads on light and dark
+   sections alike. Dark section wrappers carry .ff-dark, light ones .ff-light
+   (scripts/rebrand-lamplight.ts adds them next to the background class).
+   Every pair below is at least 4.5:1 on paper, white, #ECEFF7, #FEF4E2 and
+   #E8EEFB (light) and on #0F1E45, #0A1533 and #1B2D5C (dark). */
+:root,
+.ff-light {
+  --ff-muted: #4A5677;
+  --ff-subtle: #5B6785;
+  --ff-accent: #8A5300;
+  --ff-ring: #0F1E45;
+}
+
+.ff-dark {
+  --ff-muted: #B8C2DC;
+  --ff-subtle: #9AA6C4;
+  --ff-accent: #F2A93B;
+  --ff-ring: #FFC85C;
+}
+
+/* Lamplight display type: headings use Archivo at its widest. Utilities still
+   win (this is in the base layer), and phones get a little less width. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-archivo), system-ui, sans-serif;
+    font-stretch: var(--ff-display-stretch, 125%);
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --ff-display-stretch: 112%;
+  }
 }
 
 @layer base {

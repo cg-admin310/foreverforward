@@ -18,16 +18,16 @@ export interface SceneBrand {
 
 /** The typefaces a sponsor can choose for their name on a scene. */
 export const SPONSOR_FONTS: Record<string, { label: string; css: string }> = {
-  sans: { label: "Clean sans", css: "var(--font-poppins), system-ui, sans-serif" },
-  condensed: { label: "Bold condensed", css: "var(--font-ff-display), var(--font-poppins), sans-serif" },
+  sans: { label: "Clean sans", css: "var(--font-public-sans), system-ui, sans-serif" },
+  condensed: { label: "Bold condensed", css: "var(--font-ff-display), var(--font-public-sans), sans-serif" },
   serif: { label: "Classic serif", css: "var(--font-ff-serif), Georgia, serif" },
-  rounded: { label: "Friendly rounded", css: "var(--font-ff-rounded), var(--font-poppins), sans-serif" },
+  rounded: { label: "Friendly rounded", css: "var(--font-ff-rounded), var(--font-public-sans), sans-serif" },
 };
 
 export const FOREVER_FORWARD_BRAND: SceneBrand = {
   name: "Forever Forward",
-  primary: "#C9A84C",
-  accent: "#E8D48B",
+  primary: "#F2A93B",
+  accent: "#FFC85C",
   logoUrl: "/images/brand/ff-favicon-gold.svg",
   font: SPONSOR_FONTS.condensed.css,
   businessType: "office",
@@ -39,8 +39,8 @@ export function brandFor(sponsor: SponsorView | null | undefined): SceneBrand {
   if (!sponsor) return FOREVER_FORWARD_BRAND;
   return {
     name: sponsor.name,
-    primary: normalizeHex(sponsor.primary_color, "#C9A84C"),
-    accent: normalizeHex(sponsor.accent_color, "#E8D48B"),
+    primary: normalizeHex(sponsor.primary_color, "#F2A93B"),
+    accent: normalizeHex(sponsor.accent_color, "#FFC85C"),
     logoUrl: sponsor.logo_on_dark_url || sponsor.logo_url,
     font: (SPONSOR_FONTS[sponsor.font] ?? SPONSOR_FONTS.sans).css,
     businessType: sponsor.business_type,
@@ -64,15 +64,17 @@ export interface ScenePalette {
 }
 
 export const PALETTES: Record<StageTheme, ScenePalette> = {
+  // "ember" is the stored name of the Father Forward stage. Since the
+  // Lamplight rebrand it is a midnight stage lit by lamplight.
   ember: {
-    bg: "#121211",
-    panel: "#1C1B19",
-    raised: "#2A2825",
-    body: "#5A544B",
-    line: "#4A4436",
-    text: "#F3EFE6",
-    muted: "#A69F8F",
-    signal: "#E8D48B",
+    bg: "#0F1E45",
+    panel: "#16275A",
+    raised: "#213670",
+    body: "#56679A",
+    line: "#33447A",
+    text: "#F5F7FC",
+    muted: "#A9B4D0",
+    signal: "#FFC85C",
     danger: "#FF6B57",
     ok: "#7BD88F",
   },

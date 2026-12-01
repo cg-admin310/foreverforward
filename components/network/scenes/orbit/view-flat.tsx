@@ -31,7 +31,7 @@ const DRIFT_DEG_PER_S = 1.2;
 const FOIL = "#D6A03C";
 const CELL = "#1F3A6E";
 const FRAME = "#AEB6C4";
-const FONT = "var(--font-poppins), system-ui, sans-serif";
+const FONT = "var(--font-public-sans), system-ui, sans-serif";
 
 /**
  * How far the low-orbit satellites have moved, in degrees (kept within one

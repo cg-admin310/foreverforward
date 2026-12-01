@@ -9,7 +9,7 @@
   --bb-studio: #d7d7d2;
   background: var(--bb-chrome-bg);
   color: var(--bb-chrome-fg);
-  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-family: var(--font-public-sans), system-ui, sans-serif;
   width: 100%;
   overflow-x: clip;
 }
