@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, BadgeCheck, Check, Clock, Download, Mail, Users } from "lucide-react";
+import { ArrowUpRight, Check, Clock, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
 import { orgPath } from "@/lib/network/constants";
 import {
@@ -67,6 +67,12 @@ const COVER: Record<string, { src: string; alt: string }> = {
     alt: "Two teenagers' hands wiring a small wheeled robot on a classroom table",
   },
 };
+
+// CompTIA's wordmark (public/images/partners/comptia-logo.svg, from Wikimedia
+// Commons). Shown next to "aligned to the exam objectives"; the standards note
+// still says the course isn't CompTIA-authorized training. Replace with the
+// file from CompTIA's partner portal if Forever Forward joins the program.
+const COMPTIA_LOGO = "/images/partners/comptia-logo.svg";
 
 function SectionTitle({ id, children, sub }: { id: string; children: React.ReactNode; sub?: React.ReactNode }) {
   return (
@@ -225,15 +231,13 @@ export default async function SyllabusPage({ params }: Props) {
                   <Image src={cover.src} alt={cover.alt} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />
                 </div>
                 {comptia && (
-                  <div
-                    className="absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[0_12px_32px_rgba(7,15,38,0.35)] sm:left-auto sm:right-6"
-                    style={{ background: "#F5F7FC", color: "#0F1E45" }}
-                  >
-                    <BadgeCheck className="h-7 w-7 shrink-0" style={{ color: look.stage }} aria-hidden />
+                  <div className="absolute -bottom-5 left-5 flex items-center gap-3.5 rounded-2xl bg-white ff-light px-4 py-3 shadow-[0_12px_32px_rgba(7,15,38,0.35)] sm:left-auto sm:right-6">
+                    <Image src={COMPTIA_LOGO} alt="CompTIA" width={198} height={42} unoptimized className="h-6 w-auto" />
+                    <span aria-hidden className="h-9 w-px bg-[#D5DBEA]" />
                     <div className="leading-tight">
-                      <p className="text-xs font-semibold text-[#4A5677]">Aligned to</p>
-                      <p className="font-bold">
-                        CompTIA Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> {comptiaExam}</span> : null}
+                      <p className="text-xs font-semibold text-[#4A5677]">Aligned to the exam objectives</p>
+                      <p className="font-bold text-[#0F1E45]">
+                        Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> {comptiaExam}</span> : null}
                       </p>
                     </div>
                   </div>
@@ -390,6 +394,9 @@ export default async function SyllabusPage({ params }: Props) {
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
               {sy.standards.map((fw) => (
                 <article key={fw.id} className="flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
+                  {fw === comptia && (
+                    <Image src={COMPTIA_LOGO} alt="" width={198} height={42} unoptimized className="mb-4 h-7 w-auto self-start" />
+                  )}
                   <h3 className="text-lg font-bold leading-snug text-[#0F1E45]">{fw.name}</h3>
                   <p className="mt-1 text-sm text-[#4A5677]">
                     {[fw.publisher, fw.checked ? `checked ${checkedDate(fw.checked)}` : null].filter(Boolean).join(", ")}
