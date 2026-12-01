@@ -84,9 +84,13 @@ machine): migrations 019–022 are pasted into its SQL editor by hand.
 
 ## Left for TJ
 
-- Nothing is committed. Migration 022 is applied only to the local test
-  database; paste 019 to 022 into the real Supabase, then run the seed with
-  `--sync` before any funded class starts.
+- Committed on the `learning-network` branch (not merged into main yet).
+  Migrations 019 to 022 were applied to the live Forever Forward project on
+  2026-12-01 through the dashboard's SQL editor; its Learning Network tables,
+  functions, policies and columns match the local test database. The live
+  database has no course content yet: run the seed (without `--demo`)
+  against it once, and with `--sync` after any content change, before any
+  funded class starts.
 - STORY spots in both courses, and who "qualifies" for the free IT program.
 - A credentialed reviewer (CTE teacher or CompTIA instructor) for the
   standards table, before a grant goes out.
