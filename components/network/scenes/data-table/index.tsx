@@ -306,7 +306,7 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
                 key={n}
                 className="rounded-sm px-2 py-1.5 text-[13px] leading-snug shadow"
                 style={{
-                  background: i % 3 === 1 ? "#F4E49A" : "#F3F0E8",
+                  background: i % 3 === 1 ? "#F4E49A" : "#EDF1F9",
                   color: "#2B2A27",
                   transform: `rotate(${((i * 37) % 7) - 3}deg)`,
                   fontFamily: "'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive",

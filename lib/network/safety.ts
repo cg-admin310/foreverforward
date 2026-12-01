@@ -111,7 +111,7 @@ export async function requestGuardianConsent(
 <p>${escapeHtml(first)} signed up for ${escapeHtml(input.orgName)}'s member site on the Forever Forward Learning Network and listed you as their parent or guardian. Because they're under 18, they can't get in until you agree.</p>
 <p>Members take free courses on technology and life skills, see the group's calendar, and post on a members-only wall that the group's leaders can moderate. We show other members only their first name and last initial on leaderboards and certificates.</p>
 <p>If this wasn't expected, you can say no on the same page, and their request won't go through.</p>
-<p style="color:#6F6B61;font-size:13px">You're getting this because someone listed this address as a parent or guardian.</p>`,
+<p style="color:#5B6785;font-size:13px">You're getting this because someone listed this address as a parent or guardian.</p>`,
     ctaText: "Review and decide",
     ctaUrl: link,
   });

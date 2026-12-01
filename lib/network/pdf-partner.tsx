@@ -35,7 +35,7 @@ function fonts(): { body: string; bold: string; display: string } {
     : { body: "Helvetica", bold: "Helvetica-Bold", display: "Helvetica-Bold" };
 }
 
-const C = { ink: "#1A1A1A", muted: "#5C594F", line: "#E4E1D8", gold: "#C9A84C", night: "#121211", orbit: "#070D1C", signal: "#41E0FF" };
+const C = { ink: "#0F1E45", muted: "#4A5677", line: "#D5DBEA", gold: "#F2A93B", night: "#0F1E45", orbit: "#070D1C", signal: "#41E0FF" };
 
 export interface PartnerKitInput {
   orgName: string;

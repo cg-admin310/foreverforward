@@ -34,13 +34,13 @@ export function ClassesPanel({ orgId, slug, offeringId }: { orgId: string; slug:
   const classPath = (id: string) => orgPath(slug, `manage/courses/${data?.courseId ?? ""}/classes/${id}`);
 
   return (
-    <div className="border-t border-[#E4E1D8] bg-[#F7F5EE] p-4 sm:p-5">
+    <div className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
-      {!data && !error && <p className="text-sm text-[#5C594F]">Loading…</p>}
+      {!data && !error && <p className="text-sm text-[var(--ff-muted)]">Loading…</p>}
       {data && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[#5C594F]">
+            <p className="text-sm text-[var(--ff-muted)]">
               Each class has its own instructor, dates, sessions and join code. Learners who aren&apos;t in a class take
               the course at their own pace.
             </p>
@@ -53,7 +53,7 @@ export function ClassesPanel({ orgId, slug, offeringId }: { orgId: string; slug:
           </div>
 
           {creating && (
-            <div className="rounded-xl border border-[#E4E1D8] bg-white p-4 sm:p-5">
+            <div className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4 sm:p-5">
               <h4 className="mb-3 font-semibold">New class</h4>
               <ClassForm
                 orgId={orgId}
@@ -69,14 +69,14 @@ export function ClassesPanel({ orgId, slug, offeringId }: { orgId: string; slug:
           )}
 
           {data.classes.length === 0 ? (
-            !creating && <p className="text-sm text-[#5C594F]">No classes yet.</p>
+            !creating && <p className="text-sm text-[var(--ff-muted)]">No classes yet.</p>
           ) : (
-            <ul className="divide-y divide-[#EFEDE6] overflow-hidden rounded-lg border border-[#E4E1D8] bg-white">
+            <ul className="divide-y divide-[#E9EDF6] overflow-hidden rounded-lg border border-[#D5DBEA] bg-white ff-light">
               {data.classes.map((c) => (
                 <li key={c.id}>
                   <Link
                     href={classPath(c.id)}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[#FAFAF8] focus-visible:outline-2 focus-visible:outline-[var(--org-ink)]"
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[#F5F7FC] focus-visible:outline-2 focus-visible:outline-[var(--org-ink)]"
                   >
                     <span className="min-w-0 flex-1 basis-48">
                       <span className="flex flex-wrap items-center gap-2">
@@ -85,15 +85,15 @@ export function ClassesPanel({ orgId, slug, offeringId }: { orgId: string; slug:
                           {CLASS_STATUS_LABEL[c.status]}
                         </Pill>
                       </span>
-                      <span className="block text-sm text-[#5C594F]">
+                      <span className="block text-sm text-[var(--ff-muted)]">
                         {[classDates(c.startsOn, c.endsOn), c.instructorName ?? "No instructor yet"].join(", ")}
                       </span>
                     </span>
-                    <span className="text-sm tabular-nums text-[#5C594F]">
+                    <span className="text-sm tabular-nums text-[var(--ff-muted)]">
                       {c.learnerCount} learner{c.learnerCount === 1 ? "" : "s"}, {c.sessionCount} session
                       {c.sessionCount === 1 ? "" : "s"}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-[#8A867A]" aria-hidden />
+                    <ChevronRight className="h-4 w-4 text-[var(--ff-subtle)]" aria-hidden />
                   </Link>
                 </li>
               ))}

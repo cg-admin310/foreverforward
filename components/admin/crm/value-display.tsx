@@ -50,7 +50,7 @@ export function ValueDisplay({
       case "down":
         return <TrendingDown className={`${iconClass} text-[#EF4444]`} />;
       default:
-        return <Minus className={`${iconClass} text-[#888888]`} />;
+        return <Minus className={`${iconClass} text-[var(--ff-subtle)]`} />;
     }
   };
 
@@ -68,10 +68,10 @@ export function ValueDisplay({
   return (
     <div className="space-y-2">
       <div className="flex items-baseline gap-3">
-        <span className={`font-bold text-[#1A1A1A] ${config.value}`}>
+        <span className={`font-bold text-[#0F1E45] ${config.value}`}>
           {formatCurrency(monthlyValue)}
         </span>
-        <span className={`text-[#888888] ${config.label}`}>/mo</span>
+        <span className={`text-[var(--ff-subtle)] ${config.label}`}>/mo</span>
         {trend && (
           <div className="flex items-center gap-1">
             {getTrendIcon()}
@@ -82,7 +82,7 @@ export function ValueDisplay({
                     ? "text-[#22C55E]"
                     : trend === "down"
                     ? "text-[#EF4444]"
-                    : "text-[#888888]"
+                    : "text-[var(--ff-subtle)]"
                 }`}
               >
                 {trendPercentage > 0 ? "+" : ""}
@@ -95,9 +95,9 @@ export function ValueDisplay({
 
       {showAnnual && (
         <div className="flex items-center gap-2">
-          <span className="text-[#555555] text-sm">
+          <span className="text-[var(--ff-muted)] text-sm">
             {formatCurrency(calculatedAnnual)}
-            <span className="text-[#888888]">/yr</span>
+            <span className="text-[var(--ff-subtle)]">/yr</span>
           </span>
           <span
             className="text-xs px-2 py-0.5 rounded-full font-medium"

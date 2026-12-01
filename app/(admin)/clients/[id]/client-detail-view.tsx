@@ -404,7 +404,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       <div className="flex flex-col gap-4">
         <Link
           href="/clients"
-          className="flex items-center gap-2 text-sm text-[#888888] hover:text-[#C9A84C] transition-colors w-fit"
+          className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)] transition-colors w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Clients
@@ -412,14 +412,14 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-xl bg-[#EFF4EB] flex items-center justify-center text-[#5A7247] font-bold text-2xl">
+            <div className="w-16 h-16 rounded-xl bg-[#E8EEFB] ff-light flex items-center justify-center text-[var(--ff-secondary)] font-bold text-2xl">
               {client.organization_name.charAt(0)}
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-[#1A1A1A]">
+              <h1 className="text-2xl font-bold text-[#0F1E45]">
                 {client.organization_name}
               </h1>
-              <p className="text-[#888888]">
+              <p className="text-[var(--ff-subtle)]">
                 {client.organization_type
                   ? client.organization_type.charAt(0).toUpperCase() +
                     client.organization_type.slice(1).replace("_", " ")
@@ -427,7 +427,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               </p>
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 {client.assessment_completed_at && (
-                  <span className="px-2 py-1 bg-[#EFF4EB] text-[#5A7247] text-xs font-medium rounded-full flex items-center gap-1">
+                  <span className="px-2 py-1 bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] text-xs font-medium rounded-full flex items-center gap-1">
                     <Sparkles className="h-3 w-3" />
                     Assessment Complete
                   </span>
@@ -435,7 +435,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 {client.services && client.services.map((service) => (
                   <span
                     key={service}
-                    className="px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] text-xs font-medium rounded-full"
+                    className="px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs font-medium rounded-full"
                   >
                     {service}
                   </span>
@@ -495,64 +495,64 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       {/* KPI Cards Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Health Score */}
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-5 flex items-center gap-4">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5 flex items-center gap-4">
           <ScoreGauge score={healthScore} size="sm" />
           <div>
-            <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Health Score</p>
-            <p className="text-sm text-[#555555] mt-1">Client relationship</p>
+            <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Health Score</p>
+            <p className="text-sm text-[var(--ff-muted)] mt-1">Client relationship</p>
           </div>
         </div>
 
         {/* MRR */}
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
           <div className="flex items-center gap-2 mb-2">
-            <div className="p-2 rounded-lg bg-[#EFF4EB]">
-              <DollarSign className="h-4 w-4 text-[#5A7247]" />
+            <div className="p-2 rounded-lg bg-[#E8EEFB] ff-light">
+              <DollarSign className="h-4 w-4 text-[var(--ff-secondary)]" />
             </div>
-            <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">MRR</p>
+            <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">MRR</p>
           </div>
-          <p className="text-2xl font-bold text-[#5A7247]">
+          <p className="text-2xl font-bold text-[var(--ff-secondary)]">
             ${(client.monthly_value || 0).toLocaleString()}
           </p>
-          <p className="text-xs text-[#888888] mt-1">Monthly recurring</p>
+          <p className="text-xs text-[var(--ff-subtle)] mt-1">Monthly recurring</p>
         </div>
 
         {/* Users */}
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
           <div className="flex items-center gap-2 mb-2">
-            <div className="p-2 rounded-lg bg-[#FBF6E9]">
-              <Users className="h-4 w-4 text-[#C9A84C]" />
+            <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+              <Users className="h-4 w-4 text-[var(--ff-accent)]" />
             </div>
-            <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Users</p>
+            <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Users</p>
           </div>
-          <p className="text-2xl font-bold text-[#1A1A1A]">
+          <p className="text-2xl font-bold text-[#0F1E45]">
             {client.user_count || "—"}
           </p>
-          <p className="text-xs text-[#888888] mt-1">Supported users</p>
+          <p className="text-xs text-[var(--ff-subtle)] mt-1">Supported users</p>
         </div>
 
         {/* Devices */}
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-lg bg-blue-50">
               <Server className="h-4 w-4 text-blue-600" />
             </div>
-            <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Infrastructure</p>
+            <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Infrastructure</p>
           </div>
-          <p className="text-2xl font-bold text-[#1A1A1A]">
+          <p className="text-2xl font-bold text-[#0F1E45]">
             {client.device_count || "—"}
           </p>
-          <p className="text-xs text-[#888888] mt-1">Managed devices</p>
+          <p className="text-xs text-[var(--ff-subtle)] mt-1">Managed devices</p>
         </div>
       </div>
 
       {/* Pipeline Progress */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-medium text-[#1A1A1A]">
+          <span className="text-sm font-medium text-[#0F1E45]">
             Pipeline Stage
           </span>
-          <span className="text-sm text-[#888888]">
+          <span className="text-sm text-[var(--ff-subtle)]">
             {client.monthly_value
               ? `$${client.monthly_value.toLocaleString()}/mo potential`
               : "Value TBD"}
@@ -564,26 +564,26 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               <div
                 className={`h-2 rounded-full ${
                   index <= currentStageIndex
-                    ? "bg-gradient-to-r from-[#C9A84C] to-[#5A7247]"
-                    : "bg-[#DDDDDD]"
+                    ? "bg-gradient-to-r from-[#F2A93B] to-[#2B4C9B]"
+                    : "bg-[#CBD2E3]"
                 }`}
               />
               {index === currentStageIndex && (
-                <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-[#1A1A1A] text-white text-xs rounded whitespace-nowrap">
+                <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-[#0F1E45] ff-dark text-white text-xs rounded whitespace-nowrap">
                   {stage.label}
                 </div>
               )}
             </div>
           ))}
         </div>
-        <div className="flex justify-between mt-2 text-xs text-[#888888]">
+        <div className="flex justify-between mt-2 text-xs text-[var(--ff-subtle)]">
           <span>New Lead</span>
           <span>Active</span>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-[#DDDDDD]">
+      <div className="border-b border-[#CBD2E3]">
         <nav className="flex gap-6">
           {tabs.map((tab) => (
             <button
@@ -591,8 +591,8 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               onClick={() => handleTabChange(tab.key)}
               className={`pb-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === tab.key
-                  ? "border-[#C9A84C] text-[#C9A84C]"
-                  : "border-transparent text-[#888888] hover:text-[#555555]"
+                  ? "border-[#F2A93B] text-[var(--ff-accent)]"
+                  : "border-transparent text-[var(--ff-subtle)] hover:text-[var(--ff-muted)]"
               }`}
             >
               {tab.label}
@@ -611,31 +611,31 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+                className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
               >
-                <h2 className="font-semibold text-[#1A1A1A] mb-4">
+                <h2 className="font-semibold text-[#0F1E45] mb-4">
                   Primary Contact
                 </h2>
-                <div className="flex items-start gap-4 p-4 bg-[#FAFAF8] rounded-lg">
-                  <div className="w-12 h-12 rounded-full bg-[#C9A84C] flex items-center justify-center text-[#1A1A1A] font-semibold">
+                <div className="flex items-start gap-4 p-4 bg-[#F5F7FC] ff-light rounded-lg">
+                  <div className="w-12 h-12 rounded-full bg-[#F2A93B] flex items-center justify-center text-[#0F1E45] font-semibold">
                     {client.primary_contact_name
                       .split(" ")
                       .map((n) => n.charAt(0))
                       .join("")}
                   </div>
                   <div className="flex-1">
-                    <p className="font-medium text-[#1A1A1A]">
+                    <p className="font-medium text-[#0F1E45]">
                       {client.primary_contact_name}
                     </p>
                     {client.primary_contact_title && (
-                      <p className="text-sm text-[#888888]">
+                      <p className="text-sm text-[var(--ff-subtle)]">
                         {client.primary_contact_title}
                       </p>
                     )}
                     <div className="flex flex-wrap gap-4 mt-2">
                       <a
                         href={`mailto:${client.primary_contact_email}`}
-                        className="flex items-center gap-1 text-sm text-[#555555] hover:text-[#C9A84C]"
+                        className="flex items-center gap-1 text-sm text-[var(--ff-muted)] hover:text-[var(--ff-accent)]"
                       >
                         <Mail className="h-4 w-4" />
                         {client.primary_contact_email}
@@ -643,7 +643,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                       {client.primary_contact_phone && (
                         <a
                           href={`tel:${client.primary_contact_phone}`}
-                          className="flex items-center gap-1 text-sm text-[#555555] hover:text-[#C9A84C]"
+                          className="flex items-center gap-1 text-sm text-[var(--ff-muted)] hover:text-[var(--ff-accent)]"
                         >
                           <Phone className="h-4 w-4" />
                           {client.primary_contact_phone}
@@ -659,19 +659,19 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+                className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
               >
-                <h2 className="font-semibold text-[#1A1A1A] mb-4">
+                <h2 className="font-semibold text-[#0F1E45] mb-4">
                   Organization Details
                 </h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                      <Building2 className="h-4 w-4 text-[#C9A84C]" />
+                    <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                      <Building2 className="h-4 w-4 text-[var(--ff-accent)]" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#888888]">Type</p>
-                      <p className="text-sm text-[#1A1A1A]">
+                      <p className="text-xs text-[var(--ff-subtle)]">Type</p>
+                      <p className="text-sm text-[#0F1E45]">
                         {client.organization_type
                           ? client.organization_type.charAt(0).toUpperCase() +
                             client.organization_type.slice(1).replace("_", " ")
@@ -680,23 +680,23 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                      <Users className="h-4 w-4 text-[#C9A84C]" />
+                    <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                      <Users className="h-4 w-4 text-[var(--ff-accent)]" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#888888]">User Count</p>
-                      <p className="text-sm text-[#1A1A1A]">
+                      <p className="text-xs text-[var(--ff-subtle)]">User Count</p>
+                      <p className="text-sm text-[#0F1E45]">
                         {client.user_count || "Not specified"}
                       </p>
                     </div>
                   </div>
                   {client.website && (
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                        <Globe className="h-4 w-4 text-[#C9A84C]" />
+                      <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                        <Globe className="h-4 w-4 text-[var(--ff-accent)]" />
                       </div>
                       <div>
-                        <p className="text-xs text-[#888888]">Website</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Website</p>
                         <a
                           href={
                             client.website.startsWith("http")
@@ -705,7 +705,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                           }
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm text-[#C9A84C] hover:underline"
+                          className="text-sm text-[var(--ff-accent)] hover:underline"
                         >
                           {client.website}
                         </a>
@@ -714,12 +714,12 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   )}
                   {fullAddress && (
                     <div className="flex items-center gap-3 sm:col-span-2">
-                      <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                        <MapPin className="h-4 w-4 text-[#C9A84C]" />
+                      <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                        <MapPin className="h-4 w-4 text-[var(--ff-accent)]" />
                       </div>
                       <div>
-                        <p className="text-xs text-[#888888]">Address</p>
-                        <p className="text-sm text-[#1A1A1A]">{fullAddress}</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Address</p>
+                        <p className="text-sm text-[#0F1E45]">{fullAddress}</p>
                       </div>
                     </div>
                   )}
@@ -732,21 +732,21 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 }}
-                  className="bg-gradient-to-br from-[#FBF6E9] to-white rounded-xl border-2 border-[#C9A84C]/30 p-6"
+                  className="bg-gradient-to-br from-[#FEF4E2] to-white rounded-xl border-2 border-[#F2A93B]/30 p-6"
                 >
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-[#C9A84C]/20">
-                        <Sparkles className="h-5 w-5 text-[#C9A84C]" />
+                      <div className="p-2 rounded-lg bg-[#F2A93B]/20">
+                        <Sparkles className="h-5 w-5 text-[var(--ff-accent)]" />
                       </div>
                       <div>
-                        <h2 className="font-semibold text-[#1A1A1A]">IT Assessment Data</h2>
-                        <p className="text-xs text-[#888888]">
+                        <h2 className="font-semibold text-[#0F1E45]">IT Assessment Data</h2>
+                        <p className="text-xs text-[var(--ff-subtle)]">
                           Completed {formatDate(client.assessment_completed_at)}
                         </p>
                       </div>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[#5A7247]/10 text-[#5A7247] text-xs font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-[#2B4C9B]/10 text-[var(--ff-secondary)] text-xs font-semibold">
                       <CheckCircle className="inline h-3 w-3 mr-1" />
                       Assessment Complete
                     </span>
@@ -754,27 +754,27 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
 
                   {/* Current IT Spend Comparison */}
                   {client.current_it_spend_monthly && (
-                    <div className="mb-6 p-4 rounded-lg bg-white border border-[#DDDDDD]">
+                    <div className="mb-6 p-4 rounded-lg bg-white ff-light border border-[#CBD2E3]">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-xs text-[#888888]">Their Current IT Spend</p>
-                          <p className="text-2xl font-bold text-[#1A1A1A]">
+                          <p className="text-xs text-[var(--ff-subtle)]">Their Current IT Spend</p>
+                          <p className="text-2xl font-bold text-[#0F1E45]">
                             ${client.current_it_spend_monthly.toLocaleString()}/mo
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs text-[#888888]">Our Estimate</p>
-                          <p className="text-2xl font-bold text-[#5A7247]">
+                          <p className="text-xs text-[var(--ff-subtle)]">Our Estimate</p>
+                          <p className="text-2xl font-bold text-[var(--ff-secondary)]">
                             ${(client.monthly_value || 0).toLocaleString()}/mo
                           </p>
                         </div>
                         {client.current_it_spend_monthly && client.monthly_value && (
                           <div className="text-right">
-                            <p className="text-xs text-[#888888]">Potential Savings</p>
+                            <p className="text-xs text-[var(--ff-subtle)]">Potential Savings</p>
                             <p className={`text-lg font-bold ${
                               client.current_it_spend_monthly > client.monthly_value
-                                ? "text-[#5A7247]"
-                                : "text-[#888888]"
+                                ? "text-[var(--ff-secondary)]"
+                                : "text-[var(--ff-subtle)]"
                             }`}>
                               {client.current_it_spend_monthly > client.monthly_value ? (
                                 <>
@@ -793,46 +793,46 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
 
                   {/* IT Situation Grid */}
                   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div className="p-3 rounded-lg bg-white border border-[#DDDDDD]">
+                    <div className="p-3 rounded-lg bg-white ff-light border border-[#CBD2E3]">
                       <div className="flex items-center gap-2 mb-1">
-                        <Shield className="h-4 w-4 text-[#C9A84C]" />
-                        <span className="text-xs text-[#888888]">IT Support</span>
+                        <Shield className="h-4 w-4 text-[var(--ff-accent)]" />
+                        <span className="text-xs text-[var(--ff-subtle)]">IT Support</span>
                       </div>
-                      <p className="text-sm font-medium text-[#1A1A1A]">
+                      <p className="text-sm font-medium text-[#0F1E45]">
                         {client.has_it_staff ? "Has internal IT" : "No internal IT"}
                       </p>
                       {client.current_it_provider && (
-                        <p className="text-xs text-[#888888]">Provider: {client.current_it_provider}</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Provider: {client.current_it_provider}</p>
                       )}
                     </div>
-                    <div className="p-3 rounded-lg bg-white border border-[#DDDDDD]">
+                    <div className="p-3 rounded-lg bg-white ff-light border border-[#CBD2E3]">
                       <div className="flex items-center gap-2 mb-1">
-                        <Server className="h-4 w-4 text-[#C9A84C]" />
-                        <span className="text-xs text-[#888888]">Infrastructure</span>
+                        <Server className="h-4 w-4 text-[var(--ff-accent)]" />
+                        <span className="text-xs text-[var(--ff-subtle)]">Infrastructure</span>
                       </div>
-                      <p className="text-sm font-medium text-[#1A1A1A]">
+                      <p className="text-sm font-medium text-[#0F1E45]">
                         {client.device_count || "?"} devices, {client.server_count || 0} servers
                       </p>
                     </div>
-                    <div className="p-3 rounded-lg bg-white border border-[#DDDDDD]">
+                    <div className="p-3 rounded-lg bg-white ff-light border border-[#CBD2E3]">
                       <div className="flex items-center gap-2 mb-1">
-                        <Cloud className="h-4 w-4 text-[#C9A84C]" />
-                        <span className="text-xs text-[#888888]">Cloud Services</span>
+                        <Cloud className="h-4 w-4 text-[var(--ff-accent)]" />
+                        <span className="text-xs text-[var(--ff-subtle)]">Cloud Services</span>
                       </div>
-                      <p className="text-sm font-medium text-[#1A1A1A]">
+                      <p className="text-sm font-medium text-[#0F1E45]">
                         {client.cloud_services && client.cloud_services.length > 0
                           ? client.cloud_services.slice(0, 2).join(", ") + (client.cloud_services.length > 2 ? ` +${client.cloud_services.length - 2}` : "")
                           : "None specified"}
                       </p>
                     </div>
-                    <div className="p-3 rounded-lg bg-white border border-[#DDDDDD]">
+                    <div className="p-3 rounded-lg bg-white ff-light border border-[#CBD2E3]">
                       <div className="flex items-center gap-2 mb-1">
-                        <Clock className="h-4 w-4 text-[#C9A84C]" />
-                        <span className="text-xs text-[#888888]">Timeline</span>
+                        <Clock className="h-4 w-4 text-[var(--ff-accent)]" />
+                        <span className="text-xs text-[var(--ff-subtle)]">Timeline</span>
                       </div>
                       <p className={`text-sm font-medium ${
-                        client.decision_timeline === "immediately" ? "text-[#5A7247]" :
-                        client.decision_timeline === "1-2_weeks" ? "text-[#C9A84C]" : "text-[#1A1A1A]"
+                        client.decision_timeline === "immediately" ? "text-[var(--ff-secondary)]" :
+                        client.decision_timeline === "1-2_weeks" ? "text-[var(--ff-accent)]" : "text-[#0F1E45]"
                       }`}>
                         {client.decision_timeline === "immediately" ? "ASAP (Hot)" :
                          client.decision_timeline === "1-2_weeks" ? "1-2 weeks" :
@@ -847,7 +847,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   <div className="grid sm:grid-cols-2 gap-4 mb-6">
                     {client.pain_points && client.pain_points.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold text-[#888888] uppercase tracking-wider mb-2">
+                        <p className="text-xs font-semibold text-[var(--ff-subtle)] uppercase tracking-wider mb-2">
                           Pain Points
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -865,7 +865,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                     )}
                     {client.top_priorities && client.top_priorities.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold text-[#888888] uppercase tracking-wider mb-2">
+                        <p className="text-xs font-semibold text-[var(--ff-subtle)] uppercase tracking-wider mb-2">
                           Top Priorities
                         </p>
                         <div className="space-y-1">
@@ -874,10 +874,10 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                               key={priority}
                               className="flex items-center gap-2 text-sm"
                             >
-                              <span className="w-5 h-5 rounded-full bg-[#5A7247] text-white text-xs flex items-center justify-center font-bold">
+                              <span className="w-5 h-5 rounded-full bg-[#2B4C9B] text-white text-xs flex items-center justify-center font-bold">
                                 {idx + 1}
                               </span>
-                              <span className="text-[#1A1A1A]">{priority}</span>
+                              <span className="text-[#0F1E45]">{priority}</span>
                             </div>
                           ))}
                         </div>
@@ -904,14 +904,14 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   )}
 
                   {/* Services Interested & Budget */}
-                  <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#DDDDDD]">
+                  <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#CBD2E3]">
                     {client.services_interested && client.services_interested.length > 0 && (
                       <div>
-                        <span className="text-xs text-[#888888] mr-2">Interested in:</span>
+                        <span className="text-xs text-[var(--ff-subtle)] mr-2">Interested in:</span>
                         {client.services_interested.map((service) => (
                           <span
                             key={service}
-                            className="inline-flex mr-1 px-2 py-1 rounded-full bg-[#EFF4EB] text-[#5A7247] text-xs font-medium"
+                            className="inline-flex mr-1 px-2 py-1 rounded-full bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] text-xs font-medium"
                           >
                             {service.replace(/_/g, " ")}
                           </span>
@@ -920,8 +920,8 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                     )}
                     {client.budget_range && (
                       <div className="flex items-center gap-2">
-                        <DollarSign className="h-4 w-4 text-[#888888]" />
-                        <span className="text-sm text-[#555555]">
+                        <DollarSign className="h-4 w-4 text-[var(--ff-subtle)]" />
+                        <span className="text-sm text-[var(--ff-muted)]">
                           Budget: {
                             client.budget_range === "under_500" ? "Under $500/mo" :
                             client.budget_range === "500_1000" ? "$500-1K/mo" :
@@ -942,16 +942,16 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.18 }}
-                  className="bg-gradient-to-r from-[#EFF4EB] to-white rounded-xl border-2 border-[#5A7247]/30 p-6"
+                  className="bg-gradient-to-r from-[#E8EEFB] to-white rounded-xl border-2 border-[#2B4C9B]/30 p-6"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-[#5A7247]/20">
-                        <CheckSquare className="h-5 w-5 text-[#5A7247]" />
+                      <div className="p-2 rounded-lg bg-[#2B4C9B]/20">
+                        <CheckSquare className="h-5 w-5 text-[var(--ff-secondary)]" />
                       </div>
-                      <h2 className="font-semibold text-[#1A1A1A]">Onboarding Checklist</h2>
+                      <h2 className="font-semibold text-[#0F1E45]">Onboarding Checklist</h2>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[#5A7247]/10 text-[#5A7247] text-xs font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-[#2B4C9B]/10 text-[var(--ff-secondary)] text-xs font-semibold">
                       In Progress
                     </span>
                   </div>
@@ -968,30 +968,30 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                       <div
                         key={item.id}
                         className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
-                          item.done ? "bg-[#5A7247]/10" : "bg-white border border-[#DDDDDD]"
+                          item.done ? "bg-[#2B4C9B]/10" : "bg-white ff-light border border-[#CBD2E3]"
                         }`}
                       >
                         {item.done ? (
-                          <CheckCircle className="h-5 w-5 text-[#5A7247]" />
+                          <CheckCircle className="h-5 w-5 text-[var(--ff-secondary)]" />
                         ) : (
-                          <Square className="h-5 w-5 text-[#DDDDDD]" />
+                          <Square className="h-5 w-5 text-[#CBD2E3]" />
                         )}
-                        <span className={`text-sm ${item.done ? "text-[#5A7247] font-medium" : "text-[#555555]"}`}>
+                        <span className={`text-sm ${item.done ? "text-[var(--ff-secondary)] font-medium" : "text-[var(--ff-muted)]"}`}>
                           {item.label}
                         </span>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 pt-4 border-t border-[#DDDDDD]">
+                  <div className="mt-4 pt-4 border-t border-[#CBD2E3]">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-[#888888]">Onboarding Progress</span>
-                      <span className="font-medium text-[#5A7247]">
+                      <span className="text-[var(--ff-subtle)]">Onboarding Progress</span>
+                      <span className="font-medium text-[var(--ff-secondary)]">
                         {[!!client.assessment_completed_at, true].filter(Boolean).length} / 7 complete
                       </span>
                     </div>
-                    <div className="mt-2 h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                    <div className="mt-2 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#5A7247] to-[#7A9A63]"
+                        className="h-full bg-gradient-to-r from-[#2B4C9B] to-[#5B7FD1]"
                         style={{ width: `${([!!client.assessment_completed_at, true].filter(Boolean).length / 7) * 100}%` }}
                       />
                     </div>
@@ -1004,15 +1004,15 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+                className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
               >
-                <h2 className="font-semibold text-[#1A1A1A] mb-4">Notes</h2>
+                <h2 className="font-semibold text-[#0F1E45] mb-4">Notes</h2>
                 {client.notes ? (
-                  <p className="text-sm text-[#555555] bg-[#FAFAF8] p-3 rounded-lg whitespace-pre-wrap mb-4">
+                  <p className="text-sm text-[var(--ff-muted)] bg-[#F5F7FC] ff-light p-3 rounded-lg whitespace-pre-wrap mb-4">
                     {client.notes}
                   </p>
                 ) : (
-                  <p className="text-sm text-[#888888] mb-4">No notes yet</p>
+                  <p className="text-sm text-[var(--ff-subtle)] mb-4">No notes yet</p>
                 )}
                 <div className="space-y-2">
                   <Textarea
@@ -1040,10 +1040,10 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               className="space-y-6"
             >
               {/* Primary Contact */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-semibold text-[#1A1A1A]">Primary Contact</h2>
-                  <span className="px-2 py-1 bg-[#C9A84C] text-white text-xs font-medium rounded-full flex items-center gap-1">
+                  <h2 className="font-semibold text-[#0F1E45]">Primary Contact</h2>
+                  <span className="px-2 py-1 bg-[#F2A93B] text-[#0F1E45] text-xs font-medium rounded-full flex items-center gap-1">
                     <Crown className="h-3 w-3" />
                     Primary
                   </span>
@@ -1058,46 +1058,46 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               </div>
 
               {/* Secondary Contacts - Placeholder for future */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-semibold text-[#1A1A1A]">Additional Contacts</h2>
+                  <h2 className="font-semibold text-[#0F1E45]">Additional Contacts</h2>
                   <Button variant="outline" size="sm">
                     <UserPlus className="h-4 w-4 mr-2" />
                     Add Contact
                   </Button>
                 </div>
                 <div className="text-center py-8">
-                  <Users className="h-10 w-10 text-[#DDDDDD] mx-auto mb-3" />
-                  <p className="text-sm text-[#888888]">No additional contacts added</p>
-                  <p className="text-xs text-[#888888] mt-1">
+                  <Users className="h-10 w-10 text-[#CBD2E3] mx-auto mb-3" />
+                  <p className="text-sm text-[var(--ff-subtle)]">No additional contacts added</p>
+                  <p className="text-xs text-[var(--ff-subtle)] mt-1">
                     Add technical contacts, billing contacts, and other stakeholders
                   </p>
                 </div>
               </div>
 
               {/* Contact Summary Card */}
-              <div className="bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB] rounded-xl border border-[#E8D48B] p-6">
-                <h3 className="font-semibold text-[#1A1A1A] mb-3">Quick Contact Actions</h3>
+              <div className="bg-gradient-to-r from-[#FEF4E2] to-[#E8EEFB] rounded-xl border border-[#FFC85C] p-6">
+                <h3 className="font-semibold text-[#0F1E45] mb-3">Quick Contact Actions</h3>
                 <div className="grid sm:grid-cols-3 gap-3">
                   <a
                     href={`mailto:${client.primary_contact_email}`}
-                    className="flex items-center gap-2 p-3 bg-white rounded-lg hover:shadow-sm transition-all"
+                    className="flex items-center gap-2 p-3 bg-white ff-light rounded-lg hover:shadow-sm transition-all"
                   >
-                    <Mail className="h-4 w-4 text-[#C9A84C]" />
-                    <span className="text-sm text-[#555555]">Send Email</span>
+                    <Mail className="h-4 w-4 text-[var(--ff-accent)]" />
+                    <span className="text-sm text-[var(--ff-muted)]">Send Email</span>
                   </a>
                   {client.primary_contact_phone && (
                     <a
                       href={`tel:${client.primary_contact_phone}`}
-                      className="flex items-center gap-2 p-3 bg-white rounded-lg hover:shadow-sm transition-all"
+                      className="flex items-center gap-2 p-3 bg-white ff-light rounded-lg hover:shadow-sm transition-all"
                     >
-                      <Phone className="h-4 w-4 text-[#5A7247]" />
-                      <span className="text-sm text-[#555555]">Call Contact</span>
+                      <Phone className="h-4 w-4 text-[var(--ff-secondary)]" />
+                      <span className="text-sm text-[var(--ff-muted)]">Call Contact</span>
                     </a>
                   )}
-                  <button className="flex items-center gap-2 p-3 bg-white rounded-lg hover:shadow-sm transition-all">
+                  <button className="flex items-center gap-2 p-3 bg-white ff-light rounded-lg hover:shadow-sm transition-all">
                     <Calendar className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm text-[#555555]">Schedule Call</span>
+                    <span className="text-sm text-[var(--ff-muted)]">Schedule Call</span>
                   </button>
                 </div>
               </div>
@@ -1111,7 +1111,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               className="space-y-6"
             >
               {/* Actions */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   {client.website && (
                     <Button
@@ -1129,7 +1129,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                     size="sm"
                     onClick={handleGenerateProposal}
                     disabled={isGeneratingProposal}
-                    className={client.assessment_completed_at ? "bg-[#5A7247] hover:bg-[#3D5030]" : ""}
+                    className={client.assessment_completed_at ? "bg-[#2B4C9B] hover:bg-[#1F3A7A]" : ""}
                   >
                     <FileText className="h-4 w-4 mr-2" />
                     {isGeneratingProposal ? "Generating..." : (
@@ -1154,9 +1154,9 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
 
               {/* Generated Document Preview */}
               {generatedDocument && (
-                <div className="bg-white rounded-xl border border-[#DDDDDD]">
-                  <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-                    <h2 className="font-semibold text-[#1A1A1A]">Generated Document</h2>
+                <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+                  <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+                    <h2 className="font-semibold text-[#0F1E45]">Generated Document</h2>
                     <Button
                       variant="outline"
                       size="sm"
@@ -1166,7 +1166,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                     </Button>
                   </div>
                   <div className="p-6 prose prose-sm max-w-none">
-                    <pre className="whitespace-pre-wrap text-sm text-[#555555] bg-[#FAFAF8] p-4 rounded-lg overflow-auto max-h-[600px]">
+                    <pre className="whitespace-pre-wrap text-sm text-[var(--ff-muted)] bg-[#F5F7FC] ff-light p-4 rounded-lg overflow-auto max-h-[600px]">
                       {generatedDocument}
                     </pre>
                   </div>
@@ -1174,33 +1174,33 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               )}
 
               {/* Documents List */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD]">
-                <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-                  <h2 className="font-semibold text-[#1A1A1A]">Documents</h2>
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+                <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+                  <h2 className="font-semibold text-[#0F1E45]">Documents</h2>
                   <Button variant="outline" size="sm" onClick={loadDocuments}>
                     Refresh
                   </Button>
                 </div>
                 {isLoadingDocs ? (
                   <div className="p-8 text-center">
-                    <p className="text-sm text-[#888888]">Loading...</p>
+                    <p className="text-sm text-[var(--ff-subtle)]">Loading...</p>
                   </div>
                 ) : documents.length > 0 ? (
-                  <div className="divide-y divide-[#DDDDDD]">
+                  <div className="divide-y divide-[#CBD2E3]">
                     {documents.map((doc) => (
                       <div
                         key={doc.id}
-                        className="p-4 flex items-center justify-between hover:bg-[#FAFAF8]"
+                        className="p-4 flex items-center justify-between hover:bg-[#F5F7FC]"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                            <FileText className="h-4 w-4 text-[#C9A84C]" />
+                          <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                            <FileText className="h-4 w-4 text-[var(--ff-accent)]" />
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-[#1A1A1A]">
+                            <p className="text-sm font-medium text-[#0F1E45]">
                               {doc.title}
                             </p>
-                            <p className="text-xs text-[#888888]">
+                            <p className="text-xs text-[var(--ff-subtle)]">
                               {doc.document_type} • {doc.status} • {formatDate(doc.created_at)}
                             </p>
                           </div>
@@ -1217,9 +1217,9 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   </div>
                 ) : (
                   <div className="p-8 text-center">
-                    <FileText className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                    <p className="text-sm text-[#888888]">No documents yet</p>
-                    <p className="text-xs text-[#888888] mt-1">
+                    <FileText className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                    <p className="text-sm text-[var(--ff-subtle)]">No documents yet</p>
+                    <p className="text-xs text-[var(--ff-subtle)] mt-1">
                       Generate proposals and contracts using the buttons above
                     </p>
                   </div>
@@ -1236,14 +1236,14 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             >
               {isLoadingBilling ? (
                 <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#C9A84C]" />
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F2A93B]" />
                 </div>
               ) : (
                 <>
                   {/* Billing Summary */}
-                  <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                  <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <h2 className="font-semibold text-[#1A1A1A]">
+                      <h2 className="font-semibold text-[#0F1E45]">
                         Billing Summary
                       </h2>
                       <div className="flex items-center gap-2">
@@ -1265,27 +1265,27 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                       </div>
                     </div>
                     <div className="grid sm:grid-cols-4 gap-4">
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg">
-                        <p className="text-xs text-[#888888]">Monthly Value</p>
-                        <p className="text-2xl font-bold text-[#5A7247]">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg">
+                        <p className="text-xs text-[var(--ff-subtle)]">Monthly Value</p>
+                        <p className="text-2xl font-bold text-[var(--ff-secondary)]">
                           ${(client.monthly_value || 0).toLocaleString()}
                         </p>
                       </div>
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg">
-                        <p className="text-xs text-[#888888]">Total Billed</p>
-                        <p className="text-2xl font-bold text-[#1A1A1A]">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg">
+                        <p className="text-xs text-[var(--ff-subtle)]">Total Billed</p>
+                        <p className="text-2xl font-bold text-[#0F1E45]">
                           ${(billingData?.stats.totalBilled || 0).toLocaleString()}
                         </p>
                       </div>
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg">
-                        <p className="text-xs text-[#888888]">Total Paid</p>
-                        <p className="text-2xl font-bold text-[#5A7247]">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg">
+                        <p className="text-xs text-[var(--ff-subtle)]">Total Paid</p>
+                        <p className="text-2xl font-bold text-[var(--ff-secondary)]">
                           ${(billingData?.stats.totalPaid || 0).toLocaleString()}
                         </p>
                       </div>
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg">
-                        <p className="text-xs text-[#888888]">Outstanding</p>
-                        <p className="text-2xl font-bold text-[#C9A84C]">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg">
+                        <p className="text-xs text-[var(--ff-subtle)]">Outstanding</p>
+                        <p className="text-2xl font-bold text-[var(--ff-accent)]">
                           ${(billingData?.stats.outstanding || 0).toLocaleString()}
                         </p>
                       </div>
@@ -1293,11 +1293,11 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   </div>
 
                   {/* Recurring Billing */}
-                  <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                  <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="font-semibold text-[#1A1A1A]">Auto-Recurring Billing</h3>
-                        <p className="text-sm text-[#888888] mt-1">
+                        <h3 className="font-semibold text-[#0F1E45]">Auto-Recurring Billing</h3>
+                        <p className="text-sm text-[var(--ff-subtle)] mt-1">
                           {billingData?.recurringStatus.enabled
                             ? `Invoices automatically generated - Next: ${
                                 billingData.recurringStatus.nextInvoice
@@ -1325,9 +1325,9 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   </div>
 
                   {/* Invoices */}
-                  <div className="bg-white rounded-xl border border-[#DDDDDD]">
-                    <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-                      <h2 className="font-semibold text-[#1A1A1A]">Invoices</h2>
+                  <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+                    <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+                      <h2 className="font-semibold text-[#0F1E45]">Invoices</h2>
                       <div className="flex gap-2">
                         <Link href="/billing">
                           <Button variant="outline" size="sm">
@@ -1341,24 +1341,24 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                       </div>
                     </div>
                     {billingData?.invoices && billingData.invoices.length > 0 ? (
-                      <div className="divide-y divide-[#DDDDDD]">
+                      <div className="divide-y divide-[#CBD2E3]">
                         {billingData.invoices.slice(0, 10).map((invoice) => (
                           <div
                             key={invoice.id}
-                            className="p-4 flex items-center justify-between hover:bg-[#FAFAF8]"
+                            className="p-4 flex items-center justify-between hover:bg-[#F5F7FC]"
                           >
                             <div className="flex items-center gap-3">
-                              <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                                <CreditCard className="h-4 w-4 text-[#C9A84C]" />
+                              <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                                <CreditCard className="h-4 w-4 text-[var(--ff-accent)]" />
                               </div>
                               <div>
                                 <Link
                                   href={`/billing/${invoice.id}`}
-                                  className="text-sm font-medium text-[#1A1A1A] hover:text-[#C9A84C]"
+                                  className="text-sm font-medium text-[#0F1E45] hover:text-[var(--ff-accent)]"
                                 >
                                   {invoice.number || "Draft"}
                                 </Link>
-                                <p className="text-xs text-[#888888]">
+                                <p className="text-xs text-[var(--ff-subtle)]">
                                   ${invoice.amount.toLocaleString()} • {invoice.type}
                                 </p>
                               </div>
@@ -1397,9 +1397,9 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                       </div>
                     ) : (
                       <div className="p-8 text-center">
-                        <CreditCard className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                        <p className="text-sm text-[#888888]">No invoices yet</p>
-                        <p className="text-xs text-[#888888] mt-1">
+                        <CreditCard className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                        <p className="text-sm text-[var(--ff-subtle)]">No invoices yet</p>
+                        <p className="text-xs text-[var(--ff-subtle)] mt-1">
                           Create an invoice or enable recurring billing
                         </p>
                       </div>
@@ -1414,29 +1414,29 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="bg-white rounded-xl max-w-md w-full p-6"
+                    className="bg-white ff-light rounded-xl max-w-md w-full p-6"
                   >
-                    <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4">
+                    <h2 className="text-lg font-semibold text-[#0F1E45] mb-4">
                       Create Invoice
                     </h2>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Amount
                         </label>
                         <div className="relative">
-                          <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+                          <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
                           <input
                             type="number"
                             value={invoiceAmount}
                             onChange={(e) => setInvoiceAmount(e.target.value)}
                             placeholder="0.00"
-                            className="w-full pl-10 pr-3 py-2 border border-[#DDDDDD] rounded-lg focus:ring-2 focus:ring-[#C9A84C] focus:border-transparent"
+                            className="w-full pl-10 pr-3 py-2 border border-[#CBD2E3] rounded-lg focus:ring-2 focus:ring-[var(--ff-ring)] focus:border-transparent"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Description
                         </label>
                         <textarea
@@ -1444,7 +1444,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                           onChange={(e) => setInvoiceDescription(e.target.value)}
                           placeholder="Invoice description..."
                           rows={3}
-                          className="w-full px-3 py-2 border border-[#DDDDDD] rounded-lg focus:ring-2 focus:ring-[#C9A84C] focus:border-transparent"
+                          className="w-full px-3 py-2 border border-[#CBD2E3] rounded-lg focus:ring-2 focus:ring-[var(--ff-ring)] focus:border-transparent"
                         />
                       </div>
                     </div>
@@ -1484,10 +1484,10 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-xl border border-[#DDDDDD]"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3]"
             >
-              <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-                <h2 className="font-semibold text-[#1A1A1A]">
+              <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+                <h2 className="font-semibold text-[#0F1E45]">
                   Assigned Workforce
                 </h2>
                 <Button variant="outline" size="sm">
@@ -1496,11 +1496,11 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 </Button>
               </div>
               <div className="p-8 text-center">
-                <Wrench className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                <p className="text-sm text-[#888888]">
+                <Wrench className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                <p className="text-sm text-[var(--ff-subtle)]">
                   No technicians assigned yet
                 </p>
-                <p className="text-xs text-[#888888] mt-1">
+                <p className="text-xs text-[var(--ff-subtle)] mt-1">
                   Assign workforce pool members once the contract is signed
                 </p>
               </div>
@@ -1511,28 +1511,28 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-xl border border-[#DDDDDD]"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3]"
             >
-              <div className="p-4 border-b border-[#DDDDDD]">
-                <h2 className="font-semibold text-[#1A1A1A]">
+              <div className="p-4 border-b border-[#CBD2E3]">
+                <h2 className="font-semibold text-[#0F1E45]">
                   Activity Timeline
                 </h2>
               </div>
               {activities.length > 0 ? (
-                <div className="divide-y divide-[#DDDDDD]">
+                <div className="divide-y divide-[#CBD2E3]">
                   {activities.map((activity) => (
                     <div
                       key={activity.id}
                       className="p-4 flex items-start gap-3"
                     >
-                      <div className="p-2 rounded-lg bg-[#FBF6E9] text-[#C9A84C]">
+                      <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light text-[var(--ff-accent)]">
                         {getActivityIcon(activity.activity_type)}
                       </div>
                       <div>
-                        <p className="text-sm text-[#1A1A1A]">
+                        <p className="text-sm text-[#0F1E45]">
                           {activity.description}
                         </p>
-                        <p className="text-xs text-[#888888] mt-1">
+                        <p className="text-xs text-[var(--ff-subtle)] mt-1">
                           {formatDate(activity.created_at)}
                         </p>
                       </div>
@@ -1541,8 +1541,8 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 </div>
               ) : (
                 <div className="p-8 text-center">
-                  <Clock className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                  <p className="text-sm text-[#888888]">No activity yet</p>
+                  <Clock className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                  <p className="text-sm text-[var(--ff-subtle)]">No activity yet</p>
                 </div>
               )}
             </motion.div>
@@ -1556,14 +1556,14 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Quick Actions</h3>
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Quick Actions</h3>
             <div className="space-y-2">
               {client.primary_contact_phone && (
                 <a
                   href={`tel:${client.primary_contact_phone}`}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors"
                 >
                   <Phone className="h-4 w-4" />
                   Call Contact
@@ -1571,16 +1571,16 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               )}
               <a
                 href={`mailto:${client.primary_contact_email}`}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors"
               >
                 <Mail className="h-4 w-4" />
                 Send Email
               </a>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors">
+              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
                 <Calendar className="h-4 w-4" />
                 Schedule Meeting
               </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors">
+              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
                 <FileText className="h-4 w-4" />
                 Generate Proposal
               </button>
@@ -1592,16 +1592,16 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">
+            <h3 className="font-semibold text-[#0F1E45] mb-3">
               Move Pipeline Stage
             </h3>
             <select
               value={client.pipeline_stage}
               onChange={(e) => handleStageChange(e.target.value as PipelineStage)}
               disabled={isUpdatingStage}
-              className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               {pipelineStages.map((stage) => (
                 <option key={stage.key} value={stage.key}>
@@ -1617,13 +1617,13 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
             >
-              <h3 className="font-semibold text-[#1A1A1A] mb-3">
+              <h3 className="font-semibold text-[#0F1E45] mb-3">
                 Service Package
               </h3>
-              <div className="p-3 bg-[#EFF4EB] rounded-lg">
-                <p className="text-sm font-medium text-[#5A7247]">
+              <div className="p-3 bg-[#E8EEFB] ff-light rounded-lg">
+                <p className="text-sm font-medium text-[var(--ff-secondary)]">
                   {servicePackageLabels[client.service_package] ||
                     client.service_package}
                 </p>
@@ -1637,19 +1637,19 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
             >
-              <h3 className="font-semibold text-[#1A1A1A] mb-3">
+              <h3 className="font-semibold text-[#0F1E45] mb-3">
                 Service Interests
               </h3>
               <div className="space-y-2">
                 {client.services.map((service) => (
                   <div
                     key={service}
-                    className="flex items-center gap-2 p-2 bg-[#FBF6E9] rounded-lg"
+                    className="flex items-center gap-2 p-2 bg-[#FEF4E2] ff-light rounded-lg"
                   >
-                    <Wrench className="h-4 w-4 text-[#C9A84C]" />
-                    <span className="text-sm text-[#1A1A1A]">{service}</span>
+                    <Wrench className="h-4 w-4 text-[var(--ff-accent)]" />
+                    <span className="text-sm text-[#0F1E45]">{service}</span>
                   </div>
                 ))}
               </div>
@@ -1661,28 +1661,28 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Key Dates</h3>
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Key Dates</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-[#888888]">Created</span>
-                <span className="text-[#1A1A1A]">
+                <span className="text-[var(--ff-subtle)]">Created</span>
+                <span className="text-[#0F1E45]">
                   {formatDate(client.created_at)}
                 </span>
               </div>
               {client.stage_entered_at && (
                 <div className="flex justify-between">
-                  <span className="text-[#888888]">Stage entered</span>
-                  <span className="text-[#1A1A1A]">
+                  <span className="text-[var(--ff-subtle)]">Stage entered</span>
+                  <span className="text-[#0F1E45]">
                     {formatDate(client.stage_entered_at)}
                   </span>
                 </div>
               )}
               {client.contract_start_date && (
                 <div className="flex justify-between">
-                  <span className="text-[#888888]">Contract start</span>
-                  <span className="text-[#1A1A1A]">
+                  <span className="text-[var(--ff-subtle)]">Contract start</span>
+                  <span className="text-[#0F1E45]">
                     {formatDate(client.contract_start_date)}
                   </span>
                 </div>

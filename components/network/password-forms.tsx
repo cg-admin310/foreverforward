@@ -52,7 +52,7 @@ export function ForgotPasswordForm({ orgSlug }: { orgSlug: string }) {
       <Button type="submit" size="lg" busy={busy} className="w-full">
         Send me a link
       </Button>
-      <Link href={orgPath(orgSlug, "sign-in")} className="block text-center text-sm text-[#5C594F] underline-offset-2 hover:underline">
+      <Link href={orgPath(orgSlug, "sign-in")} className="block text-center text-sm text-[var(--ff-muted)] underline-offset-2 hover:underline">
         Back to sign in
       </Link>
     </form>
@@ -129,7 +129,7 @@ export function ResetPasswordForm({ orgSlug }: { orgSlug: string }) {
     window.location.assign(orgPath(orgSlug, status === "active" ? "home" : status === "needs_details" ? "join" : "waiting"));
   };
 
-  if (state === "checking") return <p className="text-[15px] text-[#5C594F]">Checking your link…</p>;
+  if (state === "checking") return <p className="text-[15px] text-[var(--ff-muted)]">Checking your link…</p>;
   if (state === "invalid") {
     return (
       <div className="space-y-4">

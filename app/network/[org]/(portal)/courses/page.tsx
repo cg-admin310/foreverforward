@@ -24,8 +24,8 @@ function CourseRow({ slug, course }: { slug: string; course: CatalogCourse }) {
           {e?.status === "completed" && <Pill tone="good">Completed</Pill>}
           {waiting && <Pill tone="warn">Waiting on payment</Pill>}
         </div>
-        {course.summary && <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[#5C594F]">{course.summary}</p>}
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[#55524A]">
+        {course.summary && <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[var(--ff-muted)]">{course.summary}</p>}
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[var(--ff-muted)]">
           {course.audience && (
             <span className="inline-flex items-center gap-1.5">
               <Users className="h-4 w-4" aria-hidden />
@@ -51,7 +51,7 @@ function CourseRow({ slug, course }: { slug: string; course: CatalogCourse }) {
             {e.status !== "completed" && (
               <div className="flex items-center gap-3">
                 <ProgressBar percent={e.percent} />
-                <span className="text-xs tabular-nums text-[#6F6B61]">{e.percent}%</span>
+                <span className="text-xs tabular-nums text-[var(--ff-subtle)]">{e.percent}%</span>
               </div>
             )}
             <LinkButton href={orgPath(slug, `learn/${e.id}`)} variant={e.status === "completed" ? "outline" : "accent"}>
@@ -98,10 +98,10 @@ export default async function CoursesPage({ params }: { params: Promise<{ org: s
         <>
           {mine.length > 0 && (
             <section aria-labelledby="mine">
-              <h2 id="mine" className="font-semibold text-[#55524A]">
+              <h2 id="mine" className="font-semibold text-[var(--ff-muted)]">
                 My courses
               </h2>
-              <ul className="mt-1 divide-y divide-[#E4E1D8] border-y border-[#E4E1D8]">
+              <ul className="mt-1 divide-y divide-[#D5DBEA] border-y border-[#D5DBEA]">
                 {mine.map((c) => (
                   <CourseRow key={c.offeringId} slug={slug} course={c} />
                 ))}
@@ -110,10 +110,10 @@ export default async function CoursesPage({ params }: { params: Promise<{ org: s
           )}
           {open.length > 0 && (
             <section aria-labelledby="open" className={mine.length > 0 ? "mt-10" : undefined}>
-              <h2 id="open" className="font-semibold text-[#55524A]">
+              <h2 id="open" className="font-semibold text-[var(--ff-muted)]">
                 {mine.length > 0 ? "More courses open to you" : "Open to you"}
               </h2>
-              <ul className="mt-1 divide-y divide-[#E4E1D8] border-y border-[#E4E1D8]">
+              <ul className="mt-1 divide-y divide-[#D5DBEA] border-y border-[#D5DBEA]">
                 {open.map((c) => (
                   <CourseRow key={c.offeringId} slug={slug} course={c} />
                 ))}

@@ -66,14 +66,14 @@ export function SampleScene({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#5C594F]">
-          Try it: <span className="font-semibold text-[#1A1A1A]">{label}</span>
+        <p className="text-sm text-[var(--ff-muted)]">
+          Try it: <span className="font-semibold text-[#0F1E45]">{label}</span>
         </p>
         {mode === "diagram" ? (
           <button
             type="button"
             onClick={() => show("3d")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F1E45]"
             style={{ background: palette.bg, color: palette.text }}
           >
             <Box className="h-4 w-4" aria-hidden />
@@ -83,7 +83,7 @@ export function SampleScene({
           <button
             type="button"
             onClick={() => show("diagram")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D8D5CC] bg-white px-4 text-sm font-semibold hover:border-[#1A1A1A]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#C2CADD] bg-white ff-light px-4 text-sm font-semibold hover:border-[#0F1E45]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F1E45]"
           >
             <Network className="h-4 w-4" aria-hidden />
             Show the diagram

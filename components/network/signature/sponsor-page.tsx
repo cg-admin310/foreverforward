@@ -20,8 +20,8 @@ export function SponsorPage({
   chapterTitle?: string | null;
   onContinue: () => void;
 }) {
-  const primary = normalizeHex(sponsor.primary_color, "#1A1A1A");
-  const accent = normalizeHex(sponsor.accent_color, "#C9A84C");
+  const primary = normalizeHex(sponsor.primary_color, "#0F1E45");
+  const accent = normalizeHex(sponsor.accent_color, "#F2A93B");
   const font = (SPONSOR_FONTS[sponsor.font] ?? SPONSOR_FONTS.sans).css;
   const logo = tone === "dark" ? sponsor.logo_on_dark_url || sponsor.logo_url : sponsor.logo_url || sponsor.logo_on_dark_url;
   const dark = tone === "dark";
@@ -31,13 +31,13 @@ export function SponsorPage({
       <div
         className="overflow-hidden rounded-2xl border"
         style={{
-          borderColor: dark ? "var(--stage-line)" : "#E4E1D8",
+          borderColor: dark ? "var(--stage-line)" : "#D5DBEA",
           background: dark ? "var(--stage-panel)" : "#FFFFFF",
         }}
       >
         <div className="h-2" style={{ background: `linear-gradient(90deg, ${primary}, ${accent})` }} aria-hidden />
         <div className="px-6 py-10 sm:px-12 sm:py-14">
-          <p className="text-[15px]" style={{ color: dark ? "var(--stage-muted)" : "#5C594F" }}>
+          <p className="text-[15px]" style={{ color: dark ? "var(--stage-muted)" : "#4A5677" }}>
             {chapterTitle ? `${chapterTitle} is presented by` : "This part of the course is presented by"}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-5">
@@ -53,7 +53,7 @@ export function SponsorPage({
             </h2>
           </div>
           {sponsor.message && (
-            <p className="mt-6 max-w-xl text-lg leading-relaxed" style={{ color: dark ? "var(--stage-text)" : "#2B2A26" }}>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed" style={{ color: dark ? "var(--stage-text)" : "#1B2D5C" }}>
               {sponsor.message}
             </p>
           )}
@@ -73,7 +73,7 @@ export function SponsorPage({
             {sponsor.is_sample && (
               <span
                 className="rounded-full px-3 py-1 text-xs font-medium"
-                style={{ background: dark ? "var(--stage-raised)" : "#F1EFE8", color: dark ? "var(--stage-muted)" : "#5C594F" }}
+                style={{ background: dark ? "var(--stage-raised)" : "#EBEFF8", color: dark ? "var(--stage-muted)" : "#4A5677" }}
               >
                 Sample sponsor for review
               </span>
@@ -89,7 +89,7 @@ export function SponsorPage({
           style={
             dark
               ? { background: "var(--stage-signal)", color: "var(--stage-bg)" }
-              : { background: "var(--org-accent, #C9A84C)", color: "var(--org-on-accent, #1A1A1A)" }
+              : { background: "var(--org-accent, #F2A93B)", color: "var(--org-on-accent, #0F1E45)" }
           }
         >
           Continue

@@ -26,9 +26,9 @@ export function AnimatedLogoMark({
   variant = 'default',
 }: AnimatedLogoMarkProps) {
   const colors = {
-    default: { gold: '#C9A84C', olive: '#5A7247' },
+    default: { gold: '#F2A93B', olive: '#2B4C9B' },
     'mono-white': { gold: '#FFFFFF', olive: '#FFFFFF' },
-    'mono-black': { gold: '#1A1A1A', olive: '#1A1A1A' },
+    'mono-black': { gold: '#0F1E45', olive: '#0F1E45' },
   }
 
   const { gold, olive } = colors[variant]
@@ -97,7 +97,7 @@ export function LoadingLogo({ className, size = 48 }: LoadingLogoProps) {
         cx="24"
         cy="24"
         r="20"
-        stroke="#2D2D2D"
+        stroke="#1B2D5C"
         strokeWidth="2"
         fill="none"
       />
@@ -106,7 +106,7 @@ export function LoadingLogo({ className, size = 48 }: LoadingLogoProps) {
         cx="24"
         cy="24"
         r="20"
-        stroke="#C9A84C"
+        stroke="#F2A93B"
         strokeWidth="2"
         fill="none"
         strokeLinecap="round"
@@ -116,7 +116,7 @@ export function LoadingLogo({ className, size = 48 }: LoadingLogoProps) {
       {/* Center chevron */}
       <path
         d="M18 28L24 22L18 16"
-        stroke="#C9A84C"
+        stroke="#F2A93B"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -124,7 +124,7 @@ export function LoadingLogo({ className, size = 48 }: LoadingLogoProps) {
       />
       <path
         d="M24 28L30 22L24 16"
-        stroke="#5A7247"
+        stroke="#2B4C9B"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -181,7 +181,7 @@ export function HeroChevronPattern({ className }: HeroChevronPatternProps) {
         >
           <path
             d="M14 34L24 24L14 14"
-            stroke="#C9A84C"
+            stroke="#F2A93B"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -189,7 +189,7 @@ export function HeroChevronPattern({ className }: HeroChevronPatternProps) {
           />
           <path
             d="M24 34L34 24L24 14"
-            stroke="#5A7247"
+            stroke="#2B4C9B"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -252,9 +252,9 @@ export function MomentumLines({
         ))}
         <defs>
           <linearGradient id="momentum-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#C9A84C" stopOpacity="0" />
-            <stop offset="50%" stopColor="#C9A84C" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#C9A84C" stopOpacity="0" />
+            <stop offset="0%" stopColor="#F2A93B" stopOpacity="0" />
+            <stop offset="50%" stopColor="#F2A93B" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#F2A93B" stopOpacity="0" />
           </linearGradient>
         </defs>
       </svg>
@@ -280,7 +280,7 @@ export function BrandBadge({
   return (
     <motion.div
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/30 bg-[#C9A84C]/10 px-4 py-2',
+        'inline-flex items-center gap-2 rounded-full border border-[#F2A93B]/30 bg-[#F2A93B]/10 px-4 py-2',
         className
       )}
       initial={animate ? { opacity: 0, y: 20, scale: 0.9 } : undefined}
@@ -288,11 +288,11 @@ export function BrandBadge({
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
     >
       <motion.div
-        className="h-2 w-2 rounded-full bg-[#C9A84C]"
+        className="h-2 w-2 rounded-full bg-[#F2A93B]"
         animate={{ scale: [1, 1.2, 1], opacity: [1, 0.7, 1] }}
         transition={{ duration: 2, repeat: Infinity }}
       />
-      <span className="text-sm font-medium text-[#C9A84C]">{text}</span>
+      <span className="text-sm font-medium text-[var(--ff-accent)]">{text}</span>
     </motion.div>
   )
 }
@@ -312,7 +312,7 @@ export function ChevronDivider({
 }: ChevronDividerProps) {
   return (
     <div className={cn('flex items-center justify-center gap-4', className)}>
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#C9A84C]/30 to-[#C9A84C]/30" />
+      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#F2A93B]/30 to-[#F2A93B]/30" />
 
       <motion.svg
         width={variant === 'double' ? 32 : 20}
@@ -328,14 +328,14 @@ export function ChevronDivider({
           <>
             <path
               d="M6 16L12 10L6 4"
-              stroke="#C9A84C"
+              stroke="#F2A93B"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
               d="M20 16L26 10L20 4"
-              stroke="#5A7247"
+              stroke="#2B4C9B"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -345,7 +345,7 @@ export function ChevronDivider({
         ) : (
           <path
             d="M6 16L12 10L6 4"
-            stroke="#C9A84C"
+            stroke="#F2A93B"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -353,7 +353,7 @@ export function ChevronDivider({
         )}
       </motion.svg>
 
-      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-[#C9A84C]/30 to-[#C9A84C]/30" />
+      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-[#F2A93B]/30 to-[#F2A93B]/30" />
     </div>
   )
 }
@@ -371,7 +371,7 @@ interface AnimatedUnderlineProps {
 
 export function AnimatedUnderline({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
   width = '60px',
   animate = true,
 }: AnimatedUnderlineProps) {
@@ -434,7 +434,7 @@ export function CornerChevron({
     >
       <path
         d="M20 60L40 40L20 20"
-        stroke="#C9A84C"
+        stroke="#F2A93B"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -442,7 +442,7 @@ export function CornerChevron({
       />
       <path
         d="M40 60L60 40L40 20"
-        stroke="#5A7247"
+        stroke="#2B4C9B"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -472,7 +472,7 @@ export function GoldAccentLine({
   return (
     <motion.div
       className={cn(
-        'bg-gradient-to-r from-transparent via-[#C9A84C] to-transparent',
+        'bg-gradient-to-r from-transparent via-[#F2A93B] to-transparent',
         isHorizontal ? 'h-px w-full' : 'h-full w-px',
         !isHorizontal && 'bg-gradient-to-b',
         className

@@ -16,10 +16,10 @@ export default async function LearnPage({
   if (!res.success || !res.data) {
     return (
       <div className="py-16 text-center">
-        <p className="text-[#555555]">{res.error ?? "This course isn't available."}</p>
+        <p className="text-[var(--ff-muted)]">{res.error ?? "This course isn't available."}</p>
         <Link
           href="/portal"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#5A7247]"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-secondary)]"
         >
           <ArrowLeft className="h-4 w-4" /> Back to My Learning
         </Link>

@@ -101,10 +101,10 @@ export function ImageUpload({
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-[#555555]">{label}</label>
+      <label className="block text-sm font-medium text-[var(--ff-muted)]">{label}</label>
 
       {value ? (
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-[#DDDDDD] bg-[#F5F5F5]">
+        <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-[#CBD2E3] bg-[#F5F5F5]">
           <Image
             src={value}
             alt="Uploaded image"
@@ -116,7 +116,7 @@ export function ImageUpload({
               type="button"
               variant="secondary"
               size="sm"
-              className="bg-white/90 hover:bg-white"
+              className="bg-white/90 ff-light hover:bg-white"
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload className="h-4 w-4 mr-1" />
@@ -126,7 +126,7 @@ export function ImageUpload({
               type="button"
               variant="secondary"
               size="sm"
-              className="bg-white/90 hover:bg-white text-red-600 hover:text-red-700"
+              className="bg-white/90 ff-light hover:bg-white text-red-600 hover:text-red-700"
               onClick={handleClear}
             >
               <X className="h-4 w-4" />
@@ -138,7 +138,7 @@ export function ImageUpload({
           className={`
             relative w-full aspect-video rounded-lg border-2 border-dashed
             transition-colors cursor-pointer
-            ${dragOver ? "border-[#C9A84C] bg-[#FBF6E9]" : "border-[#DDDDDD] hover:border-[#C9A84C]"}
+            ${dragOver ? "border-[#F2A93B] bg-[#FEF4E2] ff-light" : "border-[#CBD2E3] hover:border-[#F2A93B]"}
             ${isUploading ? "pointer-events-none opacity-60" : ""}
           `}
           onClick={() => fileInputRef.current?.click()}
@@ -149,16 +149,16 @@ export function ImageUpload({
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
             {isUploading ? (
               <>
-                <Loader2 className="h-8 w-8 text-[#C9A84C] animate-spin" />
-                <span className="text-sm text-[#888888]">Uploading...</span>
+                <Loader2 className="h-8 w-8 text-[var(--ff-accent)] animate-spin" />
+                <span className="text-sm text-[var(--ff-subtle)]">Uploading...</span>
               </>
             ) : (
               <>
-                <Upload className="h-8 w-8 text-[#888888]" />
-                <span className="text-sm text-[#555555] font-medium">
+                <Upload className="h-8 w-8 text-[var(--ff-subtle)]" />
+                <span className="text-sm text-[var(--ff-muted)] font-medium">
                   Click to upload or drag and drop
                 </span>
-                <span className="text-xs text-[#888888]">
+                <span className="text-xs text-[var(--ff-subtle)]">
                   PNG, JPG, WebP up to 5MB
                 </span>
               </>
@@ -177,7 +177,7 @@ export function ImageUpload({
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <p className="text-xs text-[#888888]">{description}</p>
+      <p className="text-xs text-[var(--ff-subtle)]">{description}</p>
     </div>
   );
 }

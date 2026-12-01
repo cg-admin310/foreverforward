@@ -26,7 +26,7 @@ const pipelineStages: { key: PipelineStage; label: string; color: string }[] = [
   { key: "proposal", label: "Proposal", color: "bg-yellow-100" },
   { key: "negotiation", label: "Negotiation", color: "bg-orange-100" },
   { key: "contract", label: "Contract", color: "bg-pink-100" },
-  { key: "onboarding", label: "Onboarding", color: "bg-[#EFF4EB]" },
+  { key: "onboarding", label: "Onboarding", color: "bg-[#E8EEFB] ff-light" },
   { key: "active", label: "Active Client", color: "bg-green-100" },
 ];
 
@@ -54,7 +54,7 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
       {/* Search and View Toggle */}
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
           <Input
             placeholder="Search clients..."
             value={searchQuery}
@@ -67,8 +67,8 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
             onClick={() => setViewMode("kanban")}
             className={`p-2 rounded-lg transition-colors ${
               viewMode === "kanban"
-                ? "bg-[#C9A84C] text-[#1A1A1A]"
-                : "bg-white text-[#888888] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                ? "bg-[#F2A93B] text-[#0F1E45]"
+                : "bg-white ff-light text-[var(--ff-subtle)] border border-[#CBD2E3] hover:border-[#F2A93B]"
             }`}
           >
             <LayoutGrid className="h-5 w-5" />
@@ -77,8 +77,8 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
             onClick={() => setViewMode("list")}
             className={`p-2 rounded-lg transition-colors ${
               viewMode === "list"
-                ? "bg-[#C9A84C] text-[#1A1A1A]"
-                : "bg-white text-[#888888] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                ? "bg-[#F2A93B] text-[#0F1E45]"
+                : "bg-white ff-light text-[var(--ff-subtle)] border border-[#CBD2E3] hover:border-[#F2A93B]"
             }`}
           >
             <List className="h-5 w-5" />
@@ -88,12 +88,12 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
 
       {/* Empty State */}
       {filteredClients.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-12 text-center">
-          <Building2 className="h-12 w-12 mx-auto mb-4 text-[#888888]" />
-          <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-12 text-center">
+          <Building2 className="h-12 w-12 mx-auto mb-4 text-[var(--ff-subtle)]" />
+          <h3 className="text-lg font-semibold text-[#0F1E45] mb-2">
             {searchQuery ? "No clients found" : "No clients yet"}
           </h3>
-          <p className="text-[#888888]">
+          <p className="text-[var(--ff-subtle)]">
             {searchQuery
               ? "Try adjusting your search query"
               : "Add your first MSP client to start building your pipeline"}
@@ -115,20 +115,20 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
               return (
                 <div
                   key={stage.key}
-                  className="w-72 flex-shrink-0 bg-[#FAFAF8] rounded-xl"
+                  className="w-72 flex-shrink-0 bg-[#F5F7FC] ff-light rounded-xl"
                 >
                   {/* Stage Header */}
                   <div className={`p-3 rounded-t-xl ${stage.color}`}>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-[#1A1A1A] text-sm">
+                      <h3 className="font-semibold text-[#0F1E45] text-sm">
                         {stage.label}
                       </h3>
-                      <span className="px-2 py-0.5 bg-white/50 text-[#1A1A1A] text-xs font-medium rounded-full">
+                      <span className="px-2 py-0.5 bg-white/50 text-[#0F1E45] text-xs font-medium rounded-full">
                         {stageClients.length}
                       </span>
                     </div>
                     {stageValue > 0 && (
-                      <p className="text-xs text-[#555555] mt-1">
+                      <p className="text-xs text-[var(--ff-muted)] mt-1">
                         ${stageValue.toLocaleString()}/mo
                       </p>
                     )}
@@ -139,25 +139,25 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                     {stageClients.map((client) => (
                       <div
                         key={client.id}
-                        className="bg-white rounded-lg border border-[#DDDDDD] p-3 hover:border-[#C9A84C] hover:shadow-sm transition-all cursor-pointer"
+                        className="bg-white ff-light rounded-lg border border-[#CBD2E3] p-3 hover:border-[#F2A93B] hover:shadow-sm transition-all cursor-pointer"
                         onClick={() => router.push(`/clients/${client.id}`)}
                       >
                         <div className="flex items-start justify-between mb-2">
-                          <h4 className="font-medium text-sm text-[#1A1A1A] line-clamp-1">
+                          <h4 className="font-medium text-sm text-[#0F1E45] line-clamp-1">
                             {client.organization_name}
                           </h4>
                           <button
                             onClick={(e) => e.stopPropagation()}
-                            className="p-1 rounded hover:bg-[#F5F3EF]"
+                            className="p-1 rounded hover:bg-[#ECEFF7]"
                           >
-                            <MoreHorizontal className="h-4 w-4 text-[#888888]" />
+                            <MoreHorizontal className="h-4 w-4 text-[var(--ff-subtle)]" />
                           </button>
                         </div>
-                        <p className="text-xs text-[#888888] mb-2">
+                        <p className="text-xs text-[var(--ff-subtle)] mb-2">
                           {client.primary_contact_name}
                         </p>
                         {client.monthly_value && client.monthly_value > 0 && (
-                          <p className="text-sm font-semibold text-[#5A7247] mb-2">
+                          <p className="text-sm font-semibold text-[var(--ff-secondary)] mb-2">
                             ${client.monthly_value.toLocaleString()}/mo
                           </p>
                         )}
@@ -165,18 +165,18 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                           {client.services?.slice(0, 2).map((service) => (
                             <span
                               key={service}
-                              className="px-2 py-0.5 bg-[#FBF6E9] text-[#C9A84C] text-xs rounded"
+                              className="px-2 py-0.5 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs rounded"
                             >
                               {service}
                             </span>
                           ))}
                         </div>
-                        <div className="flex items-center justify-between text-xs text-[#888888]">
+                        <div className="flex items-center justify-between text-xs text-[var(--ff-subtle)]">
                           <span>
                             {client.days_in_stage || 0}d in stage
                           </span>
                           {client.account_manager && (
-                            <div className="w-5 h-5 rounded-full bg-[#C9A84C] flex items-center justify-center text-[#1A1A1A] text-[10px] font-semibold">
+                            <div className="w-5 h-5 rounded-full bg-[#F2A93B] flex items-center justify-center text-[#0F1E45] text-[10px] font-semibold">
                               TJ
                             </div>
                           )}
@@ -193,30 +193,30 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
 
       {/* List View */}
       {viewMode === "list" && filteredClients.length > 0 && (
-        <div className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-[#FAFAF8] border-b border-[#DDDDDD]">
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                     Organization
                   </th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                     Contact
                   </th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                     Stage
                   </th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                     Services
                   </th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                     Value
                   </th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                     Days in Stage
                   </th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                     Actions
                   </th>
                 </tr>
@@ -229,35 +229,35 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                   return (
                     <tr
                       key={client.id}
-                      className="border-b border-[#DDDDDD] hover:bg-[#FAFAF8] cursor-pointer"
+                      className="border-b border-[#CBD2E3] hover:bg-[#F5F7FC] cursor-pointer"
                       onClick={() => router.push(`/clients/${client.id}`)}
                     >
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-[#EFF4EB] flex items-center justify-center text-[#5A7247] font-semibold">
+                          <div className="w-10 h-10 rounded-lg bg-[#E8EEFB] ff-light flex items-center justify-center text-[var(--ff-secondary)] font-semibold">
                             {client.organization_name.charAt(0)}
                           </div>
                           <div>
-                            <p className="font-medium text-[#1A1A1A]">
+                            <p className="font-medium text-[#0F1E45]">
                               {client.organization_name}
                             </p>
-                            <p className="text-sm text-[#888888]">
+                            <p className="text-sm text-[var(--ff-subtle)]">
                               {client.organization_type || "Organization"}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <p className="text-sm text-[#1A1A1A]">
+                        <p className="text-sm text-[#0F1E45]">
                           {client.primary_contact_name}
                         </p>
-                        <p className="text-xs text-[#888888]">
+                        <p className="text-xs text-[var(--ff-subtle)]">
                           {client.primary_contact_email}
                         </p>
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`px-2 py-1 text-xs font-medium rounded-full ${stage?.color} text-[#1A1A1A]`}
+                          className={`px-2 py-1 text-xs font-medium rounded-full ${stage?.color} text-[#0F1E45]`}
                         >
                           {stage?.label}
                         </span>
@@ -267,24 +267,24 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                           {client.services?.map((service) => (
                             <span
                               key={service}
-                              className="px-2 py-0.5 bg-[#FBF6E9] text-[#C9A84C] text-xs rounded"
+                              className="px-2 py-0.5 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs rounded"
                             >
                               {service}
                             </span>
                           )) || (
-                            <span className="text-sm text-[#888888]">-</span>
+                            <span className="text-sm text-[var(--ff-subtle)]">-</span>
                           )}
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="font-semibold text-[#5A7247]">
+                        <span className="font-semibold text-[var(--ff-secondary)]">
                           {client.monthly_value
                             ? `$${client.monthly_value.toLocaleString()}/mo`
                             : "-"}
                         </span>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="text-sm text-[#888888]">
+                        <span className="text-sm text-[var(--ff-subtle)]">
                           {client.days_in_stage || 0} days
                         </span>
                       </td>
@@ -292,24 +292,24 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                             title="Call"
                           >
-                            <Phone className="h-4 w-4 text-[#888888]" />
+                            <Phone className="h-4 w-4 text-[var(--ff-subtle)]" />
                           </button>
                           <button
                             onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                             title="Email"
                           >
-                            <Mail className="h-4 w-4 text-[#888888]" />
+                            <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
                           </button>
                           <button
                             onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                             title="Generate Proposal"
                           >
-                            <FileText className="h-4 w-4 text-[#888888]" />
+                            <FileText className="h-4 w-4 text-[var(--ff-subtle)]" />
                           </button>
                         </div>
                       </td>

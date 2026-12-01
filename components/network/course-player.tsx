@@ -163,15 +163,15 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
       <div className="mx-auto max-w-xl">
         <BackLink href={coursesHref} />
         <Panel className="p-7 text-center">
-          <Lock className="mx-auto h-7 w-7 text-[#8A867A]" aria-hidden />
+          <Lock className="mx-auto h-7 w-7 text-[var(--ff-subtle)]" aria-hidden />
           <h1 className="mt-3 text-xl font-bold tracking-tight">{data.course.title}</h1>
           {data.locked.reason === "payment" ? (
-            <p className="mx-auto mt-2 max-w-md text-[15px] text-[#5C594F]">
+            <p className="mx-auto mt-2 max-w-md text-[15px] text-[var(--ff-muted)]">
               You&apos;re signed up. This course is {formatPrice(data.locked.priceCents)}, and it opens as soon as
               your organization confirms your payment. Ask an admin if you&apos;ve already paid.
             </p>
           ) : (
-            <p className="mx-auto mt-2 max-w-md text-[15px] text-[#5C594F]">
+            <p className="mx-auto mt-2 max-w-md text-[15px] text-[var(--ff-muted)]">
               You&apos;re in. This class starts {formatDay(data.locked.startsOn)}.
               {data.scheduleNote ? ` ${data.scheduleNote}` : ""}
             </p>
@@ -240,8 +240,8 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
               aria-current={current ? "step" : undefined}
               className={cn(
                 "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm leading-snug transition-colors",
-                current ? "bg-[#F1EFE8] font-semibold text-[#1A1A1A]" : "text-[#3F3F3A]",
-                open ? "hover:bg-[#F1EFE8]" : "cursor-not-allowed opacity-50"
+                current ? "bg-[#EBEFF8] ff-light font-semibold text-[#0F1E45]" : "text-[#26345F]",
+                open ? "hover:bg-[#EBEFF8]" : "cursor-not-allowed opacity-50"
               )}
             >
               <span className="mt-0.5 shrink-0">
@@ -252,12 +252,12 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
                 ) : s.type === "segment" ? (
                   <span className="mx-[3px] mt-[3px] block h-2.5 w-2.5 rounded-full border-2 border-[#A9A598]" aria-hidden />
                 ) : (
-                  <CircleDot className="h-4 w-4 text-[#8A867A]" aria-hidden />
+                  <CircleDot className="h-4 w-4 text-[var(--ff-subtle)]" aria-hidden />
                 )}
               </span>
               <span>
-                <span className={cn(s.type === "segment" && !current && "text-[#6F6B61]")}>{s.title}</span>
-                {s.opensLabel && <span className="mt-0.5 block text-xs text-[#6F6B61]">Opens {s.opensLabel}</span>}
+                <span className={cn(s.type === "segment" && !current && "text-[var(--ff-subtle)]")}>{s.title}</span>
+                {s.opensLabel && <span className="mt-0.5 block text-xs text-[var(--ff-subtle)]">Opens {s.opensLabel}</span>}
               </span>
             </button>
           </li>
@@ -274,20 +274,20 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
           <h1 className="text-lg font-bold leading-snug tracking-tight">{data.course.title}</h1>
           <div className="mt-3 flex items-center gap-3">
             <ProgressBar percent={percent} />
-            <span className="text-xs tabular-nums text-[#6F6B61]">{percent}%</span>
+            <span className="text-xs tabular-nums text-[var(--ff-subtle)]">{percent}%</span>
           </div>
           <button
             type="button"
             onClick={() => setOutlineOpen((v) => !v)}
             aria-expanded={outlineOpen}
-            className="mt-4 flex w-full items-center justify-between rounded-lg border border-[#E4E1D8] bg-white px-3.5 py-2.5 text-sm font-medium lg:hidden"
+            className="mt-4 flex w-full items-center justify-between rounded-lg border border-[#D5DBEA] bg-white ff-light px-3.5 py-2.5 text-sm font-medium lg:hidden"
           >
             {finished ? "Course outline" : `Step ${index + 1} of ${steps.length}`}
             <ChevronDown className={cn("h-4 w-4 transition-transform", outlineOpen && "rotate-180")} aria-hidden />
           </button>
           <nav aria-label="Course outline" className={cn("mt-4", !outlineOpen && "hidden lg:block")}>
             {outline}
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#E4E1D8] px-2.5 pt-3 text-xs text-[#6F6B61]">
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#D5DBEA] px-2.5 pt-3 text-xs text-[var(--ff-subtle)]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="block h-3 w-3 rounded-[4px] border-2 border-[var(--org-ink)]" aria-hidden />
                 Lesson you can tailor
@@ -370,7 +370,7 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
               onGoToChapter={goToChapter}
             />
           ) : (
-            <div className="mx-auto max-w-2xl rounded-xl border border-[#E4E1D8] bg-white p-6 text-[15px] text-[#5C594F]">
+            <div className="mx-auto max-w-2xl rounded-xl border border-[#D5DBEA] bg-white ff-light p-6 text-[15px] text-[var(--ff-muted)]">
               This step only works in the Forever Forward course view.
               <div className="mt-4">
                 <Button onClick={next}>Continue</Button>
@@ -429,11 +429,11 @@ type Tone = "light" | "stage";
 
 const TONE = {
   light: {
-    muted: "text-[#5C594F]",
-    line: "border-[#D8D5CC]",
-    chosen: "border-[#1A1A1A] bg-[#1A1A1A] text-white",
-    field: "border-[#D8D5CC] bg-white text-[#1A1A1A] placeholder:text-[#9A968B] focus:border-[#1A1A1A]",
-    panel: "rounded-xl border border-[#E4E1D8] bg-white text-[#1A1A1A]",
+    muted: "text-[var(--ff-muted)]",
+    line: "border-[#C2CADD]",
+    chosen: "border-[#0F1E45] bg-[#0F1E45] ff-dark text-white",
+    field: "border-[#C2CADD] bg-white ff-light text-[#0F1E45] placeholder:text-[var(--ff-subtle)] focus:border-[#0F1E45]",
+    panel: "rounded-xl border border-[#D5DBEA] bg-white ff-light text-[#0F1E45]",
     bad: "text-[#96291A]",
   },
   stage: {
@@ -686,7 +686,7 @@ function BackLink({ href }: { href: string }) {
   return (
     <Link
       href={href}
-      className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]"
+      className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
       Courses
@@ -915,8 +915,8 @@ export function LessonStep({
 
   return (
     <article className="mx-auto max-w-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F1EFE8] px-4 py-2.5">
-        <p className="text-sm text-[#3F3F3A]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#EBEFF8] ff-light px-4 py-2.5">
+        <p className="text-sm text-[#26345F]">
           {tailored ? (
             <>
               Written for you: <span className="font-semibold">{styleLabel(active!.style)}</span>, through{" "}
@@ -931,7 +931,7 @@ export function LessonStep({
         <button
           type="button"
           onClick={() => setChoosing(true)}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A1A1A] underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F1E45] underline-offset-4 hover:underline"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
           Change how this reads
@@ -939,7 +939,7 @@ export function LessonStep({
       </div>
 
       <h2 className="mt-6 text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">{step.title}</h2>
-      {step.estMinutes && <p className="mt-1.5 text-sm text-[#6F6B61]">About {step.estMinutes} minutes</p>}
+      {step.estMinutes && <p className="mt-1.5 text-sm text-[var(--ff-subtle)]">About {step.estMinutes} minutes</p>}
 
       {current?.note && (
         <div className="mt-5">
@@ -977,19 +977,19 @@ export function LessonStep({
           <Markdown text={current.text} />
         ) : (
           <div className="space-y-6" role="status">
-            <p className="flex items-center gap-2 text-[15px] text-[#5C594F]">
+            <p className="flex items-center gap-2 text-[15px] text-[var(--ff-muted)]">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
               {tailored ? "Writing this lesson your way…" : "Opening your lesson…"}
             </p>
             <div className="space-y-3" aria-hidden>
               {[96, 100, 88, 94, 72, 100, 90, 64].map((w, i) => (
-                <div key={i} className="h-4 animate-pulse rounded bg-[#ECE9E0]" style={{ width: `${w}%` }} />
+                <div key={i} className="h-4 animate-pulse rounded bg-[#E3E8F3] ff-light" style={{ width: `${w}%` }} />
               ))}
             </div>
           </div>
         )}
         {current?.state === "writing" && current.text && (
-          <p className="mt-4 flex items-center gap-2 text-sm text-[#6F6B61]" role="status">
+          <p className="mt-4 flex items-center gap-2 text-sm text-[var(--ff-subtle)]" role="status">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
             Still writing…
           </p>
@@ -999,9 +999,9 @@ export function LessonStep({
       {current?.state === "ready" && (
         <>
           {step.questions.length > 0 && (
-            <section className="mt-10 border-t border-[#E4E1D8] pt-8">
+            <section className="mt-10 border-t border-[#D5DBEA] pt-8">
               <h3 className="text-xl font-bold tracking-tight">Check yourself</h3>
-              <p className="mt-1 text-[15px] text-[#5C594F]">
+              <p className="mt-1 text-[15px] text-[var(--ff-muted)]">
                 {step.questions.length} quick question{step.questions.length === 1 ? "" : "s"}. This isn&apos;t graded.
               </p>
               <div className="mt-5">
@@ -1034,7 +1034,7 @@ export function LessonStep({
             </section>
           )}
           <div className="mt-9 flex items-center justify-end gap-3">
-            {!quizDone && <p className="text-sm text-[#6F6B61]">Answer the questions to continue.</p>}
+            {!quizDone && <p className="text-sm text-[var(--ff-subtle)]">Answer the questions to continue.</p>}
             <Button
               size="lg"
               busy={busy}
@@ -1108,7 +1108,7 @@ export function Quiz({
   return (
     <div className="space-y-7">
       {previous && !graded && (
-        <p className="text-sm text-[#5C594F]">
+        <p className="text-sm text-[var(--ff-muted)]">
           Last time you got {previous.score} of {previous.total}. Answer again any time.
         </p>
       )}
@@ -1117,7 +1117,7 @@ export function Quiz({
         return (
           <fieldset key={q.id} disabled={!!graded}>
             <legend className="text-[17px] font-semibold leading-snug">
-              <span className="mr-1.5 tabular-nums text-[#8A867A]">{n + 1}.</span>
+              <span className="mr-1.5 tabular-nums text-[var(--ff-subtle)]">{n + 1}.</span>
               {q.prompt}
             </legend>
             <div className="mt-3 space-y-2">
@@ -1135,8 +1135,8 @@ export function Quiz({
                         : showWrong
                           ? "border-[#E3A79C] bg-[#FDF0ED]"
                           : chosen
-                            ? "border-[#1A1A1A] bg-[#F7F5EE]"
-                            : "border-[#E4E1D8] bg-white hover:border-[#1A1A1A]/40",
+                            ? "border-[#0F1E45] bg-[#F0F3FA] ff-light"
+                            : "border-[#D5DBEA] bg-white ff-light hover:border-[#0F1E45]/40",
                       graded && "cursor-default"
                     )}
                   >
@@ -1145,7 +1145,7 @@ export function Quiz({
                       name={q.id}
                       checked={chosen}
                       onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: i }))}
-                      className="mt-1 h-4 w-4 accent-[#1A1A1A]"
+                      className="mt-1 h-4 w-4 accent-[#0F1E45]"
                     />
                     <span className="flex-1">{option}</span>
                     {showRight && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#2F7A36]" aria-label="Correct answer" />}
@@ -1155,7 +1155,7 @@ export function Quiz({
               })}
             </div>
             {review?.explanation && !hideReview && (
-              <p className="mt-2.5 text-[15px] text-[#3F3F3A]">
+              <p className="mt-2.5 text-[15px] text-[#26345F]">
                 <span className="font-semibold">{review.correct ? "Right. " : "Not quite. "}</span>
                 {review.explanation}
               </p>
@@ -1189,7 +1189,7 @@ export function Quiz({
             {submitLabel}
           </Button>
           {!complete && (
-            <span className="text-sm text-[#6F6B61]">
+            <span className="text-sm text-[var(--ff-subtle)]">
               {questions.filter((q) => typeof answers[q.id] === "number").length} of {questions.length} answered
             </span>
           )}
@@ -1335,7 +1335,7 @@ export function TestStep({
   return (
     <article className="mx-auto max-w-2xl">
       <h2 className="text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">{copy.title}</h2>
-      <p className="mt-2 text-[17px] leading-relaxed text-[#3F3F3A]">{lead}</p>
+      <p className="mt-2 text-[17px] leading-relaxed text-[#26345F]">{lead}</p>
 
       {step.done && !graded && step.last && (
         <div className="mt-5">

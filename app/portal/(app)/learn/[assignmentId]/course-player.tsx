@@ -63,29 +63,29 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
     <div className="max-w-2xl mx-auto">
       <Link
         href="/portal"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#5A7247] hover:text-[#3D5030]"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-secondary)] hover:text-[var(--ff-secondary)]"
       >
         <ArrowLeft className="h-4 w-4" /> My Learning
       </Link>
 
       <div className="mt-4 mb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A68A2E]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ff-accent)]">
           {data.programLabel}
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-[#1A1A1A]">{data.course.title}</h1>
+        <h1 className="mt-1 text-2xl font-bold text-[#0F1E45]">{data.course.title}</h1>
       </div>
 
       {/* progress rail */}
       {view === "lessons" && totalLessons > 0 && (
         <div className="mb-6">
-          <div className="flex items-center justify-between text-xs text-[#888888] mb-1.5">
+          <div className="flex items-center justify-between text-xs text-[var(--ff-subtle)] mb-1.5">
             <span className="inline-flex items-center gap-1">
               <BookOpen className="h-3.5 w-3.5" /> Lesson {index + 1} of {totalLessons}
             </span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-[#EEEEEE] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] transition-all"
               style={{ width: `${((index + 1) / totalLessons) * 100}%` }}
             />
           </div>
@@ -94,7 +94,7 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
 
       {/* LESSONS */}
       {view === "lessons" && lesson && (
-        <article className="rounded-2xl border border-[#DDDDDD] bg-white p-6 sm:p-8">
+        <article className="rounded-2xl border border-[#CBD2E3] bg-white ff-light p-6 sm:p-8">
           {lesson.image_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -103,13 +103,13 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
               className="mb-6 w-full rounded-xl object-cover max-h-64"
             />
           )}
-          <h2 className="text-xl font-bold text-[#1A1A1A]">{lesson.title}</h2>
+          <h2 className="text-xl font-bold text-[#0F1E45]">{lesson.title}</h2>
           <div className="mt-4">
             <Markdown text={lesson.story_body ?? ""} />
           </div>
           {lesson.workbook && (
-            <div className="mt-6 rounded-xl border border-[#C9A84C]/30 bg-[#FBF6E9] p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A68A2E] mb-2">
+            <div className="mt-6 rounded-xl border border-[#F2A93B]/30 bg-[#FEF4E2] ff-light p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ff-accent)] mb-2">
                 Workbook
               </p>
               <Markdown text={lesson.workbook} />
@@ -120,14 +120,14 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
             <button
               onClick={() => setIndex(Math.max(0, index - 1))}
               disabled={index === 0}
-              className="text-sm font-semibold text-[#888888] disabled:opacity-40"
+              className="text-sm font-semibold text-[var(--ff-subtle)] disabled:opacity-40"
             >
               Previous
             </button>
             <button
               onClick={nextFromLesson}
               disabled={savingLesson}
-              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] px-5 py-3 text-sm font-semibold text-[#1A1A1A] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] px-5 py-3 text-sm font-semibold text-[#0F1E45] disabled:opacity-60"
             >
               {savingLesson ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -147,10 +147,10 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
       {/* QUIZ */}
       {view === "quiz" && (
         <div className="space-y-5">
-          <p className="text-[#555555]">Answer these to complete the course.</p>
+          <p className="text-[var(--ff-muted)]">Answer these to complete the course.</p>
           {questions.map((q, qi) => (
-            <div key={q.id} className="rounded-2xl border border-[#DDDDDD] bg-white p-6">
-              <p className="font-semibold text-[#1A1A1A]">
+            <div key={q.id} className="rounded-2xl border border-[#CBD2E3] bg-white ff-light p-6">
+              <p className="font-semibold text-[#0F1E45]">
                 {qi + 1}. {q.prompt}
               </p>
               <div className="mt-3 space-y-2">
@@ -162,13 +162,13 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
                       onClick={() => setAnswers({ ...answers, [q.id]: oi })}
                       className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${
                         selected
-                          ? "border-[#C9A84C] bg-[#FBF6E9]"
-                          : "border-[#DDDDDD] hover:border-[#C9A84C]/50"
+                          ? "border-[#F2A93B] bg-[#FEF4E2] ff-light"
+                          : "border-[#CBD2E3] hover:border-[#F2A93B]/50"
                       }`}
                     >
                       <span
                         className={`h-4 w-4 shrink-0 rounded-full border ${
-                          selected ? "border-[#C9A84C] bg-[#C9A84C]" : "border-[#CCCCCC]"
+                          selected ? "border-[#F2A93B] bg-[#F2A93B]" : "border-[#CCCCCC]"
                         }`}
                       />
                       {opt}
@@ -181,7 +181,7 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
           <button
             onClick={submit}
             disabled={submitting || Object.keys(answers).length < questions.length}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#1A1A1A] px-6 py-3 text-sm font-semibold text-[#E8D48B] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0F1E45] ff-dark px-6 py-3 text-sm font-semibold text-[#FFC85C] disabled:opacity-50"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Submit answers
@@ -191,24 +191,24 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
 
       {/* RESULT */}
       {view === "result" && (
-        <div className="rounded-2xl border border-[#DDDDDD] bg-white p-8 text-center">
+        <div className="rounded-2xl border border-[#CBD2E3] bg-white ff-light p-8 text-center">
           {result ? (
             <>
               <div
                 className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
-                  result.passed ? "bg-[#EFF4EB]" : "bg-[#FBEBEB]"
+                  result.passed ? "bg-[#E8EEFB] ff-light" : "bg-[#FBEBEB]"
                 }`}
               >
                 {result.passed ? (
-                  <Trophy className="h-8 w-8 text-[#3D5030]" />
+                  <Trophy className="h-8 w-8 text-[var(--ff-secondary)]" />
                 ) : (
                   <RotateCcw className="h-8 w-8 text-[#9B3B3B]" />
                 )}
               </div>
-              <h2 className="mt-4 text-2xl font-bold text-[#1A1A1A]">
+              <h2 className="mt-4 text-2xl font-bold text-[#0F1E45]">
                 {result.passed ? "You passed!" : "Almost there"}
               </h2>
-              <p className="mt-1 text-[#555555]">
+              <p className="mt-1 text-[var(--ff-muted)]">
                 You scored {result.score} of {result.total}.
                 {result.passed ? " Course complete." : " Review and try again."}
               </p>
@@ -223,16 +223,16 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
                       className="flex items-start gap-2 rounded-lg border border-[#EEEEEE] p-3"
                     >
                       {correct ? (
-                        <CheckCircle2 className="h-5 w-5 text-[#3D5030] shrink-0" />
+                        <CheckCircle2 className="h-5 w-5 text-[var(--ff-secondary)] shrink-0" />
                       ) : (
                         <XCircle className="h-5 w-5 text-[#9B3B3B] shrink-0" />
                       )}
                       <div className="text-sm">
-                        <p className="font-medium text-[#1A1A1A]">
+                        <p className="font-medium text-[#0F1E45]">
                           {qi + 1}. {q.prompt}
                         </p>
                         {!correct && pq && (
-                          <p className="mt-1 text-[#555555]">
+                          <p className="mt-1 text-[var(--ff-muted)]">
                             Correct answer: <strong>{q.options[pq.correctIndex]}</strong>
                             {pq.explanation ? ` — ${pq.explanation}` : ""}
                           </p>
@@ -251,14 +251,14 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
                       setResult(null);
                       setView("quiz");
                     }}
-                    className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] px-5 py-2.5 text-sm font-semibold text-[#1A1A1A]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] px-5 py-2.5 text-sm font-semibold text-[#0F1E45]"
                   >
                     <RotateCcw className="h-4 w-4" /> Try again
                   </button>
                 )}
                 <Link
                   href="/portal"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#DDDDDD] px-5 py-2.5 text-sm font-semibold text-[#1A1A1A]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#CBD2E3] px-5 py-2.5 text-sm font-semibold text-[#0F1E45]"
                 >
                   Back to My Learning
                 </Link>
@@ -266,12 +266,12 @@ export function CoursePlayer({ data }: { data: CoursePlayerData }) {
             </>
           ) : (
             <>
-              <Trophy className="mx-auto h-12 w-12 text-[#C9A84C]" />
-              <h2 className="mt-4 text-2xl font-bold text-[#1A1A1A]">Course complete</h2>
-              <p className="mt-1 text-[#555555]">Nice work getting through it.</p>
+              <Trophy className="mx-auto h-12 w-12 text-[var(--ff-accent)]" />
+              <h2 className="mt-4 text-2xl font-bold text-[#0F1E45]">Course complete</h2>
+              <p className="mt-1 text-[var(--ff-muted)]">Nice work getting through it.</p>
               <Link
                 href="/portal"
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] px-5 py-2.5 text-sm font-semibold text-[#1A1A1A]"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] px-5 py-2.5 text-sm font-semibold text-[#0F1E45]"
               >
                 Back to My Learning
               </Link>
@@ -304,10 +304,10 @@ function Markdown({ text }: { text: string }) {
           const level = h[1].length;
           const cls =
             level === 1
-              ? "text-lg font-bold text-[#1A1A1A]"
+              ? "text-lg font-bold text-[#0F1E45]"
               : level === 2
-              ? "text-base font-bold text-[#1A1A1A]"
-              : "text-sm font-semibold text-[#1A1A1A]";
+              ? "text-base font-bold text-[#0F1E45]"
+              : "text-sm font-semibold text-[#0F1E45]";
           return (
             <p key={i} className={cls}>
               {inline(h[2])}
@@ -324,7 +324,7 @@ function inline(text: string): React.ReactNode {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((p, i) =>
     /^\*\*[^*]+\*\*$/.test(p) ? (
-      <strong key={i} className="font-semibold text-[#1A1A1A]">
+      <strong key={i} className="font-semibold text-[#0F1E45]">
         {p.slice(2, -2)}
       </strong>
     ) : (

@@ -49,7 +49,7 @@ function List({ title, items, ordered = false }: { title: string; items: string[
   return (
     <div>
       <h3 className="font-semibold">{title}</h3>
-      <Tag className={`mt-2 space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#2B2A26] ${ordered ? "list-decimal" : "list-disc"}`}>
+      <Tag className={`mt-2 space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#1B2D5C] ${ordered ? "list-decimal" : "list-disc"}`}>
         {items.map((item, i) => (
           <li key={i}>{item}</li>
         ))}
@@ -79,7 +79,7 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
     <div className={`${ffDisplay.variable} space-y-10`}>
       <Link
         href={orgPath(slug, "manage/courses")}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Courses
@@ -129,11 +129,11 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
           <h2 id="group" className={`${display} text-3xl font-extrabold`}>
             Running it with a group
           </h2>
-          <dl className="mt-4 divide-y divide-[#E4E1D8] border-y border-[#E4E1D8]">
+          <dl className="mt-4 divide-y divide-[#D5DBEA] border-y border-[#D5DBEA]">
             {groupTesting(sy).map((m) => (
               <div key={m.label} className="py-3">
                 <dt className="font-semibold">{m.label}</dt>
-                <dd className="mt-0.5 text-[15px] leading-relaxed text-[#3F3F3A]">{m.text}</dd>
+                <dd className="mt-0.5 text-[15px] leading-relaxed text-[#26345F]">{m.text}</dd>
               </div>
             ))}
           </dl>
@@ -143,7 +143,7 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
           <ul className="mt-4 space-y-2.5">
             {FIRST_SESSION_CHECKLIST.map((item) => (
               <li key={item} className="flex gap-3 text-[15px] leading-relaxed">
-                <span className="mt-1 h-4 w-4 shrink-0 rounded border-2 border-[#1A1A1A]" aria-hidden />
+                <span className="mt-1 h-4 w-4 shrink-0 rounded border-2 border-[#0F1E45]" aria-hidden />
                 {item}
               </li>
             ))}
@@ -152,8 +152,8 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
       </section>
 
       {sy.chapters.length > 1 && (
-        <nav aria-label="Chapters" className="rounded-xl border border-[#E4E1D8] bg-white p-5">
-          <p className="text-sm font-semibold text-[#6F6B61]">Chapters</p>
+        <nav aria-label="Chapters" className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-5">
+          <p className="text-sm font-semibold text-[var(--ff-subtle)]">Chapters</p>
           <ol className="mt-2 grid gap-x-6 gap-y-1.5 text-[15px] sm:grid-cols-2">
             {sy.chapters.map((ch, i) => (
               <li key={ch.id}>
@@ -167,7 +167,7 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
       )}
 
       {sy.chapters.length === 0 && (
-        <p className="rounded-xl border border-dashed border-[#D8D5CC] px-6 py-10 text-center text-[#5C594F]">
+        <p className="rounded-xl border border-dashed border-[#C2CADD] px-6 py-10 text-center text-[var(--ff-muted)]">
           This course has no chapters yet.
         </p>
       )}
@@ -181,15 +181,15 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
             key={ch.id}
             id={`chapter-${ch.id}`}
             aria-labelledby={`chapter-title-${ch.id}`}
-            className="scroll-mt-6 space-y-7 rounded-2xl border border-[#E4E1D8] bg-white p-5 sm:p-8"
+            className="scroll-mt-6 space-y-7 rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5 sm:p-8"
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-[#6F6B61]">Chapter {i + 1}</p>
+                <p className="text-sm font-semibold text-[var(--ff-subtle)]">Chapter {i + 1}</p>
                 <h2 id={`chapter-title-${ch.id}`} className={`${display} mt-1 text-4xl font-extrabold leading-none`}>
                   {ch.title}
                 </h2>
-                <p className="mt-2 text-sm text-[#55524A]">
+                <p className="mt-2 text-sm text-[var(--ff-muted)]">
                   {[
                     ch.contactMinutes ? `${ch.contactMinutes} min self-paced` : null,
                     ch.ledMinutes ? `${ch.ledMinutes} min session when led` : null,
@@ -201,7 +201,7 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
               <div className="flex flex-wrap gap-2 text-sm">
                 <a
                   href={`${guideHref}?chapter=${ch.id}`}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#D8D5CC] px-3 font-semibold hover:border-[#1A1A1A]/50"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#C2CADD] px-3 font-semibold hover:border-[#0F1E45]/50"
                 >
                   <Download className="h-4 w-4" aria-hidden />
                   Chapter guide
@@ -209,7 +209,7 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
                 {g.worksheet && (
                   <a
                     href={`${worksheetHref}?chapter=${ch.id}`}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#D8D5CC] px-3 font-semibold hover:border-[#1A1A1A]/50"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#C2CADD] px-3 font-semibold hover:border-[#0F1E45]/50"
                   >
                     <FileText className="h-4 w-4" aria-hidden />
                     Worksheet
@@ -221,10 +221,10 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
             {ch.objectives.length > 0 && (
               <div>
                 <h3 className="font-semibold">Objectives</h3>
-                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#2B2A26]">
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#1B2D5C]">
                   {ch.objectives.map((o) => (
                     <li key={o.key}>
-                      {o.text} <span className="whitespace-nowrap font-mono text-xs text-[#8A867A]">{o.key}</span>
+                      {o.text} <span className="whitespace-nowrap font-mono text-xs text-[var(--ff-subtle)]">{o.key}</span>
                     </li>
                   ))}
                 </ol>
@@ -249,13 +249,13 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
                   {debriefs.map(({ d, name }, n) => (
                     <div key={n} className="rounded-xl bg-[#F7F6F2] p-4">
                       <p className="font-semibold">{name}</p>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-[#2B2A26]">
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-[#1B2D5C]">
                         {d.ask.map((a, k) => (
                           <li key={k}>{a}</li>
                         ))}
                       </ul>
-                      <p className="mt-2 text-[15px] leading-relaxed text-[#3F3F3A]">
-                        <span className="font-semibold text-[#1A1A1A]">A good answer sounds like: </span>
+                      <p className="mt-2 text-[15px] leading-relaxed text-[#26345F]">
+                        <span className="font-semibold text-[#0F1E45]">A good answer sounds like: </span>
                         {d.lookFor}
                       </p>
                     </div>
@@ -267,7 +267,7 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
             {g.sensitive?.length ? (
               <div className="rounded-xl border-2 border-[#E2C46B] bg-[#FBF6E6] p-4">
                 <h3 className="font-semibold">Handle with care</h3>
-                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#2B2A26]">
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#1B2D5C]">
                   {g.sensitive.map((s, k) => (
                     <li key={k}>{s}</li>
                   ))}
@@ -278,14 +278,14 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
             {g.followUp && (
               <div>
                 <h3 className="font-semibold">Follow-up</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#2B2A26]">{g.followUp}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#1B2D5C]">{g.followUp}</p>
               </div>
             )}
 
             {moreNotes.length > 0 && (
-              <details className="rounded-xl border border-[#E4E1D8]">
+              <details className="rounded-xl border border-[#D5DBEA]">
                 <summary className="cursor-pointer px-4 py-3 font-semibold">More notes</summary>
-                <div className="space-y-3 border-t border-[#E4E1D8] px-4 py-3 text-[15px] leading-relaxed text-[#2B2A26]">
+                <div className="space-y-3 border-t border-[#D5DBEA] px-4 py-3 text-[15px] leading-relaxed text-[#1B2D5C]">
                   {moreNotes.map((note, k) => (
                     <p key={k} className="whitespace-pre-line">
                       {note}

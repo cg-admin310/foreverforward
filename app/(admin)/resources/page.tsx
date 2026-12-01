@@ -129,7 +129,7 @@ export default function ResourcesPage() {
       case "Food Security":
         return "bg-green-100 text-green-700";
       case "Employment":
-        return "bg-[#FBF6E9] text-[#C9A84C]";
+        return "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]";
       case "Childcare":
         return "bg-pink-100 text-pink-700";
       case "Housing":
@@ -146,8 +146,8 @@ export default function ResourcesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Partner Resources</h1>
-          <p className="text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Partner Resources</h1>
+          <p className="text-[var(--ff-muted)]">
             Community resources and partner organizations
           </p>
         </div>
@@ -162,19 +162,19 @@ export default function ResourcesPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+          className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
         >
-          <p className="text-sm text-[#888888]">Total Resources</p>
-          <p className="text-2xl font-bold text-[#1A1A1A] mt-1">{sampleResources.length}</p>
+          <p className="text-sm text-[var(--ff-subtle)]">Total Resources</p>
+          <p className="text-2xl font-bold text-[#0F1E45] mt-1">{sampleResources.length}</p>
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+          className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
         >
-          <p className="text-sm text-[#888888]">Categories</p>
-          <p className="text-2xl font-bold text-[#1A1A1A] mt-1">
+          <p className="text-sm text-[var(--ff-subtle)]">Categories</p>
+          <p className="text-2xl font-bold text-[#0F1E45] mt-1">
             {new Set(sampleResources.map((r) => r.category)).size}
           </p>
         </motion.div>
@@ -182,10 +182,10 @@ export default function ResourcesPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+          className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
         >
-          <p className="text-sm text-[#888888]">With Website</p>
-          <p className="text-2xl font-bold text-[#1A1A1A] mt-1">
+          <p className="text-sm text-[var(--ff-subtle)]">With Website</p>
+          <p className="text-2xl font-bold text-[#0F1E45] mt-1">
             {sampleResources.filter((r) => r.website).length}
           </p>
         </motion.div>
@@ -193,20 +193,20 @@ export default function ResourcesPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+          className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
         >
-          <p className="text-sm text-[#888888]">Partner Organizations</p>
-          <p className="text-2xl font-bold text-[#1A1A1A] mt-1">
+          <p className="text-sm text-[var(--ff-subtle)]">Partner Organizations</p>
+          <p className="text-2xl font-bold text-[#0F1E45] mt-1">
             {sampleResources.filter((r) => r.contact_person).length}
           </p>
         </motion.div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
             <Input
               placeholder="Search resources..."
               value={searchQuery}
@@ -221,8 +221,8 @@ export default function ResourcesPage() {
                 onClick={() => setCategoryFilter(category)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   categoryFilter === category
-                    ? "bg-[#C9A84C] text-[#1A1A1A]"
-                    : "bg-white text-[#555555] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                    ? "bg-[#F2A93B] text-[#0F1E45]"
+                    : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
                 }`}
               >
                 {category}
@@ -240,16 +240,16 @@ export default function ResourcesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4 hover:border-[#C9A84C] hover:shadow-md transition-all"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4 hover:border-[#F2A93B] hover:shadow-md transition-all"
           >
             {/* Header */}
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                  <Building2 className="h-5 w-5 text-[#C9A84C]" />
+                <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                  <Building2 className="h-5 w-5 text-[var(--ff-accent)]" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-[#1A1A1A]">{resource.name}</h3>
+                  <h3 className="font-semibold text-[#0F1E45]">{resource.name}</h3>
                   <span
                     className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${getCategoryColor(
                       resource.category
@@ -262,18 +262,18 @@ export default function ResourcesPage() {
             </div>
 
             {/* Description */}
-            <p className="text-sm text-[#555555] mb-4 line-clamp-2">
+            <p className="text-sm text-[var(--ff-muted)] mb-4 line-clamp-2">
               {resource.description}
             </p>
 
             {/* Contact Info */}
             <div className="space-y-2 mb-4">
-              <div className="flex items-center gap-2 text-sm text-[#555555]">
-                <MapPin className="h-4 w-4 text-[#888888]" />
+              <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
+                <MapPin className="h-4 w-4 text-[var(--ff-subtle)]" />
                 <span className="truncate">{resource.address}</span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-[#555555]">
-                <Phone className="h-4 w-4 text-[#888888]" />
+              <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
+                <Phone className="h-4 w-4 text-[var(--ff-subtle)]" />
                 {resource.phone}
               </div>
               {resource.website && (
@@ -281,7 +281,7 @@ export default function ResourcesPage() {
                   href={resource.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-[#C9A84C] hover:underline"
+                  className="flex items-center gap-2 text-sm text-[var(--ff-accent)] hover:underline"
                 >
                   <Globe className="h-4 w-4" />
                   Website
@@ -291,13 +291,13 @@ export default function ResourcesPage() {
             </div>
 
             {/* Eligibility */}
-            <div className="p-3 bg-[#FAFAF8] rounded-lg mb-4">
-              <p className="text-xs text-[#888888]">Eligibility</p>
-              <p className="text-sm text-[#555555]">{resource.eligibility}</p>
+            <div className="p-3 bg-[#F5F7FC] ff-light rounded-lg mb-4">
+              <p className="text-xs text-[var(--ff-subtle)]">Eligibility</p>
+              <p className="text-sm text-[var(--ff-muted)]">{resource.eligibility}</p>
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-2 pt-3 border-t border-[#DDDDDD]">
+            <div className="flex items-center gap-2 pt-3 border-t border-[#CBD2E3]">
               <Button variant="outline" size="sm" className="flex-1">
                 <Edit className="h-4 w-4 mr-1" />
                 Edit

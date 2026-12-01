@@ -33,7 +33,7 @@ function FtHero() {
   const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   return (
-    <section ref={sectionRef} className="relative min-h-[100svh] bg-[#141413] overflow-hidden">
+    <section ref={sectionRef} className="relative min-h-[100svh] bg-[#0A1533] ff-dark overflow-hidden">
       <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
         <Image
           src="/images/events/ft-hero.jpg"
@@ -44,7 +44,7 @@ function FtHero() {
           className="object-cover"
         />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-[#141413]/45 to-[#141413]/60" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533] via-[#0A1533]/45 to-[#0A1533]/60" />
       <div className="absolute inset-0 bg-starfield opacity-40" aria-hidden />
 
       <motion.div
@@ -73,7 +73,7 @@ function FtHero() {
             </span>
             <span className="block overflow-hidden pb-2">
               <motion.span
-                className="block text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] animate-gradient text-[13vw] sm:text-7xl lg:text-8xl"
+                className="block text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B] animate-gradient text-[13vw] sm:text-7xl lg:text-8xl"
                 initial={{ y: "105%" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.9, delay: 0.45, ease: EASE }}
@@ -101,16 +101,16 @@ function FtHero() {
           >
             <Link
               href="/events"
-              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_0_40px_rgba(201,168,76,0.3)] hover:shadow-[0_0_60px_rgba(201,168,76,0.5)] transition-shadow"
+              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_40px_rgba(242,169,59,0.3)] hover:shadow-[0_0_60px_rgba(242,169,59,0.5)] transition-shadow"
             >
               <CalendarDays className="h-5 w-5" />
               See the Next Takeover
             </Link>
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#C9A84C]/60 hover:bg-white/5 transition-colors"
+              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
-              <PartyPopper className="h-5 w-5 text-[#C9A84C]" />
+              <PartyPopper className="h-5 w-5 text-[var(--ff-accent)]" />
               Sponsor a Takeover
             </Link>
           </motion.div>
@@ -137,14 +137,14 @@ const STRIP = [
 function MarqueeStrip() {
   const row = [...STRIP, ...STRIP, ...STRIP];
   return (
-    <div className="relative bg-[#C9A84C] py-3.5 overflow-hidden border-y border-[#A68A2E]">
+    <div className="relative bg-[#F2A93B] py-3.5 overflow-hidden border-y border-[#D98A1C]">
       <div className="animate-marquee flex w-max items-center gap-8 pr-8">
         {row.map((item, i) => (
           <span key={i} className="flex items-center gap-8 shrink-0">
-            <span className="text-[#1A1A1A] font-semibold text-sm sm:text-base tracking-[0.18em] uppercase whitespace-nowrap">
+            <span className="text-[#0F1E45] font-semibold text-sm sm:text-base tracking-[0.18em] uppercase whitespace-nowrap">
               {item}
             </span>
-            <span className="text-[#1A1A1A]/50 text-lg leading-none" aria-hidden>
+            <span className="text-[#0F1E45]/50 text-lg leading-none" aria-hidden>
               ★
             </span>
           </span>
@@ -198,7 +198,7 @@ const TAKEOVERS = [
 
 function WhatItLooksLike() {
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28 overflow-hidden">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
@@ -213,7 +213,7 @@ function WhatItLooksLike() {
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {TAKEOVERS.map((item, i) => (
             <Reveal key={item.title} delay={(i % 3) * 0.08}>
-              <article className="group h-full overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all duration-300">
+              <article className="group h-full overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all duration-300">
                 <div className="relative aspect-[3/2] overflow-hidden">
                   <Image
                     src={item.image}
@@ -224,13 +224,13 @@ function WhatItLooksLike() {
                   />
                 </div>
                 <div className="p-6">
-                  <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
+                  <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--ff-accent)]">
                     {item.kicker}
                   </p>
-                  <h3 className="mt-2 font-semibold text-[#1A1A1A] text-xl tracking-tight">
+                  <h3 className="mt-2 font-semibold text-[#0F1E45] text-xl tracking-tight">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[#555555] leading-relaxed">{item.text}</p>
+                  <p className="mt-2 text-[var(--ff-muted)] leading-relaxed">{item.text}</p>
                 </div>
               </article>
             </Reveal>
@@ -238,18 +238,18 @@ function WhatItLooksLike() {
 
           {/* Text card: the point */}
           <Reveal delay={0.16}>
-            <article className="flex h-full flex-col justify-between rounded-3xl border border-[#C9A84C]/30 bg-[#FBF6E9] p-8">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white border border-[#C9A84C]/30">
-                <Users className="h-5 w-5 text-[#A68A2E]" />
+            <article className="flex h-full flex-col justify-between rounded-3xl border border-[#F2A93B]/30 bg-[#FEF4E2] ff-light p-8">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white ff-light border border-[#F2A93B]/30">
+                <Users className="h-5 w-5 text-[var(--ff-accent)]" />
               </span>
               <div className="mt-8">
-                <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
+                <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--ff-accent)]">
                   The Point
                 </p>
-                <h3 className="mt-2 font-semibold text-[#1A1A1A] text-xl sm:text-2xl tracking-tight leading-snug">
+                <h3 className="mt-2 font-semibold text-[#0F1E45] text-xl sm:text-2xl tracking-tight leading-snug">
                   Everybody in. Nobody watching from the car.
                 </h3>
-                <p className="mt-2 text-[#555555] leading-relaxed">Grandma included.</p>
+                <p className="mt-2 text-[var(--ff-muted)] leading-relaxed">Grandma included.</p>
               </div>
             </article>
           </Reveal>
@@ -265,7 +265,7 @@ function WhatItLooksLike() {
 
 function WhyBlock() {
   return (
-    <section className="relative bg-white py-20 sm:py-28 overflow-hidden">
+    <section className="relative bg-white ff-light py-20 sm:py-28 overflow-hidden">
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -297,26 +297,26 @@ function WhyBlock() {
 
 function FtCTA() {
   return (
-    <section className="relative bg-[#F5F3EF] py-20 sm:py-28 overflow-hidden">
+    <section className="relative bg-[#ECEFF7] ff-light py-20 sm:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-warm-glow" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-6">
           <Reveal>
             <Link
               href="/events"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-gradient-to-br from-[#C9A84C] to-[#E8D48B] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(201,168,76,0.35)] transition-shadow"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#F2A93B]/40 bg-gradient-to-br from-[#F2A93B] to-[#FFC85C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(242,169,59,0.35)] transition-shadow"
             >
-              <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
                 For the Whole Crew
               </p>
-              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring everybody to the next one.
               </h2>
-              <p className="mt-2 text-[#1A1A1A]/80 max-w-md">
+              <p className="mt-2 text-[#0F1E45]/80 max-w-md">
                 Spots go fast when the whole park is ours. Check the calendar and
                 claim yours.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                 See upcoming events
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
@@ -326,19 +326,19 @@ function FtCTA() {
           <Reveal delay={0.1}>
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#E6E1D6] bg-white p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
-              <p className="text-[#A68A2E] text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
                 For Believers
               </p>
-              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Rent the fun spot for a neighborhood.
               </h2>
-              <p className="mt-2 text-[#555555] max-w-md">
+              <p className="mt-2 text-[var(--ff-muted)] max-w-md">
                 Your gift books the lanes, the park, the whole day. Families and
                 neighbors just show up and play, no cost and no catch.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 Sponsor a takeover
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
@@ -346,7 +346,7 @@ function FtCTA() {
           </Reveal>
         </div>
 
-        <p className="mt-8 text-[#555555] text-sm">
+        <p className="mt-8 text-[var(--ff-muted)] text-sm">
           Forever Forward is a 501(c)(3). Takeovers are free or low-cost for
           families, always.
         </p>

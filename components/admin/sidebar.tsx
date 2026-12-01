@@ -112,29 +112,29 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 h-full bg-[#1A1A1A] border-r border-[#2D2D2D] z-50 transition-all duration-300",
+        "fixed left-0 top-0 h-full bg-[#0F1E45] ff-dark border-r border-[#1B2D5C] z-50 transition-all duration-300",
         collapsed ? "w-16" : "w-64"
       )}
     >
       {/* Logo */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-[#2D2D2D]">
+      <div className="h-16 flex items-center justify-between px-4 border-b border-[#1B2D5C]">
         {!collapsed && (
           <Link href="/dashboard" className="flex items-center gap-2">
             <span className="text-xl font-bold">
-              <span className="text-[#C9A84C]">FF</span>
+              <span className="text-[var(--ff-accent)]">FF</span>
               <span className="text-white ml-1">Admin</span>
             </span>
           </Link>
         )}
         {collapsed && (
           <Link href="/dashboard" className="mx-auto">
-            <span className="text-xl font-bold text-[#C9A84C]">FF</span>
+            <span className="text-xl font-bold text-[var(--ff-accent)]">FF</span>
           </Link>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
           className={cn(
-            "p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-[#2D2D2D] transition-colors",
+            "p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-[#1B2D5C] transition-colors",
             collapsed && "mx-auto"
           )}
         >
@@ -165,13 +165,13 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
                       className={cn(
                         "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
                         isActive
-                          ? "bg-[#C9A84C] text-[#1A1A1A]"
-                          : "text-white/70 hover:text-white hover:bg-[#2D2D2D]",
+                          ? "bg-[#F2A93B] text-[#0F1E45]"
+                          : "text-white/70 hover:text-white hover:bg-[#1B2D5C]",
                         collapsed && "justify-center px-2"
                       )}
                       title={collapsed ? item.name : undefined}
                     >
-                      <item.icon className={cn("h-5 w-5 shrink-0", isActive && "text-[#1A1A1A]")} />
+                      <item.icon className={cn("h-5 w-5 shrink-0", isActive && "text-[#0F1E45]")} />
                       {!collapsed && <span>{item.name}</span>}
                     </Link>
                   </li>

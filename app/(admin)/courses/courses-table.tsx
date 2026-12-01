@@ -6,9 +6,9 @@ import { BookOpen, HelpCircle, GraduationCap, Bot } from "lucide-react";
 import type { CourseListRow } from "@/lib/actions/courses";
 
 const STATUS_STYLES: Record<string, string> = {
-  draft: "bg-[#F5F3EF] text-[#888888] border-[#DDDDDD]",
-  published: "bg-[#EFF4EB] text-[#3D5030] border-[#7A9A63]/40",
-  archived: "bg-[#FBF6E9] text-[#A68A2E] border-[#C9A84C]/40",
+  draft: "bg-[#ECEFF7] ff-light text-[var(--ff-subtle)] border-[#CBD2E3]",
+  published: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border-[#5B7FD1]/40",
+  archived: "bg-[#FEF4E2] ff-light text-[var(--ff-accent)] border-[#F2A93B]/40",
 };
 
 export function CoursesTable({ courses }: { courses: CourseListRow[] }) {
@@ -25,18 +25,18 @@ export function CoursesTable({ courses }: { courses: CourseListRow[] }) {
   });
 
   return (
-    <div className="rounded-2xl border border-[#DDDDDD] bg-white overflow-hidden">
-      <div className="flex flex-wrap items-center gap-3 p-4 border-b border-[#DDDDDD]">
+    <div className="rounded-2xl border border-[#CBD2E3] bg-white ff-light overflow-hidden">
+      <div className="flex flex-wrap items-center gap-3 p-4 border-b border-[#CBD2E3]">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search courses..."
-          className="flex-1 min-w-[200px] rounded-lg border border-[#DDDDDD] px-3 py-2 text-sm focus:border-[#C9A84C] focus:outline-none"
+          className="flex-1 min-w-[200px] rounded-lg border border-[#CBD2E3] px-3 py-2 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
         />
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="rounded-lg border border-[#DDDDDD] px-3 py-2 text-sm focus:border-[#C9A84C] focus:outline-none"
+          className="rounded-lg border border-[#CBD2E3] px-3 py-2 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
         >
           <option value="all">All statuses</option>
           <option value="draft">Draft</option>
@@ -46,8 +46,8 @@ export function CoursesTable({ courses }: { courses: CourseListRow[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="p-12 text-center text-[#888888]">
-          <BookOpen className="mx-auto h-8 w-8 text-[#C9A84C]/50" />
+        <div className="p-12 text-center text-[var(--ff-subtle)]">
+          <BookOpen className="mx-auto h-8 w-8 text-[var(--ff-accent)]/50" />
           <p className="mt-3">No courses yet. Create your first one with AI.</p>
         </div>
       ) : (
@@ -56,14 +56,14 @@ export function CoursesTable({ courses }: { courses: CourseListRow[] }) {
             <Link
               key={c.id}
               href={`/courses/${c.id}`}
-              className="flex items-center gap-4 p-4 hover:bg-[#FBF6E9]/50 transition-colors"
+              className="flex items-center gap-4 p-4 hover:bg-[#FEF4E2]/50 transition-colors"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-[#1A1A1A] truncate">{c.title}</span>
+                  <span className="font-semibold text-[#0F1E45] truncate">{c.title}</span>
                   {c.ai_generated && (
                     <span title="AI-generated">
-                      <Bot className="h-3.5 w-3.5 text-[#A68A2E]" />
+                      <Bot className="h-3.5 w-3.5 text-[var(--ff-accent)]" />
                     </span>
                   )}
                   <span
@@ -75,10 +75,10 @@ export function CoursesTable({ courses }: { courses: CourseListRow[] }) {
                   </span>
                 </div>
                 {c.summary && (
-                  <p className="mt-0.5 text-sm text-[#888888] truncate">{c.summary}</p>
+                  <p className="mt-0.5 text-sm text-[var(--ff-subtle)] truncate">{c.summary}</p>
                 )}
               </div>
-              <div className="hidden sm:flex items-center gap-5 text-xs text-[#888888] shrink-0">
+              <div className="hidden sm:flex items-center gap-5 text-xs text-[var(--ff-subtle)] shrink-0">
                 <span className="inline-flex items-center gap-1">
                   <BookOpen className="h-3.5 w-3.5" /> {c.lesson_count}
                 </span>

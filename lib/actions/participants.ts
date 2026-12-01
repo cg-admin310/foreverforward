@@ -553,8 +553,8 @@ export interface ProgramOverview {
 }
 
 const programMeta: Record<ProgramType, { name: string; audience: string; color: string }> = {
-  father_forward: { name: "Father Forward", audience: "Fathers", color: "bg-[#C9A84C]" },
-  tech_ready_youth: { name: "Tech-Ready Youth", audience: "Youth 16+", color: "bg-[#5A7247]" },
+  father_forward: { name: "Father Forward", audience: "Fathers", color: "bg-[#F2A93B]" },
+  tech_ready_youth: { name: "Tech-Ready Youth", audience: "Youth 16+", color: "bg-[#2B4C9B]" },
   making_moments: { name: "Making Moments", audience: "Families", color: "bg-blue-500" },
   from_script_to_screen: { name: "From Script to Screen", audience: "Students", color: "bg-purple-500" },
   stories_from_my_future: { name: "Stories from My Future", audience: "Kids", color: "bg-pink-500" },

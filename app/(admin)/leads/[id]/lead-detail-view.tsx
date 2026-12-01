@@ -99,7 +99,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       case "qualified":
         return "bg-green-100 text-green-700";
       case "converted":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "lost":
         return "bg-red-100 text-red-600";
       default:
@@ -110,9 +110,9 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
   const getTypeColor = (type: string) => {
     switch (type) {
       case "program":
-        return "bg-[#FBF6E9] text-[#C9A84C]";
+        return "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]";
       case "msp":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "volunteer":
         return "bg-purple-100 text-purple-700";
       case "partner":
@@ -385,7 +385,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       <div className="flex flex-col gap-4">
         <Link
           href="/leads"
-          className="flex items-center gap-2 text-sm text-[#888888] hover:text-[#C9A84C] transition-colors w-fit"
+          className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)] transition-colors w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Leads
@@ -393,16 +393,16 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-bold text-2xl">
+            <div className="w-16 h-16 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-bold text-2xl">
               {lead.first_name.charAt(0)}
               {lead.last_name.charAt(0)}
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-[#1A1A1A]">
+              <h1 className="text-2xl font-bold text-[#0F1E45]">
                 {lead.first_name} {lead.last_name}
               </h1>
               {lead.organization && (
-                <p className="text-[#555555] mt-0.5">{lead.organization}</p>
+                <p className="text-[var(--ff-muted)] mt-0.5">{lead.organization}</p>
               )}
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <span
@@ -420,7 +420,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                   {currentStatus}
                 </span>
                 {lead.program_interest && (
-                  <span className="text-sm text-[#555555]">
+                  <span className="text-sm text-[var(--ff-muted)]">
                     Interest: {getProgramName(lead.program_interest)}
                   </span>
                 )}
@@ -455,21 +455,21 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       {lead.lead_type === "msp" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Priority Score */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5 flex items-center gap-4">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5 flex items-center gap-4">
             <ScoreGauge score={priorityScore} size="sm" />
             <div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Priority Score</p>
-              <p className="text-sm text-[#555555] mt-1">Lead quality rating</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Priority Score</p>
+              <p className="text-sm text-[var(--ff-muted)] mt-1">Lead quality rating</p>
             </div>
           </div>
 
           {/* Estimated Value */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
             <div className="flex items-center gap-2 mb-2">
-              <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                <DollarSign className="h-4 w-4 text-[#C9A84C]" />
+              <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                <DollarSign className="h-4 w-4 text-[var(--ff-accent)]" />
               </div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Estimated Value</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Estimated Value</p>
             </div>
             <ValueDisplay
               monthlyValue={estimatedValue}
@@ -479,31 +479,31 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
           </div>
 
           {/* Infrastructure - Users */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
             <div className="flex items-center gap-2 mb-2">
-              <div className="p-2 rounded-lg bg-[#EFF4EB]">
-                <Users className="h-4 w-4 text-[#5A7247]" />
+              <div className="p-2 rounded-lg bg-[#E8EEFB] ff-light">
+                <Users className="h-4 w-4 text-[var(--ff-secondary)]" />
               </div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Users</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Users</p>
             </div>
-            <p className="text-2xl font-bold text-[#1A1A1A]">
+            <p className="text-2xl font-bold text-[#0F1E45]">
               {aiData.infrastructure_summary?.users ?? "—"}
             </p>
-            <p className="text-xs text-[#888888] mt-1">Estimated user count</p>
+            <p className="text-xs text-[var(--ff-subtle)] mt-1">Estimated user count</p>
           </div>
 
           {/* Infrastructure - Devices */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
             <div className="flex items-center gap-2 mb-2">
               <div className="p-2 rounded-lg bg-blue-50">
                 <Monitor className="h-4 w-4 text-blue-600" />
               </div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Devices</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Devices</p>
             </div>
-            <p className="text-2xl font-bold text-[#1A1A1A]">
+            <p className="text-2xl font-bold text-[#0F1E45]">
               {aiData.infrastructure_summary?.devices ?? "—"}
             </p>
-            <p className="text-xs text-[#888888] mt-1">Workstations & servers</p>
+            <p className="text-xs text-[var(--ff-subtle)] mt-1">Workstations & servers</p>
           </div>
         </div>
       )}
@@ -512,28 +512,28 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       {lead.lead_type === "program" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Fit Score */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5 flex items-center gap-4">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5 flex items-center gap-4">
             <ScoreGauge score={fitScore} size="sm" />
             <div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Fit Score</p>
-              <p className="text-sm text-[#555555] mt-1">Program compatibility</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Fit Score</p>
+              <p className="text-sm text-[var(--ff-muted)] mt-1">Program compatibility</p>
             </div>
           </div>
 
           {/* Priority Score */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
             <div className="flex items-center gap-2 mb-2">
-              <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                <Target className="h-4 w-4 text-[#C9A84C]" />
+              <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                <Target className="h-4 w-4 text-[var(--ff-accent)]" />
               </div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Priority</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Priority</p>
             </div>
-            <p className="text-2xl font-bold text-[#1A1A1A]">{priorityScore}</p>
-            <p className="text-xs text-[#888888] mt-1">Lead priority score</p>
+            <p className="text-2xl font-bold text-[#0F1E45]">{priorityScore}</p>
+            <p className="text-xs text-[var(--ff-subtle)] mt-1">Lead priority score</p>
           </div>
 
           {/* Readiness Level */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
             <div className="flex items-center gap-2 mb-2">
               <div className={`p-2 rounded-lg ${
                 readinessLevel === "high" ? "bg-green-50" :
@@ -544,49 +544,49 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                   readinessLevel === "medium" ? "text-yellow-600" : "text-red-600"
                 }`} />
               </div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Readiness</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Readiness</p>
             </div>
-            <p className="text-lg font-bold text-[#1A1A1A] capitalize">{readinessLevel || "—"}</p>
-            <p className="text-xs text-[#888888] mt-1">Program readiness</p>
+            <p className="text-lg font-bold text-[#0F1E45] capitalize">{readinessLevel || "—"}</p>
+            <p className="text-xs text-[var(--ff-subtle)] mt-1">Program readiness</p>
           </div>
 
           {/* Barriers Count */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-5">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5">
             <div className="flex items-center gap-2 mb-2">
               <div className="p-2 rounded-lg bg-red-50">
                 <AlertTriangle className="h-4 w-4 text-red-600" />
               </div>
-              <p className="text-xs text-[#888888] uppercase tracking-wide font-medium">Barriers</p>
+              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Barriers</p>
             </div>
-            <p className="text-2xl font-bold text-[#1A1A1A]">{barriers.length}</p>
-            <p className="text-xs text-[#888888] mt-1">Identified barriers</p>
+            <p className="text-2xl font-bold text-[#0F1E45]">{barriers.length}</p>
+            <p className="text-xs text-[var(--ff-subtle)] mt-1">Identified barriers</p>
           </div>
         </div>
       )}
 
       {/* Program Lead: Recommended Programs */}
       {lead.lead_type === "program" && recommendedPrograms.length > 0 && (
-        <div className="bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB] rounded-xl border border-[#E8D48B] p-6">
+        <div className="bg-gradient-to-r from-[#FEF4E2] to-[#E8EEFB] rounded-xl border border-[#FFC85C] p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Bot className="h-5 w-5 text-[#C9A84C]" />
-            <h2 className="font-semibold text-[#1A1A1A]">Recommended Programs</h2>
+            <Bot className="h-5 w-5 text-[var(--ff-accent)]" />
+            <h2 className="font-semibold text-[#0F1E45]">Recommended Programs</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {recommendedPrograms.slice(0, 3).map((program, index) => (
               <div
                 key={program}
-                className={`p-4 rounded-lg bg-white border ${
-                  index === 0 ? "border-[#C9A84C] ring-2 ring-[#C9A84C]/20" : "border-[#DDDDDD]"
+                className={`p-4 rounded-lg bg-white ff-light border ${
+                  index === 0 ? "border-[#F2A93B] ring-2 ring-[var(--ff-ring)]/20" : "border-[#CBD2E3]"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                    index === 0 ? "bg-[#FBF6E9] text-[#C9A84C]" : "bg-gray-100 text-gray-600"
+                    index === 0 ? "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]" : "bg-gray-100 text-gray-600"
                   }`}>
                     {index === 0 ? "Best Match" : `Option ${index + 1}`}
                   </span>
                 </div>
-                <p className="font-semibold text-[#1A1A1A]">{formatProgramName(program)}</p>
+                <p className="font-semibold text-[#0F1E45]">{formatProgramName(program)}</p>
               </div>
             ))}
           </div>
@@ -595,10 +595,10 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
       {/* MSP Lead: AI Insights */}
       {lead.lead_type === "msp" && hasAssessmentData && getInsights().length > 0 && (
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Bot className="h-5 w-5 text-[#C9A84C]" />
-            <h2 className="font-semibold text-[#1A1A1A]">AI Assessment Insights</h2>
+            <Bot className="h-5 w-5 text-[var(--ff-accent)]" />
+            <h2 className="font-semibold text-[#0F1E45]">AI Assessment Insights</h2>
           </div>
           <div className="grid md:grid-cols-2 gap-3">
             {getInsights().slice(0, 4).map((insight, index) => (
@@ -609,7 +609,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       )}
 
       {/* Tabs */}
-      <div className="border-b border-[#DDDDDD]">
+      <div className="border-b border-[#CBD2E3]">
         <nav className="flex gap-6">
           {tabs.map((tab) => (
             <button
@@ -617,8 +617,8 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
               onClick={() => setActiveTab(tab)}
               className={`pb-3 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
                 activeTab === tab
-                  ? "border-[#C9A84C] text-[#C9A84C]"
-                  : "border-transparent text-[#888888] hover:text-[#555555]"
+                  ? "border-[#F2A93B] text-[var(--ff-accent)]"
+                  : "border-transparent text-[var(--ff-subtle)] hover:text-[var(--ff-muted)]"
               }`}
             >
               {tab === "assessment" ? "Assessment Details" : tab}
@@ -634,28 +634,28 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
           {activeTab === "overview" && (
             <>
               {/* Contact Info */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                <h2 className="font-semibold text-[#1A1A1A] mb-4">Contact Information</h2>
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                <h2 className="font-semibold text-[#0F1E45] mb-4">Contact Information</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                      <Mail className="h-4 w-4 text-[#C9A84C]" />
+                    <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                      <Mail className="h-4 w-4 text-[var(--ff-accent)]" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#888888]">Email</p>
-                      <a href={`mailto:${lead.email}`} className="text-sm text-[#1A1A1A] hover:text-[#C9A84C] transition-colors">
+                      <p className="text-xs text-[var(--ff-subtle)]">Email</p>
+                      <a href={`mailto:${lead.email}`} className="text-sm text-[#0F1E45] hover:text-[var(--ff-accent)] transition-colors">
                         {lead.email}
                       </a>
                     </div>
                   </div>
                   {lead.phone && (
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                        <Phone className="h-4 w-4 text-[#C9A84C]" />
+                      <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                        <Phone className="h-4 w-4 text-[var(--ff-accent)]" />
                       </div>
                       <div>
-                        <p className="text-xs text-[#888888]">Phone</p>
-                        <a href={`tel:${lead.phone}`} className="text-sm text-[#1A1A1A] hover:text-[#C9A84C] transition-colors">
+                        <p className="text-xs text-[var(--ff-subtle)]">Phone</p>
+                        <a href={`tel:${lead.phone}`} className="text-sm text-[#0F1E45] hover:text-[var(--ff-accent)] transition-colors">
                           {lead.phone}
                         </a>
                       </div>
@@ -663,33 +663,33 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                   )}
                   {lead.organization && (
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                        <Building2 className="h-4 w-4 text-[#C9A84C]" />
+                      <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                        <Building2 className="h-4 w-4 text-[var(--ff-accent)]" />
                       </div>
                       <div>
-                        <p className="text-xs text-[#888888]">Organization</p>
-                        <p className="text-sm text-[#1A1A1A]">{lead.organization}</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Organization</p>
+                        <p className="text-sm text-[#0F1E45]">{lead.organization}</p>
                       </div>
                     </div>
                   )}
                   {lead.title && (
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                        <User className="h-4 w-4 text-[#C9A84C]" />
+                      <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                        <User className="h-4 w-4 text-[var(--ff-accent)]" />
                       </div>
                       <div>
-                        <p className="text-xs text-[#888888]">Title</p>
-                        <p className="text-sm text-[#1A1A1A]">{lead.title}</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Title</p>
+                        <p className="text-sm text-[#0F1E45]">{lead.title}</p>
                       </div>
                     </div>
                   )}
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                      <Calendar className="h-4 w-4 text-[#C9A84C]" />
+                    <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                      <Calendar className="h-4 w-4 text-[var(--ff-accent)]" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#888888]">Created</p>
-                      <p className="text-sm text-[#1A1A1A]">
+                      <p className="text-xs text-[var(--ff-subtle)]">Created</p>
+                      <p className="text-sm text-[#0F1E45]">
                         {new Date(lead.created_at).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
@@ -703,17 +703,17 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
               {/* Service Interests (for MSP leads) */}
               {lead.lead_type === "msp" && lead.service_interests && lead.service_interests.length > 0 && (
-                <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                  <h2 className="font-semibold text-[#1A1A1A] mb-4">Services Interested In</h2>
+                <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                  <h2 className="font-semibold text-[#0F1E45] mb-4">Services Interested In</h2>
                   <ServiceTagPills services={lead.service_interests} />
                 </div>
               )}
 
               {/* Notes */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                <h2 className="font-semibold text-[#1A1A1A] mb-4">Notes</h2>
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                <h2 className="font-semibold text-[#0F1E45] mb-4">Notes</h2>
                 {lead.notes && (
-                  <pre className="text-sm text-[#555555] mb-4 p-4 bg-[#FAFAF8] rounded-lg whitespace-pre-wrap font-sans border border-[#DDDDDD]">
+                  <pre className="text-sm text-[var(--ff-muted)] mb-4 p-4 bg-[#F5F7FC] ff-light rounded-lg whitespace-pre-wrap font-sans border border-[#CBD2E3]">
                     {lead.notes}
                   </pre>
                 )}
@@ -723,7 +723,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
                     rows={3}
-                    className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                    className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                   />
                   <Button size="sm" onClick={handleAddNote} disabled={!newNote.trim() || isUpdating}>
                     {isUpdating ? "Adding..." : "Add Note"}
@@ -736,12 +736,12 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
           {activeTab === "assessment" && (lead.lead_type === "msp" || lead.lead_type === "program") && (
             <>
               {/* AI Classification Actions */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-4 flex items-center justify-between">
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Bot className="h-5 w-5 text-[#C9A84C]" />
+                  <Bot className="h-5 w-5 text-[var(--ff-accent)]" />
                   <div>
-                    <p className="text-sm font-medium text-[#1A1A1A]">AI Classification</p>
-                    <p className="text-xs text-[#888888]">
+                    <p className="text-sm font-medium text-[#0F1E45]">AI Classification</p>
+                    <p className="text-xs text-[var(--ff-subtle)]">
                       {aiData.classified_at
                         ? `Last run: ${new Date(aiData.classified_at).toLocaleString()}`
                         : "Not yet classified"}
@@ -765,28 +765,28 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                   {programAssessment ? (
                     <>
                       {/* Personal Info */}
-                      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                        <h2 className="font-semibold text-[#1A1A1A] mb-4">Personal Information</h2>
+                      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                        <h2 className="font-semibold text-[#0F1E45] mb-4">Personal Information</h2>
                         <div className="grid sm:grid-cols-2 gap-4">
                           <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                              <User className="h-4 w-4 text-[#C9A84C]" />
+                            <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                              <User className="h-4 w-4 text-[var(--ff-accent)]" />
                             </div>
                             <div>
-                              <p className="text-xs text-[#888888]">Is Father</p>
-                              <p className="text-sm font-medium text-[#1A1A1A]">
+                              <p className="text-xs text-[var(--ff-subtle)]">Is Father</p>
+                              <p className="text-sm font-medium text-[#0F1E45]">
                                 {programAssessment.isFather ? "Yes" : "No"}
                               </p>
                             </div>
                           </div>
                           {programAssessment.numberOfChildren && (
                             <div className="flex items-center gap-3">
-                              <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                                <Users className="h-4 w-4 text-[#C9A84C]" />
+                              <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                                <Users className="h-4 w-4 text-[var(--ff-accent)]" />
                               </div>
                               <div>
-                                <p className="text-xs text-[#888888]">Children</p>
-                                <p className="text-sm font-medium text-[#1A1A1A]">
+                                <p className="text-xs text-[var(--ff-subtle)]">Children</p>
+                                <p className="text-sm font-medium text-[#0F1E45]">
                                   {programAssessment.numberOfChildren}
                                   {programAssessment.childrenAges?.length
                                     ? ` (Ages: ${programAssessment.childrenAges.join(", ")})`
@@ -796,24 +796,24 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                             </div>
                           )}
                           <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                              <Building2 className="h-4 w-4 text-[#C9A84C]" />
+                            <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                              <Building2 className="h-4 w-4 text-[var(--ff-accent)]" />
                             </div>
                             <div>
-                              <p className="text-xs text-[#888888]">Employment</p>
-                              <p className="text-sm font-medium text-[#1A1A1A] capitalize">
+                              <p className="text-xs text-[var(--ff-subtle)]">Employment</p>
+                              <p className="text-sm font-medium text-[#0F1E45] capitalize">
                                 {programAssessment.currentEmploymentStatus?.replace(/_/g, " ") || "Not specified"}
                               </p>
                             </div>
                           </div>
                           {programAssessment.highestEducation && (
                             <div className="flex items-center gap-3">
-                              <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                                <Target className="h-4 w-4 text-[#C9A84C]" />
+                              <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                                <Target className="h-4 w-4 text-[var(--ff-accent)]" />
                               </div>
                               <div>
-                                <p className="text-xs text-[#888888]">Education</p>
-                                <p className="text-sm font-medium text-[#1A1A1A] capitalize">
+                                <p className="text-xs text-[var(--ff-subtle)]">Education</p>
+                                <p className="text-sm font-medium text-[#0F1E45] capitalize">
                                   {programAssessment.highestEducation?.replace(/_/g, " ")}
                                 </p>
                               </div>
@@ -824,10 +824,10 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
                       {/* Barriers */}
                       {barriers.length > 0 && (
-                        <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                           <div className="flex items-center gap-2 mb-4">
                             <AlertTriangle className="h-5 w-5 text-red-500" />
-                            <h2 className="font-semibold text-[#1A1A1A]">Identified Barriers</h2>
+                            <h2 className="font-semibold text-[#0F1E45]">Identified Barriers</h2>
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {barriers.map((barrier) => (
@@ -844,16 +844,16 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
                       {/* Support Needs */}
                       {supportNeeds.length > 0 && (
-                        <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                           <div className="flex items-center gap-2 mb-4">
-                            <Shield className="h-5 w-5 text-[#5A7247]" />
-                            <h2 className="font-semibold text-[#1A1A1A]">Support Needs</h2>
+                            <Shield className="h-5 w-5 text-[var(--ff-secondary)]" />
+                            <h2 className="font-semibold text-[#0F1E45]">Support Needs</h2>
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {supportNeeds.map((need) => (
                               <span
                                 key={need}
-                                className="px-3 py-1.5 bg-[#EFF4EB] text-[#5A7247] text-sm rounded-full"
+                                className="px-3 py-1.5 bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] text-sm rounded-full"
                               >
                                 {formatSupportNeed(need as SupportNeedType)}
                               </span>
@@ -863,49 +863,49 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                       )}
 
                       {/* Goals & Availability */}
-                      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                        <h2 className="font-semibold text-[#1A1A1A] mb-4">Goals & Availability</h2>
+                      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                        <h2 className="font-semibold text-[#0F1E45] mb-4">Goals & Availability</h2>
                         <div className="space-y-4">
                           {programAssessment.primaryGoal && (
                             <div>
-                              <p className="text-xs text-[#888888] uppercase tracking-wide mb-1">Primary Goal</p>
-                              <p className="text-sm text-[#1A1A1A] capitalize">
+                              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-1">Primary Goal</p>
+                              <p className="text-sm text-[#0F1E45] capitalize">
                                 {programAssessment.primaryGoal.replace(/_/g, " ")}
                               </p>
                             </div>
                           )}
                           {programAssessment.sixMonthVision && (
                             <div>
-                              <p className="text-xs text-[#888888] uppercase tracking-wide mb-1">6-Month Vision</p>
-                              <p className="text-sm text-[#555555] bg-[#FAFAF8] p-3 rounded-lg">
+                              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-1">6-Month Vision</p>
+                              <p className="text-sm text-[var(--ff-muted)] bg-[#F5F7FC] ff-light p-3 rounded-lg">
                                 &ldquo;{programAssessment.sixMonthVision}&rdquo;
                               </p>
                             </div>
                           )}
                           {programAssessment.whatBroughtYouHere && (
                             <div>
-                              <p className="text-xs text-[#888888] uppercase tracking-wide mb-1">What Brought Them Here</p>
-                              <p className="text-sm text-[#555555] bg-[#FAFAF8] p-3 rounded-lg">
+                              <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-1">What Brought Them Here</p>
+                              <p className="text-sm text-[var(--ff-muted)] bg-[#F5F7FC] ff-light p-3 rounded-lg">
                                 &ldquo;{programAssessment.whatBroughtYouHere}&rdquo;
                               </p>
                             </div>
                           )}
-                          <div className="grid sm:grid-cols-3 gap-4 pt-4 border-t border-[#DDDDDD]">
+                          <div className="grid sm:grid-cols-3 gap-4 pt-4 border-t border-[#CBD2E3]">
                             <div>
-                              <p className="text-xs text-[#888888]">Schedule</p>
-                              <p className="text-sm font-medium text-[#1A1A1A] capitalize">
+                              <p className="text-xs text-[var(--ff-subtle)]">Schedule</p>
+                              <p className="text-sm font-medium text-[#0F1E45] capitalize">
                                 {programAssessment.preferredSchedule?.replace(/_/g, " ") || "—"}
                               </p>
                             </div>
                             <div>
-                              <p className="text-xs text-[#888888]">Transportation</p>
-                              <p className="text-sm font-medium text-[#1A1A1A]">
+                              <p className="text-xs text-[var(--ff-subtle)]">Transportation</p>
+                              <p className="text-sm font-medium text-[#0F1E45]">
                                 {programAssessment.hasReliableTransportation ? "Yes" : "No / Needs Help"}
                               </p>
                             </div>
                             <div>
-                              <p className="text-xs text-[#888888]">Childcare Needs</p>
-                              <p className="text-sm font-medium text-[#1A1A1A]">
+                              <p className="text-xs text-[var(--ff-subtle)]">Childcare Needs</p>
+                              <p className="text-sm font-medium text-[#0F1E45]">
                                 {programAssessment.hasChildcareNeeds ? "Yes" : "No"}
                               </p>
                             </div>
@@ -915,20 +915,20 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
                       {/* AI Reasoning */}
                       {aiData.reasoning && (
-                        <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                           <div className="flex items-center gap-2 mb-4">
-                            <Bot className="h-5 w-5 text-[#C9A84C]" />
-                            <h2 className="font-semibold text-[#1A1A1A]">AI Analysis</h2>
+                            <Bot className="h-5 w-5 text-[var(--ff-accent)]" />
+                            <h2 className="font-semibold text-[#0F1E45]">AI Analysis</h2>
                           </div>
-                          <p className="text-sm text-[#555555] leading-relaxed">{aiData.reasoning}</p>
+                          <p className="text-sm text-[var(--ff-muted)] leading-relaxed">{aiData.reasoning}</p>
                         </div>
                       )}
                     </>
                   ) : (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-8 text-center">
-                      <Bot className="h-12 w-12 text-[#DDDDDD] mx-auto mb-3" />
-                      <h3 className="font-semibold text-[#1A1A1A] mb-2">No Assessment Data</h3>
-                      <p className="text-sm text-[#888888] max-w-md mx-auto">
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-8 text-center">
+                      <Bot className="h-12 w-12 text-[#CBD2E3] mx-auto mb-3" />
+                      <h3 className="font-semibold text-[#0F1E45] mb-2">No Assessment Data</h3>
+                      <p className="text-sm text-[var(--ff-subtle)] max-w-md mx-auto">
                         This lead has not completed a program assessment. Assessment data will appear here once they complete the assessment form at /get-involved/assess.
                       </p>
                     </div>
@@ -941,57 +941,57 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                 hasAssessmentData ? (
                   <>
                     {/* Infrastructure Summary */}
-                  <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                    <h2 className="font-semibold text-[#1A1A1A] mb-4">Infrastructure Summary</h2>
+                  <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                    <h2 className="font-semibold text-[#0F1E45] mb-4">Infrastructure Summary</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg text-center">
-                        <Users className="h-6 w-6 text-[#5A7247] mx-auto mb-2" />
-                        <p className="text-2xl font-bold text-[#1A1A1A]">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg text-center">
+                        <Users className="h-6 w-6 text-[var(--ff-secondary)] mx-auto mb-2" />
+                        <p className="text-2xl font-bold text-[#0F1E45]">
                           {aiData.infrastructure_summary?.users ?? "—"}
                         </p>
-                        <p className="text-xs text-[#888888]">Users</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Users</p>
                       </div>
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg text-center">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg text-center">
                         <Monitor className="h-6 w-6 text-blue-600 mx-auto mb-2" />
-                        <p className="text-2xl font-bold text-[#1A1A1A]">
+                        <p className="text-2xl font-bold text-[#0F1E45]">
                           {aiData.infrastructure_summary?.devices ?? "—"}
                         </p>
-                        <p className="text-xs text-[#888888]">Devices</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Devices</p>
                       </div>
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg text-center">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg text-center">
                         <Server className="h-6 w-6 text-purple-600 mx-auto mb-2" />
-                        <p className="text-2xl font-bold text-[#1A1A1A]">
+                        <p className="text-2xl font-bold text-[#0F1E45]">
                           {aiData.infrastructure_summary?.servers ?? "—"}
                         </p>
-                        <p className="text-xs text-[#888888]">Servers</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Servers</p>
                       </div>
-                      <div className="p-4 bg-[#FAFAF8] rounded-lg text-center">
-                        <MapPin className="h-6 w-6 text-[#C9A84C] mx-auto mb-2" />
-                        <p className="text-2xl font-bold text-[#1A1A1A]">
+                      <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg text-center">
+                        <MapPin className="h-6 w-6 text-[var(--ff-accent)] mx-auto mb-2" />
+                        <p className="text-2xl font-bold text-[#0F1E45]">
                           {aiData.infrastructure_summary?.locations ?? "—"}
                         </p>
-                        <p className="text-xs text-[#888888]">Locations</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Locations</p>
                       </div>
                     </div>
                   </div>
 
                   {/* AI Classification Reasoning */}
                   {aiData.reasoning && (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                       <div className="flex items-center gap-2 mb-4">
-                        <Bot className="h-5 w-5 text-[#C9A84C]" />
-                        <h2 className="font-semibold text-[#1A1A1A]">AI Analysis</h2>
+                        <Bot className="h-5 w-5 text-[var(--ff-accent)]" />
+                        <h2 className="font-semibold text-[#0F1E45]">AI Analysis</h2>
                       </div>
-                      <p className="text-sm text-[#555555] leading-relaxed">{aiData.reasoning}</p>
+                      <p className="text-sm text-[var(--ff-muted)] leading-relaxed">{aiData.reasoning}</p>
                     </div>
                   )}
 
                   {/* Pain Points */}
                   {aiData.pain_points && aiData.pain_points.length > 0 && (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                       <div className="flex items-center gap-2 mb-4">
                         <AlertTriangle className="h-5 w-5 text-red-500" />
-                        <h2 className="font-semibold text-[#1A1A1A]">Identified Pain Points</h2>
+                        <h2 className="font-semibold text-[#0F1E45]">Identified Pain Points</h2>
                       </div>
                       <ul className="space-y-3">
                         {aiData.pain_points.map((point, index) => (
@@ -999,7 +999,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                             <div className="p-1 bg-red-100 rounded mt-0.5">
                               <AlertTriangle className="h-3 w-3 text-red-600" />
                             </div>
-                            <span className="text-[#555555]">{point}</span>
+                            <span className="text-[var(--ff-muted)]">{point}</span>
                           </li>
                         ))}
                       </ul>
@@ -1008,15 +1008,15 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
                   {/* Compliance & Security (Enhanced Fields) */}
                   {(lead.compliance_requirements?.length || lead.disaster_recovery_status || itAssessment) && (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                       <div className="flex items-center gap-2 mb-4">
-                        <Shield className="h-5 w-5 text-[#5A7247]" />
-                        <h2 className="font-semibold text-[#1A1A1A]">Compliance & Security</h2>
+                        <Shield className="h-5 w-5 text-[var(--ff-secondary)]" />
+                        <h2 className="font-semibold text-[#0F1E45]">Compliance & Security</h2>
                       </div>
                       <div className="grid sm:grid-cols-2 gap-6">
                         {/* Compliance Requirements */}
                         <div>
-                          <p className="text-xs text-[#888888] uppercase tracking-wide mb-2">Compliance Requirements</p>
+                          <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-2">Compliance Requirements</p>
                           {(lead.compliance_requirements || itAssessment?.complianceRequirements)?.length ? (
                             <div className="flex flex-wrap gap-2">
                               {(lead.compliance_requirements || itAssessment?.complianceRequirements)?.map((req) => (
@@ -1029,13 +1029,13 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                               ))}
                             </div>
                           ) : (
-                            <p className="text-sm text-[#888888]">None specified</p>
+                            <p className="text-sm text-[var(--ff-subtle)]">None specified</p>
                           )}
                         </div>
 
                         {/* Disaster Recovery */}
                         <div>
-                          <p className="text-xs text-[#888888] uppercase tracking-wide mb-2">Disaster Recovery</p>
+                          <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-2">Disaster Recovery</p>
                           <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${
                             (lead.disaster_recovery_status || itAssessment?.disasterRecoveryStatus) === "has_plan"
                               ? "bg-green-100 text-green-700"
@@ -1050,7 +1050,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                               : "No DR Plan"}
                           </span>
                           {itAssessment?.currentBackupSolution && (
-                            <p className="text-xs text-[#555555] mt-2">
+                            <p className="text-xs text-[var(--ff-muted)] mt-2">
                               Current: {itAssessment.currentBackupSolution}
                             </p>
                           )}
@@ -1059,8 +1059,8 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                         {/* Growth Projections */}
                         {(lead.growth_projection_users || itAssessment?.growthProjectionUsers) && (
                           <div>
-                            <p className="text-xs text-[#888888] uppercase tracking-wide mb-2">Expected Growth (12 mo)</p>
-                            <p className="text-lg font-semibold text-[#5A7247]">
+                            <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-2">Expected Growth (12 mo)</p>
+                            <p className="text-lg font-semibold text-[var(--ff-secondary)]">
                               +{lead.growth_projection_users || itAssessment?.growthProjectionUsers} users
                             </p>
                           </div>
@@ -1068,22 +1068,22 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
                         {/* Office Locations & Remote */}
                         <div>
-                          <p className="text-xs text-[#888888] uppercase tracking-wide mb-2">Locations & Remote</p>
+                          <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-2">Locations & Remote</p>
                           <div className="flex gap-4">
                             {(lead.office_count || itAssessment?.officeCount) && (
                               <div className="text-center">
-                                <p className="text-lg font-semibold text-[#1A1A1A]">
+                                <p className="text-lg font-semibold text-[#0F1E45]">
                                   {lead.office_count || itAssessment?.officeCount}
                                 </p>
-                                <p className="text-xs text-[#888888]">Offices</p>
+                                <p className="text-xs text-[var(--ff-subtle)]">Offices</p>
                               </div>
                             )}
                             {(lead.remote_worker_percent !== null || itAssessment?.remoteWorkerPercent) && (
                               <div className="text-center">
-                                <p className="text-lg font-semibold text-[#1A1A1A]">
+                                <p className="text-lg font-semibold text-[#0F1E45]">
                                   {lead.remote_worker_percent ?? itAssessment?.remoteWorkerPercent}%
                                 </p>
-                                <p className="text-xs text-[#888888]">Remote</p>
+                                <p className="text-xs text-[var(--ff-subtle)]">Remote</p>
                               </div>
                             )}
                           </div>
@@ -1092,8 +1092,8 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
                       {/* Stakeholder Concerns */}
                       {itAssessment?.stakeholderConcerns?.length && (
-                        <div className="mt-6 pt-4 border-t border-[#DDDDDD]">
-                          <p className="text-xs text-[#888888] uppercase tracking-wide mb-2">Stakeholder Concerns</p>
+                        <div className="mt-6 pt-4 border-t border-[#CBD2E3]">
+                          <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide mb-2">Stakeholder Concerns</p>
                           <div className="flex flex-wrap gap-2">
                             {itAssessment.stakeholderConcerns.map((concern) => (
                               <span
@@ -1111,15 +1111,15 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
                   {/* Recommended Package */}
                   {aiData.recommended_package && (
-                    <div className="bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB] rounded-xl border border-[#E8D48B] p-6">
+                    <div className="bg-gradient-to-r from-[#FEF4E2] to-[#E8EEFB] rounded-xl border border-[#FFC85C] p-6">
                       <div className="flex items-center gap-2 mb-4">
-                        <Target className="h-5 w-5 text-[#C9A84C]" />
-                        <h2 className="font-semibold text-[#1A1A1A]">Recommended Solution</h2>
+                        <Target className="h-5 w-5 text-[var(--ff-accent)]" />
+                        <h2 className="font-semibold text-[#0F1E45]">Recommended Solution</h2>
                       </div>
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-lg font-semibold text-[#1A1A1A]">{aiData.recommended_package}</p>
-                          <p className="text-sm text-[#555555] mt-1">
+                          <p className="text-lg font-semibold text-[#0F1E45]">{aiData.recommended_package}</p>
+                          <p className="text-sm text-[var(--ff-muted)] mt-1">
                             Estimated at {formatCurrency(estimatedValue)}/month
                           </p>
                         </div>
@@ -1139,10 +1139,10 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                   )}
                 </>
               ) : (
-                <div className="bg-white rounded-xl border border-[#DDDDDD] p-8 text-center">
-                  <Bot className="h-12 w-12 text-[#DDDDDD] mx-auto mb-3" />
-                  <h3 className="font-semibold text-[#1A1A1A] mb-2">No Assessment Data</h3>
-                  <p className="text-sm text-[#888888] max-w-md mx-auto">
+                <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-8 text-center">
+                  <Bot className="h-12 w-12 text-[#CBD2E3] mx-auto mb-3" />
+                  <h3 className="font-semibold text-[#0F1E45] mb-2">No Assessment Data</h3>
+                  <p className="text-sm text-[var(--ff-subtle)] max-w-md mx-auto">
                     This lead has not completed an IT assessment. Assessment data will appear here once the lead fills out the assessment form.
                   </p>
                 </div>
@@ -1152,12 +1152,12 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
           )}
 
           {activeTab === "activity" && (
-            <div className="bg-white rounded-xl border border-[#DDDDDD]">
-              <div className="p-4 border-b border-[#DDDDDD]">
-                <h2 className="font-semibold text-[#1A1A1A]">Activity Timeline</h2>
+            <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+              <div className="p-4 border-b border-[#CBD2E3]">
+                <h2 className="font-semibold text-[#0F1E45]">Activity Timeline</h2>
               </div>
               {activities.length > 0 ? (
-                <div className="divide-y divide-[#DDDDDD]">
+                <div className="divide-y divide-[#CBD2E3]">
                   {activities.map((activity) => {
                     const IconComponent = getActivityIcon(activity.activity_type);
                     return (
@@ -1165,20 +1165,20 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                         <div
                           className={`p-2 rounded-lg ${
                             activity.activity_type.includes("ai")
-                              ? "bg-[#FBF6E9] text-[#C9A84C]"
-                              : "bg-[#EFF4EB] text-[#5A7247]"
+                              ? "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]"
+                              : "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]"
                           }`}
                         >
                           <IconComponent className="h-4 w-4" />
                         </div>
                         <div className="flex-1">
-                          <p className="text-sm text-[#1A1A1A]">{activity.description}</p>
+                          <p className="text-sm text-[#0F1E45]">{activity.description}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs text-[#888888]">
+                            <span className="text-xs text-[var(--ff-subtle)]">
                               {activity.performed_by || "System"}
                             </span>
-                            <span className="text-xs text-[#DDDDDD]">•</span>
-                            <span className="text-xs text-[#888888]">
+                            <span className="text-xs text-[#CBD2E3]">•</span>
+                            <span className="text-xs text-[var(--ff-subtle)]">
                               {new Date(activity.created_at).toLocaleString()}
                             </span>
                           </div>
@@ -1189,8 +1189,8 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                 </div>
               ) : (
                 <div className="p-8 text-center">
-                  <Clock className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                  <p className="text-sm text-[#888888]">No activity recorded yet</p>
+                  <Clock className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                  <p className="text-sm text-[var(--ff-subtle)]">No activity recorded yet</p>
                 </div>
               )}
             </div>
@@ -1200,13 +1200,13 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Quick Actions */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Quick Actions</h3>
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Quick Actions</h3>
             <div className="space-y-2">
               {lead.phone && (
                 <a
                   href={`tel:${lead.phone}`}
-                  className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[#555555] hover:bg-[#EFF4EB] hover:text-[#5A7247] transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#E8EEFB] hover:text-[var(--ff-secondary)] transition-colors"
                 >
                   <Phone className="h-4 w-4" />
                   Call Lead
@@ -1214,7 +1214,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
               )}
               <a
                 href={`mailto:${lead.email}`}
-                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[#555555] hover:bg-[#FBF6E9] hover:text-[#C9A84C] transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#FEF4E2] hover:text-[var(--ff-accent)] transition-colors"
               >
                 <Mail className="h-4 w-4" />
                 Send Email
@@ -1227,7 +1227,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                     textarea?.focus();
                   }, 100);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors"
               >
                 <MessageSquare className="h-4 w-4" />
                 Add Note
@@ -1236,13 +1236,13 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
           </div>
 
           {/* Status Update */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Update Status</h3>
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Update Status</h3>
             <select
               value={currentStatus}
               onChange={(e) => handleStatusChange(e.target.value as LeadStatus)}
               disabled={isUpdating}
-              className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C] focus:border-[#C9A84C]"
+              className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)] focus:border-[var(--ff-ring)]"
             >
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
@@ -1253,34 +1253,34 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
           </div>
 
           {/* Lead Source */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Lead Source</h3>
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Lead Source</h3>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
-                <Globe className="h-4 w-4 text-[#888888]" />
-                <span className="text-[#555555]">{lead.source || "Website"}</span>
+                <Globe className="h-4 w-4 text-[var(--ff-subtle)]" />
+                <span className="text-[var(--ff-muted)]">{lead.source || "Website"}</span>
               </div>
               {lead.utm_campaign && (
-                <p className="text-xs text-[#888888] pl-6">Campaign: {lead.utm_campaign}</p>
+                <p className="text-xs text-[var(--ff-subtle)] pl-6">Campaign: {lead.utm_campaign}</p>
               )}
               {lead.utm_source && (
-                <p className="text-xs text-[#888888] pl-6">Source: {lead.utm_source}</p>
+                <p className="text-xs text-[var(--ff-subtle)] pl-6">Source: {lead.utm_source}</p>
               )}
               {lead.referral_source && (
-                <p className="text-xs text-[#888888] pl-6">Referral: {lead.referral_source}</p>
+                <p className="text-xs text-[var(--ff-subtle)] pl-6">Referral: {lead.referral_source}</p>
               )}
             </div>
           </div>
 
           {/* Tags */}
           {lead.tags && lead.tags.length > 0 && (
-            <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
-              <h3 className="font-semibold text-[#1A1A1A] mb-3">Tags</h3>
+            <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+              <h3 className="font-semibold text-[#0F1E45] mb-3">Tags</h3>
               <div className="flex flex-wrap gap-2">
                 {lead.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-2 py-1 bg-[#F5F3EF] text-[#555555] text-xs rounded-full"
+                    className="px-2 py-1 bg-[#ECEFF7] ff-light text-[var(--ff-muted)] text-xs rounded-full"
                   >
                     {tag}
                   </span>
@@ -1290,7 +1290,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
           )}
 
           {/* Danger Zone */}
-          <div className="bg-white rounded-xl border border-red-200 p-4">
+          <div className="bg-white ff-light rounded-xl border border-red-200 p-4">
             <h3 className="font-semibold text-red-600 mb-3">Danger Zone</h3>
             <Button
               variant="outline"

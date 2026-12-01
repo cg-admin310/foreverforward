@@ -121,8 +121,8 @@ export default function WorkforcePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Workforce Pool</h1>
-          <p className="text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Workforce Pool</h1>
+          <p className="text-[var(--ff-muted)]">
             Manage program graduates and technician assignments
           </p>
         </div>
@@ -139,8 +139,8 @@ export default function WorkforcePage() {
             label: "Total Workforce",
             value: stats.total,
             icon: Users,
-            color: "text-[#C9A84C]",
-            bg: "bg-[#FBF6E9]",
+            color: "text-[var(--ff-accent)]",
+            bg: "bg-[#FEF4E2] ff-light",
           },
           {
             label: "Available",
@@ -169,12 +169,12 @@ export default function WorkforcePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#888888]">{stat.label}</p>
-                <p className="text-2xl font-bold text-[#1A1A1A] mt-1">{stat.value}</p>
+                <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
+                <p className="text-2xl font-bold text-[#0F1E45] mt-1">{stat.value}</p>
               </div>
               <div className={`p-2 rounded-lg ${stat.bg}`}>
                 <stat.icon className={`h-5 w-5 ${stat.color}`} />
@@ -185,10 +185,10 @@ export default function WorkforcePage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
             <Input
               placeholder="Search by name or skills..."
               value={searchQuery}
@@ -203,8 +203,8 @@ export default function WorkforcePage() {
                 onClick={() => setStatusFilter(status)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors ${
                   statusFilter === status
-                    ? "bg-[#C9A84C] text-[#1A1A1A]"
-                    : "bg-white text-[#555555] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                    ? "bg-[#F2A93B] text-[#0F1E45]"
+                    : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
                 }`}
               >
                 {status}
@@ -222,20 +222,20 @@ export default function WorkforcePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden hover:border-[#C9A84C] hover:shadow-md transition-all"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden hover:border-[#F2A93B] hover:shadow-md transition-all"
           >
             <div className="p-4">
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-bold">
+                  <div className="w-12 h-12 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-bold">
                     {worker.name
                       .split(" ")
                       .map((n) => n.charAt(0))
                       .join("")}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-[#1A1A1A]">{worker.name}</h3>
+                    <h3 className="font-semibold text-[#0F1E45]">{worker.name}</h3>
                     <span
                       className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full capitalize ${getStatusColor(
                         worker.status
@@ -249,24 +249,24 @@ export default function WorkforcePage() {
 
               {/* Contact */}
               <div className="space-y-2 mb-4">
-                <div className="flex items-center gap-2 text-sm text-[#555555]">
-                  <Mail className="h-4 w-4 text-[#888888]" />
+                <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
+                  <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
                   {worker.email}
                 </div>
-                <div className="flex items-center gap-2 text-sm text-[#555555]">
-                  <Phone className="h-4 w-4 text-[#888888]" />
+                <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
+                  <Phone className="h-4 w-4 text-[var(--ff-subtle)]" />
                   {worker.phone}
                 </div>
               </div>
 
               {/* Skills */}
               <div className="mb-4">
-                <p className="text-xs text-[#888888] mb-2">Skills</p>
+                <p className="text-xs text-[var(--ff-subtle)] mb-2">Skills</p>
                 <div className="flex flex-wrap gap-1">
                   {worker.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="px-2 py-1 bg-[#FAFAF8] text-[#555555] text-xs rounded"
+                      className="px-2 py-1 bg-[#F5F7FC] ff-light text-[var(--ff-muted)] text-xs rounded"
                     >
                       {skill}
                     </span>
@@ -277,12 +277,12 @@ export default function WorkforcePage() {
               {/* Certifications */}
               {worker.certifications.length > 0 && (
                 <div className="mb-4">
-                  <p className="text-xs text-[#888888] mb-2">Certifications</p>
+                  <p className="text-xs text-[var(--ff-subtle)] mb-2">Certifications</p>
                   <div className="flex flex-wrap gap-1">
                     {worker.certifications.map((cert) => (
                       <span
                         key={cert}
-                        className="px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] text-xs rounded flex items-center gap-1"
+                        className="px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs rounded flex items-center gap-1"
                       >
                         <Award className="h-3 w-3" />
                         {cert}
@@ -303,8 +303,8 @@ export default function WorkforcePage() {
               )}
 
               {/* Footer */}
-              <div className="flex items-center justify-between pt-3 border-t border-[#DDDDDD]">
-                <div className="flex items-center gap-1 text-sm text-[#888888]">
+              <div className="flex items-center justify-between pt-3 border-t border-[#CBD2E3]">
+                <div className="flex items-center gap-1 text-sm text-[var(--ff-subtle)]">
                   <Clock className="h-4 w-4" />
                   <span>{worker.hours_logged} hrs logged</span>
                 </div>

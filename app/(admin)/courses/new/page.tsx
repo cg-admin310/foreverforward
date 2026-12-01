@@ -60,16 +60,16 @@ export default function NewCoursePage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <Link
         href="/courses"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#5A7247] hover:text-[#3D5030]"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-secondary)] hover:text-[var(--ff-secondary)]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to courses
       </Link>
 
       <div>
-        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+        <h1 className="text-2xl font-bold text-[#0F1E45]">
           {blank ? "New blank course" : "Create a course with AI"}
         </h1>
-        <p className="text-[#555555] mt-1">
+        <p className="text-[var(--ff-muted)] mt-1">
           {blank
             ? "Start empty and add lessons and questions yourself."
             : "Describe the course in plain language. The AI writes a story-driven, real-world course with lessons, a workbook, and a quiz for you to review."}
@@ -83,14 +83,14 @@ export default function NewCoursePage() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-[#DDDDDD] bg-white p-6 space-y-5">
+      <div className="rounded-2xl border border-[#CBD2E3] bg-white ff-light p-6 space-y-5">
         {blank ? (
           <Field label="Course title">
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Home Networking Basics"
-              className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
             />
           </Field>
         ) : (
@@ -103,7 +103,7 @@ export default function NewCoursePage() {
               onChange={(e) => setBrief(e.target.value)}
               rows={4}
               placeholder="e.g. I want to create a course for kids 14-18 to teach basic networking and how to set up a home network so a PS5 works in one room, an Xbox in another, plus Wi-Fi for the house and guests. They should understand networks, subnets, cables (the physical layer), and how wireless works at a high level."
-              className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
             />
           </Field>
         )}
@@ -114,14 +114,14 @@ export default function NewCoursePage() {
               value={audience}
               onChange={(e) => setAudience(e.target.value)}
               placeholder="e.g. Kids 14-18"
-              className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
             />
           </Field>
           <Field label="Level">
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value as CourseLevel)}
-              className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
             >
               <option value="intro">Intro</option>
               <option value="beginner">Beginner</option>
@@ -141,7 +141,7 @@ export default function NewCoursePage() {
                   max={12}
                   value={lessonCount}
                   onChange={(e) => setLessonCount(Number(e.target.value))}
-                  className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+                  className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
                 />
               </Field>
               <Field label="Quiz questions">
@@ -151,7 +151,7 @@ export default function NewCoursePage() {
                   max={20}
                   value={quizCount}
                   onChange={(e) => setQuizCount(Number(e.target.value))}
-                  className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+                  className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
                 />
               </Field>
             </div>
@@ -160,7 +160,7 @@ export default function NewCoursePage() {
                 value={outline}
                 onChange={(e) => setOutline(e.target.value)}
                 rows={3}
-                className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
               />
             </Field>
             <Field label="Your own lesson content (optional)" hint="Paste a lesson you wrote; the AI will fit it in.">
@@ -168,7 +168,7 @@ export default function NewCoursePage() {
                 value={ownLesson}
                 onChange={(e) => setOwnLesson(e.target.value)}
                 rows={3}
-                className="w-full rounded-lg border border-[#DDDDDD] px-3 py-2.5 text-sm focus:border-[#C9A84C] focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD2E3] px-3 py-2.5 text-sm focus:border-[var(--ff-ring)] focus:outline-none"
               />
             </Field>
           </>
@@ -178,7 +178,7 @@ export default function NewCoursePage() {
           <button
             onClick={blank ? handleBlank : handleGenerate}
             disabled={loading || (blank ? !title : brief.trim().length < 8)}
-            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] px-5 py-3 text-sm font-semibold text-[#1A1A1A] disabled:opacity-50 hover:shadow-[0_0_24px_rgba(201,168,76,0.35)] transition-shadow"
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] px-5 py-3 text-sm font-semibold text-[#0F1E45] disabled:opacity-50 hover:shadow-[0_0_24px_rgba(242,169,59,0.35)] transition-shadow"
           >
             {loading ? (
               <>
@@ -193,7 +193,7 @@ export default function NewCoursePage() {
             )}
           </button>
           {!blank && (
-            <p className="mt-3 text-xs text-[#888888]">
+            <p className="mt-3 text-xs text-[var(--ff-subtle)]">
               This can take up to a minute. You&rsquo;ll land on the editor to review and tweak
               before publishing.
             </p>
@@ -215,8 +215,8 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-[#1A1A1A] mb-1.5">{label}</label>
-      {hint && <p className="text-xs text-[#888888] mb-2">{hint}</p>}
+      <label className="block text-sm font-semibold text-[#0F1E45] mb-1.5">{label}</label>
+      {hint && <p className="text-xs text-[var(--ff-subtle)] mb-2">{hint}</p>}
       {children}
     </div>
   );

@@ -151,14 +151,14 @@ function inline(text: string): React.ReactNode {
     }
     if (/^\*\*[^*]+\*\*$/.test(part)) {
       return (
-        <strong key={i} className="font-semibold text-[var(--md-strong,#1A1A1A)]">
+        <strong key={i} className="font-semibold text-[var(--md-strong,#0F1E45)]">
           {part.slice(2, -2)}
         </strong>
       );
     }
     if (/^`[^`]+`$/.test(part)) {
       return (
-        <code key={i} className="rounded bg-[var(--md-soft,#F1EFE8)] px-1.5 py-0.5 font-mono text-[0.9em]">
+        <code key={i} className="rounded bg-[var(--md-soft,#EBEFF8)] px-1.5 py-0.5 font-mono text-[0.9em]">
           {part.slice(1, -1)}
         </code>
       );
@@ -171,16 +171,16 @@ function inline(text: string): React.ReactNode {
 export function Markdown({ text, className }: { text: string; className?: string }) {
   const blocks = parse(text ?? "");
   return (
-    <div className={cn("space-y-4 text-[17px] leading-[1.7] text-[var(--md-text,#2B2A26)]", className)}>
+    <div className={cn("space-y-4 text-[17px] leading-[1.7] text-[var(--md-text,#1B2D5C)]", className)}>
       {blocks.map((block, i) => {
         switch (block.type) {
           case "heading":
             return block.level <= 2 ? (
-              <h3 key={i} className="pt-3 text-xl font-bold leading-snug tracking-tight text-[var(--md-strong,#1A1A1A)]">
+              <h3 key={i} className="pt-3 text-xl font-bold leading-snug tracking-tight text-[var(--md-strong,#0F1E45)]">
                 {inline(block.text)}
               </h3>
             ) : (
-              <h4 key={i} className="pt-1 text-base font-semibold text-[var(--md-strong,#1A1A1A)]">
+              <h4 key={i} className="pt-1 text-base font-semibold text-[var(--md-strong,#0F1E45)]">
                 {inline(block.text)}
               </h4>
             );
@@ -188,7 +188,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             return <p key={i}>{inline(block.text)}</p>;
           case "ul":
             return (
-              <ul key={i} className="list-disc space-y-1.5 pl-6 marker:text-[var(--org-ink,#A68A2E)]">
+              <ul key={i} className="list-disc space-y-1.5 pl-6 marker:text-[var(--org-ink,#D98A1C)]">
                 {block.items.map((item, j) => (
                   <li key={j}>{inline(item)}</li>
                 ))}
@@ -196,7 +196,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             );
           case "ol":
             return (
-              <ol key={i} className="list-decimal space-y-2 pl-6 marker:font-semibold marker:text-[var(--md-strong,#1A1A1A)]">
+              <ol key={i} className="list-decimal space-y-2 pl-6 marker:font-semibold marker:text-[var(--md-strong,#0F1E45)]">
                 {block.items.map((item, j) => (
                   <li key={j} className="pl-1">
                     {inline(item)}
@@ -227,7 +227,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             return (
               <blockquote
                 key={i}
-                className="rounded-r-lg border-l-4 border-[var(--org-accent,#C9A84C)] bg-[var(--md-soft,#F7F5EE)] px-4 py-3 text-[16px]"
+                className="rounded-r-lg border-l-4 border-[var(--org-accent,#F2A93B)] bg-[var(--md-soft,#F0F3FA)] px-4 py-3 text-[16px]"
               >
                 {inline(block.text)}
               </blockquote>
@@ -235,12 +235,12 @@ export function Markdown({ text, className }: { text: string; className?: string
           }
           case "table":
             return (
-              <div key={i} className="overflow-x-auto rounded-lg border border-[var(--md-line,#E4E1D8)]">
+              <div key={i} className="overflow-x-auto rounded-lg border border-[var(--md-line,#D5DBEA)]">
                 <table className="w-full min-w-[420px] border-collapse text-left text-[15px]">
                   <thead>
-                    <tr className="bg-[var(--md-soft,#F7F5EE)]">
+                    <tr className="bg-[var(--md-soft,#F0F3FA)]">
                       {block.head.map((h, j) => (
-                        <th key={j} className="px-3.5 py-2.5 font-semibold text-[var(--md-strong,#1A1A1A)]">
+                        <th key={j} className="px-3.5 py-2.5 font-semibold text-[var(--md-strong,#0F1E45)]">
                           {inline(h)}
                         </th>
                       ))}
@@ -248,7 +248,7 @@ export function Markdown({ text, className }: { text: string; className?: string
                   </thead>
                   <tbody>
                     {block.rows.map((row, r) => (
-                      <tr key={r} className="border-t border-[var(--md-line,#E4E1D8)]">
+                      <tr key={r} className="border-t border-[var(--md-line,#D5DBEA)]">
                         {row.map((c, j) => (
                           <td key={j} className="px-3.5 py-2.5 align-top">
                             {inline(c)}
@@ -262,13 +262,13 @@ export function Markdown({ text, className }: { text: string; className?: string
             );
           case "flow":
             return (
-              <figure key={i} className="space-y-2.5 rounded-lg bg-[var(--md-soft,#F7F5EE)] p-4">
+              <figure key={i} className="space-y-2.5 rounded-lg bg-[var(--md-soft,#F0F3FA)] p-4">
                 {block.chains.map((chain, c) => (
                   <div key={c} className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
                     {chain.map((node, n) => (
                       <Fragment key={n}>
-                        {n > 0 && <ArrowRight className="h-4 w-4 shrink-0 text-[var(--md-muted,#8A867A)]" aria-label="then" />}
-                        <span className="rounded-md border border-[var(--md-line,#D8D5CC)] bg-[var(--md-box,#FFFFFF)] px-3 py-1.5 text-[15px] font-medium leading-snug text-[var(--md-strong,#1A1A1A)]">
+                        {n > 0 && <ArrowRight className="h-4 w-4 shrink-0 text-[var(--md-muted,#5B6785)]" aria-label="then" />}
+                        <span className="rounded-md border border-[var(--md-line,#C2CADD)] bg-[var(--md-box,#FFFFFF)] px-3 py-1.5 text-[15px] font-medium leading-snug text-[var(--md-strong,#0F1E45)]">
                           {inline(node)}
                         </span>
                       </Fragment>
@@ -279,7 +279,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             );
           case "code":
             return (
-              <pre key={i} className="overflow-x-auto rounded-lg bg-[var(--md-soft,#F1EFE8)] p-4 font-mono text-sm">
+              <pre key={i} className="overflow-x-auto rounded-lg bg-[var(--md-soft,#EBEFF8)] p-4 font-mono text-sm">
                 {block.text}
               </pre>
             );

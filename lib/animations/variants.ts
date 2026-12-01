@@ -362,12 +362,12 @@ export const pulse: Variants = {
 }
 
 export const glowPulse: Variants = {
-  initial: { boxShadow: '0 0 0 0 rgba(201, 168, 76, 0)' },
+  initial: { boxShadow: '0 0 0 0 rgba(242, 169, 59, 0)' },
   animate: {
     boxShadow: [
-      '0 0 0 0 rgba(201, 168, 76, 0)',
-      '0 0 20px 10px rgba(201, 168, 76, 0.3)',
-      '0 0 0 0 rgba(201, 168, 76, 0)',
+      '0 0 0 0 rgba(242, 169, 59, 0)',
+      '0 0 20px 10px rgba(242, 169, 59, 0.3)',
+      '0 0 0 0 rgba(242, 169, 59, 0)',
     ],
     transition: {
       duration: 2,

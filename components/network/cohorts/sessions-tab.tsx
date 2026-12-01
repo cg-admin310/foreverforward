@@ -65,7 +65,7 @@ export function SessionsTab({ orgId, data }: { orgId: string; data: ClassDashboa
     <div className="space-y-5">
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm text-[#5C594F]">
+        <p className="max-w-xl text-sm text-[var(--ff-muted)]">
           Sessions go on the calendar for this class only. Times are in the class&apos;s time zone.
           {data.cohort.pacing === "by_session" && " A chapter opens to learners once its session has started."}
         </p>
@@ -110,16 +110,16 @@ export function SessionsTab({ orgId, data }: { orgId: string; data: ClassDashboa
                   <div className="flex flex-wrap items-start gap-x-6 gap-y-3 p-4 sm:p-5">
                     <div className="min-w-0 flex-1 basis-64">
                       <p className="font-semibold leading-snug">{s.title}</p>
-                      <p className="text-sm text-[#5C594F]">
+                      <p className="text-sm text-[var(--ff-muted)]">
                         {formatSessionTime(s.startsAt, tz, s.endsAt)}
                         {s.location ? `, ${s.location}` : ""}
                       </p>
                       {s.moduleIds.length > 0 && (
-                        <p className="text-sm text-[#6F6B61]">
+                        <p className="text-sm text-[var(--ff-subtle)]">
                           {s.moduleIds.map((id) => chapterTitle.get(id) ?? "Removed chapter").join(", ")}
                         </p>
                       )}
-                      <p className="mt-1 text-sm text-[#6F6B61]">
+                      <p className="mt-1 text-sm text-[var(--ff-subtle)]">
                         {s.contactMinutes ? `${s.contactMinutes} min credited` : "No time credited"}, {s.marked} of{" "}
                         {data.learners.length} marked, {s.present} came
                       </p>
@@ -380,7 +380,7 @@ function PlanForm({
     <Panel className="space-y-4 p-5">
       <div>
         <h3 className="font-semibold">Plan sessions</h3>
-        <p className="mt-1 text-sm text-[#5C594F]">
+        <p className="mt-1 text-sm text-[var(--ff-muted)]">
           One session a week, one chapter each, as long as each chapter&apos;s guide suggests. Change anything before you
           add them.
           {data.sessions.length > 0 && ` This class already has ${data.sessions.length}; these are added alongside.`}
@@ -420,7 +420,7 @@ function PlanForm({
         <>
           <ol className="space-y-3">
             {drafts.map((d, i) => (
-              <li key={d.key} className="rounded-lg border border-[#E4E1D8] bg-[#FAFAF8] p-3">
+              <li key={d.key} className="rounded-lg border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-3">
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_1fr_110px_100px_auto] sm:items-end">
                   <Field label={`Session ${i + 1}`}>
                     <input className={inputClass} value={d.title} onChange={(e) => edit(d.key, { title: e.target.value })} maxLength={160} />
@@ -471,8 +471,8 @@ function PlanForm({
 
 const STATUS_TONE: Record<AttendanceStatus, string> = {
   present: "border-[#2F7A36] bg-[#2F7A36] text-white",
-  late: "border-[#C9A84C] bg-[#E8C766] text-[#1A1A1A]",
-  excused: "border-[#8A867A] bg-[#ECE9E0] text-[#1A1A1A]",
+  late: "border-[#F2A93B] bg-[#E8C766] text-[#0F1E45]",
+  excused: "border-[#5B6785] bg-[#E3E8F3] ff-light text-[#0F1E45]",
   absent: "border-[#A3301F] bg-[#A3301F] text-white",
 };
 
@@ -523,24 +523,24 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
 
   if (error && !sheet) {
     return (
-      <div className="border-t border-[#E4E1D8] bg-[#F7F5EE] p-4 sm:p-5">
+      <div className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
         <Notice>{error}</Notice>
       </div>
     );
   }
   if (!sheet) {
-    return <p className="border-t border-[#E4E1D8] bg-[#F7F5EE] p-4 text-sm text-[#5C594F] sm:p-5">Loading…</p>;
+    return <p className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 text-sm text-[var(--ff-muted)] sm:p-5">Loading…</p>;
   }
 
   return (
-    <div className="space-y-3 border-t border-[#E4E1D8] bg-[#F7F5EE] p-4 sm:p-5">
+    <div className="space-y-3 border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
       {sheet.learners.length === 0 ? (
-        <p className="text-sm text-[#5C594F]">Add learners to the class to take attendance.</p>
+        <p className="text-sm text-[var(--ff-muted)]">Add learners to the class to take attendance.</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[#5C594F]">
+            <p className="text-sm text-[var(--ff-muted)]">
               Tap once per learner. Present counts {full ? `${full} minutes` : "the session"}; for late, set the minutes they
               were there.
             </p>
@@ -553,7 +553,7 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
               Everyone present
             </Button>
           </div>
-          <ul className="divide-y divide-[#EFEDE6] overflow-hidden rounded-lg border border-[#E4E1D8] bg-white">
+          <ul className="divide-y divide-[#E9EDF6] overflow-hidden rounded-lg border border-[#D5DBEA] bg-white ff-light">
             {sheet.learners.map((l) => (
               <li key={l.enrollmentId} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
                 <span className="min-w-0 flex-1 basis-40 font-medium">{l.name}</span>
@@ -573,7 +573,7 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
                       }
                       className={cn(
                         "rounded-md border px-2.5 py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--org-ink)] disabled:opacity-60",
-                        l.status === status ? STATUS_TONE[status] : "border-[#D8D5CC] bg-white text-[#3F3F3A] hover:border-[#1A1A1A]/50"
+                        l.status === status ? STATUS_TONE[status] : "border-[#C2CADD] bg-white ff-light text-[#26345F] hover:border-[#0F1E45]/50"
                       )}
                     >
                       {ATTENDANCE_LABEL[status]}
@@ -604,7 +604,7 @@ function LateMinutes({ name, minutes, onSave }: { name: string; minutes: number 
     if (value.trim() && Number.isFinite(n) && n >= 0 && n !== minutes) onSave(Math.round(n));
   };
   return (
-    <label className="flex items-center gap-1.5 text-sm text-[#5C594F]">
+    <label className="flex items-center gap-1.5 text-sm text-[var(--ff-muted)]">
       <input
         className={cn(inputClass, "w-20 px-2 py-1 text-sm")}
         inputMode="numeric"

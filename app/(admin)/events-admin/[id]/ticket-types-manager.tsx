@@ -202,14 +202,14 @@ export function TicketTypesManager({
   return (
     <div className="space-y-8">
       {/* Ticket Types Section */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-lg font-semibold text-[#1A1A1A] flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-[#C9A84C]" />
+            <h2 className="text-lg font-semibold text-[#0F1E45] flex items-center gap-2">
+              <DollarSign className="h-5 w-5 text-[var(--ff-accent)]" />
               Ticket Types
             </h2>
-            <p className="text-sm text-[#555555]">
+            <p className="text-sm text-[var(--ff-muted)]">
               Define different ticket options for this event
             </p>
           </div>
@@ -223,13 +223,13 @@ export function TicketTypesManager({
 
         {/* Ticket Form */}
         {showTicketForm && (
-          <div className="mb-6 p-4 bg-[#FAFAF8] rounded-lg border border-[#DDDDDD]">
-            <h3 className="font-medium text-[#1A1A1A] mb-4">
+          <div className="mb-6 p-4 bg-[#F5F7FC] ff-light rounded-lg border border-[#CBD2E3]">
+            <h3 className="font-medium text-[#0F1E45] mb-4">
               {editingTicket ? "Edit Ticket Type" : "New Ticket Type"}
             </h3>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Name <span className="text-red-500">*</span>
                 </label>
                 <Input
@@ -241,7 +241,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Description
                 </label>
                 <Textarea
@@ -254,7 +254,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Price ($)
                 </label>
                 <Input
@@ -268,7 +268,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Quantity Available
                 </label>
                 <Input
@@ -285,7 +285,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Max Per Order
                 </label>
                 <Input
@@ -314,7 +314,7 @@ export function TicketTypesManager({
 
         {/* Ticket Types List */}
         {ticketTypes.length === 0 ? (
-          <p className="text-sm text-[#888888] text-center py-4">
+          <p className="text-sm text-[var(--ff-subtle)] text-center py-4">
             No ticket types defined. Add one to get started.
           </p>
         ) : (
@@ -322,15 +322,15 @@ export function TicketTypesManager({
             {ticketTypes.map((ticket) => (
               <div
                 key={ticket.id}
-                className="flex items-center justify-between p-4 bg-[#FAFAF8] rounded-lg border border-[#DDDDDD]"
+                className="flex items-center justify-between p-4 bg-[#F5F7FC] ff-light rounded-lg border border-[#CBD2E3]"
               >
                 <div>
-                  <h4 className="font-medium text-[#1A1A1A]">{ticket.name}</h4>
+                  <h4 className="font-medium text-[#0F1E45]">{ticket.name}</h4>
                   {ticket.description && (
-                    <p className="text-sm text-[#555555]">{ticket.description}</p>
+                    <p className="text-sm text-[var(--ff-muted)]">{ticket.description}</p>
                   )}
-                  <div className="flex items-center gap-4 mt-1 text-xs text-[#888888]">
-                    <span className="font-medium text-[#C9A84C]">
+                  <div className="flex items-center gap-4 mt-1 text-xs text-[var(--ff-subtle)]">
+                    <span className="font-medium text-[var(--ff-accent)]">
                       ${ticket.price.toFixed(2)}
                     </span>
                     <span>
@@ -364,14 +364,14 @@ export function TicketTypesManager({
       </div>
 
       {/* Add-ons Section */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-lg font-semibold text-[#1A1A1A] flex items-center gap-2">
-              <Package className="h-5 w-5 text-[#5A7247]" />
+            <h2 className="text-lg font-semibold text-[#0F1E45] flex items-center gap-2">
+              <Package className="h-5 w-5 text-[var(--ff-secondary)]" />
               Add-ons & Extras
             </h2>
-            <p className="text-sm text-[#555555]">
+            <p className="text-sm text-[var(--ff-muted)]">
               Optional items attendees can purchase (food, swag, upgrades)
             </p>
           </div>
@@ -385,13 +385,13 @@ export function TicketTypesManager({
 
         {/* Addon Form */}
         {showAddonForm && (
-          <div className="mb-6 p-4 bg-[#EFF4EB] rounded-lg border border-[#5A7247]/20">
-            <h3 className="font-medium text-[#1A1A1A] mb-4">
+          <div className="mb-6 p-4 bg-[#E8EEFB] ff-light rounded-lg border border-[#2B4C9B]/20">
+            <h3 className="font-medium text-[#0F1E45] mb-4">
               {editingAddon ? "Edit Add-on" : "New Add-on"}
             </h3>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Name <span className="text-red-500">*</span>
                 </label>
                 <Input
@@ -403,7 +403,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Description
                 </label>
                 <Textarea
@@ -416,7 +416,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Category
                 </label>
                 <select
@@ -427,7 +427,7 @@ export function TicketTypesManager({
                       category: e.target.value as AddonCategory,
                     })
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7247]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[#2B4C9B]"
                 >
                   {addonCategories.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -437,7 +437,7 @@ export function TicketTypesManager({
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Price ($)
                 </label>
                 <Input
@@ -451,7 +451,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Quantity Available
                 </label>
                 <Input
@@ -468,7 +468,7 @@ export function TicketTypesManager({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Max Per Order
                 </label>
                 <Input
@@ -491,7 +491,7 @@ export function TicketTypesManager({
               <Button
                 onClick={handleSubmitAddon}
                 disabled={isSubmitting || !addonForm.name}
-                className="bg-[#5A7247] hover:bg-[#3D5030]"
+                className="bg-[#2B4C9B] hover:bg-[#1F3A7A]"
               >
                 {isSubmitting ? "Saving..." : editingAddon ? "Update" : "Add Add-on"}
               </Button>
@@ -501,7 +501,7 @@ export function TicketTypesManager({
 
         {/* Add-ons List */}
         {addons.length === 0 ? (
-          <p className="text-sm text-[#888888] text-center py-4">
+          <p className="text-sm text-[var(--ff-subtle)] text-center py-4">
             No add-ons defined. Add items like extra food, swag bags, or VIP upgrades.
           </p>
         ) : (
@@ -509,21 +509,21 @@ export function TicketTypesManager({
             {addons.map((addon) => (
               <div
                 key={addon.id}
-                className="flex items-center justify-between p-4 bg-[#EFF4EB] rounded-lg border border-[#5A7247]/20"
+                className="flex items-center justify-between p-4 bg-[#E8EEFB] ff-light rounded-lg border border-[#2B4C9B]/20"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="font-medium text-[#1A1A1A]">{addon.name}</h4>
-                    <span className="px-2 py-0.5 bg-[#5A7247]/10 text-[#5A7247] text-xs rounded-full">
+                    <h4 className="font-medium text-[#0F1E45]">{addon.name}</h4>
+                    <span className="px-2 py-0.5 bg-[#2B4C9B]/10 text-[var(--ff-secondary)] text-xs rounded-full">
                       {addonCategories.find((c) => c.value === addon.category)?.label ||
                         addon.category}
                     </span>
                   </div>
                   {addon.description && (
-                    <p className="text-sm text-[#555555]">{addon.description}</p>
+                    <p className="text-sm text-[var(--ff-muted)]">{addon.description}</p>
                   )}
-                  <div className="flex items-center gap-4 mt-1 text-xs text-[#888888]">
-                    <span className="font-medium text-[#5A7247]">
+                  <div className="flex items-center gap-4 mt-1 text-xs text-[var(--ff-subtle)]">
+                    <span className="font-medium text-[var(--ff-secondary)]">
                       ${addon.price.toFixed(2)}
                     </span>
                     <span>

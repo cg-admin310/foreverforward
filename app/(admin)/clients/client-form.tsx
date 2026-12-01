@@ -161,11 +161,11 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
       )}
 
       {/* Organization Information */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Organization Information</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Organization Information</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Organization Name <span className="text-red-500">*</span>
             </label>
             <Input
@@ -176,13 +176,13 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Organization Type
             </label>
             <select
               value={formData.organizationType}
               onChange={(e) => setFormData({ ...formData, organizationType: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               {organizationTypes.map((type) => (
                 <option key={type} value={type}>
@@ -192,7 +192,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Website
             </label>
             <Input
@@ -205,11 +205,11 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
       </div>
 
       {/* Primary Contact */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Primary Contact</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Primary Contact</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Contact Name <span className="text-red-500">*</span>
             </label>
             <Input
@@ -220,7 +220,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Title
             </label>
             <Input
@@ -230,7 +230,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Email <span className="text-red-500">*</span>
             </label>
             <Input
@@ -242,7 +242,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Phone
             </label>
             <Input
@@ -256,11 +256,11 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
       </div>
 
       {/* Address */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Address</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Address</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Address Line 1
             </label>
             <Input
@@ -270,7 +270,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Address Line 2
             </label>
             <Input
@@ -280,7 +280,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               City
             </label>
             <Input
@@ -291,13 +291,13 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 State
               </label>
               <select
                 value={formData.state}
                 onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
               >
                 {states.map((state) => (
                   <option key={state} value={state}>
@@ -307,7 +307,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 ZIP Code
               </label>
               <Input
@@ -321,17 +321,17 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
       </div>
 
       {/* Service Details */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Service Details</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Service Details</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Service Package
             </label>
             <select
               value={formData.servicePackage}
               onChange={(e) => setFormData({ ...formData, servicePackage: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               <option value="">Select a package</option>
               {servicePackages.map((pkg) => (
@@ -343,7 +343,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-2">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
               Services Interested In
             </label>
             <div className="flex flex-wrap gap-2">
@@ -354,8 +354,8 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
                   onClick={() => handleServiceToggle(service)}
                   className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
                     formData.services.includes(service)
-                      ? "bg-[#5A7247] text-white"
-                      : "bg-[#FAFAF8] text-[#555555] hover:bg-[#EFF4EB]"
+                      ? "bg-[#2B4C9B] text-white"
+                      : "bg-[#F5F7FC] ff-light text-[var(--ff-muted)] hover:bg-[#E8EEFB]"
                   }`}
                 >
                   {service}
@@ -366,7 +366,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 User Count
               </label>
               <Input
@@ -378,7 +378,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 Estimated Monthly Value ($)
               </label>
               <Input
@@ -393,7 +393,7 @@ export function ClientForm({ client, mode = "create" }: ClientFormProps) {
 
           {mode === "edit" && (
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 Notes
               </label>
               <Textarea

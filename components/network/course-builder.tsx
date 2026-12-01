@@ -210,7 +210,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
     <div className="mx-auto max-w-3xl pb-24">
       <Link
         href={orgPath(slug, "manage/courses")}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Courses
@@ -218,7 +218,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
 
       <div className="flex flex-wrap items-center gap-3">
         <input
-          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-2xl font-bold tracking-tight hover:border-[#D8D5CC] focus:border-[var(--org-ink)] focus:bg-white focus:outline-none sm:text-[28px]"
+          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-2xl font-bold tracking-tight hover:border-[#C2CADD] focus:border-[var(--org-ink)] focus:bg-white focus:outline-none sm:text-[28px]"
           value={title}
           onChange={(e) => change(setTitle)(e.target.value)}
           aria-label="Course name"
@@ -229,13 +229,13 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
         </Pill>
       </div>
       {data.enrolledCount > 0 && (
-        <p className="mt-1 px-2 text-sm text-[#5C594F]">
+        <p className="mt-1 px-2 text-sm text-[var(--ff-muted)]">
           {data.enrolledCount} member{data.enrolledCount === 1 ? " is" : "s are"} enrolled. Their progress is kept when
           you edit or reorder steps.
         </p>
       )}
 
-      <div role="tablist" className="mt-6 flex gap-1 border-b border-[#E4E1D8]">
+      <div role="tablist" className="mt-6 flex gap-1 border-b border-[#D5DBEA]">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -246,8 +246,8 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
             className={cn(
               "-mb-px border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors",
               tab === t.id
-                ? "border-[#1A1A1A] text-[#1A1A1A]"
-                : "border-transparent text-[#6F6B61] hover:text-[#1A1A1A]"
+                ? "border-[#0F1E45] text-[#0F1E45]"
+                : "border-transparent text-[var(--ff-subtle)] hover:text-[#0F1E45]"
             )}
           >
             {t.label}
@@ -257,18 +257,18 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
 
       {tab === "path" && (
         <div className="mt-6">
-          <div className="grid gap-3 rounded-xl bg-[#F1EFE8] p-4 text-sm leading-relaxed text-[#3F3F3A] sm:grid-cols-2">
+          <div className="grid gap-3 rounded-xl bg-[#EBEFF8] ff-light p-4 text-sm leading-relaxed text-[#26345F] sm:grid-cols-2">
             <p className="flex gap-2.5">
               <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span>
-                <span className="font-semibold text-[#1A1A1A]">Sections</span> talk to your audience in your voice:
+                <span className="font-semibold text-[#0F1E45]">Sections</span> talk to your audience in your voice:
                 their life, their goals, why the next idea matters to them.
               </span>
             </p>
             <p className="flex gap-2.5">
               <BookOpen className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span>
-                <span className="font-semibold text-[#1A1A1A]">Lessons</span> teach one idea and come from the lesson
+                <span className="font-semibold text-[#0F1E45]">Lessons</span> teach one idea and come from the lesson
                 library. Each member can have a lesson rewritten around how they learn.
               </span>
             </p>
@@ -276,9 +276,9 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
 
           <ol className="mt-5">
             {steps.length === 0 && (
-              <li className="rounded-xl border border-dashed border-[#D8D5CC] px-6 py-10 text-center">
+              <li className="rounded-xl border border-dashed border-[#C2CADD] px-6 py-10 text-center">
                 <p className="font-semibold">Start your course path</p>
-                <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5C594F]">
+                <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--ff-muted)]">
                   Most courses open with a section that welcomes your audience, then lead into the first lesson.
                 </p>
               </li>
@@ -295,17 +295,17 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                     <AddBar {...addProps(i)} quiet />
                     <div className="flex items-center gap-3 rounded-xl border border-dashed border-[#C9C5B9] bg-[#FBFAF6] p-3.5 sm:p-4">
                       <div className="flex flex-col items-center gap-0.5">
-                        <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="rounded p-1 text-[#6F6B61] hover:bg-black/5 disabled:opacity-25" aria-label="Move up">
+                        <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="rounded p-1 text-[var(--ff-subtle)] hover:bg-black/5 disabled:opacity-25" aria-label="Move up">
                           <ArrowUp className="h-4 w-4" />
                         </button>
-                        <span className="text-xs tabular-nums text-[#8A867A]">{i + 1}</span>
-                        <button type="button" onClick={() => move(i, 1)} disabled={i === steps.length - 1} className="rounded p-1 text-[#6F6B61] hover:bg-black/5 disabled:opacity-25" aria-label="Move down">
+                        <span className="text-xs tabular-nums text-[var(--ff-subtle)]">{i + 1}</span>
+                        <button type="button" onClick={() => move(i, 1)} disabled={i === steps.length - 1} className="rounded p-1 text-[var(--ff-subtle)] hover:bg-black/5 disabled:opacity-25" aria-label="Move down">
                           <ArrowDown className="h-4 w-4" />
                         </button>
                       </div>
                       <div
                         className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg"
-                        style={{ background: normalizeHex(sp?.primary_color ?? "#1A1A1A", "#1A1A1A") }}
+                        style={{ background: normalizeHex(sp?.primary_color ?? "#0F1E45", "#0F1E45") }}
                         aria-hidden
                       >
                         {sp?.logo_url ? (
@@ -316,7 +316,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-[#6F6B61]">Sponsor page</p>
+                        <p className="text-xs font-medium text-[var(--ff-subtle)]">Sponsor page</p>
                         <select
                           className={cn(inputClass, "mt-1 py-1.5")}
                           value={step.sponsorId ?? ""}
@@ -337,7 +337,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                           setSteps((prev) => prev.filter((x) => x.key !== step.key));
                           touch();
                         }}
-                        className="rounded-md p-2 text-[#8A867A] hover:bg-black/5 hover:text-[#A3301F]"
+                        className="rounded-md p-2 text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#A3301F]"
                         aria-label="Remove sponsor page"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -351,8 +351,8 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                   <AddBar {...addProps(i)} quiet />
                   <div
                     className={cn(
-                      "rounded-xl border bg-white",
-                      isLesson ? "border-[#1A1A1A]/25" : "border-[#E4E1D8]"
+                      "rounded-xl border bg-white ff-light",
+                      isLesson ? "border-[#0F1E45]/25" : "border-[#D5DBEA]"
                     )}
                   >
                     <div className="flex items-start gap-3 p-3.5 sm:p-4">
@@ -361,17 +361,17 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                           type="button"
                           onClick={() => move(i, -1)}
                           disabled={i === 0}
-                          className="rounded p-1 text-[#6F6B61] hover:bg-black/5 disabled:opacity-25"
+                          className="rounded p-1 text-[var(--ff-subtle)] hover:bg-black/5 disabled:opacity-25"
                           aria-label="Move up"
                         >
                           <ArrowUp className="h-4 w-4" />
                         </button>
-                        <span className="text-xs tabular-nums text-[#8A867A]">{i + 1}</span>
+                        <span className="text-xs tabular-nums text-[var(--ff-subtle)]">{i + 1}</span>
                         <button
                           type="button"
                           onClick={() => move(i, 1)}
                           disabled={i === steps.length - 1}
-                          className="rounded p-1 text-[#6F6B61] hover:bg-black/5 disabled:opacity-25"
+                          className="rounded p-1 text-[var(--ff-subtle)] hover:bg-black/5 disabled:opacity-25"
                           aria-label="Move down"
                         >
                           <ArrowDown className="h-4 w-4" />
@@ -379,7 +379,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1.5 text-xs font-medium text-[#6F6B61]">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--ff-subtle)]">
                           {isLesson ? (
                             <BookOpen className="h-3.5 w-3.5" aria-hidden />
                           ) : (
@@ -391,7 +391,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                           <>
                             <p className="mt-1 font-semibold leading-snug">{lesson?.title ?? "Lesson unavailable"}</p>
                             {lesson && (
-                              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#5C594F]">
+                              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--ff-muted)]">
                                 <span>{topicLabel(lesson.topic)}</span>
                                 {lesson.questionCount > 0 && (
                                   <span>
@@ -402,7 +402,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                                 <button
                                   type="button"
                                   onClick={() => openLesson(lesson.id)}
-                                  className="font-semibold text-[#1A1A1A] underline-offset-4 hover:underline"
+                                  className="font-semibold text-[#0F1E45] underline-offset-4 hover:underline"
                                 >
                                   {lesson.owned ? "Edit lesson" : "Read lesson"}
                                 </button>
@@ -412,7 +412,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                         ) : (
                           <>
                             <input
-                              className="mt-1 w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 text-base font-semibold hover:border-[#D8D5CC] focus:border-[var(--org-ink)] focus:outline-none"
+                              className="mt-1 w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 text-base font-semibold hover:border-[#C2CADD] focus:border-[var(--org-ink)] focus:outline-none"
                               value={step.title}
                               onChange={(e) => patchStep(step.key, { title: e.target.value })}
                               placeholder="Section title"
@@ -423,7 +423,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                               <button
                                 type="button"
                                 onClick={() => setOpenStep(step.key)}
-                                className="mt-0.5 block w-full truncate px-1.5 text-left text-sm text-[#5C594F] hover:text-[#1A1A1A]"
+                                className="mt-0.5 block w-full truncate px-1.5 text-left text-sm text-[var(--ff-muted)] hover:text-[#0F1E45]"
                               >
                                 {step.body.trim() ? step.body.trim().replace(/\s+/g, " ") : "Write this section…"}
                               </button>
@@ -438,7 +438,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                             type="button"
                             onClick={() => setOpenStep(open ? null : step.key)}
                             aria-expanded={open}
-                            className="rounded-md p-2 text-[#6F6B61] hover:bg-black/5"
+                            className="rounded-md p-2 text-[var(--ff-subtle)] hover:bg-black/5"
                             aria-label={open ? "Close section" : "Write section"}
                           >
                             <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
@@ -450,7 +450,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                             setSteps((prev) => prev.filter((s) => s.key !== step.key));
                             touch();
                           }}
-                          className="rounded-md p-2 text-[#8A867A] hover:bg-black/5 hover:text-[#A3301F]"
+                          className="rounded-md p-2 text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#A3301F]"
                           aria-label="Remove step"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -458,7 +458,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                       </div>
                     </div>
                     {!isLesson && open && (
-                      <div className="border-t border-[#EFEDE6] p-3.5 sm:p-4">
+                      <div className="border-t border-[#E9EDF6] p-3.5 sm:p-4">
                         <textarea
                           className={cn(inputClass, "min-h-[200px] resize-y leading-relaxed")}
                           value={step.body}
@@ -467,7 +467,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                           aria-label="Section text"
                           autoFocus
                         />
-                        <p className="mt-1.5 text-xs text-[#6F6B61]">
+                        <p className="mt-1.5 text-xs text-[var(--ff-subtle)]">
                           Leave a blank line between paragraphs. Wrap words in **two stars** to bold them.
                         </p>
                       </div>
@@ -493,7 +493,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
 
       {tab === "tests" && (
         <div className="mt-6 space-y-5">
-          <p className="text-[15px] text-[#5C594F]">
+          <p className="text-[15px] text-[var(--ff-muted)]">
             All three are optional. Leave one empty and members won&apos;t see it. Lesson quizzes are set on each lesson.
           </p>
           {TESTS.map((t) => (
@@ -502,11 +502,11 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                 <div>
                   <h2 className="font-semibold">
                     {t.title}{" "}
-                    <span className="font-normal text-[#6F6B61]">
+                    <span className="font-normal text-[var(--ff-subtle)]">
                       ({tests[t.kind].length} question{tests[t.kind].length === 1 ? "" : "s"})
                     </span>
                   </h2>
-                  <p className="mt-1 max-w-xl text-sm text-[#5C594F]">{t.blurb}</p>
+                  <p className="mt-1 max-w-xl text-sm text-[var(--ff-muted)]">{t.blurb}</p>
                 </div>
                 {t.kind === "posttest" && tests.pretest.length > 0 && (
                   <Button
@@ -587,7 +587,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
                 />
                 <span>
                   <span className="block font-semibold">Make this course available to partner organizations</span>
-                  <span className="mt-0.5 block text-sm text-[#5C594F]">
+                  <span className="mt-0.5 block text-sm text-[var(--ff-muted)]">
                     Once it&apos;s published, partners can add it to their own members&apos; catalog or copy it to adapt.
                   </span>
                 </span>
@@ -599,7 +599,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
             <Panel className="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
               <div>
                 <p className="font-semibold">{status === "archived" ? "This course is archived" : "Take this course down"}</p>
-                <p className="mt-0.5 text-sm text-[#5C594F]">
+                <p className="mt-0.5 text-sm text-[var(--ff-muted)]">
                   {status === "archived"
                     ? "Members can't see it. Their progress is saved."
                     : "Archiving hides it from members without deleting anyone's progress."}
@@ -613,12 +613,12 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E4E1D8] bg-white/95 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D5DBEA] bg-white/95 ff-light backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <p className="min-w-0 flex-1 text-sm text-[#5C594F]">
+          <p className="min-w-0 flex-1 text-sm text-[var(--ff-muted)]">
             {steps.length} step{steps.length === 1 ? "" : "s"}, {lessonCount} lesson{lessonCount === 1 ? "" : "s"}
             {sponsorCount > 0 && `, ${sponsorCount} of ${MAX_SPONSOR_SLOTS} sponsor pages`}
-            {dirty && <span className="font-semibold text-[#7A5A0C]">. Unsaved changes</span>}
+            {dirty && <span className="font-semibold text-[var(--ff-accent)]">. Unsaved changes</span>}
           </p>
           {message && (
             <div className="order-last w-full sm:order-none sm:w-auto">
@@ -717,8 +717,8 @@ function LessonPicker({
       aria-label="Choose a lesson"
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
-      <div className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-t-2xl bg-white sm:rounded-2xl">
-        <div className="border-b border-[#E4E1D8] p-4 sm:p-5">
+      <div className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-t-2xl bg-white ff-light sm:rounded-2xl">
+        <div className="border-b border-[#D5DBEA] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold tracking-tight">Add a lesson</h2>
             <Button variant="ghost" size="sm" onClick={onClose}>
@@ -726,7 +726,7 @@ function LessonPicker({
             </Button>
           </div>
           <div className="relative mt-3">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A867A]" aria-hidden />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ff-subtle)]" aria-hidden />
             <input
               className={cn(inputClass, "pl-9")}
               value={query}
@@ -737,18 +737,18 @@ function LessonPicker({
             />
           </div>
         </div>
-        <ul className="flex-1 divide-y divide-[#EFEDE6] overflow-y-auto">
+        <ul className="flex-1 divide-y divide-[#E9EDF6] overflow-y-auto">
           {shown.map((l) => (
             <li key={l.id}>
               <button
                 type="button"
                 onClick={() => onPick(l)}
-                className="flex w-full items-start gap-3 px-4 py-3.5 text-left hover:bg-[#F7F5EE] sm:px-5"
+                className="flex w-full items-start gap-3 px-4 py-3.5 text-left hover:bg-[#F0F3FA] sm:px-5"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold leading-snug">{l.title}</span>
-                  {l.summary && <span className="mt-0.5 block text-sm text-[#5C594F]">{l.summary}</span>}
-                  <span className="mt-1 block text-xs text-[#6F6B61]">
+                  {l.summary && <span className="mt-0.5 block text-sm text-[var(--ff-muted)]">{l.summary}</span>}
+                  <span className="mt-1 block text-xs text-[var(--ff-subtle)]">
                     {topicLabel(l.topic)}, {l.owned ? "your lesson" : `from ${l.ownerName ?? "the network"}`}
                   </span>
                 </span>
@@ -757,12 +757,12 @@ function LessonPicker({
             </li>
           ))}
           {shown.length === 0 && (
-            <li className="px-5 py-10 text-center text-sm text-[#5C594F]">
+            <li className="px-5 py-10 text-center text-sm text-[var(--ff-muted)]">
               {usable.length === 0 ? "There are no lessons in your library yet." : "No lessons match that search."}
             </li>
           )}
         </ul>
-        <div className="border-t border-[#E4E1D8] p-4 sm:p-5">
+        <div className="border-t border-[#D5DBEA] p-4 sm:p-5">
           <Button variant="primary" className="w-full" onClick={onNew}>
             <Plus className="h-4 w-4" aria-hidden />
             Write a new lesson

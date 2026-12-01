@@ -23,15 +23,15 @@ export default function DonationSuccessPage() {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative py-20 lg:py-32 bg-[#1A1A1A] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1A1A1A] via-[#1A1A1A] to-[#2D2D2D]" />
+      <section className="relative py-20 lg:py-32 bg-[#0F1E45] ff-dark overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F1E45] via-[#0F1E45] to-[#1B2D5C]" />
 
         {/* Animated confetti/sparkles effect */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {[...Array(20)].map((_, i) => (
             <motion.div
               key={i}
-              className="absolute w-2 h-2 bg-[#C9A84C] rounded-full"
+              className="absolute w-2 h-2 bg-[#F2A93B] rounded-full"
               initial={{
                 x: "50vw",
                 y: "50vh",
@@ -63,7 +63,7 @@ export default function DonationSuccessPage() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="w-24 h-24 mx-auto mb-8 rounded-full bg-[#5A7247] flex items-center justify-center"
+              className="w-24 h-24 mx-auto mb-8 rounded-full bg-[#2B4C9B] flex items-center justify-center"
             >
               <CheckCircle2 className="w-14 h-14 text-white" />
             </motion.div>
@@ -75,7 +75,7 @@ export default function DonationSuccessPage() {
               className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6"
             >
               Thank You for Your{" "}
-              <span className="text-[#C9A84C]">Generosity!</span>
+              <span className="text-[var(--ff-accent)]">Generosity!</span>
             </motion.h1>
 
             <motion.p
@@ -91,11 +91,11 @@ export default function DonationSuccessPage() {
           </motion.div>
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#C9A84C]" />
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
       </section>
 
       {/* What Happens Next */}
-      <section className="py-16 lg:py-24 bg-[#FAFAF8]">
+      <section className="py-16 lg:py-24 bg-[#F5F7FC] ff-light">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -103,10 +103,10 @@ export default function DonationSuccessPage() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl font-bold text-[#1A1A1A] mb-4">
+            <h2 className="text-3xl font-bold text-[#0F1E45] mb-4">
               What Happens Next
             </h2>
-            <p className="text-[#555555]">
+            <p className="text-[var(--ff-muted)]">
               Here&apos;s what you can expect after your donation.
             </p>
           </motion.div>
@@ -138,15 +138,15 @@ export default function DonationSuccessPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-xl p-6 border border-[#DDDDDD] text-center"
+                className="bg-white ff-light rounded-xl p-6 border border-[#CBD2E3] text-center"
               >
-                <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-[#FBF6E9] flex items-center justify-center">
-                  <item.icon className="w-7 h-7 text-[#C9A84C]" />
+                <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-[#FEF4E2] ff-light flex items-center justify-center">
+                  <item.icon className="w-7 h-7 text-[var(--ff-accent)]" />
                 </div>
-                <h3 className="font-semibold text-[#1A1A1A] mb-2">
+                <h3 className="font-semibold text-[#0F1E45] mb-2">
                   {item.title}
                 </h3>
-                <p className="text-[#555555] text-sm">{item.description}</p>
+                <p className="text-[var(--ff-muted)] text-sm">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -154,7 +154,7 @@ export default function DonationSuccessPage() {
       </section>
 
       {/* Continue Engagement */}
-      <section className="py-16 lg:py-24 bg-white">
+      <section className="py-16 lg:py-24 bg-white ff-light">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -162,10 +162,10 @@ export default function DonationSuccessPage() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl font-bold text-[#1A1A1A] mb-4">
+            <h2 className="text-3xl font-bold text-[#0F1E45] mb-4">
               Continue Your Impact
             </h2>
-            <p className="text-[#555555]">
+            <p className="text-[var(--ff-muted)]">
               There are many ways to stay involved with Forever Forward.
             </p>
           </motion.div>
@@ -179,13 +179,13 @@ export default function DonationSuccessPage() {
             >
               <Link
                 href="/get-involved/volunteer"
-                className="block bg-[#FAFAF8] rounded-xl p-6 border border-[#DDDDDD] hover:border-[#C9A84C] transition-all"
+                className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
-                <h3 className="font-semibold text-[#1A1A1A] mb-2 flex items-center justify-between">
+                <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
                   Volunteer With Us
-                  <ArrowRight className="h-5 w-5 text-[#C9A84C] group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
-                <p className="text-[#555555] text-sm">
+                <p className="text-[var(--ff-muted)] text-sm">
                   Share your skills and time to mentor participants in our
                   programs.
                 </p>
@@ -200,13 +200,13 @@ export default function DonationSuccessPage() {
             >
               <Link
                 href="/get-involved/partner"
-                className="block bg-[#FAFAF8] rounded-xl p-6 border border-[#DDDDDD] hover:border-[#C9A84C] transition-all"
+                className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
-                <h3 className="font-semibold text-[#1A1A1A] mb-2 flex items-center justify-between">
+                <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
                   Corporate Partnership
-                  <ArrowRight className="h-5 w-5 text-[#C9A84C] group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
-                <p className="text-[#555555] text-sm">
+                <p className="text-[var(--ff-muted)] text-sm">
                   Partner with us to create pathways to employment for our
                   graduates.
                 </p>
@@ -222,13 +222,13 @@ export default function DonationSuccessPage() {
             >
               <Link
                 href="/programs"
-                className="block bg-[#FAFAF8] rounded-xl p-6 border border-[#DDDDDD] hover:border-[#C9A84C] transition-all"
+                className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
-                <h3 className="font-semibold text-[#1A1A1A] mb-2 flex items-center justify-between">
+                <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
                   Explore Our Programs
-                  <ArrowRight className="h-5 w-5 text-[#C9A84C] group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
-                <p className="text-[#555555] text-sm">
+                <p className="text-[var(--ff-muted)] text-sm">
                   Learn about the programs your donation is supporting.
                 </p>
               </Link>
@@ -243,13 +243,13 @@ export default function DonationSuccessPage() {
             >
               <Link
                 href="/events"
-                className="block bg-[#FAFAF8] rounded-xl p-6 border border-[#DDDDDD] hover:border-[#C9A84C] transition-all"
+                className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
-                <h3 className="font-semibold text-[#1A1A1A] mb-2 flex items-center justify-between">
+                <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
                   Come Make a Moment
-                  <ArrowRight className="h-5 w-5 text-[#C9A84C] group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
-                <p className="text-[#555555] text-sm">
+                <p className="text-[var(--ff-muted)] text-sm">
                   See the movie nights, community outings, and family takeovers you just helped fund.
                 </p>
               </Link>
@@ -272,16 +272,16 @@ export default function DonationSuccessPage() {
       </section>
 
       {/* Tax Info */}
-      <section className="py-12 bg-[#FBF6E9]">
+      <section className="py-12 bg-[#FEF4E2] ff-light">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#555555]">
+          <p className="text-[var(--ff-muted)]">
             Forever Forward Foundation is a registered 501(c)(3) nonprofit
             organization. Your donation is tax-deductible to the fullest extent
             allowed by law.
           </p>
-          <p className="text-[#888888] text-sm mt-2">EIN: 87-0944016</p>
+          <p className="text-[var(--ff-subtle)] text-sm mt-2">EIN: 87-0944016</p>
           {donationId && (
-            <p className="text-[#888888] text-xs mt-4">
+            <p className="text-[var(--ff-subtle)] text-xs mt-4">
               Donation Reference: {donationId}
             </p>
           )}

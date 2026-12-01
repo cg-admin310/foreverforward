@@ -24,8 +24,8 @@ export function getProgramDisplayName(program: ProgramType): string {
  */
 export function getProgramColor(program: ProgramType): string {
   const colors: Record<ProgramType, string> = {
-    father_forward: "bg-[#C9A84C]",
-    tech_ready_youth: "bg-[#5A7247]",
+    father_forward: "bg-[#F2A93B]",
+    tech_ready_youth: "bg-[#2B4C9B]",
     making_moments: "bg-pink-500",
     from_script_to_screen: "bg-purple-500",
     stories_from_my_future: "bg-cyan-500",
@@ -39,8 +39,8 @@ export function getProgramColor(program: ProgramType): string {
  */
 export function getProgramTextColor(program: ProgramType): string {
   const colors: Record<ProgramType, string> = {
-    father_forward: "text-[#C9A84C]",
-    tech_ready_youth: "text-[#5A7247]",
+    father_forward: "text-[var(--ff-accent)]",
+    tech_ready_youth: "text-[var(--ff-secondary)]",
     making_moments: "text-pink-500",
     from_script_to_screen: "text-purple-500",
     stories_from_my_future: "text-cyan-500",

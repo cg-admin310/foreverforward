@@ -43,14 +43,14 @@ function ReportButton({ orgId, target, small = false }: { orgId: string; target:
     setDone(true);
   };
 
-  if (done) return <span className="text-xs text-[#5C594F]">Reported. An admin will take a look.</span>;
+  if (done) return <span className="text-xs text-[var(--ff-muted)]">Reported. An admin will take a look.</span>;
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "rounded-md text-[#8A867A] hover:bg-black/5 hover:text-[#1A1A1A]",
+          "rounded-md text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#0F1E45]",
           small ? "p-0.5 opacity-0 focus-visible:opacity-100 group-hover:opacity-100" : "p-1.5"
         )}
         aria-label={target.commentId ? "Report reply" : "Report post"}
@@ -61,7 +61,7 @@ function ReportButton({ orgId, target, small = false }: { orgId: string; target:
     );
   }
   return (
-    <form onSubmit={send} className="mt-2 flex w-full flex-wrap items-center gap-2 rounded-lg border border-[#E4E1D8] bg-white p-2">
+    <form onSubmit={send} className="mt-2 flex w-full flex-wrap items-center gap-2 rounded-lg border border-[#D5DBEA] bg-white ff-light p-2">
       <input
         className={cn(inputClass, "min-w-0 flex-1 py-1.5 text-sm")}
         value={reason}
@@ -182,13 +182,13 @@ export function Composer({
                 {attachments.map((a) => (
                   <li
                     key={a.url}
-                    className="flex max-w-full items-center gap-2 rounded-md border border-[#E4E1D8] bg-[#F7F5EE] py-1 pl-2.5 pr-1 text-sm"
+                    className="flex max-w-full items-center gap-2 rounded-md border border-[#D5DBEA] bg-[#F0F3FA] ff-light py-1 pl-2.5 pr-1 text-sm"
                   >
                     <span className="truncate">{a.name}</span>
                     <button
                       type="button"
                       onClick={() => setAttachments((prev) => prev.filter((x) => x.url !== a.url))}
-                      className="rounded p-1 text-[#6F6B61] hover:bg-black/5"
+                      className="rounded p-1 text-[var(--ff-subtle)] hover:bg-black/5"
                       aria-label={`Remove ${a.name}`}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -259,9 +259,9 @@ function Attachments({ items }: { items: Attachment[] }) {
           href={a.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2.5 rounded-lg border border-[#E4E1D8] px-3 py-2.5 text-sm font-medium hover:border-[#1A1A1A]/40"
+          className="flex items-center gap-2.5 rounded-lg border border-[#D5DBEA] px-3 py-2.5 text-sm font-medium hover:border-[#0F1E45]/40"
         >
-          <FileText className="h-4 w-4 shrink-0 text-[#6F6B61]" aria-hidden />
+          <FileText className="h-4 w-4 shrink-0 text-[var(--ff-subtle)]" aria-hidden />
           <span className="truncate">{a.name}</span>
         </a>
       ))}
@@ -312,10 +312,10 @@ export function Replies({
       {comments.map((c) => (
         <div key={c.id} className="group flex gap-2.5">
           <Avatar name={c.authorName} size={28} />
-          <div className="min-w-0 flex-1 rounded-lg bg-[#F7F5EE] px-3 py-2">
+          <div className="min-w-0 flex-1 rounded-lg bg-[#F0F3FA] ff-light px-3 py-2">
             <div className="flex items-baseline gap-2">
               <span className="text-sm font-semibold">{c.authorName}</span>
-              <span className="text-xs text-[#8A867A]" suppressHydrationWarning>
+              <span className="text-xs text-[var(--ff-subtle)]" suppressHydrationWarning>
                 {timeAgo(c.createdAt)}
               </span>
               {c.authorId !== me.id && (
@@ -327,14 +327,14 @@ export function Replies({
                 <button
                   type="button"
                   onClick={() => remove(c.id)}
-                  className="ml-auto rounded p-0.5 text-[#8A867A] opacity-0 hover:text-[#A3301F] focus-visible:opacity-100 group-hover:opacity-100"
+                  className="ml-auto rounded p-0.5 text-[var(--ff-subtle)] opacity-0 hover:text-[#A3301F] focus-visible:opacity-100 group-hover:opacity-100"
                   aria-label="Delete reply"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-            <p className="whitespace-pre-line break-words text-[15px] text-[#2B2A26]">{c.body}</p>
+            <p className="whitespace-pre-line break-words text-[15px] text-[#1B2D5C]">{c.body}</p>
           </div>
         </div>
       ))}
@@ -384,7 +384,7 @@ export function PostCard({ orgId, post, me }: { orgId: string; post: FeedPost; m
               </Pill>
             )}
           </div>
-          <p className="text-xs text-[#8A867A]" suppressHydrationWarning>
+          <p className="text-xs text-[var(--ff-subtle)]" suppressHydrationWarning>
             {timeAgo(post.createdAt)}
           </p>
         </div>
@@ -394,7 +394,7 @@ export function PostCard({ orgId, post, me }: { orgId: string; post: FeedPost; m
             <button
               type="button"
               onClick={pin}
-              className="rounded-md p-1.5 text-[#8A867A] hover:bg-black/5 hover:text-[#1A1A1A]"
+              className="rounded-md p-1.5 text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#0F1E45]"
               aria-label={post.pinned ? "Unpin post" : "Pin post to the top"}
               title={post.pinned ? "Unpin" : "Pin to the top"}
             >
@@ -415,7 +415,7 @@ export function PostCard({ orgId, post, me }: { orgId: string; post: FeedPost; m
               <button
                 type="button"
                 onClick={() => setConfirming(true)}
-                className="rounded-md p-1.5 text-[#8A867A] hover:bg-black/5 hover:text-[#A3301F]"
+                className="rounded-md p-1.5 text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#A3301F]"
                 aria-label="Delete post"
                 title="Delete"
               >
@@ -427,11 +427,11 @@ export function PostCard({ orgId, post, me }: { orgId: string; post: FeedPost; m
 
       {post.title && <h2 className="mt-3 text-lg font-bold tracking-tight">{post.title}</h2>}
       {post.body && (
-        <p className="mt-3 whitespace-pre-line break-words text-[16px] leading-relaxed text-[#2B2A26]">{post.body}</p>
+        <p className="mt-3 whitespace-pre-line break-words text-[16px] leading-relaxed text-[#1B2D5C]">{post.body}</p>
       )}
       <Attachments items={post.attachments} />
 
-      <div className="mt-4 border-t border-[#EFEDE6] pt-4">
+      <div className="mt-4 border-t border-[#E9EDF6] pt-4">
         <Replies orgId={orgId} postId={post.id} initial={post.comments} me={me} />
       </div>
     </Panel>
@@ -452,7 +452,7 @@ export function Wall({
   return (
     <div className="space-y-4">
       {me.canPost === false ? (
-        <p className="rounded-xl border border-[#E4E1D8] bg-white px-4 py-3 text-sm text-[#5C594F]">
+        <p className="rounded-xl border border-[#D5DBEA] bg-white ff-light px-4 py-3 text-sm text-[var(--ff-muted)]">
           In {orgName}, admins and instructors start posts. You can reply to anything below.
         </p>
       ) : (

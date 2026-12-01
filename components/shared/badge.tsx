@@ -7,24 +7,24 @@ const badgeVariants = cva(
     variants: {
       variant: {
         // Audience badges
-        fathers: "bg-[#FBF6E9] text-[#A68A2E] border border-[#E8D48B]",
-        adults: "bg-[#FBF6E9] text-[#A68A2E] border border-[#E8D48B]",
-        everyone: "bg-[#F5F3EF] text-[#1A1A1A] border border-[#C9A84C]",
-        youth: "bg-[#EFF4EB] text-[#3D5030] border border-[#7A9A63]",
-        families: "bg-[#FBF6E9] text-[#A68A2E] border border-[#E8D48B]",
-        kids: "bg-[#EFF4EB] text-[#3D5030] border border-[#7A9A63]",
-        students: "bg-[#EFF4EB] text-[#3D5030] border border-[#7A9A63]",
+        fathers: "bg-[#FEF4E2] ff-light text-[var(--ff-accent)] border border-[#FFC85C]",
+        adults: "bg-[#FEF4E2] ff-light text-[var(--ff-accent)] border border-[#FFC85C]",
+        everyone: "bg-[#ECEFF7] ff-light text-[#0F1E45] border border-[#F2A93B]",
+        youth: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border border-[#5B7FD1]",
+        families: "bg-[#FEF4E2] ff-light text-[var(--ff-accent)] border border-[#FFC85C]",
+        kids: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border border-[#5B7FD1]",
+        students: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border border-[#5B7FD1]",
         // Status badges
         new: "bg-blue-50 text-blue-700 border border-blue-200",
-        active: "bg-[#EFF4EB] text-[#5A7247] border border-[#7A9A63]",
+        active: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border border-[#5B7FD1]",
         pending: "bg-yellow-50 text-yellow-700 border border-yellow-200",
-        completed: "bg-[#EFF4EB] text-[#5A7247] border border-[#7A9A63]",
+        completed: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border border-[#5B7FD1]",
         cancelled: "bg-red-50 text-red-700 border border-red-200",
         // General badges
-        default: "bg-[#F5F3EF] text-[#555555] border border-[#DDDDDD]",
-        gold: "bg-[#FBF6E9] text-[#A68A2E] border border-[#C9A84C]",
-        olive: "bg-[#EFF4EB] text-[#5A7247] border border-[#7A9A63]",
-        dark: "bg-[#2D2D2D] text-white border border-[#444444]",
+        default: "bg-[#ECEFF7] ff-light text-[var(--ff-muted)] border border-[#CBD2E3]",
+        gold: "bg-[#FEF4E2] ff-light text-[var(--ff-accent)] border border-[#F2A93B]",
+        olive: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border border-[#5B7FD1]",
+        dark: "bg-[#1B2D5C] ff-dark text-white border border-[#33447A]",
         // Pipeline stages
         discovery: "bg-blue-50 text-blue-700 border border-blue-200",
         assessment: "bg-purple-50 text-purple-700 border border-purple-200",

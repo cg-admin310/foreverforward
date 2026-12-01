@@ -54,7 +54,7 @@ export function FooterPremium() {
   }
 
   return (
-    <footer className="bg-[#1A1A1A] relative overflow-hidden">
+    <footer className="bg-[#0F1E45] ff-dark relative overflow-hidden">
       {/* Newsletter section */}
       <div className="border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 py-16">
@@ -72,7 +72,7 @@ export function FooterPremium() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex items-center gap-3 px-6 py-4 rounded-xl bg-[#5A7247]/20 text-[#5A7247]"
+                className="flex items-center gap-3 px-6 py-4 rounded-xl bg-[#2B4C9B]/20 text-[var(--ff-secondary)]"
               >
                 <CheckCircle className="h-5 w-5" />
                 <span className="font-medium">You&apos;re in. Forward motion, delivered.</span>
@@ -84,7 +84,7 @@ export function FooterPremium() {
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-[#C9A84C]"
+                  className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-[var(--ff-ring)]"
                   required
                 />
                 <Button type="submit" disabled={isSubmitting} className="h-12 px-6 shrink-0">
@@ -124,7 +124,7 @@ export function FooterPremium() {
                 href="https://www.find-commonground.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white/60 hover:text-[#C9A84C] transition-colors"
+                className="text-white/60 hover:text-[var(--ff-accent)] transition-colors"
               >
                 CommonGround
               </a>{" "}
@@ -133,7 +133,7 @@ export function FooterPremium() {
                 href="https://marigold.4everforward.net/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white/60 hover:text-[#C9A84C] transition-colors"
+                className="text-white/60 hover:text-[var(--ff-accent)] transition-colors"
               >
                 Marigold
               </a>
@@ -148,7 +148,7 @@ export function FooterPremium() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-white/60 hover:text-[#C9A84C] transition-colors text-sm"
+                    className="text-white/60 hover:text-[var(--ff-accent)] transition-colors text-sm"
                   >
                     {link.label}
                   </Link>
@@ -161,7 +161,7 @@ export function FooterPremium() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-white/60 hover:text-[#C9A84C] transition-colors text-sm"
+                    className="text-white/60 hover:text-[var(--ff-accent)] transition-colors text-sm"
                   >
                     {link.label}
                   </Link>
@@ -178,7 +178,7 @@ export function FooterPremium() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-white/60 hover:text-[#C9A84C] transition-colors text-sm"
+                    className="text-white/60 hover:text-[var(--ff-accent)] transition-colors text-sm"
                   >
                     {link.label}
                   </Link>
@@ -194,7 +194,7 @@ export function FooterPremium() {
               <li>
                 <a
                   href="mailto:4ever4wardfoundation@gmail.com"
-                  className="flex items-start gap-3 text-white/60 hover:text-[#C9A84C] transition-colors text-sm"
+                  className="flex items-start gap-3 text-white/60 hover:text-[var(--ff-accent)] transition-colors text-sm"
                 >
                   <Mail className="h-4 w-4 mt-0.5 shrink-0" />
                   <span>4ever4wardfoundation@gmail.com</span>
@@ -203,7 +203,7 @@ export function FooterPremium() {
               <li>
                 <a
                   href="tel:+19518775196"
-                  className="flex items-start gap-3 text-white/60 hover:text-[#C9A84C] transition-colors text-sm"
+                  className="flex items-start gap-3 text-white/60 hover:text-[var(--ff-accent)] transition-colors text-sm"
                 >
                   <Phone className="h-4 w-4 mt-0.5 shrink-0" />
                   <span>(951) 877-5196</span>
@@ -227,7 +227,7 @@ export function FooterPremium() {
                   key={social.label}
                   href={social.href}
                   aria-label={social.label}
-                  className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-white/60 hover:bg-[#C9A84C] hover:text-[#1A1A1A] transition-all"
+                  className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-white/60 hover:bg-[#F2A93B] hover:text-[#0F1E45] transition-all"
                 >
                   <social.icon className="h-5 w-5" />
                 </a>

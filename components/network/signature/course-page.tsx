@@ -76,7 +76,7 @@ export function SignatureCoursePage({
         )}
         {stage === "orbit" && (
           <div className="absolute inset-y-0 right-[-10%] hidden w-[62%] lg:block" aria-hidden>
-            <HeroGlobe signal={p.signal} gold="#C9A84C" palette={p} />
+            <HeroGlobe signal={p.signal} gold="#F2A93B" palette={p} />
           </div>
         )}
         <Link
@@ -227,11 +227,11 @@ type Tone = "light" | "stage";
 
 const TONE = {
   light: {
-    primary: "bg-[var(--org-accent,#C9A84C)] text-[var(--org-on-accent,#1A1A1A)]",
-    quiet: "border border-[#D8D5CC] bg-white text-[#1A1A1A] hover:border-[#1A1A1A]/50",
-    card: "rounded-lg border border-[#E4E1D8] bg-[#FAFAF8] p-4",
-    muted: "text-[#5C594F]",
-    field: "border-[#D8D5CC] bg-white text-[#1A1A1A] placeholder:text-[#9A968B] focus:border-[#1A1A1A]",
+    primary: "bg-[var(--org-accent,#F2A93B)] text-[var(--org-on-accent,#0F1E45)]",
+    quiet: "border border-[#C2CADD] bg-white ff-light text-[#0F1E45] hover:border-[#0F1E45]/50",
+    card: "rounded-lg border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-4",
+    muted: "text-[var(--ff-muted)]",
+    field: "border-[#C2CADD] bg-white ff-light text-[#0F1E45] placeholder:text-[var(--ff-subtle)] focus:border-[#0F1E45]",
     bad: "border-[#EBC2BA] bg-[#FDF0ED] text-[#96291A]",
   },
   stage: {

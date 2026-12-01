@@ -20,11 +20,11 @@ const INCLUDED = [
 
 export default function JoinTheNetworkPage() {
   return (
-    <div className="min-h-screen bg-[#F7F5EE]">
-      <header className="bg-[#121211] text-white">
+    <div className="min-h-screen bg-[#F0F3FA] ff-light">
+      <header className="bg-[#0F1E45] ff-dark text-white">
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-6">
           <Link href="/network" className="text-lg font-bold">
-            <span className="text-[#C9A84C]">Forever</span>Forward Learning Network
+            <span className="text-[var(--ff-accent)]">Forever</span>Forward Learning Network
           </Link>
           <h1 className="mt-12 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
             Bring these courses to your organization.
@@ -48,10 +48,10 @@ export default function JoinTheNetworkPage() {
         <div className="space-y-10">
           <section>
             <h2 className="text-2xl font-bold tracking-tight">What you get</h2>
-            <ul className="mt-4 space-y-2.5 text-[16px] leading-relaxed text-[#2B2A26]">
+            <ul className="mt-4 space-y-2.5 text-[16px] leading-relaxed text-[#1B2D5C]">
               {INCLUDED.map((line) => (
                 <li key={line} className="flex gap-3">
-                  <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A84C]" />
+                  <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F2A93B]" />
                   {line}
                 </li>
               ))}
@@ -60,22 +60,22 @@ export default function JoinTheNetworkPage() {
 
           <section>
             <h2 className="text-2xl font-bold tracking-tight">The partner terms, in plain words</h2>
-            <dl className="mt-4 divide-y divide-[#E4E1D8] rounded-xl border border-[#E4E1D8] bg-white">
+            <dl className="mt-4 divide-y divide-[#D5DBEA] rounded-xl border border-[#D5DBEA] bg-white ff-light">
               {PARTNER_TERMS.map((t) => (
                 <div key={t.title} className="p-5">
                   <dt className="font-semibold">{t.title}</dt>
-                  <dd className="mt-1 text-[15px] leading-relaxed text-[#5C594F]">{t.body}</dd>
+                  <dd className="mt-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{t.body}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-sm text-[#5C594F]">
+            <p className="mt-3 text-sm text-[var(--ff-muted)]">
               Once you&apos;re approved, we&apos;ll send the full partner agreement for both organizations to sign.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold tracking-tight">What happens next</h2>
-            <ol className="mt-4 list-decimal space-y-2 pl-6 text-[16px] leading-relaxed text-[#2B2A26] marker:font-semibold">
+            <ol className="mt-4 list-decimal space-y-2 pl-6 text-[16px] leading-relaxed text-[#1B2D5C] marker:font-semibold">
               <li>We read your request, usually within a week, and may email you a question or two.</li>
               <li>When you&apos;re approved, you get an email to set your password and open your organization&apos;s site.</li>
               <li>Your Manage area has a &quot;Start here&quot; checklist that walks you to your first class.</li>

@@ -47,15 +47,15 @@ export default async function ParticipantsPage({
           <div className="flex items-center gap-2 mb-1">
             <Link
               href="/program-management"
-              className="text-sm text-[#888888] hover:text-[#C9A84C]"
+              className="text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)]"
             >
               Programs
             </Link>
-            <span className="text-[#888888]">/</span>
-            <span className="text-sm text-[#1A1A1A]">Participants</span>
+            <span className="text-[var(--ff-subtle)]">/</span>
+            <span className="text-sm text-[#0F1E45]">Participants</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Participants</h1>
-          <p className="text-[#555555]">Manage program participants and track progress</p>
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Participants</h1>
+          <p className="text-[var(--ff-muted)]">Manage program participants and track progress</p>
         </div>
         <Button asChild>
           <Link href="/leads/new?type=program">Add Participant</Link>
@@ -65,7 +65,7 @@ export default async function ParticipantsPage({
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          { label: "Total", value: stats?.total || 0, color: "text-[#1A1A1A]" },
+          { label: "Total", value: stats?.total || 0, color: "text-[#0F1E45]" },
           {
             label: "Active",
             value: stats?.byStatus?.active || 0,
@@ -79,16 +79,16 @@ export default async function ParticipantsPage({
           {
             label: "Completed",
             value: stats?.completed || 0,
-            color: "text-[#5A7247]",
+            color: "text-[var(--ff-secondary)]",
           },
           {
             label: "Applicants",
             value: stats?.byStatus?.applicant || 0,
-            color: "text-[#C9A84C]",
+            color: "text-[var(--ff-accent)]",
           },
         ].map((stat) => (
-          <div key={stat.label} className="bg-white rounded-xl p-4 border border-[#DDDDDD]">
-            <p className="text-sm text-[#888888]">{stat.label}</p>
+          <div key={stat.label} className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]">
+            <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
             <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
           </div>
         ))}

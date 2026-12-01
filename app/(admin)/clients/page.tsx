@@ -46,8 +46,8 @@ export default async function ClientsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">MSP Clients</h1>
-          <p className="text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">MSP Clients</h1>
+          <p className="text-[var(--ff-muted)]">
             Manage your IT services sales pipeline
           </p>
         </div>
@@ -67,16 +67,16 @@ export default async function ClientsPage() {
             value: `$${pipelineValue.toLocaleString()}`,
             subtext: "/month potential",
             icon: DollarSign,
-            color: "text-[#C9A84C]",
-            bg: "bg-[#FBF6E9]",
+            color: "text-[var(--ff-accent)]",
+            bg: "bg-[#FEF4E2] ff-light",
           },
           {
             label: "Monthly Recurring Revenue",
             value: `$${mrr.toLocaleString()}`,
             subtext: "from active clients",
             icon: DollarSign,
-            color: "text-[#5A7247]",
-            bg: "bg-[#EFF4EB]",
+            color: "text-[var(--ff-secondary)]",
+            bg: "bg-[#E8EEFB] ff-light",
           },
           {
             label: "Active Clients",
@@ -97,13 +97,13 @@ export default async function ClientsPage() {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#888888]">{stat.label}</p>
-                <p className="text-2xl font-bold text-[#1A1A1A] mt-1">{stat.value}</p>
-                <p className="text-xs text-[#888888] mt-1">{stat.subtext}</p>
+                <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
+                <p className="text-2xl font-bold text-[#0F1E45] mt-1">{stat.value}</p>
+                <p className="text-xs text-[var(--ff-subtle)] mt-1">{stat.subtext}</p>
               </div>
               <div className={`p-2 rounded-lg ${stat.bg}`}>
                 <stat.icon className={`h-5 w-5 ${stat.color}`} />

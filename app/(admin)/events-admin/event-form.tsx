@@ -171,11 +171,11 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
       )}
 
       {/* Basic Information */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Event Information</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Event Information</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Event Title <span className="text-red-500">*</span>
             </label>
             <Input
@@ -186,7 +186,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               URL Slug <span className="text-red-500">*</span>
             </label>
             <Input
@@ -199,7 +199,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Event Type <span className="text-red-500">*</span>
             </label>
             <select
@@ -210,7 +210,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
                   eventType: e.target.value as EventType,
                 })
               }
-              className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
               required
             >
               {eventTypes.map((type) => (
@@ -221,7 +221,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
             </select>
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Short Description
             </label>
             <Input
@@ -233,7 +233,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Full Description
             </label>
             <Textarea
@@ -260,11 +260,11 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
 
       {/* Movies on the Menu Specific */}
       {formData.eventType === "movies_on_the_menu" && (
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-          <h2 className="font-semibold text-[#1A1A1A] mb-4">Movies on the Menu Details</h2>
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+          <h2 className="font-semibold text-[#0F1E45] mb-4">Movies on the Menu Details</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 Movie Title
               </label>
               <Input
@@ -276,7 +276,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 Movie Description
               </label>
               <Textarea
@@ -289,7 +289,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 Food Pairing / Menu Theme
               </label>
               <Textarea
@@ -306,11 +306,11 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
       )}
 
       {/* Date & Time */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Date & Time</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Date & Time</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Start Date & Time <span className="text-red-500">*</span>
             </label>
             <Input
@@ -323,7 +323,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               End Date & Time
             </label>
             <Input
@@ -338,8 +338,8 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
       </div>
 
       {/* Location */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Location</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Location</h2>
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <input
@@ -349,16 +349,16 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
               onChange={(e) =>
                 setFormData({ ...formData, isVirtual: e.target.checked })
               }
-              className="h-4 w-4 rounded border-[#DDDDDD] text-[#C9A84C] focus:ring-[#C9A84C]"
+              className="h-4 w-4 rounded border-[#CBD2E3] text-[var(--ff-accent)] focus:ring-[var(--ff-ring)]"
             />
-            <label htmlFor="isVirtual" className="text-sm text-[#555555]">
+            <label htmlFor="isVirtual" className="text-sm text-[var(--ff-muted)]">
               This is a virtual event
             </label>
           </div>
 
           {formData.isVirtual ? (
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 Virtual Event Link
               </label>
               <Input
@@ -372,7 +372,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Venue Name
                 </label>
                 <Input
@@ -384,7 +384,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Address Line 1
                 </label>
                 <Input
@@ -396,7 +396,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   Address Line 2
                 </label>
                 <Input
@@ -408,7 +408,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   City
                 </label>
                 <Input
@@ -420,7 +420,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   State
                 </label>
                 <Input
@@ -432,7 +432,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#555555] mb-1">
+                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                   ZIP Code
                 </label>
                 <Input
@@ -449,11 +449,11 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
       </div>
 
       {/* Tickets & Capacity */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Tickets & Capacity</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Tickets & Capacity</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Capacity
             </label>
             <Input
@@ -467,7 +467,7 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Ticket Price ($)
             </label>
             <Input
@@ -485,8 +485,8 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
       </div>
 
       {/* Publishing */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Publishing</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Publishing</h2>
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <input
@@ -496,9 +496,9 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
               onChange={(e) =>
                 setFormData({ ...formData, isPublished: e.target.checked })
               }
-              className="h-4 w-4 rounded border-[#DDDDDD] text-[#C9A84C] focus:ring-[#C9A84C]"
+              className="h-4 w-4 rounded border-[#CBD2E3] text-[var(--ff-accent)] focus:ring-[var(--ff-ring)]"
             />
-            <label htmlFor="isPublished" className="text-sm text-[#555555]">
+            <label htmlFor="isPublished" className="text-sm text-[var(--ff-muted)]">
               Publish this event (make it visible on the public website)
             </label>
           </div>
@@ -510,9 +510,9 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
               onChange={(e) =>
                 setFormData({ ...formData, isFeatured: e.target.checked })
               }
-              className="h-4 w-4 rounded border-[#DDDDDD] text-[#C9A84C] focus:ring-[#C9A84C]"
+              className="h-4 w-4 rounded border-[#CBD2E3] text-[var(--ff-accent)] focus:ring-[var(--ff-ring)]"
             />
-            <label htmlFor="isFeatured" className="text-sm text-[#555555]">
+            <label htmlFor="isFeatured" className="text-sm text-[var(--ff-muted)]">
               Feature this event (highlight it prominently on the events page)
             </label>
           </div>

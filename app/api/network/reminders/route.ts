@@ -65,7 +65,7 @@ export async function GET(req: Request) {
       subject: `Pick up ${course.title} where you left off`,
       html: generateEmailTemplate({
         heading: `Ready for the next step, ${first}?`,
-        body: `<p>You're ${row.percent ?? 0}% of the way through <strong>${course.title}</strong> with ${org.name}. Your next step is waiting where you left it.</p><p style="color:#6F6B61;font-size:13px">You're getting this because you turned on weekly reminders. Turn them off on your profile any time.</p>`,
+        body: `<p>You're ${row.percent ?? 0}% of the way through <strong>${course.title}</strong> with ${org.name}. Your next step is waiting where you left it.</p><p style="color:#5B6785;font-size:13px">You're getting this because you turned on weekly reminders. Turn them off on your profile any time.</p>`,
         ctaText: "Pick up where you left off",
         ctaUrl: link,
       }),

@@ -25,17 +25,17 @@ export default async function EditLeadPage({ params }: PageProps) {
       <div className="flex flex-col gap-4">
         <Link
           href={`/leads/${id}`}
-          className="flex items-center gap-2 text-sm text-[#888888] hover:text-[#C9A84C] transition-colors w-fit"
+          className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)] transition-colors w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Lead
         </Link>
 
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">
             Edit Lead: {result.data.first_name} {result.data.last_name}
           </h1>
-          <p className="text-[#555555]">
+          <p className="text-[var(--ff-muted)]">
             Update lead information
           </p>
         </div>

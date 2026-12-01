@@ -24,9 +24,9 @@ export function TagPill({
   const getVariantStyles = () => {
     switch (variant) {
       case "gold":
-        return "bg-[#FBF6E9] text-[#A68A2E] border-[#E8D48B]";
+        return "bg-[#FEF4E2] ff-light text-[var(--ff-accent)] border-[#FFC85C]";
       case "olive":
-        return "bg-[#EFF4EB] text-[#5A7247] border-[#A7C49A]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border-[#A7C49A]";
       case "blue":
         return "bg-blue-50 text-blue-700 border-blue-200";
       case "purple":

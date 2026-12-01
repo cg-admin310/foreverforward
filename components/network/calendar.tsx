@@ -58,7 +58,7 @@ export function OrgCalendar({
           <button
             type="button"
             onClick={() => remove(e.id)}
-            className="h-fit rounded-md p-1.5 text-[#8A867A] hover:bg-black/5 hover:text-[#A3301F]"
+            className="h-fit rounded-md p-1.5 text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#A3301F]"
             aria-label={`Delete ${e.title}`}
           >
             <Trash2 className="h-4 w-4" />
@@ -117,16 +117,16 @@ export function OrgCalendar({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 text-center text-xs font-medium text-[#6F6B61]">
+        <div className="grid grid-cols-7 text-center text-xs font-medium text-[var(--ff-subtle)]">
           {WEEKDAYS.map((d) => (
             <div key={d} className="pb-2">
               {d}
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-[#E4E1D8] bg-[#E4E1D8]">
+        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-[#D5DBEA] bg-[#D5DBEA]">
           {cells.map((date, i) => {
-            if (!date) return <div key={`blank-${i}`} className="min-h-[58px] bg-[#FAFAF8] sm:min-h-[88px]" />;
+            if (!date) return <div key={`blank-${i}`} className="min-h-[58px] bg-[#F5F7FC] ff-light sm:min-h-[88px]" />;
             const dayEvents = byDay.get(dayKey(date)) ?? [];
             const isToday = dayKey(date) === dayKey(today);
             const isSelected = !!selected && dayKey(date) === dayKey(selected);
@@ -138,14 +138,14 @@ export function OrgCalendar({
                 aria-pressed={isSelected}
                 aria-label={`${date.toLocaleDateString("en-US", { month: "long", day: "numeric" })}, ${dayEvents.length} event${dayEvents.length === 1 ? "" : "s"}`}
                 className={cn(
-                  "flex min-h-[58px] flex-col items-stretch gap-1 bg-white p-1.5 text-left transition-colors hover:bg-[#F7F5EE] focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-[var(--org-ink)] sm:min-h-[88px]",
-                  isSelected && "bg-[#F7F5EE] ring-2 ring-inset ring-[var(--org-ink)]"
+                  "flex min-h-[58px] flex-col items-stretch gap-1 bg-white ff-light p-1.5 text-left transition-colors hover:bg-[#F0F3FA] focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-[var(--org-ink)] sm:min-h-[88px]",
+                  isSelected && "bg-[#F0F3FA] ff-light ring-2 ring-inset ring-[var(--org-ink)]"
                 )}
               >
                 <span
                   className={cn(
                     "flex h-6 w-6 items-center justify-center rounded-full text-sm tabular-nums",
-                    isToday ? "bg-[var(--org-primary)] font-bold text-[var(--org-on-primary)]" : "text-[#3F3F3A]"
+                    isToday ? "bg-[var(--org-primary)] font-bold text-[var(--org-on-primary)]" : "text-[#26345F]"
                   )}
                 >
                   {date.getDate()}
@@ -159,7 +159,7 @@ export function OrgCalendar({
                   </span>
                 ))}
                 {dayEvents.length > 2 && (
-                  <span className="hidden text-[11px] text-[#6F6B61] sm:block">+{dayEvents.length - 2} more</span>
+                  <span className="hidden text-[11px] text-[var(--ff-subtle)] sm:block">+{dayEvents.length - 2} more</span>
                 )}
                 {dayEvents.length > 0 && (
                   <span className="mx-auto h-1.5 w-1.5 rounded-full bg-[var(--org-ink)] sm:hidden" aria-hidden />
@@ -199,7 +199,7 @@ export function OrgCalendar({
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="text-sm text-[#5C594F] underline-offset-4 hover:underline"
+                className="text-sm text-[var(--ff-muted)] underline-offset-4 hover:underline"
               >
                 Show all
               </button>

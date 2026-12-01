@@ -54,7 +54,7 @@ export function JoinNetworkForm() {
     return (
       <Panel className="p-6">
         <h2 className="text-xl font-bold tracking-tight">Thanks. We have your request.</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#5C594F]">
+        <p className="mt-2 text-[15px] leading-relaxed text-[var(--ff-muted)]">
           We&apos;ll email {form.contactEmail} after we&apos;ve read it, usually within a week.
         </p>
       </Panel>

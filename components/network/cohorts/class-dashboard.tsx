@@ -40,7 +40,7 @@ export function ClassDashboardView({
 
   return (
     <div>
-      <div role="tablist" aria-label="Class" className="mb-6 flex gap-1 overflow-x-auto border-b border-[#E4E1D8] [scrollbar-width:none]">
+      <div role="tablist" aria-label="Class" className="mb-6 flex gap-1 overflow-x-auto border-b border-[#D5DBEA] [scrollbar-width:none]">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -52,17 +52,17 @@ export function ClassDashboardView({
             onClick={() => setTab(t.id)}
             className={cn(
               "-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--org-ink)]",
-              tab === t.id ? "border-[#1A1A1A] text-[#1A1A1A]" : "border-transparent text-[#6F6B61] hover:text-[#1A1A1A]"
+              tab === t.id ? "border-[#0F1E45] text-[#0F1E45]" : "border-transparent text-[var(--ff-subtle)] hover:text-[#0F1E45]"
             )}
           >
             {t.label}
             {t.id === "learners" && (
-              <span className="tabular-nums text-[#6F6B61]">
+              <span className="tabular-nums text-[var(--ff-subtle)]">
                 {data.learners.length}
                 {stuck > 0 && <span className="ml-1 text-[#96291A]">({stuck} stuck)</span>}
               </span>
             )}
-            {t.id === "sessions" && <span className="tabular-nums text-[#6F6B61]">{data.sessions.length}</span>}
+            {t.id === "sessions" && <span className="tabular-nums text-[var(--ff-subtle)]">{data.sessions.length}</span>}
           </button>
         ))}
       </div>
@@ -85,8 +85,8 @@ export function ClassDashboardView({
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-[#6F6B61]">{label}</dt>
-      <dd className="mt-0.5 text-[15px] text-[#1A1A1A]">{children}</dd>
+      <dt className="text-xs font-medium uppercase tracking-wide text-[var(--ff-subtle)]">{label}</dt>
+      <dd className="mt-0.5 text-[15px] text-[#0F1E45]">{children}</dd>
     </div>
   );
 }
@@ -198,7 +198,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
               <dl className="grid gap-4 sm:grid-cols-2">
                 <Fact label="Course">
                   {data.course.title}
-                  {c.course_version && <span className="text-[#5C594F]"> (version {c.course_version})</span>}
+                  {c.course_version && <span className="text-[var(--ff-muted)]"> (version {c.course_version})</span>}
                 </Fact>
                 <Fact label="Status">
                   <Pill tone={c.status === "active" ? "good" : c.status === "closed" ? "neutral" : "warn"}>
@@ -214,7 +214,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
                 <Fact label="Learners">{data.learners.length}</Fact>
               </dl>
               {data.course.version && c.course_version && data.course.version !== c.course_version && (
-                <p className="mt-4 text-sm text-[#7A5A0C]">
+                <p className="mt-4 text-sm text-[var(--ff-accent)]">
                   The course is now on version {data.course.version}. This class started on {c.course_version}.
                 </p>
               )}
@@ -230,18 +230,18 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
             </Button>
           </div>
           {data.sessions.length === 0 ? (
-            <p className="text-sm text-[#5C594F]">No sessions yet. Plan one a week, one chapter each, and adjust from there.</p>
+            <p className="text-sm text-[var(--ff-muted)]">No sessions yet. Plan one a week, one chapter each, and adjust from there.</p>
           ) : (
             <ol className="space-y-3">
               {data.sessions.map((s) => (
                 <li key={s.id} className="text-sm">
                   <p className="font-medium">{s.title}</p>
-                  <p className="text-[#5C594F]">
+                  <p className="text-[var(--ff-muted)]">
                     {formatSessionTime(s.startsAt, c.timezone, s.endsAt)}
                     {s.location ? `, ${s.location}` : ""}
                   </p>
                   {s.moduleIds.length > 0 && (
-                    <p className="text-[#6F6B61]">{s.moduleIds.map((id) => chapterTitle.get(id) ?? "Removed chapter").join(", ")}</p>
+                    <p className="text-[var(--ff-subtle)]">{s.moduleIds.map((id) => chapterTitle.get(id) ?? "Removed chapter").join(", ")}</p>
                   )}
                 </li>
               ))}
@@ -253,7 +253,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
       <div className="space-y-6">
         <Panel className="p-5">
           <h2 className="font-semibold">Join code</h2>
-          <p className="mt-1 text-sm text-[#5C594F]">Learners sign in or sign up, then enter this code to join the class.</p>
+          <p className="mt-1 text-sm text-[var(--ff-muted)]">Learners sign in or sign up, then enter this code to join the class.</p>
           {joinCode ? (
             <>
               <p className="mt-4 select-all text-center font-mono text-4xl font-bold tracking-[0.12em]">{joinCode}</p>
@@ -286,21 +286,21 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
               </Button>
             </div>
           )}
-          {c.status === "closed" && <p className="mt-3 text-sm text-[#7A5A0C]">This class is closed, so the code won&apos;t let anyone in.</p>}
+          {c.status === "closed" && <p className="mt-3 text-sm text-[var(--ff-accent)]">This class is closed, so the code won&apos;t let anyone in.</p>}
         </Panel>
 
         <Panel className="space-y-4 p-5">
           <h2 className="font-semibold">Invite links</h2>
           {joinPath && <CopyField label="Join this class" path={joinPath} />}
           <CopyField label="Sign in" path={orgPath(data.orgSlug, "sign-in")} />
-          <p className="text-sm text-[#5C594F]">
+          <p className="text-sm text-[var(--ff-muted)]">
             To add people by email instead, use Add learners. New people get an invite to set their password.
           </p>
         </Panel>
 
         <Panel className="p-5">
           <h2 className="font-semibold">Teach it</h2>
-          <p className="mt-1 text-sm text-[#5C594F]">
+          <p className="mt-1 text-sm text-[var(--ff-muted)]">
             Present mode shows the current step full screen in large type, without anyone&apos;s name, for a projector.
           </p>
           <LinkButton href={presentPath} variant="primary" size="sm" className="mt-3">
@@ -319,7 +319,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
 }`}</style>
           <div
             id="ff-join-card"
-            className="hidden flex-col items-center justify-center gap-6 bg-white p-12 text-center text-[#1A1A1A]"
+            className="hidden flex-col items-center justify-center gap-6 bg-white ff-light p-12 text-center text-[#0F1E45]"
           >
             <p className="text-2xl font-semibold">{data.course.title}</p>
             <p className="text-xl">{c.name}</p>
@@ -352,7 +352,7 @@ function DownloadTab({ data }: { data: ClassDashboard }) {
     <Panel className="max-w-2xl space-y-4 p-5">
       <div>
         <h2 className="font-semibold">Class report</h2>
-        <p className="mt-1 text-sm text-[#5C594F]">
+        <p className="mt-1 text-sm text-[var(--ff-muted)]">
           One row per learner: progress, chapters finished, attended hours, time on task, pre-test, post-test and gain,
           final exam attempts, completion date and certificate code. It opens in Excel or Google Sheets. Journals and
           reflections are never included.

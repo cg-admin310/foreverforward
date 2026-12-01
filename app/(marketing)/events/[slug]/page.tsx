@@ -123,13 +123,13 @@ export default async function EventPage({ params }: EventPageProps) {
   return (
     <>
       {/* Hero Section */}
-      <section className={`relative py-16 lg:py-24 overflow-hidden ${isMoviesOnMenu ? 'bg-[#1A1A1A]' : 'bg-[#FAFAF8]'}`}>
+      <section className={`relative py-16 lg:py-24 overflow-hidden ${isMoviesOnMenu ? 'bg-[#0F1E45] ff-dark' : 'bg-[#F5F7FC] ff-light'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back Link */}
           <Link
             href="/events"
             className={`inline-flex items-center gap-2 text-sm font-medium mb-8 hover:opacity-70 transition-opacity ${
-              isMoviesOnMenu ? 'text-white/70' : 'text-[#555555]'
+              isMoviesOnMenu ? 'text-white/70' : 'text-[var(--ff-muted)]'
             }`}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -152,8 +152,8 @@ export default async function EventPage({ params }: EventPageProps) {
                 <div className={`
                   absolute inset-0 flex items-center justify-center
                   ${isMoviesOnMenu
-                    ? 'bg-gradient-to-br from-[#C9A84C] via-[#A68A2E] to-[#8B7225]'
-                    : 'bg-gradient-to-br from-[#5A7247] via-[#4A6139] to-[#3D5030]'
+                    ? 'bg-gradient-to-br from-[#F2A93B] via-[#D98A1C] to-[#8B7225]'
+                    : 'bg-gradient-to-br from-[#2B4C9B] via-[#4A6139] to-[#1F3A7A]'
                   }
                 `}>
                   <div className="text-center text-white/90">
@@ -175,7 +175,7 @@ export default async function EventPage({ params }: EventPageProps) {
               {/* Status Badges */}
               <div className="absolute top-4 left-4 flex flex-wrap gap-2">
                 {isPastEvent && (
-                  <span className="px-3 py-1.5 rounded-full bg-[#1A1A1A]/80 text-white text-sm font-semibold">
+                  <span className="px-3 py-1.5 rounded-full bg-[#0F1E45]/80 ff-dark text-white text-sm font-semibold">
                     Past Event
                   </span>
                 )}
@@ -185,7 +185,7 @@ export default async function EventPage({ params }: EventPageProps) {
                   </span>
                 )}
                 {!isPastEvent && event.is_featured && (
-                  <span className="px-3 py-1.5 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-sm font-bold flex items-center gap-1.5">
+                  <span className="px-3 py-1.5 rounded-full bg-[#F2A93B] text-[#0F1E45] text-sm font-bold flex items-center gap-1.5">
                     <Star className="h-3 w-3 fill-current" />
                     Featured
                   </span>
@@ -200,14 +200,14 @@ export default async function EventPage({ params }: EventPageProps) {
                 <span className={`
                   px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-wider
                   ${isMoviesOnMenu
-                    ? 'bg-[#C9A84C]/20 text-[#C9A84C]'
-                    : 'bg-[#EFF4EB] text-[#5A7247]'
+                    ? 'bg-[#F2A93B]/20 text-[var(--ff-accent)]'
+                    : 'bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]'
                   }
                 `}>
                   {eventTypeLabels[event.event_type] || event.event_type}
                 </span>
                 {(event.is_free || !event.ticket_price) && !isPastEvent && (
-                  <span className="px-3 py-1 rounded-full text-sm font-semibold bg-[#5A7247] text-white">
+                  <span className="px-3 py-1 rounded-full text-sm font-semibold bg-[#2B4C9B] text-white">
                     FREE
                   </span>
                 )}
@@ -215,26 +215,26 @@ export default async function EventPage({ params }: EventPageProps) {
 
               {/* Title */}
               <h1 className={`text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 leading-tight ${
-                isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'
+                isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'
               }`}>
                 {event.title}
               </h1>
 
               {/* Key Details */}
-              <div className={`space-y-4 mb-8 ${isMoviesOnMenu ? 'text-white/80' : 'text-[#555555]'}`}>
+              <div className={`space-y-4 mb-8 ${isMoviesOnMenu ? 'text-white/80' : 'text-[var(--ff-muted)]'}`}>
                 <div className="flex items-start gap-3">
-                  <Calendar className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                  <Calendar className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                   <div>
-                    <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                    <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}`}>
                       {formattedDate}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                  <Clock className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                   <div>
-                    <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                    <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}`}>
                       {formattedTime}{endTime ? ` - ${endTime}` : ''}
                     </p>
                   </div>
@@ -242,9 +242,9 @@ export default async function EventPage({ params }: EventPageProps) {
 
                 {event.is_virtual ? (
                   <div className="flex items-start gap-3">
-                    <MapPin className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                    <MapPin className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                     <div>
-                      <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                      <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}`}>
                         Virtual Event
                       </p>
                       <p className="text-sm">Link will be sent after registration</p>
@@ -252,10 +252,10 @@ export default async function EventPage({ params }: EventPageProps) {
                   </div>
                 ) : locationParts.length > 0 && (
                   <div className="flex items-start gap-3">
-                    <MapPin className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                    <MapPin className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                     <div>
                       {locationParts.map((part, i) => (
-                        <p key={i} className={i === 0 ? `font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}` : ''}>
+                        <p key={i} className={i === 0 ? `font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}` : ''}>
                           {part}
                         </p>
                       ))}
@@ -265,7 +265,7 @@ export default async function EventPage({ params }: EventPageProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           className={`inline-flex items-center gap-1.5 text-sm mt-1 ${
-                            isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'
+                            isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'
                           } hover:underline`}
                         >
                           <Navigation className="h-3 w-3" />
@@ -278,9 +278,9 @@ export default async function EventPage({ params }: EventPageProps) {
 
                 {spotsLeft !== null && !isPastEvent && (
                   <div className="flex items-start gap-3">
-                    <Users className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                    <Users className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                     <div>
-                      <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                      <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}`}>
                         {spotsLeft > 0 ? `${spotsLeft} spots remaining` : 'Sold Out'}
                       </p>
                       <p className="text-sm">of {event.capacity} total capacity</p>
@@ -294,7 +294,7 @@ export default async function EventPage({ params }: EventPageProps) {
                 <div className="p-6 rounded-xl bg-white/10 backdrop-blur-sm mb-8">
                   {event.movie_title && (
                     <div className="flex items-center gap-3 text-white/90 mb-3">
-                      <Film className="h-5 w-5 text-[#C9A84C]" />
+                      <Film className="h-5 w-5 text-[var(--ff-accent)]" />
                       <span>
                         <strong className="text-white">Featured Film:</strong> {event.movie_title}
                       </span>
@@ -302,7 +302,7 @@ export default async function EventPage({ params }: EventPageProps) {
                   )}
                   {event.food_pairing && (
                     <div className="flex items-center gap-3 text-white/90">
-                      <Utensils className="h-5 w-5 text-[#C9A84C]" />
+                      <Utensils className="h-5 w-5 text-[var(--ff-accent)]" />
                       <span>
                         <strong className="text-white">Dinner Menu:</strong> {event.food_pairing}
                       </span>
@@ -313,17 +313,17 @@ export default async function EventPage({ params }: EventPageProps) {
 
               {/* Price & Quick Actions */}
               {!isPastEvent && (
-                <div className={`p-6 rounded-xl ${isMoviesOnMenu ? 'bg-white/10' : 'bg-[#FBF6E9]'} mb-6`}>
+                <div className={`p-6 rounded-xl ${isMoviesOnMenu ? 'bg-white/10' : 'bg-[#FEF4E2] ff-light'} mb-6`}>
                   <div className="flex items-center justify-between mb-4">
-                    <span className={`text-sm font-medium ${isMoviesOnMenu ? 'text-white/70' : 'text-[#555555]'}`}>
+                    <span className={`text-sm font-medium ${isMoviesOnMenu ? 'text-white/70' : 'text-[var(--ff-muted)]'}`}>
                       Starting at
                     </span>
                     {event.ticket_price && event.ticket_price > 0 ? (
-                      <span className={`text-3xl font-bold ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                      <span className={`text-3xl font-bold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}`}>
                         ${event.ticket_price}<span className="text-lg font-normal">/person</span>
                       </span>
                     ) : (
-                      <span className="text-2xl font-bold text-[#5A7247]">Free Event</span>
+                      <span className="text-2xl font-bold text-[var(--ff-secondary)]">Free Event</span>
                     )}
                   </div>
                   <Button asChild={false} size="lg" className="w-full" disabled={isSoldOut}>
@@ -352,10 +352,10 @@ export default async function EventPage({ params }: EventPageProps) {
 
       {/* Event Description */}
       {event.description && (
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white ff-light">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl font-bold text-[#1A1A1A] mb-6">About This Event</h2>
-            <div className="prose prose-lg max-w-none text-[#555555]">
+            <h2 className="text-2xl font-bold text-[#0F1E45] mb-6">About This Event</h2>
+            <div className="prose prose-lg max-w-none text-[var(--ff-muted)]">
               {event.description.split('\n').map((paragraph, i) => (
                 <p key={i}>{paragraph}</p>
               ))}
@@ -366,13 +366,13 @@ export default async function EventPage({ params }: EventPageProps) {
 
       {/* Registration Section */}
       {!isPastEvent && !isSoldOut && (
-        <section id="register" className="py-16 lg:py-24 bg-[#FAFAF8]">
+        <section id="register" className="py-16 lg:py-24 bg-[#F5F7FC] ff-light">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold text-[#1A1A1A] mb-2">
+              <h2 className="text-3xl font-bold text-[#0F1E45] mb-2">
                 Register for This Event
               </h2>
-              <p className="text-[#555555]">
+              <p className="text-[var(--ff-muted)]">
                 Secure your spot at {event.title}
               </p>
             </div>
@@ -387,13 +387,13 @@ export default async function EventPage({ params }: EventPageProps) {
 
       {/* Past Event Notice */}
       {isPastEvent && (
-        <section className="py-16 bg-[#FAFAF8]">
+        <section className="py-16 bg-[#F5F7FC] ff-light">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="p-8 rounded-2xl bg-white border border-[#DDDDDD]">
-              <h2 className="text-2xl font-bold text-[#1A1A1A] mb-4">
+            <div className="p-8 rounded-2xl bg-white ff-light border border-[#CBD2E3]">
+              <h2 className="text-2xl font-bold text-[#0F1E45] mb-4">
                 This Event Has Ended
               </h2>
-              <p className="text-[#555555] mb-6">
+              <p className="text-[var(--ff-muted)] mb-6">
                 Thanks to everyone who attended! Check out our upcoming events for more opportunities to connect.
               </p>
               <Button asChild size="lg">
@@ -406,9 +406,9 @@ export default async function EventPage({ params }: EventPageProps) {
 
       {/* Gallery */}
       {event.gallery_urls && event.gallery_urls.length > 0 && (
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white ff-light">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl font-bold text-[#1A1A1A] mb-8">Event Gallery</h2>
+            <h2 className="text-2xl font-bold text-[#0F1E45] mb-8">Event Gallery</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {event.gallery_urls.map((url, i) => (
                 <div key={i} className="aspect-square rounded-xl overflow-hidden relative">

@@ -32,9 +32,9 @@ const COLUMNS = [
 type RowTone = "course" | "org" | "total";
 
 const ROW_TONE: Record<RowTone, string> = {
-  course: "bg-white text-[#3F3F3A]",
-  org: "bg-[#FAF9F5] font-semibold text-[#1A1A1A]",
-  total: "bg-[#F1EFE8] font-bold text-[#1A1A1A]",
+  course: "bg-white ff-light text-[#26345F]",
+  org: "bg-[#FAF9F5] font-semibold text-[#0F1E45]",
+  total: "bg-[#EBEFF8] ff-light font-bold text-[#0F1E45]",
 };
 
 function StatRow({ label, stats, tone }: { label: React.ReactNode; stats: OutcomeStats; tone: RowTone }) {
@@ -51,7 +51,7 @@ function StatRow({ label, stats, tone }: { label: React.ReactNode; stats: Outcom
     points(stats.avgGain),
   ];
   return (
-    <tr className={cn("border-b border-[#EFEDE6] last:border-0", tone === "total" && "border-t-2 border-t-[#D8D5CC]")}>
+    <tr className={cn("border-b border-[#E9EDF6] last:border-0", tone === "total" && "border-t-2 border-t-[#C2CADD]")}>
       <th
         scope="row"
         className={cn(
@@ -77,8 +77,8 @@ function OutcomesTable({ caption, firstColumn, children }: { caption: string; fi
       <table className="w-full min-w-[1140px] text-[15px]">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
-            <th scope="col" className="sticky left-0 z-10 bg-white px-4 py-3 text-left font-medium">
+          <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
+            <th scope="col" className="sticky left-0 z-10 bg-white ff-light px-4 py-3 text-left font-medium">
               {firstColumn}
             </th>
             {COLUMNS.map((c) => (
@@ -109,15 +109,15 @@ export default async function NetworkOutcomesPage({
       <div>
         <Link
           href="/learning-network"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#555555] hover:text-[#1A1A1A]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Learning Network
         </Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#1A1A1A]">Network outcomes</h1>
-            <p className="mt-1 max-w-2xl text-[#555555]">
+            <h1 className="text-2xl font-bold text-[#0F1E45]">Network outcomes</h1>
+            <p className="mt-1 max-w-2xl text-[var(--ff-muted)]">
               How learners are doing across every organization on the network. Counts and averages only; no one is
               named here and survey comments stay with each organization. Org admins get their own report under
               Manage, Outcomes.
@@ -127,7 +127,7 @@ export default async function NetworkOutcomesPage({
             <OutcomesDownloads csvHref={download("csv")} pdfHref={download("pdf")} />
             <Link
               href="/learning-network/feedback"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D5CC] bg-white px-3.5 py-2 text-sm font-semibold text-[#1A1A1A] hover:border-[#1A1A1A]/50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C2CADD] bg-white ff-light px-3.5 py-2 text-sm font-semibold text-[#0F1E45] hover:border-[#0F1E45]/50"
             >
               <MessageSquare className="h-4 w-4" aria-hidden />
               Step feedback
@@ -154,10 +154,10 @@ export default async function NetworkOutcomesPage({
 
           <section aria-labelledby="by-org" className="space-y-3">
             <div>
-              <h2 id="by-org" className="text-lg font-bold text-[#1A1A1A]">
+              <h2 id="by-org" className="text-lg font-bold text-[#0F1E45]">
                 By organization
               </h2>
-              <p className="text-sm text-[#555555]">Each organization&apos;s total, with the courses in its catalog beneath it.</p>
+              <p className="text-sm text-[var(--ff-muted)]">Each organization&apos;s total, with the courses in its catalog beneath it.</p>
             </div>
             <OutcomesTable caption="Outcomes by organization and course" firstColumn="Organization and course">
               {data.orgs.flatMap((org) => [
@@ -181,10 +181,10 @@ export default async function NetworkOutcomesPage({
 
           <section aria-labelledby="by-course" className="space-y-3">
             <div>
-              <h2 id="by-course" className="text-lg font-bold text-[#1A1A1A]">
+              <h2 id="by-course" className="text-lg font-bold text-[#0F1E45]">
                 By course
               </h2>
-              <p className="text-sm text-[#555555]">Each course counted across every organization that offers it.</p>
+              <p className="text-sm text-[var(--ff-muted)]">Each course counted across every organization that offers it.</p>
             </div>
             <OutcomesTable caption="Outcomes by course across the network" firstColumn="Course">
               {data.courses.map((c) => (
@@ -195,7 +195,7 @@ export default async function NetworkOutcomesPage({
                   label={
                     <span className="block">
                       {c.title}
-                      <span className="mt-0.5 block text-sm font-normal text-[#6F6B61]">
+                      <span className="mt-0.5 block text-sm font-normal text-[var(--ff-subtle)]">
                         {[c.ownerName ? `by ${c.ownerName}` : null, `offered by ${c.orgCount} org${c.orgCount === 1 ? "" : "s"}`]
                           .filter(Boolean)
                           .join(", ")}

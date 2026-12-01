@@ -17,7 +17,7 @@ function Card({
       data-size={size}
       className={cn(
         // Base styles
-        "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-[#FAFAF8] text-[#1A1A1A] shadow-[0_2px_8px_rgba(0,0,0,0.08)]",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-[#F5F7FC] ff-light text-[#0F1E45] shadow-[0_2px_8px_rgba(0,0,0,0.08)]",
         // Size variants
         "py-4 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0",
         // Image handling
@@ -26,7 +26,7 @@ function Card({
         hoverable && [
           "transition-all duration-300 cursor-pointer",
           "hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)]",
-          "hover:border-t-[3px] hover:border-t-[#C9A84C]",
+          "hover:border-t-[3px] hover:border-t-[#F2A93B]",
           "hover:-translate-y-1",
         ],
         className
@@ -58,7 +58,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-semibold text-lg leading-snug text-[#1A1A1A]",
+        "font-semibold text-lg leading-snug text-[#0F1E45]",
         "group-data-[size=sm]/card:text-base",
         className
       )}
@@ -71,7 +71,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-[#555555] leading-relaxed", className)}
+      className={cn("text-sm text-[var(--ff-muted)] leading-relaxed", className)}
       {...props}
     />
   );
@@ -95,7 +95,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-content"
       className={cn(
-        "px-5 group-data-[size=sm]/card:px-4 text-[#555555]",
+        "px-5 group-data-[size=sm]/card:px-4 text-[var(--ff-muted)]",
         className
       )}
       {...props}
@@ -108,7 +108,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-xl border-t border-[#DDDDDD] bg-[#F5F3EF] p-5",
+        "flex items-center rounded-b-xl border-t border-[#CBD2E3] bg-[#ECEFF7] ff-light p-5",
         "group-data-[size=sm]/card:p-4",
         className
       )}
@@ -126,8 +126,8 @@ function FeatureCard({
     <div
       data-slot="feature-card"
       className={cn(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-[#FAFAF8] text-[#1A1A1A] shadow-[0_2px_8px_rgba(0,0,0,0.08)] p-5",
-        "border-t-4 border-t-[#C9A84C]",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-[#F5F7FC] ff-light text-[#0F1E45] shadow-[0_2px_8px_rgba(0,0,0,0.08)] p-5",
+        "border-t-4 border-t-[#F2A93B]",
         "transition-all duration-300 hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] hover:-translate-y-1",
         className
       )}
@@ -145,8 +145,8 @@ function DarkCard({
     <div
       data-slot="dark-card"
       className={cn(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-[#1A1A1A] text-white shadow-lg p-5",
-        "transition-all duration-300 hover:bg-[#2D2D2D]",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-[#0F1E45] ff-dark text-white shadow-lg p-5",
+        "transition-all duration-300 hover:bg-[#1B2D5C]",
         className
       )}
       {...props}

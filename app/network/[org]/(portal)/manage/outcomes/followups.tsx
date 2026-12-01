@@ -85,10 +85,10 @@ function FollowupForm({
   };
 
   return (
-    <form onSubmit={save} className="mt-3 space-y-3 rounded-lg border border-[#E4E1D8] bg-[#FAF9F5] p-4">
+    <form onSubmit={save} className="mt-3 space-y-3 rounded-lg border border-[#D5DBEA] bg-[#FAF9F5] p-4">
       <p className="text-sm font-semibold">{checkpoint}-day follow-up</p>
       {learner.adult ? (
-        <p className="text-sm text-[#5C594F]">Ask the learner, or use what you already know from your program.</p>
+        <p className="text-sm text-[var(--ff-muted)]">Ask the learner, or use what you already know from your program.</p>
       ) : (
         <Notice tone="warn">
           This learner is under 18, or their age isn&apos;t on file. Fill this in from your program&apos;s own records.
@@ -139,7 +139,7 @@ function Checkpoint({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-[#5C594F]">{checkpoint} days</span>
+      <span className="text-sm text-[var(--ff-muted)]">{checkpoint} days</span>
       {answers ? (
         <Pill tone="good">Recorded {day(answers.recorded_at)}</Pill>
       ) : due ? (
@@ -169,7 +169,7 @@ export function FollowupList({ orgId, data, pageBase }: { orgId: string; data: F
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-[#5C594F]">
+      <p className="text-sm text-[var(--ff-muted)]">
         {data.total.toLocaleString("en-US")} learners finished. Newest first. Record what happened next at 30 and 90
         days: these feed the Follow-ups section of the report.
       </p>
@@ -183,7 +183,7 @@ export function FollowupList({ orgId, data, pageBase }: { orgId: string; data: F
                 <p className="font-semibold">
                   {l.name} {!l.adult && <Pill tone="neutral">Under 18 or age unknown</Pill>}
                 </p>
-                <p className="text-sm text-[#5C594F]">
+                <p className="text-sm text-[var(--ff-muted)]">
                   {[l.courseTitle, l.className, `finished ${day(l.completedAt)}`].filter(Boolean).join(" · ")}
                 </p>
               </div>
@@ -236,7 +236,7 @@ export function FollowupList({ orgId, data, pageBase }: { orgId: string; data: F
           ) : (
             <span />
           )}
-          <span className="text-[#6F6B61]">
+          <span className="text-[var(--ff-subtle)]">
             Page {data.page + 1} of {pages}
           </span>
           {data.page + 1 < pages ? (

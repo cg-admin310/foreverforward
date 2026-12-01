@@ -42,13 +42,13 @@ const display = FONTS.display === "Helvetica" ? { fontFamily: "Helvetica-Bold" }
  * ------------------------------------------------------------------------- */
 
 const C = {
-  stage: "#121211",
-  signal: "#E8D48B",
-  ink: "#1A1A1A",
-  muted: "#5C594F",
-  faint: "#8A867A",
-  line: "#E4E1D8",
-  soft: "#F7F5EE",
+  stage: "#0F1E45",
+  signal: "#FFC85C",
+  ink: "#0F1E45",
+  muted: "#4A5677",
+  faint: "#5B6785",
+  line: "#D5DBEA",
+  soft: "#F0F3FA",
 };
 
 const s = StyleSheet.create({

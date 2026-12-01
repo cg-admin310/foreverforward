@@ -63,13 +63,13 @@ function GoalCounter({ value, suffix, label }: { value: number; suffix: string; 
   }, [spring]);
 
   return (
-    <div ref={ref} className="rounded-3xl border border-[#E6E1D6] bg-white p-6 text-center">
-      <div className="font-bold text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-[#C9A84C] to-[#A68A2E] tabular-nums">
+    <div ref={ref} className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 text-center">
+      <div className="font-bold text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-[#F2A93B] to-[#D98A1C] tabular-nums">
         {display.toLocaleString()}
         {suffix}
       </div>
-      <div className="mt-2 text-xs sm:text-sm tracking-[0.16em] uppercase text-[#555555]">{label}</div>
-      <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5A7247]">Goal</div>
+      <div className="mt-2 text-xs sm:text-sm tracking-[0.16em] uppercase text-[var(--ff-muted)]">{label}</div>
+      <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--ff-secondary)]">Goal</div>
     </div>
   );
 }
@@ -325,7 +325,7 @@ export function DonateContent() {
   return (
     <>
       {/* 1. Hero — light, human, the ask */}
-      <section className="relative overflow-hidden bg-[#FAFAF8] bg-warm-glow">
+      <section className="relative overflow-hidden bg-[#F5F7FC] ff-light bg-warm-glow">
         <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:py-28">
           <motion.div
@@ -334,13 +334,13 @@ export function DonateContent() {
             transition={{ duration: 0.8, ease: EASE }}
           >
             <Eyebrow>Fund the Mission</Eyebrow>
-            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#1A1A1A] leading-[1.04] tracking-tight">
+            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#0F1E45] leading-[1.04] tracking-tight">
               Put your gift where{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] via-[#C9A84C] to-[#A68A2E]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
                 futures get built.
               </span>
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-[#555555] leading-relaxed max-w-xl">
+            <p className="mt-6 text-lg sm:text-xl text-[var(--ff-muted)] leading-relaxed max-w-xl">
               Train an adult for a new career. Put robotics in a kid&apos;s hands.
               Bring the whole neighborhood together around the tech shaping
               tomorrow. Pick the area, or let us put it where the community needs
@@ -350,24 +350,24 @@ export function DonateContent() {
             <div className="mt-8 flex flex-col sm:flex-row gap-4">
               <a
                 href="#give"
-                className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_8px_30px_rgba(201,168,76,0.25)] hover:shadow-[0_10px_40px_rgba(201,168,76,0.45)] transition-shadow"
+                className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_8px_30px_rgba(242,169,59,0.25)] hover:shadow-[0_10px_40px_rgba(242,169,59,0.45)] transition-shadow"
               >
                 Give Now
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </a>
               <a
                 href="#major-gifts"
-                className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-[#1A1A1A]/15 text-[#1A1A1A] font-semibold hover:border-[#C9A84C] hover:bg-[#FBF6E9] transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-[#0F1E45]/15 text-[#0F1E45] font-semibold hover:border-[#F2A93B] hover:bg-[#FEF4E2] transition-colors"
               >
-                <Building2 className="h-4 w-4 text-[#A68A2E]" />
+                <Building2 className="h-4 w-4 text-[var(--ff-accent)]" />
                 Corporate & major gifts
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#555555]">
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ff-muted)]">
               {["501(c)(3) nonprofit", "EIN 87-0944016", "Tax-deductible", "Receipt by email"].map((chip) => (
                 <span key={chip} className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C9A84C]" aria-hidden />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F2A93B]" aria-hidden />
                   {chip}
                 </span>
               ))}
@@ -380,7 +380,7 @@ export function DonateContent() {
             transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
             className="relative"
           >
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-[#E6E1D6] shadow-[0_24px_70px_rgba(26,26,26,0.12)]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-[#D5DBEA] shadow-[0_24px_70px_rgba(15,30,69,0.12)]">
               <Image
                 src="/images/community/home-hero.jpg"
                 alt="A multigenerational Black family and neighbors gathered around a robot arm, laptops, and a 3D printer"
@@ -390,9 +390,9 @@ export function DonateContent() {
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-5 left-5 right-5 sm:left-auto sm:right-6 sm:max-w-xs rounded-2xl border border-[#E6E1D6] bg-white/95 backdrop-blur p-4 shadow-[0_14px_40px_rgba(26,26,26,0.10)]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A68A2E]">Your gift reaches</p>
-              <p className="mt-1 text-sm font-medium text-[#1A1A1A]">
+            <div className="absolute -bottom-5 left-5 right-5 sm:left-auto sm:right-6 sm:max-w-xs rounded-2xl border border-[#D5DBEA] bg-white/95 ff-light backdrop-blur p-4 shadow-[0_14px_40px_rgba(15,30,69,0.10)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ff-accent)]">Your gift reaches</p>
+              <p className="mt-1 text-sm font-medium text-[#0F1E45]">
                 Adults in training, kids building with tech, and families across Greater Los Angeles.
               </p>
             </div>
@@ -401,7 +401,7 @@ export function DonateContent() {
       </section>
 
       {/* 2. The give — untouched checkout logic in a premium shell */}
-      <section id="give" className="relative py-20 lg:py-24 bg-white scroll-mt-20">
+      <section id="give" className="relative py-20 lg:py-24 bg-white ff-light scroll-mt-20">
         <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Give in a minute"
@@ -416,9 +416,9 @@ export function DonateContent() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="relative bg-white rounded-3xl p-6 sm:p-8 lg:p-12 shadow-[0_20px_60px_rgba(26,26,26,0.08)] border border-[#E6E1D6] overflow-hidden"
+            className="relative bg-white ff-light rounded-3xl p-6 sm:p-8 lg:p-12 shadow-[0_20px_60px_rgba(15,30,69,0.08)] border border-[#D5DBEA] overflow-hidden"
           >
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]" aria-hidden />
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]" aria-hidden />
 
             {/* Error Message */}
             {error && (
@@ -434,10 +434,10 @@ export function DonateContent() {
 
             {/* Step 1: Direct your gift — three areas + where needed most */}
             <div className="mb-8">
-              <p className="text-sm font-semibold text-[#1A1A1A] mb-1">
+              <p className="text-sm font-semibold text-[#0F1E45] mb-1">
                 1. Choose where your gift goes
               </p>
-              <p className="text-xs text-[#888888] mb-4">
+              <p className="text-xs text-[var(--ff-subtle)] mb-4">
                 Adults, youth, or the whole community. Every dollar is tracked to the area you pick.
               </p>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -452,45 +452,45 @@ export function DonateContent() {
                       className={cn(
                         "relative rounded-2xl p-4 text-left border-2 transition-all",
                         active
-                          ? "border-[#C9A84C] bg-[#FBF6E9] shadow-[0_8px_30px_rgba(201,168,76,0.22)]"
-                          : "border-[#DDDDDD] bg-[#FAFAF8] hover:border-[#C9A84C]/50"
+                          ? "border-[#F2A93B] bg-[#FEF4E2] ff-light shadow-[0_8px_30px_rgba(242,169,59,0.22)]"
+                          : "border-[#CBD2E3] bg-[#F5F7FC] ff-light hover:border-[#F2A93B]/50"
                       )}
                     >
                       <span
                         className={cn(
                           "flex h-10 w-10 items-center justify-center rounded-xl border transition-colors",
                           active
-                            ? "bg-[#C9A84C] border-[#A68A2E] text-[#1A1A1A]"
-                            : "bg-[#C9A84C]/10 border-[#C9A84C]/30 text-[#A68A2E]"
+                            ? "bg-[#F2A93B] border-[#D98A1C] text-[#0F1E45]"
+                            : "bg-[#F2A93B]/10 border-[#F2A93B]/30 text-[var(--ff-accent)]"
                         )}
                       >
                         <FFIcon name={area.icon} className="h-5 w-5" />
                       </span>
-                      <span className="mt-3 block font-semibold text-[#1A1A1A] text-sm leading-tight">
+                      <span className="mt-3 block font-semibold text-[#0F1E45] text-sm leading-tight">
                         {area.label}
                       </span>
-                      <span className="mt-1 block text-xs text-[#888888] leading-snug">
+                      <span className="mt-1 block text-xs text-[var(--ff-subtle)] leading-snug">
                         {area.who}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-3 text-sm text-[#555555]">
+              <p className="mt-3 text-sm text-[var(--ff-muted)]">
                 {GIVING_AREAS.find((a) => a.id === activeArea)?.blurb}
               </p>
             </div>
 
             {/* Donation Type Toggle */}
             <div className="flex justify-center mb-8">
-              <div className="inline-flex rounded-xl bg-[#F5F3EF] p-1.5 border border-[#DDDDDD]">
+              <div className="inline-flex rounded-xl bg-[#ECEFF7] ff-light p-1.5 border border-[#CBD2E3]">
                 <button
                   onClick={() => setDonationType("one_time")}
                   className={cn(
                     "px-6 sm:px-8 py-3 rounded-lg text-sm font-semibold transition-all",
                     donationType === "one_time"
-                      ? "bg-[#C9A84C] text-[#1A1A1A] shadow-sm"
-                      : "text-[#555555] hover:text-[#1A1A1A]"
+                      ? "bg-[#F2A93B] text-[#0F1E45] shadow-sm"
+                      : "text-[var(--ff-muted)] hover:text-[#0F1E45]"
                   )}
                 >
                   One-Time Gift
@@ -500,8 +500,8 @@ export function DonateContent() {
                   className={cn(
                     "px-6 sm:px-8 py-3 rounded-lg text-sm font-semibold transition-all",
                     donationType === "monthly"
-                      ? "bg-[#C9A84C] text-[#1A1A1A] shadow-sm"
-                      : "text-[#555555] hover:text-[#1A1A1A]"
+                      ? "bg-[#F2A93B] text-[#0F1E45] shadow-sm"
+                      : "text-[var(--ff-muted)] hover:text-[#0F1E45]"
                   )}
                 >
                   Monthly Giving
@@ -511,10 +511,10 @@ export function DonateContent() {
 
             {/* Amount Tiles */}
             <div className="mb-8">
-              <p className="text-center text-sm font-medium text-[#555555] mb-6">
+              <p className="text-center text-sm font-medium text-[var(--ff-muted)] mb-6">
                 2. Pick what your gift does
                 {donationType === "monthly" && (
-                  <span className="text-[#888888]"> (charged monthly)</span>
+                  <span className="text-[var(--ff-subtle)]"> (charged monthly)</span>
                 )}
               </p>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -531,12 +531,12 @@ export function DonateContent() {
                       className={cn(
                         "relative rounded-2xl p-5 text-left border-2 transition-all",
                         active
-                          ? "border-[#C9A84C] bg-[#FBF6E9] shadow-[0_8px_30px_rgba(201,168,76,0.25)]"
-                          : "border-[#DDDDDD] bg-[#FAFAF8] hover:border-[#C9A84C]/50"
+                          ? "border-[#F2A93B] bg-[#FEF4E2] ff-light shadow-[0_8px_30px_rgba(242,169,59,0.25)]"
+                          : "border-[#CBD2E3] bg-[#F5F7FC] ff-light hover:border-[#F2A93B]/50"
                       )}
                     >
                       {tier.popular && (
-                        <span className="absolute -top-3 left-5 px-3 py-1 bg-[#C9A84C] text-[#1A1A1A] text-[11px] font-semibold uppercase tracking-wide rounded-full">
+                        <span className="absolute -top-3 left-5 px-3 py-1 bg-[#F2A93B] text-[#0F1E45] text-[11px] font-semibold uppercase tracking-wide rounded-full">
                           Most Popular
                         </span>
                       )}
@@ -544,19 +544,19 @@ export function DonateContent() {
                         className={cn(
                           "flex h-11 w-11 items-center justify-center rounded-xl border transition-colors",
                           active
-                            ? "bg-[#C9A84C] border-[#A68A2E] text-[#1A1A1A]"
-                            : "bg-[#C9A84C]/10 border-[#C9A84C]/30 text-[#A68A2E]"
+                            ? "bg-[#F2A93B] border-[#D98A1C] text-[#0F1E45]"
+                            : "bg-[#F2A93B]/10 border-[#F2A93B]/30 text-[var(--ff-accent)]"
                         )}
                       >
                         <FFIcon name={tier.icon} className="h-5.5 w-5.5" />
                       </span>
-                      <span className="mt-4 block text-3xl font-bold text-[#1A1A1A]">
+                      <span className="mt-4 block text-3xl font-bold text-[#0F1E45]">
                         ${tier.amount.toLocaleString()}
                       </span>
-                      <span className="mt-0.5 block text-xs font-semibold tracking-[0.18em] uppercase text-[#A68A2E]">
+                      <span className="mt-0.5 block text-xs font-semibold tracking-[0.18em] uppercase text-[var(--ff-accent)]">
                         {tier.title}
                       </span>
-                      <span className="mt-2 block text-sm text-[#555555] leading-snug">
+                      <span className="mt-2 block text-sm text-[var(--ff-muted)] leading-snug">
                         {tier.impact}
                       </span>
                     </button>
@@ -567,7 +567,7 @@ export function DonateContent() {
               {/* Custom Amount */}
               <div className="mt-4">
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#888888] text-lg">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ff-subtle)] text-lg">
                     $
                   </span>
                   <Input
@@ -580,13 +580,13 @@ export function DonateContent() {
                     }}
                     className={cn(
                       "pl-8 text-center text-lg h-14 rounded-xl",
-                      customAmount && "border-[#C9A84C] bg-[#FBF6E9]"
+                      customAmount && "border-[#F2A93B] bg-[#FEF4E2] ff-light"
                     )}
                   />
                 </div>
-                <p className="mt-2 text-center text-xs text-[#888888]">
+                <p className="mt-2 text-center text-xs text-[var(--ff-subtle)]">
                   No ceiling here. Giving $5,000 or more?{" "}
-                  <a href="#major-gifts" className="text-[#A68A2E] font-semibold hover:underline">
+                  <a href="#major-gifts" className="text-[var(--ff-accent)] font-semibold hover:underline">
                     See major & corporate giving.
                   </a>
                 </p>
@@ -598,9 +598,9 @@ export function DonateContent() {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
-                className="mb-8 p-4 rounded-xl bg-[#EFF4EB] border border-[#7A9A63]"
+                className="mb-8 p-4 rounded-xl bg-[#E8EEFB] ff-light border border-[#5B7FD1]"
               >
-                <p className="text-[#3D5030] text-center text-sm sm:text-base">
+                <p className="text-[var(--ff-secondary)] text-center text-sm sm:text-base">
                   <span className="font-semibold">Your ${currentAmount.toLocaleString()}</span>{" "}
                   {donationType === "monthly" ? "monthly " : ""}gift will help
                   us {currentAmount >= 1000 ? "carry an adult learner through a month of training" : currentAmount >= 500 ? "host a community movie night or a full 3D-printing workshop" : currentAmount >= 200 ? "cover an adult learner's certification exam" : "put a robotics kit in a young person's hands"}.
@@ -610,7 +610,7 @@ export function DonateContent() {
 
             {/* Optional Donor Info */}
             <div className="mb-8 space-y-4">
-              <p className="text-sm text-[#888888] text-center">
+              <p className="text-sm text-[var(--ff-subtle)] text-center">
                 Optional: save yourself some typing on the next page
               </p>
               <div className="grid sm:grid-cols-2 gap-4">
@@ -658,7 +658,7 @@ export function DonateContent() {
             </Button>
 
             {/* Security Note */}
-            <p className="text-center text-sm text-[#888888] mt-4">
+            <p className="text-center text-sm text-[var(--ff-subtle)] mt-4">
               Secure checkout via Stripe. Tax-deductible, and the receipt hits
               your inbox before you can ask for it.
             </p>
@@ -667,7 +667,7 @@ export function DonateContent() {
       </section>
 
       {/* 3. Where every dollar goes — the three areas */}
-      <section className="relative py-20 lg:py-28 bg-[#F5F3EF] overflow-hidden">
+      <section className="relative py-20 lg:py-28 bg-[#ECEFF7] ff-light overflow-hidden">
         <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
@@ -688,21 +688,21 @@ export function DonateContent() {
                     setFund(area.fund);
                     document.getElementById("give")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="group flex h-full w-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-7 text-left transition-all hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+                  className="group flex h-full w-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 text-left transition-all hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)]"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 text-[var(--ff-accent)] group-hover:bg-[#F2A93B] group-hover:text-[#0F1E45] transition-colors">
                     <FFIcon name={area.icon} className="h-6 w-6" />
                   </span>
-                  <h3 className="mt-5 text-xl font-semibold text-[#1A1A1A]">{area.label}</h3>
+                  <h3 className="mt-5 text-xl font-semibold text-[#0F1E45]">{area.label}</h3>
                   <p className="mt-1 text-sm">
-                    <span className="font-semibold text-[#5A7247]">Who it&apos;s for:</span>{" "}
-                    <span className="text-[#888888]">{area.who}</span>
+                    <span className="font-semibold text-[var(--ff-secondary)]">Who it&apos;s for:</span>{" "}
+                    <span className="text-[var(--ff-subtle)]">{area.who}</span>
                   </p>
-                  <p className="mt-3 text-[#555555] text-sm leading-relaxed flex-1">{area.blurb}</p>
-                  <p className="mt-5 pt-4 border-t border-[#E6E1D6] text-[11px] font-semibold tracking-[0.12em] uppercase text-[#A68A2E]">
+                  <p className="mt-3 text-[var(--ff-muted)] text-sm leading-relaxed flex-1">{area.blurb}</p>
+                  <p className="mt-5 pt-4 border-t border-[#D5DBEA] text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--ff-accent)]">
                     {area.includes}
                   </p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                     Give to {area.label}
                     <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </span>
@@ -714,7 +714,7 @@ export function DonateContent() {
       </section>
 
       {/* 4. Proof — what we've already put into the world */}
-      <section className="relative py-20 lg:py-28 bg-[#FAFAF8] overflow-hidden">
+      <section className="relative py-20 lg:py-28 bg-[#F5F7FC] ff-light overflow-hidden">
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -728,13 +728,13 @@ export function DonateContent() {
           <div className="mt-12 grid sm:grid-cols-2 gap-5">
             {PROOF.map((item, i) => (
               <Reveal key={item.title} delay={i * 0.06}>
-                <div className="group flex h-full items-start gap-4 p-6 rounded-3xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] transition-all">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
+                <div className="group flex h-full items-start gap-4 p-6 rounded-3xl bg-white ff-light border border-[#D5DBEA] hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)] transition-all">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 text-[var(--ff-accent)] group-hover:bg-[#F2A93B] group-hover:text-[#0F1E45] transition-colors">
                     <FFIcon name={item.icon} className="h-6 w-6" />
                   </span>
                   <div>
-                    <h3 className="font-semibold text-[#1A1A1A]">{item.title}</h3>
-                    <p className="mt-1.5 text-[#555555] text-sm leading-relaxed">{item.text}</p>
+                    <h3 className="font-semibold text-[#0F1E45]">{item.title}</h3>
+                    <p className="mt-1.5 text-[var(--ff-muted)] text-sm leading-relaxed">{item.text}</p>
                   </div>
                 </div>
               </Reveal>
@@ -744,7 +744,7 @@ export function DonateContent() {
       </section>
 
       {/* 5. The goals your gift moves */}
-      <section className="relative py-20 lg:py-28 bg-[#F5F3EF] bg-warm-glow overflow-hidden">
+      <section className="relative py-20 lg:py-28 bg-[#ECEFF7] ff-light bg-warm-glow overflow-hidden">
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -772,7 +772,7 @@ export function DonateContent() {
       {/* 6. Major gifts & corporate partnership */}
       <section
         id="major-gifts"
-        className="relative py-20 lg:py-28 bg-[#FAFAF8] overflow-hidden scroll-mt-20"
+        className="relative py-20 lg:py-28 bg-[#F5F7FC] ff-light overflow-hidden scroll-mt-20"
       >
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
@@ -783,13 +783,13 @@ export function DonateContent() {
               transition={{ duration: 0.8, ease: EASE }}
             >
               <Eyebrow>Major & Corporate Giving</Eyebrow>
-              <h2 className="mt-5 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] tracking-tight">
+              <h2 className="mt-5 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] tracking-tight">
                 Thinking bigger?{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
                   Let&apos;s build something.
                 </span>
               </h2>
-              <p className="mt-5 text-[#555555] text-base sm:text-lg leading-relaxed">
+              <p className="mt-5 text-[var(--ff-muted)] text-base sm:text-lg leading-relaxed">
                 Companies, foundations, and major donors move whole programs, not
                 just single gifts. Sponsor a training cohort, bring Future Tech
                 Sessions to a neighborhood, or back a full season of youth builds.
@@ -800,14 +800,14 @@ export function DonateContent() {
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
                 <Link
                   href="/get-involved/partner"
-                  className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-[#1A1A1A] text-[#E8D48B] font-semibold hover:bg-[#2D2D2D] transition-colors"
+                  className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-[#0F1E45] ff-dark text-[#FFC85C] font-semibold hover:bg-[#1B2D5C] transition-colors"
                 >
                   Start the conversation
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <a
                   href="mailto:4ever4wardfoundation@gmail.com"
-                  className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border-2 border-[#1A1A1A]/20 text-[#1A1A1A] font-semibold hover:border-[#1A1A1A] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border-2 border-[#0F1E45]/20 text-[#0F1E45] font-semibold hover:border-[#0F1E45] transition-colors"
                 >
                   Email our team
                 </a>
@@ -822,14 +822,14 @@ export function DonateContent() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-10%" }}
                   transition={{ duration: 0.7, delay: i * 0.1, ease: EASE }}
-                  className="group flex items-start gap-4 p-6 rounded-3xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(26,26,26,0.08)] transition-all"
+                  className="group flex items-start gap-4 p-6 rounded-3xl bg-white ff-light border border-[#D5DBEA] hover:border-[#F2A93B]/60 hover:shadow-[0_12px_40px_rgba(15,30,69,0.08)] transition-all"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/30 text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F2A93B]/10 border border-[#F2A93B]/30 text-[var(--ff-accent)] group-hover:bg-[#F2A93B] group-hover:text-[#0F1E45] transition-colors">
                     <Building2 className="h-5 w-5" />
                   </span>
                   <div>
-                    <h3 className="font-semibold text-[#1A1A1A]">{gift.title}</h3>
-                    <p className="mt-1.5 text-[#555555] text-sm leading-relaxed">{gift.text}</p>
+                    <h3 className="font-semibold text-[#0F1E45]">{gift.title}</h3>
+                    <p className="mt-1.5 text-[var(--ff-muted)] text-sm leading-relaxed">{gift.text}</p>
                   </div>
                 </motion.div>
               ))}
@@ -839,7 +839,7 @@ export function DonateContent() {
       </section>
 
       {/* 7. Other ways to give */}
-      <section className="py-20 lg:py-28 bg-[#F5F3EF]">
+      <section className="py-20 lg:py-28 bg-[#ECEFF7] ff-light">
         <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -848,7 +848,7 @@ export function DonateContent() {
             transition={{ duration: 0.8, ease: EASE }}
           >
             <Eyebrow>Other Ways In</Eyebrow>
-            <h2 className="mt-5 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl tracking-tight">
+            <h2 className="mt-5 font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight">
               Cash isn&apos;t the only way to move the community forward.
             </h2>
           </motion.div>
@@ -861,12 +861,12 @@ export function DonateContent() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-10%" }}
                 transition={{ duration: 0.6, delay: i * 0.08, ease: EASE }}
-                className="flex items-start gap-4 p-5 rounded-3xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/50 transition-colors"
+                className="flex items-start gap-4 p-5 rounded-3xl bg-white ff-light border border-[#D5DBEA] hover:border-[#F2A93B]/50 transition-colors"
               >
-                <CheckCircle2 className="h-5 w-5 text-[#5A7247] shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-5 w-5 text-[var(--ff-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-[#1A1A1A]">{item.title}</h3>
-                  <p className="mt-1 text-[#555555] text-sm leading-relaxed">{item.text}</p>
+                  <h3 className="font-semibold text-[#0F1E45]">{item.title}</h3>
+                  <p className="mt-1 text-[var(--ff-muted)] text-sm leading-relaxed">{item.text}</p>
                 </div>
               </motion.div>
             ))}
@@ -877,10 +877,10 @@ export function DonateContent() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="mt-8 text-sm text-[#888888]"
+            className="mt-8 text-sm text-[var(--ff-subtle)]"
           >
             Questions about stock gifts or anything else?{" "}
-            <Link href="/contact" className="text-[#A68A2E] font-semibold hover:underline">
+            <Link href="/contact" className="text-[var(--ff-accent)] font-semibold hover:underline">
               Ask away.
             </Link>{" "}
             We&apos;re easy to talk to.
@@ -889,10 +889,10 @@ export function DonateContent() {
       </section>
 
       {/* 8. Closing dual CTA */}
-      <section className="relative bg-[#141413] py-24 sm:py-28 overflow-hidden">
+      <section className="relative bg-[#0A1533] ff-dark py-24 sm:py-28 overflow-hidden">
         <div className="absolute inset-0 bg-starfield" aria-hidden />
         <div
-          className="aurora-blob absolute -top-32 right-1/4 w-[30rem] h-[30rem] rounded-full bg-[#C9A84C]/12"
+          className="aurora-blob absolute -top-32 right-1/4 w-[30rem] h-[30rem] rounded-full bg-[#F2A93B]/12"
           aria-hidden
         />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
@@ -906,20 +906,20 @@ export function DonateContent() {
               <button
                 type="button"
                 onClick={() => scrollToGive(true)}
-                className="group relative block w-full text-left rounded-3xl overflow-hidden border border-[#C9A84C]/30 bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(201,168,76,0.35)] transition-shadow"
+                className="group relative block w-full text-left rounded-3xl overflow-hidden border border-[#F2A93B]/30 bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(242,169,59,0.35)] transition-shadow"
               >
-                <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
+                <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
                   Keep It Going
                 </p>
-                <h3 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+                <h3 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                   Give monthly. Build steady.
                 </h3>
-                <p className="mt-2 text-[#1A1A1A]/75 max-w-md">
+                <p className="mt-2 text-[#0F1E45]/75 max-w-md">
                   Monthly donors keep training cohorts funded, tech sessions
                   running, and movie nights on the calendar all year. Cancel
                   anytime.
                 </p>
-                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
+                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                   Start a monthly gift
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </span>
@@ -934,9 +934,9 @@ export function DonateContent() {
             >
               <Link
                 href="/get-involved/partner"
-                className="group relative block rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/50 transition-colors"
+                className="group relative block rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/50 transition-colors"
               >
-                <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.3em] uppercase">
+                <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
                   Go Bigger
                 </p>
                 <h3 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
@@ -947,7 +947,7 @@ export function DonateContent() {
                   series, or a whole program. We&apos;ll show you exactly what
                   your name makes possible.
                 </p>
-                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#E8D48B]">
+                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#FFC85C]">
                   Explore partnership
                   <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </span>
@@ -958,14 +958,14 @@ export function DonateContent() {
       </section>
 
       {/* 9. Tax info */}
-      <section className="py-12 bg-[#FBF6E9]">
+      <section className="py-12 bg-[#FEF4E2] ff-light">
         <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#555555]">
+          <p className="text-[var(--ff-muted)]">
             Forever Forward Foundation is a registered 501(c)(3) nonprofit
             organization. Your donation is tax-deductible to the fullest extent
             allowed by law.
           </p>
-          <p className="text-[#888888] text-sm mt-2">EIN: 87-0944016</p>
+          <p className="text-[var(--ff-subtle)] text-sm mt-2">EIN: 87-0944016</p>
         </div>
       </section>
     </>

@@ -50,8 +50,8 @@ export default async function LeadsPage({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Leads</h1>
-          <p className="text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Leads</h1>
+          <p className="text-[var(--ff-muted)]">
             Manage incoming leads from all sources
           </p>
         </div>
@@ -66,17 +66,17 @@ export default async function LeadsPage({
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          { label: "Total Leads", value: stats?.total || 0, color: "text-[#1A1A1A]" },
+          { label: "Total Leads", value: stats?.total || 0, color: "text-[#0F1E45]" },
           { label: "New", value: stats?.new || 0, color: "text-blue-600" },
           { label: "Contacted", value: stats?.contacted || 0, color: "text-yellow-600" },
           { label: "Qualified", value: stats?.qualified || 0, color: "text-green-600" },
-          { label: "Converted", value: stats?.converted || 0, color: "text-[#5A7247]" },
+          { label: "Converted", value: stats?.converted || 0, color: "text-[var(--ff-secondary)]" },
         ].map((stat) => (
           <div
             key={stat.label}
-            className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
           >
-            <p className="text-sm text-[#888888]">{stat.label}</p>
+            <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
             <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
           </div>
         ))}

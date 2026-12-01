@@ -250,10 +250,10 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
   return (
     <>
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
             <Input
               placeholder="Search posts..."
               value={searchQuery}
@@ -268,8 +268,8 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                 onClick={() => setStatusFilter(status)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors ${
                   statusFilter === status
-                    ? "bg-[#C9A84C] text-[#1A1A1A]"
-                    : "bg-white text-[#555555] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                    ? "bg-[#F2A93B] text-[#0F1E45]"
+                    : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
                 }`}
               >
                 {status}
@@ -278,13 +278,13 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
           </div>
         </div>
         {categories.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[#DDDDDD]">
+          <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[#CBD2E3]">
             <button
               onClick={() => setCategoryFilter("all")}
               className={`px-3 py-1 rounded-full text-sm transition-colors ${
                 categoryFilter === "all"
-                  ? "bg-[#5A7247] text-white"
-                  : "bg-[#FAFAF8] text-[#555555] hover:bg-[#EFF4EB]"
+                  ? "bg-[#2B4C9B] text-white"
+                  : "bg-[#F5F7FC] ff-light text-[var(--ff-muted)] hover:bg-[#E8EEFB]"
               }`}
             >
               All
@@ -295,8 +295,8 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                 onClick={() => setCategoryFilter(category.id)}
                 className={`px-3 py-1 rounded-full text-sm transition-colors ${
                   categoryFilter === category.id
-                    ? "bg-[#5A7247] text-white"
-                    : "bg-[#FAFAF8] text-[#555555] hover:bg-[#EFF4EB]"
+                    ? "bg-[#2B4C9B] text-white"
+                    : "bg-[#F5F7FC] ff-light text-[var(--ff-muted)] hover:bg-[#E8EEFB]"
                 }`}
               >
                 {category.name}
@@ -307,16 +307,16 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
       </div>
 
       {/* Posts List */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
         {filteredPosts.length === 0 ? (
           <div className="p-12 text-center">
-            <FileText className="h-12 w-12 mx-auto mb-4 text-[#888888]" />
-            <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+            <FileText className="h-12 w-12 mx-auto mb-4 text-[var(--ff-subtle)]" />
+            <h3 className="text-lg font-semibold text-[#0F1E45] mb-2">
               {searchQuery || statusFilter !== "all" || categoryFilter !== "all"
                 ? "No posts found"
                 : "No blog posts yet"}
             </h3>
-            <p className="text-[#888888]">
+            <p className="text-[var(--ff-subtle)]">
               {searchQuery || statusFilter !== "all" || categoryFilter !== "all"
                 ? "Try adjusting your filters or search query"
                 : "Create your first blog post to get started"}
@@ -333,13 +333,13 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-[#FAFAF8] border-b border-[#DDDDDD]">
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">Post</th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">Category</th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">Status</th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">Views</th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">Date</th>
-                  <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">Actions</th>
+                <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Post</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Category</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Status</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Views</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Date</th>
+                  <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -348,27 +348,27 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                     key={post.id}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="border-b border-[#DDDDDD] hover:bg-[#FAFAF8]"
+                    className="border-b border-[#CBD2E3] hover:bg-[#F5F7FC]"
                   >
                     <td className="px-4 py-4">
                       <div className="max-w-md">
-                        <p className="font-medium text-sm text-[#1A1A1A] line-clamp-1">{post.title}</p>
-                        <p className="text-xs text-[#888888] line-clamp-1 mt-1">{post.excerpt}</p>
+                        <p className="font-medium text-sm text-[#0F1E45] line-clamp-1">{post.title}</p>
+                        <p className="text-xs text-[var(--ff-subtle)] line-clamp-1 mt-1">{post.excerpt}</p>
                         <div className="flex items-center gap-2 mt-1">
                           {post.ai_generated && (
-                            <span className="text-xs text-[#C9A84C] flex items-center gap-1">
+                            <span className="text-xs text-[var(--ff-accent)] flex items-center gap-1">
                               <Sparkles className="h-3 w-3" />
                               AI
                             </span>
                           )}
-                          <span className="text-xs text-[#888888]">
+                          <span className="text-xs text-[var(--ff-subtle)]">
                             {post.read_time_minutes} min read
                           </span>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-4">
-                      <span className="px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] text-xs font-medium rounded-full">
+                      <span className="px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs font-medium rounded-full">
                         {getCategoryName(post.category_id)}
                       </span>
                     </td>
@@ -378,10 +378,10 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                       </span>
                     </td>
                     <td className="px-4 py-4">
-                      <span className="text-sm text-[#555555]">{(post.views || 0).toLocaleString()}</span>
+                      <span className="text-sm text-[var(--ff-muted)]">{(post.views || 0).toLocaleString()}</span>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="text-sm text-[#888888]">
+                      <div className="text-sm text-[var(--ff-subtle)]">
                         {post.status === "scheduled" && post.scheduled_for ? (
                           <div className="flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
@@ -398,15 +398,15 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => window.open(`/blog/${post.slug}`, "_blank")}
-                          className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                          className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                         >
-                          <Eye className="h-4 w-4 text-[#888888]" />
+                          <Eye className="h-4 w-4 text-[var(--ff-subtle)]" />
                         </button>
                         <button
                           onClick={() => router.push(`/blog-manager/${post.id}/edit`)}
-                          className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                          className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                         >
-                          <Edit className="h-4 w-4 text-[#888888]" />
+                          <Edit className="h-4 w-4 text-[var(--ff-subtle)]" />
                         </button>
                         {post.status === "draft" && (
                           <button
@@ -445,11 +445,11 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden"
+              className="bg-white ff-light rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden"
             >
-              <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-                <h2 className="font-semibold text-[#1A1A1A] flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-[#C9A84C]" />
+              <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+                <h2 className="font-semibold text-[#0F1E45] flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-[var(--ff-accent)]" />
                   Generate Blog Post with AI
                 </h2>
                 <button
@@ -458,9 +458,9 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                     setGeneratedPost(null);
                     resetGenerateForm();
                   }}
-                  className="p-1 hover:bg-[#F5F3EF] rounded-lg"
+                  className="p-1 hover:bg-[#ECEFF7] rounded-lg"
                 >
-                  <X className="h-5 w-5 text-[#888888]" />
+                  <X className="h-5 w-5 text-[var(--ff-subtle)]" />
                 </button>
               </div>
 
@@ -468,11 +468,11 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                 {!generatedPost ? (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">Category</label>
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">Category</label>
                       <select
                         value={generateCategory}
                         onChange={(e) => setGenerateCategory(e.target.value)}
-                        className="w-full border border-[#DDDDDD] rounded-lg px-3 py-2 text-sm"
+                        className="w-full border border-[#CBD2E3] rounded-lg px-3 py-2 text-sm"
                       >
                         <option value="">Select category</option>
                         {categories.map((cat) => (
@@ -481,7 +481,7 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">Topic (optional)</label>
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">Topic (optional)</label>
                       <Input
                         value={generateTopic}
                         onChange={(e) => setGenerateTopic(e.target.value)}
@@ -489,7 +489,7 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">Target Keywords (optional)</label>
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">Target Keywords (optional)</label>
                       <Input
                         value={generateKeywords}
                         onChange={(e) => setGenerateKeywords(e.target.value)}
@@ -525,7 +525,7 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-1">Title</label>
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">Title</label>
                       <Input
                         value={generatedPost.title}
                         onChange={(e) =>
@@ -535,9 +535,9 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-1">Excerpt</label>
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">Excerpt</label>
                       <textarea
-                        className="w-full border border-[#DDDDDD] rounded-lg px-3 py-2 text-sm h-20"
+                        className="w-full border border-[#CBD2E3] rounded-lg px-3 py-2 text-sm h-20"
                         value={generatedPost.excerpt}
                         onChange={(e) =>
                           setGeneratedPost({ ...generatedPost, excerpt: e.target.value })
@@ -546,9 +546,9 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-1">Content Preview</label>
-                      <div className="border border-[#DDDDDD] rounded-lg p-4 bg-[#FAFAF8] max-h-48 overflow-y-auto">
-                        <pre className="text-sm text-[#555555] whitespace-pre-wrap font-sans">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">Content Preview</label>
+                      <div className="border border-[#CBD2E3] rounded-lg p-4 bg-[#F5F7FC] ff-light max-h-48 overflow-y-auto">
+                        <pre className="text-sm text-[var(--ff-muted)] whitespace-pre-wrap font-sans">
                           {generatedPost.content}
                         </pre>
                       </div>
@@ -558,7 +558,7 @@ You don't need a massive budget or technical expertise to begin exploring AI. St
               </div>
 
               {generatedPost && (
-                <div className="p-4 border-t border-[#DDDDDD] flex items-center justify-end gap-3">
+                <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-end gap-3">
                   <Button
                     variant="outline"
                     onClick={() => setGeneratedPost(null)}

@@ -26,7 +26,7 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
     "Join our member community to take courses, keep up with events, and stay connected.";
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8]">
+    <div className="min-h-screen bg-[#F5F7FC] ff-light">
       <section className="bg-[var(--org-primary)] text-[var(--org-on-primary)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -104,9 +104,9 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {org.hero_image_url && org.landing_points.length > 0 && (
-          <ul className="grid gap-x-10 gap-y-4 border-b border-[#E4E1D8] py-10 sm:grid-cols-2">
+          <ul className="grid gap-x-10 gap-y-4 border-b border-[#D5DBEA] py-10 sm:grid-cols-2">
             {org.landing_points.map((point) => (
-              <li key={point} className="flex gap-3 text-[17px] leading-snug text-[#2B2A26]">
+              <li key={point} className="flex gap-3 text-[17px] leading-snug text-[#1B2D5C]">
                 <Check className="mt-1 h-5 w-5 shrink-0 text-[var(--org-ink)]" aria-hidden />
                 {point}
               </li>
@@ -117,15 +117,15 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
         {courses.length > 0 && (
           <section className="py-12">
             <h2 className="text-2xl font-bold tracking-tight">Courses for members</h2>
-            <p className="mt-1.5 text-[15px] text-[#5C594F]">
+            <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">
               Each lesson can be rewritten to match how you learn. Same ideas, your way.
             </p>
-            <ul className="mt-6 divide-y divide-[#E4E1D8] border-y border-[#E4E1D8]">
+            <ul className="mt-6 divide-y divide-[#D5DBEA] border-y border-[#D5DBEA]">
               {courses.map((c) => (
                 <li key={c.offeringId} className="grid gap-2 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
                   <div>
                     <h3 className="text-lg font-semibold">{c.title}</h3>
-                    {c.summary && <p className="mt-1 max-w-2xl text-[15px] text-[#5C594F]">{c.summary}</p>}
+                    {c.summary && <p className="mt-1 max-w-2xl text-[15px] text-[var(--ff-muted)]">{c.summary}</p>}
                     {syllabi.has(c.offeringId) && (
                       <Link
                         href={`/network/courses/${syllabi.get(c.offeringId)}`}
@@ -135,7 +135,7 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
                       </Link>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[#55524A]">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[var(--ff-muted)]">
                     {c.audience && (
                       <span className="inline-flex items-center gap-1.5">
                         <Users className="h-4 w-4" aria-hidden />
@@ -146,7 +146,7 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
                       <Clock className="h-4 w-4" aria-hidden />
                       {c.delivery === "instructor_led" ? "With an instructor" : "At your own pace"}
                     </span>
-                    <span className="font-semibold text-[#1A1A1A]">{formatPrice(c.priceCents)}</span>
+                    <span className="font-semibold text-[#0F1E45]">{formatPrice(c.priceCents)}</span>
                   </div>
                 </li>
               ))}
@@ -155,9 +155,9 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
         )}
 
         {org.about && (
-          <section className="border-t border-[#E4E1D8] py-12">
+          <section className="border-t border-[#D5DBEA] py-12">
             <h2 className="text-2xl font-bold tracking-tight">About {org.name}</h2>
-            <p className="mt-4 max-w-3xl whitespace-pre-line text-[17px] leading-relaxed text-[#2B2A26]">
+            <p className="mt-4 max-w-3xl whitespace-pre-line text-[17px] leading-relaxed text-[#1B2D5C]">
               {org.about}
             </p>
             {org.website_url && (
@@ -173,10 +173,10 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
           </section>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E1D8] py-8 text-sm text-[#6F6B61]">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DBEA] py-8 text-sm text-[var(--ff-subtle)]">
           <span>
             {org.name} is part of the{" "}
-            <Link href={NETWORK_BASE} className="font-medium text-[#1A1A1A] underline-offset-4 hover:underline">
+            <Link href={NETWORK_BASE} className="font-medium text-[#0F1E45] underline-offset-4 hover:underline">
               Forever Forward Learning Network
             </Link>
             .

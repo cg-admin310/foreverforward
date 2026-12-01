@@ -47,7 +47,7 @@ export default async function EventAttendeesPage({ params }: PageProps) {
       <div className="flex flex-col gap-4">
         <Link
           href={`/events-admin/${id}`}
-          className="flex items-center gap-2 text-sm text-[#888888] hover:text-[#C9A84C] transition-colors w-fit"
+          className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)] transition-colors w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Event
@@ -55,10 +55,10 @@ export default async function EventAttendeesPage({ params }: PageProps) {
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            <h1 className="text-2xl font-bold text-[#0F1E45]">
               Attendee Management
             </h1>
-            <p className="text-[#888888]">{event.title}</p>
+            <p className="text-[var(--ff-subtle)]">{event.title}</p>
           </div>
         </div>
       </div>

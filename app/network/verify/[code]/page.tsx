@@ -74,9 +74,9 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-16">
-      <p className="mb-6 text-sm font-semibold text-[#5C594F]">Forever Forward Learning Network</p>
+      <p className="mb-6 text-sm font-semibold text-[var(--ff-muted)]">Forever Forward Learning Network</p>
       {cert ? (
-        <section className="overflow-hidden rounded-2xl border border-[#E4E1D8] bg-white">
+        <section className="overflow-hidden rounded-2xl border border-[#D5DBEA] bg-white ff-light">
           <div className="h-3" style={{ background: look.stage }} aria-hidden />
           <div className="h-1" style={{ background: look.signal }} aria-hidden />
           <div className="p-7 sm:p-9">
@@ -85,19 +85,19 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
               This certificate is real
             </p>
             <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{shortName(cert.member_name)}</h1>
-            <p className="mt-3 text-lg leading-relaxed text-[#3F3F3A]">
-              finished <span className="font-semibold text-[#1A1A1A]">{cert.course_title}</span>, offered by{" "}
+            <p className="mt-3 text-lg leading-relaxed text-[#26345F]">
+              finished <span className="font-semibold text-[#0F1E45]">{cert.course_title}</span>, offered by{" "}
               {cert.org_name}.
             </p>
             {(hours || note) && (
-              <div className="mt-4 space-y-1 text-[15px] leading-relaxed text-[#3F3F3A]">
-                {hours && <p className="font-semibold text-[#1A1A1A]">{hours}</p>}
+              <div className="mt-4 space-y-1 text-[15px] leading-relaxed text-[#26345F]">
+                {hours && <p className="font-semibold text-[#0F1E45]">{hours}</p>}
                 {note && <p>{note}</p>}
               </div>
             )}
-            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-[#EFEDE6] pt-5 text-sm">
+            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-[#E9EDF6] pt-5 text-sm">
               <div>
-                <dt className="text-[#6F6B61]">Issued</dt>
+                <dt className="text-[var(--ff-subtle)]">Issued</dt>
                 <dd className="mt-0.5 font-medium">
                   {new Date(cert.issued_at).toLocaleDateString("en-US", {
                     month: "long",
@@ -108,14 +108,14 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6F6B61]">Code</dt>
+                <dt className="text-[var(--ff-subtle)]">Code</dt>
                 <dd className="mt-0.5 font-mono font-medium">{cert.code}</dd>
               </div>
             </dl>
             {syllabusSlug && (
               <Link
                 href={`/network/courses/${syllabusSlug}`}
-                className="mt-6 inline-block text-sm font-semibold text-[#1A1A1A] underline underline-offset-4"
+                className="mt-6 inline-block text-sm font-semibold text-[#0F1E45] underline underline-offset-4"
               >
                 See what this course teaches
               </Link>
@@ -123,17 +123,17 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
           </div>
         </section>
       ) : (
-        <section className="rounded-2xl border border-[#E4E1D8] bg-white p-7 sm:p-9">
+        <section className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-9">
           <p className="flex items-center gap-2 font-semibold text-[#96291A]">
             <CircleAlert className="h-5 w-5" aria-hidden />
             We couldn&apos;t find that certificate
           </p>
-          <p className="mt-3 leading-relaxed text-[#3F3F3A]">
+          <p className="mt-3 leading-relaxed text-[#26345F]">
             Check the code against the one printed at the bottom of the certificate. Codes look like FF-1A2B-3C4D-5E6F.
           </p>
         </section>
       )}
-      <Link href="/network" className="mt-6 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]">
+      <Link href="/network" className="mt-6 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]">
         About the Forever Forward Learning Network
       </Link>
     </main>

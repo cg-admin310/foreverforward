@@ -158,11 +158,11 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
       )}
 
       {/* Contact Information */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Contact Information</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Contact Information</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               First Name <span className="text-red-500">*</span>
             </label>
             <Input
@@ -173,7 +173,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Last Name <span className="text-red-500">*</span>
             </label>
             <Input
@@ -184,7 +184,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Email <span className="text-red-500">*</span>
             </label>
             <Input
@@ -196,7 +196,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Phone
             </label>
             <Input
@@ -207,7 +207,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Organization
             </label>
             <Input
@@ -217,7 +217,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Title
             </label>
             <Input
@@ -230,17 +230,17 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
       </div>
 
       {/* Lead Details */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Lead Details</h2>
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Lead Details</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Lead Type <span className="text-red-500">*</span>
             </label>
             <select
               value={formData.leadType}
               onChange={(e) => setFormData({ ...formData, leadType: e.target.value as LeadType })}
-              className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
               required
             >
               {leadTypes.map((type) => (
@@ -253,13 +253,13 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
 
           {formData.leadType === "program" && (
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-1">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                 Program Interest
               </label>
               <select
                 value={formData.programInterest}
                 onChange={(e) => setFormData({ ...formData, programInterest: e.target.value as ProgramType | "" })}
-                className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
               >
                 <option value="">Select a program</option>
                 {programs.map((program) => (
@@ -273,7 +273,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
 
           {formData.leadType === "msp" && (
             <div>
-              <label className="block text-sm font-medium text-[#555555] mb-2">
+              <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
                 Services Interested In
               </label>
               <div className="flex flex-wrap gap-2">
@@ -284,8 +284,8 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
                     onClick={() => handleServiceToggle(service)}
                     className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
                       formData.serviceInterests.includes(service)
-                        ? "bg-[#5A7247] text-white"
-                        : "bg-[#FAFAF8] text-[#555555] hover:bg-[#EFF4EB]"
+                        ? "bg-[#2B4C9B] text-white"
+                        : "bg-[#F5F7FC] ff-light text-[var(--ff-muted)] hover:bg-[#E8EEFB]"
                     }`}
                   >
                     {service}
@@ -296,13 +296,13 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Source
             </label>
             <select
               value={formData.source}
               onChange={(e) => setFormData({ ...formData, source: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               {sources.map((source) => (
                 <option key={source} value={source}>
@@ -313,7 +313,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Notes
             </label>
             <Textarea

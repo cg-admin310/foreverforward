@@ -11,8 +11,8 @@ export default async function ProgramRequestsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#1A1A1A]">Program Requests</h1>
-        <p className="text-[#555555] mt-1">
+        <h1 className="text-2xl font-bold text-[#0F1E45]">Program Requests</h1>
+        <p className="text-[var(--ff-muted)] mt-1">
           Everyone who asked to join a program, from the website enrollment form and
           from portal sign-ups, in one place.{" "}
           {pending > 0

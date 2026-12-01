@@ -103,7 +103,7 @@ export function RefundDialog({
               placeholder="Enter the reason for this refund..."
               rows={3}
             />
-            <p className="text-xs text-[#888888]">
+            <p className="text-xs text-[var(--ff-subtle)]">
               This will be recorded in the attendee&apos;s order history
             </p>
           </div>

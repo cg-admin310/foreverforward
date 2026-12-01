@@ -195,7 +195,7 @@ export function LeadsTable({
       case "qualified":
         return "bg-green-100 text-green-700";
       case "converted":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "lost":
         return "bg-red-100 text-red-600";
       default:
@@ -206,9 +206,9 @@ export function LeadsTable({
   const getTypeColor = (type: string) => {
     switch (type) {
       case "program":
-        return "bg-[#FBF6E9] text-[#C9A84C]";
+        return "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]";
       case "msp":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "volunteer":
         return "bg-purple-100 text-purple-700";
       case "partner":
@@ -274,12 +274,12 @@ export function LeadsTable({
   return (
     <>
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <form onSubmit={handleSearch} className="space-y-4">
           {/* Search and Primary Filters */}
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
               <Input
                 placeholder="Search leads..."
                 value={searchQuery}
@@ -291,7 +291,7 @@ export function LeadsTable({
               <select
                 value={typeFilter}
                 onChange={(e) => handleFilterChange("type", e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                className="px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
               >
                 {leadTypes.map((type) => (
                   <option key={type.value} value={type.value}>
@@ -302,7 +302,7 @@ export function LeadsTable({
               <select
                 value={statusFilter}
                 onChange={(e) => handleFilterChange("status", e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                className="px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
               >
                 {statuses.map((status) => (
                   <option key={status.value} value={status.value}>
@@ -318,12 +318,12 @@ export function LeadsTable({
           </div>
 
           {/* Secondary Filters */}
-          <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#DDDDDD]">
-            <span className="text-sm text-[#888888]">Filter by:</span>
+          <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#CBD2E3]">
+            <span className="text-sm text-[var(--ff-subtle)]">Filter by:</span>
             <select
               value={assessmentFilter}
               onChange={(e) => handleFilterChange("assessment", e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="px-3 py-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               {assessmentFilters.map((filter) => (
                 <option key={filter.value} value={filter.value}>
@@ -334,7 +334,7 @@ export function LeadsTable({
             <select
               value={readinessFilter}
               onChange={(e) => handleFilterChange("readiness", e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="px-3 py-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               {readinessFilters.map((filter) => (
                 <option key={filter.value} value={filter.value}>
@@ -353,9 +353,9 @@ export function LeadsTable({
 
       {/* Bulk Actions Bar (when items selected) */}
       {selectedLeads.size > 0 && (
-        <div className="bg-[#FBF6E9] rounded-xl border border-[#E8D48B] p-4 flex items-center justify-between">
+        <div className="bg-[#FEF4E2] ff-light rounded-xl border border-[#FFC85C] p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-[#1A1A1A]">
+            <span className="text-sm font-medium text-[#0F1E45]">
               {selectedLeads.size} lead{selectedLeads.size !== 1 ? "s" : ""} selected
             </span>
           </div>
@@ -381,12 +381,12 @@ export function LeadsTable({
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
         {filteredLeads.length === 0 ? (
           <div className="p-12 text-center">
-            <UserPlus className="h-12 w-12 mx-auto mb-4 text-[#888888]" />
-            <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">No leads found</h3>
-            <p className="text-[#888888] mb-4">
+            <UserPlus className="h-12 w-12 mx-auto mb-4 text-[var(--ff-subtle)]" />
+            <h3 className="text-lg font-semibold text-[#0F1E45] mb-2">No leads found</h3>
+            <p className="text-[var(--ff-subtle)] mb-4">
               {currentSearch || currentType || currentStatus || assessmentFilter !== "all" || readinessFilter !== "all"
                 ? "Try adjusting your filters or search query"
                 : "Start by adding your first lead or wait for form submissions"}
@@ -400,11 +400,11 @@ export function LeadsTable({
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-[#FAFAF8] border-b border-[#DDDDDD]">
+                  <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
                     <th className="w-10 px-4 py-3">
                       <button
                         onClick={toggleSelectAll}
-                        className="text-[#888888] hover:text-[#1A1A1A] transition-colors"
+                        className="text-[var(--ff-subtle)] hover:text-[#0F1E45] transition-colors"
                       >
                         {selectedLeads.size === initialLeads.length ? (
                           <CheckSquare className="h-4 w-4" />
@@ -413,37 +413,37 @@ export function LeadsTable({
                         )}
                       </button>
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Name
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Type
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Status
                     </th>
-                    <th className="text-center px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-center px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       <div className="flex items-center justify-center gap-1">
                         <ClipboardCheck className="h-4 w-4" />
                         <span>Assessment</span>
                       </div>
                     </th>
-                    <th className="text-center px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-center px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       <div className="flex items-center justify-center gap-1">
                         <Target className="h-4 w-4" />
                         <span>Score</span>
                       </div>
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Program / Service
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Source
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Created
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Actions
                     </th>
                   </tr>
@@ -458,27 +458,27 @@ export function LeadsTable({
                     return (
                       <tr
                         key={lead.id}
-                        className={`border-b border-[#DDDDDD] hover:bg-[#FAFAF8] cursor-pointer ${
-                          selectedLeads.has(lead.id) ? "bg-[#FBF6E9]" : ""
+                        className={`border-b border-[#CBD2E3] hover:bg-[#F5F7FC] cursor-pointer ${
+                          selectedLeads.has(lead.id) ? "bg-[#FEF4E2] ff-light" : ""
                         }`}
                         onClick={() => router.push(`/leads/${lead.id}`)}
                       >
                         <td className="px-4 py-4" onClick={(e) => toggleSelect(lead.id, e)}>
                           {selectedLeads.has(lead.id) ? (
-                            <CheckSquare className="h-4 w-4 text-[#C9A84C]" />
+                            <CheckSquare className="h-4 w-4 text-[var(--ff-accent)]" />
                           ) : (
-                            <Square className="h-4 w-4 text-[#888888]" />
+                            <Square className="h-4 w-4 text-[var(--ff-subtle)]" />
                           )}
                         </td>
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-semibold">
+                            <div className="w-10 h-10 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-semibold">
                               {lead.first_name.charAt(0)}
                               {lead.last_name.charAt(0)}
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <p className="font-medium text-[#1A1A1A]">
+                                <p className="font-medium text-[#0F1E45]">
                                   {lead.first_name} {lead.last_name}
                                 </p>
                                 {barriers && (
@@ -488,11 +488,11 @@ export function LeadsTable({
                                 )}
                               </div>
                               {lead.organization && (
-                                <p className="text-sm text-[#888888]">
+                                <p className="text-sm text-[var(--ff-subtle)]">
                                   {lead.organization}
                                 </p>
                               )}
-                              <p className="text-xs text-[#888888] flex items-center gap-1">
+                              <p className="text-xs text-[var(--ff-subtle)] flex items-center gap-1">
                                 <Mail className="h-3 w-3" />
                                 {lead.email}
                               </p>
@@ -520,62 +520,62 @@ export function LeadsTable({
                         <td className="px-4 py-4 text-center">
                           {assessed ? (
                             <div className="flex flex-col items-center gap-1">
-                              <Bot className="h-4 w-4 text-[#C9A84C]" />
+                              <Bot className="h-4 w-4 text-[var(--ff-accent)]" />
                               <span className={`text-xs font-medium ${getReadinessColor(lead.readiness_level)}`}>
                                 {lead.readiness_level || "—"}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-xs text-[#888888]">—</span>
+                            <span className="text-xs text-[var(--ff-subtle)]">—</span>
                           )}
                         </td>
                         <td className="px-4 py-4 text-center">
                           {score !== null ? (
                             <div className="inline-flex flex-col items-center">
-                              <span className="text-sm font-bold text-[#1A1A1A]">
+                              <span className="text-sm font-bold text-[#0F1E45]">
                                 {lead.lead_type === "msp" && lead.estimated_value ? (
                                   `$${(lead.estimated_value / 1000).toFixed(1)}k`
                                 ) : (
                                   `${score}%`
                                 )}
                               </span>
-                              <span className="text-[10px] text-[#888888]">
+                              <span className="text-[10px] text-[var(--ff-subtle)]">
                                 {lead.lead_type === "program" ? "fit" : "value"}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-xs text-[#888888]">—</span>
+                            <span className="text-xs text-[var(--ff-subtle)]">—</span>
                           )}
                         </td>
                         <td className="px-4 py-4">
                           {recommendedProgram ? (
-                            <span className="inline-flex px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] rounded-full text-xs font-medium">
+                            <span className="inline-flex px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] rounded-full text-xs font-medium">
                               {recommendedProgram}
                             </span>
                           ) : lead.service_interests && lead.service_interests.length > 0 ? (
-                            <span className="inline-flex px-2 py-1 bg-[#EFF4EB] text-[#5A7247] rounded-full text-xs font-medium">
+                            <span className="inline-flex px-2 py-1 bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] rounded-full text-xs font-medium">
                               {lead.service_interests[0].replace(/_/g, " ")}
                             </span>
                           ) : (
-                            <span className="text-xs text-[#888888]">—</span>
+                            <span className="text-xs text-[var(--ff-subtle)]">—</span>
                           )}
                         </td>
                         <td className="px-4 py-4">
-                          <span className="text-sm text-[#888888] capitalize">
+                          <span className="text-sm text-[var(--ff-subtle)] capitalize">
                             {lead.source?.replace(/_/g, " ") || "Website"}
                           </span>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="text-sm text-[#888888]">
+                          <span className="text-sm text-[var(--ff-subtle)]">
                             {new Date(lead.created_at).toLocaleDateString()}
                           </span>
                         </td>
                         <td className="px-4 py-4">
                           <button
                             onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                           >
-                            <MoreHorizontal className="h-4 w-4 text-[#888888]" />
+                            <MoreHorizontal className="h-4 w-4 text-[var(--ff-subtle)]" />
                           </button>
                         </td>
                       </tr>
@@ -586,8 +586,8 @@ export function LeadsTable({
             </div>
 
             {/* Pagination */}
-            <div className="p-4 border-t border-[#DDDDDD] flex items-center justify-between">
-              <p className="text-sm text-[#888888]">
+            <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-between">
+              <p className="text-sm text-[var(--ff-subtle)]">
                 Showing {filteredLeads.length} of {total} leads
               </p>
               <div className="flex items-center gap-2">
@@ -603,11 +603,11 @@ export function LeadsTable({
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <span className="px-3 py-1 bg-[#C9A84C] text-[#1A1A1A] rounded text-sm font-medium">
+                <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
                   {currentPage}
                 </span>
                 {totalPages > 1 && (
-                  <span className="text-sm text-[#888888]">of {totalPages}</span>
+                  <span className="text-sm text-[var(--ff-subtle)]">of {totalPages}</span>
                 )}
                 <Button
                   variant="outline"

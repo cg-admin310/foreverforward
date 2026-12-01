@@ -125,8 +125,8 @@ export function LessonChooser({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E4E1D8] bg-white">
-      <div className="border-b border-[#E4E1D8] bg-[var(--org-primary)] px-5 py-5 text-[var(--org-on-primary)] sm:px-7">
+    <div className="overflow-hidden rounded-2xl border border-[#D5DBEA] bg-white ff-light">
+      <div className="border-b border-[#D5DBEA] bg-[var(--org-primary)] px-5 py-5 text-[var(--org-on-primary)] sm:px-7">
         <p className="text-sm text-[var(--org-on-primary)]/70">Up next: {lessonTitle}</p>
         <h2 className="mt-1 text-2xl font-bold tracking-tight">How do you want to learn this one?</h2>
         <p className="mt-1.5 max-w-2xl text-[15px] text-[var(--org-on-primary)]/80">
@@ -147,7 +147,7 @@ export function LessonChooser({
                     key={s.id}
                     className={cn(
                       "flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]",
-                      on ? "border-[#1A1A1A] bg-[#F7F5EE]" : "border-[#E4E1D8] hover:border-[#1A1A1A]/40"
+                      on ? "border-[#0F1E45] bg-[#F0F3FA] ff-light" : "border-[#D5DBEA] hover:border-[#0F1E45]/40"
                     )}
                   >
                     <input
@@ -158,10 +158,10 @@ export function LessonChooser({
                       onChange={() => setStyle(s.id)}
                       className="sr-only"
                     />
-                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#3F3F3A]" aria-hidden />
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#26345F]" aria-hidden />
                     <span>
                       <span className="block font-semibold leading-tight">{s.label}</span>
-                      <span className="mt-1 block text-sm leading-snug text-[#5C594F]">{s.blurb}</span>
+                      <span className="mt-1 block text-sm leading-snug text-[var(--ff-muted)]">{s.blurb}</span>
                     </span>
                   </label>
                 );
@@ -171,7 +171,7 @@ export function LessonChooser({
 
           <fieldset>
             <legend className="mb-1 font-semibold">Explain it using what you know</legend>
-            <p className="mb-3 text-sm text-[#5C594F]">The examples and comparisons will come from this world.</p>
+            <p className="mb-3 text-sm text-[var(--ff-muted)]">The examples and comparisons will come from this world.</p>
             <div className="flex flex-wrap gap-2">
               {[...LEARNING_LENSES, { id: "custom", label: "Something else" }].map((l) => {
                 const on = lens === l.id;
@@ -181,8 +181,8 @@ export function LessonChooser({
                     className={cn(
                       "cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]",
                       on
-                        ? "border-[#1A1A1A] bg-[#1A1A1A] text-white"
-                        : "border-[#D8D5CC] text-[#3F3F3A] hover:border-[#1A1A1A]/50"
+                        ? "border-[#0F1E45] bg-[#0F1E45] ff-dark text-white"
+                        : "border-[#C2CADD] text-[#26345F] hover:border-[#0F1E45]/50"
                     )}
                   >
                     <input
@@ -212,11 +212,11 @@ export function LessonChooser({
           </fieldset>
         </div>
 
-        <div className="flex flex-col border-t border-[#E4E1D8] bg-[#FAFAF8] lg:border-l lg:border-t-0">
+        <div className="flex flex-col border-t border-[#D5DBEA] bg-[#F5F7FC] ff-light lg:border-l lg:border-t-0">
           <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-7">
             <h3 className="font-semibold">Here&apos;s how it would read</h3>
             {shown?.state === "writing" && (
-              <span className="flex items-center gap-1.5 text-sm text-[#5C594F]">
+              <span className="flex items-center gap-1.5 text-sm text-[var(--ff-muted)]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
                 Writing your sample
               </span>
@@ -224,7 +224,7 @@ export function LessonChooser({
           </div>
           <div className="min-h-[260px] flex-1 px-5 py-4 sm:px-7" aria-live="polite">
             {!prefs ? (
-              <p className="text-[15px] text-[#5C594F]">Tell us what you know well and we&apos;ll show you a sample.</p>
+              <p className="text-[15px] text-[var(--ff-muted)]">Tell us what you know well and we&apos;ll show you a sample.</p>
             ) : unavailable ? (
               <p className="rounded-lg border border-[#EBD9A6] bg-[#FDF6E3] px-4 py-3 text-[15px] text-[#6B4F0A]">
                 {shown ? UNAVAILABLE_NOTE[shown.state] : null}
@@ -233,7 +233,7 @@ export function LessonChooser({
               <div className="relative">
                 <Markdown text={shown.text} className="text-[16px]" />
                 {shown.state === "ready" && (
-                  <p className="mt-4 text-sm text-[#8A867A]">That&apos;s just the opening. The full lesson continues from here.</p>
+                  <p className="mt-4 text-sm text-[var(--ff-subtle)]">That&apos;s just the opening. The full lesson continues from here.</p>
                 )}
               </div>
             ) : (
@@ -245,8 +245,8 @@ export function LessonChooser({
             )}
           </div>
 
-          <div className="space-y-3 border-t border-[#E4E1D8] bg-white px-5 py-4 sm:px-7">
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[#3F3F3A]">
+          <div className="space-y-3 border-t border-[#D5DBEA] bg-white ff-light px-5 py-4 sm:px-7">
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[#26345F]">
               <input
                 type="checkbox"
                 checked={makeDefault}

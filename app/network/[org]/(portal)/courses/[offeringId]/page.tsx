@@ -46,7 +46,7 @@ export default async function OfferingPage({
   const back = (
     <Link
       href={orgPath(slug, "courses")}
-      className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]"
+      className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
       Courses
@@ -78,8 +78,8 @@ export default async function OfferingPage({
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.title}</h1>
-          {c.summary && <p className="mt-3 max-w-2xl text-lg leading-relaxed text-[#3F3F3A]">{c.summary}</p>}
-          <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-[#55524A]">
+          {c.summary && <p className="mt-3 max-w-2xl text-lg leading-relaxed text-[#26345F]">{c.summary}</p>}
+          <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-[var(--ff-muted)]">
             {c.audience && (
               <span className="inline-flex items-center gap-2">
                 <Users className="h-4 w-4" aria-hidden />
@@ -109,7 +109,7 @@ export default async function OfferingPage({
             <p className="mt-3 text-[15px]">
               <Link
                 href={`/network/courses/${c.syllabusSlug}`}
-                className="font-semibold text-[#1A1A1A] underline underline-offset-4"
+                className="font-semibold text-[#0F1E45] underline underline-offset-4"
               >
                 Read the full syllabus
               </Link>
@@ -117,10 +117,10 @@ export default async function OfferingPage({
           )}
 
           <h2 className="mt-10 text-xl font-bold tracking-tight">What you&apos;ll go through</h2>
-          <p className="mt-1 text-[15px] text-[#5C594F]">
+          <p className="mt-1 text-[15px] text-[var(--ff-muted)]">
             {lessons} lesson{lessons === 1 ? "" : "s"}. On each one, you choose how it&apos;s explained to you.
           </p>
-          <ol className="mt-5 border-l-2 border-[#E4E1D8]">
+          <ol className="mt-5 border-l-2 border-[#D5DBEA]">
             {c.hasPretest && <OutlineRow kind="test" title="A few questions before you start" />}
             {c.outline.map((o, i) => (
               <OutlineRow key={i} kind={o.kind} title={o.title} />
@@ -137,19 +137,19 @@ export default async function OfferingPage({
                 <p className="font-semibold">{e.status === "completed" ? "You finished this course" : "You're enrolled"}</p>
                 <div className="mt-3 flex items-center gap-3">
                   <ProgressBar percent={e.percent} />
-                  <span className="text-xs tabular-nums text-[#6F6B61]">{e.percent}%</span>
+                  <span className="text-xs tabular-nums text-[var(--ff-subtle)]">{e.percent}%</span>
                 </div>
                 <LinkButton href={orgPath(slug, `learn/${e.id}`)} size="lg" className="mt-5 w-full">
                   {e.status === "completed" ? "Review the course" : e.percent > 0 ? "Continue" : "Start the course"}
                 </LinkButton>
                 {c.myClass ? (
-                  <p className="mt-4 text-[15px] text-[#3F3F3A]">
+                  <p className="mt-4 text-[15px] text-[#26345F]">
                     You&apos;re in <span className="font-semibold">{c.myClass.name}</span>.
                     {c.myClass.scheduleNote ? ` ${c.myClass.scheduleNote}` : ""}
                   </p>
                 ) : (
                   c.classes.length > 0 && (
-                    <div className="mt-5 border-t border-[#EFEDE6] pt-4">
+                    <div className="mt-5 border-t border-[#E9EDF6] pt-4">
                       <ClassCodeField tone="light" orgId={access.org.id} slug={slug} enrolled />
                     </div>
                   )
@@ -158,7 +158,7 @@ export default async function OfferingPage({
             ) : (
               <>
                 <p className="text-3xl font-bold tracking-tight">{formatPrice(c.priceCents)}</p>
-                {c.scheduleNote && <p className="mt-2 text-[15px] text-[#3F3F3A]">{c.scheduleNote}</p>}
+                {c.scheduleNote && <p className="mt-2 text-[15px] text-[#26345F]">{c.scheduleNote}</p>}
                 {waiting ? (
                   <div className="mt-4">
                     <Notice tone="warn">
@@ -178,7 +178,7 @@ export default async function OfferingPage({
                       />
                     </div>
                     {c.priceCents > 0 && (
-                      <p className="mt-3 text-sm text-[#5C594F]">
+                      <p className="mt-3 text-sm text-[var(--ff-muted)]">
                         Signing up saves your spot. {access.org.name} will collect payment and open the course for you.
                       </p>
                     )}
@@ -187,7 +187,7 @@ export default async function OfferingPage({
               </>
             )}
             {c.providedBy && (
-              <p className="mt-5 border-t border-[#EFEDE6] pt-4 text-sm text-[#5C594F]">Course by {c.providedBy}</p>
+              <p className="mt-5 border-t border-[#E9EDF6] pt-4 text-sm text-[var(--ff-muted)]">Course by {c.providedBy}</p>
             )}
           </Panel>
         </aside>
@@ -203,11 +203,11 @@ function OutlineRow({ kind, title }: { kind: "segment" | "lesson" | "test"; titl
         <span className="absolute -left-[9px] top-[13px] h-4 w-4 rounded-[5px] bg-[var(--org-ink)]" aria-hidden />
       ) : (
         <span
-          className="absolute -left-[6px] top-[16px] h-2.5 w-2.5 rounded-full border-2 border-[#A9A598] bg-[#FAFAF8]"
+          className="absolute -left-[6px] top-[16px] h-2.5 w-2.5 rounded-full border-2 border-[#A9A598] bg-[#F5F7FC] ff-light"
           aria-hidden
         />
       )}
-      <span className={kind === "lesson" ? "font-semibold text-[#1A1A1A]" : "text-[#5C594F]"}>{title}</span>
+      <span className={kind === "lesson" ? "font-semibold text-[#0F1E45]" : "text-[var(--ff-muted)]"}>{title}</span>
     </li>
   );
 }

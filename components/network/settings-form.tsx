@@ -29,9 +29,9 @@ export function ColorField({ label, hint, value, onChange }: { label: string; hi
       <div className="flex items-center gap-2">
         <input
           type="color"
-          value={normalizeHex(value, "#1A1A1A")}
+          value={normalizeHex(value, "#0F1E45")}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-[#D8D5CC] bg-white p-1"
+          className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-[#C2CADD] bg-white ff-light p-1"
           aria-label={`${label} picker`}
         />
         <input
@@ -70,7 +70,7 @@ export function ImageField({
       <div className="flex items-center gap-3">
         <div
           className={cn(
-            "flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#D8D5CC] bg-[#F7F5EE]",
+            "flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#C2CADD] bg-[#F0F3FA] ff-light",
             wide ? "h-20 w-32" : "h-20 w-20"
           )}
         >
@@ -78,7 +78,7 @@ export function ImageField({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value} alt="" className={cn("h-full w-full", wide ? "object-cover" : "object-contain p-1.5")} />
           ) : (
-            <span className="text-xs text-[#8A867A]">None</span>
+            <span className="text-xs text-[var(--ff-subtle)]">None</span>
           )}
         </div>
         <div className="space-y-1.5">
@@ -111,7 +111,7 @@ export function ImageField({
               </Button>
             )}
           </div>
-          <p className="text-xs text-[#6F6B61]">{error ?? hint}</p>
+          <p className="text-xs text-[var(--ff-subtle)]">{error ?? hint}</p>
         </div>
       </div>
     </div>
@@ -220,7 +220,7 @@ export function SettingsForm({ org }: { org: NetOrg }) {
                   <button
                     type="button"
                     onClick={() => setPoints(points.filter((_, n) => n !== i))}
-                    className="rounded-md p-2 text-[#8A867A] hover:bg-black/5"
+                    className="rounded-md p-2 text-[var(--ff-subtle)] hover:bg-black/5"
                     aria-label={`Remove point ${i + 1}`}
                   >
                     <X className="h-4 w-4" />
@@ -261,7 +261,7 @@ export function SettingsForm({ org }: { org: NetOrg }) {
                 key={value}
                 className={cn(
                   "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5",
-                  joinMode === value ? "border-[#1A1A1A] bg-[#F7F5EE]" : "border-[#E4E1D8] hover:border-[#1A1A1A]/40"
+                  joinMode === value ? "border-[#0F1E45] bg-[#F0F3FA] ff-light" : "border-[#D5DBEA] hover:border-[#0F1E45]/40"
                 )}
               >
                 <input
@@ -269,25 +269,25 @@ export function SettingsForm({ org }: { org: NetOrg }) {
                   name="join"
                   checked={joinMode === value}
                   onChange={() => setJoinMode(value)}
-                  className="mt-1 h-4 w-4 accent-[#1A1A1A]"
+                  className="mt-1 h-4 w-4 accent-[#0F1E45]"
                 />
                 <span>
                   <span className="block font-semibold">{title}</span>
-                  <span className="block text-sm text-[#5C594F]">{blurb}</span>
+                  <span className="block text-sm text-[var(--ff-muted)]">{blurb}</span>
                 </span>
               </label>
             ))}
           </div>
-          <label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-[#EFEDE6] pt-5">
+          <label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-[#E9EDF6] pt-5">
             <input
               type="checkbox"
               checked={servesMinors}
               onChange={(e) => setServesMinors(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#1A1A1A]"
+              className="mt-1 h-4 w-4 accent-[#0F1E45]"
             />
             <span>
               <span className="block font-semibold">Teens 13 to 17 can join</span>
-              <span className="block text-sm text-[#5C594F]">
+              <span className="block text-sm text-[var(--ff-muted)]">
                 We ask each teen for a parent or guardian&apos;s email and only let them in once that person agrees. You can
                 also record a signed paper form from the Members page. Nobody under 13 can have an account. Leave this off
                 if your group is adults only.
@@ -309,7 +309,7 @@ export function SettingsForm({ org }: { org: NetOrg }) {
                 key={value}
                 className={cn(
                   "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5",
-                  whoCanPost === value ? "border-[#1A1A1A] bg-[#F7F5EE]" : "border-[#E4E1D8] hover:border-[#1A1A1A]/40"
+                  whoCanPost === value ? "border-[#0F1E45] bg-[#F0F3FA] ff-light" : "border-[#D5DBEA] hover:border-[#0F1E45]/40"
                 )}
               >
                 <input
@@ -317,16 +317,16 @@ export function SettingsForm({ org }: { org: NetOrg }) {
                   name="who-can-post"
                   checked={whoCanPost === value}
                   onChange={() => setWhoCanPost(value)}
-                  className="mt-1 h-4 w-4 accent-[#1A1A1A]"
+                  className="mt-1 h-4 w-4 accent-[#0F1E45]"
                 />
                 <span>
                   <span className="block font-semibold">{title}</span>
-                  <span className="block text-sm text-[#5C594F]">{blurb}</span>
+                  <span className="block text-sm text-[var(--ff-muted)]">{blurb}</span>
                 </span>
               </label>
             ))}
           </div>
-          <p className="mt-3 text-sm text-[#5C594F]">Members can always report a post or reply. Reports go to your admins.</p>
+          <p className="mt-3 text-sm text-[var(--ff-muted)]">Members can always report a post or reply. Reports go to your admins.</p>
         </Panel>
 
         <Panel className="p-5 sm:p-6">
@@ -336,11 +336,11 @@ export function SettingsForm({ org }: { org: NetOrg }) {
               type="checkbox"
               checked={collectDemographics}
               onChange={(e) => setCollectDemographics(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#1A1A1A]"
+              className="mt-1 h-4 w-4 accent-[#0F1E45]"
             />
             <span>
               <span className="block font-semibold">Ask members who they are</span>
-              <span className="block text-sm text-[#5C594F]">
+              <span className="block text-sm text-[var(--ff-muted)]">
                 Adds an optional &quot;Help us report who we serve&quot; card to members&apos; profiles: zip code, gender, race
                 and ethnicity, veteran status, work, education and groups funders ask about. Only for members 18 and
                 over. Only totals are ever shown, and any group under 5 is hidden. Turn it on if your funders need it.
@@ -351,8 +351,8 @@ export function SettingsForm({ org }: { org: NetOrg }) {
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <div className="overflow-hidden rounded-xl border border-[#E4E1D8] bg-white" style={preview}>
-          <p className="border-b border-[#EFEDE6] px-4 py-2.5 text-sm font-medium text-[#5C594F]">Preview</p>
+        <div className="overflow-hidden rounded-xl border border-[#D5DBEA] bg-white ff-light" style={preview}>
+          <p className="border-b border-[#E9EDF6] px-4 py-2.5 text-sm font-medium text-[var(--ff-muted)]">Preview</p>
           <div className="bg-[var(--org-primary)] px-4 py-4 text-[var(--org-on-primary)]">
             <div className="flex items-center gap-2.5">
               <OrgMark org={{ name: name || "?", logo_url: logo }} size={32} />
@@ -364,7 +364,7 @@ export function SettingsForm({ org }: { org: NetOrg }) {
             </span>
           </div>
           <div className="space-y-3 px-4 py-4">
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#ECE9E0]">
+            <div className="h-1.5 overflow-hidden rounded-full bg-[#E3E8F3] ff-light">
               <div className="h-full w-3/5 rounded-full bg-[var(--org-accent)]" />
             </div>
             <p className="text-sm">

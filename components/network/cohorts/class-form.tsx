@@ -76,12 +76,12 @@ export function ClassForm({
     <label
       className={cn(
         "flex-1 cursor-pointer rounded-xl border p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]",
-        pacing === value ? "border-[#1A1A1A] bg-white" : "border-[#D8D5CC] bg-white/60 hover:border-[#1A1A1A]/40"
+        pacing === value ? "border-[#0F1E45] bg-white ff-light" : "border-[#C2CADD] bg-white/60 hover:border-[#0F1E45]/40"
       )}
     >
       <input type="radio" name="pacing" className="sr-only" checked={pacing === value} onChange={() => setPacing(value)} />
       <span className="block font-semibold">{label}</span>
-      <span className="mt-0.5 block text-sm text-[#5C594F]">{blurb}</span>
+      <span className="mt-0.5 block text-sm text-[var(--ff-muted)]">{blurb}</span>
     </label>
   );
 
@@ -105,7 +105,7 @@ export function ClassForm({
               {!instructorKnown && <option value={instructorId}>Current instructor</option>}
             </select>
           ) : (
-            <p className="py-2.5 text-[15px] text-[#3F3F3A]">
+            <p className="py-2.5 text-[15px] text-[#26345F]">
               {cohort ? (cohort.instructor_id === me ? "You" : "Set by an admin") : "You"}
             </p>
           )}
@@ -153,7 +153,7 @@ export function ClassForm({
           />
           <span>
             <span className="block font-medium">Show this class a leaderboard</span>
-            <span className="block text-[#5C594F]">Classmates see points by first name and last initial only.</span>
+            <span className="block text-[var(--ff-muted)]">Classmates see points by first name and last initial only.</span>
           </span>
         </label>
       )}

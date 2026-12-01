@@ -51,9 +51,9 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
       case "movies_on_the_menu":
         return "bg-purple-100 text-purple-700";
       case "graduation":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "workshop":
-        return "bg-[#FBF6E9] text-[#C9A84C]";
+        return "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]";
       case "community":
         return "bg-blue-100 text-blue-700";
       case "fundraiser":
@@ -89,10 +89,10 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
   return (
     <>
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
             <Input
               placeholder="Search events..."
               value={searchQuery}
@@ -107,8 +107,8 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
                 onClick={() => setStatusFilter(status)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors ${
                   statusFilter === status
-                    ? "bg-[#C9A84C] text-[#1A1A1A]"
-                    : "bg-white text-[#555555] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                    ? "bg-[#F2A93B] text-[#0F1E45]"
+                    : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
                 }`}
               >
                 {status}
@@ -120,12 +120,12 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
 
       {/* Empty State */}
       {filteredEvents.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-12 text-center">
-          <CalendarPlus className="h-12 w-12 mx-auto mb-4 text-[#888888]" />
-          <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-12 text-center">
+          <CalendarPlus className="h-12 w-12 mx-auto mb-4 text-[var(--ff-subtle)]" />
+          <h3 className="text-lg font-semibold text-[#0F1E45] mb-2">
             {searchQuery || statusFilter !== "all" ? "No events found" : "No events yet"}
           </h3>
-          <p className="text-[#888888]">
+          <p className="text-[var(--ff-subtle)]">
             {searchQuery || statusFilter !== "all"
               ? "Try adjusting your filters or search query"
               : "Create your first event to get started"}
@@ -141,7 +141,7 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
             return (
               <div
                 key={event.id}
-                className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden hover:border-[#C9A84C] hover:shadow-md transition-all cursor-pointer"
+                className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden hover:border-[#F2A93B] hover:shadow-md transition-all cursor-pointer"
                 onClick={() => router.push(`/events-admin/${event.id}`)}
               >
                 <div className="p-4">
@@ -165,26 +165,26 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
                   </div>
 
                   {/* Title */}
-                  <h3 className="font-semibold text-[#1A1A1A] mb-3 line-clamp-2">
+                  <h3 className="font-semibold text-[#0F1E45] mb-3 line-clamp-2">
                     {event.title}
                   </h3>
 
                   {/* Details */}
                   <div className="space-y-2 mb-4">
-                    <div className="flex items-center gap-2 text-sm text-[#555555]">
-                      <Calendar className="h-4 w-4 text-[#888888]" />
+                    <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
+                      <Calendar className="h-4 w-4 text-[var(--ff-subtle)]" />
                       {new Date(event.start_datetime).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
                       })}
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-[#555555]">
-                      <Clock className="h-4 w-4 text-[#888888]" />
+                    <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
+                      <Clock className="h-4 w-4 text-[var(--ff-subtle)]" />
                       {formatTime(event.start_datetime)}
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-[#555555]">
-                      <MapPin className="h-4 w-4 text-[#888888]" />
+                    <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
+                      <MapPin className="h-4 w-4 text-[var(--ff-subtle)]" />
                       {event.is_virtual ? "Virtual Event" : event.venue_name || "TBD"}
                     </div>
                   </div>
@@ -193,14 +193,14 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
                   {event.capacity && (
                     <div className="mb-4">
                       <div className="flex items-center justify-between text-sm mb-1">
-                        <span className="text-[#888888]">Registration</span>
-                        <span className="text-[#555555]">
+                        <span className="text-[var(--ff-subtle)]">Registration</span>
+                        <span className="text-[var(--ff-muted)]">
                           {event.tickets_sold || 0}/{event.capacity}
                         </span>
                       </div>
-                      <div className="h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                      <div className="h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#5A7247] rounded-full"
+                          className="h-full bg-[#2B4C9B] rounded-full"
                           style={{
                             width: `${((event.tickets_sold || 0) / event.capacity) * 100}%`,
                           }}
@@ -211,14 +211,14 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
 
                   {/* Revenue & Price */}
                   {event.ticket_price && event.ticket_price > 0 && (
-                    <div className="flex items-center justify-between p-3 bg-[#FAFAF8] rounded-lg mb-4">
+                    <div className="flex items-center justify-between p-3 bg-[#F5F7FC] ff-light rounded-lg mb-4">
                       <div>
-                        <p className="text-xs text-[#888888]">Ticket Price</p>
-                        <p className="font-semibold text-[#1A1A1A]">${event.ticket_price}</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Ticket Price</p>
+                        <p className="font-semibold text-[#0F1E45]">${event.ticket_price}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-[#888888]">Revenue</p>
-                        <p className="font-semibold text-[#5A7247]">
+                        <p className="text-xs text-[var(--ff-subtle)]">Revenue</p>
+                        <p className="font-semibold text-[var(--ff-secondary)]">
                           ${event.revenue.toLocaleString()}
                         </p>
                       </div>
@@ -269,18 +269,18 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
                         e.stopPropagation();
                         router.push(`/events-admin/${event.id}/edit`);
                       }}
-                      className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                      className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                     >
-                      <Edit className="h-4 w-4 text-[#888888]" />
+                      <Edit className="h-4 w-4 text-[var(--ff-subtle)]" />
                     </button>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         window.open(`/events/${event.id}`, "_blank");
                       }}
-                      className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                      className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                     >
-                      <Eye className="h-4 w-4 text-[#888888]" />
+                      <Eye className="h-4 w-4 text-[var(--ff-subtle)]" />
                     </button>
                   </div>
                 </div>

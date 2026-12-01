@@ -54,7 +54,7 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
 
   return (
     <div className="space-y-6">
-      <Link href="/learning-network" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5C594F] hover:text-[#1A1A1A]">
+      <Link href="/learning-network" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ff-muted)] hover:text-[#0F1E45]">
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Learning Network
       </Link>
@@ -81,20 +81,20 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
             <Panel key={r.id} className="space-y-3 p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-lg font-bold tracking-tight">{r.org_name}</h2>
-                <span className="text-sm text-[#5C594F]">{formatDate(r.created_at)}</span>
+                <span className="text-sm text-[var(--ff-muted)]">{formatDate(r.created_at)}</span>
               </div>
               <p className="text-[15px]">
                 {r.contact_name} · <a className="underline" href={`mailto:${r.contact_email}`}>{r.contact_email}</a>
               </p>
-              {r.audience && <p className="text-[15px] text-[#5C594F]">Serves: {r.audience}</p>}
+              {r.audience && <p className="text-[15px] text-[var(--ff-muted)]">Serves: {r.audience}</p>}
               {r.expected_learners != null && (
-                <p className="text-[15px] text-[#5C594F]">About {r.expected_learners} learners in the first year</p>
+                <p className="text-[15px] text-[var(--ff-muted)]">About {r.expected_learners} learners in the first year</p>
               )}
-              {r.about && <p className="whitespace-pre-line text-[15px] text-[#2B2A26]">{r.about}</p>}
+              {r.about && <p className="whitespace-pre-line text-[15px] text-[#1B2D5C]">{r.about}</p>}
               <div className="flex flex-wrap items-end gap-3 pt-1">
                 <label className="text-sm">
                   <span className="mb-1 block font-medium">Web address</span>
-                  <span className="flex items-center gap-1 font-mono text-sm text-[#5C594F]">
+                  <span className="flex items-center gap-1 font-mono text-sm text-[var(--ff-muted)]">
                     /network/
                     <input
                       className={`${inputClass} w-56 font-mono text-sm`}
@@ -120,7 +120,7 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-[15px]">
             <thead>
-              <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
+              <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
                 <th className="px-5 py-3 font-medium">Organization</th>
                 <th className="px-4 py-3 font-medium">Contact</th>
                 <th className="px-4 py-3 font-medium">Asked</th>
@@ -129,7 +129,7 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
             </thead>
             <tbody>
               {decided.map((r) => (
-                <tr key={r.id} className="border-b border-[#EFEDE6] last:border-0">
+                <tr key={r.id} className="border-b border-[#E9EDF6] last:border-0">
                   <td className="px-5 py-3 font-semibold">{r.org_name}</td>
                   <td className="px-4 py-3">{r.contact_email}</td>
                   <td className="px-4 py-3">{formatDate(r.created_at)}</td>

@@ -97,14 +97,14 @@ async function render(build: (f: FontSet) => React.JSX.Element): Promise<Buffer>
  * ------------------------------------------------------------------------- */
 
 const C = {
-  ink: "#1A1A1A",
-  gold: "#C9A84C",
+  ink: "#0F1E45",
+  gold: "#F2A93B",
   paper: "#FBFAF6",
-  muted: "#5C594F",
-  soft: "#8A867A",
-  line: "#E4E1D8",
+  muted: "#4A5677",
+  soft: "#5B6785",
+  line: "#D5DBEA",
   rule: "#BDB8AB",
-  night: "#121211",
+  night: "#0F1E45",
   white: "#FFFFFF",
 };
 

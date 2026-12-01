@@ -15,7 +15,7 @@ import { Markdown } from "@/components/network/markdown";
 import { Button, EmptyState, Notice, PageHeader, Panel, Pill } from "@/components/network/ui";
 
 const linkClass =
-  "inline-flex items-center gap-1.5 rounded-lg border border-[#D8D5CC] bg-white px-3 py-1.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#1A1A1A]/50";
+  "inline-flex items-center gap-1.5 rounded-lg border border-[#C2CADD] bg-white ff-light px-3 py-1.5 text-sm font-semibold text-[#0F1E45] hover:border-[#0F1E45]/50";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -91,7 +91,7 @@ export function VersionsReview({ overview, error }: { overview: VersionsOverview
       <div>
         <Link
           href="/learning-network"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Learning Network
@@ -110,23 +110,23 @@ export function VersionsReview({ overview, error }: { overview: VersionsOverview
       {overview && (
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <Panel className="p-5">
-            <p className="text-sm text-[#6F6B61]">Engine requests in the last 24 hours</p>
+            <p className="text-sm text-[var(--ff-subtle)]">Engine requests in the last 24 hours</p>
             <p className="mt-1 text-3xl font-bold tabular-nums">{overview.requestsToday}</p>
-            <p className="mt-1 text-sm text-[#5C594F]">
+            <p className="mt-1 text-sm text-[var(--ff-muted)]">
               {overview.rewritesToday} written by the model, {overview.requestsToday - overview.rewritesToday} served
               from saved versions.
             </p>
           </Panel>
           <Panel className="p-5">
-            <p className="text-sm text-[#6F6B61]">Most rewritten lessons in the last 7 days</p>
+            <p className="text-sm text-[var(--ff-subtle)]">Most rewritten lessons in the last 7 days</p>
             {overview.topLessons.length === 0 ? (
-              <p className="mt-2 text-sm text-[#5C594F]">No rewrites this week.</p>
+              <p className="mt-2 text-sm text-[var(--ff-muted)]">No rewrites this week.</p>
             ) : (
               <ol className="mt-2 space-y-1.5">
                 {overview.topLessons.map((l) => (
                   <li key={l.lessonId} className="flex items-baseline justify-between gap-4 text-[15px]">
                     <span className="min-w-0 truncate">{l.title}</span>
-                    <span className="shrink-0 tabular-nums text-[#5C594F]">
+                    <span className="shrink-0 tabular-nums text-[var(--ff-muted)]">
                       {l.rewrites} {l.rewrites === 1 ? "rewrite" : "rewrites"}
                     </span>
                   </li>
@@ -147,7 +147,7 @@ export function VersionsReview({ overview, error }: { overview: VersionsOverview
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[880px] text-left text-[15px]">
             <thead>
-              <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
+              <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
                 <th className="px-5 py-3 font-medium">Lesson</th>
                 <th className="px-4 py-3 font-medium">Style</th>
                 <th className="px-4 py-3 font-medium">Lens</th>
@@ -163,14 +163,14 @@ export function VersionsReview({ overview, error }: { overview: VersionsOverview
                 const rowBusy = busy?.id === row.id;
                 return (
                   <Fragment key={row.id}>
-                    <tr className="border-b border-[#EFEDE6] last:border-0">
+                    <tr className="border-b border-[#E9EDF6] last:border-0">
                       <td className="px-5 py-3.5 font-semibold">{row.lessonTitle}</td>
                       <td className="px-4 py-3.5">{row.styleLabel}</td>
                       <td className="px-4 py-3.5">{row.lensLabel}</td>
                       <td className="px-4 py-3.5">
                         {row.isPrivate ? <Pill tone="warn">Private to one member</Pill> : <Pill>Shared</Pill>}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-[#5C594F]">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-[var(--ff-muted)]">
                         <time dateTime={row.createdAt} suppressHydrationWarning>
                           {formatDate(row.createdAt)}
                         </time>
@@ -224,10 +224,10 @@ export function VersionsReview({ overview, error }: { overview: VersionsOverview
                       </td>
                     </tr>
                     {open && texts[row.id] !== undefined && (
-                      <tr className="border-b border-[#EFEDE6] bg-[#FAFAF8] last:border-0">
+                      <tr className="border-b border-[#E9EDF6] bg-[#F5F7FC] ff-light last:border-0">
                         <td colSpan={7} className="px-5 py-5">
                           <div className="mx-auto max-w-2xl">
-                            <p className="mb-4 text-sm text-[#6F6B61]">
+                            <p className="mb-4 text-sm text-[var(--ff-subtle)]">
                               {row.lessonTitle}: {row.styleLabel}, through {row.lensLabel}
                             </p>
                             <Markdown text={texts[row.id]} />
@@ -252,7 +252,7 @@ export function VersionsReview({ overview, error }: { overview: VersionsOverview
           ) : (
             <span />
           )}
-          <span className="text-sm text-[#6F6B61]">Page {page}</span>
+          <span className="text-sm text-[var(--ff-subtle)]">Page {page}</span>
           {overview.hasMore ? (
             <Link href={`/learning-network/versions?page=${page + 1}`} className={linkClass}>
               Older
@@ -263,7 +263,7 @@ export function VersionsReview({ overview, error }: { overview: VersionsOverview
         </div>
       )}
 
-      <p className="text-sm text-[#6F6B61]">
+      <p className="text-sm text-[var(--ff-subtle)]">
         Private versions were written for one member&apos;s own topic and are only ever shown to that member. Blocking
         a version sends members to the plain lesson for that style and lens; deleting it lets the engine write a new
         one. Editing a lesson clears the versions the engine wrote for it.

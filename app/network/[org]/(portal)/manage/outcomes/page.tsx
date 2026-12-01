@@ -57,7 +57,7 @@ export default async function OrgOutcomesPage({
           />
         )}
 
-        <nav aria-label="Outcomes views" className="flex gap-1 border-b border-[#E4E1D8]">
+        <nav aria-label="Outcomes views" className="flex gap-1 border-b border-[#D5DBEA]">
           {(
             [
               ["report", "Report"],
@@ -70,7 +70,7 @@ export default async function OrgOutcomesPage({
               aria-current={tab === t ? "page" : undefined}
               className={cn(
                 "-mb-px border-b-2 px-3.5 py-2 text-sm font-semibold",
-                tab === t ? "border-[#1A1A1A] text-[#1A1A1A]" : "border-transparent text-[#6F6B61] hover:text-[#1A1A1A]"
+                tab === t ? "border-[#0F1E45] text-[#0F1E45]" : "border-transparent text-[var(--ff-subtle)] hover:text-[#0F1E45]"
               )}
             >
               {label}

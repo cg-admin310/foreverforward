@@ -106,7 +106,7 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
         <Notice tone={c.skipped || c.link ? "warn" : "good"}>{summary || "Nothing to add."}</Notice>
         {result.linksCsv && (
           <Panel className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <p className="text-sm text-[#5C594F]">
+            <p className="text-sm text-[var(--ff-muted)]">
               Some invites couldn&apos;t be emailed. Each link signs in one person once, so send them soon.
             </p>
             <Button variant="outline" size="sm" onClick={() => downloadText(result.linksCsv ?? "", "invite-links.csv")}>
@@ -115,10 +115,10 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
             </Button>
           </Panel>
         )}
-        <div className="overflow-x-auto rounded-lg border border-[#E4E1D8] bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[#D5DBEA] bg-white ff-light">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E4E1D8] text-[#6F6B61]">
+              <tr className="border-b border-[#D5DBEA] text-[var(--ff-subtle)]">
                 <th className="px-4 py-2.5 font-medium">Person</th>
                 <th className="px-4 py-2.5 font-medium">Result</th>
                 <th className="px-4 py-2.5 font-medium">What happened</th>
@@ -126,15 +126,15 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
             </thead>
             <tbody>
               {result.rows.map((r, i) => (
-                <tr key={`${r.email}-${i}`} className="border-b border-[#EFEDE6] align-top last:border-0">
+                <tr key={`${r.email}-${i}`} className="border-b border-[#E9EDF6] align-top last:border-0">
                   <td className="px-4 py-2.5">
                     <p className="font-medium">{r.fullName || r.email}</p>
-                    {r.fullName && <p className="text-[#5C594F]">{r.email}</p>}
+                    {r.fullName && <p className="text-[var(--ff-muted)]">{r.email}</p>}
                   </td>
                   <td className="px-4 py-2.5">
                     <Pill tone={OUTCOME[r.outcome].tone}>{OUTCOME[r.outcome].label}</Pill>
                   </td>
-                  <td className="px-4 py-2.5 text-[#3F3F3A]">
+                  <td className="px-4 py-2.5 text-[#26345F]">
                     {r.note}
                     {r.inviteLink && (
                       <input
@@ -172,7 +172,7 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
       <Panel className="space-y-3 p-5">
         <div>
           <h2 className="font-semibold">Paste a class list</h2>
-          <p className="mt-1 text-sm text-[#5C594F]">
+          <p className="mt-1 text-sm text-[var(--ff-muted)]">
             One person per line: name and email, separated by a comma or a tab. Copying two columns from a spreadsheet
             works. Up to {CLASS_LIST_MAX} at a time.
           </p>
@@ -188,7 +188,7 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
           aria-label="Class list"
         />
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#D8D5CC] bg-white px-3 py-1.5 text-sm font-semibold hover:border-[#1A1A1A]/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#C2CADD] bg-white ff-light px-3 py-1.5 text-sm font-semibold hover:border-[#0F1E45]/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]">
             <Upload className="h-4 w-4" aria-hidden />
             Upload a CSV
             <input
@@ -201,9 +201,9 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
               }}
             />
           </label>
-          {fileName && <span className="text-sm text-[#5C594F]">{fileName}</span>}
+          {fileName && <span className="text-sm text-[var(--ff-muted)]">{fileName}</span>}
         </div>
-        <p className="text-xs leading-relaxed text-[#6F6B61]">
+        <p className="text-xs leading-relaxed text-[var(--ff-subtle)]">
           New people get an email invite to set a password. People under 13 can&apos;t be added. Teens join only if your
           organization accepts them, once a parent or guardian agrees.
         </p>
@@ -225,10 +225,10 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
               That&apos;s more than {CLASS_LIST_MAX}. Add the first {CLASS_LIST_MAX}, then paste the rest.
             </Notice>
           )}
-          <div className="max-h-[360px] overflow-auto rounded-lg border border-[#E4E1D8]">
+          <div className="max-h-[360px] overflow-auto rounded-lg border border-[#D5DBEA]">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-[#E4E1D8] text-[#6F6B61]">
+              <thead className="sticky top-0 bg-white ff-light">
+                <tr className="border-b border-[#D5DBEA] text-[var(--ff-subtle)]">
                   <th className="px-3 py-2 font-medium">Line</th>
                   <th className="px-3 py-2 font-medium">Name</th>
                   <th className="px-3 py-2 font-medium">Email</th>
@@ -239,9 +239,9 @@ export function AddLearners({ orgId, classId, closed }: { orgId: string; classId
               </thead>
               <tbody>
                 {parsed.map((r) => (
-                  <tr key={r.line} className={cn("border-b border-[#EFEDE6] last:border-0", r.problem && "bg-[#FDF0ED]")}>
-                    <td className="px-3 py-1.5 tabular-nums text-[#6F6B61]">{r.line}</td>
-                    <td className="px-3 py-1.5">{r.fullName || <span className="text-[#9A968B]">No name</span>}</td>
+                  <tr key={r.line} className={cn("border-b border-[#E9EDF6] last:border-0", r.problem && "bg-[#FDF0ED]")}>
+                    <td className="px-3 py-1.5 tabular-nums text-[var(--ff-subtle)]">{r.line}</td>
+                    <td className="px-3 py-1.5">{r.fullName || <span className="text-[var(--ff-subtle)]">No name</span>}</td>
                     <td className="px-3 py-1.5">{r.email || "–"}</td>
                     <td className="px-3 py-1.5">{r.problem && <Pill tone="bad">{PROBLEM[r.problem]}</Pill>}</td>
                   </tr>

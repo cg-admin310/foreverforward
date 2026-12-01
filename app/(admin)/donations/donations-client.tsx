@@ -101,15 +101,15 @@ const tierConfig: Record<
   },
   champion: {
     label: "Champion",
-    color: "text-[#C9A84C]",
-    bg: "bg-[#FBF6E9]",
+    color: "text-[var(--ff-accent)]",
+    bg: "bg-[#FEF4E2] ff-light",
     icon: Award,
     threshold: "$2,500+/year",
   },
   supporter: {
     label: "Supporter",
-    color: "text-[#5A7247]",
-    bg: "bg-[#EFF4EB]",
+    color: "text-[var(--ff-secondary)]",
+    bg: "bg-[#E8EEFB] ff-light",
     icon: Star,
     threshold: "$500+/year",
   },
@@ -215,8 +215,8 @@ export function DonationsClient({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Donations</h1>
-          <p className="text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Donations</h1>
+          <p className="text-[var(--ff-muted)]">
             Manage donors, track contributions, and demonstrate impact
           </p>
         </div>
@@ -247,15 +247,15 @@ export function DonationsClient({
             label: "This Month",
             value: `$${stats.totalThisMonth.toLocaleString()}`,
             icon: DollarSign,
-            color: "text-[#5A7247]",
-            bg: "bg-[#EFF4EB]",
+            color: "text-[var(--ff-secondary)]",
+            bg: "bg-[#E8EEFB] ff-light",
           },
           {
             label: "Year to Date",
             value: `$${stats.totalThisYear.toLocaleString()}`,
             icon: TrendingUp,
-            color: "text-[#C9A84C]",
-            bg: "bg-[#FBF6E9]",
+            color: "text-[var(--ff-accent)]",
+            bg: "bg-[#FEF4E2] ff-light",
           },
           {
             label: "Recurring",
@@ -291,12 +291,12 @@ export function DonationsClient({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs text-[#888888]">{stat.label}</p>
-                <p className="text-xl font-bold text-[#1A1A1A] mt-1">{stat.value}</p>
+                <p className="text-xs text-[var(--ff-subtle)]">{stat.label}</p>
+                <p className="text-xl font-bold text-[#0F1E45] mt-1">{stat.value}</p>
               </div>
               <div className={`p-2 rounded-lg ${stat.bg}`}>
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
@@ -313,11 +313,11 @@ export function DonationsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+          className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-[#1A1A1A]">Donor Tiers</h2>
-            <Users className="h-5 w-5 text-[#888888]" />
+            <h2 className="font-semibold text-[#0F1E45]">Donor Tiers</h2>
+            <Users className="h-5 w-5 text-[var(--ff-subtle)]" />
           </div>
           <div className="space-y-3">
             {(["founding", "champion", "supporter", "friend"] as DonorTier[]).map((tier) => {
@@ -335,10 +335,10 @@ export function DonationsClient({
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-[#1A1A1A]">
+                      <span className="text-sm font-medium text-[#0F1E45]">
                         {config.label}
                       </span>
-                      <span className="text-sm text-[#888888]">{count}</span>
+                      <span className="text-sm text-[var(--ff-subtle)]">{count}</span>
                     </div>
                     <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                       <div
@@ -351,7 +351,7 @@ export function DonationsClient({
               );
             })}
           </div>
-          <p className="text-xs text-[#888888] mt-4 text-center">
+          <p className="text-xs text-[var(--ff-subtle)] mt-4 text-center">
             Total: {tierStats?.total || donorsWithTier.length} donors
           </p>
         </motion.div>
@@ -361,24 +361,24 @@ export function DonationsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
-          className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+          className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-[#1A1A1A]">Fund Allocation</h2>
-            <PieChart className="h-5 w-5 text-[#888888]" />
+            <h2 className="font-semibold text-[#0F1E45]">Fund Allocation</h2>
+            <PieChart className="h-5 w-5 text-[var(--ff-subtle)]" />
           </div>
           {allocation ? (
             <div className="space-y-3">
               {[
-                { label: "Programs", percent: allocation.programs_percent, color: "bg-[#5A7247]" },
-                { label: "Operations", percent: allocation.operations_percent, color: "bg-[#C9A84C]" },
+                { label: "Programs", percent: allocation.programs_percent, color: "bg-[#2B4C9B]" },
+                { label: "Operations", percent: allocation.operations_percent, color: "bg-[#F2A93B]" },
                 { label: "Events", percent: allocation.events_percent, color: "bg-blue-500" },
                 { label: "Admin", percent: allocation.admin_percent, color: "bg-gray-400" },
               ].map((item) => (
                 <div key={item.label}>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm text-[#555555]">{item.label}</span>
-                    <span className="text-sm font-medium text-[#1A1A1A]">
+                    <span className="text-sm text-[var(--ff-muted)]">{item.label}</span>
+                    <span className="text-sm font-medium text-[#0F1E45]">
                       {item.percent}%
                     </span>
                   </div>
@@ -393,12 +393,12 @@ export function DonationsClient({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <PieChart className="h-8 w-8 text-[#DDDDDD] mb-2" />
-              <p className="text-sm text-[#888888]">No allocation data</p>
-              <p className="text-xs text-[#888888]">Set up fund allocation to show donors</p>
+              <PieChart className="h-8 w-8 text-[#CBD2E3] mb-2" />
+              <p className="text-sm text-[var(--ff-subtle)]">No allocation data</p>
+              <p className="text-xs text-[var(--ff-subtle)]">Set up fund allocation to show donors</p>
             </div>
           )}
-          <p className="text-xs text-[#888888] mt-4 text-center">
+          <p className="text-xs text-[var(--ff-subtle)] mt-4 text-center">
             {allocation ? `Period: ${formatDate(allocation.period_start)} - ${formatDate(allocation.period_end)}` : "Configure in settings"}
           </p>
         </motion.div>
@@ -408,11 +408,11 @@ export function DonationsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+          className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-[#1A1A1A]">Pending Actions</h2>
-            <AlertCircle className="h-5 w-5 text-[#C9A84C]" />
+            <h2 className="font-semibold text-[#0F1E45]">Pending Actions</h2>
+            <AlertCircle className="h-5 w-5 text-[var(--ff-accent)]" />
           </div>
           {pendingActions && pendingActions.length > 0 ? (
             <>
@@ -421,22 +421,22 @@ export function DonationsClient({
                   const actionIcons = {
                     thank_you: { icon: Heart, color: "text-pink-600", bg: "bg-pink-50" },
                     impact_update: { icon: BarChart3, color: "text-blue-600", bg: "bg-blue-50" },
-                    milestone: { icon: Award, color: "text-[#C9A84C]", bg: "bg-[#FBF6E9]" },
-                    tier_upgrade: { icon: TrendingUp, color: "text-[#5A7247]", bg: "bg-[#EFF4EB]" },
+                    milestone: { icon: Award, color: "text-[var(--ff-accent)]", bg: "bg-[#FEF4E2] ff-light" },
+                    tier_upgrade: { icon: TrendingUp, color: "text-[var(--ff-secondary)]", bg: "bg-[#E8EEFB] ff-light" },
                   };
                   const config = actionIcons[action.type];
                   const IconComponent = config.icon;
 
                   return (
-                    <div key={index} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[#FAFAF8] transition-colors">
+                    <div key={index} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[#F5F7FC] transition-colors">
                       <div className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}>
                         <IconComponent className={`h-4 w-4 ${config.color}`} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[#1A1A1A] truncate">
+                        <p className="text-sm font-medium text-[#0F1E45] truncate">
                           {action.name}
                         </p>
-                        <p className="text-xs text-[#888888] truncate">
+                        <p className="text-xs text-[var(--ff-subtle)] truncate">
                           {action.description}
                         </p>
                       </div>
@@ -447,7 +447,7 @@ export function DonationsClient({
               {pendingActions.length > 3 && (
                 <button
                   onClick={() => setShowAllActions(!showAllActions)}
-                  className="flex items-center justify-center w-full gap-1 mt-3 text-sm text-[#C9A84C] hover:underline"
+                  className="flex items-center justify-center w-full gap-1 mt-3 text-sm text-[var(--ff-accent)] hover:underline"
                 >
                   {showAllActions ? (
                     <>
@@ -463,9 +463,9 @@ export function DonationsClient({
             </>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <CheckCircle2 className="h-8 w-8 text-[#5A7247] mb-2" />
-              <p className="text-sm text-[#888888]">All caught up!</p>
-              <p className="text-xs text-[#888888]">No pending donor actions</p>
+              <CheckCircle2 className="h-8 w-8 text-[var(--ff-secondary)] mb-2" />
+              <p className="text-sm text-[var(--ff-subtle)]">All caught up!</p>
+              <p className="text-xs text-[var(--ff-subtle)]">No pending donor actions</p>
             </div>
           )}
         </motion.div>
@@ -475,10 +475,10 @@ export function DonationsClient({
         {/* Donors List */}
         <div className="lg:col-span-2 space-y-4">
           {/* Filters */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
                 <Input
                   placeholder="Search donors..."
                   value={searchQuery}
@@ -494,8 +494,8 @@ export function DonationsClient({
                     onClick={() => setTypeFilter(type)}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                       typeFilter === type
-                        ? "bg-[#C9A84C] text-[#1A1A1A]"
-                        : "bg-white text-[#555555] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                        ? "bg-[#F2A93B] text-[#0F1E45]"
+                        : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
                     }`}
                   >
                     {type === "all" ? "All" : type === "one_time" ? "One-time" : "Recurring"}
@@ -505,7 +505,7 @@ export function DonationsClient({
                 <select
                   value={tierFilter}
                   onChange={(e) => setTierFilter(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg text-sm border border-[#DDDDDD] bg-white text-[#555555] focus:outline-none focus:border-[#C9A84C]"
+                  className="px-3 py-1.5 rounded-lg text-sm border border-[#CBD2E3] bg-white ff-light text-[var(--ff-muted)] focus:outline-none focus:border-[var(--ff-ring)]"
                 >
                   <option value="all">All Tiers</option>
                   <option value="founding">Founding</option>
@@ -518,27 +518,27 @@ export function DonationsClient({
           </div>
 
           {/* Donors Table */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-[#FAFAF8] border-b border-[#DDDDDD]">
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Donor
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Tier
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Total Given
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Type
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Last Gift
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Actions
                     </th>
                   </tr>
@@ -547,8 +547,8 @@ export function DonationsClient({
                   {filteredDonors.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-4 py-12 text-center">
-                        <Gift className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                        <p className="text-[#888888]">
+                        <Gift className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                        <p className="text-[var(--ff-subtle)]">
                           {donors.length === 0
                             ? "No donations yet. Share your donate page to get started!"
                             : "No donors match your search."}
@@ -565,11 +565,11 @@ export function DonationsClient({
                           key={donor.id}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
-                          className="border-b border-[#DDDDDD] hover:bg-[#FAFAF8]"
+                          className="border-b border-[#CBD2E3] hover:bg-[#F5F7FC]"
                         >
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-semibold">
+                              <div className="w-10 h-10 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-semibold">
                                 {donor.name
                                   .split(" ")
                                   .map((n) => n.charAt(0))
@@ -577,8 +577,8 @@ export function DonationsClient({
                                   .slice(0, 2)}
                               </div>
                               <div>
-                                <p className="font-medium text-sm text-[#1A1A1A]">{donor.name}</p>
-                                <p className="text-xs text-[#888888]">{donor.email}</p>
+                                <p className="font-medium text-sm text-[#0F1E45]">{donor.name}</p>
+                                <p className="text-xs text-[var(--ff-subtle)]">{donor.email}</p>
                               </div>
                             </div>
                           </td>
@@ -591,10 +591,10 @@ export function DonationsClient({
                             </span>
                           </td>
                           <td className="px-4 py-4">
-                            <p className="font-semibold text-[#5A7247]">
+                            <p className="font-semibold text-[var(--ff-secondary)]">
                               ${donor.totalGiven.toLocaleString()}
                             </p>
-                            <p className="text-xs text-[#888888]">
+                            <p className="text-xs text-[var(--ff-subtle)]">
                               {donor.donationCount} gift{donor.donationCount !== 1 ? "s" : ""}
                             </p>
                           </td>
@@ -610,13 +610,13 @@ export function DonationsClient({
                               {donor.type === "recurring" ? "Recurring" : "One-time"}
                             </span>
                             {donor.recurringAmount && (
-                              <p className="text-xs text-[#888888] mt-0.5">
+                              <p className="text-xs text-[var(--ff-subtle)] mt-0.5">
                                 ${donor.recurringAmount}/mo
                               </p>
                             )}
                           </td>
                           <td className="px-4 py-4">
-                            <span className="text-sm text-[#888888]">
+                            <span className="text-sm text-[var(--ff-subtle)]">
                               {formatDate(donor.lastDonation)}
                             </span>
                           </td>
@@ -633,8 +633,8 @@ export function DonationsClient({
                                   {isAcknowledging === donor.id ? "..." : "Thank"}
                                 </Button>
                               )}
-                              <button className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors">
-                                <Mail className="h-4 w-4 text-[#888888]" />
+                              <button className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors">
+                                <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
                               </button>
                             </div>
                           </td>
@@ -647,15 +647,15 @@ export function DonationsClient({
             </div>
 
             {/* Pagination */}
-            <div className="p-4 border-t border-[#DDDDDD] flex items-center justify-between">
-              <p className="text-sm text-[#888888]">
+            <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-between">
+              <p className="text-sm text-[var(--ff-subtle)]">
                 Showing {filteredDonors.length} of {donors.length} donors
               </p>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" disabled>
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <span className="px-3 py-1 bg-[#C9A84C] text-[#1A1A1A] rounded text-sm font-medium">
+                <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
                   1
                 </span>
                 <Button variant="outline" size="sm" disabled>
@@ -673,28 +673,28 @@ export function DonationsClient({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="bg-white rounded-xl border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3]"
           >
-            <div className="p-4 border-b border-[#DDDDDD]">
-              <h2 className="font-semibold text-[#1A1A1A]">Recent Donations</h2>
+            <div className="p-4 border-b border-[#CBD2E3]">
+              <h2 className="font-semibold text-[#0F1E45]">Recent Donations</h2>
             </div>
-            <div className="divide-y divide-[#DDDDDD]">
+            <div className="divide-y divide-[#CBD2E3]">
               {recentDonations.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Heart className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                  <p className="text-sm text-[#888888]">No donations yet</p>
+                  <Heart className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                  <p className="text-sm text-[var(--ff-subtle)]">No donations yet</p>
                 </div>
               ) : (
                 recentDonations.slice(0, 8).map((donation) => (
                   <div key={donation.id} className="p-4">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-medium text-sm text-[#1A1A1A]">
+                      <span className="font-medium text-sm text-[#0F1E45]">
                         {donation.donor_first_name} {donation.donor_last_name}
                       </span>
-                      <span className="font-semibold text-[#5A7247]">${donation.amount}</span>
+                      <span className="font-semibold text-[var(--ff-secondary)]">${donation.amount}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[#888888]">
+                      <span className="text-xs text-[var(--ff-subtle)]">
                         {formatDate(donation.created_at)}
                       </span>
                       <span
@@ -712,8 +712,8 @@ export function DonationsClient({
               )}
             </div>
             {recentDonations.length > 0 && (
-              <div className="p-3 border-t border-[#DDDDDD]">
-                <Button variant="ghost" className="w-full text-sm text-[#C9A84C]">
+              <div className="p-3 border-t border-[#CBD2E3]">
+                <Button variant="ghost" className="w-full text-sm text-[var(--ff-accent)]">
                   View All Donations
                 </Button>
               </div>
@@ -726,13 +726,13 @@ export function DonationsClient({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.55 }}
-              className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] rounded-xl p-6 text-white"
+              className="bg-gradient-to-br from-[#0F1E45] to-[#1B2D5C] rounded-xl p-6 text-white"
             >
               <h2 className="font-semibold mb-4">Impact at a Glance</h2>
               <div className="grid grid-cols-2 gap-4">
                 {impactMetrics.filter((m) => m.metric_type === "program").slice(0, 4).map((metric) => (
                   <div key={metric.id}>
-                    <p className="text-2xl font-bold text-[#C9A84C]">
+                    <p className="text-2xl font-bold text-[var(--ff-accent)]">
                       {metric.metric_value.toLocaleString()}
                       {metric.metric_unit === "percentage" && "%"}
                     </p>
@@ -744,7 +744,7 @@ export function DonationsClient({
               </div>
               <Link
                 href="/dashboard/impact"
-                className="inline-flex items-center gap-1 mt-4 text-sm text-[#C9A84C] hover:underline"
+                className="inline-flex items-center gap-1 mt-4 text-sm text-[var(--ff-accent)] hover:underline"
               >
                 View Full Impact Report
                 <ExternalLink className="h-3 w-3" />

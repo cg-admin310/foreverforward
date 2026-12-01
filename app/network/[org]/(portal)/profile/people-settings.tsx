@@ -52,11 +52,11 @@ export function RemindersCard({ initial }: { initial: boolean }) {
           checked={on}
           disabled={busy}
           onChange={(e) => flip(e.target.checked)}
-          className="mt-1 h-4 w-4 accent-[#1A1A1A]"
+          className="mt-1 h-4 w-4 accent-[#0F1E45]"
         />
         <span>
           <span className="block font-semibold">Weekly reminders</span>
-          <span className="block text-sm text-[#5C594F]">
+          <span className="block text-sm text-[var(--ff-muted)]">
             Email me once a week if I haven&apos;t been back to a course I started.
           </span>
         </span>
@@ -122,22 +122,22 @@ function ManyChoice({
   };
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-[#1A1A1A]">{legend}</legend>
-      <p className="mb-2 text-xs text-[#6F6B61]">{hint}</p>
+      <legend className="text-sm font-medium text-[#0F1E45]">{legend}</legend>
+      <p className="mb-2 text-xs text-[var(--ff-subtle)]">{hint}</p>
       <div className="grid gap-1.5 sm:grid-cols-2">
         {options.map((o) => (
           <label
             key={o.id}
             className={cn(
               "flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm",
-              value.includes(o.id) ? "border-[#1A1A1A] bg-[#F7F5EE]" : "border-[#E4E1D8]"
+              value.includes(o.id) ? "border-[#0F1E45] bg-[#F0F3FA] ff-light" : "border-[#D5DBEA]"
             )}
           >
             <input
               type="checkbox"
               checked={value.includes(o.id)}
               onChange={(e) => toggle(o.id, e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#1A1A1A]"
+              className="mt-0.5 h-4 w-4 accent-[#0F1E45]"
             />
             {o.label}
           </label>
@@ -196,10 +196,10 @@ export function DemographicsCard({
   return (
     <Panel className="p-5 sm:p-7">
       <h2 className="text-lg font-bold tracking-tight">Help us report who we serve</h2>
-      <p className="mt-1.5 text-sm text-[#5C594F]">
+      <p className="mt-1.5 text-sm text-[var(--ff-muted)]">
         {orgName} and Forever Forward report to funders how many people they reach. Every question is optional.
       </p>
-      <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-[#5C594F]">
+      <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-[var(--ff-muted)]">
         <li>Only totals are ever shown, never your name.</li>
         <li>Any group smaller than 5 people is hidden.</li>
         <li>Your answers aren&apos;t shared with anyone with your name on them.</li>
@@ -290,7 +290,7 @@ export function RemoveDemographicsCard() {
   return (
     <Panel className="p-5 sm:p-7">
       <h2 className="text-lg font-bold tracking-tight">Your optional answers</h2>
-      <p className="mt-1.5 text-sm text-[#5C594F]">
+      <p className="mt-1.5 text-sm text-[var(--ff-muted)]">
         {done
           ? "Your answers are removed."
           : "You answered our optional \"who we serve\" questions before. Only totals are ever shown. You can remove your answers."}

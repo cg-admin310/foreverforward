@@ -83,8 +83,8 @@ export function MembersManager({
               className={cn(
                 "rounded-full border px-3 py-1.5 text-sm font-medium",
                 filter === f.id
-                  ? "border-[#1A1A1A] bg-[#1A1A1A] text-white"
-                  : "border-[#D8D5CC] bg-white text-[#3F3F3A] hover:border-[#1A1A1A]/50"
+                  ? "border-[#0F1E45] bg-[#0F1E45] ff-dark text-white"
+                  : "border-[#C2CADD] bg-white ff-light text-[#26345F] hover:border-[#0F1E45]/50"
               )}
             >
               {f.label}
@@ -127,7 +127,7 @@ export function MembersManager({
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-[15px]">
             <thead>
-              <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
+              <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
                 <th className="px-4 py-3 font-medium sm:px-5">Member</th>
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium">Courses</th>
@@ -140,17 +140,17 @@ export function MembersManager({
                 const self = r.memberId === meId;
                 const busy = pendingId === r.membershipId;
                 return (
-                  <tr key={r.membershipId} className="border-b border-[#EFEDE6] last:border-0">
+                  <tr key={r.membershipId} className="border-b border-[#E9EDF6] last:border-0">
                     <td className="px-4 py-3 sm:px-5">
                       <div className="flex items-center gap-3">
                         <Avatar name={r.name} size={34} />
                         <div className="min-w-0">
                           <p className="truncate font-medium">
-                            {r.name} {self && <span className="font-normal text-[#6F6B61]">(you)</span>}
+                            {r.name} {self && <span className="font-normal text-[var(--ff-subtle)]">(you)</span>}
                           </p>
-                          <p className="truncate text-sm text-[#5C594F]">{r.email}</p>
+                          <p className="truncate text-sm text-[var(--ff-muted)]">{r.email}</p>
                           {r.minor && (
-                            <p className="mt-0.5 text-xs text-[#5C594F]">
+                            <p className="mt-0.5 text-xs text-[var(--ff-muted)]">
                               Under 18
                               {r.guardian &&
                                 (r.guardian.status === "confirmed"
@@ -165,7 +165,7 @@ export function MembersManager({
                     </td>
                     <td className="px-4 py-3">
                       <select
-                        className="rounded-md border border-[#D8D5CC] bg-white px-2 py-1.5 text-sm disabled:opacity-60"
+                        className="rounded-md border border-[#C2CADD] bg-white ff-light px-2 py-1.5 text-sm disabled:opacity-60"
                         value={r.role}
                         disabled={self || busy}
                         onChange={(e) => change(r, { role: e.target.value as OrgRole })}
@@ -178,10 +178,10 @@ export function MembersManager({
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-3 text-sm tabular-nums text-[#3F3F3A]">
+                    <td className="px-4 py-3 text-sm tabular-nums text-[#26345F]">
                       {r.courseCount === 0 ? "None yet" : `${r.completedCount} of ${r.courseCount} finished`}
                     </td>
-                    <td className="px-4 py-3 text-sm text-[#5C594F]">
+                    <td className="px-4 py-3 text-sm text-[var(--ff-muted)]">
                       {new Date(r.joinedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                     </td>
                     <td className="px-4 py-3 sm:px-5">
@@ -229,7 +229,7 @@ export function MembersManager({
           </table>
         </Panel>
       )}
-      <p className="text-sm text-[#6F6B61]">
+      <p className="text-sm text-[var(--ff-subtle)]">
         Turning a member off keeps their account, posts, and course progress. They just can&apos;t get in until you
         turn them back on.
       </p>
@@ -322,7 +322,7 @@ function AddMemberForm({ orgId, onDone }: { orgId: string; onDone: () => void })
           </select>
         </Field>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
-          <p className="text-sm text-[#5C594F]">New people get an email with a link to set their own password.</p>
+          <p className="text-sm text-[var(--ff-muted)]">New people get an email with a link to set their own password.</p>
           <Button type="submit" busy={busy}>
             Add and invite
           </Button>

@@ -56,10 +56,10 @@ function EventsSkeleton() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div className="animate-pulse space-y-8">
-        <div className="h-64 bg-[#EEEAE2] rounded-3xl" />
+        <div className="h-64 bg-[#E6EBF5] ff-light rounded-3xl" />
         <div className="grid sm:grid-cols-2 gap-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-56 bg-[#EEEAE2] rounded-3xl" />
+            <div key={i} className="h-56 bg-[#E6EBF5] ff-light rounded-3xl" />
           ))}
         </div>
       </div>
@@ -79,7 +79,7 @@ export default async function EventsPage() {
   return (
     <>
       {/* Hero: Making Moments, observatory accent */}
-      <section className="relative bg-[#141413] overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
+      <section className="relative bg-[#0A1533] ff-dark overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
         {/* Full-bleed festival night */}
         <div className="absolute inset-0">
           <Image
@@ -90,17 +90,17 @@ export default async function EventsPage() {
             sizes="100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/75 to-[#141413]/35" />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141413] to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0A1533] via-[#0A1533]/75 to-[#0A1533]/35" />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0A1533] to-transparent" />
         </div>
         <div className="absolute inset-0 bg-starfield opacity-40" aria-hidden />
         <div
-          className="aurora-blob absolute -top-40 right-[-10%] w-[36rem] h-[36rem] rounded-full bg-[#C9A84C]/10"
+          className="aurora-blob absolute -top-40 right-[-10%] w-[36rem] h-[36rem] rounded-full bg-[#F2A93B]/10"
           aria-hidden
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#C9A84C]">
+          <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[var(--ff-accent)]">
             <span className="inline-block h-px w-8 bg-current opacity-60" />
             Our Events · For Everybody · Greater LA
           </div>
@@ -109,7 +109,7 @@ export default async function EventsPage() {
             <span className="block text-outline-gold text-[13vw] sm:text-7xl lg:text-[6rem]">
               MAKING
             </span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] animate-gradient text-[13vw] sm:text-7xl lg:text-[6rem] pb-2">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B] animate-gradient text-[13vw] sm:text-7xl lg:text-[6rem] pb-2">
               MOMENTS
             </span>
           </h1>
@@ -123,14 +123,14 @@ export default async function EventsPage() {
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
             <a
               href="#series"
-              className="group inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] shadow-[0_8px_30px_rgba(201,168,76,0.25)] hover:shadow-[0_10px_40px_rgba(201,168,76,0.45)] transition-shadow"
+              className="group inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] shadow-[0_8px_30px_rgba(242,169,59,0.25)] hover:shadow-[0_10px_40px_rgba(242,169,59,0.45)] transition-shadow"
             >
               See What&apos;s Coming Up
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </a>
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold border border-white/25 text-white hover:border-[#C9A84C]/70 hover:bg-white/5 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold border border-white/25 text-white hover:border-[#F2A93B]/70 hover:bg-white/5 transition-colors"
             >
               Sponsor a Moment
             </Link>
@@ -143,7 +143,7 @@ export default async function EventsPage() {
       </section>
 
       {/* Who it's for + what you get */}
-      <section className="relative bg-[#FAFAF8] py-16 sm:py-20 overflow-hidden">
+      <section className="relative bg-[#F5F7FC] ff-light py-16 sm:py-20 overflow-hidden">
         <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
@@ -157,9 +157,9 @@ export default async function EventsPage() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {AUDIENCES.map((a, i) => (
               <Reveal key={a.name} delay={i * 0.06}>
-                <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6">
-                  <h3 className="text-lg font-semibold text-[#1A1A1A]">{a.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">{a.line}</p>
+                <div className="h-full rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
+                  <h3 className="text-lg font-semibold text-[#0F1E45]">{a.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{a.line}</p>
                 </div>
               </Reveal>
             ))}
@@ -188,28 +188,28 @@ export default async function EventsPage() {
       </Suspense>
 
       {/* Sponsor / host CTA */}
-      <section className="relative bg-[#F5F3EF] py-20 sm:py-24 overflow-hidden">
+      <section className="relative bg-[#ECEFF7] ff-light py-20 sm:py-24 overflow-hidden">
         <div className="absolute inset-0 bg-warm-glow" aria-hidden />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-6">
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group relative block rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-gradient-to-br from-[#C9A84C] to-[#E8D48B] p-8 sm:p-10 min-h-[14rem] hover:shadow-[0_18px_50px_rgba(201,168,76,0.35)] transition-shadow"
+              className="group relative block rounded-3xl overflow-hidden border border-[#F2A93B]/40 bg-gradient-to-br from-[#F2A93B] to-[#FFC85C] p-8 sm:p-10 min-h-[14rem] hover:shadow-[0_18px_50px_rgba(242,169,59,0.35)] transition-shadow"
             >
-              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#1A1A1A]/10 flex items-center justify-center text-[#1A1A1A] group-hover:bg-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
+              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#0F1E45]/10 flex items-center justify-center text-[#0F1E45] group-hover:bg-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 <Heart className="h-5 w-5" />
               </div>
-              <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
                 Sponsor a Night
               </p>
-              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Put a family in the front row.
               </h2>
-              <p className="mt-2 text-[#1A1A1A]/80 max-w-md">
+              <p className="mt-2 text-[#0F1E45]/80 max-w-md">
                 $500 covers a full Movies on the Menu night: dinner, seats, and a
                 memory people carry for years. You can be the reason it happens.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                 Sponsor a night
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
@@ -217,23 +217,23 @@ export default async function EventsPage() {
 
             <Link
               href="/get-involved/partner"
-              className="group relative block rounded-3xl overflow-hidden border border-[#E6E1D6] bg-white p-8 sm:p-10 min-h-[14rem] hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all"
+              className="group relative block rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[14rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
-              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#FBF6E9] border border-[#C9A84C]/30 flex items-center justify-center text-[#A68A2E] group-hover:bg-[#C9A84C] group-hover:text-[#1A1A1A] transition-colors">
+              <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 flex items-center justify-center text-[var(--ff-accent)] group-hover:bg-[#F2A93B] group-hover:text-[#0F1E45] transition-colors">
                 <Handshake className="h-5 w-5" />
               </div>
-              <p className="text-[#A68A2E] text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
                 Host With Us
               </p>
-              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring a moment to your block.
               </h2>
-              <p className="mt-2 text-[#555555] max-w-md">
+              <p className="mt-2 text-[var(--ff-muted)] max-w-md">
                 Organizations, venues, churches, and community leaders: partner
                 with us and let&apos;s put joy on your neighborhood&apos;s
                 calendar together.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 Start the conversation
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>

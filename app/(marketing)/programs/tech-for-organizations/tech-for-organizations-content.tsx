@@ -130,7 +130,7 @@ const PARTNER_WAYS = [
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[#141413]">
+    <section className="relative overflow-hidden bg-[#0A1533] ff-dark">
       <Image
         src="/images/community/tech-for-orgs.jpg"
         alt="A nonprofit team working alongside a tech partner, reviewing dashboards on laptops"
@@ -140,11 +140,11 @@ function Hero() {
         className="object-cover"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/80 to-[#141413]/30"
+        className="absolute inset-0 bg-gradient-to-r from-[#0A1533] via-[#0A1533]/80 to-[#0A1533]/30"
         aria-hidden
       />
       <div
-        className="absolute inset-0 bg-gradient-to-t from-[#141413]/90 via-transparent to-[#141413]/50"
+        className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/90 via-transparent to-[#0A1533]/50"
         aria-hidden
       />
 
@@ -157,7 +157,7 @@ function Hero() {
         >
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
             <li>
-              <Link href="/programs" className="transition-colors hover:text-[#E8D48B]">
+              <Link href="/programs" className="transition-colors hover:text-[#FFC85C]">
                 Programs
               </Link>
             </li>
@@ -186,7 +186,7 @@ function Hero() {
           transition={{ duration: 0.8, delay: 0.18, ease: EASE }}
         >
           We help organizations{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
             power up.
           </span>
         </motion.h1>
@@ -222,13 +222,13 @@ function Hero() {
 
 function WhoWeServe() {
   return (
-    <section className="relative bg-[#FAFAF8] pb-20 sm:pb-28">
+    <section className="relative bg-[#F5F7FC] ff-light pb-20 sm:pb-28">
       {ORG_PILLAR && (
         <div className="relative z-10 mx-auto -mt-16 max-w-6xl px-5 sm:px-6 lg:px-8">
           <Reveal>
             <OutcomeStrip
               items={ORG_PILLAR.outcomes}
-              className="bg-white shadow-[0_24px_60px_rgba(26,26,26,0.10)] lg:[&_ul]:grid-cols-3"
+              className="bg-white ff-light shadow-[0_24px_60px_rgba(15,30,69,0.10)] lg:[&_ul]:grid-cols-3"
             />
           </Reveal>
         </div>
@@ -244,10 +244,10 @@ function WhoWeServe() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {WHO_WE_SERVE.map((who, i) => (
             <Reveal key={who.name} delay={(i % 5) * 0.05}>
-              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6">
+              <div className="h-full rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
                 <IconChip icon={who.icon} />
-                <h3 className="mt-4 text-lg font-semibold text-[#1A1A1A]">{who.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#555555]">{who.line}</p>
+                <h3 className="mt-4 text-lg font-semibold text-[#0F1E45]">{who.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{who.line}</p>
               </div>
             </Reveal>
           ))}
@@ -263,7 +263,7 @@ function WhoWeServe() {
 
 function Services() {
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
@@ -275,10 +275,10 @@ function Services() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ORG_SERVICES.map((service, i) => (
             <Reveal key={service.id} delay={(i % 3) * 0.06}>
-              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] sm:p-7">
+              <div className="h-full rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)] sm:p-7">
                 <IconChip icon={service.icon} />
-                <h3 className="mt-4 text-lg font-semibold text-[#1A1A1A]">{service.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#555555]">{service.description}</p>
+                <h3 className="mt-4 text-lg font-semibold text-[#0F1E45]">{service.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{service.description}</p>
               </div>
             </Reveal>
           ))}
@@ -294,7 +294,7 @@ function Services() {
 
 function HowWeWork() {
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="How We Work"
@@ -329,7 +329,7 @@ function Proof() {
             <Reveal key={item.name} delay={i * 0.08}>
               <Link
                 href={item.href}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)]"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
@@ -339,24 +339,24 @@ function Proof() {
                     sizes="(max-width: 768px) 100vw, 560px"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                   />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                  <span className="absolute left-4 top-4 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                     {item.badge}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h3 className="text-2xl font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                  <h3 className="text-2xl font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                     {item.name}
                   </h3>
-                  <p className="mt-1.5 text-sm font-semibold text-[#A68A2E] sm:text-base">
+                  <p className="mt-1.5 text-sm font-semibold text-[var(--ff-accent)] sm:text-base">
                     {item.tagline}
                   </p>
-                  <p className="mt-4 text-base leading-relaxed text-[#555555]">{item.description}</p>
+                  <p className="mt-4 text-base leading-relaxed text-[var(--ff-muted)]">{item.description}</p>
                   <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                       See {item.name}
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
-                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5A7247]">
+                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ff-secondary)]">
                       {item.meta}
                     </span>
                   </div>
@@ -376,7 +376,7 @@ function Proof() {
 
 function BuildTogether() {
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto grid max-w-6xl items-start gap-10 px-5 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:px-8">
         <Reveal className="lg:sticky lg:top-28">
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-[4/5]">
@@ -400,14 +400,14 @@ function BuildTogether() {
           <div className="mt-10 space-y-4">
             {PARTNER_WAYS.map((way, i) => (
               <Reveal key={way.title} delay={i * 0.06}>
-                <div className="flex gap-4 rounded-3xl border border-[#E6E1D6] bg-white p-6">
+                <div className="flex gap-4 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
                   <IconChip icon={way.icon} />
                   <div>
-                    <h3 className="text-lg font-semibold text-[#1A1A1A]">{way.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#555555]">{way.body}</p>
+                    <h3 className="text-lg font-semibold text-[#0F1E45]">{way.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ff-muted)]">{way.body}</p>
                     <Link
                       href={way.href}
-                      className="group mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+                      className="group mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-secondary)]"
                     >
                       {way.cta}
                       <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -429,7 +429,7 @@ function BuildTogether() {
 
 function Faq({ faqs }: { faqs: OrgFaq[] }) {
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-16 lg:px-8">
         <SectionHeading
@@ -442,17 +442,17 @@ function Faq({ faqs }: { faqs: OrgFaq[] }) {
           {faqs.map((faq, i) => (
             <Reveal key={faq.q} delay={i * 0.04}>
               <details
-                className="group rounded-3xl border border-[#E6E1D6] bg-white p-6 open:border-[#C9A84C]/50"
+                className="group rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 open:border-[#F2A93B]/50"
                 open={i === 0}
               >
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-base font-semibold leading-snug text-[#1A1A1A] sm:text-lg [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-base font-semibold leading-snug text-[#0F1E45] sm:text-lg [&::-webkit-details-marker]:hidden">
                   {faq.q}
                   <ChevronDown
-                    className="mt-1 h-5 w-5 shrink-0 text-[#A68A2E] transition-transform group-open:rotate-180"
+                    className="mt-1 h-5 w-5 shrink-0 text-[var(--ff-accent)] transition-transform group-open:rotate-180"
                     aria-hidden
                   />
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-[#555555] sm:text-base">{faq.a}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ff-muted)] sm:text-base">{faq.a}</p>
               </details>
             </Reveal>
           ))}

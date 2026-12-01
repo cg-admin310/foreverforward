@@ -150,7 +150,7 @@ export function ContactContentPremium() {
   return (
     <>
       {/* Hero: light split screen */}
-      <section className="relative overflow-hidden bg-[#FAFAF8] bg-warm-glow">
+      <section className="relative overflow-hidden bg-[#F5F7FC] ff-light bg-warm-glow">
         <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:px-8 lg:py-28">
           <div className="max-w-lg">
@@ -166,10 +166,10 @@ export function ContactContentPremium() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-              className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1A1A1A] leading-[1.06] tracking-tight"
+              className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#0F1E45] leading-[1.06] tracking-tight"
             >
               We&apos;d love to{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] via-[#C9A84C] to-[#A68A2E]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
                 hear from you.
               </span>
             </motion.h1>
@@ -178,7 +178,7 @@ export function ContactContentPremium() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
-              className="mt-6 text-lg text-[#555555] leading-relaxed"
+              className="mt-6 text-lg text-[var(--ff-muted)] leading-relaxed"
             >
               Ready to train for a new career? Curious about AI, robots, or 3D
               printing? Running an organization that needs its tech to work? Have
@@ -198,14 +198,14 @@ export function ContactContentPremium() {
                   href={info.href}
                   target={info.label === "Address" ? "_blank" : undefined}
                   rel={info.label === "Address" ? "noopener noreferrer" : undefined}
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] transition-all group"
+                  className="flex items-center gap-4 p-4 rounded-2xl bg-white ff-light border border-[#D5DBEA] hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)] transition-all group"
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 flex items-center justify-center flex-shrink-0 group-hover:bg-[#C9A84C]/20 transition-colors">
-                    <info.icon className="h-6 w-6 text-[#A68A2E]" />
+                  <div className="w-12 h-12 rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 flex items-center justify-center flex-shrink-0 group-hover:bg-[#F2A93B]/20 transition-colors">
+                    <info.icon className="h-6 w-6 text-[var(--ff-accent)]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-[#1A1A1A] break-words">{info.value}</p>
-                    <p className="text-sm text-[#888888]">{info.detail}</p>
+                    <p className="font-semibold text-[#0F1E45] break-words">{info.value}</p>
+                    <p className="text-sm text-[var(--ff-subtle)]">{info.detail}</p>
                   </div>
                 </a>
               ))}
@@ -218,7 +218,7 @@ export function ContactContentPremium() {
             transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
             className="relative"
           >
-            <div className="relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-[2rem] border border-[#E6E1D6] shadow-[0_24px_70px_rgba(26,26,26,0.12)]">
+            <div className="relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-[2rem] border border-[#D5DBEA] shadow-[0_24px_70px_rgba(15,30,69,0.12)]">
               <Image
                 src="/images/community/about-hero.jpg"
                 alt="Neighbors of all ages at a lively Saturday learning day in a neighborhood tech hub"
@@ -228,19 +228,19 @@ export function ContactContentPremium() {
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-5 left-5 right-5 sm:left-6 sm:right-auto sm:max-w-[280px] rounded-2xl border border-[#E6E1D6] bg-white p-5 shadow-[0_14px_40px_rgba(26,26,26,0.10)]">
-              <div className="text-[#C9A84C] text-3xl font-serif leading-none mb-2" aria-hidden>&ldquo;</div>
-              <p className="text-[#1A1A1A] font-medium text-sm leading-relaxed">
+            <div className="absolute -bottom-5 left-5 right-5 sm:left-6 sm:right-auto sm:max-w-[280px] rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5 shadow-[0_14px_40px_rgba(15,30,69,0.10)]">
+              <div className="text-[var(--ff-accent)] text-3xl font-serif leading-none mb-2" aria-hidden>&ldquo;</div>
+              <p className="text-[#0F1E45] font-medium text-sm leading-relaxed">
                 Every message reaches a real person on our team.
               </p>
-              <p className="text-[#888888] text-xs mt-3">The Forever Forward Team</p>
+              <p className="text-[var(--ff-subtle)] text-xs mt-3">The Forever Forward Team</p>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Form Section */}
-      <section className="py-20 lg:py-28 bg-white">
+      <section className="py-20 lg:py-28 bg-white ff-light">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
             {/* Form */}
@@ -249,15 +249,15 @@ export function ContactContentPremium() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FBF6E9] text-[#A68A2E] text-sm font-semibold mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-sm font-semibold mb-6">
                 <Send className="h-4 w-4" />
                 Send a Message
               </span>
 
-              <h2 className="text-3xl sm:text-4xl font-bold text-[#1A1A1A] mb-3">
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#0F1E45] mb-3">
                 How can we help?
               </h2>
-              <p className="text-[#555555] mb-8">
+              <p className="text-[var(--ff-muted)] mb-8">
                 Programs, events, volunteering, partnerships, tech help for your
                 organization, or just a question. Pick a topic and tell us a little.
               </p>
@@ -266,25 +266,25 @@ export function ContactContentPremium() {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-[#FAFAF8] rounded-3xl p-10 text-center border border-[#E6E1D6]"
+                  className="bg-[#F5F7FC] ff-light rounded-3xl p-10 text-center border border-[#D5DBEA]"
                 >
-                  <div className="w-20 h-20 rounded-full bg-[#EFF4EB] flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle2 className="h-10 w-10 text-[#5A7247]" />
+                  <div className="w-20 h-20 rounded-full bg-[#E8EEFB] ff-light flex items-center justify-center mx-auto mb-6">
+                    <CheckCircle2 className="h-10 w-10 text-[var(--ff-secondary)]" />
                   </div>
-                  <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">We Hear You</h3>
-                  <p className="text-[#555555] leading-relaxed">
+                  <h3 className="text-2xl font-bold text-[#0F1E45] mb-3">We Hear You</h3>
+                  <p className="text-[var(--ff-muted)] leading-relaxed">
                     A real person on our team will get back to you within 24 hours, probably sooner.
                   </p>
                 </motion.div>
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  className="bg-[#FAFAF8] rounded-3xl p-6 sm:p-8 border border-[#E6E1D6]"
+                  className="bg-[#F5F7FC] ff-light rounded-3xl p-6 sm:p-8 border border-[#D5DBEA]"
                 >
                   <div className="space-y-6">
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-2">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
                           First Name *
                         </label>
                         <Input
@@ -297,7 +297,7 @@ export function ContactContentPremium() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-2">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
                           Last Name *
                         </label>
                         <Input
@@ -313,7 +313,7 @@ export function ContactContentPremium() {
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-2">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
                           Email *
                         </label>
                         <Input
@@ -327,7 +327,7 @@ export function ContactContentPremium() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-2">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-2">
                           Phone
                         </label>
                         <Input
@@ -342,7 +342,7 @@ export function ContactContentPremium() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-2">
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-2">
                         What can we help you with? *
                       </label>
                       <select
@@ -350,7 +350,7 @@ export function ContactContentPremium() {
                         onChange={(e) =>
                           setFormData({ ...formData, inquiryType: e.target.value })
                         }
-                        className="w-full h-12 rounded-lg border border-[#DDDDDD] bg-white px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C] focus:border-[#C9A84C]"
+                        className="w-full h-12 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)] focus:border-[var(--ff-ring)]"
                         required
                       >
                         <option value="">Select an option</option>
@@ -363,7 +363,7 @@ export function ContactContentPremium() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-2">
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-2">
                         Subject *
                       </label>
                       <Input
@@ -378,7 +378,7 @@ export function ContactContentPremium() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-2">
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-2">
                         Message *
                       </label>
                       <textarea
@@ -388,7 +388,7 @@ export function ContactContentPremium() {
                         }
                         rows={5}
                         placeholder="Tell us what's on your mind..."
-                        className="w-full rounded-lg border border-[#DDDDDD] bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C] focus:border-[#C9A84C] resize-none"
+                        className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)] focus:border-[var(--ff-ring)] resize-none"
                         required
                       />
                     </div>
@@ -417,8 +417,8 @@ export function ContactContentPremium() {
             >
               {/* Map */}
               <div>
-                <h3 className="text-xl font-bold text-[#1A1A1A] mb-4">Visit Our Office</h3>
-                <div className="aspect-video rounded-3xl overflow-hidden bg-[#F5F3EF] border border-[#E6E1D6] relative">
+                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Visit Our Office</h3>
+                <div className="aspect-video rounded-3xl overflow-hidden bg-[#ECEFF7] ff-light border border-[#D5DBEA] relative">
                   <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3307.1234567890123!2d-118.29876543210987!3d33.98765432109876!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzPCsDU5JzE1LjYiTiAxMTjCsDE3JzU1LjYiVw!5e0!3m2!1sen!2sus!4v1234567890123"
                     width="100%"
@@ -434,14 +434,14 @@ export function ContactContentPremium() {
               </div>
 
               {/* Office Hours */}
-              <div className="bg-[#EFF4EB] rounded-3xl p-6 border border-[#5A7247]/20">
+              <div className="bg-[#E8EEFB] ff-light rounded-3xl p-6 border border-[#2B4C9B]/20">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5A7247]/20 flex items-center justify-center flex-shrink-0">
-                    <Clock className="h-6 w-6 text-[#5A7247]" />
+                  <div className="w-12 h-12 rounded-xl bg-[#2B4C9B]/20 flex items-center justify-center flex-shrink-0">
+                    <Clock className="h-6 w-6 text-[var(--ff-secondary)]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-[#1A1A1A] mb-2">Office Hours</h3>
-                    <div className="text-sm text-[#555555] space-y-1">
+                    <h3 className="font-bold text-[#0F1E45] mb-2">Office Hours</h3>
+                    <div className="text-sm text-[var(--ff-muted)] space-y-1">
                       <p>Monday - Friday: 9:00 AM - 5:00 PM PT</p>
                       <p>Saturday: By appointment only</p>
                       <p>Sunday: Closed</p>
@@ -452,33 +452,33 @@ export function ContactContentPremium() {
 
               {/* Quick Links */}
               <div>
-                <h3 className="text-xl font-bold text-[#1A1A1A] mb-4">Quick Links</h3>
+                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Quick Links</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {quickLinks.map((link) => (
                     <Link
                       key={link.title}
                       href={link.href}
-                      className="p-4 rounded-2xl bg-white border border-[#E6E1D6] hover:border-[#C9A84C]/60 hover:shadow-md transition-all group"
+                      className="p-4 rounded-2xl bg-white ff-light border border-[#D5DBEA] hover:border-[#F2A93B]/60 hover:shadow-md transition-all group"
                     >
                       <div
                         className={cn(
                           "w-10 h-10 rounded-lg flex items-center justify-center mb-3",
                           link.color === "gold"
-                            ? "bg-[#FBF6E9] group-hover:bg-[#C9A84C]/20"
-                            : "bg-[#EFF4EB] group-hover:bg-[#5A7247]/20"
+                            ? "bg-[#FEF4E2] ff-light group-hover:bg-[#F2A93B]/20"
+                            : "bg-[#E8EEFB] ff-light group-hover:bg-[#2B4C9B]/20"
                         )}
                       >
                         <link.icon
                           className={cn(
                             "h-5 w-5",
-                            link.color === "gold" ? "text-[#A68A2E]" : "text-[#5A7247]"
+                            link.color === "gold" ? "text-[var(--ff-accent)]" : "text-[var(--ff-secondary)]"
                           )}
                         />
                       </div>
-                      <h4 className="font-semibold text-[#1A1A1A] text-sm mb-1 group-hover:text-[#A68A2E] transition-colors">
+                      <h4 className="font-semibold text-[#0F1E45] text-sm mb-1 group-hover:text-[var(--ff-accent)] transition-colors">
                         {link.title}
                       </h4>
-                      <p className="text-xs text-[#888888]">{link.description}</p>
+                      <p className="text-xs text-[var(--ff-subtle)]">{link.description}</p>
                     </Link>
                   ))}
                 </div>

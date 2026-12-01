@@ -1,22 +1,22 @@
 // Forever Forward Brand Constants
 
 export const BRAND_COLORS = {
-  black: "#1A1A1A",
-  blackSoft: "#2D2D2D",
-  blackLight: "#444444",
-  gold: "#C9A84C",
-  goldLight: "#E8D48B",
-  goldDark: "#A68A2E",
-  goldBg: "#FBF6E9",
-  olive: "#5A7247",
-  oliveLight: "#7A9A63",
-  oliveDark: "#3D5030",
-  oliveBg: "#EFF4EB",
-  offwhite: "#FAFAF8",
-  warm: "#F5F3EF",
-  textMedium: "#555555",
-  textLight: "#888888",
-  border: "#DDDDDD",
+  black: "#0F1E45",
+  blackSoft: "#1B2D5C",
+  blackLight: "#33447A",
+  gold: "#F2A93B",
+  goldLight: "#FFC85C",
+  goldDark: "#D98A1C",
+  goldBg: "#FEF4E2",
+  olive: "#2B4C9B",
+  oliveLight: "#5B7FD1",
+  oliveDark: "#1F3A7A",
+  oliveBg: "#E8EEFB",
+  offwhite: "#F5F7FC",
+  warm: "#ECEFF7",
+  textMedium: "#4A5677",
+  textLight: "#5B6785",
+  border: "#CBD2E3",
 } as const;
 
 // The one-line mission that anchors every page.

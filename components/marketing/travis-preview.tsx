@@ -148,7 +148,7 @@ function MessageBubble({ message, isTyping }: { message: Message; isTyping?: boo
       <div
         className={`max-w-[80%] ${
           isTravis
-            ? "bg-white/80 backdrop-blur-sm border border-brand-border rounded-2xl rounded-tl-md"
+            ? "bg-white/80 ff-light backdrop-blur-sm border border-brand-border rounded-2xl rounded-tl-md"
             : "bg-brand-olive/10 border border-brand-olive/20 rounded-2xl rounded-tr-md"
         } px-4 py-3 shadow-sm`}
       >
@@ -184,7 +184,7 @@ function ConversationTabs({
           onClick={() => onChange(tab.id)}
           className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
             active === tab.id
-              ? "bg-white text-brand-black shadow-sm"
+              ? "bg-white ff-light text-brand-black shadow-sm"
               : "text-brand-text-medium hover:text-brand-black"
           }`}
         >
@@ -269,7 +269,7 @@ export function TravisPreview() {
     <section ref={containerRef} className="relative py-24 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-brand-offwhite via-brand-gold-bg/30 to-brand-offwhite" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(201,168,76,0.08),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(242,169,59,0.08),transparent_70%)]" />
 
       <div className="container mx-auto px-6 relative z-10">
         {/* Section Header */}
@@ -314,7 +314,7 @@ export function TravisPreview() {
             <div className="absolute -inset-4 bg-gradient-to-r from-brand-gold/20 via-brand-olive/10 to-brand-gold/20 rounded-3xl blur-xl opacity-60" />
 
             {/* Chat Window */}
-            <div className="relative bg-white/90 backdrop-blur-xl rounded-2xl border border-brand-gold/20 shadow-2xl shadow-brand-black/5 overflow-hidden">
+            <div className="relative bg-white/90 ff-light backdrop-blur-xl rounded-2xl border border-brand-gold/20 shadow-2xl shadow-brand-black/5 overflow-hidden">
               {/* Header */}
               <div className="bg-gradient-to-r from-brand-black to-brand-black-soft px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -360,7 +360,7 @@ export function TravisPreview() {
               {/* Input Area (decorative) */}
               <div className="px-6 py-4 border-t border-brand-border/50 bg-white/50">
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 bg-brand-warm rounded-xl px-4 py-3 text-brand-text-light text-sm">
+                  <div className="flex-1 bg-brand-warm ff-light rounded-xl px-4 py-3 text-brand-text-light text-sm">
                     Type your message to Travis...
                   </div>
                   <button
@@ -462,7 +462,7 @@ export function TravisPreviewCompact() {
   }, [isInView, conversation.length]);
 
   return (
-    <div ref={containerRef} className="bg-white/80 backdrop-blur-sm rounded-2xl border border-brand-gold/20 p-6 shadow-lg">
+    <div ref={containerRef} className="bg-white/80 ff-light backdrop-blur-sm rounded-2xl border border-brand-gold/20 p-6 shadow-lg">
       <div className="flex items-center gap-3 mb-4 pb-4 border-b border-brand-border/50">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-gold to-brand-gold-dark flex items-center justify-center">
           <Bot className="w-5 h-5 text-brand-black" />

@@ -534,7 +534,7 @@ function Desk({ palette, accent }: { palette: ScenePalette; accent: string }) {
         </mesh>
         <mesh position={[0, 0.008, 0.02]}>
           <boxGeometry args={[0.26, 0.004, 0.34]} />
-          <meshStandardMaterial color="#F3F0E8" roughness={0.9} />
+          <meshStandardMaterial color="#EDF1F9" roughness={0.9} />
         </mesh>
         {[-0.1, -0.05, 0, 0.05, 0.1].map((z) => (
           <mesh key={z} position={[-0.02, 0.0105, z + 0.02]}>
@@ -633,7 +633,7 @@ function Cabinet({
             </mesh>
             <mesh position={[0, 0.11, CAB_D / 2 + 0.027]}>
               <planeGeometry args={[0.16, 0.06]} />
-              <meshStandardMaterial color="#F3F0E8" roughness={0.9} />
+              <meshStandardMaterial color="#EDF1F9" roughness={0.9} />
             </mesh>
           </>
         );
@@ -661,7 +661,7 @@ function Cabinet({
       {Array.from({ length: 6 }, (_, k) => (
         <mesh key={k} position={[-0.1 + (k % 3) * 0.08, 4 * DRAWER_H + 0.165 + k * 0.004, -0.08 + (k % 2) * 0.12]} rotation={[-Math.PI / 2, 0, (k - 2.5) * 0.35]}>
           <planeGeometry args={[k % 3 === 1 ? 0.18 : 0.24, k % 3 === 1 ? 0.18 : 0.3]} />
-          <meshStandardMaterial color={k % 3 === 1 ? "#F4E49A" : "#F3F0E8"} roughness={0.9} side={THREE.DoubleSide} />
+          <meshStandardMaterial color={k % 3 === 1 ? "#F4E49A" : "#EDF1F9"} roughness={0.9} side={THREE.DoubleSide} />
         </mesh>
       ))}
       <mesh position={[0.24, 4 * DRAWER_H + 0.22, 0.2]}>

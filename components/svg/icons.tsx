@@ -23,7 +23,7 @@ interface IconProps {
 export function FatherForwardIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -73,7 +73,7 @@ export function FatherForwardIcon({
 export function TechReadyYouthIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -131,7 +131,7 @@ export function TechReadyYouthIcon({
 export function MakingMomentsIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -175,7 +175,7 @@ export function MakingMomentsIcon({
 export function ScriptToScreenIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -231,7 +231,7 @@ export function ScriptToScreenIcon({
 export function StoriesFromFutureIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -301,7 +301,7 @@ export function StoriesFromFutureIcon({
 export function LULAIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -364,7 +364,7 @@ export function LULAIcon({
 export function ManagedITIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -396,7 +396,7 @@ export function ManagedITIcon({
         cx="14"
         cy="15"
         r="1.5"
-        fill="#5A7247"
+        fill="#2B4C9B"
         animate={animate ? { opacity: [1, 0.3, 1] } : undefined}
         transition={{ duration: 1, repeat: Infinity }}
       />
@@ -404,7 +404,7 @@ export function ManagedITIcon({
         cx="14"
         cy="25"
         r="1.5"
-        fill="#5A7247"
+        fill="#2B4C9B"
         animate={animate ? { opacity: [1, 0.3, 1] } : undefined}
         transition={{ duration: 1, repeat: Infinity, delay: 0.3 }}
       />
@@ -433,7 +433,7 @@ export function ManagedITIcon({
 export function ITRefreshIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -487,7 +487,7 @@ export function ITRefreshIcon({
 export function CablingIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -554,7 +554,7 @@ export function CablingIcon({
 export function CCTVIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -628,7 +628,7 @@ export function CCTVIcon({
 export function SoftwareDevIcon({
   className,
   size = 48,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -699,7 +699,7 @@ export function SoftwareDevIcon({
 export function ForwardArrowIcon({
   className,
   size = 24,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -727,7 +727,7 @@ export function ForwardArrowIcon({
 export function ImpactHeartIcon({
   className,
   size = 24,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = false,
 }: IconProps) {
   return (
@@ -762,7 +762,7 @@ export function ImpactHeartIcon({
 export function SuccessCheckIcon({
   className,
   size = 24,
-  color = '#5A7247',
+  color = '#2B4C9B',
   animate = false,
 }: IconProps) {
   return (

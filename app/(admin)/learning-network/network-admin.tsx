@@ -28,8 +28,8 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Learning Network</h1>
-          <p className="mt-1 max-w-2xl text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Learning Network</h1>
+          <p className="mt-1 max-w-2xl text-[var(--ff-muted)]">
             Partner organizations get their own branded member site. You create it and hand it to their admin; they run
             it from there.
           </p>
@@ -37,7 +37,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/learning-network/outcomes"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#C9A84C]/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm font-semibold text-[#0F1E45] hover:border-[#F2A93B]/60"
           >
             <BarChart3 className="h-4 w-4" aria-hidden />
             Outcomes
@@ -45,42 +45,42 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
           <Link
             href={NETWORK_BASE}
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#C9A84C]/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm font-semibold text-[#0F1E45] hover:border-[#F2A93B]/60"
           >
             <ExternalLink className="h-4 w-4" />
             Network home
           </Link>
           <Link
             href="/learning-network/versions"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#C9A84C]/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm font-semibold text-[#0F1E45] hover:border-[#F2A93B]/60"
           >
             <FileText className="h-4 w-4" />
             Lesson versions
           </Link>
           <Link
             href="/learning-network/errors"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#C9A84C]/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm font-semibold text-[#0F1E45] hover:border-[#F2A93B]/60"
           >
             <CircleAlert className="h-4 w-4" aria-hidden />
             Error log
           </Link>
           <Link
             href="/learning-network/requests"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#C9A84C]/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm font-semibold text-[#0F1E45] hover:border-[#F2A93B]/60"
           >
             <Inbox className="h-4 w-4" aria-hidden />
             Partner requests
           </Link>
           <Link
             href="/learning-network/scenes"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#C9A84C]/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm font-semibold text-[#0F1E45] hover:border-[#F2A93B]/60"
           >
             <Box className="h-4 w-4" aria-hidden />
             Scene gallery
           </Link>
           <Link
             href="/learning-network/feedback"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#C9A84C]/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm font-semibold text-[#0F1E45] hover:border-[#F2A93B]/60"
           >
             <MessageSquare className="h-4 w-4" aria-hidden />
             Step feedback
@@ -117,7 +117,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-[15px]">
             <thead>
-              <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
+              <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
                 <th className="px-5 py-3 font-medium">Organization</th>
                 <th className="px-4 py-3 font-medium">Members</th>
                 <th className="px-4 py-3 font-medium">Courses offered</th>
@@ -127,7 +127,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
             </thead>
             <tbody>
               {orgs.map((org) => (
-                <tr key={org.id} className="border-b border-[#EFEDE6] last:border-0" style={orgThemeVars(org) as React.CSSProperties}>
+                <tr key={org.id} className="border-b border-[#E9EDF6] last:border-0" style={orgThemeVars(org) as React.CSSProperties}>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <span className="rounded-lg bg-[var(--org-primary)] p-1.5">
@@ -138,7 +138,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
                           {org.name}
                           {org.is_host && <Pill tone="warn">Host</Pill>}
                         </p>
-                        <p className="truncate font-mono text-xs text-[#6F6B61]">{orgPath(org.slug)}</p>
+                        <p className="truncate font-mono text-xs text-[var(--ff-subtle)]">{orgPath(org.slug)}</p>
                       </div>
                     </div>
                   </td>
@@ -152,14 +152,14 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
                       <Link
                         href={orgPath(org.slug)}
                         target="_blank"
-                        className="whitespace-nowrap rounded-lg border border-[#D8D5CC] bg-white px-3 py-1.5 text-sm font-semibold hover:border-[#1A1A1A]/50"
+                        className="whitespace-nowrap rounded-lg border border-[#C2CADD] bg-white ff-light px-3 py-1.5 text-sm font-semibold hover:border-[#0F1E45]/50"
                       >
                         Landing page
                       </Link>
                       <Link
                         href={orgPath(org.slug, "manage")}
                         target="_blank"
-                        className="whitespace-nowrap rounded-lg border border-[#D8D5CC] bg-white px-3 py-1.5 text-sm font-semibold hover:border-[#1A1A1A]/50"
+                        className="whitespace-nowrap rounded-lg border border-[#C2CADD] bg-white ff-light px-3 py-1.5 text-sm font-semibold hover:border-[#0F1E45]/50"
                       >
                         Manage
                       </Link>
@@ -176,7 +176,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
           </table>
         </Panel>
       )}
-      <p className="text-sm text-[#6F6B61]">
+      <p className="text-sm text-[var(--ff-subtle)]">
         As Forever Forward staff you can open and manage every organization&apos;s site. Pausing an organization keeps
         all of its members, posts, and progress, and closes the site until you resume it.
       </p>
@@ -190,8 +190,8 @@ function NewOrgForm({ onCreated }: { onCreated: (message: string, tone?: "good" 
   const [tagline, setTagline] = useState("");
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
-  const [primary, setPrimary] = useState("#1A1A1A");
-  const [accent, setAccent] = useState("#C9A84C");
+  const [primary, setPrimary] = useState("#0F1E45");
+  const [accent, setAccent] = useState("#F2A93B");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -251,21 +251,21 @@ function NewOrgForm({ onCreated }: { onCreated: (message: string, tone?: "good" 
           </Field>
           <Field label="Main color" hint="They can change both colors and add a logo later.">
             <div className="flex items-center gap-2">
-              <input type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} className="h-11 w-14 cursor-pointer rounded-lg border border-[#D8D5CC] bg-white p-1" aria-label="Main color" />
-              <span className="font-mono text-sm uppercase text-[#5C594F]">{primary}</span>
+              <input type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} className="h-11 w-14 cursor-pointer rounded-lg border border-[#C2CADD] bg-white ff-light p-1" aria-label="Main color" />
+              <span className="font-mono text-sm uppercase text-[var(--ff-muted)]">{primary}</span>
             </div>
           </Field>
           <Field label="Button color">
             <div className="flex items-center gap-2">
-              <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="h-11 w-14 cursor-pointer rounded-lg border border-[#D8D5CC] bg-white p-1" aria-label="Button color" />
-              <span className="font-mono text-sm uppercase text-[#5C594F]">{accent}</span>
+              <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="h-11 w-14 cursor-pointer rounded-lg border border-[#C2CADD] bg-white ff-light p-1" aria-label="Button color" />
+              <span className="font-mono text-sm uppercase text-[var(--ff-muted)]">{accent}</span>
             </div>
           </Field>
         </div>
 
         <div>
           <h2 className="font-semibold">Their admin</h2>
-          <p className="mt-0.5 text-sm text-[#5C594F]">
+          <p className="mt-0.5 text-sm text-[var(--ff-muted)]">
             The person at the organization who will run the site. They can add more admins and instructors themselves.
           </p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">

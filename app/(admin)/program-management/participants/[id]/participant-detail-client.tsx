@@ -103,7 +103,7 @@ export function ParticipantDetailClient({
       case "on_hold":
         return "bg-yellow-100 text-yellow-600";
       case "completed":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "withdrawn":
         return "bg-red-100 text-red-600";
       default:
@@ -245,10 +245,10 @@ export function ParticipantDetailClient({
   // Get activity icon and color
   const getActivityStyle = (activityType: string) => {
     if (activityType.includes("travis") || activityType.includes("ai")) {
-      return { bg: "bg-[#FBF6E9]", text: "text-[#C9A84C]", icon: Bot };
+      return { bg: "bg-[#FEF4E2] ff-light", text: "text-[var(--ff-accent)]", icon: Bot };
     }
     if (activityType.includes("certification") || activityType.includes("complete")) {
-      return { bg: "bg-[#EFF4EB]", text: "text-[#5A7247]", icon: Award };
+      return { bg: "bg-[#E8EEFB] ff-light", text: "text-[var(--ff-secondary)]", icon: Award };
     }
     if (activityType.includes("check")) {
       return { bg: "bg-blue-50", text: "text-blue-600", icon: MessageSquare };
@@ -262,7 +262,7 @@ export function ParticipantDetailClient({
       <div className="flex flex-col gap-4">
         <Link
           href="/program-management/participants"
-          className="flex items-center gap-2 text-sm text-[#888888] hover:text-[#C9A84C] transition-colors w-fit"
+          className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)] transition-colors w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Participants
@@ -270,24 +270,24 @@ export function ParticipantDetailClient({
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-bold text-2xl">
+            <div className="w-16 h-16 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-bold text-2xl">
               {participant.first_name.charAt(0)}
               {participant.last_name.charAt(0)}
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-[#1A1A1A]">
+              <h1 className="text-2xl font-bold text-[#0F1E45]">
                 {localParticipant.first_name} {localParticipant.last_name}
               </h1>
               <div className="flex flex-wrap items-center gap-2 mt-2">
-                <span className="px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] text-xs font-medium rounded-full">
+                <span className="px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs font-medium rounded-full">
                   {programNames[localParticipant.program] || localParticipant.program}
                 </span>
                 {localParticipant.cohort_id && (
-                  <span className="text-sm text-[#555555]">
+                  <span className="text-sm text-[var(--ff-muted)]">
                     {availableCohorts.find(c => c.id === localParticipant.cohort_id)?.name || cohort?.name}
                   </span>
                 )}
-                <span className="text-[#888888]">•</span>
+                <span className="text-[var(--ff-subtle)]">•</span>
                 <span
                   className={`inline-flex px-2 py-1 rounded-full text-xs font-medium capitalize ${getStatusColor(
                     localParticipant.status
@@ -313,27 +313,27 @@ export function ParticipantDetailClient({
       </div>
 
       {/* Progress Bar */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-[#1A1A1A]">Program Progress</span>
-          <span className="text-sm text-[#888888]">
+          <span className="text-sm font-medium text-[#0F1E45]">Program Progress</span>
+          <span className="text-sm text-[var(--ff-subtle)]">
             Week {participant.current_week || 1} of 8
           </span>
         </div>
-        <div className="h-3 bg-[#DDDDDD] rounded-full overflow-hidden">
+        <div className="h-3 bg-[#CBD2E3] rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-[#C9A84C] to-[#5A7247] rounded-full transition-all"
+            className="h-full bg-gradient-to-r from-[#F2A93B] to-[#2B4C9B] rounded-full transition-all"
             style={{ width: `${participant.progress_percentage || 0}%` }}
           />
         </div>
-        <div className="flex justify-between mt-2 text-xs text-[#888888]">
+        <div className="flex justify-between mt-2 text-xs text-[var(--ff-subtle)]">
           <span>Enrolled: {formatDate(participant.enrolled_at)}</span>
           {cohort && <span>Cohort End: {formatDate(cohort.end_date)}</span>}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-[#DDDDDD] overflow-x-auto">
+      <div className="border-b border-[#CBD2E3] overflow-x-auto">
         <nav className="flex gap-6 min-w-max">
           {tabs.map((tab) => (
             <button
@@ -341,8 +341,8 @@ export function ParticipantDetailClient({
               onClick={() => setActiveTab(tab.key)}
               className={`pb-3 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap ${
                 activeTab === tab.key
-                  ? "border-[#C9A84C] text-[#C9A84C]"
-                  : "border-transparent text-[#888888] hover:text-[#555555]"
+                  ? "border-[#F2A93B] text-[var(--ff-accent)]"
+                  : "border-transparent text-[var(--ff-subtle)] hover:text-[var(--ff-muted)]"
               }`}
             >
               {tab.label}
@@ -361,36 +361,36 @@ export function ParticipantDetailClient({
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+                className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
               >
-                <h2 className="font-semibold text-[#1A1A1A] mb-4">Contact Information</h2>
+                <h2 className="font-semibold text-[#0F1E45] mb-4">Contact Information</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                      <Mail className="h-4 w-4 text-[#C9A84C]" />
+                    <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                      <Mail className="h-4 w-4 text-[var(--ff-accent)]" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#888888]">Email</p>
-                      <p className="text-sm text-[#1A1A1A]">{participant.email}</p>
+                      <p className="text-xs text-[var(--ff-subtle)]">Email</p>
+                      <p className="text-sm text-[#0F1E45]">{participant.email}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                      <Phone className="h-4 w-4 text-[#C9A84C]" />
+                    <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                      <Phone className="h-4 w-4 text-[var(--ff-accent)]" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#888888]">Phone</p>
-                      <p className="text-sm text-[#1A1A1A]">{participant.phone || "-"}</p>
+                      <p className="text-xs text-[var(--ff-subtle)]">Phone</p>
+                      <p className="text-sm text-[#0F1E45]">{participant.phone || "-"}</p>
                     </div>
                   </div>
                   {participant.address_line1 && (
                     <div className="sm:col-span-2 flex items-start gap-3">
-                      <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                        <Calendar className="h-4 w-4 text-[#C9A84C]" />
+                      <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                        <Calendar className="h-4 w-4 text-[var(--ff-accent)]" />
                       </div>
                       <div>
-                        <p className="text-xs text-[#888888]">Address</p>
-                        <p className="text-sm text-[#1A1A1A]">
+                        <p className="text-xs text-[var(--ff-subtle)]">Address</p>
+                        <p className="text-sm text-[#0F1E45]">
                           {participant.address_line1}
                           {participant.address_line2 && `, ${participant.address_line2}`}
                           <br />
@@ -408,22 +408,22 @@ export function ParticipantDetailClient({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+                  className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
                 >
-                  <h2 className="font-semibold text-[#1A1A1A] mb-4">Goals & Barriers</h2>
+                  <h2 className="font-semibold text-[#0F1E45] mb-4">Goals & Barriers</h2>
                   <div className="space-y-4">
                     {participant.goals && (
                       <div>
-                        <p className="text-sm font-medium text-[#888888] mb-2">Goals</p>
-                        <p className="text-sm text-[#555555] bg-[#FAFAF8] p-3 rounded-lg">
+                        <p className="text-sm font-medium text-[var(--ff-subtle)] mb-2">Goals</p>
+                        <p className="text-sm text-[var(--ff-muted)] bg-[#F5F7FC] ff-light p-3 rounded-lg">
                           {participant.goals}
                         </p>
                       </div>
                     )}
                     {participant.barriers && (
                       <div>
-                        <p className="text-sm font-medium text-[#888888] mb-2">Barriers</p>
-                        <p className="text-sm text-[#555555] bg-yellow-50 p-3 rounded-lg border border-yellow-100">
+                        <p className="text-sm font-medium text-[var(--ff-subtle)] mb-2">Barriers</p>
+                        <p className="text-sm text-[var(--ff-muted)] bg-yellow-50 p-3 rounded-lg border border-yellow-100">
                           {participant.barriers}
                         </p>
                       </div>
@@ -437,12 +437,12 @@ export function ParticipantDetailClient({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-xl border border-[#DDDDDD]"
+                className="bg-white ff-light rounded-xl border border-[#CBD2E3]"
               >
-                <div className="p-4 border-b border-[#DDDDDD]">
-                  <h2 className="font-semibold text-[#1A1A1A]">Recent Activity</h2>
+                <div className="p-4 border-b border-[#CBD2E3]">
+                  <h2 className="font-semibold text-[#0F1E45]">Recent Activity</h2>
                 </div>
-                <div className="divide-y divide-[#DDDDDD]">
+                <div className="divide-y divide-[#CBD2E3]">
                   {activities.length > 0 ? (
                     activities.slice(0, 5).map((activity) => {
                       const style = getActivityStyle(activity.activity_type);
@@ -453,8 +453,8 @@ export function ParticipantDetailClient({
                             <Icon className="h-4 w-4" />
                           </div>
                           <div>
-                            <p className="text-sm text-[#1A1A1A]">{activity.description}</p>
-                            <p className="text-xs text-[#888888] mt-1">
+                            <p className="text-sm text-[#0F1E45]">{activity.description}</p>
+                            <p className="text-xs text-[var(--ff-subtle)] mt-1">
                               {getRelativeTime(activity.created_at)}
                             </p>
                           </div>
@@ -462,7 +462,7 @@ export function ParticipantDetailClient({
                       );
                     })
                   ) : (
-                    <div className="p-8 text-center text-sm text-[#888888]">
+                    <div className="p-8 text-center text-sm text-[var(--ff-subtle)]">
                       No activity recorded yet
                     </div>
                   )}
@@ -493,12 +493,12 @@ export function ParticipantDetailClient({
 
                   {/* Career Goal */}
                   {pathForwardPlan.career_goal && (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                       <div className="flex items-center gap-2 mb-4">
-                        <Target className="h-5 w-5 text-[#C9A84C]" />
-                        <h2 className="font-semibold text-[#1A1A1A]">Career Goal</h2>
+                        <Target className="h-5 w-5 text-[var(--ff-accent)]" />
+                        <h2 className="font-semibold text-[#0F1E45]">Career Goal</h2>
                       </div>
-                      <p className="text-lg font-medium text-[#1A1A1A]">
+                      <p className="text-lg font-medium text-[#0F1E45]">
                         {pathForwardPlan.career_goal}
                       </p>
                     </div>
@@ -506,24 +506,24 @@ export function ParticipantDetailClient({
 
                   {/* Short-term Goals */}
                   {pathForwardPlan.short_term_goals && pathForwardPlan.short_term_goals.length > 0 && (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                      <h2 className="font-semibold text-[#1A1A1A] mb-4">Short-term Goals</h2>
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                      <h2 className="font-semibold text-[#0F1E45] mb-4">Short-term Goals</h2>
                       <div className="space-y-3">
                         {pathForwardPlan.short_term_goals.map((item, index) => (
                           <div
                             key={index}
-                            className="flex items-center gap-3 p-3 bg-[#FAFAF8] rounded-lg"
+                            className="flex items-center gap-3 p-3 bg-[#F5F7FC] ff-light rounded-lg"
                           >
                             <div
                               className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                                item.completed ? "bg-[#5A7247]" : "bg-[#DDDDDD]"
+                                item.completed ? "bg-[#2B4C9B]" : "bg-[#CBD2E3]"
                               }`}
                             >
                               {item.completed && <CheckCircle className="h-4 w-4 text-white" />}
                             </div>
                             <span
                               className={`text-sm ${
-                                item.completed ? "text-[#888888] line-through" : "text-[#1A1A1A]"
+                                item.completed ? "text-[var(--ff-subtle)] line-through" : "text-[#0F1E45]"
                               }`}
                             >
                               {item.goal}
@@ -536,24 +536,24 @@ export function ParticipantDetailClient({
 
                   {/* Long-term Goals */}
                   {pathForwardPlan.long_term_goals && pathForwardPlan.long_term_goals.length > 0 && (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                      <h2 className="font-semibold text-[#1A1A1A] mb-4">Long-term Goals</h2>
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                      <h2 className="font-semibold text-[#0F1E45] mb-4">Long-term Goals</h2>
                       <div className="space-y-3">
                         {pathForwardPlan.long_term_goals.map((item, index) => (
                           <div
                             key={index}
-                            className="flex items-center gap-3 p-3 bg-[#FAFAF8] rounded-lg"
+                            className="flex items-center gap-3 p-3 bg-[#F5F7FC] ff-light rounded-lg"
                           >
                             <div
                               className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                                item.completed ? "bg-[#5A7247]" : "bg-[#DDDDDD]"
+                                item.completed ? "bg-[#2B4C9B]" : "bg-[#CBD2E3]"
                               }`}
                             >
                               {item.completed && <CheckCircle className="h-4 w-4 text-white" />}
                             </div>
                             <span
                               className={`text-sm ${
-                                item.completed ? "text-[#888888] line-through" : "text-[#1A1A1A]"
+                                item.completed ? "text-[var(--ff-subtle)] line-through" : "text-[#0F1E45]"
                               }`}
                             >
                               {item.goal}
@@ -566,12 +566,12 @@ export function ParticipantDetailClient({
 
                   {/* Barriers & Support */}
                   {(pathForwardPlan.barriers || pathForwardPlan.support_plan) && (
-                    <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                      <h2 className="font-semibold text-[#1A1A1A] mb-4">Barriers & Support Plan</h2>
+                    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                      <h2 className="font-semibold text-[#0F1E45] mb-4">Barriers & Support Plan</h2>
                       <div className="space-y-4">
                         {pathForwardPlan.barriers && pathForwardPlan.barriers.length > 0 && (
                           <div>
-                            <p className="text-sm font-medium text-[#888888] mb-2">
+                            <p className="text-sm font-medium text-[var(--ff-subtle)] mb-2">
                               Identified Barriers
                             </p>
                             <div className="flex flex-wrap gap-2">
@@ -588,8 +588,8 @@ export function ParticipantDetailClient({
                         )}
                         {pathForwardPlan.support_plan && (
                           <div>
-                            <p className="text-sm font-medium text-[#888888] mb-2">Support Plan</p>
-                            <p className="text-sm text-[#555555] bg-[#FAFAF8] p-3 rounded-lg">
+                            <p className="text-sm font-medium text-[var(--ff-subtle)] mb-2">Support Plan</p>
+                            <p className="text-sm text-[var(--ff-muted)] bg-[#F5F7FC] ff-light p-3 rounded-lg">
                               {pathForwardPlan.support_plan}
                             </p>
                           </div>
@@ -599,10 +599,10 @@ export function ParticipantDetailClient({
                   )}
                 </>
               ) : (
-                <div className="bg-white rounded-xl border border-[#DDDDDD] p-8 text-center">
-                  <Target className="h-12 w-12 text-[#DDDDDD] mx-auto mb-3" />
-                  <h3 className="font-medium text-[#1A1A1A] mb-2">No Path Forward Plan Yet</h3>
-                  <p className="text-sm text-[#888888] mb-4">
+                <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-8 text-center">
+                  <Target className="h-12 w-12 text-[#CBD2E3] mx-auto mb-3" />
+                  <h3 className="font-medium text-[#0F1E45] mb-2">No Path Forward Plan Yet</h3>
+                  <p className="text-sm text-[var(--ff-subtle)] mb-4">
                     Create a personalized development plan for this participant.
                   </p>
                   <Button onClick={() => setShowPathForwardEditor(true)}>Create Plan</Button>
@@ -617,12 +617,12 @@ export function ParticipantDetailClient({
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"
+                className="bg-white ff-light rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"
               >
                 <div className="flex justify-end mb-2">
                   <button
                     onClick={() => setShowPathForwardEditor(false)}
-                    className="p-1 rounded hover:bg-[#F5F3EF] text-[#888888]"
+                    className="p-1 rounded hover:bg-[#ECEFF7] text-[var(--ff-subtle)]"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -643,13 +643,13 @@ export function ParticipantDetailClient({
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-white rounded-xl max-w-md w-full p-6"
+                className="bg-white ff-light rounded-xl max-w-md w-full p-6"
               >
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-lg font-semibold text-[#1A1A1A]">Edit Participant</h2>
+                  <h2 className="text-lg font-semibold text-[#0F1E45]">Edit Participant</h2>
                   <button
                     onClick={() => setShowEditModal(false)}
-                    className="p-1 rounded hover:bg-[#F5F3EF] text-[#888888]"
+                    className="p-1 rounded hover:bg-[#ECEFF7] text-[var(--ff-subtle)]"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -723,8 +723,8 @@ export function ParticipantDetailClient({
               className="space-y-6"
             >
               {/* Add Check-in Form */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-                <h2 className="font-semibold text-[#1A1A1A] mb-4">Add Check-in Note</h2>
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+                <h2 className="font-semibold text-[#0F1E45] mb-4">Add Check-in Note</h2>
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -792,25 +792,25 @@ export function ParticipantDetailClient({
               </div>
 
               {/* Check-in History */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD]">
-                <div className="p-4 border-b border-[#DDDDDD]">
-                  <h2 className="font-semibold text-[#1A1A1A]">Check-in History</h2>
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+                <div className="p-4 border-b border-[#CBD2E3]">
+                  <h2 className="font-semibold text-[#0F1E45]">Check-in History</h2>
                 </div>
-                <div className="divide-y divide-[#DDDDDD]">
+                <div className="divide-y divide-[#CBD2E3]">
                   {localCheckins.length > 0 ? (
                     localCheckins.map((checkin) => (
                       <div key={checkin.id} className="p-4">
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-[#888888]" />
-                            <span className="text-sm font-medium text-[#1A1A1A]">
+                            <Calendar className="h-4 w-4 text-[var(--ff-subtle)]" />
+                            <span className="text-sm font-medium text-[#0F1E45]">
                               {formatDateTime(checkin.created_at)}
                             </span>
-                            <span className="px-2 py-0.5 bg-[#FBF6E9] text-[#C9A84C] text-xs rounded-full capitalize">
+                            <span className="px-2 py-0.5 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs rounded-full capitalize">
                               {checkin.checkin_type.replace("_", " ")}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-xs text-[#888888]">
+                          <div className="flex items-center gap-2 text-xs text-[var(--ff-subtle)]">
                             {checkin.mood_rating && (
                               <span>Mood: {checkin.mood_rating}/5</span>
                             )}
@@ -819,11 +819,11 @@ export function ParticipantDetailClient({
                             )}
                           </div>
                         </div>
-                        <p className="text-sm text-[#555555]">{checkin.notes}</p>
+                        <p className="text-sm text-[var(--ff-muted)]">{checkin.notes}</p>
                         {checkin.action_items && checkin.action_items.length > 0 && (
-                          <div className="mt-2 pt-2 border-t border-[#DDDDDD]">
-                            <p className="text-xs text-[#888888] mb-1">Action Items:</p>
-                            <ul className="text-sm text-[#555555] list-disc list-inside">
+                          <div className="mt-2 pt-2 border-t border-[#CBD2E3]">
+                            <p className="text-xs text-[var(--ff-subtle)] mb-1">Action Items:</p>
+                            <ul className="text-sm text-[var(--ff-muted)] list-disc list-inside">
                               {checkin.action_items.map((item, i) => (
                                 <li key={i}>{item}</li>
                               ))}
@@ -833,7 +833,7 @@ export function ParticipantDetailClient({
                       </div>
                     ))
                   ) : (
-                    <div className="p-8 text-center text-sm text-[#888888]">
+                    <div className="p-8 text-center text-sm text-[var(--ff-subtle)]">
                       No check-ins recorded yet. Add one above.
                     </div>
                   )}
@@ -849,31 +849,31 @@ export function ParticipantDetailClient({
               className="space-y-6"
             >
               {/* Travis Summary */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                 <div className="flex items-center gap-2 mb-4">
-                  <Bot className="h-5 w-5 text-[#C9A84C]" />
-                  <h2 className="font-semibold text-[#1A1A1A]">Travis AI Summary</h2>
+                  <Bot className="h-5 w-5 text-[var(--ff-accent)]" />
+                  <h2 className="font-semibold text-[#0F1E45]">Travis AI Summary</h2>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="p-3 bg-[#FAFAF8] rounded-lg">
-                    <p className="text-xs text-[#888888]">Last Interaction</p>
-                    <p className="text-sm font-medium text-[#1A1A1A]">
+                  <div className="p-3 bg-[#F5F7FC] ff-light rounded-lg">
+                    <p className="text-xs text-[var(--ff-subtle)]">Last Interaction</p>
+                    <p className="text-sm font-medium text-[#0F1E45]">
                       {participant.travis_last_interaction
                         ? getRelativeTime(participant.travis_last_interaction)
                         : "No interactions yet"}
                     </p>
                   </div>
-                  <div className="p-3 bg-[#FAFAF8] rounded-lg">
-                    <p className="text-xs text-[#888888]">Total Conversations</p>
-                    <p className="text-sm font-medium text-[#1A1A1A]">
+                  <div className="p-3 bg-[#F5F7FC] ff-light rounded-lg">
+                    <p className="text-xs text-[var(--ff-subtle)]">Total Conversations</p>
+                    <p className="text-sm font-medium text-[#0F1E45]">
                       {travisConversations.length}
                     </p>
                   </div>
                 </div>
                 {participant.travis_conversation_summary && (
                   <div className="mt-4">
-                    <p className="text-xs text-[#888888] mb-2">Conversation Summary</p>
-                    <p className="text-sm text-[#555555] bg-[#FAFAF8] p-3 rounded-lg">
+                    <p className="text-xs text-[var(--ff-subtle)] mb-2">Conversation Summary</p>
+                    <p className="text-sm text-[var(--ff-muted)] bg-[#F5F7FC] ff-light p-3 rounded-lg">
                       {participant.travis_conversation_summary}
                     </p>
                   </div>
@@ -897,9 +897,9 @@ export function ParticipantDetailClient({
               </div>
 
               {/* Conversation History */}
-              <div className="bg-white rounded-xl border border-[#DDDDDD]">
-                <div className="p-4 border-b border-[#DDDDDD]">
-                  <h2 className="font-semibold text-[#1A1A1A]">Conversation History</h2>
+              <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+                <div className="p-4 border-b border-[#CBD2E3]">
+                  <h2 className="font-semibold text-[#0F1E45]">Conversation History</h2>
                 </div>
                 <div className="max-h-[400px] overflow-y-auto">
                   {travisConversations.length > 0 ? (
@@ -912,12 +912,12 @@ export function ParticipantDetailClient({
                           <div
                             className={`max-w-[80%] rounded-lg p-3 ${
                               msg.role === "user"
-                                ? "bg-[#FBF6E9] text-[#1A1A1A]"
-                                : "bg-[#FAFAF8] text-[#555555]"
+                                ? "bg-[#FEF4E2] ff-light text-[#0F1E45]"
+                                : "bg-[#F5F7FC] ff-light text-[var(--ff-muted)]"
                             }`}
                           >
                             <p className="text-sm">{msg.content}</p>
-                            <p className="text-xs text-[#888888] mt-1">
+                            <p className="text-xs text-[var(--ff-subtle)] mt-1">
                               {formatDateTime(msg.created_at)}
                             </p>
                           </div>
@@ -926,8 +926,8 @@ export function ParticipantDetailClient({
                     </div>
                   ) : (
                     <div className="p-8 text-center">
-                      <Bot className="h-12 w-12 text-[#DDDDDD] mx-auto mb-3" />
-                      <p className="text-sm text-[#888888]">No Travis conversations yet</p>
+                      <Bot className="h-12 w-12 text-[#CBD2E3] mx-auto mb-3" />
+                      <p className="text-sm text-[var(--ff-subtle)]">No Travis conversations yet</p>
                     </div>
                   )}
                 </div>
@@ -939,18 +939,18 @@ export function ParticipantDetailClient({
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-xl border border-[#DDDDDD]"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3]"
             >
-              <div className="p-4 border-b border-[#DDDDDD]">
-                <h2 className="font-semibold text-[#1A1A1A]">Certifications</h2>
+              <div className="p-4 border-b border-[#CBD2E3]">
+                <h2 className="font-semibold text-[#0F1E45]">Certifications</h2>
               </div>
-              <div className="divide-y divide-[#DDDDDD]">
+              <div className="divide-y divide-[#CBD2E3]">
                 {/* Google IT Support Certificate */}
                 <div className="p-4">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <Award className="h-5 w-5 text-[#C9A84C]" />
-                      <span className="font-medium text-[#1A1A1A]">
+                      <Award className="h-5 w-5 text-[var(--ff-accent)]" />
+                      <span className="font-medium text-[#0F1E45]">
                         Google IT Support Certificate
                       </span>
                     </div>
@@ -968,19 +968,19 @@ export function ParticipantDetailClient({
                   </div>
                   {participant.google_it_cert_status === "in_progress" && (
                     <div className="flex items-center gap-2 mt-2">
-                      <div className="flex-1 h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                      <div className="flex-1 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#5A7247] rounded-full"
+                          className="h-full bg-[#2B4C9B] rounded-full"
                           style={{ width: `${participant.progress_percentage || 0}%` }}
                         />
                       </div>
-                      <span className="text-xs text-[#888888]">
+                      <span className="text-xs text-[var(--ff-subtle)]">
                         {participant.progress_percentage || 0}%
                       </span>
                     </div>
                   )}
                   {participant.google_it_cert_date && (
-                    <p className="text-sm text-[#888888] mt-2">
+                    <p className="text-sm text-[var(--ff-subtle)] mt-2">
                       Certified: {formatDate(participant.google_it_cert_date)}
                     </p>
                   )}
@@ -993,25 +993,25 @@ export function ParticipantDetailClient({
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-xl border border-[#DDDDDD]"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3]"
             >
-              <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-                <h2 className="font-semibold text-[#1A1A1A]">Documents</h2>
+              <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+                <h2 className="font-semibold text-[#0F1E45]">Documents</h2>
                 <Button variant="outline" size="sm">
                   Upload Document
                 </Button>
               </div>
-              <div className="divide-y divide-[#DDDDDD]">
+              <div className="divide-y divide-[#CBD2E3]">
                 {documents.length > 0 ? (
                   documents.map((doc) => (
                     <div key={doc.id} className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                          <FileText className="h-4 w-4 text-[#C9A84C]" />
+                        <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                          <FileText className="h-4 w-4 text-[var(--ff-accent)]" />
                         </div>
                         <div>
-                          <p className="font-medium text-sm text-[#1A1A1A]">{doc.title}</p>
-                          <p className="text-xs text-[#888888]">
+                          <p className="font-medium text-sm text-[#0F1E45]">{doc.title}</p>
+                          <p className="text-xs text-[var(--ff-subtle)]">
                             {doc.document_type} • {formatDate(doc.created_at)}
                           </p>
                         </div>
@@ -1022,7 +1022,7 @@ export function ParticipantDetailClient({
                     </div>
                   ))
                 ) : (
-                  <div className="p-8 text-center text-sm text-[#888888]">
+                  <div className="p-8 text-center text-sm text-[var(--ff-subtle)]">
                     No documents uploaded yet
                   </div>
                 )}
@@ -1034,12 +1034,12 @@ export function ParticipantDetailClient({
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-xl border border-[#DDDDDD]"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3]"
             >
-              <div className="p-4 border-b border-[#DDDDDD]">
-                <h2 className="font-semibold text-[#1A1A1A]">Activity Timeline</h2>
+              <div className="p-4 border-b border-[#CBD2E3]">
+                <h2 className="font-semibold text-[#0F1E45]">Activity Timeline</h2>
               </div>
-              <div className="divide-y divide-[#DDDDDD]">
+              <div className="divide-y divide-[#CBD2E3]">
                 {activities.length > 0 ? (
                   activities.map((activity) => {
                     const style = getActivityStyle(activity.activity_type);
@@ -1050,8 +1050,8 @@ export function ParticipantDetailClient({
                           <Icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-sm text-[#1A1A1A]">{activity.description}</p>
-                          <p className="text-xs text-[#888888] mt-1">
+                          <p className="text-sm text-[#0F1E45]">{activity.description}</p>
+                          <p className="text-xs text-[var(--ff-subtle)] mt-1">
                             {formatDateTime(activity.created_at)}
                           </p>
                         </div>
@@ -1059,7 +1059,7 @@ export function ParticipantDetailClient({
                     );
                   })
                 ) : (
-                  <div className="p-8 text-center text-sm text-[#888888]">
+                  <div className="p-8 text-center text-sm text-[var(--ff-subtle)]">
                     No activity recorded yet
                   </div>
                 )}
@@ -1075,24 +1075,24 @@ export function ParticipantDetailClient({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Case Worker</h3>
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Case Worker</h3>
             {caseWorker ? (
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#C9A84C] flex items-center justify-center text-[#1A1A1A] font-semibold">
+                <div className="w-10 h-10 rounded-full bg-[#F2A93B] flex items-center justify-center text-[#0F1E45] font-semibold">
                   {caseWorker.full_name
                     ?.split(" ")
                     .map((n) => n[0])
                     .join("") || "?"}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-[#1A1A1A]">{caseWorker.full_name}</p>
-                  <p className="text-xs text-[#888888]">Case Worker</p>
+                  <p className="text-sm font-medium text-[#0F1E45]">{caseWorker.full_name}</p>
+                  <p className="text-xs text-[var(--ff-subtle)]">Case Worker</p>
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-[#888888]">No case worker assigned</p>
+              <p className="text-sm text-[var(--ff-subtle)]">No case worker assigned</p>
             )}
           </motion.div>
 
@@ -1101,29 +1101,29 @@ export function ParticipantDetailClient({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Quick Stats</h3>
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Quick Stats</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Progress</span>
-                <span className="text-sm font-semibold text-[#5A7247]">
+                <span className="text-sm text-[var(--ff-subtle)]">Progress</span>
+                <span className="text-sm font-semibold text-[var(--ff-secondary)]">
                   {participant.progress_percentage || 0}%
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Current Week</span>
-                <span className="text-sm font-semibold text-[#1A1A1A]">
+                <span className="text-sm text-[var(--ff-subtle)]">Current Week</span>
+                <span className="text-sm font-semibold text-[#0F1E45]">
                   {participant.current_week || 1} of 8
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Check-ins</span>
-                <span className="text-sm font-semibold text-[#1A1A1A]">{localCheckins.length}</span>
+                <span className="text-sm text-[var(--ff-subtle)]">Check-ins</span>
+                <span className="text-sm font-semibold text-[#0F1E45]">{localCheckins.length}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Travis Interactions</span>
-                <span className="text-sm font-semibold text-[#1A1A1A]">
+                <span className="text-sm text-[var(--ff-subtle)]">Travis Interactions</span>
+                <span className="text-sm font-semibold text-[#0F1E45]">
                   {travisConversations.length}
                 </span>
               </div>
@@ -1135,23 +1135,23 @@ export function ParticipantDetailClient({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-3">Quick Actions</h3>
+            <h3 className="font-semibold text-[#0F1E45] mb-3">Quick Actions</h3>
             <div className="space-y-2">
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors">
+              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
                 <Mail className="h-4 w-4" />
                 Send Email
               </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors">
+              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
                 <Phone className="h-4 w-4" />
                 Call Participant
               </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors">
+              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
                 <Award className="h-4 w-4" />
                 Generate Certificate
               </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#555555] hover:bg-[#F5F3EF] transition-colors">
+              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
                 <FileText className="h-4 w-4" />
                 Generate Progress Report
               </button>

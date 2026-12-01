@@ -22,10 +22,10 @@ interface FloatingChevronProps {
 }
 
 const chevronColors = {
-  gold: '#C9A84C',
-  olive: '#5A7247',
+  gold: '#F2A93B',
+  olive: '#2B4C9B',
   white: '#FFFFFF',
-  black: '#1A1A1A',
+  black: '#0F1E45',
 }
 
 const chevronSizes = {
@@ -141,7 +141,7 @@ export function DoubleChevron({
       {/* Gold chevron */}
       <path
         d="M15 45L30 30L15 15"
-        stroke="#C9A84C"
+        stroke="#F2A93B"
         strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -150,7 +150,7 @@ export function DoubleChevron({
       {/* Olive chevron */}
       <path
         d="M30 45L45 30L30 15"
-        stroke="#5A7247"
+        stroke="#2B4C9B"
         strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -177,7 +177,7 @@ interface GradientOrbProps {
 export function GradientOrb({
   className,
   size = 400,
-  colors = ['#C9A84C', '#5A7247'],
+  colors = ['#F2A93B', '#2B4C9B'],
   blur = 60,
   animate = true,
   delay = 0,
@@ -240,7 +240,7 @@ interface GridPatternProps {
 
 export function GridPattern({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
   size = 40,
   opacity = 0.1,
 }: GridPatternProps) {
@@ -280,7 +280,7 @@ interface DotPatternProps {
 
 export function DotPattern({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
   size = 2,
   spacing = 20,
   opacity = 0.2,
@@ -343,7 +343,7 @@ interface WaveDividerProps {
 
 export function WaveDivider({
   className,
-  color = '#FAFAF8',
+  color = '#F5F7FC',
   flip = false,
   animate = false,
 }: WaveDividerProps) {
@@ -395,7 +395,7 @@ interface CurvedDividerProps {
 
 export function CurvedDivider({
   className,
-  color = '#1A1A1A',
+  color = '#0F1E45',
   flip = false,
 }: CurvedDividerProps) {
   return (
@@ -430,7 +430,7 @@ interface AbstractLinesProps {
 
 export function AbstractLines({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = true,
 }: AbstractLinesProps) {
   return (
@@ -480,7 +480,7 @@ interface FloatingParticlesProps {
 export function FloatingParticles({
   className,
   count = 20,
-  color = '#C9A84C',
+  color = '#F2A93B',
 }: FloatingParticlesProps) {
   const particles = Array.from({ length: count }, (_, i) => ({
     id: i,
@@ -536,7 +536,7 @@ interface GlowRingProps {
 export function GlowRing({
   className,
   size = 300,
-  color = '#C9A84C',
+  color = '#F2A93B',
   animate = true,
 }: GlowRingProps) {
   return (
@@ -591,7 +591,7 @@ interface HexagonPatternProps {
 
 export function HexagonPattern({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
   size = 30,
   opacity = 0.1,
 }: HexagonPatternProps) {
@@ -629,7 +629,7 @@ interface ScrollIndicatorProps {
 
 export function ScrollIndicator({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
 }: ScrollIndicatorProps) {
   return (
     <motion.div
@@ -674,7 +674,7 @@ interface CornerAccentProps {
 export function CornerAccent({
   className,
   position = 'top-right',
-  color = '#C9A84C',
+  color = '#F2A93B',
   size = 100,
 }: CornerAccentProps) {
   const rotations = {

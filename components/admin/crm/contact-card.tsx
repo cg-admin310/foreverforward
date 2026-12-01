@@ -34,7 +34,7 @@ export function ContactCard({
 
   if (compact) {
     return (
-      <div className="flex items-center gap-3 p-3 bg-white rounded-lg border border-[#DDDDDD] hover:border-[#C9A84C] transition-colors">
+      <div className="flex items-center gap-3 p-3 bg-white ff-light rounded-lg border border-[#CBD2E3] hover:border-[#F2A93B] transition-colors">
         {avatarUrl ? (
           <img
             src={avatarUrl}
@@ -42,18 +42,18 @@ export function ContactCard({
             className="w-10 h-10 rounded-full object-cover"
           />
         ) : (
-          <div className="w-10 h-10 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-semibold text-sm">
+          <div className="w-10 h-10 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-semibold text-sm">
             {initials}
           </div>
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-[#1A1A1A] text-sm truncate">{name}</span>
+            <span className="font-medium text-[#0F1E45] text-sm truncate">{name}</span>
             {isPrimary && (
-              <Crown className="h-3 w-3 text-[#C9A84C] shrink-0" />
+              <Crown className="h-3 w-3 text-[var(--ff-accent)] shrink-0" />
             )}
           </div>
-          <span className="text-xs text-[#888888] truncate block">{email}</span>
+          <span className="text-xs text-[var(--ff-subtle)] truncate block">{email}</span>
         </div>
       </div>
     );
@@ -63,8 +63,8 @@ export function ContactCard({
     <div
       className={`p-4 rounded-xl border transition-all hover:shadow-sm ${
         isPrimary
-          ? "bg-[#FBF6E9] border-[#E8D48B]"
-          : "bg-white border-[#DDDDDD] hover:border-[#C9A84C]"
+          ? "bg-[#FEF4E2] ff-light border-[#FFC85C]"
+          : "bg-white ff-light border-[#CBD2E3] hover:border-[#F2A93B]"
       }`}
     >
       <div className="flex items-start gap-4">
@@ -78,8 +78,8 @@ export function ContactCard({
           <div
             className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-lg ${
               isPrimary
-                ? "bg-[#C9A84C] text-white"
-                : "bg-[#FBF6E9] text-[#C9A84C]"
+                ? "bg-[#F2A93B] text-[#0F1E45]"
+                : "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]"
             }`}
           >
             {initials}
@@ -88,9 +88,9 @@ export function ContactCard({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h4 className="font-semibold text-[#1A1A1A] truncate">{name}</h4>
+            <h4 className="font-semibold text-[#0F1E45] truncate">{name}</h4>
             {isPrimary && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[#C9A84C] text-white">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[#F2A93B] text-[#0F1E45]">
                 <Crown className="h-3 w-3" />
                 Primary
               </span>
@@ -98,12 +98,12 @@ export function ContactCard({
           </div>
 
           {role && (
-            <p className="text-sm text-[#555555] mb-2">{role}</p>
+            <p className="text-sm text-[var(--ff-muted)] mb-2">{role}</p>
           )}
 
           <div className="flex flex-wrap gap-2 mb-3">
             {isTechnical && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[#EFF4EB] text-[#5A7247]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]">
                 <Wrench className="h-3 w-3" />
                 Technical
               </span>
@@ -119,17 +119,17 @@ export function ContactCard({
           <div className="space-y-1">
             <a
               href={`mailto:${email}`}
-              className="flex items-center gap-2 text-sm text-[#555555] hover:text-[#C9A84C] transition-colors"
+              className="flex items-center gap-2 text-sm text-[var(--ff-muted)] hover:text-[var(--ff-accent)] transition-colors"
             >
-              <Mail className="h-4 w-4 text-[#888888]" />
+              <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
               <span className="truncate">{email}</span>
             </a>
             {phone && (
               <a
                 href={`tel:${phone}`}
-                className="flex items-center gap-2 text-sm text-[#555555] hover:text-[#C9A84C] transition-colors"
+                className="flex items-center gap-2 text-sm text-[var(--ff-muted)] hover:text-[var(--ff-accent)] transition-colors"
               >
-                <Phone className="h-4 w-4 text-[#888888]" />
+                <Phone className="h-4 w-4 text-[var(--ff-subtle)]" />
                 <span>{phone}</span>
               </a>
             )}

@@ -106,7 +106,7 @@ export function EmailsClient({
       case "opened":
         return "bg-green-100 text-green-700";
       case "clicked":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "bounced":
       case "failed":
         return "bg-red-100 text-red-700";
@@ -152,8 +152,8 @@ export function EmailsClient({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Email Engine</h1>
-          <p className="text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Email Engine</h1>
+          <p className="text-[var(--ff-muted)]">
             AI-powered email composition and campaign management
           </p>
         </div>
@@ -176,15 +176,15 @@ export function EmailsClient({
             label: "Sent This Month",
             value: stats.sentThisMonth,
             icon: Send,
-            color: "text-[#C9A84C]",
-            bg: "bg-[#FBF6E9]",
+            color: "text-[var(--ff-accent)]",
+            bg: "bg-[#FEF4E2] ff-light",
           },
           {
             label: "Open Rate",
             value: `${stats.openRate}%`,
             icon: Eye,
-            color: "text-[#5A7247]",
-            bg: "bg-[#EFF4EB]",
+            color: "text-[var(--ff-secondary)]",
+            bg: "bg-[#E8EEFB] ff-light",
           },
           {
             label: "Click Rate",
@@ -213,12 +213,12 @@ export function EmailsClient({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#888888]">{stat.label}</p>
-                <p className="text-2xl font-bold text-[#1A1A1A] mt-1">
+                <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
+                <p className="text-2xl font-bold text-[#0F1E45] mt-1">
                   {stat.value}
                 </p>
               </div>
@@ -231,10 +231,10 @@ export function EmailsClient({
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
             <Input
               placeholder="Search emails..."
               value={searchQuery}
@@ -250,8 +250,8 @@ export function EmailsClient({
                   onClick={() => setStatusFilter(status)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors ${
                     statusFilter === status
-                      ? "bg-[#C9A84C] text-[#1A1A1A]"
-                      : "bg-white text-[#555555] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                      ? "bg-[#F2A93B] text-[#0F1E45]"
+                      : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
                   }`}
                 >
                   {status}
@@ -263,27 +263,27 @@ export function EmailsClient({
       </div>
 
       {/* Emails Table */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-[#FAFAF8] border-b border-[#DDDDDD]">
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+              <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Email
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Recipient
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Status
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Type
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Date
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Actions
                 </th>
               </tr>
@@ -292,8 +292,8 @@ export function EmailsClient({
               {filteredEmails.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-12 text-center">
-                    <Mail className="h-12 w-12 mx-auto text-[#DDDDDD] mb-3" />
-                    <p className="text-[#888888]">No emails found</p>
+                    <Mail className="h-12 w-12 mx-auto text-[#CBD2E3] mb-3" />
+                    <p className="text-[var(--ff-subtle)]">No emails found</p>
                     <Button
                       variant="outline"
                       className="mt-4"
@@ -312,19 +312,19 @@ export function EmailsClient({
                       key={email.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="border-b border-[#DDDDDD] hover:bg-[#FAFAF8]"
+                      className="border-b border-[#CBD2E3] hover:bg-[#F5F7FC]"
                     >
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                            <Mail className="h-4 w-4 text-[#C9A84C]" />
+                          <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                            <Mail className="h-4 w-4 text-[var(--ff-accent)]" />
                           </div>
                           <div>
-                            <p className="font-medium text-sm text-[#1A1A1A] line-clamp-1">
+                            <p className="font-medium text-sm text-[#0F1E45] line-clamp-1">
                               {email.subject}
                             </p>
                             {email.ai_generated && (
-                              <span className="inline-flex items-center gap-1 text-xs text-[#5A7247]">
+                              <span className="inline-flex items-center gap-1 text-xs text-[var(--ff-secondary)]">
                                 <Bot className="h-3 w-3" />
                                 AI Generated
                               </span>
@@ -333,10 +333,10 @@ export function EmailsClient({
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <p className="text-sm text-[#1A1A1A]">
+                        <p className="text-sm text-[#0F1E45]">
                           {email.recipient_name || "Unknown"}
                         </p>
-                        <p className="text-xs text-[#888888]">
+                        <p className="text-xs text-[var(--ff-subtle)]">
                           {email.recipient_email}
                         </p>
                       </td>
@@ -352,15 +352,15 @@ export function EmailsClient({
                       </td>
                       <td className="px-4 py-4">
                         {email.recipient_type ? (
-                          <span className="px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] text-xs rounded-full capitalize">
+                          <span className="px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs rounded-full capitalize">
                             {email.recipient_type}
                           </span>
                         ) : (
-                          <span className="text-xs text-[#888888]">One-off</span>
+                          <span className="text-xs text-[var(--ff-subtle)]">One-off</span>
                         )}
                       </td>
                       <td className="px-4 py-4">
-                        <span className="text-sm text-[#888888]">
+                        <span className="text-sm text-[var(--ff-subtle)]">
                           {email.sent_at
                             ? new Date(email.sent_at).toLocaleDateString()
                             : email.scheduled_for
@@ -374,32 +374,32 @@ export function EmailsClient({
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleViewEmail(email)}
-                            className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors"
+                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                             title="View"
                           >
-                            <Eye className="h-4 w-4 text-[#888888]" />
+                            <Eye className="h-4 w-4 text-[var(--ff-subtle)]" />
                           </button>
                           {email.status === "draft" && (
                             <>
                               <button
                                 onClick={() => handleSendEmail(email.id)}
                                 disabled={isPending}
-                                className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors disabled:opacity-50"
+                                className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors disabled:opacity-50"
                                 title="Send"
                               >
                                 {isPending ? (
-                                  <Loader2 className="h-4 w-4 text-[#888888] animate-spin" />
+                                  <Loader2 className="h-4 w-4 text-[var(--ff-subtle)] animate-spin" />
                                 ) : (
-                                  <Send className="h-4 w-4 text-[#888888]" />
+                                  <Send className="h-4 w-4 text-[var(--ff-subtle)]" />
                                 )}
                               </button>
                               <button
                                 onClick={() => handleDeleteEmail(email.id)}
                                 disabled={isPending}
-                                className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors disabled:opacity-50"
+                                className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors disabled:opacity-50"
                                 title="Delete"
                               >
-                                <Trash2 className="h-4 w-4 text-[#888888]" />
+                                <Trash2 className="h-4 w-4 text-[var(--ff-subtle)]" />
                               </button>
                             </>
                           )}
@@ -407,10 +407,10 @@ export function EmailsClient({
                             <button
                               onClick={() => handleDeleteEmail(email.id)}
                               disabled={isPending}
-                              className="p-2 rounded-lg hover:bg-[#F5F3EF] transition-colors disabled:opacity-50"
+                              className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors disabled:opacity-50"
                               title="Cancel"
                             >
-                              <Trash2 className="h-4 w-4 text-[#888888]" />
+                              <Trash2 className="h-4 w-4 text-[var(--ff-subtle)]" />
                             </button>
                           )}
                         </div>
@@ -424,15 +424,15 @@ export function EmailsClient({
         </div>
 
         {/* Pagination */}
-        <div className="p-4 border-t border-[#DDDDDD] flex items-center justify-between">
-          <p className="text-sm text-[#888888]">
+        <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-between">
+          <p className="text-sm text-[var(--ff-subtle)]">
             Showing {filteredEmails.length} of {initialTotal} emails
           </p>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" disabled>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="px-3 py-1 bg-[#C9A84C] text-[#1A1A1A] rounded text-sm font-medium">
+            <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
               1
             </span>
             <Button variant="outline" size="sm" disabled>
@@ -576,18 +576,18 @@ function ComposeModal({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto"
+        className="bg-white ff-light rounded-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <Mail className="h-6 w-6 text-[#C9A84C]" />
-            <h2 className="text-xl font-bold text-[#1A1A1A]">Compose Email</h2>
+            <Mail className="h-6 w-6 text-[var(--ff-accent)]" />
+            <h2 className="text-xl font-bold text-[#0F1E45]">Compose Email</h2>
           </div>
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <X className="h-5 w-5 text-[#888888]" />
+            <X className="h-5 w-5 text-[var(--ff-subtle)]" />
           </button>
         </div>
 
@@ -601,12 +601,12 @@ function ComposeModal({
           {/* Recipient Selection */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-[#555555]">
+              <label className="block text-sm font-medium text-[var(--ff-muted)]">
                 Recipient
               </label>
               <button
                 onClick={() => setUseManual(!useManual)}
-                className="text-xs text-[#C9A84C] hover:underline"
+                className="text-xs text-[var(--ff-accent)] hover:underline"
               >
                 {useManual ? "Select from contacts" : "Enter manually"}
               </button>
@@ -634,31 +634,31 @@ function ComposeModal({
                   className="mb-2"
                 />
                 {selectedRecipient && (
-                  <div className="flex items-center justify-between p-2 bg-[#FBF6E9] rounded-lg mb-2">
+                  <div className="flex items-center justify-between p-2 bg-[#FEF4E2] ff-light rounded-lg mb-2">
                     <div>
-                      <p className="text-sm font-medium text-[#1A1A1A]">
+                      <p className="text-sm font-medium text-[#0F1E45]">
                         {selectedRecipient.name}
                       </p>
-                      <p className="text-xs text-[#888888]">
+                      <p className="text-xs text-[var(--ff-subtle)]">
                         {selectedRecipient.email}
                       </p>
                     </div>
                     <button
                       onClick={() => setSelectedRecipient(null)}
-                      className="p-1 hover:bg-[#E8D48B] rounded"
+                      className="p-1 hover:bg-[#FFC85C] rounded"
                     >
-                      <X className="h-4 w-4 text-[#888888]" />
+                      <X className="h-4 w-4 text-[var(--ff-subtle)]" />
                     </button>
                   </div>
                 )}
                 {!selectedRecipient && (
-                  <div className="max-h-40 overflow-y-auto border border-[#DDDDDD] rounded-lg">
+                  <div className="max-h-40 overflow-y-auto border border-[#CBD2E3] rounded-lg">
                     {isLoadingRecipients ? (
                       <div className="p-4 text-center">
-                        <Loader2 className="h-5 w-5 animate-spin mx-auto text-[#888888]" />
+                        <Loader2 className="h-5 w-5 animate-spin mx-auto text-[var(--ff-subtle)]" />
                       </div>
                     ) : filteredRecipients.length === 0 ? (
-                      <div className="p-4 text-center text-sm text-[#888888]">
+                      <div className="p-4 text-center text-sm text-[var(--ff-subtle)]">
                         No contacts found
                       </div>
                     ) : (
@@ -666,23 +666,23 @@ function ComposeModal({
                         <button
                           key={`${recipient.type}-${recipient.id}`}
                           onClick={() => setSelectedRecipient(recipient)}
-                          className="w-full p-3 text-left hover:bg-[#FAFAF8] border-b border-[#DDDDDD] last:border-b-0"
+                          className="w-full p-3 text-left hover:bg-[#F5F7FC] border-b border-[#CBD2E3] last:border-b-0"
                         >
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-sm font-medium text-[#1A1A1A]">
+                              <p className="text-sm font-medium text-[#0F1E45]">
                                 {recipient.name}
                               </p>
-                              <p className="text-xs text-[#888888]">
+                              <p className="text-xs text-[var(--ff-subtle)]">
                                 {recipient.email}
                               </p>
                             </div>
-                            <span className="px-2 py-0.5 bg-[#FBF6E9] text-[#C9A84C] text-xs rounded capitalize">
+                            <span className="px-2 py-0.5 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs rounded capitalize">
                               {recipient.type}
                             </span>
                           </div>
                           {recipient.organization && (
-                            <p className="text-xs text-[#555555] mt-1">
+                            <p className="text-xs text-[var(--ff-muted)] mt-1">
                               {recipient.organization}
                             </p>
                           )}
@@ -697,7 +697,7 @@ function ComposeModal({
 
           {/* Subject */}
           <div>
-            <label className="block text-sm font-medium text-[#555555] mb-1">
+            <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
               Subject
             </label>
             <Input
@@ -710,7 +710,7 @@ function ComposeModal({
           {/* Message */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-sm font-medium text-[#555555]">Message</label>
+              <label className="text-sm font-medium text-[var(--ff-muted)]">Message</label>
               <Button variant="outline" size="sm" disabled>
                 <Bot className="h-4 w-4 mr-2" />
                 Compose with AI
@@ -725,14 +725,14 @@ function ComposeModal({
           </div>
 
           {/* AI Info */}
-          <div className="p-4 bg-[#FBF6E9] rounded-lg">
+          <div className="p-4 bg-[#FEF4E2] ff-light rounded-lg">
             <div className="flex items-start gap-2">
-              <Bot className="h-5 w-5 text-[#C9A84C] mt-0.5" />
+              <Bot className="h-5 w-5 text-[var(--ff-accent)] mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-[#1A1A1A]">
+                <p className="text-sm font-medium text-[#0F1E45]">
                   AI-Powered Composition
                 </p>
-                <p className="text-xs text-[#555555] mt-1">
+                <p className="text-xs text-[var(--ff-muted)] mt-1">
                   Click &quot;Compose with AI&quot; to have Claude draft an email based on
                   the recipient&apos;s context, pipeline stage, and recent activities.
                 </p>
@@ -793,60 +793,60 @@ function ViewEmailModal({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto"
+        className="bg-white ff-light rounded-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <Mail className="h-6 w-6 text-[#C9A84C]" />
-            <h2 className="text-xl font-bold text-[#1A1A1A]">View Email</h2>
+            <Mail className="h-6 w-6 text-[var(--ff-accent)]" />
+            <h2 className="text-xl font-bold text-[#0F1E45]">View Email</h2>
           </div>
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <X className="h-5 w-5 text-[#888888]" />
+            <X className="h-5 w-5 text-[var(--ff-subtle)]" />
           </button>
         </div>
 
         <div className="space-y-4">
           {/* Header Info */}
-          <div className="p-4 bg-[#FAFAF8] rounded-lg space-y-2">
+          <div className="p-4 bg-[#F5F7FC] ff-light rounded-lg space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-[#888888]">To:</span>
-              <span className="text-sm text-[#1A1A1A]">
+              <span className="text-sm text-[var(--ff-subtle)]">To:</span>
+              <span className="text-sm text-[#0F1E45]">
                 {email.recipient_name || "Unknown"} &lt;{email.recipient_email}&gt;
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-[#888888]">Subject:</span>
-              <span className="text-sm font-medium text-[#1A1A1A]">
+              <span className="text-sm text-[var(--ff-subtle)]">Subject:</span>
+              <span className="text-sm font-medium text-[#0F1E45]">
                 {email.subject}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-[#888888]">Status:</span>
-              <span className="text-sm text-[#1A1A1A] capitalize">
+              <span className="text-sm text-[var(--ff-subtle)]">Status:</span>
+              <span className="text-sm text-[#0F1E45] capitalize">
                 {email.status}
               </span>
             </div>
             {email.sent_at && (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Sent:</span>
-                <span className="text-sm text-[#1A1A1A]">
+                <span className="text-sm text-[var(--ff-subtle)]">Sent:</span>
+                <span className="text-sm text-[#0F1E45]">
                   {new Date(email.sent_at).toLocaleString()}
                 </span>
               </div>
             )}
             {email.opened_at && (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Opened:</span>
-                <span className="text-sm text-[#5A7247]">
+                <span className="text-sm text-[var(--ff-subtle)]">Opened:</span>
+                <span className="text-sm text-[var(--ff-secondary)]">
                   {new Date(email.opened_at).toLocaleString()}
                 </span>
               </div>
             )}
             {email.ai_generated && (
-              <div className="flex items-center gap-1 text-sm text-[#5A7247]">
+              <div className="flex items-center gap-1 text-sm text-[var(--ff-secondary)]">
                 <Bot className="h-4 w-4" />
                 AI Generated
               </div>
@@ -854,7 +854,7 @@ function ViewEmailModal({
           </div>
 
           {/* Body */}
-          <div className="p-4 border border-[#DDDDDD] rounded-lg">
+          <div className="p-4 border border-[#CBD2E3] rounded-lg">
             <div
               className="prose prose-sm max-w-none"
               dangerouslySetInnerHTML={{

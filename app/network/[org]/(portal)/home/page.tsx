@@ -77,13 +77,13 @@ export default async function OrgHomePage({
                   </Link>
                   <div className="mt-2 flex items-center gap-3">
                     <ProgressBar percent={c.enrollment!.percent} />
-                    <span className="w-9 text-right text-xs tabular-nums text-[#6F6B61]">{c.enrollment!.percent}%</span>
+                    <span className="w-9 text-right text-xs tabular-nums text-[var(--ff-subtle)]">{c.enrollment!.percent}%</span>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-[#5C594F]">
+            <p className="mt-2 text-sm text-[var(--ff-muted)]">
               {mine.length > 0
                 ? "You've finished everything you started. Nice work."
                 : open.length > 0
@@ -99,7 +99,7 @@ export default async function OrgHomePage({
         <Panel className="p-5">
           <div className="flex items-baseline justify-between">
             <h2 className="font-semibold">Coming up</h2>
-            <Link href={orgPath(slug, "calendar")} className="text-sm text-[#5C594F] underline-offset-4 hover:underline">
+            <Link href={orgPath(slug, "calendar")} className="text-sm text-[var(--ff-muted)] underline-offset-4 hover:underline">
               Calendar
             </Link>
           </div>

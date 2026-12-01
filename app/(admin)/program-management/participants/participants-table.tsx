@@ -104,7 +104,7 @@ export function ParticipantsTable({
       case "on_hold":
         return "bg-yellow-100 text-yellow-700";
       case "completed":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "withdrawn":
         return "bg-gray-200 text-gray-600";
       default:
@@ -120,10 +120,10 @@ export function ParticipantsTable({
   return (
     <>
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <form onSubmit={handleSearch} className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
             <Input
               placeholder="Search participants..."
               value={searchQuery}
@@ -135,7 +135,7 @@ export function ParticipantsTable({
             <select
               value={programFilter}
               onChange={(e) => handleProgramChange(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               {programs.map((program) => (
                 <option key={program.value} value={program.value}>
@@ -146,7 +146,7 @@ export function ParticipantsTable({
             <select
               value={statusFilter}
               onChange={(e) => handleStatusChange(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-[#DDDDDD] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+              className="px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
             >
               {statuses.map((status) => (
                 <option key={status.value} value={status.value}>
@@ -167,14 +167,14 @@ export function ParticipantsTable({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
         {initialParticipants.length === 0 ? (
           <div className="p-12 text-center">
-            <GraduationCap className="h-12 w-12 mx-auto mb-4 text-[#888888]" />
-            <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+            <GraduationCap className="h-12 w-12 mx-auto mb-4 text-[var(--ff-subtle)]" />
+            <h3 className="text-lg font-semibold text-[#0F1E45] mb-2">
               No participants found
             </h3>
-            <p className="text-[#888888]">
+            <p className="text-[var(--ff-subtle)]">
               {currentSearch || currentProgram || currentStatus
                 ? "Try adjusting your filters or search query"
                 : "No participants enrolled yet"}
@@ -185,23 +185,23 @@ export function ParticipantsTable({
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-[#FAFAF8] border-b border-[#DDDDDD]">
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                  <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Participant
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Program
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Progress
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Status
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Case Worker
                     </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Alerts
                     </th>
                   </tr>
@@ -210,41 +210,41 @@ export function ParticipantsTable({
                   {initialParticipants.map((participant) => (
                     <tr
                       key={participant.id}
-                      className="border-b border-[#DDDDDD] hover:bg-[#FAFAF8] cursor-pointer"
+                      className="border-b border-[#CBD2E3] hover:bg-[#F5F7FC] cursor-pointer"
                       onClick={() =>
                         router.push(`/program-management/participants/${participant.id}`)
                       }
                     >
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-semibold">
+                          <div className="w-10 h-10 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-semibold">
                             {participant.first_name.charAt(0)}
                             {participant.last_name.charAt(0)}
                           </div>
                           <div>
-                            <p className="font-medium text-[#1A1A1A]">
+                            <p className="font-medium text-[#0F1E45]">
                               {participant.first_name} {participant.last_name}
                             </p>
-                            <p className="text-sm text-[#888888]">{participant.email}</p>
+                            <p className="text-sm text-[var(--ff-subtle)]">{participant.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="text-sm text-[#555555]">
+                        <span className="text-sm text-[var(--ff-muted)]">
                           {getProgramName(participant.program)}
                         </span>
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-2">
-                          <div className="w-16 h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                          <div className="w-16 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#5A7247] rounded-full"
+                              className="h-full bg-[#2B4C9B] rounded-full"
                               style={{
                                 width: `${participant.progress_percentage || 0}%`,
                               }}
                             />
                           </div>
-                          <span className="text-xs text-[#888888]">
+                          <span className="text-xs text-[var(--ff-subtle)]">
                             {participant.current_week
                               ? `Week ${participant.current_week}/8`
                               : `${participant.progress_percentage || 0}%`}
@@ -262,17 +262,17 @@ export function ParticipantsTable({
                       </td>
                       <td className="px-4 py-4">
                         {participant.assigned_case_worker ? (
-                          <span className="text-sm text-[#555555]">
+                          <span className="text-sm text-[var(--ff-muted)]">
                             Assigned
                           </span>
                         ) : (
-                          <span className="text-sm text-[#888888]">Unassigned</span>
+                          <span className="text-sm text-[var(--ff-subtle)]">Unassigned</span>
                         )}
                       </td>
                       <td className="px-4 py-4">
                         {participant.travis_escalation_flags &&
                           participant.travis_escalation_flags.length > 0 && (
-                            <div className="flex items-center gap-1 text-[#C9A84C]">
+                            <div className="flex items-center gap-1 text-[var(--ff-accent)]">
                               <Bot className="h-4 w-4" />
                               <span className="text-xs">Travis</span>
                             </div>
@@ -291,8 +291,8 @@ export function ParticipantsTable({
             </div>
 
             {/* Pagination */}
-            <div className="p-4 border-t border-[#DDDDDD] flex items-center justify-between">
-              <p className="text-sm text-[#888888]">
+            <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-between">
+              <p className="text-sm text-[var(--ff-subtle)]">
                 Showing {initialParticipants.length} of {total} participants
               </p>
               <div className="flex items-center gap-2">
@@ -308,11 +308,11 @@ export function ParticipantsTable({
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <span className="px-3 py-1 bg-[#C9A84C] text-[#1A1A1A] rounded text-sm font-medium">
+                <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
                   {currentPage}
                 </span>
                 {totalPages > 1 && (
-                  <span className="text-sm text-[#888888]">of {totalPages}</span>
+                  <span className="text-sm text-[var(--ff-subtle)]">of {totalPages}</span>
                 )}
                 <Button
                   variant="outline"

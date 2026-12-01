@@ -45,11 +45,11 @@ export function QuestionEditor({
 
   return (
     <div className="space-y-4">
-      {questions.length === 0 && emptyHint && <p className="text-sm text-[#5C594F]">{emptyHint}</p>}
+      {questions.length === 0 && emptyHint && <p className="text-sm text-[var(--ff-muted)]">{emptyHint}</p>}
       {questions.map((q, i) => (
-        <fieldset key={i} disabled={disabled} className="rounded-xl border border-[#E4E1D8] bg-white p-4">
+        <fieldset key={i} disabled={disabled} className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4">
           <div className="flex items-start gap-3">
-            <legend className="float-left pt-2.5 text-sm font-semibold tabular-nums text-[#6F6B61]">{i + 1}.</legend>
+            <legend className="float-left pt-2.5 text-sm font-semibold tabular-nums text-[var(--ff-subtle)]">{i + 1}.</legend>
             <textarea
               className={cn(inputClass, "min-h-[44px] resize-y")}
               rows={1}
@@ -62,7 +62,7 @@ export function QuestionEditor({
               <button
                 type="button"
                 onClick={() => onChange(questions.filter((_, n) => n !== i))}
-                className="mt-1 rounded-md p-2 text-[#8A867A] hover:bg-black/5 hover:text-[#A3301F]"
+                className="mt-1 rounded-md p-2 text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#A3301F]"
                 aria-label={`Remove question ${i + 1}`}
               >
                 <Trash2 className="h-4 w-4" />
@@ -90,7 +90,7 @@ export function QuestionEditor({
                 />
               </div>
             ))}
-            <p className="text-xs text-[#6F6B61]">Select the circle next to the right answer.</p>
+            <p className="text-xs text-[var(--ff-subtle)]">Select the circle next to the right answer.</p>
             <input
               className={cn(inputClass, "py-2")}
               value={q.explanation ?? ""}

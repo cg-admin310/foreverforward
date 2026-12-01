@@ -18,9 +18,9 @@ const STATE_LABEL: Record<ChapterState, string> = {
 
 const STATE_CLASS: Record<ChapterState, string> = {
   done: "bg-[#2F7A36] border-[#2F7A36]",
-  in_progress: "bg-[#E8C766] border-[#C9A84C]",
-  not_started: "bg-white border-[#CFCBC0]",
-  locked: "bg-[#ECE9E0] border-[#ECE9E0] [background-image:repeating-linear-gradient(45deg,transparent,transparent_3px,#D8D5CC_3px,#D8D5CC_4px)]",
+  in_progress: "bg-[#E8C766] border-[#F2A93B]",
+  not_started: "bg-white ff-light border-[#CFCBC0]",
+  locked: "bg-[#E3E8F3] ff-light border-[#E3E8F3] [background-image:repeating-linear-gradient(45deg,transparent,transparent_3px,#C2CADD_3px,#C2CADD_4px)]",
 };
 
 function Cell({ state, chapter }: { state: ChapterState; chapter: string }) {
@@ -75,7 +75,7 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
     <div className="space-y-4">
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#5C594F]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--ff-muted)]">
           {(Object.keys(STATE_LABEL) as ChapterState[])
             .filter((s) => s !== "locked" || data.cohort.pacing === "by_session")
             .map((s) => (
@@ -95,19 +95,19 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
           Only stuck learners ({stuck.length})
         </label>
       </div>
-      <p className="text-sm text-[#6F6B61]">
+      <p className="text-sm text-[var(--ff-subtle)]">
         Stuck means no activity for a week while in progress, or two tries at the final without a pass. Journals and
         reflections stay private and aren&apos;t shown here.
       </p>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-[#5C594F]">Nobody is stuck right now.</p>
+        <p className="text-sm text-[var(--ff-muted)]">Nobody is stuck right now.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[#E4E1D8] bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[#D5DBEA] bg-white ff-light">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E4E1D8] text-[#6F6B61]">
-                <th className="sticky left-0 z-10 bg-white px-4 py-2.5 font-medium">Learner</th>
+              <tr className="border-b border-[#D5DBEA] text-[var(--ff-subtle)]">
+                <th className="sticky left-0 z-10 bg-white ff-light px-4 py-2.5 font-medium">Learner</th>
                 <th className="px-2 py-2.5 font-medium">
                   <span className="sr-only">Chapters</span>
                   <span className="flex gap-1" aria-hidden>
@@ -132,10 +132,10 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
             </thead>
             <tbody>
               {rows.map((l) => (
-                <tr key={l.enrollmentId} className="border-b border-[#EFEDE6] align-top last:border-0">
-                  <td className="sticky left-0 z-10 bg-white px-4 py-2.5">
+                <tr key={l.enrollmentId} className="border-b border-[#E9EDF6] align-top last:border-0">
+                  <td className="sticky left-0 z-10 bg-white ff-light px-4 py-2.5">
                     <p className="font-medium">{l.name}</p>
-                    <p className="text-[#5C594F]">{l.email}</p>
+                    <p className="text-[var(--ff-muted)]">{l.email}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {l.stuck && (
                         <Pill tone="bad" className="whitespace-normal">
@@ -170,7 +170,7 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
                           <span className={l.final.passed ? "text-[#27562A]" : "text-[#96291A]"}>
                             {l.final.passed ? "passed" : "not yet"}
                           </span>
-                          <span className="block text-xs text-[#6F6B61]">
+                          <span className="block text-xs text-[var(--ff-subtle)]">
                             {l.final.attempts} {l.final.attempts === 1 ? "try" : "tries"}
                           </span>
                         </span>
@@ -180,7 +180,7 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
                     </td>
                   )}
                   <td className="px-3 py-2.5 text-right tabular-nums">{hours(l.attendedMinutes)}</td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-[#5C594F]">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-[var(--ff-muted)]">
                     {l.lastActivityAt ? formatDay(l.lastActivityAt) : "Not yet"}
                   </td>
                   <td className="px-3 py-2 text-right">

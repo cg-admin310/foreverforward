@@ -29,8 +29,8 @@ const DETAIL_FIELDS: [string, string][] = [
 ];
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-[#FBF6E9] text-[#A68A2E] border-[#C9A84C]/40",
-  approved: "bg-[#EFF4EB] text-[#3D5030] border-[#7A9A63]/40",
+  pending: "bg-[#FEF4E2] ff-light text-[var(--ff-accent)] border-[#F2A93B]/40",
+  approved: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)] border-[#5B7FD1]/40",
   waitlisted: "bg-[#F0F4F8] text-[#3B5B78] border-[#93b0c8]/40",
   denied: "bg-[#FBEBEB] text-[#9B3B3B] border-[#d99]/40",
 };
@@ -55,16 +55,16 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
   };
 
   return (
-    <div className="rounded-2xl border border-[#DDDDDD] bg-white overflow-hidden">
-      <div className="flex flex-wrap gap-2 p-4 border-b border-[#DDDDDD]">
+    <div className="rounded-2xl border border-[#CBD2E3] bg-white ff-light overflow-hidden">
+      <div className="flex flex-wrap gap-2 p-4 border-b border-[#CBD2E3]">
         {["pending", "approved", "waitlisted", "denied", "all"].map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
               filter === f
-                ? "bg-[#1A1A1A] text-white"
-                : "bg-[#F5F3EF] text-[#555555] hover:bg-[#EEEEEE]"
+                ? "bg-[#0F1E45] ff-dark text-white"
+                : "bg-[#ECEFF7] ff-light text-[var(--ff-muted)] hover:bg-[#EEEEEE]"
             }`}
           >
             {f}
@@ -73,8 +73,8 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="p-12 text-center text-[#888888]">
-          <UserCheck className="mx-auto h-8 w-8 text-[#C9A84C]/50" />
+        <div className="p-12 text-center text-[var(--ff-subtle)]">
+          <UserCheck className="mx-auto h-8 w-8 text-[var(--ff-accent)]/50" />
           <p className="mt-3">Nothing here.</p>
         </div>
       ) : (
@@ -84,7 +84,7 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
              <div className="flex flex-wrap items-center gap-4">
               <div className="flex-1 min-w-[200px]">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-[#1A1A1A]">
+                  <span className="font-semibold text-[#0F1E45]">
                     {r.member_name || r.member_email}
                   </span>
                   <span
@@ -95,25 +95,25 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
                     {r.status}
                   </span>
                 </div>
-                <p className="text-sm text-[#888888]">
+                <p className="text-sm text-[var(--ff-subtle)]">
                   {lmsProgramLabel(r.program)} · {r.member_email}
                   {r.member_phone ? ` · ${r.member_phone}` : ""}
-                  <span className="ml-2 rounded-full bg-[#F5F3EF] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#888888]">
+                  <span className="ml-2 rounded-full bg-[#ECEFF7] ff-light px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
                     {r.source === "website" ? "Website" : "Portal"}
                   </span>
                 </p>
                 {r.status === "approved" && !r.hasLogin && (
-                  <p className="mt-1 text-xs text-[#A68A2E]">
+                  <p className="mt-1 text-xs text-[var(--ff-accent)]">
                     Approved — access starts when they create a login with this email.
                   </p>
                 )}
                 {r.message && (
-                  <p className="mt-1 text-sm text-[#555555] italic">&ldquo;{r.message}&rdquo;</p>
+                  <p className="mt-1 text-sm text-[var(--ff-muted)] italic">&ldquo;{r.message}&rdquo;</p>
                 )}
                 {r.details && Object.keys(r.details).length > 0 && (
                   <button
                     onClick={() => setExpandedId(expandedId === r.id ? null : r.id)}
-                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#5A7247] hover:text-[#3D5030]"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--ff-secondary)] hover:text-[var(--ff-secondary)]"
                   >
                     {expandedId === r.id ? (
                       <>
@@ -131,7 +131,7 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
                 <button
                   disabled={busyId === r.id || r.status === "approved"}
                   onClick={() => decide(r.id, "approved")}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#EFF4EB] px-3 py-2 text-sm font-semibold text-[#3D5030] border border-[#7A9A63]/40 disabled:opacity-40 hover:bg-[#e2ecd9]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#E8EEFB] ff-light px-3 py-2 text-sm font-semibold text-[var(--ff-secondary)] border border-[#5B7FD1]/40 disabled:opacity-40 hover:bg-[#e2ecd9]"
                 >
                   <Check className="h-4 w-4" /> Approve
                 </button>
@@ -145,22 +145,22 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
                 <button
                   disabled={busyId === r.id || r.status === "denied"}
                   onClick={() => decide(r.id, "denied")}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#9B3B3B] border border-[#d99]/40 disabled:opacity-40 hover:bg-[#FBEBEB]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white ff-light px-3 py-2 text-sm font-semibold text-[#9B3B3B] border border-[#d99]/40 disabled:opacity-40 hover:bg-[#FBEBEB]"
                 >
                   <X className="h-4 w-4" /> Deny
                 </button>
               </div>
              </div>
              {expandedId === r.id && r.details && (
-               <div className="mt-3 rounded-xl border border-[#EEEEEE] bg-[#FAFAF8] p-4">
+               <div className="mt-3 rounded-xl border border-[#EEEEEE] bg-[#F5F7FC] ff-light p-4">
                  <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
                    {DETAIL_FIELDS.map(([key, label]) => {
                      const v = r.details?.[key];
                      if (v === undefined || v === null || v === "") return null;
                      return (
                        <div key={key} className="text-sm">
-                         <span className="text-[#888888]">{label}: </span>
-                         <span className="text-[#1A1A1A]">{String(v)}</span>
+                         <span className="text-[var(--ff-subtle)]">{label}: </span>
+                         <span className="text-[#0F1E45]">{String(v)}</span>
                        </div>
                      );
                    })}
@@ -171,7 +171,7 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
           ))}
         </div>
       )}
-      {pending && <div className="p-2 text-center text-xs text-[#888888]">Updating…</div>}
+      {pending && <div className="p-2 text-center text-xs text-[var(--ff-subtle)]">Updating…</div>}
     </div>
   );
 }

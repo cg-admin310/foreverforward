@@ -101,7 +101,7 @@ export function CoursesManager({ orgId, slug, data }: { orgId: string; slug: str
             <h2 id="offered" className="text-lg font-bold tracking-tight">
               In your members&apos; catalog
             </h2>
-            <p className="text-sm text-[#5C594F]">What your members can see and sign up for.</p>
+            <p className="text-sm text-[var(--ff-muted)]">What your members can see and sign up for.</p>
           </div>
         </div>
         {offered.length === 0 ? (
@@ -120,7 +120,7 @@ export function CoursesManager({ orgId, slug, data }: { orgId: string; slug: str
             <h2 id="yours" className="text-lg font-bold tracking-tight">
               Courses you&apos;re building
             </h2>
-            <p className="text-sm text-[#5C594F]">Your own courses that members can&apos;t see yet.</p>
+            <p className="text-sm text-[var(--ff-muted)]">Your own courses that members can&apos;t see yet.</p>
           </div>
           <Button onClick={() => setCreating((v) => !v)} variant={creating ? "outline" : "accent"}>
             <Plus className="h-4 w-4" aria-hidden />
@@ -129,7 +129,7 @@ export function CoursesManager({ orgId, slug, data }: { orgId: string; slug: str
         </div>
         {creating && <NewCourseForm orgId={orgId} slug={slug} />}
         {notOffered.length === 0 ? (
-          !creating && <p className="text-sm text-[#5C594F]">No courses in progress.</p>
+          !creating && <p className="text-sm text-[var(--ff-muted)]">No courses in progress.</p>
         ) : (
           <div className="mt-3 space-y-3">{notOffered.map(row)}</div>
         )}
@@ -140,7 +140,7 @@ export function CoursesManager({ orgId, slug, data }: { orgId: string; slug: str
           <h2 id="network" className="text-lg font-bold tracking-tight">
             Ready-made from the network
           </h2>
-          <p className="mb-3 text-sm text-[#5C594F]">
+          <p className="mb-3 text-sm text-[var(--ff-muted)]">
             Add one to your catalog as it is, or copy it and rewrite the sections for your own audience. The lessons
             stay the same.
           </p>
@@ -191,7 +191,7 @@ function CourseRow({
             {course.owned && course.isShared && <Pill>Shared with partners</Pill>}
             {course.tier === "signature" && <Pill tone="accent">Forever Forward course</Pill>}
           </div>
-          <p className="mt-1 text-sm text-[#5C594F]">
+          <p className="mt-1 text-sm text-[var(--ff-muted)]">
             {[
               course.audience ? `For ${course.audience.toLowerCase()}` : null,
               `${course.stepCount} step${course.stepCount === 1 ? "" : "s"}`,
@@ -243,7 +243,7 @@ function CourseRow({
           )}
         </div>
         {course.owned && course.status === "draft" && isAdmin && (
-          <p className="w-full text-sm text-[#6F6B61]">Publish this course to offer it to members.</p>
+          <p className="w-full text-sm text-[var(--ff-subtle)]">Publish this course to offer it to members.</p>
         )}
       </div>
       {open === "offer" && <OfferingForm orgId={orgId} course={course} onSaved={onSaved} />}
@@ -296,17 +296,17 @@ function OfferingForm({ orgId, course, onSaved }: { orgId: string; course: Manag
     <label
       className={cn(
         "flex-1 cursor-pointer rounded-xl border p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]",
-        delivery === value ? "border-[#1A1A1A] bg-white" : "border-[#D8D5CC] bg-white/60 hover:border-[#1A1A1A]/40"
+        delivery === value ? "border-[#0F1E45] bg-white ff-light" : "border-[#C2CADD] bg-white/60 hover:border-[#0F1E45]/40"
       )}
     >
       <input type="radio" name="delivery" className="sr-only" checked={delivery === value} onChange={() => setDelivery(value)} />
       <span className="block font-semibold">{label}</span>
-      <span className="mt-0.5 block text-sm text-[#5C594F]">{blurb}</span>
+      <span className="mt-0.5 block text-sm text-[var(--ff-muted)]">{blurb}</span>
     </label>
   );
 
   return (
-    <form onSubmit={submit} className="space-y-4 border-t border-[#E4E1D8] bg-[#F7F5EE] p-4 sm:p-5">
+    <form onSubmit={submit} className="space-y-4 border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
       <fieldset>
         <legend className="mb-2 text-sm font-medium">How will members take it?</legend>
@@ -317,11 +317,11 @@ function OfferingForm({ orgId, course, onSaved }: { orgId: string; course: Manag
       </fieldset>
       <div className="grid gap-4 sm:grid-cols-3">
         {course.alwaysFree ? (
-          <div className="text-sm text-[#5C594F] sm:pt-7">Forever Forward courses are always free to members.</div>
+          <div className="text-sm text-[var(--ff-muted)] sm:pt-7">Forever Forward courses are always free to members.</div>
         ) : (
         <Field label="Price" hint="Leave blank for free.">
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6B61]">$</span>
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ff-subtle)]">$</span>
             <input
               className={cn(inputClass, "pl-7")}
               inputMode="decimal"
@@ -356,7 +356,7 @@ function OfferingForm({ orgId, course, onSaved }: { orgId: string; course: Manag
           />
           <span>
             <span className="block font-medium">Show a leaderboard</span>
-            <span className="block text-[#5C594F]">
+            <span className="block text-[var(--ff-muted)]">
               Members see others&apos; points, by first name and last initial only. Each class can also turn its own
               leaderboard off.
             </span>
@@ -364,7 +364,7 @@ function OfferingForm({ orgId, course, onSaved }: { orgId: string; course: Manag
         </label>
       )}
       {price.trim() && Number(price) > 0 && (
-        <p className="text-sm text-[#5C594F]">
+        <p className="text-sm text-[var(--ff-muted)]">
           For paid courses, members sign up and wait. You collect payment your usual way, then open the course for them
           under “enrolled”.
         </p>
@@ -430,13 +430,13 @@ function Roster({
   };
 
   return (
-    <div className="border-t border-[#E4E1D8] bg-[#F7F5EE] p-4 sm:p-5">
+    <div className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
-      {!rows && !error && <p className="text-sm text-[#5C594F]">Loading…</p>}
-      {rows?.length === 0 && <p className="text-sm text-[#5C594F]">Nobody has enrolled yet.</p>}
+      {!rows && !error && <p className="text-sm text-[var(--ff-muted)]">Loading…</p>}
+      {rows?.length === 0 && <p className="text-sm text-[var(--ff-muted)]">Nobody has enrolled yet.</p>}
       {rows && rows.length > 0 && isAdmin && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-[#5C594F]">
+          <p className="text-sm text-[var(--ff-muted)]">
             The download adds dates, final exam results and certificate codes. It opens in Excel or Google Sheets.
           </p>
           <a href={`/api/network/report/${offeringId}`} download className={buttonClass("outline", "sm")}>
@@ -446,10 +446,10 @@ function Roster({
         </div>
       )}
       {rows && rows.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-[#E4E1D8] bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[#D5DBEA] bg-white ff-light">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E4E1D8] text-[#6F6B61]">
+              <tr className="border-b border-[#D5DBEA] text-[var(--ff-subtle)]">
                 <th className="px-4 py-2.5 font-medium">Member</th>
                 <th className="px-4 py-2.5 font-medium">Class</th>
                 <th className="px-4 py-2.5 font-medium">Progress</th>
@@ -460,16 +460,16 @@ function Roster({
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.enrollmentId} className="border-b border-[#EFEDE6] last:border-0">
+                <tr key={r.enrollmentId} className="border-b border-[#E9EDF6] last:border-0">
                   <td className="px-4 py-2.5">
                     <p className="font-medium">{r.name}</p>
-                    <p className="text-[#5C594F]">{r.email}</p>
+                    <p className="text-[var(--ff-muted)]">{r.email}</p>
                   </td>
-                  <td className="px-4 py-2.5 text-[#5C594F]">{r.className ?? "Self-paced"}</td>
+                  <td className="px-4 py-2.5 text-[var(--ff-muted)]">{r.className ?? "Self-paced"}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex w-36 items-center gap-2.5">
                       <ProgressBar percent={r.percent} />
-                      <span className="tabular-nums text-[#5C594F]">{r.percent}%</span>
+                      <span className="tabular-nums text-[var(--ff-muted)]">{r.percent}%</span>
                     </div>
                   </td>
                   <td className="px-4 py-2.5 tabular-nums">{r.pretest ?? "–"}</td>

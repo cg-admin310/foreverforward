@@ -363,8 +363,8 @@ export default function AssessPage() {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative py-16 lg:py-24 bg-[#1A1A1A] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1A1A1A] via-[#1A1A1A] to-[#2D2D2D]" />
+      <section className="relative py-16 lg:py-24 bg-[#0F1E45] ff-dark overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F1E45] via-[#0F1E45] to-[#1B2D5C]" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
@@ -372,14 +372,14 @@ export default function AssessPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2D2D2D] border border-[#444444] text-sm text-white/80 mb-6">
-              <Sparkles className="w-4 h-4 text-[#C9A84C]" />
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1B2D5C] ff-dark border border-[#33447A] text-sm text-white/80 mb-6">
+              <Sparkles className="w-4 h-4 text-[var(--ff-accent)]" />
               Program-Fit Quiz
             </span>
 
             <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
               Find Your{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
                 Path Forward
               </span>
             </h1>
@@ -395,7 +395,7 @@ export default function AssessPage() {
 
       {/* Progress Steps */}
       {step !== "results" && (
-        <div className="bg-[#FAFAF8] border-b border-[#DDDDDD] py-4">
+        <div className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3] py-4">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between overflow-x-auto">
               {visibleSteps.slice(0, -1).map((s, idx) => (
@@ -403,19 +403,19 @@ export default function AssessPage() {
                   key={s.id}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
                     s.id === step
-                      ? "bg-[#C9A84C]/10 text-[#C9A84C]"
+                      ? "bg-[#F2A93B]/10 text-[var(--ff-accent)]"
                       : getStepIndex() > idx
-                      ? "text-[#5A7247]"
-                      : "text-[#888888]"
+                      ? "text-[var(--ff-secondary)]"
+                      : "text-[var(--ff-subtle)]"
                   }`}
                 >
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
                       s.id === step
-                        ? "bg-[#C9A84C] text-black"
+                        ? "bg-[#F2A93B] text-black"
                         : getStepIndex() > idx
-                        ? "bg-[#5A7247] text-white"
-                        : "bg-[#DDDDDD] text-[#888888]"
+                        ? "bg-[#2B4C9B] text-white"
+                        : "bg-[#CBD2E3] text-[var(--ff-subtle)]"
                     }`}
                   >
                     {getStepIndex() > idx ? (
@@ -435,7 +435,7 @@ export default function AssessPage() {
       )}
 
       {/* Form Content */}
-      <section className="py-12 bg-[#FAFAF8]">
+      <section className="py-12 bg-[#F5F7FC] ff-light">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatePresence mode="wait">
             <motion.div
@@ -447,40 +447,40 @@ export default function AssessPage() {
             >
               {/* Step 1: About You */}
               {step === "about" && (
-                <div className="bg-white rounded-xl shadow-sm p-6 md:p-8">
-                  <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-6 flex items-center gap-3">
-                    <User className="w-6 h-6 text-[#C9A84C]" />
+                <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
+                  <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
+                    <User className="w-6 h-6 text-[var(--ff-accent)]" />
                     About You
                   </h2>
 
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           First Name *
                         </label>
                         <Input
                           value={formData.firstName}
                           onChange={(e) => updateField("firstName", e.target.value)}
                           placeholder="Your first name"
-                          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Last Name *
                         </label>
                         <Input
                           value={formData.lastName}
                           onChange={(e) => updateField("lastName", e.target.value)}
                           placeholder="Your last name"
-                          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-1">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                         Email Address *
                       </label>
                       <Input
@@ -488,13 +488,13 @@ export default function AssessPage() {
                         value={formData.email}
                         onChange={(e) => updateField("email", e.target.value)}
                         placeholder="you@example.com"
-                        className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                        className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Phone (Optional)
                         </label>
                         <Input
@@ -502,27 +502,27 @@ export default function AssessPage() {
                           value={formData.phone}
                           onChange={(e) => updateField("phone", e.target.value)}
                           placeholder="(555) 555-5555"
-                          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Date of Birth (Optional)
                         </label>
                         <Input
                           type="date"
                           value={formData.dateOfBirth}
                           onChange={(e) => updateField("dateOfBirth", e.target.value)}
-                          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-3">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                         Are you a father? *
                       </label>
-                      <p className="-mt-1 mb-3 text-sm text-[#888888]">
+                      <p className="-mt-1 mb-3 text-sm text-[var(--ff-subtle)]">
                         We ask because we run a dedicated fathers track, Father
                         Forward. Every program is open to everyone.
                       </p>
@@ -532,8 +532,8 @@ export default function AssessPage() {
                           onClick={() => updateField("isFather", true)}
                           className={`flex-1 py-3 px-4 rounded-lg border-2 font-medium transition-colors ${
                             formData.isFather === true
-                              ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                              : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                              ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                              : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                           }`}
                         >
                           Yes
@@ -543,8 +543,8 @@ export default function AssessPage() {
                           onClick={() => updateField("isFather", false)}
                           className={`flex-1 py-3 px-4 rounded-lg border-2 font-medium transition-colors ${
                             formData.isFather === false
-                              ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                              : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                              ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                              : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                           }`}
                         >
                           No
@@ -559,7 +559,7 @@ export default function AssessPage() {
                         className="space-y-4"
                       >
                         <div>
-                          <label className="block text-sm font-medium text-[#555555] mb-1">
+                          <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                             How many children?
                           </label>
                           <Input
@@ -569,12 +569,12 @@ export default function AssessPage() {
                             onChange={(e) =>
                               updateField("numberOfChildren", parseInt(e.target.value) || 0)
                             }
-                            className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C] w-32"
+                            className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)] w-32"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-[#555555] mb-2">
+                          <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
                             Children&apos;s ages (select all that apply)
                           </label>
                           <div className="flex flex-wrap gap-2">
@@ -585,8 +585,8 @@ export default function AssessPage() {
                                 onClick={() => toggleChildrenAge(age)}
                                 className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                                   formData.childrenAges.includes(age)
-                                    ? "bg-[#C9A84C] text-black"
-                                    : "bg-[#F5F3EF] text-[#555555] hover:bg-[#E8D48B]/30"
+                                    ? "bg-[#F2A93B] text-black"
+                                    : "bg-[#ECEFF7] ff-light text-[var(--ff-muted)] hover:bg-[#FFC85C]/30"
                                 }`}
                               >
                                 {age}
@@ -602,15 +602,15 @@ export default function AssessPage() {
 
               {/* Step 2: Current Situation */}
               {step === "situation" && (
-                <div className="bg-white rounded-xl shadow-sm p-6 md:p-8">
-                  <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-6 flex items-center gap-3">
-                    <Heart className="w-6 h-6 text-[#C9A84C]" />
+                <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
+                  <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
+                    <Heart className="w-6 h-6 text-[var(--ff-accent)]" />
                     Your Current Situation
                   </h2>
 
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
                         Employment Status *
                       </label>
                       <select
@@ -618,7 +618,7 @@ export default function AssessPage() {
                         onChange={(e) =>
                           updateField("currentEmploymentStatus", e.target.value as EmploymentStatus)
                         }
-                        className="w-full px-4 py-2.5 border border-[#DDDDDD] rounded-lg focus:border-[#C9A84C] focus:ring-1 focus:ring-[#C9A84C] bg-white"
+                        className="w-full px-4 py-2.5 border border-[#CBD2E3] rounded-lg focus:border-[var(--ff-ring)] focus:ring-1 focus:ring-[var(--ff-ring)] bg-white ff-light"
                       >
                         <option value="">Select your status...</option>
                         <option value="employed_full">Employed Full-Time</option>
@@ -633,7 +633,7 @@ export default function AssessPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
                         Monthly Income Range (Optional)
                       </label>
                       <select
@@ -641,7 +641,7 @@ export default function AssessPage() {
                         onChange={(e) =>
                           updateField("monthlyIncomeRange", e.target.value as IncomeRange)
                         }
-                        className="w-full px-4 py-2.5 border border-[#DDDDDD] rounded-lg focus:border-[#C9A84C] focus:ring-1 focus:ring-[#C9A84C] bg-white"
+                        className="w-full px-4 py-2.5 border border-[#CBD2E3] rounded-lg focus:border-[var(--ff-ring)] focus:ring-1 focus:ring-[var(--ff-ring)] bg-white ff-light"
                       >
                         <option value="">Prefer not to say</option>
                         <option value="under_1000">Under $1,000/month</option>
@@ -652,7 +652,7 @@ export default function AssessPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
                         Highest Education Level *
                       </label>
                       <select
@@ -660,7 +660,7 @@ export default function AssessPage() {
                         onChange={(e) =>
                           updateField("highestEducation", e.target.value as EducationLevel)
                         }
-                        className="w-full px-4 py-2.5 border border-[#DDDDDD] rounded-lg focus:border-[#C9A84C] focus:ring-1 focus:ring-[#C9A84C] bg-white"
+                        className="w-full px-4 py-2.5 border border-[#CBD2E3] rounded-lg focus:border-[var(--ff-ring)] focus:ring-1 focus:ring-[var(--ff-ring)] bg-white ff-light"
                       >
                         <option value="">Select your education...</option>
                         <option value="less_than_high_school">Less than High School</option>
@@ -673,10 +673,10 @@ export default function AssessPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-3">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                         Current Barriers (select all that apply)
                       </label>
-                      <p className="text-sm text-[#888888] mb-3">
+                      <p className="text-sm text-[var(--ff-subtle)] mb-3">
                         We ask so we can help, not judge. Your answers stay between us.
                       </p>
                       <div className="grid grid-cols-2 gap-2">
@@ -687,8 +687,8 @@ export default function AssessPage() {
                             onClick={() => toggleBarrier(option.value)}
                             className={`py-2 px-3 rounded-lg text-sm font-medium text-left transition-colors ${
                               formData.barriers.includes(option.value)
-                                ? "bg-[#5A7247] text-white"
-                                : "bg-[#F5F3EF] text-[#555555] hover:bg-[#EFF4EB]"
+                                ? "bg-[#2B4C9B] text-white"
+                                : "bg-[#ECEFF7] ff-light text-[var(--ff-muted)] hover:bg-[#E8EEFB]"
                             }`}
                           >
                             {option.label}
@@ -701,7 +701,7 @@ export default function AssessPage() {
                           placeholder="Please describe..."
                           value={formData.otherBarrier}
                           onChange={(e) => updateField("otherBarrier", e.target.value)}
-                          className="mt-3 border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="mt-3 border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       )}
                     </div>
@@ -711,15 +711,15 @@ export default function AssessPage() {
 
               {/* Step 3: Tech Background */}
               {step === "tech" && (
-                <div className="bg-white rounded-xl shadow-sm p-6 md:p-8">
-                  <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-6 flex items-center gap-3">
-                    <Laptop className="w-6 h-6 text-[#C9A84C]" />
+                <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
+                  <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
+                    <Laptop className="w-6 h-6 text-[var(--ff-accent)]" />
                     Tech Background
                   </h2>
 
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
                         IT/Tech Experience Level *
                       </label>
                       <div className="grid grid-cols-2 gap-3">
@@ -735,12 +735,12 @@ export default function AssessPage() {
                             onClick={() => updateField("itExperienceLevel", option.value as ITExperienceLevel)}
                             className={`p-4 rounded-lg border-2 text-left transition-colors ${
                               formData.itExperienceLevel === option.value
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10"
-                                : "border-[#DDDDDD] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10"
+                                : "border-[#CBD2E3] hover:border-[#F2A93B]/50"
                             }`}
                           >
-                            <div className="font-medium text-[#1A1A1A]">{option.label}</div>
-                            <div className="text-xs text-[#888888] mt-1">{option.desc}</div>
+                            <div className="font-medium text-[#0F1E45]">{option.label}</div>
+                            <div className="text-xs text-[var(--ff-subtle)] mt-1">{option.desc}</div>
                           </button>
                         ))}
                       </div>
@@ -748,7 +748,7 @@ export default function AssessPage() {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-3">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                           Do you have access to a computer? *
                         </label>
                         <div className="flex gap-3">
@@ -757,8 +757,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasComputer", true)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasComputer === true
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             Yes
@@ -768,8 +768,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasComputer", false)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasComputer === false
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             No
@@ -778,7 +778,7 @@ export default function AssessPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-3">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                           Reliable internet access? *
                         </label>
                         <div className="flex gap-3">
@@ -787,8 +787,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasInternet", true)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasInternet === true
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             Yes
@@ -798,8 +798,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasInternet", false)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasInternet === false
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             No
@@ -809,7 +809,7 @@ export default function AssessPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-3">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                         What tech areas interest you? (select all that apply)
                       </label>
                       <div className="flex flex-wrap gap-2">
@@ -820,8 +820,8 @@ export default function AssessPage() {
                             onClick={() => toggleTechInterest(option.value)}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                               formData.techInterests.includes(option.value)
-                                ? "bg-[#C9A84C] text-black"
-                                : "bg-[#F5F3EF] text-[#555555] hover:bg-[#E8D48B]/30"
+                                ? "bg-[#F2A93B] text-black"
+                                : "bg-[#ECEFF7] ff-light text-[var(--ff-muted)] hover:bg-[#FFC85C]/30"
                             }`}
                           >
                             {option.label}
@@ -835,15 +835,15 @@ export default function AssessPage() {
 
               {/* Step 4: Goals & Schedule */}
               {step === "goals" && (
-                <div className="bg-white rounded-xl shadow-sm p-6 md:p-8">
-                  <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-6 flex items-center gap-3">
-                    <Target className="w-6 h-6 text-[#C9A84C]" />
+                <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
+                  <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
+                    <Target className="w-6 h-6 text-[var(--ff-accent)]" />
                     Your Goals
                   </h2>
 
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-3">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                         What&apos;s your primary goal? *
                       </label>
                       <div className="grid grid-cols-2 gap-3">
@@ -864,13 +864,13 @@ export default function AssessPage() {
                             onClick={() => updateField("primaryGoal", option.value as PrimaryGoal)}
                             className={`p-3 rounded-lg border-2 text-left transition-colors ${
                               formData.primaryGoal === option.value
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10"
-                                : "border-[#DDDDDD] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10"
+                                : "border-[#CBD2E3] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             <span className="inline-flex items-center gap-2">
-                              <FFIcon name={option.icon} className="h-5 w-5 text-[#A68A2E] shrink-0" />
-                              <span className="text-sm font-medium text-[#1A1A1A]">{option.label}</span>
+                              <FFIcon name={option.icon} className="h-5 w-5 text-[var(--ff-accent)] shrink-0" />
+                              <span className="text-sm font-medium text-[#0F1E45]">{option.label}</span>
                             </span>
                           </button>
                         ))}
@@ -878,7 +878,7 @@ export default function AssessPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-1">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                         Where do you see yourself in 6 months? (Optional)
                       </label>
                       <textarea
@@ -886,12 +886,12 @@ export default function AssessPage() {
                         onChange={(e) => updateField("sixMonthVision", e.target.value)}
                         placeholder="Dream a little. Where do you want to be?"
                         rows={3}
-                        className="w-full px-4 py-2.5 border border-[#DDDDDD] rounded-lg focus:border-[#C9A84C] focus:ring-1 focus:ring-[#C9A84C] resize-none"
+                        className="w-full px-4 py-2.5 border border-[#CBD2E3] rounded-lg focus:border-[var(--ff-ring)] focus:ring-1 focus:ring-[var(--ff-ring)] resize-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-1">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                         What brought you to Forever Forward? (Optional)
                       </label>
                       <textarea
@@ -899,12 +899,12 @@ export default function AssessPage() {
                         onChange={(e) => updateField("whatBroughtYouHere", e.target.value)}
                         placeholder="Share your story..."
                         rows={3}
-                        className="w-full px-4 py-2.5 border border-[#DDDDDD] rounded-lg focus:border-[#C9A84C] focus:ring-1 focus:ring-[#C9A84C] resize-none"
+                        className="w-full px-4 py-2.5 border border-[#CBD2E3] rounded-lg focus:border-[var(--ff-ring)] focus:ring-1 focus:ring-[var(--ff-ring)] resize-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-2">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">
                         Preferred Schedule *
                       </label>
                       <select
@@ -912,7 +912,7 @@ export default function AssessPage() {
                         onChange={(e) =>
                           updateField("preferredSchedule", e.target.value as SchedulePreference)
                         }
-                        className="w-full px-4 py-2.5 border border-[#DDDDDD] rounded-lg focus:border-[#C9A84C] focus:ring-1 focus:ring-[#C9A84C] bg-white"
+                        className="w-full px-4 py-2.5 border border-[#CBD2E3] rounded-lg focus:border-[var(--ff-ring)] focus:ring-1 focus:ring-[var(--ff-ring)] bg-white ff-light"
                       >
                         <option value="">Select your availability...</option>
                         <option value="weekday_morning">Weekday Mornings</option>
@@ -925,7 +925,7 @@ export default function AssessPage() {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-3">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                           Reliable transportation? *
                         </label>
                         <div className="flex gap-3">
@@ -934,8 +934,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasReliableTransportation", true)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasReliableTransportation === true
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             Yes
@@ -945,8 +945,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasReliableTransportation", false)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasReliableTransportation === false
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             No
@@ -955,7 +955,7 @@ export default function AssessPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-3">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-3">
                           Need childcare support?
                         </label>
                         <div className="flex gap-3">
@@ -964,8 +964,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasChildcareNeeds", true)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasChildcareNeeds === true
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             Yes
@@ -975,8 +975,8 @@ export default function AssessPage() {
                             onClick={() => updateField("hasChildcareNeeds", false)}
                             className={`flex-1 py-2.5 px-4 rounded-lg border-2 font-medium transition-colors ${
                               formData.hasChildcareNeeds === false
-                                ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#1A1A1A]"
-                                : "border-[#DDDDDD] text-[#555555] hover:border-[#C9A84C]/50"
+                                ? "border-[#F2A93B] bg-[#F2A93B]/10 text-[#0F1E45]"
+                                : "border-[#CBD2E3] text-[var(--ff-muted)] hover:border-[#F2A93B]/50"
                             }`}
                           >
                             No
@@ -990,32 +990,32 @@ export default function AssessPage() {
 
               {/* Step 5: Youth Info (conditional) */}
               {step === "youth" && formData.isMinor && (
-                <div className="bg-white rounded-xl shadow-sm p-6 md:p-8">
-                  <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-6 flex items-center gap-3">
-                    <UserCheck className="w-6 h-6 text-[#C9A84C]" />
+                <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
+                  <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
+                    <UserCheck className="w-6 h-6 text-[var(--ff-accent)]" />
                     Parent/Guardian Information
                   </h2>
 
-                  <p className="text-sm text-[#888888] mb-6">
+                  <p className="text-sm text-[var(--ff-subtle)] mb-6">
                     Since you are under 18, we need your parent or guardian&apos;s contact information.
                   </p>
 
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-sm font-medium text-[#555555] mb-1">
+                      <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                         Parent/Guardian Name *
                       </label>
                       <Input
                         value={formData.parentGuardianName}
                         onChange={(e) => updateField("parentGuardianName", e.target.value)}
                         placeholder="Full name"
-                        className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                        className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Phone *
                         </label>
                         <Input
@@ -1023,11 +1023,11 @@ export default function AssessPage() {
                           value={formData.parentGuardianPhone}
                           onChange={(e) => updateField("parentGuardianPhone", e.target.value)}
                           placeholder="(555) 555-5555"
-                          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Email *
                         </label>
                         <Input
@@ -1035,31 +1035,31 @@ export default function AssessPage() {
                           value={formData.parentGuardianEmail}
                           onChange={(e) => updateField("parentGuardianEmail", e.target.value)}
                           placeholder="parent@email.com"
-                          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           School Name (Optional)
                         </label>
                         <Input
                           value={formData.schoolName}
                           onChange={(e) => updateField("schoolName", e.target.value)}
                           placeholder="Your school"
-                          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+                          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#555555] mb-1">
+                        <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
                           Grade Level (Optional)
                         </label>
                         <select
                           value={formData.gradeLevel}
                           onChange={(e) => updateField("gradeLevel", e.target.value)}
-                          className="w-full px-4 py-2.5 border border-[#DDDDDD] rounded-lg focus:border-[#C9A84C] focus:ring-1 focus:ring-[#C9A84C] bg-white"
+                          className="w-full px-4 py-2.5 border border-[#CBD2E3] rounded-lg focus:border-[var(--ff-ring)] focus:ring-1 focus:ring-[var(--ff-ring)] bg-white ff-light"
                         >
                           <option value="">Select grade...</option>
                           <option value="9">9th Grade</option>
@@ -1076,24 +1076,24 @@ export default function AssessPage() {
 
               {/* Step 6: Results */}
               {step === "results" && (
-                <div className="bg-white rounded-xl shadow-sm p-6 md:p-8">
+                <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
                   {isSubmitting ? (
                     <div className="text-center py-12">
-                      <Loader2 className="w-12 h-12 text-[#C9A84C] animate-spin mx-auto mb-4" />
-                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">
+                      <Loader2 className="w-12 h-12 text-[var(--ff-accent)] animate-spin mx-auto mb-4" />
+                      <h3 className="text-xl font-semibold text-[#0F1E45] mb-2">
                         Crunching Your Answers...
                       </h3>
-                      <p className="text-[#888888]">
+                      <p className="text-[var(--ff-subtle)]">
                         Give us a second, we&apos;re matching you to the right door
                       </p>
                     </div>
                   ) : error ? (
                     <div className="text-center py-12">
                       <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">
+                      <h3 className="text-xl font-semibold text-[#0F1E45] mb-2">
                         Something went wrong
                       </h3>
-                      <p className="text-[#888888] mb-6">{error}</p>
+                      <p className="text-[var(--ff-subtle)] mb-6">{error}</p>
                       <Button onClick={() => setStep("goals")}>
                         Try Again
                       </Button>
@@ -1101,13 +1101,13 @@ export default function AssessPage() {
                   ) : results ? (
                     <div>
                       <div className="text-center mb-8">
-                        <div className="w-16 h-16 bg-[#5A7247]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                          <CheckCircle2 className="w-8 h-8 text-[#5A7247]" />
+                        <div className="w-16 h-16 bg-[#2B4C9B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <CheckCircle2 className="w-8 h-8 text-[var(--ff-secondary)]" />
                         </div>
-                        <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-2">
+                        <h2 className="text-2xl font-semibold text-[#0F1E45] mb-2">
                           Here&apos;s Your Path Forward
                         </h2>
-                        <p className="text-[#888888]">
+                        <p className="text-[var(--ff-subtle)]">
                           Based on your answers, these are the doors we&apos;d knock on first.
                           Every one of them is open to you.
                         </p>
@@ -1125,41 +1125,41 @@ export default function AssessPage() {
                                 transition={{ delay: idx * 0.1 }}
                                 className={`p-5 rounded-xl border-2 ${
                                   idx === 0
-                                    ? "border-[#C9A84C] bg-[#C9A84C]/5"
-                                    : "border-[#DDDDDD] bg-[#FAFAF8]"
+                                    ? "border-[#F2A93B] bg-[#F2A93B]/5"
+                                    : "border-[#CBD2E3] bg-[#F5F7FC] ff-light"
                                 }`}
                               >
                                 <div className="flex items-start justify-between mb-3">
                                   <div>
                                     <div className="flex items-center gap-2 mb-1">
                                       <span className="text-2xl">🍿</span>
-                                      <h3 className="text-lg font-semibold text-[#1A1A1A]">
+                                      <h3 className="text-lg font-semibold text-[#0F1E45]">
                                         Making Moments Community Events
                                       </h3>
                                       {idx === 0 && (
-                                        <span className="px-2 py-0.5 bg-[#C9A84C] text-black text-xs font-semibold rounded-full">
+                                        <span className="px-2 py-0.5 bg-[#F2A93B] text-black text-xs font-semibold rounded-full">
                                           Best Match
                                         </span>
                                       )}
                                     </div>
-                                    <p className="text-sm text-[#C9A84C] font-medium">
+                                    <p className="text-sm text-[var(--ff-accent)] font-medium">
                                       Free community events for everybody, all year long
                                     </p>
                                   </div>
                                   <div className="text-right">
-                                    <div className="text-2xl font-bold text-[#1A1A1A]">
+                                    <div className="text-2xl font-bold text-[#0F1E45]">
                                       {rec.fitScore}%
                                     </div>
-                                    <div className="text-xs text-[#888888]">Fit Score</div>
+                                    <div className="text-xs text-[var(--ff-subtle)]">Fit Score</div>
                                   </div>
                                 </div>
-                                <p className="text-sm text-[#555555] mb-4">{rec.reasoning}</p>
+                                <p className="text-sm text-[var(--ff-muted)] mb-4">{rec.reasoning}</p>
                                 <Link
                                   href="/events"
                                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                                     idx === 0
-                                      ? "bg-[#C9A84C] text-black hover:bg-[#A68A2E]"
-                                      : "bg-[#1A1A1A] text-white hover:bg-[#2D2D2D]"
+                                      ? "bg-[#F2A93B] text-black hover:bg-[#D98A1C]"
+                                      : "bg-[#0F1E45] ff-dark text-white hover:bg-[#1B2D5C]"
                                   }`}
                                 >
                                   See upcoming events
@@ -1180,8 +1180,8 @@ export default function AssessPage() {
                               transition={{ delay: idx * 0.1 }}
                               className={`p-5 rounded-xl border-2 ${
                                 idx === 0
-                                  ? "border-[#C9A84C] bg-[#C9A84C]/5"
-                                  : "border-[#DDDDDD] bg-[#FAFAF8]"
+                                  ? "border-[#F2A93B] bg-[#F2A93B]/5"
+                                  : "border-[#CBD2E3] bg-[#F5F7FC] ff-light"
                               }`}
                             >
                               <div className="flex items-start justify-between mb-3">
@@ -1190,33 +1190,33 @@ export default function AssessPage() {
                                     {isFFIconName(program.icon) && (
                                       <FFIcon
                                         name={program.icon}
-                                        className="h-6 w-6 text-[#A68A2E]"
+                                        className="h-6 w-6 text-[var(--ff-accent)]"
                                       />
                                     )}
-                                    <h3 className="text-lg font-semibold text-[#1A1A1A]">
+                                    <h3 className="text-lg font-semibold text-[#0F1E45]">
                                       {program.name}
                                     </h3>
                                     {idx === 0 && (
-                                      <span className="px-2 py-0.5 bg-[#C9A84C] text-black text-xs font-semibold rounded-full">
+                                      <span className="px-2 py-0.5 bg-[#F2A93B] text-black text-xs font-semibold rounded-full">
                                         Best Match
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-sm text-[#C9A84C] font-medium">
+                                  <p className="text-sm text-[var(--ff-accent)] font-medium">
                                     {program.tagline}
                                   </p>
                                 </div>
                                 <div className="text-right">
-                                  <div className="text-2xl font-bold text-[#1A1A1A]">
+                                  <div className="text-2xl font-bold text-[#0F1E45]">
                                     {rec.fitScore}%
                                   </div>
-                                  <div className="text-xs text-[#888888]">Fit Score</div>
+                                  <div className="text-xs text-[var(--ff-subtle)]">Fit Score</div>
                                 </div>
                               </div>
 
-                              <p className="text-sm text-[#555555] mb-4">{rec.reasoning}</p>
+                              <p className="text-sm text-[var(--ff-muted)] mb-4">{rec.reasoning}</p>
 
-                              <div className="flex items-center gap-4 text-sm text-[#888888] mb-4">
+                              <div className="flex items-center gap-4 text-sm text-[var(--ff-subtle)] mb-4">
                                 <span>{program.duration}</span>
                                 <span>•</span>
                                 <span>{program.format}</span>
@@ -1226,8 +1226,8 @@ export default function AssessPage() {
                                 href={`/get-involved/enroll?program=${program.slug}`}
                                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                                   idx === 0
-                                    ? "bg-[#C9A84C] text-black hover:bg-[#A68A2E]"
-                                    : "bg-[#1A1A1A] text-white hover:bg-[#2D2D2D]"
+                                    ? "bg-[#F2A93B] text-black hover:bg-[#D98A1C]"
+                                    : "bg-[#0F1E45] ff-dark text-white hover:bg-[#1B2D5C]"
                                 }`}
                               >
                                 Enroll in {program.name}
@@ -1238,18 +1238,18 @@ export default function AssessPage() {
                         })}
                       </div>
 
-                      <div className="mt-8 p-4 bg-[#EFF4EB] rounded-lg">
-                        <p className="text-sm text-[#5A7247]">
+                      <div className="mt-8 p-4 bg-[#E8EEFB] ff-light rounded-lg">
+                        <p className="text-sm text-[var(--ff-secondary)]">
                           <strong>Still torn?</strong> A real person will reach out within
                           24 hours to talk it through. No pressure, no pitch.
                         </p>
                       </div>
 
-                      <div className="mt-4 p-4 bg-[#FBF6E9] border border-[#C9A84C]/30 rounded-lg">
-                        <p className="text-sm text-[#555555]">
-                          <strong className="text-[#1A1A1A]">Want to start learning today?</strong>{" "}
+                      <div className="mt-4 p-4 bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 rounded-lg">
+                        <p className="text-sm text-[var(--ff-muted)]">
+                          <strong className="text-[#0F1E45]">Want to start learning today?</strong>{" "}
                           Free self-paced courses are waiting in the member portal.{" "}
-                          <Link href="/portal/signup" className="font-semibold text-[#A68A2E] hover:underline">
+                          <Link href="/portal/signup" className="font-semibold text-[var(--ff-accent)] hover:underline">
                             Create your free account
                           </Link>
                         </p>
@@ -1258,7 +1258,7 @@ export default function AssessPage() {
                       <div className="mt-6 text-center">
                         <Link
                           href="/contact"
-                          className="text-[#C9A84C] hover:underline font-medium"
+                          className="text-[var(--ff-accent)] hover:underline font-medium"
                         >
                           Have questions? Contact us →
                         </Link>
@@ -1277,7 +1277,7 @@ export default function AssessPage() {
                 <Button
                   variant="outline"
                   onClick={prevStep}
-                  className="border-[#DDDDDD] text-[#555555] hover:bg-[#F5F3EF]"
+                  className="border-[#CBD2E3] text-[var(--ff-muted)] hover:bg-[#ECEFF7]"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back
@@ -1289,7 +1289,7 @@ export default function AssessPage() {
               <Button
                 onClick={nextStep}
                 disabled={!canProceed() || isSubmitting}
-                className="bg-[#C9A84C] text-black hover:bg-[#A68A2E] disabled:opacity-50"
+                className="bg-[#F2A93B] text-black hover:bg-[#D98A1C] disabled:opacity-50"
               >
                 {step === "goals" || (step === "youth" && formData.isMinor)
                   ? "See My Results"

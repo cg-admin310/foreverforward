@@ -43,10 +43,10 @@ function AboutHero() {
             transition={{ duration: 0.7, ease: EASE }}
           >
             <Eyebrow>About Forever Forward · Los Angeles</Eyebrow>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-[#1A1A1A] sm:text-5xl lg:text-[3.6rem]">
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-[#0F1E45] sm:text-5xl lg:text-[3.6rem]">
               We started with fathers. <Highlight>Now we open doors for everyone.</Highlight>
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#555555] sm:text-lg">
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--ff-muted)] sm:text-lg">
               {MISSION.short} Mothers, fathers, people without kids, elders, families, and kids, in
               Black and brown neighborhoods first.
             </p>
@@ -62,7 +62,7 @@ function AboutHero() {
               {HERO_FACTS.map((fact) => (
                 <li
                   key={fact}
-                  className="rounded-full border border-[#E6E1D6] bg-white/80 px-4 py-2 text-sm font-medium text-[#1A1A1A]"
+                  className="rounded-full border border-[#D5DBEA] bg-white/80 ff-light px-4 py-2 text-sm font-medium text-[#0F1E45]"
                 >
                   {fact}
                 </li>
@@ -76,7 +76,7 @@ function AboutHero() {
         </div>
 
         <motion.div
-          className="relative mt-12 overflow-hidden rounded-[2rem] border border-[#E6E1D6] shadow-[0_24px_70px_rgba(26,26,26,0.12)]"
+          className="relative mt-12 overflow-hidden rounded-[2rem] border border-[#D5DBEA] shadow-[0_24px_70px_rgba(15,30,69,0.12)]"
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
@@ -90,9 +90,9 @@ function AboutHero() {
               sizes="(max-width: 1280px) 100vw, 1280px"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/70 via-[#141413]/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/70 via-[#0A1533]/10 to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#E8D48B]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#FFC85C]">
                 {MISSION.headline}
               </p>
               <p className="mt-2 max-w-xl text-lg font-semibold leading-snug text-white sm:text-2xl">
@@ -114,10 +114,10 @@ const WHO_INCLUDED = ["Mothers", "Fathers", "People without kids", "Elders", "Fa
 
 function MissionSection() {
   return (
-    <section className="relative overflow-hidden bg-[#141413] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#0A1533] ff-dark py-20 sm:py-28">
       <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
       <div
-        className="aurora-blob absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#C9A84C]/15"
+        className="aurora-blob absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#F2A93B]/15"
         aria-hidden
       />
       <div className="relative mx-auto max-w-5xl px-5 text-center sm:px-6 lg:px-8">
@@ -137,7 +137,7 @@ function MissionSection() {
             {WHO_INCLUDED.map((who) => (
               <li
                 key={who}
-                className="rounded-full border border-[#C9A84C]/35 bg-white/[0.05] px-4 py-2 text-sm font-medium text-[#E8D48B]"
+                className="rounded-full border border-[#F2A93B]/35 bg-white/[0.05] px-4 py-2 text-sm font-medium text-[#FFC85C]"
               >
                 {who}
               </li>
@@ -178,7 +178,7 @@ const STORY = [
 
 function StorySection() {
   return (
-    <section id="our-story" className="relative scroll-mt-20 bg-[#FAFAF8] py-20 sm:py-28">
+    <section id="our-story" className="relative scroll-mt-20 bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         <div className="lg:col-span-5">
           <Reveal>
@@ -193,7 +193,7 @@ function StorySection() {
 
         <ol className="relative lg:col-span-7">
           <span
-            className="absolute bottom-3 left-[7px] top-3 w-px bg-gradient-to-b from-[#C9A84C] via-[#5A7247]/60 to-[#C9A84C]/20"
+            className="absolute bottom-3 left-[7px] top-3 w-px bg-gradient-to-b from-[#F2A93B] via-[#2B4C9B]/60 to-[#F2A93B]/20"
             aria-hidden
           />
           {STORY.map((step, i) => (
@@ -202,14 +202,14 @@ function StorySection() {
                 <span
                   className={
                     i === STORY.length - 1
-                      ? "absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-[#C9A84C] bg-[#C9A84C]"
-                      : "absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-[#C9A84C] bg-[#FAFAF8]"
+                      ? "absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-[#F2A93B] bg-[#F2A93B]"
+                      : "absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-[#F2A93B] bg-[#F5F7FC] ff-light"
                   }
                   aria-hidden
                 />
-                <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#A68A2E]">{step.when}</p>
-                <h3 className="mt-1 text-xl font-semibold text-[#1A1A1A] sm:text-2xl">{step.title}</h3>
-                <p className="mt-2 max-w-xl leading-relaxed text-[#555555]">{step.text}</p>
+                <p className="text-sm font-bold uppercase tracking-[0.18em] text-[var(--ff-accent)]">{step.when}</p>
+                <h3 className="mt-1 text-xl font-semibold text-[#0F1E45] sm:text-2xl">{step.title}</h3>
+                <p className="mt-2 max-w-xl leading-relaxed text-[var(--ff-muted)]">{step.text}</p>
               </Reveal>
             </li>
           ))}
@@ -225,12 +225,12 @@ function StorySection() {
 
 function FounderSection() {
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 rounded-[2rem] border border-[#E6E1D6] bg-white p-7 sm:p-10 lg:grid-cols-12 lg:gap-14 lg:p-14">
+        <div className="grid items-center gap-10 rounded-[2rem] border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10 lg:grid-cols-12 lg:gap-14 lg:p-14">
           <Reveal className="lg:col-span-4">
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-3xl ring-1 ring-[#E6E1D6]">
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-3xl ring-1 ring-[#D5DBEA]">
               <Image
                 src="/images/brand/founderpic.jpg"
                 alt="Thomas 'TJ' Wilform, Founder and CEO of Forever Forward"
@@ -239,17 +239,17 @@ function FounderSection() {
                 className="object-cover"
               />
             </div>
-            <p className="mt-4 text-center font-semibold text-[#1A1A1A]">Thomas &ldquo;TJ&rdquo; Wilform</p>
-            <p className="text-center text-sm text-[#888888]">Founder &amp; CEO</p>
+            <p className="mt-4 text-center font-semibold text-[#0F1E45]">Thomas &ldquo;TJ&rdquo; Wilform</p>
+            <p className="text-center text-sm text-[var(--ff-subtle)]">Founder &amp; CEO</p>
           </Reveal>
 
           <div className="lg:col-span-8">
             <Reveal delay={0.08}>
               <Eyebrow>Meet the Founder</Eyebrow>
-              <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight text-[#1A1A1A] sm:text-4xl">
+              <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight text-[#0F1E45] sm:text-4xl">
                 He started with what he knew. <Highlight>Then he built forward.</Highlight>
               </h2>
-              <div className="mt-5 space-y-4 leading-relaxed text-[#555555] sm:text-lg">
+              <div className="mt-5 space-y-4 leading-relaxed text-[var(--ff-muted)] sm:text-lg">
                 <p>
                   Forever Forward was founded in 2023 by Thomas &ldquo;TJ&rdquo; Wilform, a father from
                   Compton who built data centers for a living. He knew what one close look at
@@ -266,16 +266,16 @@ function FounderSection() {
             </Reveal>
 
             <Reveal delay={0.16}>
-              <figure className="mt-8 rounded-3xl border border-[#C9A84C]/30 bg-[#FBF6E9] p-6 sm:p-7">
-                <Quote className="h-6 w-6 text-[#A68A2E]" aria-hidden />
-                <blockquote className="mt-3 text-lg font-medium leading-snug text-[#1A1A1A] sm:text-xl">
+              <figure className="mt-8 rounded-3xl border border-[#F2A93B]/30 bg-[#FEF4E2] ff-light p-6 sm:p-7">
+                <Quote className="h-6 w-6 text-[var(--ff-accent)]" aria-hidden />
+                <blockquote className="mt-3 text-lg font-medium leading-snug text-[#0F1E45] sm:text-xl">
                   &ldquo;{MISSION.founderNote}&rdquo;
                 </blockquote>
-                <figcaption className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#555555]">
-                  <span className="font-semibold text-[#1A1A1A]">TJ Wilform</span>
-                  <span aria-hidden className="text-[#C9A84C]">·</span>
+                <figcaption className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--ff-muted)]">
+                  <span className="font-semibold text-[#0F1E45]">TJ Wilform</span>
+                  <span aria-hidden className="text-[var(--ff-accent)]">·</span>
                   <span>
-                    Our mantra: <span className="font-semibold text-[#5A7247]">{MISSION.mantra}</span>
+                    Our mantra: <span className="font-semibold text-[var(--ff-secondary)]">{MISSION.mantra}</span>
                   </span>
                 </figcaption>
               </figure>
@@ -321,7 +321,7 @@ const BELIEFS = [
 
 function BeliefsSection() {
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -338,10 +338,10 @@ function BeliefsSection() {
               delay={(i % 3) * 0.06}
               className={i < 3 ? "lg:col-span-2" : "lg:col-span-3"}
             >
-              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 sm:p-7">
+              <div className="h-full rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 sm:p-7">
                 <IconChip icon={b.icon} />
-                <h3 className="mt-4 text-lg font-semibold text-[#1A1A1A]">{b.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#555555]">{b.text}</p>
+                <h3 className="mt-4 text-lg font-semibold text-[#0F1E45]">{b.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{b.text}</p>
               </div>
             </Reveal>
           ))}
@@ -388,7 +388,7 @@ const HOW_WE_WORK = [
 
 function HowWeWorkSection() {
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -404,7 +404,7 @@ function HowWeWorkSection() {
               <Reveal delay={i * 0.07} className="h-full">
                 <Link
                   href={step.href}
-                  className="group flex h-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-6 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)]"
+                  className="group flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)]"
                 >
                   <div className="flex items-center justify-between">
                     <IconChip icon={step.icon} />
@@ -412,9 +412,9 @@ function HowWeWorkSection() {
                       {String(i + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <h3 className="mt-5 text-xl font-semibold text-[#1A1A1A]">{step.verb}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">{step.text}</p>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                  <h3 className="mt-5 text-xl font-semibold text-[#0F1E45]">{step.verb}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{step.text}</p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                     {step.cta}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
@@ -434,7 +434,7 @@ function HowWeWorkSection() {
 
 function PillarsSection() {
   return (
-    <section className="relative bg-white py-20 sm:py-28">
+    <section className="relative bg-white ff-light py-20 sm:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-4">
           <Reveal className="lg:sticky lg:top-28">
@@ -456,7 +456,7 @@ function PillarsSection() {
               <Reveal delay={i * 0.05}>
                 <Link
                   href={p.href}
-                  className="group grid gap-5 rounded-3xl border border-[#E6E1D6] bg-[#FAFAF8] p-4 transition-all duration-300 hover:border-[#C9A84C]/60 hover:bg-white hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:p-5"
+                  className="group grid gap-5 rounded-3xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-4 transition-all duration-300 hover:border-[#F2A93B]/60 hover:bg-white hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)] sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:p-5"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden rounded-2xl sm:aspect-[4/3]">
                     <Image
@@ -468,18 +468,18 @@ function PillarsSection() {
                     />
                   </div>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A68A2E]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ff-accent)]">
                       {p.kicker}
                     </p>
-                    <h3 className="mt-1 text-xl font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                    <h3 className="mt-1 text-xl font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                       {p.name}
                     </h3>
-                    <p className="mt-1 font-medium text-[#1A1A1A]">{p.headline}</p>
-                    <p className="mt-1 text-sm text-[#888888]">
-                      <span className="font-semibold text-[#5A7247]">Who it&rsquo;s for:</span> {p.who}
+                    <p className="mt-1 font-medium text-[#0F1E45]">{p.headline}</p>
+                    <p className="mt-1 text-sm text-[var(--ff-subtle)]">
+                      <span className="font-semibold text-[var(--ff-secondary)]">Who it&rsquo;s for:</span> {p.who}
                     </p>
                   </div>
-                  <span className="hidden h-11 w-11 items-center justify-center rounded-full border border-[#E6E1D6] text-[#1A1A1A] transition-colors group-hover:border-[#C9A84C] group-hover:bg-[#C9A84C] sm:flex">
+                  <span className="hidden h-11 w-11 items-center justify-center rounded-full border border-[#D5DBEA] text-[#0F1E45] transition-colors group-hover:border-[#F2A93B] group-hover:bg-[#F2A93B] sm:flex">
                     <ArrowRight className="h-5 w-5" />
                   </span>
                 </Link>
@@ -535,7 +535,7 @@ const SERVICE_AREAS = ["South LA", "Compton", "Inglewood", "Carson", "Long Beach
 
 function WhoWeServeSection() {
   return (
-    <section className="relative overflow-hidden bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-40" aria-hidden />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
@@ -550,13 +550,13 @@ function WhoWeServeSection() {
             <Reveal key={a.title} delay={i * 0.06} className="h-full">
               <Link
                 href={a.href}
-                className="group flex h-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-6 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)]"
+                className="group flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)]"
               >
                 <IconChip icon={a.icon} />
-                <h3 className="mt-4 text-xl font-semibold text-[#1A1A1A]">{a.title}</h3>
-                <p className="mt-1 text-sm font-medium text-[#5A7247]">{a.who}</p>
-                <p className="mt-3 text-sm leading-relaxed text-[#555555]">{a.text}</p>
-                <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                <h3 className="mt-4 text-xl font-semibold text-[#0F1E45]">{a.title}</h3>
+                <p className="mt-1 text-sm font-medium text-[var(--ff-secondary)]">{a.who}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ff-muted)]">{a.text}</p>
+                <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                   {a.cta}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -566,18 +566,18 @@ function WhoWeServeSection() {
         </div>
 
         <Reveal delay={0.1}>
-          <div className="mt-8 flex flex-col gap-4 rounded-3xl border border-[#E6E1D6] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="mt-8 flex flex-col gap-4 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
-              <p className="font-semibold text-[#1A1A1A]">In person across Greater Los Angeles.</p>
-              <p className="mt-1 text-sm text-[#555555]">Virtual programs available nationwide.</p>
+              <p className="font-semibold text-[#0F1E45]">In person across Greater Los Angeles.</p>
+              <p className="mt-1 text-sm text-[var(--ff-muted)]">Virtual programs available nationwide.</p>
             </div>
             <ul className="flex flex-wrap gap-2">
               {SERVICE_AREAS.map((area) => (
                 <li
                   key={area}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E1D6] bg-[#FAFAF8] px-3 py-1.5 text-xs font-medium text-[#1A1A1A]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D5DBEA] bg-[#F5F7FC] ff-light px-3 py-1.5 text-xs font-medium text-[#0F1E45]"
                 >
-                  <MapPin className="h-3 w-3 text-[#A68A2E]" aria-hidden />
+                  <MapPin className="h-3 w-3 text-[var(--ff-accent)]" aria-hidden />
                   {area}
                 </li>
               ))}

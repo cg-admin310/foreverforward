@@ -42,7 +42,7 @@ function MotmHero() {
   const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   return (
-    <section ref={sectionRef} className="relative min-h-[100svh] bg-[#141413] overflow-hidden">
+    <section ref={sectionRef} className="relative min-h-[100svh] bg-[#0A1533] ff-dark overflow-hidden">
       {/* Full-bleed night */}
       <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
         <Image
@@ -54,7 +54,7 @@ function MotmHero() {
           className="object-cover"
         />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-[#141413]/45 to-[#141413]/60" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533] via-[#0A1533]/45 to-[#0A1533]/60" />
       <div className="absolute inset-0 bg-starfield opacity-40" aria-hidden />
 
       <motion.div
@@ -83,7 +83,7 @@ function MotmHero() {
             </span>
             <span className="block overflow-hidden pb-2">
               <motion.span
-                className="block text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] animate-gradient text-[11vw] sm:text-6xl lg:text-8xl"
+                className="block text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B] animate-gradient text-[11vw] sm:text-6xl lg:text-8xl"
                 initial={{ y: "105%" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.9, delay: 0.45, ease: EASE }}
@@ -112,16 +112,16 @@ function MotmHero() {
           >
             <a
               href="#now-showing"
-              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_0_40px_rgba(201,168,76,0.3)] hover:shadow-[0_0_60px_rgba(201,168,76,0.5)] transition-shadow"
+              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_40px_rgba(242,169,59,0.3)] hover:shadow-[0_0_60px_rgba(242,169,59,0.5)] transition-shadow"
             >
               <Clapperboard className="h-5 w-5" />
               See What&apos;s Showing
             </a>
             <Link
               href="/events"
-              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#C9A84C]/60 hover:bg-white/5 transition-colors"
+              className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
-              <Ticket className="h-5 w-5 text-[#C9A84C]" />
+              <Ticket className="h-5 w-5 text-[var(--ff-accent)]" />
               Grab Seats for the Next One
             </Link>
           </motion.div>
@@ -147,14 +147,14 @@ const STRIP = [
 function MarqueeStrip() {
   const row = [...STRIP, ...STRIP];
   return (
-    <div className="relative bg-[#C9A84C] py-3.5 overflow-hidden border-y border-[#A68A2E]">
+    <div className="relative bg-[#F2A93B] py-3.5 overflow-hidden border-y border-[#D98A1C]">
       <div className="animate-marquee flex w-max items-center gap-8 pr-8">
         {row.map((item, i) => (
           <span key={i} className="flex items-center gap-8 shrink-0">
-            <span className="text-[#1A1A1A] font-semibold text-sm sm:text-base tracking-[0.18em] uppercase whitespace-nowrap">
+            <span className="text-[#0F1E45] font-semibold text-sm sm:text-base tracking-[0.18em] uppercase whitespace-nowrap">
               {item}
             </span>
-            <span className="text-[#1A1A1A]/50 text-lg leading-none" aria-hidden>
+            <span className="text-[#0F1E45]/50 text-lg leading-none" aria-hidden>
               ★
             </span>
           </span>
@@ -175,14 +175,14 @@ const WHY_POINTS = [
 
 function WhyItMatters() {
   return (
-    <section className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden">
+    <section className="relative bg-[#F5F7FC] ff-light py-24 sm:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-mesh" aria-hidden />
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <Eyebrow>Why This Night Exists</Eyebrow>
-          <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-5xl leading-[1.12] tracking-tight">
+          <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-5xl leading-[1.12] tracking-tight">
             Nobody remembers every dinner. They remember the night everyone was{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
               all the way there.
             </span>
           </h2>
@@ -191,7 +191,7 @@ function WhyItMatters() {
         <div className="mt-10 grid sm:grid-cols-2 gap-x-12 gap-y-6 max-w-4xl">
           {WHY_POINTS.map((text, i) => (
             <Reveal key={i} delay={0.15 + i * 0.1}>
-              <p className="text-[#555555] text-base sm:text-lg leading-relaxed">{text}</p>
+              <p className="text-[var(--ff-muted)] text-base sm:text-lg leading-relaxed">{text}</p>
             </Reveal>
           ))}
         </div>
@@ -241,7 +241,7 @@ const EXPERIENCE = [
 
 function ExperienceSection() {
   return (
-    <section className="relative bg-white py-24 sm:py-32 overflow-hidden">
+    <section className="relative bg-white ff-light py-24 sm:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
@@ -268,7 +268,7 @@ function ExperienceSection() {
                 )}
               >
                 <div className="[direction:ltr]">
-                  <div className="image-zoom relative aspect-[3/2] rounded-3xl overflow-hidden border border-[#E6E1D6] shadow-[0_18px_50px_rgba(26,26,26,0.08)]">
+                  <div className="image-zoom relative aspect-[3/2] rounded-3xl overflow-hidden border border-[#D5DBEA] shadow-[0_18px_50px_rgba(15,30,69,0.08)]">
                     <Image
                       src={item.image}
                       alt={item.alt}
@@ -280,17 +280,17 @@ function ExperienceSection() {
                 </div>
                 <div className="[direction:ltr]">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBF6E9] border border-[#C9A84C]/30">
-                      <item.icon className="h-5 w-5 text-[#A68A2E]" />
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/30">
+                      <item.icon className="h-5 w-5 text-[var(--ff-accent)]" />
                     </span>
-                    <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#A68A2E]">
+                    <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--ff-accent)]">
                       {item.kicker}
                     </p>
                   </div>
-                  <h3 className="mt-5 font-semibold text-[#1A1A1A] text-2xl sm:text-3xl lg:text-4xl leading-tight tracking-tight">
+                  <h3 className="mt-5 font-semibold text-[#0F1E45] text-2xl sm:text-3xl lg:text-4xl leading-tight tracking-tight">
                     {item.title}
                   </h3>
-                  <p className="mt-4 text-[#555555] text-base sm:text-lg leading-relaxed max-w-xl">
+                  <p className="mt-4 text-[var(--ff-muted)] text-base sm:text-lg leading-relaxed max-w-xl">
                     {item.text}
                   </p>
                 </div>
@@ -327,10 +327,10 @@ const POSTERS = [
 
 function NowShowing() {
   return (
-    <section id="now-showing" className="relative bg-[#1A1A1A] py-24 sm:py-32 overflow-hidden scroll-mt-20">
+    <section id="now-showing" className="relative bg-[#0F1E45] ff-dark py-24 sm:py-32 overflow-hidden scroll-mt-20">
       <div className="absolute inset-0 bg-blueprint opacity-30" aria-hidden />
       <div
-        className="aurora-blob absolute -bottom-40 left-1/4 w-[30rem] h-[30rem] rounded-full bg-[#5A7247]/12"
+        className="aurora-blob absolute -bottom-40 left-1/4 w-[30rem] h-[30rem] rounded-full bg-[#2B4C9B]/12"
         aria-hidden
       />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
@@ -359,7 +359,7 @@ function NowShowing() {
               whileHover={{ y: -10, rotate: 0 }}
               className="group relative"
             >
-              <div className="grain-overlay relative aspect-[2/3] rounded-2xl overflow-hidden border border-[#C9A84C]/25 shadow-[0_20px_60px_rgba(0,0,0,0.5)] group-hover:shadow-[0_24px_80px_rgba(201,168,76,0.25)] transition-shadow duration-300">
+              <div className="grain-overlay relative aspect-[2/3] rounded-2xl overflow-hidden border border-[#F2A93B]/25 shadow-[0_20px_60px_rgba(0,0,0,0.5)] group-hover:shadow-[0_24px_80px_rgba(242,169,59,0.25)] transition-shadow duration-300">
                 <Image
                   src={poster.image}
                   alt={`Movies on the Menu event flyer for ${poster.title}`}
@@ -369,7 +369,7 @@ function NowShowing() {
                 />
                 {/* Holo sweep on hover */}
                 <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-0 group-hover:opacity-40 transition-opacity">
-                  <div className="holo-sweep absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-[#E8D48B]/30 to-transparent" />
+                  <div className="holo-sweep absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-[#FFC85C]/30 to-transparent" />
                 </div>
               </div>
               <div className="mt-4 flex items-start justify-between gap-3">
@@ -377,7 +377,7 @@ function NowShowing() {
                   <h3 className="text-white font-semibold text-lg leading-snug">{poster.title}</h3>
                   <p className="mt-1 text-white/50 text-sm leading-relaxed">{poster.line}</p>
                 </div>
-                <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#C9A84C]/40 bg-[#C9A84C]/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase text-[#E8D48B]">
+                <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#F2A93B]/40 bg-[#F2A93B]/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase text-[#FFC85C]">
                   <CalendarClock className="h-3.5 w-3.5" />
                   Date Soon
                 </span>
@@ -394,7 +394,7 @@ function NowShowing() {
           className="mt-10 text-white/40 text-sm"
         >
           More titles on the way. Got a movie your crew loves?{" "}
-          <Link href="/contact" className="text-[#E8D48B] hover:underline">
+          <Link href="/contact" className="text-[#FFC85C] hover:underline">
             Pitch us.
           </Link>
         </motion.p>
@@ -409,25 +409,25 @@ function NowShowing() {
 
 function MotmCTA() {
   return (
-    <section className="relative bg-[#F5F3EF] py-24 sm:py-28 overflow-hidden">
+    <section className="relative bg-[#ECEFF7] ff-light py-24 sm:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-warm-glow" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-6">
           <Reveal>
             <Link
               href="/events"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#C9A84C]/40 bg-gradient-to-br from-[#C9A84C] to-[#E8D48B] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(201,168,76,0.35)] transition-shadow"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#F2A93B]/40 bg-gradient-to-br from-[#F2A93B] to-[#FFC85C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(242,169,59,0.35)] transition-shadow"
             >
-              <p className="text-[#1A1A1A]/70 text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
                 For Everybody
               </p>
-              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring your crew to the next one.
               </h2>
-              <p className="mt-2 text-[#1A1A1A]/80 max-w-md">
+              <p className="mt-2 text-[#0F1E45]/80 max-w-md">
                 Seats are free and they go fast. Check upcoming events and claim yours.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A]">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                 See upcoming events
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>
@@ -437,19 +437,19 @@ function MotmCTA() {
           <Reveal delay={0.1}>
             <Link
               href="/get-involved/donate?fund=making-moments"
-              className="group relative block h-full rounded-3xl overflow-hidden border border-[#E6E1D6] bg-white p-8 sm:p-10 min-h-[15rem] hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all"
+              className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
-              <p className="text-[#A68A2E] text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
                 For Believers
               </p>
-              <h2 className="mt-3 font-bold text-[#1A1A1A] text-2xl sm:text-3xl leading-tight max-w-md">
+              <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Put a family in the front row.
               </h2>
-              <p className="mt-2 text-[#555555] max-w-md">
+              <p className="mt-2 text-[var(--ff-muted)] max-w-md">
                 $500 covers a family movie night: dinner, seats, and the moment. You
                 can be the reason it happens.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 Sponsor a night
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </span>

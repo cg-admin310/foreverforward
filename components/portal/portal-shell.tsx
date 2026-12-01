@@ -28,12 +28,12 @@ export function PortalShell({
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8]">
-      <header className="sticky top-0 z-40 bg-[#141413] border-b border-[#2D2D2D]">
+    <div className="min-h-screen bg-[#F5F7FC] ff-light">
+      <header className="sticky top-0 z-40 bg-[#0A1533] ff-dark border-b border-[#1B2D5C]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/portal" className="text-lg font-bold">
-              <span className="text-[#C9A84C]">Forever</span>
+              <span className="text-[var(--ff-accent)]">Forever</span>
               <span className="text-white">Forward</span>
             </Link>
             <nav className="hidden sm:flex items-center gap-1">
@@ -45,7 +45,7 @@ export function PortalShell({
                     href={l.href}
                     className={cn(
                       "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      active ? "bg-[#C9A84C] text-[#1A1A1A]" : "text-white/70 hover:text-white hover:bg-white/5"
+                      active ? "bg-[#F2A93B] text-[#0F1E45]" : "text-white/70 hover:text-white hover:bg-white/5"
                     )}
                   >
                     <l.icon className="h-4 w-4" />
@@ -75,7 +75,7 @@ export function PortalShell({
                 href={l.href}
                 className={cn(
                   "flex-1 text-center rounded-lg px-3 py-2 text-sm font-medium",
-                  active ? "bg-[#C9A84C] text-[#1A1A1A]" : "text-white/70"
+                  active ? "bg-[#F2A93B] text-[#0F1E45]" : "text-white/70"
                 )}
               >
                 {l.label}

@@ -367,19 +367,19 @@ function PresentLesson({
   }, [orgId, lessonId]);
 
   return (
-    <article className="rounded-3xl bg-[#FAFAF8] px-8 py-10 text-[#1A1A1A] [--md-box:#FFFFFF] [--md-line:#E4E1D8] [--md-muted:#8A867A] [--md-soft:#F7F5EE] [--md-strong:#1A1A1A] [--md-text:#2B2A26] sm:px-14 sm:py-14">
-      <p className="text-lg font-semibold text-[#6F6B61]">The lesson</p>
+    <article className="rounded-3xl bg-[#F5F7FC] ff-light px-8 py-10 text-[#0F1E45] [--md-box:#FFFFFF] [--md-line:#D5DBEA] [--md-muted:#5B6785] [--md-soft:#F0F3FA] [--md-strong:#0F1E45] [--md-text:#1B2D5C] sm:px-14 sm:py-14">
+      <p className="text-lg font-semibold text-[var(--ff-subtle)]">The lesson</p>
       <h2 className="mt-2 text-5xl font-bold leading-tight tracking-tight sm:text-6xl">{title}</h2>
-      {summary && <p className="mt-4 text-2xl text-[#3F3F3A]">{summary}</p>}
+      {summary && <p className="mt-4 text-2xl text-[#26345F]">{summary}</p>}
       <div className="mt-8">
         {text ? (
           <Markdown text={text} className="text-[24px] leading-[1.65]" />
         ) : state === "failed" ? (
-          <p className="text-xl text-[#5C594F]">
+          <p className="text-xl text-[var(--ff-muted)]">
             This lesson didn&apos;t load here. Everyone can read it on their own device.
           </p>
         ) : (
-          <p className="flex items-center gap-3 text-xl text-[#5C594F]" role="status">
+          <p className="flex items-center gap-3 text-xl text-[var(--ff-muted)]" role="status">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
             Opening the lesson…
           </p>
@@ -426,7 +426,7 @@ export function PresentPreview({
   const palette = PALETTES[data.stageTheme ?? "ember"];
   const vars = stageVars(palette);
   if (data.steps.length === 0) {
-    return <p className="mx-auto max-w-xl py-10 text-center text-[15px] text-[#5C594F]">This course has no steps to present yet.</p>;
+    return <p className="mx-auto max-w-xl py-10 text-center text-[15px] text-[var(--ff-muted)]">This course has no steps to present yet.</p>;
   }
   return (
     <StagePortal style={vars} className={className}>

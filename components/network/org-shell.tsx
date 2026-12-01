@@ -70,7 +70,7 @@ export function OrgShell({
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FAFAF8]">
+    <div className="min-h-screen overflow-x-clip bg-[#F5F7FC] ff-light">
       {/* Keeps scroll-to-content and anchor jumps clear of the sticky header. */}
       <style>{"html{scroll-padding-top:7.5rem}"}</style>
       <header className="sticky top-0 z-40 bg-[var(--org-primary)] text-[var(--org-on-primary)]">
@@ -117,25 +117,25 @@ export function OrgShell({
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-[#E4E1D8] bg-white py-1.5 text-[#1A1A1A] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
+                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-[#D5DBEA] bg-white ff-light py-1.5 text-[#0F1E45] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
                 >
                   <p className="truncate px-4 pb-2 pt-1.5 text-sm font-semibold">{memberName}</p>
                   <Link
                     role="menuitem"
                     href={orgPath(org.slug, "profile")}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[#F7F5EE]"
+                    className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[#F0F3FA]"
                   >
-                    <SlidersHorizontal className="h-4 w-4 text-[#6F6B61]" aria-hidden />
+                    <SlidersHorizontal className="h-4 w-4 text-[var(--ff-subtle)]" aria-hidden />
                     How I learn
                   </Link>
                   <button
                     role="menuitem"
                     type="button"
                     onClick={signOut}
-                    className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm hover:bg-[#F7F5EE]"
+                    className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm hover:bg-[#F0F3FA]"
                   >
-                    <LogOut className="h-4 w-4 text-[#6F6B61]" aria-hidden />
+                    <LogOut className="h-4 w-4 text-[var(--ff-subtle)]" aria-hidden />
                     Sign out
                   </button>
                 </div>
@@ -153,7 +153,7 @@ export function OrgShell({
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
 
-      <footer className="mx-auto max-w-6xl px-4 pb-10 pt-4 text-xs text-[#8A867A] sm:px-6">
+      <footer className="mx-auto max-w-6xl px-4 pb-10 pt-4 text-xs text-[var(--ff-subtle)] sm:px-6">
         {org.name} is part of the Forever Forward Learning Network.
       </footer>
     </div>

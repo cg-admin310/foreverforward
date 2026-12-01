@@ -36,10 +36,10 @@ export function AuthFrame({
           Part of the Forever Forward Learning Network
         </p>
       </aside>
-      <main className="flex items-center bg-[#FAFAF8] px-6 py-10 sm:px-10">
+      <main className="flex items-center bg-[#F5F7FC] ff-light px-6 py-10 sm:px-10">
         <div className="mx-auto w-full max-w-sm">
-          <h1 className="text-2xl font-bold tracking-tight text-[#1A1A1A]">{title}</h1>
-          {lead && <p className="mt-2 text-[15px] text-[#5C594F]">{lead}</p>}
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F1E45]">{title}</h1>
+          {lead && <p className="mt-2 text-[15px] text-[var(--ff-muted)]">{lead}</p>}
           <div className="mt-7">{children}</div>
         </div>
       </main>

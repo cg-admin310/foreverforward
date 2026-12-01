@@ -21,19 +21,19 @@ interface GradientMeshProps {
 export function GradientMesh({ className, variant = 'hero' }: GradientMeshProps) {
   const colors = {
     hero: {
-      blob1: '#C9A84C',
-      blob2: '#5A7247',
-      blob3: '#1A1A1A',
+      blob1: '#F2A93B',
+      blob2: '#2B4C9B',
+      blob3: '#0F1E45',
     },
     section: {
-      blob1: 'rgba(201, 168, 76, 0.3)',
-      blob2: 'rgba(90, 114, 71, 0.2)',
-      blob3: 'rgba(26, 26, 26, 0.1)',
+      blob1: 'rgba(242, 169, 59, 0.3)',
+      blob2: 'rgba(43, 76, 155, 0.2)',
+      blob3: 'rgba(15, 30, 69, 0.1)',
     },
     subtle: {
-      blob1: 'rgba(201, 168, 76, 0.15)',
-      blob2: 'rgba(90, 114, 71, 0.1)',
-      blob3: 'rgba(26, 26, 26, 0.05)',
+      blob1: 'rgba(242, 169, 59, 0.15)',
+      blob2: 'rgba(43, 76, 155, 0.1)',
+      blob3: 'rgba(15, 30, 69, 0.05)',
     },
   }
 
@@ -127,7 +127,7 @@ export function ParallaxGradient({ className }: ParallaxGradientProps) {
           y: y1,
           opacity,
           background:
-            'radial-gradient(circle, rgba(201, 168, 76, 0.3) 0%, transparent 70%)',
+            'radial-gradient(circle, rgba(242, 169, 59, 0.3) 0%, transparent 70%)',
           filter: 'blur(80px)',
         }}
       />
@@ -137,7 +137,7 @@ export function ParallaxGradient({ className }: ParallaxGradientProps) {
           y: y2,
           opacity,
           background:
-            'radial-gradient(circle, rgba(90, 114, 71, 0.25) 0%, transparent 70%)',
+            'radial-gradient(circle, rgba(43, 76, 155, 0.25) 0%, transparent 70%)',
           filter: 'blur(80px)',
         }}
       />
@@ -158,7 +158,7 @@ interface AnimatedGridProps {
 
 export function AnimatedGrid({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
   cellSize = 60,
   animate = true,
 }: AnimatedGridProps) {
@@ -240,7 +240,7 @@ interface FlowingLinesProps {
 export function FlowingLines({
   className,
   lineCount = 5,
-  color = '#C9A84C',
+  color = '#F2A93B',
 }: FlowingLinesProps) {
   const lines = Array.from({ length: lineCount }, (_, i) => ({
     id: i,
@@ -299,7 +299,7 @@ interface ParticleFieldProps {
 export function ParticleField({
   className,
   particleCount = 30,
-  colors = ['#C9A84C', '#5A7247', '#FFFFFF'],
+  colors = ['#F2A93B', '#2B4C9B', '#FFFFFF'],
 }: ParticleFieldProps) {
   const [particles, setParticles] = useState<
     Array<{
@@ -376,9 +376,9 @@ export function AuroraBackground({ className }: AuroraBackgroundProps) {
           background: `linear-gradient(
             180deg,
             transparent 0%,
-            rgba(201, 168, 76, 0.1) 20%,
-            rgba(90, 114, 71, 0.15) 40%,
-            rgba(201, 168, 76, 0.1) 60%,
+            rgba(242, 169, 59, 0.1) 20%,
+            rgba(43, 76, 155, 0.15) 40%,
+            rgba(242, 169, 59, 0.1) 60%,
             transparent 80%
           )`,
           filter: 'blur(100px)',
@@ -401,8 +401,8 @@ export function AuroraBackground({ className }: AuroraBackgroundProps) {
           background: `linear-gradient(
             135deg,
             transparent 0%,
-            rgba(90, 114, 71, 0.1) 30%,
-            rgba(201, 168, 76, 0.08) 50%,
+            rgba(43, 76, 155, 0.1) 30%,
+            rgba(242, 169, 59, 0.08) 50%,
             transparent 70%
           )`,
           filter: 'blur(80px)',
@@ -431,7 +431,7 @@ interface SpotlightProps {
   color?: string
 }
 
-export function Spotlight({ className, color = '#C9A84C' }: SpotlightProps) {
+export function Spotlight({ className, color = '#F2A93B' }: SpotlightProps) {
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 })
 
   useEffect(() => {
@@ -524,13 +524,13 @@ export function GeometricShapes({
         >
           {shape.type === 'circle' && (
             <div
-              className="h-full w-full rounded-full border border-[#C9A84C]"
+              className="h-full w-full rounded-full border border-[#F2A93B]"
               style={{ opacity: 0.3 }}
             />
           )}
           {shape.type === 'square' && (
             <div
-              className="h-full w-full border border-[#5A7247]"
+              className="h-full w-full border border-[#2B4C9B]"
               style={{ opacity: 0.3 }}
             />
           )}
@@ -539,7 +539,7 @@ export function GeometricShapes({
               <polygon
                 points="50,10 90,90 10,90"
                 fill="none"
-                stroke="#C9A84C"
+                stroke="#F2A93B"
                 strokeWidth="1"
                 opacity="0.3"
               />
@@ -564,7 +564,7 @@ interface RadialGlowProps {
 
 export function RadialGlow({
   className,
-  color = '#C9A84C',
+  color = '#F2A93B',
   intensity = 'medium',
   position = 'center',
 }: RadialGlowProps) {

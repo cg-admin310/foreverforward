@@ -136,22 +136,22 @@ function luminance(hex: string): number {
 
 /** Black or white, whichever reads better on the given background. */
 export function readableOn(hex: string): string {
-  return luminance(hex) > 0.4 ? "#1A1A1A" : "#FFFFFF";
+  return luminance(hex) > 0.4 ? "#0F1E45" : "#FFFFFF";
 }
 
 export function orgThemeVars(org: {
   primary_color: string;
   accent_color: string;
 }): Record<string, string> {
-  const primary = normalizeHex(org.primary_color, "#1A1A1A");
-  const accent = normalizeHex(org.accent_color, "#C9A84C");
+  const primary = normalizeHex(org.primary_color, "#0F1E45");
+  const accent = normalizeHex(org.accent_color, "#F2A93B");
   return {
     "--org-primary": primary,
     "--org-on-primary": readableOn(primary),
     "--org-accent": accent,
     "--org-on-accent": readableOn(accent),
     // An accent that is safe as text/links on a white card.
-    "--org-ink": luminance(accent) > 0.4 ? (luminance(primary) > 0.4 ? "#1A1A1A" : primary) : accent,
+    "--org-ink": luminance(accent) > 0.4 ? (luminance(primary) > 0.4 ? "#0F1E45" : primary) : accent,
   };
 }
 

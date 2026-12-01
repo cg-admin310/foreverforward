@@ -48,8 +48,8 @@ function AgeFields({
         <input className={inputClass} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} autoComplete="bday" required />
       </Field>
       {age !== null && age >= 13 && age < 18 && (
-        <div className="space-y-4 rounded-xl border border-[#E4E1D8] bg-[#F7F5EE] p-4">
-          <p className="text-sm text-[#3F3F3A]">
+        <div className="space-y-4 rounded-xl border border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4">
+          <p className="text-sm text-[#26345F]">
             Because you&apos;re under 18, we&apos;ll email a parent or guardian to ask if it&apos;s OK. You can get in as soon as they agree.
           </p>
           <Field label="Parent or guardian's name">
@@ -188,11 +188,11 @@ export function AuthCard({
         </p>
       )}
       {mode === "join" && org.join_mode === "approval" && (
-        <p className="text-sm text-[#5C594F]">
+        <p className="text-sm text-[var(--ff-muted)]">
           {org.name} approves each new member, so there may be a short wait before you get in.
         </p>
       )}
-      <p className="pt-1 text-center text-sm text-[#5C594F]">
+      <p className="pt-1 text-center text-sm text-[var(--ff-muted)]">
         {mode === "join" ? (
           <>
             Already have an account?{" "}
@@ -247,8 +247,8 @@ export function JoinAsExisting({ org, name }: { org: { slug: string; name: strin
   return (
     <div className="space-y-4">
       {error && !asking && <Notice>{error}</Notice>}
-      <p className="text-[15px] text-[#3F3F3A]">
-        You&apos;re signed in as <span className="font-semibold text-[#1A1A1A]">{name}</span>. Your account works
+      <p className="text-[15px] text-[#26345F]">
+        You&apos;re signed in as <span className="font-semibold text-[#0F1E45]">{name}</span>. Your account works
         across the network, so there&apos;s nothing new to set up.
       </p>
       {asking && (
@@ -270,7 +270,7 @@ export function JoinAsExisting({ org, name }: { org: { slug: string; name: strin
       <button
         type="button"
         onClick={switchAccount}
-        className="mx-auto block text-sm text-[#5C594F] underline-offset-2 hover:underline"
+        className="mx-auto block text-sm text-[var(--ff-muted)] underline-offset-2 hover:underline"
       >
         Use a different account
       </button>

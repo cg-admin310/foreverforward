@@ -314,7 +314,7 @@ function Craft({
           {[-1, 1].map((s) => (
             <mesh key={s} position={[s * 0.095, 0.01, 0]}>
               <boxGeometry args={[0.02, 0.006, 0.17]} />
-              <meshStandardMaterial color="#C9A84C" metalness={0.9} roughness={0.3} />
+              <meshStandardMaterial color="#F2A93B" metalness={0.9} roughness={0.3} />
             </mesh>
           ))}
           <mesh position={[0.1, 0.008, 0.085]}>

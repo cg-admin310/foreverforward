@@ -129,7 +129,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       <div className="flex flex-col gap-4">
         <Link
           href="/events-admin"
-          className="flex items-center gap-2 text-sm text-[#888888] hover:text-[#C9A84C] transition-colors w-fit"
+          className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)] transition-colors w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Events
@@ -138,10 +138,10 @@ export default async function EventDetailPage({ params }: PageProps) {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-2xl font-bold text-[#1A1A1A]">{event.title}</h1>
+              <h1 className="text-2xl font-bold text-[#0F1E45]">{event.title}</h1>
               {getStatusBadge()}
             </div>
-            <p className="text-[#888888]">
+            <p className="text-[var(--ff-subtle)]">
               {eventTypeLabels[event.event_type] || event.event_type}
             </p>
           </div>
@@ -179,19 +179,19 @@ export default async function EventDetailPage({ params }: PageProps) {
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {/* Event Details */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-6">
-            <h2 className="font-semibold text-[#1A1A1A] mb-4">Event Details</h2>
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
+            <h2 className="font-semibold text-[#0F1E45] mb-4">Event Details</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-[#FBF6E9]">
-                  <Calendar className="h-4 w-4 text-[#C9A84C]" />
+                <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+                  <Calendar className="h-4 w-4 text-[var(--ff-accent)]" />
                 </div>
                 <div>
-                  <p className="text-sm text-[#888888]">Date & Time</p>
-                  <p className="text-[#1A1A1A]">
+                  <p className="text-sm text-[var(--ff-subtle)]">Date & Time</p>
+                  <p className="text-[#0F1E45]">
                     {formatDate(event.start_datetime)}
                   </p>
-                  <p className="text-sm text-[#555555]">
+                  <p className="text-sm text-[var(--ff-muted)]">
                     {formatTime(event.start_datetime)}
                     {event.end_datetime &&
                       ` - ${formatTime(event.end_datetime)}`}
@@ -200,24 +200,24 @@ export default async function EventDetailPage({ params }: PageProps) {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-[#FBF6E9]">
+                <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
                   {event.is_virtual ? (
-                    <Globe className="h-4 w-4 text-[#C9A84C]" />
+                    <Globe className="h-4 w-4 text-[var(--ff-accent)]" />
                   ) : (
-                    <MapPin className="h-4 w-4 text-[#C9A84C]" />
+                    <MapPin className="h-4 w-4 text-[var(--ff-accent)]" />
                   )}
                 </div>
                 <div>
-                  <p className="text-sm text-[#888888]">Location</p>
+                  <p className="text-sm text-[var(--ff-subtle)]">Location</p>
                   {event.is_virtual ? (
                     <>
-                      <p className="text-[#1A1A1A]">Virtual Event</p>
+                      <p className="text-[#0F1E45]">Virtual Event</p>
                       {event.virtual_link && (
                         <a
                           href={event.virtual_link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm text-[#C9A84C] hover:underline"
+                          className="text-sm text-[var(--ff-accent)] hover:underline"
                         >
                           Join Link
                         </a>
@@ -225,11 +225,11 @@ export default async function EventDetailPage({ params }: PageProps) {
                     </>
                   ) : (
                     <>
-                      <p className="text-[#1A1A1A]">
+                      <p className="text-[#0F1E45]">
                         {event.venue_name || "Venue TBD"}
                       </p>
                       {event.address_line1 && (
-                        <p className="text-sm text-[#555555]">
+                        <p className="text-sm text-[var(--ff-muted)]">
                           {event.address_line1}
                           {event.city && `, ${event.city}`}
                           {event.state && `, ${event.state}`}
@@ -241,9 +241,9 @@ export default async function EventDetailPage({ params }: PageProps) {
               </div>
 
               {event.description && (
-                <div className="pt-4 border-t border-[#DDDDDD]">
-                  <p className="text-sm text-[#888888] mb-2">Description</p>
-                  <p className="text-[#555555] whitespace-pre-wrap">
+                <div className="pt-4 border-t border-[#CBD2E3]">
+                  <p className="text-sm text-[var(--ff-subtle)] mb-2">Description</p>
+                  <p className="text-[var(--ff-muted)] whitespace-pre-wrap">
                     {event.description}
                   </p>
                 </div>
@@ -259,9 +259,9 @@ export default async function EventDetailPage({ params }: PageProps) {
           />
 
           {/* Attendees */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD]">
-            <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-              <h2 className="font-semibold text-[#1A1A1A]">
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+            <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+              <h2 className="font-semibold text-[#0F1E45]">
                 Registered Attendees ({attendees.length})
               </h2>
               <Link href={`/events-admin/${id}/attendees`}>
@@ -272,28 +272,28 @@ export default async function EventDetailPage({ params }: PageProps) {
               </Link>
             </div>
             {attendees.length > 0 ? (
-              <div className="divide-y divide-[#DDDDDD]">
+              <div className="divide-y divide-[#CBD2E3]">
                 {attendees.map((attendee) => (
                   <div
                     key={attendee.id}
                     className="p-4 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#EFF4EB] flex items-center justify-center text-[#5A7247] font-semibold">
+                      <div className="w-10 h-10 rounded-full bg-[#E8EEFB] ff-light flex items-center justify-center text-[var(--ff-secondary)] font-semibold">
                         {attendee.first_name.charAt(0)}
                         {attendee.last_name.charAt(0)}
                       </div>
                       <div>
-                        <p className="font-medium text-[#1A1A1A]">
+                        <p className="font-medium text-[#0F1E45]">
                           {attendee.first_name} {attendee.last_name}
                         </p>
-                        <p className="text-sm text-[#888888]">
+                        <p className="text-sm text-[var(--ff-subtle)]">
                           {attendee.email}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="text-sm text-[#555555]">
+                      <span className="text-sm text-[var(--ff-muted)]">
                         {attendee.ticket_quantity || 1} ticket
                         {(attendee.ticket_quantity || 1) !== 1 ? "s" : ""}
                       </span>
@@ -318,8 +318,8 @@ export default async function EventDetailPage({ params }: PageProps) {
               </div>
             ) : (
               <div className="p-8 text-center">
-                <Users className="h-8 w-8 text-[#DDDDDD] mx-auto mb-2" />
-                <p className="text-sm text-[#888888]">No registrations yet</p>
+                <Users className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                <p className="text-sm text-[var(--ff-subtle)]">No registrations yet</p>
               </div>
             )}
           </div>
@@ -329,10 +329,10 @@ export default async function EventDetailPage({ params }: PageProps) {
         <div className="space-y-6">
           {/* Live Check-In Stats - Only show for live or recent events */}
           {liveDashboard && (isLive || isUpcoming) && (
-            <div className={`rounded-xl border p-4 ${isLive ? "bg-green-50 border-green-200" : "bg-white border-[#DDDDDD]"}`}>
+            <div className={`rounded-xl border p-4 ${isLive ? "bg-green-50 border-green-200" : "bg-white ff-light border-[#CBD2E3]"}`}>
               <div className="flex items-center gap-2 mb-4">
                 {isLive && <Radio className="h-4 w-4 text-green-600 animate-pulse" />}
-                <h3 className="font-semibold text-[#1A1A1A]">
+                <h3 className="font-semibold text-[#0F1E45]">
                   {isLive ? "Live Attendance" : "Check-In Preview"}
                 </h3>
               </div>
@@ -340,7 +340,7 @@ export default async function EventDetailPage({ params }: PageProps) {
                 {/* Check-in progress */}
                 <div>
                   <div className="flex justify-between text-sm mb-1">
-                    <span className="text-[#555555]">Checked In</span>
+                    <span className="text-[var(--ff-muted)]">Checked In</span>
                     <span className="font-semibold">
                       {liveDashboard.checkedInCount} / {liveDashboard.totalRegistered}
                     </span>
@@ -351,18 +351,18 @@ export default async function EventDetailPage({ params }: PageProps) {
                       style={{ width: `${liveDashboard.checkInRate}%` }}
                     />
                   </div>
-                  <p className="text-xs text-[#888888] mt-1">{liveDashboard.checkInRate}% attendance rate</p>
+                  <p className="text-xs text-[var(--ff-subtle)] mt-1">{liveDashboard.checkInRate}% attendance rate</p>
                 </div>
 
                 {/* Quick stats grid */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="text-center p-2 bg-white rounded-lg border border-[#DDDDDD]">
-                    <p className="text-lg font-bold text-[#1A1A1A]">{liveDashboard.walkUps}</p>
-                    <p className="text-xs text-[#888888]">Walk-ups</p>
+                  <div className="text-center p-2 bg-white ff-light rounded-lg border border-[#CBD2E3]">
+                    <p className="text-lg font-bold text-[#0F1E45]">{liveDashboard.walkUps}</p>
+                    <p className="text-xs text-[var(--ff-subtle)]">Walk-ups</p>
                   </div>
-                  <div className="text-center p-2 bg-white rounded-lg border border-[#DDDDDD]">
-                    <p className="text-lg font-bold text-[#1A1A1A]">{liveDashboard.guestsCheckedIn}</p>
-                    <p className="text-xs text-[#888888]">Guests</p>
+                  <div className="text-center p-2 bg-white ff-light rounded-lg border border-[#CBD2E3]">
+                    <p className="text-lg font-bold text-[#0F1E45]">{liveDashboard.guestsCheckedIn}</p>
+                    <p className="text-xs text-[var(--ff-subtle)]">Guests</p>
                   </div>
                 </div>
 
@@ -370,7 +370,7 @@ export default async function EventDetailPage({ params }: PageProps) {
                 {(liveDashboard.vipCount > 0 || liveDashboard.donorCount > 0) && (
                   <div className="flex gap-2 flex-wrap">
                     {liveDashboard.vipCount > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] text-xs font-medium rounded-full">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-xs font-medium rounded-full">
                         <Crown className="h-3 w-3" />
                         {liveDashboard.vipCount} VIP
                       </span>
@@ -385,10 +385,10 @@ export default async function EventDetailPage({ params }: PageProps) {
                 )}
 
                 {liveDashboard.spotsRemaining !== null && (
-                  <div className="pt-3 border-t border-[#DDDDDD]">
+                  <div className="pt-3 border-t border-[#CBD2E3]">
                     <p className="text-sm">
-                      <span className="text-[#888888]">Spots remaining: </span>
-                      <span className={`font-semibold ${liveDashboard.spotsRemaining < 10 ? "text-red-600" : "text-[#1A1A1A]"}`}>
+                      <span className="text-[var(--ff-subtle)]">Spots remaining: </span>
+                      <span className={`font-semibold ${liveDashboard.spotsRemaining < 10 ? "text-red-600" : "text-[#0F1E45]"}`}>
                         {liveDashboard.spotsRemaining}
                       </span>
                     </p>
@@ -399,27 +399,27 @@ export default async function EventDetailPage({ params }: PageProps) {
           )}
 
           {/* Stats */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
-            <h3 className="font-semibold text-[#1A1A1A] mb-4">Event Stats</h3>
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-4">Event Stats</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Registered</span>
-                <span className="font-medium text-[#1A1A1A]">
+                <span className="text-sm text-[var(--ff-subtle)]">Registered</span>
+                <span className="font-medium text-[#0F1E45]">
                   {event.tickets_sold || 0}
                   {event.capacity && ` / ${event.capacity}`}
                 </span>
               </div>
               {event.ticket_price !== null && event.ticket_price > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#888888]">Revenue</span>
-                  <span className="font-medium text-[#5A7247]">
+                  <span className="text-sm text-[var(--ff-subtle)]">Revenue</span>
+                  <span className="font-medium text-[var(--ff-secondary)]">
                     ${((event.ticket_price || 0) * (event.tickets_sold || 0)).toLocaleString()}
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Ticket Price</span>
-                <span className="font-medium text-[#1A1A1A]">
+                <span className="text-sm text-[var(--ff-subtle)]">Ticket Price</span>
+                <span className="font-medium text-[#0F1E45]">
                   {event.ticket_price && event.ticket_price > 0
                     ? `$${event.ticket_price}`
                     : "Free"}
@@ -429,8 +429,8 @@ export default async function EventDetailPage({ params }: PageProps) {
           </div>
 
           {/* Status */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
-            <h3 className="font-semibold text-[#1A1A1A] mb-4">Status</h3>
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-4">Status</h3>
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 {event.is_published ? (
@@ -438,7 +438,7 @@ export default async function EventDetailPage({ params }: PageProps) {
                 ) : (
                   <XCircle className="h-4 w-4 text-gray-400" />
                 )}
-                <span className="text-sm text-[#555555]">
+                <span className="text-sm text-[var(--ff-muted)]">
                   {event.is_published ? "Published" : "Draft"}
                 </span>
               </div>
@@ -448,7 +448,7 @@ export default async function EventDetailPage({ params }: PageProps) {
                 ) : (
                   <XCircle className="h-4 w-4 text-red-500" />
                 )}
-                <span className="text-sm text-[#555555]">
+                <span className="text-sm text-[var(--ff-muted)]">
                   {event.is_cancelled ? "Cancelled" : "Active"}
                 </span>
               </div>
@@ -456,18 +456,18 @@ export default async function EventDetailPage({ params }: PageProps) {
           </div>
 
           {/* Quick Info */}
-          <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
-            <h3 className="font-semibold text-[#1A1A1A] mb-4">Quick Info</h3>
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-4">Quick Info</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-[#888888]">Created</span>
-                <span className="text-[#1A1A1A]">
+                <span className="text-[var(--ff-subtle)]">Created</span>
+                <span className="text-[#0F1E45]">
                   {new Date(event.created_at).toLocaleDateString()}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#888888]">Slug</span>
-                <span className="text-[#1A1A1A] font-mono text-xs">
+                <span className="text-[var(--ff-subtle)]">Slug</span>
+                <span className="text-[#0F1E45] font-mono text-xs">
                   {event.slug}
                 </span>
               </div>

@@ -18,7 +18,7 @@ export default async function StepFeedbackPage() {
       <div>
         <Link
           href="/learning-network/outcomes"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Network outcomes
@@ -36,18 +36,18 @@ export default async function StepFeedbackPage() {
       {res.success && (
         <section aria-labelledby="switches" className="space-y-3">
           <div>
-            <h2 id="switches" className="text-lg font-bold text-[#1A1A1A]">
+            <h2 id="switches" className="text-lg font-bold text-[#0F1E45]">
               Ask after each step
             </h2>
-            <p className="text-sm text-[#5C594F]">Turn it on for a course while you pilot it, then off again.</p>
+            <p className="text-sm text-[var(--ff-muted)]">Turn it on for a course while you pilot it, then off again.</p>
           </div>
-          <Panel className="divide-y divide-[#EFEDE6]">
-            {courses.length === 0 && <p className="p-4 text-sm text-[#6F6B61]">No courses yet.</p>}
+          <Panel className="divide-y divide-[#E9EDF6]">
+            {courses.length === 0 && <p className="p-4 text-sm text-[var(--ff-subtle)]">No courses yet.</p>}
             {courses.map((c) => (
               <div key={c.courseId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="font-semibold">{c.title}</p>
-                  <p className="text-sm text-[#6F6B61]">
+                  <p className="text-sm text-[var(--ff-subtle)]">
                     {[c.ownerName ? `by ${c.ownerName}` : null, `${c.answers.toLocaleString("en-US")} answers`]
                       .filter(Boolean)
                       .join(" · ")}
@@ -66,14 +66,14 @@ export default async function StepFeedbackPage() {
 
       {withAnswers.map((c) => (
         <section key={c.courseId} aria-labelledby={`fb-${c.courseId}`} className="space-y-3">
-          <h2 id={`fb-${c.courseId}`} className="text-lg font-bold text-[#1A1A1A]">
+          <h2 id={`fb-${c.courseId}`} className="text-lg font-bold text-[#0F1E45]">
             {c.title}
           </h2>
           <Panel className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-[15px]">
               <caption className="sr-only">Step feedback for {c.title}, worst first</caption>
               <thead>
-                <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
+                <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
                   <th scope="col" className="px-4 py-2.5 text-left font-medium">
                     Step
                   </th>
@@ -87,16 +87,16 @@ export default async function StepFeedbackPage() {
               </thead>
               <tbody>
                 {c.steps.map((s) => (
-                  <tr key={s.itemId} className="border-b border-[#EFEDE6] align-top last:border-0">
+                  <tr key={s.itemId} className="border-b border-[#E9EDF6] align-top last:border-0">
                     <th scope="row" className="px-4 py-2.5 text-left font-normal">
                       <span className="block font-medium">{s.title}</span>
-                      {s.chapter && <span className="block text-xs text-[#6F6B61]">{s.chapter}</span>}
+                      {s.chapter && <span className="block text-xs text-[var(--ff-subtle)]">{s.chapter}</span>}
                       {s.comments.length > 0 && (
                         <ul className="mt-2 space-y-1.5">
                           {s.comments.map((n, i) => (
                             <li key={i} className="flex gap-2 text-sm">
                               <Pill tone={n.clear ? "good" : "bad"}>{n.clear ? "Clear" : "Not clear"}</Pill>
-                              <span className="whitespace-pre-line text-[#3F3F3A]">{n.comment}</span>
+                              <span className="whitespace-pre-line text-[#26345F]">{n.comment}</span>
                             </li>
                           ))}
                         </ul>

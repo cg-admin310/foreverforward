@@ -14,8 +14,8 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
   const req = await getGuardianRequest(token);
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 py-16">
-      <p className="mb-6 text-sm font-semibold text-[#5C594F]">Forever Forward Learning Network</p>
-      <section className="rounded-2xl border border-[#E4E1D8] bg-white p-7 sm:p-9">
+      <p className="mb-6 text-sm font-semibold text-[var(--ff-muted)]">Forever Forward Learning Network</p>
+      <section className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-9">
         {!req ? (
           <Notice tone="warn">This link isn&apos;t valid. If you got it in an email, check that you copied all of it.</Notice>
         ) : req.status !== "waiting" ? (
@@ -29,7 +29,7 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
             <h1 className="text-3xl font-bold tracking-tight">
               {req.memberFirstName} would like to join {req.orgName}
             </h1>
-            <div className="mt-4 space-y-3 text-[16px] leading-relaxed text-[#3F3F3A]">
+            <div className="mt-4 space-y-3 text-[16px] leading-relaxed text-[#26345F]">
               <p>Hi {req.guardianName}. {req.memberFirstName} listed you as their parent or guardian. Because they&apos;re under 18, they need your OK first.</p>
               <p>
                 On {req.orgName}&apos;s member site, members take free courses on technology and life skills, see the group&apos;s

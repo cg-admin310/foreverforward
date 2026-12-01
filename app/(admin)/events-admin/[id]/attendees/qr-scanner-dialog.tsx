@@ -184,11 +184,11 @@ export function QRScannerDialog({
                 </Button>
               </>
             ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#1A1A1A]">
-                <Camera className="h-12 w-12 text-[#888888]" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0F1E45] ff-dark">
+                <Camera className="h-12 w-12 text-[var(--ff-subtle)]" />
                 <Button
                   onClick={startCamera}
-                  className="bg-[#C9A84C] hover:bg-[#A68A2E] text-black"
+                  className="bg-[#F2A93B] hover:bg-[#D98A1C] text-black"
                 >
                   Start Camera
                 </Button>
@@ -203,7 +203,7 @@ export function QRScannerDialog({
 
           {/* Manual Entry */}
           <div className="space-y-2">
-            <p className="text-sm text-[#888888]">Or enter QR token manually:</p>
+            <p className="text-sm text-[var(--ff-subtle)]">Or enter QR token manually:</p>
             <form onSubmit={handleManualSubmit} className="flex gap-2">
               <Input
                 value={manualToken}
@@ -214,7 +214,7 @@ export function QRScannerDialog({
               <Button
                 type="submit"
                 disabled={isProcessing || !manualToken.trim()}
-                className="bg-[#5A7247] hover:bg-[#3D5030] text-white"
+                className="bg-[#2B4C9B] hover:bg-[#1F3A7A] text-white"
               >
                 {isProcessing ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -261,9 +261,9 @@ export function QRScannerDialog({
           )}
 
           {/* Instructions */}
-          <div className="bg-[#FAFAF8] rounded-lg p-4 text-sm text-[#555555]">
+          <div className="bg-[#F5F7FC] ff-light rounded-lg p-4 text-sm text-[var(--ff-muted)]">
             <p className="font-medium mb-2">Tips:</p>
-            <ul className="list-disc list-inside space-y-1 text-[#888888]">
+            <ul className="list-disc list-inside space-y-1 text-[var(--ff-subtle)]">
               <li>Hold the QR code steady within the frame</li>
               <li>Ensure adequate lighting</li>
               <li>QR token format: FF-XXXXXXXX-XXXXXXXXXXXX-XXXXX</li>

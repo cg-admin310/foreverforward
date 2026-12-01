@@ -42,14 +42,14 @@ export function FeedbackToggle({ courseId, title, enabled }: { courseId: string;
         disabled={busy}
         onClick={flip}
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${
-          on ? "bg-[#1A1A1A]" : "bg-[#D8D5CC]"
+          on ? "bg-[#0F1E45] ff-dark" : "bg-[#C2CADD]"
         }`}
       >
         <span
-          className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : "translate-x-0.5"}`}
+          className={`inline-block h-5 w-5 rounded-full bg-white ff-light shadow transition-transform ${on ? "translate-x-5" : "translate-x-0.5"}`}
         />
       </button>
-      <span className="w-8 text-sm text-[#5C594F]">{on ? "On" : "Off"}</span>
+      <span className="w-8 text-sm text-[var(--ff-muted)]">{on ? "On" : "Off"}</span>
     </div>
   );
 }

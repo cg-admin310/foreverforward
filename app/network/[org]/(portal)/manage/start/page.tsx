@@ -32,7 +32,7 @@ export default async function StartHerePage({ params }: { params: Promise<{ org:
           {list.done === list.total && <p className="text-sm font-semibold text-[#27562A]">You&apos;re ready to run a class.</p>}
         </div>
         <ProgressBar percent={percent} className="mt-3" />
-        <ol className="mt-6 divide-y divide-[#EFEDE6]">
+        <ol className="mt-6 divide-y divide-[#E9EDF6]">
           {list.steps.map((step, i) => (
             <li key={step.key} className="flex flex-wrap items-start gap-4 py-4 first:pt-0 last:pb-0 sm:flex-nowrap">
               {step.done ? (
@@ -41,10 +41,10 @@ export default async function StartHerePage({ params }: { params: Promise<{ org:
                 <Circle className="mt-0.5 h-6 w-6 shrink-0 text-[#B9B5AC]" aria-label="Not done yet" />
               )}
               <div className="min-w-0 flex-1">
-                <p className={step.done ? "font-semibold text-[#5C594F]" : "font-semibold"}>
+                <p className={step.done ? "font-semibold text-[var(--ff-muted)]" : "font-semibold"}>
                   {i + 1}. {step.title}
                 </p>
-                <p className="mt-0.5 text-[15px] text-[#5C594F]">{step.detail}</p>
+                <p className="mt-0.5 text-[15px] text-[var(--ff-muted)]">{step.detail}</p>
               </div>
               {!step.done && (
                 <LinkButton href={orgPath(slug, step.href)} variant="outline" size="sm" className="shrink-0">
@@ -59,11 +59,11 @@ export default async function StartHerePage({ params }: { params: Promise<{ org:
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel className="p-6">
           <h2 className="text-lg font-bold tracking-tight">For your facilitators</h2>
-          <p className="mt-1.5 text-[15px] text-[#5C594F]">
+          <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">
             Session plans, talking points, what to ask after each lab, and printable worksheets for rooms short on devices.
           </p>
           {list.courses.length === 0 ? (
-            <p className="mt-4 text-[15px] text-[#5C594F]">Add a course first and its guide shows up here.</p>
+            <p className="mt-4 text-[15px] text-[var(--ff-muted)]">Add a course first and its guide shows up here.</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {list.courses.map((c) => (
@@ -83,7 +83,7 @@ export default async function StartHerePage({ params }: { params: Promise<{ org:
 
         <Panel className="p-6">
           <h2 className="text-lg font-bold tracking-tight">To bring people in</h2>
-          <p className="mt-1.5 text-[15px] text-[#5C594F]">
+          <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">
             A one-page flyer with your sign-up link, and a letter for parents and guardians that explains the youth course
             and how consent works.
           </p>

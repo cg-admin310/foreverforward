@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#1A1A1A] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#0F1E45] ff-dark flex items-center justify-center px-4">
       <div className="max-w-2xl mx-auto text-center">
         {/* Animated 404 */}
         <motion.div
@@ -17,15 +17,15 @@ export default function NotFound() {
           className="mb-8"
         >
           <span className="text-[120px] sm:text-[180px] font-bold leading-none">
-            <span className="text-[#C9A84C]">4</span>
+            <span className="text-[var(--ff-accent)]">4</span>
             <motion.span
-              className="text-[#5A7247] inline-block"
+              className="text-[var(--ff-secondary)] inline-block"
               animate={{ rotate: [0, 10, -10, 0] }}
               transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
             >
               0
             </motion.span>
-            <span className="text-[#C9A84C]">4</span>
+            <span className="text-[var(--ff-accent)]">4</span>
           </span>
         </motion.div>
 
@@ -76,7 +76,7 @@ export default function NotFound() {
             href="/programs"
             className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group"
           >
-            <Search className="h-6 w-6 text-[#C9A84C] mx-auto mb-2" />
+            <Search className="h-6 w-6 text-[var(--ff-accent)] mx-auto mb-2" />
             <p className="text-white font-medium">Programs</p>
             <p className="text-sm text-white/60">Find your path forward</p>
           </Link>
@@ -84,7 +84,7 @@ export default function NotFound() {
             href="/events"
             className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group"
           >
-            <BookOpen className="h-6 w-6 text-[#5A7247] mx-auto mb-2" />
+            <BookOpen className="h-6 w-6 text-[var(--ff-secondary)] mx-auto mb-2" />
             <p className="text-white font-medium">Events</p>
             <p className="text-sm text-white/60">Making Moments together</p>
           </Link>
@@ -92,7 +92,7 @@ export default function NotFound() {
             href="/contact"
             className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group"
           >
-            <Phone className="h-6 w-6 text-[#C9A84C] mx-auto mb-2" />
+            <Phone className="h-6 w-6 text-[var(--ff-accent)] mx-auto mb-2" />
             <p className="text-white font-medium">Contact Us</p>
             <p className="text-sm text-white/60">We&apos;re here to help</p>
           </Link>

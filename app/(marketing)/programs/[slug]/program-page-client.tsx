@@ -96,7 +96,7 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
   const pillar = parent?.name ?? PILLAR_LABELS[program.audience];
 
   return (
-    <section className="relative overflow-hidden bg-[#141413]">
+    <section className="relative overflow-hidden bg-[#0A1533] ff-dark">
       <Image
         src={program.heroImage}
         alt={`${program.name}: ${program.tagline}`}
@@ -106,11 +106,11 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
         className="object-cover"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/80 to-[#141413]/30"
+        className="absolute inset-0 bg-gradient-to-r from-[#0A1533] via-[#0A1533]/80 to-[#0A1533]/30"
         aria-hidden
       />
       <div
-        className="absolute inset-0 bg-gradient-to-t from-[#141413]/90 via-transparent to-[#141413]/50"
+        className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/90 via-transparent to-[#0A1533]/50"
         aria-hidden
       />
 
@@ -123,7 +123,7 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
         >
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
             <li>
-              <Link href="/programs" className="transition-colors hover:text-[#E8D48B]">
+              <Link href="/programs" className="transition-colors hover:text-[#FFC85C]">
                 Programs
               </Link>
             </li>
@@ -133,7 +133,7 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
                   <ChevronRight className="h-3.5 w-3.5" />
                 </li>
                 <li>
-                  <Link href={parent.href} className="transition-colors hover:text-[#E8D48B]">
+                  <Link href={parent.href} className="transition-colors hover:text-[#FFC85C]">
                     {parent.name}
                   </Link>
                 </li>
@@ -168,7 +168,7 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
           <span className="block text-5xl text-white sm:text-7xl lg:text-[5.5rem]">
             {program.name}
           </span>
-          <span className="mt-3 block text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] sm:text-3xl lg:text-[2.5rem]">
+          <span className="mt-3 block text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B] sm:text-3xl lg:text-[2.5rem]">
             {program.tagline}
           </span>
         </motion.h1>
@@ -217,21 +217,21 @@ function AtAGlance({ program }: { program: ProgramDetail }) {
   items.push({ icon: Gift, label: "Cost", value: program.atAGlance.cost });
 
   return (
-    <section className="relative bg-[#FAFAF8]" aria-label="At a glance">
+    <section className="relative bg-[#F5F7FC] ff-light" aria-label="At a glance">
       <div className="relative z-10 mx-auto -mt-20 max-w-6xl px-5 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="rounded-3xl border border-[#E6E1D6] bg-white p-6 shadow-[0_24px_60px_rgba(26,26,26,0.10)] sm:p-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A68A2E]">
+          <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 shadow-[0_24px_60px_rgba(15,30,69,0.10)] sm:p-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ff-accent)]">
               At a glance
             </p>
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
               {items.map((item) => (
                 <div key={item.label}>
-                  <dt className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#888888]">
-                    <item.icon className="h-4 w-4 text-[#A68A2E]" aria-hidden />
+                  <dt className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ff-subtle)]">
+                    <item.icon className="h-4 w-4 text-[var(--ff-accent)]" aria-hidden />
                     {item.label}
                   </dt>
-                  <dd className="mt-1.5 text-sm font-semibold leading-snug text-[#1A1A1A]">
+                  <dd className="mt-1.5 text-sm font-semibold leading-snug text-[#0F1E45]">
                     {item.value}
                   </dd>
                 </div>
@@ -251,12 +251,12 @@ function AtAGlance({ program }: { program: ProgramDetail }) {
 function Overview({ program }: { program: ProgramDetail }) {
   const [lead, ...rest] = program.overview;
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-8">
         <Reveal>
           <Eyebrow>The Story</Eyebrow>
           {lead && (
-            <p className="mt-5 text-xl font-medium leading-[1.45] tracking-tight text-[#1A1A1A] sm:text-2xl lg:text-[1.65rem]">
+            <p className="mt-5 text-xl font-medium leading-[1.45] tracking-tight text-[#0F1E45] sm:text-2xl lg:text-[1.65rem]">
               {lead}
             </p>
           )}
@@ -265,7 +265,7 @@ function Overview({ program }: { program: ProgramDetail }) {
           <div className="space-y-5 lg:pt-10">
             {rest.map((paragraph, index) => (
               <Reveal key={index} delay={index * 0.08}>
-                <p className="text-base leading-relaxed text-[#555555] sm:text-lg">{paragraph}</p>
+                <p className="text-base leading-relaxed text-[var(--ff-muted)] sm:text-lg">{paragraph}</p>
               </Reveal>
             ))}
           </div>
@@ -283,7 +283,7 @@ function WhoItsFor({ program }: { program: ProgramDetail }) {
   const items = program.forYou;
   if (!items || items.length === 0) return null;
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
@@ -294,11 +294,11 @@ function WhoItsFor({ program }: { program: ProgramDetail }) {
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {items.map((item, i) => (
             <Reveal key={i} delay={(i % 2) * 0.06}>
-              <div className="flex h-full items-start gap-3.5 rounded-3xl border border-[#E6E1D6] bg-white p-5 sm:p-6">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C9A84C] text-[#1A1A1A]">
+              <div className="flex h-full items-start gap-3.5 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-5 sm:p-6">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F2A93B] text-[#0F1E45]">
                   <Check className="h-3.5 w-3.5" strokeWidth={3} />
                 </span>
-                <p className="text-base leading-relaxed text-[#1A1A1A]">{item}</p>
+                <p className="text-base leading-relaxed text-[#0F1E45]">{item}</p>
               </div>
             </Reveal>
           ))}
@@ -321,7 +321,7 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
   const plain = events.filter((e) => !e.flagship && !e.image);
 
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={program.eventsEyebrow ?? "The Experiences"}
@@ -332,7 +332,7 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
         {/* Flagship event — featured with imagery */}
         {flagship && (
           <Reveal className="mt-12">
-            <div className="grid overflow-hidden rounded-3xl border border-[#C9A84C]/40 bg-white lg:grid-cols-2">
+            <div className="grid overflow-hidden rounded-3xl border border-[#F2A93B]/40 bg-white ff-light lg:grid-cols-2">
               <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[22rem]">
                 {flagship.image && (
                   <Image
@@ -344,25 +344,25 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
                   />
                 )}
               </div>
-              <div className="flex flex-col justify-center bg-[#FBF6E9] p-7 sm:p-10">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#C9A84C] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+              <div className="flex flex-col justify-center bg-[#FEF4E2] ff-light p-7 sm:p-10">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                   <FFIcon
                     name={isFFIconName(flagship.icon) ? flagship.icon : "spark"}
                     className="h-3.5 w-3.5"
                   />
                   {flagship.kind}
                 </span>
-                <h3 className="mt-5 text-2xl font-semibold leading-tight text-[#1A1A1A] sm:text-3xl">
+                <h3 className="mt-5 text-2xl font-semibold leading-tight text-[#0F1E45] sm:text-3xl">
                   {flagship.name}
                 </h3>
-                <p className="mt-4 max-w-md text-base leading-relaxed text-[#555555]">
+                <p className="mt-4 max-w-md text-base leading-relaxed text-[var(--ff-muted)]">
                   {flagship.description}
                 </p>
                 {flagship.highlights && flagship.highlights.length > 0 && (
                   <ul className="mt-4 space-y-2">
                     {flagship.highlights.map((h, hi) => (
-                      <li key={hi} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#1A1A1A]">
-                        <Chevron className="mt-1 shrink-0 text-[#A68A2E]" />
+                      <li key={hi} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F1E45]">
+                        <Chevron className="mt-1 shrink-0 text-[var(--ff-accent)]" />
                         {h}
                       </li>
                     ))}
@@ -378,7 +378,7 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             {featured.map((event, index) => (
               <Reveal key={event.name} delay={(index % 2) * 0.08}>
-                <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)]">
+                <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)]">
                   <div className="relative aspect-[16/9] overflow-hidden">
                     {event.image && (
                       <Image
@@ -389,26 +389,26 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
                         className="object-cover"
                       />
                     )}
-                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                       <FFIcon
                         name={isFFIconName(event.icon) ? event.icon : "spark"}
-                        className="h-3.5 w-3.5 text-[#A68A2E]"
+                        className="h-3.5 w-3.5 text-[var(--ff-accent)]"
                       />
                       {event.kind}
                     </span>
                   </div>
                   <div className="flex-1 p-6 sm:p-7">
-                    <h3 className="text-xl font-semibold leading-tight text-[#1A1A1A] sm:text-2xl">
+                    <h3 className="text-xl font-semibold leading-tight text-[#0F1E45] sm:text-2xl">
                       {event.name}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#555555] sm:text-base">
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--ff-muted)] sm:text-base">
                       {event.description}
                     </p>
                     {event.highlights && event.highlights.length > 0 && (
                       <ul className="mt-4 space-y-2">
                         {event.highlights.map((h, hi) => (
-                          <li key={hi} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#1A1A1A]">
-                            <Chevron className="mt-1 shrink-0 text-[#A68A2E]" />
+                          <li key={hi} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F1E45]">
+                            <Chevron className="mt-1 shrink-0 text-[var(--ff-accent)]" />
                             {h}
                           </li>
                         ))}
@@ -426,17 +426,17 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {plain.map((event, index) => (
               <Reveal key={event.name} delay={(index % 3) * 0.06}>
-                <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] sm:p-7">
+                <div className="h-full rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)] sm:p-7">
                   <div className="flex items-center justify-between gap-3">
                     <IconChip icon={event.icon} />
-                    <span className="text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[#888888]">
+                    <span className="text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ff-subtle)]">
                       {event.kind}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold leading-snug text-[#1A1A1A]">
+                  <h3 className="mt-4 text-lg font-semibold leading-snug text-[#0F1E45]">
                     {event.name}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">{event.description}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{event.description}</p>
                 </div>
               </Reveal>
             ))}
@@ -456,7 +456,7 @@ function CareerPathways() {
   const comingTracks = CAREER_PATHWAYS.filter((p) => p.status === "coming");
 
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
@@ -468,18 +468,18 @@ function CareerPathways() {
         <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
           {openTrack && (
             <Reveal className="h-full">
-              <div className="flex h-full flex-col rounded-3xl border border-[#C9A84C]/40 bg-[#FBF6E9] p-7 sm:p-9">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#C9A84C] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+              <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   Enrolling Now
                 </span>
-                <h3 className="mt-5 text-2xl font-semibold text-[#1A1A1A] sm:text-3xl">
+                <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] sm:text-3xl">
                   {openTrack.name}
                 </h3>
-                <p className="mt-3 max-w-md text-base leading-relaxed text-[#555555]">
+                <p className="mt-3 max-w-md text-base leading-relaxed text-[var(--ff-muted)]">
                   {openTrack.detail}
                 </p>
-                <p className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#5A7247]">
+                <p className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[var(--ff-secondary)]">
                   <BadgeCheck className="h-4 w-4" />
                   You walk out with CompTIA Tech+ prep and a job-ready portfolio.
                 </p>
@@ -488,17 +488,17 @@ function CareerPathways() {
           )}
 
           <Reveal delay={0.1} className="h-full">
-            <div className="flex h-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-7 sm:p-9">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#888888]">
+            <div className="flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-9">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ff-subtle)]">
                 Expanding Soon
               </p>
               <ul className="mt-4 space-y-3">
                 {comingTracks.map((track) => (
                   <li key={track.id} className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-[#1A1A1A] sm:text-base">
+                    <span className="text-sm font-semibold text-[#0F1E45] sm:text-base">
                       {track.name}
                     </span>
-                    <span className="shrink-0 rounded-full border border-[#E6E1D6] bg-[#F5F3EF] px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#888888]">
+                    <span className="shrink-0 rounded-full border border-[#D5DBEA] bg-[#ECEFF7] ff-light px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
                       Coming Soon
                     </span>
                   </li>
@@ -506,15 +506,15 @@ function CareerPathways() {
               </ul>
 
               <div className="mt-auto pt-6">
-                <div className="border-t border-[#E6E1D6] pt-6">
-                  <h3 className="text-lg font-semibold text-[#1A1A1A]">Know a trade? Help us build it.</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#555555]">
+                <div className="border-t border-[#D5DBEA] pt-6">
+                  <h3 className="text-lg font-semibold text-[#0F1E45]">Know a trade? Help us build it.</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">
                     If you&rsquo;ve mastered HVAC, auto, plumbing, or another trade and want to
                     teach the next generation, we want to hear from you.
                   </p>
                   <Link
                     href="/contact"
-                    className="group mt-4 inline-flex items-center gap-2 font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+                    className="group mt-4 inline-flex items-center gap-2 font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-secondary)]"
                   >
                     Reach out to us
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -536,10 +536,10 @@ function CareerPathways() {
 function Curriculum({ program }: { program: ProgramDetail }) {
   const isWeekBased = program.curriculum.some((item) => item.week !== undefined);
   return (
-    <section className="relative overflow-hidden bg-[#141413] py-24 sm:py-32">
+    <section className="relative overflow-hidden bg-[#0A1533] ff-dark py-24 sm:py-32">
       <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
       <div
-        className="aurora-blob absolute -right-48 top-1/4 h-[32rem] w-[32rem] rounded-full bg-[#C9A84C]/10"
+        className="aurora-blob absolute -right-48 top-1/4 h-[32rem] w-[32rem] rounded-full bg-[#F2A93B]/10"
         aria-hidden
       />
 
@@ -558,7 +558,7 @@ function Curriculum({ program }: { program: ProgramDetail }) {
         <div className="relative mt-14">
           {/* Timeline spine */}
           <div
-            className="absolute bottom-2 left-[19px] top-2 w-px bg-gradient-to-b from-[#C9A84C] via-[#C9A84C]/40 to-transparent sm:left-6"
+            className="absolute bottom-2 left-[19px] top-2 w-px bg-gradient-to-b from-[#F2A93B] via-[#F2A93B]/40 to-transparent sm:left-6"
             aria-hidden
           />
 
@@ -576,7 +576,7 @@ function Curriculum({ program }: { program: ProgramDetail }) {
                     {number}
                   </span>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#E8D48B]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#FFC85C]">
                       {label}
                     </p>
                     <h3 className="text-lg font-semibold text-white sm:text-xl">{item.title}</h3>
@@ -591,7 +591,7 @@ function Curriculum({ program }: { program: ProgramDetail }) {
                       key={topicIndex}
                       className="flex items-start gap-2.5 text-sm leading-relaxed text-white/65"
                     >
-                      <Chevron className="mt-1 shrink-0 text-[#C9A84C]" />
+                      <Chevron className="mt-1 shrink-0 text-[var(--ff-accent)]" />
                       {topic}
                     </li>
                   ))}
@@ -608,11 +608,11 @@ function Curriculum({ program }: { program: ProgramDetail }) {
                   className="relative pl-12 sm:pl-16"
                 >
                   <span
-                    className="absolute left-3 top-7 h-3.5 w-3.5 rounded-full bg-[#C9A84C] shadow-[0_0_14px_3px_rgba(201,168,76,0.55)] ring-4 ring-[#141413] sm:left-[17px]"
+                    className="absolute left-3 top-7 h-3.5 w-3.5 rounded-full bg-[#F2A93B] shadow-[0_0_14px_3px_rgba(242,169,59,0.55)] ring-4 ring-[#0A1533] sm:left-[17px]"
                     aria-hidden
                   />
                   {item.image ? (
-                    <div className="overflow-hidden rounded-3xl border border-[#C9A84C]/40 bg-white/[0.04] transition-colors hover:border-[#C9A84C]/70">
+                    <div className="overflow-hidden rounded-3xl border border-[#F2A93B]/40 bg-white/[0.04] transition-colors hover:border-[#F2A93B]/70">
                       <div className="relative aspect-[16/9] overflow-hidden sm:aspect-[21/9]">
                         <Image
                           src={item.image}
@@ -621,8 +621,8 @@ function Curriculum({ program }: { program: ProgramDetail }) {
                           sizes="(max-width: 640px) 100vw, 800px"
                           className="object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-[#141413]/20 to-transparent" />
-                        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1A1A1A]">
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533] via-[#0A1533]/20 to-transparent" />
+                        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#F2A93B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0F1E45]">
                           Milestone
                         </span>
                       </div>
@@ -632,7 +632,7 @@ function Curriculum({ program }: { program: ProgramDetail }) {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition-colors hover:border-[#C9A84C]/40 sm:p-7">
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition-colors hover:border-[#F2A93B]/40 sm:p-7">
                       {header}
                       {topics}
                     </div>
@@ -653,16 +653,16 @@ function Curriculum({ program }: { program: ProgramDetail }) {
 
 function Deliverables({ program }: { program: ProgramDetail }) {
   return (
-    <section className="relative bg-white py-20 sm:py-28">
+    <section className="relative bg-white ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading eyebrow="What You Walk Away With" title="Not promises." highlight="Proof." />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {program.deliverables.map((item, index) => (
             <Reveal key={item.title} delay={index * 0.06}>
-              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)] sm:p-7">
+              <div className="h-full rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)] sm:p-7">
                 <IconChip icon={item.icon} />
-                <h3 className="mt-4 text-lg font-semibold leading-snug text-[#1A1A1A]">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#555555]">{item.description}</p>
+                <h3 className="mt-4 text-lg font-semibold leading-snug text-[#0F1E45]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{item.description}</p>
               </div>
             </Reveal>
           ))}
@@ -692,13 +692,13 @@ function Testimonial({
             >
               &ldquo;
             </span>
-            <blockquote className="mt-2 text-2xl font-semibold leading-[1.3] tracking-tight text-[#1A1A1A] sm:text-3xl lg:text-4xl">
+            <blockquote className="mt-2 text-2xl font-semibold leading-[1.3] tracking-tight text-[#0F1E45] sm:text-3xl lg:text-4xl">
               {testimonial.quote}
             </blockquote>
             <figcaption className="mt-8 inline-flex flex-col items-center">
-              <span className="h-px w-10 bg-[#C9A84C]" aria-hidden />
-              <span className="mt-4 font-semibold text-[#A68A2E]">{testimonial.name}</span>
-              <span className="mt-1 text-sm text-[#888888]">{testimonial.role}</span>
+              <span className="h-px w-10 bg-[#F2A93B]" aria-hidden />
+              <span className="mt-4 font-semibold text-[var(--ff-accent)]">{testimonial.name}</span>
+              <span className="mt-1 text-sm text-[var(--ff-subtle)]">{testimonial.role}</span>
             </figcaption>
           </figure>
         </Reveal>
@@ -715,13 +715,13 @@ function ProgramFaq({ program }: { program: ProgramDetail }) {
   const faqs = program.faqs;
   if (!faqs || faqs.length === 0) return null;
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading eyebrow="Real Talk" title="The stuff you're" highlight="actually wondering." />
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           {faqs.map((faq, i) => (
             <Reveal key={i} delay={(i % 2) * 0.06}>
-              <div className="h-full rounded-3xl border border-[#E6E1D6] bg-white p-6 sm:p-7">
+              <div className="h-full rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 sm:p-7">
                 <div className="flex items-start gap-3">
                   <span
                     className="text-outline-gold shrink-0 select-none text-2xl font-bold leading-none"
@@ -729,11 +729,11 @@ function ProgramFaq({ program }: { program: ProgramDetail }) {
                   >
                     Q
                   </span>
-                  <h3 className="pt-0.5 text-base font-semibold leading-snug text-[#1A1A1A] sm:text-lg">
+                  <h3 className="pt-0.5 text-base font-semibold leading-snug text-[#0F1E45] sm:text-lg">
                     {faq.q}
                   </h3>
                 </div>
-                <p className="mt-3 pl-9 text-sm leading-relaxed text-[#555555] sm:text-base">{faq.a}</p>
+                <p className="mt-3 pl-9 text-sm leading-relaxed text-[var(--ff-muted)] sm:text-base">{faq.a}</p>
               </div>
             </Reveal>
           ))}
@@ -749,20 +749,20 @@ function ProgramFaq({ program }: { program: ProgramDetail }) {
 
 function SponsorCta() {
   return (
-    <section className="relative bg-[#FAFAF8] pb-4">
+    <section className="relative bg-[#F5F7FC] ff-light pb-4">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#C9A84C]/35 bg-[#FBF6E9] p-7 sm:flex-row sm:items-center sm:p-9">
+          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#F2A93B]/35 bg-[#FEF4E2] ff-light p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
               <Eyebrow>For Partners &amp; Sponsors</Eyebrow>
-              <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#1A1A1A] sm:text-xl">
+              <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
                 Put your company in the room. Sponsor this program, send a speaker, or host
                 the visit.
               </p>
             </div>
             <Link
               href="/get-involved/partner"
-              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1A1A1A] px-6 py-3.5 font-semibold text-[#E8D48B] transition-colors hover:bg-[#2D2D2D]"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 py-3.5 font-semibold text-[#FFC85C] transition-colors hover:bg-[#1B2D5C]"
             >
               Sponsor this program
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -789,12 +789,12 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
         primary={{ href: "/get-involved/enroll", label: "Apply now" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />
-      <div className="bg-[#FAFAF8] pb-16">
+      <div className="bg-[#F5F7FC] ff-light pb-16">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 sm:px-6 lg:px-8">
           {parent && (
             <Link
               href={parent.href}
-              className="group inline-flex items-center gap-2 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-secondary)]"
             >
               <ArrowRight className="h-4 w-4 rotate-180 transition-transform group-hover:-translate-x-1" />
               Back to {parent.name}
@@ -802,7 +802,7 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
           )}
           <Link
             href="/programs"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#888888] transition-colors hover:text-[#1A1A1A]"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-subtle)] transition-colors hover:text-[#0F1E45]"
           >
             All programs
           </Link>

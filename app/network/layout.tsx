@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function NetworkLayout({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-[#FAFAF8] text-[#1A1A1A]">{children}</div>;
+  return <div className="min-h-screen bg-[#F5F7FC] ff-light text-[#0F1E45]">{children}</div>;
 }

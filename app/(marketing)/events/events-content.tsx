@@ -113,7 +113,7 @@ function SeriesGrid() {
           >
             <Link
               href={series.href}
-              className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)] transition-all duration-300 ${
+              className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all duration-300 ${
                 isFlagship ? "lg:flex-row" : ""
               }`}
             >
@@ -129,13 +129,13 @@ function SeriesGrid() {
                   sizes={isFlagship ? "(max-width: 1024px) 100vw, 55vw" : "(max-width: 640px) 100vw, 50vw"}
                   className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/45 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/45 via-transparent to-transparent" />
                 <div className="absolute left-4 top-4 flex items-center gap-2">
-                  <span className="rounded-full bg-white/90 backdrop-blur px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                  <span className="rounded-full bg-white/90 ff-light backdrop-blur px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                     {series.audience}
                   </span>
                   {isFlagship && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#C9A84C] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F2A93B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                       <Star className="h-3 w-3 fill-current" />
                       Signature
                     </span>
@@ -144,17 +144,17 @@ function SeriesGrid() {
               </div>
               <div className={`flex flex-1 flex-col p-6 sm:p-7 ${isFlagship ? "lg:p-10 lg:justify-center" : ""}`}>
                 <h3
-                  className={`font-semibold tracking-tight text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors ${
+                  className={`font-semibold tracking-tight text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors ${
                     isFlagship ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"
                   }`}
                 >
                   {series.name}
                 </h3>
-                <p className="mt-2 font-medium text-[#A68A2E]">{series.tagline}</p>
-                <p className="mt-2 text-sm sm:text-base text-[#555555] leading-relaxed max-w-lg">
+                <p className="mt-2 font-medium text-[var(--ff-accent)]">{series.tagline}</p>
+                <p className="mt-2 text-sm sm:text-base text-[var(--ff-muted)] leading-relaxed max-w-lg">
                   {series.description}
                 </p>
-                <span className="mt-auto pt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#1A1A1A] group-hover:text-[#A68A2E] transition-colors">
+                <span className="mt-auto pt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                   See how it feels
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </span>
@@ -359,7 +359,7 @@ export function EventsContent({
   // Empty state
   if (!hasEvents) {
     return (
-      <section className="py-20 lg:py-32 bg-gradient-to-b from-[#FAFAF8] to-white">
+      <section className="py-20 lg:py-32 bg-gradient-to-b from-[#F5F7FC] to-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -368,22 +368,22 @@ export function EventsContent({
             className="relative"
           >
             {/* Decorative background */}
-            <div className="absolute inset-0 bg-[#1A1A1A] rounded-3xl transform rotate-1" />
-            <div className="relative bg-white rounded-3xl p-12 lg:p-16 border border-[#DDDDDD] shadow-xl">
+            <div className="absolute inset-0 bg-[#0F1E45] ff-dark rounded-3xl transform rotate-1" />
+            <div className="relative bg-white ff-light rounded-3xl p-12 lg:p-16 border border-[#CBD2E3] shadow-xl">
               <div className="text-center">
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="w-24 h-24 rounded-full bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] flex items-center justify-center mx-auto mb-8"
+                  className="w-24 h-24 rounded-full bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] flex items-center justify-center mx-auto mb-8"
                 >
                   <CalendarPlus className="h-12 w-12 text-white" />
                 </motion.div>
 
-                <h2 className="text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-4">
+                <h2 className="text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
                   The Next Moment Is in the Works
                 </h2>
-                <p className="text-lg text-[#555555] mb-8 max-w-lg mx-auto leading-relaxed">
+                <p className="text-lg text-[var(--ff-muted)] mb-8 max-w-lg mx-auto leading-relaxed">
                   The next movie night, grown-folks outing, or family takeover is
                   coming together right now. Leave your name and you&apos;ll be
                   the first to know the moment the date drops.
@@ -428,7 +428,7 @@ export function EventsContent({
   return (
     <>
       {/* Series + Upcoming Events */}
-      <section className="relative py-16 lg:py-24 bg-[#FAFAF8]">
+      <section className="relative py-16 lg:py-24 bg-[#F5F7FC] ff-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* The Series grid */}
           <motion.div
@@ -487,8 +487,8 @@ export function EventsContent({
                     className={`
                       relative overflow-hidden rounded-2xl border transition-all duration-300
                       ${isMoviesOnMenu
-                        ? 'bg-[#1A1A1A] border-[#333] hover:border-[#C9A84C]'
-                        : 'bg-white border-[#DDDDDD] hover:border-[#C9A84C] hover:shadow-xl'
+                        ? 'bg-[#0F1E45] ff-dark border-[#333] hover:border-[#F2A93B]'
+                        : 'bg-white ff-light border-[#CBD2E3] hover:border-[#F2A93B] hover:shadow-xl'
                       }
                       ${isFeatured ? 'lg:grid lg:grid-cols-2' : ''}
                     `}
@@ -510,8 +510,8 @@ export function EventsContent({
                         <div className={`
                           absolute inset-0 flex items-center justify-center
                           ${isMoviesOnMenu
-                            ? 'bg-gradient-to-br from-[#C9A84C] via-[#A68A2E] to-[#8B7225]'
-                            : 'bg-gradient-to-br from-[#5A7247] via-[#4A6139] to-[#3D5030]'
+                            ? 'bg-gradient-to-br from-[#F2A93B] via-[#D98A1C] to-[#8B7225]'
+                            : 'bg-gradient-to-br from-[#2B4C9B] via-[#4A6139] to-[#1F3A7A]'
                           }
                         `}>
                           <div className="text-center text-white/90">
@@ -532,11 +532,11 @@ export function EventsContent({
 
                       {/* Date Badge - Floating */}
                       <div className="absolute top-4 left-4 z-10">
-                        <div className="bg-white rounded-xl p-3 shadow-lg text-center min-w-[70px]">
-                          <span className="block text-xs font-bold text-[#C9A84C] tracking-wider">
+                        <div className="bg-white ff-light rounded-xl p-3 shadow-lg text-center min-w-[70px]">
+                          <span className="block text-xs font-bold text-[var(--ff-accent)] tracking-wider">
                             {dateParts.month}
                           </span>
-                          <span className="block text-2xl font-bold text-[#1A1A1A] leading-none">
+                          <span className="block text-2xl font-bold text-[#0F1E45] leading-none">
                             {dateParts.day}
                           </span>
                         </div>
@@ -545,7 +545,7 @@ export function EventsContent({
                       {/* Featured Badge */}
                       {isFeatured && (
                         <div className="absolute top-4 right-4 z-10">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-xs font-bold uppercase tracking-wider">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2A93B] text-[#0F1E45] text-xs font-bold uppercase tracking-wider">
                             <Star className="h-3 w-3 fill-current" />
                             Featured
                           </span>
@@ -555,7 +555,7 @@ export function EventsContent({
                       {/* Movies on Menu Badge */}
                       {isMoviesOnMenu && !isFeatured && (
                         <div className="absolute top-4 right-4 z-10">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-xs font-bold">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2A93B] text-[#0F1E45] text-xs font-bold">
                             <Utensils className="h-3 w-3" />
                             Dinner + Movie
                           </span>
@@ -570,14 +570,14 @@ export function EventsContent({
                         <span className={`
                           inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider
                           ${isMoviesOnMenu
-                            ? 'bg-[#C9A84C]/20 text-[#C9A84C]'
-                            : 'bg-[#EFF4EB] text-[#5A7247]'
+                            ? 'bg-[#F2A93B]/20 text-[var(--ff-accent)]'
+                            : 'bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]'
                           }
                         `}>
                           {eventTypeLabels[event.event_type] || event.event_type}
                         </span>
                         {event.is_free || !event.ticket_price ? (
-                          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#5A7247] text-white">
+                          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#2B4C9B] text-white">
                             FREE
                           </span>
                         ) : null}
@@ -586,7 +586,7 @@ export function EventsContent({
                       {/* Title */}
                       <h3 className={`
                         text-2xl lg:text-3xl font-bold mb-4 leading-tight
-                        ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}
+                        ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}
                       `}>
                         {event.title}
                       </h3>
@@ -595,7 +595,7 @@ export function EventsContent({
                       {event.description && (
                         <p className={`
                           mb-6 leading-relaxed line-clamp-2
-                          ${isMoviesOnMenu ? 'text-white/70' : 'text-[#555555]'}
+                          ${isMoviesOnMenu ? 'text-white/70' : 'text-[var(--ff-muted)]'}
                         `}>
                           {event.description}
                         </p>
@@ -604,21 +604,21 @@ export function EventsContent({
                       {/* Event Details */}
                       <div className={`
                         flex flex-wrap gap-4 mb-6 text-sm
-                        ${isMoviesOnMenu ? 'text-white/60' : 'text-[#888888]'}
+                        ${isMoviesOnMenu ? 'text-white/60' : 'text-[var(--ff-subtle)]'}
                       `}>
                         <span className="flex items-center gap-2">
-                          <Clock className={`h-4 w-4 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                          <Clock className={`h-4 w-4 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                           {formatTime(event.start_datetime)}
                         </span>
                         {event.venue_name && (
                           <span className="flex items-center gap-2">
-                            <MapPin className={`h-4 w-4 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                            <MapPin className={`h-4 w-4 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                             {event.venue_name}
                           </span>
                         )}
                         {spotsLeft !== null && (
                           <span className="flex items-center gap-2">
-                            <Users className={`h-4 w-4 ${isMoviesOnMenu ? 'text-[#C9A84C]' : 'text-[#C9A84C]'}`} />
+                            <Users className={`h-4 w-4 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                             {spotsLeft > 0 ? `${spotsLeft} spots left` : 'Sold Out'}
                           </span>
                         )}
@@ -629,15 +629,15 @@ export function EventsContent({
                         <div>
                           {event.ticket_price && event.ticket_price > 0 ? (
                             <div>
-                              <span className={`text-3xl font-bold ${isMoviesOnMenu ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                              <span className={`text-3xl font-bold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}`}>
                                 ${event.ticket_price}
                               </span>
-                              <span className={`text-sm ml-1 ${isMoviesOnMenu ? 'text-white/60' : 'text-[#888888]'}`}>
+                              <span className={`text-sm ml-1 ${isMoviesOnMenu ? 'text-white/60' : 'text-[var(--ff-subtle)]'}`}>
                                 /person
                               </span>
                             </div>
                           ) : (
-                            <span className="text-2xl font-bold text-[#5A7247]">
+                            <span className="text-2xl font-bold text-[var(--ff-secondary)]">
                               Free Event
                             </span>
                           )}
@@ -665,7 +665,7 @@ export function EventsContent({
                             disabled={spotsLeft === 0}
                             className={`
                               ${isMoviesOnMenu
-                                ? 'bg-[#C9A84C] hover:bg-[#A68A2E] text-[#1A1A1A]'
+                                ? 'bg-[#F2A93B] hover:bg-[#D98A1C] text-[#0F1E45]'
                                 : ''
                               }
                             `}
@@ -686,12 +686,12 @@ export function EventsContent({
                       {isMoviesOnMenu && event.movie_title && (
                         <div className="mt-6 pt-6 border-t border-white/10">
                           <div className="flex items-center gap-3 text-white/70">
-                            <Film className="h-5 w-5 text-[#C9A84C]" />
+                            <Film className="h-5 w-5 text-[var(--ff-accent)]" />
                             <span>Featuring: <strong className="text-white">{event.movie_title}</strong></span>
                           </div>
                           {event.food_pairing && (
                             <div className="flex items-center gap-3 text-white/70 mt-2">
-                              <Utensils className="h-5 w-5 text-[#C9A84C]" />
+                              <Utensils className="h-5 w-5 text-[var(--ff-accent)]" />
                               <span>Menu: <strong className="text-white">{event.food_pairing}</strong></span>
                             </div>
                           )}
@@ -708,7 +708,7 @@ export function EventsContent({
 
       {/* Past Events - Compact Grid */}
       {past.length > 0 && (
-        <section className="py-16 lg:py-20 bg-white border-t border-[#EEEEEE]">
+        <section className="py-16 lg:py-20 bg-white ff-light border-t border-[#EEEEEE]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -716,10 +716,10 @@ export function EventsContent({
               viewport={{ once: true }}
               className="text-center mb-12"
             >
-              <h2 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A] mb-2">
+              <h2 className="text-2xl lg:text-3xl font-bold text-[#0F1E45] mb-2">
                 Moments We&apos;ve Made
               </h2>
-              <p className="text-[#888888]">
+              <p className="text-[var(--ff-subtle)]">
                 A look back at recent gatherings, and the neighbors who showed up
                 and made them real
               </p>
@@ -738,12 +738,12 @@ export function EventsContent({
                   <motion.div
                     key={event.id}
                     variants={itemVariants}
-                    className="group bg-[#FAFAF8] rounded-xl p-5 border border-[#EEEEEE] hover:border-[#DDDDDD] transition-all"
+                    className="group bg-[#F5F7FC] ff-light rounded-xl p-5 border border-[#EEEEEE] hover:border-[#CBD2E3] transition-all"
                   >
                     <div className="flex items-start gap-4">
                       {/* Date */}
-                      <div className="shrink-0 w-14 h-14 rounded-lg bg-[#1A1A1A] flex flex-col items-center justify-center text-center">
-                        <span className="text-[10px] font-bold text-[#C9A84C] tracking-wider">
+                      <div className="shrink-0 w-14 h-14 rounded-lg bg-[#0F1E45] ff-dark flex flex-col items-center justify-center text-center">
+                        <span className="text-[10px] font-bold text-[var(--ff-accent)] tracking-wider">
                           {dateParts.month}
                         </span>
                         <span className="text-lg font-bold text-white leading-none">
@@ -753,14 +753,14 @@ export function EventsContent({
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-[#1A1A1A] truncate group-hover:text-[#C9A84C] transition-colors">
+                        <h3 className="font-semibold text-[#0F1E45] truncate group-hover:text-[var(--ff-accent)] transition-colors">
                           {event.title}
                         </h3>
-                        <p className="text-sm text-[#888888] mt-1">
+                        <p className="text-sm text-[var(--ff-subtle)] mt-1">
                           {eventTypeLabels[event.event_type] || event.event_type}
                         </p>
                         {event.tickets_sold && event.tickets_sold > 0 && (
-                          <p className="text-sm text-[#5A7247] font-medium mt-2">
+                          <p className="text-sm text-[var(--ff-secondary)] font-medium mt-2">
                             {event.tickets_sold} attended
                           </p>
                         )}
@@ -788,10 +788,10 @@ export function EventsContent({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden"
+            className="relative bg-white ff-light rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden"
           >
             {/* Modal Header */}
-            <div className="relative bg-[#1A1A1A] text-white p-6">
+            <div className="relative bg-[#0F1E45] ff-dark text-white p-6">
               <button
                 onClick={handleCloseModal}
                 className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-lg transition-colors"
@@ -799,17 +799,17 @@ export function EventsContent({
                 <X className="h-5 w-5" />
               </button>
               <div className="pr-8">
-                <span className="inline-block px-2 py-1 rounded bg-[#C9A84C]/20 text-[#C9A84C] text-xs font-semibold uppercase tracking-wider mb-2">
+                <span className="inline-block px-2 py-1 rounded bg-[#F2A93B]/20 text-[var(--ff-accent)] text-xs font-semibold uppercase tracking-wider mb-2">
                   {eventTypeLabels[selectedEvent.event_type] || selectedEvent.event_type}
                 </span>
                 <h2 className="text-xl font-bold mb-2">{selectedEvent.title}</h2>
                 <div className="flex flex-wrap gap-3 text-sm text-white/70">
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4 text-[#C9A84C]" />
+                    <Calendar className="h-4 w-4 text-[var(--ff-accent)]" />
                     {formatDate(selectedEvent.start_datetime)}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-[#C9A84C]" />
+                    <Clock className="h-4 w-4 text-[var(--ff-accent)]" />
                     {formatTime(selectedEvent.start_datetime)}
                   </span>
                 </div>
@@ -824,13 +824,13 @@ export function EventsContent({
                   animate={{ opacity: 1, scale: 1 }}
                   className="text-center py-8"
                 >
-                  <div className="w-20 h-20 rounded-full bg-[#EFF4EB] flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="h-10 w-10 text-[#5A7247]" />
+                  <div className="w-20 h-20 rounded-full bg-[#E8EEFB] ff-light flex items-center justify-center mx-auto mb-6">
+                    <CheckCircle className="h-10 w-10 text-[var(--ff-secondary)]" />
                   </div>
-                  <h3 className="text-2xl font-bold text-[#1A1A1A] mb-2">
+                  <h3 className="text-2xl font-bold text-[#0F1E45] mb-2">
                     You&apos;re In
                   </h3>
-                  <p className="text-[#555555] mb-6">
+                  <p className="text-[var(--ff-muted)] mb-6">
                     The details are on their way to your inbox. Your only job now
                     is to show up and be present. We&apos;ve got the rest.
                   </p>
@@ -843,8 +843,8 @@ export function EventsContent({
                   {/* Ticket Types Selection */}
                   {hasTicketTypes ? (
                     <div>
-                      <label className="block text-sm font-semibold text-[#1A1A1A] mb-3">
-                        <Ticket className="h-4 w-4 inline-block mr-2 text-[#C9A84C]" />
+                      <label className="block text-sm font-semibold text-[#0F1E45] mb-3">
+                        <Ticket className="h-4 w-4 inline-block mr-2 text-[var(--ff-accent)]" />
                         Select Tickets <span className="text-red-500">*</span>
                       </label>
                       <div className="space-y-3">
@@ -861,14 +861,14 @@ export function EventsContent({
                               key={ticketType.id}
                               className={`
                                 p-4 rounded-xl border-2 transition-all
-                                ${quantity > 0 ? 'border-[#C9A84C] bg-[#FBF6E9]' : 'border-[#DDDDDD] bg-white'}
+                                ${quantity > 0 ? 'border-[#F2A93B] bg-[#FEF4E2] ff-light' : 'border-[#CBD2E3] bg-white ff-light'}
                                 ${isSoldOut ? 'opacity-60' : ''}
                               `}
                             >
                               <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2">
-                                    <h4 className="font-semibold text-[#1A1A1A]">{ticketType.name}</h4>
+                                    <h4 className="font-semibold text-[#0F1E45]">{ticketType.name}</h4>
                                     {isSoldOut && (
                                       <span className="text-xs px-2 py-0.5 rounded bg-red-100 text-red-600 font-medium">
                                         Sold Out
@@ -876,14 +876,14 @@ export function EventsContent({
                                     )}
                                   </div>
                                   {ticketType.description && (
-                                    <p className="text-sm text-[#555555] mt-1">{ticketType.description}</p>
+                                    <p className="text-sm text-[var(--ff-muted)] mt-1">{ticketType.description}</p>
                                   )}
                                   {available !== null && !isSoldOut && (
-                                    <p className="text-xs text-[#888888] mt-1">{available} remaining</p>
+                                    <p className="text-xs text-[var(--ff-subtle)] mt-1">{available} remaining</p>
                                   )}
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <p className="font-bold text-lg text-[#1A1A1A]">
+                                  <p className="font-bold text-lg text-[#0F1E45]">
                                     {ticketType.price > 0 ? `$${ticketType.price}` : 'Free'}
                                   </p>
                                   {!isSoldOut && (
@@ -891,16 +891,16 @@ export function EventsContent({
                                       <button
                                         type="button"
                                         onClick={() => updateTicketQuantity(ticketType.id, -1)}
-                                        className="w-8 h-8 rounded-lg bg-[#EEEEEE] hover:bg-[#DDDDDD] flex items-center justify-center transition-colors"
+                                        className="w-8 h-8 rounded-lg bg-[#EEEEEE] hover:bg-[#CBD2E3] flex items-center justify-center transition-colors"
                                         disabled={quantity === 0}
                                       >
-                                        <Minus className="h-4 w-4 text-[#555555]" />
+                                        <Minus className="h-4 w-4 text-[var(--ff-muted)]" />
                                       </button>
                                       <span className="w-8 text-center font-semibold">{quantity}</span>
                                       <button
                                         type="button"
                                         onClick={() => updateTicketQuantity(ticketType.id, 1)}
-                                        className="w-8 h-8 rounded-lg bg-[#C9A84C] hover:bg-[#A68A2E] flex items-center justify-center transition-colors"
+                                        className="w-8 h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D98A1C] flex items-center justify-center transition-colors"
                                       >
                                         <Plus className="h-4 w-4 text-white" />
                                       </button>
@@ -916,24 +916,24 @@ export function EventsContent({
                   ) : (
                     /* Legacy: Simple ticket quantity selector */
                     <div>
-                      <div className="flex items-center justify-between p-4 rounded-xl bg-[#FBF6E9] border border-[#E8D48B]">
-                        <span className="font-medium text-[#1A1A1A]">Price per ticket</span>
+                      <div className="flex items-center justify-between p-4 rounded-xl bg-[#FEF4E2] ff-light border border-[#FFC85C]">
+                        <span className="font-medium text-[#0F1E45]">Price per ticket</span>
                         {selectedEvent.ticket_price && selectedEvent.ticket_price > 0 ? (
-                          <span className="text-2xl font-bold text-[#1A1A1A]">
+                          <span className="text-2xl font-bold text-[#0F1E45]">
                             ${selectedEvent.ticket_price}
                           </span>
                         ) : (
-                          <span className="text-xl font-bold text-[#5A7247]">FREE</span>
+                          <span className="text-xl font-bold text-[var(--ff-secondary)]">FREE</span>
                         )}
                       </div>
                       <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                           Number of Tickets <span className="text-red-500">*</span>
                         </label>
                         <select
                           value={ticketSelections[0]?.quantity || 1}
                           onChange={(e) => setTicketSelections([{ ticketTypeId: "default", quantity: parseInt(e.target.value) }])}
-                          className="w-full rounded-lg border border-[#DDDDDD] bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C] focus:border-transparent"
+                          className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)] focus:border-transparent"
                         >
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                             <option key={n} value={n}>
@@ -948,9 +948,9 @@ export function EventsContent({
                   {/* Add-ons Section */}
                   {hasAddons && totalTickets > 0 && (
                     <div>
-                      <label className="block text-sm font-semibold text-[#1A1A1A] mb-3">
-                        <Package className="h-4 w-4 inline-block mr-2 text-[#5A7247]" />
-                        Add-ons <span className="text-[#888888] font-normal">(optional)</span>
+                      <label className="block text-sm font-semibold text-[#0F1E45] mb-3">
+                        <Package className="h-4 w-4 inline-block mr-2 text-[var(--ff-secondary)]" />
+                        Add-ons <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
                       </label>
                       <div className="space-y-3">
                         {selectedEvent.addons?.map((addon) => {
@@ -966,16 +966,16 @@ export function EventsContent({
                               key={addon.id}
                               className={`
                                 p-4 rounded-xl border-2 transition-all
-                                ${quantity > 0 ? 'border-[#5A7247] bg-[#EFF4EB]' : 'border-[#DDDDDD] bg-white'}
+                                ${quantity > 0 ? 'border-[#2B4C9B] bg-[#E8EEFB] ff-light' : 'border-[#CBD2E3] bg-white ff-light'}
                                 ${isSoldOut ? 'opacity-60' : ''}
                               `}
                             >
                               <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2">
-                                    <h4 className="font-semibold text-[#1A1A1A]">{addon.name}</h4>
+                                    <h4 className="font-semibold text-[#0F1E45]">{addon.name}</h4>
                                     {addon.category && (
-                                      <span className="text-xs px-2 py-0.5 rounded bg-[#EEEEEE] text-[#555555] capitalize">
+                                      <span className="text-xs px-2 py-0.5 rounded bg-[#EEEEEE] text-[var(--ff-muted)] capitalize">
                                         {addon.category}
                                       </span>
                                     )}
@@ -986,11 +986,11 @@ export function EventsContent({
                                     )}
                                   </div>
                                   {addon.description && (
-                                    <p className="text-sm text-[#555555] mt-1">{addon.description}</p>
+                                    <p className="text-sm text-[var(--ff-muted)] mt-1">{addon.description}</p>
                                   )}
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <p className="font-bold text-[#1A1A1A]">
+                                  <p className="font-bold text-[#0F1E45]">
                                     +${addon.price}
                                   </p>
                                   {!isSoldOut && (
@@ -998,16 +998,16 @@ export function EventsContent({
                                       <button
                                         type="button"
                                         onClick={() => updateAddonQuantity(addon.id, -1)}
-                                        className="w-8 h-8 rounded-lg bg-[#EEEEEE] hover:bg-[#DDDDDD] flex items-center justify-center transition-colors"
+                                        className="w-8 h-8 rounded-lg bg-[#EEEEEE] hover:bg-[#CBD2E3] flex items-center justify-center transition-colors"
                                         disabled={quantity === 0}
                                       >
-                                        <Minus className="h-4 w-4 text-[#555555]" />
+                                        <Minus className="h-4 w-4 text-[var(--ff-muted)]" />
                                       </button>
                                       <span className="w-8 text-center font-semibold">{quantity}</span>
                                       <button
                                         type="button"
                                         onClick={() => updateAddonQuantity(addon.id, 1)}
-                                        className="w-8 h-8 rounded-lg bg-[#5A7247] hover:bg-[#3D5030] flex items-center justify-center transition-colors"
+                                        className="w-8 h-8 rounded-lg bg-[#2B4C9B] hover:bg-[#1F3A7A] flex items-center justify-center transition-colors"
                                       >
                                         <Plus className="h-4 w-4 text-white" />
                                       </button>
@@ -1025,7 +1025,7 @@ export function EventsContent({
                   {/* Name Fields */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                         First Name <span className="text-red-500">*</span>
                       </label>
                       <Input
@@ -1036,7 +1036,7 @@ export function EventsContent({
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                         Last Name <span className="text-red-500">*</span>
                       </label>
                       <Input
@@ -1050,7 +1050,7 @@ export function EventsContent({
 
                   {/* Email */}
                   <div>
-                    <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
+                    <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
                       Email <span className="text-red-500">*</span>
                     </label>
                     <Input
@@ -1064,8 +1064,8 @@ export function EventsContent({
 
                   {/* Phone */}
                   <div>
-                    <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
-                      Phone <span className="text-[#888888] font-normal">(optional)</span>
+                    <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                      Phone <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
                     </label>
                     <Input
                       type="tel"
@@ -1078,8 +1078,8 @@ export function EventsContent({
                   {/* Dietary Restrictions for Movies on the Menu */}
                   {selectedEvent.event_type === "movies_on_the_menu" && (
                     <div>
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
-                        Dietary Restrictions <span className="text-[#888888] font-normal">(optional)</span>
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                        Dietary Restrictions <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
                       </label>
                       <Input
                         value={formData.dietaryRestrictions}
@@ -1091,8 +1091,8 @@ export function EventsContent({
 
                   {/* Accessibility */}
                   <div>
-                    <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
-                      Accessibility Needs <span className="text-[#888888] font-normal">(optional)</span>
+                    <label className="block text-sm font-medium text-[#0F1E45] mb-1.5">
+                      Accessibility Needs <span className="text-[var(--ff-subtle)] font-normal">(optional)</span>
                     </label>
                     <Input
                       value={formData.accessibilityNeeds}
@@ -1103,7 +1103,7 @@ export function EventsContent({
 
                   {/* Order Summary / Total */}
                   {grandTotal > 0 && (
-                    <div className="rounded-xl bg-[#1A1A1A] text-white p-4 space-y-2">
+                    <div className="rounded-xl bg-[#0F1E45] ff-dark text-white p-4 space-y-2">
                       {ticketTotal > 0 && (
                         <div className="flex justify-between text-sm text-white/70">
                           <span>Tickets ({totalTickets})</span>
@@ -1125,9 +1125,9 @@ export function EventsContent({
 
                   {/* Free event indicator */}
                   {grandTotal === 0 && totalTickets > 0 && (
-                    <div className="flex items-center justify-center p-4 rounded-xl bg-[#EFF4EB] border border-[#5A7247]">
-                      <CheckCircle className="h-5 w-5 text-[#5A7247] mr-2" />
-                      <span className="font-semibold text-[#5A7247]">Free event. No payment required.</span>
+                    <div className="flex items-center justify-center p-4 rounded-xl bg-[#E8EEFB] ff-light border border-[#2B4C9B]">
+                      <CheckCircle className="h-5 w-5 text-[var(--ff-secondary)] mr-2" />
+                      <span className="font-semibold text-[var(--ff-secondary)]">Free event. No payment required.</span>
                     </div>
                   )}
 

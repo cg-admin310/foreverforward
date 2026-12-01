@@ -616,7 +616,7 @@ function Paper({ label, note, children }: { label: string; note?: string; childr
         <span className="rounded-full border border-[var(--stage-line)] px-3 py-1 font-semibold text-[var(--stage-text)]">{label}</span>
         {note && <span className="text-[var(--stage-muted)]">{note}</span>}
       </div>
-      <div className="rounded-3xl bg-[#FAFAF8] px-4 py-8 text-[#1A1A1A] [--md-box:#FFFFFF] [--md-line:#E4E1D8] [--md-muted:#8A867A] [--md-soft:#F7F5EE] [--md-strong:#1A1A1A] [--md-text:#2B2A26] sm:px-10 sm:py-10">
+      <div className="rounded-3xl bg-[#F5F7FC] ff-light px-4 py-8 text-[#0F1E45] [--md-box:#FFFFFF] [--md-line:#D5DBEA] [--md-muted:#5B6785] [--md-soft:#F0F3FA] [--md-strong:#0F1E45] [--md-text:#1B2D5C] sm:px-10 sm:py-10">
         {children}
       </div>
     </section>

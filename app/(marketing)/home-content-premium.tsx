@@ -36,7 +36,7 @@ const CONTAINER = "mx-auto max-w-7xl px-5 sm:px-6 lg:px-8";
 /** Gold emphasis tuned for dark backgrounds. */
 function LightHighlight({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]">
+    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
       {children}
     </span>
   );
@@ -72,10 +72,10 @@ const HERO_TRUST = ["Free for our community", "Greater Los Angeles", "501(c)(3) 
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[#141413]">
+    <section className="relative overflow-hidden bg-[#0A1533] ff-dark">
       <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
       <div
-        className="aurora-blob absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[#C9A84C]/15"
+        className="aurora-blob absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[#F2A93B]/15"
         aria-hidden
       />
 
@@ -113,7 +113,7 @@ function Hero() {
               <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-white/60">
                 {HERO_TRUST.map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C9A84C]" aria-hidden />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F2A93B]" aria-hidden />
                     {item}
                   </li>
                 ))}
@@ -129,7 +129,7 @@ function Hero() {
               transition={{ duration: 1, delay: 0.25, ease: EASE }}
               className="relative"
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-[#C9A84C]/25 shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-[#F2A93B]/25 shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
                 <Image
                   src="/images/community/home-hero.jpg"
                   alt="A multigenerational Black family, from a grandmother to a young boy, smiling around a robot arm, laptops, and a 3D printer"
@@ -138,10 +138,10 @@ function Hero() {
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/45 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/45 via-transparent to-transparent" />
               </div>
-              <div className="absolute -bottom-5 left-5 right-5 sm:left-auto sm:right-6 rounded-2xl border border-[#C9A84C]/30 bg-[#1A1A1A]/95 px-4 py-3 shadow-xl">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E8D48B]">
+              <div className="absolute -bottom-5 left-5 right-5 sm:left-auto sm:right-6 rounded-2xl border border-[#F2A93B]/30 bg-[#0F1E45]/95 ff-dark px-4 py-3 shadow-xl">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#FFC85C]">
                   Hands on, every age
                 </p>
                 <p className="mt-0.5 text-sm font-medium text-white">
@@ -193,7 +193,7 @@ const VERBS = [
 
 function WhatWeDo() {
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
       <div className={cn(CONTAINER, "relative")}>
         <Reveal>
@@ -210,7 +210,7 @@ function WhatWeDo() {
             <Reveal key={v.verb} delay={i * 0.07} className="h-full">
               <Link
                 href={v.href}
-                className="group flex h-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-6 sm:p-7 transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_14px_40px_rgba(26,26,26,0.07)]"
+                className="group flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 sm:p-7 transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)]"
               >
                 <div className="flex items-center justify-between">
                   <IconChip icon={v.icon} />
@@ -218,9 +218,9 @@ function WhatWeDo() {
                     0{i + 1}
                   </span>
                 </div>
-                <h3 className="mt-5 text-2xl font-semibold tracking-tight text-[#1A1A1A]">{v.verb}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#555555]">{v.line}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-[#5A7247] transition-colors group-hover:text-[#A68A2E]">
+                <h3 className="mt-5 text-2xl font-semibold tracking-tight text-[#0F1E45]">{v.verb}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{v.line}</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-[var(--ff-secondary)] transition-colors group-hover:text-[var(--ff-accent)]">
                   {v.cta}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -247,7 +247,7 @@ const PILLAR_SPANS = [
 
 function PillarsSection() {
   return (
-    <section className="relative bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className={CONTAINER}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
@@ -281,7 +281,7 @@ function PillarsSection() {
 
 function FutureTechShowcase() {
   return (
-    <section className="relative overflow-hidden bg-[#141413] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#0A1533] ff-dark py-20 sm:py-28">
       <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
       <div
         className="absolute -left-48 top-24 hidden h-[36rem] w-[36rem] orbit-ring opacity-50 lg:block"
@@ -336,10 +336,10 @@ function FutureTechShowcase() {
                 sizes="(max-width: 1280px) 100vw, 80rem"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#141413]/90 via-[#141413]/45 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0A1533]/90 via-[#0A1533]/45 to-transparent" />
               <div className="absolute inset-0 flex items-end sm:items-center">
                 <div className="max-w-lg p-6 sm:p-10">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#E8D48B]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#FFC85C]">
                     Look up tonight
                   </p>
                   <p className="mt-3 text-lg font-semibold leading-snug text-white sm:text-2xl">
@@ -400,12 +400,12 @@ function FreedomSection() {
             <ul className="mt-10 grid gap-4 sm:grid-cols-3">
               {FREEDOM_POINTS.map((p, i) => (
                 <Reveal key={p.title} delay={i * 0.07} className="h-full">
-                  <li className="h-full rounded-3xl border border-[#E6E1D6] bg-white/80 p-5">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C9A84C] text-[#1A1A1A]">
+                  <li className="h-full rounded-3xl border border-[#D5DBEA] bg-white/80 ff-light p-5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F2A93B] text-[#0F1E45]">
                       <Check className="h-4 w-4" strokeWidth={3} />
                     </span>
-                    <h3 className="mt-3 font-semibold text-[#1A1A1A]">{p.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#555555]">{p.body}</p>
+                    <h3 className="mt-3 font-semibold text-[#0F1E45]">{p.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ff-muted)]">{p.body}</p>
                   </li>
                 </Reveal>
               ))}
@@ -413,23 +413,23 @@ function FreedomSection() {
           </div>
 
           <Reveal delay={0.12} className="lg:col-span-5">
-            <figure className="relative h-full overflow-hidden rounded-[2rem] border border-[#C9A84C]/35 bg-[#FBF6E9] p-8 sm:p-10">
-              <Quote className="h-10 w-10 text-[#C9A84C]" aria-hidden />
+            <figure className="relative h-full overflow-hidden rounded-[2rem] border border-[#F2A93B]/35 bg-[#FEF4E2] ff-light p-8 sm:p-10">
+              <Quote className="h-10 w-10 text-[var(--ff-accent)]" aria-hidden />
               <blockquote className="mt-5">
-                <p className="text-xl font-medium leading-relaxed text-[#1A1A1A] sm:text-2xl">
+                <p className="text-xl font-medium leading-relaxed text-[#0F1E45] sm:text-2xl">
                   {MISSION.founderNote}
                 </p>
                 <p className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">
                   <Highlight>{MISSION.mantra}</Highlight>
                 </p>
               </blockquote>
-              <figcaption className="mt-8 border-t border-[#C9A84C]/30 pt-5">
-                <p className="font-semibold text-[#1A1A1A]">Thomas &ldquo;TJ&rdquo; Wilform</p>
-                <p className="text-sm text-[#555555]">Founder, Forever Forward</p>
+              <figcaption className="mt-8 border-t border-[#F2A93B]/30 pt-5">
+                <p className="font-semibold text-[#0F1E45]">Thomas &ldquo;TJ&rdquo; Wilform</p>
+                <p className="text-sm text-[var(--ff-muted)]">Founder, Forever Forward</p>
               </figcaption>
               <Link
                 href="/about"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#A68A2E]"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-accent)]"
               >
                 Read our story
                 <ArrowRight className="h-4 w-4" />
@@ -448,11 +448,11 @@ function FreedomSection() {
 
 function OrgsSection() {
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className={CONTAINER}>
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal className="order-2 lg:order-1">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border border-[#E6E1D6]">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border border-[#D5DBEA]">
               <Image
                 src="/images/community/tech-for-orgs.jpg"
                 alt="A nonprofit team working alongside a tech partner, reviewing dashboards together"
@@ -470,8 +470,8 @@ function OrgsSection() {
               highlight="power up."
               intro={COMMUNITY_TECH.description}
             />
-            <p className="mt-4 text-sm text-[#888888]">
-              <span className="font-semibold text-[#5A7247]">Who it&rsquo;s for:</span> Nonprofits,
+            <p className="mt-4 text-sm text-[var(--ff-subtle)]">
+              <span className="font-semibold text-[var(--ff-secondary)]">Who it&rsquo;s for:</span> Nonprofits,
               churches, schools, and community groups.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -484,11 +484,11 @@ function OrgsSection() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ORG_SERVICES.map((s, i) => (
             <Reveal key={s.id} delay={(i % 3) * 0.06} className="h-full">
-              <div className="flex h-full items-start gap-4 rounded-3xl border border-[#E6E1D6] bg-white p-5 sm:p-6">
+              <div className="flex h-full items-start gap-4 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-5 sm:p-6">
                 <IconChip icon={s.icon} className="h-11 w-11 rounded-xl" />
                 <div>
-                  <h3 className="font-semibold text-[#1A1A1A]">{s.name}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#555555]">{s.description}</p>
+                  <h3 className="font-semibold text-[#0F1E45]">{s.name}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--ff-muted)]">{s.description}</p>
                 </div>
               </div>
             </Reveal>
@@ -531,7 +531,7 @@ const TOOLS = [
 
 function ToolsSection() {
   return (
-    <section className="relative bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className={CONTAINER}>
         <Reveal>
           <SectionHeading
@@ -547,7 +547,7 @@ function ToolsSection() {
             <Reveal key={t.name} delay={i * 0.08} className="h-full">
               <Link
                 href={t.href}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)]"
               >
                 <div className="relative aspect-[16/9] overflow-hidden">
                   <Image
@@ -557,18 +557,18 @@ function ToolsSection() {
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                   />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1A1A1A]">
+                  <span className="absolute left-4 top-4 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F1E45]">
                     {t.badge}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h3 className="text-2xl font-semibold tracking-tight text-[#1A1A1A]">{t.name}</h3>
-                  <p className="mt-1 font-medium text-[#A68A2E]">{t.tagline}</p>
-                  <p className="mt-3 leading-relaxed text-[#555555]">{t.body}</p>
-                  <p className="mt-3 text-sm text-[#888888]">
-                    <span className="font-semibold text-[#5A7247]">Who it&rsquo;s for:</span> {t.who}
+                  <h3 className="text-2xl font-semibold tracking-tight text-[#0F1E45]">{t.name}</h3>
+                  <p className="mt-1 font-medium text-[var(--ff-accent)]">{t.tagline}</p>
+                  <p className="mt-3 leading-relaxed text-[var(--ff-muted)]">{t.body}</p>
+                  <p className="mt-3 text-sm text-[var(--ff-subtle)]">
+                    <span className="font-semibold text-[var(--ff-secondary)]">Who it&rsquo;s for:</span> {t.who}
                   </p>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                     {t.cta}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
@@ -579,12 +579,12 @@ function ToolsSection() {
         </div>
 
         <Reveal className="mt-5">
-          <div className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-dashed border-[#C9A84C]/50 bg-[#FBF6E9] p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-dashed border-[#F2A93B]/50 bg-[#FEF4E2] ff-light p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="flex items-start gap-4">
-              <IconChip icon="spark" className="bg-white" />
+              <IconChip icon="spark" className="bg-white ff-light" />
               <div>
-                <p className="font-semibold text-[#1A1A1A]">More tools are on the way.</p>
-                <p className="mt-1 text-sm text-[#555555]">
+                <p className="font-semibold text-[#0F1E45]">More tools are on the way.</p>
+                <p className="mt-1 text-sm text-[var(--ff-muted)]">
                   Is there a problem our community keeps running into? Tell us. It might be the next thing
                   we build.
                 </p>
@@ -592,7 +592,7 @@ function ToolsSection() {
             </div>
             <Link
               href="/contact"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#A68A2E]"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-accent)]"
             >
               Share an idea
               <ArrowRight className="h-4 w-4" />
@@ -610,7 +610,7 @@ function ToolsSection() {
 
 function MomentsSection() {
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className={CONTAINER}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
@@ -631,7 +631,7 @@ function MomentsSection() {
             <Reveal key={s.id} delay={i * 0.08} className="h-full">
               <Link
                 href={s.href}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
@@ -641,22 +641,22 @@ function MomentsSection() {
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                   />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                  <span className="absolute left-4 top-4 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                     {s.audience}
                   </span>
                   {s.flagship && (
-                    <span className="absolute right-4 top-4 rounded-full bg-[#C9A84C] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                    <span className="absolute right-4 top-4 rounded-full bg-[#F2A93B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                       Flagship
                     </span>
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-xl font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                  <h3 className="text-xl font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                     {s.name}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-[#A68A2E]">{s.tagline}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#555555]">{s.description}</p>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                  <p className="mt-1 text-sm font-medium text-[var(--ff-accent)]">{s.tagline}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--ff-muted)]">{s.description}</p>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                     See the series
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
@@ -713,7 +713,7 @@ const INVOLVE: readonly {
 
 function GetInvolvedSection() {
   return (
-    <section className="relative bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-40" aria-hidden />
       <div className={cn(CONTAINER, "relative")}>
         <Reveal>
@@ -729,16 +729,16 @@ function GetInvolvedSection() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {INVOLVE.map((item, i) => (
             <Reveal key={item.title} delay={i * 0.07} className="h-full">
-              <div className="flex h-full flex-col rounded-3xl border border-[#E6E1D6] bg-white p-6 sm:p-7">
+              <div className="flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 sm:p-7">
                 <IconChip icon={item.icon} />
-                <h3 className="mt-5 text-xl font-semibold text-[#1A1A1A]">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#555555]">{item.body}</p>
+                <h3 className="mt-5 text-xl font-semibold text-[#0F1E45]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{item.body}</p>
                 <div className="mt-auto flex flex-col gap-2 pt-6">
                   {item.links.map((l) => (
                     <Link
                       key={l.href}
                       href={l.href}
-                      className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#A68A2E]"
+                      className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-accent)]"
                     >
                       {l.label}
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -751,8 +751,8 @@ function GetInvolvedSection() {
         </div>
 
         <Reveal className="mt-8 flex justify-center">
-          <p className="inline-flex items-center gap-2 text-sm text-[#888888]">
-            <Heart className="h-4 w-4 text-[#A68A2E]" aria-hidden />
+          <p className="inline-flex items-center gap-2 text-sm text-[var(--ff-subtle)]">
+            <Heart className="h-4 w-4 text-[var(--ff-accent)]" aria-hidden />
             Forever Forward is a 501(c)(3) nonprofit. Gifts are tax-deductible.
           </p>
         </Reveal>

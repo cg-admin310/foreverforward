@@ -10,16 +10,16 @@ type ButtonVariant = "accent" | "primary" | "outline" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[background-color,border-color,opacity,box-shadow] disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--org-ink,#A68A2E)]";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[background-color,border-color,opacity,box-shadow] disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--org-ink,#D98A1C)]";
 
 const BUTTON_VARIANT: Record<ButtonVariant, string> = {
   accent:
-    "bg-[var(--org-accent,#C9A84C)] text-[var(--org-on-accent,#1A1A1A)] hover:brightness-95 active:brightness-90",
+    "bg-[var(--org-accent,#F2A93B)] text-[var(--org-on-accent,#0F1E45)] hover:brightness-95 active:brightness-90",
   primary:
-    "bg-[var(--org-primary,#1A1A1A)] text-[var(--org-on-primary,#FFFFFF)] hover:opacity-90",
-  outline: "border border-[#D8D5CC] bg-white text-[#1A1A1A] hover:border-[#1A1A1A]/50",
-  ghost: "text-[#3F3F3A] hover:bg-[#1A1A1A]/5",
-  danger: "border border-[#E7C4BE] bg-white text-[#A3301F] hover:bg-[#FBEDEA]",
+    "bg-[var(--org-primary,#0F1E45)] text-[var(--org-on-primary,#FFFFFF)] hover:opacity-90",
+  outline: "border border-[#C2CADD] bg-white ff-light text-[#0F1E45] hover:border-[#0F1E45]/50",
+  ghost: "text-[#26345F] hover:bg-[#0F1E45]/5",
+  danger: "border border-[#E7C4BE] bg-white ff-light text-[#A3301F] hover:bg-[#FBEDEA]",
 };
 
 const BUTTON_SIZE: Record<ButtonSize, string> = {
@@ -81,7 +81,7 @@ export function LinkButton({
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-[#D8D5CC] bg-white px-3 py-2.5 text-[15px] text-[#1A1A1A] placeholder:text-[#9A968B] focus:border-[var(--org-ink,#A68A2E)] focus:outline-none focus:ring-2 focus:ring-[var(--org-ink,#A68A2E)]/20";
+  "w-full rounded-lg border border-[#C2CADD] bg-white ff-light px-3 py-2.5 text-[15px] text-[#0F1E45] placeholder:text-[var(--ff-subtle)] focus:border-[var(--org-ink,#D98A1C)] focus:outline-none focus:ring-2 focus:ring-[var(--org-ink,#D98A1C)]/20";
 
 export function Field({
   label,
@@ -96,9 +96,9 @@ export function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-sm font-medium text-[#1A1A1A]">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-[#0F1E45]">{label}</span>
       {children}
-      {hint && <span className="mt-1.5 block text-xs leading-relaxed text-[#6F6B61]">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs leading-relaxed text-[var(--ff-subtle)]">{hint}</span>}
     </label>
   );
 }
@@ -109,7 +109,7 @@ export function Panel({
   ...rest
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-xl border border-[#E4E1D8] bg-white", className)} {...rest}>
+    <div className={cn("rounded-xl border border-[#D5DBEA] bg-white ff-light", className)} {...rest}>
       {children}
     </div>
   );
@@ -127,8 +127,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-[#1A1A1A] sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-[#5C594F]">{description}</p>}
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F1E45] sm:text-[28px]">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-[var(--ff-muted)]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -137,11 +137,11 @@ export function PageHeader({
 
 type Tone = "neutral" | "good" | "warn" | "bad" | "accent";
 const TONE: Record<Tone, string> = {
-  neutral: "bg-[#F1EFE8] text-[#55524A]",
+  neutral: "bg-[#EBEFF8] ff-light text-[var(--ff-muted)]",
   good: "bg-[#E6F2E4] text-[#27562A]",
-  warn: "bg-[#FBF0D6] text-[#7A5A0C]",
+  warn: "bg-[#FBF0D6] text-[var(--ff-accent)]",
   bad: "bg-[#FBE7E3] text-[#96291A]",
-  accent: "bg-[var(--org-primary,#1A1A1A)] text-[var(--org-on-primary,#FFFFFF)]",
+  accent: "bg-[var(--org-primary,#0F1E45)] text-[var(--org-on-primary,#FFFFFF)]",
 };
 
 export function Pill({
@@ -178,10 +178,10 @@ export function EmptyState({
   icon?: React.ElementType;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#D8D5CC] px-6 py-12 text-center">
-      {Icon && <Icon className="mx-auto mb-3 h-7 w-7 text-[#9A968B]" aria-hidden />}
-      <p className="font-semibold text-[#1A1A1A]">{title}</p>
-      {body && <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5C594F]">{body}</p>}
+    <div className="rounded-xl border border-dashed border-[#C2CADD] px-6 py-12 text-center">
+      {Icon && <Icon className="mx-auto mb-3 h-7 w-7 text-[var(--ff-subtle)]" aria-hidden />}
+      <p className="font-semibold text-[#0F1E45]">{title}</p>
+      {body && <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--ff-muted)]">{body}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );
@@ -217,7 +217,7 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--org-primary,#1A1A1A)] font-semibold text-[var(--org-on-primary,#FFFFFF)]"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--org-primary,#0F1E45)] font-semibold text-[var(--org-on-primary,#FFFFFF)]"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
     >
       {initials || "?"}
@@ -228,14 +228,14 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
 export function ProgressBar({ percent, className }: { percent: number; className?: string }) {
   return (
     <div
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-[#ECE9E0]", className)}
+      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-[#E3E8F3] ff-light", className)}
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
     >
       <div
-        className="h-full rounded-full bg-[var(--org-accent,#C9A84C)] transition-[width] duration-500"
+        className="h-full rounded-full bg-[var(--org-accent,#F2A93B)] transition-[width] duration-500"
         style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}
       />
     </div>
@@ -263,7 +263,7 @@ export function OrgMark({
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--org-accent,#C9A84C)] font-bold text-[var(--org-on-accent,#1A1A1A)]"
+      className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--org-accent,#F2A93B)] font-bold text-[var(--org-on-accent,#0F1E45)]"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.44) }}
     >
       {org.name.trim()[0]?.toUpperCase() ?? "•"}

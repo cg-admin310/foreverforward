@@ -9,7 +9,7 @@ export function Skeleton({ className, shimmer = true, ...props }: SkeletonProps)
   return (
     <div
       className={cn(
-        "rounded-lg bg-[#F5F3EF]",
+        "rounded-lg bg-[#ECEFF7] ff-light",
         shimmer && "shimmer",
         className
       )}
@@ -46,7 +46,7 @@ export function SkeletonCard({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "rounded-xl bg-[#FAFAF8] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.08)]",
+        "rounded-xl bg-[#F5F7FC] ff-light p-5 shadow-[0_2px_8px_rgba(0,0,0,0.08)]",
         className
       )}
     >
@@ -111,7 +111,7 @@ export function SkeletonTableRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-4 py-4 border-b border-[#DDDDDD]",
+        "flex items-center gap-4 py-4 border-b border-[#CBD2E3]",
         className
       )}
     >
@@ -134,7 +134,7 @@ export function SkeletonMetricCard({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "rounded-xl bg-[#FAFAF8] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.08)]",
+        "rounded-xl bg-[#F5F7FC] ff-light p-5 shadow-[0_2px_8px_rgba(0,0,0,0.08)]",
         className
       )}
     >

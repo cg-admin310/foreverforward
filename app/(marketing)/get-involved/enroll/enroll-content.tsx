@@ -27,7 +27,7 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
     <div
       className={cn(
         "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
+        light ? "text-[var(--ff-accent)]" : "text-[var(--ff-accent)]"
       )}
     >
       <span className="inline-block h-px w-8 bg-current opacity-60" />
@@ -223,9 +223,9 @@ function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#DDDDDD]">
-      <h3 className="flex items-center gap-3 text-lg font-semibold text-[#1A1A1A] mb-6">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C9A84C]/10 border border-[#C9A84C]/30 text-[#A68A2E]">
+    <div className="bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3]">
+      <h3 className="flex items-center gap-3 text-lg font-semibold text-[#0F1E45] mb-6">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F2A93B]/10 border border-[#F2A93B]/30 text-[var(--ff-accent)]">
           <FFIcon name={icon} className="h-5 w-5" />
         </span>
         {title}
@@ -320,15 +320,15 @@ export function EnrollContent() {
   return (
     <>
       {/* Hero — the launch pad */}
-      <section className="relative py-24 lg:py-32 bg-[#141413] overflow-hidden">
+      <section className="relative py-24 lg:py-32 bg-[#0A1533] ff-dark overflow-hidden">
         <div className="absolute inset-0 bg-starfield bg-starfield-twinkle" aria-hidden />
         <div className="absolute inset-0 bg-blueprint opacity-30" aria-hidden />
         <div
-          className="aurora-blob absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-[#C9A84C]/12"
+          className="aurora-blob absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-[#F2A93B]/12"
           aria-hidden
         />
         <div
-          className="aurora-blob absolute -bottom-40 -left-24 w-[26rem] h-[26rem] rounded-full bg-[#5A7247]/15"
+          className="aurora-blob absolute -bottom-40 -left-24 w-[26rem] h-[26rem] rounded-full bg-[#2B4C9B]/15"
           style={{ animationDelay: "-8s" }}
           aria-hidden
         />
@@ -347,7 +347,7 @@ export function EnrollContent() {
             </div>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.05] tracking-tight">
               Your path forward{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
                 starts here.
               </span>
             </h1>
@@ -363,25 +363,25 @@ export function EnrollContent() {
                 "Real humans review every application",
               ].map((chip) => (
                 <span key={chip} className="inline-flex items-center gap-2">
-                  <span className="h-1 w-1 rounded-full bg-[#C9A84C]" aria-hidden />
+                  <span className="h-1 w-1 rounded-full bg-[#F2A93B]" aria-hidden />
                   {chip}
                 </span>
               ))}
             </div>
             <p className="mt-6 text-sm text-white/65">
               Want to start learning today?{" "}
-              <Link href="/portal/signup" className="font-semibold text-[#E8D48B] hover:underline">
+              <Link href="/portal/signup" className="font-semibold text-[#FFC85C] hover:underline">
                 Free self-paced courses are waiting in the member portal.
               </Link>
             </p>
           </motion.div>
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#C9A84C]" />
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
       </section>
 
       {/* Step indicator — gold progress */}
-      <section className="py-8 bg-white border-b border-[#DDDDDD]">
+      <section className="py-8 bg-white ff-light border-b border-[#CBD2E3]">
         <div className="max-w-2xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center">
             {STEPS.map((s, index) => {
@@ -394,10 +394,10 @@ export function EnrollContent() {
                       className={cn(
                         "flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold transition-all",
                         active &&
-                          "bg-[#C9A84C] text-[#1A1A1A] shadow-[0_0_20px_rgba(201,168,76,0.4)]",
-                        done && "bg-[#5A7247] text-white",
+                          "bg-[#F2A93B] text-[#0F1E45] shadow-[0_0_20px_rgba(242,169,59,0.4)]",
+                        done && "bg-[#2B4C9B] text-white",
                         !active && !done &&
-                          "bg-transparent border-2 border-[#DDDDDD] text-[#888888]"
+                          "bg-transparent border-2 border-[#CBD2E3] text-[var(--ff-subtle)]"
                       )}
                     >
                       {done ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
@@ -405,17 +405,17 @@ export function EnrollContent() {
                     <span
                       className={cn(
                         "text-sm hidden sm:inline whitespace-nowrap",
-                        active ? "text-[#1A1A1A] font-semibold" : "text-[#888888]"
+                        active ? "text-[#0F1E45] font-semibold" : "text-[var(--ff-subtle)]"
                       )}
                     >
                       {s.label}
                     </span>
                   </div>
                   {index < 2 && (
-                    <div className="relative flex-1 sm:w-14 lg:w-20 h-0.5 mx-3 sm:mx-4 bg-[#DDDDDD] overflow-hidden rounded-full">
+                    <div className="relative flex-1 sm:w-14 lg:w-20 h-0.5 mx-3 sm:mx-4 bg-[#CBD2E3] overflow-hidden rounded-full">
                       <div
                         className={cn(
-                          "absolute inset-y-0 left-0 bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] transition-all duration-500",
+                          "absolute inset-y-0 left-0 bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] transition-all duration-500",
                           index < stepIndex ? "w-full" : "w-0"
                         )}
                       />
@@ -429,7 +429,7 @@ export function EnrollContent() {
       </section>
 
       {/* Form Content */}
-      <section className="py-16 lg:py-24 bg-[#FAFAF8]">
+      <section className="py-16 lg:py-24 bg-[#F5F7FC] ff-light">
         <div className="max-w-2xl mx-auto px-5 sm:px-6 lg:px-8">
           <AnimatePresence mode="wait">
             {/* Step 1: Program Selection */}
@@ -444,10 +444,10 @@ export function EnrollContent() {
                   <div className="flex justify-center">
                     <Eyebrow>Step One</Eyebrow>
                   </div>
-                  <h2 className="mt-4 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl tracking-tight">
+                  <h2 className="mt-4 font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight">
                     Choose your door.
                   </h2>
-                  <p className="mt-3 text-[#555555] max-w-xl mx-auto">
+                  <p className="mt-3 text-[var(--ff-muted)] max-w-xl mx-auto">
                     Career training for adults, hands-on future tech for
                     everyone, and programs built for kids and teens. Pick the one
                     that fits. You can&apos;t get this wrong.
@@ -465,8 +465,8 @@ export function EnrollContent() {
                         className={cn(
                           "w-full text-left p-6 rounded-2xl border-2 transition-all",
                           active
-                            ? "border-[#C9A84C] bg-[#FBF6E9] shadow-[0_8px_30px_rgba(201,168,76,0.2)]"
-                            : "border-[#DDDDDD] bg-white hover:border-[#C9A84C]/50"
+                            ? "border-[#F2A93B] bg-[#FEF4E2] ff-light shadow-[0_8px_30px_rgba(242,169,59,0.2)]"
+                            : "border-[#CBD2E3] bg-white ff-light hover:border-[#F2A93B]/50"
                         )}
                       >
                         <div className="flex items-start gap-4">
@@ -475,31 +475,31 @@ export function EnrollContent() {
                               className={cn(
                                 "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-colors",
                                 active
-                                  ? "bg-[#C9A84C] border-[#A68A2E] text-[#1A1A1A]"
-                                  : "bg-[#C9A84C]/10 border-[#C9A84C]/30 text-[#A68A2E]"
+                                  ? "bg-[#F2A93B] border-[#D98A1C] text-[#0F1E45]"
+                                  : "bg-[#F2A93B]/10 border-[#F2A93B]/30 text-[var(--ff-accent)]"
                               )}
                             >
                               <FFIcon name={program.icon} className="h-6 w-6" />
                             </span>
                           )}
                           <div className="flex-1">
-                            <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#A68A2E] mb-1">
+                            <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[var(--ff-accent)] mb-1">
                               {program.umbrella}
                             </p>
                             <div className="flex items-center gap-2 mb-1">
-                              <h3 className="text-lg font-semibold text-[#1A1A1A]">
+                              <h3 className="text-lg font-semibold text-[#0F1E45]">
                                 {program.name}
                               </h3>
                               <Badge variant={program.audience} size="sm" />
                             </div>
-                            <p className="text-[#555555] text-sm mb-3 leading-relaxed">
+                            <p className="text-[var(--ff-muted)] text-sm mb-3 leading-relaxed">
                               {program.blurb}
                             </p>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="inline-flex items-center rounded-full border border-[#C9A84C]/40 bg-[#C9A84C]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#A68A2E]">
+                              <span className="inline-flex items-center rounded-full border border-[#F2A93B]/40 bg-[#F2A93B]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--ff-accent)]">
                                 {program.duration}
                               </span>
-                              <span className="inline-flex items-center rounded-full border border-[#DDDDDD] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#888888]">
+                              <span className="inline-flex items-center rounded-full border border-[#CBD2E3] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
                                 {program.format}
                               </span>
                             </div>
@@ -508,8 +508,8 @@ export function EnrollContent() {
                             className={cn(
                               "w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center transition-colors",
                               active
-                                ? "border-[#C9A84C] bg-[#C9A84C]"
-                                : "border-[#DDDDDD]"
+                                ? "border-[#F2A93B] bg-[#F2A93B]"
+                                : "border-[#CBD2E3]"
                             )}
                           >
                             {active && (
@@ -534,20 +534,20 @@ export function EnrollContent() {
                   </Button>
                 </div>
 
-                <p className="text-center text-sm text-[#888888] mt-6">
+                <p className="text-center text-sm text-[var(--ff-subtle)] mt-6">
                   Looking for Making Moments community events?{" "}
                   <Link
                     href="/events"
-                    className="text-[#A68A2E] font-semibold hover:underline"
+                    className="text-[var(--ff-accent)] font-semibold hover:underline"
                   >
                     View upcoming events
                   </Link>
                 </p>
-                <p className="text-center text-sm text-[#888888] mt-2">
+                <p className="text-center text-sm text-[var(--ff-subtle)] mt-2">
                   Rather learn at your own pace?{" "}
                   <Link
                     href="/portal/signup"
-                    className="text-[#A68A2E] font-semibold hover:underline"
+                    className="text-[var(--ff-accent)] font-semibold hover:underline"
                   >
                     Create a free account for self-paced courses
                   </Link>
@@ -563,25 +563,25 @@ export function EnrollContent() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
               >
-                <div className="mb-8 p-4 rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/40">
+                <div className="mb-8 p-4 rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/40">
                   <div className="flex items-center gap-3">
                     {selectedProgram && isFFIconName(selectedProgram.icon) && (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9A84C] text-[#1A1A1A]">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F2A93B] text-[#0F1E45]">
                         <FFIcon name={selectedProgram.icon} className="h-5 w-5" />
                       </span>
                     )}
                     <div>
-                      <h3 className="font-semibold text-[#1A1A1A]">
+                      <h3 className="font-semibold text-[#0F1E45]">
                         {selectedProgram?.name}
                       </h3>
-                      <p className="text-sm text-[#555555]">
+                      <p className="text-sm text-[var(--ff-muted)]">
                         {selectedProgram?.duration} &middot; {selectedProgram?.format}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setStep("program")}
-                      className="ml-auto text-sm text-[#A68A2E] font-semibold hover:underline"
+                      className="ml-auto text-sm text-[var(--ff-accent)] font-semibold hover:underline"
                     >
                       Change
                     </button>
@@ -593,7 +593,7 @@ export function EnrollContent() {
                   <FormSection icon="compass" title="Personal Information">
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           First Name *
                         </label>
                         <Input
@@ -605,7 +605,7 @@ export function EnrollContent() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           Last Name *
                         </label>
                         <Input
@@ -620,7 +620,7 @@ export function EnrollContent() {
 
                     <div className="grid sm:grid-cols-2 gap-4 mt-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           Email *
                         </label>
                         <Input
@@ -631,7 +631,7 @@ export function EnrollContent() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           Phone *
                         </label>
                         <Input
@@ -644,7 +644,7 @@ export function EnrollContent() {
                     </div>
 
                     <div className="mt-4">
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                         Date of Birth *
                       </label>
                       <Input
@@ -661,7 +661,7 @@ export function EnrollContent() {
                   {/* Address */}
                   <FormSection icon="network" title="Address">
                     <div>
-                      <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                         Street Address *
                       </label>
                       <Input
@@ -673,7 +673,7 @@ export function EnrollContent() {
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
                       <div className="col-span-2">
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           City *
                         </label>
                         <Input
@@ -683,7 +683,7 @@ export function EnrollContent() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           State *
                         </label>
                         <Input
@@ -693,7 +693,7 @@ export function EnrollContent() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           ZIP *
                         </label>
                         <Input
@@ -709,12 +709,12 @@ export function EnrollContent() {
                   {isAdultProgram && (
                     <FormSection icon="briefcase" title="Work & Tech Background">
                       <div className="space-y-4">
-                        <p className="-mt-3 text-sm text-[#888888]">
+                        <p className="-mt-3 text-sm text-[var(--ff-subtle)]">
                           For adult programs. This helps us meet you where you are.
                           No experience is required.
                         </p>
                         <div>
-                          <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                          <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                             Current Employment Status *
                           </label>
                           <select
@@ -722,7 +722,7 @@ export function EnrollContent() {
                             onChange={(e) =>
                               updateField("employmentStatus", e.target.value)
                             }
-                            className="w-full rounded-lg border border-[#DDDDDD] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                            className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
                             required
                           >
                             <option value="">Select status</option>
@@ -744,7 +744,7 @@ export function EnrollContent() {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                          <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                             IT/Tech Experience Level *
                           </label>
                           <select
@@ -752,7 +752,7 @@ export function EnrollContent() {
                             onChange={(e) =>
                               updateField("itExperience", e.target.value)
                             }
-                            className="w-full rounded-lg border border-[#DDDDDD] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                            className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
                             required
                           >
                             <option value="">Select experience level</option>
@@ -777,7 +777,7 @@ export function EnrollContent() {
                     <FormSection icon="crew" title="Parent/Guardian Information">
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                          <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                             Parent/Guardian Name *
                           </label>
                           <Input
@@ -791,7 +791,7 @@ export function EnrollContent() {
 
                         <div className="grid sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                               Parent/Guardian Phone *
                             </label>
                             <Input
@@ -807,7 +807,7 @@ export function EnrollContent() {
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                               Parent/Guardian Email *
                             </label>
                             <Input
@@ -826,7 +826,7 @@ export function EnrollContent() {
 
                         <div className="grid sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                               School Name
                             </label>
                             <Input
@@ -837,7 +837,7 @@ export function EnrollContent() {
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                            <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                               Grade Level
                             </label>
                             <select
@@ -845,7 +845,7 @@ export function EnrollContent() {
                               onChange={(e) =>
                                 updateField("gradeLevel", e.target.value)
                               }
-                              className="w-full rounded-lg border border-[#DDDDDD] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                              className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
                             >
                               <option value="">Select grade</option>
                               <option value="9">9th Grade</option>
@@ -867,7 +867,7 @@ export function EnrollContent() {
                   <FormSection icon="route" title="Your Goals">
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           How did you hear about us? *
                         </label>
                         <select
@@ -875,7 +875,7 @@ export function EnrollContent() {
                           onChange={(e) =>
                             updateField("howDidYouHear", e.target.value)
                           }
-                          className="w-full rounded-lg border border-[#DDDDDD] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                          className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
                           required
                         >
                           <option value="">Select one</option>
@@ -897,7 +897,7 @@ export function EnrollContent() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           What do you hope to achieve through this program? *
                         </label>
                         <textarea
@@ -905,13 +905,13 @@ export function EnrollContent() {
                           onChange={(e) => updateField("goals", e.target.value)}
                           rows={3}
                           placeholder="What does forward look like for you? No wrong answers here."
-                          className="w-full rounded-lg border border-[#DDDDDD] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                          className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           Anything that could get in the way?
                         </label>
                         <textarea
@@ -921,7 +921,7 @@ export function EnrollContent() {
                           }
                           rows={2}
                           placeholder="Transportation, childcare, work schedule: tell us and our team will help you plan around it."
-                          className="w-full rounded-lg border border-[#DDDDDD] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]"
+                          className="w-full rounded-lg border border-[#CBD2E3] bg-white ff-light px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
                         />
                       </div>
                     </div>
@@ -931,7 +931,7 @@ export function EnrollContent() {
                   <FormSection icon="spark" title="Emergency Contact">
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           Contact Name *
                         </label>
                         <Input
@@ -943,7 +943,7 @@ export function EnrollContent() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#1A1A1A] mb-1">
+                        <label className="block text-sm font-medium text-[#0F1E45] mb-1">
                           Contact Phone *
                         </label>
                         <Input
@@ -985,8 +985,8 @@ export function EnrollContent() {
                 className="text-center"
               >
                 <div className="relative w-24 h-24 mx-auto mb-8">
-                  <div className="absolute inset-0 rounded-full bg-[#C9A84C]/15 animate-pulse-glow-subtle" aria-hidden />
-                  <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-[#C9A84C] to-[#A68A2E] flex items-center justify-center text-[#1A1A1A] shadow-[0_0_40px_rgba(201,168,76,0.4)]">
+                  <div className="absolute inset-0 rounded-full bg-[#F2A93B]/15 animate-pulse-glow-subtle" aria-hidden />
+                  <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] flex items-center justify-center text-[#0F1E45] shadow-[0_0_40px_rgba(242,169,59,0.4)]">
                     <FFIcon name="rocket" className="h-11 w-11" />
                   </div>
                 </div>
@@ -995,25 +995,25 @@ export function EnrollContent() {
                   <Eyebrow>Application Received</Eyebrow>
                 </div>
 
-                <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-[#1A1A1A] tracking-tight">
+                <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-[#0F1E45] tracking-tight">
                   That was the hard part.
                 </h2>
 
-                <p className="mt-4 text-[#555555] text-lg max-w-lg mx-auto">
+                <p className="mt-4 text-[var(--ff-muted)] text-lg max-w-lg mx-auto">
                   Your application to {selectedProgram?.name} is in. A real
                   person will reach out within a week. We save the robots for
                   the workshops.
                 </p>
-                <p className="mt-3 text-sm text-[#888888] max-w-lg mx-auto">
+                <p className="mt-3 text-sm text-[var(--ff-subtle)] max-w-lg mx-auto">
                   Can&apos;t wait to start?{" "}
-                  <Link href="/portal/signup" className="text-[#A68A2E] font-semibold hover:underline">
+                  <Link href="/portal/signup" className="text-[var(--ff-accent)] font-semibold hover:underline">
                     Make a free member portal account
                   </Link>{" "}
                   and jump into self-paced courses today.
                 </p>
 
-                <div className="mt-8 bg-white rounded-2xl p-6 sm:p-7 border border-[#DDDDDD] text-left max-w-md mx-auto">
-                  <h3 className="font-semibold text-[#1A1A1A] mb-4">
+                <div className="mt-8 bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3] text-left max-w-md mx-auto">
+                  <h3 className="font-semibold text-[#0F1E45] mb-4">
                     What happens next
                   </h3>
                   <ul className="space-y-3">
@@ -1025,9 +1025,9 @@ export function EnrollContent() {
                     ].map((item, index) => (
                       <li
                         key={index}
-                        className="flex items-start gap-3 text-sm text-[#555555]"
+                        className="flex items-start gap-3 text-sm text-[var(--ff-muted)]"
                       >
-                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#C9A84C] text-[#1A1A1A] text-xs font-bold shrink-0">
+                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#F2A93B] text-[#0F1E45] text-xs font-bold shrink-0">
                           {index + 1}
                         </span>
                         {item}
@@ -1052,10 +1052,10 @@ export function EnrollContent() {
 
       {/* What happens next — the flight plan */}
       {step !== "confirmation" && (
-        <section className="relative bg-[#141413] py-20 lg:py-24 overflow-hidden">
+        <section className="relative bg-[#0A1533] ff-dark py-20 lg:py-24 overflow-hidden">
           <div className="absolute inset-0 bg-starfield opacity-60" aria-hidden />
           <div
-            className="aurora-blob absolute -top-32 right-1/4 w-[26rem] h-[26rem] rounded-full bg-[#C9A84C]/10"
+            className="aurora-blob absolute -top-32 right-1/4 w-[26rem] h-[26rem] rounded-full bg-[#F2A93B]/10"
             aria-hidden
           />
           <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
@@ -1087,7 +1087,7 @@ export function EnrollContent() {
                   <span className="absolute top-5 right-6 text-outline-gold font-bold text-4xl leading-none select-none" aria-hidden>
                     0{i + 1}
                   </span>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#C9A84C]/15 border border-[#C9A84C]/30 text-[#E8D48B]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F2A93B]/15 border border-[#F2A93B]/30 text-[#FFC85C]">
                     <FFIcon name={item.icon} className="h-6 w-6" />
                   </span>
                   <h3 className="mt-5 text-lg font-semibold text-white">{item.title}</h3>
@@ -1101,20 +1101,20 @@ export function EnrollContent() {
 
       {/* Help Section */}
       {step !== "confirmation" && (
-        <section className="py-12 bg-[#FBF6E9]">
+        <section className="py-12 bg-[#FEF4E2] ff-light">
           <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
-            <p className="text-[#555555]">
+            <p className="text-[var(--ff-muted)]">
               Stuck on a question? Happens to everybody.{" "}
               <Link
                 href="/contact"
-                className="text-[#A68A2E] font-semibold hover:underline"
+                className="text-[var(--ff-accent)] font-semibold hover:underline"
               >
                 Contact us
               </Link>{" "}
               or call{" "}
               <a
                 href="tel:+19518775196"
-                className="text-[#A68A2E] font-semibold hover:underline"
+                className="text-[var(--ff-accent)] font-semibold hover:underline"
               >
                 (951) 877-5196
               </a>

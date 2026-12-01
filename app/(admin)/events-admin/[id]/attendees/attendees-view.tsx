@@ -307,56 +307,56 @@ export function AttendeesView({
     <div className="space-y-6">
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#FBF6E9]">
-              <Users className="h-5 w-5 text-[#C9A84C]" />
+            <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+              <Users className="h-5 w-5 text-[var(--ff-accent)]" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-[#1A1A1A]">{stats.total}</p>
-              <p className="text-sm text-[#888888]">Registrations</p>
+              <p className="text-2xl font-bold text-[#0F1E45]">{stats.total}</p>
+              <p className="text-sm text-[var(--ff-subtle)]">Registrations</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#EFF4EB]">
-              <CheckCircle className="h-5 w-5 text-[#5A7247]" />
+            <div className="p-2 rounded-lg bg-[#E8EEFB] ff-light">
+              <CheckCircle className="h-5 w-5 text-[var(--ff-secondary)]" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-[#1A1A1A]">{stats.checkedIn}</p>
-              <p className="text-sm text-[#888888]">Checked In</p>
+              <p className="text-2xl font-bold text-[#0F1E45]">{stats.checkedIn}</p>
+              <p className="text-sm text-[var(--ff-subtle)]">Checked In</p>
             </div>
           </div>
         </div>
 
         {!isFreeEvent && (
           <>
-            <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+            <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-green-50">
                   <DollarSign className="h-5 w-5 text-green-600" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-[#1A1A1A]">
+                  <p className="text-2xl font-bold text-[#0F1E45]">
                     ${stats.totalRevenue.toLocaleString()}
                   </p>
-                  <p className="text-sm text-[#888888]">Revenue</p>
+                  <p className="text-sm text-[var(--ff-subtle)]">Revenue</p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+            <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-purple-50">
                   <RefreshCw className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-[#1A1A1A]">
+                  <p className="text-2xl font-bold text-[#0F1E45]">
                     ${stats.totalRefunded.toLocaleString()}
                   </p>
-                  <p className="text-sm text-[#888888]">Refunded</p>
+                  <p className="text-sm text-[var(--ff-subtle)]">Refunded</p>
                 </div>
               </div>
             </div>
@@ -365,10 +365,10 @@ export function AttendeesView({
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] p-4">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888888]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
             <Input
               placeholder="Search by name, email, or phone..."
               value={searchQuery}
@@ -433,48 +433,48 @@ export function AttendeesView({
       </div>
 
       {/* Attendees List */}
-      <div className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden">
+      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-[#FAFAF8] border-b border-[#DDDDDD]">
+            <thead className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
               <tr>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Attendee
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Tickets
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Payment
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Check-in
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Registered
                 </th>
-                <th className="text-right px-4 py-3 text-sm font-semibold text-[#555555]">
+                <th className="text-right px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDDDDD]">
+            <tbody className="divide-y divide-[#CBD2E3]">
               {filteredAttendees.length > 0 ? (
                 filteredAttendees.map((attendee) => (
-                  <tr key={attendee.id} className="hover:bg-[#FAFAF8]">
+                  <tr key={attendee.id} className="hover:bg-[#F5F7FC]">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#EFF4EB] flex items-center justify-center text-[#5A7247] font-semibold">
+                        <div className="w-10 h-10 rounded-full bg-[#E8EEFB] ff-light flex items-center justify-center text-[var(--ff-secondary)] font-semibold">
                           {attendee.first_name.charAt(0)}
                           {attendee.last_name.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-medium text-[#1A1A1A]">
+                          <p className="font-medium text-[#0F1E45]">
                             {attendee.first_name} {attendee.last_name}
                           </p>
-                          <p className="text-sm text-[#888888]">{attendee.email}</p>
+                          <p className="text-sm text-[var(--ff-subtle)]">{attendee.email}</p>
                           {attendee.payment_notes && (
-                            <p className="text-xs text-[#C9A84C] mt-1 flex items-center gap-1">
+                            <p className="text-xs text-[var(--ff-accent)] mt-1 flex items-center gap-1">
                               <FileText className="h-3 w-3" />
                               Has notes
                             </p>
@@ -484,12 +484,12 @@ export function AttendeesView({
                     </td>
                     <td className="px-4 py-3">
                       <div>
-                        <p className="font-medium text-[#1A1A1A]">
+                        <p className="font-medium text-[#0F1E45]">
                           {attendee.ticket_quantity || 1} ticket
                           {(attendee.ticket_quantity || 1) !== 1 ? "s" : ""}
                         </p>
                         {!isFreeEvent && (attendee.total_paid ?? 0) > 0 && (
-                          <p className="text-sm text-[#888888]">
+                          <p className="text-sm text-[var(--ff-subtle)]">
                             ${(attendee.total_paid ?? 0).toFixed(2)}
                           </p>
                         )}
@@ -499,7 +499,7 @@ export function AttendeesView({
                       <div className="space-y-1">
                         {getPaymentBadge(attendee.payment_status ?? "pending")}
                         {attendee.payment_method && (
-                          <p className="text-xs text-[#888888] flex items-center gap-1">
+                          <p className="text-xs text-[var(--ff-subtle)] flex items-center gap-1">
                             <CreditCard className="h-3 w-3" />
                             {attendee.payment_method}
                           </p>
@@ -508,7 +508,7 @@ export function AttendeesView({
                     </td>
                     <td className="px-4 py-3">{getCheckInBadge(attendee)}</td>
                     <td className="px-4 py-3">
-                      <p className="text-sm text-[#555555]">
+                      <p className="text-sm text-[var(--ff-muted)]">
                         {formatDate(attendee.created_at)}
                       </p>
                     </td>
@@ -522,7 +522,7 @@ export function AttendeesView({
                                 size="sm"
                                 onClick={() => handleCheckIn(attendee.id)}
                                 disabled={isLoading === attendee.id}
-                                className="bg-[#5A7247] hover:bg-[#3D5030] text-white"
+                                className="bg-[#2B4C9B] hover:bg-[#1F3A7A] text-white"
                               >
                                 {isLoading === attendee.id ? (
                                   <RefreshCw className="h-4 w-4 animate-spin" />
@@ -607,8 +607,8 @@ export function AttendeesView({
               ) : (
                 <tr>
                   <td colSpan={6} className="px-4 py-12 text-center">
-                    <Users className="h-12 w-12 text-[#DDDDDD] mx-auto mb-3" />
-                    <p className="text-[#888888]">
+                    <Users className="h-12 w-12 text-[#CBD2E3] mx-auto mb-3" />
+                    <p className="text-[var(--ff-subtle)]">
                       {searchQuery || statusFilter !== "all" || checkInFilter !== "all"
                         ? "No attendees match your filters"
                         : "No registrations yet"}

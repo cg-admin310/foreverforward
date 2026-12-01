@@ -26,7 +26,7 @@ const group = (n: number | null) => (n === null ? FEWER_THAN_5 : count(n));
  * ------------------------------------------------------------------------ */
 
 const selectClass =
-  "w-full rounded-lg border border-[#D8D5CC] bg-white px-3 py-2 text-[15px] text-[#1A1A1A] focus:border-[#1A1A1A] focus:outline-none";
+  "w-full rounded-lg border border-[#C2CADD] bg-white ff-light px-3 py-2 text-[15px] text-[#0F1E45] focus:border-[#0F1E45] focus:outline-none";
 
 export function OutcomesFilterBar({
   action,
@@ -42,7 +42,7 @@ export function OutcomesFilterBar({
   hidden?: Record<string, string>;
 }) {
   return (
-    <form method="get" action={action} className="rounded-xl border border-[#E4E1D8] bg-white p-4">
+    <form method="get" action={action} className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4">
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
@@ -99,14 +99,14 @@ export function OutcomesFilterBar({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="submit"
-          className="inline-flex items-center rounded-lg bg-[#1A1A1A] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+          className="inline-flex items-center rounded-lg bg-[#0F1E45] ff-dark px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
         >
           Show
         </button>
-        <a href={action + (hidden.tab ? `?tab=${encodeURIComponent(hidden.tab)}` : "")} className="px-2 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]">
+        <a href={action + (hidden.tab ? `?tab=${encodeURIComponent(hidden.tab)}` : "")} className="px-2 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]">
           Clear
         </a>
-        <span className="text-xs text-[#6F6B61]">Dates are UTC days and include both ends.</span>
+        <span className="text-xs text-[var(--ff-subtle)]">Dates are UTC days and include both ends.</span>
       </div>
     </form>
   );
@@ -114,7 +114,7 @@ export function OutcomesFilterBar({
 
 export function OutcomesDownloads({ csvHref, pdfHref }: { csvHref: string; pdfHref: string }) {
   const cls =
-    "inline-flex items-center gap-1.5 rounded-lg border border-[#D8D5CC] bg-white px-3.5 py-2 text-sm font-semibold text-[#1A1A1A] hover:border-[#1A1A1A]/50";
+    "inline-flex items-center gap-1.5 rounded-lg border border-[#C2CADD] bg-white ff-light px-3.5 py-2 text-sm font-semibold text-[#0F1E45] hover:border-[#0F1E45]/50";
   return (
     <div className="flex flex-wrap gap-2">
       <a href={csvHref} className={cls} download>
@@ -136,9 +136,9 @@ export function OutcomesDownloads({ csvHref, pdfHref }: { csvHref: string; pdfHr
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <Panel className="p-4">
-      <p className="text-sm text-[#6F6B61]">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums text-[#1A1A1A]">{value}</p>
-      {note && <p className="mt-0.5 text-xs text-[#6F6B61]">{note}</p>}
+      <p className="text-sm text-[var(--ff-subtle)]">{label}</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums text-[#0F1E45]">{value}</p>
+      {note && <p className="mt-0.5 text-xs text-[var(--ff-subtle)]">{note}</p>}
     </Panel>
   );
 }
@@ -147,10 +147,10 @@ function Section({ id, title, blurb, children }: { id: string; title: string; bl
   return (
     <section aria-labelledby={id} className="space-y-3">
       <div>
-        <h2 id={id} className="text-lg font-bold text-[#1A1A1A]">
+        <h2 id={id} className="text-lg font-bold text-[#0F1E45]">
           {title}
         </h2>
-        {blurb && <p className="text-sm text-[#5C594F]">{blurb}</p>}
+        {blurb && <p className="text-sm text-[var(--ff-muted)]">{blurb}</p>}
       </div>
       {children}
     </section>
@@ -159,11 +159,11 @@ function Section({ id, title, blurb, children }: { id: string; title: string; bl
 
 function Lines({ rows }: { rows: { label: string; value: string; muted?: boolean }[] }) {
   return (
-    <dl className="divide-y divide-[#EFEDE6]">
+    <dl className="divide-y divide-[#E9EDF6]">
       {rows.map((r) => (
         <div key={r.label} className="flex items-baseline justify-between gap-4 py-1.5 text-[15px]">
-          <dt className={cn("text-[#3F3F3A]", r.muted && "text-[#6F6B61]")}>{r.label}</dt>
-          <dd className={cn("shrink-0 tabular-nums font-semibold", r.muted && "font-normal italic text-[#6F6B61]")}>{r.value}</dd>
+          <dt className={cn("text-[#26345F]", r.muted && "text-[var(--ff-subtle)]")}>{r.label}</dt>
+          <dd className={cn("shrink-0 tabular-nums font-semibold", r.muted && "font-normal italic text-[var(--ff-subtle)]")}>{r.value}</dd>
         </div>
       ))}
     </dl>
@@ -171,7 +171,7 @@ function Lines({ rows }: { rows: { label: string; value: string; muted?: boolean
 }
 
 function CountList({ items }: { items: CountItem[] }) {
-  if (items.length === 0) return <p className="text-sm text-[#6F6B61]">No answers yet.</p>;
+  if (items.length === 0) return <p className="text-sm text-[var(--ff-subtle)]">No answers yet.</p>;
   return <Lines rows={items.map((i) => ({ label: i.label, value: group(i.count), muted: i.count === null }))} />;
 }
 
@@ -223,7 +223,7 @@ export function OutcomesReportView({
             <table className="w-full min-w-[720px] text-[15px]">
               <caption className="sr-only">Skill gain by objective</caption>
               <thead>
-                <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
+                <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
                   <th scope="col" className="px-4 py-2.5 text-left font-medium">
                     Objective
                   </th>
@@ -236,10 +236,10 @@ export function OutcomesReportView({
               </thead>
               <tbody>
                 {objectives.map((o) => (
-                  <tr key={`${o.courseId}:${o.key}`} className="border-b border-[#EFEDE6] last:border-0">
+                  <tr key={`${o.courseId}:${o.key}`} className="border-b border-[#E9EDF6] last:border-0">
                     <th scope="row" className="max-w-[420px] px-4 py-2.5 text-left font-normal">
                       <span className="block">{o.text ?? o.key}</span>
-                      <span className="block text-xs text-[#6F6B61]">
+                      <span className="block text-xs text-[var(--ff-subtle)]">
                         {[multiCourse ? o.courseTitle : null, o.chapter, o.key].filter(Boolean).join(" · ")}
                       </span>
                     </th>
@@ -255,7 +255,7 @@ export function OutcomesReportView({
             </table>
           </Panel>
         ) : (
-          <p className="text-sm text-[#6F6B61]">Per-objective numbers show up once learners take tests tagged to objectives.</p>
+          <p className="text-sm text-[var(--ff-subtle)]">Per-objective numbers show up once learners take tests tagged to objectives.</p>
         )}
       </Section>
 
@@ -304,15 +304,15 @@ export function OutcomesReportView({
           {comments && (
             <Panel className="p-4">
               <p className="text-sm font-semibold">Comments</p>
-              <p className="text-xs text-[#6F6B61]">From adult learners only. Names are never shown.</p>
+              <p className="text-xs text-[var(--ff-subtle)]">From adult learners only. Names are never shown.</p>
               {comments.length === 0 ? (
-                <p className="mt-2 text-sm text-[#6F6B61]">No comments yet.</p>
+                <p className="mt-2 text-sm text-[var(--ff-subtle)]">No comments yet.</p>
               ) : (
                 <ul className="mt-2 max-h-[360px] space-y-2 overflow-y-auto">
                   {comments.map((c, i) => (
-                    <li key={i} className="rounded-lg bg-[#F7F5EE] px-3 py-2 text-[15px]">
+                    <li key={i} className="rounded-lg bg-[#F0F3FA] ff-light px-3 py-2 text-[15px]">
                       <span className="block whitespace-pre-line">{c.comment}</span>
-                      <span className="mt-1 block text-xs text-[#6F6B61]">
+                      <span className="mt-1 block text-xs text-[var(--ff-subtle)]">
                         {c.courseTitle},{" "}
                         {new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                       </span>
@@ -329,7 +329,7 @@ export function OutcomesReportView({
             <table className="w-full min-w-[460px] text-[15px]">
               <caption className="sr-only">Follow-up answers</caption>
               <thead>
-                <tr className="border-b border-[#E4E1D8] text-sm text-[#6F6B61]">
+                <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
                   <th scope="col" className="px-4 py-2.5 text-left font-medium" />
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">
                     30 days
@@ -350,7 +350,7 @@ export function OutcomesReportView({
                     ["In school", "inSchool"],
                   ] as const
                 ).map(([label, key]) => (
-                  <tr key={key} className="border-b border-[#EFEDE6] last:border-0">
+                  <tr key={key} className="border-b border-[#E9EDF6] last:border-0">
                     <th scope="row" className="px-4 py-2 text-left font-normal">
                       {label}
                     </th>
@@ -387,19 +387,19 @@ export function OutcomesReportView({
                 <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                   {r.demographics.questions.map((q) => (
                     <div key={q.key}>
-                      <p className="mb-0.5 text-sm text-[#6F6B61]">{q.label}</p>
+                      <p className="mb-0.5 text-sm text-[var(--ff-subtle)]">{q.label}</p>
                       <CountList items={q.items} />
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-xs text-[#6F6B61]">
+                <p className="mt-3 text-xs text-[var(--ff-subtle)]">
                   Optional answers from members 18 and over. Some people pick more than one race or group, so those lists
                   add up to more than the people who answered.
                 </p>
               </Panel>
             </>
           ) : (
-            <Panel className="p-4 text-sm text-[#5C594F] lg:col-span-2">
+            <Panel className="p-4 text-sm text-[var(--ff-muted)] lg:col-span-2">
               {demographicsOff
                 ? "Your organization doesn't ask the optional demographic questions. Turn them on in Site & branding if your funders need them. Only members 18 and over are asked."
                 : "No organization in this report asks the optional demographic questions."}
@@ -417,7 +417,7 @@ export function OutcomesReportView({
                 { label: "Finished steps with no date", value: count(r.undated.steps) },
               ]}
             />
-            <p className="mt-2 text-xs text-[#6F6B61]">Left out of time-based numbers. They still count as finished with no dates chosen.</p>
+            <p className="mt-2 text-xs text-[var(--ff-subtle)]">Left out of time-based numbers. They still count as finished with no dates chosen.</p>
           </Panel>
         </Section>
       )}
@@ -426,12 +426,12 @@ export function OutcomesReportView({
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {OUTCOME_DEFINITIONS.map((d) => (
             <div key={d.term}>
-              <dt className="font-semibold text-[#1A1A1A]">{d.term}</dt>
-              <dd className="mt-0.5 text-sm text-[#555555]">{d.body}</dd>
+              <dt className="font-semibold text-[#0F1E45]">{d.term}</dt>
+              <dd className="mt-0.5 text-sm text-[var(--ff-muted)]">{d.body}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-sm text-[#6F6B61]">
+        <p className="text-sm text-[var(--ff-subtle)]">
           A dash means there&apos;s nothing to average yet. Small groups swing a lot, so read a class with a handful of
           learners as a signal, not a result.
         </p>

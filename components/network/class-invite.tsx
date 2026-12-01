@@ -41,8 +41,8 @@ export function ClassInvite({ slug, orgId, code }: { slug: string; orgId: string
   return (
     <Panel className="mb-5 space-y-3 p-5">
       <p className="font-semibold">You were invited to a class</p>
-      <p className="text-[15px] text-[#5C594F]">
-        Your class code is <span className="font-mono font-semibold text-[#1A1A1A]">{code}</span>. Join the class to learn
+      <p className="text-[15px] text-[var(--ff-muted)]">
+        Your class code is <span className="font-mono font-semibold text-[#0F1E45]">{code}</span>. Join the class to learn
         with your group and your instructor.
       </p>
       {error && <Notice>{error}</Notice>}

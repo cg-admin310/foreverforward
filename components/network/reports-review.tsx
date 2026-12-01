@@ -30,15 +30,15 @@ export function ReportsReview({ orgId, slug, rows }: { orgId: string; slug: stri
       {error && <Notice>{error}</Notice>}
       {rows.map((r) => (
         <Panel key={r.id} className="p-4 sm:p-5">
-          <p className="text-sm text-[#5C594F]">
-            <span className="font-semibold text-[#1A1A1A]">{r.reporterName}</span> reported a {r.kind} by{" "}
-            <span className="font-semibold text-[#1A1A1A]">{r.contentAuthor}</span>{" "}
+          <p className="text-sm text-[var(--ff-muted)]">
+            <span className="font-semibold text-[#0F1E45]">{r.reporterName}</span> reported a {r.kind} by{" "}
+            <span className="font-semibold text-[#0F1E45]">{r.contentAuthor}</span>{" "}
             <span suppressHydrationWarning>{timeAgo(r.createdAt)}</span>
           </p>
           <p className="mt-2 text-[15px]">
             <span className="font-medium">Reason:</span> {r.reason}
           </p>
-          <blockquote className="mt-3 whitespace-pre-line break-words rounded-lg border-l-4 border-[#D8D5CC] bg-[#F7F5EE] px-4 py-3 text-[15px] text-[#2B2A26]">
+          <blockquote className="mt-3 whitespace-pre-line break-words rounded-lg border-l-4 border-[#C2CADD] bg-[#F0F3FA] ff-light px-4 py-3 text-[15px] text-[#1B2D5C]">
             {r.content || "(no text)"}
           </blockquote>
           <div className="mt-4 flex flex-wrap items-center gap-2">

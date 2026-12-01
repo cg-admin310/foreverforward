@@ -107,7 +107,7 @@ export function LessonEditor({
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href={back} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]">
+      <Link href={back} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]">
         <ArrowLeft className="h-4 w-4" aria-hidden />
         {returnTo ? "Back to the course" : "Lesson library"}
       </Link>
@@ -117,7 +117,7 @@ export function LessonEditor({
           <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">
             {readOnly ? lesson?.title : lesson ? "Edit lesson" : "New lesson"}
           </h1>
-          <p className="mt-1.5 max-w-xl text-[15px] text-[#5C594F]">
+          <p className="mt-1.5 max-w-xl text-[15px] text-[var(--ff-muted)]">
             {readOnly
               ? "This lesson is shared with the network. You can use it in your courses, but only its owner can change it."
               : "A lesson teaches one idea to anyone. Don't write it for a particular audience: your course's sections do that, and members can have the lesson rewritten around what they know."}
@@ -181,7 +181,7 @@ export function LessonEditor({
             )}
           </div>
           {preview ? (
-            <div className="rounded-lg border border-[#EFEDE6] bg-[#FDFCF9] p-5">
+            <div className="rounded-lg border border-[#E9EDF6] bg-[#FDFCF9] p-5">
               <Markdown text={body} />
             </div>
           ) : (
@@ -192,7 +192,7 @@ export function LessonEditor({
                 onChange={(e) => setBody(e.target.value)}
                 aria-label="Lesson text"
               />
-              <p className="mt-2 text-xs leading-relaxed text-[#6F6B61]">
+              <p className="mt-2 text-xs leading-relaxed text-[var(--ff-subtle)]">
                 Formatting: start a line with <code>## </code> for a heading or <code>- </code> for a bullet, and wrap
                 a key term in <code>**two stars**</code> to bold it.
               </p>
@@ -202,7 +202,7 @@ export function LessonEditor({
 
         <Panel className="p-5 sm:p-6">
           <h2 className="font-semibold">What every version must teach</h2>
-          <p className="mt-1 text-sm text-[#5C594F]">
+          <p className="mt-1 text-sm text-[var(--ff-muted)]">
             When a member has this lesson rewritten for them, these points are guaranteed to stay. Keep them short
             and factual.
           </p>
@@ -220,7 +220,7 @@ export function LessonEditor({
                   <button
                     type="button"
                     onClick={() => setKeyPoints(keyPoints.filter((_, n) => n !== i))}
-                    className="rounded-md p-2 text-[#8A867A] hover:bg-black/5"
+                    className="rounded-md p-2 text-[var(--ff-subtle)] hover:bg-black/5"
                     aria-label={`Remove key point ${i + 1}`}
                   >
                     <X className="h-4 w-4" />
@@ -239,7 +239,7 @@ export function LessonEditor({
 
         <Panel className="p-5 sm:p-6">
           <h2 className="font-semibold">Lesson quiz</h2>
-          <p className="mb-4 mt-1 text-sm text-[#5C594F]">
+          <p className="mb-4 mt-1 text-sm text-[var(--ff-muted)]">
             Optional. A few ungraded questions at the end of the lesson so members can check themselves.
           </p>
           <QuestionEditor
@@ -261,7 +261,7 @@ export function LessonEditor({
               />
               <span>
                 <span className="block font-semibold">Share with partner organizations</span>
-                <span className="mt-0.5 block text-sm text-[#5C594F]">
+                <span className="mt-0.5 block text-sm text-[var(--ff-muted)]">
                   Partners can put this lesson in their own courses. They can&apos;t change it.
                 </span>
               </span>
@@ -271,7 +271,7 @@ export function LessonEditor({
       </fieldset>
 
       {!readOnly && (
-        <div className="sticky bottom-0 -mx-4 mt-6 border-t border-[#E4E1D8] bg-[#FAFAF8]/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
+        <div className="sticky bottom-0 -mx-4 mt-6 border-t border-[#D5DBEA] bg-[#F5F7FC]/95 ff-light px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
           {message && (
             <div className="mb-3">
               <Notice tone={message.tone}>{message.text}</Notice>

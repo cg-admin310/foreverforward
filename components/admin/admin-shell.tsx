@@ -16,7 +16,7 @@ export function AdminShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8]">
+    <div className="min-h-screen bg-[#F5F7FC] ff-light">
       {/* Sidebar - Desktop */}
       <div className="hidden lg:block">
         <Sidebar userRole={role} />

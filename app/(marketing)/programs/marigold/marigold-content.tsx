@@ -38,7 +38,7 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
     <div
       className={cn(
         "inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase",
-        light ? "text-[#C9A84C]" : "text-[#A68A2E]"
+        light ? "text-[var(--ff-accent)]" : "text-[var(--ff-accent)]"
       )}
     >
       <span className="inline-block h-px w-8 bg-current opacity-60" />
@@ -63,7 +63,7 @@ function MarigoldHero() {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-[100svh] bg-[#141413] overflow-hidden flex items-end"
+      className="relative min-h-[100svh] bg-[#0A1533] ff-dark overflow-hidden flex items-end"
     >
       <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
         <Image
@@ -75,8 +75,8 @@ function MarigoldHero() {
           className="object-cover"
         />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/70 to-[#141413]/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-transparent to-[#141413]/40" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0A1533] via-[#0A1533]/70 to-[#0A1533]/30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533] via-transparent to-[#0A1533]/40" />
       <div className="grain-overlay absolute inset-0" aria-hidden />
       <div className="absolute inset-0 bg-starfield bg-starfield-twinkle opacity-50" aria-hidden />
 
@@ -113,7 +113,7 @@ function MarigoldHero() {
           </span>
           <span className="block overflow-hidden pb-2">
             <motion.span
-              className="block text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] animate-gradient text-[8vw] sm:text-4xl lg:text-[3rem] font-semibold"
+              className="block text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B] animate-gradient text-[8vw] sm:text-4xl lg:text-[3rem] font-semibold"
               initial={{ y: "105%" }}
               animate={{ y: 0 }}
               transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
@@ -145,14 +145,14 @@ function MarigoldHero() {
             href={MARIGOLD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_0_40px_rgba(201,168,76,0.3)] hover:shadow-[0_0_60px_rgba(201,168,76,0.5)] transition-shadow"
+            className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_40px_rgba(242,169,59,0.3)] hover:shadow-[0_0_60px_rgba(242,169,59,0.5)] transition-shadow"
           >
             Open Marigold, it&rsquo;s free
             <ArrowUpRight className="h-5 w-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
           <a
             href="#how"
-            className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#C9A84C]/60 hover:bg-white/5 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
           >
             See how it works
           </a>
@@ -180,7 +180,7 @@ function ProblemSection() {
   const inView = useInView(ref, { once: true, margin: "-15% 0px" });
 
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28 overflow-hidden">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-mesh" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -190,20 +190,20 @@ function ProblemSection() {
             transition={{ duration: 0.8, ease: EASE }}
           >
             <Eyebrow>Why Marigold Exists</Eyebrow>
-            <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.14] tracking-tight">
+            <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.14] tracking-tight">
               You deserve to understand your child&rsquo;s plan{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
                 as well as anyone at that table.
               </span>
             </h2>
-            <p className="mt-6 text-[#555555] text-base sm:text-lg leading-relaxed">
+            <p className="mt-6 text-[var(--ff-muted)] text-base sm:text-lg leading-relaxed">
               An IEP is one of the most important documents in your child&rsquo;s
               life, and it&rsquo;s written in acronyms, legal language, and
               education jargon. Parents get handed thirty pages and are expected to
               advocate from them. Too often, they leave the meeting unsure of what
               was decided, or what their child is owed.
             </p>
-            <p className="mt-4 text-[#555555] text-base sm:text-lg leading-relaxed">
+            <p className="mt-4 text-[var(--ff-muted)] text-base sm:text-lg leading-relaxed">
               That gap isn&rsquo;t about how much a parent cares. It&rsquo;s about
               access. Marigold closes it.
             </p>
@@ -214,7 +214,7 @@ function ProblemSection() {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
           >
-            <div className="grain-overlay relative aspect-[3/2] rounded-3xl overflow-hidden border border-[#DDDDDD] shadow-xl">
+            <div className="grain-overlay relative aspect-[3/2] rounded-3xl overflow-hidden border border-[#CBD2E3] shadow-xl">
               <Image
                 src="/images/programs/marigold-meeting.jpg"
                 alt="A confident parent prepared at a school IEP meeting with educators"
@@ -222,7 +222,7 @@ function ProblemSection() {
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/40 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/40 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5">
                 <p className="text-white text-lg sm:text-xl font-semibold leading-snug">
                   Walk in knowing. You&rsquo;ve always had the power.
@@ -278,14 +278,14 @@ function FeaturesSection() {
   const inView = useInView(ref, { once: true, margin: "-12% 0px" });
 
   return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
+    <section className="relative bg-[#0A1533] ff-dark py-24 sm:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-starfield opacity-70" aria-hidden />
       <div
-        className="aurora-blob absolute top-1/4 -right-48 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/10"
+        className="aurora-blob absolute top-1/4 -right-48 w-[32rem] h-[32rem] rounded-full bg-[#F2A93B]/10"
         aria-hidden
       />
       <div
-        className="aurora-blob absolute -bottom-40 -left-32 w-[26rem] h-[26rem] rounded-full bg-[#5A7247]/15"
+        className="aurora-blob absolute -bottom-40 -left-32 w-[26rem] h-[26rem] rounded-full bg-[#2B4C9B]/15"
         style={{ animationDelay: "-10s" }}
         aria-hidden
       />
@@ -295,7 +295,7 @@ function FeaturesSection() {
           <Eyebrow light>Meet Mari</Eyebrow>
           <h2 className="mt-6 font-semibold text-white text-3xl sm:text-5xl tracking-tight leading-[1.08]">
             An assistant that reads the plan{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">
               with you, not at you.
             </span>
           </h2>
@@ -313,13 +313,13 @@ function FeaturesSection() {
               initial={{ opacity: 0, y: 28 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.7, delay: (i % 3) * 0.1 + Math.floor(i / 3) * 0.06, ease: EASE }}
-              className="group relative rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur p-6 sm:p-7 hover:border-[#C9A84C]/40 transition-colors overflow-hidden"
+              className="group relative rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur p-6 sm:p-7 hover:border-[#F2A93B]/40 transition-colors overflow-hidden"
             >
               <div
-                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F2A93B]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
                 aria-hidden
               />
-              <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#C9A84C]/12 border border-[#C9A84C]/25 text-[#E8D48B]">
+              <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#F2A93B]/12 border border-[#F2A93B]/25 text-[#FFC85C]">
                 <feature.icon className="h-6 w-6" />
               </span>
               <h3 className="mt-4 text-white font-semibold text-lg">{feature.title}</h3>
@@ -362,14 +362,14 @@ function HowItWorksSection() {
   const inView = useInView(ref, { once: true, margin: "-12% 0px" });
 
   return (
-    <section id="how" className="relative bg-[#F5F3EF] py-24 sm:py-32 overflow-hidden scroll-mt-20">
+    <section id="how" className="relative bg-[#ECEFF7] ff-light py-24 sm:py-32 overflow-hidden scroll-mt-20">
       <div className="absolute top-0 inset-x-0 h-20 bg-chevron-band opacity-60" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="max-w-2xl">
           <Eyebrow>How It Works</Eyebrow>
-          <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
+          <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
             Three steps.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
               Plant it, see it, grow with it.
             </span>
           </h2>
@@ -382,16 +382,16 @@ function HowItWorksSection() {
               initial={{ opacity: 0, y: 28 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.7, delay: i * 0.12, ease: EASE }}
-              className="relative rounded-3xl bg-white border border-[#DDDDDD] p-7 sm:p-8 overflow-hidden hover:border-[#C9A84C]/50 hover:shadow-[0_12px_40px_rgba(201,168,76,0.14)] transition-all duration-300"
+              className="relative rounded-3xl bg-white ff-light border border-[#CBD2E3] p-7 sm:p-8 overflow-hidden hover:border-[#F2A93B]/50 hover:shadow-[0_12px_40px_rgba(242,169,59,0.14)] transition-all duration-300"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E]">
+                <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 text-[var(--ff-accent)]">
                   <step.icon className="h-6 w-6" />
                 </span>
                 <span
                   className="font-bold text-5xl leading-none select-none"
                   style={{
-                    WebkitTextStroke: "1.5px rgba(166,138,46,0.4)",
+                    WebkitTextStroke: "1.5px rgba(217,138,28,0.4)",
                     WebkitTextFillColor: "transparent",
                   }}
                   aria-hidden
@@ -399,8 +399,8 @@ function HowItWorksSection() {
                   {step.number}
                 </span>
               </div>
-              <h3 className="mt-5 font-semibold text-[#1A1A1A] text-xl">{step.title}</h3>
-              <p className="mt-2 text-[#555555] text-sm sm:text-base leading-relaxed">
+              <h3 className="mt-5 font-semibold text-[#0F1E45] text-xl">{step.title}</h3>
+              <p className="mt-2 text-[var(--ff-muted)] text-sm sm:text-base leading-relaxed">
                 {step.text}
               </p>
             </motion.div>
@@ -417,7 +417,7 @@ function HowItWorksSection() {
             href={MARIGOLD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#1A1A1A] text-[#E8D48B] font-semibold hover:bg-[#2D2D2D] transition-colors"
+            className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0F1E45] ff-dark text-[#FFC85C] font-semibold hover:bg-[#1B2D5C] transition-colors"
           >
             Try it with your child&rsquo;s plan
             <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -437,11 +437,11 @@ function TechInitiativeSection() {
   const inView = useInView(ref, { once: true, margin: "-12% 0px" });
 
   return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
+    <section className="relative bg-[#0A1533] ff-dark py-24 sm:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-blueprint opacity-40" aria-hidden />
       <div className="absolute inset-0 bg-starfield opacity-50" aria-hidden />
       <div
-        className="aurora-blob absolute -top-32 right-1/4 w-[32rem] h-[32rem] rounded-full bg-[#C9A84C]/12"
+        className="aurora-blob absolute -top-32 right-1/4 w-[32rem] h-[32rem] rounded-full bg-[#F2A93B]/12"
         aria-hidden
       />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
@@ -454,7 +454,7 @@ function TechInitiativeSection() {
             <Eyebrow light>Technology, Put to Work</Eyebrow>
             <h2 className="mt-6 font-semibold text-white text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
               Real tools for real problems.{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">
                 Marigold is the first of many.
               </span>
             </h2>
@@ -471,11 +471,11 @@ function TechInitiativeSection() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/70">
-                <Sparkles className="h-4 w-4 text-[#E8D48B]" />
+                <Sparkles className="h-4 w-4 text-[#FFC85C]" />
                 Built with AI, for families
               </span>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/70">
-                <Heart className="h-4 w-4 text-[#E8D48B]" />
+                <Heart className="h-4 w-4 text-[#FFC85C]" />
                 Always free
               </span>
             </div>
@@ -494,9 +494,9 @@ function TechInitiativeSection() {
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/60 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/60 via-transparent to-transparent" />
               <div className="absolute inset-x-0 top-0 h-1/3 pointer-events-none overflow-hidden opacity-30">
-                <div className="holo-sweep absolute inset-x-0 h-20 bg-gradient-to-b from-transparent via-[#E8D48B]/25 to-transparent" />
+                <div className="holo-sweep absolute inset-x-0 h-20 bg-gradient-to-b from-transparent via-[#FFC85C]/25 to-transparent" />
               </div>
             </div>
           </motion.div>
@@ -545,14 +545,14 @@ function GetInvolvedSection() {
   const inView = useInView(ref, { once: true, margin: "-12% 0px" });
 
   return (
-    <section className="relative bg-[#FAFAF8] py-24 sm:py-32 overflow-hidden">
+    <section className="relative bg-[#F5F7FC] ff-light py-24 sm:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-blueprint opacity-50" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="max-w-2xl">
           <Eyebrow>Get Involved</Eyebrow>
-          <h2 className="mt-6 font-semibold text-[#1A1A1A] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
+          <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
             It takes a village.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A68A2E] to-[#C9A84C]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
               Here&rsquo;s how to be one.
             </span>
           </h2>
@@ -563,10 +563,10 @@ function GetInvolvedSection() {
             const inner = (
               <>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FBF6E9] border border-[#C9A84C]/30 text-[#A68A2E]">
+                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 text-[var(--ff-accent)]">
                     <way.icon className="h-6 w-6" />
                   </span>
-                  <span className="w-10 h-10 rounded-full bg-[#1A1A1A]/[0.06] flex items-center justify-center text-[#1A1A1A] group-hover:bg-[#C9A84C] transition-colors">
+                  <span className="w-10 h-10 rounded-full bg-[#0F1E45]/[0.06] flex items-center justify-center text-[#0F1E45] group-hover:bg-[#F2A93B] transition-colors">
                     {way.external ? (
                       <ArrowUpRight className="h-5 w-5" />
                     ) : (
@@ -574,21 +574,21 @@ function GetInvolvedSection() {
                     )}
                   </span>
                 </div>
-                <p className="mt-5 text-[10px] font-semibold tracking-[0.28em] uppercase text-[#A68A2E]">
+                <p className="mt-5 text-[10px] font-semibold tracking-[0.28em] uppercase text-[var(--ff-accent)]">
                   {way.kicker}
                 </p>
-                <h3 className="mt-2 font-semibold text-[#1A1A1A] text-xl">{way.title}</h3>
-                <p className="mt-2 text-[#555555] text-sm sm:text-base leading-relaxed">
+                <h3 className="mt-2 font-semibold text-[#0F1E45] text-xl">{way.title}</h3>
+                <p className="mt-2 text-[var(--ff-muted)] text-sm sm:text-base leading-relaxed">
                   {way.text}
                 </p>
-                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#5A7247] group-hover:text-[#3D5030] transition-colors">
+                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[var(--ff-secondary)] group-hover:text-[var(--ff-secondary)] transition-colors">
                   {way.cta}
                 </span>
               </>
             );
 
             const className =
-              "group relative flex flex-col rounded-3xl bg-white border border-[#DDDDDD] p-7 sm:p-8 hover:border-[#C9A84C]/60 hover:shadow-[0_12px_40px_rgba(201,168,76,0.14)] transition-all duration-300";
+              "group relative flex flex-col rounded-3xl bg-white ff-light border border-[#CBD2E3] p-7 sm:p-8 hover:border-[#F2A93B]/60 hover:shadow-[0_12px_40px_rgba(242,169,59,0.14)] transition-all duration-300";
 
             return (
               <motion.div
@@ -621,10 +621,10 @@ function GetInvolvedSection() {
 
 function MarigoldCTA() {
   return (
-    <section className="relative bg-[#141413] py-24 sm:py-32 overflow-hidden">
+    <section className="relative bg-[#0A1533] ff-dark py-24 sm:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-starfield" aria-hidden />
       <div
-        className="aurora-blob absolute -top-32 left-1/3 w-[34rem] h-[34rem] rounded-full bg-[#C9A84C]/12"
+        className="aurora-blob absolute -top-32 left-1/3 w-[34rem] h-[34rem] rounded-full bg-[#F2A93B]/12"
         aria-hidden
       />
       <div className="relative max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
@@ -637,7 +637,7 @@ function MarigoldCTA() {
           <Eyebrow light>Your Move</Eyebrow>
           <h2 className="mt-5 font-semibold text-white text-3xl sm:text-5xl lg:text-[3.2rem] tracking-tight leading-[1.05]">
             Walk in knowing.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">
               You&rsquo;ve always had the power.
             </span>
           </h2>
@@ -650,14 +650,14 @@ function MarigoldCTA() {
               href={MARIGOLD_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A] font-semibold shadow-[0_0_50px_rgba(201,168,76,0.35)] hover:shadow-[0_0_70px_rgba(201,168,76,0.55)] transition-shadow"
+              className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_50px_rgba(242,169,59,0.35)] hover:shadow-[0_0_70px_rgba(242,169,59,0.55)] transition-shadow"
             >
               Open Marigold
               <ArrowUpRight className="h-5 w-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
             <Link
               href="/programs"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#C9A84C]/60 hover:bg-white/5 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
               See all our programs
             </Link>

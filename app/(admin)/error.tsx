@@ -39,10 +39,10 @@ export default function AdminError({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <h1 className="text-xl font-bold text-[#1A1A1A] mb-2">
+          <h1 className="text-xl font-bold text-[#0F1E45] mb-2">
             Dashboard Error
           </h1>
-          <p className="text-[#555555] mb-6">
+          <p className="text-[var(--ff-muted)] mb-6">
             Something went wrong while loading this page. Try refreshing or navigate
             back to the dashboard.
           </p>
@@ -53,17 +53,17 @@ export default function AdminError({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="mb-6 p-4 bg-[#FAFAF8] rounded-xl border border-[#DDDDDD] text-left"
+          className="mb-6 p-4 bg-[#F5F7FC] ff-light rounded-xl border border-[#CBD2E3] text-left"
         >
           <div className="flex items-start gap-3">
-            <Bug className="h-5 w-5 text-[#888888] flex-shrink-0 mt-0.5" />
+            <Bug className="h-5 w-5 text-[var(--ff-subtle)] flex-shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-xs text-[#888888] mb-1">Error Details</p>
-              <p className="text-sm text-[#1A1A1A] font-mono break-all">
+              <p className="text-xs text-[var(--ff-subtle)] mb-1">Error Details</p>
+              <p className="text-sm text-[#0F1E45] font-mono break-all">
                 {error.message || "Unknown error occurred"}
               </p>
               {error.digest && (
-                <p className="text-xs text-[#888888] mt-2">
+                <p className="text-xs text-[var(--ff-subtle)] mt-2">
                   Reference: {error.digest}
                 </p>
               )}
@@ -95,7 +95,7 @@ export default function AdminError({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="mt-6 text-sm text-[#888888]"
+          className="mt-6 text-sm text-[var(--ff-subtle)]"
         >
           If this error continues, contact your system administrator.
         </motion.p>

@@ -91,9 +91,9 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
       case "upcoming":
         return "bg-blue-100 text-blue-700";
       case "completed":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       case "enrolled":
-        return "bg-[#FBF6E9] text-[#C9A84C]";
+        return "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]";
       case "withdrawn":
         return "bg-red-100 text-red-700";
       default:
@@ -163,7 +163,7 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
         <div>
           <Link
             href="/program-management/cohorts"
-            className="inline-flex items-center gap-1 text-sm text-[#888888] hover:text-[#C9A84C] mb-2"
+            className="inline-flex items-center gap-1 text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)] mb-2"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Cohorts
@@ -176,7 +176,7 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                 className="text-2xl font-bold h-auto py-1"
               />
             ) : (
-              <h1 className="text-2xl font-bold text-[#1A1A1A]">{cohort.name}</h1>
+              <h1 className="text-2xl font-bold text-[#0F1E45]">{cohort.name}</h1>
             )}
             <span
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium capitalize ${getStatusColor(status)}`}
@@ -185,7 +185,7 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
               {status}
             </span>
           </div>
-          <p className="text-[#555555] mt-1">{getProgramDisplayName(cohort.program)}</p>
+          <p className="text-[var(--ff-muted)] mt-1">{getProgramDisplayName(cohort.program)}</p>
         </div>
         <div className="flex gap-2">
           {isEditing ? (
@@ -215,9 +215,9 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-6"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
           >
-            <h2 className="font-semibold text-[#1A1A1A] mb-4">Cohort Details</h2>
+            <h2 className="font-semibold text-[#0F1E45] mb-4">Cohort Details</h2>
 
             {isEditing ? (
               <div className="space-y-4">
@@ -283,12 +283,12 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
             ) : (
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-[#FBF6E9] rounded-lg">
-                    <Calendar className="h-5 w-5 text-[#C9A84C]" />
+                  <div className="p-2 bg-[#FEF4E2] ff-light rounded-lg">
+                    <Calendar className="h-5 w-5 text-[var(--ff-accent)]" />
                   </div>
                   <div>
-                    <p className="text-sm text-[#888888]">Duration</p>
-                    <p className="font-medium text-[#1A1A1A]">
+                    <p className="text-sm text-[var(--ff-subtle)]">Duration</p>
+                    <p className="font-medium text-[#0F1E45]">
                       {new Date(cohort.start_date).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
@@ -307,12 +307,12 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-[#EFF4EB] rounded-lg">
-                    <Users className="h-5 w-5 text-[#5A7247]" />
+                  <div className="p-2 bg-[#E8EEFB] ff-light rounded-lg">
+                    <Users className="h-5 w-5 text-[var(--ff-secondary)]" />
                   </div>
                   <div>
-                    <p className="text-sm text-[#888888]">Capacity</p>
-                    <p className="font-medium text-[#1A1A1A]">
+                    <p className="text-sm text-[var(--ff-subtle)]">Capacity</p>
+                    <p className="font-medium text-[#0F1E45]">
                       {cohort.enrolled_count} / {cohort.max_participants || 15} enrolled
                     </p>
                   </div>
@@ -323,8 +323,8 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                     <Clock className="h-5 w-5 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-[#888888]">Program Length</p>
-                    <p className="font-medium text-[#1A1A1A]">{totalWeeks} weeks</p>
+                    <p className="text-sm text-[var(--ff-subtle)]">Program Length</p>
+                    <p className="font-medium text-[#0F1E45]">{totalWeeks} weeks</p>
                   </div>
                 </div>
 
@@ -334,8 +334,8 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                       <User className="h-5 w-5 text-purple-600" />
                     </div>
                     <div>
-                      <p className="text-sm text-[#888888]">Case Worker</p>
-                      <p className="font-medium text-[#1A1A1A]">{cohort.case_worker_name}</p>
+                      <p className="text-sm text-[var(--ff-subtle)]">Case Worker</p>
+                      <p className="font-medium text-[#0F1E45]">{cohort.case_worker_name}</p>
                     </div>
                   </div>
                 )}
@@ -344,16 +344,16 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
 
             {/* Progress (for active cohorts) */}
             {status === "active" && !isEditing && (
-              <div className="mt-6 pt-6 border-t border-[#DDDDDD]">
+              <div className="mt-6 pt-6 border-t border-[#CBD2E3]">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-[#888888]">Cohort Progress</span>
-                  <span className="text-sm font-medium text-[#555555]">
+                  <span className="text-sm text-[var(--ff-subtle)]">Cohort Progress</span>
+                  <span className="text-sm font-medium text-[var(--ff-muted)]">
                     Week {currentWeek} of {totalWeeks}
                   </span>
                 </div>
-                <div className="h-3 bg-[#DDDDDD] rounded-full overflow-hidden">
+                <div className="h-3 bg-[#CBD2E3] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#5A7247] rounded-full transition-all"
+                    className="h-full bg-[#2B4C9B] rounded-full transition-all"
                     style={{ width: `${(currentWeek / totalWeeks) * 100}%` }}
                   />
                 </div>
@@ -366,10 +366,10 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden"
           >
-            <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-              <h2 className="font-semibold text-[#1A1A1A]">
+            <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+              <h2 className="font-semibold text-[#0F1E45]">
                 Participants ({participants.length})
               </h2>
               <Link href="/program-management/participants">
@@ -381,9 +381,9 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
 
             {participants.length === 0 ? (
               <div className="p-8 text-center">
-                <Users className="h-12 w-12 text-[#DDDDDD] mx-auto mb-4" />
-                <h3 className="font-semibold text-[#1A1A1A] mb-2">No participants yet</h3>
-                <p className="text-sm text-[#888888] mb-4">
+                <Users className="h-12 w-12 text-[#CBD2E3] mx-auto mb-4" />
+                <h3 className="font-semibold text-[#0F1E45] mb-2">No participants yet</h3>
+                <p className="text-sm text-[var(--ff-subtle)] mb-4">
                   Enroll participants to this cohort from the participants page
                 </p>
                 <Link href="/program-management/participants">
@@ -394,35 +394,35 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="bg-[#FAFAF8]">
-                      <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                    <tr className="bg-[#F5F7FC] ff-light">
+                      <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                         Participant
                       </th>
-                      <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                      <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                         Status
                       </th>
-                      <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                      <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                         Progress
                       </th>
-                      <th className="text-left px-4 py-3 text-sm font-semibold text-[#555555]">
+                      <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                         Actions
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {participants.map((participant) => (
-                      <tr key={participant.id} className="border-b border-[#DDDDDD] hover:bg-[#FAFAF8]">
+                      <tr key={participant.id} className="border-b border-[#CBD2E3] hover:bg-[#F5F7FC]">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-[#C9A84C] flex items-center justify-center text-[#1A1A1A] text-xs font-semibold">
+                            <div className="w-8 h-8 rounded-full bg-[#F2A93B] flex items-center justify-center text-[#0F1E45] text-xs font-semibold">
                               {participant.first_name.charAt(0)}
                               {participant.last_name.charAt(0)}
                             </div>
                             <div>
-                              <p className="font-medium text-sm text-[#1A1A1A]">
+                              <p className="font-medium text-sm text-[#0F1E45]">
                                 {participant.first_name} {participant.last_name}
                               </p>
-                              <p className="text-xs text-[#888888]">{participant.email}</p>
+                              <p className="text-xs text-[var(--ff-subtle)]">{participant.email}</p>
                             </div>
                           </div>
                         </td>
@@ -435,13 +435,13 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <div className="w-24 h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                            <div className="w-24 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-[#5A7247] rounded-full"
+                                className="h-full bg-[#2B4C9B] rounded-full"
                                 style={{ width: `${participant.progress_percentage || 0}%` }}
                               />
                             </div>
-                            <span className="text-sm text-[#888888]">
+                            <span className="text-sm text-[var(--ff-subtle)]">
                               {participant.progress_percentage || 0}%
                             </span>
                           </div>
@@ -453,8 +453,8 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                                 View
                               </Button>
                             </Link>
-                            <button className="p-2 rounded-lg hover:bg-[#F5F3EF]">
-                              <Mail className="h-4 w-4 text-[#888888]" />
+                            <button className="p-2 rounded-lg hover:bg-[#ECEFF7]">
+                              <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
                             </button>
                           </div>
                         </td>
@@ -474,27 +474,27 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-4">Quick Stats</h3>
+            <h3 className="font-semibold text-[#0F1E45] mb-4">Quick Stats</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Enrolled</span>
-                <span className="font-semibold text-[#1A1A1A]">{cohort.enrolled_count}</span>
+                <span className="text-sm text-[var(--ff-subtle)]">Enrolled</span>
+                <span className="font-semibold text-[#0F1E45]">{cohort.enrolled_count}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Active</span>
+                <span className="text-sm text-[var(--ff-subtle)]">Active</span>
                 <span className="font-semibold text-green-600">{cohort.active_count}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#888888]">Completed</span>
-                <span className="font-semibold text-[#5A7247]">{cohort.completed_count}</span>
+                <span className="text-sm text-[var(--ff-subtle)]">Completed</span>
+                <span className="font-semibold text-[var(--ff-secondary)]">{cohort.completed_count}</span>
               </div>
               {cohort.enrolled_count > 0 && (
-                <div className="pt-3 border-t border-[#DDDDDD]">
+                <div className="pt-3 border-t border-[#CBD2E3]">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-[#888888]">Completion Rate</span>
-                    <span className="font-semibold text-[#C9A84C]">
+                    <span className="text-sm text-[var(--ff-subtle)]">Completion Rate</span>
+                    <span className="font-semibold text-[var(--ff-accent)]">
                       {Math.round((cohort.completed_count / cohort.enrolled_count) * 100)}%
                     </span>
                   </div>
@@ -508,9 +508,9 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-xl border border-[#DDDDDD] p-4"
+            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
           >
-            <h3 className="font-semibold text-[#1A1A1A] mb-4">Actions</h3>
+            <h3 className="font-semibold text-[#0F1E45] mb-4">Actions</h3>
             <div className="space-y-2">
               <Link href="/program-management/participants" className="block">
                 <Button variant="outline" className="w-full justify-start">

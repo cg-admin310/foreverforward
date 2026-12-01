@@ -46,10 +46,10 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
   if (error || !attendee) {
     return (
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-[#1A1A1A] mb-4">
+        <h2 className="text-2xl font-bold text-[#0F1E45] mb-4">
           Unable to load ticket details
         </h2>
-        <p className="text-[#555555] mb-6">
+        <p className="text-[var(--ff-muted)] mb-6">
           Your purchase was successful, but we couldn&apos;t load the details. Check
           your email for confirmation.
         </p>
@@ -100,22 +100,22 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
   return (
     <div className="text-center">
       {/* Success Icon */}
-      <div className="w-20 h-20 rounded-full bg-[#EFF4EB] flex items-center justify-center mx-auto mb-6">
-        <CheckCircle className="h-10 w-10 text-[#5A7247]" />
+      <div className="w-20 h-20 rounded-full bg-[#E8EEFB] ff-light flex items-center justify-center mx-auto mb-6">
+        <CheckCircle className="h-10 w-10 text-[var(--ff-secondary)]" />
       </div>
 
-      <h1 className="text-3xl sm:text-4xl font-bold text-[#1A1A1A] mb-4">
+      <h1 className="text-3xl sm:text-4xl font-bold text-[#0F1E45] mb-4">
         You&apos;re Going!
       </h1>
-      <p className="text-lg text-[#555555] mb-8 max-w-md mx-auto">
+      <p className="text-lg text-[var(--ff-muted)] mb-8 max-w-md mx-auto">
         Your tickets are confirmed. We&apos;ve sent a confirmation email to{" "}
-        <span className="font-medium text-[#1A1A1A]">{attendee.email}</span>.
+        <span className="font-medium text-[#0F1E45]">{attendee.email}</span>.
       </p>
 
       {/* Ticket Details Card */}
-      <div className="bg-white rounded-2xl border border-[#DDDDDD] shadow-sm overflow-hidden max-w-md mx-auto mb-8">
+      <div className="bg-white ff-light rounded-2xl border border-[#CBD2E3] shadow-sm overflow-hidden max-w-md mx-auto mb-8">
         {/* Gold Header */}
-        <div className="bg-[#C9A84C] text-[#1A1A1A] p-4">
+        <div className="bg-[#F2A93B] text-[#0F1E45] p-4">
           <div className="flex items-center justify-center gap-2">
             <Ticket className="h-5 w-5" />
             <span className="font-semibold">
@@ -126,39 +126,39 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
 
         {/* Event Details */}
         <div className="p-6 text-left">
-          <h2 className="text-xl font-bold text-[#1A1A1A] mb-4">{event.title}</h2>
+          <h2 className="text-xl font-bold text-[#0F1E45] mb-4">{event.title}</h2>
 
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <Calendar className="h-5 w-5 text-[#C9A84C] shrink-0 mt-0.5" />
+              <Calendar className="h-5 w-5 text-[var(--ff-accent)] shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-[#1A1A1A]">{formattedDate}</p>
+                <p className="font-medium text-[#0F1E45]">{formattedDate}</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Clock className="h-5 w-5 text-[#C9A84C] shrink-0 mt-0.5" />
+              <Clock className="h-5 w-5 text-[var(--ff-accent)] shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-[#1A1A1A]">{formattedTime}</p>
+                <p className="font-medium text-[#0F1E45]">{formattedTime}</p>
               </div>
             </div>
 
             {event.is_virtual ? (
               <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-[#C9A84C] shrink-0 mt-0.5" />
+                <MapPin className="h-5 w-5 text-[var(--ff-accent)] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-[#1A1A1A]">Virtual Event</p>
+                  <p className="font-medium text-[#0F1E45]">Virtual Event</p>
                   {event.virtual_link && (
-                    <p className="text-sm text-[#555555]">Link will be sent before the event</p>
+                    <p className="text-sm text-[var(--ff-muted)]">Link will be sent before the event</p>
                   )}
                 </div>
               </div>
             ) : locationParts.length > 0 ? (
               <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-[#C9A84C] shrink-0 mt-0.5" />
+                <MapPin className="h-5 w-5 text-[var(--ff-accent)] shrink-0 mt-0.5" />
                 <div>
                   {locationParts.map((part, i) => (
-                    <p key={i} className={i === 0 ? "font-medium text-[#1A1A1A]" : "text-sm text-[#555555]"}>
+                    <p key={i} className={i === 0 ? "font-medium text-[#0F1E45]" : "text-sm text-[var(--ff-muted)]"}>
                       {part}
                     </p>
                   ))}
@@ -168,17 +168,17 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
           </div>
 
           {/* Order Summary */}
-          <div className="mt-6 pt-4 border-t border-[#DDDDDD]">
-            <div className="flex justify-between text-sm text-[#555555]">
+          <div className="mt-6 pt-4 border-t border-[#CBD2E3]">
+            <div className="flex justify-between text-sm text-[var(--ff-muted)]">
               <span>Order for</span>
-              <span className="font-medium text-[#1A1A1A]">
+              <span className="font-medium text-[#0F1E45]">
                 {attendee.first_name} {attendee.last_name}
               </span>
             </div>
             {attendee.total_paid > 0 && (
-              <div className="flex justify-between text-sm text-[#555555] mt-1">
+              <div className="flex justify-between text-sm text-[var(--ff-muted)] mt-1">
                 <span>Total paid</span>
-                <span className="font-medium text-[#1A1A1A]">
+                <span className="font-medium text-[#0F1E45]">
                   ${attendee.total_paid.toFixed(2)}
                 </span>
               </div>
@@ -198,9 +198,9 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
       </div>
 
       {/* Help Text */}
-      <p className="text-sm text-[#888888] mt-8">
+      <p className="text-sm text-[var(--ff-subtle)] mt-8">
         Questions about your tickets?{" "}
-        <Link href="/contact" className="text-[#C9A84C] hover:underline">
+        <Link href="/contact" className="text-[var(--ff-accent)] hover:underline">
           Contact us
         </Link>
       </p>
@@ -211,10 +211,10 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
 function LoadingState() {
   return (
     <div className="text-center">
-      <div className="w-20 h-20 rounded-full bg-[#FBF6E9] flex items-center justify-center mx-auto mb-6 animate-pulse">
-        <Ticket className="h-10 w-10 text-[#C9A84C]" />
+      <div className="w-20 h-20 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center mx-auto mb-6 animate-pulse">
+        <Ticket className="h-10 w-10 text-[var(--ff-accent)]" />
       </div>
-      <h2 className="text-2xl font-bold text-[#1A1A1A] mb-4">
+      <h2 className="text-2xl font-bold text-[#0F1E45] mb-4">
         Loading your tickets...
       </h2>
     </div>
@@ -230,7 +230,7 @@ export default async function EventSuccessPage({
   const attendeeId = params.attendee_id;
 
   return (
-    <div className="min-h-[80vh] bg-[#FAFAF8] flex items-center justify-center py-16 px-4">
+    <div className="min-h-[80vh] bg-[#F5F7FC] ff-light flex items-center justify-center py-16 px-4">
       <div className="max-w-2xl w-full">
         {attendeeId ? (
           <Suspense fallback={<LoadingState />}>
@@ -238,13 +238,13 @@ export default async function EventSuccessPage({
           </Suspense>
         ) : (
           <div className="text-center">
-            <div className="w-20 h-20 rounded-full bg-[#EFF4EB] flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="h-10 w-10 text-[#5A7247]" />
+            <div className="w-20 h-20 rounded-full bg-[#E8EEFB] ff-light flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="h-10 w-10 text-[var(--ff-secondary)]" />
             </div>
-            <h1 className="text-3xl font-bold text-[#1A1A1A] mb-4">
+            <h1 className="text-3xl font-bold text-[#0F1E45] mb-4">
               Thank You!
             </h1>
-            <p className="text-[#555555] mb-8">
+            <p className="text-[var(--ff-muted)] mb-8">
               Your registration has been received. Check your email for
               confirmation details.
             </p>

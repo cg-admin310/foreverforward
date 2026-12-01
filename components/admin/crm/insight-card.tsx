@@ -49,18 +49,18 @@ export function InsightCard({ type, title, description, icon }: InsightCardProps
       case "strength":
         return {
           Icon: icon || TrendingUp,
-          bg: "#EFF4EB",
+          bg: "#E8EEFB",
           iconBg: "#F0FDF4",
-          iconColor: "#5A7247",
+          iconColor: "#2B4C9B",
           borderColor: "#A7C49A",
         };
       case "urgent":
         return {
           Icon: icon || Zap,
-          bg: "#FBF6E9",
+          bg: "#FEF4E2",
           iconBg: "#FFFBEB",
-          iconColor: "#C9A84C",
-          borderColor: "#E8D48B",
+          iconColor: "#F2A93B",
+          borderColor: "#FFC85C",
         };
     }
   };
@@ -80,8 +80,8 @@ export function InsightCard({ type, title, description, icon }: InsightCardProps
         <IconComponent className="h-4 w-4" style={{ color: config.iconColor }} />
       </div>
       <div className="min-w-0 flex-1">
-        <h4 className="font-medium text-[#1A1A1A] text-sm">{title}</h4>
-        <p className="text-[#555555] text-sm mt-0.5 line-clamp-2">{description}</p>
+        <h4 className="font-medium text-[#0F1E45] text-sm">{title}</h4>
+        <p className="text-[var(--ff-muted)] text-sm mt-0.5 line-clamp-2">{description}</p>
       </div>
     </div>
   );
@@ -106,7 +106,7 @@ export function InsightList({ insights, maxItems }: InsightListProps) {
         <InsightCard key={index} {...insight} />
       ))}
       {hasMore && (
-        <p className="text-sm text-[#888888] text-center py-2">
+        <p className="text-sm text-[var(--ff-subtle)] text-center py-2">
           +{insights.length - maxItems} more insights
         </p>
       )}

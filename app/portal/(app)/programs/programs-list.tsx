@@ -36,22 +36,22 @@ export function ProgramsList({
         return (
           <div
             key={p.slug}
-            className="rounded-2xl border border-[#DDDDDD] bg-white p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between"
+            className="rounded-2xl border border-[#CBD2E3] bg-white ff-light p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between"
           >
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A68A2E]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ff-accent)]">
                 {p.audience}
               </p>
-              <h3 className="mt-1 text-lg font-semibold text-[#1A1A1A]">{p.label}</h3>
-              <p className="mt-1 text-sm text-[#555555] max-w-xl">{p.description}</p>
+              <h3 className="mt-1 text-lg font-semibold text-[#0F1E45]">{p.label}</h3>
+              <p className="mt-1 text-sm text-[var(--ff-muted)] max-w-xl">{p.description}</p>
             </div>
             <div className="shrink-0">
               {status === "approved" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#EFF4EB] px-4 py-2.5 text-sm font-semibold text-[#3D5030] border border-[#7A9A63]/40">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8EEFB] ff-light px-4 py-2.5 text-sm font-semibold text-[var(--ff-secondary)] border border-[#5B7FD1]/40">
                   <Check className="h-4 w-4" /> You&rsquo;re in
                 </span>
               ) : status === "pending" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FBF6E9] px-4 py-2.5 text-sm font-semibold text-[#A68A2E] border border-[#C9A84C]/40">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FEF4E2] ff-light px-4 py-2.5 text-sm font-semibold text-[var(--ff-accent)] border border-[#F2A93B]/40">
                   <Clock className="h-4 w-4" /> Requested
                 </span>
               ) : status === "waitlisted" ? (
@@ -62,7 +62,7 @@ export function ProgramsList({
                 <button
                   onClick={() => request(p.slug)}
                   disabled={busy === p.slug}
-                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] px-4 py-2.5 text-sm font-semibold text-[#1A1A1A] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] px-4 py-2.5 text-sm font-semibold text-[#0F1E45] disabled:opacity-60"
                 >
                   {busy === p.slug ? (
                     <>

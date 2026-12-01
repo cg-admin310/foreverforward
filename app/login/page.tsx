@@ -43,7 +43,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1A1A1A] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#0F1E45] ff-dark flex items-center justify-center p-4">
       {/* Background pattern */}
       <div className="absolute inset-0 opacity-5">
         <div
@@ -63,7 +63,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
             <h1 className="text-3xl font-bold">
-              <span className="text-[#C9A84C]">Forever</span>
+              <span className="text-[var(--ff-accent)]">Forever</span>
               <span className="text-white">Forward</span>
             </h1>
           </Link>
@@ -71,7 +71,7 @@ export default function LoginPage() {
         </div>
 
         {/* Login Card */}
-        <div className="bg-[#2D2D2D] rounded-2xl p-8 border border-[#444444] shadow-2xl">
+        <div className="bg-[#1B2D5C] ff-dark rounded-2xl p-8 border border-[#33447A] shadow-2xl">
           <h2 className="text-xl font-semibold text-white mb-6 text-center">
             Sign in to your account
           </h2>
@@ -100,7 +100,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="pl-10 bg-[#1A1A1A] border-[#444444] text-white placeholder:text-white/40 focus:border-[#C9A84C]"
+                  className="pl-10 bg-[#0F1E45] ff-dark border-[#33447A] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)]"
                 />
               </div>
             </div>
@@ -117,7 +117,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="pl-10 bg-[#1A1A1A] border-[#444444] text-white placeholder:text-white/40 focus:border-[#C9A84C]"
+                  className="pl-10 bg-[#0F1E45] ff-dark border-[#33447A] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)]"
                 />
               </div>
             </div>
@@ -160,10 +160,10 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-[#444444]">
+          <div className="mt-6 pt-6 border-t border-[#33447A]">
             <p className="text-center text-white/40 text-sm">
               Need help?{" "}
-              <Link href="/contact" className="text-[#C9A84C] hover:underline">
+              <Link href="/contact" className="text-[var(--ff-accent)] hover:underline">
                 Contact support
               </Link>
             </p>

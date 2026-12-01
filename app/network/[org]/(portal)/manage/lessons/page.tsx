@@ -10,18 +10,18 @@ export const metadata: Metadata = { title: "Lesson library" };
 
 function LessonList({ slug, lessons }: { slug: string; lessons: LessonRow[] }) {
   return (
-    <Panel className="divide-y divide-[#EFEDE6]">
+    <Panel className="divide-y divide-[#E9EDF6]">
       {lessons.map((l) => (
         <Link
           key={l.id}
           href={orgPath(slug, `manage/lessons/${l.id}`)}
-          className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3.5 hover:bg-[#F7F5EE] sm:px-5"
+          className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3.5 hover:bg-[#F0F3FA] sm:px-5"
         >
           <span className="min-w-0 flex-1 basis-72">
             <span className="block font-semibold leading-snug">{l.title}</span>
-            {l.summary && <span className="mt-0.5 block truncate text-sm text-[#5C594F]">{l.summary}</span>}
+            {l.summary && <span className="mt-0.5 block truncate text-sm text-[var(--ff-muted)]">{l.summary}</span>}
           </span>
-          <span className="flex flex-wrap items-center gap-2 text-sm text-[#5C594F]">
+          <span className="flex flex-wrap items-center gap-2 text-sm text-[var(--ff-muted)]">
             <Pill>{topicLabel(l.topic)}</Pill>
             {l.questionCount > 0 && <span>{l.questionCount} quiz questions</span>}
             <span>
@@ -74,7 +74,7 @@ export default async function LessonsPage({ params }: { params: Promise<{ org: s
           <h2 id="shared" className="mb-1 text-lg font-bold tracking-tight">
             Shared with the network
           </h2>
-          <p className="mb-3 text-sm text-[#5C594F]">Use these in your courses as they are.</p>
+          <p className="mb-3 text-sm text-[var(--ff-muted)]">Use these in your courses as they are.</p>
           <LessonList slug={slug} lessons={shared} />
         </section>
       )}

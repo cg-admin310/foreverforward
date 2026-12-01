@@ -78,7 +78,7 @@ export const hoverPresets = {
   // Glow effect (use with boxShadow)
   glow: {
     whileHover: {
-      boxShadow: '0 0 30px rgba(201, 168, 76, 0.4)',
+      boxShadow: '0 0 30px rgba(242, 169, 59, 0.4)',
       transition: { duration: 0.3 },
     },
   },
@@ -318,7 +318,7 @@ export const combinePresets = {
 
   // Footer link
   footerLink: {
-    whileHover: { x: 5, color: '#C9A84C' },
+    whileHover: { x: 5, color: '#F2A93B' },
     transition: { duration: 0.2 },
   },
 } as const
@@ -339,8 +339,8 @@ export const keyframes = {
   // Pulse glow
   pulseGlow: `
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
-      50% { box-shadow: 0 0 30px 10px rgba(201, 168, 76, 0.3); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 169, 59, 0); }
+      50% { box-shadow: 0 0 30px 10px rgba(242, 169, 59, 0.3); }
     }
   `,
 

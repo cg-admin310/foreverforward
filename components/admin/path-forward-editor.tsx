@@ -134,21 +134,21 @@ export function PathForwardEditor({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3 pb-4 border-b border-[#DDDDDD]">
-        <div className="p-2 rounded-lg bg-[#FBF6E9]">
-          <Target className="h-5 w-5 text-[#C9A84C]" />
+      <div className="flex items-center gap-3 pb-4 border-b border-[#CBD2E3]">
+        <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+          <Target className="h-5 w-5 text-[var(--ff-accent)]" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-[#1A1A1A]">
+          <h2 className="text-lg font-semibold text-[#0F1E45]">
             Path Forward Plan
           </h2>
-          <p className="text-sm text-[#888888]">for {participantName}</p>
+          <p className="text-sm text-[var(--ff-subtle)]">for {participantName}</p>
         </div>
       </div>
 
       {/* Career Goal */}
       <div className="space-y-2">
-        <Label htmlFor="career-goal" className="text-sm font-medium text-[#1A1A1A]">
+        <Label htmlFor="career-goal" className="text-sm font-medium text-[#0F1E45]">
           Career Goal <span className="text-red-500">*</span>
         </Label>
         <Input
@@ -156,17 +156,17 @@ export function PathForwardEditor({
           placeholder="e.g., Become a network administrator"
           value={plan.career_goal || ""}
           onChange={(e) => setPlan((prev) => ({ ...prev, career_goal: e.target.value }))}
-          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
         />
-        <p className="text-xs text-[#888888]">
+        <p className="text-xs text-[var(--ff-subtle)]">
           The ultimate career outcome this participant is working toward
         </p>
       </div>
 
       {/* Short-term Goals */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium text-[#1A1A1A]">Short-term Goals</Label>
-        <p className="text-xs text-[#888888]">
+        <Label className="text-sm font-medium text-[#0F1E45]">Short-term Goals</Label>
+        <p className="text-xs text-[var(--ff-subtle)]">
           Goals achievable within the program (next 1-3 months)
         </p>
 
@@ -175,22 +175,22 @@ export function PathForwardEditor({
             {plan.short_term_goals.map((item, index) => (
               <div
                 key={index}
-                className="flex items-center gap-2 p-2 bg-[#FAFAF8] rounded-lg group"
+                className="flex items-center gap-2 p-2 bg-[#F5F7FC] ff-light rounded-lg group"
               >
                 <button
                   type="button"
                   onClick={() => handleToggleShortTermGoal(index)}
                   className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 transition-colors ${
                     item.completed
-                      ? "bg-[#5A7247] text-white"
-                      : "bg-white border border-[#DDDDDD] hover:border-[#C9A84C]"
+                      ? "bg-[#2B4C9B] text-white"
+                      : "bg-white ff-light border border-[#CBD2E3] hover:border-[#F2A93B]"
                   }`}
                 >
                   {item.completed && <Check className="h-3 w-3" />}
                 </button>
                 <span
                   className={`flex-1 text-sm ${
-                    item.completed ? "text-[#888888] line-through" : "text-[#1A1A1A]"
+                    item.completed ? "text-[var(--ff-subtle)] line-through" : "text-[#0F1E45]"
                   }`}
                 >
                   {item.goal}
@@ -198,7 +198,7 @@ export function PathForwardEditor({
                 <button
                   type="button"
                   onClick={() => handleRemoveShortTermGoal(index)}
-                  className="p-1 rounded text-[#888888] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="p-1 rounded text-[var(--ff-subtle)] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -213,7 +213,7 @@ export function PathForwardEditor({
             value={newShortTermGoal}
             onChange={(e) => setNewShortTermGoal(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAddShortTermGoal()}
-            className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+            className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
           />
           <Button
             type="button"
@@ -229,8 +229,8 @@ export function PathForwardEditor({
 
       {/* Long-term Goals */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium text-[#1A1A1A]">Long-term Goals</Label>
-        <p className="text-xs text-[#888888]">
+        <Label className="text-sm font-medium text-[#0F1E45]">Long-term Goals</Label>
+        <p className="text-xs text-[var(--ff-subtle)]">
           Goals for the next 6-12 months after program completion
         </p>
 
@@ -239,22 +239,22 @@ export function PathForwardEditor({
             {plan.long_term_goals.map((item, index) => (
               <div
                 key={index}
-                className="flex items-center gap-2 p-2 bg-[#FAFAF8] rounded-lg group"
+                className="flex items-center gap-2 p-2 bg-[#F5F7FC] ff-light rounded-lg group"
               >
                 <button
                   type="button"
                   onClick={() => handleToggleLongTermGoal(index)}
                   className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 transition-colors ${
                     item.completed
-                      ? "bg-[#5A7247] text-white"
-                      : "bg-white border border-[#DDDDDD] hover:border-[#C9A84C]"
+                      ? "bg-[#2B4C9B] text-white"
+                      : "bg-white ff-light border border-[#CBD2E3] hover:border-[#F2A93B]"
                   }`}
                 >
                   {item.completed && <Check className="h-3 w-3" />}
                 </button>
                 <span
                   className={`flex-1 text-sm ${
-                    item.completed ? "text-[#888888] line-through" : "text-[#1A1A1A]"
+                    item.completed ? "text-[var(--ff-subtle)] line-through" : "text-[#0F1E45]"
                   }`}
                 >
                   {item.goal}
@@ -262,7 +262,7 @@ export function PathForwardEditor({
                 <button
                   type="button"
                   onClick={() => handleRemoveLongTermGoal(index)}
-                  className="p-1 rounded text-[#888888] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="p-1 rounded text-[var(--ff-subtle)] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -277,7 +277,7 @@ export function PathForwardEditor({
             value={newLongTermGoal}
             onChange={(e) => setNewLongTermGoal(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAddLongTermGoal()}
-            className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+            className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
           />
           <Button
             type="button"
@@ -293,8 +293,8 @@ export function PathForwardEditor({
 
       {/* Barriers */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium text-[#1A1A1A]">Identified Barriers</Label>
-        <p className="text-xs text-[#888888]">
+        <Label className="text-sm font-medium text-[#0F1E45]">Identified Barriers</Label>
+        <p className="text-xs text-[var(--ff-subtle)]">
           Challenges or obstacles that may affect progress
         </p>
 
@@ -324,7 +324,7 @@ export function PathForwardEditor({
             value={newBarrier}
             onChange={(e) => setNewBarrier(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAddBarrier()}
-            className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+            className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
           />
           <Button
             type="button"
@@ -340,10 +340,10 @@ export function PathForwardEditor({
 
       {/* Support Plan */}
       <div className="space-y-2">
-        <Label htmlFor="support-plan" className="text-sm font-medium text-[#1A1A1A]">
+        <Label htmlFor="support-plan" className="text-sm font-medium text-[#0F1E45]">
           Support Plan
         </Label>
-        <p className="text-xs text-[#888888]">
+        <p className="text-xs text-[var(--ff-subtle)]">
           How will Forever Forward support this participant in achieving their goals?
         </p>
         <Textarea
@@ -352,7 +352,7 @@ export function PathForwardEditor({
           value={plan.support_plan || ""}
           onChange={(e) => setPlan((prev) => ({ ...prev, support_plan: e.target.value }))}
           rows={4}
-          className="border-[#DDDDDD] focus:border-[#C9A84C] focus:ring-[#C9A84C]"
+          className="border-[#CBD2E3] focus:border-[var(--ff-ring)] focus:ring-[var(--ff-ring)]"
         />
       </div>
 
@@ -364,7 +364,7 @@ export function PathForwardEditor({
       )}
 
       {/* Actions */}
-      <div className="flex gap-3 pt-4 border-t border-[#DDDDDD]">
+      <div className="flex gap-3 pt-4 border-t border-[#CBD2E3]">
         <Button variant="outline" onClick={onCancel} className="flex-1">
           Cancel
         </Button>

@@ -32,7 +32,7 @@ import type { UmbrellaDetail } from "@/lib/data/umbrellas";
 
 function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
   return (
-    <section className="relative overflow-hidden bg-[#141413]">
+    <section className="relative overflow-hidden bg-[#0A1533] ff-dark">
       <Image
         src={umbrella.heroImage}
         alt={`${umbrella.name}: ${umbrella.tagline}`}
@@ -42,11 +42,11 @@ function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
         className="object-cover"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#141413] via-[#141413]/80 to-[#141413]/30"
+        className="absolute inset-0 bg-gradient-to-r from-[#0A1533] via-[#0A1533]/80 to-[#0A1533]/30"
         aria-hidden
       />
       <div
-        className="absolute inset-0 bg-gradient-to-t from-[#141413]/90 via-transparent to-[#141413]/50"
+        className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/90 via-transparent to-[#0A1533]/50"
         aria-hidden
       />
 
@@ -59,7 +59,7 @@ function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
         >
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
             <li>
-              <Link href="/programs" className="hover:text-[#E8D48B] transition-colors">
+              <Link href="/programs" className="hover:text-[#FFC85C] transition-colors">
                 Programs
               </Link>
             </li>
@@ -92,7 +92,7 @@ function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
           <span className="block text-5xl text-white sm:text-7xl lg:text-[5.5rem]">
             {umbrella.name}
           </span>
-          <span className="mt-3 block text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C] sm:text-3xl lg:text-[2.5rem]">
+          <span className="mt-3 block text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B] sm:text-3xl lg:text-[2.5rem]">
             {umbrella.tagline}
           </span>
         </motion.h1>
@@ -128,12 +128,12 @@ function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
 
 function Outcomes({ umbrella }: { umbrella: UmbrellaDetail }) {
   return (
-    <section className="relative bg-[#FAFAF8]">
+    <section className="relative bg-[#F5F7FC] ff-light">
       <div className="relative z-10 mx-auto -mt-16 max-w-6xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <OutcomeStrip
             items={umbrella.outcomes}
-            className="bg-white shadow-[0_24px_60px_rgba(26,26,26,0.10)]"
+            className="bg-white ff-light shadow-[0_24px_60px_rgba(15,30,69,0.10)]"
           />
         </Reveal>
       </div>
@@ -148,12 +148,12 @@ function Outcomes({ umbrella }: { umbrella: UmbrellaDetail }) {
 function Overview({ umbrella }: { umbrella: UmbrellaDetail }) {
   const [lead, ...rest] = umbrella.overview;
   return (
-    <section className="relative bg-[#FAFAF8] py-20 sm:py-28">
+    <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-8">
         <Reveal>
           <Eyebrow>Why {umbrella.name}</Eyebrow>
           {lead && (
-            <p className="mt-5 text-xl font-medium leading-[1.45] tracking-tight text-[#1A1A1A] sm:text-2xl lg:text-[1.65rem]">
+            <p className="mt-5 text-xl font-medium leading-[1.45] tracking-tight text-[#0F1E45] sm:text-2xl lg:text-[1.65rem]">
               {lead}
             </p>
           )}
@@ -162,7 +162,7 @@ function Overview({ umbrella }: { umbrella: UmbrellaDetail }) {
           <div className="space-y-5 lg:pt-10">
             {rest.map((paragraph, index) => (
               <Reveal key={index} delay={index * 0.08}>
-                <p className="text-base leading-relaxed text-[#555555] sm:text-lg">{paragraph}</p>
+                <p className="text-base leading-relaxed text-[var(--ff-muted)] sm:text-lg">{paragraph}</p>
               </Reveal>
             ))}
           </div>
@@ -178,7 +178,7 @@ function Overview({ umbrella }: { umbrella: UmbrellaDetail }) {
 
 function TechGrid() {
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
@@ -199,8 +199,8 @@ function TechGrid() {
 
 function Programs({ umbrella }: { umbrella: UmbrellaDetail }) {
   return (
-    <section id="programs" className="relative scroll-mt-20 bg-[#FAFAF8] py-20 sm:py-28">
-      <div className="absolute inset-x-0 top-0 h-px bg-[#E6E1D6]" aria-hidden />
+    <section id="programs" className="relative scroll-mt-20 bg-[#F5F7FC] ff-light py-20 sm:py-28">
+      <div className="absolute inset-x-0 top-0 h-px bg-[#D5DBEA]" aria-hidden />
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={umbrella.programsEyebrow}
@@ -213,7 +213,7 @@ function Programs({ umbrella }: { umbrella: UmbrellaDetail }) {
             <Reveal key={program.slug} delay={(index % 2) * 0.08}>
               <Link
                 href={`/programs/${program.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white transition-all duration-300 hover:border-[#C9A84C]/60 hover:shadow-[0_18px_50px_rgba(26,26,26,0.08)]"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)]"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
@@ -223,28 +223,28 @@ function Programs({ umbrella }: { umbrella: UmbrellaDetail }) {
                     sizes="(max-width: 768px) 100vw, 560px"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/50 via-transparent to-transparent" />
-                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/50 via-transparent to-transparent" />
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                     <FFIcon
                       name={isFFIconName(program.icon) ? program.icon : "spark"}
-                      className="h-3.5 w-3.5 text-[#A68A2E]"
+                      className="h-3.5 w-3.5 text-[var(--ff-accent)]"
                     />
                     {program.kind}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h3 className="text-2xl font-semibold leading-tight text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                  <h3 className="text-2xl font-semibold leading-tight text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                     {program.name}
                   </h3>
-                  <p className="mt-1.5 text-sm font-semibold text-[#A68A2E] sm:text-base">
+                  <p className="mt-1.5 text-sm font-semibold text-[var(--ff-accent)] sm:text-base">
                     {program.tagline}
                   </p>
-                  <p className="mt-4 text-base leading-relaxed text-[#555555]">{program.blurb}</p>
-                  <p className="mt-4 text-sm text-[#888888]">
-                    <span className="font-semibold text-[#5A7247]">Who it&rsquo;s for:</span>{" "}
+                  <p className="mt-4 text-base leading-relaxed text-[var(--ff-muted)]">{program.blurb}</p>
+                  <p className="mt-4 text-sm text-[var(--ff-subtle)]">
+                    <span className="font-semibold text-[var(--ff-secondary)]">Who it&rsquo;s for:</span>{" "}
                     {program.who}
                   </p>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#1A1A1A] transition-colors group-hover:text-[#A68A2E]">
+                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
                     Explore {program.name}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
@@ -267,7 +267,7 @@ function CareerPathways() {
   const comingTracks = CAREER_PATHWAYS.filter((p) => p.status === "coming");
 
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EF] py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
@@ -280,21 +280,21 @@ function CareerPathways() {
         <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
           {openTrack && (
             <Reveal className="h-full">
-              <div className="flex h-full flex-col rounded-3xl border border-[#C9A84C]/40 bg-[#FBF6E9] p-7 sm:p-9">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#C9A84C] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+              <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   Enrolling Now
                 </span>
-                <h3 className="mt-5 text-2xl font-semibold text-[#1A1A1A] sm:text-3xl">
+                <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] sm:text-3xl">
                   {openTrack.name}
                 </h3>
-                <p className="mt-3 max-w-md text-base leading-relaxed text-[#555555]">
+                <p className="mt-3 max-w-md text-base leading-relaxed text-[var(--ff-muted)]">
                   {openTrack.detail}
                 </p>
                 <div className="mt-auto pt-8">
                   <Link
                     href="/programs/it-foundations"
-                    className="group inline-flex items-center gap-2 font-semibold text-[#1A1A1A] transition-colors hover:text-[#A68A2E]"
+                    className="group inline-flex items-center gap-2 font-semibold text-[#0F1E45] transition-colors hover:text-[var(--ff-accent)]"
                   >
                     See IT &amp; Cybersecurity Foundations
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -305,7 +305,7 @@ function CareerPathways() {
           )}
 
           <Reveal delay={0.1} className="h-full">
-            <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white">
+            <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light">
               <div className="relative aspect-[16/9] overflow-hidden">
                 <Image
                   src="/images/community/trades.jpg"
@@ -314,7 +314,7 @@ function CareerPathways() {
                   sizes="(max-width: 1024px) 100vw, 560px"
                   className="object-cover"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1A1A1A]">
+                <span className="absolute left-4 top-4 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                   Coming Next
                 </span>
               </div>
@@ -323,25 +323,25 @@ function CareerPathways() {
                   {comingTracks.map((track) => (
                     <li key={track.id}>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-semibold text-[#1A1A1A]">{track.name}</span>
-                        <span className="shrink-0 rounded-full border border-[#E6E1D6] bg-[#F5F3EF] px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#888888]">
+                        <span className="font-semibold text-[#0F1E45]">{track.name}</span>
+                        <span className="shrink-0 rounded-full border border-[#D5DBEA] bg-[#ECEFF7] ff-light px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
                           Coming Soon
                         </span>
                       </div>
-                      <p className="mt-1 text-sm leading-relaxed text-[#555555]">{track.detail}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--ff-muted)]">{track.detail}</p>
                     </li>
                   ))}
                 </ul>
                 <div className="mt-auto pt-8">
-                  <div className="border-t border-[#E6E1D6] pt-6">
-                    <p className="font-semibold text-[#1A1A1A]">Know a trade? Help us build it.</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#555555]">
+                  <div className="border-t border-[#D5DBEA] pt-6">
+                    <p className="font-semibold text-[#0F1E45]">Know a trade? Help us build it.</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ff-muted)]">
                       If you&rsquo;ve mastered HVAC, auto, plumbing, or another trade and want to
                       teach the next generation, we want to hear from you.
                     </p>
                     <Link
                       href="/contact"
-                      className="group mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+                      className="group mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-secondary)]"
                     >
                       Reach out to us
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -363,20 +363,20 @@ function CareerPathways() {
 
 function SponsorCta({ umbrella }: { umbrella: UmbrellaDetail }) {
   return (
-    <section className="relative bg-[#FAFAF8] pt-20 sm:pt-28">
+    <section className="relative bg-[#F5F7FC] ff-light pt-20 sm:pt-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#C9A84C]/35 bg-[#FBF6E9] p-7 sm:flex-row sm:items-center sm:p-9">
+          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#F2A93B]/35 bg-[#FEF4E2] ff-light p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
               <Eyebrow>For Partners &amp; Sponsors</Eyebrow>
-              <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#1A1A1A] sm:text-xl">
+              <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
                 Put your company in the room. Sponsor a {umbrella.name} program, send a speaker,
                 or host a visit.
               </p>
             </div>
             <Link
               href="/get-involved/partner"
-              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1A1A1A] px-6 py-3.5 font-semibold text-[#E8D48B] transition-colors hover:bg-[#2D2D2D]"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 py-3.5 font-semibold text-[#FFC85C] transition-colors hover:bg-[#1B2D5C]"
             >
               Sponsor a program
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -402,11 +402,11 @@ function UmbrellaCTA({ umbrella }: { umbrella: UmbrellaDetail }) {
         primary={{ href: "/get-involved/enroll", label: "Apply now" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />
-      <div className="bg-[#FAFAF8] pb-16">
+      <div className="bg-[#F5F7FC] ff-light pb-16">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <Link
             href="/programs"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#5A7247] transition-colors hover:text-[#3D5030]"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-secondary)]"
           >
             <ArrowRight className="h-4 w-4 rotate-180 transition-transform group-hover:-translate-x-1" />
             Back to all programs

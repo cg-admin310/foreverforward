@@ -48,9 +48,9 @@ export default async function WaitingPage({ params }: { params: Promise<{ org: s
 
   return (
     <AuthFrame org={org} title={title}>
-      <p className="text-[15px] leading-relaxed text-[#3F3F3A]">{message}</p>
+      <p className="text-[15px] leading-relaxed text-[#26345F]">{message}</p>
       {org.contact_email && (
-        <p className="mt-4 text-[15px] text-[#3F3F3A]">
+        <p className="mt-4 text-[15px] text-[#26345F]">
           Questions?{" "}
           <a className="font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline" href={`mailto:${org.contact_email}`}>
             {org.contact_email}

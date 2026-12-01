@@ -12,8 +12,8 @@ export default async function PortalProgramsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-[#1A1A1A]">Programs</h1>
-        <p className="text-[#555555] mt-1">
+        <h1 className="text-3xl font-bold text-[#0F1E45]">Programs</h1>
+        <p className="text-[var(--ff-muted)] mt-1">
           Ask to join a program. A Forever Forward case worker reviews every request.
         </p>
       </div>

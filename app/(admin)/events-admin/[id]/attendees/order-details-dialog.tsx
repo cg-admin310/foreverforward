@@ -102,27 +102,27 @@ export function OrderDetailsDialog({
 
         <div className="space-y-6 py-4">
           {/* Attendee Info */}
-          <div className="bg-[#FAFAF8] rounded-lg p-4 space-y-3">
-            <h3 className="font-semibold text-[#1A1A1A]">Attendee Information</h3>
+          <div className="bg-[#F5F7FC] ff-light rounded-lg p-4 space-y-3">
+            <h3 className="font-semibold text-[#0F1E45]">Attendee Information</h3>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-[#888888]" />
+                <User className="h-4 w-4 text-[var(--ff-subtle)]" />
                 <span>
                   {attendee.first_name} {attendee.last_name}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#888888]" />
+                <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
                 <span>{attendee.email}</span>
               </div>
               {attendee.phone && (
                 <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-[#888888]" />
+                  <Phone className="h-4 w-4 text-[var(--ff-subtle)]" />
                   <span>{attendee.phone}</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[#888888]" />
+                <Calendar className="h-4 w-4 text-[var(--ff-subtle)]" />
                 <span>Registered {formatDate(attendee.created_at)}</span>
               </div>
             </div>
@@ -156,10 +156,10 @@ export function OrderDetailsDialog({
 
           {/* Order Items */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-[#1A1A1A]">Order Items</h3>
-            <div className="border border-[#DDDDDD] rounded-lg overflow-hidden">
+            <h3 className="font-semibold text-[#0F1E45]">Order Items</h3>
+            <div className="border border-[#CBD2E3] rounded-lg overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-[#FAFAF8]">
+                <thead className="bg-[#F5F7FC] ff-light">
                   <tr>
                     <th className="text-left px-4 py-2 font-medium">Item</th>
                     <th className="text-center px-4 py-2 font-medium">Qty</th>
@@ -167,16 +167,16 @@ export function OrderDetailsDialog({
                     <th className="text-right px-4 py-2 font-medium">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DDDDDD]">
+                <tbody className="divide-y divide-[#CBD2E3]">
                   {attendee.order_items && attendee.order_items.length > 0 ? (
                     attendee.order_items.map((item) => (
                       <tr key={item.id}>
                         <td className="px-4 py-2">
                           <div className="flex items-center gap-2">
-                            <Ticket className="h-4 w-4 text-[#888888]" />
+                            <Ticket className="h-4 w-4 text-[var(--ff-subtle)]" />
                             <span>{item.item_name}</span>
                             {item.item_type === "addon" && (
-                              <span className="text-xs bg-[#FBF6E9] text-[#C9A84C] px-1.5 py-0.5 rounded">
+                              <span className="text-xs bg-[#FEF4E2] ff-light text-[var(--ff-accent)] px-1.5 py-0.5 rounded">
                                 Add-on
                               </span>
                             )}
@@ -195,7 +195,7 @@ export function OrderDetailsDialog({
                     <tr>
                       <td className="px-4 py-2">
                         <div className="flex items-center gap-2">
-                          <Ticket className="h-4 w-4 text-[#888888]" />
+                          <Ticket className="h-4 w-4 text-[var(--ff-subtle)]" />
                           <span>
                             {attendee.ticket_type === "general"
                               ? "General Admission"
@@ -218,7 +218,7 @@ export function OrderDetailsDialog({
                     </tr>
                   )}
                 </tbody>
-                <tfoot className="bg-[#FAFAF8] font-semibold">
+                <tfoot className="bg-[#F5F7FC] ff-light font-semibold">
                   <tr>
                     <td colSpan={3} className="px-4 py-2 text-right">
                       Total
@@ -234,10 +234,10 @@ export function OrderDetailsDialog({
 
           {/* Payment Info */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-[#1A1A1A]">Payment Details</h3>
-            <div className="bg-[#FAFAF8] rounded-lg p-4 space-y-2 text-sm">
+            <h3 className="font-semibold text-[#0F1E45]">Payment Details</h3>
+            <div className="bg-[#F5F7FC] ff-light rounded-lg p-4 space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-[#888888]">Status</span>
+                <span className="text-[var(--ff-subtle)]">Status</span>
                 <span
                   className={`px-2 py-1 rounded-full text-xs font-medium ${getPaymentStatusColor(
                     attendee.payment_status ?? "pending"
@@ -249,7 +249,7 @@ export function OrderDetailsDialog({
               </div>
               {attendee.payment_method && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[#888888]">Method</span>
+                  <span className="text-[var(--ff-subtle)]">Method</span>
                   <span className="flex items-center gap-2">
                     <CreditCard className="h-4 w-4" />
                     {attendee.payment_method}
@@ -258,13 +258,13 @@ export function OrderDetailsDialog({
               )}
               {attendee.payment_date && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[#888888]">Payment Date</span>
+                  <span className="text-[var(--ff-subtle)]">Payment Date</span>
                   <span>{formatDate(attendee.payment_date)}</span>
                 </div>
               )}
               {attendee.stripe_payment_intent_id && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[#888888]">Stripe Reference</span>
+                  <span className="text-[var(--ff-subtle)]">Stripe Reference</span>
                   <span className="font-mono text-xs">
                     {attendee.stripe_payment_intent_id.substring(0, 20)}...
                   </span>
@@ -303,11 +303,11 @@ export function OrderDetailsDialog({
           {/* Admin Notes */}
           {attendee.payment_notes && (
             <div className="space-y-3">
-              <h3 className="font-semibold text-[#1A1A1A] flex items-center gap-2">
+              <h3 className="font-semibold text-[#0F1E45] flex items-center gap-2">
                 <FileText className="h-4 w-4" />
                 Admin Notes
               </h3>
-              <div className="bg-[#FBF6E9] rounded-lg p-4 text-sm text-[#555555] border border-[#C9A84C]/20">
+              <div className="bg-[#FEF4E2] ff-light rounded-lg p-4 text-sm text-[var(--ff-muted)] border border-[#F2A93B]/20">
                 {attendee.payment_notes}
               </div>
             </div>
@@ -315,10 +315,10 @@ export function OrderDetailsDialog({
 
           {/* Check-in History */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-[#1A1A1A]">Check-in Status</h3>
-            <div className="bg-[#FAFAF8] rounded-lg p-4 space-y-2 text-sm">
+            <h3 className="font-semibold text-[#0F1E45]">Check-in Status</h3>
+            <div className="bg-[#F5F7FC] ff-light rounded-lg p-4 space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-[#888888]">Status</span>
+                <span className="text-[var(--ff-subtle)]">Status</span>
                 <span>
                   {attendee.checked_out_at
                     ? "Checked Out"
@@ -329,20 +329,20 @@ export function OrderDetailsDialog({
               </div>
               {attendee.checked_in_at && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[#888888]">Checked In</span>
+                  <span className="text-[var(--ff-subtle)]">Checked In</span>
                   <span>{formatDate(attendee.checked_in_at)}</span>
                 </div>
               )}
               {attendee.checked_out_at && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[#888888]">Checked Out</span>
+                  <span className="text-[var(--ff-subtle)]">Checked Out</span>
                   <span>{formatDate(attendee.checked_out_at)}</span>
                 </div>
               )}
               {attendee.qr_code_token && (
-                <div className="flex items-center justify-between pt-2 border-t border-[#DDDDDD]">
-                  <span className="text-[#888888]">QR Token</span>
-                  <span className="font-mono text-xs bg-white px-2 py-1 rounded border">
+                <div className="flex items-center justify-between pt-2 border-t border-[#CBD2E3]">
+                  <span className="text-[var(--ff-subtle)]">QR Token</span>
+                  <span className="font-mono text-xs bg-white ff-light px-2 py-1 rounded border">
                     {attendee.qr_code_token}
                   </span>
                 </div>

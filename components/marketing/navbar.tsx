@@ -83,7 +83,7 @@ const getInvolvedLinks = [
     label: "Enroll",
     icon: GraduationCap,
     description: "Join a program",
-    color: "text-[#C9A84C]",
+    color: "text-[var(--ff-accent)]",
   },
 ];
 
@@ -179,7 +179,7 @@ const mobileNavItemVariants = {
 function AnimatedUnderline({ isActive }: { isActive: boolean }) {
   return (
     <motion.div
-      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[#C9A84C] to-[#E8D48B]"
+      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]"
       initial={false}
       animate={{
         scaleX: isActive ? 1 : 0,
@@ -197,16 +197,16 @@ function GlowButton({ children, className, ...props }: React.ButtonHTMLAttribute
     <button
       className={cn(
         "relative group px-5 py-2.5 rounded-lg font-semibold text-sm",
-        "bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] text-[#1A1A1A]",
+        "bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45]",
         "transition-all duration-300",
-        "hover:shadow-[0_0_25px_rgba(201,168,76,0.4)]",
+        "hover:shadow-[0_0_25px_rgba(242,169,59,0.4)]",
         "active:scale-[0.98]",
         className
       )}
       {...props}
     >
       {/* Animated glow ring */}
-      <span className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] opacity-0 group-hover:opacity-100 blur-md transition-opacity duration-300 -z-10" />
+      <span className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] opacity-0 group-hover:opacity-100 blur-md transition-opacity duration-300 -z-10" />
 
       {/* Shine effect */}
       <span className="absolute inset-0 rounded-lg overflow-hidden">
@@ -233,7 +233,7 @@ export function Navbar() {
   const headerBg = useTransform(
     scrollY,
     [0, 100],
-    ["rgba(26, 26, 26, 0.7)", "rgba(26, 26, 26, 0.95)"]
+    ["rgba(15, 30, 69, 0.7)", "rgba(15, 30, 69, 0.95)"]
   );
   const headerBlur = useTransform(scrollY, [0, 100], [8, 16]);
 
@@ -275,7 +275,7 @@ export function Navbar() {
       <motion.header
         ref={headerRef}
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-shadow duration-300",
+          "fixed top-0 left-0 right-0 z-50 transition-shadow duration-300 ff-dark",
           isScrolled && "shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
         )}
         style={{
@@ -288,7 +288,7 @@ export function Navbar() {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       >
         {/* Gold accent line */}
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/30 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#F2A93B]/30 to-transparent" />
 
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
@@ -317,7 +317,7 @@ export function Navbar() {
                   />
                 </motion.div>
                 {/* Subtle glow on hover */}
-                <div className="absolute inset-0 bg-[#C9A84C]/0 group-hover:bg-[#C9A84C]/5 rounded-lg blur-xl transition-all duration-300" />
+                <div className="absolute inset-0 bg-[#F2A93B]/0 group-hover:bg-[#F2A93B]/5 rounded-lg blur-xl transition-all duration-300" />
               </Link>
             </motion.div>
 
@@ -340,7 +340,7 @@ export function Navbar() {
                         className={cn(
                           "relative flex items-center gap-1 px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                           openDropdown === link.label
-                            ? "text-[#C9A84C]"
+                            ? "text-[var(--ff-accent)]"
                             : "text-white/90 hover:text-white"
                         )}
                       >
@@ -364,9 +364,9 @@ export function Navbar() {
                             className="absolute top-full left-0 mt-2 w-80 origin-top"
                           >
                             {/* Dropdown card with glassmorphism */}
-                            <div className="relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
+                            <div className="relative bg-white/95 ff-light backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
                               {/* Gradient accent at top */}
-                              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#E8D48B] to-[#C9A84C]" />
+                              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]" />
 
                               <div className="p-3">
                                 {link.dropdown.map((item, i) => (
@@ -382,17 +382,17 @@ export function Navbar() {
                                       className={cn(
                                         "group block px-4 py-2.5 rounded-xl transition-all duration-200",
                                         isActive(item.href)
-                                          ? "bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB]"
-                                          : "hover:bg-[#F5F3EF]"
+                                          ? "bg-gradient-to-r from-[#FEF4E2] to-[#E8EEFB]"
+                                          : "hover:bg-[#ECEFF7]"
                                       )}
                                     >
                                       <div className="flex items-center justify-between">
-                                        <span className="font-semibold text-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
+                                        <span className="font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                                           {item.label}
                                         </span>
-                                        <ArrowRight className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                                        <ArrowRight className="h-4 w-4 text-[var(--ff-accent)] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                                       </div>
-                                      <span className="block text-sm text-[#555555] mt-0.5">
+                                      <span className="block text-sm text-[var(--ff-muted)] mt-0.5">
                                         {item.description}
                                       </span>
                                     </Link>
@@ -403,7 +403,7 @@ export function Navbar() {
                               {link.viewAllHref && (
                                 <Link
                                   href={link.viewAllHref}
-                                  className="flex items-center justify-between px-6 py-3 text-sm font-semibold text-[#5A7247] border-t border-[#DDDDDD] hover:bg-[#EFF4EB] transition-colors group"
+                                  className="flex items-center justify-between px-6 py-3 text-sm font-semibold text-[var(--ff-secondary)] border-t border-[#CBD2E3] hover:bg-[#E8EEFB] transition-colors group"
                                 >
                                   <span>View all {link.label.toLowerCase()}</span>
                                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -420,7 +420,7 @@ export function Navbar() {
                       className={cn(
                         "relative px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                         isActive(link.href!)
-                          ? "text-[#C9A84C]"
+                          ? "text-[var(--ff-accent)]"
                           : "text-white/90 hover:text-white"
                       )}
                     >
@@ -445,7 +445,7 @@ export function Navbar() {
                   className={cn(
                     "relative inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                     isActive("/portal")
-                      ? "text-[#C9A84C]"
+                      ? "text-[var(--ff-accent)]"
                       : "text-white/75 hover:text-white"
                   )}
                 >
@@ -485,9 +485,9 @@ export function Navbar() {
                       exit="exit"
                       className="absolute top-full right-0 mt-2 w-72 origin-top-right"
                     >
-                      <div className="relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
+                      <div className="relative bg-white/95 ff-light backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
                         {/* Gradient accent */}
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C9A84C] via-[#5A7247] to-[#C9A84C]" />
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F2A93B] via-[#2B4C9B] to-[#F2A93B]" />
 
                         <div className="p-3">
                           {getInvolvedLinks.map((item, i) => (
@@ -503,24 +503,24 @@ export function Navbar() {
                                 className={cn(
                                   "group flex items-start gap-3 px-4 py-3 rounded-xl transition-all duration-200",
                                   isActive(item.href)
-                                    ? "bg-gradient-to-r from-[#FBF6E9] to-[#EFF4EB]"
-                                    : "hover:bg-[#F5F3EF]"
+                                    ? "bg-gradient-to-r from-[#FEF4E2] to-[#E8EEFB]"
+                                    : "hover:bg-[#ECEFF7]"
                                 )}
                               >
                                 <div className={cn(
-                                  "p-2 rounded-lg bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D]",
+                                  "p-2 rounded-lg bg-gradient-to-br from-[#0F1E45] to-[#1B2D5C]",
                                   "group-hover:scale-110 transition-transform duration-200"
                                 )}>
                                   <item.icon className={cn("h-5 w-5", item.color)} />
                                 </div>
                                 <div className="flex-1">
                                   <div className="flex items-center justify-between">
-                                    <span className="font-semibold text-[#1A1A1A] group-hover:text-[#C9A84C] transition-colors">
+                                    <span className="font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                                       {item.label}
                                     </span>
-                                    <ArrowRight className="h-4 w-4 text-[#C9A84C] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                                    <ArrowRight className="h-4 w-4 text-[var(--ff-accent)] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                                   </div>
-                                  <span className="block text-sm text-[#555555]">
+                                  <span className="block text-sm text-[var(--ff-muted)]">
                                     {item.description}
                                   </span>
                                 </div>
@@ -548,7 +548,7 @@ export function Navbar() {
             >
               <div className="relative w-6 h-6">
                 <motion.span
-                  className="absolute top-1 left-0 w-6 h-0.5 bg-[#C9A84C] rounded-full"
+                  className="absolute top-1 left-0 w-6 h-0.5 bg-[#F2A93B] rounded-full"
                   animate={isMobileMenuOpen
                     ? { rotate: 45, y: 7 }
                     : { rotate: 0, y: 0 }
@@ -556,7 +556,7 @@ export function Navbar() {
                   transition={{ duration: 0.2 }}
                 />
                 <motion.span
-                  className="absolute top-3 left-0 w-6 h-0.5 bg-[#C9A84C] rounded-full"
+                  className="absolute top-3 left-0 w-6 h-0.5 bg-[#F2A93B] rounded-full"
                   animate={isMobileMenuOpen
                     ? { opacity: 0, x: -10 }
                     : { opacity: 1, x: 0 }
@@ -564,7 +564,7 @@ export function Navbar() {
                   transition={{ duration: 0.2 }}
                 />
                 <motion.span
-                  className="absolute top-5 left-0 w-6 h-0.5 bg-[#C9A84C] rounded-full"
+                  className="absolute top-5 left-0 w-6 h-0.5 bg-[#F2A93B] rounded-full"
                   animate={isMobileMenuOpen
                     ? { rotate: -45, y: -7 }
                     : { rotate: 0, y: 0 }
@@ -589,7 +589,7 @@ export function Navbar() {
           >
             {/* Backdrop */}
             <motion.div
-              className="absolute inset-0 bg-[#1A1A1A]"
+              className="absolute inset-0 bg-[#0F1E45] ff-dark"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -598,15 +598,15 @@ export function Navbar() {
             {/* Decorative elements */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
               {/* Gradient orbs */}
-              <div className="absolute -top-32 -right-32 w-64 h-64 bg-[#C9A84C]/10 rounded-full blur-3xl" />
-              <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-[#5A7247]/10 rounded-full blur-3xl" />
+              <div className="absolute -top-32 -right-32 w-64 h-64 bg-[#F2A93B]/10 rounded-full blur-3xl" />
+              <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-[#2B4C9B]/10 rounded-full blur-3xl" />
 
               {/* Grid pattern */}
               <div className="absolute inset-0 opacity-[0.03]"
                 style={{
                   backgroundImage: `
-                    linear-gradient(to right, #C9A84C 1px, transparent 1px),
-                    linear-gradient(to bottom, #C9A84C 1px, transparent 1px)
+                    linear-gradient(to right, #F2A93B 1px, transparent 1px),
+                    linear-gradient(to bottom, #F2A93B 1px, transparent 1px)
                   `,
                   backgroundSize: '40px 40px'
                 }}
@@ -641,7 +641,7 @@ export function Navbar() {
                             animate={{ rotate: openDropdown === link.label ? 180 : 0 }}
                             transition={{ duration: 0.2 }}
                           >
-                            <ChevronDown className="h-6 w-6 text-[#C9A84C]" />
+                            <ChevronDown className="h-6 w-6 text-[var(--ff-accent)]" />
                           </motion.span>
                         </button>
 
@@ -654,7 +654,7 @@ export function Navbar() {
                               transition={{ duration: 0.25 }}
                               className="overflow-hidden"
                             >
-                              <div className="pl-4 pb-4 space-y-1 border-l-2 border-[#C9A84C]/30">
+                              <div className="pl-4 pb-4 space-y-1 border-l-2 border-[#F2A93B]/30">
                                 {link.dropdown.map((item, i) => (
                                   <motion.div
                                     key={item.href}
@@ -667,7 +667,7 @@ export function Navbar() {
                                       className={cn(
                                         "block py-3 px-4 rounded-lg transition-all",
                                         isActive(item.href)
-                                          ? "bg-[#C9A84C]/10 text-[#C9A84C]"
+                                          ? "bg-[#F2A93B]/10 text-[var(--ff-accent)]"
                                           : "text-white/70 hover:text-white hover:bg-white/5"
                                       )}
                                     >
@@ -681,7 +681,7 @@ export function Navbar() {
                                 {link.viewAllHref && (
                                   <Link
                                     href={link.viewAllHref}
-                                    className="flex items-center gap-2 py-3 px-4 text-[#C9A84C] font-semibold"
+                                    className="flex items-center gap-2 py-3 px-4 text-[var(--ff-accent)] font-semibold"
                                   >
                                     View all {link.label.toLowerCase()}
                                     <ArrowRight className="h-4 w-4" />
@@ -698,8 +698,8 @@ export function Navbar() {
                         className={cn(
                           "block py-4 text-xl font-semibold transition-colors",
                           isActive(link.href!)
-                            ? "text-[#C9A84C]"
-                            : "text-white hover:text-[#C9A84C]"
+                            ? "text-[var(--ff-accent)]"
+                            : "text-white hover:text-[var(--ff-accent)]"
                         )}
                       >
                         {link.label}
@@ -718,7 +718,7 @@ export function Navbar() {
                 exit="exit"
                 custom={navLinks.length}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[#C9A84C] mb-4">
+                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--ff-accent)] mb-4">
                   <Sparkles className="h-4 w-4" />
                   Get Involved
                 </span>
@@ -736,12 +736,12 @@ export function Navbar() {
                         className={cn(
                           "flex flex-col items-center gap-2 py-4 px-3 rounded-xl",
                           "bg-gradient-to-b from-white/10 to-white/5 border border-white/10",
-                          "hover:border-[#C9A84C]/30 hover:bg-white/10",
+                          "hover:border-[#F2A93B]/30 hover:bg-white/10",
                           "transition-all duration-200 group"
                         )}
                       >
                         <div className={cn(
-                          "p-2 rounded-lg bg-[#1A1A1A]",
+                          "p-2 rounded-lg bg-[#0F1E45] ff-dark",
                           "group-hover:scale-110 transition-transform duration-200"
                         )}>
                           <item.icon className={cn("h-5 w-5", item.color)} />
@@ -769,8 +769,8 @@ export function Navbar() {
                   className={cn(
                     "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl border font-semibold transition-colors",
                     isActive("/portal")
-                      ? "border-[#C9A84C]/60 text-[#C9A84C] bg-[#C9A84C]/10"
-                      : "border-white/15 text-white hover:border-[#C9A84C]/50 hover:text-[#C9A84C]"
+                      ? "border-[#F2A93B]/60 text-[var(--ff-accent)] bg-[#F2A93B]/10"
+                      : "border-white/15 text-white hover:border-[#F2A93B]/50 hover:text-[var(--ff-accent)]"
                   )}
                 >
                   <LogIn className="h-5 w-5" aria-hidden />
@@ -793,7 +793,7 @@ export function Navbar() {
                 <p className="text-white/50 text-sm">Need help?</p>
                 <a
                   href="tel:+19518775196"
-                  className="text-[#C9A84C] font-semibold hover:underline"
+                  className="text-[var(--ff-accent)] font-semibold hover:underline"
                 >
                   (951) 877-5196
                 </a>

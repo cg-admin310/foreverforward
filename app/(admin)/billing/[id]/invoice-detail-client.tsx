@@ -274,7 +274,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
         {/* Main Content */}
         <div className="col-span-2 space-y-6">
           {/* Invoice Details Card */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white ff-light rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
               <h2 className="font-semibold text-brand-black">Invoice Details</h2>
             </div>
@@ -282,7 +282,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
             <div className="p-6 space-y-6">
               {/* Client Info */}
               <div className="flex items-start gap-4">
-                <div className="p-3 rounded-lg bg-brand-gold-bg">
+                <div className="p-3 rounded-lg bg-brand-gold-bg ff-light">
                   <Building className="h-5 w-5 text-brand-gold" />
                 </div>
                 <div>
@@ -350,7 +350,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
           </div>
 
           {/* Line Items Card */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white ff-light rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
               <h2 className="font-semibold text-brand-black">Line Items</h2>
               {invoice.status === "draft" && (
@@ -402,7 +402,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
 
           {/* Notes Card */}
           {(invoice.notes || invoice.internalNotes || invoice.status === "draft") && (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white ff-light rounded-xl border border-gray-200 overflow-hidden">
               <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
                 <h2 className="font-semibold text-brand-black">Notes</h2>
               </div>
@@ -433,7 +433,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Quick Info Card */}
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <div className="bg-white ff-light rounded-xl border border-gray-200 p-6">
             <h3 className="font-semibold text-brand-black mb-4">Quick Info</h3>
             <dl className="space-y-3">
               <div className="flex justify-between">
@@ -456,7 +456,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
           </div>
 
           {/* Activity Timeline */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white ff-light rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
               <h3 className="font-semibold text-brand-black">Activity</h3>
             </div>
@@ -522,7 +522,7 @@ function AddLineItemModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl w-full max-w-md p-6">
+      <div className="bg-white ff-light rounded-xl w-full max-w-md p-6">
         <h2 className="text-lg font-semibold text-brand-black mb-4">Add Line Item</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">

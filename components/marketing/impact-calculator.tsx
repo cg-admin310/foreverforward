@@ -34,7 +34,7 @@ const IMPACT_TIERS = [
     title: "Resource Access",
     description: "Two weeks of curriculum materials and printed guides",
     color: "from-brand-gold to-brand-gold-dark",
-    bgColor: "bg-brand-gold-bg",
+    bgColor: "bg-brand-gold-bg ff-light",
   },
   {
     threshold: 100,
@@ -50,7 +50,7 @@ const IMPACT_TIERS = [
     title: "Tech Empowerment",
     description: "A refurbished laptop for a program graduate entering the workforce",
     color: "from-brand-olive to-brand-olive-dark",
-    bgColor: "bg-brand-olive-bg",
+    bgColor: "bg-brand-olive-bg ff-light",
   },
   {
     threshold: 350,
@@ -82,7 +82,7 @@ const IMPACT_TIERS = [
     title: "Innovation Lab",
     description: "Fund a full Stories from My Future workshop with 3D printing for 10 children",
     color: "from-brand-gold via-brand-olive to-brand-gold",
-    bgColor: "bg-brand-warm",
+    bgColor: "bg-brand-warm ff-light",
   },
   {
     threshold: 2500,
@@ -90,7 +90,7 @@ const IMPACT_TIERS = [
     title: "Cohort Champion",
     description: "Sponsor an entire cohort of 8 participants through Father Forward",
     color: "from-brand-gold to-brand-gold-dark",
-    bgColor: "bg-brand-gold-bg",
+    bgColor: "bg-brand-gold-bg ff-light",
   },
   {
     threshold: 5000,
@@ -168,7 +168,7 @@ function ImpactCard({
           isActive
             ? `border-transparent bg-gradient-to-br ${tier.color} shadow-xl`
             : isUnlocked
-            ? `border-brand-border bg-white hover:border-brand-gold/50 hover:shadow-md`
+            ? `border-brand-border bg-white ff-light hover:border-brand-gold/50 hover:shadow-md`
             : "border-brand-border/50 bg-white/50"
         }`}
       >
@@ -176,7 +176,7 @@ function ImpactCard({
         <div
           className={`absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-xs font-bold ${
             isActive
-              ? "bg-white text-brand-black"
+              ? "bg-white ff-light text-brand-black"
               : isUnlocked
               ? "bg-brand-gold text-brand-black"
               : "bg-brand-border text-brand-text-light"
@@ -192,7 +192,7 @@ function ImpactCard({
               ? "bg-white/20"
               : isUnlocked
               ? tier.bgColor
-              : "bg-brand-warm"
+              : "bg-brand-warm ff-light"
           }`}
         >
           <Icon
@@ -279,9 +279,9 @@ function ProgressRing({ progress, size = 200 }: { progress: number; size?: numbe
         />
         <defs>
           <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#C9A84C" />
-            <stop offset="50%" stopColor="#5A7247" />
-            <stop offset="100%" stopColor="#C9A84C" />
+            <stop offset="0%" stopColor="#F2A93B" />
+            <stop offset="50%" stopColor="#2B4C9B" />
+            <stop offset="100%" stopColor="#F2A93B" />
           </linearGradient>
         </defs>
       </svg>
@@ -347,7 +347,7 @@ export function ImpactCalculator() {
     <section ref={containerRef} className="relative py-24 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-brand-offwhite via-brand-olive-bg/20 to-brand-offwhite" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(90,114,71,0.1),transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(43,76,155,0.1),transparent_60%)]" />
 
       <div className="container mx-auto px-6 relative z-10">
         {/* Section Header */}
@@ -388,7 +388,7 @@ export function ImpactCalculator() {
               {/* Amount Display */}
               <div className="relative mb-8">
                 <div className="absolute -inset-4 bg-gradient-to-r from-brand-gold/20 via-brand-olive/10 to-brand-gold/20 rounded-3xl blur-2xl opacity-60" />
-                <div className="relative bg-white rounded-2xl border border-brand-gold/30 p-8 shadow-xl">
+                <div className="relative bg-white ff-light rounded-2xl border border-brand-gold/30 p-8 shadow-xl">
                   <div className="text-center mb-6">
                     <p className="text-sm text-brand-text-medium mb-2">Your Donation</p>
                     <div className="flex items-center justify-center gap-1">
@@ -408,7 +408,7 @@ export function ImpactCalculator() {
                       step="5"
                       value={amount}
                       onChange={(e) => setAmount(Number(e.target.value))}
-                      className="w-full h-3 bg-brand-warm rounded-full appearance-none cursor-pointer
+                      className="w-full h-3 bg-brand-warm ff-light rounded-full appearance-none cursor-pointer
                         [&::-webkit-slider-thumb]:appearance-none
                         [&::-webkit-slider-thumb]:w-6
                         [&::-webkit-slider-thumb]:h-6
@@ -447,7 +447,7 @@ export function ImpactCalculator() {
                         className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                           amount === preset
                             ? "bg-brand-gold text-brand-black shadow-md"
-                            : "bg-brand-warm text-brand-text-medium hover:bg-brand-gold/20"
+                            : "bg-brand-warm ff-light text-brand-text-medium hover:bg-brand-gold/20"
                         }`}
                       >
                         ${preset}
@@ -552,7 +552,7 @@ export function ImpactCalculatorCompact() {
   }, [amount]);
 
   return (
-    <div className="p-6 bg-white rounded-2xl border border-brand-gold/20 shadow-lg">
+    <div className="p-6 bg-white ff-light rounded-2xl border border-brand-gold/20 shadow-lg">
       <h3 className="text-lg font-bold text-brand-black mb-4 flex items-center gap-2">
         <Sparkles className="w-5 h-5 text-brand-gold" />
         Calculate Your Impact
@@ -578,7 +578,7 @@ export function ImpactCalculatorCompact() {
           step="10"
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
-          className="w-full h-2 bg-brand-warm rounded-full appearance-none cursor-pointer
+          className="w-full h-2 bg-brand-warm ff-light rounded-full appearance-none cursor-pointer
             [&::-webkit-slider-thumb]:appearance-none
             [&::-webkit-slider-thumb]:w-4
             [&::-webkit-slider-thumb]:h-4
@@ -592,7 +592,7 @@ export function ImpactCalculatorCompact() {
         key={activeTier.title}
         initial={{ opacity: 0, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-4 rounded-xl bg-brand-gold-bg border border-brand-gold/20"
+        className="p-4 rounded-xl bg-brand-gold-bg ff-light border border-brand-gold/20"
       >
         <div className="flex items-center gap-3">
           <div className={`p-2 rounded-lg bg-gradient-to-br ${activeTier.color}`}>

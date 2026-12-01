@@ -58,13 +58,13 @@ export function StatCounter({
       className="text-center"
     >
       <div className="relative inline-block">
-        <span className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#1A1A1A]">
+        <span className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#0F1E45]">
           {count.toLocaleString()}
           {suffix}
         </span>
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-12 h-1 bg-[#C9A84C] rounded-full" />
+        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-12 h-1 bg-[#F2A93B] rounded-full" />
       </div>
-      <p className="mt-4 text-[#555555] font-medium">{label}</p>
+      <p className="mt-4 text-[var(--ff-muted)] font-medium">{label}</p>
     </motion.div>
   );
 }

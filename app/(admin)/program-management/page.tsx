@@ -38,8 +38,8 @@ export default async function ProgramsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Programs</h1>
-          <p className="text-[#555555]">
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Programs</h1>
+          <p className="text-[var(--ff-muted)]">
             Manage workforce development programs and participants
           </p>
         </div>
@@ -63,15 +63,15 @@ export default async function ProgramsPage() {
             label: "Total Enrolled",
             value: stats?.totalEnrolled || 0,
             icon: Users,
-            color: "text-[#C9A84C]",
-            bg: "bg-[#FBF6E9]",
+            color: "text-[var(--ff-accent)]",
+            bg: "bg-[#FEF4E2] ff-light",
           },
           {
             label: "Active Programs",
             value: stats?.activePrograms || 0,
             icon: GraduationCap,
-            color: "text-[#5A7247]",
-            bg: "bg-[#EFF4EB]",
+            color: "text-[var(--ff-secondary)]",
+            bg: "bg-[#E8EEFB] ff-light",
           },
           {
             label: "Pending Applications",
@@ -90,12 +90,12 @@ export default async function ProgramsPage() {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#888888]">{stat.label}</p>
-                <p className="text-2xl font-bold text-[#1A1A1A] mt-1">{stat.value}</p>
+                <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
+                <p className="text-2xl font-bold text-[#0F1E45] mt-1">{stat.value}</p>
               </div>
               <div className={`p-2 rounded-lg ${stat.bg}`}>
                 <stat.icon className={`h-5 w-5 ${stat.color}`} />
@@ -107,37 +107,37 @@ export default async function ProgramsPage() {
 
       {/* Programs Grid */}
       <div>
-        <h2 className="font-semibold text-[#1A1A1A] mb-4">Programs Overview</h2>
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Programs Overview</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {programs.map((program) => (
             <div
               key={program.slug}
-              className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden hover:border-[#C9A84C] hover:shadow-md transition-all group"
+              className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden hover:border-[#F2A93B] hover:shadow-md transition-all group"
             >
               <div className={`h-2 ${program.color}`} />
               <div className="p-4">
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <h3 className="font-semibold text-[#1A1A1A]">{program.name}</h3>
-                    <p className="text-sm text-[#888888]">{program.audience}</p>
+                    <h3 className="font-semibold text-[#0F1E45]">{program.name}</h3>
+                    <p className="text-sm text-[var(--ff-subtle)]">{program.audience}</p>
                   </div>
-                  <span className="px-2 py-1 bg-[#FBF6E9] text-[#C9A84C] text-sm font-semibold rounded-full">
+                  <span className="px-2 py-1 bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-sm font-semibold rounded-full">
                     {program.enrolled}
                   </span>
                 </div>
 
                 {program.active_cohort && (
-                  <div className="mb-3 p-2 bg-[#FAFAF8] rounded-lg">
+                  <div className="mb-3 p-2 bg-[#F5F7FC] ff-light rounded-lg">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-[#555555]">{program.active_cohort}</span>
+                      <span className="text-[var(--ff-muted)]">{program.active_cohort}</span>
                       {program.cohort_week && (
-                        <span className="text-[#888888]">Week {program.cohort_week}/8</span>
+                        <span className="text-[var(--ff-subtle)]">Week {program.cohort_week}/8</span>
                       )}
                     </div>
                     {program.cohort_week && (
-                      <div className="mt-2 h-1.5 bg-[#DDDDDD] rounded-full overflow-hidden">
+                      <div className="mt-2 h-1.5 bg-[#CBD2E3] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#5A7247] rounded-full transition-all"
+                          className="h-full bg-[#2B4C9B] rounded-full transition-all"
                           style={{ width: `${(program.cohort_week / 8) * 100}%` }}
                         />
                       </div>
@@ -146,15 +146,15 @@ export default async function ProgramsPage() {
                 )}
 
                 {program.completion_rate !== null && (
-                  <div className="flex items-center gap-2 text-sm text-[#888888]">
-                    <TrendingUp className="h-4 w-4 text-[#5A7247]" />
+                  <div className="flex items-center gap-2 text-sm text-[var(--ff-subtle)]">
+                    <TrendingUp className="h-4 w-4 text-[var(--ff-secondary)]" />
                     <span>{program.completion_rate}% completion rate</span>
                   </div>
                 )}
 
                 <Link
                   href={`/program-management/participants?program=${program.slug}`}
-                  className="mt-3 flex items-center gap-1 text-sm text-[#C9A84C] group-hover:underline"
+                  className="mt-3 flex items-center gap-1 text-sm text-[var(--ff-accent)] group-hover:underline"
                 >
                   View Participants
                   <ArrowRight className="h-4 w-4" />
@@ -168,28 +168,28 @@ export default async function ProgramsPage() {
       {/* Bottom Grid */}
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Recent Applications */}
-        <div className="bg-white rounded-xl border border-[#DDDDDD]">
-          <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-            <h2 className="font-semibold text-[#1A1A1A]">Recent Applications</h2>
-            <Link href="/leads?type=program" className="text-sm text-[#C9A84C] hover:underline">
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+          <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+            <h2 className="font-semibold text-[#0F1E45]">Recent Applications</h2>
+            <Link href="/leads?type=program" className="text-sm text-[var(--ff-accent)] hover:underline">
               View all
             </Link>
           </div>
-          <div className="divide-y divide-[#DDDDDD]">
+          <div className="divide-y divide-[#CBD2E3]">
             {recentApplications.length === 0 ? (
-              <div className="p-8 text-center text-[#888888]">
+              <div className="p-8 text-center text-[var(--ff-subtle)]">
                 <p>No pending applications</p>
               </div>
             ) : (
               recentApplications.map((app) => (
                 <div key={app.id} className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#FBF6E9] flex items-center justify-center text-[#C9A84C] font-semibold">
+                    <div className="w-10 h-10 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] font-semibold">
                       {app.name.charAt(0)}
                     </div>
                     <div>
-                      <p className="font-medium text-sm text-[#1A1A1A]">{app.name}</p>
-                      <p className="text-xs text-[#888888]">
+                      <p className="font-medium text-sm text-[#0F1E45]">{app.name}</p>
+                      <p className="text-xs text-[var(--ff-subtle)]">
                         {app.program} &bull; {app.applied}
                       </p>
                     </div>
@@ -210,9 +210,9 @@ export default async function ProgramsPage() {
         </div>
 
         {/* Upcoming Cohorts */}
-        <div className="bg-white rounded-xl border border-[#DDDDDD]">
-          <div className="p-4 border-b border-[#DDDDDD] flex items-center justify-between">
-            <h2 className="font-semibold text-[#1A1A1A]">Upcoming Cohorts</h2>
+        <div className="bg-white ff-light rounded-xl border border-[#CBD2E3]">
+          <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
+            <h2 className="font-semibold text-[#0F1E45]">Upcoming Cohorts</h2>
             <Button variant="outline" size="sm" asChild>
               <Link href="/program-management/cohorts/new">
                 <Plus className="h-4 w-4 mr-1" />
@@ -220,11 +220,11 @@ export default async function ProgramsPage() {
               </Link>
             </Button>
           </div>
-          <div className="divide-y divide-[#DDDDDD]">
+          <div className="divide-y divide-[#CBD2E3]">
             {upcomingCohorts.length === 0 ? (
-              <div className="p-8 text-center text-[#888888]">
+              <div className="p-8 text-center text-[var(--ff-subtle)]">
                 <p>No upcoming cohorts scheduled</p>
-                <Link href="/program-management/cohorts/new" className="text-sm text-[#C9A84C] hover:underline">
+                <Link href="/program-management/cohorts/new" className="text-sm text-[var(--ff-accent)] hover:underline">
                   Schedule a cohort
                 </Link>
               </div>
@@ -233,10 +233,10 @@ export default async function ProgramsPage() {
                 <div key={cohort.id} className="p-4">
                   <div className="flex items-center justify-between mb-2">
                     <div>
-                      <p className="font-medium text-sm text-[#1A1A1A]">{cohort.name}</p>
-                      <p className="text-xs text-[#888888]">{cohort.program_name}</p>
+                      <p className="font-medium text-sm text-[#0F1E45]">{cohort.name}</p>
+                      <p className="text-xs text-[var(--ff-subtle)]">{cohort.program_name}</p>
                     </div>
-                    <div className="flex items-center gap-1 text-sm text-[#888888]">
+                    <div className="flex items-center gap-1 text-sm text-[var(--ff-subtle)]">
                       <Calendar className="h-4 w-4" />
                       {new Date(cohort.start_date).toLocaleDateString("en-US", {
                         month: "short",
@@ -246,13 +246,13 @@ export default async function ProgramsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                    <div className="flex-1 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#C9A84C] rounded-full"
+                        className="h-full bg-[#F2A93B] rounded-full"
                         style={{ width: `${(cohort.enrolled / cohort.capacity) * 100}%` }}
                       />
                     </div>
-                    <span className="text-xs text-[#888888]">
+                    <span className="text-xs text-[var(--ff-subtle)]">
                       {cohort.enrolled}/{cohort.capacity}
                     </span>
                   </div>

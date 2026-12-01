@@ -32,8 +32,8 @@ const EMPTY: SponsorInput = {
   name: "",
   logoUrl: null,
   logoOnDarkUrl: null,
-  primaryColor: "#1A1A1A",
-  accentColor: "#C9A84C",
+  primaryColor: "#0F1E45",
+  accentColor: "#F2A93B",
   font: "sans",
   message: "",
   linkUrl: "",
@@ -78,7 +78,7 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
           <h2 id="slots-heading" className="text-lg font-bold">
             Forever Forward course sponsors
           </h2>
-          <p className="mt-1 max-w-2xl text-sm text-[#5C594F]">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--ff-muted)]">
             {`Each course has ${MAX_SPONSOR_SLOTS} slots.`} A slot&apos;s sponsor presents its chapter: the network map becomes their
             place, in their colors, with their logo and typeface. Change a slot and every member sees the new sponsor next
             time they open that chapter. Empty slots show Forever Forward.
@@ -104,7 +104,7 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
             <h2 id="list-heading" className="text-lg font-bold">
               Your sponsors
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-[#5C594F]">
+            <p className="mt-1 max-w-2xl text-sm text-[var(--ff-muted)]">
               {data.isHost
                 ? "Add a sponsor once they've agreed and sent their own logo and colors, then put them in a slot above."
                 : `Add a sponsor here, then place their page in any course you build, up to ${MAX_SPONSOR_SLOTS} per course. Sponsor pages can't go in Forever Forward courses.`}
@@ -151,8 +151,8 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
               ) : (
                 <Panel className="flex flex-wrap items-center gap-4 p-4">
                   <div
-                    className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E4E1D8]"
-                    style={{ background: normalizeHex(s.primary_color, "#1A1A1A") }}
+                    className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#D5DBEA]"
+                    style={{ background: normalizeHex(s.primary_color, "#0F1E45") }}
                   >
                     {s.logo_on_dark_url || s.logo_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -167,13 +167,13 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
                       {s.is_sample && <Pill tone="warn">Sample</Pill>}
                     </p>
                     {s.uses.length === 0 ? (
-                      <p className="mt-0.5 text-sm text-[#5C594F]">Not on any course yet.</p>
+                      <p className="mt-0.5 text-sm text-[var(--ff-muted)]">Not on any course yet.</p>
                     ) : (
-                      <ul className="mt-1 space-y-0.5 text-sm text-[#5C594F]">
+                      <ul className="mt-1 space-y-0.5 text-sm text-[var(--ff-muted)]">
                         {s.uses.map((u) => (
                           <li key={`${u.courseId}-${u.slot}`}>
                             {u.chapter ? `${u.courseTitle}, presenting “${u.chapter}”` : `${u.courseTitle}, sponsor page ${u.slot}`}
-                            <span className="text-[#1A1A1A]">
+                            <span className="text-[#0F1E45]">
                               {". "}
                               {u.reached === 1 ? "1 member reached it" : `${u.reached} members reached it`}
                               {u.reached > 0 ? `, ${u.finished} finished the course` : ""}.
@@ -222,7 +222,7 @@ function SlotRow({
     <li>
       <label htmlFor={id} className="block text-sm">
         <span className="font-semibold">Slot {slot.slot}</span>{" "}
-        <span className="text-[#5C594F]">
+        <span className="text-[var(--ff-muted)]">
           {slot.chapters.length ? `presents “${slot.chapters.join("” and “")}”` : "isn't on a chapter yet"}
         </span>
       </label>
@@ -345,8 +345,8 @@ function SponsorForm({
             )}
           </div>
         </div>
-        <div className="border-t border-[#EFEDE6] bg-[#F7F5EE] p-5 sm:p-6 lg:border-l lg:border-t-0">
-          <p className="mb-3 text-sm font-semibold text-[#5C594F]">What members see</p>
+        <div className="border-t border-[#E9EDF6] bg-[#F0F3FA] ff-light p-5 sm:p-6 lg:border-l lg:border-t-0">
+          <p className="mb-3 text-sm font-semibold text-[var(--ff-muted)]">What members see</p>
           <div className="pointer-events-none origin-top scale-[0.92]">
             <SponsorPage
               tone="light"

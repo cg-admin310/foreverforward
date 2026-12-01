@@ -20,7 +20,7 @@ export default async function DiscussionPage({
     <div className="mx-auto max-w-3xl">
       <Link
         href={orgPath(slug, "discussions")}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#5C594F] hover:text-[#1A1A1A]"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ff-muted)] hover:text-[#0F1E45]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
         All discussions

@@ -35,14 +35,14 @@ Font.register({
 
 // Brand Colors
 const colors = {
-  black: "#1A1A1A",
-  gold: "#C9A84C",
-  goldLight: "#FBF6E9",
-  olive: "#5A7247",
-  oliveLight: "#EFF4EB",
-  gray: "#555555",
-  lightGray: "#888888",
-  border: "#DDDDDD",
+  black: "#0F1E45",
+  gold: "#F2A93B",
+  goldLight: "#FEF4E2",
+  olive: "#2B4C9B",
+  oliveLight: "#E8EEFB",
+  gray: "#4A5677",
+  lightGray: "#5B6785",
+  border: "#CBD2E3",
   white: "#FFFFFF",
 };
 

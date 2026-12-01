@@ -106,7 +106,7 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
       case "upcoming":
         return "bg-blue-100 text-blue-700";
       case "completed":
-        return "bg-[#EFF4EB] text-[#5A7247]";
+        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
       default:
         return "bg-gray-100 text-gray-700";
     }
@@ -128,9 +128,9 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
   const getProgramColor = (program: string) => {
     switch (program) {
       case "father_forward":
-        return "bg-[#C9A84C]";
+        return "bg-[#F2A93B]";
       case "tech_ready_youth":
-        return "bg-[#5A7247]";
+        return "bg-[#2B4C9B]";
       case "making_moments":
         return "bg-pink-500";
       case "from_script_to_screen":
@@ -217,14 +217,14 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Link href="/program-management" className="text-sm text-[#888888] hover:text-[#C9A84C]">
+            <Link href="/program-management" className="text-sm text-[var(--ff-subtle)] hover:text-[var(--ff-accent)]">
               Programs
             </Link>
-            <span className="text-[#888888]">/</span>
-            <span className="text-sm text-[#1A1A1A]">Cohorts</span>
+            <span className="text-[var(--ff-subtle)]">/</span>
+            <span className="text-sm text-[#0F1E45]">Cohorts</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Cohorts</h1>
-          <p className="text-[#555555]">Manage program cohorts and track progress</p>
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Cohorts</h1>
+          <p className="text-[var(--ff-muted)]">Manage program cohorts and track progress</p>
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)}>
           <Plus className="h-4 w-4 mr-2" />
@@ -253,15 +253,15 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
             label: "Total Enrolled",
             value: stats.totalEnrolled,
             icon: Users,
-            color: "text-[#C9A84C]",
-            bg: "bg-[#FBF6E9]",
+            color: "text-[var(--ff-accent)]",
+            bg: "bg-[#FEF4E2] ff-light",
           },
           {
             label: "Completed",
             value: stats.completedCohorts,
             icon: GraduationCap,
-            color: "text-[#5A7247]",
-            bg: "bg-[#EFF4EB]",
+            color: "text-[var(--ff-secondary)]",
+            bg: "bg-[#E8EEFB] ff-light",
           },
         ].map((stat, index) => (
           <motion.div
@@ -269,12 +269,12 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="bg-white rounded-xl p-4 border border-[#DDDDDD]"
+            className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#888888]">{stat.label}</p>
-                <p className="text-2xl font-bold text-[#1A1A1A] mt-1">{stat.value}</p>
+                <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
+                <p className="text-2xl font-bold text-[#0F1E45] mt-1">{stat.value}</p>
               </div>
               <div className={`p-2 rounded-lg ${stat.bg}`}>
                 <stat.icon className={`h-5 w-5 ${stat.color}`} />
@@ -292,8 +292,8 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
             onClick={() => setStatusFilter(status)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               statusFilter === status
-                ? "bg-[#C9A84C] text-[#1A1A1A]"
-                : "bg-white text-[#555555] border border-[#DDDDDD] hover:border-[#C9A84C]"
+                ? "bg-[#F2A93B] text-[#0F1E45]"
+                : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
             }`}
           >
             {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -304,10 +304,10 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
       {/* Cohorts Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredCohorts.length === 0 ? (
-          <div className="col-span-full bg-white rounded-xl border border-[#DDDDDD] p-12 text-center">
-            <GraduationCap className="h-12 w-12 text-[#DDDDDD] mx-auto mb-4" />
-            <h3 className="font-semibold text-[#1A1A1A] mb-2">No cohorts found</h3>
-            <p className="text-sm text-[#888888] mb-4">
+          <div className="col-span-full bg-white ff-light rounded-xl border border-[#CBD2E3] p-12 text-center">
+            <GraduationCap className="h-12 w-12 text-[#CBD2E3] mx-auto mb-4" />
+            <h3 className="font-semibold text-[#0F1E45] mb-2">No cohorts found</h3>
+            <p className="text-sm text-[var(--ff-subtle)] mb-4">
               {statusFilter === "all"
                 ? "Create your first cohort to get started"
                 : `No ${statusFilter} cohorts at this time`}
@@ -332,14 +332,14 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="bg-white rounded-xl border border-[#DDDDDD] overflow-hidden hover:border-[#C9A84C] hover:shadow-md transition-all group"
+                className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden hover:border-[#F2A93B] hover:shadow-md transition-all group"
               >
                 <div className={`h-2 ${getProgramColor(cohort.program)}`} />
                 <div className="p-4">
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="font-semibold text-[#1A1A1A]">{cohort.name}</h3>
-                      <p className="text-sm text-[#888888]">{getProgramDisplayName(cohort.program)}</p>
+                      <h3 className="font-semibold text-[#0F1E45]">{cohort.name}</h3>
+                      <p className="text-sm text-[var(--ff-subtle)]">{getProgramDisplayName(cohort.program)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <span
@@ -349,8 +349,8 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
                         {status}
                       </span>
                       <DropdownMenu>
-                        <DropdownMenuTrigger className="p-1 rounded hover:bg-[#FAFAF8]">
-                          <MoreVertical className="h-4 w-4 text-[#888888]" />
+                        <DropdownMenuTrigger className="p-1 rounded hover:bg-[#F5F7FC]">
+                          <MoreVertical className="h-4 w-4 text-[var(--ff-subtle)]" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
@@ -375,7 +375,7 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
                   </div>
 
                   {/* Dates */}
-                  <div className="flex items-center gap-2 text-sm text-[#888888] mb-3">
+                  <div className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] mb-3">
                     <Calendar className="h-4 w-4" />
                     <span>
                       {new Date(cohort.start_date).toLocaleDateString("en-US", {
@@ -397,14 +397,14 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
                   {status === "active" && (
                     <div className="mb-3">
                       <div className="flex items-center justify-between text-sm mb-1">
-                        <span className="text-[#888888]">Progress</span>
-                        <span className="text-[#555555]">
+                        <span className="text-[var(--ff-subtle)]">Progress</span>
+                        <span className="text-[var(--ff-muted)]">
                           Week {currentWeek}/{totalWeeks}
                         </span>
                       </div>
-                      <div className="h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                      <div className="h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#5A7247] rounded-full"
+                          className="h-full bg-[#2B4C9B] rounded-full"
                           style={{
                             width: `${(currentWeek / totalWeeks) * 100}%`,
                           }}
@@ -416,14 +416,14 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
                   {/* Enrollment */}
                   <div className="mb-3">
                     <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="text-[#888888]">Enrollment</span>
-                      <span className="text-[#555555]">
+                      <span className="text-[var(--ff-subtle)]">Enrollment</span>
+                      <span className="text-[var(--ff-muted)]">
                         {cohort.enrolled_count}/{cohort.max_participants || 15}
                       </span>
                     </div>
-                    <div className="h-2 bg-[#DDDDDD] rounded-full overflow-hidden">
+                    <div className="h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#C9A84C] rounded-full"
+                        className="h-full bg-[#F2A93B] rounded-full"
                         style={{ width: `${(cohort.enrolled_count / (cohort.max_participants || 15)) * 100}%` }}
                       />
                     </div>
@@ -431,14 +431,14 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
 
                   {/* Completion Rate (for completed cohorts) */}
                   {status === "completed" && cohort.completed_count > 0 && (
-                    <div className="p-2 bg-[#FAFAF8] rounded-lg mb-3">
+                    <div className="p-2 bg-[#F5F7FC] ff-light rounded-lg mb-3">
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-[#888888]">Completion Rate</span>
-                        <span className="font-semibold text-[#5A7247]">
+                        <span className="text-[var(--ff-subtle)]">Completion Rate</span>
+                        <span className="font-semibold text-[var(--ff-secondary)]">
                           {Math.round((cohort.completed_count / cohort.enrolled_count) * 100)}%
                         </span>
                       </div>
-                      <p className="text-xs text-[#888888] mt-1">
+                      <p className="text-xs text-[var(--ff-subtle)] mt-1">
                         {cohort.completed_count} of {cohort.enrolled_count} participants graduated
                       </p>
                     </div>
@@ -446,8 +446,8 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
 
                   {/* Case Worker */}
                   {cohort.case_worker_name && (
-                    <div className="flex items-center gap-2 text-sm text-[#888888] mb-3">
-                      <div className="w-6 h-6 rounded-full bg-[#C9A84C] flex items-center justify-center text-[#1A1A1A] text-xs font-semibold">
+                    <div className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] mb-3">
+                      <div className="w-6 h-6 rounded-full bg-[#F2A93B] flex items-center justify-center text-[#0F1E45] text-xs font-semibold">
                         {cohort.case_worker_name
                           .split(" ")
                           .map((n) => n.charAt(0))
@@ -459,7 +459,7 @@ export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
 
                   <Link
                     href={`/program-management/cohorts/${cohort.id}`}
-                    className="flex items-center gap-1 text-sm text-[#C9A84C] group-hover:underline"
+                    className="flex items-center gap-1 text-sm text-[var(--ff-accent)] group-hover:underline"
                   >
                     View Details
                     <ChevronRight className="h-4 w-4" />

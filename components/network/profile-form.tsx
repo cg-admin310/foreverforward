@@ -44,7 +44,7 @@ export function ProfileForm({ initial }: { initial: LearnerProfile }) {
                 key={s.id}
                 className={cn(
                   "cursor-pointer rounded-xl border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]",
-                  style === s.id ? "border-[#1A1A1A] bg-[#F7F5EE]" : "border-[#E4E1D8] hover:border-[#1A1A1A]/40"
+                  style === s.id ? "border-[#0F1E45] bg-[#F0F3FA] ff-light" : "border-[#D5DBEA] hover:border-[#0F1E45]/40"
                 )}
               >
                 <input
@@ -55,7 +55,7 @@ export function ProfileForm({ initial }: { initial: LearnerProfile }) {
                   className="sr-only"
                 />
                 <span className="block font-semibold leading-tight">{s.label}</span>
-                <span className="mt-1 block text-sm text-[#5C594F]">{s.blurb}</span>
+                <span className="mt-1 block text-sm text-[var(--ff-muted)]">{s.blurb}</span>
               </label>
             ))}
           </div>
@@ -63,7 +63,7 @@ export function ProfileForm({ initial }: { initial: LearnerProfile }) {
 
         <fieldset>
           <legend className="mb-1 font-semibold">Explain things using what I know</legend>
-          <p className="mb-3 text-sm text-[#5C594F]">Examples and comparisons will come from this world.</p>
+          <p className="mb-3 text-sm text-[var(--ff-muted)]">Examples and comparisons will come from this world.</p>
           <div className="flex flex-wrap gap-2">
             {[...LEARNING_LENSES, { id: "custom", label: "Something else" }].map((l) => (
               <label
@@ -71,8 +71,8 @@ export function ProfileForm({ initial }: { initial: LearnerProfile }) {
                 className={cn(
                   "cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--org-ink)]",
                   lens === l.id
-                    ? "border-[#1A1A1A] bg-[#1A1A1A] text-white"
-                    : "border-[#D8D5CC] text-[#3F3F3A] hover:border-[#1A1A1A]/50"
+                    ? "border-[#0F1E45] bg-[#0F1E45] ff-dark text-white"
+                    : "border-[#C2CADD] text-[#26345F] hover:border-[#0F1E45]/50"
                 )}
               >
                 <input type="radio" name="lens" checked={lens === l.id} onChange={() => setLens(l.id)} className="sr-only" />

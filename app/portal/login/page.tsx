@@ -31,13 +31,13 @@ function LoginInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#141413] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#0A1533] ff-dark flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-starfield bg-starfield-twinkle opacity-60" aria-hidden />
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
             <h1 className="text-3xl font-bold">
-              <span className="text-[#C9A84C]">Forever</span>
+              <span className="text-[var(--ff-accent)]">Forever</span>
               <span className="text-white">Forward</span>
             </h1>
           </Link>
@@ -60,7 +60,7 @@ function LoginInner() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#141413] border border-[#333] text-white placeholder:text-white/40 focus:border-[#C9A84C] focus:outline-none"
+                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#0A1533] ff-dark border border-[#333] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)] focus:outline-none"
               />
             </div>
             <div className="relative">
@@ -71,13 +71,13 @@ function LoginInner() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#141413] border border-[#333] text-white placeholder:text-white/40 focus:border-[#C9A84C] focus:outline-none"
+                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#0A1533] ff-dark border border-[#333] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)] focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A84C] to-[#E8D48B] py-3 font-semibold text-[#1A1A1A] disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] py-3 font-semibold text-[#0F1E45] disabled:opacity-60"
             >
               <LogIn className="h-5 w-5" />
               {loading ? "Signing in…" : "Sign In"}
@@ -85,7 +85,7 @@ function LoginInner() {
           </form>
           <p className="mt-6 text-center text-white/50 text-sm">
             New here?{" "}
-            <Link href="/portal/signup" className="text-[#C9A84C] hover:underline">
+            <Link href="/portal/signup" className="text-[var(--ff-accent)] hover:underline">
               Create an account
             </Link>
           </p>

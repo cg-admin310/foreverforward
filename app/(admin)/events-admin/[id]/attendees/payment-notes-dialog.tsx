@@ -69,7 +69,7 @@ export function PaymentNotesDialog({
               placeholder="Enter payment notes, special circumstances, or admin comments..."
               rows={5}
             />
-            <p className="text-xs text-[#888888]">
+            <p className="text-xs text-[var(--ff-subtle)]">
               These notes are only visible to admin users.
             </p>
           </div>
@@ -82,7 +82,7 @@ export function PaymentNotesDialog({
           <Button
             onClick={handleSave}
             disabled={isLoading}
-            className="bg-[#C9A84C] hover:bg-[#A68A2E] text-black"
+            className="bg-[#F2A93B] hover:bg-[#D98A1C] text-black"
           >
             {isLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             Save Notes

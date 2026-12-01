@@ -37,22 +37,22 @@ export default async function DiscussionsPage({ params }: { params: Promise<{ or
             body="Start the first one. Questions about a lesson are a good place to begin."
           />
         ) : (
-          <Panel className="divide-y divide-[#EFEDE6]">
+          <Panel className="divide-y divide-[#E9EDF6]">
             {threads.map((t) => (
               <Link
                 key={t.id}
                 href={orgPath(slug, `discussions/${t.id}`)}
-                className="flex items-center gap-3.5 px-4 py-4 hover:bg-[#F7F5EE] sm:px-5"
+                className="flex items-center gap-3.5 px-4 py-4 hover:bg-[#F0F3FA] sm:px-5"
               >
                 <Avatar name={t.authorName} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{t.title}</p>
-                  <p className="truncate text-sm text-[#5C594F]">
+                  <p className="truncate text-sm text-[var(--ff-muted)]">
                     {t.authorName}, <TimeAgo iso={t.createdAt} />
                   </p>
                 </div>
                 {t.pinned && <Pill tone="warn">Pinned</Pill>}
-                <span className="shrink-0 text-sm tabular-nums text-[#5C594F]">
+                <span className="shrink-0 text-sm tabular-nums text-[var(--ff-muted)]">
                   {t.commentCount} {t.commentCount === 1 ? "reply" : "replies"}
                 </span>
               </Link>
