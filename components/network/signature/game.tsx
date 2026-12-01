@@ -1,0 +1,349 @@
+"use client";
+
+// The game layer's player UI: a level chip in the header, a short "+XP" note,
+// one celebration when a level or a chapter badge lands, and the progress
+// panel (machine, badges, class leaderboard). For courses without points it
+// shows the career ladder instead.
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
+import { Check, Lock, Trophy } from "lucide-react";
+import { recordSceneEvent } from "@/lib/actions/network/learning";
+import { MACHINE_PARTS, type GameState, type LadderRung, type LeaderRow, type MachinePart, type XpGain } from "@/lib/network/game";
+import type { SceneEvent, ScenePalette } from "@/components/network/scenes/theme";
+import { useSceneSupport } from "@/components/network/scenes/shared";
+import { cn } from "@/lib/utils";
+
+const Machine3D = dynamic(() => import("./machine-3d"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse rounded-xl bg-[var(--stage-raised)]" />,
+});
+
+/* ----------------------------------------------------------------------------
+ * Context: anything in the player can report points, and scenes report events
+ * ------------------------------------------------------------------------- */
+
+interface GameApi {
+  report: (gain: XpGain | null | undefined) => void;
+  sceneEvent: (itemId: string, event: SceneEvent) => void;
+}
+
+const GameContext = createContext<GameApi | null>(null);
+
+/** Report points from a server action's result. Does nothing outside a game-mode course. */
+export function useXpReport(): (gain: XpGain | null | undefined) => void {
+  const api = useContext(GameContext);
+  return api?.report ?? noop;
+}
+/** Send a scene's task or challenge result to the server, if this course keeps points. */
+export function useSceneEvents(): ((itemId: string, event: SceneEvent) => void) | null {
+  return useContext(GameContext)?.sceneEvent ?? null;
+}
+function noop() {}
+
+export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null }) | null, orgId: string, enrollmentId: string) {
+  const [game, setGame] = useState(initial);
+  const [toast, setToast] = useState<{ id: number; points: number } | null>(null);
+  const [moment, setMoment] = useState<XpGain | null>(null);
+
+  const report = useCallback(
+    (gain: XpGain | null | undefined) => {
+      if (!gain || !initial) return;
+      setGame((prev) =>
+        prev
+          ? {
+              ...prev,
+              ...gain.game,
+              leaderboard: prev.leaderboard?.map((r) => (r.you ? { ...r, xp: gain.game.xp } : r)) ?? null,
+            }
+          : prev
+      );
+      setToast({ id: Date.now(), points: gain.points });
+      if (gain.levelUp || gain.badge) setMoment(gain);
+    },
+    [initial]
+  );
+  const sceneEvent = useCallback(
+    (itemId: string, event: SceneEvent) => {
+      if (!initial) return;
+      // Points for scene tasks are a bonus: if this doesn't reach the server
+      // the learner carries on, and nothing else waits on it.
+      void recordSceneEvent(orgId, enrollmentId, itemId, event)
+        .then((res) => {
+          if (res.success) report(res.data?.gain);
+        })
+        .catch(() => {});
+    },
+    [initial, orgId, enrollmentId, report]
+  );
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 2200);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  const api = useMemo<GameApi | null>(() => (initial ? { report, sceneEvent } : null), [initial, report, sceneEvent]);
+  return { game, toast, moment, closeMoment: () => setMoment(null), api };
+}
+
+export function GameProvider({ api, children }: { api: GameApi | null; children: React.ReactNode }) {
+  return <GameContext.Provider value={api}>{children}</GameContext.Provider>;
+}
+
+/* ----------------------------------------------------------------------------
+ * Pieces
+ * ------------------------------------------------------------------------- */
+
+const subscribeNoop = () => () => {};
+
+/**
+ * Renders on top of the page. The stage is shifted with a CSS transform, which
+ * would trap `position: fixed` overlays inside it, so overlays portal to the
+ * body and carry the stage's color variables with them.
+ */
+export function StagePortal({ style, className, children }: { style: React.CSSProperties; className?: string; children: React.ReactNode }) {
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  if (!mounted) return null;
+  return createPortal(
+    <div style={style} className={cn("text-[var(--stage-text)]", className)}>
+      {children}
+    </div>,
+    document.body
+  );
+}
+
+export function LevelChip({ game, onOpen }: { game: GameState; onOpen: () => void }) {
+  const pct = Math.round(game.level.progress * 100);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="inline-flex items-center gap-2.5 rounded-lg border border-[var(--stage-line)] px-3 py-1.5 text-left"
+      aria-label={`Level ${game.level.level}, ${game.level.title}, ${game.xp} points. Open your progress.`}
+    >
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--stage-signal)] text-sm font-extrabold text-[var(--stage-bg)]">
+        {game.level.level}
+      </span>
+      <span className="hidden lg:block">
+        <span className="block text-xs font-semibold leading-tight">{game.level.title}</span>
+        <span className="mt-1 block h-1 w-20 overflow-hidden rounded-full bg-[var(--stage-raised)]">
+          <span className="block h-full bg-[var(--stage-signal)] transition-[width] duration-700" style={{ width: `${pct}%` }} />
+        </span>
+      </span>
+      <span className="text-sm font-semibold tabular-nums">{game.xp} XP</span>
+    </button>
+  );
+}
+
+export function XpToast({ toast }: { toast: { id: number; points: number } | null }) {
+  return (
+    <div aria-live="polite" className="pointer-events-none fixed bottom-6 right-6 z-40">
+      {toast && (
+        <span
+          key={toast.id}
+          className="block animate-[ffXp_2.2s_ease-out_forwards] rounded-full bg-[var(--stage-signal)] px-4 py-2 text-sm font-extrabold text-[var(--stage-bg)] shadow-lg motion-reduce:animate-none"
+        >
+          +{toast.points} XP
+        </span>
+      )}
+      <style>{`@keyframes ffXp{0%{opacity:0;transform:translateY(12px)}12%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}`}</style>
+    </div>
+  );
+}
+
+function partsEarned(game: GameState): Set<MachinePart> {
+  return new Set(game.chapters.filter((c) => c.done && c.part).map((c) => c.part!.id));
+}
+
+/** Which chapter earns each part, for the machine's hover label. */
+function earnedIn(game: { chapters: { title: string; part?: { id: string } | null }[] }) {
+  return Object.fromEntries(game.chapters.filter((c) => c.part).map((c) => [c.part!.id, c.title]));
+}
+
+/** The one celebration: a new level, or a finished chapter and the part it unlocks. */
+export function Moment({ gain, palette, accent, onClose }: { gain: XpGain; palette: ScenePalette; accent: string; onClose: () => void }) {
+  const support = useSceneSupport();
+  const part = gain.badge?.part ? MACHINE_PARTS.find((p) => p.label === gain.badge?.part)?.id : undefined;
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="moment-title"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] text-center"
+      >
+        {gain.badge && (
+          <div className="h-56 bg-[var(--stage-bg)]">
+            {support.ready && support.webgl ? (
+              <Machine3D
+                parts={partsEarned(gain.game)}
+                earnedIn={earnedIn(gain.game)}
+                highlight={part}
+                palette={palette}
+                accent={accent}
+                reducedMotion={support.reducedMotion}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center text-[var(--stage-muted)]">
+                <Trophy className="h-12 w-12" aria-hidden />
+              </div>
+            )}
+          </div>
+        )}
+        <div className="p-6">
+          <p className="text-sm font-semibold text-[var(--stage-signal)]">+{gain.points} XP</p>
+          <h2 id="moment-title" className="mt-1 font-[family-name:var(--font-ff-display)] text-4xl font-extrabold leading-tight">
+            {gain.badge ? `${gain.badge.title}: done` : `Level ${gain.levelUp!.level}`}
+          </h2>
+          <p className="mt-2 text-[var(--stage-muted)]">
+            {gain.badge?.part
+              ? `New part for your machine: ${gain.badge.part}.`
+              : gain.levelUp
+                ? `You're a ${gain.levelUp.title} now.`
+                : null}
+            {gain.badge && gain.levelUp ? ` And you reached level ${gain.levelUp.level}, ${gain.levelUp.title}.` : null}
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            autoFocus
+            className="mt-6 rounded-lg bg-[var(--stage-signal)] px-5 py-2.5 font-semibold text-[var(--stage-bg)]"
+          >
+            Keep going
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Top of the outline drawer: the member's machine, badges and class standings. */
+export function ProgressPanel({
+  game,
+  ladder,
+  palette,
+  accent,
+}: {
+  game: (GameState & { leaderboard: LeaderRow[] | null }) | null;
+  ladder: LadderRung[] | null;
+  palette: ScenePalette;
+  accent: string;
+}) {
+  const support = useSceneSupport();
+  if (ladder) return <Ladder rungs={ladder} />;
+  if (!game) return null;
+  const earned = partsEarned(game);
+  const pct = Math.round(game.level.progress * 100);
+  return (
+    <section aria-label="Your progress" className="mb-6 space-y-5">
+      <div>
+        <div className="flex items-baseline justify-between">
+          <p className="font-semibold">
+            Level {game.level.level}, {game.level.title}
+          </p>
+          <p className="text-sm tabular-nums text-[var(--stage-muted)]">{game.xp} XP</p>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--stage-raised)]">
+          <div className="h-full bg-[var(--stage-signal)]" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-1 text-xs text-[var(--stage-muted)]">
+          {game.level.next ? `${game.level.next - game.xp} XP to the next level` : "Top level reached"}
+        </p>
+      </div>
+
+      <div>
+        <p className="mb-2 text-sm font-semibold text-[var(--stage-muted)]">Your machine</p>
+        <div className="h-48 overflow-hidden rounded-xl border border-[var(--stage-line)] bg-[var(--stage-bg)]">
+          {support.ready && support.webgl ? (
+            <Machine3D parts={earned} earnedIn={earnedIn(game)} palette={palette} accent={accent} reducedMotion={support.reducedMotion} />
+          ) : null}
+        </div>
+        <ul className="mt-2 space-y-1">
+          {game.chapters.map((c) => (
+            <li key={c.id} className="flex items-center gap-2 text-sm">
+              <span
+                className={cn(
+                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                  c.done ? "bg-[var(--stage-signal)] text-[var(--stage-bg)]" : "border border-[var(--stage-line)] text-[var(--stage-muted)]"
+                )}
+                aria-hidden
+              >
+                {c.done ? <Check className="h-3 w-3" strokeWidth={3} /> : <Lock className="h-2.5 w-2.5" />}
+              </span>
+              <span className={c.done ? "" : "text-[var(--stage-muted)]"}>
+                {c.part?.label}
+                <span className="text-[var(--stage-muted)]"> from {c.title}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {game.leaderboard && game.leaderboard.length > 1 && (
+        <div>
+          <p className="mb-2 text-sm font-semibold text-[var(--stage-muted)]">Your class</p>
+          <ol className="space-y-1">
+            {game.leaderboard.map((r) => (
+              <li
+                key={`${r.rank}-${r.name}`}
+                className={cn("flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm", r.you && "bg-[var(--stage-raised)] font-semibold")}
+              >
+                <span className="w-5 text-right tabular-nums text-[var(--stage-muted)]">{r.rank}</span>
+                <span className="flex-1 truncate">{r.you ? `${r.name} (you)` : r.name}</span>
+                <span className="tabular-nums">{r.xp}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The Father Forward career ladder: each rung lights when its chapter is done. */
+export function Ladder({ rungs, title = "Your career ladder" }: { rungs: LadderRung[]; title?: string }) {
+  const lit = rungs.filter((r) => r.lit).length;
+  return (
+    <section aria-label={title} className="mb-6">
+      <div className="flex items-baseline justify-between">
+        <p className="font-semibold">{title}</p>
+        <p className="text-sm text-[var(--stage-muted)]">
+          {lit} of {rungs.length}
+        </p>
+      </div>
+      <ol className="mt-3 flex flex-col-reverse gap-1.5">
+        {rungs.map((r, i) => (
+          <li
+            key={r.title}
+            className={cn(
+              "rounded-lg border px-3 py-2.5",
+              r.lit ? "border-[var(--stage-signal)] bg-[var(--stage-raised)]" : "border-[var(--stage-line)]"
+            )}
+          >
+            <p className={cn("flex items-center gap-2 text-sm font-semibold", !r.lit && "text-[var(--stage-muted)]")}>
+              <span
+                className={cn(
+                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px]",
+                  r.lit ? "bg-[var(--stage-signal)] text-[var(--stage-bg)]" : "border border-[var(--stage-line)]"
+                )}
+                aria-hidden
+              >
+                {r.lit ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
+              </span>
+              {r.title}
+            </p>
+            <p className="mt-1 pl-7 text-xs leading-relaxed text-[var(--stage-muted)]">{r.does}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

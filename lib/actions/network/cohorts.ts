@@ -1,0 +1,1100 @@
+"use server";
+
+// Classes (cohorts) inside an offering: the class itself, its learners, its
+// sessions and attendance, and the class dashboard.
+//
+// Who can do what:
+// - Org admins (and Forever Forward staff) run every class in their org.
+// - The offering's instructor (net_offerings.instructor_id) runs every class
+//   of that offering.
+// - A class's own instructor runs that class and nothing else: an instructor
+//   of class A never sees class B's learners, sessions or attendance.
+// Every action checks this before it reads or writes anything about a class.
+
+import { revalidatePath } from "next/cache";
+import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
+import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
+import { findOrCreateMemberAccount } from "@/lib/network/accounts";
+import { orgPath } from "@/lib/network/constants";
+import { csvDocument, fetchIn, testPercent } from "@/lib/network/reporting";
+import { ADULT_AGE, MIN_AGE, ageOn, requestGuardianConsent, siteOrigin } from "@/lib/network/safety";
+import {
+  CLASS_LIST_MAX,
+  DEFAULT_TIMEZONE,
+  EMAIL_RE,
+  SCHEDULE_NOTE_MAX,
+  STUCK_DAYS,
+  STUCK_FAILED_FINALS,
+  isAttendanceStatus,
+  isCohortStatus,
+  isPacing,
+  isTimeZone,
+  lockedChapterIds,
+  newJoinCode,
+  type AddOutcome,
+  type AddRowResult,
+  type AddToClassResult,
+  type AttendanceMark,
+  type AttendanceSheet,
+  type ChapterState,
+  type ClassDashboard,
+  type ClassInput,
+  type ClassListData,
+  type ClassListEntry,
+  type ClassSummary,
+  type LearnerRow,
+  type SessionInput,
+  type SessionRow,
+  type TeacherOption,
+} from "@/lib/network/cohorts";
+import type { ActionResult, AttendanceStatus, NetCohort, OrgMemberStatus } from "@/lib/network/types";
+
+/* --------------------------------------------------------------------------
+ * Access
+ * ------------------------------------------------------------------------ */
+
+type TeachAccess = NonNullable<Awaited<ReturnType<typeof authorizeOrg>>>;
+
+interface OfferingRow {
+  id: string;
+  org_id: string;
+  course_id: string;
+  instructor_id: string | null;
+  price_cents: number;
+}
+
+interface ClassContext {
+  access: TeachAccess;
+  db: AdminClient;
+  cohort: NetCohort;
+  offering: OfferingRow;
+  /** Runs every class of this offering (org admin, staff, or the offering's instructor). */
+  leads: boolean;
+  me: string;
+}
+
+async function offeringIn(db: AdminClient, orgId: string, offeringId: string): Promise<OfferingRow | null> {
+  const { data } = await db
+    .from("net_offerings")
+    .select("id, org_id, course_id, instructor_id, price_cents")
+    .eq("id", offeringId)
+    .eq("org_id", orgId)
+    .maybeSingle();
+  return (data as OfferingRow | null) ?? null;
+}
+
+/** The class, if the signed-in person may run it. */
+async function classContext(orgId: string, classId: string): Promise<ClassContext | null> {
+  if (typeof classId !== "string" || !classId) return null;
+  const access = await authorizeOrg(orgId, "teacher");
+  if (!access) return null;
+  const db = createAdminClient();
+  const { data: cohort } = await db.from("net_cohorts").select("*").eq("id", classId).eq("org_id", orgId).maybeSingle();
+  if (!cohort) return null;
+  const offering = await offeringIn(db, orgId, (cohort as NetCohort).offering_id);
+  if (!offering) return null;
+  const me = access.viewer.member.id;
+  const leads = access.isAdmin || offering.instructor_id === me;
+  if (!leads && (cohort as NetCohort).instructor_id !== me) return null;
+  return { access, db, cohort: cohort as NetCohort, offering, leads, me };
+}
+
+/** Active admins and instructors of the org: who can be given a class. */
+async function teachersOf(db: AdminClient, orgId: string): Promise<TeacherOption[]> {
+  const { data: rows } = await db
+    .from("net_org_members")
+    .select("member_id")
+    .eq("org_id", orgId)
+    .eq("status", "active")
+    .in("role", ["admin", "instructor"]);
+  const ids = ((rows ?? []) as { member_id: string }[]).map((r) => r.member_id);
+  if (ids.length === 0) return [];
+  const { data: members } = await db
+    .from("members")
+    .select("id, full_name, email, facilitator_trained_at")
+    .in("id", ids);
+  return ((members ?? []) as { id: string; full_name: string | null; email: string; facilitator_trained_at: string | null }[])
+    .map((m) => ({ id: m.id, name: m.full_name || m.email, trained: !!m.facilitator_trained_at }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** May this person be named a class's instructor? */
+async function canInstruct(db: AdminClient, access: TeachAccess, orgId: string, memberId: string): Promise<boolean> {
+  if (memberId === access.viewer.member.id) return true; // the caller already has teach rights here
+  const { data } = await db
+    .from("net_org_members")
+    .select("role, status")
+    .eq("org_id", orgId)
+    .eq("member_id", memberId)
+    .maybeSingle();
+  return !!data && data.status === "active" && (data.role === "admin" || data.role === "instructor");
+}
+
+async function nameMap(db: AdminClient, ids: (string | null | undefined)[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter((id): id is string => !!id))];
+  if (unique.length === 0) return new Map();
+  const { data } = await db.from("members").select("id, full_name, email").in("id", unique);
+  return new Map(
+    ((data ?? []) as { id: string; full_name: string | null; email: string }[]).map((m) => [m.id, m.full_name || m.email])
+  );
+}
+
+function revalidateClass(slug: string) {
+  revalidatePath(orgPath(slug), "layout");
+}
+
+/* --------------------------------------------------------------------------
+ * Classes
+ * ------------------------------------------------------------------------ */
+
+/** The classes of one offering the caller can see, plus who can teach them. */
+export async function listClasses(orgId: string, offeringId: string): Promise<ActionResult<ClassListData>> {
+  const access = await authorizeOrg(orgId, "teacher");
+  if (!access) return NOT_ALLOWED;
+  const db = createAdminClient();
+  const offering = await offeringIn(db, orgId, offeringId);
+  if (!offering) return { success: false, error: "That course isn't in your catalog." };
+  const me = access.viewer.member.id;
+  const leads = access.isAdmin || offering.instructor_id === me;
+
+  let query = db.from("net_cohorts").select("*").eq("offering_id", offeringId).eq("org_id", orgId);
+  if (!leads) query = query.eq("instructor_id", me);
+  const [{ data: cohorts }, { data: course }, teachers] = await Promise.all([
+    query.order("starts_on", { ascending: false, nullsFirst: true }).order("created_at", { ascending: false }),
+    db.from("net_courses").select("id, title, game_mode").eq("id", offering.course_id).maybeSingle(),
+    teachersOf(db, orgId),
+  ]);
+  const list = (cohorts ?? []) as NetCohort[];
+  const ids = list.map((c) => c.id);
+  const [{ data: enrolled }, { data: events }, names] = await Promise.all([
+    ids.length ? db.from("net_enrollments").select("cohort_id").in("cohort_id", ids) : Promise.resolve({ data: [] }),
+    ids.length ? db.from("net_events").select("cohort_id").in("cohort_id", ids) : Promise.resolve({ data: [] }),
+    nameMap(db, list.map((c) => c.instructor_id)),
+  ]);
+  const tally = (rows: unknown) => {
+    const map = new Map<string, number>();
+    for (const r of (rows ?? []) as { cohort_id: string }[]) map.set(r.cohort_id, (map.get(r.cohort_id) ?? 0) + 1);
+    return map;
+  };
+  const learners = tally(enrolled);
+  const sessions = tally(events);
+
+  const classes: ClassSummary[] = list.map((c) => ({
+    id: c.id,
+    name: c.name,
+    startsOn: c.starts_on,
+    endsOn: c.ends_on,
+    instructorId: c.instructor_id,
+    instructorName: c.instructor_id ? names.get(c.instructor_id) ?? null : null,
+    learnerCount: learners.get(c.id) ?? 0,
+    sessionCount: sessions.get(c.id) ?? 0,
+    status: c.status,
+    joinCode: c.join_code,
+  }));
+  return {
+    success: true,
+    data: {
+      offeringId,
+      courseId: offering.course_id,
+      courseTitle: (course?.title as string | undefined) ?? "Course",
+      classes,
+      teachers,
+      canAssignInstructor: leads,
+      me,
+      gameMode: !!course?.game_mode,
+    },
+  };
+}
+
+/** How many classes of each offering the caller can see, for the Courses page. */
+export async function countClasses(orgId: string): Promise<ActionResult<Record<string, number>>> {
+  const access = await authorizeOrg(orgId, "teacher");
+  if (!access) return NOT_ALLOWED;
+  const db = createAdminClient();
+  const me = access.viewer.member.id;
+  const [{ data: cohorts }, { data: offerings }] = await Promise.all([
+    db.from("net_cohorts").select("offering_id, instructor_id").eq("org_id", orgId),
+    db.from("net_offerings").select("id, instructor_id").eq("org_id", orgId),
+  ]);
+  const leadOf = new Set(
+    ((offerings ?? []) as { id: string; instructor_id: string | null }[])
+      .filter((o) => access.isAdmin || o.instructor_id === me)
+      .map((o) => o.id)
+  );
+  const out: Record<string, number> = {};
+  for (const c of (cohorts ?? []) as { offering_id: string; instructor_id: string | null }[]) {
+    if (!leadOf.has(c.offering_id) && c.instructor_id !== me) continue;
+    out[c.offering_id] = (out[c.offering_id] ?? 0) + 1;
+  }
+  return { success: true, data: out };
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+async function uniqueCodeWrite(
+  write: (code: string) => Promise<{ error: { code?: string; message: string } | null }>
+): Promise<{ code?: string; error?: string }> {
+  for (let i = 0; i < 8; i++) {
+    const code = newJoinCode(i < 6 ? 4 : 5);
+    const { error } = await write(code);
+    if (!error) return { code };
+    const clash = error.code === "23505" && /join_code/i.test(error.message);
+    if (!clash) return { error: error.message };
+  }
+  return { error: "Could not make a join code. Try again." };
+}
+
+/** Creates a class (input.offeringId, no id) or updates one (input.id). */
+export async function saveClass(orgId: string, input: ClassInput): Promise<ActionResult<{ id: string; joinCode: string | null }>> {
+  const name = (input.name ?? "").trim();
+  if (name.length < 2) return { success: false, error: "Give the class a name." };
+  const startsOn = input.startsOn || null;
+  const endsOn = input.endsOn || null;
+  if ((startsOn && !DAY_RE.test(startsOn)) || (endsOn && !DAY_RE.test(endsOn))) {
+    return { success: false, error: "Pick the dates from the calendar." };
+  }
+  if (startsOn && endsOn && endsOn < startsOn) return { success: false, error: "The end date has to be on or after the start." };
+  const timezone = (input.timezone ?? "").trim() || DEFAULT_TIMEZONE;
+  if (!isTimeZone(timezone)) return { success: false, error: "Pick a time zone." };
+  const scheduleNote = (input.scheduleNote ?? "").trim();
+  if (scheduleNote.length > SCHEDULE_NOTE_MAX) {
+    return { success: false, error: `Keep the schedule note under ${SCHEDULE_NOTE_MAX} characters.` };
+  }
+  if (!isPacing(input.pacing)) return { success: false, error: "Choose how chapters open." };
+  if (!isCohortStatus(input.status)) return { success: false, error: "Choose the class's status." };
+
+  const fields = {
+    name: name.slice(0, 80),
+    starts_on: startsOn,
+    ends_on: endsOn,
+    timezone,
+    schedule_note: scheduleNote || null,
+    pacing: input.pacing,
+    show_leaderboard: input.showLeaderboard !== false,
+    status: input.status,
+  };
+
+  if (input.id) {
+    const ctx = await classContext(orgId, input.id);
+    if (!ctx) return NOT_ALLOWED;
+    // Only someone who leads the course can hand a class to another instructor.
+    const instructorId = ctx.leads ? input.instructorId || null : ctx.cohort.instructor_id;
+    if (instructorId !== ctx.cohort.instructor_id) {
+      if (instructorId && !(await canInstruct(ctx.db, ctx.access, orgId, instructorId))) {
+        return { success: false, error: "The instructor has to be an admin or instructor of your organization." };
+      }
+    }
+    const { error } = await ctx.db
+      .from("net_cohorts")
+      .update({ ...fields, instructor_id: instructorId })
+      .eq("id", ctx.cohort.id)
+      .eq("org_id", orgId);
+    if (error) return { success: false, error: error.message };
+    revalidateClass(ctx.access.org.slug);
+    return { success: true, data: { id: ctx.cohort.id, joinCode: ctx.cohort.join_code } };
+  }
+
+  const access = await authorizeOrg(orgId, "teacher");
+  if (!access) return NOT_ALLOWED;
+  if (!input.offeringId) return { success: false, error: "Pick the course this class is for." };
+  const db = createAdminClient();
+  const offering = await offeringIn(db, orgId, input.offeringId);
+  if (!offering) return { success: false, error: "That course isn't in your catalog." };
+  const me = access.viewer.member.id;
+  const leads = access.isAdmin || offering.instructor_id === me;
+  // Instructors who don't lead the course can start a class of their own.
+  const instructorId = leads ? input.instructorId || null : me;
+  if (instructorId && !(await canInstruct(db, access, orgId, instructorId))) {
+    return { success: false, error: "The instructor has to be an admin or instructor of your organization." };
+  }
+  const { data: course } = await db.from("net_courses").select("version").eq("id", offering.course_id).maybeSingle();
+
+  let createdId = "";
+  const made = await uniqueCodeWrite(async (code) => {
+    const { data, error } = await db
+      .from("net_cohorts")
+      .insert({
+        ...fields,
+        offering_id: offering.id,
+        org_id: orgId,
+        instructor_id: instructorId,
+        join_code: code,
+        course_version: (course?.version as string | null | undefined) ?? null,
+      })
+      .select("id")
+      .single();
+    if (data) createdId = data.id as string;
+    return { error };
+  });
+  if (made.error || !createdId) return { success: false, error: made.error ?? "Could not create the class." };
+  revalidateClass(access.org.slug);
+  return { success: true, data: { id: createdId, joinCode: made.code ?? null } };
+}
+
+/** Marks a class closed. Its learners keep their progress and stay enrolled. */
+export async function closeClass(orgId: string, classId: string): Promise<ActionResult> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const { error } = await ctx.db.from("net_cohorts").update({ status: "closed" }).eq("id", classId).eq("org_id", orgId);
+  if (error) return { success: false, error: error.message };
+  revalidateClass(ctx.access.org.slug);
+  return { success: true };
+}
+
+/** A fresh join code; the old one stops working. */
+export async function regenerateJoinCode(orgId: string, classId: string): Promise<ActionResult<{ joinCode: string }>> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const made = await uniqueCodeWrite(async (code) => {
+    const { error } = await ctx.db.from("net_cohorts").update({ join_code: code }).eq("id", classId).eq("org_id", orgId);
+    return { error };
+  });
+  if (made.error || !made.code) return { success: false, error: made.error ?? "Could not make a new code." };
+  revalidateClass(ctx.access.org.slug);
+  return { success: true, data: { joinCode: made.code } };
+}
+
+/* --------------------------------------------------------------------------
+ * Learners
+ * ------------------------------------------------------------------------ */
+
+const OUTCOMES: AddOutcome[] = ["added", "moved", "invited", "link", "waiting", "already", "skipped"];
+
+/**
+ * Adds a pasted or uploaded class list. For each person: find or create their
+ * account (new people get an invite email, or a one-time link when it can't
+ * be sent), make sure they can be a member under the youth-safety rules, and
+ * enroll them in the offering in this class (or move their self-paced
+ * enrollment into it).
+ */
+export async function addToClass(
+  orgId: string,
+  classId: string,
+  rows: ClassListEntry[]
+): Promise<ActionResult<AddToClassResult>> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  if (ctx.cohort.status === "closed") return { success: false, error: "This class is closed. Reopen it to add people." };
+  if (!Array.isArray(rows) || rows.length === 0) return { success: false, error: "Add at least one name and email." };
+  if (rows.length > CLASS_LIST_MAX * 3) return { success: false, error: `Add up to ${CLASS_LIST_MAX} people at a time.` };
+
+  const results: AddRowResult[] = [];
+  const todo: ClassListEntry[] = [];
+  const seen = new Set<string>();
+  for (const raw of rows) {
+    const fullName = String(raw?.fullName ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const email = String(raw?.email ?? "").trim().toLowerCase();
+    if (!email && !fullName) continue;
+    if (!EMAIL_RE.test(email)) {
+      results.push({ fullName, email, outcome: "skipped", note: "That email address doesn't look right." });
+    } else if (seen.has(email)) {
+      results.push({ fullName, email, outcome: "skipped", note: "Listed twice. Added once." });
+    } else {
+      seen.add(email);
+      todo.push({ fullName, email });
+    }
+  }
+  if (todo.length > CLASS_LIST_MAX) {
+    return { success: false, error: `That's ${todo.length} people. Add up to ${CLASS_LIST_MAX} at a time, then add the rest.` };
+  }
+
+  const { db, access, offering } = ctx;
+  const org = access.org;
+  const inviteRedirect = `${await siteOrigin()}${orgPath(org.slug, "reset-password")}`;
+  const { data: course } = await db.from("net_courses").select("org_id").eq("id", offering.course_id).maybeSingle();
+  const { data: owner } = course
+    ? await db.from("net_orgs").select("is_host").eq("id", course.org_id).maybeSingle()
+    : { data: null };
+  // Paid courses wait for payment unless an admin adds the class (or the course is Forever Forward's, always free).
+  const enrollAccess = offering.price_cents > 0 && !owner?.is_host && !access.isAdmin ? "awaiting_payment" : "active";
+
+  const { data: otherClasses } = await db.from("net_cohorts").select("id, name").eq("offering_id", offering.id);
+  const classNames = new Map(((otherClasses ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]));
+
+  for (const { fullName, email } of todo) {
+    const base = { fullName, email };
+    try {
+      const { data: existing } = await db
+        .from("members")
+        .select("id, full_name, date_of_birth, guardian_name, guardian_email")
+        .eq("email", email)
+        .maybeSingle();
+
+      // Their place in this course first, so nothing is changed for someone we're going to skip.
+      let enrollment: { id: string; cohort_id: string | null } | null = null;
+      if (existing) {
+        const { data: e } = await db
+          .from("net_enrollments")
+          .select("id, cohort_id")
+          .eq("offering_id", offering.id)
+          .eq("member_id", existing.id)
+          .maybeSingle();
+        enrollment = (e as { id: string; cohort_id: string | null } | null) ?? null;
+        if (enrollment?.cohort_id === classId) {
+          results.push({ ...base, outcome: "already", note: "Already in this class." });
+          continue;
+        }
+        if (enrollment?.cohort_id) {
+          const other = classNames.get(enrollment.cohort_id) ?? "another class";
+          results.push({ ...base, outcome: "skipped", note: `Already in ${other}. Remove them there first.` });
+          continue;
+        }
+      }
+
+      let memberId: string;
+      let outcome: AddOutcome | null = null;
+      let note = "";
+      let inviteLink: string | undefined;
+
+      if (!existing) {
+        // New to the network: an invite to set a password. Their date of
+        // birth isn't known yet, so they join the org (and are age-checked)
+        // when they first sign in.
+        const account = await findOrCreateMemberAccount(db, {
+          email,
+          fullName: fullName || undefined,
+          inviteRedirect,
+        });
+        if (!account.memberId) {
+          results.push({ ...base, outcome: "skipped", note: account.error ?? "Could not create their account." });
+          continue;
+        }
+        memberId = account.memberId;
+        if (account.created) {
+          if (account.inviteLink) {
+            outcome = "link";
+            inviteLink = account.inviteLink;
+            note = "We couldn't email their invite. Send them this one-time link.";
+          } else {
+            outcome = "invited";
+            note = "Invite emailed. They're in the class once they set a password and join.";
+          }
+        }
+      } else {
+        memberId = existing.id as string;
+      }
+
+      if (!outcome) {
+        const { data: staff } = await db.from("users").select("id, is_active").eq("id", memberId).maybeSingle();
+        const isStaff = !!staff && staff.is_active !== false;
+        const { data: membership } = await db
+          .from("net_org_members")
+          .select("id, status")
+          .eq("org_id", orgId)
+          .eq("member_id", memberId)
+          .maybeSingle();
+        const standing = (membership?.status as OrgMemberStatus | undefined) ?? null;
+
+        if (isStaff || standing === "active") {
+          // Nothing to change.
+        } else if (standing === "disabled") {
+          results.push({ ...base, outcome: "skipped", note: "Their membership is turned off. Turn it back on under Members first." });
+          continue;
+        } else if (standing === "pending") {
+          outcome = "waiting";
+          note = "Added. They're still waiting for approval or a guardian's OK before they can sign in.";
+        } else {
+          const dob = (existing?.date_of_birth as string | null | undefined) ?? null;
+          const age = dob ? ageOn(dob) : null;
+          if (age === null) {
+            outcome = "waiting";
+            note = "Added. They have an account but haven't joined your site yet. Ask them to sign in there.";
+          } else if (age < MIN_AGE) {
+            results.push({ ...base, outcome: "skipped", note: `Under ${MIN_AGE}, so they can't have an account.` });
+            continue;
+          } else if (age < ADULT_AGE) {
+            if (!org.serves_minors) {
+              results.push({ ...base, outcome: "skipped", note: "Under 18, and your organization isn't set up for teens." });
+              continue;
+            }
+            const guardianName = ((existing?.guardian_name as string | null) ?? "").trim();
+            const guardianEmail = ((existing?.guardian_email as string | null) ?? "").trim().toLowerCase();
+            if (guardianName.length < 2 || !EMAIL_RE.test(guardianEmail)) {
+              outcome = "waiting";
+              note = "Added. Under 18: they'll be asked for a parent or guardian's email when they sign in.";
+            } else {
+              const { data: consent } = await db
+                .from("net_guardian_consents")
+                .select("status")
+                .eq("org_id", orgId)
+                .eq("member_id", memberId)
+                .maybeSingle();
+              const confirmed = consent?.status === "confirmed";
+              const { error } = await db
+                .from("net_org_members")
+                .insert({ org_id: orgId, member_id: memberId, role: "member", status: confirmed ? "active" : "pending" });
+              if (error) {
+                results.push({ ...base, outcome: "skipped", note: error.message });
+                continue;
+              }
+              if (!confirmed) {
+                const sent = await requestGuardianConsent(db, {
+                  orgId,
+                  orgName: org.name,
+                  memberId,
+                  memberName: (existing?.full_name as string | null) || fullName || "Your teen",
+                  guardianName,
+                  guardianEmail,
+                });
+                outcome = "waiting";
+                note = sent.emailed
+                  ? "Added. Under 18: we emailed their parent or guardian, and they're in once the guardian agrees."
+                  : "Added. Under 18: we couldn't email their guardian. Record a signed consent form under Members.";
+              }
+            }
+          } else {
+            const { error } = await db
+              .from("net_org_members")
+              .insert({ org_id: orgId, member_id: memberId, role: "member", status: "active" });
+            if (error) {
+              results.push({ ...base, outcome: "skipped", note: error.message });
+              continue;
+            }
+          }
+        }
+      }
+
+      if (enrollment) {
+        const { error } = await db
+          .from("net_enrollments")
+          .update({ cohort_id: classId })
+          .eq("id", enrollment.id)
+          .is("cohort_id", null);
+        if (error) {
+          results.push({ ...base, outcome: "skipped", note: error.message });
+          continue;
+        }
+        results.push({
+          ...base,
+          outcome: outcome ?? "moved",
+          note: outcome ? note : "Moved from self-paced into this class. Their progress is kept.",
+          inviteLink,
+        });
+      } else {
+        const { error } = await db.from("net_enrollments").insert({
+          offering_id: offering.id,
+          org_id: orgId,
+          member_id: memberId,
+          access: enrollAccess,
+          cohort_id: classId,
+        });
+        if (error) {
+          results.push({ ...base, outcome: "skipped", note: error.message });
+          continue;
+        }
+        results.push({
+          ...base,
+          outcome: outcome ?? "added",
+          note: outcome ? note : enrollAccess === "awaiting_payment" ? "Added. Waiting for payment." : "Added.",
+          inviteLink,
+        });
+      }
+    } catch {
+      results.push({ ...base, outcome: "skipped", note: "Something went wrong with this one. Try them again." });
+    }
+  }
+
+  const counts = Object.fromEntries(OUTCOMES.map((o) => [o, 0])) as Record<AddOutcome, number>;
+  for (const r of results) counts[r.outcome] += 1;
+  const links = results.filter((r) => r.inviteLink);
+  const linksCsv = links.length
+    ? csvDocument(
+        ["Name", "Email", "Invite link"],
+        links.map((r) => [r.fullName, r.email, r.inviteLink ?? ""])
+      )
+    : null;
+
+  revalidateClass(org.slug);
+  return { success: true, data: { rows: results, counts, linksCsv } };
+}
+
+/** Takes a learner out of the class. Their enrollment goes back to self-paced; progress is kept. */
+export async function removeFromClass(orgId: string, classId: string, enrollmentId: string): Promise<ActionResult> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const { data, error } = await ctx.db
+    .from("net_enrollments")
+    .update({ cohort_id: null })
+    .eq("id", enrollmentId)
+    .eq("org_id", orgId)
+    .eq("cohort_id", classId)
+    .select("id");
+  if (error) return { success: false, error: error.message };
+  if (!data || data.length === 0) return { success: false, error: "They aren't in this class." };
+  revalidateClass(ctx.access.org.slug);
+  return { success: true };
+}
+
+/* --------------------------------------------------------------------------
+ * Sessions
+ * ------------------------------------------------------------------------ */
+
+const MAX_SESSION_MINUTES = 600;
+
+type SessionRowInsert = {
+  org_id: string;
+  offering_id: string;
+  cohort_id: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  module_ids: string[];
+  contact_minutes: number | null;
+};
+
+async function chapterMinutes(db: AdminClient, courseId: string): Promise<Map<string, number | null>> {
+  const { data } = await db.from("net_course_modules").select("id, led_minutes").eq("course_id", courseId);
+  return new Map(((data ?? []) as { id: string; led_minutes: number | null }[]).map((m) => [m.id, m.led_minutes]));
+}
+
+function cleanSession(
+  ctx: ClassContext,
+  chapters: Map<string, number | null>,
+  input: SessionInput
+): { row: SessionRowInsert } | { error: string } {
+  const title = (input?.title ?? "").trim();
+  if (title.length < 2) return { error: "Give the session a name." };
+  const starts = new Date(input.startsAt);
+  if (!input.startsAt || Number.isNaN(starts.getTime())) return { error: "Pick a date and start time." };
+  const ends = input.endsAt ? new Date(input.endsAt) : null;
+  if (ends && (Number.isNaN(ends.getTime()) || ends < starts)) return { error: "The end time has to be after the start." };
+  const moduleIds = [...new Set(Array.isArray(input.moduleIds) ? input.moduleIds : [])].filter(
+    (id): id is string => typeof id === "string" && chapters.has(id)
+  );
+  let contact: number | null = null;
+  if (typeof input.contactMinutes === "number" && Number.isFinite(input.contactMinutes)) {
+    contact = Math.max(0, Math.min(MAX_SESSION_MINUTES, Math.round(input.contactMinutes)));
+  } else if (ends) {
+    contact = Math.min(MAX_SESSION_MINUTES, Math.round((ends.getTime() - starts.getTime()) / 60000));
+  } else {
+    const sum = moduleIds.reduce((total, id) => total + (chapters.get(id) ?? 0), 0);
+    contact = sum > 0 ? Math.min(MAX_SESSION_MINUTES, sum) : null;
+  }
+  return {
+    row: {
+      org_id: ctx.cohort.org_id,
+      offering_id: ctx.cohort.offering_id,
+      cohort_id: ctx.cohort.id,
+      title: title.slice(0, 160),
+      description: (input.description ?? "").trim().slice(0, 2000) || null,
+      location: (input.location ?? "").trim().slice(0, 200) || null,
+      starts_at: starts.toISOString(),
+      ends_at: ends ? ends.toISOString() : null,
+      module_ids: moduleIds,
+      contact_minutes: contact,
+    },
+  };
+}
+
+/** Adds or changes one session of a class. */
+export async function saveSession(orgId: string, classId: string, input: SessionInput): Promise<ActionResult<{ id: string }>> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const chapters = await chapterMinutes(ctx.db, ctx.offering.course_id);
+  const clean = cleanSession(ctx, chapters, input);
+  if ("error" in clean) return { success: false, error: clean.error };
+  if (input.id) {
+    const { data, error } = await ctx.db
+      .from("net_events")
+      .update(clean.row)
+      .eq("id", input.id)
+      .eq("org_id", orgId)
+      .eq("cohort_id", classId)
+      .select("id");
+    if (error) return { success: false, error: error.message };
+    if (!data || data.length === 0) return { success: false, error: "That session is gone." };
+    revalidateClass(ctx.access.org.slug);
+    return { success: true, data: { id: input.id } };
+  }
+  const { data, error } = await ctx.db
+    .from("net_events")
+    .insert({ ...clean.row, created_by: ctx.me })
+    .select("id")
+    .single();
+  if (error || !data) return { success: false, error: error?.message ?? "Could not save the session." };
+  revalidateClass(ctx.access.org.slug);
+  return { success: true, data: { id: data.id as string } };
+}
+
+/** Adds several new sessions at once (the "Plan sessions" helper). */
+export async function saveSessions(orgId: string, classId: string, inputs: SessionInput[]): Promise<ActionResult<{ count: number }>> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  if (!Array.isArray(inputs) || inputs.length === 0) return { success: false, error: "There are no sessions to add." };
+  if (inputs.length > 60) return { success: false, error: "Add up to 60 sessions at a time." };
+  const chapters = await chapterMinutes(ctx.db, ctx.offering.course_id);
+  const rows: SessionRowInsert[] = [];
+  for (const [i, input] of inputs.entries()) {
+    const clean = cleanSession(ctx, chapters, input);
+    if ("error" in clean) return { success: false, error: `Session ${i + 1}: ${clean.error}` };
+    rows.push(clean.row);
+  }
+  const { error } = await ctx.db.from("net_events").insert(rows.map((r) => ({ ...r, created_by: ctx.me })));
+  if (error) return { success: false, error: error.message };
+  revalidateClass(ctx.access.org.slug);
+  return { success: true, data: { count: rows.length } };
+}
+
+/** Removes a session and its attendance marks. */
+export async function deleteSession(orgId: string, sessionId: string): Promise<ActionResult> {
+  const access = await authorizeOrg(orgId, "teacher");
+  if (!access) return NOT_ALLOWED;
+  const db = createAdminClient();
+  const { data: event } = await db.from("net_events").select("id, cohort_id").eq("id", sessionId).eq("org_id", orgId).maybeSingle();
+  if (!event?.cohort_id) return { success: false, error: "That session is gone." };
+  const ctx = await classContext(orgId, event.cohort_id as string);
+  if (!ctx) return NOT_ALLOWED;
+  const { error } = await ctx.db.from("net_events").delete().eq("id", sessionId).eq("org_id", orgId).eq("cohort_id", ctx.cohort.id);
+  if (error) return { success: false, error: error.message };
+  revalidateClass(ctx.access.org.slug);
+  return { success: true };
+}
+
+/* --------------------------------------------------------------------------
+ * Attendance
+ * ------------------------------------------------------------------------ */
+
+async function sessionContext(orgId: string, sessionId: string) {
+  if (typeof sessionId !== "string" || !sessionId) return null;
+  const access = await authorizeOrg(orgId, "teacher");
+  if (!access) return null;
+  const db = createAdminClient();
+  const { data: event } = await db.from("net_events").select("*").eq("id", sessionId).eq("org_id", orgId).maybeSingle();
+  if (!event?.cohort_id) return null;
+  const ctx = await classContext(orgId, event.cohort_id as string);
+  if (!ctx) return null;
+  return { ctx, event: event as EventRecord };
+}
+
+interface EventRecord {
+  id: string;
+  title: string;
+  starts_at: string;
+  ends_at: string | null;
+  location: string | null;
+  description: string | null;
+  module_ids: string[] | null;
+  contact_minutes: number | null;
+  cohort_id: string;
+}
+
+function sessionRowOf(e: EventRecord, marks: { status: AttendanceStatus }[]): SessionRow {
+  return {
+    id: e.id,
+    title: e.title,
+    startsAt: e.starts_at,
+    endsAt: e.ends_at,
+    location: e.location,
+    description: e.description,
+    moduleIds: Array.isArray(e.module_ids) ? e.module_ids : [],
+    contactMinutes: e.contact_minutes,
+    marked: marks.length,
+    present: marks.filter((m) => m.status === "present" || m.status === "late").length,
+  };
+}
+
+/**
+ * Marks who came to a session. Present credits the session's contact minutes
+ * (unless minutes are given); late credits the minutes given; excused and
+ * absent credit none.
+ */
+export async function markAttendance(
+  orgId: string,
+  sessionId: string,
+  rows: AttendanceMark[]
+): Promise<ActionResult<{ count: number }>> {
+  const found = await sessionContext(orgId, sessionId);
+  if (!found) return NOT_ALLOWED;
+  const { ctx, event } = found;
+  if (!Array.isArray(rows) || rows.length === 0) return { success: true, data: { count: 0 } };
+  if (rows.length > 500) return { success: false, error: "Too many at once." };
+  for (const r of rows) {
+    if (!isAttendanceStatus(r?.status)) return { success: false, error: "Pick present, late, excused or absent." };
+    if (typeof r.enrollmentId !== "string" || !r.enrollmentId) return { success: false, error: "Pick a learner." };
+  }
+  const ids = [...new Set(rows.map((r) => r.enrollmentId).filter((id): id is string => typeof id === "string"))];
+  const { data: inClass } = await ctx.db
+    .from("net_enrollments")
+    .select("id")
+    .eq("cohort_id", ctx.cohort.id)
+    .in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+  const allowed = new Set(((inClass ?? []) as { id: string }[]).map((e) => e.id));
+  if (ids.some((id) => !allowed.has(id))) return { success: false, error: "Some of those learners aren't in this class." };
+
+  const full = event.contact_minutes ?? null;
+  const now = new Date().toISOString();
+  const latest = new Map<string, AttendanceMark>();
+  for (const r of rows) latest.set(r.enrollmentId, r);
+  const upserts = [...latest.values()].map((r) => {
+    let minutes: number;
+    if (r.status === "absent" || r.status === "excused") minutes = 0;
+    else if (typeof r.minutes === "number" && Number.isFinite(r.minutes)) {
+      minutes = Math.max(0, Math.min(full && full > 0 ? full : MAX_SESSION_MINUTES, Math.round(r.minutes)));
+    } else minutes = Math.max(0, full ?? 0);
+    return {
+      event_id: event.id,
+      enrollment_id: r.enrollmentId,
+      status: r.status,
+      minutes,
+      marked_by: ctx.me,
+      marked_at: now,
+    };
+  });
+  const { error } = await ctx.db.from("net_attendance").upsert(upserts, { onConflict: "event_id,enrollment_id" });
+  if (error) return { success: false, error: error.message };
+  return { success: true, data: { count: upserts.length } };
+}
+
+/** One session's attendance sheet: every learner in the class with their mark, if any. */
+export async function getAttendance(orgId: string, sessionId: string): Promise<ActionResult<AttendanceSheet>> {
+  const found = await sessionContext(orgId, sessionId);
+  if (!found) return NOT_ALLOWED;
+  const { ctx, event } = found;
+  const [{ data: enrollments }, { data: marks }] = await Promise.all([
+    ctx.db.from("net_enrollments").select("id, member_id").eq("cohort_id", ctx.cohort.id),
+    ctx.db.from("net_attendance").select("enrollment_id, status, minutes").eq("event_id", event.id),
+  ]);
+  const list = (enrollments ?? []) as { id: string; member_id: string }[];
+  const names = await nameMap(ctx.db, list.map((e) => e.member_id));
+  const markOf = new Map(
+    ((marks ?? []) as { enrollment_id: string; status: AttendanceStatus; minutes: number | null }[]).map((m) => [m.enrollment_id, m])
+  );
+  return {
+    success: true,
+    data: {
+      session: sessionRowOf(event, [...markOf.values()]),
+      timezone: ctx.cohort.timezone || DEFAULT_TIMEZONE,
+      learners: list
+        .map((e) => ({
+          enrollmentId: e.id,
+          name: names.get(e.member_id) ?? "Learner",
+          status: markOf.get(e.id)?.status ?? null,
+          minutes: markOf.get(e.id)?.minutes ?? null,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    },
+  };
+}
+
+/* --------------------------------------------------------------------------
+ * Class dashboard
+ * ------------------------------------------------------------------------ */
+
+interface EnrollmentRecord {
+  id: string;
+  member_id: string;
+  access: "active" | "awaiting_payment";
+  status: "in_progress" | "completed";
+  percent: number;
+  completed_item_ids: unknown;
+  last_activity_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+}
+
+interface AttemptRecord {
+  enrollment_id: string;
+  kind: "pretest" | "posttest" | "final";
+  score: number;
+  total: number;
+  passed: boolean;
+  seconds: number | null;
+  created_at: string;
+}
+
+const pct = (a: { score: number; total: number } | undefined) => {
+  if (!a) return null;
+  const p = testPercent(a);
+  return p === null ? null : Math.round(p);
+};
+
+/**
+ * Everything the class page shows. Progress, tests, attendance and time only:
+ * never journal text, reflections or demographics.
+ */
+export async function getClassDashboard(orgId: string, classId: string): Promise<ActionResult<ClassDashboard>> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const { db, cohort, offering } = ctx;
+
+  const [{ data: course }, { data: modules }, { data: items }, { data: questions }, { data: events }, { data: enrollments }, teachers, { data: mine }] =
+    await Promise.all([
+      db.from("net_courses").select("id, title, version, game_mode").eq("id", offering.course_id).maybeSingle(),
+      db.from("net_course_modules").select("id, title, position, led_minutes").eq("course_id", offering.course_id).order("position"),
+      db.from("net_course_items").select("id, module_id, kind").eq("course_id", offering.course_id),
+      db.from("net_questions").select("kind").eq("course_id", offering.course_id).in("kind", ["pretest", "posttest", "final"]),
+      db.from("net_events").select("*").eq("cohort_id", classId).eq("org_id", orgId).order("starts_at"),
+      db
+        .from("net_enrollments")
+        .select("id, member_id, access, status, percent, completed_item_ids, last_activity_at, completed_at, created_at")
+        .eq("cohort_id", classId)
+        .eq("org_id", orgId)
+        .order("created_at"),
+      ctx.leads ? teachersOf(db, orgId) : Promise.resolve([] as TeacherOption[]),
+      db.from("net_enrollments").select("id").eq("offering_id", offering.id).eq("member_id", ctx.me).maybeSingle(),
+    ]);
+  if (!course) return { success: false, error: "Course not found." };
+
+  const chapters = ((modules ?? []) as { id: string; title: string; led_minutes: number | null }[]).map((m) => ({
+    id: m.id,
+    title: m.title,
+    ledMinutes: m.led_minutes,
+  }));
+  const kinds = new Set(((questions ?? []) as { kind: string }[]).map((q) => q.kind));
+  const stepsByChapter = new Map<string, string[]>();
+  for (const it of (items ?? []) as { id: string; module_id: string | null; kind: string }[]) {
+    if (it.kind === "sponsor" || !it.module_id) continue;
+    stepsByChapter.set(it.module_id, [...(stepsByChapter.get(it.module_id) ?? []), it.id]);
+  }
+  const sessionEvents = (events ?? []) as EventRecord[];
+  const locked = lockedChapterIds(cohort.pacing, sessionEvents);
+  const list = (enrollments ?? []) as EnrollmentRecord[];
+  const enrollmentIds = list.map((e) => e.id);
+  const memberIds = list.map((e) => e.member_id);
+
+  const [members, memberships, staff, completions, attempts, marks] = await Promise.all([
+    fetchIn<{ id: string; full_name: string | null; email: string }>(memberIds, (chunk, from, to) =>
+      db.from("members").select("id, full_name, email").in("id", chunk).order("id").range(from, to)
+    ),
+    fetchIn<{ member_id: string; status: OrgMemberStatus }>(memberIds, (chunk, from, to) =>
+      db.from("net_org_members").select("member_id, status").eq("org_id", orgId).in("member_id", chunk).order("member_id").range(from, to)
+    ),
+    fetchIn<{ id: string; is_active: boolean | null }>(memberIds, (chunk, from, to) =>
+      db.from("users").select("id, is_active").in("id", chunk).order("id").range(from, to)
+    ),
+    fetchIn<{ enrollment_id: string; item_id: string; seconds: number | null }>(enrollmentIds, (chunk, from, to) =>
+      db.from("net_item_completions").select("enrollment_id, item_id, seconds").in("enrollment_id", chunk).order("id").range(from, to)
+    ),
+    fetchIn<AttemptRecord>(enrollmentIds, (chunk, from, to) =>
+      db
+        .from("net_attempts")
+        .select("enrollment_id, kind, score, total, passed, seconds, created_at")
+        .in("enrollment_id", chunk)
+        .in("kind", ["pretest", "posttest", "final"])
+        .order("created_at")
+        .order("id")
+        .range(from, to)
+    ),
+    fetchIn<{ event_id: string; enrollment_id: string; status: AttendanceStatus; minutes: number | null }>(
+      sessionEvents.map((e) => e.id),
+      (chunk, from, to) =>
+        db.from("net_attendance").select("event_id, enrollment_id, status, minutes").in("event_id", chunk).order("id").range(from, to)
+    ),
+  ]);
+
+  const memberById = new Map(members.map((m) => [m.id, m]));
+  const activeMember = new Set([
+    ...memberships.filter((m) => m.status === "active").map((m) => m.member_id),
+    ...staff.filter((s) => s.is_active !== false).map((s) => s.id),
+  ]);
+  const doneByEnrollment = new Map<string, Set<string>>();
+  const secondsByEnrollment = new Map<string, number>();
+  for (const c of completions) {
+    const set = doneByEnrollment.get(c.enrollment_id) ?? new Set<string>();
+    set.add(c.item_id);
+    doneByEnrollment.set(c.enrollment_id, set);
+    secondsByEnrollment.set(c.enrollment_id, (secondsByEnrollment.get(c.enrollment_id) ?? 0) + (c.seconds ?? 0));
+  }
+  const attemptsBy = new Map<string, AttemptRecord[]>();
+  for (const a of attempts) {
+    attemptsBy.set(a.enrollment_id, [...(attemptsBy.get(a.enrollment_id) ?? []), a]);
+    if (a.seconds) secondsByEnrollment.set(a.enrollment_id, (secondsByEnrollment.get(a.enrollment_id) ?? 0) + a.seconds);
+  }
+  const sessionMinutes = new Map(sessionEvents.map((e) => [e.id, e.contact_minutes]));
+  const attendedBy = new Map<string, number>();
+  const marksBySession = new Map<string, { status: AttendanceStatus }[]>();
+  for (const m of marks) {
+    marksBySession.set(m.event_id, [...(marksBySession.get(m.event_id) ?? []), m]);
+    if (m.status === "present" || m.status === "late") {
+      const minutes = m.minutes ?? sessionMinutes.get(m.event_id) ?? 0;
+      attendedBy.set(m.enrollment_id, (attendedBy.get(m.enrollment_id) ?? 0) + minutes);
+    }
+  }
+
+  const now = Date.now();
+  const learners: LearnerRow[] = list.map((e) => {
+    const m = memberById.get(e.member_id);
+    const done = new Set([
+      ...(Array.isArray(e.completed_item_ids) ? (e.completed_item_ids as string[]) : []),
+      ...(doneByEnrollment.get(e.id) ?? []),
+    ]);
+    const chapterStates: ChapterState[] = chapters.map((c) => {
+      const steps = stepsByChapter.get(c.id) ?? [];
+      const n = steps.filter((id) => done.has(id)).length;
+      if (steps.length > 0 && n === steps.length) return "done";
+      if (n > 0) return "in_progress";
+      return locked.has(c.id) ? "locked" : "not_started";
+    });
+    const tries = attemptsBy.get(e.id) ?? [];
+    const pre = tries.find((a) => a.kind === "pretest");
+    const posts = tries.filter((a) => a.kind === "posttest");
+    const post = posts[posts.length - 1];
+    const finals = tries.filter((a) => a.kind === "final");
+    const prePct = pct(pre);
+    const postPct = pct(post);
+    const passed = finals.some((a) => a.passed);
+    const bestFinal = finals.reduce<number | null>((best, a) => {
+      const p = pct(a);
+      return p !== null && (best === null || p > best) ? p : best;
+    }, null);
+    const failed = finals.filter((a) => !a.passed).length;
+    const lastSeen = e.last_activity_at ?? e.created_at;
+    const idleDays = Math.floor((now - new Date(lastSeen).getTime()) / 86_400_000);
+    let stuckReason: string | null = null;
+    if (e.status === "in_progress" && e.access === "active") {
+      if (!passed && failed >= STUCK_FAILED_FINALS) stuckReason = `${failed} tries at the final without a pass`;
+      else if (idleDays >= STUCK_DAYS) stuckReason = e.last_activity_at ? `No activity in ${idleDays} days` : `Hasn't started in ${idleDays} days`;
+    }
+    return {
+      enrollmentId: e.id,
+      name: m?.full_name || m?.email || "Learner",
+      email: m?.email ?? "",
+      memberActive: activeMember.has(e.member_id),
+      access: e.access,
+      status: e.status,
+      percent: e.percent,
+      chapters: chapterStates,
+      pretest: prePct,
+      posttest: postPct,
+      gain: prePct !== null && postPct !== null ? postPct - prePct : null,
+      final: finals.length ? { best: bestFinal, passed, attempts: finals.length } : null,
+      attendedMinutes: attendedBy.get(e.id) ?? 0,
+      timeOnTaskMinutes: Math.round((secondsByEnrollment.get(e.id) ?? 0) / 60),
+      lastActivityAt: e.last_activity_at,
+      completedAt: e.completed_at,
+      stuck: !!stuckReason,
+      stuckReason,
+    };
+  });
+  learners.sort((a, b) => a.name.localeCompare(b.name));
+
+  const instructorName = cohort.instructor_id ? (await nameMap(db, [cohort.instructor_id])).get(cohort.instructor_id) ?? null : null;
+
+  return {
+    success: true,
+    data: {
+      cohort,
+      orgSlug: ctx.access.org.slug,
+      offeringId: offering.id,
+      course: {
+        id: course.id as string,
+        title: course.title as string,
+        version: (course.version as string | null) ?? null,
+        gameMode: !!course.game_mode,
+        hasPretest: kinds.has("pretest"),
+        hasPosttest: kinds.has("posttest"),
+        hasFinal: kinds.has("final"),
+      },
+      instructorName,
+      chapters,
+      learners,
+      sessions: sessionEvents.map((e) => sessionRowOf(e, marksBySession.get(e.id) ?? [])),
+      teachers,
+      canAssignInstructor: ctx.leads,
+      myEnrollmentId: (mine?.id as string | undefined) ?? null,
+      viewerId: ctx.me,
+    },
+  };
+}

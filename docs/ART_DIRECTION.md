@@ -1,0 +1,86 @@
+# Art direction: Forever Forward signature courses
+
+One standard for the 3D scenes, the course pages, the syllabus, the guide and
+every PDF. When something new is made, it should look like it was always part
+of the set. The staff scene gallery (`/learning-network/scenes`) is where new
+work gets checked against this sheet, in both course colors and with a sample
+sponsor.
+
+## The idea
+
+**A lit stage in a dark room.** Real objects at real proportions, under soft
+studio light, on a floor that fades into darkness. Signals and screens are the
+only things that glow. Nothing is a cartoon, nothing is a billboard.
+
+## Color
+
+| Role | Father Forward (ember) | Tech Ready Youth (orbit) | Rule |
+| --- | --- | --- | --- |
+| Stage | `#121211` | `#070D1C` | Every scene, page hero and PDF cover uses its course's stage color |
+| Signal (the one glowing color) | `#E8D48B` | `#41E0FF` | Data, beams, the thing you're following. Never decoration |
+| Danger / OK | `#FF6B57` / `#7BD88F` | `#FF5C7A` / `#6CF2B0` | Only for state: broken, wrong, fixed, right |
+| Sponsor color | sponsor primary | sponsor primary | An accent on that sponsor's chapter: a trim, a sign, a mat edge. Never a whole surface |
+
+Palettes live in `components/network/scenes/theme.ts`. Scenes never hard-code
+a color that should follow the course or the sponsor.
+
+## Light and finish
+
+- Key light front-right, cool fill left, a colored rim from behind in the
+  course's signal color (`stage-3d.tsx`). Don't add lights in a scene unless
+  the light is part of the story (the robot's lamp).
+- Glow comes from `glow()` in `kit.tsx` on `toneMapped={false}` materials, and
+  only on screens, status lights, signals and selected things.
+- Tone mapping is neutral so brand and sponsor colors stay true.
+- The finishing pass (soft shadows under objects, glow, vignette, smoothing)
+  steps down by itself on weak devices; design so a scene still reads with it
+  off.
+
+## Materials
+
+Use the presets in `kit.tsx` (`M.aluminum`, `M.darkMetal`, `M.blackPlastic`,
+`M.whitePlastic`, `M.wood`, `M.steel`) before inventing new ones. Surfaces with
+a real texture (wood floors, work mats, solar cells, screens) get a small
+texture drawn in code; no downloaded images in scenes.
+
+## Scale and detail
+
+- Real proportions. A rack unit is wider than it is tall; a switch has a row of
+  ports; a fiber jacket is yellow; ethernet is blue.
+- Detail where the eye lands: ports, hinges, feet, status lights, labels on
+  screens. Plain where it doesn't.
+- Anything the learner taps is at least as big on a phone as a fingertip
+  (about 44 px), with an invisible larger hit area if the object is small.
+
+## Interaction
+
+- Every scene has at least two things to do **inside** the 3D view, not only
+  in the toolbar.
+- Everything tappable answers on hover or focus: a highlight and a label, not
+  just a cursor change. Selected things stay lit.
+- A drag never counts as a tap.
+- Everything you can do in 3D you can do by keyboard in the Diagram view.
+- Motion explains something (a packet moving, a part dropping in). With
+  reduced motion, show end states.
+
+## Labels and type
+
+- Labels in 3D are DOM pills (`Pill3D`): short, sentence case, never more than
+  four words.
+- Display type is the course's display face (Big Shoulders for Father Forward,
+  the same face for Tech Ready Youth headings); body is Poppins. PDFs use the
+  same faces.
+- Numbers that change (seconds, speeds, percent) use tabular figures.
+
+## Words
+
+Learner-facing words for a scene live in that scene's `copy.ts`, plain and
+short, so they can be translated later.
+
+## Pages and PDFs
+
+- The syllabus, guide, certificate and verify page share one look: course
+  stage color for the cover band, signal color for one accent line, white
+  reading pages, generous margins.
+- One idea per page in PDFs; tables over paragraphs for anything a facilitator
+  scans in the room.

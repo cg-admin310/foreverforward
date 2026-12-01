@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
+// The learning network's PDFs (certificates, plans, syllabus, guide,
+// worksheets, outcomes, partner flyers) read the brand fonts from disk at
+// runtime, so the font files have to ship with those routes.
+const PDF_FONTS = [
+  "./node_modules/@fontsource/poppins/files/poppins-latin-{400,600,700}-normal.woff",
+  "./node_modules/@fontsource/big-shoulders/files/big-shoulders-latin-{400,700,800}-normal.woff",
+];
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/network/**/*": PDF_FONTS,
+  },
   async redirects() {
     return [
       // IT services were removed from the public site — send old URLs to the mission.

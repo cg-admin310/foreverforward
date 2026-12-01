@@ -1,0 +1,177 @@
+// Every word a learner sees in "Teach the machine", in one place so it can be
+// reviewed and translated without touching the scene code.
+
+import type { Kind, Label, Sureness } from "./model";
+
+export const COPY = {
+  title: "Teach the machine",
+
+  labels: {
+    run: { name: "Running shoe", plural: "Running shoes" },
+    hoop: { name: "Basketball shoe", plural: "Basketball shoes" },
+  } satisfies Record<Label, { name: string; plural: string }>,
+
+  kinds: {
+    run: "Running shoe",
+    "hoop-high": "High-top basketball shoe",
+    "hoop-low": "Low-top basketball shoe",
+    custom: "Your example",
+  } satisfies Record<Kind, string>,
+
+  groups: {
+    run: "Running shoes",
+    "hoop-high": "High-top basketball shoes",
+    "hoop-low": "Low-top basketball shoes",
+  } satisfies Record<Exclude<Kind, "custom">, string>,
+
+  strangers: {
+    boot: {
+      name: "Hiking boot",
+      why: "A hiking boot comes high up the ankle and it's heavy. To this machine, that's all a shoe is: two numbers. Both numbers land deep on the basketball side, so it's very sure. It can't say \"I don't know\" or \"that's a boot\", because it only knows the two answers it was taught.",
+    },
+    flipflop: {
+      name: "Flip-flop",
+      why: "A flip-flop has no ankle at all and weighs almost nothing. Those two numbers land far on the running side, so it's very sure it's a running shoe. Nobody should run a race in flip-flops. The machine has no way to know that, because nothing like a flip-flop was in its examples.",
+    },
+  },
+
+  sureness: {
+    very: "very sure",
+    fairly: "fairly sure",
+    not: "not sure, it's close to the line",
+  } satisfies Record<Sureness, string>,
+
+  /** Words for where a shoe sits on each axis. */
+  ankle: { low: "low", mid: "middle", high: "high" },
+  weight: { light: "light", mid: "medium", heavy: "heavy" },
+
+  tasks: {
+    eight: "Teach it with at least 8 examples",
+    ninety: (goal: number) => `Get it above ${goal}% on the test`,
+    lopsided: "See what lopsided examples do",
+    fool: "Fool it",
+  },
+
+  toolbar: {
+    add3d: "Tap the table to add a",
+    addDiagram: "Add to the chart:",
+    undo: "Undo",
+    startOver: "Start over",
+    lopsided: "Lopsided examples",
+    fool: "Fool it",
+    another: "Try another",
+    foolFirst: "Teach it one of each kind first",
+  },
+
+  panel: {
+    challengeTitle: "Challenge: train it fast",
+    challengeBody1: (goal: number, seconds: number) =>
+      `Get the machine to ${goal}% on the test shoes using as few examples as you can. You have ${seconds} seconds.`,
+    challengeBody2: "Pick your examples carefully. The right few can beat a pile of random ones.",
+    start: "Start the clock",
+    runningTitle: (goal: number) => `Get it to ${goal}%`,
+    left: (s: number) => `${s}s left`,
+    soFar: (n: number) => `${n} example${n === 1 ? "" : "s"} so far.`,
+    needBoth: "It needs at least one of each kind before it can guess.",
+    lookWrong: "Look at which kind of test shoe it still gets wrong. Show it one of those.",
+    wonTitle: (percent: number, n: number) => `${percent}% with ${n} example${n === 1 ? "" : "s"}`,
+    wonTime: (s: number) => `You did it in ${s} seconds.`,
+    wonFew: "That's about as few as it gets. One good example of each kind of shoe tells it more than ten of the same kind.",
+    wonMore: "Can you do it with fewer? Try one example of each kind of shoe: running, high-top and low-top.",
+    again: "Run it again",
+    timeoutTitle: "Out of time",
+    timeoutBody: (score: string) =>
+      `It reached ${score}. Check which kind of test shoe it was getting wrong. That's the kind of example it was missing.`,
+    noScore: "no score yet",
+    tryAgain: "Try again",
+    strangerTitle: (stranger: string, guess: string) => `It says a ${stranger.toLowerCase()} is a ${guess.toLowerCase()}`,
+    strangerSure: (sure: string) => `And it's ${sure}.`,
+    strangerReal:
+      "Real AI gets fooled the same way when it meets something unlike its examples. It still answers, and it can sound sure.",
+    lopsidedTitle: "Lopsided examples",
+    lopsided1: "In this set, every basketball shoe is a high-top. So the machine learned a shortcut: high ankle means basketball.",
+    lopsided2: (wrong: number, total: number) =>
+      `Low-top basketball shoes look like running shoes to it. It gets ${wrong} of ${total} of them wrong, while the other groups do fine.`,
+    lopsided3:
+      "Nobody told it to be unfair to low-tops. The gap was in the examples. That's how bias gets into AI: whoever is missing from the examples gets worse results.",
+    introTitle: "Teach it the difference",
+    intro1:
+      "This machine knows two things about a shoe: how high it comes up the ankle, and how heavy it is. Your job is to teach it which shoes are for running and which are for basketball.",
+    intro2:
+      "Pick shoes from the tray to show it, or tap an empty spot to place your own. Tap a shoe you placed to take it back. It needs at least one of each kind before it can guess.",
+    learnedTitle: (n: number) => `It learned from ${n} example${n === 1 ? "" : "s"}`,
+    learned1:
+      "It found the middle of each group and drew its line halfway between them. Anything on the blue side, it calls a running shoe. The orange side, a basketball shoe. Nobody wrote a rule. It came from your examples.",
+    learnedGood: (goal: number) =>
+      `Over ${goal}% on shoes it has never seen. More examples, from every kind of shoe, put the middles in the right spots.`,
+    learnedLow: "The test shoes it gets wrong are marked in red. What kind are most of them? Show it more of that kind.",
+    learnedMore: "The test shoes it gets wrong are marked in red. Keep adding examples and watch the line move.",
+  },
+
+  score: {
+    title: "Test score",
+    right: (c: number, t: number) => `${c} of ${t} right`,
+    note: "The test shoes are ones it never trained on.",
+    group: (c: number, t: number) => `${c} of ${t}`,
+    groupAria: (name: string, c: number, t: number) => `${name}: ${c} of ${t} right`,
+  },
+
+  tray: {
+    title: "Example tray: pick a shoe to teach it with",
+    empty: "You've used every shoe in the tray.",
+    switchBack: "Adding a shoe switches back to your own examples.",
+    ankle: "Ankle",
+    weight: "Weight",
+    aria: (kind: string, ankle: number, weight: number) =>
+      `Teach it with this ${kind.toLowerCase()}. Ankle height ${ankle} out of 10, weight ${weight} out of 10.`,
+  },
+
+  scene3d: {
+    aria: (n: number, percent: number | null) =>
+      `A tabletop chart of shoes by ankle height and weight, with ${n} example shoes${
+        percent === null ? "" : ` and a dividing line that gets ${percent}% of the test shoes right`
+      }. Tap the table to place a shoe; tap a shoe you placed to take it back.`,
+    lowCut: "Low-cut",
+    ankleAxis: "Ankle height",
+    highTop: "High-top",
+    light: "Light",
+    weightAxis: "Weight",
+    heavy: "Heavy",
+    middle: (plural: string) => `Middle of the ${plural.toLowerCase()}`,
+    divider: "Its dividing line",
+    stranger: (name: string, guess: string) => `${name}: it says ${guess.toLowerCase()}`,
+    remove: "Tap to take back",
+  },
+
+  diagram: {
+    /** What a screen reader calls the keyboard-driven chart. */
+    roleDescription: "chart",
+    xAxis: "How high it comes up the ankle",
+    lowCut: "Low-cut",
+    highTop: "High-top",
+    yAxis: "How heavy it is",
+    light: "Light",
+    heavy: "Heavy",
+    aria: (n: number, score: string) => `A chart of shoes by ankle height and weight. ${n} training examples. ${score}`,
+    scoreKnown: (c: number, t: number) => `The machine gets ${c} of ${t} test shoes right.`,
+    scoreNone: "It hasn't learned anything yet.",
+    instructions: (label: string) =>
+      `Arrow keys move the cursor; hold Shift for bigger steps. Enter places a ${label.toLowerCase()} at the cursor. Delete takes back the example shoe nearest the cursor. You can also click the chart.`,
+    cursorAt: (ankle: string, weight: string) => `Cursor: ankle ${ankle}, weight ${weight}.`,
+    placed: (label: string, ankle: string, weight: string) => `${label} placed: ankle ${ankle}, weight ${weight}.`,
+    removed: (label: string, ankle: string, weight: string) => `${label} taken back: ankle ${ankle}, weight ${weight}.`,
+    nothingToRemove: "There's no shoe of yours to take back.",
+    locked: "Start the clock to place shoes.",
+    lopsidedLocked: "These are the lopsided examples. Add a shoe from the tray to switch back to yours.",
+    stranger: (name: string, guess: string) => `${name}: it says ${guess.toLowerCase()}`,
+    legend: {
+      run: "Running shoe example",
+      hoop: "Basketball shoe example",
+      test: "Test shoe",
+      wrong: "It gets this one wrong",
+      line: "Its dividing line",
+      middle: "Middle of each group",
+      cursor: "Keyboard cursor",
+    },
+  },
+};

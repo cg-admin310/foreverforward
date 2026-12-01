@@ -1,0 +1,54 @@
+// The member's own completion certificate, as a PDF. Only the member who
+// earned it can download it; anyone can check it at /network/verify/<code>.
+
+import { getViewer } from "@/lib/network/access";
+import { renderCertificate } from "@/lib/network/pdf";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export async function GET(req: Request, { params }: { params: Promise<{ enrollmentId: string }> }) {
+  const { enrollmentId } = await params;
+  const viewer = await getViewer();
+  if (!viewer) return new Response("Sign in to download your certificate.", { status: 401 });
+
+  const db = createAdminClient();
+  const { data: enrollment } = await db
+    .from("net_enrollments")
+    .select("id, member_id, org_id, offering_id")
+    .eq("id", enrollmentId)
+    .maybeSingle();
+  if (!enrollment || enrollment.member_id !== viewer.member.id) return new Response("Not found.", { status: 404 });
+
+  const { data: cert } = await db.from("net_certificates").select("*").eq("enrollment_id", enrollmentId).maybeSingle();
+  if (!cert) return new Response("Finish the course to get your certificate.", { status: 404 });
+
+  const { data: offering } = await db.from("net_offerings").select("course_id").eq("id", enrollment.offering_id).maybeSingle();
+  const { data: course } = offering
+    ? await db.from("net_courses").select("org_id, slug, stage_theme").eq("id", offering.course_id).maybeSingle()
+    : { data: null };
+  let madeBy: string | null = null;
+  if (course && course.org_id !== enrollment.org_id) {
+    const { data: owner } = await db.from("net_orgs").select("name").eq("id", course.org_id).maybeSingle();
+    madeBy = (owner?.name as string | undefined) ?? null;
+  }
+
+  const pdf = await renderCertificate({
+    memberName: cert.member_name as string,
+    courseTitle: cert.course_title as string,
+    orgName: cert.org_name as string,
+    madeBy,
+    issuedAt: cert.issued_at as string,
+    code: cert.code as string,
+    verifyUrl: new URL(`/network/verify/${cert.code}`, req.url).toString(),
+    // NUMERIC comes back as a number or a string depending on the driver.
+    contactHours: cert.contact_hours == null ? null : Number(cert.contact_hours) || null,
+    alignmentNote: (cert.alignment_note as string | null | undefined) ?? null,
+    stageTheme: (course?.stage_theme as string | null | undefined) ?? null,
+  });
+  return new Response(new Uint8Array(pdf), {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${(course?.slug as string | undefined) ?? "course"}-certificate.pdf"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}

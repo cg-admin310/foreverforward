@@ -1,0 +1,373 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { Play, RotateCcw, Scissors, Timer, Wrench } from "lucide-react";
+import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
+import type { SceneProps } from "../theme";
+import { COPY } from "./copy";
+import { NetworkMapFlat, type MapViewProps } from "./view-flat";
+import { NODE_INFO, buildGraph, challengeLinks, nodeName, pathTo, reachable, type Layout } from "./model";
+
+const NetworkMap3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
+
+type Phase = "ready" | "running" | "won";
+
+/** Seconds added to the challenge time for tapping a cable that works. */
+const WRONG_GUESS_SECONDS = 5;
+const NO_CUT: Set<string> = new Set();
+
+export default function NetworkMapScene({ config, brand, palette, onEvent }: SceneProps) {
+  const layouts = (Array.isArray(config.layouts) ? config.layouts : ["business"]) as Layout[];
+  const challenge = config.challenge === true;
+  const { view, setView, support } = useSceneView();
+
+  const [layout, setLayout] = useState<Layout>(
+    layouts.includes(config.start as Layout) ? (config.start as Layout) : layouts[0]
+  );
+  const graph = useMemo(() => buildGraph(brand, layout), [brand, layout]);
+  const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
+
+  const [selected, setSelected] = useState<string | null>(null);
+  const [cut, setCut] = useState<Set<string>>(new Set());
+  const [lastCut, setLastCut] = useState<string | null>(null);
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const [note, setNote] = useState<string | null>(null);
+
+  // Challenge
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [broken, setBroken] = useState<string | null>(null);
+  const [startedAt, setStartedAt] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [penalty, setPenalty] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (phase !== "running") return;
+    const timer = setInterval(() => setElapsed(Math.floor((wallClock() - startedAt) / 1000)), 500);
+    return () => clearInterval(timer);
+  }, [phase, startedAt]);
+
+  // The links that are really down. Reachability always uses this, so in the
+  // challenge everything behind the broken link goes dark.
+  const activeCut = useMemo(() => {
+    if (!challenge) return cut;
+    return phase === "running" && broken ? new Set([broken]) : new Set<string>();
+  }, [challenge, cut, phase, broken]);
+  const online = useMemo(() => reachable(graph, activeCut), [graph, activeCut]);
+  // The links the views draw as broken. In the challenge the break looks like
+  // any healthy cable until the member asks to be shown: finding it from the
+  // dark devices is the whole puzzle.
+  const shownCut = challenge && !revealed ? NO_CUT : activeCut;
+  // The time the challenge reports: the clock plus anything wrong guesses cost.
+  const total = elapsed + penalty;
+  const offlineDevices = graph.nodes.filter((n) => n.kind === "device" && !online.has(n.id));
+
+  const mark = (id: string) => {
+    if (done[id]) return;
+    setDone((d) => ({ ...d, [id]: true }));
+    onEvent?.({ type: "task", id });
+  };
+
+  const switchLayout = (next: Layout) => {
+    setLayout(next);
+    setSelected(null);
+    setCut(new Set());
+    setLastCut(null);
+    setNote(null);
+  };
+
+  const onSelect = (id: string | null) => {
+    setSelected(id);
+    setNote(null);
+    const node = id ? byId.get(id) : null;
+    if (!node) return;
+    // The panel follows the newest action: a box picked after a cut shows that box.
+    setLastCut(null);
+    if (node.kind === "firewall" || node.kind === "homerouter") mark("firewall");
+    if (node.kind === "router" || node.kind === "homerouter") mark("router");
+    if (node.kind === "modem" || node.kind === "isp") mark("door");
+    // Selecting a device draws its path back to the internet.
+    if (node.kind === "device") mark("trace");
+  };
+
+  const onLink = (id: string) => {
+    if (challenge) {
+      if (phase !== "running") return;
+      if (id === broken) {
+        const clock = Math.floor((wallClock() - startedAt) / 1000);
+        setElapsed(clock);
+        setPhase("won");
+        setNote(null);
+        onEvent?.({ type: "challenge-complete", seconds: Math.max(1, clock + penalty) });
+      } else {
+        const link = graph.links.find((l) => l.id === id);
+        const from = link ? byId.get(link.from) : null;
+        const to = link ? byId.get(link.to) : null;
+        setPenalty((p) => p + WRONG_GUESS_SECONDS);
+        setNote(
+          COPY.challenge.wrongGuess(from && to ? COPY.links.between(nodeName(from), nodeName(to)) : null, WRONG_GUESS_SECONDS)
+        );
+      }
+      return;
+    }
+    const wasCut = cut.has(id);
+    const next = new Set(cut);
+    if (wasCut) next.delete(id);
+    else next.add(id);
+    setCut(next);
+    setLastCut(wasCut ? null : id);
+    if (!wasCut) mark("cut");
+    setSelected(null);
+  };
+
+  const startChallenge = () => {
+    const options = challengeLinks(graph);
+    // Chosen on click, so each run is different.
+    setBroken(options[Math.floor(Math.random() * options.length)]);
+    setStartedAt(wallClock());
+    setElapsed(0);
+    setPenalty(0);
+    setRevealed(false);
+    setNote(null);
+    setPhase("running");
+  };
+
+  const brokenLink = broken ? graph.links.find((l) => l.id === broken) : undefined;
+  // The dark box closest to the internet: the one the broken link feeds.
+  const firstDark = brokenLink ? byId.get(brokenLink.to) : undefined;
+  const hintNode = challenge && phase === "running" && total >= 45 && firstDark ? firstDark.id : null;
+  const revealLink = challenge && phase === "running" && revealed ? broken : null;
+  const fixedLink = challenge && phase === "won" ? broken : null;
+
+  const tasks: SceneTask[] = challenge
+    ? []
+    : [
+        {
+          id: "door",
+          label: layout === "home" ? COPY.tasks.doorHome : COPY.tasks.doorBusiness,
+          done: !!done.door,
+        },
+        {
+          id: "router",
+          label: COPY.tasks.router,
+          done: !!done.router,
+        },
+        ...(layout === "business" ? [{ id: "firewall", label: COPY.tasks.firewall, done: !!done.firewall }] : []),
+        { id: "cut", label: COPY.tasks.cut, done: !!done.cut },
+        { id: "trace", label: COPY.tasks.trace, done: !!done.trace },
+      ];
+
+  const selectedNode = selected ? byId.get(selected) : null;
+  // The path from the internet to whatever is selected, drawn in the signal color.
+  const trace = useMemo(() => (selected && byId.has(selected) && selected !== "internet" ? pathTo(graph, selected) : null), [graph, byId, selected]);
+  const cutLink = lastCut ? graph.links.find((l) => l.id === lastCut) : null;
+
+  let panel: React.ReactNode;
+  if (challenge && phase === "ready") {
+    panel = (
+      <PanelText palette={palette} title={COPY.challenge.readyTitle(graph.place)}>
+        <p>{COPY.challenge.readyBody1}</p>
+        <p>{COPY.challenge.readyBody2}</p>
+        <p>{COPY.challenge.readyBody3(WRONG_GUESS_SECONDS)}</p>
+        <div className="pt-2">
+          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
+            <Play className="h-4 w-4" aria-hidden />
+            {COPY.challenge.start}
+          </SceneButton>
+        </div>
+      </PanelText>
+    );
+  } else if (challenge && phase === "running") {
+    panel = (
+      <PanelText palette={palette} title={COPY.challenge.runningTitle}>
+        <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: palette.signal }}>
+          <Timer className="h-5 w-5" aria-hidden />
+          {COPY.challenge.seconds(total)}
+          {penalty > 0 && (
+            <span className="text-sm font-semibold" style={{ color: palette.danger }}>
+              {COPY.challenge.penalty(penalty)}
+            </span>
+          )}
+        </p>
+        <p>{COPY.challenge.offline(offlineDevices.length, offlineDevices.map((d) => d.label).join(", "))}</p>
+        {total >= 20 && <p>{COPY.challenge.hint1}</p>}
+        {total >= 45 && firstDark && <p>{COPY.challenge.hint2(nodeName(firstDark))}</p>}
+        {revealed && <p>{COPY.challenge.revealed}</p>}
+        {note && <p style={{ color: palette.danger }}>{note}</p>}
+        {total >= 75 && !revealed && (
+          <div className="pt-1">
+            <SceneButton palette={palette} onClick={() => setRevealed(true)}>
+              {COPY.challenge.showMe}
+            </SceneButton>
+          </div>
+        )}
+      </PanelText>
+    );
+  } else if (challenge && phase === "won") {
+    panel = (
+      <PanelText palette={palette} title={COPY.challenge.wonTitle(Math.max(1, total))}>
+        <p>{COPY.challenge.wonBody1(firstDark ? nodeName(firstDark).toLowerCase() : COPY.challenge.wonBox)}</p>
+        {penalty > 0 && <p>{COPY.challenge.wonPenalty(penalty)}</p>}
+        <p>{COPY.challenge.wonBody2}</p>
+        <div className="pt-1">
+          <SceneButton palette={palette} onClick={startChallenge}>
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            {COPY.challenge.again}
+          </SceneButton>
+        </div>
+      </PanelText>
+    );
+  } else if (cutLink) {
+    const to = byId.get(cutLink.to);
+    panel = (
+      <PanelText palette={palette} title={COPY.panel.cutTitle(to ? nodeName(to) : COPY.challenge.wonBox)}>
+        {offlineDevices.length ? (
+          <>
+            <p>{COPY.panel.cutLost(offlineDevices.length)}</p>
+            <ul className="list-disc space-y-0.5 pl-5">
+              {offlineDevices.slice(0, 6).map((d) => (
+                <li key={d.id}>{COPY.panel.cutImpact(d.label, d.impact ?? "")}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>{COPY.panel.cutNothing}</p>
+        )}
+        <p>{COPY.panel.cutAgain}</p>
+      </PanelText>
+    );
+  } else if (selectedNode) {
+    const info = NODE_INFO[selectedNode.kind];
+    const blockedAt = trace?.links.find((id) => shownCut.has(id));
+    const blocked = blockedAt ? graph.links.find((l) => l.id === blockedAt) : undefined;
+    const lastHop = trace?.links.length ? graph.links.find((l) => l.id === trace.links[trace.links.length - 1]) : undefined;
+    panel = (
+      <>
+        <PanelText palette={palette} title={nodeName(selectedNode)}>
+          <p>{info.does}</p>
+          {selectedNode.zone && selectedNode.kind === "switch" && <p>{COPY.panel.servesZone(selectedNode.zone)}</p>}
+          {selectedNode.kind === "device" && selectedNode.impact && <p>{COPY.panel.deviceImpact(selectedNode.impact)}</p>}
+          {!online.has(selectedNode.id) && <p style={{ color: palette.danger }}>{COPY.panel.offline}</p>}
+        </PanelText>
+        {trace && trace.nodes.length > 1 && (
+          <div>
+            <p className="mb-1.5 text-sm font-semibold" style={{ color: palette.signal }}>
+              {COPY.panel.traceTitle}
+            </p>
+            <p className="mb-1.5 text-sm" style={{ color: palette.muted }}>
+              {COPY.panel.traceIntro(Math.max(0, trace.nodes.length - 2))}
+            </p>
+            <ol className="space-y-0.5 text-sm">
+              {trace.nodes.map((id, i) => {
+                const n = byId.get(id);
+                if (!n) return null;
+                return (
+                  <li key={id} className="flex items-center gap-2" style={{ color: online.has(id) ? palette.text : palette.danger }}>
+                    <span
+                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold tabular-nums"
+                      style={{ background: palette.signal, color: palette.bg }}
+                      aria-hidden
+                    >
+                      {i + 1}
+                    </span>
+                    {nodeName(n)}
+                  </li>
+                );
+              })}
+            </ol>
+            {blocked && (
+              <p className="mt-1.5 text-sm" style={{ color: palette.danger }}>
+                {COPY.panel.traceBlocked(nodeName(byId.get(blocked.from)!), nodeName(byId.get(blocked.to)!))}
+              </p>
+            )}
+            {lastHop?.wireless && (
+              <p className="mt-1.5 text-sm" style={{ color: palette.muted }}>
+                {COPY.panel.traceWireless}
+              </p>
+            )}
+          </div>
+        )}
+      </>
+    );
+  } else {
+    panel = (
+      <PanelText palette={palette} title={layout === "home" ? COPY.panel.introTitleHome : COPY.panel.introTitleBusiness(graph.place)}>
+        <p>{layout === "home" ? COPY.panel.introHome : COPY.panel.introBusiness}</p>
+        <p>{COPY.panel.introHow}</p>
+      </PanelText>
+    );
+  }
+
+  const toolbar =
+    layouts.length > 1 || (!challenge && cut.size > 0) ? (
+      <>
+        {layouts.length > 1 &&
+          layouts.map((l) => (
+            <SceneButton key={l} palette={palette} active={l === layout} onClick={() => switchLayout(l)}>
+              {l === "home" ? COPY.graph.homePlace : buildGraph(brand, "business").place}
+            </SceneButton>
+          ))}
+        {!challenge && cut.size > 0 && (
+          <SceneButton
+            palette={palette}
+            className="ml-auto"
+            onClick={() => {
+              setCut(new Set());
+              setLastCut(null);
+            }}
+          >
+            <Wrench className="h-4 w-4" aria-hidden />
+            {COPY.toolbar.reconnectAll}
+          </SceneButton>
+        )}
+        {!challenge && cut.size === 0 && (
+          <span className="ml-auto hidden items-center gap-1.5 text-xs sm:inline-flex" style={{ color: palette.muted }}>
+            <Scissors className="h-3.5 w-3.5" aria-hidden />
+            {COPY.toolbar.tapToCut}
+          </span>
+        )}
+      </>
+    ) : undefined;
+
+  const viewProps: MapViewProps = {
+    graph,
+    brand,
+    palette,
+    online,
+    cut: shownCut,
+    selected,
+    trace,
+    hintNode,
+    revealLink,
+    fixedLink,
+    challengeReady: challenge && phase === "ready",
+    challenge,
+    reducedMotion: support.reducedMotion,
+    onSelect,
+    onLink,
+  };
+
+  return (
+    <SceneFrame
+      brand={brand}
+      palette={palette}
+      title={graph.title}
+      view={view}
+      onViewChange={setView}
+      canUse3D={support.webgl}
+      toolbar={toolbar}
+      panel={panel}
+      tasks={tasks}
+      height={view === "diagram" ? "auto" : undefined}
+    >
+      {!support.ready ? (
+        <SceneLoading />
+      ) : view === "3d" ? (
+        <NetworkMap3D {...viewProps} />
+      ) : (
+        <NetworkMapFlat {...viewProps} />
+      )}
+    </SceneFrame>
+  );
+}

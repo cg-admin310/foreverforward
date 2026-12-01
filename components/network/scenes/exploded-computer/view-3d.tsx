@@ -1,0 +1,1390 @@
+"use client";
+
+// The device in 3D, built to real proportions: a 14" laptop (1 unit = 10 cm)
+// or a phone at twice life size. Every part sits where it really does, and
+// "Pull it apart" lifts them out in tiers along clean vertical lines, the way
+// an exploded diagram is drawn. In the rebuild challenge the parts shrink onto
+// a tray at the front of the bench and their slots show as outlines.
+
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { Edges, RoundedBox } from "@react-three/drei";
+import * as THREE from "three";
+import { Pill3D, Stage3D, StageFloor, type SceneLabel } from "../stage-3d";
+import { M, WorkMat } from "../kit";
+import type { SceneBrand, ScenePalette } from "../theme";
+import { loose, type Device, type Hit, type Part, type V3 } from "./model";
+import type { ComputerViewProps } from "./index";
+import { COPY } from "./copy";
+
+const DURATION = 0.85;
+const ZERO: V3 = [0, 0, 0];
+const LID_TILT = -0.28;
+
+const PCB = "#1D4A3A";
+const PCB_DARK = "#16392D";
+const COPPER = { color: "#C7834A", metalness: 0.9, roughness: 0.3 } as const;
+const GOLD = { color: "#D4AF37", metalness: 0.95, roughness: 0.25 } as const;
+const CHIP = { color: "#141518", metalness: 0.2, roughness: 0.5 } as const;
+
+function setCursor(on: boolean) {
+  document.body.style.cursor = on ? "pointer" : "";
+}
+
+function tiltOf(device: Device, id: string) {
+  return device === "laptop" && id === "screen" ? LID_TILT : 0;
+}
+
+/* ----------------------------------------------------------------------------
+ * Layout helpers
+ * ------------------------------------------------------------------------- */
+
+function extents(hits: Hit[]) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const h of hits) {
+    const at = h.at ?? ZERO;
+    x0 = Math.min(x0, at[0] - h.size[0] / 2);
+    x1 = Math.max(x1, at[0] + h.size[0] / 2);
+    y0 = Math.min(y0, at[1] - h.size[1] / 2);
+    y1 = Math.max(y1, at[1] + h.size[1] / 2);
+    z0 = Math.min(z0, at[2] - h.size[2] / 2);
+    z1 = Math.max(z1, at[2] + h.size[2] / 2);
+  }
+  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, y0, y1 };
+}
+
+interface Target {
+  pos: V3;
+  scale: number;
+}
+
+/** Where each loose part lies on the tray, shrunk to fit its cell. */
+function trayLayout(parts: Part[], device: Device): Record<string, Target> {
+  const laptop = device === "laptop";
+  const cols = laptop ? 6 : 4;
+  const pitch = laptop ? 1.45 : 1.25;
+  const z0 = laptop ? 2.55 : 1.9;
+  const dz = laptop ? 1.25 : 1.05;
+  const out: Record<string, Target> = {};
+  parts.forEach((p, i) => {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const inRow = Math.min(cols, parts.length - row * cols);
+    const e = extents(p.hits);
+    const s = Math.min(1, (pitch * 0.72) / Math.max(e.w, e.d));
+    const lift = tiltOf(device, p.id) ? 0.02 : -e.y0 * s + 0.01;
+    out[p.id] = {
+      pos: [(col - (inRow - 1) / 2) * pitch - e.cx * s, lift, z0 + row * dz - e.cz * s],
+      scale: s,
+    };
+  });
+  return out;
+}
+
+/* ----------------------------------------------------------------------------
+ * Motion: every part eases to its target, or jumps there when motion is reduced
+ * ------------------------------------------------------------------------- */
+
+function Rig({
+  to,
+  scale,
+  delay,
+  reducedMotion,
+  children,
+}: {
+  to: V3;
+  scale: number;
+  delay: number;
+  reducedMotion: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const [initial] = useState(() => ({ pos: to, scale }));
+  const anim = useRef<{ from: THREE.Vector3; to: THREE.Vector3; s0: number; s1: number; t: number; wait: number } | null>(null);
+  const [x, y, z] = to;
+
+  useEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    const end = new THREE.Vector3(x, y, z);
+    if (reducedMotion) {
+      g.position.copy(end);
+      g.scale.setScalar(scale);
+      anim.current = null;
+      return;
+    }
+    if (g.position.distanceToSquared(end) < 1e-6 && Math.abs(g.scale.x - scale) < 1e-4) return;
+    anim.current = { from: g.position.clone(), to: end, s0: g.scale.x, s1: scale, t: 0, wait: delay };
+  }, [x, y, z, scale, delay, reducedMotion]);
+
+  useFrame((_, dt) => {
+    const a = anim.current;
+    const g = ref.current;
+    if (!a || !g) return;
+    if (a.wait > 0) {
+      a.wait -= dt;
+      return;
+    }
+    a.t = Math.min(1, a.t + dt / DURATION);
+    const e = a.t < 0.5 ? 4 * a.t * a.t * a.t : 1 - Math.pow(-2 * a.t + 2, 3) / 2;
+    g.position.lerpVectors(a.from, a.to, e);
+    g.scale.setScalar(a.s0 + (a.s1 - a.s0) * e);
+    if (a.t >= 1) anim.current = null;
+  });
+
+  return (
+    <group ref={ref} position={initial.pos} scale={initial.scale}>
+      {children}
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * Leader lines: where each part's name sits when the device is pulled apart.
+ * `a` is the point on the part (from its exploded position), `d` runs from
+ * there to the label. Authored per part so the names fan out to the sides
+ * instead of stacking on top of each other.
+ * ------------------------------------------------------------------------- */
+
+const LEADERS: Record<Device, Record<string, { a: V3; d: V3 }>> = {
+  laptop: {
+    screen: { a: [1.5, 0.75, -0.15], d: [0.8, 0.3, 0] },
+    keyboard: { a: [-1.55, 0.01, 0.55], d: [-0.85, 0.3, 0] },
+    cooler: { a: [-0.15, 0.02, 0], d: [-1.15, 0.38, 0] },
+    fan: { a: [0.3, 0.02, 0], d: [0.7, 0.28, 0] },
+    cpu: { a: [0, 0.02, 0.15], d: [-0.4, 0.08, 0.95] },
+    ram: { a: [-0.35, 0.02, 0], d: [-0.85, 0.23, 0] },
+    ssd: { a: [0.4, 0.02, 0], d: [1.1, 0.08, 0.4] },
+    wifi: { a: [0.15, 0.02, 0], d: [1.3, 0.38, 0] },
+    board: { a: [0.95, 0.02, -0.25], d: [1.0, 0.28, -0.1] },
+    ports: { a: [0, 0.07, 0], d: [-0.6, 0.33, 0] },
+    battery: { a: [1.2, 0.04, 0], d: [0.85, 0.16, 0.35] },
+    bottom: { a: [-1.2, 0.01, 1.1], d: [-0.7, 0.25, 0.5] },
+  },
+  phone: {
+    screen: { a: [1.5, 0.02, 0], d: [0.6, 0.25, 0] },
+    soc: { a: [0.17, 0.02, 0], d: [0.9, 0.15, 0.2] },
+    memory: { a: [0.15, 0.02, 0], d: [0.95, 0.3, -0.1] },
+    storage: { a: [-0.14, 0.02, 0], d: [-0.75, 0.3, 0] },
+    cameras: { a: [-0.15, 0.06, 0], d: [-0.7, 0.15, 0.2] },
+    board: { a: [0.1, 0.02, 0.6], d: [0.1, 0.15, 0.45] },
+    battery: { a: [0.5, 0.04, 0.3], d: [0.4, 0.2, 0.4] },
+    antennas: { a: [1.44, 0.04, -0.3], d: [0.6, 0.2, 0] },
+    back: { a: [-1.4, 0.02, 0.7], d: [-0.5, 0.2, 0.4] },
+  },
+};
+
+function leaderOf(device: Device, p: Part): { from: V3; to: V3 } {
+  const l = LEADERS[device][p.id] ?? { a: [0, 0.05, 0] as V3, d: [0, 0.4, 0] as V3 };
+  const from: V3 = [p.out[0] + l.a[0], p.out[1] + l.a[1], p.out[2] + l.a[2]];
+  return { from, to: [from[0] + l.d[0], from[1] + l.d[1], from[2] + l.d[2]] };
+}
+
+/** Just above a part wherever it is now (closed, on the tray, or pulled apart). */
+function labelSpot(device: Device, p: Part, t: Target): V3 {
+  const e = extents(p.hits);
+  const s = t.scale;
+  const tilt = tiltOf(device, p.id);
+  const top = e.y1 + 0.16;
+  // The laptop lid leans back, so its top edge sits behind its hinge.
+  const y = top * Math.cos(tilt);
+  const z = e.cz + top * Math.sin(tilt);
+  return [t.pos[0] + e.cx * s, t.pos[1] + y * s, t.pos[2] + z * s];
+}
+
+/** Thin lines from each part to its name, built once per device. */
+function Leaders({ device, parts, color }: { device: Device; parts: Part[]; color: string }) {
+  const { lines, dots } = useMemo(() => {
+    const seg: number[] = [];
+    const pts: number[] = [];
+    for (const p of parts) {
+      const { from, to } = leaderOf(device, p);
+      seg.push(...from, ...to);
+      pts.push(...from);
+    }
+    const lines = new THREE.BufferGeometry();
+    lines.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
+    const dots = new THREE.BufferGeometry();
+    dots.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    return { lines, dots };
+  }, [device, parts]);
+  useEffect(
+    () => () => {
+      lines.dispose();
+      dots.dispose();
+    },
+    [lines, dots]
+  );
+  return (
+    <group>
+      <lineSegments geometry={lines}>
+        <lineBasicMaterial color={color} transparent opacity={0.75} depthWrite={false} />
+      </lineSegments>
+      <points geometry={dots}>
+        <pointsMaterial color={color} size={0.05} sizeAttenuation depthWrite={false} />
+      </points>
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * The scene
+ * ------------------------------------------------------------------------- */
+
+export default function Computer3D({
+  set,
+  exploded,
+  selected,
+  highlight,
+  challenge,
+  palette,
+  brand,
+  reducedMotion,
+  onPart,
+  onSlot,
+  onMiss,
+}: ComputerViewProps) {
+  const device = set.device;
+  const laptop = device === "laptop";
+  const tray = useMemo(() => trayLayout(loose(set), device), [set, device]);
+  const maxLayer = set.layers.length - 1;
+  const phase = challenge?.phase ?? null;
+  const placed = challenge?.placed ?? [];
+
+  // What the pointer is over: a part, or an empty slot in the rebuild.
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [hoveredSlot, setHoveredSlot] = useState<string | null>(null);
+  const running = phase === "running";
+  // Before the clock starts and after a win, the device is on show, not in play.
+  const interactive = !challenge || running;
+  const open = running ? loose(set).filter((p) => !placed.includes(p.id)) : [];
+  const pending = challenge?.pending ?? null;
+  // A part or slot can vanish under the pointer (placed, or the phase moved on)
+  // without a pointer-out, so only count hovers on things still in play.
+  const partHover = interactive ? hovered : null;
+  const slotHover = hoveredSlot && open.some((p) => p.id === hoveredSlot) ? hoveredSlot : null;
+  const pointing = !!(partHover || slotHover);
+  useEffect(() => {
+    if (!pointing) return;
+    setCursor(true);
+    return () => setCursor(false);
+  }, [pointing]);
+  useEffect(() => () => setCursor(false), []);
+
+  // Names with leader lines once the parts have finished pulling apart.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(exploded), exploded && !reducedMotion ? DURATION * 1000 + 350 : 0);
+    return () => clearTimeout(t);
+  }, [exploded, reducedMotion]);
+  const leaders = exploded && settled && !challenge;
+
+  const targetOf = (p: Part, i: number): Target & { delay: number } => {
+    if (challenge) {
+      if (phase === "ready" || phase === "won" || p.base) {
+        return { pos: p.home, scale: 1, delay: phase === "won" ? (maxLayer - p.layer) * 0.08 : 0 };
+      }
+      if (placed.includes(p.id)) return { pos: p.out, scale: 1, delay: 0 };
+      return { ...tray[p.id], delay: i * 0.03 };
+    }
+    return exploded
+      ? { pos: p.out, scale: 1, delay: p.layer * 0.06 }
+      : { pos: p.home, scale: 1, delay: (maxLayer - p.layer) * 0.06 };
+  };
+
+  const view = laptop
+    ? challenge
+      ? { camera: [0, 8.2, 10.6] as V3, target: [0, 1.0, 0.9] as V3 }
+      : { camera: [0, 6.2, 7.6] as V3, target: [0, 1.15, -0.3] as V3 }
+    : challenge
+      ? { camera: [0, 6.0, 7.6] as V3, target: [0, 0.8, 0.9] as V3 }
+      : { camera: [0, 4.6, 5.6] as V3, target: [0, 0.95, 0] as V3 };
+
+  const labels: SceneLabel[] = [];
+  set.parts.forEach((p, i) => {
+    const on = partHover === p.id || selected === p.id || highlight === p.id || pending === p.id;
+    const tone = selected === p.id ? brand.primary : on ? palette.signal : undefined;
+    if (leaders) {
+      labels.push({
+        id: `lead-${p.id}`,
+        position: leaderOf(device, p).to,
+        content: (
+          <Pill3D color={on ? palette.text : palette.muted} border={tone} size={on ? 12 : 11}>
+            {p.name}
+          </Pill3D>
+        ),
+      });
+      return;
+    }
+    if (!on || !interactive) return;
+    labels.push({
+      id: `name-${p.id}`,
+      position: labelSpot(device, p, targetOf(p, i)),
+      content: (
+        <Pill3D color={palette.text} border={tone ?? palette.line} size={12}>
+          {p.name}
+        </Pill3D>
+      ),
+    });
+  });
+  if (slotHover) {
+    const p = set.parts.find((x) => x.id === slotHover);
+    if (p) {
+      labels.push({
+        id: `slot-${p.id}`,
+        position: labelSpot(device, p, { pos: p.out, scale: 1 }),
+        content: (
+          <Pill3D color={pending ? palette.signal : palette.muted} border={pending ? palette.signal : palette.line} size={11}>
+            {p.clue}
+          </Pill3D>
+        ),
+      });
+    }
+  }
+
+  return (
+    <Stage3D
+      palette={palette}
+      label={challenge ? COPY.stage.rebuild(set.noun) : COPY.stage.explore(set.noun, exploded)}
+      camera={view.camera}
+      target={view.target}
+      fov={38}
+      minDistance={laptop ? 4 : 3}
+      maxDistance={laptop ? 18 : 14}
+      onMiss={onMiss}
+      labels={labels}
+      shadow={{ y: 0, size: laptop ? 16 : 12, opacity: 0.45 }}
+    >
+      <StageFloor radius={14} color={palette.panel} y={0} />
+      {/* Anti-static work mat under the device */}
+      <WorkMat size={laptop ? [6.4, 4.2] : [4.6, 2.6]} position={[0, 0, laptop ? -0.4 : 0]} palette={palette} />
+      {challenge && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, laptop ? 3.15 : 2.4]}>
+          <planeGeometry args={laptop ? [9.2, 2.7] : [5.4, 2.3]} />
+          <meshStandardMaterial color={palette.raised} roughness={0.9} transparent opacity={0.7} />
+        </mesh>
+      )}
+
+      {set.parts.map((p, i) => {
+        const t = targetOf(p, i);
+        const state: NodeState = running
+          ? pending === p.id
+            ? "pending"
+            : "idle"
+          : selected === p.id
+            ? "selected"
+            : highlight === p.id
+              ? "lit"
+              : "idle";
+        return (
+          <PartNode
+            key={`${device}-${p.id}`}
+            part={p}
+            device={device}
+            target={t}
+            state={state}
+            hovered={partHover === p.id}
+            interactive={interactive}
+            reducedMotion={reducedMotion}
+            palette={palette}
+            brand={brand}
+            onClick={() => onPart(p.id)}
+            onHover={(on) => setHovered((h) => (on ? p.id : h === p.id ? null : h))}
+          />
+        );
+      })}
+
+      {leaders && <Leaders device={device} parts={set.parts} color={palette.muted} />}
+
+      {open.map((p) => (
+        <SlotGhost
+          key={`slot-${p.id}`}
+          part={p}
+          device={device}
+          state={challenge?.flash === p.id ? "bad" : pending ? "armed" : "idle"}
+          hovered={slotHover === p.id}
+          palette={palette}
+          onClick={() => onSlot(p.id)}
+          onHover={(on) => setHoveredSlot((h) => (on ? p.id : h === p.id ? null : h))}
+        />
+      ))}
+    </Stage3D>
+  );
+}
+
+type NodeState = "idle" | "selected" | "lit" | "pending";
+
+function PartNode({
+  part,
+  device,
+  target,
+  state,
+  hovered,
+  interactive,
+  reducedMotion,
+  palette,
+  brand,
+  onClick,
+  onHover,
+}: {
+  part: Part;
+  device: Device;
+  target: Target & { delay: number };
+  state: NodeState;
+  hovered: boolean;
+  interactive: boolean;
+  reducedMotion: boolean;
+  palette: ScenePalette;
+  brand: SceneBrand;
+  onClick: () => void;
+  onHover: (on: boolean) => void;
+}) {
+  const lit = state === "selected" ? brand.primary : state === "lit" || state === "pending" ? palette.signal : null;
+  // Hover gets a quieter rim than a selection, so selected things stay the brightest.
+  const color = lit ?? (hovered ? palette.text : null);
+  const fill = lit ? (hovered ? 0.2 : 0.14) : 0.07;
+  return (
+    <Rig to={target.pos} scale={target.scale} delay={target.delay} reducedMotion={reducedMotion}>
+      <group rotation={[tiltOf(device, part.id), 0, 0]}>
+        {device === "laptop" ? (
+          <LaptopPart id={part.id} palette={palette} brand={brand} reducedMotion={reducedMotion} />
+        ) : (
+          <PhonePart id={part.id} palette={palette} brand={brand} />
+        )}
+        {part.hits.map((h, i) => (
+          <mesh
+            key={i}
+            position={h.at ?? ZERO}
+            onClick={
+              interactive
+                ? (e: ThreeEvent<MouseEvent>) => {
+                    if (e.delta > 6) return;
+                    e.stopPropagation();
+                    onClick();
+                  }
+                : undefined
+            }
+            onPointerOver={
+              interactive
+                ? (e: ThreeEvent<PointerEvent>) => {
+                    e.stopPropagation();
+                    onHover(true);
+                  }
+                : undefined
+            }
+            onPointerOut={interactive ? () => onHover(false) : undefined}
+          >
+            <boxGeometry args={[h.size[0] + 0.06, h.size[1] + 0.06, h.size[2] + 0.06]} />
+            <meshBasicMaterial color={color ?? "#FFFFFF"} transparent opacity={color ? fill : 0} depthWrite={false} />
+            {color && <Edges color={color} />}
+          </mesh>
+        ))}
+      </group>
+    </Rig>
+  );
+}
+
+/** An empty slot in the rebuild: an outline of the part, where it floats in the exploded view. */
+function SlotGhost({
+  part,
+  device,
+  state,
+  hovered,
+  palette,
+  onClick,
+  onHover,
+}: {
+  part: Part;
+  device: Device;
+  state: "idle" | "armed" | "bad";
+  hovered: boolean;
+  palette: ScenePalette;
+  onClick: () => void;
+  onHover: (on: boolean) => void;
+}) {
+  const color =
+    state === "bad" ? palette.danger : state === "armed" ? palette.signal : hovered ? palette.text : palette.muted;
+  const fill = state === "idle" ? (hovered ? 0.12 : 0.06) : hovered ? 0.26 : 0.14;
+  return (
+    <group position={part.out} rotation={[tiltOf(device, part.id), 0, 0]}>
+      {part.hits.map((h, i) => (
+        <mesh
+          key={i}
+          position={h.at ?? ZERO}
+          onClick={(e: ThreeEvent<MouseEvent>) => {
+            if (e.delta > 6) return;
+            e.stopPropagation();
+            onClick();
+          }}
+          onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+            e.stopPropagation();
+            onHover(true);
+          }}
+          onPointerOut={() => onHover(false)}
+        >
+          <boxGeometry args={[h.size[0] + 0.04, Math.max(0.04, h.size[1]), h.size[2] + 0.04]} />
+          <meshBasicMaterial color={color} transparent opacity={fill} depthWrite={false} />
+          <Edges color={color} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * Screens: a soft wallpaper in the brand's colors
+ * ------------------------------------------------------------------------- */
+
+function useWallpaper(brand: SceneBrand, palette: ScenePalette, w: number, h: number) {
+  const tex = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "#0B0D12");
+      g.addColorStop(1, palette.bg);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      const r1 = ctx.createRadialGradient(w * 0.25, h * 0.3, 0, w * 0.25, h * 0.3, w * 0.6);
+      r1.addColorStop(0, `${brand.primary}B0`);
+      r1.addColorStop(1, `${brand.primary}00`);
+      ctx.fillStyle = r1;
+      ctx.fillRect(0, 0, w, h);
+      const r2 = ctx.createRadialGradient(w * 0.85, h * 0.85, 0, w * 0.85, h * 0.85, w * 0.5);
+      r2.addColorStop(0, `${brand.accent}70`);
+      r2.addColorStop(1, `${brand.accent}00`);
+      ctx.fillStyle = r2;
+      ctx.fillRect(0, 0, w, h);
+    }
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, [brand.primary, brand.accent, palette.bg, w, h]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return tex;
+}
+
+/** Rounded rectangle path on a 2D canvas. */
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/**
+ * The laptop's screen: a desktop with a menu bar, a dock, and an "About this
+ * laptop" window listing the same specs the lesson asks about, so the screen
+ * teaches too. Dark mode, so it glows without blowing out.
+ */
+function useDesktop(brand: SceneBrand, palette: ScenePalette) {
+  const tex = useMemo(() => {
+    const w = 1280;
+    const h = 800;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      // Wallpaper: deep base, two soft color fields and a sweeping ribbon.
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "#0A0C11");
+      g.addColorStop(1, palette.bg);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      for (const [x, y, r, c, a] of [
+        [0.18, 0.25, 0.7, brand.primary, "90"],
+        [0.92, 0.95, 0.6, brand.accent, "60"],
+      ] as const) {
+        const rg = ctx.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * r);
+        rg.addColorStop(0, `${c}${a}`);
+        rg.addColorStop(1, `${c}00`);
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 14; i++) {
+        ctx.strokeStyle = `${brand.accent}${(0x18 + i * 3).toString(16)}`;
+        ctx.beginPath();
+        ctx.moveTo(-40, h * 0.72 + i * 9);
+        ctx.bezierCurveTo(w * 0.3, h * 0.35 + i * 14, w * 0.62, h * 1.05 - i * 6, w + 40, h * 0.42 + i * 11);
+        ctx.stroke();
+      }
+
+      // Menu bar.
+      ctx.fillStyle = "rgba(10,11,14,0.55)";
+      ctx.fillRect(0, 0, w, 34);
+      ctx.fillStyle = "#E9E6DF";
+      ctx.font = "600 17px system-ui, sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillText(COPY.screen.menu, 22, 17);
+      ctx.textAlign = "right";
+      ctx.fillText(COPY.screen.clock, w - 22, 17);
+      ctx.textAlign = "left";
+
+      // "About this laptop" window.
+      const wx = w * 0.5 - 250;
+      const wy = 170;
+      ctx.shadowColor = "rgba(0,0,0,0.55)";
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 14;
+      ctx.fillStyle = "#1C1E24";
+      roundRect(ctx, wx, wy, 500, 330, 18);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = "#2A2D35";
+      roundRect(ctx, wx, wy, 500, 44, 18);
+      ctx.fill();
+      ctx.fillRect(wx, wy + 26, 500, 18);
+      ["#FF5F57", "#FEBC2E", "#28C840"].forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(wx + 24 + i * 22, wy + 22, 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = "#F2EFE8";
+      ctx.font = "700 30px system-ui, sans-serif";
+      ctx.fillText(COPY.screen.about, wx + 32, wy + 88);
+      COPY.screen.rows.forEach(([k, v], i) => {
+        const y = wy + 140 + i * 38;
+        ctx.font = "500 20px system-ui, sans-serif";
+        ctx.fillStyle = "#9A968C";
+        ctx.fillText(k, wx + 32, y);
+        ctx.fillStyle = "#F2EFE8";
+        ctx.font = "600 20px system-ui, sans-serif";
+        ctx.fillText(v, wx + 200, y);
+      });
+
+      // Dock.
+      ctx.fillStyle = "rgba(30,32,38,0.7)";
+      roundRect(ctx, w * 0.5 - 260, h - 92, 520, 74, 22);
+      ctx.fill();
+      const icons = [brand.primary, "#3E8EF7", "#34C759", "#FF9F0A", "#AF52DE", "#FF375F", brand.accent];
+      icons.forEach((c, i) => {
+        const x = w * 0.5 - 230 + i * 70;
+        const ig = ctx.createLinearGradient(x, h - 80, x, h - 30);
+        ig.addColorStop(0, c);
+        ig.addColorStop(1, "#111");
+        ctx.fillStyle = ig;
+        roundRect(ctx, x, h - 80, 52, 52, 13);
+        ctx.fill();
+      });
+    }
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [brand.primary, brand.accent, palette.bg]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return tex;
+}
+
+/** A small printed sticker (an SSD or RAM label), drawn once per text. */
+function useSticker(lines: readonly string[], w: number, h: number, base = "#E6E4DE", ink = "#1B1C1F") {
+  const key = lines.join("\n");
+  const tex = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, w, h);
+      const rows = key.split("\n");
+      ctx.fillStyle = ink;
+      ctx.textBaseline = "middle";
+      rows.forEach((text, i) => {
+        ctx.font = `${i === 0 ? 700 : 500} ${Math.round((h / (rows.length + 0.6)) * (i === 0 ? 0.62 : 0.5))}px system-ui, sans-serif`;
+        ctx.fillText(text, h * 0.18, (h / rows.length) * (i + 0.5));
+      });
+      // A barcode down the right side, the way real labels have one.
+      for (let x = w - h * 0.9, i = 0; x < w - h * 0.12; i++) {
+        const bw = 1 + ((i * 7) % 3);
+        ctx.fillRect(x, h * 0.18, bw, h * 0.64);
+        x += bw + 1 + ((i * 5) % 2);
+      }
+    }
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [key, w, h, base, ink]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return tex;
+}
+
+/* ----------------------------------------------------------------------------
+ * Laptop parts, each centered on its own origin (the lid on its hinge)
+ * ------------------------------------------------------------------------- */
+
+function LaptopPart({ id, palette, brand, reducedMotion }: { id: string; palette: ScenePalette; brand: SceneBrand; reducedMotion: boolean }) {
+  switch (id) {
+    case "screen":
+      return <Lid palette={palette} brand={brand} />;
+    case "keyboard":
+      return (
+        <group>
+          <RoundedBox args={[3.2, 0.06, 2.2]} radius={0.02} smoothness={2}>
+            <meshStandardMaterial {...M.aluminum} />
+          </RoundedBox>
+          <mesh position={[0, 0.031, -0.47]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[2.78, 0.98]} />
+            <meshStandardMaterial color="#2A2C30" roughness={0.7} />
+          </mesh>
+          <Keys />
+          <SpeakerGrilles />
+          <mesh position={[0, 0.031, 0.55]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[1.1, 0.66]} />
+            <meshStandardMaterial color="#B2B7BD" metalness={0.7} roughness={0.45} />
+          </mesh>
+        </group>
+      );
+    case "cooler":
+      return <Cooler />;
+    case "fan":
+      return <Fan reducedMotion={reducedMotion} />;
+    case "cpu":
+      return <LaptopCpu />;
+    case "ram":
+      return <RamSticks />;
+    case "ssd":
+      return <SsdStick />;
+    case "wifi":
+      return <WifiCard />;
+    case "board":
+      return (
+        <group>
+          <mesh>
+            <boxGeometry args={[2.0, 0.025, 0.9]} />
+            <meshStandardMaterial color={PCB} roughness={0.55} />
+          </mesh>
+          {[
+            [-0.12, 0.3, 0.1, 0.08],
+            [-0.12, -0.32, 0.08, 0.1],
+            [0.42, -0.1, 0.14, 0.1],
+            [0.64, 0.02, 0.08, 0.08],
+            [0.88, 0.02, 0.1, 0.12],
+            [0.3, -0.33, 0.12, 0.08],
+          ].map(([x, z, w, d]) => (
+            <mesh key={`${x}${z}`} position={[x, 0.018, z]}>
+              <boxGeometry args={[w, 0.012, d]} />
+              <meshStandardMaterial {...CHIP} />
+            </mesh>
+          ))}
+          {/* Copper traces between the processor and memory */}
+          {[-0.06, 0, 0.06].map((z) => (
+            <mesh key={z} position={[-0.12, 0.0128, z]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[0.36, 0.008]} />
+              <meshStandardMaterial {...GOLD} />
+            </mesh>
+          ))}
+          {[
+            [-0.94, -0.4],
+            [0.94, -0.4],
+            [-0.94, 0.4],
+            [0.94, 0.4],
+          ].map(([x, z]) => (
+            <mesh key={`${x}${z}`} position={[x, 0.013, z]}>
+              <cylinderGeometry args={[0.03, 0.03, 0.004, 16]} />
+              <meshStandardMaterial {...M.steel} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case "ports":
+      return (
+        <group>
+          <mesh>
+            <boxGeometry args={[0.08, 0.1, 0.76]} />
+            <meshStandardMaterial {...M.darkMetal} />
+          </mesh>
+          {(
+            [
+              [-0.26, 0.11, 0.035],
+              [-0.08, 0.15, 0.06],
+              [0.12, 0.17, 0.06],
+            ] as const
+          ).map(([z, w, h]) => (
+            <mesh key={z} position={[-0.042, 0, z]} rotation={[0, -Math.PI / 2, 0]}>
+              <planeGeometry args={[w, h]} />
+              <meshBasicMaterial color="#060607" />
+            </mesh>
+          ))}
+          <mesh position={[-0.042, 0, 0.3]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.028, 0.028, 0.004, 16]} />
+            <meshBasicMaterial color="#060607" />
+          </mesh>
+        </group>
+      );
+    case "battery":
+      return <LaptopBattery />;
+    case "bottom":
+      return (
+        <group>
+          <RoundedBox args={[3.2, 0.02, 2.2]} radius={0.008} smoothness={2} position={[0, -0.03, 0]}>
+            <meshStandardMaterial color="#A2A7AD" metalness={0.8} roughness={0.38} />
+          </RoundedBox>
+          {[
+            [0, -1.0875, 3.2, 0.025],
+            [0, 1.0875, 3.2, 0.025],
+          ].map(([x, z, w, d]) => (
+            <mesh key={z} position={[x, 0, z]}>
+              <boxGeometry args={[w, 0.08, d]} />
+              <meshStandardMaterial color="#A2A7AD" metalness={0.8} roughness={0.38} />
+            </mesh>
+          ))}
+          {[-1.5875, 1.5875].map((x) => (
+            <mesh key={x} position={[x, 0, 0]}>
+              <boxGeometry args={[0.025, 0.08, 2.2]} />
+              <meshStandardMaterial color="#A2A7AD" metalness={0.8} roughness={0.38} />
+            </mesh>
+          ))}
+          {/* Vent slots behind the fan */}
+          {Array.from({ length: 9 }, (_, i) => (
+            <mesh key={i} position={[0.78 + i * 0.07, 0.005, -1.101]}>
+              <planeGeometry args={[0.035, 0.05]} />
+              <meshBasicMaterial color="#0B0C0E" />
+            </mesh>
+          ))}
+        </group>
+      );
+    default:
+      return null;
+  }
+}
+
+/** The processor: a die on a green substrate, ringed with tiny capacitors. */
+function LaptopCpu() {
+  return (
+    <group>
+      <mesh position={[0, -0.008, 0]}>
+        <boxGeometry args={[0.32, 0.014, 0.32]} />
+        <meshStandardMaterial color="#20402F" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.006, 0]}>
+        <boxGeometry args={[0.2, 0.014, 0.15]} />
+        <meshStandardMaterial color="#9AA0A8" metalness={0.9} roughness={0.2} />
+      </mesh>
+      {[-0.125, 0.125].flatMap((x) =>
+        [-0.09, -0.03, 0.03, 0.09].map((z) => (
+          <mesh key={`${x}${z}`} position={[x, 0.0, z]}>
+            <boxGeometry args={[0.018, 0.008, 0.03]} />
+            <meshStandardMaterial color="#8C6B3E" metalness={0.6} roughness={0.4} />
+          </mesh>
+        ))
+      )}
+    </group>
+  );
+}
+
+/** Two SO-DIMM sticks: memory chips, a label, and gold fingers split by the key notch. */
+function RamSticks() {
+  const label = useSticker(COPY.stickers.ram, 256, 48);
+  return (
+    <group>
+      {[-0.17, 0.17].map((z) => (
+        <group key={z} position={[0, 0, z]}>
+          <mesh>
+            <boxGeometry args={[0.68, 0.012, 0.3]} />
+            <meshStandardMaterial color="#1F5A3E" roughness={0.6} />
+          </mesh>
+          {[-0.24, -0.08, 0.08, 0.24].map((x) => (
+            <mesh key={x} position={[x, 0.011, 0.02]}>
+              <boxGeometry args={[0.12, 0.01, 0.11]} />
+              <meshStandardMaterial {...CHIP} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.0065, 0.11]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.5, 0.05]} />
+            <meshStandardMaterial map={label} roughness={0.7} />
+          </mesh>
+          {/* Gold fingers with the off-center notch that keys the stick to its slot */}
+          {(
+            [
+              [-0.3, 0.05],
+              [0.08, 0.3],
+            ] as const
+          ).map(([x0, x1]) => (
+            <mesh key={x0} position={[(x0 + x1) / 2, 0.007, -0.135]}>
+              <boxGeometry args={[x1 - x0, 0.004, 0.025]} />
+              <meshStandardMaterial {...GOLD} />
+            </mesh>
+          ))}
+          {/* Side notches where the slot's latches hold it */}
+          {[-1, 1].map((sx) => (
+            <mesh key={sx} position={[sx * 0.335, 0, -0.02]}>
+              <boxGeometry args={[0.012, 0.014, 0.04]} />
+              <meshStandardMaterial color="#0E0F11" />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** An M.2 2280 SSD: flash chips under a label, a controller, the M-key notch, and the screw notch. */
+function SsdStick() {
+  const label = useSticker(COPY.stickers.ssd, 320, 80);
+  return (
+    <group>
+      <mesh>
+        <boxGeometry args={[0.8, 0.012, 0.22]} />
+        <meshStandardMaterial color="#1A1C22" roughness={0.6} />
+      </mesh>
+      {[-0.12, 0.14].map((x) => (
+        <mesh key={x} position={[x, 0.011, 0]}>
+          <boxGeometry args={[0.2, 0.01, 0.15]} />
+          <meshStandardMaterial {...CHIP} />
+        </mesh>
+      ))}
+      <mesh position={[0.32, 0.009, 0]}>
+        <boxGeometry args={[0.1, 0.006, 0.12]} />
+        <meshStandardMaterial {...CHIP} />
+      </mesh>
+      {/* The label sticker over the flash chips */}
+      <mesh position={[0.01, 0.0165, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.5, 0.125]} />
+        <meshStandardMaterial map={label} roughness={0.65} />
+      </mesh>
+      {/* Gold fingers, split by the M-key notch */}
+      {(
+        [
+          [-0.09, 0.04],
+          [0.055, 0.09],
+        ] as const
+      ).map(([z0, z1]) => (
+        <mesh key={z0} position={[-0.385, 0.007, (z0 + z1) / 2]}>
+          <boxGeometry args={[0.025, 0.004, z1 - z0]} />
+          <meshStandardMaterial {...GOLD} />
+        </mesh>
+      ))}
+      <mesh position={[0.39, 0.01, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, 0.012, 16]} />
+        <meshStandardMaterial {...M.steel} />
+      </mesh>
+    </group>
+  );
+}
+
+/** The Wi-Fi card under its shield, with two antenna leads running back toward the lid. */
+function WifiCard() {
+  const leads = useMemo(
+    () =>
+      [-0.05, 0.05].map((z, i) => {
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.13, 0.02, z),
+          new THREE.Vector3(0.2, 0.03, z - 0.06),
+          new THREE.Vector3(0.19 + i * 0.04, 0.03, -0.17),
+          new THREE.Vector3(0.15 + i * 0.08, 0.028, -0.25),
+        ]);
+        return new THREE.TubeGeometry(curve, 24, 0.008, 6, false);
+      }),
+    []
+  );
+  useEffect(() => () => leads.forEach((g) => g.dispose()), [leads]);
+  return (
+    <group>
+      <mesh>
+        <boxGeometry args={[0.3, 0.012, 0.22]} />
+        <meshStandardMaterial color="#1A1C22" roughness={0.6} />
+      </mesh>
+      <mesh position={[0.02, 0.014, 0]}>
+        <boxGeometry args={[0.18, 0.016, 0.16]} />
+        <meshStandardMaterial {...M.steel} />
+      </mesh>
+      {[-0.05, 0.05].map((z) => (
+        <mesh key={z} position={[0.13, 0.012, z]}>
+          <cylinderGeometry args={[0.014, 0.014, 0.012, 12]} />
+          <meshStandardMaterial {...GOLD} />
+        </mesh>
+      ))}
+      {leads.map((g, i) => (
+        <mesh key={i} geometry={g}>
+          <meshStandardMaterial color={i === 0 ? "#141416" : "#8A8E95"} roughness={0.55} />
+        </mesh>
+      ))}
+      <mesh position={[-0.145, 0.007, 0]}>
+        <boxGeometry args={[0.02, 0.004, 0.16]} />
+        <meshStandardMaterial {...GOLD} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Six flat pouch cells under a smoked wrapper, with a label and the cable to the board. */
+function LaptopBattery() {
+  const label = useSticker(COPY.stickers.battery, 320, 80);
+  return (
+    <group>
+      {[-0.8, 0, 0.8].flatMap((x) =>
+        [-0.19, 0.19].map((z) => (
+          <RoundedBox key={`${x}${z}`} args={[0.76, 0.05, 0.36]} radius={0.014} smoothness={2} position={[x, -0.004, z]}>
+            <meshStandardMaterial color="#9AA0A8" metalness={0.6} roughness={0.35} />
+          </RoundedBox>
+        ))
+      )}
+      {/* The wrapper: a smoked film the cells show through */}
+      <RoundedBox args={[2.42, 0.066, 0.8]} radius={0.02} smoothness={2}>
+        <meshPhysicalMaterial color="#1A222C" roughness={0.3} metalness={0.1} clearcoat={0.6} transparent opacity={0.62} depthWrite={false} />
+      </RoundedBox>
+      <mesh position={[0.35, 0.0335, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.8, 0.2]} />
+        <meshStandardMaterial map={label} roughness={0.65} />
+      </mesh>
+      {/* Flat cable and connector to the motherboard */}
+      <mesh position={[0, 0.02, -0.44]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.12, 0.12]} />
+        <meshStandardMaterial color="#C98A2E" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0.02, -0.52]}>
+        <boxGeometry args={[0.2, 0.03, 0.06]} />
+        <meshStandardMaterial {...CHIP} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Speaker grilles either side of the keys: fields of small holes, instanced. */
+function SpeakerGrilles() {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const holes = useMemo(() => {
+    const out: [number, number][] = [];
+    for (const side of [-1, 1]) {
+      for (let c = 0; c < 3; c++) {
+        for (let r = 0; r < 16; r++) {
+          out.push([side * (1.44 + c * 0.045), -0.92 + r * 0.06 + (c % 2) * 0.03]);
+        }
+      }
+    }
+    return out;
+  }, []);
+  useLayoutEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    const o = new THREE.Object3D();
+    o.rotation.x = -Math.PI / 2;
+    holes.forEach(([x, z], i) => {
+      o.position.set(x, 0, z);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+  }, [holes]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, holes.length]} position={[0, 0.0312, 0]}>
+      <circleGeometry args={[0.011, 10]} />
+      <meshBasicMaterial color="#0B0C0E" />
+    </instancedMesh>
+  );
+}
+
+function Lid({ palette, brand }: { palette: ScenePalette; brand: SceneBrand }) {
+  const tex = useDesktop(brand, palette);
+  return (
+    <group>
+      <RoundedBox args={[3.2, 2.1, 0.035]} radius={0.015} smoothness={2} position={[0, 1.05, -0.018]}>
+        <meshStandardMaterial {...M.aluminum} />
+      </RoundedBox>
+      <mesh position={[0, 1.05, 0.0005]}>
+        <planeGeometry args={[3.12, 2.03]} />
+        <meshStandardMaterial {...M.gloss} />
+      </mesh>
+      <mesh position={[0, 1.02, 0.002]}>
+        <planeGeometry args={[2.98, 1.86]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 2.0, 0.002]}>
+        <circleGeometry args={[0.018, 16]} />
+        <meshBasicMaterial color="#000000" />
+      </mesh>
+    </group>
+  );
+}
+
+function keyLayout() {
+  const keys: { x: number; z: number; w: number; d: number }[] = [];
+  const rows: number[][] = [
+    Array(14).fill(0.17),
+    Array(14).fill(0.17),
+    [0.26, ...Array(12).fill(0.17), 0.26],
+    [0.31, ...Array(11).fill(0.17), 0.4],
+    [0.4, ...Array(10).fill(0.17), 0.5],
+    [0.17, 0.17, 0.17, 0.22, 1.02, 0.22, 0.17, 0.17, 0.17],
+  ];
+  rows.forEach((widths, r) => {
+    const gap = 0.02;
+    const total = widths.reduce((s, w) => s + w, 0) + gap * (widths.length - 1);
+    let x = -total / 2;
+    const z = -0.88 + r * 0.155;
+    const d = r === 0 ? 0.08 : 0.13;
+    for (const w of widths) {
+      keys.push({ x: x + w / 2, z, w, d });
+      x += w + gap;
+    }
+  });
+  return keys;
+}
+
+function Keys() {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const keys = useMemo(() => keyLayout(), []);
+  useLayoutEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    const o = new THREE.Object3D();
+    keys.forEach((k, i) => {
+      o.position.set(k.x, 0, k.z);
+      o.scale.set(k.w, 1, k.d);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+  }, [keys]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, keys.length]} position={[0, 0.04, 0]}>
+      <boxGeometry args={[1, 0.016, 1]} />
+      <meshStandardMaterial color="#1B1C1F" roughness={0.6} />
+    </instancedMesh>
+  );
+}
+
+function Cooler() {
+  const tube = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.016, 0),
+      new THREE.Vector3(0.5, 0.016, -0.1),
+      new THREE.Vector3(1.05, 0.016, -0.34),
+      new THREE.Vector3(1.4, 0.016, -0.42),
+    ]);
+    return new THREE.TubeGeometry(curve, 48, 0.024, 10, false);
+  }, []);
+  useEffect(() => () => tube.dispose(), [tube]);
+  return (
+    <group>
+      <mesh>
+        <boxGeometry args={[0.36, 0.02, 0.36]} />
+        <meshStandardMaterial {...COPPER} />
+      </mesh>
+      <mesh geometry={tube}>
+        <meshStandardMaterial {...COPPER} />
+      </mesh>
+      {/* Fin stack by the vent */}
+      {Array.from({ length: 16 }, (_, i) => (
+        <mesh key={i} position={[1.05 + i * 0.04, 0.0, -0.43]}>
+          <boxGeometry args={[0.012, 0.08, 0.1]} />
+          <meshStandardMaterial {...M.aluminum} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Fan({ reducedMotion }: { reducedMotion: boolean }) {
+  const blades = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (blades.current && !reducedMotion) blades.current.rotation.y += dt * 6;
+  });
+  return (
+    <group>
+      <mesh position={[0, -0.035, 0]}>
+        <cylinderGeometry args={[0.3, 0.3, 0.008, 40]} />
+        <meshStandardMaterial {...M.blackPlastic} />
+      </mesh>
+      <mesh>
+        <cylinderGeometry args={[0.3, 0.3, 0.075, 40, 1, true]} />
+        <meshStandardMaterial {...M.blackPlastic} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Outlet toward the fins */}
+      <mesh position={[0, 0, -0.27]}>
+        <boxGeometry args={[0.3, 0.075, 0.14]} />
+        <meshStandardMaterial {...M.blackPlastic} />
+      </mesh>
+      <group ref={blades}>
+        <mesh>
+          <cylinderGeometry args={[0.09, 0.09, 0.06, 24]} />
+          <meshStandardMaterial color="#2A2C30" roughness={0.5} />
+        </mesh>
+        {Array.from({ length: 13 }, (_, i) => {
+          const a = (i / 13) * Math.PI * 2;
+          return (
+            <mesh key={i} position={[Math.cos(a) * 0.18, 0, Math.sin(a) * 0.18]} rotation={[0, -a + 0.5, 0]}>
+              <boxGeometry args={[0.012, 0.055, 0.16]} />
+              <meshStandardMaterial color="#3A3D42" roughness={0.5} />
+            </mesh>
+          );
+        })}
+      </group>
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * Phone parts (lying face up, twice life size)
+ * ------------------------------------------------------------------------- */
+
+function PhonePart({ id, palette, brand }: { id: string; palette: ScenePalette; brand: SceneBrand }) {
+  switch (id) {
+    case "screen":
+      return <PhoneScreen palette={palette} brand={brand} />;
+    case "soc":
+      return (
+        <group>
+          <mesh position={[0, -0.006, 0]}>
+            <boxGeometry args={[0.3, 0.01, 0.3]} />
+            <meshStandardMaterial color="#20402F" roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.006, 0]}>
+            <boxGeometry args={[0.26, 0.014, 0.26]} />
+            <meshStandardMaterial color="#2E3138" metalness={0.5} roughness={0.35} />
+          </mesh>
+        </group>
+      );
+    case "memory":
+      return (
+        <mesh>
+          <boxGeometry args={[0.26, 0.02, 0.22]} />
+          <meshStandardMaterial {...CHIP} />
+        </mesh>
+      );
+    case "storage":
+      return (
+        <group>
+          <mesh>
+            <boxGeometry args={[0.24, 0.02, 0.3]} />
+            <meshStandardMaterial {...CHIP} />
+          </mesh>
+          <mesh position={[0, 0.0105, 0.08]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.018, 12]} />
+            <meshBasicMaterial color="#5A5E66" />
+          </mesh>
+        </group>
+      );
+    case "cameras":
+      return (
+        <group>
+          <mesh position={[0, -0.03, 0]}>
+            <boxGeometry args={[0.26, 0.04, 0.56]} />
+            <meshStandardMaterial {...M.darkMetal} />
+          </mesh>
+          {[-0.14, 0.14].map((z) => (
+            <group key={z} position={[0, 0, z]}>
+              <mesh>
+                <cylinderGeometry args={[0.1, 0.1, 0.08, 28]} />
+                <meshStandardMaterial {...M.darkMetal} />
+              </mesh>
+              <mesh position={[0, 0.041, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[0.04, 0.085, 28]} />
+                <meshStandardMaterial {...M.steel} />
+              </mesh>
+              <mesh position={[0, 0.041, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[0.04, 24]} />
+                <meshPhysicalMaterial color="#10141C" roughness={0.05} metalness={0.2} clearcoat={1} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      );
+    case "board":
+      return (
+        <group>
+          <mesh>
+            <boxGeometry args={[0.9, 0.025, 1.2]} />
+            <meshStandardMaterial color={PCB_DARK} roughness={0.55} />
+          </mesh>
+          {[
+            [0.33, 0.5, 0.1, 0.08],
+            [0.33, -0.5, 0.08, 0.1],
+            [-0.3, -0.55, 0.1, 0.06],
+            [0.0, 0.5, 0.08, 0.08],
+            [0.4, 0.0, 0.06, 0.18],
+          ].map(([x, z, w, d]) => (
+            <mesh key={`${x}${z}`} position={[x, 0.018, z]}>
+              <boxGeometry args={[w, 0.012, d]} />
+              <meshStandardMaterial {...CHIP} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case "battery":
+      return (
+        <group>
+          <RoundedBox args={[1.5, 0.07, 1.2]} radius={0.02} smoothness={2}>
+            <meshStandardMaterial color="#2A2D33" roughness={0.5} metalness={0.25} />
+          </RoundedBox>
+          <mesh position={[0.1, 0.036, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.9, 0.5]} />
+            <meshStandardMaterial color="#3D4A57" roughness={0.6} />
+          </mesh>
+          <mesh position={[-0.8, 0.02, 0]}>
+            <boxGeometry args={[0.14, 0.008, 0.16]} />
+            <meshStandardMaterial {...GOLD} />
+          </mesh>
+        </group>
+      );
+    case "antennas":
+      return (
+        <group>
+          {[-1.4, 1.4].map((x) => (
+            <group key={x} position={[x, 0, 0]}>
+              <RoundedBox args={[0.08, 0.08, 1.24]} radius={0.015} smoothness={2}>
+                <meshStandardMaterial color="#B08D57" metalness={0.85} roughness={0.3} />
+              </RoundedBox>
+              {[-0.3, 0.3].map((z) => (
+                <mesh key={z} position={[0, 0, z]}>
+                  <boxGeometry args={[0.085, 0.085, 0.04]} />
+                  <meshStandardMaterial {...M.blackPlastic} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+      );
+    case "back":
+      return (
+        <group>
+          <RoundedBox args={[3.0, 0.03, 1.46]} radius={0.012} smoothness={2} position={[0, -0.01, 0]}>
+            <meshPhysicalMaterial color="#1C2128" metalness={0.2} roughness={0.15} clearcoat={1} />
+          </RoundedBox>
+          {[-1.485, 1.485].map((x) => (
+            <mesh key={x} position={[x, 0.07, 0]}>
+              <boxGeometry args={[0.03, 0.16, 1.46]} />
+              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.3} />
+            </mesh>
+          ))}
+          {[-0.715, 0.715].map((z) => (
+            <mesh key={z} position={[0, 0.07, z]}>
+              <boxGeometry args={[3.0, 0.16, 0.03]} />
+              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.3} />
+            </mesh>
+          ))}
+        </group>
+      );
+    default:
+      return null;
+  }
+}
+
+function PhoneScreen({ palette, brand }: { palette: ScenePalette; brand: SceneBrand }) {
+  const tex = useWallpaper(brand, palette, 640, 300);
+  return (
+    <group>
+      <RoundedBox args={[3.0, 0.05, 1.46]} radius={0.02} smoothness={2}>
+        <meshPhysicalMaterial color="#0B0C0E" metalness={0.1} roughness={0.1} clearcoat={1} />
+      </RoundedBox>
+      <mesh position={[0, 0.0255, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.86, 1.34]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+      <mesh position={[-1.3, 0.026, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.035, 16]} />
+        <meshBasicMaterial color="#000000" />
+      </mesh>
+    </group>
+  );
+}

@@ -1,0 +1,279 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import { joinOrg, registerForOrg } from "@/lib/actions/network/membership";
+import { orgPath } from "@/lib/network/constants";
+import { Button, Field, Notice, inputClass } from "@/components/network/ui";
+
+/** Whole years from a YYYY-MM-DD birth date, or null while it's incomplete. */
+function yearsSince(date: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!m) return null;
+  const now = new Date();
+  let age = now.getFullYear() - Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age -= 1;
+  return age;
+}
+
+/** Under 13: the age fields already say why, so the form shouldn't send. */
+function tooYoung(date: string): boolean {
+  const age = yearsSince(date);
+  return age !== null && age < 13;
+}
+
+/** Date of birth, plus a parent or guardian's contact for anyone under 18. */
+function AgeFields({
+  birthDate,
+  setBirthDate,
+  guardianName,
+  setGuardianName,
+  guardianEmail,
+  setGuardianEmail,
+}: {
+  birthDate: string;
+  setBirthDate: (v: string) => void;
+  guardianName: string;
+  setGuardianName: (v: string) => void;
+  guardianEmail: string;
+  setGuardianEmail: (v: string) => void;
+}) {
+  const age = yearsSince(birthDate);
+  return (
+    <>
+      <Field label="Date of birth" hint="Members need to be 13 or older.">
+        <input className={inputClass} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} autoComplete="bday" required />
+      </Field>
+      {age !== null && age >= 13 && age < 18 && (
+        <div className="space-y-4 rounded-xl border border-[#E4E1D8] bg-[#F7F5EE] p-4">
+          <p className="text-sm text-[#3F3F3A]">
+            Because you&apos;re under 18, we&apos;ll email a parent or guardian to ask if it&apos;s OK. You can get in as soon as they agree.
+          </p>
+          <Field label="Parent or guardian's name">
+            <input className={inputClass} value={guardianName} onChange={(e) => setGuardianName(e.target.value)} required />
+          </Field>
+          <Field label="Their email">
+            <input className={inputClass} type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} required />
+          </Field>
+        </div>
+      )}
+      {age !== null && age < 13 && (
+        <Notice tone="warn">Members need to be 13 or older. Younger kids can take part with a parent or mentor using their account.</Notice>
+      )}
+    </>
+  );
+}
+
+/** Branded registration or sign-in for one org. */
+export function AuthCard({
+  mode,
+  org,
+}: {
+  mode: "join" | "sign-in";
+  org: { slug: string; name: string; join_mode: "open" | "approval" };
+}) {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [guardianName, setGuardianName] = useState("");
+  const [guardianEmail, setGuardianEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // The session just changed, so load the next page fresh instead of
+  // reusing anything the router cached while signed out.
+  const land = (status: string) => {
+    window.location.assign(orgPath(org.slug, status === "active" ? "home" : "waiting"));
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    const supabase = createClient();
+
+    if (mode === "join") {
+      const res = await registerForOrg({ orgSlug: org.slug, fullName, email, password, birthDate, guardianName, guardianEmail });
+      if (!res.success || !res.data) {
+        setError(res.error ?? "We couldn't create your account. Try again.");
+        setBusy(false);
+        return;
+      }
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+      if (signInError) {
+        window.location.assign(orgPath(org.slug, "sign-in"));
+        return;
+      }
+      land(res.data.status);
+      return;
+    }
+
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    if (signInError) {
+      setError("That email and password don't match. Check them and try again.");
+      setBusy(false);
+      return;
+    }
+    const res = await joinOrg(org.slug);
+    if (!res.success || !res.data) {
+      setError(res.error ?? "You're signed in, but we couldn't open this organization.");
+      setBusy(false);
+      return;
+    }
+    // A few details are still needed to join this org; the join page asks for them.
+    if (res.data.status === "needs_details") {
+      window.location.assign(orgPath(org.slug, "join"));
+      return;
+    }
+    land(res.data.status);
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      {error && <Notice>{error}</Notice>}
+      {mode === "join" && (
+        <Field label="Your name">
+          <input
+            className={inputClass}
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            autoComplete="name"
+            required
+          />
+        </Field>
+      )}
+      {mode === "join" && (
+        <AgeFields
+          birthDate={birthDate}
+          setBirthDate={setBirthDate}
+          guardianName={guardianName}
+          setGuardianName={setGuardianName}
+          guardianEmail={guardianEmail}
+          setGuardianEmail={setGuardianEmail}
+        />
+      )}
+      <Field label="Email">
+        <input
+          className={inputClass}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          required
+        />
+      </Field>
+      <Field label="Password" hint={mode === "join" ? "At least 8 characters." : undefined}>
+        <input
+          className={inputClass}
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete={mode === "join" ? "new-password" : "current-password"}
+          minLength={mode === "join" ? 8 : undefined}
+          required
+        />
+      </Field>
+      <Button type="submit" size="lg" busy={busy} disabled={mode === "join" && tooYoung(birthDate)} className="w-full">
+        {mode === "join" ? "Create my account" : "Sign in"}
+      </Button>
+      {mode === "sign-in" && (
+        <p className="text-center text-sm">
+          <Link href={orgPath(org.slug, "forgot-password")} className="font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline">
+            Forgot your password?
+          </Link>
+        </p>
+      )}
+      {mode === "join" && org.join_mode === "approval" && (
+        <p className="text-sm text-[#5C594F]">
+          {org.name} approves each new member, so there may be a short wait before you get in.
+        </p>
+      )}
+      <p className="pt-1 text-center text-sm text-[#5C594F]">
+        {mode === "join" ? (
+          <>
+            Already have an account?{" "}
+            <Link href={orgPath(org.slug, "sign-in")} className="font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline">
+              Sign in
+            </Link>
+          </>
+        ) : (
+          <>
+            New here?{" "}
+            <Link href={orgPath(org.slug, "join")} className="font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline">
+              Create an account
+            </Link>
+          </>
+        )}
+      </p>
+    </form>
+  );
+}
+
+/** For someone already signed in to the network who isn't in this org yet. */
+export function JoinAsExisting({ org, name }: { org: { slug: string; name: string }; name: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [birthDate, setBirthDate] = useState("");
+  const [guardianName, setGuardianName] = useState("");
+  const [guardianEmail, setGuardianEmail] = useState("");
+
+  const join = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await joinOrg(org.slug, asking ? { birthDate, guardianName, guardianEmail } : {});
+    if (!res.success || !res.data) {
+      setError(res.error ?? "We couldn't add you. Try again.");
+      setBusy(false);
+      return;
+    }
+    if (res.data.status === "needs_details") {
+      setAsking(res.data.message ?? "A few details first.");
+      setBusy(false);
+      return;
+    }
+    window.location.assign(orgPath(org.slug, res.data.status === "active" ? "home" : "waiting"));
+  };
+
+  const switchAccount = async () => {
+    await createClient().auth.signOut();
+    window.location.reload();
+  };
+
+  return (
+    <div className="space-y-4">
+      {error && !asking && <Notice>{error}</Notice>}
+      <p className="text-[15px] text-[#3F3F3A]">
+        You&apos;re signed in as <span className="font-semibold text-[#1A1A1A]">{name}</span>. Your account works
+        across the network, so there&apos;s nothing new to set up.
+      </p>
+      {asking && (
+        <div className="space-y-4">
+          {!tooYoung(birthDate) && <Notice tone={error ? "bad" : "warn"}>{error ?? asking}</Notice>}
+          <AgeFields
+            birthDate={birthDate}
+            setBirthDate={setBirthDate}
+            guardianName={guardianName}
+            setGuardianName={setGuardianName}
+            guardianEmail={guardianEmail}
+            setGuardianEmail={setGuardianEmail}
+          />
+        </div>
+      )}
+      <Button size="lg" busy={busy} onClick={join} disabled={!!asking && tooYoung(birthDate)} className="w-full">
+        Join {org.name}
+      </Button>
+      <button
+        type="button"
+        onClick={switchAccount}
+        className="mx-auto block text-sm text-[#5C594F] underline-offset-2 hover:underline"
+      >
+        Use a different account
+      </button>
+    </div>
+  );
+}

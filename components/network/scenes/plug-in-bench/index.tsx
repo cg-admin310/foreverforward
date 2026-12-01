@@ -1,0 +1,224 @@
+"use client";
+
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import { Bluetooth, Unplug, Wifi } from "lucide-react";
+import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask } from "../shared";
+import type { SceneProps } from "../theme";
+import { BenchFlat } from "./view-flat";
+import { PortMap } from "./port-map";
+import { PORTS, PORT_INFO, SETS, tryPlug, type BenchSet, type Connection, type Device } from "./model";
+import { COPY } from "./copy";
+
+const Bench3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
+
+export interface BenchViewProps {
+  set: BenchSet;
+  devices: Device[];
+  connections: Record<string, Connection>;
+  selected: string | null;
+  flash: string | null;
+  hoveredPort: string | null;
+  palette: SceneProps["palette"];
+  brand: SceneProps["brand"];
+  reducedMotion: boolean;
+  onDevice: (id: string) => void;
+  onPort: (id: string) => void;
+  onHoverPort: (id: string | null) => void;
+  onMiss: () => void;
+}
+
+export default function PlugInBenchScene({ brand, palette, config, onEvent }: SceneProps) {
+  const set: BenchSet = config?.set === "creator" ? "creator" : "desk";
+  const { title, intro, devices } = SETS[set];
+  const { view, setView, support } = useSceneView();
+  const [connections, setConnections] = useState<Record<string, Connection>>({});
+  const [selected, setSelected] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [hoveredPort, setHoveredPort] = useState<string | null>(null);
+  const [done, setDone] = useState<Record<string, boolean>>({});
+
+  const mark = (id: string) => {
+    if (done[id]) return;
+    setDone((d) => ({ ...d, [id]: true }));
+    onEvent?.({ type: "task", id });
+  };
+
+  const connect = (deviceId: string, to: Connection) => {
+    const next = { ...connections, [deviceId]: to };
+    setConnections(next);
+    setSelected(null);
+    if (deviceId === "monitor") mark("monitor");
+    if (to === "bluetooth" || to === "wifi") mark("wireless");
+    if (set === "creator" && ["webcam", "mic"].every((id) => next[id]) && next.router === "ethernet") mark("live");
+    if (devices.every((d) => next[d.id])) mark("all");
+  };
+
+  const onDevice = (id: string) => {
+    setFlash(null);
+    const d = devices.find((x) => x.id === id)!;
+    if (selected === id) {
+      setSelected(null);
+      setMessage(null);
+      return;
+    }
+    setSelected(id);
+    const c = connections[id];
+    if (c) {
+      setMessage({ tone: "ok", text: d.why });
+      return;
+    }
+    setMessage({ tone: "ok", text: COPY.panel.deviceIntro(d.role, d.why, d.deviceEnd ?? null) });
+  };
+
+  const onPort = (id: string) => {
+    const port = PORTS.find((p) => p.id === id)!;
+    if (!selected) {
+      const holder = devices.find((d) => connections[d.id] === id);
+      const info = PORT_INFO[port.type];
+      setMessage({
+        tone: "ok",
+        text: COPY.panel.portInfo(info.name, info.shape, info.does, holder ? holder.label.toLowerCase() : null),
+      });
+      return;
+    }
+    const device = devices.find((d) => d.id === selected)!;
+    if (connections[device.id] === id) return;
+    const result = tryPlug(device, port, connections, devices);
+    if (!result.ok) {
+      setFlash(id);
+      setMessage({ tone: "bad", text: result.reason });
+      return;
+    }
+    setFlash(null);
+    connect(device.id, port.id);
+    setMessage({
+      tone: "ok",
+      text: device.direct
+        ? COPY.panel.pluggedDirect(device.label.toLowerCase(), PORT_INFO[port.type].does)
+        : COPY.panel.cabled(device.label, PORT_INFO[port.type].name, PORT_INFO[port.type].does),
+    });
+  };
+
+  const goWireless = () => {
+    const device = devices.find((d) => d.id === selected);
+    if (!device?.wireless) return;
+    connect(device.id, device.wireless);
+    setMessage({ tone: "ok", text: device.wirelessNote ?? "" });
+  };
+
+  const unplug = (id: string) => {
+    setConnections((c) => {
+      const next = { ...c };
+      delete next[id];
+      return next;
+    });
+    setSelected(null);
+    setMessage(null);
+  };
+
+  const selectedDevice = devices.find((d) => d.id === selected) ?? null;
+  const count = Object.keys(connections).length;
+
+  const panel = (
+    <>
+      <PanelText palette={palette} title={selectedDevice ? selectedDevice.label : title}>
+        {message ? (
+          <p style={{ color: message.tone === "bad" ? palette.danger : palette.muted }}>{message.text}</p>
+        ) : (
+          <p>{intro}</p>
+        )}
+      </PanelText>
+      {(selectedDevice?.wireless && !connections[selectedDevice.id]) || (selectedDevice && connections[selectedDevice.id]) ? (
+        <div className="flex flex-wrap gap-2">
+          {selectedDevice?.wireless && !connections[selectedDevice.id] && (
+            <SceneButton palette={palette} onClick={goWireless}>
+              {selectedDevice.wireless === "bluetooth" ? <Bluetooth className="h-4 w-4" aria-hidden /> : <Wifi className="h-4 w-4" aria-hidden />}
+              {selectedDevice.wireless === "bluetooth" ? COPY.panel.pair : COPY.panel.joinWifi}
+            </SceneButton>
+          )}
+          {selectedDevice && connections[selectedDevice.id] && (
+            <SceneButton palette={palette} onClick={() => unplug(selectedDevice.id)}>
+              <Unplug className="h-4 w-4" aria-hidden />
+              {COPY.panel.disconnect}
+            </SceneButton>
+          )}
+        </div>
+      ) : null}
+      <p className="text-sm" style={{ color: palette.muted }}>
+        {COPY.panel.count(count, devices.length)}
+      </p>
+    </>
+  );
+
+  const tasks: SceneTask[] = [
+    { id: "monitor", label: COPY.tasks.monitor, done: !!done.monitor },
+    ...(set === "creator" ? [{ id: "live", label: COPY.tasks.live, done: !!done.live }] : []),
+    { id: "wireless", label: COPY.tasks.wireless, done: !!done.wireless },
+    { id: "all", label: COPY.tasks.all(devices.length), done: !!done.all },
+  ];
+
+  const viewProps: BenchViewProps = {
+    set,
+    devices,
+    connections,
+    selected,
+    flash,
+    hoveredPort,
+    palette,
+    brand,
+    reducedMotion: support.reducedMotion,
+    onDevice,
+    onPort,
+    onHoverPort: setHoveredPort,
+    onMiss: () => {
+      setSelected(null);
+      setFlash(null);
+    },
+  };
+
+  return (
+    <SceneFrame
+      brand={brand}
+      palette={palette}
+      title={title}
+      view={view}
+      onViewChange={setView}
+      canUse3D={support.webgl}
+      panel={panel}
+      tasks={tasks}
+      height={view === "diagram" ? "auto" : undefined}
+    >
+      {!support.ready ? (
+        <SceneLoading />
+      ) : view === "3d" ? (
+        <>
+          <Bench3D {...viewProps} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2 sm:p-3">
+            <div
+              className="pointer-events-auto inline-block rounded-xl border px-2.5 py-2 backdrop-blur-md"
+              style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}
+            >
+              <PortMap
+                palette={palette}
+                devices={devices}
+                connections={connections}
+                flash={flash}
+                hovered={hoveredPort}
+                armed={!!selected}
+                fits={selectedDevice?.fits ?? null}
+                selectedId={selected}
+                onPort={onPort}
+                onHover={setHoveredPort}
+                compact
+              />
+            </div>
+          </div>
+        </>
+      ) : (
+        <BenchFlat {...viewProps} />
+      )}
+    </SceneFrame>
+  );
+}

@@ -1,4 +1,6 @@
-"use server";
+// Server-only PDF rendering. Not a server action: these functions take raw
+// document data, so they must never be callable from a browser. They are
+// used by lib/actions/documents.ts, which checks access first.
 
 import React from "react";
 import {

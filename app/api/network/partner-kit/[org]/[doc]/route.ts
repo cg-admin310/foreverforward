@@ -1,0 +1,63 @@
+// Printables for a partner organization: a flyer with its sign-up link and a
+// letter for parents and guardians. Only the organization's admins and
+// instructors (and Forever Forward staff) can download them.
+
+import { getOrgBySlug, getViewer } from "@/lib/network/access";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { orgPath } from "@/lib/network/constants";
+import { loadStartChecklist } from "@/lib/network/partner-start";
+import { renderParentLetter, renderPartnerFlyer } from "@/lib/network/pdf-partner";
+
+export async function GET(req: Request, { params }: { params: Promise<{ org: string; doc: string }> }) {
+  const { org: slug, doc } = await params;
+  if (doc !== "flyer" && doc !== "parent-letter") return new Response("Not found.", { status: 404 });
+
+  const viewer = await getViewer();
+  if (!viewer) return new Response("Sign in first.", { status: 401 });
+  const org = await getOrgBySlug(slug);
+  if (!org) return new Response("Not found.", { status: 404 });
+
+  const db = createAdminClient();
+  if (!viewer.isStaff) {
+    const { data: m } = await db
+      .from("net_org_members")
+      .select("role, status")
+      .eq("org_id", org.id)
+      .eq("member_id", viewer.member.id)
+      .maybeSingle();
+    if (!m || m.status !== "active" || (m.role !== "admin" && m.role !== "instructor")) {
+      return new Response("Only your organization's admins and instructors can download this.", { status: 403 });
+    }
+  }
+
+  const list = await loadStartChecklist(db, org);
+  const ids = list.courses.map((c) => c.courseId);
+  const { data: courseRows } = ids.length
+    ? await db.from("net_courses").select("id, tagline, est_minutes").in("id", ids)
+    : { data: [] as { id: string; tagline: string | null; est_minutes: number | null }[] };
+  const courses = list.courses.map((c) => {
+    const row = (courseRows ?? []).find((r) => r.id === c.courseId);
+    return {
+      title: c.title,
+      tagline: (row?.tagline as string | null) ?? "",
+      forTeens: c.forTeens,
+      hours: row?.est_minutes ? Math.round(((row.est_minutes as number) / 60) * 2) / 2 : null,
+    };
+  });
+
+  const input = {
+    orgName: org.name,
+    joinUrl: new URL(orgPath(slug, "join"), req.url).toString(),
+    contactEmail: org.contact_email,
+    courses: courses.length ? courses : [{ title: "Free technology courses", tagline: "", forTeens: false, hours: null }],
+    servesMinors: org.serves_minors,
+  };
+  const pdf = doc === "flyer" ? await renderPartnerFlyer(input) : await renderParentLetter(input);
+  return new Response(new Uint8Array(pdf), {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${slug}-${doc}.pdf"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}

@@ -1,0 +1,38 @@
+"use client";
+
+import { useState } from "react";
+import { respondAsGuardian } from "@/lib/actions/network/membership";
+import { Button, Notice } from "@/components/network/ui";
+
+export function GuardianDecision({ token, firstName, orgName }: { token: string; firstName: string; orgName: string }) {
+  const [busy, setBusy] = useState<"yes" | "no" | null>(null);
+  const [result, setResult] = useState<"confirmed" | "declined" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const decide = async (agree: boolean) => {
+    setBusy(agree ? "yes" : "no");
+    setError(null);
+    const res = await respondAsGuardian(token, agree);
+    setBusy(null);
+    if (!res.success || !res.data) return setError(res.error ?? "That didn't go through. Try again.");
+    setResult(res.data.status);
+  };
+
+  if (result === "confirmed") {
+    return <Notice tone="good">Thank you. {firstName} can get into {orgName} now. You can close this page.</Notice>;
+  }
+  if (result === "declined") {
+    return <Notice tone="warn">Got it. {firstName}&apos;s request won&apos;t go through. You can close this page.</Notice>;
+  }
+  return (
+    <div className="space-y-3">
+      {error && <Notice>{error}</Notice>}
+      <Button size="lg" className="w-full" busy={busy === "yes"} disabled={!!busy} onClick={() => decide(true)}>
+        Yes, {firstName} can join
+      </Button>
+      <Button size="lg" variant="outline" className="w-full" busy={busy === "no"} disabled={!!busy} onClick={() => decide(false)}>
+        No, don&apos;t let them in
+      </Button>
+    </div>
+  );
+}

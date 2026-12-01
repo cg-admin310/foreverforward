@@ -1,0 +1,381 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Copy, Download, MonitorPlay, Pencil, Printer, RefreshCw } from "lucide-react";
+import { closeClass, regenerateJoinCode } from "@/lib/actions/network/cohorts";
+import { attempt } from "@/lib/network/report-error";
+import { orgPath } from "@/lib/network/constants";
+import { TIMEZONES, formatSessionTime, type ClassDashboard } from "@/lib/network/cohorts";
+import { CopyField } from "@/components/network/copy-field";
+import { Button, Field, LinkButton, Notice, Panel, Pill, buttonClass, inputClass } from "@/components/network/ui";
+import { ClassForm } from "@/components/network/cohorts/class-form";
+import { CLASS_STATUS_LABEL, classDates } from "@/components/network/cohorts/format";
+import { LearnersTab } from "@/components/network/cohorts/learners-tab";
+import { SessionsTab } from "@/components/network/cohorts/sessions-tab";
+import { AddLearners } from "@/components/network/cohorts/add-learners";
+import { cn } from "@/lib/utils";
+
+export type ClassTab = "overview" | "learners" | "sessions" | "add" | "download";
+
+const TABS: { id: ClassTab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "learners", label: "Learners" },
+  { id: "sessions", label: "Sessions" },
+  { id: "add", label: "Add learners" },
+  { id: "download", label: "Download" },
+];
+
+export function ClassDashboardView({
+  orgId,
+  data,
+  initialTab,
+}: {
+  orgId: string;
+  data: ClassDashboard;
+  initialTab: ClassTab;
+}) {
+  const [tab, setTab] = useState<ClassTab>(initialTab);
+  const stuck = data.learners.filter((l) => l.stuck).length;
+
+  return (
+    <div>
+      <div role="tablist" aria-label="Class" className="mb-6 flex gap-1 overflow-x-auto border-b border-[#E4E1D8] [scrollbar-width:none]">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`class-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`class-panel-${t.id}`}
+            onClick={() => setTab(t.id)}
+            className={cn(
+              "-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--org-ink)]",
+              tab === t.id ? "border-[#1A1A1A] text-[#1A1A1A]" : "border-transparent text-[#6F6B61] hover:text-[#1A1A1A]"
+            )}
+          >
+            {t.label}
+            {t.id === "learners" && (
+              <span className="tabular-nums text-[#6F6B61]">
+                {data.learners.length}
+                {stuck > 0 && <span className="ml-1 text-[#96291A]">({stuck} stuck)</span>}
+              </span>
+            )}
+            {t.id === "sessions" && <span className="tabular-nums text-[#6F6B61]">{data.sessions.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id={`class-panel-${tab}`} aria-labelledby={`class-tab-${tab}`}>
+        {tab === "overview" && <Overview orgId={orgId} data={data} onTab={setTab} />}
+        {tab === "learners" && <LearnersTab orgId={orgId} data={data} onAdd={() => setTab("add")} />}
+        {tab === "sessions" && <SessionsTab orgId={orgId} data={data} />}
+        {tab === "add" && <AddLearners orgId={orgId} classId={data.cohort.id} closed={data.cohort.status === "closed"} />}
+        {tab === "download" && <DownloadTab data={data} />}
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * Overview
+ * ------------------------------------------------------------------------ */
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs font-medium uppercase tracking-wide text-[#6F6B61]">{label}</dt>
+      <dd className="mt-0.5 text-[15px] text-[#1A1A1A]">{children}</dd>
+    </div>
+  );
+}
+
+function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard; onTab: (t: ClassTab) => void }) {
+  const router = useRouter();
+  const c = data.cohort;
+  const [editing, setEditing] = useState(false);
+  const [joinCode, setJoinCode] = useState(c.join_code);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState<"code" | "close" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const [host, setHost] = useState("");
+
+  // Printing shows only the join card (see the print styles below), then puts the page back.
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    const timer = window.setTimeout(() => window.print(), 60);
+    return () => {
+      window.removeEventListener("afterprint", done);
+      window.clearTimeout(timer);
+    };
+  }, [printing]);
+
+  const zone = TIMEZONES.find((z) => z.id === c.timezone)?.label ?? c.timezone;
+  const chapterTitle = new Map(data.chapters.map((ch, i) => [ch.id, `${i + 1}. ${ch.title}`]));
+  const joinPath = joinCode ? orgPath(data.orgSlug, `class/${encodeURIComponent(joinCode)}`) : null;
+  const presentPath = data.myEnrollmentId
+    ? orgPath(data.orgSlug, `learn/${data.myEnrollmentId}?present=1`)
+    : orgPath(data.orgSlug, `courses/${data.offeringId}?present=1`);
+
+  const copyCode = async () => {
+    if (!joinCode) return;
+    try {
+      await navigator.clipboard.writeText(joinCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setError("Couldn't copy. Select the code and copy it yourself.");
+    }
+  };
+
+  const newCode = async () => {
+    if (joinCode && !window.confirm("Make a new join code? The old code stops working, including on printed cards.")) return;
+    setBusy("code");
+    setError(null);
+    const res = await attempt(() => regenerateJoinCode(orgId, c.id));
+    setBusy(null);
+    if (!res.success || !res.data) {
+      setError(res.error ?? "Could not make a new code. Check your connection and try again.");
+      return;
+    }
+    setJoinCode(res.data.joinCode);
+    router.refresh();
+  };
+
+  const close = async () => {
+    if (!window.confirm("Close this class? Learners keep their progress, and you can reopen it by editing the class.")) return;
+    setBusy("close");
+    setError(null);
+    const res = await attempt(() => closeClass(orgId, c.id));
+    setBusy(null);
+    if (!res.success) {
+      setError(res.error ?? "Could not close the class. Check your connection and try again.");
+      return;
+    }
+    router.refresh();
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="space-y-6">
+        {error && <Notice>{error}</Notice>}
+        <Panel className="p-5">
+          {editing ? (
+            <ClassForm
+              orgId={orgId}
+              offeringId={data.offeringId}
+              cohort={c}
+              teachers={data.teachers}
+              canAssignInstructor={data.canAssignInstructor}
+              me={data.viewerId}
+              gameMode={data.course.gameMode}
+              onSaved={() => {
+                setEditing(false);
+                router.refresh();
+              }}
+              onCancel={() => setEditing(false)}
+            />
+          ) : (
+            <>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-semibold">About this class</h2>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                    <Pencil className="h-4 w-4" aria-hidden />
+                    Edit
+                  </Button>
+                  {c.status !== "closed" && (
+                    <Button variant="ghost" size="sm" busy={busy === "close"} onClick={close}>
+                      Close class
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                <Fact label="Course">
+                  {data.course.title}
+                  {c.course_version && <span className="text-[#5C594F]"> (version {c.course_version})</span>}
+                </Fact>
+                <Fact label="Status">
+                  <Pill tone={c.status === "active" ? "good" : c.status === "closed" ? "neutral" : "warn"}>
+                    {CLASS_STATUS_LABEL[c.status]}
+                  </Pill>
+                </Fact>
+                <Fact label="Instructor">{data.instructorName ?? "No instructor yet"}</Fact>
+                <Fact label="Dates">{classDates(c.starts_on, c.ends_on)}</Fact>
+                <Fact label="Time zone">{zone}</Fact>
+                <Fact label="Chapters open">{c.pacing === "by_session" ? "As sessions happen" : "All at once"}</Fact>
+                {c.schedule_note && <Fact label="Schedule">{c.schedule_note}</Fact>}
+                {data.course.gameMode && <Fact label="Leaderboard">{c.show_leaderboard ? "On" : "Off"}</Fact>}
+                <Fact label="Learners">{data.learners.length}</Fact>
+              </dl>
+              {data.course.version && c.course_version && data.course.version !== c.course_version && (
+                <p className="mt-4 text-sm text-[#7A5A0C]">
+                  The course is now on version {data.course.version}. This class started on {c.course_version}.
+                </p>
+              )}
+            </>
+          )}
+        </Panel>
+
+        <Panel className="p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold">Session plan</h2>
+            <Button variant="outline" size="sm" onClick={() => onTab("sessions")}>
+              {data.sessions.length ? "Sessions and attendance" : "Plan sessions"}
+            </Button>
+          </div>
+          {data.sessions.length === 0 ? (
+            <p className="text-sm text-[#5C594F]">No sessions yet. Plan one a week, one chapter each, and adjust from there.</p>
+          ) : (
+            <ol className="space-y-3">
+              {data.sessions.map((s) => (
+                <li key={s.id} className="text-sm">
+                  <p className="font-medium">{s.title}</p>
+                  <p className="text-[#5C594F]">
+                    {formatSessionTime(s.startsAt, c.timezone, s.endsAt)}
+                    {s.location ? `, ${s.location}` : ""}
+                  </p>
+                  {s.moduleIds.length > 0 && (
+                    <p className="text-[#6F6B61]">{s.moduleIds.map((id) => chapterTitle.get(id) ?? "Removed chapter").join(", ")}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </Panel>
+      </div>
+
+      <div className="space-y-6">
+        <Panel className="p-5">
+          <h2 className="font-semibold">Join code</h2>
+          <p className="mt-1 text-sm text-[#5C594F]">Learners sign in or sign up, then enter this code to join the class.</p>
+          {joinCode ? (
+            <>
+              <p className="mt-4 select-all text-center font-mono text-4xl font-bold tracking-[0.12em]">{joinCode}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <Button variant="outline" size="sm" onClick={copyCode}>
+                  {copied ? <Check className="h-4 w-4 text-[#2F7A36]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                  {copied ? "Copied" : "Copy code"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setHost(window.location.host);
+                    setPrinting(true);
+                  }}
+                >
+                  <Printer className="h-4 w-4" aria-hidden />
+                  Print join card
+                </Button>
+                <Button variant="ghost" size="sm" busy={busy === "code"} onClick={newCode}>
+                  {busy !== "code" && <RefreshCw className="h-4 w-4" aria-hidden />}
+                  New code
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="mt-3">
+              <Button size="sm" busy={busy === "code"} onClick={newCode}>
+                Make a join code
+              </Button>
+            </div>
+          )}
+          {c.status === "closed" && <p className="mt-3 text-sm text-[#7A5A0C]">This class is closed, so the code won&apos;t let anyone in.</p>}
+        </Panel>
+
+        <Panel className="space-y-4 p-5">
+          <h2 className="font-semibold">Invite links</h2>
+          {joinPath && <CopyField label="Join this class" path={joinPath} />}
+          <CopyField label="Sign in" path={orgPath(data.orgSlug, "sign-in")} />
+          <p className="text-sm text-[#5C594F]">
+            To add people by email instead, use Add learners. New people get an invite to set their password.
+          </p>
+        </Panel>
+
+        <Panel className="p-5">
+          <h2 className="font-semibold">Teach it</h2>
+          <p className="mt-1 text-sm text-[#5C594F]">
+            Present mode shows the current step full screen in large type, without anyone&apos;s name, for a projector.
+          </p>
+          <LinkButton href={presentPath} variant="primary" size="sm" className="mt-3">
+            <MonitorPlay className="h-4 w-4" aria-hidden />
+            Open in present mode
+          </LinkButton>
+        </Panel>
+      </div>
+
+      {printing && joinCode && (
+        <>
+          <style>{`@media print {
+  body * { visibility: hidden !important; }
+  #ff-join-card, #ff-join-card * { visibility: visible !important; }
+  #ff-join-card { display: flex !important; position: fixed; inset: 0; }
+}`}</style>
+          <div
+            id="ff-join-card"
+            className="hidden flex-col items-center justify-center gap-6 bg-white p-12 text-center text-[#1A1A1A]"
+          >
+            <p className="text-2xl font-semibold">{data.course.title}</p>
+            <p className="text-xl">{c.name}</p>
+            <p className="text-lg">Your class code</p>
+            <p className="font-mono text-7xl font-bold tracking-[0.12em]">{joinCode}</p>
+            <p className="text-lg">
+              Go to {host}
+              {orgPath(data.orgSlug, "join")}, sign in or sign up, and enter the code.
+            </p>
+            {c.schedule_note && <p className="text-lg">{c.schedule_note}</p>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * Download
+ * ------------------------------------------------------------------------ */
+
+function DownloadTab({ data }: { data: ClassDashboard }) {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const query = new URLSearchParams({ class: data.cohort.id });
+  if (from) query.set("from", from);
+  if (to) query.set("to", to);
+  const badRange = !!from && !!to && to < from;
+  return (
+    <Panel className="max-w-2xl space-y-4 p-5">
+      <div>
+        <h2 className="font-semibold">Class report</h2>
+        <p className="mt-1 text-sm text-[#5C594F]">
+          One row per learner: progress, chapters finished, attended hours, time on task, pre-test, post-test and gain,
+          final exam attempts, completion date and certificate code. It opens in Excel or Google Sheets. Journals and
+          reflections are never included.
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="From (optional)" hint="Only learners active in this period. Hours and time count inside it.">
+          <input className={inputClass} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </Field>
+        <Field label="To (optional)">
+          <input className={inputClass} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </Field>
+      </div>
+      {badRange && <Notice tone="warn">The end date has to be on or after the start date.</Notice>}
+      <a
+        href={`/api/network/report/${data.offeringId}?${query.toString()}`}
+        download
+        aria-disabled={badRange}
+        className={buttonClass("primary", "md", badRange ? "pointer-events-none opacity-55" : undefined)}
+      >
+        <Download className="h-4 w-4" aria-hidden />
+        Download CSV
+      </a>
+    </Panel>
+  );
+}
