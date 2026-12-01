@@ -47,7 +47,7 @@ const contactInfo = [
     icon: Mail,
     label: "Email",
     value: "4ever4wardfoundation@gmail.com",
-    detail: "We respond within 24 hours",
+    detail: "We usually reply within a few business days",
     href: "mailto:4ever4wardfoundation@gmail.com",
   },
 ];
@@ -72,8 +72,8 @@ const quickLinks = [
   },
   {
     title: "Free Self-Paced Courses",
-    description: "Create a free member portal account",
-    href: "/portal/signup",
+    description: "Start a free course on the Learning Network",
+    href: "/network",
     icon: Laptop,
     color: "olive",
   },
@@ -237,7 +237,7 @@ export function ContactContentPremium() {
             <div className="absolute -bottom-5 left-5 right-5 sm:left-6 sm:right-auto sm:max-w-[280px] rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5 shadow-[0_14px_40px_rgba(15,30,69,0.10)]">
               <div className="text-[var(--ff-accent)] text-3xl font-serif leading-none mb-2" aria-hidden>&ldquo;</div>
               <p className="text-[#0F1E45] font-medium text-sm leading-relaxed">
-                Every message reaches a real person on our team.
+                Every message is read by a real person on our team.
               </p>
               <p className="text-[var(--ff-subtle)] text-xs mt-3">The Forever Forward Team</p>
             </div>
@@ -279,7 +279,7 @@ export function ContactContentPremium() {
                   </div>
                   <h3 className="text-2xl font-bold text-[#0F1E45] mb-3">We Hear You</h3>
                   <p className="text-[var(--ff-muted)] leading-relaxed">
-                    A real person on our team will get back to you within 24 hours, probably sooner.
+                    A real person on our team will get back to you, usually within a few business days.
                   </p>
                 </motion.div>
               ) : (

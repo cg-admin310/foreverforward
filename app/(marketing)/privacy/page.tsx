@@ -320,10 +320,13 @@ export default function PrivacyPage() {
 
               <h2 className={h2}>Cookies and Tracking</h2>
               <p className={p}>
-                We use cookies and similar tracking technologies to improve your
-                experience on our website. You can control cookies through your
-                browser settings. Note that disabling cookies may affect some
-                functionality.
+                We use cookies only to keep you signed in and to make the site
+                work, for example in the Learning Network. We count page visits
+                with Vercel Web Analytics, which doesn&apos;t use cookies,
+                doesn&apos;t follow you to other sites, and only gives us totals,
+                like how many people visited a page. We don&apos;t use advertising
+                trackers. You can control cookies in your browser settings;
+                turning them off will sign you out of the Learning Network.
               </p>
 
               <h2 className={h2}>Children&apos;s and Teens&apos; Privacy</h2>

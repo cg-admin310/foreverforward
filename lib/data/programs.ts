@@ -103,7 +103,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       "Twelve weeks of hands-on IT training built around work and family. It prepares you to sit for the CompTIA Tech+ exam. You stand inside a working data center, build a portfolio, and get people in your corner. Free for people who qualify. IT is the first track. HVAC, auto, and the trades are next.",
     overview: [
       "IT & Cybersecurity Foundations is the main program inside Career Forward, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. The course prepares you to sit for the CompTIA Tech+ exam. You learn how networks run, stand inside a working data center, and see the road from help desk to network and systems engineer laid out in front of you.",
-      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, our AI mentor, on call around the clock. It's free for people who qualify. We'll tell you on your first call whether you do. IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
+      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, an AI mentor we're building. It's free for people who qualify. We'll tell you on your first call whether you do. IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
       "For a company, this is more than goodwill. It's a way to meet motivated people training in IT, from the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or talk with us about hiring people who finish.",
     ],
     atAGlance: {
@@ -148,7 +148,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Orientation: what a real IT career actually looks like",
           "How the internet works, top to bottom",
           "Build your Path Forward Plan with your case worker",
-          "Meet Travis, your 24/7 AI mentor",
+          "Meet Travis, the AI mentor we're building",
         ],
         image: "/images/programs/ff-orientation.jpg",
         imageAlt: "Adults in a bright classroom on orientation day, laptops open, building their Path Forward Plan",
@@ -281,7 +281,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         icon: "route",
         title: "Path Forward Plan",
         description:
-          "A personal roadmap covering career, family, and finances, built with your case worker and tracked with Travis.",
+          "A personal roadmap covering career, family, and finances, built with your case worker.",
       },
       {
         icon: "crew",

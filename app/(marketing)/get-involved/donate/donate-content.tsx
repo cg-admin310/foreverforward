@@ -72,13 +72,13 @@ const AMOUNT_TIERS: {
     amount: 50,
     icon: "robot",
     title: "The Spark",
-    impact: "Puts a robotics kit in a young person's hands.",
+    impact: "Helps put robotics kits in young people's hands.",
   },
   {
     amount: 200,
     icon: "certificate",
     title: "The Builder",
-    impact: "Helps cover an adult learner's certification exam fee.",
+    impact: "Helps fund free IT training for an adult learner.",
   },
   {
     amount: 500,
@@ -90,7 +90,7 @@ const AMOUNT_TIERS: {
     amount: 1000,
     icon: "route",
     title: "The Launch",
-    impact: "Carries an adult learner through a month of training.",
+    impact: "Helps fund a month of free adult training.",
   },
 ];
 
@@ -122,8 +122,8 @@ const GIVING_AREAS: {
     icon: "briefcase",
     label: "Adults",
     who: "Mothers, fathers, anyone ready",
-    blurb: "Career Forward: free training in tech and the trades, working toward a CompTIA Tech+ certification.",
-    includes: "Career Forward · tech + trades training",
+    blurb: "Career Forward: free IT training that prepares adults to sit for the CompTIA Tech+ exam, with the skilled trades coming next.",
+    includes: "Career Forward · IT training",
   },
   {
     id: "youth",
@@ -592,7 +592,7 @@ export function DonateContent() {
                 <p className="text-[var(--ff-secondary)] text-center text-sm sm:text-base">
                   <span className="font-semibold">Your ${currentAmount.toLocaleString()}</span>{" "}
                   {donationType === "monthly" ? "monthly " : ""}gift will help
-                  us {currentAmount >= 1000 ? "carry an adult learner through a month of training" : currentAmount >= 500 ? "fund a community movie night, dinner included" : currentAmount >= 200 ? "cover an adult learner's certification exam fee" : "put a robotics kit in a young person's hands"}.
+                  us {currentAmount >= 1000 ? "fund a month of free adult training" : currentAmount >= 500 ? "fund a community movie night, dinner included" : currentAmount >= 200 ? "fund free IT training for an adult learner" : "put robotics kits in young people's hands"}.
                 </p>
               </motion.div>
             )}

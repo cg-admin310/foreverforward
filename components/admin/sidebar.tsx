@@ -83,6 +83,7 @@ const navigation: NavGroup[] = [
   {
     title: "Analytics",
     items: [
+      { name: "Sign-ups", href: "/signups", icon: BarChart3, roles: ["super_admin", "sales_lead"] },
       { name: "Reports", href: "/reports", icon: BarChart3, roles: ["super_admin", "sales_lead", "case_worker"], hidden: true },
     ],
   },

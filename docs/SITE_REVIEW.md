@@ -81,3 +81,58 @@ The public site at 4everforward.net, reviewed before the redesign as eleven read
 - Animations ignore "reduce motion". **Release 1**
 - Form labels not tied to fields; errors as pop-ups. **Release 6 and 7**
 - Gold and grey text failing contrast on light backgrounds. **Release 4 (new tokens)**
+
+---
+
+# Final review (December 1, 2026, after Releases 7 to 9)
+
+Read on the live site as each of the eleven readers, item by item against the
+baseline above.
+
+## Fixed
+
+Credential promises, invented quotes, unconfirmed partners, the budget split,
+counting-up goals, dead links and Terms, the local problem statement and
+theory of change (For funders), the Learning Network front and center, a
+portfolio of real organization work (Our work), tech help for organizations
+and small businesses up front, something for every age, the not-legal-advice
+note and new-tab warnings, the host checklist, the "offer our courses" form
+option, the free online course linked from Father Forward, nondiscrimination
+and accessibility statements, and form labels with announced errors.
+
+Fixed after this review: the donate amounts no longer claim specific costs
+(the $200 exam fee and $1,000 month of training), "and the trades" no longer
+reads as available today, Travis is described as in development everywhere,
+and the Contact page's reply time and AI-sorting wording match the rest of
+the site.
+
+## Needs TJ's facts
+
+- What "qualifying" means, and whether the Tech+ exam fee is covered.
+- Next dates, place, seats and hours per week for each program.
+- ETPL (training provider list) status.
+- Board and leadership names, a Form 990 or budget, a Los Angeles phone
+  number and a domain email address.
+- Background checks for staff, mentors and volunteers who work with youth.
+- What Marigold does with an uploaded IEP: who processes it and how long
+  it's kept.
+- Who makes CommonGround, and its privacy summary.
+- The reviewer for the course standards maps ("[pending credentialed
+  reviewer]").
+- The About page in TJ's own words (questions in `docs/ABOUT_QUESTIONS.md`).
+
+## Still to clean up
+
+- One sign-up path: /portal/signup, /network/forever-forward/join and the
+  enroll form overlap; "Sign in" should open a sign-in page.
+- The enroll form says "Choose one program" while Father Forward includes the
+  training.
+- Networking Live says "For adults" and also "bring a kid".
+- The Father Forward course mixes 2023 and 2025 wage data, and its help-desk
+  "A+" claim needs a source; both syllabi's glossaries repeat terms.
+- The three event series pages share one structure but not one template.
+
+## Next
+
+Run `docs/VISITOR_TEST.md` with one teen, one parent and one business owner,
+then fix what they hit, most common first.

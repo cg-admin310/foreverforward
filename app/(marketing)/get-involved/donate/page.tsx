@@ -5,7 +5,7 @@ import { DonateContent } from "./donate-content";
 export const metadata: Metadata = {
   title: "Donate | Fund the Future You Want to See",
   description:
-    "Your donation to Forever Forward puts real technology in real hands: free tech and trades training for adults, robotics and 3D printing for kids, and community events and Future Tech Sessions across Greater Los Angeles.",
+    "Your donation to Forever Forward puts real technology in real hands: free IT training for adults, robotics and 3D printing for kids, and community events and Future Tech Sessions across Greater Los Angeles.",
   keywords: [
     "donate to nonprofit",
     "support Black and brown communities",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Donate to Forever Forward",
     description:
-      "Sponsor an adult's certification exam, a kid's robotics kit, or a community movie night. Every dollar moves the community forward.",
+      "Fund free IT training for adults, robotics for kids, or a community movie night. Every gift is tax-deductible.",
     type: "website",
     url: "/get-involved/donate",
   },
