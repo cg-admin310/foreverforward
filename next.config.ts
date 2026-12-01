@@ -61,6 +61,16 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async headers() {
+    return [
+      // The home page neighborhood's pictures are versioned by folder (v1, v2, ...),
+      // so a file never changes in place and browsers can keep it for a year.
+      {
+        source: "/images/block/v1/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

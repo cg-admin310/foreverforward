@@ -1,8 +1,8 @@
-// The five lit places on the home page's neighborhood block. Each one is a
-// thing Forever Forward does. `roof` is where the place's signal leaves the
-// building and `relay` is the satellite it reaches, both in the drawing's
-// 1200 x 520 coordinates. The numbers match the numbered rows further down
-// the home page.
+// The five places on the home page's neighborhood painting. Each one is a
+// thing Forever Forward does. `pin` is where its button sits and `spot` is the
+// middle of the building, both as fractions of the painting's width and height
+// (art/block/masters, 2688 x 1152). The numbers match the numbered rows
+// further down the home page.
 
 export interface BlockPlace {
   id: "learn" | "train" | "explore" | "help" | "gather";
@@ -13,8 +13,10 @@ export interface BlockPlace {
   who: string;
   line: string;
   links: { href: string; label: string }[];
-  roof: { x: number; y: number };
-  relay: { x: number; y: number };
+  /** What the building is in the painting. */
+  building: string;
+  pin: { x: number; y: number };
+  spot: { x: number; y: number };
 }
 
 export const BLOCK: BlockPlace[] = [
@@ -23,14 +25,15 @@ export const BLOCK: BlockPlace[] = [
     n: 1,
     name: "Learn, free",
     label: "Learn",
-    who: "Anyone 13 and up, at your own pace.",
+    who: "Anyone 13 and up, from home, at your own pace.",
     line: "Free online courses with hands-on 3D labs: take apart a computer, follow a signal into space, spot a scam, build with AI.",
     links: [
       { href: "/network", label: "Start a free course" },
       { href: "/programs/tech-ready-youth", label: "Programs for kids and teens" },
     ],
-    roof: { x: 186, y: 262 },
-    relay: { x: 250, y: 92 },
+    building: "A bungalow home with a solar roof and a garden",
+    pin: { x: 0.132, y: 0.47 },
+    spot: { x: 0.132, y: 0.64 },
   },
   {
     id: "train",
@@ -43,8 +46,9 @@ export const BLOCK: BlockPlace[] = [
       { href: "/programs/career-forward", label: "See career training" },
       { href: "/programs/father-forward", label: "The fathers' track" },
     ],
-    roof: { x: 410, y: 202 },
-    relay: { x: 470, y: 58 },
+    building: "A four-story training center with hanging gardens",
+    pin: { x: 0.314, y: 0.19 },
+    spot: { x: 0.314, y: 0.5 },
   },
   {
     id: "explore",
@@ -54,8 +58,9 @@ export const BLOCK: BlockPlace[] = [
     who: "Every age. No experience needed.",
     line: "AI, robots, 3D printing and satellites, brought into the neighborhood and explained in plain words.",
     links: [{ href: "/programs/future-tech", label: "See Future Tech" }],
-    roof: { x: 652, y: 258 },
-    relay: { x: 690, y: 70 },
+    building: "A community data center with a dish on the roof",
+    pin: { x: 0.548, y: 0.45 },
+    spot: { x: 0.52, y: 0.66 },
   },
   {
     id: "help",
@@ -68,8 +73,9 @@ export const BLOCK: BlockPlace[] = [
       { href: "/programs/tech-for-organizations", label: "Get tech help" },
       { href: "/our-work", label: "See our work" },
     ],
-    roof: { x: 856, y: 236 },
-    relay: { x: 900, y: 84 },
+    building: "An office on a block of shops, by the church",
+    pin: { x: 0.735, y: 0.43 },
+    spot: { x: 0.735, y: 0.63 },
   },
   {
     id: "gather",
@@ -79,7 +85,8 @@ export const BLOCK: BlockPlace[] = [
     who: "Families, grown folks and the whole neighborhood.",
     line: "Free movie nights with dinner, outings and takeovers of the fun spots. Strong communities are built in moments.",
     links: [{ href: "/events", label: "See upcoming events" }],
-    roof: { x: 1062, y: 298 },
-    relay: { x: 1090, y: 110 },
+    building: "A pocket park with an outdoor movie screen",
+    pin: { x: 0.932, y: 0.47 },
+    spot: { x: 0.932, y: 0.6 },
   },
 ];

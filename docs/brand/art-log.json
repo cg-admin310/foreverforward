@@ -1,0 +1,146 @@
+[
+  {
+    "id": "block-a",
+    "file": "art/block/candidates/block-a.webp",
+    "model": "nano_banana_pro",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/block/layout-21x9.png"
+    ],
+    "extra": null,
+    "prompt": "Wide establishing view of one street in South Los Angeles in a hopeful near future, seen straight across the street from about four stories up, camera level, vertical lines straight. Solarpunk, but familiar: the same neighborhood retrofitted, not rebuilt. Use the reference image only for where things go. Along the far side of the street, left to right: (1) a Craftsman bungalow home with a deep front porch, solar shingles and a small vegetable garden; (2) a four-story community training center with large regular windows on every floor and a green roof; (3) a low, wide community data center wrapped in a colorful mural, with a satellite dish and solar panels on its roof; (4) a two-story storefront office flanked by a small stucco church, a corner market and a barbershop; (5) a small pocket park with a large blank white outdoor movie screen on two posts, string lights between poles and a food truck. Fan palms and jacaranda trees in bloom, shade sails, solar canopies over the sidewalk, a bike lane, planters with native plants. A few neighbors walking on the far sidewalk, a mostly Black community, people small in the frame. The roadway and the near side are empty and clear. The top third is open sky with distant downtown Los Angeles towers and the San Gabriel Mountains, small and hazy. Signs and storefronts carry simple shapes and colors only, without lettering. Late-morning soft daylight, sharp from edge to edge.\n\nStyle: a hand-painted anime film background. Watercolor and gouache texture, big soft cumulus clouds, lush layered greenery, warm sunlight, crisp clean linework on the buildings, cozy and hopeful slice-of-life mood, highly detailed. Small figures drawn in a simple anime character style.",
+    "job": "4008cd46-6a3d-478d-8768-c1e26b918ed6",
+    "status": "completed",
+    "started": "2026-12-01T17:53:54.419Z",
+    "sha256": "5a1349c7090314b1696225c42a3c88bfbd0138f8e651a250eefeca21ae5a886a",
+    "verdict": "candidate"
+  },
+  {
+    "id": "block-b",
+    "file": "art/block/candidates/block-b.webp",
+    "model": "nano_banana_pro",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/block/layout-21x9.png"
+    ],
+    "extra": null,
+    "prompt": "Wide establishing view of one street in South Los Angeles in a hopeful near future, seen straight across the street from about four stories up, camera level, vertical lines straight. Solarpunk, but familiar: the same neighborhood retrofitted, not rebuilt. Use the reference image only for where things go. Along the far side of the street, left to right: (1) a Craftsman bungalow home with a deep front porch, solar shingles and a small vegetable garden; (2) a four-story community training center with large regular windows on every floor and a green roof; (3) a low, wide community data center wrapped in a colorful mural, with a satellite dish and solar panels on its roof; (4) a two-story storefront office flanked by a small stucco church, a corner market and a barbershop; (5) a small pocket park with a large blank white outdoor movie screen on two posts, string lights between poles and a food truck. Fan palms and jacaranda trees in bloom, shade sails, solar canopies over the sidewalk, a bike lane, planters with native plants. A few neighbors walking on the far sidewalk, a mostly Black community, people small in the frame. The roadway and the near side are empty and clear. The top third is open sky with distant downtown Los Angeles towers and the San Gabriel Mountains, small and hazy. Signs and storefronts carry simple shapes and colors only, without lettering. Late-morning soft daylight, sharp from edge to edge.\n\nStyle: a modern anime key visual. Crisp cel shading, bold clean linework, vibrant but natural colors, a bright blue sky with layered clouds, detailed architecture and plants, cheerful and futuristic. Small figures drawn in a clean anime character style.",
+    "job": "9ab877ba-bb46-48c0-a2a1-ea061d299071",
+    "status": "completed",
+    "started": "2026-12-01T17:54:33.041Z",
+    "sha256": "9d20268698aefb59734b5c037d7f8e9778b7162732583f426b34710b3c0b2d80",
+    "verdict": "candidate"
+  },
+  {
+    "id": "block-c",
+    "file": "art/block/candidates/block-c.webp",
+    "model": "nano_banana_pro",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/block/layout-21x9.png"
+    ],
+    "extra": null,
+    "prompt": "Wide establishing view of one street in South Los Angeles in a hopeful near future, seen straight across the street from about four stories up, camera level, vertical lines straight. Solarpunk, but familiar: the same neighborhood retrofitted, not rebuilt. Use the reference image only for where things go. Along the far side of the street, left to right: (1) a Craftsman bungalow home with a deep front porch, solar shingles and a small vegetable garden; (2) a four-story community training center with large regular windows on every floor and a green roof; (3) a low, wide community data center wrapped in a colorful mural, with a satellite dish and solar panels on its roof; (4) a two-story storefront office flanked by a small stucco church, a corner market and a barbershop; (5) a small pocket park with a large blank white outdoor movie screen on two posts, string lights between poles and a food truck. Fan palms and jacaranda trees in bloom, shade sails, solar canopies over the sidewalk, a bike lane, planters with native plants. A few neighbors walking on the far sidewalk, a mostly Black community, people small in the frame. The roadway and the near side are empty and clear. The top third is open sky with distant downtown Los Angeles towers and the San Gabriel Mountains, small and hazy. Signs and storefronts carry simple shapes and colors only, without lettering. Late-morning soft daylight, sharp from edge to edge.\n\nStyle: a solarpunk anime illustration with soft pastel light. Gentle gradients, fine detailed linework, glowing greenery, solar panels catching the light, midnight blue and marigold accents, dreamy but grounded. Small figures drawn in a soft anime character style.",
+    "job": "e3a9129b-559c-445b-9151-0afb9fe8ed21",
+    "status": "completed",
+    "started": "2026-12-01T17:55:19.714Z",
+    "sha256": "08c640729c6d44739931f3e5ba42ae1a91d3c410c2a36fdfbea5e0f87384585b",
+    "verdict": "candidate"
+  },
+  {
+    "id": "block-a2",
+    "file": "art/block/candidates/block-a2.webp",
+    "model": "nano_banana_pro",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/block/layout-21x9.png"
+    ],
+    "extra": null,
+    "prompt": "A street in South Los Angeles in a hopeful solarpunk future, seen straight across the street from slightly above, vertical lines straight. The same familiar neighborhood, retrofitted with clean technology and nature. Use the reference image only for where things go. Along the far side of the street, left to right: (1) a Craftsman bungalow home with a deep front porch, a solar roof and a vegetable garden; (2) a four-story community training center with big bright windows on every floor, vertical gardens climbing its walls and a rounded glass greenhouse on the roof; (3) a low, wide community data center wrapped in a joyful mural, with a large satellite dish and solar panels on its roof; (4) a two-story office storefront between a small stucco church, a corner market and a barbershop with a striped pole; (5) a pocket park with a large blank white outdoor movie screen on two posts, string lights and a food truck. Fan palms and purple jacaranda trees, solar canopies over the sidewalk, slim wind turbines on poles, a little friendly wheeled delivery robot on the sidewalk, a sleek light-rail train on a slender elevated track far in the background. A few neighbors walking and biking, a mostly Black community, people small in the frame. The roadway in front is empty and clear. The top third is open sky over the distant downtown Los Angeles skyline and the San Gabriel Mountains. Every sign and awning is a blank colored panel with no letters or words.\n\nStyle: Japanese anime film background art. A luminous hand-painted sky with towering sunlit cumulus clouds, rich saturated color, soft glow on sunlit highlights, painterly detail in every leaf and window, clean thin linework, bright late-morning sunlight. People drawn in a simple anime style.",
+    "job": "eeaafa7c-3571-4cec-9e39-d286d5aef29f",
+    "status": "completed",
+    "started": "2026-12-01T17:59:10.959Z",
+    "sha256": "4d3e2d8b4671e5e6a79d35d371d1400c2e5468899254e90981cb6fdfefa986c6",
+    "verdict": "candidate"
+  },
+  {
+    "id": "block-b2",
+    "file": "art/block/candidates/block-b2.webp",
+    "model": "nano_banana_pro",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/block/layout-21x9.png"
+    ],
+    "extra": null,
+    "prompt": "A street in South Los Angeles in a hopeful solarpunk future, seen straight across the street from slightly above, vertical lines straight. The same familiar neighborhood, retrofitted with clean technology and nature. Use the reference image only for where things go. Along the far side of the street, left to right: (1) a Craftsman bungalow home with a deep front porch, a solar roof and a vegetable garden; (2) a four-story community training center with big bright windows on every floor, vertical gardens climbing its walls and a rounded glass greenhouse on the roof; (3) a low, wide community data center wrapped in a joyful mural, with a large satellite dish and solar panels on its roof; (4) a two-story office storefront between a small stucco church, a corner market and a barbershop with a striped pole; (5) a pocket park with a large blank white outdoor movie screen on two posts, string lights and a food truck. Fan palms and purple jacaranda trees, solar canopies over the sidewalk, slim wind turbines on poles, a little friendly wheeled delivery robot on the sidewalk, a sleek light-rail train on a slender elevated track far in the background. A few neighbors walking and biking, a mostly Black community, people small in the frame. The roadway in front is empty and clear. The top third is open sky over the distant downtown Los Angeles skyline and the San Gabriel Mountains. Every sign and awning is a blank colored panel with no letters or words.\n\nStyle: a bright anime key visual with a cinematic feel. Crisp cel shading, clean linework, vivid blue sky with layered clouds and sunbeams, warm golden early-afternoon light, sparkling glass and solar panels, lush greenery. People drawn in a clean anime style.",
+    "job": "fdda7f2c-e767-4212-a5de-15394ecc302a",
+    "status": "completed",
+    "started": "2026-12-01T18:00:00.347Z",
+    "sha256": "690d8b9c0558ce547352aee2f639f7818e9ba0eb3b221af5f1b4434134b1d8ef",
+    "verdict": "candidate"
+  },
+  {
+    "id": "block-a2g",
+    "file": "art/block/candidates/block-a2g.webp",
+    "model": "gpt_image_2",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": "high",
+    "references": [
+      "art/block/layout-21x9.png"
+    ],
+    "extra": null,
+    "prompt": "A street in South Los Angeles in a hopeful solarpunk future, seen straight across the street from slightly above, vertical lines straight. The same familiar neighborhood, retrofitted with clean technology and nature. Use the reference image only for where things go. Along the far side of the street, left to right: (1) a Craftsman bungalow home with a deep front porch, a solar roof and a vegetable garden; (2) a four-story community training center with big bright windows on every floor, vertical gardens climbing its walls and a rounded glass greenhouse on the roof; (3) a low, wide community data center wrapped in a joyful mural, with a large satellite dish and solar panels on its roof; (4) a two-story office storefront between a small stucco church, a corner market and a barbershop with a striped pole; (5) a pocket park with a large blank white outdoor movie screen on two posts, string lights and a food truck. Fan palms and purple jacaranda trees, solar canopies over the sidewalk, slim wind turbines on poles, a little friendly wheeled delivery robot on the sidewalk, a sleek light-rail train on a slender elevated track far in the background. A few neighbors walking and biking, a mostly Black community, people small in the frame. The roadway in front is empty and clear. The top third is open sky over the distant downtown Los Angeles skyline and the San Gabriel Mountains. Every sign and awning is a blank colored panel with no letters or words.\n\nStyle: Japanese anime film background art. A luminous hand-painted sky with towering sunlit cumulus clouds, rich saturated color, soft glow on sunlit highlights, painterly detail in every leaf and window, clean thin linework, bright late-morning sunlight. People drawn in a simple anime style.",
+    "job": "949a7130-5a9e-4ac0-bcae-fc1b5d592b41",
+    "status": "completed",
+    "started": "2026-12-01T18:00:43.923Z",
+    "sha256": "51ca10868f5143467fc3f2a921261513d3141f8cdb582b0941f760275a45be52",
+    "verdict": "candidate"
+  },
+  {
+    "id": "night-gpt",
+    "file": "art/block/candidates/night-gpt.webp",
+    "model": "gpt_image_2",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": "high",
+    "references": [
+      "art/block/masters/day-src.png"
+    ],
+    "extra": null,
+    "prompt": "Edit this exact image into the same scene at night. Keep every building, tree, person, vehicle, sign, mural, cloud shape position and outline exactly where it is, at the same size and framing; change only the time of day and the lighting. A deep midnight-blue night sky with scattered stars and a few soft clouds lit by the city, the distant downtown towers and the light-rail train with glowing windows, warm golden lamplight glowing from inside every window of the houses and buildings, the training center greenhouse glowing softly, string lights in the park glowing warm, the street lights on with pools of warm light on the sidewalk, the outdoor movie screen glowing a soft white, the food truck window lit, gentle reflections on the street. Same hand-painted anime film background style, cozy and hopeful, not dark or gloomy.",
+    "job": "fe85b0fc-d601-4dcb-ab34-00b2da1e4d27",
+    "status": "completed",
+    "started": "2026-12-01T18:03:53.145Z",
+    "sha256": "3f7bf6c9a389b2866b661cdb96b4d7cf2400a9e2b6c3b1a8d746c3ae9ed5e084",
+    "verdict": "candidate"
+  },
+  {
+    "id": "night-nbp",
+    "file": "art/block/candidates/night-nbp.webp",
+    "model": "nano_banana_pro",
+    "aspect": "21:9",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/block/masters/day-src.png"
+    ],
+    "extra": null,
+    "prompt": "Edit this exact image into the same scene at night. Keep every building, tree, person, vehicle, sign, mural, cloud shape position and outline exactly where it is, at the same size and framing; change only the time of day and the lighting. A deep midnight-blue night sky with scattered stars and a few soft clouds lit by the city, the distant downtown towers and the light-rail train with glowing windows, warm golden lamplight glowing from inside every window of the houses and buildings, the training center greenhouse glowing softly, string lights in the park glowing warm, the street lights on with pools of warm light on the sidewalk, the outdoor movie screen glowing a soft white, the food truck window lit, gentle reflections on the street. Same hand-painted anime film background style, cozy and hopeful, not dark or gloomy.",
+    "job": "535ed21f-ca4b-45d7-971a-83658e011113",
+    "status": "completed",
+    "started": "2026-12-01T18:05:07.791Z",
+    "sha256": "d31bb05de4677bdebee6decc84b29067001ebc7fea026389fd97883a43238720",
+    "verdict": "candidate"
+  }
+]

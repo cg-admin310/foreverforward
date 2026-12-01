@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/marketing/blocks";
 import { NeighborhoodBlock } from "@/components/home/block";
 import { WhatsNext } from "@/components/home/whats-next";
 import { BLOCK } from "@/lib/data/block";
+import { phaseAt } from "@/lib/block/sun";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { MISSION } from "@/lib/constants";
 
@@ -57,7 +58,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mt-10 sm:mt-12">
-            <NeighborhoodBlock />
+            <NeighborhoodBlock serverPhase={phaseAt(new Date())} />
           </div>
         </div>
       </section>
