@@ -37,7 +37,7 @@ type NavLink = {
 };
 
 const navLinks: NavLink[] = [
-  { href: "/about", label: "Our Mission" },
+  { href: "/about", label: "About" },
   {
     label: "Programs",
     dropdown: [
@@ -67,7 +67,7 @@ const navLinks: NavLink[] = [
     viewAllHref: "/programs",
   },
   { href: "/our-work", label: "Our work" },
-  { href: "/events", label: "Making Moments" },
+  { href: "/events", label: "Events" },
 ];
 
 // Keys for the two desktop dropdowns. The mobile accordions reuse the
