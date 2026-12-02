@@ -38,7 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loaded = await getPublicSyllabus(slug);
   if (!loaded) return { title: "Course not found", robots: { index: false } };
   const { course } = loaded.syllabus;
-  const title = `${course.title}: free course syllabus`;
+  // Written out in full: the Learning Network's own title suffix would make it too long.
+  const title = `${course.title}: free course | Forever Forward`;
   // Tagline, then the summary, cut at a word so search results show it whole.
   const full = [course.tagline, course.summary].filter(Boolean).join(" ").trim() ||
     `What ${course.title} teaches, how it's taught, and how it's measured.`;
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = `${SITE_URL}${SHARE_IMAGE[course.slug] ?? "/images/share/network.jpg"}`;
   const url = `/network/courses/${course.slug}`;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {
