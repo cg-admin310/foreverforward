@@ -38,9 +38,9 @@ export interface LearningStyle {
 
 export const LEARNING_STYLES: LearningStyle[] = [
   { id: "standard", label: "Plain and simple", blurb: "Clear, friendly reading. No fluff." },
-  { id: "visual", label: "Show me", blurb: "Diagrams, flows, and side-by-side tables." },
+  { id: "visual", label: "Show me", blurb: "Pictures first: diagrams, icons and side-by-side comparisons." },
   { id: "story", label: "Tell me a story", blurb: "Follow one person through a real situation." },
-  { id: "steps", label: "Step by step", blurb: "Short numbered steps and things to try." },
+  { id: "steps", label: "Step by step", blurb: "One step at a time, with boxes to tick off." },
 ];
 
 export interface LearningLens {

@@ -91,7 +91,9 @@ export async function createOrg(input: {
       tagline: input.tagline?.trim() || null,
       primary_color: normalizeHex(input.primaryColor, "#0F1E45"),
       accent_color: normalizeHex(input.accentColor, "#F2A93B"),
-      contact_email: input.adminEmail.trim().toLowerCase(),
+      // Left empty: the admin's login email isn't published on the landing page.
+      // They can add a public contact email in Site & branding.
+      contact_email: null,
       landing_headline: `Welcome to ${name}`,
       created_by: staffRow?.id ?? null,
     })

@@ -118,7 +118,7 @@ export function SignatureCoursePage({
               {course.objectiveCount > 0 && (
                 <span className="inline-flex items-center gap-2">
                   <Target className="h-4 w-4" aria-hidden />
-                  {course.objectiveCount} things you&apos;ll be able to do
+                  <span>{course.objectiveCount} things you&apos;ll be able to do</span>
                 </span>
               )}
               <span className="font-semibold text-[var(--stage-text)]">Free</span>

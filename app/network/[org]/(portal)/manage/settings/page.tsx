@@ -14,7 +14,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ org: 
         title="Site & branding"
         description="Your name, colors, and logo show on your landing page, your sign-up window, and everywhere members go."
       />
-      <SettingsForm key={access.org.updated_at} org={access.org} />
+      <SettingsForm org={access.org} />
     </>
   );
 }

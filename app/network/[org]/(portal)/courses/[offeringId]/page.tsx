@@ -97,7 +97,7 @@ export default async function OfferingPage({
             {c.objectiveCount > 0 && (
               <span className="inline-flex items-center gap-2">
                 <Target className="h-4 w-4" aria-hidden />
-                {c.objectiveCount} things you&apos;ll be able to do
+                <span>{c.objectiveCount} things you&apos;ll be able to do</span>
               </span>
             )}
             {c.startsOn && (

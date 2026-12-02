@@ -430,7 +430,7 @@ export function SignaturePlayer({
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Courses
           </Link>
-          <div className="order-last min-w-0 basis-full sm:order-none sm:basis-0 sm:flex-1">
+          <div className="order-last min-w-0 basis-full xl:order-none xl:basis-0 xl:flex-1">
             <p className="truncate text-xs text-[var(--stage-muted)]">
               {data.course.madeBy ? `A ${data.course.madeBy} course, offered by ${data.orgName}` : `A ${data.orgName} course`}
               {data.cohort ? ` · ${data.cohort.name}` : ""}

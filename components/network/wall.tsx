@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Flag, Paperclip, Pin, Trash2, X } from "lucide-react";
 import {
@@ -121,6 +121,8 @@ export function Composer({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
+  // The new post shows once the page reloads its feed; the button stays busy until then.
+  const [refreshing, startRefresh] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   const pick = async (files: FileList | null) => {
@@ -150,7 +152,7 @@ export function Composer({
     setBody("");
     setAttachments([]);
     if (onPosted) onPosted(res.data.id);
-    else router.refresh();
+    else startRefresh(() => router.refresh());
   };
 
   const discussion = kind === "discussion";
@@ -218,7 +220,7 @@ export function Composer({
                 {!uploading && <Paperclip className="h-4 w-4" aria-hidden />}
                 {uploading ? "Uploading…" : "Add a photo or file"}
               </Button>
-              <Button type="submit" busy={busy} disabled={uploading}>
+              <Button type="submit" busy={busy || refreshing} disabled={uploading}>
                 {discussion ? "Start discussion" : "Post"}
               </Button>
             </div>
@@ -365,10 +367,14 @@ export function PostCard({ orgId, post, me }: { orgId: string; post: FeedPost; m
     await setPostPinned(orgId, post.id, !post.pinned);
     router.refresh();
   };
+  const [gone, setGone] = useState(false);
   const remove = async () => {
-    await deletePost(orgId, post.id);
+    const res = await deletePost(orgId, post.id);
+    if (res.success) setGone(true);
     router.refresh();
   };
+
+  if (gone) return null;
 
   return (
     <Panel className="p-4 sm:p-5">

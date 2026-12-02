@@ -264,7 +264,7 @@ export function OrgLanding({
       </div>
 
       <footer className="bg-[var(--org-primary)] text-[var(--org-on-primary)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm opacity-80 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>
             {host ? "The member site of Forever Forward, a 501(c)(3) nonprofit in Los Angeles, on the " : `${org.name} is part of the `}
             <Link href={NETWORK_BASE} className="font-semibold underline underline-offset-4">
@@ -280,6 +280,12 @@ export function OrgLanding({
             )}
             <Link href="/privacy" className="hover:underline">
               Privacy
+            </Link>
+            <Link href="/terms" className="hover:underline">
+              Terms
+            </Link>
+            <Link href="/accessibility" className="hover:underline">
+              Accessibility
             </Link>
           </span>
         </div>
