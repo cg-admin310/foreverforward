@@ -433,6 +433,34 @@ export async function resendGuardianConsent(orgId: string, membershipId: string)
   return { success: true };
 }
 
+/**
+ * The link the parent or guardian uses to say yes or no, for an admin to pass
+ * on another way (a text message) when the email didn't arrive. It grants
+ * nothing an admin can't already do with "Record consent".
+ */
+export async function guardianConsentLink(orgId: string, membershipId: string): Promise<ActionResult<{ link: string }>> {
+  const access = await authorizeOrg(orgId, "admin");
+  if (!access) return NOT_ALLOWED;
+  const db = createAdminClient();
+  const { data: row } = await db
+    .from("net_org_members")
+    .select("member_id")
+    .eq("id", membershipId)
+    .eq("org_id", orgId)
+    .maybeSingle();
+  if (!row) return { success: false, error: "Member not found." };
+  const { data: consent } = await db
+    .from("net_guardian_consents")
+    .select("token, status")
+    .eq("org_id", orgId)
+    .eq("member_id", row.member_id)
+    .maybeSingle();
+  if (!consent || consent.status !== "waiting" || !consent.token) {
+    return { success: false, error: "There's no guardian request waiting for this member." };
+  }
+  return { success: true, data: { link: `${await siteOrigin()}/network/guardian/${consent.token as string}` } };
+}
+
 export interface GuardianRequest {
   orgName: string;
   orgSlug: string;

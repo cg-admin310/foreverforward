@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
-import { addMember, recordGuardianConsent, resendGuardianConsent, updateMembership, type RosterRow } from "@/lib/actions/network/membership";
+import {
+  addMember,
+  guardianConsentLink,
+  recordGuardianConsent,
+  resendGuardianConsent,
+  updateMembership,
+  type RosterRow,
+} from "@/lib/actions/network/membership";
 import type { OrgMemberStatus, OrgRole } from "@/lib/network/types";
 import { Avatar, Button, EmptyState, Field, Notice, Panel, Pill, inputClass } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
@@ -26,6 +33,7 @@ export function MembersManager({
   const [filter, setFilter] = useState<"all" | OrgMemberStatus>("all");
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [parentLink, setParentLink] = useState<{ name: string; link: string; copied: boolean } | null>(null);
   const [adding, setAdding] = useState(false);
 
   const change = async (row: RosterRow, patch: { status?: OrgMemberStatus; role?: OrgRole }) => {
@@ -56,6 +64,24 @@ export function MembersManager({
     router.refresh();
   };
 
+  // For a parent who didn't get the email: the admin can text them the same link.
+  const copyParentLink = async (row: RosterRow) => {
+    setPendingId(row.membershipId);
+    setError(null);
+    setParentLink(null);
+    const res = await guardianConsentLink(orgId, row.membershipId);
+    setPendingId(null);
+    if (!res.success || !res.data) return setError(res.error ?? "Could not get the link.");
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(res.data.link);
+      copied = true;
+    } catch {
+      // Clipboard blocked: the link is shown so it can be copied by hand.
+    }
+    setParentLink({ name: row.name, link: res.data.link, copied });
+  };
+
   const counts = {
     all: rows.length,
     active: rows.filter((r) => r.status === "active").length,
@@ -80,6 +106,13 @@ export function MembersManager({
   return (
     <div className="space-y-4">
       {error && <Notice>{error}</Notice>}
+      {parentLink && (
+        <Notice tone="good">
+          {parentLink.copied ? "Copied. " : ""}Send this link to {parentLink.name}&apos;s parent or guardian (by text, for example). It
+          opens the page where they say yes or no:{" "}
+          <span className="break-all font-mono text-[13px]">{parentLink.link}</span>
+        </Notice>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-1.5">
@@ -203,6 +236,9 @@ export function MembersManager({
                               <>
                                 <Button size="sm" variant="ghost" disabled={busy} onClick={() => resendConsent(r)}>
                                   Send email again
+                                </Button>
+                                <Button size="sm" variant="ghost" disabled={busy} onClick={() => copyParentLink(r)}>
+                                  Copy parent&apos;s link
                                 </Button>
                                 <Button size="sm" variant="outline" busy={busy} onClick={() => recordConsent(r)}>
                                   Record consent
