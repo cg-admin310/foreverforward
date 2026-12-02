@@ -109,7 +109,8 @@ export async function POST(request: Request) {
   // Staff blocked this version: it is never served or rewritten. The member
   // reads the plain lesson (staff can delete it instead to allow a fresh one).
   if (cached?.blocked) return json({ error: "unavailable" }, 410);
-  if (cached) {
+  // A stale version (written before the current picture blocks) is written again below.
+  if (cached && !cached.stale) {
     await logEngineUsage(db, { ...usage, cached: true });
     return text(mode === "sample" ? sampleOf(cached.body) : cached.body);
   }
