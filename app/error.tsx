@@ -1,102 +1,55 @@
 "use client";
 
+// Shown when a page fails to render. Plain about what happened and what to do.
+
 import { useEffect } from "react";
-import { motion } from "framer-motion";
-import { AlertTriangle, RefreshCw, Home, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import Link from "next/link";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Log error to console in development
-    console.error("Application error:", error);
+    console.error("Page error:", error);
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] ff-light flex items-center justify-center px-4">
-      <div className="max-w-lg mx-auto text-center">
-        {/* Error Icon */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3 }}
-          className="mb-6"
-        >
-          <div className="w-20 h-20 mx-auto bg-red-100 rounded-full flex items-center justify-center">
-            <AlertTriangle className="h-10 w-10 text-red-500" />
-          </div>
-        </motion.div>
-
-        {/* Message */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <h1 className="text-2xl font-bold text-[#0F1E45] mb-3">
-            Something went wrong
-          </h1>
-          <p className="text-[var(--ff-muted)] mb-6">
-            We encountered an unexpected error. Don&apos;t worry, our team has been notified
-            and we&apos;re working on it.
-          </p>
-
-          {/* Error Details (Development) */}
-          {process.env.NODE_ENV === "development" && (
-            <div className="mb-6 p-4 bg-[#0F1E45] ff-dark rounded-lg text-left">
-              <p className="text-xs text-white/60 mb-1">Error Message:</p>
-              <p className="text-sm text-red-400 font-mono break-all">
-                {error.message}
-              </p>
-              {error.digest && (
-                <>
-                  <p className="text-xs text-white/60 mt-2 mb-1">Error Digest:</p>
-                  <p className="text-sm text-white/80 font-mono">{error.digest}</p>
-                </>
-              )}
-            </div>
-          )}
-        </motion.div>
-
-        {/* Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-3"
-        >
-          <Button onClick={reset} size="lg">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Try Again
-          </Button>
-          <Button variant="outline" asChild size="lg">
-            <Link href="/">
-              <Home className="h-4 w-4 mr-2" />
-              Go Home
-            </Link>
-          </Button>
-        </motion.div>
-
-        {/* Help Text */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="mt-8 text-sm text-[var(--ff-subtle)]"
-        >
-          If this problem persists, please{" "}
-          <Link href="/contact" className="text-[var(--ff-accent)] hover:underline">
-            contact us
-          </Link>{" "}
-          for assistance.
-        </motion.p>
-      </div>
+    <div className="flex min-h-screen flex-col bg-[#F5F7FC] ff-light text-[#0F1E45]">
+      <header className="mx-auto w-full max-w-6xl px-5 py-5 sm:px-6">
+        <Link href="/" aria-label="Forever Forward home" className="inline-flex">
+          <Image src="/images/brand/ff-logo-horizontal-light-bg.svg" alt="Forever Forward" width={171} height={40} className="h-9 w-auto" />
+        </Link>
+      </header>
+      <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pb-24 sm:px-6">
+        <p className="text-[15px] font-semibold text-[#8A5300]">Something went wrong</p>
+        <h1 className="mt-3 max-w-2xl text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl">
+          This page didn&apos;t load.
+        </h1>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#33405F]">
+          Something broke on our end, not yours. Try again. If it keeps happening, tell us which page you were on and we&apos;ll
+          fix it.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex min-h-12 items-center rounded-xl bg-[#0F1E45] ff-dark px-6 text-lg font-bold text-white hover:bg-[#1B2D5C]"
+          >
+            Try again
+          </button>
+          <Link
+            href="/contact"
+            className="inline-flex min-h-12 items-center rounded-xl border border-[#0F1E45]/30 px-6 text-lg font-semibold hover:bg-[#0F1E45]/5"
+          >
+            Tell us about it
+          </Link>
+          <Link href="/" className="inline-flex min-h-12 items-center px-3 text-lg font-semibold underline underline-offset-4">
+            Home page
+          </Link>
+        </div>
+        {error.digest && <p className="mt-8 text-sm text-[#4A5677]">Reference: {error.digest}</p>}
+        {process.env.NODE_ENV === "development" && (
+          <pre className="mt-6 max-w-3xl overflow-x-auto rounded-lg bg-[#0F1E45] ff-dark p-4 text-sm text-[#FFC85C]">{error.message}</pre>
+        )}
+      </main>
     </div>
   );
 }

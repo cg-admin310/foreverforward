@@ -13,6 +13,7 @@ import {
   slugify,
 } from "@/lib/network/constants";
 import type { ActionResult, NetOrg, OrgJoinMode, OrgStatus } from "@/lib/network/types";
+import { withHostBrand } from "@/lib/network/constants";
 
 /* --------------------------------------------------------------------------
  * Network administration (Forever Forward staff)
@@ -184,6 +185,11 @@ export async function updateOrgSettings(orgId: string, input: OrgSettingsInput):
 
 export interface DirectoryCourse {
   offeringId: string;
+  courseSlug: string;
+  /** The course's cover picture, if it has one. */
+  cover: string | null;
+  /** Offered by the host organization (Forever Forward). */
+  isHost: boolean;
   orgSlug: string;
   orgName: string;
   title: string;
@@ -210,7 +216,7 @@ export async function getNetworkDirectory(): Promise<NetworkDirectory> {
     .eq("status", "active")
     .order("is_host", { ascending: false })
     .order("name");
-  const orgList = (orgs ?? []) as NetworkDirectory["orgs"];
+  const orgList = ((orgs ?? []) as NetworkDirectory["orgs"]).map((o) => withHostBrand(o));
   if (orgList.length === 0) return { orgs: [], courses: [] };
 
   const { data: offerings } = await db
@@ -229,16 +235,18 @@ export async function getNetworkDirectory(): Promise<NetworkDirectory> {
 
   const { data: courses } = await db
     .from("net_courses")
-    .select("id, title, summary, audience, est_minutes")
+    .select("id, slug, title, summary, audience, est_minutes, cover_image_url")
     .eq("status", "published")
     .in("id", [...new Set(offs.map((o) => o.course_id))]);
   const courseById = new Map(
     ((courses ?? []) as {
       id: string;
+      slug: string;
       title: string;
       summary: string | null;
       audience: string | null;
       est_minutes: number | null;
+      cover_image_url: string | null;
     }[]).map((c) => [c.id, c])
   );
   const orgById = new Map(orgList.map((o) => [o.id, o]));
@@ -254,6 +262,9 @@ export async function getNetworkDirectory(): Promise<NetworkDirectory> {
           offeringId: o.id,
           orgSlug: org.slug,
           orgName: org.name,
+          courseSlug: c.slug,
+          cover: c.cover_image_url,
+          isHost: Boolean(org.is_host),
           title: c.title,
           summary: c.summary,
           audience: c.audience,

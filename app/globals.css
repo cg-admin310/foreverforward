@@ -1098,3 +1098,26 @@
   .bl-slide { animation: none !important; opacity: 0 !important; }
   .bl-slide:first-child { opacity: 1 !important; }
 }
+
+/* ---------- Loading: the logo's lamp (the gold dot) glows while a page loads ---------- */
+/* The loader waits a beat before showing, so quick page changes don't flash it. */
+.ff-loader { animation: ff-loader-in 0.3s ease-out 0.25s both; }
+.ff-lamp-glow { transform-origin: 70px 55.5px; animation: ff-lamp 1.6s ease-in-out infinite; }
+.ff-lamp-bar { animation: ff-lamp-bar 1.4s ease-in-out infinite; }
+@keyframes ff-loader-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ff-lamp {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 0.85; transform: scale(1.35); }
+}
+@keyframes ff-lamp-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-loader { animation: none; }
+  .ff-lamp-glow { animation: none; opacity: 0.5; }
+  .ff-lamp-bar { animation: none; transform: none; width: 100% !important; opacity: 0.4; }
+}

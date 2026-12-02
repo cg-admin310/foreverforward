@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { orgPath } from "@/lib/network/constants";
 import type { Member } from "@/types/database";
 import type { NetOrg, NetOrgMember, OrgRole, OrgMemberStatus } from "@/lib/network/types";
+import { withHostBrand } from "@/lib/network/constants";
 
 /**
  * Who is looking at the network right now.
@@ -48,13 +49,13 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 export const getOrgBySlug = cache(async (slug: string): Promise<NetOrg | null> => {
   const db = createAdminClient();
   const { data } = await db.from("net_orgs").select("*").eq("slug", slug).maybeSingle();
-  return (data as NetOrg) ?? null;
+  return data ? withHostBrand(data as NetOrg) : null;
 });
 
 export async function getOrgById(id: string): Promise<NetOrg | null> {
   const db = createAdminClient();
   const { data } = await db.from("net_orgs").select("*").eq("id", id).maybeSingle();
-  return (data as NetOrg) ?? null;
+  return data ? withHostBrand(data as NetOrg) : null;
 }
 
 export interface OrgAccess {

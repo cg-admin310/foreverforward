@@ -1,112 +1,78 @@
-"use client";
+// The 404 page, for any address the site doesn't have and every notFound().
+// The painted neighborhood at night sits under it: you're still on the block.
 
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Home, ArrowLeft, Search, BookOpen, Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
+
+const NEXT_STOPS = [
+  { href: "/programs", title: "Programs", text: "Free tech training, future tech and youth programs" },
+  { href: "/network", title: "Free online courses", text: "The Learning Network, at your own pace" },
+  { href: "/events", title: "Events", text: "Making Moments: free nights out for families" },
+  { href: "/contact", title: "Contact us", text: "Tell us what you were looking for" },
+];
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#0F1E45] ff-dark flex items-center justify-center px-4">
-      <div className="max-w-2xl mx-auto text-center">
-        {/* Animated 404 */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="mb-8"
-        >
-          <span className="text-[120px] sm:text-[180px] font-bold leading-none">
-            <span className="text-[var(--ff-accent)]">4</span>
-            <motion.span
-              className="text-[var(--ff-secondary)] inline-block"
-              animate={{ rotate: [0, 10, -10, 0] }}
-              transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
-            >
-              0
-            </motion.span>
-            <span className="text-[var(--ff-accent)]">4</span>
-          </span>
-        </motion.div>
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#0F1E45] ff-dark text-white">
+      <header className="relative z-10 mx-auto w-full max-w-6xl px-5 py-5 sm:px-6">
+        <Link href="/" aria-label="Forever Forward home" className="inline-flex">
+          <Image src="/images/brand/ff-logo-horizontal-dark-bg.svg" alt="Forever Forward" width={171} height={40} className="h-9 w-auto" />
+        </Link>
+      </header>
 
-        {/* Message */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+      <main id="main" className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-5 pb-10 pt-8 sm:px-6 sm:pt-14">
+        <p className="text-[15px] font-semibold text-[#FFC85C]">Page not found</p>
+        <h1 className="mt-3 max-w-3xl text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">
+          This street doesn&apos;t go through.
+        </h1>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
+          We couldn&apos;t find that page. It may have moved, or the link may have a typo. Here&apos;s where people usually head
+          next.
+        </p>
+        <Link
+          href="/"
+          className="mt-8 inline-flex min-h-12 items-center rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]"
         >
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-            Page Not Found
-          </h1>
-          <p className="text-white/70 mb-8 max-w-md mx-auto">
-            Looks like this page took a wrong turn. Don&apos;t worry, even the best
-            navigators get lost sometimes. Let&apos;s get you back on track.
-          </p>
-        </motion.div>
+          Back to the home page
+        </Link>
 
-        {/* Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
-        >
-          <Button asChild size="lg">
-            <Link href="/">
-              <Home className="h-4 w-4 mr-2" />
-              Back to Home
-            </Link>
-          </Button>
-          <Button variant="outline" asChild size="lg" className="border-white/20 text-white hover:bg-white/10">
-            <Link href="/programs">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Explore Programs
-            </Link>
-          </Button>
-        </motion.div>
+        <ul className="mt-12 grid max-w-4xl gap-3 sm:grid-cols-2">
+          {NEXT_STOPS.map((s) => (
+            <li key={s.href}>
+              <Link
+                href={s.href}
+                className="group flex h-full items-start justify-between gap-4 rounded-xl border border-white/15 bg-[#0F1E45]/70 p-4 backdrop-blur-sm hover:border-[#F2A93B]/70"
+              >
+                <span>
+                  <span className="block font-semibold text-white">{s.title}</span>
+                  <span className="mt-0.5 block text-sm text-[#B8C2DC]">{s.text}</span>
+                </span>
+                <ArrowUpRight className="mt-0.5 h-5 w-5 shrink-0 text-[#F2A93B] opacity-70 group-hover:opacity-100" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </main>
 
-        {/* Helpful Links */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="grid sm:grid-cols-3 gap-4"
-        >
-          <Link
-            href="/programs"
-            className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group"
-          >
-            <Search className="h-6 w-6 text-[var(--ff-accent)] mx-auto mb-2" />
-            <p className="text-white font-medium">Programs</p>
-            <p className="text-sm text-white/60">Find your path forward</p>
-          </Link>
-          <Link
-            href="/events"
-            className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group"
-          >
-            <BookOpen className="h-6 w-6 text-[var(--ff-secondary)] mx-auto mb-2" />
-            <p className="text-white font-medium">Events</p>
-            <p className="text-sm text-white/60">Making Moments together</p>
-          </Link>
-          <Link
-            href="/contact"
-            className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group"
-          >
-            <Phone className="h-6 w-6 text-[var(--ff-accent)] mx-auto mb-2" />
-            <p className="text-white font-medium">Contact Us</p>
-            <p className="text-sm text-white/60">We&apos;re here to help</p>
-          </Link>
-        </motion.div>
-
-        {/* Footer */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-12 text-white/40 text-sm"
-        >
-          Forever Forward Foundation · Los Angeles, CA
-        </motion.p>
+      {/* The block at night, fading up into the page. */}
+      <div aria-hidden className="relative -mt-24 h-[38vh] min-h-56 w-full sm:-mt-40 sm:h-[46vh]">
+        <picture>
+          <source srcSet="/images/block/v1/plate-night-1600.avif" type="image/avif" />
+          <img
+            src="/images/block/v1/plate-night-1600.webp"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-bottom"
+            decoding="async"
+          />
+        </picture>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F1E45] via-[#0F1E45]/30 to-transparent" />
       </div>
     </div>
   );

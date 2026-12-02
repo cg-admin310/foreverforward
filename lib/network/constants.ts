@@ -139,6 +139,24 @@ export function readableOn(hex: string): string {
   return luminance(hex) > 0.4 ? "#0F1E45" : "#FFFFFF";
 }
 
+/**
+ * Forever Forward, the host organization, always wears the site's brand
+ * (Lamplight midnight and marigold, and its mark), whatever its stored
+ * settings say. Partner organizations keep their own colors and logo.
+ */
+export const HOST_BRAND = {
+  primary_color: "#0F1E45",
+  accent_color: "#F2A93B",
+  logo_url: "/images/brand/ff-icon-mark.svg",
+} as const;
+
+export function withHostBrand<T extends { is_host?: boolean | null; primary_color: string; accent_color: string; logo_url?: string | null }>(
+  org: T,
+): T {
+  if (!org.is_host) return org;
+  return { ...org, primary_color: HOST_BRAND.primary_color, accent_color: HOST_BRAND.accent_color, logo_url: HOST_BRAND.logo_url };
+}
+
 export function orgThemeVars(org: {
   primary_color: string;
   accent_color: string;
