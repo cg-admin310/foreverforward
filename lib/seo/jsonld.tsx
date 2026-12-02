@@ -5,8 +5,8 @@ import { MISSION, SOCIAL_LINKS } from "@/lib/constants";
 // Only the social profiles that actually exist (SOCIAL_LINKS starts empty).
 const SAME_AS = Object.values(SOCIAL_LINKS).filter((url): url is string => Boolean(url));
 
-// A logo file that exists under /public.
-const LOGO_URL = `${siteConfig.url}/images/brand/ff-logo-horizontal-light-bg.svg`;
+// A square PNG logo (search engines don't use SVG logos).
+const LOGO_URL = `${siteConfig.url}/images/brand/ff-icon-512.png`;
 
 // Organization Schema
 export function generateOrganizationSchema() {
@@ -286,7 +286,7 @@ export function JsonLd({ data }: { data: object }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

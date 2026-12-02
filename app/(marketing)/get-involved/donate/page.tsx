@@ -1,38 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DonateContent } from "./donate-content";
+import { pageMetadata } from "@/lib/seo/pages";
 
-export const metadata: Metadata = {
-  title: "Donate | Fund the Future You Want to See",
-  description:
-    "Your donation to Forever Forward puts real technology in real hands: free IT training for adults, robotics and 3D printing for kids, and community events and Future Tech Sessions across Greater Los Angeles.",
-  keywords: [
-    "donate to nonprofit",
-    "support Black and brown communities",
-    "sponsor career training",
-    "sponsor robotics kit",
-    "Los Angeles nonprofit donation",
-    "tech education donation",
-    "charitable giving",
-    "tax deductible donation",
-  ],
-  openGraph: {
-    title: "Donate to Forever Forward",
-    description:
-      "Fund free IT training for adults, robotics for kids, or a community movie night. Every gift is tax-deductible.",
-    type: "website",
-    url: "/get-involved/donate",
-  },
-  twitter: {
-    card: "summary",
-    title: "Donate to Forever Forward",
-    description:
-      "Fund career training for adults, future tech for kids, and community events in Los Angeles.",
-  },
-  alternates: {
-    canonical: "/get-involved/donate",
-  },
-};
+export const metadata: Metadata = pageMetadata("/get-involved/donate");
 
 export default function DonatePage() {
   return (

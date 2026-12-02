@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getNetworkDirectory } from "@/lib/actions/network/orgs";
 import { formatPrice, orgPath, orgThemeVars } from "@/lib/network/constants";
 import { OrgMark } from "@/components/network/ui";
 import { publicSyllabusSlugsForOfferings } from "@/components/network/syllabus/data";
+import { pageMetadata } from "@/lib/seo/pages";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = pageMetadata("/network");
 
 /** The network's front door: every organization, and every course they offer. */
 export default async function NetworkHomePage() {

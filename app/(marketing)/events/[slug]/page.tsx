@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getEventWithDetails, getPublishedEvents } from "@/lib/actions/events";
 import { EventDetailContent } from "./event-detail-content";
+import { eventJsonLd, eventMetadata } from "@/lib/seo/event";
 
 interface EventPageProps {
   params: Promise<{ slug: string }>;
@@ -52,27 +53,10 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   const event = result.data;
 
   if (!event) {
-    return {
-      title: "Event not found",
-    };
+    return { title: "Event not found", robots: { index: false } };
   }
 
-  const eventDate = new Date(event.start_datetime).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  return {
-    title: event.title,
-    description: event.short_description || event.description || `Join us for ${event.title} on ${eventDate}`,
-    openGraph: {
-      title: event.title,
-      description: event.short_description || event.description || undefined,
-      images: event.featured_image_url ? [event.featured_image_url] : undefined,
-    },
-  };
+  return eventMetadata(event);
 }
 
 export default async function EventPage({ params }: EventPageProps) {
@@ -122,6 +106,11 @@ export default async function EventPage({ params }: EventPageProps) {
 
   return (
     <>
+      {/* Event details for search results (schema.org) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd(event)).replace(/</g, "\\u003c") }}
+      />
       {/* Hero Section */}
       <section className={`relative py-16 lg:py-24 overflow-hidden ${isMoviesOnMenu ? 'bg-[#0F1E45] ff-dark' : 'bg-[#F5F7FC] ff-light'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

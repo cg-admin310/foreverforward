@@ -16,6 +16,8 @@ const siteConfig = {
 
 interface GenerateMetadataOptions {
   title: string;
+  /** Use the title as-is everywhere, without the site name after it. */
+  absolute?: boolean;
   description?: string;
   image?: string;
   path?: string;
@@ -29,6 +31,7 @@ interface GenerateMetadataOptions {
 
 export function generateSiteMetadata({
   title,
+  absolute = false,
   description = siteConfig.description,
   image = siteConfig.ogImage,
   path = "",
@@ -40,13 +43,13 @@ export function generateSiteMetadata({
   tags,
 }: GenerateMetadataOptions): Metadata {
   const url = `${siteConfig.url}${path}`;
-  const fullTitle = title === "Home" ? siteConfig.name : `${title} | ${siteConfig.name}`;
+  const fullTitle = absolute ? title : title === "Home" ? siteConfig.name : `${title} | ${siteConfig.name}`;
 
   return {
     // The root layout's title template adds "| Forever Forward", so the page
     // title stays plain here. Share cards don't use the template, so they keep
     // the full title.
-    title: title === "Home" ? { absolute: siteConfig.name } : title,
+    title: absolute ? { absolute: title } : title === "Home" ? { absolute: siteConfig.name } : title,
     description,
     metadataBase: new URL(siteConfig.url),
     alternates: {
@@ -62,7 +65,7 @@ export function generateSiteMetadata({
           url: image.startsWith("http") ? image : `${siteConfig.url}${image}`,
           width: 1200,
           height: 630,
-          alt: title,
+          alt: fullTitle,
         },
       ],
       locale: "en_US",

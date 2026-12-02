@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_INFO } from "@/lib/constants";
+import { pageMetadata } from "@/lib/seo/pages";
 
 // DRAFT for counsel review. A plain-language first pass at who is accountable
 // for Forever Forward and how it keeps people safe and treats them fairly.
@@ -8,14 +9,7 @@ import { CONTACT_INFO } from "@/lib/constants";
 // before relying on it. Only state facts that are true today: no board, no
 // financial figures, no background-check or ratio claims until confirmed.
 
-export const metadata: Metadata = {
-  title: "Accountability",
-  description:
-    "Who runs Forever Forward Foundation, how we use money, how we keep young people safe, and how we treat everyone fairly.",
-  alternates: {
-    canonical: "/accountability",
-  },
-};
+export const metadata: Metadata = pageMetadata("/accountability");
 
 const h2 = "text-2xl font-bold text-[#0F1E45] mt-12 mb-6 scroll-mt-24";
 const p = "text-[var(--ff-muted)] leading-relaxed";

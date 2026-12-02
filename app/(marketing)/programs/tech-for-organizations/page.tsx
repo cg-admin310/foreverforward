@@ -3,49 +3,12 @@ import { JsonLd, generateBreadcrumbSchema, generateFAQSchema } from "@/lib/seo/j
 import { siteConfig } from "@/lib/seo/metadata";
 import { COMMUNITY_TECH, ORG_SERVICES } from "@/lib/constants";
 import { TechForOrganizationsContent, type OrgFaq } from "./tech-for-organizations-content";
+import { pageMetadata } from "@/lib/seo/pages";
 
 const PATH = "/programs/tech-for-organizations";
 const HERO_IMAGE = "/images/community/tech-for-orgs.jpg";
 
-export const metadata: Metadata = {
-  title: "AI and tech help for local organizations and businesses",
-  description:
-    "Bring Forever Forward one task that eats your week. We build the fix with your team, put AI to work where it saves real hours, and leave you able to run it. For nonprofits, churches, schools, community groups and small businesses in Los Angeles.",
-  keywords: [
-    "nonprofit IT support Los Angeles",
-    "church technology help",
-    "AI for nonprofits",
-    "custom software for nonprofits",
-    "community organization tech partner",
-    "Forever Forward",
-    "Tech for Organizations",
-  ],
-  openGraph: {
-    title: "AI and tech help for local organizations and businesses | Forever Forward",
-    description:
-      "One real task, built with your team, often with AI doing the heavy lifting. For nonprofits, churches, schools, community groups and small businesses.",
-    type: "website",
-    url: PATH,
-    images: [
-      {
-        url: HERO_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "A nonprofit team working with a tech partner around dashboards and laptops",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "AI and tech help for local organizations | Forever Forward",
-    description:
-      "One real task, built with your team, often with AI doing the heavy lifting. For nonprofits, churches, schools, community groups and small businesses.",
-    images: [HERO_IMAGE],
-  },
-  alternates: {
-    canonical: PATH,
-  },
-};
+export const metadata: Metadata = pageMetadata("/programs/tech-for-organizations");
 
 // Plain data so it can feed both the FAQ section and the FAQPage schema.
 const FAQS: OrgFaq[] = [

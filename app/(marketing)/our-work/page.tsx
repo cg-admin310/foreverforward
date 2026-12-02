@@ -5,16 +5,9 @@ import { ArrowUpRight } from "lucide-react";
 import { CtaBand, Eyebrow, Highlight, PrimaryButton, SecondaryButton, Steps } from "@/components/marketing/blocks";
 import { PUBLISHED_WORK, STATUS_LABEL, type WorkStory } from "@/lib/data/work";
 import { JsonLd, generateBreadcrumbSchema } from "@/lib/seo/jsonld";
+import { pageMetadata } from "@/lib/seo/pages";
 
-const DESCRIPTION =
-  "Websites, member systems, AI tools and free courses Forever Forward has built with nonprofits and community organizations around Los Angeles: the problem, what we built, and what changed.";
-
-export const metadata: Metadata = {
-  title: "Our work",
-  description: DESCRIPTION,
-  alternates: { canonical: "/our-work" },
-  openGraph: { title: "Our work | Forever Forward", description: DESCRIPTION, url: "/our-work", type: "website" },
-};
+export const metadata: Metadata = pageMetadata("/our-work");
 
 const HOW = [
   {

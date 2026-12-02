@@ -6,30 +6,10 @@ import { getPublishedEvents } from "@/lib/actions/events";
 import { PILLARS } from "@/lib/constants";
 import { OutcomeStrip, Reveal, SectionHeading } from "@/components/marketing/blocks";
 import { EventsContent } from "./events-content";
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/pages";
 
-export const metadata = {
-  title: "Making Moments",
-  description:
-    "Making Moments is how Forever Forward turns joy into a strategy: Movies on the Menu dinner-and-a-movie nights, Off the Clock grown-folks outings, and Family Takeovers of the fun spots. Free community events for families, couples, grown folks, and neighbors across Greater Los Angeles, all year long.",
-  keywords: [
-    "Making Moments",
-    "community events Los Angeles",
-    "Movies on the Menu",
-    "free family events LA",
-    "grown folks events Los Angeles",
-    "South LA community events",
-    "free events Los Angeles",
-  ],
-  openGraph: {
-    title: "Making Moments | Forever Forward",
-    description:
-      "Movie nights, grown-folks outings, and takeovers of the fun spots. Free community events, and joy is the whole point.",
-    type: "website",
-    url: "/events",
-    images: [{ url: "/images/motm/motm-hero.jpg", width: 1200, height: 630 }],
-  },
-  alternates: { canonical: "/events" },
-};
+export const metadata: Metadata = pageMetadata("/events");
 
 // Who Making Moments is for, in plain words.
 const AUDIENCES = [

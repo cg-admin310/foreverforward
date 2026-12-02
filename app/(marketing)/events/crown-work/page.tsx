@@ -3,33 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { NotifyForm } from "@/components/marketing/notify-form";
+import { pageMetadata } from "@/lib/seo/pages";
 
 // Crown Work: a Making Moments hair day for dads and their kids. The date is
 // TBA, so the page collects "tell me when" sign-ups. When there's a date, add
 // it as an event in /events-admin and it shows on /events and the home page.
 
-const TITLE = "Crown Work: a hair day for dads and their kids";
-const DESCRIPTION =
-  "A barber and a stylist show dads, granddads and uncles how to wash, keep up and style their kids' hair. Free line-ups and ponytails for the kids, games for everybody. Free, from Forever Forward.";
-
-export const metadata: Metadata = {
-  title: "Crown Work",
-  description: DESCRIPTION,
-  alternates: { canonical: "/events/crown-work" },
-  openGraph: {
-    title: `${TITLE} | Forever Forward`,
-    description: DESCRIPTION,
-    type: "website",
-    url: "/events/crown-work",
-    images: [{ url: "/images/events/crown-work-share.jpg", width: 1200, height: 630, alt: "A dad doing his daughter's hair at home" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${TITLE} | Forever Forward`,
-    description: DESCRIPTION,
-    images: ["/images/events/crown-work-share.jpg"],
-  },
-};
+export const metadata: Metadata = pageMetadata("/events/crown-work");
 
 const LEARN = [
   {

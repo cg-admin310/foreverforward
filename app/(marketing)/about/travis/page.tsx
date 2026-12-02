@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
 import { CtaBand, Eyebrow, SecondaryButton } from "@/components/marketing/blocks";
 import { NotifyForm } from "@/components/marketing/notify-form";
+import { pageMetadata } from "@/lib/seo/pages";
 
-const DESCRIPTION =
-  "Travis is an AI resource manager Forever Forward is building: it will answer calls and match people in Los Angeles to local help for housing, food, jobs, child care and more.";
-
-export const metadata: Metadata = {
-  title: "Travis, our AI resource manager (in development)",
-  description: DESCRIPTION,
-  alternates: { canonical: "/about/travis" },
-  openGraph: { title: "Travis (in development) | Forever Forward", description: DESCRIPTION, url: "/about/travis" },
-};
+export const metadata: Metadata = pageMetadata("/about/travis");
 
 const PROBLEM = [
   "Help exists, but it's spread across hundreds of programs, each with its own rules, hours and forms.",

@@ -2,16 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { pageMetadata } from "@/lib/seo/pages";
 
 // How 4everforward.net is made, in plain words. Only what's true of the code
 // today: if a tool or practice changes, change this page with it.
 
-export const metadata: Metadata = {
-  title: "How we built this",
-  description:
-    "How Forever Forward's website is made: what it runs on, how the neighborhood and the pictures were made, where we use AI, and how we keep it accessible and private.",
-  alternates: { canonical: "/how-we-built-this" },
-};
+export const metadata: Metadata = pageMetadata("/how-we-built-this");
 
 const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
   {

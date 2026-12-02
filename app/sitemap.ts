@@ -1,5 +1,11 @@
 import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { getPublishedEvents } from "@/lib/actions/events";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+// Rebuilt hourly, so new events show up and a database hiccup at build time
+// doesn't leave them out for long.
+export const revalidate = 3600;
 
 type ChangeFrequency = "weekly" | "monthly" | "always" | "hourly" | "daily" | "yearly" | "never";
 
@@ -67,5 +73,46 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...programPages];
+  // Event pages and the public course syllabi, read live. If the database is
+  // slow or down, the sitemap still lists everything else.
+  let eventPages: MetadataRoute.Sitemap = [];
+  try {
+    const res = await getPublishedEvents();
+    if (res.success && res.data) {
+      const all = [res.data.featured, ...res.data.upcoming, ...res.data.past].filter(
+        (e): e is NonNullable<typeof e> => Boolean(e),
+      );
+      const seen = new Set<string>();
+      eventPages = all
+        .filter((e) => !seen.has(e.slug) && seen.add(e.slug))
+        .map((e) => ({
+          url: `${SITE_URL}/events/${e.slug}`,
+          lastModified: e.updated_at ?? now,
+          changeFrequency: "weekly" as ChangeFrequency,
+          priority: new Date(e.start_datetime) >= new Date(now) ? 0.8 : 0.4,
+        }));
+    }
+  } catch {
+    // leave event pages out this time
+  }
+
+  let coursePages: MetadataRoute.Sitemap = [];
+  try {
+    const { data } = await createAdminClient()
+      .from("net_courses")
+      .select("slug, updated_at")
+      .eq("tier", "signature")
+      .eq("status", "published")
+      .eq("public_syllabus", true);
+    coursePages = [...new Map((data ?? []).map((c) => [c.slug, c])).values()].map((c) => ({
+      url: `${SITE_URL}/network/courses/${c.slug}`,
+      lastModified: c.updated_at ?? now,
+      changeFrequency: "monthly" as ChangeFrequency,
+      priority: 0.8,
+    }));
+  } catch {
+    // leave course pages out this time
+  }
+
+  return [...staticPages, ...programPages, ...eventPages, ...coursePages];
 }

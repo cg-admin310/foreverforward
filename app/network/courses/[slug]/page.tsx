@@ -15,6 +15,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Clock, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
 import { orgPath } from "@/lib/network/constants";
+import { SITE_URL } from "@/lib/site";
 import {
   aboutHours,
   checkedDate,
@@ -37,24 +38,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loaded = await getPublicSyllabus(slug);
   if (!loaded) return { title: "Course not found", robots: { index: false } };
   const { course } = loaded.syllabus;
-  const title = `${course.title} syllabus`;
-  const description =
-    course.tagline || course.summary || `What ${course.title} teaches, how it's taught, and how it's measured.`;
+  const title = `${course.title}: free course syllabus`;
+  // Tagline, then the summary, cut at a word so search results show it whole.
+  const full = [course.tagline, course.summary].filter(Boolean).join(" ").trim() ||
+    `What ${course.title} teaches, how it's taught, and how it's measured.`;
+  const description = full.length <= 158 ? full : `${full.slice(0, 155).replace(/\s+\S*$/, "")}…`;
+  const image = `${SITE_URL}${SHARE_IMAGE[course.slug] ?? "/images/share/network.jpg"}`;
+  const url = `/network/courses/${course.slug}`;
   return {
     title,
     description,
-    alternates: { canonical: `/network/courses/${course.slug}` },
+    alternates: { canonical: url },
     openGraph: {
       title,
       description,
       type: "website",
-      url: `/network/courses/${course.slug}`,
+      url,
       siteName: "Forever Forward Learning Network",
+      images: [{ url: image, width: 1200, height: 630, alt: course.title }],
     },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
 const display = "font-[family-name:var(--font-ff-display)]";
+
+/** Link-preview images for the signature courses (scripts/art/share-images.ts). */
+const SHARE_IMAGE: Record<string, string> = {
+  "tech-ready-youth": "/images/share/course-tech-ready-youth.jpg",
+  "father-forward-project": "/images/share/course-father-forward-project.jpg",
+};
 
 /** A documentary photo for the cover (illustrations, per the Accountability page). */
 const COVER: Record<string, { src: string; alt: string }> = {

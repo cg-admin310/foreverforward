@@ -9,19 +9,13 @@ import { WhatsNext, getNextEvent } from "@/components/home/whats-next";
 import { phaseAt } from "@/lib/block/sun";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { MISSION } from "@/lib/constants";
+import { pageMetadata } from "@/lib/seo/pages";
+import { JsonLd, generateOrganizationSchema } from "@/lib/seo/jsonld";
 
 // The "What's next" strip reads the events calendar; refresh it every 30 minutes.
 export const revalidate = 1800;
 
-const TITLE = "Forever Forward | The Future Belongs to Our Community";
-
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: MISSION.meta,
-  openGraph: { title: TITLE, description: MISSION.short, type: "website", url: "/" },
-  twitter: { card: "summary_large_image", title: TITLE, description: MISSION.short },
-  alternates: { canonical: "/" },
-};
+export const metadata: Metadata = pageMetadata("/");
 
 const FEATURED_WORK = ["a-new-day-foundation", "eves-garden-of-wellness", "carson-arts-foundation"];
 
@@ -45,6 +39,8 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Who Forever Forward is, for search engines */}
+      <JsonLd data={generateOrganizationSchema()} />
       {/* Hero: the headline paints first; the block draws under it */}
       <section className="relative overflow-hidden bg-[#0F1E45] ff-dark pb-12 pt-28 sm:pt-36">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">

@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PARTNER_TERMS } from "@/lib/network/org-requests";
 import { JoinNetworkForm } from "./join-form";
+import { pageMetadata } from "@/lib/seo/pages";
 
-export const metadata: Metadata = {
-  title: "Bring these courses to your organization",
-  description:
-    "Free technology courses your organization can run with its own members: The Father Forward Project for fathers and Tech Ready Youth for ages 13 to 18, with a facilitator guide, worksheets and reports for funders.",
-};
+export const metadata: Metadata = pageMetadata("/network/join-the-network");
 
 const INCLUDED = [
   "Your own branded member site: sign-up, wall, calendar and courses",

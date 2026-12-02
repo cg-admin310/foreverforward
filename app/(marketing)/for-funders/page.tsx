@@ -5,16 +5,9 @@ import { CtaBand, Eyebrow, PrimaryButton, SecondaryButton } from "@/components/m
 import { CHANGE, CURRICULUM, MEASURES, NEED, WHO_WE_SERVE } from "@/lib/data/funders";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { CONTACT_INFO, MISSION } from "@/lib/constants";
+import { pageMetadata } from "@/lib/seo/pages";
 
-const DESCRIPTION =
-  "For funders and public agencies: the need in South Los Angeles, who Forever Forward serves, how change happens, what we measure, our curriculum and standards alignment, and who is accountable.";
-
-export const metadata: Metadata = {
-  title: "For funders",
-  description: DESCRIPTION,
-  alternates: { canonical: "/for-funders" },
-  openGraph: { title: "For funders | Forever Forward", description: DESCRIPTION, url: "/for-funders", type: "website" },
-};
+export const metadata: Metadata = pageMetadata("/for-funders");
 
 const LINK =
   "font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]";
