@@ -1,8 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getOptionalStaffUser } from "@/lib/auth";
 import { ENGINE_MODEL, engineEnabled } from "@/lib/network/engine";
+import { authorizeOrg, getOrgBySlug } from "@/lib/network/access";
 
 export const dynamic = "force-dynamic";
+
+const HOST_SLUG = "forever-forward";
 
 /**
  * Staff only. Makes one tiny call to the lesson engine's model and says in
@@ -10,7 +13,15 @@ export const dynamic = "force-dynamic";
  * Never returns the key itself.
  */
 export async function GET() {
-  if (!(await getOptionalStaffUser())) return Response.json({ error: "Not allowed" }, { status: 403 });
+  // Staff, or an admin of the Forever Forward member site.
+  const host = await getOrgBySlug(HOST_SLUG);
+  const allowed = (await getOptionalStaffUser()) || (host && (await authorizeOrg(host.id, "admin")));
+  if (!allowed) {
+    return Response.json(
+      { error: "Not allowed", fix: "Sign in first with a staff account, or an admin of the Forever Forward member site." },
+      { status: 403 }
+    );
+  }
 
   const base = { model: ENGINE_MODEL, deployment: process.env.VERCEL_URL ?? "local" };
   if (!engineEnabled()) {

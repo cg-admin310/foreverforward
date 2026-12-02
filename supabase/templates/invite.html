@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You've been added to the Forever Forward Learning Network</title>
+</head>
+<body style="margin:0;padding:0;background:#F5F7FC;font-family:'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F7FC;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;">
+<tr><td style="background:#0F1E45;padding:24px 28px;border-radius:14px 14px 0 0;">
+<img src="https://www.4everforward.net/images/brand/ff-logo-horizontal-dark-bg.png" alt="Forever Forward" width="171" height="40" style="display:block;height:40px;width:auto;border:0;">
+</td></tr>
+<tr><td style="background:#FFFFFF;padding:32px 28px 12px 28px;border-left:1px solid #E3E8F3;border-right:1px solid #E3E8F3;">
+<h1 style="margin:0 0 20px 0;font-size:24px;line-height:1.3;font-weight:700;color:#0F1E45;">You're in. Set your password to start.</h1>
+<p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#33406A;">{{ if .Data.full_name }}Hi {{ .Data.full_name }},{{ else }}Hi,{{ end }}</p>
+<p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#33406A;">An organization in the Forever Forward Learning Network added you as a member. Your account is ready; it just needs a password.</p>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"><tr><td style="border-radius:10px;background:#F2A93B;">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 26px;font-size:16px;font-weight:700;color:#0F1E45;text-decoration:none;border-radius:10px;">Set my password</a>
+</td></tr></table>
+<p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#33406A;">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#0F1E45;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#33406A;">After that you can sign in any time with <strong>{{ .Email }}</strong> to see your courses, the calendar and discussions.</p>
+<p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#33406A;">The link works once and expires soon. If it stops working, go to the sign-in page and choose "Forgot your password?" to get a new one.</p>
+<p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#33406A;">Weren't expecting this? You can ignore this email, and nothing else will be sent.</p>
+</td></tr>
+<tr><td style="background:#FFFFFF;padding:0 28px 28px 28px;border-left:1px solid #E3E8F3;border-right:1px solid #E3E8F3;border-bottom:1px solid #E3E8F3;border-radius:0 0 14px 14px;">
+<p style="margin:0;padding-top:20px;border-top:1px solid #E3E8F3;font-size:14px;line-height:1.6;color:#5A6688;">Forever Forward, Los Angeles. Questions? Visit <a href="https://www.4everforward.net/contact" style="color:#0F1E45;">4everforward.net/contact</a>.</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
