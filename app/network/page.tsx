@@ -7,9 +7,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getNetworkDirectory, type DirectoryCourse } from "@/lib/actions/network/orgs";
-import { orgPath, orgThemeVars } from "@/lib/network/constants";
+import { orgPath } from "@/lib/network/constants";
 import { ffDisplay } from "@/lib/network/fonts";
-import { OrgMark } from "@/components/network/ui";
 import { FourWays } from "@/components/network/four-ways";
 import { CourseCard } from "@/components/network/course-card";
 import { LENS_NAMES, NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
@@ -64,7 +63,6 @@ export default async function NetworkHomePage() {
   const syllabi = loaded ? await publicSyllabusSlugsForOfferings(courses.map((c) => c.offeringId)) : new Map<string, string>();
   const syllabusFor = (c: DirectoryCourse) =>
     syllabi.get(c.offeringId) ?? (!loaded && SIGNATURE_SYLLABI.has(c.courseSlug) ? c.courseSlug : undefined);
-  const partners = directory.orgs.filter((o) => !o.is_host);
 
   return (
     <div className={`${ffDisplay.variable} bg-[#F5F7FC] ff-light`}>
@@ -209,34 +207,6 @@ export default async function NetworkHomePage() {
               </Link>
             </div>
           </div>
-
-          {partners.length > 0 && (
-            <div className="mt-20">
-              <h3 className="text-xl font-bold tracking-tight">Organizations on the network</h3>
-              <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">
-                Members of these organizations sign up and sign in on their organization&apos;s page.
-              </p>
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {partners.map((org) => (
-                  <li key={org.id} style={orgThemeVars(org) as React.CSSProperties}>
-                    <Link
-                      href={orgPath(org.slug)}
-                      className="group flex h-full items-center gap-4 rounded-xl border border-[#D5DBEA] bg-white ff-light p-4 ff-light hover:border-[#0F1E45]/40"
-                    >
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--org-primary)]">
-                        <OrgMark org={org} size={36} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{org.name}</span>
-                        {org.tagline && <span className="mt-0.5 line-clamp-2 block text-sm text-[var(--ff-muted)]">{org.tagline}</span>}
-                      </span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </section>
       </main>
 
