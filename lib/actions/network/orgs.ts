@@ -14,6 +14,7 @@ import {
 } from "@/lib/network/constants";
 import type { ActionResult, NetOrg, OrgJoinMode, OrgStatus } from "@/lib/network/types";
 import { withHostBrand } from "@/lib/network/constants";
+import { FACILITATOR_COURSE_SLUG } from "@/lib/network/learning-rules";
 
 /* --------------------------------------------------------------------------
  * Network administration (Forever Forward staff)
@@ -98,9 +99,14 @@ export async function createOrg(input: {
     .single();
   if (error || !org) return { success: false, error: error?.message ?? "Could not create the organization." };
 
-  await db
+  const { error: adminError } = await db
     .from("net_org_members")
     .insert({ org_id: org.id, member_id: account.memberId, role: "admin", status: "active" });
+  if (adminError) {
+    // Don't leave an organization with no admin: undo and say so.
+    await db.from("net_orgs").delete().eq("id", org.id);
+    return { success: false, error: "We couldn't make that person the admin, so the organization wasn't created. Try again." };
+  }
 
   revalidatePath("/learning-network");
   revalidatePath(NETWORK_BASE);
@@ -237,6 +243,8 @@ export async function getNetworkDirectory(): Promise<NetworkDirectory> {
     .from("net_courses")
     .select("id, slug, title, summary, audience, est_minutes, cover_image_url")
     .eq("status", "published")
+    // The facilitator training is for leaders, not the public listing.
+    .neq("slug", FACILITATOR_COURSE_SLUG)
     .in("id", [...new Set(offs.map((o) => o.course_id))]);
   const courseById = new Map(
     ((courses ?? []) as {

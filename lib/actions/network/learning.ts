@@ -1184,7 +1184,7 @@ async function issueCertificate(db: AdminClient, loaded: Loaded): Promise<void> 
     enrollment_id: loaded.enrollment.id,
     member_id: loaded.enrollment.member_id,
     code: certificateCode(),
-    member_name: (member?.full_name as string | null) || (member?.email as string | undefined)?.split("@")[0] || "Member",
+    member_name: (member?.full_name as string | null)?.trim() || "Member",
     course_title: loaded.course.title,
     org_name: loaded.offeringOrgName,
   };

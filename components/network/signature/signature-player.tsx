@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { scrollToTop, useStepFocus } from "@/lib/network/use-step-focus";
 import Link from "next/link";
 import { ArrowLeft, Award, BookOpenText, Check, Download, ListTree, Presentation, X } from "lucide-react";
 import {
@@ -70,6 +71,7 @@ export function SignaturePlayer({
   const [pretest, setPretest] = useState<TestScore | null>(data.pretestScore);
   const firstOpen = steps.findIndex((s) => !s.done);
   const [index, setIndex] = useState(firstOpen === -1 ? steps.length : firstOpen);
+  const stepRef = useStepFocus(index);
   const [outlineOpen, setOutlineOpen] = useState(false);
   /** Present mode (admins and instructors): the step it started on, or null when not presenting. */
   const [presentFrom, setPresentFrom] = useState<number | null>(
@@ -107,7 +109,7 @@ export function SignaturePlayer({
     setIndex(i);
     setOutlineOpen(false);
     setSaveError(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
   const next = () => go(index + 1);
   const goToChapter = (moduleId: string) => {
@@ -501,7 +503,15 @@ export function SignaturePlayer({
             className="mx-auto mb-8 max-w-3xl"
           />
         )}
-        <GameProvider api={api}>{body}</GameProvider>
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="region"
+          aria-label={step ? `Step ${index + 1} of ${steps.length}` : "Course finished"}
+          className="outline-none"
+        >
+          <GameProvider api={api}>{body}</GameProvider>
+        </div>
         {askClear && step && "itemId" in step && (
           <div className={cn("mx-auto mt-8", step.type === "lesson" ? "max-w-3xl" : "max-w-[700px]")}>
             <StepFeedback key={step.key} data={data} itemId={step.itemId} tone="stage" />

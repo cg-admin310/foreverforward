@@ -51,7 +51,7 @@ function ReportButton({ orgId, target, small = false }: { orgId: string; target:
         onClick={() => setOpen(true)}
         className={cn(
           "rounded-md text-[var(--ff-subtle)] hover:bg-black/5 hover:text-[#0F1E45]",
-          small ? "p-0.5 opacity-0 focus-visible:opacity-100 group-hover:opacity-100" : "p-1.5"
+          small ? "inline-flex min-h-6 min-w-6 items-center justify-center p-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100" : "p-1.5"
         )}
         aria-label={target.commentId ? "Report reply" : "Report post"}
         title="Report"
@@ -76,7 +76,7 @@ function ReportButton({ orgId, target, small = false }: { orgId: string; target:
       <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
         Cancel
       </Button>
-      {error && <p className="w-full text-xs text-[#96291A]">{error}</p>}
+      {error && <p role="alert" className="w-full text-xs text-[#96291A]">{error}</p>}
     </form>
   );
 }
@@ -327,7 +327,7 @@ export function Replies({
                 <button
                   type="button"
                   onClick={() => remove(c.id)}
-                  className="ml-auto rounded p-0.5 text-[var(--ff-subtle)] opacity-0 hover:text-[#A3301F] focus-visible:opacity-100 group-hover:opacity-100"
+                  className="ml-auto inline-flex min-h-6 min-w-6 items-center justify-center rounded p-1 text-[var(--ff-subtle)] opacity-0 hover:text-[#A3301F] focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
                   aria-label="Delete reply"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

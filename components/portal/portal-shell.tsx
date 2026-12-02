@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { GraduationCap, LayoutGrid, LogOut } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { signOutAndForget } from "@/lib/network/sign-out";
 import { cn } from "@/lib/utils";
 
 export function PortalShell({
@@ -17,7 +17,7 @@ export function PortalShell({
   const router = useRouter();
 
   const signOut = async () => {
-    await createClient().auth.signOut();
+    await signOutAndForget();
     router.push("/portal/login");
     router.refresh();
   };

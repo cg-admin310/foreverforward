@@ -29,7 +29,7 @@ export default function TermsPage() {
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
             Terms of Use
           </h1>
-          <p className="text-white/70">Last updated: December 1, 2026</p>
+          <p className="text-white/70">Last updated: December 2, 2026</p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
       </section>
@@ -81,8 +81,14 @@ export default function TermsPage() {
                 <li>You must be 13 or older to create an account.</li>
                 <li>
                   If you are under 18, you need a parent or guardian&apos;s
-                  consent to join the Learning Network. We may ask your parent
-                  or guardian to confirm it.
+                  consent to join the Learning Network. Your parent or guardian
+                  agrees to these terms and our privacy policy for you when
+                  they say yes.
+                </li>
+                <li>
+                  An organization&apos;s admin can add adults (18 and older)
+                  directly. Teens always join through the organization&apos;s
+                  join page so a parent or guardian is asked.
                 </li>
                 <li>
                   Give us accurate information, keep your password to yourself,
@@ -90,17 +96,30 @@ export default function TermsPage() {
                   You are responsible for what happens under your account.
                 </li>
                 <li>
-                  You can ask us to close your account at any time.
+                  You can ask us to close your account at any time. We, or the
+                  organization you joined, can also turn off an account that
+                  breaks these terms.
                 </li>
               </ul>
+
+              <h2 className={h2}>Organizations on the Learning Network</h2>
+              <p className={p}>
+                Partner organizations run their own member sites on the
+                Learning Network. Their admins and instructors can see and
+                manage their own members, as described in our privacy policy.
+                An organization that builds its own courses is responsible for
+                them, and agrees to follow these terms and the partner
+                agreement it signs with us.
+              </p>
 
               <h2 className={h2}>What you post</h2>
               <p className={p}>
                 Some parts of the Learning Network let you post, such as
                 member walls, comments and class work. You keep ownership of
-                what you post. You give us permission to show it within the
-                site so the course and your organization&apos;s members can see
-                it.
+                what you post. You give us, and the organization you joined,
+                permission to show it within the site so the course and your
+                organization&apos;s members can see it. You can delete your own
+                posts and replies at any time.
               </p>
               <p className={p}>
                 Posts are moderated. Anyone can report a post that seems
@@ -110,6 +129,23 @@ export default function TermsPage() {
                 have the right to share.
               </p>
 
+              <h2 className={h2}>AI in our lessons and tools</h2>
+              <p className={p}>
+                Some lessons can be reworded by AI to match how you like to
+                learn, and some of our tools use AI. Reworded lessons are meant
+                to teach the same points as the original, which our team
+                wrote, but AI can make mistakes. If something looks wrong,
+                check the original lesson or ask your facilitator, and please
+                tell us.
+              </p>
+
+              <h2 className={h2}>Jobs, pay and career information</h2>
+              <p className={p}>
+                Pay figures, job outlooks and career paths in our courses come
+                from the public sources we name next to them. They are
+                estimates to help you plan, not promises of a job or a wage.
+              </p>
+
               <h2 className={h2}>Our content</h2>
               <p className={p}>
                 The site, our courses, our name and our logos belong to Forever
@@ -117,6 +153,15 @@ export default function TermsPage() {
                 doesn&apos;t give you ownership of them. Ask us first if you
                 want to reuse our materials outside your own learning or your
                 organization&apos;s classes.
+              </p>
+              <p className={p}>
+                If you believe something on our site uses your work without
+                permission, email{" "}
+                <a href={`mailto:${CONTACT_INFO.email}`} className={link}>
+                  {CONTACT_INFO.email}
+                </a>{" "}
+                with what it is, where it appears, and how to reach you. We
+                will look into it and remove it if it shouldn&apos;t be there.
               </p>
 
               <h2 className={h2}>Tools and sites we link to</h2>
@@ -159,6 +204,13 @@ export default function TermsPage() {
                 allow these limits, so they may not all apply to you.
               </p>
 
+              <h2 className={h2}>Governing law</h2>
+              <p className={p}>
+                These terms are governed by the laws of the State of
+                California. If a part of these terms can&apos;t be enforced,
+                the rest still applies.
+              </p>
+
               <h2 className={h2}>Changes to these terms</h2>
               <p className={p}>
                 We may update these terms as the site and our programs grow.
@@ -170,7 +222,12 @@ export default function TermsPage() {
 
               <h2 className={h2}>Contact</h2>
               <p className={p}>
-                Questions about these terms? Reach us through our{" "}
+                Questions about these terms? Email{" "}
+                <a href={`mailto:${CONTACT_INFO.email}`} className={link}>
+                  {CONTACT_INFO.email}
+                </a>
+                , call {CONTACT_INFO.phone}, write to {CONTACT_INFO.address}, or
+                use our{" "}
                 <Link href="/contact" className={link}>
                   contact page
                 </Link>

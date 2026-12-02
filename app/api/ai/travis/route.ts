@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getOptionalStaffUser } from "@/lib/auth";
 import {
   generateTravisSystemPrompt,
   generateConversationContext,
@@ -111,6 +112,10 @@ async function callAI(
 
 export async function POST(request: NextRequest) {
   try {
+    // Travis isn't live: staff only, since it reads participant records.
+    if (!(await getOptionalStaffUser())) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
     // Validate at least one API key is configured
     if (!process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY) {
       return NextResponse.json(
@@ -317,6 +322,10 @@ export async function POST(request: NextRequest) {
 // GET endpoint to retrieve conversation history
 export async function GET(request: NextRequest) {
   try {
+    // Travis isn't live: staff only, since it reads participant records.
+    if (!(await getOptionalStaffUser())) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
     const { searchParams } = new URL(request.url);
     const participantId = searchParams.get("participantId");
     const limit = parseInt(searchParams.get("limit") || "50");

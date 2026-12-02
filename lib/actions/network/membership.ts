@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthUser } from "@/lib/auth";
 import { authorizeOrg, getOrgBySlug, NOT_ALLOWED } from "@/lib/network/access";
@@ -9,13 +10,25 @@ import { orgPath } from "@/lib/network/constants";
 import {
   ageOn,
   ADULT_AGE,
+  AGE_BLOCK_COOKIE,
   checkAge,
+  TOO_YOUNG_MESSAGE,
   requestGuardianConsent,
   siteOrigin,
   tellMemberGuardianAgreed,
   type JoinDetails,
 } from "@/lib/network/safety";
 import type { ActionResult, OrgMemberStatus, OrgRole } from "@/lib/network/types";
+
+/** True if this browser recently entered an under-13 birth date. */
+async function ageBlocked(): Promise<boolean> {
+  return !!(await cookies()).get(AGE_BLOCK_COOKIE);
+}
+
+/** Remembers an under-13 answer for a day (no personal data, just a flag). */
+async function blockAge(): Promise<void> {
+  (await cookies()).set(AGE_BLOCK_COOKIE, "1", { httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24, path: "/" });
+}
 
 /* --------------------------------------------------------------------------
  * Joining an org
@@ -38,8 +51,12 @@ export async function registerForOrg(
     return { success: false, error: "This organization isn't accepting sign-ups right now." };
   }
   if (input.fullName.trim().length < 2) return { success: false, error: "Tell us your name." };
+  if (await ageBlocked()) return { success: false, error: TOO_YOUNG_MESSAGE };
   const age = checkAge(org, { date_of_birth: null, guardian_name: null, guardian_email: null }, input);
-  if (!age.ok) return { success: false, error: age.error };
+  if (!age.ok) {
+    if (age.tooYoung) await blockAge();
+    return { success: false, error: age.error };
+  }
 
   const db = createAdminClient();
   const email = input.email.trim().toLowerCase();
@@ -140,8 +157,10 @@ export async function joinOrg(
     guardian_name: (member?.guardian_name as string | null) ?? null,
     guardian_email: (member?.guardian_email as string | null) ?? null,
   };
+  if (!onFile.date_of_birth && (await ageBlocked())) return { success: false, error: TOO_YOUNG_MESSAGE };
   const age = checkAge(org, onFile, details);
   if (!age.ok) {
+    if (age.tooYoung && !onFile.date_of_birth) await blockAge();
     if (age.needs) return { success: true, data: { status: "needs_details", needs: age.needs, message: age.error } };
     return { success: false, error: age.error };
   }
@@ -315,11 +334,25 @@ export async function updateMembership(
 /** An admin adds someone directly (creates their login if they're new). */
 export async function addMember(
   orgId: string,
-  input: { fullName: string; email: string; password?: string; role: OrgRole }
+  input: { fullName: string; email: string; password?: string; role: OrgRole; confirmedAdult?: boolean }
 ): Promise<ActionResult<{ created: boolean; inviteLink?: string }>> {
   const access = await authorizeOrg(orgId, "admin");
   if (!access) return NOT_ALLOWED;
+  // Adding someone directly skips the age and guardian checks, so it's for adults only.
+  // Teens sign up through the join page, which asks a parent or guardian.
+  if (!input.confirmedAdult) {
+    return { success: false, error: "Confirm this person is 18 or older. Teens join through your join page, which asks a parent or guardian." };
+  }
   const db = createAdminClient();
+  const { data: known } = await db
+    .from("members")
+    .select("date_of_birth")
+    .eq("email", input.email.trim().toLowerCase())
+    .maybeSingle();
+  const knownAge = known?.date_of_birth ? ageOn(known.date_of_birth as string) : null;
+  if (knownAge !== null && knownAge < ADULT_AGE) {
+    return { success: false, error: "Their account says they're under 18. Send them your join page instead, so a parent or guardian can say yes." };
+  }
   // New people get an email invite with a link to set their own password.
   const account = await findOrCreateMemberAccount(db, {
     email: input.email,
@@ -362,6 +395,41 @@ export async function recordGuardianConsent(orgId: string, membershipId: string)
   if (error) return { success: false, error: error.message };
   await db.from("net_org_members").update({ status: "active" }).eq("id", membershipId);
   revalidatePath(orgPath(access.org.slug, "manage/members"));
+  return { success: true };
+}
+
+/** An admin sends the parent or guardian's consent email again (same address, a fresh link). */
+export async function resendGuardianConsent(orgId: string, membershipId: string): Promise<ActionResult> {
+  const access = await authorizeOrg(orgId, "admin");
+  if (!access) return NOT_ALLOWED;
+  const db = createAdminClient();
+  const { data: row } = await db
+    .from("net_org_members")
+    .select("member_id, members!inner(full_name)")
+    .eq("id", membershipId)
+    .eq("org_id", orgId)
+    .maybeSingle();
+  if (!row) return { success: false, error: "Member not found." };
+  const { data: consent } = await db
+    .from("net_guardian_consents")
+    .select("guardian_name, guardian_email, status")
+    .eq("org_id", orgId)
+    .eq("member_id", row.member_id)
+    .maybeSingle();
+  if (!consent || consent.status !== "waiting") {
+    return { success: false, error: "There's no guardian request waiting for this member." };
+  }
+  const r = await requestGuardianConsent(db, {
+    orgId,
+    orgName: access.org.name,
+    memberId: row.member_id as string,
+    memberName: (row.members as unknown as { full_name: string | null }).full_name ?? "",
+    guardianName: consent.guardian_name as string,
+    guardianEmail: consent.guardian_email as string,
+  });
+  if (!r.emailed) {
+    return { success: false, error: "The email didn't go out. Use a paper consent form and record it here instead." };
+  }
   return { success: true };
 }
 
@@ -425,8 +493,19 @@ export async function respondAsGuardian(
     .update({ status, confirmed_by: agree ? "guardian" : null, confirmed_at: agree ? now : null, updated_at: now })
     .eq("id", c.id);
   if (error) return { success: false, error: "That didn't go through. Try again." };
+  // A no always closes the door, even after an earlier yes: the teen goes back to
+  // waiting, and the waiting page tells them their parent or guardian said no.
+  if (!agree) {
+    await db
+      .from("net_org_members")
+      .update({ status: "pending" })
+      .eq("org_id", c.org_id)
+      .eq("member_id", c.member_id)
+      .eq("status", "active");
+    return { success: true, data: { status, memberAccess: null } };
+  }
   // Only a new yes changes anything for the teen (and sends them an email).
-  if (!agree || c.status === "confirmed") return { success: true, data: { status, memberAccess: null } };
+  if (c.status === "confirmed") return { success: true, data: { status, memberAccess: null } };
 
   const [{ data: org }, { data: membership }, { data: member }] = await Promise.all([
     db.from("net_orgs").select("name, slug, join_mode").eq("id", c.org_id).maybeSingle(),

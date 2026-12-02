@@ -31,6 +31,7 @@ const staticRoutes = [
   "/contact",
   "/privacy",
   "/terms",
+  "/accessibility",
   "/get-involved/donate",
   "/get-involved/volunteer",
   "/get-involved/partner",

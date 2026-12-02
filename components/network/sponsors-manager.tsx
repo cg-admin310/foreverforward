@@ -248,7 +248,7 @@ function SlotRow({
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-xs text-[#96291A]">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-[#96291A]">{error}</p>}
     </li>
   );
 }

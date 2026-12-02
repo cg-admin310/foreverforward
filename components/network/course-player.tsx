@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { scrollToTop, useStepFocus } from "@/lib/network/use-step-focus";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -148,6 +149,7 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
   const [pretest, setPretest] = useState<TestScore | null>(data.pretestScore);
   const firstOpen = steps.findIndex((s) => !s.done);
   const [index, setIndex] = useState(firstOpen === -1 ? steps.length : firstOpen);
+  const stepRef = useStepFocus(index);
   const [outlineOpen, setOutlineOpen] = useState(false);
   /** The step whose "Continue" didn't save, and what to tell the member. */
   const [saveError, setSaveError] = useState<{ key: string; message: string } | null>(null);
@@ -188,7 +190,7 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
     setIndex(i);
     setOutlineOpen(false);
     setSaveError(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
   const patch = (key: string, change: Partial<PlayerStep>) =>
     setSteps((prev) => prev.map((s) => (s.key === key ? ({ ...s, ...change } as PlayerStep) : s)));
@@ -296,7 +298,13 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
           </nav>
         </aside>
 
-        <div className="min-w-0">
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="region"
+          aria-label={finished ? "Course finished" : `Step ${index + 1} of ${steps.length}`}
+          className="min-w-0 outline-none"
+        >
           {finished ? (
             <>
               <Finished data={data} pretest={pretest} steps={steps} coursesHref={coursesHref} onReview={() => go(0)} />

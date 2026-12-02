@@ -51,6 +51,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Who runs Forever Forward, how we use money, how we keep young people safe, how we treat everyone fairly, and how we use AI.",
     image: DEFAULT_IMAGE,
   },
+  "/accessibility": {
+    title: "Accessibility",
+    description:
+      "How Forever Forward makes its website and free courses usable for everyone, what we know still needs work, and how to ask for help.",
+    image: DEFAULT_IMAGE,
+  },
   "/how-we-built-this": {
     title: "How we built this",
     description:

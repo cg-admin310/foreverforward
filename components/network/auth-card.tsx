@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { signOutAndForget } from "@/lib/network/sign-out";
 import { joinOrg, registerForOrg } from "@/lib/actions/network/membership";
 import { orgPath } from "@/lib/network/constants";
+import { siteUrl } from "@/lib/site";
 import { Button, Field, Notice, inputClass } from "@/components/network/ui";
 
 /** Whole years from a YYYY-MM-DD birth date, or null while it's incomplete. */
@@ -17,12 +19,6 @@ function yearsSince(date: string): number | null {
   const d = Number(m[3]);
   if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age -= 1;
   return age;
-}
-
-/** Under 13: the age fields already say why, so the form shouldn't send. */
-function tooYoung(date: string): boolean {
-  const age = yearsSince(date);
-  return age !== null && age < 13;
 }
 
 /** Date of birth, plus a parent or guardian's contact for anyone under 18. */
@@ -44,7 +40,7 @@ function AgeFields({
   const age = yearsSince(birthDate);
   return (
     <>
-      <Field label="Date of birth" hint="Members need to be 13 or older.">
+      <Field label="Date of birth">
         <input className={inputClass} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} autoComplete="bday" required />
       </Field>
       {age !== null && age >= 13 && age < 18 && (
@@ -59,9 +55,6 @@ function AgeFields({
             <input className={inputClass} type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} required />
           </Field>
         </div>
-      )}
-      {age !== null && age < 13 && (
-        <Notice tone="warn">Members need to be 13 or older. Younger kids can take part with a parent or mentor using their account.</Notice>
       )}
     </>
   );
@@ -86,8 +79,10 @@ export function AuthCard({
 
   // The session just changed, so load the next page fresh instead of
   // reusing anything the router cached while signed out.
-  const land = (status: string) => {
-    window.location.assign(orgPath(org.slug, status === "active" ? "home" : "waiting"));
+  const land = (status: string, guardian?: string | null) => {
+    // "not_emailed": the guardian email didn't go out, so the waiting page says so instead of "we emailed".
+    const waiting = guardian === "not_emailed" ? "waiting?guardian=not_emailed" : "waiting";
+    window.location.assign(orgPath(org.slug, status === "active" ? "home" : waiting));
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -108,7 +103,7 @@ export function AuthCard({
         window.location.assign(orgPath(org.slug, "sign-in"));
         return;
       }
-      land(res.data.status);
+      land(res.data.status, res.data.guardian);
       return;
     }
 
@@ -177,7 +172,7 @@ export function AuthCard({
           required
         />
       </Field>
-      <Button type="submit" size="lg" busy={busy} disabled={mode === "join" && tooYoung(birthDate)} className="w-full">
+      <Button type="submit" size="lg" busy={busy} className="w-full">
         {mode === "join" ? "Create my account" : "Sign in"}
       </Button>
       {mode === "sign-in" && (
@@ -185,6 +180,19 @@ export function AuthCard({
           <Link href={orgPath(org.slug, "forgot-password")} className="font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline">
             Forgot your password?
           </Link>
+        </p>
+      )}
+      {mode === "join" && (
+        <p className="text-sm leading-relaxed text-[var(--ff-muted)]">
+          By creating an account, you agree to our{" "}
+          <a href={siteUrl("/terms")} className="font-semibold text-[#0F1E45] underline underline-offset-2">
+            Terms of Use
+          </a>{" "}
+          and{" "}
+          <a href={siteUrl("/privacy")} className="font-semibold text-[#0F1E45] underline underline-offset-2">
+            Privacy Policy
+          </a>
+          . If you&apos;re under 18, your parent or guardian agrees for you.
         </p>
       )}
       {mode === "join" && org.join_mode === "approval" && (
@@ -240,7 +248,7 @@ export function JoinAsExisting({ org, name }: { org: { slug: string; name: strin
   };
 
   const switchAccount = async () => {
-    await createClient().auth.signOut();
+    await signOutAndForget();
     window.location.reload();
   };
 
@@ -253,7 +261,7 @@ export function JoinAsExisting({ org, name }: { org: { slug: string; name: strin
       </p>
       {asking && (
         <div className="space-y-4">
-          {!tooYoung(birthDate) && <Notice tone={error ? "bad" : "warn"}>{error ?? asking}</Notice>}
+          <Notice tone={error ? "bad" : "warn"}>{error ?? asking}</Notice>
           <AgeFields
             birthDate={birthDate}
             setBirthDate={setBirthDate}
@@ -264,7 +272,7 @@ export function JoinAsExisting({ org, name }: { org: { slug: string; name: strin
           />
         </div>
       )}
-      <Button size="lg" busy={busy} onClick={join} disabled={!!asking && tooYoung(birthDate)} className="w-full">
+      <Button size="lg" busy={busy} onClick={join} className="w-full">
         Join {org.name}
       </Button>
       <button

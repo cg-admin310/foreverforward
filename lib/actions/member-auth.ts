@@ -18,8 +18,13 @@ export async function signUpMember(input: {
   phone?: string;
   guardianName?: string;
   guardianEmail?: string;
+  /** The person said they're 18 or older (teens use the Learning Network, which asks a guardian). */
+  confirmedAdult?: boolean;
 }): Promise<ActionResult<{ userId: string }>> {
   try {
+    if (!input.confirmedAdult || input.kind === "youth") {
+      return { success: false, error: "This sign-up is for adults 18 and older." };
+    }
     const email = input.email.trim().toLowerCase();
     if (!email || !input.password || input.password.length < 8) {
       return { success: false, error: "Enter an email and a password of at least 8 characters." };

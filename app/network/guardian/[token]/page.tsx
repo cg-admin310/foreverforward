@@ -6,6 +6,8 @@ import type { Metadata } from "next";
 import { getGuardianRequest } from "@/lib/actions/network/membership";
 import { GuardianDecision } from "@/components/network/guardian-decision";
 import { Notice } from "@/components/network/ui";
+import { CONTACT_INFO } from "@/lib/constants";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { title: "A request from your teen", robots: { index: false } };
 
@@ -34,9 +36,32 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
               <p>
                 On {req.orgName}&apos;s member site, members take free courses on technology and life skills, see the group&apos;s
                 calendar, and post on a members-only wall that the group&apos;s leaders can moderate and members can report.
-                Leaderboards and certificates show only a first name and last initial.
+                Other members see only a first name and last initial, on the wall, leaderboards and certificates.
               </p>
-              <p>You can change your mind later by contacting {req.orgName}.</p>
+              <p>
+                What {req.orgName}&apos;s leaders can see: {req.memberFirstName}&apos;s course progress and quiz answers, so they
+                can help. {req.memberFirstName}&apos;s journal is private to them. Lessons can be reworded by AI to match how{" "}
+                {req.memberFirstName} learns; the facts and the lesson stay the same.
+              </p>
+              <p>
+                You can change your mind later by contacting {req.orgName}, and you can ask us to delete{" "}
+                {req.memberFirstName}&apos;s account at any time by emailing{" "}
+                <a href={`mailto:${CONTACT_INFO.email}`} className="font-semibold underline underline-offset-2">
+                  {CONTACT_INFO.email}
+                </a>
+                .
+              </p>
+              <p className="text-[15px] text-[#4A5677]">
+                By saying yes, you agree to our{" "}
+                <a href={siteUrl("/terms")} className="font-semibold text-[#0F1E45] underline underline-offset-2">
+                  Terms of Use
+                </a>{" "}
+                and{" "}
+                <a href={siteUrl("/privacy")} className="font-semibold text-[#0F1E45] underline underline-offset-2">
+                  Privacy Policy
+                </a>{" "}
+                for {req.memberFirstName}.
+              </p>
             </div>
             <div className="mt-7">
               <GuardianDecision token={token} firstName={req.memberFirstName} orgName={req.orgName} />

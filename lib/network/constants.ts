@@ -134,9 +134,58 @@ function luminance(hex: string): number {
   );
 }
 
-/** Black or white, whichever reads better on the given background. */
+const DARK_TEXT = "#0F1E45";
+const LIGHT_TEXT = "#FFFFFF";
+/** The page background org colors sit on (paper); darker than white, so the stricter test. */
+const PAGE = "#F5F7FC";
+
+/** WCAG contrast ratio between two colors (1 to 21). */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Midnight or white, whichever has more contrast on the given background. */
 export function readableOn(hex: string): string {
-  return luminance(hex) > 0.4 ? "#0F1E45" : "#FFFFFF";
+  return contrast(hex, LIGHT_TEXT) >= contrast(hex, DARK_TEXT) ? LIGHT_TEXT : DARK_TEXT;
+}
+
+/** Mixes a color toward black (amount < 0) or white (amount > 0), 0 to 1. */
+function mix(hex: string, amount: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const target = amount < 0 ? 0 : 255;
+  const t = Math.abs(amount);
+  const ch = (c: number) => Math.round(c + (target - c) * t);
+  const r = ch((n >> 16) & 255);
+  const g = ch((n >> 8) & 255);
+  const b = ch(n & 255);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1).toUpperCase()}`;
+}
+
+/**
+ * The color itself, shifted just enough that midnight or white text on it
+ * reaches 4.5:1 (WCAG AA). Most brand colors pass untouched; a mid-tone like
+ * #FF8800 gets a little darker or lighter, so an org can't pick a color that
+ * makes its buttons unreadable.
+ */
+export function readableBackground(hex: string): string {
+  if (Math.max(contrast(hex, LIGHT_TEXT), contrast(hex, DARK_TEXT)) >= 4.5) return hex;
+  const towardDark = contrast(hex, LIGHT_TEXT) >= contrast(hex, DARK_TEXT);
+  for (let step = 1; step <= 20; step++) {
+    const c = mix(hex, (towardDark ? -1 : 1) * step * 0.05);
+    if (contrast(c, towardDark ? LIGHT_TEXT : DARK_TEXT) >= 4.5) return c;
+  }
+  return towardDark ? DARK_TEXT : LIGHT_TEXT;
+}
+
+/** A color for links and focus outlines on white and paper: the accent, the primary, or the accent darkened until it reads. */
+function readableInk(accent: string, primary: string): string {
+  for (const c of [accent, primary]) if (contrast(c, PAGE) >= 4.5) return c;
+  for (let step = 1; step <= 20; step++) {
+    const c = mix(accent, -step * 0.05);
+    if (contrast(c, PAGE) >= 4.5) return c;
+  }
+  return DARK_TEXT;
 }
 
 /**
@@ -161,15 +210,16 @@ export function orgThemeVars(org: {
   primary_color: string;
   accent_color: string;
 }): Record<string, string> {
-  const primary = normalizeHex(org.primary_color, "#0F1E45");
-  const accent = normalizeHex(org.accent_color, "#F2A93B");
+  // Both colors are nudged, if needed, so text on them always reaches 4.5:1.
+  const primary = readableBackground(normalizeHex(org.primary_color, "#0F1E45"));
+  const accent = readableBackground(normalizeHex(org.accent_color, "#F2A93B"));
   return {
     "--org-primary": primary,
     "--org-on-primary": readableOn(primary),
     "--org-accent": accent,
     "--org-on-accent": readableOn(accent),
-    // An accent that is safe as text/links on a white card.
-    "--org-ink": luminance(accent) > 0.4 ? (luminance(primary) > 0.4 ? "#0F1E45" : primary) : accent,
+    // Safe as text, links and focus outlines on white and paper.
+    "--org-ink": readableInk(accent, primary),
   };
 }
 

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Upload, X } from "lucide-react";
 import { updateOrgSettings } from "@/lib/actions/network/orgs";
-import { normalizeHex, orgThemeVars } from "@/lib/network/constants";
+import { normalizeHex, orgThemeVars, readableBackground } from "@/lib/network/constants";
 import { attempt, SAVE_FAILED } from "@/lib/network/report-error";
 import type { NetOrg } from "@/lib/network/types";
 import { Button, Field, Notice, OrgMark, Panel, inputClass } from "@/components/network/ui";
@@ -31,7 +31,7 @@ export function ColorField({ label, hint, value, onChange }: { label: string; hi
           type="color"
           value={normalizeHex(value, "#0F1E45")}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-[#C2CADD] bg-white ff-light p-1"
+          className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-[#6B7695] bg-white ff-light p-1"
           aria-label={`${label} picker`}
         />
         <input
@@ -40,8 +40,20 @@ export function ColorField({ label, hint, value, onChange }: { label: string; hi
           onChange={(e) => onChange(e.target.value)}
           maxLength={7}
           spellCheck={false}
+          aria-label={`${label}, hex code`}
         />
       </div>
+      {readableBackground(normalizeHex(value, "#0F1E45")) !== normalizeHex(value, "#0F1E45") && (
+        <p className="mt-1.5 text-sm text-[var(--ff-muted)]">
+          So text on it stays readable, members will see a slightly adjusted shade:{" "}
+          <span
+            className="inline-block h-3.5 w-3.5 rounded-sm align-middle ring-1 ring-black/20"
+            style={{ background: readableBackground(normalizeHex(value, "#0F1E45")) }}
+            aria-hidden
+          />{" "}
+          <span className="font-mono">{readableBackground(normalizeHex(value, "#0F1E45"))}</span>
+        </p>
+      )}
     </Field>
   );
 }

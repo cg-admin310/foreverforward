@@ -126,11 +126,15 @@ export function LessonChooser({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#D5DBEA] bg-white ff-light">
-      <div className="border-b border-[#D5DBEA] bg-[var(--org-primary)] px-5 py-5 text-[var(--org-on-primary)] sm:px-7">
-        <p className="text-sm text-[var(--org-on-primary)]/70">Up next: {lessonTitle}</p>
+      <div
+        className="border-b border-[#D5DBEA] bg-[var(--org-primary)] px-5 py-5 text-[var(--org-on-primary)] sm:px-7"
+        style={{ "--ff-ring": "var(--org-on-primary)" } as React.CSSProperties}
+      >
+        <p className="text-sm text-[var(--org-on-primary)]">Up next: {lessonTitle}</p>
         <h2 className="mt-1 text-2xl font-bold tracking-tight">How do you want to learn this one?</h2>
-        <p className="mt-1.5 max-w-2xl text-[15px] text-[var(--org-on-primary)]/80">
-          Everyone learns the same ideas. You choose how they&apos;re explained.
+        <p className="mt-1.5 max-w-2xl text-[15px] text-[var(--org-on-primary)]">
+          Everyone learns the same ideas. You choose how they&apos;re explained. Versions other than the original are
+          reworded by AI from our lesson, and AI can make mistakes; tell your facilitator if something looks off.
         </p>
       </div>
 

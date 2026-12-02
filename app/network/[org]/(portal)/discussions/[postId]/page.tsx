@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireOrgMember } from "@/lib/network/access";
@@ -5,6 +6,8 @@ import { getDiscussion } from "@/lib/actions/network/community";
 import { orgPath } from "@/lib/network/constants";
 import { PostCard } from "@/components/network/wall";
 import { EmptyState, LinkButton } from "@/components/network/ui";
+
+export const metadata: Metadata = { title: "Discussion" };
 
 export default async function DiscussionPage({
   params,

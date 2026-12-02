@@ -3,6 +3,7 @@
 // own data so it ticks itself off. Server-only (not a server action); the
 // page checks access first.
 
+import { FACILITATOR_COURSE_SLUG } from "@/lib/network/learning-rules";
 import type { AdminClient } from "@/lib/supabase/admin";
 
 export interface StartCourse {
@@ -44,9 +45,12 @@ export async function loadStartChecklist(
     .eq("org_id", org.id)
     .eq("status", "active");
 
+  // Member courses: Forever Forward's signature courses (not the facilitator
+  // training, which is for leaders) and any course the org built itself.
   const signature = (offerings ?? []).filter((o) => {
-    const c = o.net_courses as unknown as { org_id: string; tier: string };
-    return c.tier === "signature" && c.org_id === host?.id;
+    const c = o.net_courses as unknown as { org_id: string; tier: string; slug: string };
+    if (c.slug === FACILITATOR_COURSE_SLUG) return false;
+    return (c.tier === "signature" && c.org_id === host?.id) || c.org_id === org.id;
   });
   const offeringIds = signature.map((o) => o.id as string);
 
@@ -105,11 +109,11 @@ export async function loadStartChecklist(
     {
       key: "course",
       done: courses.length > 0,
-      title: "Add a Forever Forward course",
+      title: "Add or build a course",
       detail:
         courses.length > 0
           ? `You offer ${courses.map((c) => c.title).join(" and ")}.`
-          : "Add The Father Forward Project, Tech Ready Youth, or both to your catalog. They're free for your members.",
+          : "Add The Father Forward Project or Tech Ready Youth to your catalog (free for your members), or build your own course.",
       href: coursesPath,
       action: "Open courses",
     },

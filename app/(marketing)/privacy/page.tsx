@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
             Privacy Policy
           </h1>
-          <p className="text-white/70">Last updated: December 1, 2026</p>
+          <p className="text-white/70">Last updated: December 2, 2026</p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
       </section>
@@ -96,7 +96,18 @@ export default function PrivacyPage() {
                 <li>IP address and location data</li>
                 <li>Pages visited and time spent on our site</li>
                 <li>Referring website or source</li>
+                <li>
+                  When something breaks, an error report with the page, the
+                  kind of device and browser, and what went wrong, so we can
+                  fix it
+                </li>
               </ul>
+              <p className={`${p} mt-4`}>
+                <strong>Youth program sign-ups:</strong> when a parent or
+                guardian signs a child up for an in-person youth program, we
+                collect what they give us, such as the child&apos;s name, date
+                of birth, school and grade, and emergency contacts.
+              </p>
 
               <h2 className={h2}>The Learning Network</h2>
               <p className={p}>
@@ -122,8 +133,33 @@ export default function PrivacyPage() {
                   <strong>Quiz and test answers.</strong>
                 </li>
                 <li>
-                  <strong>Journal entries:</strong> these are private to you.
-                  Not even our staff can read them.
+                  <strong>Journal entries:</strong> private to you. Other
+                  members and your organization&apos;s leaders can&apos;t see
+                  them. A small number of Forever Forward staff who run the
+                  database could reach them, and only do so to keep the service
+                  working. A journal entry you haven&apos;t sent yet is saved in
+                  your browser and cleared when you sign out.
+                </li>
+                <li>
+                  <strong>How you like to learn:</strong> the style you pick
+                  and the world you want examples from (for example, sports or
+                  nursing). We send these, with the lesson, to an AI service to
+                  reword the lesson for you.
+                </li>
+                <li>
+                  <strong>Classes:</strong> if you join a class, which sessions
+                  you attended.
+                </li>
+                <li>
+                  <strong>Certificates:</strong> when you finish a course that
+                  awards one, your name, the course and the date. Anyone with
+                  the certificate&apos;s code can check it on our site, which
+                  shows only your first name and last initial.
+                </li>
+                <li>
+                  <strong>Follow-up questions:</strong> after a course, we may
+                  ask a few optional questions (for example, about work or
+                  school) to see whether the course helped.
                 </li>
                 <li>
                   <strong>Wall posts and comments:</strong> what you post on
@@ -134,7 +170,11 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Demographic answers (adults only, optional):</strong>{" "}
                   some organizations turn on a few demographic questions for
-                  adult members. Every question is optional and has a
+                  adult members: gender, race and ethnicity, veteran status,
+                  work, highest education, zip code, and whether you belong to
+                  groups some grants ask about (age 60 or older, living with a
+                  disability, learning English, rural, low-income, formerly
+                  incarcerated). Every question is optional and has a
                   &ldquo;prefer not to say&rdquo; choice. We never ask teens
                   these questions. Reports show only totals, and any group
                   smaller than five is hidden.
@@ -142,9 +182,12 @@ export default function PrivacyPage() {
               </ul>
               <p className={`${p} mt-4`}>
                 <strong>What partner organizations can see:</strong> if you
-                joined through a partner organization, that organization can
-                see its own members&apos; course progress and aggregate
-                reports. Partner organizations can never see your journal.
+                joined through a partner organization, its admins and
+                instructors can see their own members&apos; names, email
+                addresses, course progress, quiz answers, class attendance and
+                aggregate reports. For members under 18 they also see the
+                parent or guardian&apos;s name and email and whether they
+                agreed. Partner organizations can never see your journal.
                 Outcome reports we share with funders are aggregate.
               </p>
 
@@ -216,8 +259,14 @@ export default function PrivacyPage() {
                   with an AI writing partner, with a mentor.
                 </li>
                 <li>
-                  <strong>Our contact form:</strong> incoming messages are
-                  sorted so they reach the right person.
+                  <strong>The program finder:</strong> what you type about
+                  yourself is sent to an AI service to suggest programs. Please
+                  don&apos;t include private details.
+                </li>
+                <li>
+                  <strong>Our contact, volunteer and partner forms:</strong>{" "}
+                  incoming messages, with the name and organization you give,
+                  are sorted by an AI service so they reach the right person.
                 </li>
                 <li>
                   <strong>Travis</strong>, our AI resource manager prototype
@@ -227,7 +276,9 @@ export default function PrivacyPage() {
               <p className={`${p} mt-4`}>
                 We send personal information to AI providers only to provide
                 the feature you are using. We don&apos;t use your information
-                to train our own AI models.
+                to train our own AI models. AI can make mistakes; reworded
+                lessons teach the same points as the original, which our team
+                wrote.
               </p>
 
               <h2 className={h2}>Marigold</h2>
@@ -271,7 +322,9 @@ export default function PrivacyPage() {
               <p className={p}>
                 If you sign up for our newsletter or ask us to tell you when a
                 program or tool is ready, we use your email address for that.
-                You can unsubscribe at any time.
+                You can unsubscribe at any time by replying to any email or
+                writing to {CONTACT_INFO.email}. Learning Network course
+                reminders can be turned off on your profile.
               </p>
 
               <h2 className={h2}>Data Security</h2>
@@ -309,24 +362,65 @@ export default function PrivacyPage() {
                   <strong>Opt-Out:</strong> Unsubscribe from marketing
                   communications at any time
                 </li>
+                <li>
+                  <strong>Delete your posts:</strong> you can delete your own
+                  wall posts and replies at any time with Delete. That removes
+                  any file attached to them too.
+                </li>
               </ul>
               <p className={`${p} mt-4`}>
-                To exercise these rights, please reach us through our{" "}
+                To ask for any of these, email{" "}
+                <a href={`mailto:${CONTACT_INFO.email}`} className={link}>
+                  {CONTACT_INFO.email}
+                </a>{" "}
+                or reach us through our{" "}
                 <Link href="/contact" className={link}>
                   contact page
                 </Link>
-                .
+                . A parent or guardian can ask on behalf of a member under 18.
+                We may need to confirm it&apos;s you before we act. To review or
+                change your Learning Network details, ask your
+                organization&apos;s admin or write to us.
+              </p>
+
+              <h3 className={h3}>How long we keep information</h3>
+              <p className={p}>
+                We keep your information while your account is open or while
+                you take part in our programs. When you ask us to delete your
+                account, we delete your account details, progress, journal,
+                posts, replies and certificates, except records the law
+                requires us to keep, such as donation records for tax
+                purposes. If a parent or guardian says no to a teen joining,
+                the teen can&apos;t get in, and we delete the account if they
+                ask.
               </p>
 
               <h2 className={h2}>Cookies and Tracking</h2>
               <p className={p}>
-                We use cookies only to keep you signed in and to make the site
-                work, for example in the Learning Network. We count page visits
-                with Vercel Web Analytics, which doesn&apos;t use cookies,
+                We use cookies only to make the site work: to keep you signed
+                in to the Learning Network, to remember a class invite link you
+                opened, and to remember for a day that someone entered a birth
+                date under 13. Your browser also stores a journal entry you
+                haven&apos;t sent yet, and briefly holds error reports until they can be sent. We count page
+                visits with Vercel Web Analytics, which doesn&apos;t use cookies,
                 doesn&apos;t follow you to other sites, and only gives us totals,
-                like how many people visited a page. We don&apos;t use advertising
-                trackers. You can control cookies in your browser settings;
-                turning them off will sign you out of the Learning Network.
+                like how many people visited a page; private parts of links
+                (like a parent&apos;s consent link) are removed before counting.
+                We don&apos;t use advertising trackers.
+              </p>
+              <p className={p}>
+                The map on our contact page comes from Google Maps, which may
+                set its own cookies under Google&apos;s privacy policy. You can
+                use the Directions link instead. You can control cookies in
+                your browser settings; turning them off will sign you out of
+                the Learning Network.
+              </p>
+              <h3 className={h3}>Do Not Track</h3>
+              <p className={p}>
+                Our site doesn&apos;t change how it works when your browser
+                sends a Do Not Track signal, because we don&apos;t track you
+                across other websites and don&apos;t let advertisers do so on
+                ours.
               </p>
 
               <h2 className={h2}>Children&apos;s and Teens&apos; Privacy</h2>
@@ -335,7 +429,18 @@ export default function PrivacyPage() {
                 must be 13 or older. Members under 18 need a parent or guardian
                 to give consent by email before they can take part. We
                 don&apos;t knowingly collect personal information online from
-                children under 13.
+                children under 13: if someone enters a birth date under 13, we
+                don&apos;t create the account or keep the birth date.
+              </p>
+              <p className={p}>
+                <strong>If you&apos;re under 18:</strong> you can delete
+                anything you posted on the member wall with Delete, and you can
+                ask us to remove anything else you posted by emailing{" "}
+                <a href={`mailto:${CONTACT_INFO.email}`} className={link}>
+                  {CONTACT_INFO.email}
+                </a>
+                . Removing a post takes it off our site; it can&apos;t remove
+                copies someone else already made.
               </p>
               <p className={p}>
                 Children ages 6 to 12 take part in Stories from My Future in
@@ -355,12 +460,14 @@ export default function PrivacyPage() {
 
               <h2 className={h2}>California Privacy Rights</h2>
               <p className={p}>
-                California residents have additional rights under the California
-                Consumer Privacy Act (CCPA), including the right to know what
-                personal information is collected, the right to delete personal
-                information, and the right to opt-out of the sale of personal
-                information. As noted above, we do not sell personal
-                information.
+                As a nonprofit, we may not be covered by the California Consumer
+                Privacy Act (CCPA), but we honor its main rights for everyone,
+                wherever you live: you can ask what personal information we
+                have about you and ask us to delete it, as described in Your
+                Rights and Choices. We do not sell or share personal
+                information for advertising. California residents under 18
+                also have the right described in Children&apos;s and Teens&apos;
+                Privacy to remove what they posted.
               </p>
 
               <h2 className={h2}>Changes to This Policy</h2>
@@ -385,6 +492,12 @@ export default function PrivacyPage() {
                   Forever Forward Foundation
                 </p>
                 <p className="text-[var(--ff-muted)] mt-2">{CONTACT_INFO.address}</p>
+                <p className="text-[var(--ff-muted)] mt-2">
+                  Email:{" "}
+                  <a href={`mailto:${CONTACT_INFO.email}`} className={link}>
+                    {CONTACT_INFO.email}
+                  </a>
+                </p>
                 <p className="text-[var(--ff-muted)] mt-2">
                   Phone:{" "}
                   <a

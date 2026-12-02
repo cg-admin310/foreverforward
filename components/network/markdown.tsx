@@ -188,7 +188,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             return <p key={i}>{inline(block.text)}</p>;
           case "ul":
             return (
-              <ul key={i} className="list-disc space-y-1.5 pl-6 marker:text-[var(--org-ink,#D98A1C)]">
+              <ul key={i} className="list-disc space-y-1.5 pl-6 marker:text-[var(--org-ink,#0F1E45)]">
                 {block.items.map((item, j) => (
                   <li key={j}>{inline(item)}</li>
                 ))}

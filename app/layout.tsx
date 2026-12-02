@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { Archivo, Geist_Mono, Public_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -89,7 +89,7 @@ export default function RootLayout({
         {children}
         <Toaster position="top-right" />
         {/* Page visits, cookie-free and without ad trackers (Vercel Web Analytics). */}
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

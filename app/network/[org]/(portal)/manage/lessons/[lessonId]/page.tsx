@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { requireOrgTeacher } from "@/lib/network/access";
 import { getLesson } from "@/lib/actions/network/builder";
 import { NETWORK_BASE, orgPath } from "@/lib/network/constants";
 import { LessonEditor } from "@/components/network/lesson-editor";
 import { EmptyState, LinkButton } from "@/components/network/ui";
+
+export const metadata: Metadata = { title: "Lesson editor" };
 
 export default async function LessonPage({
   params,

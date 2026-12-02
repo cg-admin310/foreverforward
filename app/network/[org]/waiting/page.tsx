@@ -16,8 +16,16 @@ function maskEmail(email: string | null | undefined): string | null {
 }
 
 /** Where a member lands while they wait for approval, or if access was turned off. */
-export default async function WaitingPage({ params }: { params: Promise<{ org: string }> }) {
-  const { org: slug } = await params;
+export default async function WaitingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string }>;
+  searchParams: Promise<{ guardian?: string }>;
+}) {
+  const [{ org: slug }, query] = await Promise.all([params, searchParams]);
+  // Set by sign-up when the consent email couldn't be sent.
+  const notEmailed = query.guardian === "not_emailed";
   const access = await getOrgAccess(slug);
   const { org } = access;
   if (!access.viewer) redirect(orgPath(slug, "sign-in"));
@@ -51,7 +59,9 @@ export default async function WaitingPage({ params }: { params: Promise<{ org: s
   const message = guardianWait
     ? consent.status === "declined"
       ? `Your parent or guardian said no to joining ${org.name}. If that was a mistake, ask them to contact ${org.name}.`
-      : `We emailed ${guardianWho} to ask if it's OK for you to join ${org.name}. When they say yes, we'll email you too. You can close this page.`
+      : notEmailed
+        ? `We couldn't send the email to ${guardianWho} just now. Ask ${org.name} for a paper consent form, or ask them to send the email again from their Members page.`
+        : `We emailed ${guardianWho} to ask if it's OK for you to join ${org.name}. When they say yes, we'll email you too. You can close this page.`
     : pending
     ? `${guardianAgreed ? "Your parent or guardian said yes. " : ""}${org.name} approves each new member. You'll be able to get in as soon as an admin approves you. Nothing else to do for now.`
     : paused
@@ -61,7 +71,7 @@ export default async function WaitingPage({ params }: { params: Promise<{ org: s
   return (
     <AuthFrame org={org} title={title}>
       <p className="text-[15px] leading-relaxed text-[#26345F]">{message}</p>
-      {guardianWait && consent.status !== "declined" && (
+      {guardianWait && consent.status !== "declined" && !notEmailed && (
         <p className="mt-3 text-sm leading-relaxed text-[#5B6785]">
           If the email didn&apos;t arrive, ask them to check their spam folder, or ask {org.name} about a paper consent form.
         </p>

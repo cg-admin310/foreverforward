@@ -10,6 +10,7 @@
 //   link, or an admin records a paper form), the membership waits.
 // Not legal advice: have counsel review before real minors join.
 
+import { siteUrl } from "@/lib/site";
 import { randomBytes } from "crypto";
 import { headers } from "next/headers";
 import type { AdminClient } from "@/lib/supabase/admin";
@@ -40,7 +41,14 @@ export interface JoinDetails {
 
 export type AgeDecision =
   | { ok: true; minor: boolean; birthDate: string; guardian: { name: string; email: string } | null }
-  | { ok: false; error: string; needs?: "birth_date" | "guardian" };
+  | { ok: false; error: string; needs?: "birth_date" | "guardian"; tooYoung?: boolean };
+
+/** Shown to anyone under the minimum age. Neutral: it doesn't invite a second try. */
+export const TOO_YOUNG_MESSAGE =
+  "Sorry, you can't create an account on the Learning Network. Younger kids can take part in person, with a parent or mentor, at Forever Forward's programs and events.";
+
+/** Set for a day after someone enters an under-13 birth date, so changing the year doesn't get around it. */
+export const AGE_BLOCK_COOKIE = "ff_age_block";
 
 /**
  * Decides whether someone can join an org, from their birth date (on file or
@@ -56,10 +64,7 @@ export function checkAge(
   const age = ageOn(birthDate);
   if (age === null) return { ok: false, error: "Enter your date of birth as a real date.", needs: "birth_date" };
   if (age < MIN_AGE) {
-    return {
-      ok: false,
-      error: `Members need to be ${MIN_AGE} or older. Younger kids can take part with a parent or mentor using their account.`,
-    };
+    return { ok: false, error: TOO_YOUNG_MESSAGE, tooYoung: true };
   }
   if (age >= ADULT_AGE) return { ok: true, minor: false, birthDate, guardian: null };
   if (!org.serves_minors) {
@@ -110,8 +115,9 @@ export async function requestGuardianConsent(
     heading: `${first} would like to join ${input.orgName}`,
     body: `<p>Hi ${escapeHtml(input.guardianName)},</p>
 <p>${escapeHtml(first)} signed up for ${escapeHtml(input.orgName)}'s member site on the Forever Forward Learning Network and listed you as their parent or guardian. Because they're under 18, they can't get in until you agree.</p>
-<p>Members take free courses on technology and life skills, see the group's calendar, and post on a members-only wall that the group's leaders can moderate. We show other members only their first name and last initial on leaderboards and certificates.</p>
-<p>If this wasn't expected, you can say no on the same page, and their request won't go through.</p>
+<p>Members take free courses on technology and life skills, see the group's calendar, and post on a members-only wall that the group's leaders can moderate. Other members see only their first name and last initial, on the wall, leaderboards and certificates.</p>
+<p>Their journal stays private to them; the group's leaders see course progress and quiz answers so they can help. Some lessons can be reworded by AI to match how they learn.</p>
+<p>If this wasn't expected, you can say no on the same page, and their request won't go through. Saying yes means you agree to our <a href="${siteUrl("/terms")}">Terms of Use</a> and <a href="${siteUrl("/privacy")}">Privacy Policy</a> for them.</p>
 <p style="color:#5B6785;font-size:13px">You're getting this because someone listed this address as a parent or guardian.</p>`,
     ctaText: "Review and decide",
     ctaUrl: link,

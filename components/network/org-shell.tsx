@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, Settings2, SlidersHorizontal } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { signOutAndForget } from "@/lib/network/sign-out";
 import { orgPath } from "@/lib/network/constants";
 import { cn } from "@/lib/utils";
+import { siteUrl } from "@/lib/site";
 import { Avatar, OrgMark } from "@/components/network/ui";
 
 export function OrgShell({
@@ -26,20 +27,23 @@ export function OrgShell({
 
   useEffect(() => {
     if (!menuOpen) return;
-    const close = (e: MouseEvent) => {
+    // Closes on a click or tap outside, or when keyboard focus leaves the menu.
+    const close = (e: Event) => {
       if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
-    document.addEventListener("mousedown", close);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("focusin", close);
     document.addEventListener("keydown", esc);
     return () => {
-      document.removeEventListener("mousedown", close);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("focusin", close);
       document.removeEventListener("keydown", esc);
     };
   }, [menuOpen]);
 
   const signOut = async () => {
-    await createClient().auth.signOut();
+    await signOutAndForget();
     window.location.assign(orgPath(org.slug));
   };
 
@@ -62,7 +66,7 @@ export function OrgShell({
         "whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors",
         isActive(l)
           ? "bg-[var(--org-on-primary)]/15 text-[var(--org-on-primary)]"
-          : "text-[var(--org-on-primary)]/70 hover:text-[var(--org-on-primary)]"
+          : "text-[var(--org-on-primary)] hover:bg-[var(--org-on-primary)]/10"
       )}
     >
       {l.label}
@@ -73,7 +77,13 @@ export function OrgShell({
     <div className="min-h-screen overflow-x-clip bg-[#F5F7FC] ff-light">
       {/* Keeps scroll-to-content and anchor jumps clear of the sticky header. */}
       <style>{"html{scroll-padding-top:7.5rem}"}</style>
-      <header className="sticky top-0 z-40 bg-[var(--org-primary)] text-[var(--org-on-primary)]">
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
+      <header
+        className="sticky top-0 z-40 bg-[var(--org-primary)] text-[var(--org-on-primary)]"
+        style={{ "--ff-ring": "var(--org-on-primary)" } as React.CSSProperties}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link href={orgPath(org.slug, "home")} className="flex min-w-0 items-center gap-2.5">
             <OrgMark org={org} size={34} />
@@ -105,7 +115,7 @@ export function OrgShell({
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
-                aria-haspopup="menu"
+                aria-controls="account-menu"
                 className="flex items-center gap-1.5 rounded-full p-0.5 pr-1.5 hover:bg-[var(--org-on-primary)]/10 focus-visible:outline-2 focus-visible:outline-[var(--org-on-primary)]"
               >
                 <span className="rounded-full ring-2 ring-[var(--org-on-primary)]/30">
@@ -116,12 +126,12 @@ export function OrgShell({
               </button>
               {menuOpen && (
                 <div
-                  role="menu"
+                  id="account-menu"
+                  style={{ "--ff-ring": "#0F1E45" } as React.CSSProperties}
                   className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-[#D5DBEA] bg-white ff-light py-1.5 text-[#0F1E45] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
                 >
                   <p className="truncate px-4 pb-2 pt-1.5 text-sm font-semibold">{memberName}</p>
                   <Link
-                    role="menuitem"
                     href={orgPath(org.slug, "profile")}
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[#F0F3FA]"
@@ -130,7 +140,6 @@ export function OrgShell({
                     How I learn
                   </Link>
                   <button
-                    role="menuitem"
                     type="button"
                     onClick={signOut}
                     className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm hover:bg-[#F0F3FA]"
@@ -151,10 +160,23 @@ export function OrgShell({
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-6">
+        {children}
+      </main>
 
-      <footer className="mx-auto max-w-6xl px-4 pb-10 pt-4 text-xs text-[var(--ff-subtle)] sm:px-6">
-        {org.name} is part of the Forever Forward Learning Network.
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pb-10 pt-4 text-sm text-[var(--ff-subtle)] sm:px-6">
+        <span>{org.name} is part of the Forever Forward Learning Network.</span>
+        <span className="flex gap-5">
+          <a href={siteUrl("/privacy")} className="underline-offset-2 hover:underline">
+            Privacy
+          </a>
+          <a href={siteUrl("/terms")} className="underline-offset-2 hover:underline">
+            Terms
+          </a>
+          <a href={siteUrl("/accessibility")} className="underline-offset-2 hover:underline">
+            Accessibility
+          </a>
+        </span>
       </footer>
     </div>
   );

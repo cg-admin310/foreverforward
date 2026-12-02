@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
-import { orgPath } from "@/lib/network/constants";
+import { orgPath, shortName } from "@/lib/network/constants";
 import { canRunClass } from "@/lib/network/cohorts";
 import type { ActionResult, Attachment, NetEvent } from "@/lib/network/types";
 
@@ -34,6 +34,8 @@ export interface FeedPost {
   comments: FeedComment[];
 }
 
+// Members (some of them teens) see each other as first name and last initial,
+// as the privacy policy and the guardian email promise. Never an email address.
 async function namesFor(db: AdminClient, ids: (string | null)[]): Promise<Map<string, string>> {
   const unique = [...new Set(ids.filter((id): id is string => !!id))];
   if (unique.length === 0) return new Map();
@@ -41,7 +43,7 @@ async function namesFor(db: AdminClient, ids: (string | null)[]): Promise<Map<st
   return new Map(
     ((data ?? []) as { id: string; full_name: string | null; email: string }[]).map((m) => [
       m.id,
-      m.full_name || m.email.split("@")[0],
+      shortName(m.full_name || "Member"),
     ])
   );
 }
@@ -195,13 +197,20 @@ export async function deletePost(orgId: string, postId: string): Promise<ActionR
   const db = createAdminClient();
   const { data: post } = await db
     .from("net_posts")
-    .select("author_id")
+    .select("author_id, attachments")
     .eq("id", postId)
     .eq("org_id", orgId)
     .maybeSingle();
   if (!post) return { success: true };
   if (post.author_id !== access.viewer.member.id && !access.canTeach) return NOT_ALLOWED;
   await db.from("net_posts").delete().eq("id", postId);
+  // Deleting a post deletes its files too (a minor's right to remove what they posted
+  // includes the photo). Only files in this org's folder of the "network" bucket.
+  const marker = "/storage/v1/object/public/network/";
+  const paths = ((post.attachments ?? []) as Attachment[])
+    .map((a) => (a.url.includes(marker) ? decodeURIComponent(a.url.split(marker)[1] ?? "") : ""))
+    .filter((p) => p.startsWith(`${orgId}/`));
+  if (paths.length) await db.storage.from("network").remove(paths);
   revalidatePath(orgPath(access.org.slug), "layout");
   return { success: true };
 }
@@ -244,7 +253,7 @@ export async function addComment(
     data: {
       id: data.id,
       authorId: access.viewer.member.id,
-      authorName: access.viewer.member.full_name || access.viewer.member.email.split("@")[0],
+      authorName: shortName(access.viewer.member.full_name || "Member"),
       body: text,
       createdAt: data.created_at,
     },

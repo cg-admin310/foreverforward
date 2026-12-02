@@ -40,6 +40,7 @@ export function SignupForm() {
       password,
       fullName,
       kind,
+      confirmedAdult: ageGroup === "adult",
     });
     if (!res.success) {
       setError(res.error ?? "Could not create account");

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOrgMember } from "@/lib/network/access";
 import { getWall, listUpcomingEvents } from "@/lib/actions/network/community";
@@ -10,6 +11,8 @@ import { ClassInvite } from "@/components/network/class-invite";
 import { CLASS_CODE_COOKIE } from "@/lib/network/class-invite";
 import { cookies } from "next/headers";
 import { LinkButton, Notice, Panel, ProgressBar } from "@/components/network/ui";
+
+export const metadata: Metadata = { title: "Home" };
 
 export default async function OrgHomePage({
   params,

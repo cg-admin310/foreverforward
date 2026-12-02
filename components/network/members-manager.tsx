@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
-import { addMember, recordGuardianConsent, updateMembership, type RosterRow } from "@/lib/actions/network/membership";
+import { addMember, recordGuardianConsent, resendGuardianConsent, updateMembership, type RosterRow } from "@/lib/actions/network/membership";
 import type { OrgMemberStatus, OrgRole } from "@/lib/network/types";
 import { Avatar, Button, EmptyState, Field, Notice, Panel, Pill, inputClass } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,15 @@ export function MembersManager({
     const res = await recordGuardianConsent(orgId, row.membershipId);
     setPendingId(null);
     if (!res.success) setError(res.error ?? "Could not record consent.");
+    router.refresh();
+  };
+
+  const resendConsent = async (row: RosterRow) => {
+    setPendingId(row.membershipId);
+    setError(null);
+    const res = await resendGuardianConsent(orgId, row.membershipId);
+    setPendingId(null);
+    if (!res.success) setError(res.error ?? "Could not send the email.");
     router.refresh();
   };
 
@@ -189,9 +198,17 @@ export function MembersManager({
                         {r.status === "pending" && r.guardian && r.guardian.status !== "confirmed" ? (
                           <>
                             <Pill tone="warn">{r.guardian.status === "declined" ? "Guardian said no" : "Waiting on guardian"}</Pill>
-                            <Button size="sm" variant="outline" busy={busy} onClick={() => recordConsent(r)}>
-                              Record consent
-                            </Button>
+                            {/* A guardian's "no" stands: only they can change it, by contacting the organization. */}
+                            {r.guardian.status !== "declined" && (
+                              <>
+                                <Button size="sm" variant="ghost" disabled={busy} onClick={() => resendConsent(r)}>
+                                  Send email again
+                                </Button>
+                                <Button size="sm" variant="outline" busy={busy} onClick={() => recordConsent(r)}>
+                                  Record consent
+                                </Button>
+                              </>
+                            )}
                           </>
                         ) : r.status === "pending" ? (
                           <>
@@ -241,6 +258,7 @@ function AddMemberForm({ orgId, onDone }: { orgId: string; onDone: () => void })
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<OrgRole>("member");
+  const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -251,7 +269,7 @@ function AddMemberForm({ orgId, onDone }: { orgId: string; onDone: () => void })
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await addMember(orgId, { fullName, email, role });
+    const res = await addMember(orgId, { fullName, email, role, confirmedAdult: adult });
     setBusy(false);
     if (!res.success || !res.data) {
       setError(res.error ?? "Could not add that person.");
@@ -321,6 +339,21 @@ function AddMemberForm({ orgId, onDone }: { orgId: string; onDone: () => void })
             <option value="admin">Admin</option>
           </select>
         </Field>
+        <label className="flex items-start gap-3 text-[15px] text-[#26345F] sm:col-span-2">
+          <input
+            type="checkbox"
+            className="mt-1 h-5 w-5 shrink-0 accent-[#0F1E45]"
+            checked={adult}
+            onChange={(e) => setAdult(e.target.checked)}
+            required
+          />
+          <span>
+            This person is 18 or older.{" "}
+            <span className="text-[var(--ff-muted)]">
+              Teens join through your join page, which asks a parent or guardian to say yes first.
+            </span>
+          </span>
+        </label>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
           <p className="text-sm text-[var(--ff-muted)]">New people get an email with a link to set their own password.</p>
           <Button type="submit" busy={busy}>

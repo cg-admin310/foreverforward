@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, Target, Users } from "lucide-react";
@@ -9,6 +10,8 @@ import { hoursText } from "@/lib/network/learning-rules";
 import { PresentPreview } from "@/components/network/signature/present-mode";
 import { signatureFontVars } from "@/lib/network/fonts";
 import { EmptyState, LinkButton, Notice, Panel, ProgressBar, formatDay } from "@/components/network/ui";
+
+export const metadata: Metadata = { title: "Course details" };
 
 export default async function OfferingPage({
   params,

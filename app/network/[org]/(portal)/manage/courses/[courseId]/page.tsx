@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { requireOrgTeacher } from "@/lib/network/access";
 import { getCourseBuilder } from "@/lib/actions/network/builder";
 import { orgPath } from "@/lib/network/constants";
 import { CourseBuilder } from "@/components/network/course-builder";
 import { EmptyState, LinkButton } from "@/components/network/ui";
+
+export const metadata: Metadata = { title: "Course builder" };
 
 export default async function CourseBuilderPage({
   params,

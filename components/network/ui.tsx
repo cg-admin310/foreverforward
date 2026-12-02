@@ -10,7 +10,7 @@ type ButtonVariant = "accent" | "primary" | "outline" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[background-color,border-color,opacity,box-shadow] disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--org-ink,#D98A1C)]";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[background-color,border-color,opacity,box-shadow] disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--org-ink,#0F1E45)]";
 
 const BUTTON_VARIANT: Record<ButtonVariant, string> = {
   accent:
@@ -81,7 +81,7 @@ export function LinkButton({
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-[#C2CADD] bg-white ff-light px-3 py-2.5 text-[15px] text-[#0F1E45] placeholder:text-[var(--ff-subtle)] focus:border-[var(--org-ink,#D98A1C)] focus:outline-none focus:ring-2 focus:ring-[var(--org-ink,#D98A1C)]/20";
+  "w-full rounded-lg border border-[#6B7695] bg-white ff-light px-3 py-2.5 text-[15px] text-[#0F1E45] placeholder:text-[var(--ff-subtle)] focus:border-[var(--org-ink,#0F1E45)] focus:outline-none focus:ring-2 focus:ring-[var(--org-ink,#0F1E45)]";
 
 export function Field({
   label,

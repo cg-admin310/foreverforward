@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { requireOrgMember } from "@/lib/network/access";
 import { getPlayer } from "@/lib/actions/network/learning";
 import { orgPath } from "@/lib/network/constants";
@@ -5,6 +6,8 @@ import { signatureFontVars } from "@/lib/network/fonts";
 import { CoursePlayer } from "@/components/network/course-player";
 import { SignaturePlayer } from "@/components/network/signature/signature-player";
 import { EmptyState, LinkButton } from "@/components/network/ui";
+
+export const metadata: Metadata = { title: "Your course" };
 
 export default async function LearnPage({
   params,
