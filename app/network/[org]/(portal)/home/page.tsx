@@ -43,7 +43,7 @@ export default async function OrgHomePage({
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section aria-label="Wall">
         <h1 className="mb-5 text-2xl font-bold tracking-tight sm:text-[28px]">
-          {firstName ? `Welcome back, ${firstName}` : `Welcome to ${org.name}`}
+          {firstName ? `Welcome, ${firstName}` : `Welcome to ${org.name}`}
         </h1>
         {classError && (
           <div className="mb-5">

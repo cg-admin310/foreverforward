@@ -60,7 +60,7 @@ export default async function WaitingPage({
     ? consent.status === "declined"
       ? `Your parent or guardian said no to joining ${org.name}. If that was a mistake, ask them to contact ${org.name}.`
       : notEmailed
-        ? `We couldn't send the email to ${guardianWho} just now. Ask ${org.name} for a paper consent form, or ask them to send the email again from their Members page.`
+        ? `We couldn't send the email to ${guardianWho} just now. Ask ${org.name} to text your parent the link, send the email again, or give you a paper consent form.`
         : `We emailed ${guardianWho} to ask if it's OK for you to join ${org.name}. When they say yes, we'll email you too. You can close this page.`
     : pending
     ? `${guardianAgreed ? "Your parent or guardian said yes. " : ""}${org.name} approves each new member. You'll be able to get in as soon as an admin approves you. Nothing else to do for now.`
@@ -73,7 +73,7 @@ export default async function WaitingPage({
       <p className="text-[15px] leading-relaxed text-[#26345F]">{message}</p>
       {guardianWait && consent.status !== "declined" && !notEmailed && (
         <p className="mt-3 text-sm leading-relaxed text-[#5B6785]">
-          If the email didn&apos;t arrive, ask them to check their spam folder, or ask {org.name} about a paper consent form.
+          If the email didn&apos;t arrive, ask them to check their spam folder, or ask {org.name} to text them the link or give you a paper consent form.
         </p>
       )}
       {canCheckAgain && (

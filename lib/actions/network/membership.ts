@@ -467,6 +467,8 @@ export interface GuardianRequest {
   memberFirstName: string;
   guardianName: string;
   status: "waiting" | "confirmed" | "declined";
+  /** The org also approves each new member itself. */
+  orgApproves: boolean;
 }
 
 /** What a guardian sees when they open the link in their email. The token is the only key. */
@@ -476,7 +478,7 @@ export async function getGuardianRequest(token: string): Promise<GuardianRequest
   const { data: c } = await db.from("net_guardian_consents").select("org_id, member_id, guardian_name, status").eq("token", token).maybeSingle();
   if (!c) return null;
   const [{ data: org }, { data: member }] = await Promise.all([
-    db.from("net_orgs").select("name, slug").eq("id", c.org_id).maybeSingle(),
+    db.from("net_orgs").select("name, slug, join_mode").eq("id", c.org_id).maybeSingle(),
     db.from("members").select("full_name").eq("id", c.member_id).maybeSingle(),
   ]);
   if (!org) return null;
@@ -486,6 +488,7 @@ export async function getGuardianRequest(token: string): Promise<GuardianRequest
     memberFirstName: ((member?.full_name as string | null) ?? "").split(/\s+/)[0] || "Your teen",
     guardianName: c.guardian_name as string,
     status: c.status as GuardianRequest["status"],
+    orgApproves: org.join_mode === "approval",
   };
 }
 
