@@ -215,6 +215,18 @@ export const COPY = {
       `You turned supports on and printed the arch clean. The supports cost about ${time} and ${plastic} of plastic you snap off afterward.`,
   },
 
+  /** The big words on the card a learner can show someone when the checklist is done. */
+  share: {
+    sawSag: "Saw the arch sag, then fixed it",
+    sawSagDetail: (mm: number, time: string) =>
+      `With supports off it sagged about ${mm} mm up. Supports printed it clean for about ${time} more.`,
+    archClean: "Printed the arch clean",
+    archCleanDetail: (time: string, plastic: string) =>
+      `Supports held up the opening while it cooled: about ${time} and ${plastic} of plastic.`,
+    faster: (time: string) => `Printed in ${time}`,
+    fasterDetail: (short: string, was: string) => `The ${short}, down from about ${was} on everyday settings.`,
+  },
+
   /** The guess before the arch is sliced or printed. */
   predict: {
     question: "The top of the arch's opening has nothing under it. Printed with supports off, what happens?",
@@ -261,6 +273,10 @@ export const COPY = {
   /** The small screen on the printer's control box. */
   screen: {
     ready: "READY",
+    /** Before slicing: a model is loaded, with nothing to print yet. */
+    model: "MODEL",
+    sliceFirst: "Slice it to print",
+    sliced: "SLICED",
     printing: "PRINTING",
     done: "DONE",
     layer: (n: number, total: number) => `Layer ${n} / ${total}`,
@@ -283,6 +299,8 @@ export const COPY = {
     speedUp: (times: number) => `Shown about ${times} times faster than real`,
     progress: "Print progress",
     sagging: "Sagging",
+    /** Over the glowing model above the bed, before it's sliced. */
+    preview: "Model preview",
     modelNote: (short: string) => `This is the ${short} as a 3D model. Press Slice it to cut it into layers.`,
     legend: {
       walls: "Outline walls",
@@ -303,8 +321,9 @@ export const COPY = {
       printer: (shown: number, total: number) =>
         `The printer from the front: frame, bed, print head and spool. ${shown} of ${total} slices printed. Four parts are buttons: the nozzle, the bed, the spool and the control screen.`,
       stagePrinting: (short: string) => `A 3D printer building the ${short} layer by layer`,
-      stageModel: (short: string) => `The ${short}`,
-      stageSliced: (short: string, layers: number) => `The ${short}, sliced into ${layers} layers`,
+      stageModel: (short: string) => `A 3D printer on a workbench, with the ${short} glowing above its bed as a preview`,
+      stageSliced: (short: string, layers: number) =>
+        `A 3D printer on a workbench, with the ${short} above its bed sliced into ${layers} layers`,
     },
   },
 };

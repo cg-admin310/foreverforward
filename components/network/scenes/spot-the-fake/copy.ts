@@ -63,3 +63,8 @@ export const COPY = {
   },
   again: "To finish the checklist, press Start over and sort the inbox again with no misses.",
 };
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Caught every fake",
+};

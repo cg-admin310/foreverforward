@@ -30,7 +30,7 @@ import {
 } from "./model";
 import { QueryBuilder } from "./builder";
 import { TableFlat } from "./view-flat";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 
 const Table3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -494,6 +494,7 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
       toolbar={toolbar}
       panel={sidePanel}
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? <SceneLoading /> : view === "3d" ? <Table3D {...viewProps} /> : <TableFlat {...viewProps} showCabinet={!challengeMode} />}

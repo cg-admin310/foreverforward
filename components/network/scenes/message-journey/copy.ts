@@ -254,3 +254,8 @@ export function cardTitle(id: JourneyNodeId, place: Place, site: string): string
       return t.site(site);
   }
 }
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Hid my trip from the café Wi-Fi",
+};

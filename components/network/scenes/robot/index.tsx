@@ -17,7 +17,7 @@ import {
 import { ChallengeHud, ChallengePanel, useChallenge } from "../challenge";
 import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 import { RobotFlat, Readout, SensorCard } from "./view-flat";
 import { RuleEditor } from "./rule-editor";
 import {
@@ -516,6 +516,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       toolbar={toolbar}
       panel={panel}
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

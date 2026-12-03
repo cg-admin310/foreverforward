@@ -118,6 +118,8 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   const [archPrinted, setArchPrinted] = useState(false);
   // An arch print sagged on the way to the clean one, for the proof.
   const [sawSag, setSawSag] = useState(false);
+  // The last task's result in a few big words, for the card a learner can show someone.
+  const [share, setShare] = useState<{ headline: string; detail: string } | null>(null);
   const [stage, setStage] = useState<Stage>("model");
   /** Null means the top layer. */
   const [layer, setLayer] = useState<number | null>(null);
@@ -195,13 +197,20 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
       } else if (settings.supports) {
         const supportTime = formatTime(est.supportSeconds);
         const supportPlastic = formatGrams(est.supportGrams);
-        ticked =
-          mark(
-            "arch",
+        const archTicked = mark(
+          "arch",
+          sawSag
+            ? COPY.proofs.archSagged(Math.round(ARCH_FAIL_Z), supportTime, supportPlastic)
+            : COPY.proofs.archClean(supportTime, supportPlastic)
+        );
+        if (archTicked) {
+          setShare(
             sawSag
-              ? COPY.proofs.archSagged(Math.round(ARCH_FAIL_Z), supportTime, supportPlastic)
-              : COPY.proofs.archClean(supportTime, supportPlastic)
-          ) || ticked;
+              ? { headline: COPY.share.sawSag, detail: COPY.share.sawSagDetail(Math.round(ARCH_FAIL_Z), supportTime) }
+              : { headline: COPY.share.archClean, detail: COPY.share.archCleanDetail(supportTime, supportPlastic) }
+          );
+        }
+        ticked = archTicked || ticked;
         // A clean arch, with nothing new to tick, still sounds right.
         if (!ticked) cue("right");
       }
@@ -209,7 +218,10 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     if (!hasArch) {
       const base = estimate(obj, { ...DEFAULT_SETTINGS, supports: settings.supports });
       if (est.seconds < base.seconds - 30) {
-        mark("faster", COPY.proofs.faster(obj.short, time, formatTime(base.seconds), settings.layerHeight, settings.infill));
+        const was = formatTime(base.seconds);
+        if (mark("faster", COPY.proofs.faster(obj.short, time, was, settings.layerHeight, settings.infill))) {
+          setShare({ headline: COPY.share.faster(time), detail: COPY.share.fasterDetail(obj.short, was) });
+        }
       }
     }
   };
@@ -738,6 +750,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
       toolbar={toolbar}
       panel={panel}
       tasks={tasks}
+      share={share}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

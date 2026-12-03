@@ -162,3 +162,10 @@ export const COPY = {
     holding: (name: string) => `Holding: ${name}`,
   },
 } as const;
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Found what's inside a computer",
+  /** The 60-second teaser's card. */
+  teaser: "Found the power core",
+};

@@ -31,7 +31,7 @@ import {
   type Shaped,
 } from "./model";
 import { ChallengeBoard, NextWordFlat, SentenceCard } from "./view-flat";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 
 const NextWord3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -525,6 +525,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
       toolbar={toolbar}
       panel={sidePanel}
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? <SceneLoading /> : view === "3d" ? <NextWord3D {...viewProps} /> : <NextWordFlat {...viewProps} />}

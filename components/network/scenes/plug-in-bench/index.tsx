@@ -17,7 +17,7 @@ import type { SceneProps } from "../theme";
 import { BenchFlat } from "./view-flat";
 import { PortMap } from "./port-map";
 import { PORTS, PORT_INFO, SETS, calledOf, openPortsFor, tryPlug, type BenchSet, type Connection, type Device } from "./model";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 
 const Bench3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -262,6 +262,14 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     task("all", COPY.tasks.all(devices.length)),
   ];
 
+  // The result card: how it all got connected, in the learner's own numbers.
+  const wirelessCount = devices.filter((d) => isWireless(connections[d.id])).length;
+  const cabledCount = devices.filter((d) => connections[d.id] && !isWireless(connections[d.id])).length;
+  const share =
+    set === "creator" && connections.router === "ethernet"
+      ? { headline: SHARE.live, detail: SHARE.liveDetail(cabledCount, wirelessCount) }
+      : { headline: SHARE.all(devices.length), detail: SHARE.detail(cabledCount, wirelessCount) };
+
   const viewProps: BenchViewProps = {
     set,
     devices,
@@ -292,6 +300,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
       canUse3D={support.webgl}
       panel={panel}
       tasks={tasks}
+      share={share}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

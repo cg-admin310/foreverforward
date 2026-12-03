@@ -376,3 +376,8 @@ export const COPY = {
     },
   },
 };
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "My robot found the light",
+};

@@ -259,7 +259,7 @@ export const COPY = {
 
   scene3d: {
     aria: (down: string, up: string) =>
-      `An internet line with ${down} download and ${up} upload feeding six devices at home. Tap a device to start or stop it, or tap a lane to change plan.`,
+      `A cutaway of a home. The internet line comes in from the street with ${down} download and ${up} upload, through the wall to the router, which feeds six devices across the living room, the office and the gaming room. Tap a device to start or stop it, or tap a lane to change plan.`,
     internet: "The internet",
     router: "Your router",
     priority: "Traffic priority on",
@@ -285,4 +285,12 @@ export const COPY = {
     squeezedTitle: "Squeezed right now",
     squeezedNone: "Nothing is squeezed right now.",
   },
+};
+
+/** The card a learner can show someone when the checklist is done. The line under it is their own proof. */
+export const SHARE = {
+  headline: {
+    teen: "Fixed my lag without a faster plan",
+    adult: "Unfroze the call without a faster plan",
+  } satisfies Record<Audience, string>,
 };

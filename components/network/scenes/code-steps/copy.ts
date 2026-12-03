@@ -278,3 +278,8 @@ export const COPY = {
     lostNext: "The next round has three new bugs.",
   },
 } as const;
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Found and fixed the bug",
+};

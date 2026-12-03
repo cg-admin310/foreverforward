@@ -39,7 +39,7 @@ import {
 } from "./model";
 import { CardTray } from "./tray";
 import { CodeStepsFlat } from "./view-flat";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 
 const CodeSteps3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -656,6 +656,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
       toolbar={toolbar}
       panel={panel}
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height="auto"
     >
       <div className="flex flex-col md:flex-row">

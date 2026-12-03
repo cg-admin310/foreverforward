@@ -208,3 +208,8 @@ export const orbitCopy = {
     },
   },
 };
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Connected 3 places from space",
+};

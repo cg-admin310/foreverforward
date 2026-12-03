@@ -120,10 +120,44 @@ export interface LeaderRow {
   rank: number;
 }
 
+/**
+ * One chapter's timed challenge (a scene with `challenge: true`) and how it
+ * went, read from the `boss:` and `boss-fast:` points on record.
+ */
+export interface ChallengeProgress {
+  /** The challenge's scene step. */
+  itemId: string;
+  /** The chapter it ends: its machine part is the one that glows. */
+  chapterId: string;
+  cleared: boolean;
+  /** Cleared under par on the first clear: the speed bonus. */
+  fast: boolean;
+}
+
 export interface GameState {
   xp: number;
   level: LevelInfo;
   chapters: ChapterProgress[];
+  /** Every timed challenge in the course, in course order. */
+  challenges: ChallengeProgress[];
+}
+
+/** How a machine part glows: its chapter's challenge cleared, or cleared with the speed bonus. */
+export type PartGlow = "cleared" | "fast";
+
+/**
+ * Which machine parts glow. A part glows once every challenge in its chapter
+ * is cleared, brighter when every one of them earned the speed bonus.
+ */
+export function partGlows(game: Pick<GameState, "chapters" | "challenges">): Partial<Record<MachinePart, PartGlow>> {
+  const out: Partial<Record<MachinePart, PartGlow>> = {};
+  for (const c of game.chapters) {
+    if (!c.part) continue;
+    const mine = (game.challenges ?? []).filter((x) => x.chapterId === c.id);
+    if (!mine.length || !mine.every((x) => x.cleared)) continue;
+    out[c.part.id] = mine.every((x) => x.fast) ? "fast" : "cleared";
+  }
+  return out;
 }
 
 export interface XpGain {

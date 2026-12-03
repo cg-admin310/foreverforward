@@ -2,9 +2,11 @@
 
 // The plug-in bench in 3D. Built to real proportions (1 unit = 10 cm): a 14"
 // laptop, a 24" monitor behind it, and each piece of gear where it would sit
-// on a real desk. Cables leave from the device's actual socket, lie on the
-// desk, route around the laptop, and end in a plug shaped for its port, with
-// a colored band that matches the port map. Hover any gear for what it plugs
+// on a real desk, in a home-office corner (room.tsx) with the desk at its
+// real height against a painted wall. Cables leave from the device's actual
+// socket, hang with a little slack, lie on the desk, route around the laptop,
+// and end in a plug shaped for its port, with a colored band that matches the
+// port map. Hover any gear for what it plugs
 // into. Picking gear doesn't light anything: the ports it fits only glow after
 // a wrong try or the Hint button. Cables run out and their plugs push home
 // (instantly, with reduced motion).
@@ -14,12 +16,13 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel } from "../stage-3d";
-import { PlankFloor, glow } from "../kit";
+import { PlankFloor, glow, seedOf } from "../kit";
 import { PALETTES, type SceneBrand, type ScenePalette } from "../theme";
 import { PORTS, PORT_INFO, type Device, type Port, type PortType } from "./model";
 import { PORT_COLOR, portFits } from "./port-map";
 import type { BenchViewProps } from "./index";
 import { COPY } from "./copy";
+import { DESK, InstancedBoxes, Rod, Room } from "./room";
 
 type V3 = [number, number, number];
 
@@ -32,7 +35,6 @@ const LEFT_X = LAP.x - LAP.w / 2;
 const RIGHT_X = LAP.x + LAP.w / 2;
 const PORT_Y = LAP.h / 2;
 const FLOOR = 0.045;
-const DESK = { w: 16.5, d: 8.4, z: 0.1 };
 
 interface Spot {
   /** Where the device sits. */
@@ -64,7 +66,8 @@ const SPOTS: Record<string, Spot> = {
     via: [[-1.5, -3.1]],
     label: [-3.0, 4.95, -2.3],
   },
-  mic: { pos: [-6.4, 0, 1.4], end: [-6.4, 0.6, 1.16], exit: [0, 0, -1], label: [-6.4, 2.35, 1.4] },
+  // On a boom arm clamped to the desk's left edge; its cable hangs from the bottom of the mic.
+  mic: { pos: [-6.2, 0, 2.2], end: [-6.2, 0.66, 2.2], exit: [0, -1, 0], reach: 0.15, label: [-6.2, 2.65, 2.2] },
   controller: { pos: [5.4, 0, 2.2], end: [5.4, 0.16, 1.88], exit: [0, 0, -1], label: [5.4, 0.85, 2.2] },
 };
 
@@ -108,7 +111,16 @@ function cablePath(spot: Spot, port: Port): THREE.Vector3[] {
   const exit = v(spot.exit!);
   const out = start.clone().addScaledVector(exit, spot.reach ?? 0.3);
   const pts = [start, out];
-  if (out.y > 0.15) pts.push(new THREE.Vector3(out.x, FLOOR, out.z));
+  const across = new THREE.Vector3(exit.x, 0, exit.z);
+  if (out.y > 0.5 && across.lengthSq() > 0) {
+    // From a socket up high (the back of the monitor, the webcam) the cable
+    // droops out and down in a loose loop before it settles on the desk.
+    across.normalize();
+    pts.push(new THREE.Vector3(out.x + across.x * 0.2, out.y * 0.45 + FLOOR * 0.55, out.z + across.z * 0.2));
+    pts.push(new THREE.Vector3(out.x + across.x * 0.12, FLOOR, out.z + across.z * 0.12));
+  } else if (out.y > 0.15) {
+    pts.push(new THREE.Vector3(out.x, FLOOR, out.z));
+  }
   for (const [x, z] of spot.via ?? []) pts.push(new THREE.Vector3(x, FLOOR, z));
   const devSide = out.x < LAP.x ? "left" : "right";
   if (devSide !== port.side) {
@@ -121,7 +133,30 @@ function cablePath(spot: Spot, port: Port): THREE.Vector3[] {
   pts.push(new THREE.Vector3((port.side === "left" ? LEFT_X : RIGHT_X) + dir * 1.0, FLOOR, end.z));
   pts.push(new THREE.Vector3(end.x + dir * 0.28, Math.max(FLOOR, end.y - 0.02), end.z));
   pts.push(end);
-  return pts;
+  return withSlack(pts, seedOf(port.id + spot.label.join()));
+}
+
+/**
+ * Real cables don't lie in straight lines: each long run across the desk gets
+ * a gentle bow, to one side or the other, so cables sharing a route don't sit
+ * on top of each other. The last stretch into the port stays straight.
+ */
+function withSlack(pts: THREE.Vector3[], seed: number): THREE.Vector3[] {
+  const out: THREE.Vector3[] = [];
+  const side = seed > 0.5 ? 1 : -1;
+  const amount = 0.08 + seed * 0.1;
+  pts.forEach((p, i) => {
+    out.push(p);
+    const q = pts[i + 1];
+    if (!q || i >= pts.length - 3 || p.y > FLOOR + 0.001 || q.y > FLOOR + 0.001) return;
+    const dx = q.x - p.x;
+    const dz = q.z - p.z;
+    const len = Math.hypot(dx, dz);
+    if (len < 1.6) return;
+    const k = (side * (i % 2 ? -1 : 1) * amount) / len;
+    out.push(new THREE.Vector3(p.x + dx / 2 - dz * k, FLOOR, p.z + dz / 2 + dx * k));
+  });
+  return out;
 }
 
 /* ----------------------------------------------------------------------------
@@ -191,6 +226,133 @@ function wallpaper(ctx: CanvasRenderingContext2D, w: number, h: number, brand: S
   r2.addColorStop(1, brand.accent + "00");
   ctx.fillStyle = r2;
   ctx.fillRect(0, 0, w, h);
+}
+
+/** A monitor with nothing plugged in: black, with its own "No signal" box floating in the middle. */
+function noSignal(ctx: CanvasRenderingContext2D, W: number, H: number) {
+  ctx.fillStyle = "#020203";
+  ctx.fillRect(0, 0, W, H);
+  const bw = 440;
+  const bh = 132;
+  const bx = W / 2 - bw / 2;
+  const by = H / 2 - bh / 2;
+  roundRect(ctx, bx, by, bw, bh, 14);
+  ctx.fillStyle = "#14161A";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // A small monitor with a cable that stops short of it.
+  const ix = bx + 44;
+  const iy = by + 38;
+  ctx.strokeStyle = "#8C9099";
+  ctx.lineWidth = 4;
+  roundRect(ctx, ix, iy, 62, 42, 5);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ix + 31, iy + 42);
+  ctx.lineTo(ix + 31, iy + 54);
+  ctx.moveTo(ix + 18, iy + 56);
+  ctx.lineTo(ix + 44, iy + 56);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ix + 70, iy + 21);
+  ctx.lineTo(ix + 84, iy + 21);
+  ctx.stroke();
+  ctx.fillStyle = "#8C9099";
+  ctx.font = "600 40px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(COPY.screens.noSignal, bx + 150, by + bh / 2 + 14);
+}
+
+/**
+ * What makes the second screen read as a real desktop: a menu bar with a
+ * clock, a few icons down the right, and a dock. Returns the dock's top edge.
+ */
+function desktopChrome(ctx: CanvasRenderingContext2D, W: number, H: number, brand: SceneBrand, palette: ScenePalette): number {
+  // Menu bar: an app mark, menu names as soft bars, status icons and the time.
+  ctx.fillStyle = "rgba(8,10,14,0.6)";
+  ctx.fillRect(0, 0, W, 38);
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.beginPath();
+  ctx.arc(26, 19, 8, 0, Math.PI * 2);
+  ctx.fill();
+  let mx = 52;
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  for (const w of [58, 40, 46, 40, 52]) {
+    roundRect(ctx, mx, 14, w, 10, 5);
+    ctx.fill();
+    mx += w + 20;
+  }
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.font = "600 21px system-ui, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("9:41", W - 22, 27);
+  // Battery and Wi-Fi
+  ctx.strokeStyle = "rgba(255,255,255,0.8)";
+  ctx.lineWidth = 2;
+  roundRect(ctx, W - 118, 11, 30, 16, 4);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  ctx.fillRect(W - 115, 14, 20, 10);
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(W - 146, 28, 5 + i * 6, -Math.PI * 0.75, -Math.PI * 0.25);
+    ctx.stroke();
+  }
+  // Desktop icons down the right: folders and a document.
+  for (let i = 0; i < 3; i++) {
+    const x = W - 112;
+    const y = 74 + i * 104;
+    ctx.fillStyle = i === 2 ? "rgba(255,255,255,0.92)" : "#7FB2F0";
+    if (i === 2) {
+      roundRect(ctx, x + 12, y, 40, 52, 4);
+      ctx.fill();
+    } else {
+      roundRect(ctx, x, y + 2, 26, 12, 4);
+      ctx.fill();
+      roundRect(ctx, x, y + 8, 64, 44, 6);
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    roundRect(ctx, x + 6, y + 62, 52, 8, 4);
+    ctx.fill();
+  }
+  // Dock
+  const tiles = [brand.primary, palette.signal, palette.ok, "#5B8DEF", "#E86A5A", "#9B7BF2", "#EDEDED", "#3FB6A8"];
+  const size = 58;
+  const gap = 14;
+  const total = tiles.length * size + (tiles.length - 1) * gap + 28;
+  const x0 = (W - total) / 2;
+  const top = H - size - 40;
+  roundRect(ctx, x0, top, total, size + 24, 24);
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  ctx.fill();
+  tiles.forEach((c, i) => {
+    const x = x0 + 14 + i * (size + gap);
+    roundRect(ctx, x, top + 12, size, size, 14);
+    ctx.fillStyle = c;
+    ctx.fill();
+    // A simple glyph on each tile
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    if (i % 3 === 0) {
+      ctx.beginPath();
+      ctx.arc(x + size / 2, top + 12 + size / 2, 12, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (i % 3 === 1) {
+      roundRect(ctx, x + 17, top + 29, 24, 24, 4);
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + 15, top + 33, 28, 5);
+      ctx.fillRect(x + 15, top + 43, 20, 5);
+    }
+  });
+  // The open app's dot
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.beginPath();
+  ctx.arc(x0 + 14 + size / 2, top + size + 18, 3, 0, Math.PI * 2);
+  ctx.fill();
+  return top;
 }
 
 function useLogo(url: string | null) {
@@ -263,24 +425,17 @@ function MonitorScreen({
     const W = canvas.width;
     const H = canvas.height;
     if (!on) {
-      ctx.fillStyle = "#050506";
-      ctx.fillRect(0, 0, W, H);
-      roundRect(ctx, W / 2 - 170, H / 2 - 42, 340, 84, 10);
-      ctx.fillStyle = "#16171A";
-      ctx.fill();
-      ctx.fillStyle = "#8C9099";
-      ctx.font = "600 36px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(COPY.screens.noSignal, W / 2, H / 2 + 12);
+      noSignal(ctx, W, H);
       refresh();
       return;
     }
     wallpaper(ctx, W, H, brand, palette, 0.15);
+    const dockTop = desktopChrome(ctx, W, H, brand, palette);
     // A window, so the second screen is visibly being used.
     const wx = 150;
-    const wy = 90;
+    const wy = 66;
     const ww = W - 300;
-    const wh = H - 200;
+    const wh = dockTop - 18 - wy;
     roundRect(ctx, wx, wy, ww, wh, 18);
     ctx.fillStyle = "rgba(10,12,16,0.9)";
     ctx.fill();
@@ -403,6 +558,8 @@ export default function Bench3D(props: BenchViewProps) {
   }, [pointer]);
   useEffect(() => () => setCursor(false), []);
   const point = (key: string) => (over: boolean) => setPointer((p) => (over ? key : p === key ? null : p));
+  // The streaming setup is live (the same test as the LIVE badge on the monitor): the ring light comes on.
+  const live = set === "creator" && on("webcam") && on("mic") && (connections.router === "ethernet" || connections.router === "wifi");
   const hoveredGear = pointer?.startsWith("gear:") ? pointer.slice(5) : null;
 
   const labels: SceneLabel[] = devices.map((d) => {
@@ -469,8 +626,10 @@ export default function Bench3D(props: BenchViewProps) {
       maxPolar={1.25}
       labels={labels}
       onMiss={onMiss}
-      shadow={{ y: 0, size: 22, opacity: 0.6 }}
+      // Contact shadows only on the desktop: a wider sheet would print the room's shadows in mid-air.
+      shadow={{ y: 0, size: 16.4, opacity: 0.6 }}
     >
+      <Room set={set} palette={palette} brand={brand} live={live} />
       <Desk gamer={gamer} brand={brand} palette={palette} />
 
       <Laptop
@@ -609,14 +768,16 @@ function Laptop({
   hintDevice: Device | null;
   onPointPort: (id: string, over: boolean) => void;
 }) {
+  // Keys: one instanced mesh, so 71 keys cost one draw call.
   const keys = useMemo(() => {
-    const out: { p: V3; w: number }[] = [];
+    const out: { p: V3; s: V3 }[] = [];
     const cols = 14;
     const kw = 0.165;
+    const y = LAP.h + 0.012;
     for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < cols; c++) out.push({ p: [-1.2 + c * 0.185, 0, -0.62 + r * 0.19], w: kw });
+      for (let c = 0; c < cols; c++) out.push({ p: [-1.2 + c * 0.185, y, -0.62 + r * 0.19], s: [kw, 0.018, 0.15] });
     }
-    out.push({ p: [0, 0, -0.62 + 5 * 0.19], w: 1.1 });
+    out.push({ p: [0, y, -0.62 + 5 * 0.19], s: [1.1, 0.018, 0.15] });
     return out;
   }, []);
   const charging = !!connections.charger;
@@ -632,12 +793,9 @@ function Laptop({
           <planeGeometry args={[2.75, 1.2]} />
           <meshStandardMaterial color="#26282C" roughness={0.6} />
         </mesh>
-        {keys.map((k, i) => (
-          <mesh key={i} position={[k.p[0], LAP.h + 0.012, k.p[2]]}>
-            <boxGeometry args={[k.w, 0.018, 0.15]} />
-            <meshStandardMaterial color="#111214" roughness={0.5} />
-          </mesh>
-        ))}
+        <InstancedBoxes boxes={keys}>
+          <meshStandardMaterial color="#111214" roughness={0.5} />
+        </InstancedBoxes>
         {/* Trackpad */}
         <mesh position={[0, LAP.h + 0.002, 0.72]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[1.05, 0.55]} />
@@ -1084,8 +1242,8 @@ function Monitor({
 
 function Keyboard({ spot, brand, ...rest }: GearProps & { brand: SceneBrand }) {
   const keys = useMemo(() => {
-    const out: V3[] = [];
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) out.push([-1.95 + c * 0.278, 0, -0.42 + r * 0.21]);
+    const out: { p: V3; s: V3 }[] = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) out.push({ p: [-1.95 + c * 0.278, 0.15, -0.42 + r * 0.21], s: [0.24, 0.07, 0.18] });
     return out;
   }, []);
   return (
@@ -1094,17 +1252,14 @@ function Keyboard({ spot, brand, ...rest }: GearProps & { brand: SceneBrand }) {
         <RoundedBox args={[4.4, 0.12, 1.35]} radius={0.05} position={[0, 0.06, 0]}>
           <meshStandardMaterial {...MAT.blackPlastic} />
         </RoundedBox>
-        {keys.map((p, i) => (
-          <mesh key={i} position={[p[0], 0.15, p[2]]}>
-            <boxGeometry args={[0.24, 0.07, 0.18]} />
-            <meshStandardMaterial
-              color="#2B2D31"
-              roughness={0.55}
-              emissive={rest.connected ? brand.primary : "#000000"}
-              emissiveIntensity={rest.connected ? 0.1 : 0}
-            />
-          </mesh>
-        ))}
+        <InstancedBoxes boxes={keys}>
+          <meshStandardMaterial
+            color="#2B2D31"
+            roughness={0.55}
+            emissive={rest.connected ? brand.primary : "#000000"}
+            emissiveIntensity={rest.connected ? 0.1 : 0}
+          />
+        </InstancedBoxes>
       </group>
     </Pickable>
   );
@@ -1322,8 +1477,9 @@ function Charger({ spot, palette, ...rest }: GearProps & { palette: ScenePalette
         new THREE.Vector3(0, 0.11, -0.36),
         new THREE.Vector3(0.1, FLOOR, -0.8),
         new THREE.Vector3(-0.3, FLOOR, -1.6),
-        new THREE.Vector3(-0.2, FLOOR, -2.45),
-        new THREE.Vector3(-0.2, -0.3, -2.6),
+        new THREE.Vector3(-0.2, FLOOR, -2.3),
+        new THREE.Vector3(-0.2, -0.12, -2.46),
+        new THREE.Vector3(-0.2, -0.6, -2.48),
       ],
       false,
       "centripetal"
@@ -1554,27 +1710,66 @@ function Webcam({ spot, palette, ...rest }: GearProps & { palette: ScenePalette 
   );
 }
 
+/** The boom arm's joints, in the mic's own space: clamped to the desk's left edge, folded low and forward. */
+const ARM = {
+  riser: [-1.85, 0.8, 0] as V3,
+  elbow: [-1.72, 2.2, 0.6] as V3,
+  end: [-0.32, 2.35, 0] as V3,
+  mount: 1.55,
+};
+
 function Mic({ spot, brand, ...rest }: GearProps & { brand: SceneBrand }) {
+  // Hung from a boom arm, it doesn't lift when picked (it would leave the arm):
+  // the ring on the desk under it and its label show it's picked.
   return (
-    <Pickable spot={spot} {...rest} hit={[1.0, 2.2, 1.0]} hitAt={[0, 1.0, 0]}>
-      <mesh position={[0, 0.04, 0]}>
-        <cylinderGeometry args={[0.42, 0.46, 0.08, 32]} />
+    <Pickable spot={spot} {...rest} hit={[1.1, 1.9, 1.0]} hitAt={[0, 1.4, 0]} ring={0.55} lift={false}>
+      {/* Clamp over the desk's edge */}
+      <mesh position={[-1.85, 0.05, 0]}>
+        <boxGeometry args={[0.5, 0.1, 0.55]} />
         <meshStandardMaterial {...MAT.darkMetal} />
       </mesh>
-      <mesh position={[0, 0.35, 0]}>
-        <cylinderGeometry args={[0.04, 0.04, 0.6, 10]} />
+      <mesh position={[-2.12, -0.22, 0]}>
+        <boxGeometry args={[0.12, 0.75, 0.55]} />
         <meshStandardMaterial {...MAT.darkMetal} />
       </mesh>
-      <mesh position={[0, 1.15, 0]}>
+      <mesh position={[-1.92, -0.56, 0]}>
+        <boxGeometry args={[0.45, 0.08, 0.55]} />
+        <meshStandardMaterial {...MAT.darkMetal} />
+      </mesh>
+      {/* Riser, two arms with a spring, and the yoke down to the shock mount */}
+      <Rod a={[-1.85, 0.1, 0]} b={ARM.riser} r={0.07}>
+        <meshStandardMaterial {...MAT.blackPlastic} />
+      </Rod>
+      <Rod a={ARM.riser} b={ARM.elbow} r={0.055}>
+        <meshStandardMaterial {...MAT.blackPlastic} />
+      </Rod>
+      <Rod a={[-1.75, 1.0, 0.05]} b={[-1.64, 1.95, 0.55]} r={0.022}>
+        <meshStandardMaterial {...MAT.steel} />
+      </Rod>
+      <mesh position={ARM.elbow}>
+        <sphereGeometry args={[0.09, 12, 10]} />
+        <meshStandardMaterial {...MAT.blackPlastic} />
+      </mesh>
+      <Rod a={ARM.elbow} b={ARM.end} r={0.045}>
+        <meshStandardMaterial {...MAT.blackPlastic} />
+      </Rod>
+      <Rod a={ARM.end} b={[-0.34, ARM.mount, 0]} r={0.035}>
+        <meshStandardMaterial {...MAT.blackPlastic} />
+      </Rod>
+      <mesh position={[0, ARM.mount, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.34, 0.03, 8, 32]} />
+        <meshStandardMaterial {...MAT.blackPlastic} />
+      </mesh>
+      {/* The mic: body, grille, and a ring that glows when it's live */}
+      <mesh position={[0, 1.35, 0]}>
         <capsuleGeometry args={[0.24, 0.85, 8, 24]} />
         <meshStandardMaterial {...MAT.blackPlastic} />
       </mesh>
-      {/* Grille, and a ring that glows when it's live */}
-      <mesh position={[0, 1.45, 0]}>
+      <mesh position={[0, 1.65, 0]}>
         <sphereGeometry args={[0.25, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
         <meshStandardMaterial {...MAT.steel} roughness={0.5} />
       </mesh>
-      <mesh position={[0, 1.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 1.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.245, 0.018, 8, 32]} />
         <meshBasicMaterial color={rest.connected ? brand.primary : "#2A2B2F"} toneMapped={false} />
       </mesh>

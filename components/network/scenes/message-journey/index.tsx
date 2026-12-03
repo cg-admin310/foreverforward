@@ -17,7 +17,7 @@ import {
 import type { SceneProps } from "../theme";
 import { JourneyFlat } from "./view-flat";
 import { StopCard } from "./stop-card";
-import { journeyCopy as copy, stopName } from "./copy";
+import { journeyCopy as copy, stopName, SHARE } from "./copy";
 import { ADDRESSES, DOCK_SLOT, SITE, SITE_IP, VPN_IP, hasNode, packetPaths, type JourneyNodeId, type Place } from "./model";
 
 const Journey3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
@@ -293,6 +293,7 @@ export default function MessageJourneyScene({ config, brand, palette, onEvent }:
         </>
       }
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? <SceneLoading /> : view === "3d" ? <Journey3D {...viewProps} /> : <JourneyFlat {...viewProps} />}

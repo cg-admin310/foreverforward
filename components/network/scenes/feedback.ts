@@ -64,7 +64,9 @@ export function cue(kind: Cue) {
   if (typeof window === "undefined") return;
   const spec = NOTES[kind];
   try {
-    if (readEnabled() && typeof navigator.vibrate === "function") navigator.vibrate(spec.buzz);
+    // Browsers refuse a buzz before the page has been tapped (and log an error), so wait for one.
+    const tapped = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+    if (readEnabled() && tapped && typeof navigator.vibrate === "function") navigator.vibrate(spec.buzz);
   } catch {
     // Some browsers refuse vibration outside a tap; nothing to do.
   }

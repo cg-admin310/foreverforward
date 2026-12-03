@@ -20,6 +20,7 @@
 
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { StageQualityOverride, type StageQuality } from "./quality";
+import { registerCapture } from "./capture";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, FXAA, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
@@ -813,9 +814,24 @@ function Backdrop({ palette }: { palette: ScenePalette }) {
 }
 
 /** Fog that starts behind the subject, wherever the framing put the camera. */
+/**
+ * Fog that never touches the subject: it starts just behind it and thickens
+ * over a few radii, measured from wherever the camera is, so a small subject
+ * framed from far back (a printer on a bench) stays crisp while the room
+ * around it settles into the backdrop.
+ */
 function StageFog({ color, box }: { color: string; box: THREE.Box3 | null }) {
-  const radius = box ? Math.max(3, box.getBoundingSphere(new THREE.Sphere()).radius) : 15;
-  return <fog attach="fog" args={[color, radius * 3.2, radius * 7]} />;
+  const fog = useRef<THREE.Fog>(null);
+  const sphere = useMemo(() => (box ? box.getBoundingSphere(new THREE.Sphere()) : null), [box]);
+  useFrame(({ camera }) => {
+    const f = fog.current;
+    if (!f) return;
+    const radius = sphere ? Math.max(3, sphere.radius) : 15;
+    const d = sphere ? camera.position.distanceTo(sphere.center) : radius * 2;
+    f.near = d + radius * 1.2;
+    f.far = d + radius * 5.5;
+  });
+  return <fog ref={fog} attach="fog" args={[color, 40, 120]} />;
 }
 
 /** Soft studio light that gives metal and glass something to reflect. Built in code; nothing downloads. */
@@ -837,6 +853,30 @@ function TouchPolicy({ controls }: { controls: React.RefObject<{ domElement?: HT
   useEffect(() => {
     controls.current?.domElement?.style.setProperty("touch-action", "pan-y");
   });
+  return null;
+}
+
+/* --------------------------------------------------------------------------
+ * Snapshots, for the result card a learner can show someone
+ * ------------------------------------------------------------------------ */
+
+/**
+ * Registers how to take a still of this canvas. The renderer doesn't keep its
+ * last frame, so a still is drawn fresh (one plain render, tone-mapped like
+ * the finished frame) and read back in the same breath.
+ */
+function CaptureBridge() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    const canvas = gl.domElement;
+    return registerCapture(canvas, () => {
+      const before = gl.toneMapping;
+      gl.toneMapping = THREE.NeutralToneMapping;
+      gl.render(scene, camera);
+      gl.toneMapping = before;
+      return canvas.toDataURL("image/jpeg", 0.92);
+    });
+  }, [gl, scene, camera]);
   return null;
 }
 
@@ -948,6 +988,7 @@ export function Stage3D({
           style={{ touchAction: "pan-y", opacity: ready ? 1 : 0, transition: "opacity 260ms ease-out" }}
         >
           <PerformanceMonitor onDecline={stepDown} flipflops={2} />
+          <CaptureBridge />
           <Backdrop palette={palette} />
           <StageFog color={palette.bg} box={box} />
           {/* A soft key from front-right, a cool fill, and a gentle rim from

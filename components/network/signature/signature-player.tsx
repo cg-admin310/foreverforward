@@ -26,6 +26,7 @@ import {
 import { SceneBoundary, reportSceneFailure } from "@/components/network/scenes/shared";
 import { FOREVER_FORWARD_BRAND, PALETTES } from "@/components/network/scenes/theme";
 import { GameProvider, Ladder, LevelChip, Moment, ProgressPanel, StagePortal, XpToast, useGame } from "./game";
+import { LaunchFinale } from "./launch";
 import { PresentMode, requestPresentScreen } from "./present-mode";
 import { SponsorPage } from "./sponsor-page";
 import {
@@ -236,11 +237,12 @@ export function SignaturePlayer({
   if (finished) {
     const postStep = steps.find((s) => s.type === "posttest");
     const after = (postStep && "last" in postStep ? postStep.last : null) ?? posttest;
-    body = (
-      <section className="mx-auto max-w-3xl py-10 text-center">
-        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--stage-signal)] text-[var(--stage-bg)]">
-          <Check className="h-8 w-8" strokeWidth={3} aria-hidden />
-        </span>
+    // A course with the game layer ends with the machine's launch; the rest of
+    // the screen settles in under it. Courses without one (Father Forward,
+    // with its career ladder) keep the plain check.
+    const launch = !!game && !data.ladder;
+    const rest = (
+      <>
         <h2 className="mt-8 font-[family-name:var(--font-ff-display)] text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
           You finished {data.course.title}.
         </h2>
@@ -261,7 +263,7 @@ export function SignaturePlayer({
               <Ladder rungs={data.ladder} title="The ladder you climbed" />
             ) : (
               <SceneBoundary onError={(error) => reportSceneFailure({ scene: "machine" }, "progress panel failed", error)}>
-                <ProgressPanel game={game} ladder={null} palette={palette} accent={accent} />
+                <ProgressPanel game={game} ladder={null} palette={palette} accent={accent} machine={!launch} />
               </SceneBoundary>
             )}
           </div>
@@ -299,6 +301,28 @@ export function SignaturePlayer({
         <div className="mx-auto mt-12 max-w-xl">
           <SurveyCard data={data} tone="stage" />
         </div>
+      </>
+    );
+    body = (
+      <section className="mx-auto max-w-3xl py-10 text-center">
+        {launch && game ? (
+          <LaunchFinale
+            game={game}
+            palette={palette}
+            accent={accent}
+            courseTitle={data.course.title}
+            chapterCount={data.modules.length}
+          >
+            {rest}
+          </LaunchFinale>
+        ) : (
+          <>
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--stage-signal)] text-[var(--stage-bg)]">
+              <Check className="h-8 w-8" strokeWidth={3} aria-hidden />
+            </span>
+            {rest}
+          </>
+        )}
       </section>
     );
   } else if (step?.opensLabel) {

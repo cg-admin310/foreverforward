@@ -4,7 +4,8 @@
 // 3D view and the flat diagram, and the frame around both.
 
 import { Component, createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Box, Check, Network, Volume2, VolumeX } from "lucide-react";
+import { Box, Check, Download, Network, Share2, Volume2, VolumeX, X } from "lucide-react";
+import { captureStage } from "./capture";
 import { cue, setSoundEnabled, useSoundEnabled } from "./feedback";
 import { errorText, reportError } from "@/lib/network/report-error";
 import { cn } from "@/lib/utils";
@@ -241,6 +242,7 @@ export function SceneFrame({
   toolbar,
   panel,
   tasks,
+  share,
   children,
   // On a phone held upright, a near-square stage: a tall narrow one leaves the
   // scene a thin strip in the middle.
@@ -255,6 +257,13 @@ export function SceneFrame({
   toolbar?: React.ReactNode;
   panel: React.ReactNode;
   tasks?: SceneTask[];
+  /**
+   * The lab's result in a few big words, for the card a learner can show
+   * someone once the checklist is done ("LIVE", "Caught 10 of 10"), with one
+   * line under it. Without it, the card says the checklist is done and uses
+   * the first proof line.
+   */
+  share?: { headline: string; detail?: string } | null;
   children: React.ReactNode;
   height?: string;
 }) {
@@ -470,7 +479,18 @@ export function SceneFrame({
           style={{ borderColor: palette.line }}
           aria-live="polite"
         >
-          {allDone && proofs.length > 0 && <ProofCard palette={palette} proofs={proofs} />}
+          {allDone && proofs.length > 0 && (
+            <ProofCard
+              palette={palette}
+              proofs={proofs}
+              onShare={() => ({
+                title,
+                headline: share?.headline ?? "Checklist done",
+                detail: share?.detail ?? proofs[0],
+                snapshot: view === "3d" ? captureStage(stage.current) : null,
+              })}
+            />
+          )}
           {panel}
         </aside>
       </div>
@@ -553,7 +573,36 @@ export function frameClock(): number {
 }
 
 /** The card a finished lab shows: what the learner just did, in their own results. */
-export function ProofCard({ palette, proofs }: { palette: ScenePalette; proofs: string[] }) {
+export function ProofCard({
+  palette,
+  proofs,
+  onShare,
+}: {
+  palette: ScenePalette;
+  proofs: string[];
+  /** What goes on the card to show someone, read at the moment they ask (so the still is current). */
+  onShare?: () => { title: string; headline: string; detail?: string; snapshot: string | null };
+}) {
+  const [card, setCard] = useState<{ url: string; blob: Blob } | null>(null);
+  const [making, setMaking] = useState(false);
+  const make = async () => {
+    if (!onShare) return;
+    setMaking(true);
+    try {
+      const { makeShareCard } = await import("./share-card");
+      const blob = await makeShareCard({ palette, ...onShare() });
+      setCard({ url: URL.createObjectURL(blob), blob });
+    } catch {
+      setCard(null);
+    } finally {
+      setMaking(false);
+    }
+  };
+  useEffect(() => {
+    if (!card) return;
+    return () => URL.revokeObjectURL(card.url);
+  }, [card]);
+
   return (
     <div className="rounded-xl border p-3.5" style={{ borderColor: palette.ok, background: palette.raised }}>
       <p className="flex items-center gap-1.5 text-sm font-bold" style={{ color: palette.ok }}>
@@ -565,6 +614,66 @@ export function ProofCard({ palette, proofs }: { palette: ScenePalette; proofs: 
           <li key={p}>{p}</li>
         ))}
       </ul>
+      {onShare && !card && (
+        <div className="mt-3">
+          <SceneButton palette={palette} onClick={make} disabled={making}>
+            <Share2 className="h-4 w-4" aria-hidden />
+            {making ? "Making your card…" : "Show someone"}
+          </SceneButton>
+        </div>
+      )}
+      {card && <ShareCardPreview palette={palette} card={card} onClose={() => setCard(null)} />}
+    </div>
+  );
+}
+
+/** The finished card: share it (phones) or save it, and close. */
+function ShareCardPreview({
+  palette,
+  card,
+  onClose,
+}: {
+  palette: ScenePalette;
+  card: { url: string; blob: Blob };
+  onClose: () => void;
+}) {
+  const file = typeof File === "undefined" ? null : new File([card.blob], "forever-forward-lab.png", { type: "image/png" });
+  const canShare =
+    !!file && typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+  return (
+    <div className="mt-3 space-y-2.5">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={card.url} alt="Your result card" className="w-full rounded-lg border" style={{ borderColor: palette.line }} />
+      <p className="text-xs" style={{ color: palette.muted }}>
+        Your card has no name on it, just what you did.
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {canShare && (
+          <SceneButton
+            palette={palette}
+            tone="primary"
+            onClick={() => {
+              void navigator.share({ files: [file!], title: "What I did at Forever Forward" }).catch(() => {});
+            }}
+          >
+            <Share2 className="h-4 w-4" aria-hidden />
+            Share
+          </SceneButton>
+        )}
+        <a
+          href={card.url}
+          download="forever-forward-lab.png"
+          className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold"
+          style={canShare ? { borderColor: palette.line, color: palette.text } : { background: palette.signal, borderColor: palette.signal, color: palette.bg }}
+        >
+          <Download className="h-4 w-4" aria-hidden />
+          Save the image
+        </a>
+        <SceneButton palette={palette} onClick={onClose}>
+          <X className="h-4 w-4" aria-hidden />
+          Close
+        </SceneButton>
+      </div>
     </div>
   );
 }

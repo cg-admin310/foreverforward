@@ -8,12 +8,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { Check, Lock, Trophy } from "lucide-react";
+import { Check, Lock, Trophy, Zap } from "lucide-react";
 import { recordSceneEvent } from "@/lib/actions/network/learning";
 import {
   BOSS_PAR_SECONDS,
   MACHINE_PARTS,
   XP,
+  partGlows,
   type GameState,
   type LadderRung,
   type LeaderRow,
@@ -53,8 +54,8 @@ function noop() {}
 
 /** What the celebration shows: the points that landed and, for a challenge, how the clear went. */
 export type MomentGain = XpGain & {
-  /** Set when these points came from clearing a scene's timed challenge. */
-  challenge?: { seconds: number; bonus: boolean };
+  /** Set when these points came from clearing a scene's timed challenge (`itemId` is its step). */
+  challenge?: { seconds: number; bonus: boolean; itemId?: string };
 };
 
 export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null }) | null, orgId: string, enrollmentId: string) {
@@ -63,8 +64,11 @@ export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null 
   const [moment, setMoment] = useState<MomentGain | null>(null);
 
   const report = useCallback(
-    // `clearedIn` is the challenge time, in seconds, when the points are for clearing one.
-    (gain: XpGain | null | undefined, clearedIn?: number) => {
+    // `clearedIn` is the challenge time, in seconds, when the points are for
+    // clearing one, and `itemId` the challenge's step. The game state that
+    // comes with the points says which challenges are cleared, so the
+    // machine's parts light up from here.
+    (gain: XpGain | null | undefined, clearedIn?: number, itemId?: string) => {
       if (!gain || !initial) return;
       setGame((prev) =>
         prev
@@ -80,7 +84,7 @@ export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null 
         // The speed bonus is in these points if they come to more than the clear alone,
         // or to just the bonus (the clear itself was paid out on an earlier run).
         const bonus = gain.points >= XP.boss + XP.bossFast || gain.points === XP.bossFast;
-        setMoment({ ...gain, challenge: { seconds: clearedIn, bonus } });
+        setMoment({ ...gain, challenge: { seconds: clearedIn, bonus, itemId } });
       } else if (gain.levelUp || gain.badge) {
         setMoment(gain);
       }
@@ -94,7 +98,10 @@ export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null 
       // the learner carries on, and nothing else waits on it.
       void recordSceneEvent(orgId, enrollmentId, itemId, event)
         .then((res) => {
-          if (res.success) report(res.data?.gain, event.type === "challenge-complete" ? event.seconds : undefined);
+          if (res.success) {
+            const cleared = event.type === "challenge-complete";
+            report(res.data?.gain, cleared ? event.seconds : undefined, cleared ? itemId : undefined);
+          }
         })
         .catch(() => {});
     },
@@ -185,6 +192,21 @@ function earnedIn(game: { chapters: { title: string; part?: { id: string } | nul
   return Object.fromEntries(game.chapters.filter((c) => c.part).map((c) => [c.part!.id, c.title]));
 }
 
+/** "Power core" to "power core" mid-sentence, leaving "AI mind" alone. */
+function midSentence(label: string): string {
+  return /^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label;
+}
+
+/** After a challenge clear: which part of the machine now glows, or will once it's built. */
+function glowNote(gain: MomentGain): string | null {
+  const id = gain.challenge?.itemId;
+  const challenge = id ? gain.game.challenges?.find((c) => c.itemId === id) : undefined;
+  const chapter = challenge ? gain.game.chapters.find((c) => c.id === challenge.chapterId) : undefined;
+  if (!chapter?.part) return null;
+  const part = midSentence(chapter.part.label);
+  return chapter.done ? ` Your ${part} glows on your machine now.` : ` Your ${part} will glow when you build it.`;
+}
+
 /** "a Builder", "an Engineer": level titles read as a sentence need the right article. */
 function withArticle(title: string): string {
   return `${/^[aeiou]/i.test(title) ? "an" : "a"} ${title}`;
@@ -225,6 +247,7 @@ export function Moment({ gain, palette, accent, onClose }: { gain: MomentGain; p
                 parts={partsEarned(gain.game)}
                 earnedIn={earnedIn(gain.game)}
                 highlight={part}
+                glows={partGlows(gain.game)}
                 palette={palette}
                 accent={accent}
                 reducedMotion={support.reducedMotion}
@@ -252,6 +275,7 @@ export function Moment({ gain, palette, accent, onClose }: { gain: MomentGain; p
                 : gain.levelUp
                   ? `You're ${withArticle(gain.levelUp.title)} now.`
                   : null}
+            {cleared && !gain.badge ? glowNote(gain) : null}
             {gain.badge || cleared ? also : null}
           </p>
           <button
@@ -274,16 +298,20 @@ export function ProgressPanel({
   ladder,
   palette,
   accent,
+  machine = true,
 }: {
   game: (GameState & { leaderboard: LeaderRow[] | null }) | null;
   ladder: LadderRung[] | null;
   palette: ScenePalette;
   accent: string;
+  /** Show the 3D machine. Off where the page already shows it (the finished screen). */
+  machine?: boolean;
 }) {
   const support = useSceneSupport();
   if (ladder) return <Ladder rungs={ladder} />;
   if (!game) return null;
   const earned = partsEarned(game);
+  const glows = partGlows(game);
   const pct = Math.round(game.level.progress * 100);
   return (
     <section aria-label="Your progress" className="mb-6 space-y-5">
@@ -304,11 +332,20 @@ export function ProgressPanel({
 
       <div>
         <p className="mb-2 text-sm font-semibold text-[var(--stage-muted)]">Your machine</p>
-        <div className="h-48 overflow-hidden rounded-xl border border-[var(--stage-line)] bg-[var(--stage-bg)]">
-          {support.ready && support.webgl ? (
-            <Machine3D parts={earned} earnedIn={earnedIn(game)} palette={palette} accent={accent} reducedMotion={support.reducedMotion} />
-          ) : null}
-        </div>
+        {machine && (
+          <div className="h-48 overflow-hidden rounded-xl border border-[var(--stage-line)] bg-[var(--stage-bg)]">
+            {support.ready && support.webgl ? (
+              <Machine3D
+                parts={earned}
+                earnedIn={earnedIn(game)}
+                glows={glows}
+                palette={palette}
+                accent={accent}
+                reducedMotion={support.reducedMotion}
+              />
+            ) : null}
+          </div>
+        )}
         <ul className="mt-2 space-y-1">
           {game.chapters.map((c) => (
             <li key={c.id} className="flex items-center gap-2 text-sm">
@@ -324,6 +361,12 @@ export function ProgressPanel({
               <span className={c.done ? "" : "text-[var(--stage-muted)]"}>
                 {c.part?.label}
                 <span className="text-[var(--stage-muted)]"> from {c.title}</span>
+                {c.part && glows[c.part.id] && (
+                  <span className="ml-1.5 inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-semibold text-[var(--stage-signal)]">
+                    <Zap className="h-3 w-3" aria-hidden />
+                    {glows[c.part.id] === "fast" ? "Challenge cleared fast" : "Challenge cleared"}
+                  </span>
+                )}
               </span>
             </li>
           ))}

@@ -286,3 +286,8 @@ export const COPY = {
       "A cutaway data center: rows of server racks with cold and hot aisles, cooling units, a power yard with batteries and a generator, and the room where the internet comes in",
   },
 } as const;
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Kept every server running",
+};

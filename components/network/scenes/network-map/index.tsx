@@ -76,6 +76,8 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const [wrong, setWrong] = useState(0);
   const [clearedOnce, setClearedOnce] = useState(false);
   const [ticketProof, setTicketProof] = useState<string | undefined>(undefined);
+  // How many devices the first fixed ticket brought back, for the card a learner can show someone.
+  const [ticketBack, setTicketBack] = useState(0);
 
   const phase: ChallengePhase = ticket ? ticketPhase : timed ? game.phase : "ready";
   const timedBroken = useMemo(() => (timed ? brokenFor(graph, Math.max(1, game.round)) : null), [timed, graph, game.round]);
@@ -143,6 +145,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
           if (!clearedOnce) {
             // The checklist tick plays its own sound.
             setTicketProof(COPY.proofs.ticket(firstDark ? nodeName(firstDark) : COPY.challenge.wonBox, offlineDevices.length));
+            setTicketBack(offlineDevices.length);
             onEvent?.({ type: "task", id: "ticket" });
           } else {
             cue("right");
@@ -250,6 +253,15 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         explain={P.explain}
       />
     ) : null;
+
+  // The result card: the practice map's whole checklist, or the first fixed
+  // ticket. The timed challenge has no checklist, so no card.
+  const deviceCount = graph.nodes.filter((n) => n.kind === "device").length;
+  const share = ticket
+    ? { headline: COPY.share.ticketHeadline, detail: COPY.share.ticket(graph.place, ticketBack) }
+    : challenge
+      ? null
+      : { headline: COPY.share.practiceHeadline, detail: COPY.share.practice(graph.place, deviceCount) };
 
   const selectedNode = selected ? byId.get(selected) : null;
   // The path from the internet to whatever is selected, drawn in the signal color.
@@ -495,6 +507,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         </>
       }
       tasks={tasks}
+      share={share}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

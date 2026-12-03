@@ -474,7 +474,7 @@ const KEYS: V3[] = (() => {
 const FACE_TONES = ["#C99B7A", "#7A5238", "#E4C3A2", "#9C6B4C"];
 const SHIRTS = ["#3E5C8A", "#7C4A6E", "#3F6B55", "#8A6A3E"];
 
-export function LaptopCall({ lit, ok }: GadgetProps) {
+export function LaptopCall({ lit, ok, reducedMotion }: GadgetProps) {
   const tile = { w: 0.52, h: 0.3 };
   return (
     <group position={[0, 0, 0.08]}>
@@ -547,6 +547,12 @@ export function LaptopCall({ lit, ok }: GadgetProps) {
             })}
           {/* The person talking gets a lit frame */}
           {lit && <TileFrame w={tile.w} h={tile.h} at={[-(tile.w / 2 + 0.01), tile.h / 2 + 0.025, 0.002]} color={lit} />}
+          {/* A frozen call: the faces stop and a wheel spins over them */}
+          {lit && !ok && (
+            <group position={[0, 0.015, 0.004]}>
+              <Spinner radius={0.07} reducedMotion={reducedMotion} />
+            </group>
+          )}
           {/* Call controls along the bottom */}
           {lit &&
             [-0.09, -0.03, 0.03, 0.09].map((x, i) => (

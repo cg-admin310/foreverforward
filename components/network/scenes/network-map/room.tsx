@@ -1,9 +1,10 @@
 "use client";
 
-// The building the network lives in: a cutaway room with a floor, two
-// standing walls (a window in the back wall, a door in the side wall,
-// baseboards along both), and for a business, the ladder tray that carries
-// cable above the ceiling from the rack out to the access point.
+// The home the network lives in: a cutaway room with a floor, two standing
+// walls (a window in the back wall, a door in the side wall, baseboards
+// along both). A business is built in shop.tsx; this file also has the
+// ladder tray that carries its cable along the ceiling from the rack out to
+// the access point.
 
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Line, RoundedBox } from "@react-three/drei";
@@ -302,7 +303,7 @@ export function Building({ graph, accent }: { graph: MapGraph; accent: string })
 }
 
 /* ----------------------------------------------------------------------------
- * Ladder cable tray, hung on threaded rods above the ceiling
+ * Ladder cable tray, hung on short threaded rods just under the ceiling
  * ------------------------------------------------------------------------- */
 
 const TRAY_W = 0.3;
@@ -392,11 +393,11 @@ export function CableTray({ graph }: { graph: MapGraph }) {
           </mesh>
           {[-1, 1].map((s) => (
             <group key={s} position={[0, 0, (s * (TRAY_W + 0.07)) / 2]}>
-              <mesh position={[0, 0.24, 0]}>
-                <cylinderGeometry args={[0.008, 0.008, 0.54, 6]} />
+              <mesh position={[0, 0.07, 0]}>
+                <cylinderGeometry args={[0.008, 0.008, 0.2, 6]} />
                 <meshStandardMaterial {...M.steel} />
               </mesh>
-              <mesh position={[0, 0.51, 0]}>
+              <mesh position={[0, 0.17, 0]}>
                 <boxGeometry args={[0.07, 0.012, 0.07]} />
                 <meshStandardMaterial {...M.darkMetal} />
               </mesh>

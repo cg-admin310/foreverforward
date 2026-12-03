@@ -2,12 +2,15 @@
 
 // The network map in 3D: a cutaway of the building with real equipment.
 // The provider's line comes in underground from the utility box (yellow
-// fiber for a business, black coax for a home), the business gear lives in a
-// rack, Ethernet runs along the floor to shelf switches and up to a ceiling
-// cable tray for the access point, and every endpoint is furnished for the
-// kind of place it is. Cut a cable and it shows the break; anything behind it
-// goes dark. Select a device and its path back to the internet lights up in
-// the signal color, through every box its data passes.
+// fiber for a business, black coax for a home). A business is a real small
+// business (see shop.tsx and floorplan.ts): its gear lives in a network
+// closet, the router side in a rack and the area switches in a two-post rack
+// beside it, Ethernet runs out of the closet door along the floor to devices
+// on their furniture, and up to a ceiling cable tray for the access point. A
+// home is a cutaway living room with its devices on their own furniture.
+// Cut a cable and it shows the break; anything behind it goes dark. Select
+// a device and its path back to the internet lights up in the signal color,
+// through every box its data passes.
 //
 // Cables are thin, so each one has a wide tap area around it that is never
 // drawn. When several of those overlap, the tap goes to the cable whose centre
@@ -29,7 +32,6 @@ import {
   M,
   Modem,
   Packets,
-  RackCabinet,
   RackUnit,
   UtilityBox,
   glow,
@@ -40,6 +42,8 @@ import type { ScenePalette } from "../theme";
 import { COPY } from "./copy";
 import { nodeName, type MapGraph, type MapLink, type MapNode } from "./model";
 import { Building, CableTray } from "./room";
+import { SHOP } from "./floorplan";
+import { RackSwitch, Shop, ShopDevice, deviceHit, deviceLabelLift, deviceSocketLocal } from "./shop";
 import type { MapViewProps } from "./view-flat";
 
 const RACK_KINDS = new Set(["modem", "firewall", "router", "core"]);
@@ -143,16 +147,48 @@ const LOOK_AT_POINT = { home: v(...LOOK_AT.home), business: v(...LOOK_AT.busines
 /** Where a node's model is drawn. Home gear sits on a side table. */
 function placeOf(node: MapNode, home: boolean): V3 {
   const [x, y, z] = node.pos;
-  if (home && (node.kind === "modem" || node.kind === "homerouter")) return [x, TABLE_TOP, z];
   if (node.kind === "isp") return [x, 0, z];
+  // In a business, everything stands where the floor plan put it.
+  if (!home) return [x, y, z];
+  if (node.kind === "modem" || node.kind === "homerouter") return [x, TABLE_TOP, z];
   if (node.kind === "device" && !node.wireless) return [x, 0, z];
   if (node.kind === "device" && node.wireless && node.icon === "speaker") return [x, 0, z];
   return [x, y, z];
 }
 
+/** How far above (or below) a box its name goes. */
+function labelLift(n: MapNode, home: boolean): number {
+  if (!home) {
+    if (n.kind === "device") return n.wireless ? 0.4 : deviceLabelLift(n.icon ?? "desk");
+    // Rack gear and the area switches carry their names beside them.
+    if (RACK_KINDS.has(n.kind) || n.kind === "switch") return 0;
+  }
+  switch (n.kind) {
+    case "device":
+      return n.wireless && n.icon !== "speaker" ? 0.6 : 1.55;
+    case "ap":
+      return -0.45;
+    case "isp":
+      return 1.55;
+    case "internet":
+      return 1.5;
+    case "switch":
+      return 0.45;
+    default:
+      return 1.05;
+  }
+}
+
 /** The socket a cable plugs into, given which way the cable is headed. */
 function socket(node: MapNode, home: boolean, toward: THREE.Vector3): THREE.Vector3 {
   const [x, y, z] = placeOf(node, home);
+  if (!home && node.kind === "device") {
+    if (node.wireless) return v(x, y + (node.icon === "phone" ? 0.03 : 0.2), z);
+    const o = turn(deviceSocketLocal(node.icon ?? "desk"), node.ry);
+    return v(x + o[0], y + o[1], z + o[2]);
+  }
+  // An area switch's uplink: the first port on its left.
+  if (!home && node.kind === "switch") return v(x - 0.38, y - 0.01, z + 0.26);
   switch (node.kind) {
     case "internet":
       return v(x + 0.7, y - 0.7, z);
@@ -176,6 +212,57 @@ function socket(node: MapNode, home: boolean, toward: THREE.Vector3): THREE.Vect
       return v(x, 0.22, z + side * 0.28);
     }
   }
+}
+
+/** A point in a box's own frame, turned about the vertical by ry, as it is in the scene. */
+function turn(p: V3, ry = 0): V3 {
+  const c = Math.cos(ry);
+  const s = Math.sin(ry);
+  return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+}
+
+/** Drops points that sit on top of the one before, so a route never has a zero-length step. */
+function dedupe(pts: THREE.Vector3[]): THREE.Vector3[] {
+  return pts.filter((p, i) => i === 0 || p.distanceToSquared(pts[i - 1]) > 1e-6);
+}
+
+/** Which way each device's cable leaves the closet: its own exit across the door and its own lane along the aisle. */
+interface Lane {
+  x: number;
+  z: number;
+  /** Its place in the bundle, for the little jog in the closet. */
+  k: number;
+}
+const LANES = new WeakMap<MapGraph, Map<string, Lane>>();
+
+/**
+ * Lays the home runs out like a tidy install: every cable from the area
+ * switches leaves the closet through the door on its own line, turns along
+ * its own lane in the aisle, and turns off toward its device, ordered so no
+ * two cross on the floor (a cable that turns off first takes the lane
+ * nearest its side of the aisle).
+ */
+function lanesOf(graph: MapGraph): Map<string, Lane> {
+  const known = LANES.get(graph);
+  if (known) return known;
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const doorX = (SHOP.door.x0 + SHOP.door.x1) / 2;
+  const runs = graph.links
+    .filter((l) => !l.wireless && byId.get(l.from)?.kind === "switch" && byId.get(l.to)?.kind === "device")
+    .map((l) => {
+      const at = socket(byId.get(l.to)!, false, v(0, 0, 0));
+      return { id: l.id, x: at.x, north: at.z < SHOP.lanes.z0 };
+    });
+  const east = runs.filter((r) => r.x >= doorX);
+  const west = runs.filter((r) => r.x < doorX);
+  // Lanes from the closet side of the aisle outward.
+  const eastOrder = [...east.filter((r) => r.north).sort((a, b) => a.x - b.x), ...east.filter((r) => !r.north).sort((a, b) => b.x - a.x)];
+  const westOrder = [...west.filter((r) => r.north).sort((a, b) => b.x - a.x), ...west.filter((r) => !r.north).sort((a, b) => a.x - b.x)];
+  const out = new Map<string, Lane>();
+  eastOrder.forEach((r, i) => out.set(r.id, { x: SHOP.door.x1 - 0.14 - i * 0.1, z: SHOP.lanes.z0 + i * SHOP.lanes.step, k: i }));
+  westOrder.forEach((r, i) => out.set(r.id, { x: SHOP.door.x0 + 0.14 + i * 0.1, z: SHOP.lanes.z0 + i * SHOP.lanes.step, k: eastOrder.length + i }));
+  LANES.set(graph, out);
+  return out;
 }
 
 /** Adds points just before and after each bend, so cables turn tight corners like real runs instead of bowing. */
@@ -212,6 +299,14 @@ function cableRoute(link: MapLink, a: MapNode, b: MapNode, graph: MapGraph): THR
     return [A, mid, B];
   }
 
+  // The provider's line, at a business: down into the ground, along the
+  // outside of the building, under the wall into the closet, up into the modem.
+  if (a.kind === "isp" && !home) {
+    const wallX = graph.floor.center[0] - graph.floor.size[0] / 2;
+    const entryZ = B.z + 0.6;
+    return [A, v(A.x, 0.6, A.z - 0.05), v(A.x, 0.02, A.z - 0.12), v(wallX - 0.4, 0.02, A.z - 0.12), v(wallX - 0.4, 0.02, entryZ), v(wallX + 0.3, FLOOR, entryZ), v(B.x + 0.6, FLOOR, entryZ), v(B.x + 0.6, B.y * 0.5, B.z + 0.5), B];
+  }
+
   // The provider's line: down into the ground, under the wall, up into the modem.
   if (a.kind === "isp") {
     const wallX = graph.floor.center[0] - graph.floor.size[0] / 2;
@@ -223,6 +318,38 @@ function cableRoute(link: MapLink, a: MapNode, b: MapNode, graph: MapGraph): THR
   if (RACK_KINDS.has(a.kind) && RACK_KINDS.has(b.kind)) {
     const mid = A.clone().lerp(B, 0.5);
     return [A, v(A.x + 0.12, A.y, A.z + 0.14), v(mid.x + 0.2, mid.y, mid.z + 0.22), v(B.x + 0.12, B.y, B.z + 0.14), B];
+  }
+
+  // In the closet, a patch cable from the core switch across to an area switch in the two-post rack.
+  if (!home && a.kind === "core" && b.kind === "switch") {
+    const k = b.id === "swB" ? 1 : 0;
+    const P = v(A0.x - 0.2 + k * 0.08, A0.y - 0.04, A0.z + 0.47);
+    return [P, v(P.x, P.y - 0.03, P.z + 0.16), v((P.x + B.x) / 2, Math.max(P.y, B.y) + 0.06 - k * 0.1, Math.max(P.z, B.z) + 0.36 + k * 0.08), v(B.x - 0.06, B.y, B.z + 0.22), B];
+  }
+
+  // A home run from an area switch to a device: down the front of the
+  // switch rack, out through the closet door on its own line, along its
+  // lane in the aisle, then off to the device and up into it.
+  if (!home && a.kind === "switch" && b.kind === "device") {
+    const lane = lanesOf(graph).get(link.id);
+    if (lane) {
+      const i = Number(b.id.slice(1)) || 0;
+      const P = v(A0.x - 0.38 + (i + 2) * 0.07, A0.y - 0.01, A0.z + 0.26);
+      // The upper switch's cables drop a little further out, so they clear the lower switch.
+      const out = P.z + (a.id === "swA" ? 0.14 : 0.07);
+      const jogZ = P.z + 0.32 + lane.k * 0.035;
+      return dedupe([
+        P,
+        v(P.x, P.y - 0.04, out),
+        v(P.x, FLOOR, out),
+        v(P.x, FLOOR, jogZ),
+        v(lane.x, FLOOR, jogZ),
+        v(lane.x, FLOOR, lane.z),
+        v(B.x, FLOOR, lane.z),
+        v(B.x, FLOOR, B.z),
+        B,
+      ]);
+    }
   }
 
   // To the ceiling access point: up the rack, along the tray, down to the AP.
@@ -283,25 +410,30 @@ export default function NetworkMap3D(props: MapViewProps) {
   const labels: SceneLabel[] = [
     {
       id: "sign",
-      position: [fx - fw / 2 + 2.6, 0.45, fz + fd / 2 + 0.1],
+      // At a business the sign sits on the ground in front of the building, so it never covers the room.
+      position: home ? [fx - fw / 2 + 2.6, 0.45, fz + fd / 2 + 0.1] : [fx - fw / 2 + 2.6, 0, fz + fd / 2 + 0.9],
       content: (
+        // Smaller on a phone, where the stage is only a few hundred pixels wide.
         <span
-          className="flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5"
+          className="flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[12px] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[17px]"
           style={{ background: "rgba(0,0,0,0.7)", borderLeft: `4px solid ${brand.primary}` }}
         >
           {brand.logoUrl && !home && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={brand.logoUrl} alt="" style={{ height: 22, width: "auto" }} />
+            <img src={brand.logoUrl} alt="" className="h-4 w-auto sm:h-[22px]" />
           )}
-          <span style={{ fontFamily: brand.font, color: brand.isSponsor ? brand.primary : palette.text, fontWeight: 800, fontSize: 17 }}>
+          <span style={{ fontFamily: brand.font, color: brand.isSponsor ? brand.primary : palette.text, fontWeight: 800 }}>
             {graph.place}
           </span>
         </span>
       ),
     },
-    ...graph.zones.map((z) => ({
+    ...[
+      ...graph.zones.map((z) => ({ name: z.name, at: z.label ?? [z.center[0] - z.size[0] / 2 + 1.1, 0.05, z.center[2] - z.size[1] / 2 + 0.3] })),
+      ...(home ? [] : [{ name: COPY.graph.closet, at: [-6.3, 0.05, SHOP.closet.z1 - 0.35] }]),
+    ].map((z) => ({
       id: `zone-${z.name}`,
-      position: [z.center[0] - z.size[0] / 2 + 1.1, 0.05, z.center[2] - z.size[1] / 2 + 0.3],
+      position: z.at,
       content: (
         <span className="whitespace-nowrap text-[11px] font-semibold" style={{ color: palette.muted }}>
           {z.name}
@@ -320,26 +452,13 @@ export default function NetworkMap3D(props: MapViewProps) {
         const live = challengeReady || online.has(n.id);
         const inRack = RACK_KINDS.has(n.kind) && !home;
         const [x, y, z] = placeOf(n, home);
-        const dy =
-          n.kind === "device"
-            ? n.wireless && n.icon !== "speaker"
-              ? 0.6
-              : 1.55
-            : inRack
-              ? 0
-              : n.kind === "ap"
-                ? -0.45
-                : n.kind === "isp"
-                  ? 1.55
-                  : n.kind === "internet"
-                    ? 1.5
-                    : n.kind === "switch"
-                      ? 0.45
-                      : 1.05;
+        // A business's area switches hang in the two-post rack: their names go out to the right, over the aisle.
+        const shopSwitch = !home && n.kind === "switch";
+        const dy = labelLift(n, home);
         return {
           id: `node-${n.id}`,
           // Rack labels alternate sides so four stacked units stay readable.
-          position: [x + (inRack ? (["modem", "router"].includes(n.kind) ? 1.4 : -1.4) : 0), y + dy, z],
+          position: [x + (inRack ? (["modem", "router"].includes(n.kind) ? 1.4 : -1.4) : shopSwitch ? 1.5 : 0), y + dy, z + (shopSwitch ? 0.3 : 0)],
           content: (
             <Pill3D
               color={live ? palette.text : palette.danger}
@@ -382,18 +501,10 @@ export default function NetworkMap3D(props: MapViewProps) {
       shadow={{ y: 0, size: home ? 26 : 34, opacity: 0.5 }}
     >
       <TapRoom target={home ? LOOK_AT_POINT.home : LOOK_AT_POINT.business} onChange={setTapRadius} />
-      <Building graph={graph} accent={brand.primary} />
-
-      {!home && rack && (
-        <group position={[rack.pos[0], 0, rack.pos[2]]}>
-          <RackCabinet accent={brand.primary} />
-          {/* Patch panels fill the gaps between the active gear, as in a real rack */}
-          {[0.55, 1.01, 1.47, 1.95].map((y) => (
-            <group key={y} position={[0, y, 0.05]}>
-              <RackUnit kind="patch" live palette={palette} accent={brand.primary} reducedMotion={reducedMotion} />
-            </group>
-          ))}
-        </group>
+      {home ? (
+        <Building graph={graph} accent={brand.primary} />
+      ) : (
+        <Shop graph={graph} accent={brand.primary} palette={palette} reducedMotion={reducedMotion} />
       )}
 
       {!home && rack && <CableTray graph={graph} />}
@@ -668,8 +779,13 @@ function Node3D({
       break;
     case "switch": {
       const lit = graph.links.filter((l) => l.from === node.id && online.has(l.to)).length;
-      body = <DeskSwitch live={live} lit={lit} palette={palette} accent={brand.primary} reducedMotion={reducedMotion} />;
-      hit = { size: [1.1, 0.6, 0.7], at: [0, -0.1, 0] };
+      if (home) {
+        body = <DeskSwitch live={live} lit={lit} palette={palette} accent={brand.primary} reducedMotion={reducedMotion} />;
+        hit = { size: [1.1, 0.6, 0.7], at: [0, -0.1, 0] };
+      } else {
+        body = <RackSwitch live={live} lit={lit} palette={palette} accent={brand.primary} reducedMotion={reducedMotion} />;
+        hit = { size: [1.3, 0.36, 0.8], at: [0, 0, 0.1] };
+      }
       break;
     }
     case "ap":
@@ -682,24 +798,34 @@ function Node3D({
       hit = { size: [1.1, 0.6, 1.1], at: [0, 0.1, 0] };
       break;
     case "device":
-      body = <DeviceBody node={node} live={live} screen={screen} palette={palette} reducedMotion={reducedMotion} />;
-      hit = node.wireless && node.icon !== "speaker" ? { size: [0.9, 0.9, 0.6], at: [0, 0, 0] } : { size: [1.3, 1.6, 1.0], at: [0, 0.7, 0] };
+      if (home) {
+        body = <DeviceBody node={node} live={live} screen={screen} palette={palette} reducedMotion={reducedMotion} />;
+        hit = node.wireless && node.icon !== "speaker" ? { size: [0.9, 0.9, 0.6], at: [0, 0, 0] } : { size: [1.3, 1.6, 1.0], at: [0, 0.7, 0] };
+      } else {
+        // A business device sits on its furniture (or its wall mount), turned the way the floor plan says.
+        body = <ShopDevice icon={node.icon ?? "desk"} on={live} color={screen} palette={palette} />;
+        hit = deviceHit(node.icon ?? "desk");
+      }
       break;
   }
 
-  const ringY = node.kind === "ap" || node.kind === "internet" || (node.wireless && node.icon !== "speaker") ? -0.55 : -y + 0.03;
+  const floating = node.kind === "ap" || node.kind === "internet" || (home && node.wireless && node.icon !== "speaker");
+  const ringY = floating ? -0.55 : -y + 0.03;
+  // In a business's racks the boxes stack, so a ring on the floor can't say
+  // which one it means: theirs stands up around the unit's own front.
+  const upright = !home && (RACK_KINDS.has(node.kind) || node.kind === "switch") ? (node.kind === "switch" ? 0.36 : 0.56) : undefined;
   return (
     <group position={[x, y, z]}>
       {home && (node.kind === "modem" || node.kind === "homerouter") && <SideTable />}
-      <group {...handlers} userData={NODE_TAP}>
+      <group {...handlers} userData={NODE_TAP} rotation={!home && node.kind === "device" ? [0, node.ry ?? 0, 0] : undefined}>
         {body}
         {/* The box's tap area. Not visible, so it casts no shadow on the floor. */}
         <mesh position={hit.at} visible={false}>
           <boxGeometry args={hit.size} />
         </mesh>
       </group>
-      {(isSel || hintNode === node.id) && <Ring y={ringY} color={palette.signal} pulse={hintNode === node.id && !reducedMotion} />}
-      {hovered && !isSel && hintNode !== node.id && <Ring y={ringY} color={palette.text} pulse={false} opacity={0.55} />}
+      {(isSel || hintNode === node.id) && <Ring y={ringY} upright={upright} color={palette.signal} pulse={hintNode === node.id && !reducedMotion} />}
+      {hovered && !isSel && hintNode !== node.id && <Ring y={ringY} upright={upright} color={palette.text} pulse={false} opacity={0.55} />}
     </group>
   );
 }
@@ -762,15 +888,28 @@ function DeviceBody({
   );
 }
 
-function Ring({ y, color, pulse, opacity = 1 }: { y: number; color: string; pulse: boolean; opacity?: number }) {
+/**
+ * The ring that marks a selected, hovered or hinted box: on the floor around
+ * it, or (with `upright`, the distance to its front) a flat oval standing
+ * around the front of a rack unit.
+ */
+function Ring({ y, color, pulse, opacity = 1, upright }: { y: number; color: string; pulse: boolean; opacity?: number; upright?: number }) {
   const ref = useRef<THREE.Mesh>(null);
+  const stand = upright !== undefined;
+  const sx = stand ? 0.95 : 1;
+  const sy = stand ? 0.3 : 1;
   useFrame(({ clock }) => {
     if (!pulse || !ref.current) return;
     const s = 1 + Math.sin(clock.getElapsedTime() * 4) * 0.15;
-    ref.current.scale.set(s, s, s);
+    ref.current.scale.set(s * sx, s * sy, s);
   });
   return (
-    <mesh ref={ref} position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh
+      ref={ref}
+      position={stand ? [0, 0, upright] : [0, y, 0]}
+      rotation={stand ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+      scale={[sx, sy, 1]}
+    >
       <torusGeometry args={[0.7, 0.035, 8, 48]} />
       <meshBasicMaterial color={color} toneMapped={false} transparent={opacity < 1} opacity={opacity} />
     </mesh>

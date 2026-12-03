@@ -38,7 +38,7 @@ import {
   type Shoe,
   type Stranger,
 } from "./model";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 import { TeachFlat, Tray } from "./view-flat";
 
 const Teach3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
@@ -435,6 +435,7 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
       toolbar={toolbar}
       panel={sidePanel}
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

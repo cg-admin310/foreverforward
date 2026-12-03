@@ -14,7 +14,7 @@ import {
   type SceneTask,
 } from "../shared";
 import type { SceneProps } from "../theme";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 import {
   ACTIVITIES,
   BASE_PING,
@@ -451,6 +451,7 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
       toolbar={toolbar}
       panel={panel}
       tasks={tasks}
+      share={{ headline: SHARE.headline[audience], detail: done[audience === "adult" ? "call" : "lag"] }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

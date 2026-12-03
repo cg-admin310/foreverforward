@@ -919,3 +919,81 @@ export function PlankFloor({
     </mesh>
   );
 }
+
+/**
+ * A full-height room wall that gets out of the way: when the camera is on its
+ * outside, it fades to a faint ghost (and stops casting shadows), so a room
+ * can have real walls and still be seen into from any side, like a cutaway.
+ * `size` is [width, height, thickness]; the wall stands on y = 0 at
+ * `position`, and its outside faces local +Z (pass `outside: "back"` to flip).
+ * Children (a window, a TV, a shelf) are mounted on its inside face and fade
+ * with it.
+ */
+export function CutawayWall({
+  size,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  color = "#D8D3C8",
+  outside = "front",
+  faded = 0.12,
+  children,
+}: {
+  size: [number, number, number];
+  position?: V3;
+  rotation?: V3;
+  color?: string;
+  outside?: "front" | "back";
+  /** Opacity when the camera is outside it. */
+  faded?: number;
+  children?: React.ReactNode;
+}) {
+  const [w, h, t] = size;
+  const group = useRef<THREE.Group>(null);
+  const mats = useRef<THREE.Material[]>([]);
+  const level = useRef(1);
+  // Scratch vectors, reused every frame.
+  const scratch = useRef({ normal: new THREE.Vector3(), toCam: new THREE.Vector3(), center: new THREE.Vector3(), quat: new THREE.Quaternion() });
+  useFrame(({ camera }, delta) => {
+    const g = group.current;
+    if (!g) return;
+    const { normal, toCam, center, quat } = scratch.current;
+    normal.set(0, 0, outside === "front" ? 1 : -1).applyQuaternion(g.getWorldQuaternion(quat));
+    g.getWorldPosition(center);
+    center.y += h / 2;
+    toCam.copy(camera.position).sub(center);
+    const outsideNow = normal.dot(toCam) > 0;
+    const target = outsideNow ? faded : 1;
+    const next = THREE.MathUtils.damp(level.current, target, 8, delta);
+    if (Math.abs(next - level.current) < 0.001 && next === target) return;
+    level.current = Math.abs(next - target) < 0.005 ? target : next;
+    if (!mats.current.length) {
+      g.traverse((o) => {
+        const m = (o as THREE.Mesh).material;
+        if (m) mats.current.push(...(Array.isArray(m) ? m : [m]));
+      });
+    }
+    const solid = level.current > 0.98;
+    for (const m of mats.current) {
+      m.transparent = !solid;
+      m.opacity = level.current;
+      m.depthWrite = solid;
+    }
+    g.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) o.castShadow = level.current > 0.6;
+    });
+  });
+  return (
+    <group ref={group} position={position} rotation={rotation}>
+      <mesh position={[0, h / 2, 0]} receiveShadow castShadow>
+        <boxGeometry args={[w, h, t]} />
+        <meshStandardMaterial color={color} roughness={0.92} metalness={0} />
+      </mesh>
+      {/* Skirting along the inside foot of the wall. */}
+      <mesh position={[0, 0.06, (outside === "front" ? -1 : 1) * (t / 2 + 0.01)]}>
+        <boxGeometry args={[w, 0.12, 0.02]} />
+        <meshStandardMaterial color="#F2F0EA" roughness={0.8} metalness={0} />
+      </mesh>
+      <group position={[0, 0, (outside === "front" ? -1 : 1) * (t / 2)]}>{children}</group>
+    </group>
+  );
+}

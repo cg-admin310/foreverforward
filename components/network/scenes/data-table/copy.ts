@@ -335,3 +335,8 @@ export const COPY = {
       "Build one part at a time and watch the table: tick the columns, add the condition the card names, then the sort. After a wrong check, the note says which part to fix.",
   },
 } as const;
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Asked a database my own questions",
+};

@@ -2,9 +2,11 @@
 // this, so they always agree, and the teaching (ISP -> firewall -> router ->
 // switches -> devices) never changes when a sponsor's business takes over.
 
+import type { BusinessType } from "@/lib/network/types";
 import { BUSINESS_TEMPLATES, HOME_DEVICES, type DeviceIcon, type DeviceSpec } from "../business-templates";
 import type { SceneBrand } from "../theme";
 import { COPY } from "./copy";
+import { SHOP, shopPlan, type Slot } from "./floorplan";
 
 export type Layout = "home" | "business";
 export type NodeKind =
@@ -28,6 +30,8 @@ export interface MapNode {
   wireless?: boolean;
   zone?: string;
   pos: [number, number, number];
+  /** Turned about the vertical in 3D (a camera on a side wall); 0 faces the front. */
+  ry?: number;
   flat: [number, number];
 }
 
@@ -43,11 +47,13 @@ export interface MapLink {
 
 export interface MapGraph {
   layout: Layout;
+  /** The kind of business the 3D set is furnished as (business layout only). */
+  businessType?: BusinessType;
   place: string;
   title: string;
   nodes: MapNode[];
   links: MapLink[];
-  zones: { name: string; center: [number, number, number]; size: [number, number] }[];
+  zones: { name: string; center: [number, number, number]; size: [number, number]; label?: [number, number, number] }[];
   floor: { size: [number, number]; center: [number, number, number] };
   flatSize: [number, number];
 }
@@ -56,6 +62,8 @@ export const NODE_INFO: Record<NodeKind, { name: string; does: string }> = COPY.
 const N = NODE_INFO;
 
 const ROW = 44;
+
+const p3 = (v: readonly number[]): [number, number, number] => [v[0], v[1], v[2]];
 
 function deviceNodes(
   specs: DeviceSpec[],
@@ -130,33 +138,28 @@ export function buildGraph(brand: SceneBrand, layout: Layout): MapGraph {
     };
   }
 
-  const t = BUSINESS_TEMPLATES[brand.businessType];
+  const t = BUSINESS_TEMPLATES[brand.businessType] ?? BUSINESS_TEMPLATES.office;
   const place = t.place(brand.name);
-  const ax = [-4.6, -2.4, -0.2, 2.0];
-  const bx: [number, number, number][] = [
-    [1.4, 0, -3.6],
-    [3.6, 0, -3.6],
-    [5.8, 0, -3.6],
-    [6.2, 0, -1.3],
-  ];
-  const wPos: [number, number, number][] = [
-    [-0.8, 1.25, 0.9],
-    [1.9, 1.35, 1.5],
-    [3.8, 1.2, 0.6],
-  ];
+  // Every box and device stands where the business's floor plan puts it.
+  const plan = shopPlan(brand.businessType);
+  const [rx, rz] = SHOP.rack;
+  const [sx, sz] = SHOP.switchRack;
+  const slot = (slots: Slot[], i: number): Slot => slots[i] ?? { at: [2 + i, 0, 0] };
+  const placed = (nodes: MapNode[], slots: Slot[]) =>
+    nodes.map((n, i) => ({ ...n, pos: p3(slot(slots, i).at), ry: slot(slots, i).ry }));
   const nodes: MapNode[] = [
-    { id: "internet", kind: "internet", label: N.internet.name, pos: [-11.6, 3.4, -1.4], flat: [180, 26] },
-    { id: "isp", kind: "isp", label: N.isp.name, pos: [-9, 0.7, -1.4], flat: [180, 84] },
-    { id: "modem", kind: "modem", label: N.modem.name, pos: [-5.6, 0.32, -3.3], flat: [180, 142] },
-    { id: "firewall", kind: "firewall", label: N.firewall.name, pos: [-5.6, 0.78, -3.3], flat: [180, 200] },
-    { id: "router", kind: "router", label: N.router.name, pos: [-5.6, 1.24, -3.3], flat: [180, 258] },
-    { id: "core", kind: "core", label: N.core.name, pos: [-5.6, 1.7, -3.3], flat: [180, 316] },
-    { id: "swA", kind: "switch", label: COPY.graph.switchName(t.zoneA.name), zone: t.zoneA.name, pos: [-1.4, 0.3, 1.5], flat: [70, 392] },
-    { id: "ap", kind: "ap", label: N.ap.name, zone: COPY.graph.wifiZone, pos: [1.3, 2.7, -0.3], flat: [180, 392] },
-    { id: "swB", kind: "switch", label: COPY.graph.switchName(t.zoneB.name), zone: t.zoneB.name, pos: [3.6, 0.3, -1.5], flat: [290, 392] },
-    ...deviceNodes(t.zoneA.devices, "a", t.zoneA.name, (i) => [ax[i] ?? 2 + i, 0, 3.6], 70, 452),
-    ...deviceNodes(t.wireless, "w", COPY.graph.wifiZone, (i) => wPos[i] ?? [0, 1.2, 0], 180, 452, true),
-    ...deviceNodes(t.zoneB.devices, "b", t.zoneB.name, (i) => bx[i] ?? [0, 0, -3.6], 290, 452),
+    { id: "internet", kind: "internet", label: N.internet.name, pos: p3(SHOP.internet), flat: [180, 26] },
+    { id: "isp", kind: "isp", label: N.isp.name, pos: p3(SHOP.isp), flat: [180, 84] },
+    { id: "modem", kind: "modem", label: N.modem.name, pos: [rx, 0.32, rz], flat: [180, 142] },
+    { id: "firewall", kind: "firewall", label: N.firewall.name, pos: [rx, 0.78, rz], flat: [180, 200] },
+    { id: "router", kind: "router", label: N.router.name, pos: [rx, 1.24, rz], flat: [180, 258] },
+    { id: "core", kind: "core", label: N.core.name, pos: [rx, 1.7, rz], flat: [180, 316] },
+    { id: "swA", kind: "switch", label: COPY.graph.switchName(t.zoneA.name), zone: t.zoneA.name, pos: [sx, SHOP.switchY.A, sz], flat: [70, 392] },
+    { id: "ap", kind: "ap", label: N.ap.name, zone: COPY.graph.wifiZone, pos: p3(SHOP.ap), flat: [180, 392] },
+    { id: "swB", kind: "switch", label: COPY.graph.switchName(t.zoneB.name), zone: t.zoneB.name, pos: [sx, SHOP.switchY.B, sz], flat: [290, 392] },
+    ...placed(deviceNodes(t.zoneA.devices, "a", t.zoneA.name, () => [0, 0, 0], 70, 452), plan.a),
+    ...placed(deviceNodes(t.wireless, "w", COPY.graph.wifiZone, () => [0, 0, 0], 180, 452, true), plan.w),
+    ...placed(deviceNodes(t.zoneB.devices, "b", t.zoneB.name, () => [0, 0, 0], 290, 452), plan.b),
   ];
   const links: MapLink[] = [
     { id: "internet-isp", from: "internet", to: "isp", fiber: true },
@@ -174,15 +177,16 @@ export function buildGraph(brand: SceneBrand, layout: Layout): MapGraph {
   const rows = Math.max(t.zoneA.devices.length, t.zoneB.devices.length, t.wireless.length);
   return {
     layout,
+    businessType: brand.businessType,
     place,
     title: COPY.graph.businessTitle(place),
     nodes,
     links,
     zones: [
-      { name: t.zoneA.name, center: [-1.3, 0, 2.6], size: [8.6, 3.4] },
-      { name: t.zoneB.name, center: [3.7, 0, -2.6], size: [6.6, 3.2] },
+      { name: t.zoneA.name, ...plan.zones[0] },
+      { name: t.zoneB.name, ...plan.zones[1] },
     ],
-    floor: { size: [15.4, 10], center: [0, 0, 0] },
+    floor: { size: [SHOP.w, SHOP.d], center: [0, 0, 0] },
     flatSize: [360, 452 + rows * ROW],
   };
 }

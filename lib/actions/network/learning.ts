@@ -1016,8 +1016,28 @@ async function xpTotal(db: AdminClient, enrollmentId: string): Promise<number> {
 }
 
 async function gameState(db: AdminClient, loaded: Loaded): Promise<GameState> {
-  const xp = await xpTotal(db, loaded.enrollment.id);
-  return { xp, level: levelFor(xp), chapters: chapterProgress(loaded) };
+  const { data } = await db.from("net_xp_events").select("points, reason").eq("enrollment_id", loaded.enrollment.id);
+  const events = (data ?? []) as { points: number; reason: string }[];
+  const xp = events.reduce((sum, r) => sum + r.points, 0);
+  const reasons = new Set(events.map((r) => r.reason));
+  // Each timed challenge, in course order, with the chapter it ends and how
+  // it went. A step without a chapter has no machine part to light.
+  const order = new Map(loaded.modules.map((m, i) => [m.id, i]));
+  const challenges = loaded.items
+    .filter(
+      (it) =>
+        it.kind === "interactive" &&
+        !!it.module_id &&
+        order.has(it.module_id) &&
+        (it.scene_config as Record<string, unknown> | null)?.challenge === true
+    )
+    .map((it) => ({
+      itemId: it.id,
+      chapterId: it.module_id!,
+      cleared: reasons.has(`boss:${it.id}`),
+      fast: reasons.has(`boss-fast:${it.id}`),
+    }));
+  return { xp, level: levelFor(xp), chapters: chapterProgress(loaded), challenges };
 }
 
 interface Grant {

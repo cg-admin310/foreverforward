@@ -18,7 +18,7 @@ import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import { FakeFlat } from "./view-flat";
 import { habits, messagesFor, pressureResult, roundInbox, scoreOf, type Audience, type Message, type Verdict } from "./model";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 
 const Fake3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -521,6 +521,7 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
       toolbar={toolbar}
       panel={sidePanel}
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

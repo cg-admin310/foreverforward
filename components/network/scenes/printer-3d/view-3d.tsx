@@ -1,21 +1,26 @@
 "use client";
 
-// The printer in 3D. Sliced, the part floats on a build plate with its layers
-// pulled apart, the picked layer's path drawn on top, and a handle on a rail
-// beside it to drag through the layers. Printing, a bed-slinger printer builds
-// it: the bed slides front to back on its rods, the head slides side to side
-// on a belt, and two lead screws lift the gantry one layer at a time while
-// the nozzle traces the path. The head, the bed, the spool and the control
-// screen can each be tapped to find out what they do.
+// The printer in 3D, on a workbench in the corner of a maker space, in view
+// from the first second. Before printing, the part shows as a glowing preview
+// above the bed (the bed slid forward, the gantry parked up out of the way):
+// a turning model first, then sliced, with its layers pulled apart, the
+// picked layer's path drawn on top, a handle on a rail beside it to drag
+// through the layers, and the same layer drawn on the printer's own screen.
+// Printing, the bed-slinger builds it: the bed slides front to back on its
+// rods, the head slides side to side on a belt, and two lead screws lift the
+// gantry one layer at a time while the nozzle traces the path. The head, the
+// bed, the spool and the control screen can each be tapped to find out what
+// they do.
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Grid, Line, RoundedBox } from "@react-three/drei";
+import { Line, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { M, glow } from "../kit";
-import { Pill3D, Stage3D, type SceneLabel, StageFloor } from "../stage-3d";
+import { Pill3D, Stage3D, type SceneLabel } from "../stage-3d";
 import { COPY } from "./copy";
 import { useStageDrag } from "./drag";
+import { MakerCorner } from "./maker-corner";
 import {
   ARCH_SUPPORT_X,
   BED_C,
@@ -44,8 +49,16 @@ const FRAME_TOP = 7.12;
 const SPOOL: V3 = [3.85, 5.4, BEAM_Z];
 const SPOOL_R = 1.5;
 const PARK_X = -80;
-const STAND_BASE = 0.95;
-const STAND_SIZE = 5.0;
+/** Before printing, the bed slides this far forward and the gantry parks this high (mm), to make room for the preview. */
+const PREVIEW_BED = 1.5;
+const PREVIEW_PARK_Z = 170;
+/** The preview hovers this far over the bed; its widest side and its height (layers together) fit these. */
+const PREVIEW_LIFT = 0.1;
+const PREVIEW_BASE = BED_TOP + PREVIEW_LIFT;
+const PREVIEW_W = 3.9;
+const PREVIEW_H = 2.2;
+/** How far the slices pull apart, in all: under the parked nozzle at the top. */
+const PREVIEW_GAPS = 0.85;
 /** Where the two Z lead screws stand: beside the bed, in front of each upright. */
 const Z_SCREWS: [number, number][] = [
   [-2.68, -0.1],
@@ -215,15 +228,20 @@ function SliceMesh({
   riskColor,
   supportColor,
   ghost = false,
+  holo,
 }: {
   geo: BandGeometry;
   color: string;
   riskColor: string;
   supportColor: string;
   ghost?: boolean;
+  /** Drawn as the glowing preview instead: one color, lit from inside, nothing marked yet. */
+  holo?: { base: string; glow: THREE.Color };
 }) {
   const mat = (c: string, rough: number) =>
-    ghost ? (
+    holo ? (
+      <meshStandardMaterial key="holo" color={holo.base} emissive={holo.glow} roughness={0.35} metalness={0.1} />
+    ) : ghost ? (
       <meshStandardMaterial key="ghost" color={c} transparent opacity={0.12} depthWrite={false} roughness={rough} />
     ) : (
       <meshStandardMaterial key="solid" color={c} roughness={rough} metalness={0.04} />
@@ -355,6 +373,29 @@ function bendTube(g: THREE.BufferGeometry, radius: number, p: Float32Array) {
  * The view
  * ------------------------------------------------------------------------- */
 
+/** The preview's size: one scale per part, so it doesn't jump when a setting changes. */
+export interface PreviewFit {
+  /** Scene units per millimeter. */
+  scale: number;
+  /** How far apart neighboring slices sit when sliced, in part millimeters. */
+  gapMm: number;
+  /** Where the layer rail stands, beside the part. */
+  railX: number;
+  /** The rail's height: the part with its slices pulled apart. */
+  railH: number;
+}
+
+function previewFit(object: PrinterViewProps["object"], bands: number): PreviewFit {
+  const scale = Math.min(PREVIEW_W / Math.max(object.size.w, object.size.d), PREVIEW_H / object.size.h);
+  const gap = bands > 1 ? Math.min(0.045, PREVIEW_GAPS / (bands - 1)) : 0;
+  return {
+    scale,
+    gapMm: gap / scale,
+    railX: (object.size.w * scale) / 2 + 0.45,
+    railH: object.size.h * scale + Math.max(0, bands - 1) * gap,
+  };
+}
+
 export default function Printer3D(props: PrinterViewProps) {
   const { object, stage, palette, status, layer, layers, bands, failAt, progress, part, hoverPart, onPart } = props;
   const printing = stage === "printer";
@@ -362,13 +403,8 @@ export default function Printer3D(props: PrinterViewProps) {
   // The pointer may still be a hand or a grab when this view goes away.
   useEffect(() => () => setCursor(""), []);
 
-  const S = STAND_SIZE / Math.max(object.size.w, object.size.d, object.size.h * 1.15);
-  const t = bands[0] ? bands[0].z1 - bands[0].z0 : 1;
-  const gapMm = Math.min(0.06 / S, Math.max(0.025 / S, t * 0.35));
-  // The rail the layer handle rides: beside the build plate, as tall as the pulled-apart part.
-  const railX = (object.size.w * S + 0.7) / 2 + 0.28;
-  const railH = (object.size.h + Math.max(0, bands.length - 1) * gapMm) * S;
-  const knobY = STAND_BASE + ((layer + 1) / layers) * railH;
+  const fit = previewFit(object, bands.length);
+  const knobY = PREVIEW_BASE + ((layer + 1) / layers) * fit.railH;
 
   const nozzle = printerTargets(props);
   const shown = status === "done" ? bands.length : status === "running" ? Math.floor(progress) : 0;
@@ -407,7 +443,7 @@ export default function Printer3D(props: PrinterViewProps) {
       ? [
           {
             id: "layer",
-            position: [railX, knobY, 0],
+            position: [fit.railX, knobY, PREVIEW_BED],
             // Pushed to the right of the handle, however long the text is.
             content: (
               <div style={{ transform: "translateX(calc(50% + 18px))" }}>
@@ -418,7 +454,17 @@ export default function Printer3D(props: PrinterViewProps) {
             ),
           },
         ]
-      : [];
+      : [
+          {
+            id: "preview",
+            position: [0, PREVIEW_BASE + object.size.h * fit.scale + 0.5, PREVIEW_BED],
+            content: (
+              <Pill3D color={palette.muted} border={palette.line}>
+                {COPY.view.preview}
+              </Pill3D>
+            ),
+          },
+        ];
 
   return (
     <Stage3D
@@ -442,15 +488,16 @@ export default function Printer3D(props: PrinterViewProps) {
       }}
       shadow={{ y: 0, size: 16, opacity: 0.5 }}
     >
-      <StageFloor radius={9} color={palette.panel} y={0} />
-      <Grid position={[0, 0.005, 0]} args={[18, 18]} cellSize={1} cellThickness={0.6} cellColor={palette.line} sectionSize={4} sectionThickness={1} sectionColor={palette.line} fadeDistance={10} fadeStrength={1.6} followCamera={false} />
-      {printing ? <PrinterRig {...props} /> : <SliceStand {...props} scale={S} gapMm={gapMm} railX={railX} railH={railH} />}
+      <MakerCorner />
+      <PrinterRig {...props} fit={fit} />
     </Stage3D>
   );
 }
 
 /** Where the nozzle and bed should be, in part millimeters (bed in scene units). */
-function printerTargets({ status, bands, progress, path, pathFrac, object }: PrinterViewProps) {
+function printerTargets({ stage, status, bands, progress, path, pathFrac, object }: PrinterViewProps) {
+  // Before printing: bed forward and gantry up, out of the preview's way.
+  if (stage !== "printer") return { x: PARK_X, z: PREVIEW_PARK_Z, bed: PREVIEW_BED };
   if (status === "running") {
     const cur = bands[Math.max(0, Math.min(bands.length - 1, Math.floor(progress)))];
     if (!cur) return { x: PARK_X, z: 20, bed: 0 };
@@ -462,10 +509,36 @@ function printerTargets({ status, bands, progress, path, pathFrac, object }: Pri
 }
 
 /* ----------------------------------------------------------------------------
- * Sliced: the part on a build plate, layers pulled apart
+ * Before printing: the part as a preview above the bed
  * ------------------------------------------------------------------------- */
 
-function SliceStand({
+/** A soft column of light, brightest at the bed and fading upward. */
+function useBeamFade(): THREE.CanvasTexture {
+  const tex = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 4;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const g = ctx.createLinearGradient(0, 0, 0, 64);
+      g.addColorStop(0, "#000000");
+      g.addColorStop(1, "#FFFFFF");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 4, 64);
+    }
+    return new THREE.CanvasTexture(canvas);
+  }, []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return tex;
+}
+
+/**
+ * The part above the bed, in the bed's own frame (it rides along as the bed
+ * slides). As a model it glows and turns slowly, with a line of light
+ * scanning up it; sliced, it stops facing front, its layers pull apart and
+ * the picked layer's path is drawn on top.
+ */
+function PreviewStand({
   object,
   stage,
   bands,
@@ -477,58 +550,108 @@ function SliceStand({
   brand,
   reducedMotion,
   onLayer,
-  scale,
-  gapMm,
-  railX,
-  railH,
-}: PrinterViewProps & { scale: number; gapMm: number; railX: number; railH: number }) {
+  fit,
+}: PrinterViewProps & { fit: PreviewFit }) {
+  const { scale, gapMm, railX, railH } = fit;
   const geos = useBandGeometry(bands, false);
   const [c0, c1] = useShades(brand.primary);
-  const sheet = useSheetColor(palette);
   const groups = useRef<(THREE.Group | null)[]>([]);
+  const spin = useRef<THREE.Group>(null);
+  const scan = useRef<THREE.Mesh>(null);
   const spread = useRef(stage === "sliced" ? 1 : 0);
   const sliced = stage === "sliced";
+  const fade = useBeamFade();
 
-  useFrame((_, dt) => {
+  const holo = useMemo(
+    () => ({
+      base: `#${new THREE.Color(palette.signal).lerp(new THREE.Color(palette.bg), 0.5).getHexString()}`,
+      glow: new THREE.Color(palette.signal).multiplyScalar(0.42),
+    }),
+    [palette.signal, palette.bg]
+  );
+  const ring = useGlow(palette.signal, 1.5);
+  const beam = useGlow(palette.signal, 1.0);
+  const radius = Math.min(2.25, Math.hypot(object.size.w * scale, object.size.d * scale) / 2 + 0.15);
+  const solidH = object.size.h * scale;
+  const beamH = (sliced ? railH : solidH) + 0.5;
+
+  useFrame(({ clock }, dt) => {
     const target = sliced ? 1 : 0;
     spread.current = reducedMotion ? target : THREE.MathUtils.damp(spread.current, target, 6, dt);
     groups.current.forEach((g, i) => {
       if (g && bands[i]) g.position.y = bands[i].z0 + i * gapMm * spread.current;
     });
+    // A slow turn as a model; sliced, it comes back to face front, beside its rail.
+    const g = spin.current;
+    if (g) {
+      if (!sliced && !reducedMotion) g.rotation.y += dt * 0.35;
+      else {
+        const home = Math.round(g.rotation.y / (Math.PI * 2)) * Math.PI * 2;
+        g.rotation.y = reducedMotion ? home : THREE.MathUtils.damp(g.rotation.y, home, 6, dt);
+      }
+    }
+    const sc = scan.current;
+    if (sc) {
+      sc.visible = !sliced && !reducedMotion;
+      if (sc.visible) {
+        const t = (clock.getElapsedTime() % 2.8) / 2.8;
+        sc.position.y = -PREVIEW_LIFT + 0.02 + t * (solidH + 0.3);
+        (sc.material as THREE.MeshBasicMaterial).opacity = 0.55 * Math.sin(Math.PI * t);
+      }
+    }
   });
 
-  const plateW = object.size.w * scale + 0.7;
-  const plateD = object.size.d * scale + 0.7;
-
   return (
-    <group>
-      {/* A pedestal and a textured build plate to set it on */}
-      <mesh position={[0, (STAND_BASE - 0.08) / 2, 0]}>
-        <cylinderGeometry args={[Math.hypot(plateW, plateD) / 2 + 0.1, Math.hypot(plateW, plateD) / 2 + 0.25, STAND_BASE - 0.08, 48]} />
-        <meshStandardMaterial color={palette.raised} roughness={0.5} metalness={0.2} />
+    <group position={[0, PREVIEW_BASE, 0]}>
+      {/* The ring of light on the bed it's projected from, and a soft column up from it */}
+      <mesh position={[0, -PREVIEW_LIFT + 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[radius - 0.05, radius, 64]} />
+        <meshBasicMaterial color={ring} toneMapped={false} />
       </mesh>
-      <RoundedBox args={[plateW, 0.08, plateD]} radius={0.03} position={[0, STAND_BASE - 0.04, 0]}>
-        <meshStandardMaterial color={sheet} roughness={0.85} metalness={0.2} />
-      </RoundedBox>
-      <group position={[0, STAND_BASE, 0]} scale={scale}>
-        {bands.map((b, i) => {
-          const ghost = sliced && i > selBand;
-          const picked = sliced && i === selBand;
-          return (
-            <group key={`${b.index}-${b.z0}`} ref={(el) => void (groups.current[i] = el)}>
-              <SliceMesh
-                geo={geos[i]}
-                color={ghost ? palette.muted : picked ? palette.raised : i % 2 ? c1 : c0}
-                riskColor={palette.danger}
-                supportColor={palette.muted}
-                ghost={ghost}
-              />
-              {picked && <PathLines path={path} y={b.z1 - b.z0 + 0.05} palette={palette} />}
-            </group>
-          );
-        })}
+      <mesh position={[0, -PREVIEW_LIFT + 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[radius, 48]} />
+        <meshBasicMaterial color={beam} transparent opacity={0.1} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, -PREVIEW_LIFT + beamH / 2, 0]}>
+        <cylinderGeometry args={[radius, radius, beamH, 48, 1, true]} />
+        <meshBasicMaterial
+          color={beam}
+          alphaMap={fade}
+          transparent
+          opacity={sliced ? 0.08 : 0.16}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh ref={scan} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
+        <ringGeometry args={[radius * 0.15, radius - 0.02, 48]} />
+        <meshBasicMaterial color={ring} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      </mesh>
+
+      <group ref={spin}>
+        <group scale={scale}>
+          {bands.map((b, i) => {
+            const ghost = sliced && i > selBand;
+            const picked = sliced && i === selBand;
+            return (
+              <group key={`${b.index}-${b.z0}`} ref={(el) => void (groups.current[i] = el)}>
+                <SliceMesh
+                  geo={geos[i]}
+                  color={ghost ? palette.muted : picked ? palette.raised : i % 2 ? c1 : c0}
+                  riskColor={palette.danger}
+                  supportColor={palette.muted}
+                  ghost={ghost}
+                  holo={sliced ? undefined : holo}
+                />
+                {picked && <PathLines path={path} y={b.z1 - b.z0 + 0.05} palette={palette} />}
+              </group>
+            );
+          })}
+        </group>
       </group>
-      {sliced && <LayerHandle x={railX} base={STAND_BASE} height={railH} layer={layer} layers={layers} palette={palette} onLayer={onLayer} />}
+      {sliced && <LayerHandle x={railX} height={railH} layer={layer} layers={layers} palette={palette} onLayer={onLayer} />}
     </group>
   );
 }
@@ -536,11 +659,12 @@ function SliceStand({
 /**
  * A handle on a rail beside the part. Drag it up or down to pick the layer on
  * show, or tap the rail to jump there. It sets the same value as the layer
- * slider, which is how a keyboard does this.
+ * slider, which is how a keyboard does this. The rail stands at the bottom of
+ * the part (its parent's y = 0) and rides the bed, so the pointer math is
+ * done in the rail's own frame.
  */
 function LayerHandle({
   x,
-  base,
   height,
   layer,
   layers,
@@ -548,7 +672,6 @@ function LayerHandle({
   onLayer,
 }: {
   x: number;
-  base: number;
   height: number;
   layer: number;
   layers: number;
@@ -557,23 +680,28 @@ function LayerHandle({
 }) {
   const [hover, setHover] = useState(false);
   const [held, setHeld] = useState(false);
+  const root = useRef<THREE.Group>(null);
   // Scratch objects for the pointer math, made on first use and kept.
-  const tools = useRef<{ plane: THREE.Plane; normal: THREE.Vector3; point: THREE.Vector3 } | null>(null);
+  const tools = useRef<{ plane: THREE.Plane; normal: THREE.Vector3; point: THREE.Vector3; origin: THREE.Vector3 } | null>(null);
   /** How far above the pointer the handle was when it was grabbed. */
   const grab = useRef(0);
-  const knobY = base + ((layer + 1) / layers) * height;
+  const knobY = ((layer + 1) / layers) * height;
   const tint = useGlow(palette.signal, hover || held ? 2.1 : 1.3);
 
-  const layerAt = (y: number) => Math.max(0, Math.min(layers - 1, Math.round(((y - base) / Math.max(1e-6, height)) * layers - 1)));
+  const layerAt = (y: number) => Math.max(0, Math.min(layers - 1, Math.round((y / Math.max(1e-6, height)) * layers - 1)));
 
-  /** How high the pointer is on an upright plane through the rail, turned to face the camera. */
+  /** How high the pointer is, in the rail's frame, on an upright plane through the rail turned to face the camera. */
   const heightUnder = (e: ThreeEvent<PointerEvent> | ThreeEvent<MouseEvent>): number | null => {
-    const s = (tools.current ??= { plane: new THREE.Plane(), normal: new THREE.Vector3(), point: new THREE.Vector3() });
-    s.normal.set(e.camera.position.x - x, 0, e.camera.position.z);
+    const g = root.current;
+    if (!g) return null;
+    const s = (tools.current ??= { plane: new THREE.Plane(), normal: new THREE.Vector3(), point: new THREE.Vector3(), origin: new THREE.Vector3() });
+    g.getWorldPosition(s.origin);
+    s.normal.set(e.camera.position.x - s.origin.x, 0, e.camera.position.z - s.origin.z);
     if (s.normal.lengthSq() < 1e-4) s.normal.set(0, 0, 1);
     s.normal.normalize();
-    s.plane.setFromNormalAndCoplanarPoint(s.normal, s.point.set(x, 0, 0));
-    return e.ray.intersectPlane(s.plane, s.point) ? s.point.y : null;
+    s.plane.setFromNormalAndCoplanarPoint(s.normal, s.origin);
+    if (!e.ray.intersectPlane(s.plane, s.point)) return null;
+    return g.worldToLocal(s.point).y;
   };
 
   const drag = useStageDrag({
@@ -596,13 +724,13 @@ function LayerHandle({
   });
 
   return (
-    <group position={[x, 0, 0]}>
-      {/* The rail, with a stop at each end */}
-      <mesh position={[0, base + height / 2, 0]}>
-        <cylinderGeometry args={[0.022, 0.022, height + 0.3, 10]} />
+    <group ref={root} position={[x, 0, 0]}>
+      {/* The rail, standing on the bed, with a stop at each end */}
+      <mesh position={[0, (height + 0.15 - PREVIEW_LIFT) / 2, 0]}>
+        <cylinderGeometry args={[0.022, 0.022, height + 0.15 + PREVIEW_LIFT, 10]} />
         <meshStandardMaterial {...M.steel} />
       </mesh>
-      {[base - 0.15, base + height + 0.15].map((y) => (
+      {[-PREVIEW_LIFT + 0.025, height + 0.15].map((y) => (
         <mesh key={y} position={[0, y, 0]}>
           <cylinderGeometry args={[0.06, 0.06, 0.05, 16]} />
           <meshStandardMaterial {...M.darkMetal} />
@@ -611,7 +739,7 @@ function LayerHandle({
       {/* Tap anywhere along the rail to jump to that layer */}
       <mesh
         visible={false}
-        position={[0, base + height / 2, 0]}
+        position={[0, height / 2, 0]}
         onClick={(e: ThreeEvent<MouseEvent>) => {
           // A drag to turn the camera isn't a tap, and a tap on the handle itself shouldn't nudge it.
           if (e.delta > 6) return;
@@ -731,29 +859,36 @@ function PartHit({
   );
 }
 
-function PrinterRig(props: PrinterViewProps) {
-  const { bands, layers, status, progress, path, pathFrac, sag, failAt, palette, brand, reducedMotion, part, hoverPart, onPart, onHoverPart } = props;
-  const geos = useBandGeometry(bands, sag);
+const NO_BANDS: Band[] = [];
+
+function PrinterRig(props: PrinterViewProps & { fit: PreviewFit }) {
+  const { object, stage, bands, layers, layer, status, progress, path, pathFrac, sag, failAt, palette, brand, reducedMotion, part, hoverPart, onPart, onHoverPart } = props;
+  const printing = stage === "printer";
+  // The preview builds its own slices: the print's are only made once there's a print.
+  const geos = useBandGeometry(printing ? bands : NO_BANDS, sag);
   const [c0, c1] = useShades(brand.primary);
   const sheet = useSheetColor(palette);
   const teeth = useStripes("#26262A", "#0E0E10", "u", 70);
   const thread = useStripes("#E6E9EC", "#8A9097", "v", 110, 0.05);
   const target = printerTargets(props);
-  const running = status === "running";
-  const shown = status === "done" ? bands.length : running ? Math.floor(progress) : 0;
+  const running = printing && status === "running";
+  const finished = printing && status === "done";
+  const shown = finished ? bands.length : running ? Math.floor(progress) : 0;
   const cur = bands[Math.max(0, Math.min(bands.length - 1, Math.floor(progress)))];
   /** 0 = plain, 1 = under the pointer, 2 = its card is open. */
   const level = (id: PartId) => (part === id ? 2 : hoverPart === id ? 1 : 0);
 
   // What the control screen says.
-  const frac = bands.length ? (status === "done" ? 1 : running ? progress / bands.length : 0) : 0;
-  const layerNow = status === "done" ? layers : Math.min(layers, Math.floor(frac * layers) + (running ? 1 : 0));
+  const frac = bands.length ? (finished ? 1 : running ? progress / bands.length : 0) : 0;
+  const layerNow = finished ? layers : Math.min(layers, Math.floor(frac * layers) + (running ? 1 : 0));
 
   const bed = useRef<THREE.Group>(null);
   const gantry = useRef<THREE.Group>(null);
   const carriage = useRef<THREE.Group>(null);
   const spool = useRef<THREE.Group>(null);
   const started = useRef(false);
+  /** Once a print starts, the head eases down from where it was parked, then follows the path exactly. */
+  const settled = useRef(false);
   /** Where the head was when the tubes were last bent, and the scratch curve they're bent along. */
   const bentAt = useRef<{ x: number; y: number } | null>(null);
   const curve = useRef<Float32Array | null>(null);
@@ -769,9 +904,18 @@ function PrinterRig(props: PrinterViewProps) {
   );
 
   useFrame((_, dt) => {
-    const snap = reducedMotion || running || !started.current;
+    if (!running) settled.current = false;
+    else if (!settled.current && gantry.current && carriage.current && bed.current) {
+      const off =
+        Math.abs(gantry.current.position.y - (BED_TOP + target.z * U)) +
+        Math.abs(carriage.current.position.x - target.x * U) +
+        Math.abs(bed.current.position.z - target.bed);
+      settled.current = off < 0.04;
+    }
+    const snap = reducedMotion || (running && settled.current) || !started.current;
     started.current = true;
-    const ease = (from: number, to: number) => (snap ? to : THREE.MathUtils.damp(from, to, 5, dt));
+    const speed = running ? 9 : 5;
+    const ease = (from: number, to: number) => (snap ? to : THREE.MathUtils.damp(from, to, speed, dt));
     if (bed.current) bed.current.position.z = ease(bed.current.position.z, target.bed);
     if (gantry.current) gantry.current.position.y = ease(gantry.current.position.y, BED_TOP + target.z * U);
     if (carriage.current) carriage.current.position.x = ease(carriage.current.position.x, target.x * U);
@@ -799,8 +943,12 @@ function PrinterRig(props: PrinterViewProps) {
     <group>
       <Frame teeth={teeth} thread={thread} />
       <ControlBox
-        state={status === "done" ? COPY.screen.done : running ? COPY.screen.printing : COPY.screen.ready}
-        layerText={COPY.screen.layer(layerNow, layers)}
+        mode={printing ? "print" : stage === "sliced" ? "sliced" : "model"}
+        name={object.name}
+        path={stage === "sliced" ? path : null}
+        size={object.size}
+        state={finished ? COPY.screen.done : running ? COPY.screen.printing : COPY.screen.ready}
+        layerText={COPY.screen.layer(printing ? layerNow : layer + 1, layers)}
         percent={Math.round(frac * 100)}
         nozzleText={COPY.screen.nozzle(running ? NOZZLE_C : ROOM_C)}
         bedText={COPY.screen.bed(running ? BED_C : ROOM_C)}
@@ -809,14 +957,17 @@ function PrinterRig(props: PrinterViewProps) {
         accent={brand.primary}
         level={level("screen")}
       />
-      <group position={CONTROL_BOX} rotation={[0, -0.2, 0]}>
-        <PartHit id="screen" position={[0, 0.6, 0]} size={[1.45, 1.25, 0.95]} onPart={onPart} onHoverPart={onHoverPart} />
-      </group>
+      {printing && (
+        <group position={CONTROL_BOX} rotation={[0, -0.2, 0]}>
+          <PartHit id="screen" position={[0, 0.6, 0]} size={[1.45, 1.25, 0.95]} onPart={onPart} onHoverPart={onHoverPart} />
+        </group>
+      )}
 
       {/* The bed slides front to back, carrying the print */}
       <group ref={bed}>
         <Bed accent={brand.accent} sheet={sheet} signal={palette.signal} level={level("bed")} />
-        <PartHit id="bed" position={[0, BED_TOP - 0.14, 0]} size={[4.7, 0.34, 4.7]} onPart={onPart} onHoverPart={onHoverPart} />
+        {printing && <PartHit id="bed" position={[0, BED_TOP - 0.14, 0]} size={[4.7, 0.34, 4.7]} onPart={onPart} onHoverPart={onHoverPart} />}
+        {!printing && <PreviewStand {...props} />}
         <group position={[0, BED_TOP, 0]} scale={U}>
           {bands.map((b, i) =>
             i < shown ? (
@@ -835,7 +986,7 @@ function PrinterRig(props: PrinterViewProps) {
         <Gantry teeth={teeth} />
         <group ref={carriage}>
           <Hotend hot={running} accent={brand.accent} signal={palette.signal} level={level("nozzle")} />
-          <PartHit id="nozzle" position={[0.06, 0.92, -0.1]} size={[1.05, 1.95, 1.0]} onPart={onPart} onHoverPart={onHoverPart} />
+          {printing && <PartHit id="nozzle" position={[0.06, 0.92, -0.1]} size={[1.05, 1.95, 1.0]} onPart={onPart} onHoverPart={onHoverPart} />}
         </group>
       </group>
 
@@ -848,7 +999,7 @@ function PrinterRig(props: PrinterViewProps) {
         <Spool color={brand.primary} />
       </group>
       <SpoolHalo signal={palette.signal} level={level("spool")} />
-      <PartHit id="spool" position={SPOOL} size={[1.4, 3.2, 3.2]} onPart={onPart} onHoverPart={onHoverPart} />
+      {printing && <PartHit id="spool" position={SPOOL} size={[1.4, 3.2, 3.2]} onPart={onPart} onHoverPart={onHoverPart} />}
 
       {/* Filament: off the spool to the guide, then through the clear feed tube to the head */}
       <Line points={FEED} color={brand.primary} lineWidth={2.2} />
@@ -1065,9 +1216,14 @@ const Frame = memo(function Frame({ teeth, thread }: { teeth: THREE.Texture; thr
 /**
  * The control box at the front right: a base and a tilted housing with the
  * status screen. The screen is drawn on a canvas and redrawn only when what
- * it says changes.
+ * it says changes. Before printing it names the model; sliced, it draws the
+ * picked layer's path from above, the same one shown on the preview.
  */
 function ControlBox({
+  mode,
+  name,
+  path,
+  size,
   state,
   layerText,
   percent,
@@ -1078,6 +1234,10 @@ function ControlBox({
   accent,
   level,
 }: {
+  mode: "model" | "sliced" | "print";
+  name: string;
+  path: Toolpath | null;
+  size: { w: number; d: number };
   state: string;
   layerText: string;
   percent: number;
@@ -1112,6 +1272,62 @@ function ControlBox({
     ctx.fillStyle = "#05080B";
     ctx.fillRect(0, 0, w, h);
     ctx.textBaseline = "middle";
+    if (mode === "model") {
+      ctx.font = `700 34px ${mono}`;
+      ctx.textAlign = "left";
+      ctx.fillStyle = signal;
+      ctx.fillText(COPY.screen.model, 22, 42);
+      ctx.font = `600 32px ${mono}`;
+      ctx.fillStyle = text;
+      ctx.fillText(name, 22, 108);
+      ctx.font = `600 27px ${mono}`;
+      ctx.fillStyle = muted;
+      ctx.fillText(COPY.screen.sliceFirst, 22, 190);
+      refresh();
+      return;
+    }
+    if (mode === "sliced") {
+      ctx.font = `700 30px ${mono}`;
+      ctx.textAlign = "left";
+      ctx.fillStyle = signal;
+      ctx.fillText(COPY.screen.sliced, 22, 36);
+      ctx.textAlign = "right";
+      ctx.fillStyle = text;
+      ctx.fillText(layerText, w - 22, 36);
+      if (path) {
+        // The layer from above, fitted to the space under the top row (part y points up the screen).
+        const box = { x: 22, y: 66, w: w - 44, h: h - 82 };
+        const k = Math.min(box.w / size.w, box.h / size.d) * 0.92;
+        const cx = box.x + box.w / 2;
+        const cy = box.y + box.h / 2;
+        const X = (x: number) => cx + x * k;
+        const Y = (y: number) => cy - y * k;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = signal;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (const [x1, y1, x2, y2] of path.infill) {
+          ctx.moveTo(X(x1), Y(y1));
+          ctx.lineTo(X(x2), Y(y2));
+        }
+        ctx.stroke();
+        const loops = (list: Pt[][], color: string, width: number) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          for (const l of list) {
+            l.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+            ctx.closePath();
+          }
+          ctx.stroke();
+        };
+        loops(path.support, muted, 1.6);
+        loops(path.walls, text, 3);
+      }
+      refresh();
+      return;
+    }
     // Top row: what it's doing, and how far along
     ctx.font = `700 34px ${mono}`;
     ctx.textAlign = "left";
@@ -1136,7 +1352,7 @@ function ControlBox({
     ctx.fillStyle = muted;
     ctx.fillText(bedText, w - 22, 200);
     refresh();
-  }, [canvas, refresh, state, layerText, percent, nozzleText, bedText, hot, accent, signal, text, muted, line, danger]);
+  }, [canvas, refresh, mode, name, path, size.w, size.d, state, layerText, percent, nozzleText, bedText, hot, accent, signal, text, muted, line, danger]);
 
   const gain = useGlow("#FFFFFF", 1.2);
   const ring = useGlow(signal, level === 2 ? 2.1 : 1.4);

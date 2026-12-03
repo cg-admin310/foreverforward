@@ -117,3 +117,15 @@ export const COPY = {
     portMap: "Port map",
   },
 } as const;
+
+/** The card a learner can show someone once the checklist is done, from what they actually connected. */
+export const SHARE = {
+  /** "All 7 connected" */
+  all: (n: number) => `All ${n} connected`,
+  /** The streaming setup, finished with the laptop on the network cable. */
+  live: "LIVE",
+  /** "5 by cable, 2 wireless" */
+  detail: (cabled: number, wireless: number) => `${cabled} by cable, ${wireless} wireless`,
+  /** "Stream-ready on wired internet: 5 by cable, 2 wireless" */
+  liveDetail: (cabled: number, wireless: number) => `Stream-ready on wired internet: ${cabled} by cable, ${wireless} wireless`,
+};

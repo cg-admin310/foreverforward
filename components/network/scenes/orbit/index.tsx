@@ -49,7 +49,7 @@ import {
   type Route,
   type Target,
 } from "./model";
-import { orbitCopy as copy } from "./copy";
+import { orbitCopy as copy, SHARE } from "./copy";
 
 const Orbit3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -466,6 +466,7 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
         </>
       }
       tasks={tasks}
+      share={{ headline: SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? <SceneLoading /> : view === "3d" ? <Orbit3D {...viewProps} /> : <OrbitFlat {...viewProps} />}

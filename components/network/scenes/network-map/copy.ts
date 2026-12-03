@@ -73,6 +73,8 @@ export const COPY = {
     wiredZone: "Wired",
     wifiZone: "Wi-Fi",
     switchName: (zone: string) => `${zone} switch`,
+    /** The small room the business's network gear lives in. */
+    closet: "Network closet",
   },
 
   tasks: {
@@ -91,6 +93,16 @@ export const COPY = {
       `You traced ${the(device)} back to the break: the cable from ${the(from)} to ${the(to)}.`,
     ticket: (box: string, n: number) =>
       `You found the broken cable into ${the(box)} and brought ${n} device${n === 1 ? "" : "s"} back online.`,
+  },
+
+  /** The card a learner can show someone once the checklist is done: a few big words, one line under. */
+  share: {
+    practiceHeadline: "Traced it to the break",
+    practice: (place: string, n: number) =>
+      `${place}: one cut cable took all ${n} devices offline, and I traced a dark one back to the break.`,
+    ticketHeadline: "Ticket closed",
+    ticket: (place: string, n: number) =>
+      `${place} called with an outage. I found the broken cable and brought ${n} device${n === 1 ? "" : "s"} back online.`,
   },
 
   /** Asked before the first cut; it's answered by cutting the cable into the router. */

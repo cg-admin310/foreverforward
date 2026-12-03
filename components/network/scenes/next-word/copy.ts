@@ -162,3 +162,8 @@ export const COPY = {
     checkMarks: "Check my marks",
   },
 } as const;
+
+/** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const SHARE = {
+  headline: "Caught a chatbot being wrong",
+};

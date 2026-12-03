@@ -28,7 +28,7 @@ import {
   type Role,
 } from "./model";
 import { ComputerFlat } from "./view-flat";
-import { COPY } from "./copy";
+import { COPY, SHARE } from "./copy";
 
 const Computer3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -517,6 +517,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
         </>
       }
       tasks={tasks}
+      share={{ headline: teaser ? SHARE.teaser : SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (
