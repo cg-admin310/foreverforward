@@ -58,18 +58,12 @@ export const TECH_READY_YOUTH: SigCourse = {
   pretest: TRY_PRETEST,
   posttest: TRY_POSTTEST,
   final: TRY_FINAL,
-  version: "2.1",
+  version: "2.0",
   changelog: [
     {
-      version: "2.1",
-      date: "2026-12-03",
-      note: "Tighter and more hands-on. Chapter 1 opens with a 60-second lab, every lab has a checklist, a prediction and a proof card, the five chapter challenges share one set of rules with a new puzzle every round, the orbit, data table and data center labs are rebuilt, lessons can be tested out of, 8 journal entries stay written and the rest are one tap, missions start with two things to do tonight, points lean toward doing, levels come one per chapter, and the post-test and final exam are one sitting of 20 questions.",
-    },
-    {
       version: "2.0",
-      date: "2026-11-30",
-      note:
-        "Rewritten for ages 13 to 18. Points, levels and the machine are explained in chapter 1, and 13 to 15-year-olds get a real next step (free tools, school classes and clubs, Future Tech Lab at 16). New loops on data, honest AI use, AI and jobs, and how software gets made. Every chapter has objectives aligned to standards, a facilitator guide with 60 and 90-minute plans, and a printable worksheet. New pre-test, post-test and final.",
+      date: "2026-12-03",
+      note: "Seven chapters for ages 13 to 18: hands-on 3D labs (each with a prediction, a checklist of results and a card to show someone), five timed chapter challenges with a new puzzle every round, lessons you can test out of, a machine that gains a part every chapter and launches when you finish, a level every chapter, and a real next step at every age. Objectives are aligned to standards. Every chapter has a facilitator guide with 60- and 90-minute plans and a printable worksheet. A baseline run at the start; one sitting at the end holds the post-test and the final exam.",
     },
   ],
   publicSyllabus: true,

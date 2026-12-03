@@ -27,7 +27,10 @@ when. Numbers in a grant report must come from the reports named here.
   that aren't on the pre/post forms (mostly planning objectives: the career,
   family and future plans in each course's last chapter) are assessed by the
   final exam and shown in the learner's written plan. The syllabus lists which
-  objectives each form covers.
+  objectives each form covers. At the end the post-test sits inside one
+  sitting with part of the final exam (about 20 questions in all); its 12
+  questions are scored and saved as the post-test on their own, so the gain
+  is measured on the same form either way.
 - **Workforce (WIOA) skill gains.** A documented pre-to-post gain on a
   learner's objectives, with dates, can support a "skills progression"
   measurable skill gain where the local board accepts it. Completion of the
@@ -52,6 +55,6 @@ when. Numbers in a grant report must come from the reports named here.
 | Before the first class | Facilitator finishes the facilitator course; org turns on surveys; for adult programs, decide whether to turn on demographics |
 | Week 1 | Pre-test in the first session |
 | Every session | Attendance |
-| Last session | Post-test, final exam, survey |
+| Last session | One sitting of about 20 questions that holds the post-test and the final exam, then the survey |
 | 30 days after | Follow-up form |
 | 90 days after | Follow-up form; final grant report |

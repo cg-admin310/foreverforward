@@ -36,17 +36,12 @@ export const FATHER_FORWARD: SigCourse = {
   pretest: FF_PRETEST,
   posttest: FF_POSTTEST,
   final: FF_FINAL,
-  version: "2.1",
+  version: "2.0",
   changelog: [
     {
-      version: "2.1",
-      date: "2026-12-03",
-      note: "Tighter and more hands-on. Chapter 1 opens with a try-the-work lab, chapters 3 to 5 come down to about an hour each (the peripherals and cloud lessons fold into the course's own words, and the AR and VR loop is gone), every lab has a checklist, a prediction and a proof card, journal prompts that don't need writing are one tap, missions start with two things to do tonight, and the post-test and final exam are one sitting of 20 questions.",
-    },
-    {
       version: "2.0",
-      date: "2026-11-30",
-      note: "Rewritten from start to finish. Adds real pay and job-outlook figures with their sources, straight talk on the fears of switching careers, a money thread through four chapters, a weekly check-in partner, and two new lessons with hands-on scenes (data and databases; how software gets made). Every chapter now has objectives aligned to CompTIA Tech+ and California CTE standards, a facilitator guide with 60- and 90-minute plans, and a printable worksheet. The post-test is now its own set of questions.",
+      date: "2026-12-03",
+      note: "Six chapters in TJ's voice, from where you stand to your path forward: hands-on 3D labs (each with a prediction, a checklist of results and a card of what you proved), real pay and job-outlook figures with their sources, straight talk on the fears of switching careers, a money thread through four chapters, a weekly check-in partner, and missions that start with two things to do that night. Objectives are aligned to CompTIA Tech+ and California CTE standards. Every chapter has a facilitator guide with 60- and 90-minute plans and a printable worksheet. A pre-test at the start; one sitting at the end holds the post-test and the final exam.",
     },
   ],
   publicSyllabus: true,

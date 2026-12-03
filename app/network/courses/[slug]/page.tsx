@@ -538,7 +538,7 @@ export default async function SyllabusPage({ params }: Props) {
         {/* Sample interactive */}
         {extras.sample && (
           <section aria-labelledby="sample" className="print:hidden">
-            <SectionTitle id="sample" sub="Every chapter has hands-on labs like this one. It opens as a diagram; switch to 3D to walk around it.">
+            <SectionTitle id="sample" sub="Most chapters have hands-on labs like this one: guess first, then try it, and finish the checklist. It opens as a diagram; switch to 3D to walk around it.">
               Try one
             </SectionTitle>
             <div className="mt-8">

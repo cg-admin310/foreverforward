@@ -36,7 +36,7 @@ const SIGNATURE: DirectoryCourse[] = [
     audience: "Teens 13-18",
     delivery: "self_paced",
     priceCents: 0,
-    estMinutes: 430,
+    estMinutes: 390,
   },
   {
     offeringId: "sig-father-forward-project",
@@ -51,7 +51,7 @@ const SIGNATURE: DirectoryCourse[] = [
     audience: "Fathers",
     delivery: "self_paced",
     priceCents: 0,
-    estMinutes: 330,
+    estMinutes: 265,
   },
 ];
 const SIGNATURE_SYLLABI = new Set(["tech-ready-youth", "father-forward-project"]);
@@ -154,8 +154,8 @@ export default async function NetworkHomePage() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className={`${display} text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl`}>The courses</h2>
               <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
-                Each one has hands-on labs, a check at the start and the end so you can see what you learned, and a plan you
-                keep.
+                Each one has hands-on 3D labs where you guess first and then try it, a check at the start and the end so you
+                can see how far you&apos;ve come, and a plan you keep.
               </p>
             </div>
             <ul className={`mt-10 grid gap-6 sm:grid-cols-2 ${courses.length > 2 ? "lg:grid-cols-3" : ""}`}>

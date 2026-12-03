@@ -52,7 +52,15 @@ export function SignatureCoursePage({
     {
       icon: Box,
       title: "Hands-on labs",
-      body: "Take a network apart, follow a message across the internet, send a signal through space.",
+      body:
+        stage === "orbit"
+          ? "Take a laptop apart, connect a ship from space, train an AI, program a robot. Each lab asks you to guess first, then shows you, and gives you a card to show someone when you're done."
+          : "Fix a business's outage, run a data center through a power cut, unfreeze a work call without paying for a faster plan. Each lab asks you to guess first, then shows you.",
+    },
+    stage === "orbit" && {
+      icon: Target,
+      title: "A machine you build",
+      body: "Every chapter adds a part. Clear a chapter's timed challenge and its part lights up. Finish the course and it launches.",
     },
     course.nextStepLabel && {
       icon: Route,

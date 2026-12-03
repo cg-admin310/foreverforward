@@ -206,14 +206,14 @@ This course takes about 50 minutes. At the end you'll be marked as a trained fac
           body: `Every chapter repeats the same pattern a few times:
 
 1. **Open.** The course talks to the learner about their life: a father's week, a teen's phone.
-2. **See it.** A 3D lab they can touch: take a laptop apart, follow a signal, sort a fake message.
+2. **See it.** A 3D lab they can touch: take a laptop apart, fix a network outage, sort a fake message. Each lab asks for a prediction first and has a three-item checklist of results.
 3. **Lesson.** The same lesson everyone takes, which each learner can have explained in their own style.
 4. **Return.** Back to their life: what this means at home or at work, and where it can lead.
-5. **Reflect.** One question they answer in a private journal.
+5. **Reflect.** One question they answer in a private journal. Some are a few written sentences; the rest are one tap, with room to add a line.
 
-Each chapter ends with a **mission**: something to do at home this week, like backing up the family photos.
+Each chapter ends with a **mission**: something to do at home, like backing up the family photos. The first two items are for that night, about 15 minutes; the rest are for later in the week.
 
-> [!NOTE] Courses open with a pre-test and close with a post-test on the same skills, plus a final exam. That's how your organization shows what people learned.`,
+> [!NOTE] Courses open with a pre-test and close with one sitting of about 20 questions that holds the post-test (the same skills as the pre-test) and the final exam. That's how your organization shows what people learned.`,
         },
         {
           key: "format-private",
@@ -279,7 +279,7 @@ Use **Present** in the course player to put a step on the big screen. It hides n
           title: "Ending well",
           body: `End every session on the chapter's **mission**. Read it out, ask who'll do it, and open the next session by asking how it went.
 
-**The last session** is the post-test and the final exam. The post-test can only be taken once, so give people quiet time. If someone doesn't pass the final, the course shows them which skills to review and lets them try again after a short wait. That's normal. Help them review rather than drilling answers.`,
+**The last session** is one sitting of about 20 questions: the post-test and the final exam together. The post-test part counts only the first time, so give people quiet time. If someone doesn't pass the final, the course shows them which skills to review and lets them try again after a short wait. That's normal. Help them review rather than drilling answers.`,
         },
         {
           key: "session-reflect",
@@ -307,6 +307,8 @@ Use **Present** in the course player to put a step on the big screen. It hides n
           title: "The labs are the hook",
           body: `The labs are where people lean in. They're also where people can play without learning, if nobody asks the right questions afterwards.
 
+Every lab works the same way: a prediction first ("Will a faster plan fix the frozen call?"), then three things to get done, each one a result they cause and see. When the checklist is done, the lab shows what they just proved, and the screen after the lesson quotes it back. Until then the button says "Skip for now". Skipping is fine when time is short, but the lab is what people remember, so come back to it.
+
 Every lab has a **Diagram** view: a flat version that works by keyboard and screen reader and on older phones. If a lab won't load on someone's device, it switches to the Diagram by itself.`,
         },
         {
@@ -325,7 +327,7 @@ Every lab has a **Diagram** view: a flat version that works by keyboard and scre
           body: `Ask these, in this order:
 
 1. **What did you see?** Let them describe it. This catches anyone who clicked through.
-2. **Why did it happen?** This is the skill: the download that filled the line, the link that didn't match the sender.
+2. **Why did it happen?** This is the skill: the download that filled the line, the link that didn't match the sender. Ask who predicted it right, and what made them think so.
 3. **Where have you seen this in your life?** This is what makes it stick.
 
 The guide lists what a good answer sounds like for every lab. You don't need to know more than that.`,
