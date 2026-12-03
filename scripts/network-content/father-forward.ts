@@ -131,13 +131,13 @@ export const FATHER_FORWARD: SigCourse = {
             how: "Read 'Why I built this' aloud or play it on screen. Then everyone takes the pre-test on a device or on paper. Say plainly that it's a starting line, not a grade, and nobody sees anyone else's score.",
           },
           {
-            minutes: 15,
-            label: "The ladder and the numbers",
-            stepKeys: ["start-ladder", "start-pay"],
-            how: "Put the three rungs on screen. Ask who has ever been 'the help desk' for their family or their job. Then show the pay figures and read each source line out loud. Stop on the word median and have someone explain it back in his own words.",
+            minutes: 20,
+            label: "The ladder, a first ticket and the numbers",
+            stepKeys: ["start-ladder", "start-try", "start-pay"],
+            how: "Put the three rungs on screen. Ask who has ever been 'the help desk' for their family or their job. Then run 'Try the work' on the big screen: the room calls out which devices went dark and which cable to check, and one man taps. Then show the pay figures and read each source line out loud. Stop on the word median and have someone explain it back in his own words.",
           },
           {
-            minutes: 10,
+            minutes: 5,
             label: "The honest outlook",
             stepKeys: ["start-outlook"],
             how: "Read the outlook segment on screen. Ask the room what 'down 3%' should change about a man's plan. Steer toward the two answers in the text: handle the hard calls, and plan to climb.",
@@ -169,10 +169,10 @@ export const FATHER_FORWARD: SigCourse = {
             how: "Go around the room: first name, what he does now, and the ages of his kids if he wants to share. Read 'Why I built this' aloud, then everyone takes the pre-test. It's a starting line, not a grade.",
           },
           {
-            minutes: 20,
-            label: "The ladder and the numbers",
-            stepKeys: ["start-ladder", "start-pay"],
-            how: "Walk the three rungs on screen and ask for real examples of each from anyone who's seen the work. Have the room guess each median before you show it, then show the figure with its source. Have someone explain median back.",
+            minutes: 25,
+            label: "The ladder, a first ticket and the numbers",
+            stepKeys: ["start-ladder", "start-try", "start-pay"],
+            how: "Walk the three rungs on screen and ask for real examples of each from anyone who's seen the work. Run 'Try the work' in pairs on phones or laptops, then once on the big screen. Ask how they knew where to look. Have the room guess each median before you show it, then show the figure with its source. Have someone explain median back.",
           },
           {
             minutes: 15,
@@ -181,7 +181,7 @@ export const FATHER_FORWARD: SigCourse = {
             how: "Read the outlook segment. Small groups of three answer one question: what kind of call would you want to be the person who can handle? Each group shares one answer.",
           },
           {
-            minutes: 20,
+            minutes: 15,
             label: "Straight talk",
             stepKeys: ["start-fears", "start-time"],
             how: "Pairs first, as in the 60-minute plan, then ten minutes open floor. Write the worries on a whiteboard without names and point to the practical answer for each from the text.",
@@ -294,7 +294,15 @@ There's a ladder, and for the first rung many employers ask for a certification 
 2. **Network technician.** You keep the connections working: routers, switches, Wi-Fi, cable. When a store's registers drop offline, you trace it back link by link.
 3. **Systems and network administrator.** You run the bigger picture: the servers, the accounts, the backups and the network a whole company depends on.
 
-Every chapter in this course points at one of these rungs.`,
+Every chapter in this course points at one of these rungs. Before the numbers, try the second one.`,
+        },
+        {
+          key: "start-try",
+          kind: "interactive",
+          title: "Try the work",
+          body: "Five minutes, no clock, no score. A business just lost part of its network. Find the cable that broke the way a network technician would: start from what went dark and work back toward the internet.",
+          scene: "network-map",
+          config: { layouts: ["business"], ticket: true },
         },
         {
           key: "start-pay",
@@ -1046,15 +1054,15 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
           },
           {
             minutes: 10,
-            label: "What you'd grab in a fire",
-            stepKeys: ["cloud-open", "cloud-back"],
-            how: "Read the open aloud. Ask the room, privately in their heads: if your phone went in a lake tonight, what's gone for good? Then put the two-places rule on screen.",
-          },
-          {
-            minutes: 10,
             label: "Walk into the cloud",
             stepKeys: ["datacenter-open", "datacenter-see", "datacenter-back"],
             how: "Run the data center scene on the big screen and pause before the power gets cut. Ask the room what keeps it running, then show them.",
+          },
+          {
+            minutes: 10,
+            label: "What you'd grab in a fire",
+            stepKeys: ["cloud-open", "cloud-back"],
+            how: "Read the open aloud. Ask the room, privately in their heads: if your phone went in a lake tonight, what's gone for good? Then put the two-places rule on screen.",
           },
           {
             minutes: 10,
@@ -1083,15 +1091,15 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
           },
           {
             minutes: 15,
-            label: "What you'd grab in a fire",
-            stepKeys: ["cloud-open", "cloud-lesson", "cloud-back"],
-            how: "Read the open, skim the lesson's trade-offs together, then each man checks whether his phone's photo backup is on.",
-          },
-          {
-            minutes: 15,
             label: "Walk into the cloud",
             stepKeys: ["datacenter-open", "datacenter-see", "datacenter-lesson", "datacenter-back"],
             how: "Run the scene with the pause before the power cut. Then ask what the household version of each backup is: power, copies, a spare key.",
+          },
+          {
+            minutes: 15,
+            label: "What you'd grab in a fire",
+            stepKeys: ["cloud-open", "cloud-lesson", "cloud-back"],
+            how: "Read the open, skim the lesson's trade-offs together, then each man checks whether his phone's photo backup is on.",
           },
           {
             minutes: 15,
@@ -1202,42 +1210,13 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
         },
       },
       items: [
-        ...loop("cloud", {
-          open: {
-            title: "What you'd grab in a fire",
-            body: `Ask anyone what they'd grab if the house were on fire, after the people, and the answer is almost always the same: the pictures.
-
-First steps. Birthday candles. The one photo you have of your own father. For most families now, all of that lives on a phone. One phone. The same phone that rides in a back pocket, sits on the edge of the sink, and gets handed to a three-year-old.
-
-The paperwork is the same story: birth certificates, tax returns, the lease, the insurance cards. A lot of us couldn't put our hands on all of it in ten minutes.
-
-I call this stewardship: taking care of what's been put in your hands so it's still there for the people coming after you. Most of it is quiet work nobody notices until the day it matters.
-
-You've heard that things can be "saved to the cloud." Here's what that actually means, so you can decide what belongs there.`,
-          },
-          lesson: "what-the-cloud-is",
-          back: {
-            title: "Two copies, two places",
-            body: `So the cloud is somebody else's computers, reached over the internet. For most families, it's one of the simplest ways to protect the things that can't be replaced.
-
-The rule I want you to keep: anything that matters lives in at least two places. The phone and the cloud. The laptop and a backup. One copy is one bad day away from gone.
-
-Two trade-offs. First, your account is the key. If your cloud account has a reused password and no two-step sign-in, you've moved the family photos from the edge of the sink to a storage unit with a cheap lock. We'll fix that before this chapter is done.
-
-Second, extra space costs money. Before you pay for more, clear out the duplicates and the blurry ones, and check whether a plan you already pay for includes storage.`,
-          },
-          reflect: {
-            title: "If it all went in the lake",
-            prompt: "If your phone went in a lake tonight, what would your family lose for good?",
-          },
-        }),
         ...loop("datacenter", {
           open: {
             title: "I built the buildings",
             // STORY: TJ, a real moment from building data centers (walking a finished floor for the first time, or a power test that held) would land here.
             body: `This is the part of the course closest to my own work.
 
-When your photo goes "to the cloud," it lands in a real building. You may have driven past one without knowing it: a big, plain building with few windows, a serious fence, and a lot of power running into it.
+You've heard people say a photo is "saved to the cloud." The cloud is a real building. You may have driven past one without knowing it: a big, plain building with few windows, a serious fence, and a lot of power running into it.
 
 Inside are rows and rows of servers, the cooling that keeps them from overheating, and the backup power that keeps them running when the grid doesn't.
 
@@ -1264,6 +1243,35 @@ It's a good way to run a household. A little money set aside. A spare key with s
           reflect: {
             title: "The bad day",
             prompt: "What's one bad day your family isn't ready for yet, and what's the smallest step that would cover it?",
+          },
+        }),
+        ...loop("cloud", {
+          open: {
+            title: "What you'd grab in a fire",
+            body: `Ask anyone what they'd grab if the house were on fire, after the people, and the answer is almost always the same: the pictures.
+
+First steps. Birthday candles. The one photo you have of your own father. For most families now, all of that lives on a phone. One phone. The same phone that rides in a back pocket, sits on the edge of the sink, and gets handed to a three-year-old.
+
+The paperwork is the same story: birth certificates, tax returns, the lease, the insurance cards. A lot of us couldn't put our hands on all of it in ten minutes.
+
+I call this stewardship: taking care of what's been put in your hands so it's still there for the people coming after you. Most of it is quiet work nobody notices until the day it matters.
+
+You just followed a photo into the building where "the cloud" lives. Here's what saving to it means for your family, so you can decide what belongs there.`,
+          },
+          lesson: "what-the-cloud-is",
+          back: {
+            title: "Two copies, two places",
+            body: `So the cloud is somebody else's computers, reached over the internet. For most families, it's one of the simplest ways to protect the things that can't be replaced.
+
+The rule I want you to keep: anything that matters lives in at least two places. The phone and the cloud. The laptop and a backup. One copy is one bad day away from gone.
+
+Two trade-offs. First, your account is the key. If your cloud account has a reused password and no two-step sign-in, you've moved the family photos from the edge of the sink to a storage unit with a cheap lock. We'll fix that before this chapter is done.
+
+Second, extra space costs money. Before you pay for more, clear out the duplicates and the blurry ones, and check whether a plan you already pay for includes storage.`,
+          },
+          reflect: {
+            title: "If it all went in the lake",
+            prompt: "If your phone went in a lake tonight, what would your family lose for good?",
           },
         }),
         {

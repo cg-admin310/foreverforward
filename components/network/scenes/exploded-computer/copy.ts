@@ -18,6 +18,15 @@ export const COPY = {
     ram: "Too many tabs open and it crawls: tap the part that's struggling",
     storage: "Find where your photos live when it's off",
     cpu: "Find the brain",
+    power: "Find what powers it",
+  },
+
+  /** The 60-second teaser that opens Tech Ready Youth. */
+  teaser: {
+    explode: "Pop it open",
+    closed: "Two things to find inside. Pop it open to start looking.",
+    allFound:
+      "That's the inside of every laptop, and you just named two of its most important parts. Finish this chapter and your machine's power core switches on. Next chapter, you take one apart for real.",
   },
 
   /** What the panel says while a find is being answered. */
@@ -30,6 +39,7 @@ export const COPY = {
       ram: (noun: string) => `That's the one. Every open tab sits in memory. When it fills up, the ${noun} slows to a crawl.`,
       storage: (noun: string) => `That's it. Storage keeps your photos and files while the ${noun} is off.`,
       cpu: (noun: string) => `That's the brain. The processor carries out every step of every app the ${noun} runs.`,
+      power: (noun: string) => `That's the battery: the ${noun}'s power core. Every other part runs on what it stores.`,
     },
     allFound: "You found all three. Every part is named now, so tap any of them to see its job.",
   },

@@ -129,10 +129,10 @@ export const TECH_READY_YOUTH: SigCourse = {
         ],
         plan60: [
           {
-            minutes: 10,
-            label: "Wish wall",
-            stepKeys: ["future-open"],
-            how: "Play the opening on screen. Everyone writes one thing they wish existed on a sticky note, no names, and sticks it on the wall. Read five out loud and ask the room what it would take to build each one.",
+            minutes: 5,
+            label: "Open it up",
+            stepKeys: ["future-teaser"],
+            how: "Before anyone sits down to read, run the teaser on the big screen. A volunteer pops the laptop open and the room calls out which part powers it and which part thinks.",
           },
           {
             minutes: 10,
@@ -142,11 +142,17 @@ export const TECH_READY_YOUTH: SigCourse = {
           },
           {
             minutes: 15,
-            label: "The check-in",
-            how: "Everyone takes the pre-test. Say it isn't graded and nobody sees their score but them; it's the 'before' photo. Early finishers start the worksheet's draw prompt.",
+            label: "The baseline run",
+            how: "Everyone takes the baseline run (the pre-test). Say it isn't graded, most people miss more than half, and nobody sees their score but them; it's the 'before' photo. Early finishers start the worksheet's draw prompt.",
           },
           {
-            minutes: 15,
+            minutes: 10,
+            label: "Wish wall",
+            stepKeys: ["future-open"],
+            how: "Play the opening on screen. Everyone writes one thing they wish existed on a sticky note, no names, and sticks it on the wall. Read five out loud and ask the room what it would take to build each one.",
+          },
+          {
+            minutes: 10,
             label: "A path at every age",
             stepKeys: ["future-path"],
             how: "Read the path out loud. Split the room by age (under 16 and 16+) and have each group pick one step they could take this month. Each group reports one.",
@@ -160,10 +166,10 @@ export const TECH_READY_YOUTH: SigCourse = {
         ],
         plan90: [
           {
-            minutes: 10,
-            label: "Wish wall",
-            stepKeys: ["future-open"],
-            how: "Play the opening on screen. Everyone writes one wish on a sticky note, no names. Read five out loud.",
+            minutes: 5,
+            label: "Open it up",
+            stepKeys: ["future-teaser"],
+            how: "Pairs run the teaser on a phone or laptop as soon as they sit down, before any reading. Ask who found the battery first.",
           },
           {
             minutes: 10,
@@ -173,8 +179,14 @@ export const TECH_READY_YOUTH: SigCourse = {
           },
           {
             minutes: 15,
-            label: "The check-in",
-            how: "Everyone takes the pre-test. Not graded; it's the 'before' photo. Early finishers start the worksheet.",
+            label: "The baseline run",
+            how: "Everyone takes the baseline run (the pre-test). Not graded, and most people miss more than half; it's the 'before' photo. Early finishers start the worksheet.",
+          },
+          {
+            minutes: 10,
+            label: "Wish wall",
+            stepKeys: ["future-open"],
+            how: "Play the opening on screen. Everyone writes one wish on a sticky note, no names. Read five out loud.",
           },
           {
             minutes: 15,
@@ -189,10 +201,10 @@ export const TECH_READY_YOUTH: SigCourse = {
             how: "Read the path out loud. Under-16s and 16+ each pick one step they could take this month.",
           },
           {
-            minutes: 20,
+            minutes: 15,
             label: "Tool tryout",
             stepKeys: ["future-path"],
-            how: "Pairs open one free tool from the path, no accounts: MakeCode Arcade (make a sprite move) or Teachable Machine (train it on two objects, not faces). Walk the room. Stop at 18 minutes for two pairs to show what they made.",
+            how: "Pairs open one free tool from the path, no accounts: MakeCode Arcade (make a sprite move) or Teachable Machine (train it on two objects, not faces). Walk the room. Stop at 13 minutes for two pairs to show what they made.",
           },
           {
             minutes: 10,
@@ -254,19 +266,12 @@ export const TECH_READY_YOUTH: SigCourse = {
       },
       items: [
         {
-          key: "future-open",
-          kind: "segment",
-          role: "open",
-          title: "Somebody is going to build it",
-          body: `Ten years from now, you'll use things that don't exist yet. An app nobody has written. A machine nobody has designed. Internet reaching places that can't get it today.
-
-People are building that future right now. Engineers are launching satellites so a farm miles from town can make a video call. Teams are training AI on millions of examples. Designers print a part in the morning and test it by lunch.
-
-Most of them started where you are: using technology all day without knowing how it worked. Using something and understanding it are different. Understanding is what lets you fix it, change it and, one day, build the next one.
-
-That's what this course is for. Seven chapters: this one, then the machine, the signal, the vault, the mind and the maker. The last one is your plan.
-
-There's a quick check-in at the start, so at the end you can see how far you've come. It isn't graded.`,
+          key: "future-teaser",
+          kind: "interactive",
+          title: "Open it up",
+          body: "Sixty seconds before anything else. Pop a laptop open and find two parts: the one that powers it and the one that thinks.",
+          scene: "exploded-computer",
+          config: { device: "laptop", teaser: true },
         },
         {
           key: "future-how",
@@ -281,7 +286,24 @@ There's a quick check-in at the start, so at the end you can see how far you've 
 - **Challenges.** Five chapters end with a timed challenge. Clear it for 100 XP. Clear it in under 90 seconds for 50 more.
 - **The leaderboard.** In a class, you'll see a board with first names and last initials only. Nothing else about you shows, and your class leader can turn it off.
 
-Finish this chapter and your power core switches on.`,
+Finish this chapter and your power core switches on.
+
+First, a baseline run: a few questions to mark where you're starting. It isn't graded, and most people miss more than half.`,
+        },
+        {
+          key: "future-open",
+          kind: "segment",
+          role: "open",
+          title: "Somebody is going to build it",
+          body: `Ten years from now, you'll use things that don't exist yet. An app nobody has written. A machine nobody has designed. Internet reaching places that can't get it today.
+
+People are building that future right now. Engineers are launching satellites so a farm miles from town can make a video call. Teams are training AI on millions of examples. Designers print a part in the morning and test it by lunch.
+
+Most of them started where you are: using technology all day without knowing how it worked. Using something and understanding it are different. Understanding is what lets you fix it, change it and, one day, build the next one.
+
+That's what this course is for. Seven chapters: this one, then the machine, the signal, the vault, the mind and the maker. The last one is your plan.
+
+You've marked your starting line with the baseline run. At the end, you'll see how far you've come.`,
         },
         {
           key: "future-path",
@@ -1011,6 +1033,12 @@ Internet from space still costs more than cable in most places. But it reaches p
         ],
         plan60: [
           {
+            minutes: 10,
+            label: "Walk into a data center",
+            stepKeys: ["datacenter-open", "datacenter-see", "datacenter-back"],
+            how: "Open on the lab, before any reading. Run it on the projector. Pause on the power cut and ask what would happen to their favorite app if nobody had planned for it.",
+          },
+          {
             minutes: 5,
             label: "Where are your photos?",
             stepKeys: ["cloud-open"],
@@ -1021,12 +1049,6 @@ Internet from space still costs more than cable in most places. But it reaches p
             label: "What the cloud is",
             stepKeys: ["cloud-lesson", "cloud-back"],
             how: "Lesson, then back to the tally. Who wants to change their answer?",
-          },
-          {
-            minutes: 10,
-            label: "Walk into a data center",
-            stepKeys: ["datacenter-see", "datacenter-back"],
-            how: "Run the lab on the projector. Pause on the power cut and ask what would happen to their favorite app if nobody had planned for it.",
           },
           {
             minutes: 15,
@@ -1049,18 +1071,6 @@ Internet from space still costs more than cable in most places. But it reaches p
         ],
         plan90: [
           {
-            minutes: 10,
-            label: "Where are your photos?",
-            stepKeys: ["cloud-open"],
-            how: "Show of hands and a tally on the board. Ask what they'd lose if their phone broke tonight.",
-          },
-          {
-            minutes: 10,
-            label: "What the cloud is",
-            stepKeys: ["cloud-lesson", "cloud-back"],
-            how: "Lesson, then back to the tally. Who changed their answer?",
-          },
-          {
             minutes: 15,
             label: "Walk into a data center",
             stepKeys: ["datacenter-open", "datacenter-see", "datacenter-lesson"],
@@ -1071,6 +1081,18 @@ Internet from space still costs more than cable in most places. But it reaches p
             label: "Town hall",
             stepKeys: ["datacenter-back", "datacenter-reflect"],
             how: "A company wants to build a data center nearby. Four teams take the role cards, prepare for five minutes and make a one-minute case. The room votes on the questions it would ask first.",
+          },
+          {
+            minutes: 10,
+            label: "Where are your photos?",
+            stepKeys: ["cloud-open"],
+            how: "Show of hands and a tally on the board. Ask what they'd lose if their phone broke tonight.",
+          },
+          {
+            minutes: 10,
+            label: "What the cloud is",
+            stepKeys: ["cloud-lesson", "cloud-back"],
+            how: "Lesson, then back to the tally. Who changed their answer?",
           },
           {
             minutes: 15,
@@ -1157,38 +1179,6 @@ Internet from space still costs more than cable in most places. But it reaches p
         },
       },
       items: [
-        ...loop("cloud", {
-          open: {
-            title: "Where your stuff really is",
-            body: `Quick question: where are your photos right now?
-
-"On my phone" is half true. Odds are they're also somewhere else, along with your messages, your playlists, your game saves and that essay for school.
-
-If your phone got run over tomorrow, a lot of it would come right back on a new one. Some of it wouldn't. Do you know which?
-
-This matters more once you start making things. Your art, your videos, your writing, your music: those are yours. Where they're kept, and who controls them, decides whether they last.
-
-This chapter is about protecting what's yours, and you can't protect something if you don't know where it lives. So start there: what "the cloud" actually is, and what it does with your stuff.`,
-          },
-          lesson: "what-the-cloud-is",
-          back: {
-            title: "Know where your work lives",
-            body: `So the cloud isn't a cloud. It's somebody else's computers, and your stuff sits on them until you ask for it back. That's why a new phone can pull down your old photos, and why you can start an essay on a school laptop and finish it on your phone.
-
-Two things follow from that, and most people learn them the hard way:
-
-- **Check what's actually backed up.** Photos often are, if backup is turned on. Drafts inside an app, or a project saved on one laptop, might not be.
-- **Keep your own copy of what you make.** If a video, a beat or a drawing only lives inside one app, that company controls it. Accounts get locked and apps shut down. Keep the original somewhere you control too.
-
-And remember the catch: your password is the key to all of it. That's where this chapter ends up.
-
-> **Where this goes:** Cloud computing. Nearly every app you use runs on servers somebody has to set up, watch and fix. Cloud engineers do that work.`,
-          },
-          reflect: {
-            title: "Gone for good",
-            prompt: "If you lost your phone tonight, what would be gone for good? You don't need to name any accounts.",
-          },
-        }),
         ...loop("datacenter", {
           open: {
             title: "The building behind the app",
@@ -1198,7 +1188,7 @@ These buildings are called data centers. Some cover more ground than several foo
 
 Lots of new ones are being built, partly because AI needs so much computing power. That makes them a big deal for the towns they land in: new jobs, new demand on the power grid, and real questions about energy and water that people are arguing about right now.
 
-You live on what these buildings do every day. Time to see inside one. Follow one of your photos in.`,
+You live on what these buildings do every day, and this chapter is about protecting what's yours. So start with where your stuff actually goes. Follow one of your photos in.`,
           },
           see: {
             title: "Walk into the cloud",
@@ -1221,6 +1211,38 @@ It's also a field where your generation's questions matter: how to run all of th
           reflect: {
             title: "Your town, your questions",
             prompt: "If a company wanted to build a data center near where you live, what would you want to ask them first?",
+          },
+        }),
+        ...loop("cloud", {
+          open: {
+            title: "Where your stuff really is",
+            body: `Quick question: where are your photos right now?
+
+"On my phone" is half true. Odds are they're also somewhere else, along with your messages, your playlists, your game saves and that essay for school.
+
+If your phone got run over tomorrow, a lot of it would come right back on a new one. Some of it wouldn't. Do you know which?
+
+This matters more once you start making things. Your art, your videos, your writing, your music: those are yours. Where they're kept, and who controls them, decides whether they last.
+
+You've seen the building. Now the part that decides whether your stuff lasts: what "the cloud" actually does with it, and what it doesn't.`,
+          },
+          lesson: "what-the-cloud-is",
+          back: {
+            title: "Know where your work lives",
+            body: `So the cloud isn't a cloud. It's somebody else's computers, and your stuff sits on them until you ask for it back. That's why a new phone can pull down your old photos, and why you can start an essay on a school laptop and finish it on your phone.
+
+Two things follow from that, and most people learn them the hard way:
+
+- **Check what's actually backed up.** Photos often are, if backup is turned on. Drafts inside an app, or a project saved on one laptop, might not be.
+- **Keep your own copy of what you make.** If a video, a beat or a drawing only lives inside one app, that company controls it. Accounts get locked and apps shut down. Keep the original somewhere you control too.
+
+And remember the catch: your password is the key to all of it. That's where this chapter ends up.
+
+> **Where this goes:** Cloud computing. Nearly every app you use runs on servers somebody has to set up, watch and fix. Cloud engineers do that work.`,
+          },
+          reflect: {
+            title: "Gone for good",
+            prompt: "If you lost your phone tonight, what would be gone for good? You don't need to name any accounts.",
           },
         }),
         ...loop("accounts", {
@@ -1694,12 +1716,6 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
         plan60: [
           {
             minutes: 5,
-            label: "Spot the tiny computers",
-            stepKeys: ["newtech-open"],
-            how: "Hold up the remote or toy. Where's the sensor? What does it decide? The lesson can be done at home.",
-          },
-          {
-            minutes: 5,
             label: "The sandwich test",
             stepKeys: ["code-open"],
             how: "A volunteer follows the room's sandwich steps word for word, and only word for word. Laugh at the bugs.",
@@ -1709,6 +1725,12 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
             label: "Put the steps in order",
             stepKeys: ["code-see", "code-back"],
             how: "Pairs: one orders the steps, the other predicts the result before it runs. Swap after each bug.",
+          },
+          {
+            minutes: 5,
+            label: "Spot the tiny computers",
+            stepKeys: ["newtech-open"],
+            how: "Hold up the remote or toy. Where's the sensor? What does it decide? The lesson can be done at home.",
           },
           {
             minutes: 10,
@@ -1738,12 +1760,6 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
         plan90: [
           {
             minutes: 10,
-            label: "Spot the tiny computers",
-            stepKeys: ["newtech-open", "newtech-lesson", "newtech-back"],
-            how: "Pass the remote or toy around: where's the sensor, what does it decide, what does it do? Then the lesson.",
-          },
-          {
-            minutes: 10,
             label: "The sandwich test",
             stepKeys: ["code-open"],
             how: "The room writes sandwich steps on the board; a volunteer follows them exactly. Count the bugs.",
@@ -1753,6 +1769,12 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
             label: "Put the steps in order",
             stepKeys: ["code-see", "code-lesson", "code-back"],
             how: "Pairs: one orders, one predicts. After the lesson, find the four building blocks in the sandwich steps.",
+          },
+          {
+            minutes: 10,
+            label: "Spot the tiny computers",
+            stepKeys: ["newtech-open", "newtech-lesson", "newtech-back"],
+            how: "Pass the remote or toy around: where's the sensor, what does it decide, what does it do? Then the lesson.",
           },
           {
             minutes: 15,
@@ -1849,41 +1871,10 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
         },
       },
       items: [
-        ...loop("newtech", {
-          open: {
-            title: "Things you could build",
-            body: `Somebody had to design the headset that puts you inside a game. Somebody wrote the code that lets a shopping app show sneakers on your feet through your camera, or drops a creature onto your sidewalk in a game's AR mode.
-
-Somebody programmed the light-up controller, the drum pad and the smart speaker in the kitchen.
-
-Look closer and you'll find a tiny computer inside almost every object with a button, a light or a beep. Some of those computers cost less than a candy bar, and a person decided exactly what each one does.
-
-People your age use the same parts to build plant waterers, light-up costumes, custom game controllers and music gear.
-
-That's this chapter: the part of tech that leaves the screen and gets into the real world. Here's what's behind it.`,
-          },
-          lesson: "new-tech-around-you",
-          back: {
-            title: "Tech that leaves the screen",
-            body: `Now you can name what's going on around you. Sneakers on your feet through the camera is AR: the real world, with something drawn on top. A headset that drops you into a game is VR: a whole world made by a computer.
-
-And the thing inside the remote, the microwave and the drum pad is a microcontroller, running the same loop over and over: read a sensor, decide, act.
-
-That loop runs through this whole chapter. Some musicians build their own controllers with it. Artists wire it into light-up clothes. Students build gadgets that water a plant or count how many people walk into a room.
-
-Next: how you tell that tiny computer what to do.
-
-> **Where this goes:** Embedded systems and AR development. Try this now: [Tinkercad](https://www.tinkercad.com) has a free circuits simulator in your browser, where you wire a virtual microcontroller and nothing can break. It needs an account, so check with a parent or guardian first.`,
-          },
-          reflect: {
-            title: "Make it smart",
-            prompt: "If you could add a sensor and a tiny computer to one thing you own, what would it be and what would it do?",
-          },
-        }),
         ...loop("code", {
           open: {
             title: "Exact steps",
-            body: `Every app, game and gadget in this chapter runs on a program: a list of steps somebody wrote down. The hard part isn't typing. It's being exact.
+            body: `This chapter is where tech leaves the screen and gets into the real world: gadgets, robots, things you can hold. Every one of them runs on a program: a list of steps somebody wrote down. The hard part isn't typing. It's being exact.
 
 Try telling a friend how to make a sandwich, and have them follow your words and nothing else. "Put the peanut butter on the bread." With what? On which side? The jar's still closed.
 
@@ -1911,6 +1902,37 @@ AI can write code now, too. But somebody still has to say exactly what's wanted,
           reflect: {
             title: "Your first program",
             prompt: "What's something you do the same way every day that you could write as exact steps? Where would a computer following your steps get it wrong?",
+          },
+        }),
+        ...loop("newtech", {
+          open: {
+            title: "Things you could build",
+            body: `Somebody had to design the headset that puts you inside a game. Somebody wrote the code that lets a shopping app show sneakers on your feet through your camera, or drops a creature onto your sidewalk in a game's AR mode.
+
+Somebody programmed the light-up controller, the drum pad and the smart speaker in the kitchen.
+
+Look closer and you'll find a tiny computer inside almost every object with a button, a light or a beep. Some of those computers cost less than a candy bar, and a person decided exactly what each one does.
+
+People your age use the same parts to build plant waterers, light-up costumes, custom game controllers and music gear.
+
+Every one of those tiny computers runs on steps like the ones you just debugged. Here's what's inside them.`,
+          },
+          lesson: "new-tech-around-you",
+          back: {
+            title: "Tech that leaves the screen",
+            body: `Now you can name what's going on around you. Sneakers on your feet through the camera is AR: the real world, with something drawn on top. A headset that drops you into a game is VR: a whole world made by a computer.
+
+And the thing inside the remote, the microwave and the drum pad is a microcontroller, running the same loop over and over: read a sensor, decide, act.
+
+That loop runs through this whole chapter. Some musicians build their own controllers with it. Artists wire it into light-up clothes. Students build gadgets that water a plant or count how many people walk into a room.
+
+Next: give that tiny computer a body.
+
+> **Where this goes:** Embedded systems and AR development. Try this now: [Tinkercad](https://www.tinkercad.com) has a free circuits simulator in your browser, where you wire a virtual microcontroller and nothing can break. It needs an account, so check with a parent or guardian first.`,
+          },
+          reflect: {
+            title: "Make it smart",
+            prompt: "If you could add a sensor and a tiny computer to one thing you own, what would it be and what would it do?",
           },
         }),
         ...loop("robots", {

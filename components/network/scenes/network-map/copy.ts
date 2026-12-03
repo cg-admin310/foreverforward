@@ -144,6 +144,25 @@ export const COPY = {
     again: "Run it again",
   },
 
+  /** The untimed outage hunt that opens Father Forward ("try the work"). */
+  ticket: {
+    task: "Get them back online",
+    readyTitle: "Your first ticket",
+    readyBody1: (place: string) =>
+      `${place} just called. Part of the building can't get online, and people there are waiting on it. A cable failed somewhere between the internet and the devices.`,
+    readyBody2: "The broken cable looks like all the others. Work out which one it is from which devices went dark, then tap it to fix it.",
+    readyBody3: "There's no clock and no score. If you get stuck, a wrong guess brings a hint.",
+    start: "Take the call",
+    runningTitle: "Find the broken cable",
+    runningHow: "Tap a cable to check it.",
+    wrongGuess: (link: string | null) =>
+      `That cable${link ? ` (${link})` : ""} is fine. Look at which devices went dark, and which still work.`,
+    wonTitle: "Fixed. Ticket closed.",
+    wonBody2:
+      "That's network technician work, the second rung of the ladder. You started from what was dark and worked back toward the internet, one link at a time. Techs do exactly that, every day.",
+    again: "Take another call",
+  },
+
   links: {
     between: (a: string, b: string) => `${a} to ${b}`,
     /** The hover label on a cable in 3D: short, so it stays a pill. */

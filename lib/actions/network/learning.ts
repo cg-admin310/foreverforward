@@ -1523,17 +1523,26 @@ async function buildSteps(
 
   const firstModule = loaded.modules[0]?.id ?? null;
   const lastModule = loaded.modules[loaded.modules.length - 1]?.id ?? null;
-  const pre = testStep("pretest", "Before you start", p.pretestDone, signature ? firstModule : null);
+  const pre = testStep(
+    "pretest",
+    loaded.course.game_mode ? "Baseline run" : "Before you start",
+    p.pretestDone,
+    signature ? firstModule : null
+  );
   const fin = testStep("final", "Final exam", p.finalDone, signature ? lastModule : null);
   const post = testStep("posttest", "After the course", p.posttestDone, signature ? lastModule : null);
   const ending = [fin, post].filter((s): s is PlayerStep => !!s);
 
   if (signature) {
     // The course speaks first, then checks in; the last words come after the exam.
+    // "Speaks first" runs up to and including the first talk step, so a course
+    // can open on a short lab (Tech Ready Youth's teaser), then its rules, and
+    // only then ask the pre-test.
     const lastStep = itemSteps[itemSteps.length - 1];
     const closer = lastStep?.type === "segment" ? itemSteps.pop()! : null;
-    const opener = itemSteps.length ? itemSteps.shift()! : null;
-    if (opener) steps.push(opener);
+    const firstTalk = itemSteps.findIndex((s) => s.type === "segment");
+    const opening = itemSteps.splice(0, firstTalk >= 0 ? firstTalk + 1 : Math.min(1, itemSteps.length));
+    steps.push(...opening);
     if (pre) steps.push(pre);
     steps.push(...itemSteps, ...ending);
     if (closer) steps.push(closer);

@@ -11,6 +11,7 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
   "exploded-computer": [
     { label: "Laptop", config: { device: "laptop" } },
     { label: "Rebuild challenge", config: { device: "laptop", challenge: true } },
+    { label: "60-second teaser (Tech Ready Youth)", config: { device: "laptop", teaser: true } },
   ],
   "plug-in-bench": [
     { label: "Desk (Father Forward)", config: {} },
@@ -19,6 +20,7 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
   "network-map": [
     { label: "Home and business", config: { start: "home", layouts: ["home", "business"] } },
     { label: "Outage challenge", config: { layouts: ["business"], challenge: true } },
+    { label: "First ticket, untimed (Father Forward)", config: { layouts: ["business"], ticket: true } },
   ],
   "speed-lab": [
     { label: "Adults", config: { audience: "adult" } },

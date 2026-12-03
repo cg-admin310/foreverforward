@@ -1210,7 +1210,7 @@ export function Quiz({
 const TEST_COPY: Record<TestStepData["type"], { title: string; lead: string; submit: string }> = {
   pretest: {
     title: "Before you start",
-    lead: "A few questions to see what you already know. Guessing is fine. It doesn't count for or against you, and you'll see how far you've come at the end.",
+    lead: "A few questions to see where you're starting. Most people miss more than half of these the first time, and that's fine: it's your starting line. Guess when you're not sure. It doesn't count for or against you, and at the end you'll see how far you've come.",
     submit: "Save my answers",
   },
   final: {
@@ -1223,6 +1223,13 @@ const TEST_COPY: Record<TestStepData["type"], { title: string; lead: string; sub
     lead: "The same kind of questions you saw at the start, so you can see what changed. You answer these once.",
     submit: "Save my answers",
   },
+};
+
+/** In a course with the game layer the pre-test is the "Baseline run", worded for it. */
+const BASELINE_COPY = {
+  title: "Baseline run",
+  lead: "A few questions to mark where you're starting. Most people miss more than half the first time. That's the point: at the end you'll take a check like this one and see how far you've climbed. Guess when you're not sure. It doesn't count against you.",
+  submit: "Save my baseline",
 };
 
 /** "9:41" from seconds. */
@@ -1292,7 +1299,7 @@ export function TestStep({
   /** Bumped for another try at the final exam, so the form starts fresh. */
   const [round, setRound] = useState(0);
   const report = useXpReport();
-  const copy = TEST_COPY[step.type];
+  const copy = step.type === "pretest" && data.course.gameMode ? BASELINE_COPY : TEST_COPY[step.type];
   const isFinal = step.type === "final";
   // Passing once is enough: a later retake that doesn't pass takes nothing away.
   const passed = step.done || !!graded?.passed;
@@ -1412,7 +1419,11 @@ export function TestStep({
               You started at {pretest.score} of {pretest.total}. Now you&apos;re at {graded.score} of {graded.total}.
             </Notice>
           ) : (
-            <Notice tone="good">Saved. On to the course.</Notice>
+            <Notice tone="good">
+              {step.type === "pretest"
+                ? "Saved. That's your starting line, and you'll see how far you've come at the end. On to the course."
+                : "Saved. On to the course."}
+            </Notice>
           )}
         </div>
       )}

@@ -20,8 +20,16 @@ export interface ChallengeState {
   flash: string | null;
 }
 
-/** The three finds, in the order they're asked. Each is also a task id and a part's role. */
-const QUESTS: Role[] = ["ram", "storage", "cpu"];
+/**
+ * A find: a part's role, or "power" (the battery). Each is also a task id.
+ * The full lab asks three, in this order; the 60-second teaser that opens
+ * Tech Ready Youth (`config.teaser`) asks two.
+ */
+type Quest = Role | "power";
+const QUESTS: Quest[] = ["ram", "storage", "cpu"];
+const TEASER_QUESTS: Quest[] = ["power", "cpu"];
+const answers = (quest: Quest, part: { id: string; role?: Role }) =>
+  quest === "power" ? part.id === "battery" : part.role === quest;
 
 export interface ComputerViewProps {
   set: DeviceSet;
@@ -47,11 +55,14 @@ export interface ComputerViewProps {
 
 type Note = { tone: "ok" | "bad"; text: string };
 /** How the last tap answered the find that was open: the part tapped, and whether it was the one. */
-type Verdict = { part: string; quest: Role; right: boolean };
+type Verdict = { part: string; quest: Quest; right: boolean };
 
 export default function ExplodedComputerScene({ config, brand, palette, onEvent }: SceneProps) {
   const device: Device = config?.device === "phone" ? "phone" : "laptop";
   const challenge = config?.challenge === true;
+  // A short first taste: pop it open, find two parts, no spec sheet.
+  const teaser = !challenge && config?.teaser === true;
+  const quests = teaser ? TEASER_QUESTS : QUESTS;
   const set = SETS[device];
   const { view, setView, support } = useSceneView();
 
@@ -129,9 +140,9 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     // Once it's pulled apart, the finds are asked one at a time, and a tap is
     // an answer to the one that's open. Only the right part ticks it; any
     // other part is named kindly and shows what it does.
-    const quest = exploded ? QUESTS.find((q) => !doneRef.current[q]) ?? null : null;
+    const quest = exploded ? quests.find((q) => !doneRef.current[q]) ?? null : null;
     if (quest) {
-      if (part.role === quest) {
+      if (answers(quest, part)) {
         mark(quest);
         setSelected(id);
         setVerdict({ part: id, quest, right: true });
@@ -312,7 +323,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   }
 
   // The find that's open, shown under the panel so it's clear what a tap answers.
-  const openQuest = QUESTS.find((q) => !done[q]) ?? null;
+  const openQuest = quests.find((q) => !done[q]) ?? null;
   const questLine = challenge ? null : openQuest ? (
     <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
       {exploded ? (
@@ -323,16 +334,16 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
           <span style={{ color: palette.text }}>{COPY.tasks[openQuest]}</span>
         </>
       ) : (
-        COPY.quest.closed
+        teaser ? COPY.teaser.closed : COPY.quest.closed
       )}
     </p>
   ) : (
     <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
-      {COPY.quest.allFound}
+      {teaser ? COPY.teaser.allFound : COPY.quest.allFound}
     </p>
   );
 
-  const specPanel = !challenge ? (
+  const specPanel = !challenge && !teaser ? (
     <div className="rounded-xl border p-3" style={{ borderColor: palette.line }}>
       <p className="text-sm font-semibold" style={{ color: palette.text }}>
         {COPY.spec.title}
@@ -375,17 +386,15 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const tasks: SceneTask[] = challenge
     ? []
     : [
-        { id: "explode", label: COPY.tasks.explode, done: !!done.explode },
-        { id: "ram", label: COPY.tasks.ram, done: !!done.ram },
-        { id: "storage", label: COPY.tasks.storage, done: !!done.storage },
-        { id: "cpu", label: COPY.tasks.cpu, done: !!done.cpu },
+        { id: "explode", label: teaser ? COPY.teaser.explode : COPY.tasks.explode, done: !!done.explode },
+        ...quests.map((q) => ({ id: q, label: COPY.tasks[q], done: !!done[q] })),
       ];
 
   const toolbar = !challenge ? (
     <>
       <SceneButton palette={palette} active={exploded} aria-pressed={exploded} onClick={toggleExplode}>
         {exploded ? <Shrink className="h-4 w-4" aria-hidden /> : <Expand className="h-4 w-4" aria-hidden />}
-        {exploded ? COPY.toolbar.close : COPY.toolbar.explode}
+        {exploded ? COPY.toolbar.close : teaser ? COPY.teaser.explode : COPY.toolbar.explode}
       </SceneButton>
       <span className="ml-auto hidden text-xs sm:inline" style={{ color: palette.muted }}>
         {COPY.toolbar.hint}

@@ -34,7 +34,8 @@ export const BOSS_PAR_SECONDS = 90;
 
 export const LEVELS: { at: number; title: string }[] = [
   { at: 0, title: "Starter" },
-  { at: 150, title: "Tinkerer" },
+  // Set so finishing chapter 1 (about 95 points, then 50 for the chapter) always ends on a level-up.
+  { at: 100, title: "Tinkerer" },
   { at: 400, title: "Builder" },
   { at: 750, title: "Maker" },
   { at: 1200, title: "Engineer" },
