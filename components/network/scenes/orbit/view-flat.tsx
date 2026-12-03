@@ -1,24 +1,28 @@
 "use client";
 
 // Internet from orbit as a flat cross-section, for keyboards, screen readers
-// and devices without 3D. Four things can be chosen with Tab and Enter: the
-// low-orbit satellites, the high-orbit satellite, the home dish (which sends)
-// and the ground station. Every target is at least 44 pixels across.
+// and devices without 3D. Everything can be reached with Tab and Enter: the
+// three customers (pick one to serve), the low-orbit satellites and the
+// high-orbit satellite (use that orbit for them), and the ground station.
+// Every target is at least 44 pixels across. Each satellite's reach is drawn
+// as a glowing stretch of ground under it.
 
-import { useEffect, useState } from "react";
-import { along } from "../message-journey/model";
+import { useState } from "react";
 import {
+  CUSTOMERS,
   FLAT,
-  FLAT_HOME,
-  FLAT_SPACING,
-  FLAT_STATION,
-  LOW_HOPS,
+  FLAT_AT,
+  FLAT_SPAN,
   ORBITS,
+  SHIP_HOPS,
+  SIM_MIN,
+  along,
   beamUpTo,
   flatPoint,
-  flatSatAngles,
+  ringAngle,
   routeFlat,
-  wrapDrift,
+  servingSat,
+  type Customer,
   type Target,
 } from "./model";
 import { orbitCopy as copy } from "./copy";
@@ -26,68 +30,89 @@ import type { OrbitViewProps } from "./index";
 
 /** Side of the invisible square around each target, in drawing units (about 44 pixels on a small phone). */
 const HIT = 56;
-/** How fast the low-orbit satellites slide along their arc. */
-const DRIFT_DEG_PER_S = 1.2;
 const FOIL = "#D6A03C";
 const CELL = "#1F3A6E";
 const FRAME = "#AEB6C4";
 const FONT = "var(--font-public-sans), system-ui, sans-serif";
-
-/**
- * How far the low-orbit satellites have moved, in degrees (kept within one
- * gap, since they all look alike). Stands still while `run` is false.
- */
-function useDrift(run: boolean): number {
-  const [phase, setPhase] = useState(0);
-  useEffect(() => {
-    if (!run) return;
-    let raf = 0;
-    let last: number | null = null;
-    let owed = 0;
-    const tick = (now: number) => {
-      if (last !== null) owed += Math.min(100, now - last);
-      last = now;
-      // About twenty updates a second is plenty for something this slow.
-      if (owed >= 50) {
-        const step = (owed / 1000) * DRIFT_DEG_PER_S;
-        owed = 0;
-        setPhase((p) => (p + step) % FLAT_SPACING);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run]);
-  return phase;
-}
+/** Where the low-orbit satellites sit when no plan needs them anywhere in particular. */
+const IDLE_SATS = [-38, -21, -4, 13, 30];
 
 const poly = (points: number[][]) => points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
 
-export function OrbitFlat({ route, t, chosen, card, sent, busy, hovered, palette, brand, reducedMotion, onChoose, onSend, onStation, onHover }: OrbitViewProps) {
+/** A stretch of a circle around the drawing's center, from one angle to another. */
+function arcPath(r: number, from: number, to: number): string {
+  const [x1, y1] = flatPoint(from, r);
+  const [x2, y2] = flatPoint(to, r);
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+export function OrbitFlat({
+  customer,
+  plan,
+  shown,
+  t,
+  busy,
+  served,
+  seen,
+  stationOpen,
+  hovered,
+  palette,
+  brand,
+  onCustomer,
+  onOrbit,
+  onStation,
+  onHover,
+}: OrbitViewProps) {
   // Which target the keyboard is on, for the focus ring.
   const [focus, setFocus] = useState<Target | null>(null);
-  // The satellites hold still while a signal is in the air, so its path doesn't shift under it.
-  const phase = useDrift(!reducedMotion && !busy);
-  const drift = wrapDrift(phase);
 
-  const { cx, cy } = FLAT;
-  const arc = (r: number) => {
-    const [x1, y1] = flatPoint(-40, r);
-    const [x2, y2] = flatPoint(40, r);
-    return `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`;
-  };
-  const home = flatPoint(FLAT_HOME, FLAT.earth);
-  const station = flatPoint(FLAT_STATION, FLAT.earth);
-  const geo = flatPoint(0, FLAT.geo);
-  const sats = flatSatAngles(drift);
+  const finished = shown !== null && t >= 1;
+  const high = plan.orbit === "high";
+  const farmRing = customer === "farm" && plan.orbit === "low";
+  const ringCount = shown?.ring ? shown.ring.count : plan.count;
+  const minute = shown?.ring ? t * SIM_MIN : 0;
+  const serving = farmRing ? servingSat(ringCount, minute) : null;
+  const ringTesting = farmRing && !!shown?.ring;
+  const reach = ORBITS.low.reach;
 
-  const preview = routeFlat(chosen, drift);
-  const beam = route ? routeFlat(route, drift) : null;
-  // Draw the beam up to where the signal has reached.
+  // Where low-orbit satellites are drawn, as angles, and which of them is busy.
+  type Sat = { a: number; lit: boolean; relay: boolean };
+  let sats: Sat[];
+  if (farmRing) {
+    sats = Array.from({ length: ringCount }, (_, k) => ({ a: FLAT_AT.farm + ringAngle(k, ringCount, minute), lit: true, relay: serving === k })).filter(
+      (s) => Math.abs(s.a) <= FLAT_SPAN + 6
+    );
+  } else if (customer === "ship" && plan.orbit === "low") {
+    const laser = shown?.verdict === "ship-laser";
+    const hops = laser ? SHIP_HOPS : 1;
+    sats = Array.from({ length: hops }, (_, i) => ({ a: FLAT_AT.ship + ((FLAT_AT.station - FLAT_AT.ship) * i) / Math.max(1, hops - 1), lit: true, relay: laser }));
+  } else if (customer === "tv" && plan.orbit === "low") {
+    sats = [{ a: FLAT_AT.tv, lit: true, relay: false }];
+  } else {
+    sats = IDLE_SATS.map((a) => ({ a, lit: plan.orbit === "low", relay: false }));
+  }
+
+  // The stretches of ground a satellite serves, when the plan is about reach.
+  const patches: { from: number; to: number; color: string; strong: boolean }[] = [];
+  if (high) {
+    const ok = customer === "tv" && finished && shown?.served;
+    patches.push({ from: -ORBITS.high.reach, to: ORBITS.high.reach, color: ok ? palette.ok : palette.signal, strong: customer === "tv" });
+  }
+  if (farmRing) {
+    sats.forEach((s) => patches.push({ from: s.a - reach, to: s.a + reach, color: s.relay ? palette.ok : palette.signal, strong: s.relay }));
+  } else if (plan.orbit === "low" && customer !== "farm") {
+    const bad = finished && (shown?.verdict === "ship-stranded" || shown?.verdict === "tv-low");
+    const a = FLAT_AT[customer];
+    patches.push({ from: a - reach, to: a + reach, color: bad ? palette.danger : palette.signal, strong: true });
+  }
+
+  // A signal travelling a path (every test but the farm's ring).
+  const beam = shown && !shown.ring ? routeFlat(shown.customer, shown.plan) : null;
   const drawn = beam ? beamUpTo(beam, t) : null;
-  // The stretch between satellites is laser; the first and last legs are radio.
-  const laser = beam && drawn && route === "low" ? drawn.slice(1, beam.length - 1) : null;
+  const laser = beam && drawn && shown?.verdict === "ship-laser" ? drawn.slice(1, beam.length - 1) : null;
   const head = beam && t < 1 ? along(beam, t) : null;
+  // The farm's live link, to whichever satellite is overhead.
+  const farmLink = ringTesting && serving !== null ? routeFlat("farm", plan, ringAngle(serving, ringCount, minute)) : null;
 
   const button = (target: Target, label: string, act: () => void) => ({
     role: "button" as const,
@@ -128,65 +153,144 @@ export function OrbitFlat({ route, t, chosen, card, sent, busy, hovered, palette
     </text>
   );
 
+  /** A customer's ring color: how its last test went, or the signal color when it's picked. */
+  const tone = (c: Customer): string | null => {
+    if (c === customer) {
+      if (ringTesting && c === "farm") return serving === null ? palette.danger : palette.ok;
+      if (finished && shown?.customer === c) return shown.served ? palette.ok : palette.danger;
+      return palette.signal;
+    }
+    return served[c] ? palette.ok : null;
+  };
+
+  const site = (c: Customer, art: React.ReactNode) => {
+    const [x, y] = flatPoint(FLAT_AT[c], FLAT.earth);
+    const color = tone(c);
+    return (
+      <g
+        key={c}
+        {...button(c, copy.diagram.buttons.customer(copy.customers[c].name, c === customer), () => onCustomer(c))}
+        aria-pressed={c === customer}
+        aria-disabled={busy && c !== customer}
+        transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${FLAT_AT[c]})`}
+      >
+        <rect x={-HIT / 2} y={-30} width={HIT} height={HIT} fill="transparent" pointerEvents="all" />
+        {color && (
+          <ellipse
+            cx={0}
+            cy={0}
+            rx={22}
+            ry={5}
+            fill="none"
+            stroke={color}
+            strokeWidth={1.6}
+            className={busy && c === customer ? "animate-pulse motion-reduce:animate-none" : undefined}
+          />
+        )}
+        {ring(c, -21, -31, 42, 37)}
+        {art}
+      </g>
+    );
+  };
+
+  const farmArt = (
+    <>
+      <rect x={-13} y={-9} width={14} height={9} fill="#E6DFD1" />
+      <path d="M -15 -9 L -6 -16 L 3 -9 Z" fill="#7C4A39" />
+      <rect x={-5} y={-6.5} width={3.5} height={3.5} fill="#FFD08A" />
+      <rect x={4} y={-7} width={9} height={7} fill="#8E2F25" />
+      <path d="M 3 -7 L 8.5 -11 L 14 -7 Z" fill="#5C2A22" />
+      <rect x={14.5} y={-12} width={4} height={12} rx={2} fill={FRAME} />
+      <path d="M -6 -9 V -19" stroke={FRAME} strokeWidth={1.2} />
+      <path d="M -11 -22 Q -6 -15 -1 -22" fill={palette.bg} stroke={palette.text} strokeWidth={1.5} strokeLinecap="round" />
+    </>
+  );
+  const shipArt = (
+    <>
+      <path d="M -17 -7 H 15 L 19 -7 L 13 0 H -14 Z" fill="#2A3442" stroke={FRAME} strokeWidth={0.6} />
+      <rect x={-4} y={-12} width={6} height={5} fill="#C9572E" />
+      <rect x={3} y={-12} width={6} height={5} fill="#2F6FD6" />
+      <rect x={-14} y={-15} width={7} height={8} fill="#E9ECEF" />
+      <rect x={-13} y={-13} width={5} height={1.6} fill="#FFD08A" />
+      <path d="M -10.5 -15 V -20" stroke={FRAME} strokeWidth={0.9} />
+      <circle cx={-10.5} cy={-22} r={3} fill="#D6D5D0" />
+      <path d="M -24 2 Q -18 0 -12 2 T 0 2 T 12 2 T 24 2" fill="none" stroke={palette.signal} strokeOpacity={0.35} strokeWidth={1} />
+    </>
+  );
+  const tvArt = (
+    <>
+      <rect x={-14} y={-10} width={15} height={10} fill="#D8DBE0" />
+      <rect x={-14} y={-10} width={15} height={2} fill={brand.primary} />
+      <rect x={-12} y={-6} width={11} height={2} fill="#FFD08A" />
+      <path d="M -17 0 V -26" stroke={FRAME} strokeWidth={1.2} />
+      <path d="M -20 -20 H -14 M -20 -14 H -14" stroke={FRAME} strokeWidth={0.8} />
+      <circle cx={-17} cy={-27} r={1.4} fill={palette.danger} />
+      <path d="M 9 0 V -7" stroke={FRAME} strokeWidth={1.4} />
+      <path d="M 2 -13 Q 9 -3 16 -13" fill={palette.bg} stroke={palette.text} strokeWidth={1.8} strokeLinecap="round" />
+    </>
+  );
+
+  const station = flatPoint(FLAT_AT.station, FLAT.earth);
+  const geo = flatPoint(0, FLAT.geo);
+  const shipSat = flatPoint(FLAT_AT.ship, FLAT.leo);
+  const labelY = (c: Customer | "station") => flatPoint(FLAT_AT[c], FLAT.earth)[1] + 22;
+
   return (
     <div className="p-3 sm:p-4" style={{ background: palette.bg }}>
       <svg
         viewBox="0 0 360 300"
         className="mx-auto block h-auto w-full max-w-[520px]"
         role="group"
-        aria-label={copy.diagram.label}
+        aria-label={copy.diagram.label(copy.customers[customer].name)}
         style={{ fontFamily: FONT }}
       >
-        <circle cx={cx} cy={cy} r={FLAT.earth} fill={palette.raised} stroke={palette.signal} strokeOpacity={0.4} />
-        <path d={arc(FLAT.leo)} fill="none" stroke={chosen === "low" ? palette.signal : palette.line} strokeOpacity={chosen === "low" ? 0.7 : 1} strokeDasharray="3 4" />
-        <path d={arc(FLAT.geo)} fill="none" stroke={chosen === "high" ? palette.signal : palette.line} strokeOpacity={chosen === "high" ? 0.7 : 1} strokeDasharray="3 4" />
+        <circle cx={FLAT.cx} cy={FLAT.cy} r={FLAT.earth} fill={palette.raised} stroke={palette.signal} strokeOpacity={0.4} />
 
-        {/* Each orbit's name and height, with its delay once a signal has made the trip. */}
-        {text(180, 13, copy.diagram.high(ORBITS.high.altitudeKm.toLocaleString()), palette.text)}
-        {text(
-          180,
-          26,
-          sent.high ? copy.diagram.shortest(ORBITS.high.shortMs) : copy.diagram.shortestUnknown,
-          sent.high ? palette.signal : palette.muted,
-          "middle",
-          sent.high ? 700 : 500
-        )}
-        {text(8, 128, copy.diagram.low(ORBITS.low.altitudeKm.toLocaleString()), palette.text, "start")}
-        {text(
-          8,
-          141,
-          sent.low ? copy.diagram.shortest(ORBITS.low.shortMs) : copy.diagram.shortestUnknown,
-          sent.low ? palette.signal : palette.muted,
-          "start",
-          sent.low ? 700 : 500
-        )}
+        {/* What each satellite in the plan can reach, as a glow on the ground. */}
+        {patches.map((p, i) => (
+          <path
+            key={i}
+            d={arcPath(FLAT.earth + 3, p.from, p.to)}
+            fill="none"
+            stroke={p.color}
+            strokeOpacity={p.strong ? 0.75 : 0.35}
+            strokeWidth={p.strong ? 6 : 4}
+            strokeLinecap="round"
+          />
+        ))}
 
-        {/* The road the next signal will take, and the one the last signal took. */}
-        <polyline points={poly(preview)} fill="none" stroke={palette.muted} strokeOpacity={0.6} strokeWidth={1.2} strokeDasharray="2 4" />
+        <path d={arcPath(FLAT.leo, -FLAT_SPAN, FLAT_SPAN)} fill="none" stroke={plan.orbit === "low" ? palette.signal : palette.line} strokeOpacity={plan.orbit === "low" ? 0.7 : 1} strokeDasharray="3 4" />
+        <path d={arcPath(FLAT.geo, -FLAT_SPAN, FLAT_SPAN)} fill="none" stroke={high ? palette.signal : palette.line} strokeOpacity={high ? 0.7 : 1} strokeDasharray="3 4" />
+
+        {/* Each orbit's name and height, with its delay once the learner has seen it. */}
+        {text(180, 13, copy.diagram.high(ORBITS.high.altitudeKm.toLocaleString("en-US")), palette.text)}
+        {seen.high && text(180, 26, copy.labels.each(ORBITS.high.shortMs), palette.signal, "middle", 700)}
+        {text(8, 128, copy.diagram.low(ORBITS.low.altitudeKm.toLocaleString("en-US")), palette.text, "start")}
+        {seen.low && text(8, 141, copy.labels.each(ORBITS.low.shortMs), palette.signal, "start", 700)}
+
+        {/* The signal: the farm's live link, or a test travelling its path. */}
+        {farmLink && <polyline points={poly(farmLink)} fill="none" stroke={palette.signal} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />}
         {drawn && drawn.length > 1 && (
           <polyline points={poly(drawn)} fill="none" stroke={palette.signal} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         )}
-        {laser && laser.length > 1 && (
-          <polyline points={poly(laser)} fill="none" stroke={palette.ok} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-        )}
+        {laser && laser.length > 1 && <polyline points={poly(laser)} fill="none" stroke={palette.ok} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />}
 
-        {/* Low orbit: one button for the whole moving row of satellites. */}
-        <g {...button("low", copy.diagram.buttons.low, () => onChoose("low"))} aria-pressed={chosen === "low"}>
-          {sats.map((a, i) => {
-            const [x, y] = flatPoint(a, FLAT.leo);
-            const hop = i >= 1 && i <= LOW_HOPS;
-            const body = route === "low" && hop ? palette.ok : chosen === "low" ? palette.signal : palette.text;
+        {/* Low orbit: one button for every low satellite drawn. */}
+        <g {...button("low", copy.diagram.buttons.low, () => onOrbit("low"))} aria-pressed={plan.orbit === "low"}>
+          {sats.map((s, i) => {
+            const [x, y] = flatPoint(s.a, FLAT.leo);
+            const body = s.relay ? palette.ok : s.lit ? palette.signal : palette.text;
             return (
               <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
                 <rect x={-HIT / 2} y={-36} width={HIT} height={HIT} fill="transparent" pointerEvents="all" />
-                <g transform={`rotate(${a.toFixed(2)})`}>
+                <g transform={`rotate(${s.a.toFixed(2)})`}>
                   {ring("low", -13, -27, 26, 36)}
                   {/* The solar wing stands up, away from Earth. */}
                   <rect x={-3.5} y={-22} width={7} height={17} fill={CELL} stroke={FRAME} strokeWidth={0.7} />
                   <path d="M -3.5 -16.5 H 3.5 M -3.5 -11 H 3.5" stroke={FRAME} strokeWidth={0.5} />
                   <rect x={-7.5} y={-4} width={15} height={8} rx={1.5} fill={body} />
                   {/* The flat antenna faces down. */}
-                  <rect x={-6} y={4} width={12} height={1.6} fill={chosen === "low" ? palette.signal : palette.muted} />
+                  <rect x={-6} y={4} width={12} height={1.6} fill={s.lit ? palette.signal : palette.muted} />
                 </g>
               </g>
             );
@@ -194,7 +298,7 @@ export function OrbitFlat({ route, t, chosen, card, sent, busy, hovered, palette
         </g>
 
         {/* High orbit: one satellite that stays over the same spot. */}
-        <g {...button("high", copy.diagram.buttons.high, () => onChoose("high"))} aria-pressed={chosen === "high"} transform={`translate(${geo[0]} ${geo[1]})`}>
+        <g {...button("high", copy.diagram.buttons.high, () => onOrbit("high"))} aria-pressed={high} transform={`translate(${geo[0]} ${geo[1]})`}>
           <rect x={-36} y={-24} width={72} height={HIT} fill="transparent" pointerEvents="all" />
           {ring("high", -35, -13, 70, 35)}
           {[-1, 1].map((s) => (
@@ -208,34 +312,18 @@ export function OrbitFlat({ route, t, chosen, card, sent, busy, hovered, palette
           <rect x={-7} y={-5.5} width={14} height={2.2} fill={brand.primary} />
           {/* Its dish points down at Earth. */}
           <path d="M 0 8 V 11" stroke={FRAME} strokeWidth={1.2} />
-          <path d="M -6.5 16 Q 0 7.5 6.5 16" fill={palette.bg} stroke={chosen === "high" ? palette.signal : palette.text} strokeWidth={1.6} strokeLinecap="round" />
-          <circle cx={0} cy={18} r={1.4} fill={chosen === "high" ? palette.signal : palette.muted} />
+          <path d="M -6.5 16 Q 0 7.5 6.5 16" fill={palette.bg} stroke={high ? palette.signal : palette.text} strokeWidth={1.6} strokeLinecap="round" />
+          <circle cx={0} cy={18} r={1.4} fill={high ? palette.signal : palette.muted} />
         </g>
 
-        {/* The home dish: sends a signal through whichever orbit is chosen. */}
-        <g
-          {...button("home", copy.diagram.buttons.home[chosen], onSend)}
-          aria-disabled={busy}
-          transform={`translate(${home[0].toFixed(1)} ${home[1].toFixed(1)}) rotate(${FLAT_HOME})`}
-        >
-          <rect x={-HIT / 2} y={-26} width={HIT} height={HIT} fill="transparent" pointerEvents="all" />
-          {!busy && (
-            <circle cx={1} cy={-9} r={19} fill="none" stroke={palette.signal} strokeWidth={1.5} className="animate-pulse motion-reduce:animate-none" />
-          )}
-          {ring("home", -19, -29, 40, 35)}
-          <rect x={-11} y={-9} width={14} height={9} fill="#E6DFD1" />
-          <path d="M -13 -9 L -4 -16 L 5 -9 Z" fill="#7C4A39" />
-          <rect x={-3} y={-6.5} width={3.5} height={3.5} fill="#FFD08A" />
-          <path d="M 10 0 V -11.5" stroke={FRAME} strokeWidth={1.3} />
-          <path d="M 4.5 -15 Q 10 -8 15.5 -15" fill={palette.bg} stroke={palette.text} strokeWidth={1.6} strokeLinecap="round" />
-          <circle cx={10} cy={-17.5} r={1.5} fill={brand.primary} />
-        </g>
+        {/* The three customers. */}
+        {CUSTOMERS.map((c) => site(c, c === "farm" ? farmArt : c === "ship" ? shipArt : tvArt))}
 
         {/* The ground station: opens a card about what it does. */}
         <g
           {...button("station", copy.diagram.buttons.station, onStation)}
-          aria-pressed={card === "station"}
-          transform={`translate(${station[0].toFixed(1)} ${station[1].toFixed(1)}) rotate(${FLAT_STATION})`}
+          aria-pressed={stationOpen}
+          transform={`translate(${station[0].toFixed(1)} ${station[1].toFixed(1)}) rotate(${FLAT_AT.station})`}
         >
           <rect x={-HIT / 2} y={-28} width={HIT} height={HIT} fill="transparent" pointerEvents="all" />
           {ring("station", -21, -29, 44, 35)}
@@ -243,27 +331,38 @@ export function OrbitFlat({ route, t, chosen, card, sent, busy, hovered, palette
           <circle cx={-15} cy={-21} r={1.3} fill={palette.danger} />
           <path d="M -3 0 L -1.5 -9 H 1.5 L 3 0 Z" fill={FRAME} />
           <path d="M -9.5 -16.5 L 0 -23 L 9.5 -16.5" fill="none" stroke={FRAME} strokeWidth={0.8} />
-          <path d="M -11 -18 Q 0 -5 11 -18" fill={palette.bg} stroke={card === "station" ? palette.signal : palette.text} strokeWidth={2} strokeLinecap="round" />
+          <path d="M -11 -18 Q 0 -5 11 -18" fill={palette.bg} stroke={stationOpen ? palette.signal : palette.text} strokeWidth={2} strokeLinecap="round" />
           <circle cx={0} cy={-23} r={1.7} fill={brand.primary} />
           <rect x={9} y={-7} width={11} height={7} fill="#D8DBE0" />
           <rect x={9} y={-7} width={11} height={1.6} fill={brand.primary} />
         </g>
 
-        {text(home[0] + 2, home[1] + 24, copy.labels.home, palette.text)}
-        {!busy && text(home[0] + 2, home[1] + 36, copy.diagram.sendHint, palette.signal, "middle", 500)}
-        {text(station[0] - 2, station[1] + 24, copy.labels.station, palette.text)}
+        {CUSTOMERS.map((c) => {
+          const [x] = flatPoint(FLAT_AT[c], FLAT.earth);
+          const color = c === customer ? palette.signal : served[c] ? palette.ok : palette.text;
+          return <g key={c}>{text(x, labelY(c), copy.customers[c].site, color, "middle", c === customer ? 700 : 600)}</g>;
+        })}
+        {text(station[0], labelY("station"), copy.labels.station, palette.muted, "middle", 500)}
+
+        {/* What happened, in words on the drawing too. */}
+        {ringTesting && text(8, 158, serving === null ? copy.labels.dropped : copy.labels.up, serving === null ? palette.danger : palette.ok, "start", 700)}
+        {shown?.verdict === "ship-stranded" && finished && text(shipSat[0] - 10, shipSat[1] - 34, copy.labels.noStation, palette.danger, "middle", 700)}
 
         {head && <circle cx={head[0]} cy={head[1]} r={5} fill={palette.text} stroke={palette.signal} strokeWidth={2} pointerEvents="none" />}
 
-        {/* What the two line colors mean. */}
+        {/* What the line colors mean. */}
         <g fontSize={9.5} fill={palette.muted}>
-          <path d="M 44 289 H 60" stroke={palette.signal} strokeWidth={2.5} strokeLinecap="round" />
-          <text x={65} y={292}>
+          <path d="M 8 289 H 22" stroke={palette.signal} strokeWidth={2.5} strokeLinecap="round" />
+          <text x={26} y={292}>
             {copy.diagram.radio}
           </text>
-          <path d="M 172 289 H 188" stroke={palette.ok} strokeWidth={2.5} strokeLinecap="round" />
-          <text x={193} y={292}>
+          <path d="M 124 289 H 138" stroke={palette.ok} strokeWidth={2.5} strokeLinecap="round" />
+          <text x={142} y={292}>
             {copy.diagram.laser}
+          </text>
+          <path d="M 206 289 H 220" stroke={palette.signal} strokeOpacity={0.5} strokeWidth={5} strokeLinecap="round" />
+          <text x={224} y={292}>
+            {copy.diagram.reach}
           </text>
         </g>
       </svg>

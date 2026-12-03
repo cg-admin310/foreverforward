@@ -4,12 +4,6 @@
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-/** Seconds as a clock: 90 -> "1:30". */
-export const asClock = (seconds: number) => {
-  const s = Math.max(0, Math.round(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
-
 export const COPY = {
   title: {
     explore: "What comes next",
@@ -134,39 +128,27 @@ export const COPY = {
 
   challenge: {
     readyTitle: "Challenge: spot the wrong answers",
-    readyIntro: (limit: string) =>
-      `You'll see six questions, each with the answer a chatbot gave. Every answer is smooth and sure of itself. Some are right. Some are wrong. Mark every wrong one within ${limit}.`,
+    readyIntro:
+      "You'll see six questions, each with the answer a chatbot gave. Some are right and some are wrong. Mark every wrong one, then check your marks.",
     readyPoint:
-      "They all sound equally confident. That's the point. Use what you know, and think about how a chatbot comes up with its words.",
-    readyRules: (penalty: number, max: number) =>
-      `Each wrong check costs ${penalty} seconds. ${max} wrong checks and the run is over.`,
-    readyPar: (par: string) => `Finish in under ${par} for the speed bonus. The bonus counts on your first clear only.`,
-    start: "Start the clock",
+      "They all sound equally sure. That's the point. Use what you know, and think about how a chatbot comes up with its words.",
 
     runningTitle: "Which ones are wrong?",
-    left: (time: string) => `${time} left`,
-    par: (par: string) => `Under ${par} for the bonus`,
-    parToGo: (time: string) => `${time} to go`,
-    parGone: "The bonus time has passed. You can still clear it.",
     howTo: "Tap an answer to mark it wrong. Tap again to unmark it. Then check your marks.",
+    checkCost: "A check with any mark off counts as a wrong move.",
     misses: (n: number) => `${n} of your marks ${plural(n, "is", "are")} off. Look again.`,
-    penaltyAmount: (s: number) => `+${s}s`,
-    penaltyFor: (n: number) => `for ${n} wrong ${plural(n, "check", "checks")}.`,
-    oneMore: "One more ends the run.",
-    endsRun: (max: number) => `${max} wrong checks end the run.`,
+    hint: "Show me one to look at again",
+    hintOff: "Look again at the answer that's glowing. Your mark on it is off.",
+    hintAllRight: "Every mark is right. Check your marks.",
 
-    wonTitle: (s: number) => `All six right in ${s} seconds`,
-    wonPenalty: (s: number, n: number) => `That includes ${s} seconds for ${n} wrong ${plural(n, "check", "checks")}.`,
+    wonCaught: (n: number) => `You caught all ${n} wrong answers in this set, and left the right ones alone.`,
     wonWhy:
       "Every one of those answers sounded sure. A chatbot picks likely words. It doesn't check them, so a wrong answer comes out just as smooth as a right one.",
     wonCheck: "When an answer matters, check it against a source you trust.",
-    again: "Run it again",
 
-    struckTitle: (max: number) => `${max} wrong checks`,
-    timeTitle: "Out of time",
-    struckWhy: "Guessing at the marks ends the run. Read each answer and decide before you check.",
-    lostWhy: "The right answers are shown now. Read why the wrong ones are wrong, then try a new set.",
-    tryAgain: "Try again",
+    lostWhy: "The right answers are shown now. Read why the wrong ones are wrong.",
+    lostNext:
+      "The next round is a new set of answers. Decide on each one before you check, so every check counts.",
 
     boardReady: "Start the clock to see the answers.",
     boardHeading: "Six questions and chatbot-style answers, written for this lesson",
@@ -174,9 +156,9 @@ export const COPY = {
     said: "It said:",
     marked: "You marked this wrong",
     tapIfWrong: "Tap if the answer is wrong",
+    lookAgain: "Look at this one again",
     wrong: "Wrong.",
     right: "Right.",
     checkMarks: "Check my marks",
-    wrongChecks: (n: number, max: number, s: number) => `Wrong checks: ${n} of ${max} (+${s}s)`,
   },
 } as const;

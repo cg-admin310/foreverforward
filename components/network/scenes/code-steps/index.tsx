@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, Play, RotateCcw, Timer } from "lucide-react";
+import { Check, RotateCcw } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,26 +11,25 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
-  wallClock,
   type SceneTask,
 } from "../shared";
+import { ChallengeHud, ChallengePanel, useChallenge } from "../challenge";
+import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import {
-  BUGS,
   MISSIONS,
   MISSION_BY_ID,
   cardCount,
   cellName,
+  challengeBugs,
   cloneProgram,
   missionMet,
   pathOf,
   sameCards,
-  shuffled,
   simulate,
   toCode,
   uses,
   type At,
-  type BugCase,
   type Card,
   type Cell,
   type Frame,
@@ -66,14 +65,19 @@ export interface CodeViewProps {
   onStep: () => void;
 }
 
-type Phase = "ready" | "running" | "won" | "lost";
 type Concept = keyof typeof COPY.concepts;
 
 /** How long each card takes to play out during a run. */
 const STEP_MS = 650;
-/** Seconds each failed run costs in the challenge. */
-const PENALTY = 5;
-const CHALLENGE_BUGS = 3;
+
+/** One challenge round: which bug is up, whether it's fixed, the program as edited, and what each fix was. */
+interface RoundState {
+  round: number;
+  index: number;
+  fixed: boolean;
+  program: Card[];
+  fixes: string[];
+}
 
 const PREDICT_OPTIONS = [...COPY.predict.options];
 
@@ -95,6 +99,21 @@ function fixProof(program: Card[], starter: Card[], trace: Trace, door: string):
     return COPY.proofs.fixedCard(i + 1, COPY.cards[starter[i].kind], COPY.cards[program[i].kind], door);
   }
   return COPY.proofs.fixed(trace.frames.length - 1, door);
+}
+
+/** What fixed a challenge bug, in words, for the list after the round. */
+function challengeFix(n: number, program: Card[], starter: Card[], trace: Trace): string {
+  const C = COPY.challenge;
+  const changed = program.length === starter.length ? program.flatMap((c, i) => (sameCards([c], [starter[i]]) ? [] : [i])) : [];
+  if (changed.length === 1) {
+    const i = changed[0];
+    const from = starter[i];
+    const to = program[i];
+    if (from.kind !== "repeat" && to.kind !== "repeat") return C.fixCard(n, i + 1, COPY.cards[from.kind], COPY.cards[to.kind]);
+    if (from.kind === "repeat" && to.kind === "repeat") return C.fixInside(n, i + 1);
+  }
+  if (program.length === starter.length - 1) return C.fixRemoved(n, trace.frames.length - 1);
+  return C.fixOther(n, trace.frames.length - 1);
 }
 
 /** Where a run went wrong, in words, for the "see where it goes wrong" task. */
@@ -143,11 +162,10 @@ function narrate(trace: Trace, cursor: number | null): string {
 }
 
 export default function CodeStepsScene({ config, brand, palette, onEvent }: SceneProps) {
-  const challenge = config.challenge === true;
-  const limit = typeof config.timeLimit === "number" && config.timeLimit >= 30 ? Math.round(config.timeLimit) : 180;
+  const challengeMode = config.challenge === true;
   const firstMission = typeof config.mission === "string" && config.mission in MISSION_BY_ID ? (config.mission as MissionId) : "sequence";
   // "Find the bug" keeps its whole checklist on the one bugged program.
-  const bugOnly = !challenge && firstMission === "bug";
+  const bugOnly = !challengeMode && firstMission === "bug";
   const { view, setView, support } = useSceneView();
 
   const [missionId, setMissionId] = useState<MissionId>(firstMission);
@@ -160,27 +178,35 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
 
+  // Challenge: the shared clock and rules. Each round draws three bugs from
+  // its number; what the learner does belongs to that round, so a new round
+  // starts clean without an effect.
+  const challenge = useChallenge(onEvent);
+  const queue = useMemo(() => challengeBugs(challenge.round), [challenge.round]);
+  const [roundOf, setRoundOf] = useState<RoundState | null>(null);
+  const ch: RoundState =
+    roundOf && roundOf.round === challenge.round
+      ? roundOf
+      : { round: challenge.round, index: 0, fixed: false, program: queue[0].program, fixes: [] };
+  // The run on show belongs to one program: a new bug or a new round starts with none.
+  const runKey = challengeMode ? `${challenge.round}-${ch.index}` : "practice";
+  const [hintKey, setHintKey] = useState<string | null>(null);
+
   // The run: which frame is on show, and whether it's playing by itself.
-  const [cursor, setCursor] = useState<number | null>(null);
-  const [playing, setPlaying] = useState(false);
+  const [cursorOf, setCursorOf] = useState<{ key: string; at: number | null }>({ key: "", at: null });
+  const cursor = cursorOf.key === runKey ? cursorOf.at : null;
+  const setCursor = (at: number | null) => setCursorOf({ key: runKey, at });
+  const [playKey, setPlayKey] = useState<string | null>(null);
+  const playing = playKey === runKey && (!challengeMode || challenge.phase === "running");
+  const setPlaying = (on: boolean) => setPlayKey(on ? runKey : null);
   const [runId, setRunId] = useState(0);
-  const [inspect, setInspect] = useState<Cell | null>(null);
+  const [inspectOf, setInspectOf] = useState<{ key: string; cell: Cell | null }>({ key: "", cell: null });
+  const inspect = inspectOf.key === runKey ? inspectOf.cell : null;
+  const setInspect = (cell: Cell | null) => setInspectOf({ key: runKey, cell });
 
-  // Challenge
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [queue, setQueue] = useState<BugCase[]>(() => BUGS.slice(0, CHALLENGE_BUGS));
-  const [bugIndex, setBugIndex] = useState(0);
-  const [bugFixed, setBugFixed] = useState(false);
-  const [chProgram, setChProgram] = useState<Card[]>(() => BUGS[0].program);
-  const [startedAt, setStartedAt] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [failedRuns, setFailedRuns] = useState(0);
-  const penalty = failedRuns * PENALTY;
-  const used = elapsed + penalty;
-
-  const bug = challenge ? queue[bugIndex] ?? queue[0] : null;
+  const bug = challengeMode ? queue[ch.index] ?? queue[0] : null;
   const mission: Mission = bug ? MISSION_BY_ID[bug.mission] : MISSION_BY_ID[missionId];
-  const program = challenge ? chProgram : programs[missionId];
+  const program = challengeMode ? ch.program : programs[missionId];
   const trace = useMemo(() => simulate(mission, program), [mission, program]);
   const path = useMemo(() => pathOf(trace), [trace]);
   const last = trace.frames.length - 1;
@@ -190,67 +216,61 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   const failed = cursor !== null && trace.failAt !== null && shown >= trace.failAt;
   const activeAt: At | null = cursor !== null && shown > 0 ? frame.at : null;
   const failAt: At | null = failed && trace.failAt !== null ? trace.frames[trace.failAt].at : null;
-  const locked = challenge && (phase !== "running" || bugFixed);
+  const locked = challengeMode && (challenge.phase !== "running" || ch.fixed);
   // The bugged program waits for a guess before its first run. Editing doesn't.
-  const needGuess = !challenge && mission.id === "bug" && guess === null;
+  const needGuess = !challengeMode && mission.id === "bug" && guess === null;
+  // The hint names the wrong card, and it glows in the tray until the program is edited.
+  const hintOn = challengeMode && !!bug && hintKey === runKey && challenge.phase === "running" && !ch.fixed;
+  const hintAt = hintOn && bug && sameCards(program, bug.program) ? bug.wrong : null;
 
-  useEffect(() => {
-    if (!challenge || phase !== "running") return;
-    const timer = setInterval(() => {
-      const s = Math.floor((wallClock() - startedAt) / 1000);
-      setElapsed(s);
-      if (s + penalty >= limit) {
-        setPhase("lost");
-        setPlaying(false);
-      }
-    }, 250);
-    return () => clearInterval(timer);
-  }, [challenge, phase, startedAt, penalty, limit]);
-
+  /** Ticks a task. True if it wasn't done before (the checklist then plays its own tone). */
   const mark = (id: string, proof: string) => {
-    if (done[id]) return;
+    if (done[id]) return false;
     setDone((d) => ({ ...d, [id]: true }));
     setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
+    return true;
   };
 
   /** A run has reached its last card: score it. */
   const finish = () => {
     const ok = trace.outcome === "delivered";
-    if (challenge) {
-      if (phase !== "running") return;
+    if (challengeMode) {
+      if (challenge.phase !== "running" || !bug || ch.fixed) return;
+      // A run that doesn't deliver is a wrong move.
       if (!ok) {
-        const runs = failedRuns + 1;
-        setFailedRuns(runs);
-        if (elapsed + runs * PENALTY >= limit) setPhase("lost");
+        challenge.wrong();
         return;
       }
-      if (bugIndex + 1 >= queue.length) {
-        const clock = Math.floor((wallClock() - startedAt) / 1000);
-        setElapsed(clock);
-        setPhase("won");
-        onEvent?.({ type: "challenge-complete", seconds: Math.max(1, clock + penalty) });
-      } else setBugFixed(true);
+      const fixes = [...ch.fixes, challengeFix(ch.index + 1, program, bug.program, trace)];
+      setRoundOf({ ...ch, fixed: true, fixes });
+      if (ch.index + 1 >= queue.length) challenge.win();
+      else cue("right");
       return;
     }
     const met = missionMet(mission, program, trace);
     if (met && !missionDone[mission.id]) setMissionDone((d) => ({ ...d, [mission.id]: true }));
-    // The bugged program, run as written, is the answer to the prediction.
-    if (mission.id === "bug" && sameCards(program, mission.starter)) setRevealed(true);
+    // The bugged program, run as written, is the answer to the prediction (the prediction card sounds it).
+    const asWritten = mission.id === "bug" && sameCards(program, mission.starter);
+    if (asWritten) setRevealed(true);
     if (!ok) {
-      if (bugOnly && mission.id === "bug") mark("bug-fail", wrongProof(trace));
+      const ticked = bugOnly && mission.id === "bug" && mark("bug-fail", wrongProof(trace));
+      if (!ticked && !(asWritten && !revealed)) cue("wrong");
       return;
     }
     if (!met) return;
     const door = cellName(mission.doors[0].x, mission.doors[0].y);
+    let ticked = false;
     if (mission.id === "bug") {
-      mark("debug", fixProof(program, mission.starter, trace, door));
-      if (bugOnly && uses(program, "ifBlocked")) mark("bug-if", COPY.proofs.bugIf(ifTurnedAt(trace)));
+      ticked = mark("debug", fixProof(program, mission.starter, trace, door));
+      if (bugOnly && uses(program, "ifBlocked")) ticked = mark("bug-if", COPY.proofs.bugIf(ifTurnedAt(trace))) || ticked;
     } else if (!bugOnly) {
-      if (mission.id === "sequence") mark("sequence", COPY.proofs.sequence(cardCount(program), door));
-      else if (mission.id === "loop") mark("loop-or-if", COPY.proofs.loop(cardCount(program), trace.frames.length - 1));
-      else mark("loop-or-if", COPY.proofs.decision(ifTurnedAt(trace), door));
+      if (mission.id === "sequence") ticked = mark("sequence", COPY.proofs.sequence(cardCount(program), door));
+      else if (mission.id === "loop") ticked = mark("loop-or-if", COPY.proofs.loop(cardCount(program), trace.frames.length - 1));
+      else ticked = mark("loop-or-if", COPY.proofs.decision(ifTurnedAt(trace), door));
     }
+    // A mission done again, with nothing new to tick, still sounds right.
+    if (!ticked) cue("right");
   };
 
   /** Shows the next frame. From the end (or before a run) it starts over at the first card. */
@@ -296,7 +316,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   const setProgram = (next: Card[]) => {
     if (locked) return;
     stopRun();
-    if (challenge) setChProgram(next);
+    if (challengeMode) setRoundOf({ ...ch, program: next });
     else setPrograms((p) => ({ ...p, [missionId]: next }));
   };
 
@@ -318,32 +338,14 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   };
 
   const onInspect = (cell: Cell | null) => {
-    setInspect((cur) => (cell && cur && cur.x === cell.x && cur.y === cell.y ? null : cell));
+    setInspect(cell && inspect && inspect.x === cell.x && inspect.y === cell.y ? null : cell);
   };
 
-  const startChallenge = () => {
-    // Shuffled on click, so each run is different.
-    const picked = shuffled(BUGS, Math.random).slice(0, CHALLENGE_BUGS);
-    setQueue(picked);
-    setBugIndex(0);
-    setBugFixed(false);
-    setChProgram(cloneProgram(picked[0].program));
-    setFailedRuns(0);
-    setStartedAt(wallClock());
-    setElapsed(0);
-    setInspect(null);
-    stopRun();
-    setPhase("running");
-  };
-
+  /** The next bug in this round. The run and the hint belong to the bug, so both start fresh. */
   const nextBug = () => {
-    const i = bugIndex + 1;
+    const i = ch.index + 1;
     if (!queue[i]) return;
-    setBugIndex(i);
-    setBugFixed(false);
-    setChProgram(cloneProgram(queue[i].program));
-    setInspect(null);
-    stopRun();
+    setRoundOf({ ...ch, index: i, fixed: false, program: queue[i].program });
   };
 
   /* --------------------------------------------------------------------- */
@@ -361,15 +363,15 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
 
   const P = COPY.panel;
   // In the challenge every program is a bug hunt, whichever map it's on.
-  const M = COPY.missions[challenge ? "bug" : mission.id];
+  const M = COPY.missions[challengeMode ? "bug" : mission.id];
   // In the challenge any delivery counts; in the missions the right card has to be used too.
-  const met = challenge ? trace.outcome === "delivered" : missionMet(mission, program, trace);
+  const met = challengeMode ? trace.outcome === "delivered" : missionMet(mission, program, trace);
 
   let story: React.ReactNode;
   if (finished && trace.outcome === "delivered") {
     story = met ? (
       <PanelText palette={palette} title={P.delivered}>
-        <p style={{ color: palette.text }}>{challenge ? COPY.challenge.fixed : COPY.wins[mission.id]}</p>
+        <p style={{ color: palette.text }}>{challengeMode ? COPY.challenge.fixed : COPY.wins[mission.id]}</p>
       </PanelText>
     ) : (
       <PanelText palette={palette} title={P.deliveredBut}>
@@ -382,7 +384,8 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
       <PanelText palette={palette} title={P.stoppedAt(trace.failAt)}>
         <p style={{ color: palette.danger }}>{narration}</p>
         <p>{COPY.failWhy[f.fail ?? "crash"]}</p>
-        {(challenge || mission.id === "bug") && <p>{M.hint}</p>}
+        {challengeMode && <p>{COPY.challenge.wrongRun}</p>}
+        {(challengeMode || mission.id === "bug") && <p>{M.hint}</p>}
         <p>{P.debugTip}</p>
       </PanelText>
     );
@@ -390,6 +393,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     story = (
       <PanelText palette={palette} title={P.unfinishedTitle}>
         <p>{COPY.failWhy.unfinished}</p>
+        {challengeMode && <p>{COPY.challenge.wrongRun}</p>}
       </PanelText>
     );
   } else if (cursor !== null && cursor > 0 && frame.kind) {
@@ -401,7 +405,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     );
   } else {
     story = (
-      <PanelText palette={palette} title={challenge && bug ? COPY.challenge.bugOf(bugIndex + 1, queue.length) : M.title}>
+      <PanelText palette={palette} title={challengeMode && bug ? COPY.challenge.bugOf(ch.index + 1, queue.length) : M.title}>
         <p>{M.goal}</p>
         <p>{M.hint}</p>
         {view === "3d" && <p>{P.tapRobot}</p>}
@@ -469,50 +473,64 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   );
 
   let panel: React.ReactNode;
-  if (challenge && phase === "ready") {
+  if (challengeMode) {
+    const C = COPY.challenge;
     panel = (
-      <PanelText palette={palette} title={COPY.challenge.readyTitle}>
-        <p>{COPY.challenge.readyIntro(limit)}</p>
-        <p>{COPY.challenge.readyRules(PENALTY)}</p>
-        <div className="pt-2">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <Play className="h-4 w-4" aria-hidden />
-            {COPY.challenge.start}
-          </SceneButton>
-        </div>
-      </PanelText>
-    );
-  } else if (challenge && phase === "won") {
-    panel = (
-      <PanelText palette={palette} title={COPY.challenge.wonTitle(Math.max(1, used))}>
-        {failedRuns > 0 && <p>{COPY.challenge.wonPenalty(penalty, failedRuns)}</p>}
-        <p>{COPY.challenge.wonWhy}</p>
-        <div className="pt-1">
-          <SceneButton palette={palette} onClick={startChallenge}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            {COPY.challenge.again}
-          </SceneButton>
-        </div>
-      </PanelText>
-    );
-  } else if (challenge && phase === "lost") {
-    panel = (
-      <PanelText palette={palette} title={COPY.challenge.lostTitle}>
-        <p>{COPY.challenge.lostWhy}</p>
-        <div className="pt-1">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            {COPY.challenge.tryAgain}
-          </SceneButton>
-        </div>
-      </PanelText>
+      <ChallengePanel
+        palette={palette}
+        challenge={challenge}
+        title={C.readyTitle}
+        rules={
+          <>
+            <p>{C.readyIntro}</p>
+            <p>{C.readyRules}</p>
+          </>
+        }
+        running={
+          <>
+            {story}
+            {ch.fixed && (
+              <div>
+                <SceneButton palette={palette} tone="primary" onClick={nextBug}>
+                  {C.nextBug(ch.index + 2, queue.length)}
+                </SceneButton>
+              </div>
+            )}
+            {hintOn && bug && (
+              <p className="text-sm" style={{ color: palette.signal }}>
+                {C.hintCard(bug.wrong.card + 1, bug.wrong.inner === null ? null : bug.wrong.inner + 1)}
+              </p>
+            )}
+            {codeBlock}
+          </>
+        }
+        wonBody={
+          <>
+            <p>{C.wonFixes}</p>
+            <ul className="list-disc space-y-0.5 pl-5">
+              {ch.fixes.map((f, i) => (
+                <li key={i}>{f}</li>
+              ))}
+            </ul>
+            <p>{C.wonWhy}</p>
+          </>
+        }
+        failedBody={
+          <>
+            <p>{C.lostWhy}</p>
+            <p>{C.lostNext}</p>
+          </>
+        }
+        hintLabel={C.hint}
+        onHint={ch.fixed ? undefined : () => setHintKey(runKey)}
+      />
     );
   } else {
     const allDone = MISSIONS.every((m) => missionDone[m.id]);
     const ask = COPY.predict;
     panel = (
       <>
-        {!challenge && mission.id === "bug" && (
+        {mission.id === "bug" && (
           <PredictCard
             palette={palette}
             question={ask.question}
@@ -523,21 +541,8 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
             explain={ask.explain}
           />
         )}
-        {challenge && (
-          <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: limit - used <= 15 ? palette.danger : palette.signal }}>
-            <Timer className="h-5 w-5" aria-hidden />
-            {COPY.challenge.left(Math.max(0, limit - used))}
-          </p>
-        )}
         {story}
-        {challenge && bugFixed && (
-          <div>
-            <SceneButton palette={palette} tone="primary" onClick={nextBug}>
-              {COPY.challenge.bugOf(bugIndex + 2, queue.length)}
-            </SceneButton>
-          </div>
-        )}
-        {!challenge && finished && met && (
+        {finished && met && (
           <div>
             {allDone ? (
               <p className="text-sm" style={{ color: palette.muted }}>
@@ -550,7 +555,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
             )}
           </div>
         )}
-        {!challenge && words}
+        {words}
         {codeBlock}
       </>
     );
@@ -564,7 +569,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     done: !!done[id],
     proof: done[id] ? [proofs[id], withPrediction && predicted].filter(Boolean).join(" ") : undefined,
   });
-  const tasks: SceneTask[] = challenge
+  const tasks: SceneTask[] = challengeMode
     ? []
     : bugOnly
       ? [
@@ -578,22 +583,11 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
           task("debug", COPY.tasks.debug, true),
         ];
 
-  const toolbar = challenge ? (
+  const toolbar = challengeMode ? (
     <>
       <span className="text-sm font-semibold" style={{ color: palette.text }}>
-        {COPY.challenge.bugOf(Math.min(bugIndex + 1, queue.length), queue.length)}
+        {COPY.challenge.bugOf(Math.min(ch.index + 1, queue.length), queue.length)}
       </span>
-      {phase === "running" && (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums" style={{ color: palette.signal }}>
-          <Timer className="h-4 w-4" aria-hidden />
-          {COPY.challenge.left(Math.max(0, limit - used))}
-        </span>
-      )}
-      {failedRuns > 0 && (
-        <span className="text-sm tabular-nums" style={{ color: palette.danger }}>
-          {COPY.challenge.penalty(penalty, failedRuns)}
-        </span>
-      )}
     </>
   ) : (
     <>
@@ -630,6 +624,9 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     onStep: step,
   };
 
+  // While a round runs, the clock sits top-right on the stage: what the lab draws there makes room.
+  const hudRoom = challengeMode && challenge.phase === "running";
+
   const tray = (
     <CardTray
       program={program}
@@ -637,6 +634,8 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
       activeAt={activeAt}
       failAt={failAt}
       locked={locked}
+      lockedText={challengeMode && ch.fixed && challenge.phase === "running" ? COPY.tray.lockedFixed : undefined}
+      hintAt={hintAt}
       runBlocked={needGuess}
       playing={playing}
       onChange={setProgram}
@@ -650,7 +649,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     <SceneFrame
       brand={brand}
       palette={palette}
-      title={challenge ? COPY.title.challenge : COPY.title.explore}
+      title={challengeMode ? COPY.title.challenge : COPY.title.explore}
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
@@ -672,7 +671,11 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
           ) : view === "3d" ? (
             <div className="relative h-[clamp(340px,58vh,640px)]">
               <CodeSteps3D {...viewProps} />
-              <div data-stage-hud className="pointer-events-none absolute inset-x-2 top-2 flex sm:inset-x-3 sm:top-3" aria-hidden>
+              <div
+                data-stage-hud
+                className={`pointer-events-none absolute inset-x-2 top-2 flex sm:inset-x-3 sm:top-3 ${hudRoom ? "pr-40 sm:pr-44" : ""}`}
+                aria-hidden
+              >
                 <p
                   className="rounded-lg border px-3 py-1.5 text-sm font-semibold backdrop-blur-md"
                   style={{ borderColor: failed ? palette.danger : palette.line, background: "rgba(0,0,0,0.55)", color: failed ? palette.danger : palette.text }}
@@ -682,10 +685,13 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
               </div>
             </div>
           ) : (
-            <CodeStepsFlat {...viewProps} />
+            <div className={hudRoom ? "pt-20" : undefined} style={{ background: palette.bg }}>
+              <CodeStepsFlat {...viewProps} />
+            </div>
           )}
         </div>
       </div>
+      <ChallengeHud palette={palette} challenge={challenge} />
     </SceneFrame>
   );
 }

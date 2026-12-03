@@ -140,6 +140,7 @@ export const COPY = {
     step: "Step",
     stop: "Stop",
     locked: "Start the clock to edit.",
+    lockedFixed: "Fixed. Move on to the next bug.",
     predictFirst: "Make your prediction first, then run it.",
   },
 
@@ -256,19 +257,24 @@ export const COPY = {
 
   challenge: {
     readyTitle: "Challenge: fix three bugs",
-    readyIntro: (seconds: number) => `Three programs, each with one card that's wrong. Run each one, find the bug, fix it, and get the package delivered. You have ${seconds} seconds.`,
-    readyRules: (penalty: number) => `Every run that fails costs ${penalty} seconds, so watch closely before you run again.`,
-    start: "Start the clock",
-    left: (s: number) => `${s}s left`,
+    readyIntro:
+      "Three programs, one on each map, and each has one card that's wrong. Run each one, find the bug, fix it, and get the package delivered.",
+    readyRules: "A run that doesn't deliver counts as a wrong move, so watch closely before you run again.",
     bugOf: (n: number, total: number) => `Bug ${n} of ${total}`,
-    penalty: (s: number, runs: number) => `+${s}s for ${runs} failed ${plural(runs, "run", "runs")}`,
+    nextBug: (n: number, total: number) => `On to bug ${n} of ${total}`,
     fixed: "Fixed. On to the next one.",
-    wonTitle: (s: number) => `Three bugs fixed in ${s} seconds`,
-    wonPenalty: (s: number, runs: number) => `That includes ${s} seconds for ${runs} failed ${plural(runs, "run", "runs")}.`,
+    wrongRun: "That run didn't deliver, so it counts as a wrong move.",
+    hint: "Show me the wrong card",
+    /** The hint: the card that's wrong, glowing in the tray. */
+    hintCard: (n: number, step: number | null) =>
+      `${step === null ? `Card ${n}` : `Step ${step} inside card ${n}`} is the one that's wrong. It's glowing in your program. Change it, move it or take it out, then run again.`,
+    wonFixes: "What you fixed:",
+    fixCard: (bug: number, card: number, from: string, to: string) => `Bug ${bug}: card ${card}, from "${from}" to "${to}".`,
+    fixInside: (bug: number, card: number) => `Bug ${bug}: the steps inside card ${card}.`,
+    fixRemoved: (bug: number, steps: number) => `Bug ${bug}: took out the card that didn't belong, and it delivered in ${steps} steps.`,
+    fixOther: (bug: number, steps: number) => `Bug ${bug}: rewrote it, and it delivered in ${steps} steps.`,
     wonWhy: "Each program did exactly what it said. The bug was always one card saying something other than what was meant.",
-    again: "Run it again",
-    lostTitle: "Out of time",
-    lostWhy: "Slow down on the next try: run it once, watch where the robot goes wrong, and look at the card just before.",
-    tryAgain: "Try again",
+    lostWhy: "Slow down next time: run it once, watch where the robot goes wrong, and look at the card just before.",
+    lostNext: "The next round has three new bugs.",
   },
 } as const;

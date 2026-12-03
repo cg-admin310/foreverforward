@@ -1,13 +1,17 @@
 // A data hall as data: what each part of the building does, the job that
-// looks after it, and the three stories the scene tells (a photo going to the
-// cloud, a power cut, and a cooling failure).
+// looks after it, the photo the scene follows in, and the shift the learner
+// runs: a power cut, a failed cooling unit and a failed drive.
 //
 // Figures are general and rounded, and said with "about":
-// - Servers are built to take in air up to about 90°F (32°C). Most halls keep
-//   it somewhere around 65 to 80°F.
-// - UPS batteries take over with no gap and usually carry the load for
-//   minutes, not hours.
-// - A standby generator starts and takes the load in about ten seconds.
+// - Servers are happiest taking in air under about 80°F (27°C) and are built
+//   to take up to about 90°F (32°C). Most halls keep it around 65 to 80°F.
+// - UPS batteries take over with no gap and carry the load for minutes, not
+//   hours: about four to six minutes here.
+// - A standby generator starts and comes up to speed in about ten to fifteen
+//   seconds.
+// - With a cooling unit down, the air into a busy row can climb a few degrees
+//   a minute.
+// - A drive rebuild takes hours in a real building; the scene speeds it up.
 
 export type CareerId = "tech" | "network" | "facilities" | "electrical" | "security";
 
@@ -78,7 +82,7 @@ export const ELEMENTS: Record<ElementId, ElementInfo> = {
   cooling: {
     name: "Cooling unit",
     job: "Pulls in hot air from above, passes it over coils filled with chilled water, and pushes cold air back out under the floor.",
-    more: "Each one here looks after one row.",
+    more: "Each one here mostly looks after the row nearest it. A third unit stands by as a spare, so one failure doesn't have to become an outage.",
     career: "facilities",
   },
   utility: {
@@ -88,18 +92,18 @@ export const ELEMENTS: Record<ElementId, ElementInfo> = {
   },
   switchgear: {
     name: "Switchgear",
-    job: "Heavy-duty switches and breakers that send power where it needs to go, and switch the building over to the generator when the utility fails.",
+    job: "Heavy-duty switches and breakers that send power where it needs to go. This is where the building moves from the utility to the generator and back.",
     career: "electrical",
   },
   ups: {
     name: "UPS battery room",
     job: "UPS means uninterruptible power supply. Rows of batteries take over the instant utility power drops, with no gap at all.",
-    more: "They only need to last a few minutes: long enough for the generator to start.",
+    more: "They only last a few minutes, so the generator has to start and take the load before they run down.",
     career: "electrical",
   },
   generator: {
     name: "Backup generator",
-    job: "A big diesel engine with its own fuel tank. It starts on its own when the power fails and runs the building for as long as it has fuel.",
+    job: "A big diesel engine with its own fuel tank. It starts when the power fails, comes up to speed in about ten to fifteen seconds, and runs the building for as long as it has fuel.",
     career: "facilities",
   },
   power: {
@@ -138,18 +142,22 @@ export type SpotId =
   | "row-b"
   | "cooling-1"
   | "cooling-2"
+  | "cooling-3"
   | "cold-a"
   | "cold-b";
 
 export function elementOf(id: string): ElementId {
   if (id === "row-a" || id === "row-b" || id.startsWith("rack-")) return "racks";
-  if (id === "cooling-1" || id === "cooling-2") return "cooling";
+  if (id === "cooling-1" || id === "cooling-2" || id === "cooling-3") return "cooling";
   if (id === "cold-a" || id === "cold-b") return "cold";
   return id as ElementId;
 }
 
 export type Row = "a" | "b";
+/** The two cooling units that each look after one row. */
 export type Unit = 1 | 2;
+/** The spare cooling unit, between the rows, on standby. */
+export const SPARE = 3;
 
 /** Racks per row. */
 export const RACKS_PER_ROW = 5;
@@ -164,8 +172,10 @@ export function parseRack(id: string | null): { row: Row; index: number } | null
   return m ? { row: m[1] as Row, index: Number(m[2]) } : null;
 }
 
-/** The server the photo is saved on (row B, fourth rack). */
+/** The rack the photo is saved on (row B, fourth rack). */
 export const PHOTO_RACK = rackId("b", 3);
+/** The server in that rack that holds it, counted from the top (0 = server 1): server 2. */
+export const PHOTO_SERVER = 1;
 
 /** Each cooling unit feeds one cold aisle and the row that faces it. */
 export const ROW_OF_UNIT: Record<Unit, Row> = { 1: "a", 2: "b" };
@@ -205,48 +215,10 @@ export function nextPhoto(stage: PhotoStage): PhotoStage {
   return stage === "up" ? "store" : stage === "store" ? "copy" : stage === "copy" ? "done" : stage;
 }
 
-/* ----------------------------------------------------------------------------
- * Cut the power
- * ------------------------------------------------------------------------- */
 
-export type PowerState = "normal" | "ups" | "generator";
-
-/** The scene shortens the generator's start so you don't have to wait. */
-export const GENERATOR_DELAY_MS = 3500;
-
-export const POWER_TEXT: Record<PowerState, { title: string; text: string[] }> = {
-  normal: {
-    title: "Running on utility power",
-    text: ["Power comes from the electric company, through the switchgear and the UPS, to every rack."],
-  },
-  ups: {
-    title: "The batteries took over",
-    text: [
-      "The utility feed just failed. The UPS batteries took over in the same instant, so not one server blinked.",
-      "Now the generator is starting. It takes about ten seconds to come up to speed.",
-    ],
-  },
-  generator: {
-    title: "The generator has it",
-    text: [
-      "The generator is running and the switchgear moved the building onto it. The batteries can recharge.",
-      "Why both? Batteries are instant but only last minutes. A generator runs for as long as it has fuel, but takes seconds to start. Servers can't go without power for even a fraction of a second.",
-    ],
-  },
-};
-
-/* ----------------------------------------------------------------------------
- * Challenge: a cooling unit fails
- * ------------------------------------------------------------------------- */
-
-export const TEMP_BASE = 72;
-export const TEMP_LIMIT = 90;
-/** Degrees per second on the row that lost its cooling. */
-export const TEMP_RISE = 0.45;
-
-export function rowTemp(row: Row, failingRow: Row | null, seconds: number): number {
-  if (!failingRow || row !== failingRow) return TEMP_BASE;
-  return Math.min(TEMP_LIMIT, TEMP_BASE + TEMP_RISE * seconds);
+/** The row a rack is in, or null when the id isn't a rack. */
+export function rowOf(id: string | null): Row | null {
+  return parseRack(id)?.row ?? null;
 }
 
 export function otherRow(row: Row): Row {
@@ -255,4 +227,123 @@ export function otherRow(row: Row): Row {
 
 export function rowName(row: Row) {
   return row === "a" ? "Row A" : "Row B";
+}
+
+/* ----------------------------------------------------------------------------
+ * The shift: three incidents, handled one at a time
+ * ------------------------------------------------------------------------- */
+
+export type IncidentKind = "power" | "cooling" | "drive";
+
+/**
+ * The shift runs fast: every real second is this many seconds in the
+ * building, so a five-minute battery takes under a minute to run down. Said
+ * on screen.
+ */
+export const SHIFT_SPEED = 6;
+/** How often the scene clock ticks, in real milliseconds. */
+export const TICK_MS = 200;
+
+/* Power ------------------------------------------------------------------- */
+
+/** What feeds the racks right now. "dark" is the batteries running out first. */
+export type PowerState = "normal" | "ups" | "generator" | "dark";
+export type GenState = "standby" | "starting" | "running" | "loaded";
+
+/** Scene seconds from the grid failing to the generator running steady at full speed. */
+export const GEN_READY_SECONDS = 15;
+/** Real milliseconds from the load moving to the utility coming back and holding steady ("later in the shift"). */
+export const UTILITY_BACK_MS = 5000;
+/** The generator's frequency while it starts, for its readout. */
+export function genHz(sceneSeconds: number): number {
+  return Math.round(60 * Math.min(1, Math.max(0, sceneSeconds / GEN_READY_SECONDS)));
+}
+
+/** Scene seconds as "4:05". */
+export function minutes(sceneSeconds: number): string {
+  const t = Math.max(0, Math.round(sceneSeconds));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/* Cooling ----------------------------------------------------------------- */
+
+export const TEMP_BASE = 72;
+/** Servers are happiest under this. */
+export const TEMP_WARN = 80;
+/** Servers are built to take air up to about this; past it they slow down and shut off. */
+export const TEMP_LIMIT = 90;
+/** Degrees per scene second on the row that lost its cooling (4.5°F a minute). */
+export const TEMP_RISE = 0.075;
+/** Degrees per scene second as a row cools back down once it's fixed. */
+export const TEMP_FALL = 0.15;
+
+/** Inlet air on the hot row, `sceneSeconds` after its cooling failed, before any fix. */
+export function heatUp(sceneSeconds: number): number {
+  return Math.min(TEMP_LIMIT, TEMP_BASE + TEMP_RISE * sceneSeconds);
+}
+
+/** Inlet air on a fixed row, `sceneSeconds` after the fix, from the peak it reached. */
+export function coolDown(peak: number, sceneSeconds: number): number {
+  return Math.max(TEMP_BASE, peak - TEMP_FALL * sceneSeconds);
+}
+
+/* Drives ------------------------------------------------------------------ */
+
+/** Servers in a rack, counted from the top (server 1 is the highest). */
+export const SERVERS_PER_RACK = 4;
+/** Real milliseconds for the new drive to fill back in from the copies (hours in a real building). */
+export const REBUILD_MS = 3500;
+
+/* The plan for a shift ------------------------------------------------------ */
+
+export interface ShiftPlan {
+  order: IncidentKind[];
+  /** The cooling unit that fails. */
+  unit: Unit;
+  /** The rack with the failed drive, and which server in it (0 = top). */
+  rack: string;
+  server: number;
+  /** Scene seconds the batteries can carry this load. */
+  battery: number;
+}
+
+/**
+ * The practice shift: always in this order, so the power cut comes first
+ * (the prediction's reveal), and the failed drive is in the rack the photo
+ * was saved to, on the very server that holds it (server 2).
+ */
+export const PRACTICE_SHIFT: ShiftPlan = {
+  order: ["power", "cooling", "drive"],
+  unit: 1,
+  rack: PHOTO_RACK,
+  server: PHOTO_SERVER,
+  battery: 300,
+};
+
+/** A small seeded random, so a round's shift is the same every time it's drawn. */
+function seeded(seed: number) {
+  let a = (seed * 2654435761) >>> 0 || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A challenge round's shift: a new order, a new cooling unit, a new rack and a new battery each round. */
+export function drawShift(round: number): ShiftPlan {
+  const rand = seeded(round + 101);
+  const order: IncidentKind[] = ["power", "cooling", "drive"];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const unit: Unit = rand() < 0.5 ? 1 : 2;
+  const row: Row = rand() < 0.5 ? "a" : "b";
+  const index = Math.floor(rand() * RACKS_PER_ROW);
+  const server = Math.floor(rand() * SERVERS_PER_RACK);
+  const battery = [240, 270, 300, 330][Math.floor(rand() * 4)];
+  return { order, unit, rack: rackId(row, index), server, battery };
 }

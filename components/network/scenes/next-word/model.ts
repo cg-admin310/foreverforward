@@ -400,10 +400,14 @@ export const STATEMENTS: Statement[] = [
   },
 ];
 
-/** Six answers, three of them wrong, in a repeatable order for each round. */
+/**
+ * Six answers, three of them wrong, in a repeatable order for each round.
+ * Each round walks on through a fixed shuffle of the wrong answers and of the
+ * right ones, so the next round never repeats an answer from the one before:
+ * there are always new wrong answers to catch.
+ */
 export function challengeRound(round: number): Statement[] {
-  const rand = seeded(5000 + round * 104729);
-  const shuffle = <T>(arr: T[]): T[] => {
+  const shuffle = <T>(arr: T[], rand: () => number): T[] => {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
@@ -411,7 +415,12 @@ export function challengeRound(round: number): Statement[] {
     }
     return a;
   };
-  const wrong = shuffle(STATEMENTS.filter((s) => s.wrong)).slice(0, 3);
-  const right = shuffle(STATEMENTS.filter((s) => !s.wrong)).slice(0, 3);
-  return shuffle([...wrong, ...right]);
+  const deal = (pool: Statement[], seed: number) => {
+    const order = shuffle(pool, seeded(seed));
+    const from = Math.max(0, round - 1) * 3;
+    return [0, 1, 2].map((k) => order[(from + k) % order.length]);
+  };
+  const wrong = deal(STATEMENTS.filter((s) => s.wrong), 5011);
+  const right = deal(STATEMENTS.filter((s) => !s.wrong), 7027);
+  return shuffle([...wrong, ...right], seeded(5000 + round * 104729));
 }

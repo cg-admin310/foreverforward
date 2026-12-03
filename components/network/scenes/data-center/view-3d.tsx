@@ -13,6 +13,12 @@
 // door swings open on the servers inside. Send a photo and its path lights up
 // node by node: provider fiber, the core in the meet-me room, a rack, and the
 // copy at the second site.
+//
+// The shift plays out here too: lines go dead and the UPS screens drain when
+// the grid fails, the generator starts and smokes, a cooling unit's fans stop
+// (and the spare's start), a hot row glows, and a rack with a failed drive
+// shows an amber light on its top and on the server itself. Where the current
+// incident is can glow (a hint).
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -24,15 +30,18 @@ import type { SceneBrand, ScenePalette } from "../theme";
 import {
   PHOTO_RACK,
   PHOTO_STEP_MS,
+  SPARE,
+  minutes,
   parseRack,
   rackId,
   rowName,
+  type GenState,
   type PhotoStage,
   type PowerState,
   type Row,
   type Unit,
 } from "./model";
-import { hallTones, type HallTones } from "./tones";
+import { AMBER, hallTones, type HallTones } from "./tones";
 import type { DataCenterViewProps } from "./index";
 import { COPY } from "./copy";
 
@@ -51,6 +60,8 @@ const ROW_Z: Record<Row, number> = { a: -2.2, b: 0.3 };
 const COLD_Z: Record<Row, number> = { a: -3.25, b: 1.45 };
 const HOT_Z = -0.95;
 const UNIT_POS: Record<Unit, V3> = { 1: [2.3, 0, -3.25], 2: [2.3, 0, 1.45] };
+/** The spare cooling unit stands between the two, at the end of the hot aisle. */
+const SPARE_POS: V3 = [2.3, 0, -0.95];
 const HALL = { x0: -4.6, x1: 3.2, z0: -4.0, z1: 2.4 };
 /** The hot aisle between the rack backs, and the height of the racks. */
 const HOT = { x0: -4.12, x1: 1.24, z0: -1.82, z1: -0.08, top: 1.7 };
@@ -89,6 +100,12 @@ const EXHAUST: Record<Row, Curve[]> = {
   b: RACK_X.map((x) => curve([[x, 1.0, -0.14], [x, 1.45, -0.7], [x, 2.3, HOT_Z]])),
 };
 const RETURN_MAIN = curve([[-4.0, 2.55, HOT_Z], [-1.2, 2.6, HOT_Z], [1.6, 2.55, HOT_Z]]);
+/** The spare pushes cold air under the floor to both cold aisles, and takes hot air back from overhead. */
+const SPARE_SUPPLY: Curve[] = [
+  curve([[1.8, 0.1, -0.95], [1.95, 0.1, -2.3], [1.6, 0.16, COLD_Z.a]]),
+  curve([[1.8, 0.1, -0.95], [1.95, 0.1, 0.4], [1.6, 0.16, COLD_Z.b]]),
+];
+const SPARE_RETURN = curve([[1.6, 2.55, HOT_Z], [2.0, 2.5, HOT_Z], [2.3, 2.15, HOT_Z]]);
 const RETURN_TO: Record<Unit, Curve> = {
   1: curve([[1.6, 2.55, HOT_Z], [2.3, 2.45, -2.0], [2.3, 2.15, COLD_Z.a]]),
   2: curve([[1.6, 2.55, HOT_Z], [2.3, 2.45, 0.4], [2.3, 2.15, COLD_Z.b]]),
@@ -156,6 +173,7 @@ const HITS: HitBox[] = [
   { id: "hot", size: [HOT.x1 - HOT.x0, HOT.top, HOT.z1 - HOT.z0 - 0.04], pos: [(HOT.x0 + HOT.x1) / 2, HOT.top / 2, HOT_Z] },
   { id: "cooling-1", size: [1.1, 2.1, 1.3], pos: [UNIT_POS[1][0], 1.05, UNIT_POS[1][2]] },
   { id: "cooling-2", size: [1.1, 2.1, 1.3], pos: [UNIT_POS[2][0], 1.05, UNIT_POS[2][2]] },
+  { id: `cooling-${SPARE}`, size: [1.1, 2.1, 1.3], pos: [SPARE_POS[0], 1.05, SPARE_POS[2]] },
   { id: "power", size: [5.9, 0.26, 0.3], pos: [-1.55, BUS_Y, BUS_Z.a] },
   { id: "power", size: [5.9, 0.26, 0.3], pos: [-1.55, BUS_Y, BUS_Z.b] },
   { id: "utility", size: [2.0, 3.2, 1.6], pos: [UTIL[0] - 0.4, 1.4, UTIL[2] - 0.3] },
@@ -183,6 +201,8 @@ function nameOf(id: string): string {
       return N.cooling(1);
     case "cooling-2":
       return N.cooling(2);
+    case `cooling-${SPARE}`:
+      return N.spare;
     case "power":
       return N.power;
     case "utility":
@@ -351,17 +371,27 @@ export default function DataCenter3D({
   selected,
   photo,
   power,
+  gridUp,
+  generator,
+  charge,
+  batteryLeft,
   failedUnit,
+  spareOn,
   temps,
   idleRow,
-  hintUnit,
-  canOpenRacks,
+  downRow,
+  fault,
+  rebuilding,
+  hints,
   onSelect,
 }: DataCenterViewProps) {
   const accent = brand.primary;
   const tones = useMemo(() => hallTones(palette), [palette]);
   const sel = (id: string) => selected === id;
   const unitOn = (u: Unit) => failedUnit !== u;
+  // A row gets cold air from its own unit, or from the spare once it runs.
+  const rowCold = (u: Unit) => unitOn(u) || spareOn;
+  const dark = power === "dark";
   const heatOf = (r: Row) => (temps ? Math.max(0, Math.min(1, (temps[r] - 72) / 18)) : 0);
   const perforation = usePerforation();
   const rise = useRise();
@@ -387,7 +417,7 @@ export default function DataCenter3D({
     backup: step >= 3,
   };
   // A tapped rack opens; so does the one the photo is being saved on.
-  const tapped = canOpenRacks && parseRack(selected) ? selected : null;
+  const tapped = parseRack(selected) ? selected : null;
   const openRack = tapped ?? (photo === "store" ? PHOTO_RACK : null);
 
   const labels: SceneLabel[] = [
@@ -421,11 +451,35 @@ export default function DataCenter3D({
         }))
       : []),
     ...(failedUnit
-      ? ([1, 2] as Unit[]).map((u) => ({
-          id: `unit-${u}`,
-          position: [UNIT_POS[u][0], 2.55, UNIT_POS[u][2]] as V3,
-          content: <Pill3D color={palette.muted}>{COPY.names.coolingShort(u)}</Pill3D>,
-        }))
+      ? [
+          ...([1, 2] as Unit[]).map((u) => ({
+            id: `unit-${u}`,
+            position: [UNIT_POS[u][0], 2.55, UNIT_POS[u][2]] as V3,
+            content: (
+              <Pill3D color={unitOn(u) ? palette.muted : palette.danger} border={unitOn(u) ? undefined : palette.danger}>
+                {COPY.names.coolingShort(u)}
+              </Pill3D>
+            ),
+          })),
+          {
+            id: "unit-spare",
+            position: [SPARE_POS[0], 2.55, SPARE_POS[2]] as V3,
+            content: <Pill3D color={spareOn ? palette.ok : palette.muted}>{COPY.names.spareShort}</Pill3D>,
+          },
+        ]
+      : []),
+    ...(batteryLeft !== null
+      ? [
+          {
+            id: "battery",
+            position: [UPS[0], 1.75, UPS[2]] as V3,
+            content: (
+              <Pill3D color={batteryLeft < 60 ? palette.danger : palette.signal} border={batteryLeft < 60 ? palette.danger : palette.signal} size={13}>
+                {COPY.names.battery(minutes(batteryLeft))}
+              </Pill3D>
+            ),
+          },
+        ]
       : []),
   ];
   // The hovered thing's name, unless it already wears a label.
@@ -466,14 +520,14 @@ export default function DataCenter3D({
         const u: Unit = r === "a" ? 1 : 2;
         return (
           <group key={r}>
-            <PerforatedTiles row={r} on={unitOn(u)} tex={tile} tones={tones} />
+            <PerforatedTiles row={r} on={rowCold(u)} tex={tile} tones={tones} />
             <AirHaze
               position={[ROW_CX, 0.62, COLD_Z[r]]}
               size={[5.4, 1.2]}
               color={tones.cold}
               warm={tones.hot}
               heat={heatOf(r)}
-              strength={unitOn(u) ? 0.16 : 0.04}
+              strength={rowCold(u) ? 0.16 : 0.04}
               rise={rise}
             />
           </group>
@@ -495,8 +549,10 @@ export default function DataCenter3D({
               brand={brand}
               reducedMotion={reducedMotion}
               heat={heatOf(r)}
-              idle={idleRow === r}
+              idle={idleRow === r || downRow === r || dark}
               open={openRack === id}
+              fault={fault?.rack === id ? fault.server : null}
+              rebuilding={rebuilding}
               writing={lit.rack && id === PHOTO_RACK}
               perforation={perforation}
             />
@@ -508,7 +564,7 @@ export default function DataCenter3D({
       {/* Overhead: busway and fiber trays */}
       {(["a", "b"] as Row[]).map((r) => (
         <group key={r}>
-          <Busway row={r} tones={tones} accent={accent} palette={palette} reducedMotion={reducedMotion} />
+          <Busway row={r} live={!dark} tones={tones} accent={accent} palette={palette} reducedMotion={reducedMotion} />
           <FiberTray from={[-4.2, TRAY_Y, TRAY_Z[r]]} to={[1.3, TRAY_Y, TRAY_Z[r]]} color={tones.fiber} lit={lit.tray && r === "b" ? palette.signal : null} />
         </group>
       ))}
@@ -517,27 +573,37 @@ export default function DataCenter3D({
       {/* Cooling and airflow */}
       {([1, 2] as Unit[]).map((u) => (
         <group key={u}>
-          <CoolingUnit position={UNIT_POS[u]} failed={!unitOn(u)} hint={hintUnit === u} palette={palette} tones={tones} reducedMotion={reducedMotion} />
+          <CoolingUnit position={UNIT_POS[u]} state={unitOn(u) ? "running" : "failed"} palette={palette} tones={tones} reducedMotion={reducedMotion} />
           <Flow curves={[COLD_SUPPLY[u]]} per={8} color={tones.cold} on={unitOn(u)} reducedMotion={reducedMotion} />
-          <Flow curves={INTAKE[u === 1 ? "a" : "b"]} per={2} color={tones.cold} on={unitOn(u)} reducedMotion={reducedMotion} speed={0.45} size={0.06} />
+          <Flow curves={INTAKE[u === 1 ? "a" : "b"]} per={2} color={tones.cold} on={rowCold(u)} reducedMotion={reducedMotion} speed={0.45} size={0.06} />
           <Flow curves={[RETURN_TO[u]]} per={3} color={tones.hot} on={unitOn(u)} reducedMotion={reducedMotion} />
         </group>
       ))}
+      <CoolingUnit position={SPARE_POS} state={spareOn ? "running" : "standby"} palette={palette} tones={tones} reducedMotion={reducedMotion} />
+      <Flow curves={SPARE_SUPPLY} per={5} color={tones.cold} on={spareOn} reducedMotion={reducedMotion} />
+      <Flow curves={[SPARE_RETURN]} per={2} color={tones.hot} on={spareOn} reducedMotion={reducedMotion} />
       <Flow curves={[...EXHAUST.a, ...EXHAUST.b]} per={2} color={tones.hot} reducedMotion={reducedMotion} speed={0.4} size={0.06} />
       <Flow curves={[RETURN_MAIN]} per={8} color={tones.hot} reducedMotion={reducedMotion} />
 
       {/* Power yard */}
-      <Utility live={power === "normal"} palette={palette} />
-      <Switchgear power={power} palette={palette} />
-      <UpsLineup power={power} palette={palette} reducedMotion={reducedMotion} />
-      <Generator running={power === "generator"} starting={power === "ups"} palette={palette} reducedMotion={reducedMotion} />
+      <Utility live={gridUp} palette={palette} />
+      <Switchgear power={power} gridUp={gridUp} palette={palette} />
+      <UpsLineup power={power} charge={charge} palette={palette} reducedMotion={reducedMotion} />
+      <Generator state={generator} palette={palette} reducedMotion={reducedMotion} />
 
-      <PowerLine points={P_UTIL} curve={C_UTIL} state={power === "normal" ? "live" : "dead"} accent={accent} palette={palette} reducedMotion={reducedMotion} />
+      <PowerLine points={P_UTIL} curve={C_UTIL} state={gridUp ? "live" : "dead"} accent={accent} palette={palette} reducedMotion={reducedMotion} />
       <PowerLine points={P_GEN} curve={C_GEN} state={power === "generator" ? "live" : "idle"} accent={accent} palette={palette} reducedMotion={reducedMotion} />
-      <PowerLine points={P_SWG_UPS} curve={C_SWG_UPS} state={power === "ups" ? "idle" : "live"} accent={accent} palette={palette} reducedMotion={reducedMotion} />
-      <PowerLine points={P_UPS_HALL} curve={C_UPS_HALL} state="live" accent={accent} palette={palette} reducedMotion={reducedMotion} />
+      <PowerLine
+        points={P_SWG_UPS}
+        curve={C_SWG_UPS}
+        state={power === "normal" || power === "generator" ? "live" : "idle"}
+        accent={accent}
+        palette={palette}
+        reducedMotion={reducedMotion}
+      />
+      <PowerLine points={P_UPS_HALL} curve={C_UPS_HALL} state={dark ? "dead" : "live"} accent={accent} palette={palette} reducedMotion={reducedMotion} />
       {(["a", "b"] as Row[]).map((r) => (
-        <PowerLine key={r} points={P_FEED[r]} curve={C_FEED[r]} state="live" accent={accent} palette={palette} reducedMotion={reducedMotion} />
+        <PowerLine key={r} points={P_FEED[r]} curve={C_FEED[r]} state={dark ? "dead" : "live"} accent={accent} palette={palette} reducedMotion={reducedMotion} />
       ))}
 
       {/* Where the internet comes in */}
@@ -574,6 +640,7 @@ export default function DataCenter3D({
           position={h.pos}
           selected={sel(h.id)}
           hovered={hovered === h.id}
+          hint={hints.includes(h.id) ? palette.signal : null}
           accent={accent}
           rim={palette.text}
           onSelect={onSelect}
@@ -594,6 +661,7 @@ function Hit({
   position,
   selected,
   hovered,
+  hint,
   accent,
   rim,
   onSelect,
@@ -604,13 +672,15 @@ function Hit({
   position: V3;
   selected: boolean;
   hovered: boolean;
+  /** A rim in this color marks where the incident is (a hint). */
+  hint: string | null;
   accent: string;
   rim: string;
   onSelect: (id: string | null) => void;
   onHover: (over: boolean) => void;
 }) {
-  // Selected keeps the accent rim; hover adds a quieter one.
-  const color = selected ? accent : hovered ? rim : null;
+  // Selected keeps the accent rim; hover adds a quieter one; a hint glows.
+  const color = selected ? accent : hovered ? rim : hint;
   return (
     <mesh
       position={position}
@@ -626,7 +696,7 @@ function Hit({
       onPointerOut={() => onHover(false)}
     >
       <boxGeometry args={size} />
-      <meshBasicMaterial color={color ?? accent} transparent opacity={selected ? 0.08 : hovered ? 0.05 : 0} depthWrite={false} />
+      <meshBasicMaterial color={color ?? accent} transparent opacity={selected ? 0.08 : hovered || hint ? 0.05 : 0} depthWrite={false} />
       {color && <Edges color={color} />}
     </mesh>
   );
@@ -732,6 +802,8 @@ const RACK_W = 1.42;
 const RACK_D = 1.05;
 const RACK_H = 2.3;
 const DOOR_OPEN = -1.85;
+/** Server heights in a rack, from the top (server 1) down. */
+const SERVER_Y = [1.79, 1.31, 0.83, 0.35];
 
 function Rack({
   row,
@@ -742,6 +814,8 @@ function Rack({
   heat,
   idle,
   open,
+  fault,
+  rebuilding,
   writing,
   perforation,
 }: {
@@ -753,9 +827,13 @@ function Rack({
   heat: number;
   idle: boolean;
   open: boolean;
+  /** The server (0 = top) with a failed drive, if any. */
+  fault: number | null;
+  rebuilding: boolean;
   writing: boolean;
   perforation: THREE.Texture;
 }) {
+  const faultColor = rebuilding ? palette.ok : AMBER;
   return (
     <group position={[x, 0, ROW_Z[row]]} rotation={[0, row === "a" ? Math.PI : 0, 0]} scale={S}>
       <RackCabinet accent={brand.primary} />
@@ -781,6 +859,22 @@ function Rack({
           <meshStandardMaterial {...M.blackPlastic} />
         </mesh>
       ))}
+      {fault !== null && (
+        <>
+          {/* The failed drive's light on the server's face (behind the door) and on its back */}
+          <FaultLight position={[0.44, SERVER_Y[fault] + 0.04, 0.47]} size={[0.13, 0.07]} color={faultColor} blink={rebuilding} reducedMotion={reducedMotion} />
+          <FaultLight position={[0.3, SERVER_Y[fault] + 0.04, -0.47]} size={[0.13, 0.07]} color={faultColor} blink={rebuilding} reducedMotion={reducedMotion} back />
+          {/* The status light on top of the rack, seen from across the floor. It sits on the
+              edge nearest the camera's side of the hall, clear of the busway and fiber tray overhead. */}
+          <group position={[0, RACK_H + 0.07, row === "a" ? -0.42 : 0.42]}>
+            <mesh>
+              <cylinderGeometry args={[0.1, 0.12, 0.05, 20]} />
+              <meshStandardMaterial {...M.blackPlastic} />
+            </mesh>
+            <FaultBeacon color={faultColor} blink={rebuilding} reducedMotion={reducedMotion} />
+          </group>
+        </>
+      )}
       <RackDoor open={open} reducedMotion={reducedMotion} perforation={perforation} />
       {heat > 0 && (
         <mesh position={[0, 1.15, 0.6]} raycast={() => null}>
@@ -789,6 +883,53 @@ function Rack({
         </mesh>
       )}
     </group>
+  );
+}
+
+/** A bright status light on a server face: steady amber for a fault, blinking green while it rebuilds. */
+function FaultLight({
+  position,
+  size,
+  color,
+  blink,
+  reducedMotion,
+  back = false,
+}: {
+  position: V3;
+  size: [number, number];
+  color: string;
+  blink: boolean;
+  reducedMotion: boolean;
+  back?: boolean;
+}) {
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  const c = useMemo(() => glow(color, 1.8), [color]);
+  useFrame(({ clock }) => {
+    if (!mat.current) return;
+    mat.current.opacity = blink && !reducedMotion ? (Math.sin(clock.getElapsedTime() * 6) > -0.2 ? 1 : 0.25) : 1;
+  });
+  return (
+    <mesh position={position} rotation={[0, back ? Math.PI : 0, 0]} raycast={() => null}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial ref={mat} color={c} transparent toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** The status beacon on top of a rack: a small lit dome that pulses so it can be spotted from across the floor. */
+function FaultBeacon({ color, blink, reducedMotion }: { color: string; blink: boolean; reducedMotion: boolean }) {
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  const c = useMemo(() => glow(color, 2.0), [color]);
+  useFrame(({ clock }) => {
+    if (!mat.current) return;
+    const t = clock.getElapsedTime();
+    mat.current.opacity = reducedMotion ? 1 : blink ? (Math.sin(t * 6) > -0.2 ? 1 : 0.3) : 0.65 + 0.35 * Math.sin(t * 3.2);
+  });
+  return (
+    <mesh position={[0, 0.1, 0]} raycast={() => null}>
+      <sphereGeometry args={[0.1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <meshBasicMaterial ref={mat} color={c} transparent toneMapped={false} />
+    </mesh>
   );
 }
 
@@ -930,7 +1071,21 @@ function Containment({ palette }: { palette: ScenePalette }) {
 /* Overhead ----------------------------------------------------------------- */
 
 /** A black busway duct above a row, with a tap-off box and drop cord to every rack. */
-function Busway({ row, tones, accent, palette, reducedMotion }: { row: Row; tones: HallTones; accent: string; palette: ScenePalette; reducedMotion: boolean }) {
+function Busway({
+  row,
+  live,
+  tones,
+  accent,
+  palette,
+  reducedMotion,
+}: {
+  row: Row;
+  live: boolean;
+  tones: HallTones;
+  accent: string;
+  palette: ScenePalette;
+  reducedMotion: boolean;
+}) {
   const z = BUS_Z[row];
   const x0 = -4.3;
   const x1 = 1.3;
@@ -952,14 +1107,14 @@ function Busway({ row, tones, accent, palette, reducedMotion }: { row: Row; tone
           <RoundedBox args={[0.2, 0.15, 0.15]} radius={0.015} smoothness={2}>
             <meshStandardMaterial color={tones.busway} metalness={0.4} roughness={0.5} />
           </RoundedBox>
-          <Led position={[0, 0.02, row === "a" ? -0.078 : 0.078]} color={accent} size={0.05} />
+          <Led position={[0, 0.02, row === "a" ? -0.078 : 0.078]} color={accent} on={live} size={0.05} />
           <mesh position={[0, -0.12, 0]}>
             <cylinderGeometry args={[0.014, 0.014, 0.12, 6]} />
             <meshStandardMaterial color={palette.bg} roughness={0.6} />
           </mesh>
         </group>
       ))}
-      {!reducedMotion && <Packets curve={C_BUS[row]} color={accent} count={3} speed={0.3} size={0.05} />}
+      {live && !reducedMotion && <Packets curve={C_BUS[row]} color={accent} count={3} speed={0.3} size={0.05} />}
     </group>
   );
 }
@@ -1087,31 +1242,32 @@ function Louvers({
   );
 }
 
-/** A computer-room air handler: front grille, status panel, and two fans in the top intake. */
+/** A computer-room air handler: front grille, status panel, and two fans in the top intake. A spare stands by with its fans still. */
 function CoolingUnit({
   position,
-  failed,
-  hint,
+  state,
   palette,
   tones,
   reducedMotion,
 }: {
   position: V3;
-  failed: boolean;
-  hint: boolean;
+  state: "running" | "failed" | "standby";
   palette: ScenePalette;
   tones: HallTones;
   reducedMotion: boolean;
 }) {
+  const failed = state === "failed";
+  const standby = state === "standby";
   const fans = useRef<(THREE.Group | null)[]>([]);
   useFrame((_, dt) => {
-    if (failed || reducedMotion) return;
+    if (state !== "running" || reducedMotion) return;
     fans.current.forEach((f, i) => {
       if (f) f.rotation.y += dt * (6 + i * 0.6);
     });
   });
   const danger = palette.danger;
   const cold = tones.cold;
+  const muted = palette.muted;
   const screenTex = useMemo(
     () =>
       canvasTexture(128, (ctx, n) => {
@@ -1128,6 +1284,12 @@ function CoolingUnit({
         ctx.fillStyle = "#06080B";
         ctx.fillRect(n / 2 - 5, n * 0.38, 10, n * 0.24);
         ctx.fillRect(n / 2 - 5, n * 0.67, 10, 9);
+      } else if (standby) {
+        ctx.fillStyle = muted;
+        ctx.font = `700 ${Math.round(n * 0.24)}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("STBY", n / 2, n / 2);
       } else {
         ctx.fillStyle = cold;
         ctx.font = `700 ${Math.round(n * 0.32)}px system-ui, sans-serif`;
@@ -1142,7 +1304,7 @@ function CoolingUnit({
         ctx.globalAlpha = 1;
       }
       }),
-    [failed, danger, cold]
+    [failed, standby, danger, cold, muted]
   );
   const screen = useDisposed(screenTex);
   const body = "#D3D6DA";
@@ -1150,7 +1312,6 @@ function CoolingUnit({
     <group position={position}>
       <RoundedBox args={[1.0, 2.0, 1.2]} radius={0.03} smoothness={2} position={[0, 1.0, 0]}>
         <meshStandardMaterial color={body} metalness={0.3} roughness={0.5} />
-        {hint && <Edges color={palette.signal} />}
       </RoundedBox>
       {/* The front faces the racks (-x): two doors, a louvered grille below, the status panel above */}
       <group position={[-0.502, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
@@ -1171,7 +1332,7 @@ function CoolingUnit({
           <planeGeometry args={[0.3, 0.3]} />
           <meshBasicMaterial map={screen} toneMapped={false} color={glow("#FFFFFF", 1.25)} />
         </mesh>
-        <Led position={[-0.25, 1.4, 0.004]} color={failed ? palette.danger : palette.ok} size={0.06} />
+        <Led position={[-0.25, 1.4, 0.004]} color={failed ? palette.danger : palette.ok} on={!standby} size={0.06} />
         <mesh position={[0.32, 1.45, 0.02]}>
           <boxGeometry args={[0.03, 0.22, 0.03]} />
           <meshStandardMaterial {...M.darkMetal} />
@@ -1286,7 +1447,11 @@ function Utility({ live, palette }: { live: boolean; palette: ScenePalette }) {
   );
 }
 
-function Switchgear({ power, palette }: { power: PowerState; palette: ScenePalette }) {
+/** Four sections: the utility breaker, two to the UPS and the hall, and the generator breaker. */
+function Switchgear({ power, gridUp, palette }: { power: PowerState; gridUp: boolean; palette: ScenePalette }) {
+  const utilityLed = power === "normal" ? palette.ok : gridUp ? palette.signal : palette.danger;
+  const feedLed = power === "normal" || power === "generator" ? palette.ok : power === "dark" ? palette.danger : OFF;
+  const genLed = power === "generator" ? palette.ok : OFF;
   return (
     <group position={SWG}>
       {[-0.69, -0.23, 0.23, 0.69].map((x, i) => (
@@ -1305,7 +1470,7 @@ function Switchgear({ power, palette }: { power: PowerState; palette: ScenePalet
           <Led
             position={[-0.05, 1.05, 0.303]}
             size={0.05}
-            color={i === 0 ? (power === "normal" ? palette.ok : palette.danger) : i === 3 ? (power === "generator" ? palette.ok : OFF) : power === "ups" ? OFF : palette.ok}
+            color={i === 0 ? utilityLed : i === 3 ? genLed : feedLed}
           />
         </group>
       ))}
@@ -1313,10 +1478,11 @@ function Switchgear({ power, palette }: { power: PowerState; palette: ScenePalet
   );
 }
 
-/** The UPS room: one UPS module and four battery cabinets in a lineup, each with a status display. */
-function UpsLineup({ power, palette, reducedMotion }: { power: PowerState; palette: ScenePalette; reducedMotion: boolean }) {
+/** The UPS room: one UPS module and four battery cabinets in a lineup, each with a status display that drains on battery. */
+function UpsLineup({ power, charge, palette, reducedMotion }: { power: PowerState; charge: number; palette: ScenePalette; reducedMotion: boolean }) {
   const onBattery = power === "ups";
-  const shown = onBattery ? palette.signal : palette.ok;
+  const level = Math.max(0.02, Math.min(1, charge));
+  const shown = power === "dark" || (onBattery && level < 0.2) ? palette.danger : onBattery ? palette.signal : palette.ok;
   const xs = [-0.84, -0.42, 0, 0.42, 0.84];
   return (
     <group position={UPS}>
@@ -1358,7 +1524,7 @@ function UpsLineup({ power, palette, reducedMotion }: { power: PowerState; palet
               <planeGeometry args={[0.26, 0.16]} />
               <meshBasicMaterial color="#06080B" />
             </mesh>
-            <mesh position={[-0.11 + 0.11 * (onBattery ? 0.7 : 1), 1.05, 0.281]} scale={[onBattery ? 0.7 : 1, 1, 1]}>
+            <mesh position={[-0.11 + 0.11 * level, 1.05, 0.281]} scale={[level, 1, 1]}>
               <planeGeometry args={[0.22, 0.035]} />
               <meshBasicMaterial color={glow(shown, 1.4)} toneMapped={false} />
             </mesh>
@@ -1372,17 +1538,9 @@ function UpsLineup({ power, palette, reducedMotion }: { power: PowerState; palet
 }
 
 /** A standby generator: an enclosed unit on its fuel-tank skid, with vents and an exhaust stack. */
-function Generator({
-  running,
-  starting,
-  palette,
-  reducedMotion,
-}: {
-  running: boolean;
-  starting: boolean;
-  palette: ScenePalette;
-  reducedMotion: boolean;
-}) {
+function Generator({ state, palette, reducedMotion }: { state: GenState; palette: ScenePalette; reducedMotion: boolean }) {
+  const running = state === "running" || state === "loaded";
+  const starting = state === "starting";
   const shell = { color: "#8A9488", metalness: 0.45, roughness: 0.5 } as const;
   return (
     <group position={GEN}>
@@ -1447,7 +1605,7 @@ function Generator({
         <meshBasicMaterial color="#10141A" />
       </mesh>
       <Led position={[-0.7, 1.05, 0.503]} color={running ? palette.ok : starting ? palette.signal : OFF} size={0.07} blink={starting} reducedMotion={reducedMotion} />
-      <Exhaust on={running} reducedMotion={reducedMotion} />
+      <Exhaust on={running || starting} reducedMotion={reducedMotion} />
     </group>
   );
 }

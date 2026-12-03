@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Play, RotateCcw, Scale, Sparkles, Timer, Undo2 } from "lucide-react";
+import { RotateCcw, Scale, Sparkles, Undo2 } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,21 +11,25 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
-  wallClock,
   type SceneTask,
 } from "../shared";
+import { ChallengeHud, ChallengePanel, LIMIT_SECONDS, useChallenge } from "../challenge";
+import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import {
   GROUPS,
+  KIND_NAMES,
   LABELS,
   LOPSIDED_SET,
   STRANGERS,
   SURENESS_TEXT,
   TRAY_SIZE,
+  bestNext,
   classify,
   clampPoint,
   grade,
   makePool,
+  mislabeled,
   sureness,
   train,
   type Grade,
@@ -49,6 +53,8 @@ export interface TeachViewProps {
   placing: Label;
   /** True when shoes can't be placed or taken back right now (the challenge clock isn't running). */
   locked: boolean;
+  /** The challenge clock is on the stage (top-right), so the diagram leaves room for it. */
+  clockShown?: boolean;
   palette: SceneProps["palette"];
   brand: SceneProps["brand"];
   reducedMotion: boolean;
@@ -57,19 +63,20 @@ export interface TeachViewProps {
   onRemove: ((id: string) => void) | null;
 }
 
-type Phase = "ready" | "running" | "won" | "timeout";
-
 const GOAL = 90;
 const CHALLENGE_GOAL = 95;
 
 export default function TeachTheMachineScene({ brand, palette, config, onEvent }: SceneProps) {
   const challenge = config?.challenge === true;
   const rawLimit = config?.timeLimit;
-  const timeLimit = typeof rawLimit === "number" && rawLimit > 0 ? Math.round(rawLimit) : 90;
+  const timeLimit = typeof rawLimit === "number" && rawLimit >= 30 ? Math.round(rawLimit) : LIMIT_SECONDS;
   const { view, setView, support } = useSceneView();
 
-  const [round, setRound] = useState(0);
-  const pool = useMemo(() => makePool(round), [round]);
+  // The timed run: the shared clock and rules. Each round deals a different
+  // tray of shoes, drawn from the round number; the open lab uses round 0.
+  const game = useChallenge(onEvent, { limit: timeLimit });
+  const phase = game.phase;
+  const pool = useMemo(() => makePool(challenge ? Math.max(1, game.round) : 0), [challenge, game.round]);
   const [examples, setExamples] = useState<Shoe[]>([]);
   const [made, setMade] = useState(0);
   const [placing, setPlacing] = useState<Label>("run");
@@ -80,21 +87,10 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
   // The learner's guess about the lopsided examples, made before they go in.
   const [guess, setGuess] = useState<string | null>(null);
 
-  // Challenge
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [startedAt, setStartedAt] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [won, setWon] = useState<{ count: number; seconds: number; percent: number } | null>(null);
-
-  useEffect(() => {
-    if (phase !== "running") return;
-    const timer = setInterval(() => {
-      const s = Math.floor((wallClock() - startedAt) / 1000);
-      setElapsed(s);
-      if (s >= timeLimit) setPhase("timeout");
-    }, 500);
-    return () => clearInterval(timer);
-  }, [phase, startedAt, timeLimit]);
+  // Challenge: the winning result, the last wrong move, and whether a hint was taken.
+  const [won, setWon] = useState<{ count: number; percent: number } | null>(null);
+  const [wrongNote, setWrongNote] = useState<string | null>(null);
+  const [hintOn, setHintOn] = useState(false);
 
   const training = lopsided ? LOPSIDED_SET : examples;
   const model = useMemo(() => train(training), [training]);
@@ -113,11 +109,20 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
     onEvent?.({ type: "task", id });
   };
 
-  const commit = (next: Shoe[]) => {
+  /**
+   * The examples change. `added` is the new shoe when one was just added: in
+   * the challenge, a shoe labeled against where it sits is a wrong move. A
+   * correctly labeled shoe never costs time, even if the score dips.
+   */
+  const commit = (next: Shoe[], added?: Shoe) => {
+    // What it scored on the examples in play before this change.
+    const before = lopsided ? null : result;
     setExamples(next);
     setLopsided(false);
     const g = grade(train(next));
+    const backwards = !!added && added.kind === "custom" && mislabeled(added);
     if (!challenge) {
+      if (backwards) cue("wrong");
       if (g) {
         const runs = next.filter((e) => e.label === "run").length;
         mark("first-line", COPY.proofs.firstLine(runs, next.length - runs, g.correct, g.total));
@@ -125,19 +130,31 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
       if (g && g.percent > GOAL) mark("ninety", COPY.proofs.ninety(g.percent, next.length));
       return;
     }
-    if (phase === "running" && g && g.percent >= CHALLENGE_GOAL) {
-      const seconds = Math.max(1, Math.floor((wallClock() - startedAt) / 1000));
-      setElapsed(seconds);
-      setWon({ count: next.length, seconds, percent: g.percent });
-      setPhase("won");
-      onEvent?.({ type: "challenge-complete", seconds });
+    if (phase !== "running") return;
+    // Taking a shoe back is free, and clears the last note.
+    if (!added) {
+      setWrongNote(null);
+      return;
     }
+    if (g && g.percent >= CHALLENGE_GOAL) {
+      setWon({ count: next.length, percent: g.percent });
+      setWrongNote(null);
+      game.win();
+      return;
+    }
+    if (backwards) {
+      setWrongNote(COPY.panel.wrongLabel(LABELS[added.label].name));
+      game.wrong();
+      return;
+    }
+    setWrongNote(null);
+    if (before && g && g.percent > before.percent) cue("right");
   };
 
   const add = (shoe: Shoe) => {
     if (locked) return;
     setStrangerId(null);
-    commit([...examples, shoe]);
+    commit([...examples, shoe], shoe);
   };
 
   const place = (x: number, y: number) => {
@@ -145,7 +162,8 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
     const [px, py] = clampPoint(x, y);
     setMade((m) => m + 1);
     setStrangerId(null);
-    commit([...examples, { id: `mine-${made}`, label: placing, kind: "custom", x: px, y: py }]);
+    const shoe: Shoe = { id: `mine-${made}`, label: placing, kind: "custom", x: px, y: py };
+    commit([...examples, shoe], shoe);
   };
 
   const undo = () => {
@@ -187,79 +205,73 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
     setStrangerId(STRANGERS[(i + 1) % STRANGERS.length].id);
   };
 
+  // A new round: an empty chart, a fresh tray, and the shared clock.
   const startChallenge = () => {
-    setRound((r) => r + 1);
     setExamples([]);
     setLopsided(false);
     setStrangerId(null);
     setWon(null);
-    setStartedAt(wallClock());
-    setElapsed(0);
-    setPhase("running");
+    setWrongNote(null);
+    setHintOn(false);
+    game.start();
   };
+
+  // The hint, once taken: the tray shoe that would help most right now glows.
+  const hintShoe = useMemo(
+    () => (challenge && hintOn && phase === "running" ? bestNext(examples, tray) : null),
+    [challenge, hintOn, phase, examples, tray]
+  );
 
   /* --------------------------------------------------------------------- */
 
   const score = result ? <ScoreCard grade={result} palette={palette} /> : null;
-  const left = Math.max(0, timeLimit - elapsed);
 
   let panel: React.ReactNode;
-  if (challenge && phase === "ready") {
+  if (challenge) {
+    const P = COPY.panel;
+    // The group it gets wrong most often, for the hint.
+    const share = (kind: (typeof GROUPS)[number]["kind"]) =>
+      result ? result.byGroup[kind].correct / result.byGroup[kind].total : 1;
+    const weakest = result ? GROUPS.reduce((a, b) => (share(b.kind) < share(a.kind) ? b : a)) : null;
     panel = (
-      <PanelText palette={palette} title={COPY.panel.challengeTitle}>
-        <p>{COPY.panel.challengeBody1(CHALLENGE_GOAL, timeLimit)}</p>
-        <p>{COPY.panel.challengeBody2}</p>
-        <div className="pt-2">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <Play className="h-4 w-4" aria-hidden />
-            {COPY.panel.start}
-          </SceneButton>
-        </div>
-      </PanelText>
-    );
-  } else if (challenge && phase === "running") {
-    panel = (
-      <>
-        <PanelText palette={palette} title={COPY.panel.runningTitle(CHALLENGE_GOAL)}>
-          <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: left <= 10 ? palette.danger : palette.signal }}>
-            <Timer className="h-5 w-5" aria-hidden />
-            {COPY.panel.left(left)}
-          </p>
-          <p>
-            {COPY.panel.soFar(examples.length)} {!model && COPY.panel.needBoth}
-          </p>
-          {model && result && result.percent < CHALLENGE_GOAL && <p>{COPY.panel.lookWrong}</p>}
-        </PanelText>
-        {score}
-      </>
-    );
-  } else if (challenge && phase === "won" && won) {
-    panel = (
-      <>
-        <PanelText palette={palette} title={COPY.panel.wonTitle(won.percent, won.count)}>
-          <p>{COPY.panel.wonTime(won.seconds)}</p>
-          <p>{won.count <= 4 ? COPY.panel.wonFew : COPY.panel.wonMore}</p>
-          <div className="pt-1">
-            <SceneButton palette={palette} onClick={startChallenge}>
-              <RotateCcw className="h-4 w-4" aria-hidden />
-              {COPY.panel.again}
-            </SceneButton>
-          </div>
-        </PanelText>
-        {score}
-      </>
-    );
-  } else if (challenge && phase === "timeout") {
-    panel = (
-      <PanelText palette={palette} title={COPY.panel.timeoutTitle}>
-        <p>{COPY.panel.timeoutBody(result ? `${result.percent}%` : COPY.panel.noScore)}</p>
-        <div className="pt-1">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            {COPY.panel.tryAgain}
-          </SceneButton>
-        </div>
-      </PanelText>
+      <ChallengePanel
+        palette={palette}
+        challenge={{ ...game, start: startChallenge }}
+        title={P.challengeTitle}
+        rules={
+          <>
+            <p>{P.challengeBody1(CHALLENGE_GOAL)}</p>
+            <p>{P.challengeBody2}</p>
+          </>
+        }
+        running={
+          <>
+            <PanelText palette={palette} title={P.runningTitle(CHALLENGE_GOAL)}>
+              <p>
+                {P.soFar(examples.length)} {!model && P.needBoth}
+              </p>
+              {model && result && result.percent < CHALLENGE_GOAL && <p>{P.lookWrong}</p>}
+              {wrongNote && <p style={{ color: palette.danger }}>{wrongNote}</p>}
+              {hintShoe && (
+                <p style={{ color: palette.signal }}>
+                  {weakest && model ? P.hintWeak(KIND_NAMES[hintShoe.kind], weakest.name) : P.hintFirst(KIND_NAMES[hintShoe.kind])}
+                </p>
+              )}
+            </PanelText>
+            {score}
+          </>
+        }
+        wonBody={
+          won ? (
+            <>
+              <p>{P.wonWith(won.percent, won.count)}</p>
+              <p>{won.count <= 4 ? P.wonFew : P.wonMore}</p>
+            </>
+          ) : null
+        }
+        failedBody={<p>{P.timeoutBody(result ? `${result.percent}%` : P.noScore)}</p>}
+        onHint={() => setHintOn(true)}
+      />
     );
   } else if (stranger && model) {
     const guess = classify(model, stranger.x, stranger.y);
@@ -395,6 +407,7 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
     stranger,
     placing,
     locked,
+    clockShown: challenge && phase === "running",
     palette,
     brand,
     reducedMotion: support.reducedMotion,
@@ -406,6 +419,7 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
     tray,
     palette,
     disabled: locked,
+    hint: hintShoe?.id ?? null,
     note: lopsided ? COPY.tray.switchBack : undefined,
     onAdd: add,
   };
@@ -428,6 +442,7 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
       ) : view === "3d" ? (
         <>
           <Teach3D {...viewProps} />
+          {challenge && <ChallengeHud palette={palette} challenge={game} />}
           <div data-stage-hud className="pointer-events-none absolute inset-x-0 bottom-0 p-2 sm:p-3">
             <div
               className="pointer-events-auto rounded-xl border px-2.5 py-2 backdrop-blur-md"
@@ -438,7 +453,10 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
           </div>
         </>
       ) : (
-        <TeachFlat {...viewProps} tray={<Tray {...trayProps} />} />
+        <>
+          <TeachFlat {...viewProps} tray={<Tray {...trayProps} />} />
+          {challenge && <ChallengeHud palette={palette} challenge={game} />}
+        </>
       )}
     </SceneFrame>
   );

@@ -33,6 +33,8 @@ export interface MapViewProps {
   fixedLink: string | null;
   challengeReady: boolean;
   challenge: boolean;
+  /** The challenge clock is on the stage (top-right), so the diagram leaves room for it. */
+  clockShown?: boolean;
   reducedMotion: boolean;
   onSelect: (id: string | null) => void;
   onLink: (id: string) => void;
@@ -97,6 +99,7 @@ export function NetworkMapFlat({
   fixedLink,
   challengeReady,
   challenge,
+  clockShown = false,
   onSelect,
   onLink,
 }: MapViewProps) {
@@ -134,7 +137,7 @@ export function NetworkMapFlat({
   });
 
   return (
-    <div className="p-3 sm:p-4" style={{ background: palette.bg }}>
+    <div className={clockShown ? "p-3 pt-24 sm:p-4 sm:pt-24" : "p-3 sm:p-4"} style={{ background: palette.bg }}>
       <p className="mx-auto mb-2 max-w-[520px] text-xs" style={{ color: palette.muted }}>
         {challenge ? COPY.diagram.challengeHint : COPY.diagram.cablesHint}
       </p>

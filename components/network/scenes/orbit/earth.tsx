@@ -4,8 +4,8 @@
 // polar ice, a sunlit day side with a glint on the water, city lights on the
 // night side, and a slow cloud layer. Nothing to download and nothing to
 // license. The land is invented (it isn't a map of real countries), but it's
-// guaranteed under the home dish and the ground station so neither sits in
-// the sea.
+// guaranteed under the farm, the TV channel and the ground station, and open
+// sea is guaranteed under the ship.
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -50,14 +50,14 @@ void main(){
 }`;
 
 const SURFACE = /* glsl */ `
-uniform vec3 sunDir; uniform vec3 home; uniform vec3 station;
+uniform vec3 sunDir; uniform vec3 home; uniform vec3 station; uniform vec3 tv; uniform vec3 sea;
 uniform vec3 deep; uniform vec3 shallow; uniform vec3 forest; uniform vec3 desert; uniform vec3 rock;
 uniform vec3 cityLight; uniform vec3 air;
 varying vec3 vObj; varying vec3 vNormalW; varying vec3 vWorld;
 ${NOISE}
 float island(vec3 p, vec3 c){ float d = distance(p, c); return 0.62 * exp(-d * d / 0.03); }
 void main(){
-  float h = fbm(vObj * 1.55) + island(vObj, home) + island(vObj, station) - 0.06;
+  float h = fbm(vObj * 1.55) + island(vObj, home) + island(vObj, station) + island(vObj, tv) - 1.6 * island(vObj, sea) - 0.06;
   float land = smoothstep(0.0, 0.025, h);
   float lat = abs(vObj.y);
   // The camera looks at the planet pole-on, where an ice cap reads as a
@@ -112,12 +112,17 @@ export function Earth({
   radius,
   home,
   station,
+  tv,
+  sea,
   reducedMotion,
 }: {
   radius: number;
   /** Points in the planet's own space that must be land. */
   home: [number, number, number];
   station: [number, number, number];
+  tv: [number, number, number];
+  /** A point that must be open ocean. */
+  sea: [number, number, number];
   reducedMotion: boolean;
 }) {
   const surface = useMemo(
@@ -129,6 +134,8 @@ export function Earth({
           sunDir: { value: SUN.clone() },
           home: { value: new THREE.Vector3(...home).normalize() },
           station: { value: new THREE.Vector3(...station).normalize() },
+          tv: { value: new THREE.Vector3(...tv).normalize() },
+          sea: { value: new THREE.Vector3(...sea).normalize() },
           deep: { value: new THREE.Color("#06193A") },
           shallow: { value: new THREE.Color("#1A5F8C") },
           forest: { value: new THREE.Color("#2F4F2A") },
@@ -138,7 +145,7 @@ export function Earth({
           air: { value: new THREE.Color("#5BB8FF") },
         },
       }),
-    [home, station]
+    [home, station, tv, sea]
   );
   const clouds = useMemo(
     () =>

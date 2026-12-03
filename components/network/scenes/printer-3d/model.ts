@@ -692,40 +692,100 @@ export const printSeconds = (bands: number) => Math.min(20, Math.max(8, bands * 
  * Challenge
  * ------------------------------------------------------------------------- */
 
+export type JobId = "gearRush" | "gearSmooth" | "archSmooth" | "archSturdy" | "stand" | "keychain";
+
+/** A print job for the challenge: what has to be printed, and what it has to be. */
 export interface ChallengeGoal {
+  id: JobId;
   object: ObjectId;
+  /** The lowest strength score that will do (STRENGTH[infill].score). */
   minStrength: number;
+  /** The thickest layers that give a fine enough finish. */
+  maxLayer: LayerHeight;
+  /** True when the part has overhangs: it must print without sagging. */
+  noSag: boolean;
   limitSeconds: number;
-  /** Real seconds the member has to pick settings. */
-  clock: number;
+  /** The quickest settings that meet every need: what the hint steers toward. */
+  best: Settings;
 }
 
+const JOBS: { id: JobId; object: ObjectId; minInfill: Infill; maxLayer: LayerHeight }[] = [
+  // Sturdy and fast: thick layers buy the time for infill.
+  { id: "gearRush", object: "gear", minInfill: 50, maxLayer: 0.3 },
+  // Sturdy and smooth: thinner layers, and the infill only as high as it must be.
+  { id: "gearSmooth", object: "gear", minInfill: 50, maxLayer: 0.2 },
+  // Smooth and no sag: supports on, and save the time on infill.
+  { id: "archSmooth", object: "arch", minInfill: 10, maxLayer: 0.2 },
+  // Sturdy and no sag: supports on, thick layers.
+  { id: "archSturdy", object: "arch", minInfill: 50, maxLayer: 0.3 },
+  // Everyday strength, by a deadline: thick layers.
+  { id: "stand", object: "stand", minInfill: 20, maxLayer: 0.3 },
+  // Crisp letters: fine layers, and no more infill than it needs.
+  { id: "keychain", object: "keychain", minInfill: 20, maxLayer: 0.1 },
+];
+
 /**
- * A replacement gear that has to be sturdy and done by a deadline. The
- * deadline sits between the fastest sturdy setup and the next fastest, so
- * exactly one trade-off works: thick layers, enough infill.
+ * A print job, with a deadline set between the quickest settings that meet
+ * every need and the next quickest, so one trade-off works and the obvious
+ * "max everything" doesn't. Deadlines of an hour or more are whole five
+ * minutes, the way the time is shown.
  */
-export function challengeGoal(objects: Record<ObjectId, PrintObject>): ChallengeGoal {
-  const obj = objects.gear;
-  const minStrength = STRENGTH[50].score;
-  const times: number[] = [];
+function jobGoal(objects: Record<ObjectId, PrintObject>, job: (typeof JOBS)[number]): ChallengeGoal {
+  const obj = objects[job.object];
+  const minStrength = STRENGTH[job.minInfill].score;
+  const noSag = obj.supports.length > 0;
+  const ok: { s: Settings; seconds: number }[] = [];
   for (const layerHeight of LAYER_HEIGHTS) {
+    if (layerHeight > job.maxLayer) continue;
     for (const infill of INFILLS) {
       if (STRENGTH[infill].score < minStrength) continue;
-      times.push(estimate(obj, { layerHeight, infill, supports: false }).seconds);
+      const s = { layerHeight, infill, supports: noSag };
+      ok.push({ s, seconds: estimate(obj, s).seconds });
     }
   }
-  times.sort((a, b) => a - b);
-  const best = times[0];
-  const next = times[1] ?? best * 1.5;
-  const limitMin = Math.max(Math.ceil(best / 60), Math.floor((best + next) / 2 / 60));
-  return { object: "gear", minStrength, limitSeconds: limitMin * 60, clock: 90 };
+  ok.sort((a, b) => a.seconds - b.seconds);
+  const best = ok[0];
+  const next = ok[1]?.seconds ?? best.seconds * 1.5;
+  const mid = (best.seconds + next) / 2 / 60;
+  const step = mid >= 60 ? 5 : 1;
+  const limitMin = Math.max(Math.ceil(best.seconds / 60 / step) * step, Math.floor(mid / step) * step);
+  return { id: job.id, object: job.object, minStrength, maxLayer: job.maxLayer, noSag, limitSeconds: limitMin * 60, best: best.s };
+}
+
+/** A small, fast, seeded random number generator (mulberry32). */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The jobs in a fixed shuffle, so rounds walk through all of them and two in a row are never the same. */
+const JOB_ORDER = (() => {
+  const order = JOBS.slice();
+  const rand = seeded(4243);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+})();
+
+/** The print job for a challenge round (1, 2, 3...; 0 shows the first). */
+export function challengeGoal(objects: Record<ObjectId, PrintObject>, round: number): ChallengeGoal {
+  return jobGoal(objects, JOB_ORDER[Math.max(0, round - 1) % JOB_ORDER.length]);
 }
 
 export function meetsGoal(obj: PrintObject, s: Settings, goal: ChallengeGoal) {
   const e = estimate(obj, s);
   return {
     strong: STRENGTH[s.infill].score >= goal.minStrength,
+    smooth: s.layerHeight <= goal.maxLayer,
+    held: !goal.noSag || !willSag(obj, s),
     fast: e.seconds <= goal.limitSeconds,
     estimate: e,
   };

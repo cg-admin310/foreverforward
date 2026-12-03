@@ -73,7 +73,7 @@ export const COPY = {
     supports: "Supports",
     on: "On",
     off: "Off",
-    locked: "The settings are locked while the winning print runs. Press Try again to pick new ones.",
+    locked: "The settings stay as they were for the print that won. A new round starts fresh.",
   },
 
   stats: {
@@ -118,28 +118,73 @@ export const COPY = {
   },
 
   challenge: {
-    readyTitle: "Rush job: a robot gear",
-    readyBody: (limit: string) =>
-      `A robot team broke a gear and needs a new one printed in ${limit} or less. It turns under load, so it has to be sturdy.`,
-    readyClock: (seconds: number) => `You have ${seconds} seconds to pick the settings. The clock starts when you press start.`,
-    start: "Start the clock",
-    runningTitle: "Pick settings that work",
-    secondsLeft: (seconds: number) => `${seconds}s left`,
-    goalStrong: (now: string) => `Sturdy or stronger (now ${now})`,
+    /** Each round is one of these jobs. `lesson` follows a clear; `trick` follows a round that ran out of time. */
+    jobs: {
+      gearRush: {
+        title: "Rush job: a robot gear",
+        ask: (limit: string) =>
+          `A robot team broke a gear and needs a new one in ${limit} or less. It turns under load, so it has to be sturdy.`,
+        lesson:
+          "Thick layers cut the number of layers, which bought the time for sturdy infill. The teeth come out a little rougher, which a robot won't mind.",
+        trick: "Infill makes it strong but slow, so win the time back somewhere else. Thicker layers mean fewer layers to print.",
+      },
+      gearSmooth: {
+        title: "A gear for a display",
+        ask: (limit: string) =>
+          `A gear for a model people will look at closely: smooth teeth, and sturdy enough to turn, in ${limit} or less.`,
+        lesson: "Smooth means thinner layers, and those take longer, so the infill stayed at sturdy and went no higher.",
+        trick: "Smooth rules out the thickest layers. Then keep the infill as low as sturdy allows: solid takes too long.",
+      },
+      archSmooth: {
+        title: "An arch for a model railway",
+        ask: (limit: string) =>
+          `A small arch for a model railway: smooth, with a clean opening, in ${limit} or less. It just sits there, so it doesn't need to be strong.`,
+        lesson: "Supports kept the opening clean and thinner layers kept it smooth. Light infill won the time back, because it only has to sit there.",
+        trick: "The opening sags without supports. Supports add time, so take it back from the infill: this arch only has to sit there.",
+      },
+      archSturdy: {
+        title: "An arch for a robot course",
+        ask: (limit: string) =>
+          `An arch that robots will bump into on a practice course: sturdy, with a clean opening, in ${limit} or less.`,
+        lesson: "Supports for the opening, sturdy infill for the bumps, and thick layers to pay for both.",
+        trick: "It needs supports for the opening and sturdy infill for the bumps. Both take time, so pay for them with thicker layers.",
+      },
+      stand: {
+        title: "A phone stand before practice",
+        ask: (limit: string) => `A friend wants a phone stand they'll use every day, done in ${limit} or less.`,
+        lesson: "Everyday strength was enough. The stand is tall, so most of the time goes into layers, and thicker layers meant far fewer of them.",
+        trick: "Everyday strength is enough here. The stand is tall, so thicker layers save the most time.",
+      },
+      keychain: {
+        title: "A keychain with sharp letters",
+        ask: (limit: string) =>
+          `A keychain for a gift: letters crisp enough to read up close, strong enough to carry every day, in ${limit} or less.`,
+        lesson: "The finest layers made the letters crisp. The keychain is small, so they still fit the deadline, with the infill kept at everyday.",
+        trick: "Crisp letters need the finest layers. Those take longer, so keep the infill at everyday and no higher.",
+      },
+    },
+    howTo: "Pick the settings, then press Print it. Sending settings that miss a need counts as a wrong move.",
+    goalStrong: (need: string, now: string) => `${need} or stronger (now ${now})`,
+    goalFinish: (max: number, now: number) => `Layers ${max} mm or thinner, for the finish (now ${now} mm)`,
+    goalHeld: (on: boolean) => `The opening doesn't sag (supports ${on ? "on" : "off"})`,
     goalFast: (limit: string, now: string) => `Done in ${limit} or less (now about ${now})`,
     met: " (met)",
     notMet: " (not met yet)",
     printIt: "Print it",
-    tooWeak: (infill: number, strength: string) => `At ${infill}% infill it comes out ${strength}, and the team needs sturdy.`,
-    tooSlow: (time: string, limit: string) => `That takes about ${time}, and the team needs it in ${limit}.`,
-    lostTitle: "Time's up",
-    lostBody:
-      "Here's the trick: infill makes it strong but slow, so win the time back somewhere else. Thicker layers mean fewer layers to print.",
-    tryAgain: "Try again",
-    wonTitle: (seconds: number) => `Sent to the printer in ${seconds} seconds`,
-    wonDoneTitle: (seconds: number) => `Done, and sent in ${seconds} seconds`,
-    wonBody: (mm: number, infill: number) =>
-      `Thick ${mm} mm layers cut the number of layers, which bought the time for ${infill}% infill. The teeth come out a little rougher, which a robot won't mind.`,
+    tooWeak: (infill: number, strength: string, need: string) =>
+      `At ${infill}% infill it comes out ${strength}, and this job needs ${need}.`,
+    tooRough: (mm: number, max: number) => `${mm} mm layers are too rough for this job. It needs ${max} mm or thinner.`,
+    sags: "With supports off, the opening will sag.",
+    tooSlow: (time: string, limit: string) => `That takes about ${time}, and the job needs it in ${limit}.`,
+    hint: "Which setting should I change?",
+    hintLayer: (mm: number) => `Try ${mm} mm layers. That button is glowing.`,
+    hintInfill: (infill: number) => `Try ${infill}% infill. That button is glowing.`,
+    hintSupports: "Turn supports on. That button is glowing.",
+    hintReady: "These settings work. Press Print it.",
+    wonSent: (mm: number, infill: number, supports: boolean, time: string, limit: string) =>
+      `You sent it at ${mm} mm layers and ${infill}% infill${supports ? " with supports" : ""}: about ${time}, inside the ${limit} deadline.`,
+    lostNext: "The next round is a different print job.",
+    locked: "Start the clock to pick settings.",
   },
 
   // Each task ticks on a finished print, never on a setting alone.

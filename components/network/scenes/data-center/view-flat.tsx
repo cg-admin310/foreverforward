@@ -1,15 +1,16 @@
 "use client";
 
 // The data center as a floor plan: power yard on the left, the hall with its
-// cold and hot aisles in the middle, cooling units on the right, and the
-// meet-me room up top. Every part and every rack is a focusable button, and
-// the photo, the power cut and the cooling failure all play out here too. A
-// rack that's opened shows its insides under the plan.
+// cold and hot aisles in the middle, cooling units (and the spare) on the
+// right, and the meet-me room up top. Every part and every rack is a focusable
+// button, so this is the keyboard and screen-reader version of the shift: the
+// photo, the power cut, the cooling failure and the failed drive all play out
+// here too. A rack that's opened shows its insides under the plan.
 
 import { useId } from "react";
-import { ELEMENTS, PHOTO_RACK, elementOf, parseRack, rackId, rowName, type Row, type Unit } from "./model";
+import { ELEMENTS, PHOTO_RACK, SPARE, elementOf, minutes, parseRack, rackId, rowName, type Row, type Unit } from "./model";
 import type { DataCenterViewProps } from "./index";
-import { hallTones, withAlpha } from "./tones";
+import { AMBER, hallTones, withAlpha } from "./tones";
 import { COPY } from "./copy";
 
 const FONT = { fontFamily: "var(--font-public-sans), system-ui, sans-serif" };
@@ -31,11 +32,17 @@ export function DataCenterFlat({
   selected,
   photo,
   power,
+  gridUp,
+  generator,
+  batteryLeft,
   failedUnit,
+  spareOn,
   temps,
   idleRow,
-  hintUnit,
-  canOpenRacks,
+  downRow,
+  fault,
+  rebuilding,
+  hints,
   onSelect,
 }: DataCenterViewProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -50,13 +57,17 @@ export function DataCenterFlat({
     className: state === "live" && animate ? "ff-dc-flow" : undefined,
   });
 
-  const util = lineFor(power === "normal" ? "live" : "dead");
+  const dark = power === "dark";
+  const util = lineFor(gridUp ? "live" : "dead");
   const gen = lineFor(power === "generator" ? "live" : "idle");
-  const swgUps = lineFor(power === "ups" ? "dead" : "live");
-  const upsHall = lineFor("live");
+  const swgUps = lineFor(power === "normal" || power === "generator" ? "live" : "dead");
+  const upsHall = lineFor(dark ? "dead" : "live");
+  const lowBattery = batteryLeft !== null && batteryLeft < 60;
 
   const unitOn = (u: Unit) => failedUnit !== u;
-  const spot = (id: string) => ({ id, sel: selected === id, onSelect, palette, accent: brand.primary });
+  // A row gets cold air from its own unit, or from the spare once it's running.
+  const rowCold = (u: Unit) => unitOn(u) || spareOn;
+  const spot = (id: string) => ({ id, sel: selected === id, hint: hints.includes(id), onSelect, palette, accent: brand.primary });
 
   // The photo lights its path node by node, as in 3D.
   const order = ["idle", "up", "store", "copy", "done"];
@@ -78,30 +89,14 @@ export function DataCenterFlat({
 
   const cellCenter = CELL_X(TARGET.index) + CELL_W / 2;
   const cellMid = ROW_Y[TARGET.row] + ROW_H / 2;
-  const openRack = canOpenRacks ? (parseRack(selected) ?? (photo === "store" ? TARGET : null)) : null;
+  const openRack = parseRack(selected) ?? (photo === "store" ? TARGET : null);
+  const openId = openRack ? rackId(openRack.row, openRack.index) : null;
 
   return (
     <div className="p-3 sm:p-4" style={{ background: palette.bg }}>
-      {temps && (
-        <div className="mx-auto mb-2 flex max-w-[640px] flex-wrap gap-2">
-          {(["a", "b"] as Row[]).map((r) => {
-            const warm = temps[r] >= 80;
-            return (
-              <span
-                key={r}
-                className="rounded-md border px-2 py-1 text-xs font-semibold tabular-nums"
-                style={{ borderColor: warm ? palette.danger : palette.line, color: warm ? palette.danger : palette.text }}
-              >
-                {COPY.challenge.temp(rowName(r), temps[r])}
-                {idleRow === r ? COPY.challenge.workMoved : ""}
-              </span>
-            );
-          })}
-        </div>
-      )}
       <svg viewBox="0 0 700 420" className="mx-auto block h-auto w-full max-w-[640px]" role="group" aria-label={COPY.diagram.label}>
         <defs>
-          <style>{`.ff-dc-flow{stroke-dasharray:6 5;animation:ffDcFlow 1.1s linear infinite}@keyframes ffDcFlow{to{stroke-dashoffset:-11}}`}</style>
+          <style>{`.ff-dc-flow{stroke-dasharray:6 5;animation:ffDcFlow 1.1s linear infinite}@keyframes ffDcFlow{to{stroke-dashoffset:-11}}@keyframes ffDcPulse{0%,55%{opacity:1}56%,100%{opacity:.3}}.ff-dc-pulse{animation:ffDcPulse 1.2s steps(1) infinite}`}</style>
           {(
             [
               ["cold", cold],
@@ -127,35 +122,46 @@ export function DataCenterFlat({
         <path d="M 67 166 V 186" fill="none" strokeWidth={3} {...swgUps} />
         <path d="M 122 209 H 158" fill="none" strokeWidth={3} {...upsHall} />
 
-        <Spot {...spot("utility")} label={N.utility} status={power === "normal" ? ST.on : ST.out} x={12} y={70} w={110} h={38} stroke={power === "normal" ? undefined : palette.danger} />
+        <Spot {...spot("utility")} label={N.utility} status={gridUp ? ST.on : ST.out} x={12} y={70} w={110} h={38} stroke={gridUp ? undefined : palette.danger} />
         <Spot
           {...spot("switchgear")}
           label={N.switchgear}
-          status={power === "normal" ? ST.onUtility : power === "ups" ? ST.switching : ST.onGenerator}
+          status={power === "normal" ? ST.onUtility : power === "ups" ? ST.onBatteries : power === "generator" ? ST.onGenerator : ST.dark}
           x={12}
           y={128}
           w={110}
           h={38}
+          stroke={dark ? palette.danger : undefined}
         />
         <Spot
           {...spot("ups")}
           label={N.ups}
-          status={power === "ups" ? ST.carrying : power === "generator" ? ST.recharging : ST.charged}
+          status={
+            power === "ups"
+              ? ST.carrying(minutes(batteryLeft ?? 0))
+              : power === "generator"
+                ? ST.recharging
+                : dark
+                  ? ST.empty
+                  : ST.charged
+          }
           x={12}
           y={186}
           w={110}
           h={46}
-          stroke={power === "ups" ? palette.signal : undefined}
+          stroke={dark || lowBattery ? palette.danger : power === "ups" ? palette.signal : undefined}
         />
         <Spot
           {...spot("generator")}
           label={N.generator}
-          status={power === "generator" ? ST.running : power === "ups" ? ST.starting : ST.standby}
+          status={
+            generator === "loaded" ? ST.loaded : generator === "running" ? ST.ready : generator === "starting" ? ST.starting : ST.standby
+          }
           x={12}
           y={300}
           w={110}
           h={38}
-          stroke={power === "generator" ? palette.ok : undefined}
+          stroke={generator === "loaded" ? palette.ok : generator === "running" ? palette.signal : undefined}
         />
 
         {/* Power to the racks: a bar down the side of the rows */}
@@ -170,6 +176,7 @@ export function DataCenterFlat({
         {(["a", "b"] as Row[]).map((r) => {
           const heat = temps ? Math.max(0, Math.min(1, (temps[r] - 72) / 18)) : 0;
           const idle = idleRow === r;
+          const off = dark || downRow === r;
           return (
             <g key={r}>
               <text x={190} y={ROW_Y[r] + 20} fontSize={9.5} fontWeight={700} fill={palette.muted} style={FONT}>
@@ -178,15 +185,17 @@ export function DataCenterFlat({
               {Array.from({ length: 5 }, (_, i) => {
                 const id = rackId(r, i);
                 const isSel = selected === id;
-                const isOpen = !!openRack && openRack.row === r && openRack.index === i;
+                const isOpen = openId === id;
                 const writing = lit.rack && r === TARGET.row && i === TARGET.index;
+                const faulty = fault?.rack === id;
+                const hinted = hints.includes(id);
                 const activate = () => onSelect(id);
                 return (
                   <g
                     key={i}
                     role="button"
                     tabIndex={0}
-                    aria-label={COPY.diagram.rackAria(rowName(r), i + 1, temps ? temps[r] : null, isOpen)}
+                    aria-label={COPY.diagram.rackAria(rowName(r), i + 1, temps ? temps[r] : null, isOpen, faulty && !rebuilding)}
                     aria-pressed={isSel}
                     className="cursor-pointer outline-none [&:focus-visible>.ring]:[stroke-opacity:1] [&:hover>.ring]:[stroke-opacity:0.6]"
                     onClick={activate}
@@ -197,7 +206,7 @@ export function DataCenterFlat({
                       }
                     }}
                   >
-                    <rect className="ring" x={CELL_X(i) - 3} y={ROW_Y[r] - 3} width={CELL_W + 6} height={ROW_H + 6} rx={5} fill="none" stroke={palette.signal} strokeWidth={2} strokeOpacity={0} />
+                    <rect className="ring" x={CELL_X(i) - 3} y={ROW_Y[r] - 3} width={CELL_W + 6} height={ROW_H + 6} rx={5} fill="none" stroke={palette.signal} strokeWidth={2} strokeOpacity={hinted ? 1 : 0} />
                     <rect
                       x={CELL_X(i)}
                       y={ROW_Y[r]}
@@ -207,7 +216,7 @@ export function DataCenterFlat({
                       fill={isOpen ? palette.bg : palette.raised}
                       stroke={isSel ? brand.primary : writing ? palette.signal : palette.line}
                       strokeWidth={isSel || writing ? 2 : 1}
-                      opacity={idle ? 0.55 : 1}
+                      opacity={idle || off ? 0.55 : 1}
                     />
                     {heat > 0 && <rect x={CELL_X(i)} y={ROW_Y[r]} width={CELL_W} height={ROW_H} rx={3} fill={palette.danger} opacity={heat * 0.55} pointerEvents="none" />}
                     {/* Front lights face the cold aisle; an open rack shows its servers */}
@@ -216,8 +225,21 @@ export function DataCenterFlat({
                           <rect key={k} x={CELL_X(i) + 5} y={ROW_Y[r] + 4 + k * 6.5} width={CELL_W - 10} height={4.5} rx={1} fill={palette.panel} stroke={palette.line} strokeWidth={0.6} />
                         ))
                       : [0, 1, 2].map((k) => (
-                          <circle key={k} cx={CELL_X(i) + 9 + k * 11} cy={ROW_Y[r] + (r === "a" ? 6 : ROW_H - 6)} r={2} fill={idle ? palette.line : palette.ok} />
+                          <circle key={k} cx={CELL_X(i) + 9 + k * 11} cy={ROW_Y[r] + (r === "a" ? 6 : ROW_H - 6)} r={2} fill={idle || off ? palette.line : palette.ok} />
                         ))}
+                    {/* The status light on top of the rack: amber for a fault, green while it rebuilds */}
+                    {faulty && (
+                      <circle
+                        cx={CELL_X(i) + CELL_W / 2}
+                        cy={ROW_Y[r] + ROW_H / 2}
+                        r={5}
+                        fill={rebuilding ? palette.ok : AMBER}
+                        stroke={palette.bg}
+                        strokeWidth={1.5}
+                        className={animate ? "ff-dc-pulse" : undefined}
+                        pointerEvents="none"
+                      />
+                    )}
                   </g>
                 );
               })}
@@ -233,11 +255,11 @@ export function DataCenterFlat({
               key={u}
               d={`M 468 ${y} H ${AIR_END}`}
               fill="none"
-              stroke={unitOn(u) ? cold : palette.line}
+              stroke={rowCold(u) ? cold : palette.line}
               strokeWidth={2}
-              strokeDasharray={unitOn(u) ? undefined : "3 4"}
-              className={unitOn(u) && animate ? "ff-dc-flow" : undefined}
-              markerEnd={unitOn(u) ? `url(#${uid}-cold)` : undefined}
+              strokeDasharray={rowCold(u) ? undefined : "3 4"}
+              className={rowCold(u) && animate ? "ff-dc-flow" : undefined}
+              markerEnd={rowCold(u) ? `url(#${uid}-cold)` : undefined}
               pointerEvents="none"
             />
           );
@@ -246,16 +268,18 @@ export function DataCenterFlat({
           const cx = CELL_X(i) + CELL_W / 2;
           return (
             <g key={i} pointerEvents="none">
-              {unitOn(1) && <path d={`M ${cx} 92 V 99`} stroke={cold} strokeWidth={1.5} markerEnd={`url(#${uid}-cold)`} />}
-              {unitOn(2) && <path d={`M ${cx} 223 V 216`} stroke={cold} strokeWidth={1.5} markerEnd={`url(#${uid}-cold)`} />}
+              {rowCold(1) && <path d={`M ${cx} 92 V 99`} stroke={cold} strokeWidth={1.5} markerEnd={`url(#${uid}-cold)`} />}
+              {rowCold(2) && <path d={`M ${cx} 223 V 216`} stroke={cold} strokeWidth={1.5} markerEnd={`url(#${uid}-cold)`} />}
               <path d={`M ${cx} 133 V 142`} stroke={hot} strokeWidth={1.5} markerEnd={`url(#${uid}-hot)`} />
               <path d={`M ${cx} 181 V 172`} stroke={hot} strokeWidth={1.5} markerEnd={`url(#${uid}-hot)`} />
             </g>
           );
         })}
-        <path d="M 300 160 H 505" fill="none" stroke={hot} strokeWidth={2} className={animate ? "ff-dc-flow" : undefined} pointerEvents="none" />
-        <path d="M 505 160 V 110" fill="none" stroke={hot} strokeWidth={2} markerEnd={`url(#${uid}-hot)`} pointerEvents="none" />
-        <path d="M 505 160 V 206" fill="none" stroke={hot} strokeWidth={2} markerEnd={`url(#${uid}-hot)`} pointerEvents="none" />
+        {/* Hot air returns overhead to the units (and to the spare once it runs) */}
+        <path d="M 300 160 H 458" fill="none" stroke={hot} strokeWidth={2} className={animate ? "ff-dc-flow" : undefined} pointerEvents="none" />
+        <path d="M 458 160 V 88 H 466" fill="none" stroke={hot} strokeWidth={2} markerEnd={`url(#${uid}-hot)`} pointerEvents="none" />
+        <path d="M 458 160 V 228 H 466" fill="none" stroke={hot} strokeWidth={2} markerEnd={`url(#${uid}-hot)`} pointerEvents="none" />
+        {spareOn && <path d="M 458 158 H 466" fill="none" stroke={hot} strokeWidth={2} markerEnd={`url(#${uid}-hot)`} pointerEvents="none" />}
 
         {/* Cooling units */}
         {([1, 2] as Unit[]).map((u) => (
@@ -268,9 +292,19 @@ export function DataCenterFlat({
             y={u === 1 ? 66 : 210}
             w={74}
             h={40}
-            stroke={!unitOn(u) ? palette.danger : hintUnit === u ? palette.signal : undefined}
+            stroke={!unitOn(u) ? palette.danger : undefined}
           />
         ))}
+        <Spot
+          {...spot(`cooling-${SPARE}`)}
+          label={N.spareShort}
+          status={spareOn ? ST.running : ST.standby}
+          x={470}
+          y={130}
+          w={74}
+          h={54}
+          stroke={spareOn ? palette.ok : undefined}
+        />
 
         {/* Fiber: providers into the meet-me room, then a trunk to the rows */}
         {[320, 355, 390].map((x) => (
@@ -314,27 +348,58 @@ export function DataCenterFlat({
         {COPY.diagram.legend}{" "}
         {selected ? COPY.diagram.selected(parseRack(selected) ? COPY.rack.title : ELEMENTS[elementOf(selected)].name) : COPY.diagram.everyBox}
       </p>
-      {openRack && <RackInside row={openRack.row} index={openRack.index} palette={palette} brand={brand} animate={animate} />}
+      {openRack && (
+        <RackInside
+          row={openRack.row}
+          index={openRack.index}
+          fault={fault && fault.rack === openId ? fault.server : null}
+          rebuilding={rebuilding}
+          off={dark || downRow === openRack.row}
+          palette={palette}
+          brand={brand}
+          animate={animate}
+        />
+      )}
     </div>
   );
 }
 
-/** An opened rack, drawn as an elevation: switch at the top, four servers, power strip down the side. */
+/**
+ * An opened rack, drawn as an elevation: switch at the top, four servers,
+ * power strip down the side. A server with a failed drive shows its amber
+ * light (green and blinking while the new drive rebuilds).
+ */
 function RackInside({
   row,
   index,
+  fault,
+  rebuilding,
+  off,
   palette,
   brand,
   animate,
 }: {
   row: Row;
   index: number;
+  /** The server (0 = top) with the failed drive, if any. */
+  fault: number | null;
+  rebuilding: boolean;
+  /** No power (or shut down by heat): every light is out. */
+  off: boolean;
   palette: DataCenterViewProps["palette"];
   brand: DataCenterViewProps["brand"];
   animate: boolean;
 }) {
   const which = COPY.rack.which(rowName(row), index + 1);
-  const units = [{ label: COPY.diagram.switchUnit, kind: "switch" as const }, ...[1, 2, 3, 4].map((n) => ({ label: COPY.diagram.serverUnit(n), kind: "server" as const }))];
+  const D = COPY.diagram;
+  const units = [
+    { label: D.switchUnit, kind: "switch" as const, server: -1 },
+    ...[0, 1, 2, 3].map((k) => ({
+      label: fault === k ? (rebuilding ? D.serverRebuild(k + 1) : D.serverFault(k + 1)) : D.serverUnit(k + 1),
+      kind: "server" as const,
+      server: k,
+    })),
+  ];
   return (
     <section className="mx-auto mt-3 max-w-[640px] rounded-xl border p-3" style={{ borderColor: palette.line, background: palette.panel }} aria-label={COPY.rack.title}>
       <style>{`@keyframes ffDcBlink{0%,60%{opacity:1}61%,100%{opacity:.25}}.ff-dc-blink{animation:ffDcBlink .9s steps(1) infinite}`}</style>
@@ -348,15 +413,26 @@ function RackInside({
               <div key={u.label} className="flex items-center gap-1 rounded-sm px-1.5" style={{ height: u.kind === "switch" ? 16 : 24, background: "#24262B", borderLeft: `3px solid ${brand.primary}` }}>
                 {u.kind === "switch"
                   ? Array.from({ length: 10 }, (_, p) => (
-                      <span key={p} className="h-1.5 w-1.5 rounded-[1px]" style={{ background: "#060607", boxShadow: p < 7 ? `inset 0 -1px 0 ${palette.ok}` : undefined }} />
+                      <span key={p} className="h-1.5 w-1.5 rounded-[1px]" style={{ background: "#060607", boxShadow: p < 7 && !off ? `inset 0 -1px 0 ${palette.ok}` : undefined }} />
                     ))
-                  : Array.from({ length: 5 }, (_, p) => (
-                      <span
-                        key={p}
-                        className={animate ? "ff-dc-blink" : undefined}
-                        style={{ width: 4, height: 4, borderRadius: 1, background: p === 4 ? brand.accent : palette.ok, animationDelay: `${(k * 5 + p) * 0.13}s` }}
-                      />
-                    ))}
+                  : Array.from({ length: 5 }, (_, p) => {
+                      // The second drive bay of the failed server holds the bad drive.
+                      const bad = u.server === fault && p === 1;
+                      const color = off ? "#2B2D33" : bad ? (rebuilding ? palette.ok : AMBER) : p === 4 ? brand.accent : palette.ok;
+                      return (
+                        <span
+                          key={p}
+                          className={animate && !off && (!bad || rebuilding) ? "ff-dc-blink" : undefined}
+                          style={{
+                            width: bad ? 7 : 4,
+                            height: bad ? 7 : 4,
+                            borderRadius: 1,
+                            background: color,
+                            animationDelay: `${(k * 5 + p) * 0.13}s`,
+                          }}
+                        />
+                      );
+                    })}
               </div>
             ))}
           </div>
@@ -364,7 +440,9 @@ function RackInside({
         </div>
         <ul className="flex flex-col justify-between py-0.5 text-xs" style={{ color: palette.muted }}>
           {units.map((u) => (
-            <li key={u.label}>{u.label}</li>
+            <li key={u.label} style={u.server === fault && fault !== null ? { color: rebuilding ? palette.ok : AMBER, fontWeight: 600 } : undefined}>
+              {u.label}
+            </li>
           ))}
           <li style={{ color: palette.text }}>{COPY.diagram.pdu}</li>
         </ul>
@@ -387,6 +465,7 @@ function fitLines(label: string, fontSize: number, room: number): string[] {
 function Spot({
   id,
   sel,
+  hint = false,
   onSelect,
   palette,
   accent,
@@ -404,6 +483,8 @@ function Spot({
 }: {
   id: string;
   sel: boolean;
+  /** Glows: this is where the incident is. */
+  hint?: boolean;
   onSelect: (id: string | null) => void;
   palette: DataCenterViewProps["palette"];
   accent: string;
@@ -437,6 +518,7 @@ function Spot({
         }
       }}
     >
+      {hint && <rect x={x - 4} y={y - 4} width={w + 8} height={h + 8} rx={9} fill="none" stroke={palette.signal} strokeWidth={2} strokeDasharray="5 3" />}
       <rect x={x} y={y} width={w} height={h} rx={6} fill={fill ?? palette.raised} stroke={sel ? accent : stroke ?? palette.line} strokeWidth={sel ? 2.5 : 1.25} />
       {vertical ? (
         <text

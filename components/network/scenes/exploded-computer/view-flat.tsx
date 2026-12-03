@@ -120,7 +120,8 @@ type Vars = React.CSSProperties & Record<`--${string}`, string>;
 
 export function ComputerFlat(props: ComputerViewProps) {
   const { challenge } = props;
-  if (challenge && challenge.phase === "running") return <RebuildFlat {...props} />;
+  // A round that ran out of time shows where it got to.
+  if (challenge && (challenge.phase === "running" || challenge.phase === "failed")) return <RebuildFlat {...props} />;
   return <StackFlat {...props} />;
 }
 
@@ -268,10 +269,18 @@ function RebuildFlat({ set, challenge, palette, brand, onPart, onSlot }: Compute
   const placed = challenge?.placed ?? [];
   const pending = challenge?.pending ?? null;
   const flash = challenge?.flash ?? null;
-  const bench = loose(set).filter((p) => !placed.includes(p.id));
+  const live = challenge?.phase === "running";
+  // After a hint: the held part's outline, or a part on the bench that can go in now.
+  const hintSlot = live && pending ? (challenge?.hint ?? null) : null;
+  const hintPart = live && !pending ? (challenge?.hint ?? null) : null;
+  const order = challenge?.bench.length ? challenge.bench : loose(set).map((p) => p.id);
+  const bench = order
+    .map((id) => set.parts.find((p) => p.id === id))
+    .filter((p): p is Part => !!p && !placed.includes(p.id));
   const holding = pending ? set.parts.find((p) => p.id === pending) : null;
   return (
-    <div className="grid gap-5 p-4" style={{ background: palette.bg }}>
+    // Room at the top for the challenge clock, which sits in the stage's top-right corner.
+    <div className="grid gap-5 p-4 pt-24" style={{ background: palette.bg }}>
       <div className="mx-auto w-full max-w-[640px]">
         <p className="mb-2 text-sm font-semibold" style={{ color: palette.text }}>
           {COPY.diagram.bench}
@@ -288,7 +297,7 @@ function RebuildFlat({ set, challenge, palette, brand, onPart, onSlot }: Compute
         ) : (
           <ul className="flex flex-wrap gap-2">
             {bench.map((p) => {
-              const on = pending === p.id;
+              const on = pending === p.id || hintPart === p.id;
               const sw = swatchOf(set, p, palette);
               const vars: Vars = {
                 background: sw.fill,
@@ -301,7 +310,8 @@ function RebuildFlat({ set, challenge, palette, brand, onPart, onSlot }: Compute
                 <li key={p.id}>
                   <button
                     type="button"
-                    aria-pressed={on}
+                    aria-pressed={pending === p.id}
+                    disabled={!live}
                     onClick={() => onPart(p.id)}
                     className="min-h-11 rounded-lg border-2 border-[color:var(--edge)] px-3 py-1.5 text-sm font-semibold hover:border-[color:var(--ring)] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)]"
                     style={vars}
@@ -342,17 +352,19 @@ function RebuildFlat({ set, challenge, palette, brand, onPart, onSlot }: Compute
               );
             }
             const bad = flash === p.id;
+            const hinted = hintSlot === p.id;
             const vars: Vars = {
               ...style,
-              "--edge": bad ? palette.danger : pending ? palette.signal : palette.line,
+              "--edge": bad ? palette.danger : hinted ? palette.ok : pending ? palette.signal : palette.line,
               "--ring": palette.signal,
               color: bad ? palette.danger : pending ? palette.text : palette.muted,
-              background: pending ? `${palette.signal}14` : "transparent",
+              background: hinted ? `${palette.ok}30` : pending ? `${palette.signal}14` : "transparent",
             };
             return (
               <button
                 key={p.id}
                 type="button"
+                disabled={!live}
                 onClick={() => onSlot(p.id)}
                 aria-label={COPY.diagram.emptySlot(p.clue)}
                 className="flex items-center justify-center rounded-md border-2 border-dashed border-[color:var(--edge)] px-1.5 text-center text-[11px] leading-tight hover:border-[color:var(--ring)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)] sm:text-xs"

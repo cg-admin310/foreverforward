@@ -283,7 +283,7 @@ export const TECH_READY_YOUTH: SigCourse = {
 - **XP (points).** Every step you finish earns XP: 10 for a short talk like this one, 20 for a journal entry, 25 for a lesson, 40 for a mission and 50 for finishing a chapter. A lab pays 20 when you finish its checklist, plus 5 for each item on it. Skip a lab and it pays nothing until you come back and finish it. You earn each one once, so repeating a step doesn't add more.
 - **Levels.** XP moves you up seven levels: Starter, Tinkerer, Builder, Maker, Engineer, Architect and Future builder. XP doesn't buy anything. It shows how far you've come.
 - **Your machine.** Each chapter adds a part to a machine you're building: a power core here, then a chassis and processor, a signal dish, a vault, an AI mind, a maker arm and launch thrusters.
-- **Challenges.** Five chapters end with a timed challenge. Clear it for 100 XP. Clear it in under 90 seconds for 50 more.
+- **Challenges.** Five chapters end with a timed challenge. Clear it for 100 XP. If your first clear is under 90 seconds, that's 50 more. A wrong move adds 10 seconds, a hint costs the bonus, and at three minutes the round is over. Every round is a new puzzle, so you can always go again.
 - **The leaderboard.** In a class, you'll see a board with first names and last initials only. Nothing else about you shows, and your class leader can turn it off.
 
 Finish this chapter and your power core switches on.
@@ -956,17 +956,15 @@ This part of the network is still being built. Let's send a signal through it.`,
           },
           see: {
             title: "Send a signal through space",
-            body: "Send a signal through low orbit, then through high orbit, and compare how long each trip takes. Tap any satellite to see how high it flies.",
+            body: "Three customers need internet from space: a farm family who video-call, a ship in the middle of the ocean, and a TV channel. Pick an orbit for each, connect them, and see what works.",
             scene: "orbit",
           },
           lesson: "satellites-space-internet",
           back: {
             title: "The sky is part of the network now",
-            body: `You just felt the difference height makes. A low orbit reply comes back in about 25 to 50 milliseconds, quick enough for a call or a match.
+            body: `You just matched three customers to the right orbit. The farm's call needed low orbit: through high orbit, every reply comes back about half a second late, and people end up talking over each other. The ship needed low orbit satellites passing the signal to each other by laser, because no ground station was in reach. The TV channel needed one high satellite that stays put over a third of the Earth.
 
-A high orbit signal travels so far that the reply takes over half a second. That's fine for a movie and rough for a fast game.
-
-You also saw why low orbit needs so many satellites. Each one circles Earth in about 95 minutes, so it's only overhead for a few minutes. Your dish hands the connection from one to the next.
+You also saw why low orbit needs so many satellites. Each one circles Earth in about 95 minutes and is overhead for only a few of them, so a ring of satellites hands your connection from one to the next. Too few, and the call drops.
 
 Internet from space still costs more than cable in most places. But it reaches places cables never will, and every satellite needs people to design it, launch it, track it and keep it talking to the ground.
 
@@ -1192,15 +1190,15 @@ You live on what these buildings do every day, and this chapter is about protect
           },
           see: {
             title: "Walk into the cloud",
-            body: "Follow one of your photos into a data center, see where all the heat goes, and keep the servers running when the power cuts out.",
+            body: "Follow one of your photos into a data center, then run the floor for a shift: a power cut, a cooling failure and a dead drive. Keep the servers up.",
             scene: "data-center",
           },
           lesson: "data-centers",
           back: {
             title: "Somebody keeps the lights on",
-            body: `Now you've seen what most people never do. Your photo landed on a server in a rack, in a row of racks, in a building designed never to go dark.
+            body: `Now you've done what most people never see. Your photo landed on a server in a rack, in a row of racks, in a building designed never to go dark. Then you kept it that way.
 
-Servers make heat, so the cooling never stops. The power can cut out, so batteries take over instantly while generators start up. Drives fail, so your data is copied to more than one place, often a second building far away.
+The power cut out, and the batteries took over instantly, but only for minutes, so you got the generator carrying the load. Servers make heat, so when a cooling unit quit you had minutes to act. A drive failed, and your photo was fine anyway, because it's copied to a second building far away.
 
 None of that happens by itself. People swap failed drives, run cables, watch temperatures and plan for the day something breaks. When a big app goes down and everyone notices, there's a team somewhere racing to bring it back.
 
@@ -1558,14 +1556,14 @@ Once you see how a table works, you can see what an app could learn about you, a
           },
           see: {
             title: "Sort it, filter it, ask it",
-            body: "Here's a table. Sort it, filter it and ask it a precise question. Watch which rows come back and which disappear.",
+            body: "Here's a table. Build your own questions from parts: which columns, which rows, what order. Watch the query a database would run, and which rows come back.",
             scene: "data-table",
             config: {},
           },
           lesson: "data-and-databases",
           back: {
             title: "Who gets to see it",
-            body: `You just did what apps do every second: sort, filter and query a table to answer one exact question. Your past orders, your saved songs, your class schedule: each one is a query to a database.
+            body: `You just did what apps do every second: build a precise question and run it against a table to get one exact answer. Your past orders, your saved songs, your class schedule: each one is a query to a database.
 
 Now turn that around. If an app keeps a table about you, it can ask questions about you. What time you're usually online. Which videos you replay. That's how a feed learns, and it's why data about you is worth something.
 

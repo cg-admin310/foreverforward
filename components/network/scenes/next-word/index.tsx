@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, Dices, Play, RotateCcw, Search, Timer, Undo2, X } from "lucide-react";
-import { BOSS_PAR_SECONDS } from "@/lib/network/game";
+import { Check, Dices, RotateCcw, Search, Undo2, X } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -12,9 +11,10 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
-  wallClock,
   type SceneTask,
 } from "../shared";
+import { ChallengeHud, ChallengePanel, useChallenge } from "../challenge";
+import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import {
   FIRST_SEED,
@@ -31,7 +31,7 @@ import {
   type Shaped,
 } from "./model";
 import { ChallengeBoard, NextWordFlat, SentenceCard } from "./view-flat";
-import { COPY, asClock } from "./copy";
+import { COPY } from "./copy";
 
 const NextWord3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -55,20 +55,6 @@ export interface NextWordViewProps {
   onTrim?: (index: number) => void;
 }
 
-type Phase = "ready" | "running" | "won" | "lost";
-
-/**
- * Seconds on the challenge clock, unless the step sets its own. Longer than
- * the speed-bonus par (BOSS_PAR_SECONDS), so a clear doesn't earn the bonus
- * just by finishing.
- */
-const DEFAULT_TIME_LIMIT = 120;
-/** Seconds each wrong check adds to the challenge time. */
-const WRONG_CHECK_SECONDS = 10;
-/** This many wrong checks ends the run. */
-const MAX_WRONG_CHECKS = 3;
-/** The server gives no speed bonus for a time shorter than this, so a quick clear is reported as this long. */
-const MIN_REPORT_SECONDS = 5;
 const NONE: Candidate[] = [];
 
 /** An answer as one line of text, for the proof lines. */
@@ -77,9 +63,7 @@ const sentenceOf = (words: Placed[]) => words.map((w) => w.word).join(" ");
 const FACT_PROMPT = PROMPTS.find((p) => p.check) ?? PROMPTS[0];
 
 export default function NextWordScene({ brand, palette, config, onEvent }: SceneProps) {
-  const challenge = config?.challenge === true;
-  const rawLimit = config?.timeLimit;
-  const timeLimit = typeof rawLimit === "number" && rawLimit > 0 ? Math.round(rawLimit) : DEFAULT_TIME_LIMIT;
+  const challengeMode = config?.challenge === true;
   const rawPrompt = config?.prompt;
   const startId = typeof rawPrompt === "string" && PROMPTS.some((p) => p.id === rawPrompt) ? rawPrompt : PROMPTS[0].id;
   const { view, setView, support } = useSceneView();
@@ -106,34 +90,26 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   const lastOptions = last ? prompt.nodes[last.node] : NONE;
   const lastCandidate = last ? lastOptions[last.index] : null;
 
-  // Challenge
-  const [round, setRound] = useState(0);
-  const statements = useMemo(() => challengeRound(round), [round]);
-  const [marks, setMarks] = useState<Record<string, boolean>>({});
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [startedAt, setStartedAt] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [misses, setMisses] = useState<number | null>(null);
-  const [wrongChecks, setWrongChecks] = useState(0);
-  // The speed bonus is decided on the first clear, so the par isn't shown on a rerun after a win.
-  const [clearedOnce, setClearedOnce] = useState(false);
-  // Wrong checks cost time, so guessing at the marks isn't free.
-  const penalty = wrongChecks * WRONG_CHECK_SECONDS;
-  // Time used: the clock plus the penalty. This is what's reported and what runs out.
-  const used = elapsed + penalty;
-
-  useEffect(() => {
-    if (phase !== "running") return;
-    const timer = setInterval(() => {
-      const s = Math.floor((wallClock() - startedAt) / 1000);
-      setElapsed(s);
-      if (s + penalty >= timeLimit) setPhase("lost");
-    }, 500);
-    return () => clearInterval(timer);
-  }, [phase, startedAt, timeLimit, penalty]);
+  // Challenge: the shared clock and rules. Marks, the last check and the hint
+  // belong to one round, so a new round starts clean without an effect.
+  const challenge = useChallenge(onEvent);
+  const statements = useMemo(() => challengeRound(challenge.round), [challenge.round]);
+  const [roundMarks, setRoundMarks] = useState<{ round: number; marks: Record<string, boolean> }>({ round: 0, marks: {} });
+  const marks = roundMarks.round === challenge.round ? roundMarks.marks : {};
+  const [lastCheck, setLastCheck] = useState<{ round: number; misses: number } | null>(null);
+  const misses = lastCheck && lastCheck.round === challenge.round ? lastCheck.misses : null;
+  const [hint, setHint] = useState<{ round: number; id: string | null } | null>(null);
+  const hintNow = hint && hint.round === challenge.round ? hint : null;
+  /** True when the learner's mark on this answer doesn't match it. */
+  const off = (id: string) => {
+    const s = statements.find((x) => x.id === id);
+    return !!s && !!marks[id] !== s.wrong;
+  };
+  // The hint's glow stays until the mark on that answer is put right.
+  const lookAgain = hintNow?.id && off(hintNow.id) ? hintNow.id : null;
 
   const mark = (id: string, proof: string) => {
-    if (challenge || done[id]) return;
+    if (challengeMode || done[id]) return;
     setDone((d) => ({ ...d, [id]: true }));
     setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
@@ -210,130 +186,84 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     if (!finished || judged) return;
     setJudged(call);
     setChecked(true);
-    if (lastCandidate?.verdict === "wrong" && call === "wrong") mark("wrong", COPY.proofs.wrong(sentenceOf(words)));
+    const wrongAnswer = lastCandidate?.verdict === "wrong";
+    if (wrongAnswer && call === "wrong" && !done.wrong) {
+      // The checklist tick plays its own tone.
+      mark("wrong", COPY.proofs.wrong(sentenceOf(words)));
+    } else {
+      cue(wrongAnswer === (call === "wrong") ? "right" : "wrong");
+    }
   };
 
   // Challenge handlers
-  const startChallenge = () => {
-    setRound((r) => r + 1);
-    setMarks({});
-    setMisses(null);
-    setWrongChecks(0);
-    setStartedAt(wallClock());
-    setElapsed(0);
-    setPhase("running");
-  };
-
   const toggleMark = (id: string) => {
-    if (phase !== "running") return;
-    setMarks((m) => ({ ...m, [id]: !m[id] }));
-    setMisses(null);
+    if (challenge.phase !== "running") return;
+    setRoundMarks({ round: challenge.round, marks: { ...marks, [id]: !marks[id] } });
+    setLastCheck(null);
   };
 
+  /** Checking the marks: all six right wins; any mark off is a wrong move. */
   const submit = () => {
-    if (phase !== "running") return;
-    const ticked = Math.floor((wallClock() - startedAt) / 1000);
-    setElapsed(ticked);
+    if (challenge.phase !== "running") return;
     const wrongCount = statements.filter((s) => !!marks[s.id] !== s.wrong).length;
     if (wrongCount === 0) {
-      setPhase("won");
-      setClearedOnce(true);
-      onEvent?.({ type: "challenge-complete", seconds: Math.max(MIN_REPORT_SECONDS, ticked + penalty) });
+      challenge.win();
       return;
     }
-    // A wrong check costs time, and the third one ends the run.
-    const count = wrongChecks + 1;
-    setWrongChecks(count);
-    setMisses(wrongCount);
-    if (count >= MAX_WRONG_CHECKS || ticked + count * WRONG_CHECK_SECONDS >= timeLimit) setPhase("lost");
+    setLastCheck({ round: challenge.round, misses: wrongCount });
+    challenge.wrong();
+  };
+
+  /** The hint glows one answer whose mark is off (the first one in the list). */
+  const showHint = () => {
+    const first = statements.find((s) => !!marks[s.id] !== s.wrong);
+    setHint({ round: challenge.round, id: first ? first.id : null });
   };
 
   /* --------------------------------------------------------------------- */
 
-  if (challenge) {
+  if (challengeMode) {
     const C = COPY.challenge;
-    const left = Math.max(0, timeLimit - used);
-    // Time left to finish inside the speed-bonus par.
-    const bonusLeft = BOSS_PAR_SECONDS - used;
-    const struckOut = wrongChecks >= MAX_WRONG_CHECKS;
-    let panel: React.ReactNode;
-    if (phase === "ready") {
-      panel = (
-        <PanelText palette={palette} title={C.readyTitle}>
-          <p>{C.readyIntro(asClock(timeLimit))}</p>
-          <p>{C.readyPoint}</p>
-          <p>{C.readyRules(WRONG_CHECK_SECONDS, MAX_WRONG_CHECKS)}</p>
-          {!clearedOnce && <p>{C.readyPar(asClock(BOSS_PAR_SECONDS))}</p>}
-          <div className="pt-2">
-            <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-              <Play className="h-4 w-4" aria-hidden />
-              {C.start}
-            </SceneButton>
-          </div>
-        </PanelText>
-      );
-    } else if (phase === "running") {
-      panel = (
-        <PanelText palette={palette} title={C.runningTitle}>
-          <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: left <= 10 ? palette.danger : palette.signal }}>
-            <Timer className="h-5 w-5" aria-hidden />
-            {C.left(asClock(left))}
-          </p>
-          {!clearedOnce && (
-            <p className="text-sm">
-              {bonusLeft >= 0 ? (
-                <>
-                  {C.par(asClock(BOSS_PAR_SECONDS))}:{" "}
-                  <span className="font-semibold tabular-nums" style={{ color: palette.text }}>
-                    {C.parToGo(asClock(bonusLeft))}
-                  </span>
-                </>
-              ) : (
-                C.parGone
-              )}
-            </p>
-          )}
-          <p>{C.howTo}</p>
-          {misses !== null && <p style={{ color: palette.danger }}>{C.misses(misses)}</p>}
-          {wrongChecks > 0 && (
-            <p>
-              <span className="font-semibold tabular-nums" style={{ color: palette.danger }}>
-                {C.penaltyAmount(penalty)}
-              </span>{" "}
-              {C.penaltyFor(wrongChecks)}{" "}
-              {MAX_WRONG_CHECKS - wrongChecks === 1 ? C.oneMore : C.endsRun(MAX_WRONG_CHECKS)}
-            </p>
-          )}
-        </PanelText>
-      );
-    } else if (phase === "won") {
-      panel = (
-        <PanelText palette={palette} title={C.wonTitle(Math.max(1, used))}>
-          {wrongChecks > 0 && <p>{C.wonPenalty(penalty, wrongChecks)}</p>}
-          <p>{C.wonWhy}</p>
-          <p>{C.wonCheck}</p>
-          <div className="pt-1">
-            <SceneButton palette={palette} onClick={startChallenge}>
-              <RotateCcw className="h-4 w-4" aria-hidden />
-              {C.again}
-            </SceneButton>
-          </div>
-        </PanelText>
-      );
-    } else {
-      panel = (
-        <PanelText palette={palette} title={struckOut ? C.struckTitle(MAX_WRONG_CHECKS) : C.timeTitle}>
-          {struckOut && <p>{C.struckWhy}</p>}
-          <p>{C.lostWhy}</p>
-          <div className="pt-1">
-            <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-              <RotateCcw className="h-4 w-4" aria-hidden />
-              {C.tryAgain}
-            </SceneButton>
-          </div>
-        </PanelText>
-      );
-    }
+    const caught = statements.filter((s) => s.wrong).length;
+    const allRight = statements.every((s) => !!marks[s.id] === s.wrong);
+    const panel = (
+      <ChallengePanel
+        palette={palette}
+        challenge={challenge}
+        title={C.readyTitle}
+        rules={
+          <>
+            <p>{C.readyIntro}</p>
+            <p>{C.readyPoint}</p>
+          </>
+        }
+        running={
+          <PanelText palette={palette} title={C.runningTitle}>
+            <p>{C.howTo}</p>
+            <p>{C.checkCost}</p>
+            {misses !== null && <p style={{ color: palette.danger }}>{C.misses(misses)}</p>}
+            {hintNow && (lookAgain || allRight) && (
+              <p style={{ color: palette.signal }}>{lookAgain ? C.hintOff : C.hintAllRight}</p>
+            )}
+          </PanelText>
+        }
+        wonBody={
+          <>
+            <p>{C.wonCaught(caught)}</p>
+            <p>{C.wonWhy}</p>
+            <p>{C.wonCheck}</p>
+          </>
+        }
+        failedBody={
+          <>
+            <p>{C.lostWhy}</p>
+            <p>{C.lostNext}</p>
+          </>
+        }
+        hintLabel={C.hint}
+        onHint={showHint}
+      />
+    );
     return (
       <SceneFrame
         brand={brand}
@@ -349,14 +279,13 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         <ChallengeBoard
           statements={statements}
           marks={marks}
-          phase={phase}
-          wrongChecks={wrongChecks}
-          maxWrongChecks={MAX_WRONG_CHECKS}
-          penalty={penalty}
+          phase={challenge.phase}
+          lookAgain={lookAgain}
           palette={palette}
           onToggle={toggleMark}
           onSubmit={submit}
         />
+        <ChallengeHud palette={palette} challenge={challenge} />
       </SceneFrame>
     );
   }

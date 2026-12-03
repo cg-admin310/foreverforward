@@ -1,8 +1,9 @@
 "use client";
 
-// The two places on the ground in "Internet from orbit": a house with a dish
-// on the roof, and a ground station. Both are drawn far larger than life so
-// they can be seen (and tapped) from orbit.
+// The places on the ground (and sea) in "Internet from orbit": a farmhouse
+// with a dish on the roof, a ship, a TV channel's broadcast center, and a
+// ground station. All are drawn far larger than life so they can be seen
+// (and tapped) from orbit.
 
 import { useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -67,30 +68,53 @@ function GroundRing({
   );
 }
 
-/** A house with a dish on the roof. Tapping it sends a signal. */
-export function HomeSite({
-  kit,
-  position,
-  palette,
-  ready,
-  hot,
-  reducedMotion,
-  onSend,
-  onHover,
-}: {
+/** What every place on the globe takes: where it is, whether it's the one picked, and what a tap does. */
+export interface SiteProps {
   kit: SatKit;
   position: V3;
   palette: ScenePalette;
-  /** Nothing is on its way, so a tap will send. */
-  ready: boolean;
+  /** The customer being served now (or the open card, for the ground station). */
+  picked: boolean;
   hot: boolean;
+  /** The ring's color: the signal color, or ok and danger once a test has answered. */
+  tone?: string;
+  /** Pulse the ring outward (a signal is on its way). */
+  pulse?: boolean;
   reducedMotion: boolean;
-  onSend: () => void;
+  onPick: () => void;
   onHover: (on: boolean) => void;
-}) {
+}
+
+/** The invisible box that takes taps and hovers for a site. */
+function SiteTarget({ kit, size, y, onPick, onHover }: { kit: SatKit; size: V3; y: number; onPick: () => void; onHover: (on: boolean) => void }) {
+  return (
+    <mesh
+      position={[0, y, 0]}
+      material={kit.hit}
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation();
+        onPick();
+      }}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation();
+        setCursor(true);
+        onHover(true);
+      }}
+      onPointerOut={() => {
+        setCursor(false);
+        onHover(false);
+      }}
+    >
+      <boxGeometry args={size} />
+    </mesh>
+  );
+}
+
+/** A farmhouse with a dish on the roof. Tapping it picks the farm family. */
+export function HomeSite({ kit, position, palette, picked, hot, tone, pulse = false, reducedMotion, onPick, onHover }: SiteProps) {
   const rot = useMemo(() => standUp(position), [position]);
   return (
-    <group position={position} rotation={rot} scale={SITE_SCALE * (hot && ready ? 1.12 : 1)}>
+    <group position={position} rotation={rot} scale={SITE_SCALE * (hot ? 1.12 : 1)}>
       <group position={[0, -0.02, 0]}>
         {/* Lawn */}
         <mesh position={[0, G / 2 - 0.01, 0]}>
@@ -119,56 +143,129 @@ export function HomeSite({
           <planeGeometry args={[0.075, 0.05]} />
           <meshBasicMaterial color={WINDOW} toneMapped={false} />
         </mesh>
+        {/* A red barn and a silo beside the house, so it reads as a farm */}
+        <mesh position={[0.22, G + 0.055, -0.14]}>
+          <boxGeometry args={[0.12, 0.11, 0.14]} />
+          <meshStandardMaterial color="#8E2F25" roughness={0.85} />
+        </mesh>
+        <mesh position={[0.22, G + 0.13, -0.14]} rotation={[0, Math.PI / 2, Math.PI / 2]} scale={[1, 1, 0.7]}>
+          <cylinderGeometry args={[0.075, 0.075, 0.14, 3]} />
+          <meshStandardMaterial color="#5C2A22" roughness={0.8} flatShading />
+        </mesh>
+        <mesh position={[0.26, G + 0.1, 0.1]}>
+          <cylinderGeometry args={[0.04, 0.04, 0.2, 16]} />
+          <meshStandardMaterial {...M.aluminum} />
+        </mesh>
         {/* The dish, on a pole through the roof, with its feed on an arm */}
         <mesh geometry={kit.rod} material={kit.dark} position={[0.05, G + 0.19, -0.01]} scale={[0.014, 0.17, 0.014]} />
         <group position={[0.05, G + 0.37, -0.01]} rotation={[0.38, 0, -0.28]}>
           <Dish kit={kit} radius={0.09} depth={0.027} struts={1} feed={kit.accentGlow} />
         </group>
-        <GroundRing radius={0.46} color={palette.signal} show={ready} pulse={!hot} reducedMotion={reducedMotion} />
+        <GroundRing radius={0.46} color={tone ?? palette.signal} show={picked || hot} pulse={pulse} reducedMotion={reducedMotion} />
       </group>
-      <mesh
-        position={[0, 0.22, 0]}
-        material={kit.hit}
-        onClick={(e: ThreeEvent<MouseEvent>) => {
-          e.stopPropagation();
-          onSend();
-        }}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
-          e.stopPropagation();
-          setCursor(ready);
-          onHover(true);
-        }}
-        onPointerOut={() => {
-          setCursor(false);
-          onHover(false);
-        }}
-      >
-        <boxGeometry args={[0.8, 0.6, 0.8]} />
-      </mesh>
+      <SiteTarget kit={kit} size={[0.8, 0.6, 0.8]} y={0.22} onPick={onPick} onHover={onHover} />
+    </group>
+  );
+}
+
+/** A cargo ship on open water, with a satellite dome on its bridge. Tapping it picks the ship. */
+export function ShipSite({ kit, position, palette, picked, hot, tone, pulse = false, reducedMotion, onPick, onHover }: SiteProps) {
+  const rot = useMemo(() => standUp(position), [position]);
+  return (
+    <group position={position} rotation={rot} scale={SITE_SCALE * (hot ? 1.12 : 1)}>
+      <group position={[0, -0.01, 0]} rotation={[0, 0.5, 0]}>
+        {/* Hull: dark above the waterline, red below, with a pointed bow */}
+        <mesh position={[0, 0.03, 0]}>
+          <boxGeometry args={[0.5, 0.06, 0.14]} />
+          <meshStandardMaterial color="#2A3442" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.006, 0]}>
+          <boxGeometry args={[0.5, 0.014, 0.142]} />
+          <meshStandardMaterial color="#9C3328" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.29, 0.03, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[0.29, 1, 0.66]}>
+          <cylinderGeometry args={[0, 0.15, 0.08, 4, 1, false, Math.PI / 4]} />
+          <meshStandardMaterial color="#2A3442" roughness={0.6} flatShading />
+        </mesh>
+        {/* Containers stacked on deck */}
+        {[
+          ["#C9572E", 0.16],
+          ["#2F6FD6", 0.06],
+          ["#D6A03C", -0.04],
+        ].map(([color, x]) => (
+          <mesh key={String(x)} position={[Number(x), 0.085, 0]}>
+            <boxGeometry args={[0.09, 0.05, 0.11]} />
+            <meshStandardMaterial color={String(color)} roughness={0.75} />
+          </mesh>
+        ))}
+        {/* Bridge at the back, with lit windows, a mast and the satellite dome */}
+        <mesh position={[-0.18, 0.11, 0]}>
+          <boxGeometry args={[0.09, 0.1, 0.12]} />
+          <meshStandardMaterial color="#E9ECEF" roughness={0.6} />
+        </mesh>
+        <mesh position={[-0.1345, 0.135, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.1, 0.02]} />
+          <meshBasicMaterial color={WINDOW} toneMapped={false} />
+        </mesh>
+        <mesh geometry={kit.rod} material={kit.bus} position={[-0.2, 0.16, 0]} scale={[0.008, 0.12, 0.008]} />
+        <mesh position={[-0.2, 0.3, 0]} material={kit.white}>
+          <sphereGeometry args={[0.035, 16, 12]} />
+        </mesh>
+        <mesh geometry={kit.sphere} material={kit.accentGlow} position={[-0.2, 0.34, 0]} scale={0.008} />
+      </group>
+      {/* A ring on the water around the picked ship */}
+      <GroundRing radius={0.42} color={tone ?? palette.signal} show={picked || hot} pulse={pulse} reducedMotion={reducedMotion} />
+      <SiteTarget kit={kit} size={[0.8, 0.55, 0.8]} y={0.18} onPick={onPick} onHover={onHover} />
+    </group>
+  );
+}
+
+/** A TV channel's broadcast center: a studio, a tall mast and an uplink dish aimed at the sky. Tapping it picks the channel. */
+export function StudioSite({ kit, position, palette, picked, hot, tone, pulse = false, reducedMotion, onPick, onHover }: SiteProps) {
+  const rot = useMemo(() => standUp(position), [position]);
+  return (
+    <group position={position} rotation={rot} scale={SITE_SCALE * (hot ? 1.1 : 1)}>
+      <group position={[0, -0.02, 0]}>
+        <mesh position={[0, G / 2 - 0.01, 0]}>
+          <cylinderGeometry args={[0.4, 0.42, G + 0.02, 32]} />
+          <meshStandardMaterial color="#6E737C" roughness={0.9} />
+        </mesh>
+        {/* Studio building with a band in the sponsor's color and a row of lit windows */}
+        <mesh position={[-0.12, G + 0.07, 0.04]}>
+          <boxGeometry args={[0.26, 0.14, 0.18]} />
+          <meshStandardMaterial color="#D8DBE0" roughness={0.7} />
+        </mesh>
+        <mesh position={[-0.12, G + 0.12, 0.04]} material={kit.accentPaint}>
+          <boxGeometry args={[0.262, 0.02, 0.182]} />
+        </mesh>
+        <mesh position={[-0.12, G + 0.07, 0.1306]}>
+          <planeGeometry args={[0.2, 0.03]} />
+          <meshBasicMaterial color={WINDOW} toneMapped={false} />
+        </mesh>
+        {/* Broadcast mast with cross-arms and a warning light */}
+        <mesh geometry={kit.rod} material={kit.bus} position={[-0.26, G, -0.1]} scale={[0.014, 0.5, 0.014]} />
+        {[0.2, 0.32, 0.44].map((y) => (
+          <mesh key={y} position={[-0.26, G + y, -0.1]} material={kit.bus}>
+            <boxGeometry args={[0.08, 0.008, 0.008]} />
+          </mesh>
+        ))}
+        <mesh geometry={kit.sphere} material={kit.beacon} position={[-0.26, G + 0.51, -0.1]} scale={0.014} />
+        {/* Uplink dish, tilted toward the sky */}
+        <mesh position={[0.17, G + 0.07, -0.02]} material={kit.dark}>
+          <cylinderGeometry args={[0.03, 0.045, 0.14, 12]} />
+        </mesh>
+        <group position={[0.17, G + 0.17, -0.02]} rotation={[0.3, 0, -0.2]}>
+          <Dish kit={kit} radius={0.15} depth={0.045} struts={3} feed={kit.accentGlow} />
+        </group>
+        <GroundRing radius={0.5} color={tone ?? palette.signal} show={picked || hot} pulse={pulse} reducedMotion={reducedMotion} />
+      </group>
+      <SiteTarget kit={kit} size={[0.9, 0.7, 0.8]} y={0.26} onPick={onPick} onHover={onHover} />
     </group>
   );
 }
 
 /** A ground station: a big dish on a pedestal, a control hut and a mast. Tapping it explains what it's for. */
-export function GroundSite({
-  kit,
-  position,
-  palette,
-  hot,
-  picked,
-  reducedMotion,
-  onPick,
-  onHover,
-}: {
-  kit: SatKit;
-  position: V3;
-  palette: ScenePalette;
-  hot: boolean;
-  picked: boolean;
-  reducedMotion: boolean;
-  onPick: () => void;
-  onHover: (on: boolean) => void;
-}) {
+export function GroundSite({ kit, position, palette, hot, picked, tone, pulse = false, reducedMotion, onPick, onHover }: SiteProps) {
   const rot = useMemo(() => standUp(position), [position]);
   return (
     <group position={position} rotation={rot} scale={SITE_SCALE * (hot ? 1.1 : 1)}>
@@ -220,27 +317,9 @@ export function GroundSite({
           <boxGeometry args={[0.1, 0.008, 0.008]} />
         </mesh>
         <mesh geometry={kit.sphere} material={kit.beacon} position={[-0.3, G + 0.45, -0.1]} scale={0.013} />
-        <GroundRing radius={0.56} color={palette.signal} show={hot || picked} pulse={false} reducedMotion={reducedMotion} />
+        <GroundRing radius={0.56} color={tone ?? palette.signal} show={hot || picked || pulse} pulse={pulse} reducedMotion={reducedMotion} />
       </group>
-      <mesh
-        position={[0.02, 0.26, 0]}
-        material={kit.hit}
-        onClick={(e: ThreeEvent<MouseEvent>) => {
-          e.stopPropagation();
-          onPick();
-        }}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
-          e.stopPropagation();
-          setCursor(true);
-          onHover(true);
-        }}
-        onPointerOut={() => {
-          setCursor(false);
-          onHover(false);
-        }}
-      >
-        <boxGeometry args={[1.0, 0.7, 0.86]} />
-      </mesh>
+      <SiteTarget kit={kit} size={[1.0, 0.7, 0.86]} y={0.26} onPick={onPick} onHover={onHover} />
     </group>
   );
 }

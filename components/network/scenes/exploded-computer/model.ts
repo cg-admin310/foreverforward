@@ -517,3 +517,46 @@ export function tryPlace(set: DeviceSet, partId: string, slotId: string, placed:
 export function readyToPlace(set: DeviceSet, placed: string[]): Part[] {
   return loose(set).filter((p) => !placed.includes(p.id) && p.needs.every((n) => placed.includes(n)));
 }
+
+/** A small seeded random sequence (mulberry32), so a round's puzzle is the same on every render. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export interface RebuildRound {
+  /** Parts already in when the clock starts: the base, plus one part left in this round. */
+  start: string[];
+  /** The part left in this round (its slot is already filled). */
+  leftIn: string;
+  /** The loose parts, in the order they lie on the bench this round. */
+  bench: string[];
+}
+
+/**
+ * Round `round` of the rebuild: which part is left in, and the order the rest
+ * lie on the bench. The part left in is one that sits straight on the base
+ * (nothing has to go in before it), never the motherboard, so the rebuild
+ * still starts from the bottom.
+ */
+export function rebuildRound(set: DeviceSet, round: number): RebuildRound {
+  const rand = seeded(1013 + round * 7919 + (set.device === "phone" ? 31 : 0));
+  const bases = set.parts.filter((p) => p.base).map((p) => p.id);
+  const pool = loose(set).filter((p) => p.needs.length === 0 && p.id !== "board");
+  const leftIn = pool[Math.floor(rand() * pool.length)]?.id ?? "";
+  const bench = loose(set)
+    .filter((p) => p.id !== leftIn)
+    .map((p) => p.id);
+  // Fisher-Yates, from the round's own sequence.
+  for (let i = bench.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [bench[i], bench[j]] = [bench[j], bench[i]];
+  }
+  return { start: leftIn ? [...bases, leftIn] : bases, leftIn, bench };
+}

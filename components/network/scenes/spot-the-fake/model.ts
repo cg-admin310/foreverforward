@@ -624,3 +624,49 @@ export function shuffled(ids: string[], rand: () => number): string[] {
   }
   return a;
 }
+
+/** A small seeded random sequence (mulberry32), so a round's inbox is the same on every render. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Messages that explain each other stay in every round: the friend asking
+ * for a code, and the code text that shows why.
+ */
+const KEPT_TOGETHER = new Set(["maya", "cousin", "code"]);
+/** How many messages a challenge round leaves out of the full inbox. */
+const LEFT_OUT = 2;
+/** Every round keeps at least this many real messages, so "all fake" never works. */
+const MIN_REAL = 3;
+
+/**
+ * Round `round` of the timed challenge: a different mix of messages (two of
+ * the full inbox left out, always one fake among them) in a different order.
+ */
+export function roundInbox(messages: Message[], round: number): Message[] {
+  const rand = seeded(2311 + round * 7919);
+  const pick = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
+  const out = new Set<string>();
+  const droppable = messages.filter((m) => !KEPT_TOGETHER.has(m.id));
+  const fake = pick(droppable.filter((m) => m.fake));
+  if (fake) out.add(fake.id);
+  while (out.size < LEFT_OUT) {
+    const realsLeft = messages.filter((m) => !m.fake && !out.has(m.id)).length;
+    const options = droppable.filter((m) => !out.has(m.id) && (m.fake || realsLeft > MIN_REAL));
+    const next = pick(options);
+    if (!next) break;
+    out.add(next.id);
+  }
+  return shuffled(
+    messages.filter((m) => !out.has(m.id)).map((m) => m.id),
+    rand
+  ).map((id) => messages.find((m) => m.id === id)!);
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, FastForward, Layers, Play, Printer, RotateCcw, Timer, X } from "lucide-react";
+import { Check, FastForward, Layers, Printer, RotateCcw, X } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -12,8 +12,9 @@ import {
   predictionProof,
   useSceneView,
   type SceneTask,
-  wallClock,
 } from "../shared";
+import { ChallengeHud, ChallengePanel, useChallenge, type Challenge } from "../challenge";
+import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import { COPY } from "./copy";
 import {
@@ -54,7 +55,6 @@ import { LayerSlider, PartCard, PrintBar, PrinterFlat, TopView } from "./view-fl
 const Printer3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
 export type PrintStatus = "idle" | "running" | "done";
-type Phase = "ready" | "running" | "won" | "lost";
 type Change = "layerHeight" | "infill" | "supports" | null;
 
 export interface PrinterViewProps {
@@ -92,7 +92,7 @@ export interface PrinterViewProps {
 }
 
 export default function Printer3DScene({ config, brand, palette, onEvent }: SceneProps) {
-  const challenge = config?.challenge === true;
+  const challengeMode = config?.challenge === true;
   const objectsConfig = config?.objects;
   const objects = useMemo(() => makeObjects(initialsOf(brand.name)), [brand.name]);
   const allowed = useMemo<ObjectId[]>(() => {
@@ -101,7 +101,12 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
       : [];
     return list.length ? list : OBJECT_IDS;
   }, [objectsConfig]);
-  const goal = useMemo(() => challengeGoal(objects), [objects]);
+  // The challenge: the shared clock and rules, and a different print job each round.
+  const challenge = useChallenge(onEvent);
+  const goal = useMemo(() => challengeGoal(objects, challenge.round), [objects, challenge.round]);
+  const job = COPY.challenge.jobs[goal.id];
+  // The strength this job needs, by name (the lowest infill that gives it).
+  const needStrength = STRENGTH[INFILLS.find((v) => STRENGTH[v].score >= goal.minStrength) ?? 100];
   const { view, setView, support } = useSceneView();
 
   const [objectId, setObjectId] = useState<ObjectId>(() =>
@@ -125,13 +130,12 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   const [part, setPart] = useState<PartId | null>(null);
   const [hoverPart, setHoverPart] = useState<PartId | null>(null);
 
-  // Challenge
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [startedAt, setStartedAt] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
+  // Challenge: what was wrong with the last settings sent, and the round a hint was taken in.
   const [note, setNote] = useState<string | null>(null);
+  const [hintRound, setHintRound] = useState(-1);
+  const phase = challenge.phase;
 
-  const activeId: ObjectId = challenge ? goal.object : objectId;
+  const activeId: ObjectId = challengeMode ? goal.object : objectId;
   const obj = objects[activeId];
   const bands = useMemo(() => sliceBands(obj, settings), [obj, settings]);
   const B = bands.length;
@@ -146,23 +150,25 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   const path = useMemo(() => toolpath(obj, settings, pathLayer), [obj, settings, pathLayer]);
   const pathFrac = stage === "printer" ? (status === "running" ? progress - Math.floor(progress) : status === "done" ? 1 : 0) : 1;
 
+  /** Ticks a task. True if it wasn't done before (the checklist then plays its own tone). */
   const mark = (id: string, proof: string) => {
-    if (done[id] !== undefined) return;
+    if (done[id] !== undefined) return false;
     setDone((d) => ({ ...d, [id]: proof }));
     onEvent?.({ type: "task", id });
+    return true;
   };
 
   // The arch's slice and print wait for a guess, so the slicer's red overhang
   // and the sagging print are something to check the guess against.
-  const hasArch = !challenge && allowed.includes("arch");
+  const hasArch = !challengeMode && allowed.includes("arch");
   const archWaits = hasArch && activeId === "arch" && !guess && !archPrinted;
 
   /** What a finished print proves: tasks tick here, on the result, never on a setting. */
   const printProofs = () => {
-    if (challenge) return;
+    if (challengeMode) return;
     const time = formatTime(est.seconds);
     const plastic = formatGrams(est.grams);
-    mark("print", COPY.proofs.print(obj.short, layers, time, plastic));
+    let ticked = mark("print", COPY.proofs.print(obj.short, layers, time, plastic));
     if (STRENGTH[settings.infill].score > STRENGTH[DEFAULT_SETTINGS.infill].score) {
       const base = estimate(obj, { ...settings, infill: DEFAULT_SETTINGS.infill });
       const was = formatTime(base.seconds);
@@ -176,20 +182,28 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
             : time !== was
               ? p.costTime(time, was)
               : p.costNone;
-      mark("stronger", p.stronger(obj.short, settings.infill, STRENGTH[settings.infill].mid, cost));
+      ticked = mark("stronger", p.stronger(obj.short, settings.infill, STRENGTH[settings.infill].mid, cost)) || ticked;
     }
     if (hasArch && obj.id === "arch") {
+      // The first arch print is the prediction's answer: the prediction card sounds that one.
+      const firstArch = !archPrinted;
       setArchPrinted(true);
-      if (sag) setSawSag(true);
-      else if (settings.supports) {
+      if (sag) {
+        setSawSag(true);
+        // A sagging arch after that is a wrong move.
+        if (!firstArch && !ticked) cue("wrong");
+      } else if (settings.supports) {
         const supportTime = formatTime(est.supportSeconds);
         const supportPlastic = formatGrams(est.supportGrams);
-        mark(
-          "arch",
-          sawSag
-            ? COPY.proofs.archSagged(Math.round(ARCH_FAIL_Z), supportTime, supportPlastic)
-            : COPY.proofs.archClean(supportTime, supportPlastic)
-        );
+        ticked =
+          mark(
+            "arch",
+            sawSag
+              ? COPY.proofs.archSagged(Math.round(ARCH_FAIL_Z), supportTime, supportPlastic)
+              : COPY.proofs.archClean(supportTime, supportPlastic)
+          ) || ticked;
+        // A clean arch, with nothing new to tick, still sounds right.
+        if (!ticked) cue("right");
       }
     }
     if (!hasArch) {
@@ -276,9 +290,9 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
 
   /* -- Settings ------------------------------------------------------------ */
 
-  // Once the challenge is won the settings stay as they were, so the panel
-  // keeps describing the print that won. "Try again" unlocks them.
-  const settingsLocked = challenge && phase === "won";
+  // Settings change only while a round runs. Once it's won they stay as they
+  // were, so the panel keeps describing the print that won; a new round starts fresh.
+  const settingsLocked = challengeMode && phase !== "running";
 
   const changeSettings = (patch: Partial<Settings>, what: Exclude<Change, null>) => {
     if (settingsLocked) return;
@@ -304,27 +318,29 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     if (stage === "printer" || (hasArch && id === "arch" && !guess && !archPrinted)) setStage("model");
   };
 
+  /** Sends the settings: a clear if they meet every need of this job, a wrong move if not. */
   const submit = () => {
     if (phase !== "running") return;
     const r = meetsGoal(obj, settings, goal);
-    if (r.strong && r.fast) {
-      const seconds = Math.max(1, Math.floor((wallClock() - startedAt) / 1000));
-      setElapsed(seconds);
-      setPhase("won");
+    if (r.strong && r.smooth && r.held && r.fast) {
       setNote(null);
-      onEvent?.({ type: "challenge-complete", seconds });
+      challenge.win();
       startPrint();
       return;
     }
+    const C = COPY.challenge;
     const problems: string[] = [];
-    if (!r.strong) problems.push(COPY.challenge.tooWeak(settings.infill, STRENGTH[settings.infill].mid));
-    if (!r.fast) problems.push(COPY.challenge.tooSlow(formatTime(r.estimate.seconds), formatTime(goal.limitSeconds)));
+    if (!r.strong) problems.push(C.tooWeak(settings.infill, STRENGTH[settings.infill].mid, needStrength.mid));
+    if (!r.smooth) problems.push(C.tooRough(settings.layerHeight, goal.maxLayer));
+    if (!r.held) problems.push(C.sags);
+    if (!r.fast) problems.push(C.tooSlow(formatTime(r.estimate.seconds), formatTime(goal.limitSeconds)));
     setNote(problems.join(" "));
+    challenge.wrong();
   };
 
   const goStage = (next: Stage) => {
     if (next === "printer") {
-      if (challenge && phase !== "won") {
+      if (challengeMode && phase !== "won") {
         submit();
         return;
       }
@@ -340,19 +356,8 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
 
   /* -- Challenge ----------------------------------------------------------- */
 
-  useEffect(() => {
-    if (phase !== "running") return;
-    const timer = setInterval(() => {
-      const s = Math.floor((Date.now() - startedAt) / 1000);
-      setElapsed(s);
-      if (s >= goal.clock) setPhase("lost");
-    }, 250);
-    return () => clearInterval(timer);
-  }, [phase, startedAt, goal.clock]);
-
-  const startChallenge = () => {
-    setStartedAt(wallClock());
-    setElapsed(0);
+  /** A new round: a new job, with the settings back where they start. */
+  const startRound = () => {
     setSettings(DEFAULT_SETTINGS);
     setLastChange(null);
     setLayer(null);
@@ -360,8 +365,23 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     setPart(null);
     resetPrint();
     setStage("sliced");
-    setPhase("running");
+    challenge.start();
   };
+  // The panel's Start and New round buttons go through startRound.
+  const roundChallenge: Challenge = { ...challenge, start: startRound };
+
+  // The hint names one setting to change, toward the quickest settings that meet the job, and glows it.
+  const hinting = challengeMode && hintRound === challenge.round && phase === "running";
+  const hintTarget: Change = !hinting
+    ? null
+    : settings.layerHeight !== goal.best.layerHeight
+      ? "layerHeight"
+      : settings.infill !== goal.best.infill
+        ? "infill"
+        : goal.noSag && !settings.supports
+          ? "supports"
+          : null;
+  const glowing = (what: Exclude<Change, null>, value: number | boolean) => hintTarget === what && goal.best[what] === value;
 
   /* -- Panel --------------------------------------------------------------- */
 
@@ -369,75 +389,11 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   const lh = settings.layerHeight;
   const strength = STRENGTH[settings.infill];
   const quality = QUALITY[lh];
-  const check = challenge ? meetsGoal(obj, settings, goal) : null;
-
-  const tryAgain = (
-    <div className="pt-1">
-      <SceneButton palette={palette} onClick={startChallenge}>
-        <RotateCcw className="h-4 w-4" aria-hidden />
-        {COPY.challenge.tryAgain}
-      </SceneButton>
-    </div>
-  );
+  const check = challengeMode ? meetsGoal(obj, settings, goal) : null;
 
   let title: string;
   let body: React.ReactNode;
-  if (challenge && phase === "ready") {
-    title = COPY.challenge.readyTitle;
-    body = (
-      <>
-        <p>{COPY.challenge.readyBody(formatTime(goal.limitSeconds))}</p>
-        <p>{COPY.challenge.readyClock(goal.clock)}</p>
-        <div className="pt-1">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <Play className="h-4 w-4" aria-hidden />
-            {COPY.challenge.start}
-          </SceneButton>
-        </div>
-      </>
-    );
-  } else if (challenge && phase === "running" && check) {
-    title = COPY.challenge.runningTitle;
-    body = (
-      <>
-        <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: palette.signal }}>
-          <Timer className="h-5 w-5" aria-hidden />
-          {COPY.challenge.secondsLeft(Math.max(0, goal.clock - elapsed))}
-        </p>
-        <ul className="space-y-1">
-          <GoalRow palette={palette} ok={check.strong} text={COPY.challenge.goalStrong(strength.mid)} />
-          <GoalRow
-            palette={palette}
-            ok={check.fast}
-            text={COPY.challenge.goalFast(formatTime(goal.limitSeconds), formatTime(check.estimate.seconds))}
-          />
-        </ul>
-        {note && <p style={{ color: palette.danger }}>{note}</p>}
-        <div className="pt-1">
-          <SceneButton palette={palette} tone="primary" onClick={submit}>
-            <Printer className="h-4 w-4" aria-hidden />
-            {COPY.challenge.printIt}
-          </SceneButton>
-        </div>
-      </>
-    );
-  } else if (challenge && phase === "lost") {
-    title = COPY.challenge.lostTitle;
-    body = (
-      <>
-        <p>{COPY.challenge.lostBody}</p>
-        {tryAgain}
-      </>
-    );
-  } else if (challenge && phase === "won" && (status !== "done" || stage !== "printer")) {
-    title = COPY.challenge.wonTitle(elapsed);
-    body = (
-      <>
-        <p>{COPY.challenge.wonBody(lh, settings.infill)}</p>
-        {tryAgain}
-      </>
-    );
-  } else if (stage === "printer" && status === "done") {
+  if (stage === "printer" && status === "done") {
     if (sag) {
       title = COPY.panel.sagTitle;
       body = (
@@ -457,15 +413,6 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     } else {
       title = COPY.panel.doneTitle(obj.short);
       body = <p>{COPY.panel.doneBody(formatTime(est.seconds), formatGrams(est.grams))}</p>;
-    }
-    if (challenge && phase === "won") {
-      title = COPY.challenge.wonDoneTitle(elapsed);
-      body = (
-        <>
-          {body}
-          {tryAgain}
-        </>
-      );
     }
   } else if (stage === "printer" && status === "running") {
     const sagging = sag && failAt >= 0 && curBand >= failAt;
@@ -523,20 +470,107 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           explain={COPY.predict.explain}
         />
       )}
-      <PanelText palette={palette} title={title}>
-        {body}
-      </PanelText>
+      {challengeMode ? (
+        <ChallengePanel
+          palette={palette}
+          challenge={roundChallenge}
+          title={job.title}
+          rules={
+            <>
+              <p>{job.ask(formatTime(goal.limitSeconds))}</p>
+              <p>{COPY.challenge.howTo}</p>
+            </>
+          }
+          running={
+            check && (
+              <PanelText palette={palette} title={job.title}>
+                <p>{job.ask(formatTime(goal.limitSeconds))}</p>
+                <ul className="space-y-1">
+                  {goal.minStrength > STRENGTH[10].score && (
+                    <GoalRow palette={palette} ok={check.strong} text={COPY.challenge.goalStrong(needStrength.label, strength.mid)} />
+                  )}
+                  {goal.maxLayer < 0.3 && <GoalRow palette={palette} ok={check.smooth} text={COPY.challenge.goalFinish(goal.maxLayer, lh)} />}
+                  {goal.noSag && <GoalRow palette={palette} ok={check.held} text={COPY.challenge.goalHeld(settings.supports)} />}
+                  <GoalRow
+                    palette={palette}
+                    ok={check.fast}
+                    text={COPY.challenge.goalFast(formatTime(goal.limitSeconds), formatTime(check.estimate.seconds))}
+                  />
+                </ul>
+                {note && <p style={{ color: palette.danger }}>{note}</p>}
+                {hinting && (
+                  <p style={{ color: palette.signal }}>
+                    {hintTarget === "layerHeight"
+                      ? COPY.challenge.hintLayer(goal.best.layerHeight)
+                      : hintTarget === "infill"
+                        ? COPY.challenge.hintInfill(goal.best.infill)
+                        : hintTarget === "supports"
+                          ? COPY.challenge.hintSupports
+                          : COPY.challenge.hintReady}
+                  </p>
+                )}
+                <div className="pt-1">
+                  <SceneButton palette={palette} tone="primary" onClick={submit}>
+                    <Printer className="h-4 w-4" aria-hidden />
+                    {COPY.challenge.printIt}
+                  </SceneButton>
+                </div>
+              </PanelText>
+            )
+          }
+          wonBody={
+            <>
+              <p>
+                {COPY.challenge.wonSent(
+                  lh,
+                  settings.infill,
+                  usesSupports(obj, settings),
+                  formatTime(est.seconds),
+                  formatTime(goal.limitSeconds)
+                )}
+              </p>
+              <p>{job.lesson}</p>
+            </>
+          }
+          failedBody={
+            <>
+              <p>{job.trick}</p>
+              <p>{COPY.challenge.lostNext}</p>
+            </>
+          }
+          hintLabel={COPY.challenge.hint}
+          onHint={() => setHintRound(challenge.round)}
+        />
+      ) : (
+        <PanelText palette={palette} title={title}>
+          {body}
+        </PanelText>
+      )}
       <div className="space-y-3">
         <SettingRow palette={palette} label={COPY.settings.layerHeight}>
           {LAYER_HEIGHTS.map((v) => (
-            <Choice key={v} palette={palette} on={lh === v} disabled={settingsLocked} onClick={() => changeSettings({ layerHeight: v }, "layerHeight")}>
+            <Choice
+              key={v}
+              palette={palette}
+              on={lh === v}
+              glow={glowing("layerHeight", v)}
+              disabled={settingsLocked}
+              onClick={() => changeSettings({ layerHeight: v }, "layerHeight")}
+            >
               {COPY.units.mm(v)}
             </Choice>
           ))}
         </SettingRow>
         <SettingRow palette={palette} label={COPY.settings.infill}>
           {INFILLS.map((v) => (
-            <Choice key={v} palette={palette} on={settings.infill === v} disabled={settingsLocked} onClick={() => changeSettings({ infill: v }, "infill")}>
+            <Choice
+              key={v}
+              palette={palette}
+              on={settings.infill === v}
+              glow={glowing("infill", v)}
+              disabled={settingsLocked}
+              onClick={() => changeSettings({ infill: v }, "infill")}
+            >
               {COPY.units.percent(v)}
             </Choice>
           ))}
@@ -547,6 +581,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
               key={String(v)}
               palette={palette}
               on={settings.supports === v}
+              glow={glowing("supports", v)}
               disabled={settingsLocked}
               onClick={() => changeSettings({ supports: v }, "supports")}
             >
@@ -556,7 +591,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
         </SettingRow>
         {settingsLocked && (
           <p className="text-sm" style={{ color: palette.muted }}>
-            {COPY.settings.locked}
+            {phase === "won" ? COPY.settings.locked : COPY.challenge.locked}
           </p>
         )}
       </div>
@@ -602,7 +637,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   });
   // A first print, then strength and what it costs, then the arch (or, when
   // the arch isn't on offer, speed).
-  const tasks: SceneTask[] = challenge
+  const tasks: SceneTask[] = challengeMode
     ? []
     : [
         task("print", COPY.tasks.print),
@@ -612,10 +647,10 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           : task("faster", COPY.tasks.faster),
       ];
 
-  const printLocked = challenge && phase !== "running" && phase !== "won";
+  const printLocked = challengeMode && phase !== "running" && phase !== "won";
   const toolbar = (
     <>
-      {!challenge &&
+      {!challengeMode &&
         allowed.length > 1 &&
         allowed.map((id) => (
           <SceneButton key={id} palette={palette} active={id === activeId} aria-pressed={id === activeId} onClick={() => chooseObject(id)}>
@@ -654,7 +689,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
             {COPY.toolbar.skip}
           </SceneButton>
         ) : (
-          <SceneButton palette={palette} disabled={challenge && phase !== "won"} onClick={startPrint}>
+          <SceneButton palette={palette} disabled={challengeMode && phase !== "won"} onClick={startPrint}>
             <RotateCcw className="h-4 w-4" aria-hidden />
             {COPY.toolbar.again}
           </SceneButton>
@@ -662,6 +697,9 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
       </span>
     </>
   );
+
+  // While a round runs, the clock sits top-right on the stage: the diagram makes room for it.
+  const hudRoom = challengeMode && phase === "running";
 
   const viewProps: PrinterViewProps = {
     object: obj,
@@ -693,7 +731,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     <SceneFrame
       brand={brand}
       palette={palette}
-      title={challenge ? COPY.scene.challengeTitle : COPY.scene.title}
+      title={challengeMode ? COPY.scene.challengeTitle : COPY.scene.title}
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
@@ -748,8 +786,11 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           )}
         </>
       ) : (
-        <PrinterFlat {...viewProps} />
+        <div className={hudRoom ? "pt-20" : undefined} style={{ background: palette.bg }}>
+          <PrinterFlat {...viewProps} />
+        </div>
       )}
+      <ChallengeHud palette={palette} challenge={challenge} />
     </SceneFrame>
   );
 }
@@ -768,18 +809,32 @@ function SettingRow({ palette, label, children }: { palette: SceneProps["palette
 function Choice({
   palette,
   on,
+  glow = false,
   disabled = false,
   onClick,
   children,
 }: {
   palette: SceneProps["palette"];
   on: boolean;
+  /** The setting a hint points at. */
+  glow?: boolean;
   disabled?: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <SceneButton palette={palette} active={on} aria-pressed={on} disabled={disabled} onClick={onClick} className="px-2.5 py-1">
+    <SceneButton
+      palette={palette}
+      active={on}
+      aria-pressed={on}
+      disabled={disabled}
+      onClick={onClick}
+      className="px-2.5 py-1"
+      // Only a glowing choice brings its own style: an empty one would replace the button's.
+      {...(glow && !on
+        ? { style: { borderColor: palette.signal, color: palette.text, boxShadow: `0 0 0 1px ${palette.signal}, 0 0 14px ${palette.signal}` } }
+        : {})}
+    >
       {children}
     </SceneButton>
   );

@@ -28,13 +28,19 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
   ],
   "message-journey": [{ label: "Default", config: {} }],
   orbit: [{ label: "Default", config: {} }],
-  "data-center": [{ label: "Default", config: {} }],
+  "data-center": [
+    { label: "Run the floor", config: {} },
+    { label: "Shift challenge", config: { challenge: true } },
+  ],
   "spot-the-fake": [
     { label: "Sort the inbox (teens)", config: {} },
     { label: "Sort the inbox (adults)", config: { audience: "adult" } },
     { label: "Clear-the-inbox challenge", config: { challenge: true } },
   ],
-  "teach-the-machine": [{ label: "Default", config: {} }],
+  "teach-the-machine": [
+    { label: "Teach it", config: {} },
+    { label: "Challenge", config: { challenge: true } },
+  ],
   "next-word": [
     { label: "Build a sentence", config: {} },
     { label: "Catch-the-chatbot challenge", config: { challenge: true } },
@@ -43,7 +49,10 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
     { label: "Wire a robot", config: {} },
     { label: "Reach-the-light challenge", config: { challenge: true } },
   ],
-  "printer-3d": [{ label: "Default", config: {} }],
+  "printer-3d": [
+    { label: "Print it", config: {} },
+    { label: "Rush-job challenge", config: { challenge: true } },
+  ],
   "code-steps": [
     { label: "Missions", config: {} },
     { label: "Find the bug", config: { mission: "bug" } },

@@ -90,25 +90,25 @@ export const COPY = {
 
   panel: {
     challengeTitle: "Challenge: train it fast",
-    challengeBody1: (goal: number, seconds: number) =>
-      `Get the machine to ${goal}% on the test shoes using as few examples as you can. You have ${seconds} seconds.`,
-    challengeBody2: "Pick your examples carefully. The right few can beat a pile of random ones.",
-    start: "Start the clock",
+    challengeBody1: (goal: number) =>
+      `Get the machine to ${goal}% on the test shoes using as few examples as you can. Every round deals a different tray of shoes.`,
+    challengeBody2:
+      "Pick your examples carefully. The right few can beat a pile of random ones. A shoe you label against where it sits is a wrong move. Undo is free.",
     runningTitle: (goal: number) => `Get it to ${goal}%`,
-    left: (s: number) => `${s}s left`,
     soFar: (n: number) => `${n} example${n === 1 ? "" : "s"} so far.`,
     needBoth: "It needs at least one of each kind before it can guess.",
     lookWrong: "Look at which kind of test shoe it still gets wrong. Show it one of those.",
-    wonTitle: (percent: number, n: number) => `${percent}% with ${n} example${n === 1 ? "" : "s"}`,
-    wonTime: (s: number) => `You did it in ${s} seconds.`,
+    wrongLabel: (label: string) =>
+      `That spot is where the other kind of shoe lives, so a ${label.toLowerCase()} there teaches it the wrong thing. Undo it.`,
+    hintWeak: (kind: string, group: string) =>
+      `Hint: it gets the ${group.toLowerCase()} wrong most. Add the glowing ${kind.toLowerCase()} from the tray.`,
+    hintFirst: (kind: string) => `Hint: it needs one of each kind first. Add the glowing ${kind.toLowerCase()} from the tray.`,
+    wonWith: (percent: number, n: number) => `You got it to ${percent}% with ${n} example${n === 1 ? "" : "s"}.`,
     wonFew: "That's about as few as it gets. One good example of each kind of shoe tells it more than ten of the same kind.",
     wonMore: "Can you do it with fewer? Try one example of each kind of shoe: running, high-top and low-top.",
-    again: "Run it again",
-    timeoutTitle: "Out of time",
     timeoutBody: (score: string) =>
-      `It reached ${score}. Check which kind of test shoe it was getting wrong. That's the kind of example it was missing.`,
+      `It reached ${score}. Next round, check which kind of test shoe it gets wrong and show it one of those first. That's the kind of example it was missing.`,
     noScore: "no score yet",
-    tryAgain: "Try again",
     strangerTitle: (stranger: string, guess: string) => `It says a ${stranger.toLowerCase()} is a ${guess.toLowerCase()}`,
     strangerSure: (sure: string) => `And it's ${sure}.`,
     strangerReal:

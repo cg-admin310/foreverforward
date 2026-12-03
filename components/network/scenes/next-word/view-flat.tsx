@@ -4,6 +4,7 @@ import { Bot, Check, MessageSquare, X } from "lucide-react";
 import { SceneButton } from "../shared";
 import { percent, type Statement } from "./model";
 import type { SceneProps } from "../theme";
+import type { ChallengePhase } from "../challenge";
 import type { NextWordViewProps } from "./index";
 import { COPY } from "./copy";
 
@@ -143,21 +144,16 @@ export function ChallengeBoard({
   statements,
   marks,
   phase,
-  wrongChecks,
-  maxWrongChecks,
-  penalty,
+  lookAgain,
   palette,
   onToggle,
   onSubmit,
 }: {
   statements: Statement[];
   marks: Record<string, boolean>;
-  phase: "ready" | "running" | "won" | "lost";
-  /** Checks that came back wrong this run, and how many end it. */
-  wrongChecks: number;
-  maxWrongChecks: number;
-  /** Seconds those wrong checks have added to the time. */
-  penalty: number;
+  phase: ChallengePhase;
+  /** The answer the hint points at, while the mark on it is still off. */
+  lookAgain: string | null;
   palette: SceneProps["palette"];
   onToggle: (id: string) => void;
   onSubmit: () => void;
@@ -172,14 +168,27 @@ export function ChallengeBoard({
   const reveal = phase !== "running";
   return (
     <div className="grid gap-4 p-4" style={{ background: palette.bg }}>
-      <p className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: palette.muted }}>
+      {/* While a round runs, the clock sits top-right on the stage: this row keeps the cards below it. */}
+      <p
+        className={`flex gap-1.5 text-xs font-semibold ${phase === "running" ? "min-h-[4.5rem] items-start pr-40" : "items-center"}`}
+        style={{ color: palette.muted }}
+      >
         <Bot className="h-3.5 w-3.5" aria-hidden />
         {COPY.challenge.boardHeading}
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {statements.map((s) => {
           const marked = !!marks[s.id];
-          const edge = reveal ? (s.wrong ? palette.danger : palette.ok) : marked ? palette.danger : palette.line;
+          const glow = !reveal && lookAgain === s.id;
+          const edge = reveal
+            ? s.wrong
+              ? palette.danger
+              : palette.ok
+            : glow
+              ? palette.signal
+              : marked
+                ? palette.danger
+                : palette.line;
           return (
             <li key={s.id}>
               <button
@@ -188,7 +197,12 @@ export function ChallengeBoard({
                 disabled={reveal}
                 aria-pressed={marked}
                 className="flex h-full w-full flex-col gap-1.5 rounded-xl border px-3 py-2.5 text-left text-[15px] disabled:cursor-default"
-                style={{ borderColor: edge, background: marked && !reveal ? palette.raised : "transparent", color: palette.text }}
+                style={{
+                  borderColor: edge,
+                  background: marked && !reveal ? palette.raised : "transparent",
+                  color: palette.text,
+                  boxShadow: glow ? `0 0 0 2px ${palette.signal}, 0 0 18px ${palette.signal}` : undefined,
+                }}
               >
                 <span className="text-[13px] leading-snug" style={{ color: palette.muted }}>
                   <span className="font-semibold">{COPY.challenge.asked}</span> {s.ask}
@@ -208,6 +222,11 @@ export function ChallengeBoard({
                   <span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: marked ? palette.danger : palette.muted }}>
                     {marked ? <X className="h-3.5 w-3.5" aria-hidden /> : null}
                     {marked ? COPY.challenge.marked : COPY.challenge.tapIfWrong}
+                  </span>
+                )}
+                {glow && (
+                  <span className="text-xs font-semibold" style={{ color: palette.signal }}>
+                    {COPY.challenge.lookAgain}
                   </span>
                 )}
                 {reveal && (
@@ -230,11 +249,6 @@ export function ChallengeBoard({
             <Check className="h-4 w-4" aria-hidden />
             {COPY.challenge.checkMarks}
           </SceneButton>
-          {wrongChecks > 0 && (
-            <span className="text-sm font-semibold tabular-nums" style={{ color: palette.danger }}>
-              {COPY.challenge.wrongChecks(wrongChecks, maxWrongChecks, penalty)}
-            </span>
-          )}
         </div>
       )}
     </div>

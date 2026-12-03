@@ -60,6 +60,7 @@ export function Tray({
   tray,
   palette,
   disabled,
+  hint = null,
   note,
   compact = false,
   onAdd,
@@ -67,6 +68,8 @@ export function Tray({
   tray: Shoe[];
   palette: SceneProps["palette"];
   disabled?: boolean;
+  /** A challenge hint: the shoe that would help most right now glows. */
+  hint?: string | null;
   note?: string;
   /** One scrolling row, for the overlay on the 3D view. */
   compact?: boolean;
@@ -92,6 +95,7 @@ export function Tray({
         )}
         {tray.map((s) => {
           const color = labelColor(s.label, palette);
+          const glow = hint === s.id;
           return (
             <li key={s.id} className={compact ? "w-[128px] shrink-0" : "min-w-[132px] sm:min-w-0"}>
               <button
@@ -100,7 +104,12 @@ export function Tray({
                 disabled={disabled}
                 aria-label={COPY.tray.aria(KIND_NAMES[s.kind], Math.round(s.x * 10), Math.round(s.y * 10))}
                 className="flex h-full w-full flex-col gap-1 rounded-lg border px-2 py-1.5 text-left transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-                style={{ borderColor: color, background: "rgba(0,0,0,0.25)", color: palette.text }}
+                style={{
+                  borderColor: color,
+                  background: "rgba(0,0,0,0.25)",
+                  color: palette.text,
+                  boxShadow: glow ? `0 0 0 3px ${palette.signal}` : undefined,
+                }}
               >
                 <span className="flex items-center gap-1 text-[11px] font-semibold leading-tight">
                   <Plus className="h-3 w-3 shrink-0" aria-hidden style={{ color }} />
@@ -153,6 +162,7 @@ export function TeachFlat({
   stranger,
   placing,
   locked,
+  clockShown = false,
   palette,
   onPlace,
   onRemove,
@@ -254,7 +264,8 @@ export function TeachFlat({
   const cursorWords = where(cursor[0], cursor[1]);
 
   return (
-    <div className="grid gap-4 p-4" style={{ background: palette.bg }}>
+    // Room at the top for the challenge clock, which sits in the stage's top-right corner.
+    <div className={`grid gap-4 p-4 ${clockShown ? "pt-24" : ""}`} style={{ background: palette.bg }}>
       <p id={instructionsId} className="mx-auto max-w-[560px] text-xs" style={{ color: palette.muted }}>
         {COPY.diagram.instructions(LABELS[placing].name)}
       </p>

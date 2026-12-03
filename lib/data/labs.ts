@@ -23,8 +23,8 @@ export const LABS: Record<string, ProgramLab> = {
   "career-forward": {
     scene: "data-center",
     theme: "ember",
-    label: "Walk through a data center",
-    blurb: "Data centers are where a lot of IT careers start. Look inside one.",
+    label: "Run a data center for a shift",
+    blurb: "Data centers are where a lot of IT careers start. Take a shift on the floor and keep everything running.",
     config: {},
     course: FFP,
   },
@@ -70,8 +70,8 @@ export const LABS: Record<string, ProgramLab> = {
   "future-tech-sessions": {
     scene: "orbit",
     theme: "orbit",
-    label: "Send a signal through space",
-    blurb: "The internet runs through satellites now. Route a signal from a home dish into orbit and back.",
+    label: "Connect customers from space",
+    blurb: "The internet runs through satellites now. Connect a farm, a ship and a TV channel, and pick the right orbit for each.",
     config: {},
     course: TRY,
   },

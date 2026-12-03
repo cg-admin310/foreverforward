@@ -4,7 +4,8 @@
 // 3D view and the flat diagram, and the frame around both.
 
 import { Component, createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Box, Check, Network } from "lucide-react";
+import { Box, Check, Network, Volume2, VolumeX } from "lucide-react";
+import { cue, setSoundEnabled, useSoundEnabled } from "./feedback";
 import { errorText, reportError } from "@/lib/network/report-error";
 import { cn } from "@/lib/utils";
 import type { SceneBrand, ScenePalette } from "./theme";
@@ -106,6 +107,60 @@ export interface LabOutcome {
 /** Set by the course step around a scene; SceneFrame reports its checklist to it. */
 export const LabOutcomeContext = createContext<((outcome: LabOutcome) => void) | null>(null);
 
+/**
+ * Where a lab's checklist is kept on this device (a localStorage key, set by
+ * the course step for each member and step), so a refresh doesn't undo it.
+ * Without one (the staff gallery), nothing is kept.
+ */
+export const LabMemoryContext = createContext<string | null>(null);
+
+type SavedTasks = Record<string, string>;
+const NO_SAVED: SavedTasks = {};
+const savedCache = new Map<string, SavedTasks>();
+const savedListeners = new Set<() => void>();
+
+function readSaved(key: string | null): SavedTasks {
+  if (!key) return NO_SAVED;
+  const hit = savedCache.get(key);
+  if (hit) return hit;
+  let value: SavedTasks = {};
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    if (parsed && typeof parsed === "object") {
+      for (const [id, proof] of Object.entries(parsed as Record<string, unknown>)) {
+        if (typeof proof === "string") value[id] = proof;
+      }
+    }
+  } catch {
+    value = {};
+  }
+  savedCache.set(key, value);
+  return value;
+}
+
+function writeSaved(key: string, value: SavedTasks) {
+  savedCache.set(key, value);
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Kept for this visit only.
+  }
+  savedListeners.forEach((l) => l());
+}
+
+/** The checklist items this device has already seen done for this lab, with their proof lines. */
+function useSavedTasks(key: string | null): SavedTasks {
+  return useSyncExternalStore(
+    (cb) => {
+      savedListeners.add(cb);
+      return () => savedListeners.delete(cb);
+    },
+    () => readSaved(key),
+    () => NO_SAVED
+  );
+}
+
 /* --------------------------------------------------------------------------
  * When a scene fails. A scene is never worth losing the course over: the 3D
  * view falls back to the diagram (SceneFrame, below), and a scene that can't
@@ -205,8 +260,14 @@ export function SceneFrame({
 }) {
   const report = useContext(SceneReportContext);
   const reportOutcome = useContext(LabOutcomeContext);
+  const memoryKey = useContext(LabMemoryContext);
+  const saved = useSavedTasks(memoryKey);
+  const soundOn = useSoundEnabled();
   const stage = useRef<HTMLDivElement>(null);
-  const list = tasks ?? [];
+  // A task this device already saw done stays done after a refresh, with its proof.
+  const list = (tasks ?? []).map((t) =>
+    !t.done && saved[t.id] !== undefined ? { ...t, done: true, proof: saved[t.id] || t.proof } : t
+  );
   const doneCount = list.filter((t) => t.done).length;
   const allDone = list.length > 0 && doneCount === list.length;
   const proofs = list.filter((t) => t.done && t.proof).map((t) => t.proof!);
@@ -216,6 +277,26 @@ export function SceneFrame({
     const [total, done, lines] = JSON.parse(outcomeKey) as [number, number, string[]];
     reportOutcome({ total, done, proofs: lines });
   }, [reportOutcome, outcomeKey]);
+
+  // Keep what's done, so a refresh doesn't undo it.
+  const liveDone = (tasks ?? []).filter((t) => t.done).map((t) => [t.id, t.proof ?? ""] as const);
+  const liveKey = JSON.stringify(liveDone);
+  useEffect(() => {
+    if (!memoryKey) return;
+    const current = readSaved(memoryKey);
+    const pairs = JSON.parse(liveKey) as [string, string][];
+    const changed = pairs.filter(([id, proof]) => current[id] !== proof && !(current[id] && !proof));
+    if (changed.length) writeSaved(memoryKey, { ...current, ...Object.fromEntries(changed) });
+  }, [memoryKey, liveKey]);
+
+  // A tone (and a buzz on phones) when an item ticks, and a chord when the list is done.
+  const lastDone = useRef<number | null>(null);
+  useEffect(() => {
+    const before = lastDone.current;
+    lastDone.current = doneCount;
+    if (before === null || doneCount <= before) return;
+    cue(allDone ? "done" : "right");
+  }, [doneCount, allDone]);
   // True once the 3D view has failed here; cleared when the member asks for 3D again.
   const [fellBack, setFellBack] = useState(false);
 
@@ -275,6 +356,17 @@ export function SceneFrame({
             Sample sponsor
           </span>
         )}
+        <button
+          type="button"
+          onClick={() => setSoundEnabled(!soundOn)}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? "Sound on. Turn lab sounds off" : "Sound off. Turn lab sounds on"}
+          title={soundOn ? "Sound on" : "Sound off"}
+          className="rounded-lg p-2"
+          style={{ background: palette.raised, color: soundOn ? palette.text : palette.muted }}
+        >
+          {soundOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
+        </button>
         <div
           role="group"
           aria-label="How to show this"
@@ -507,6 +599,13 @@ export function PredictCard({
   explain?: string;
 }) {
   const label = (id: string | null) => options.find((o) => o.id === id)?.label ?? "";
+  // The result lands with a sound: right or not.
+  const shown = useRef(answer !== null);
+  useEffect(() => {
+    if (answer === null || shown.current || !picked) return;
+    shown.current = true;
+    cue(picked === answer ? "right" : "wrong");
+  }, [answer, picked]);
   return (
     <div className="rounded-xl border p-3.5" style={{ borderColor: palette.signal }}>
       <p className="text-xs font-bold" style={{ color: palette.signal }}>

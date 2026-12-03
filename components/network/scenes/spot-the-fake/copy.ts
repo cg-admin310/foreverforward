@@ -2,6 +2,8 @@
 // sees for them, in one place. The messages themselves are content and live
 // in model.ts.
 
+import type { Verdict } from "./model";
+
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const COPY = {
@@ -40,5 +42,24 @@ export const COPY = {
   },
 
   predictFirst: "Make your prediction first, then sort.",
+
+  /** The timed "Clear the inbox" run. */
+  challenge: {
+    title: "Clear the inbox",
+    rules: (n: number) =>
+      `Sort all ${n} messages into real or fake. A wrong call doesn't end the run: it costs time, and the message stays until you sort it right.`,
+    rulesHow: "Check senders and links as you go. Every round draws a different mix of messages, in a different order.",
+    left: (left: number, total: number) => `${left} of ${total} left to sort.`,
+    wrong: (from: string, verdict: Verdict) =>
+      `The message from ${from} isn't ${verdict}. Look again at who sent it and what it asks for.`,
+    hint: "Show me the tell",
+    tell: (clue: string) => `The tell: ${clue}`,
+    won: (total: number, fakes: number, real: number) =>
+      `You sorted all ${total} messages: ${fakes} ${plural(fakes, "fake", "fakes")} caught and ${real} real ${plural(real, "one", "ones")} kept.`,
+    wonSlow:
+      "Real life is slower than this, and that's the point: the fakes win when you rush. Take a breath, check the sender, and go to the app yourself.",
+    failed: (sorted: number, total: number) =>
+      `You sorted ${sorted} of ${total} before the clock ran out. Next round, check the sender first: it's the fastest way through, and it settles most messages.`,
+  },
   again: "To finish the checklist, press Start over and sort the inbox again with no misses.",
 };

@@ -220,8 +220,15 @@ const SENSOR_AT: Record<SensorId, [number, number]> = {
   bump: [cm(ROBOT.radius) + 2.5, 0],
 };
 
-export function RobotFlat(props: RobotViewProps & { notice: string | null; card: React.ReactNode }) {
-  const { sim, mission, world, palette, brand, canMove, sensor, hover, onSensor, onHover, onMove, onLocked, notice, card } = props;
+export function RobotFlat(
+  props: RobotViewProps & {
+    notice: string | null;
+    card: React.ReactNode;
+    /** Room at the top for the challenge clock, which sits top-right on the stage while a round runs. */
+    hudSpace?: boolean;
+  }
+) {
+  const { sim, mission, world, palette, brand, canMove, sensor, hover, onSensor, onHover, onMove, onLocked, notice, card, hudSpace } = props;
   const { pose, readings } = sim;
   const colors = useMemo(() => arenaColors(palette), [palette]);
   const svg = useRef<SVGSVGElement>(null);
@@ -329,7 +336,10 @@ export function RobotFlat(props: RobotViewProps & { notice: string | null; card:
     : null;
 
   return (
-    <div className="grid gap-4 p-3 sm:p-4 md:grid-cols-[minmax(0,1fr)_250px]" style={{ background: palette.bg }}>
+    <div
+      className={`grid gap-4 md:grid-cols-[minmax(0,1fr)_250px] ${hudSpace ? "px-3 pb-3 pt-20 sm:px-4 sm:pb-4" : "p-3 sm:p-4"}`}
+      style={{ background: palette.bg }}
+    >
       <div className="min-w-0">
         <svg
           ref={svg}

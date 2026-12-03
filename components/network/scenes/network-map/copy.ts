@@ -22,12 +22,6 @@ export function the(name: string): string {
   return n.startsWith("the ") ? n : `the ${n}`;
 }
 
-/** Seconds as a clock: 90 -> "1:30". */
-export const asClock = (seconds: number) => {
-  const s = Math.max(0, Math.round(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
-
 export const COPY = {
   nodes: {
     internet: {
@@ -143,16 +137,9 @@ export const COPY = {
   challenge: {
     readyTitle: (place: string) => `Something's down at ${place}`,
     readyBody1: "A cable somewhere between the internet and the devices just failed. Some of the building can't get online.",
-    readyBody2: "The broken cable looks like all the others, so work it out from which devices went dark. Then tap it to fix it.",
-    readyBody3: (seconds: number) => `A wrong guess adds ${seconds} seconds. The clock starts when you do.`,
-    readyPar: (par: string) => `Fix it in under ${par} for the speed bonus. The bonus counts on your first clear only.`,
-    start: "Start the clock",
+    readyBody2:
+      "The broken cable looks like all the others, so work it out from which devices went dark. Then tap it to fix it. Every round breaks a different cable.",
     runningTitle: "Find the broken link",
-    penalty: (n: number) => `+${n}s from wrong guesses`,
-    par: (par: string) => `Under ${par} for the bonus`,
-    parToGo: (time: string) => `${time} to go`,
-    parGone: "The bonus time has passed. You can still fix it.",
-    parForfeit: "No speed bonus this run: you used Show me.",
     offline: (n: number, names: string) => `${n} device${n === 1 ? " is" : "s are"} offline: ${names}.`,
     hint1:
       "Follow the dark devices back toward the internet until you reach a box that still works. The break is the cable between that working box and the first dark one.",
@@ -160,17 +147,17 @@ export const COPY = {
       `Look at the glowing box: ${box}. It's the dark box closest to the internet, so the break is in the cable that feeds it.`,
     revealed: "The broken link is marked in red now. Tap it to fix it.",
     showMe: "Show me",
-    showMeCost: "Show me marks the broken link, but you give up the speed bonus.",
-    wrongGuess: (link: string | null, seconds: number) =>
-      `That link${link ? ` (${link})` : ""} is fine. Look at which devices went dark. That guess added ${seconds} seconds.`,
-    wonTitle: (seconds: number) => `Fixed in ${seconds} seconds`,
+    wrongGuess: (link: string | null) =>
+      `That link${link ? ` (${link})` : ""} is fine. Look at which devices went dark, and which still work.`,
     wonBody1: (box: string) =>
       `The link into the ${inSentence(box)} was down, so everything behind it lost the internet even though the devices themselves were fine.`,
+    wonDevice: (device: string) =>
+      `The cable into ${the(device)} was down, so it lost the internet even though the device itself was fine.`,
     wonBox: "box",
-    wonPenalty: (n: number) => `That time includes ${n} seconds for wrong guesses.`,
-    wonShown: "You used Show me, so there's no speed bonus for this clear.",
+    wonBack: (n: number) => `Fixing that one cable brought ${n} device${n === 1 ? "" : "s"} back online.`,
     wonBody2: "That's how network techs think: start from what's dark and work back toward the internet.",
-    again: "Run it again",
+    failed: (from: string, to: string) =>
+      `The break was the cable from ${the(from)} to ${the(to)}, marked in red now. Next round, pick a dark device and follow its path toward the internet. The break is just past the last box that still works.`,
   },
 
   /** The untimed outage hunt that opens Father Forward ("try the work"). */

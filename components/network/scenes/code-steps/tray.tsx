@@ -22,6 +22,10 @@ export interface TrayProps {
   /** The card where the run went wrong. */
   failAt: At | null;
   locked: boolean;
+  /** What to say while the tray is locked (the default: start the clock). */
+  lockedText?: string;
+  /** The card a hint points at: it glows while the program is still as it was handed over. */
+  hintAt?: { card: number; inner: number | null } | null;
   /** Run and Step wait for something first (a prediction); editing doesn't. */
   runBlocked?: boolean;
   playing: boolean;
@@ -31,7 +35,21 @@ export interface TrayProps {
   onStop: () => void;
 }
 
-export function CardTray({ program, palette, activeAt, failAt, locked, runBlocked = false, playing, onChange, onRun, onStep, onStop }: TrayProps) {
+export function CardTray({
+  program,
+  palette,
+  activeAt,
+  failAt,
+  locked,
+  lockedText,
+  hintAt = null,
+  runBlocked = false,
+  playing,
+  onChange,
+  onRun,
+  onStep,
+  onStop,
+}: TrayProps) {
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const canRun = program.length > 0 && !locked && !runBlocked;
 
@@ -63,7 +81,7 @@ export function CardTray({ program, palette, activeAt, failAt, locked, runBlocke
 
       {locked && (
         <p className="text-sm" style={{ color: palette.muted }}>
-          {T.locked}
+          {lockedText ?? T.locked}
         </p>
       )}
       {!locked && runBlocked && (
@@ -83,6 +101,7 @@ export function CardTray({ program, palette, activeAt, failAt, locked, runBlocke
             const active = !!activeAt && activeAt.card === i;
             const failed = !!failAt && failAt.card === i && failAt.inner === null;
             const failedInside = !!failAt && failAt.card === i;
+            const hinted = !active && !failedInside && !!hintAt && hintAt.card === i && hintAt.inner === null;
             return (
               <li
                 key={c.id}
@@ -105,9 +124,14 @@ export function CardTray({ program, palette, activeAt, failAt, locked, runBlocke
                 onDragEnd={() => setDragFrom(null)}
                 className="rounded-lg border transition-shadow"
                 style={{
-                  borderColor: failedInside ? palette.danger : active ? palette.signal : palette.line,
-                  background: active || failedInside ? palette.raised : palette.panel,
-                  boxShadow: active && !failedInside ? `0 0 0 1px ${palette.signal}, 0 0 14px ${palette.signal}55` : undefined,
+                  borderColor: failedInside ? palette.danger : active || hinted ? palette.signal : palette.line,
+                  background: active || failedInside || hinted ? palette.raised : palette.panel,
+                  boxShadow:
+                    active && !failedInside
+                      ? `0 0 0 1px ${palette.signal}, 0 0 14px ${palette.signal}55`
+                      : hinted
+                        ? `0 0 0 2px ${palette.signal}, 0 0 18px ${palette.signal}`
+                        : undefined,
                   opacity: dragFrom === i ? 0.5 : 1,
                 }}
               >
@@ -152,13 +176,14 @@ export function CardTray({ program, palette, activeAt, failAt, locked, runBlocke
                       const k = j + 1;
                       const on = sameAt(activeAt, i, j);
                       const bad = sameAt(failAt, i, j);
+                      const hint = !on && !bad && sameAt(hintAt, i, j);
                       return (
                         <div
                           key={b.id}
                           className="flex items-center gap-1 rounded-md border py-0.5 pl-1.5 pr-0.5"
                           style={{
-                            borderColor: bad ? palette.danger : on ? palette.signal : palette.line,
-                            boxShadow: on && !bad ? `0 0 10px ${palette.signal}55` : undefined,
+                            borderColor: bad ? palette.danger : on || hint ? palette.signal : palette.line,
+                            boxShadow: on && !bad ? `0 0 10px ${palette.signal}55` : hint ? `0 0 0 1px ${palette.signal}, 0 0 14px ${palette.signal}` : undefined,
                           }}
                         >
                           <CardMenu

@@ -2,14 +2,17 @@
 
 // Ask the table, in 3D: a community center sign-up desk in front of a big
 // wall screen that shows the sign-up table, with a filing cabinet off to the
-// side (the old way). Tap a column header on the screen to sort, tap a chip
-// to filter, tap a row to see what a row is, tap the cabinet to open it.
+// side (the old way). The screen shows the learner's question as the query a
+// database would run, and only the columns it asks for. Tap a column header
+// on the screen to sort, tap a row to see what a row is, tap the cabinet to
+// open it. The question itself is built in the side panel.
 //
-// The screen's frame (title, chips, headers, stripes) is one canvas, redrawn
-// only when the table changes or the pointer moves onto something new. The
-// twelve rows are printed once onto a second canvas and each row is its own
-// small plane cut from it, so rows can glide to their new places when the
-// table is sorted and fade out when a filter hides them.
+// The screen's frame (title, query, headers, stripes) is one canvas, redrawn
+// only when the question changes or the pointer moves onto something new. The
+// twelve rows are printed onto a second canvas (again when the shown columns
+// change) and each row is its own small plane cut from it, so rows can glide
+// to their new places when the table is sorted and fade out when a condition
+// or the limit leaves them out.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -18,7 +21,7 @@ import * as THREE from "three";
 import { Pill3D, Stage3D, StageFloor, type SceneLabel } from "../stage-3d";
 import { M, PlankFloor, glow } from "../kit";
 import type { ScenePalette } from "../theme";
-import { COLUMNS, FILTERS, ROWS, type ColumnId, type FilterId } from "./model";
+import { COLUMNS, ROWS, type ColumnId } from "./model";
 import { cellText } from "./view-flat";
 import { COPY } from "./copy";
 import type { TableViewProps } from "./index";
@@ -77,9 +80,35 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-type ScreenState = Pick<TableViewProps, "sort" | "filters" | "visible" | "palette" | "locked" | "filterHeld"> & {
+type ScreenState = Pick<TableViewProps, "query" | "sql" | "visible" | "palette" | "locked"> & {
   hover: string | null;
 };
+
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+/**
+ * The query in its box: one line in the biggest type that fits, or two lines
+ * in small type for a long question (the second cut short with an ellipsis
+ * only if even that doesn't fit). Sets the font it chose.
+ */
+function fitSql(ctx: CanvasRenderingContext2D, sql: string, max: number): string[] {
+  for (let size = 36; size >= 26; size -= 2) {
+    ctx.font = `700 ${size}px ${MONO}`;
+    if (ctx.measureText(sql).width <= max) return [sql];
+  }
+  ctx.font = `700 26px ${MONO}`;
+  const words = sql.split(" ");
+  let first = "";
+  while (words.length && ctx.measureText(first ? `${first} ${words[0]}` : words[0]).width <= max) {
+    first = first ? `${first} ${words.shift()}` : words.shift()!;
+  }
+  let second = words.join(" ");
+  if (ctx.measureText(second).width > max) {
+    while (second.length > 8 && ctx.measureText(`${second}…`).width > max) second = second.slice(0, -1);
+    second = `${second}…`;
+  }
+  return [first, second];
+}
 
 function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
   const ctx = canvas.getContext("2d");
@@ -102,35 +131,15 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
   ctx.fillText(COPY.table.today, CW - 52, 80);
   ctx.textAlign = "left";
 
-  // Filter chips
-  ctx.font = font(700, 34);
-  ctx.fillStyle = palette.muted;
-  ctx.fillText(COPY.table.filter, 56, 186);
-  let x = 56 + ctx.measureText(COPY.table.filter).width + 28;
-  for (const f of FILTERS) {
-    const on = !!s.filters[f.id];
-    const label = COPY.filters[f.id];
-    ctx.font = font(700, 34);
-    const w = ctx.measureText(label).width + (on ? 92 : 56);
-    // Faded while a second filter waits for the prediction.
-    ctx.globalAlpha = !on && s.filterHeld ? 0.4 : 1;
-    roundRect(ctx, x, 136, w, 68, 34);
-    if (on) {
-      ctx.fillStyle = palette.signal;
-      ctx.fill();
-    } else if (s.hover === `filter:${f.id}`) {
-      ctx.fillStyle = palette.raised;
-      ctx.fill();
-    }
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = on ? palette.signal : s.hover === `filter:${f.id}` ? palette.text : palette.line;
-    ctx.stroke();
-    ctx.fillStyle = on ? palette.bg : palette.text;
-    ctx.fillText(on ? `✓  ${label}` : label, x + 28, 182);
-    ctx.globalAlpha = 1;
-    hits.push({ id: `filter:${f.id}`, x: x - 8, y: 126, w: w + 16, h: 88 });
-    x += w + 20;
-  }
+  // The question, as the query a database would run
+  roundRect(ctx, 40, 132, CW - 500, 76, 16);
+  ctx.fillStyle = palette.bg;
+  ctx.fill();
+  ctx.fillStyle = palette.signal;
+  ctx.textBaseline = "middle";
+  const lines = fitSql(ctx, s.sql, CW - 548);
+  lines.forEach((line, i) => ctx.fillText(line, 64, lines.length === 1 ? 172 : 154 + i * 36));
+  ctx.textBaseline = "alphabetic";
   ctx.textAlign = "right";
   ctx.fillStyle = palette.muted;
   ctx.font = font(600, 34);
@@ -140,9 +149,11 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
   // Column headers, with each column's type underneath
   ctx.fillStyle = palette.raised;
   ctx.fillRect(0, 222, CW, 104);
+  const sort = s.query.sort;
   for (const c of COLUMNS) {
+    if (!s.query.show.includes(c.id)) continue;
     const [cx, cw] = COL_X[c.id];
-    const on = s.sort?.col === c.id;
+    const on = sort?.col === c.id;
     const hot = s.hover === `col:${c.id}`;
     if (hot) {
       ctx.fillStyle = palette.line;
@@ -158,7 +169,7 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
     ctx.fillStyle = on ? palette.signal : palette.muted;
     const ax = cx + lw + 30;
     ctx.beginPath();
-    if (!on || s.sort?.dir === "asc") {
+    if (!on || sort?.dir === "asc") {
       ctx.moveTo(ax - 12, 266);
       ctx.lineTo(ax + 12, 266);
       ctx.lineTo(ax, 246);
@@ -193,8 +204,8 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
   return hits;
 }
 
-/** Every row printed once, top to bottom in data order, on a clear background. */
-function drawRows(palette: ScenePalette): HTMLCanvasElement {
+/** Every row printed once, top to bottom in data order, on a clear background: only the columns the question shows. */
+function drawRows(palette: ScenePalette, show: ColumnId[]): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = CW;
   canvas.height = ROW_H * ROWS.length;
@@ -204,6 +215,7 @@ function drawRows(palette: ScenePalette): HTMLCanvasElement {
   ROWS.forEach((r, i) => {
     const y = i * ROW_H + ROW_H / 2 + 2;
     for (const c of COLUMNS) {
+      if (!show.includes(c.id)) continue;
       const [cx] = COL_X[c.id];
       ctx.fillStyle = c.id === "paid" && !r.paid ? palette.muted : palette.text;
       ctx.font = font(c.id === "name" ? 700 : 500, 44);
@@ -266,7 +278,7 @@ export default function Table3D(props: TableViewProps) {
   return (
     <Stage3D
       palette={palette}
-      label={COPY.stage.label(visible.length)}
+      label={COPY.stage.label(visible.length, props.sql)}
       camera={[0.4, 2.6, 6.4]}
       target={[0.3, 2.35, -1.2]}
       fov={42}
@@ -308,14 +320,12 @@ function Wall({ palette }: { palette: ScenePalette }) {
 }
 
 function WallScreen({
-  sort,
-  filters,
+  query,
+  sql,
   visible,
   palette,
   locked,
-  filterHeld,
   onSort,
-  onFilter,
   hover,
   onHover,
 }: TableViewProps & { hover: string | null; onHover: (id: string | null) => void }) {
@@ -329,12 +339,9 @@ function WallScreen({
   }, []);
 
   useEffect(() => {
-    hits.current = drawScreen(canvas, { sort, filters, visible, palette, locked, filterHeld, hover });
+    hits.current = drawScreen(canvas, { query, sql, visible, palette, locked, hover });
     if (tex.current) tex.current.needsUpdate = true;
-  }, [canvas, sort, filters, visible, palette, locked, filterHeld, hover]);
-
-  /** A filter that's off can't be turned on while a second filter waits for the prediction. */
-  const held = (id: string) => filterHeld && id.startsWith("filter:") && !filters[id.slice(7) as FilterId];
+  }, [canvas, query, sql, visible, palette, locked, hover]);
 
   const hitAt = (e: { uv?: THREE.Vector2 }): Hit | null => {
     if (!e.uv) return null;
@@ -356,7 +363,7 @@ function WallScreen({
       <mesh
         onPointerMove={(e: ThreeEvent<PointerEvent>) => {
           const h = hitAt(e);
-          const id = h && !locked && !held(h.id) ? h.id : null;
+          const id = h && !locked ? h.id : null;
           if (id !== hover) onHover(id);
           setCursor(!!id);
         }}
@@ -367,10 +374,9 @@ function WallScreen({
         onClick={(e: ThreeEvent<MouseEvent>) => {
           if (e.delta > 6 || locked) return;
           const h = hitAt(e);
-          if (!h || held(h.id)) return;
+          if (!h) return;
           e.stopPropagation();
           if (h.id.startsWith("col:")) onSort(h.id.slice(4) as ColumnId);
-          else if (h.id.startsWith("filter:")) onFilter(h.id.slice(7) as FilterId);
         }}
       >
         <planeGeometry args={[SW, SH]} />
@@ -387,6 +393,7 @@ function WallScreen({
  * ------------------------------------------------------------------------- */
 
 function TableRows({
+  query,
   ordered,
   visible,
   palette,
@@ -396,12 +403,14 @@ function TableRows({
 }: TableViewProps & { hotRow: string | null; onRow: (id: string | null) => void }) {
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   const highlight = useRef<THREE.Mesh>(null);
+  // Reprinted when the question shows different columns.
+  const showKey = query.show.join(",");
   const atlas = useMemo(() => {
-    const t = new THREE.CanvasTexture(drawRows(palette));
+    const t = new THREE.CanvasTexture(drawRows(palette, showKey.split(",") as ColumnId[]));
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
     return t;
-  }, [palette]);
+  }, [palette, showKey]);
   // One plane per row, its UVs cut to that row's strip of the atlas.
   const geometries = useMemo(
     () =>

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Play, RotateCcw, Scissors, Timer, Wrench } from "lucide-react";
-import { BOSS_PAR_SECONDS } from "@/lib/network/game";
+import { Play, RotateCcw, Scissors, Wrench } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -12,24 +11,20 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
-  wallClock,
   type SceneTask,
 } from "../shared";
+import { ChallengeHud, ChallengePanel, useChallenge, type ChallengePhase } from "../challenge";
+import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
-import { COPY, asClock } from "./copy";
+import { COPY } from "./copy";
 import { NetworkMapFlat, type MapViewProps } from "./view-flat";
-import { NODE_INFO, buildGraph, challengeLinks, nodeName, pathTo, reachable, type Layout } from "./model";
+import { NODE_INFO, brokenFor, buildGraph, challengeLinks, nodeName, pathTo, reachable, type Layout } from "./model";
 
 const NetworkMap3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
-type Phase = "ready" | "running" | "won";
+/** The untimed ticket's own steps: it has no clock, so it doesn't use the shared challenge. */
+type TicketPhase = "ready" | "running" | "won";
 
-/** Seconds added to the challenge time for tapping a cable that works. */
-const WRONG_GUESS_SECONDS = 15;
-/** "Show me" is offered once the clock (with penalties) reaches this. */
-const SHOW_ME_AFTER = 75;
-/** The server gives no speed bonus for a time shorter than this, so a quick fix is reported as this long. */
-const MIN_REPORT_SECONDS = 5;
 const NO_CUT: Set<string> = new Set();
 /** In a ticket, each step of help comes after this many wrong guesses: the rule, then the glowing box, then Show me. */
 const TICKET_HINT_AFTER = [1, 2, 3] as const;
@@ -47,7 +42,10 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   // after wrong guesses instead of after time, nothing is scored, and fixing
   // it ticks the one task. Father Forward's first chapter uses it as "try the work".
   const ticket = config.ticket === true;
-  const challenge = config.challenge === true || ticket;
+  // The timed outage hunt runs on the shared challenge: its clock, its
+  // penalties, its hint and its fail state.
+  const timed = config.challenge === true && !ticket;
+  const challenge = timed || ticket;
   const { view, setView, support } = useSceneView();
 
   const [layout, setLayout] = useState<Layout>(
@@ -66,37 +64,36 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const [guess, setGuess] = useState<string | null>(null);
   const [predictSeen, setPredictSeen] = useState(false);
 
-  // Challenge
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [broken, setBroken] = useState<string | null>(null);
-  const [startedAt, setStartedAt] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [penalty, setPenalty] = useState(0);
+  // The timed challenge: the shared clock and rules. Each round breaks a
+  // different cable, drawn from the round number.
+  const game = useChallenge(onEvent);
+  const [hintOn, setHintOn] = useState(false);
+
+  // The ticket: no clock, help after wrong guesses, and Show me at the end.
+  const [ticketPhase, setTicketPhase] = useState<TicketPhase>("ready");
+  const [ticketBroken, setTicketBroken] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [wrong, setWrong] = useState(0);
-  // The speed bonus is decided on the first clear, so the par isn't shown on a rerun after a win.
   const [clearedOnce, setClearedOnce] = useState(false);
   const [ticketProof, setTicketProof] = useState<string | undefined>(undefined);
 
-  useEffect(() => {
-    if (phase !== "running" || ticket) return;
-    const timer = setInterval(() => setElapsed(Math.floor((wallClock() - startedAt) / 1000)), 500);
-    return () => clearInterval(timer);
-  }, [phase, startedAt, ticket]);
+  const phase: ChallengePhase = ticket ? ticketPhase : timed ? game.phase : "ready";
+  const timedBroken = useMemo(() => (timed ? brokenFor(graph, Math.max(1, game.round)) : null), [timed, graph, game.round]);
+  const broken = ticket ? ticketBroken : timedBroken;
+  // A timed round that ran out shows where the break was.
+  const failed = timed && phase === "failed";
 
   // The links that are really down. Reachability always uses this, so in the
   // challenge everything behind the broken link goes dark.
   const activeCut = useMemo(() => {
     if (!challenge) return cut;
-    return phase === "running" && broken ? new Set([broken]) : new Set<string>();
+    return (phase === "running" || phase === "failed") && broken ? new Set([broken]) : new Set<string>();
   }, [challenge, cut, phase, broken]);
   const online = useMemo(() => reachable(graph, activeCut), [graph, activeCut]);
   // The links the views draw as broken. In the challenge the break looks like
-  // any healthy cable until the member asks to be shown: finding it from the
-  // dark devices is the whole puzzle.
-  const shownCut = challenge && !revealed ? NO_CUT : activeCut;
-  // The time the challenge reports: the clock plus anything wrong guesses cost.
-  const total = elapsed + penalty;
+  // any healthy cable until the member asks to be shown (or the clock runs
+  // out): finding it from the dark devices is the whole puzzle.
+  const shownCut = challenge && !revealed && !failed ? NO_CUT : activeCut;
   const offlineDevices = graph.nodes.filter((n) => n.kind === "device" && !online.has(n.id));
 
   // Tasks belong to the practice map: nothing is ticked, and no task points
@@ -139,34 +136,33 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     if (challenge) {
       if (phase !== "running") return;
       if (id === broken) {
-        const ticked = Math.floor((wallClock() - startedAt) / 1000);
-        setElapsed(ticked);
-        setPhase("won");
-        setClearedOnce(true);
         setNote(null);
         if (ticket) {
+          setTicketPhase("won");
+          setClearedOnce(true);
           if (!clearedOnce) {
+            // The checklist tick plays its own sound.
             setTicketProof(COPY.proofs.ticket(firstDark ? nodeName(firstDark) : COPY.challenge.wonBox, offlineDevices.length));
             onEvent?.({ type: "task", id: "ticket" });
+          } else {
+            cue("right");
           }
           return;
         }
-        // "Show me" clears the challenge but gives up the speed bonus: the
-        // time reported is never inside the par. (The panel shows the real time.)
-        const time = Math.max(MIN_REPORT_SECONDS, ticked + penalty);
-        onEvent?.({ type: "challenge-complete", seconds: revealed ? Math.max(time, BOSS_PAR_SECONDS + 1) : time });
+        game.win();
       } else {
         const link = graph.links.find((l) => l.id === id);
         const from = link ? byId.get(link.from) : null;
         const to = link ? byId.get(link.to) : null;
         const name = from && to ? COPY.links.between(nodeName(from), nodeName(to)) : null;
-        setWrong((w) => w + 1);
         if (ticket) {
+          setWrong((w) => w + 1);
           setNote(COPY.ticket.wrongGuess(name));
+          cue("wrong");
           return;
         }
-        setPenalty((p) => p + WRONG_GUESS_SECONDS);
-        setNote(COPY.challenge.wrongGuess(name, WRONG_GUESS_SECONDS));
+        setNote(COPY.challenge.wrongGuess(name));
+        game.wrong();
       }
       return;
     }
@@ -191,32 +187,42 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     }
   };
 
-  const startChallenge = () => {
+  // The ticket picks its broken cable when the call is taken.
+  const startTicket = () => {
     const all = challengeLinks(graph);
     const partial = all.filter((id) => TICKET_LINKS.includes(id));
-    const options = ticket && partial.length ? partial : all;
-    // Chosen on click, so each run is different.
-    setBroken(options[Math.floor(Math.random() * options.length)]);
-    setStartedAt(wallClock());
-    setElapsed(0);
-    setPenalty(0);
+    const options = partial.length ? partial : all;
+    // Chosen on click, so each call is different.
+    setTicketBroken(options[Math.floor(Math.random() * options.length)]);
     setRevealed(false);
     setWrong(0);
     setNote(null);
-    setPhase("running");
+    setTicketPhase("running");
+  };
+
+  // A timed round: the shared clock starts and the next round's cable breaks.
+  const startTimed = () => {
+    setHintOn(false);
+    setNote(null);
+    setSelected(null);
+    game.start();
   };
 
   const brokenLink = broken ? graph.links.find((l) => l.id === broken) : undefined;
   // The dark box closest to the internet: the one the broken link feeds.
   const firstDark = brokenLink ? byId.get(brokenLink.to) : undefined;
-  // When each step of help appears: by time in the challenge, by wrong guesses in a ticket.
-  const help = ticket
-    ? { rule: wrong >= TICKET_HINT_AFTER[0], box: wrong >= TICKET_HINT_AFTER[1], showMe: wrong >= TICKET_HINT_AFTER[2] }
-    : { rule: total >= 20, box: total >= 45, showMe: total >= SHOW_ME_AFTER };
-  const hintNode = challenge && phase === "running" && help.box && firstDark ? firstDark.id : null;
-  // Time left to finish inside the speed-bonus par.
-  const bonusLeft = BOSS_PAR_SECONDS - total;
-  const revealLink = challenge && phase === "running" && revealed ? broken : null;
+  // In a ticket, each step of help comes after more wrong guesses.
+  const help = { rule: wrong >= TICKET_HINT_AFTER[0], box: wrong >= TICKET_HINT_AFTER[1], showMe: wrong >= TICKET_HINT_AFTER[2] };
+  // The hint glows the dark box closest to the internet.
+  const hinting = phase === "running" && (ticket ? help.box : timed && hintOn);
+  const hintNode = hinting && firstDark ? firstDark.id : null;
+  // How many devices the break took offline, for the result once it's fixed.
+  const lostCount = useMemo(() => {
+    if (!broken) return 0;
+    const up = reachable(graph, new Set([broken]));
+    return graph.nodes.filter((n) => n.kind === "device" && !up.has(n.id)).length;
+  }, [graph, broken]);
+  const revealLink = (ticket && phase === "running" && revealed) || failed ? broken : null;
   const fixedLink = challenge && phase === "won" ? broken : null;
 
   const task = (id: string, label: string): SceneTask => ({ id, label, done: !!here[id], proof: here[id] });
@@ -258,7 +264,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         <p>{COPY.ticket.readyBody2}</p>
         <p>{COPY.ticket.readyBody3}</p>
         <div className="pt-2">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
+          <SceneButton palette={palette} tone="primary" onClick={startTicket}>
             <Play className="h-4 w-4" aria-hidden />
             {COPY.ticket.start}
           </SceneButton>
@@ -289,85 +295,50 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         <p>{COPY.challenge.wonBody1(firstDark ? nodeName(firstDark) : COPY.challenge.wonBox)}</p>
         <p>{COPY.ticket.wonBody2}</p>
         <div className="pt-1">
-          <SceneButton palette={palette} onClick={startChallenge}>
+          <SceneButton palette={palette} onClick={startTicket}>
             <RotateCcw className="h-4 w-4" aria-hidden />
             {COPY.ticket.again}
           </SceneButton>
         </div>
       </PanelText>
     );
-  } else if (challenge && phase === "ready") {
+  } else if (timed) {
+    const offlineNames = offlineDevices.map((d) => d.label).join(", ");
+    const box = firstDark ? nodeName(firstDark) : COPY.challenge.wonBox;
+    const from = brokenLink ? byId.get(brokenLink.from) : undefined;
     panel = (
-      <PanelText palette={palette} title={COPY.challenge.readyTitle(graph.place)}>
-        <p>{COPY.challenge.readyBody1}</p>
-        <p>{COPY.challenge.readyBody2}</p>
-        <p>{COPY.challenge.readyBody3(WRONG_GUESS_SECONDS)}</p>
-        {!clearedOnce && <p>{COPY.challenge.readyPar(asClock(BOSS_PAR_SECONDS))}</p>}
-        <div className="pt-2">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <Play className="h-4 w-4" aria-hidden />
-            {COPY.challenge.start}
-          </SceneButton>
-        </div>
-      </PanelText>
-    );
-  } else if (challenge && phase === "running") {
-    panel = (
-      <PanelText palette={palette} title={COPY.challenge.runningTitle}>
-        <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: palette.signal }}>
-          <Timer className="h-5 w-5" aria-hidden />
-          {asClock(total)}
-          {penalty > 0 && (
-            <span className="text-sm font-semibold" style={{ color: palette.danger }}>
-              {COPY.challenge.penalty(penalty)}
-            </span>
-          )}
-        </p>
-        {!clearedOnce && (
-          <p className="text-sm">
-            {revealed ? (
-              COPY.challenge.parForfeit
-            ) : bonusLeft >= 0 ? (
+      <ChallengePanel
+        palette={palette}
+        challenge={{ ...game, start: startTimed }}
+        title={COPY.challenge.readyTitle(graph.place)}
+        rules={
+          <>
+            <p>{COPY.challenge.readyBody1}</p>
+            <p>{COPY.challenge.readyBody2}</p>
+          </>
+        }
+        running={
+          <PanelText palette={palette} title={COPY.challenge.runningTitle}>
+            <p>{COPY.challenge.offline(offlineDevices.length, offlineNames)}</p>
+            {hintOn && (
               <>
-                {COPY.challenge.par(asClock(BOSS_PAR_SECONDS))}:{" "}
-                <span className="font-semibold tabular-nums" style={{ color: palette.text }}>
-                  {COPY.challenge.parToGo(asClock(bonusLeft))}
-                </span>
+                <p>{COPY.challenge.hint1}</p>
+                {firstDark && <p style={{ color: palette.signal }}>{COPY.challenge.hint2(nodeName(firstDark))}</p>}
               </>
-            ) : (
-              COPY.challenge.parGone
             )}
-          </p>
-        )}
-        <p>{COPY.challenge.offline(offlineDevices.length, offlineDevices.map((d) => d.label).join(", "))}</p>
-        {help.rule && <p>{COPY.challenge.hint1}</p>}
-        {help.box && firstDark && <p>{COPY.challenge.hint2(nodeName(firstDark))}</p>}
-        {revealed && <p>{COPY.challenge.revealed}</p>}
-        {note && <p style={{ color: palette.danger }}>{note}</p>}
-        {help.showMe && !revealed && (
-          <div className="space-y-1.5 pt-1">
-            {!clearedOnce && bonusLeft >= 0 && <p className="text-sm">{COPY.challenge.showMeCost}</p>}
-            <SceneButton palette={palette} onClick={() => setRevealed(true)}>
-              {COPY.challenge.showMe}
-            </SceneButton>
-          </div>
-        )}
-      </PanelText>
-    );
-  } else if (challenge && phase === "won") {
-    panel = (
-      <PanelText palette={palette} title={COPY.challenge.wonTitle(Math.max(1, total))}>
-        <p>{COPY.challenge.wonBody1(firstDark ? nodeName(firstDark) : COPY.challenge.wonBox)}</p>
-        {penalty > 0 && <p>{COPY.challenge.wonPenalty(penalty)}</p>}
-        {revealed && <p>{COPY.challenge.wonShown}</p>}
-        <p>{COPY.challenge.wonBody2}</p>
-        <div className="pt-1">
-          <SceneButton palette={palette} onClick={startChallenge}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            {COPY.challenge.again}
-          </SceneButton>
-        </div>
-      </PanelText>
+            {note && <p style={{ color: palette.danger }}>{note}</p>}
+          </PanelText>
+        }
+        wonBody={
+          <>
+            <p>{firstDark?.kind === "device" ? COPY.challenge.wonDevice(box) : COPY.challenge.wonBody1(box)}</p>
+            <p>{COPY.challenge.wonBack(lostCount)}</p>
+            <p>{COPY.challenge.wonBody2}</p>
+          </>
+        }
+        failedBody={<p>{COPY.challenge.failed(from ? nodeName(from) : COPY.challenge.wonBox, box)}</p>}
+        onHint={() => setHintOn(true)}
+      />
     );
   } else if (cutLink) {
     const to = byId.get(cutLink.to);
@@ -456,7 +427,14 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
       <>
         {layouts.length > 1 &&
           layouts.map((l) => (
-            <SceneButton key={l} palette={palette} active={l === layout} onClick={() => switchLayout(l)}>
+            <SceneButton
+              key={l}
+              palette={palette}
+              active={l === layout}
+              // A round in play keeps its map: the broken cable belongs to it.
+              disabled={challenge && phase === "running"}
+              onClick={() => switchLayout(l)}
+            >
               {l === "home" ? COPY.graph.homePlace : buildGraph(brand, "business").place}
             </SceneButton>
           ))}
@@ -495,6 +473,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     fixedLink,
     challengeReady: challenge && phase === "ready",
     challenge,
+    clockShown: timed && phase === "running",
     reducedMotion: support.reducedMotion,
     onSelect,
     onLink,
@@ -520,10 +499,11 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     >
       {!support.ready ? (
         <SceneLoading />
-      ) : view === "3d" ? (
-        <NetworkMap3D {...viewProps} />
       ) : (
-        <NetworkMapFlat {...viewProps} />
+        <>
+          {view === "3d" ? <NetworkMap3D {...viewProps} /> : <NetworkMapFlat {...viewProps} />}
+          {timed && <ChallengeHud palette={palette} challenge={game} />}
+        </>
       )}
     </SceneFrame>
   );

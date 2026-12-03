@@ -50,7 +50,7 @@ interface Hit {
 
 type DrawState = Pick<
   FakeViewProps,
-  "messages" | "openId" | "sorted" | "senderShown" | "linkShown" | "pressureShown" | "palette" | "brand" | "locked"
+  "messages" | "openId" | "sorted" | "senderShown" | "linkShown" | "pressureShown" | "palette" | "brand" | "locked" | "missed"
 > & { hover: string | null };
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -349,7 +349,8 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
 
   // The verdict, once sorted
   if (v) {
-    const right = (v === "fake") === m.fake;
+    // A message sorted wrong first on a challenge run still reads "Not quite".
+    const right = (v === "fake") === m.fake && !s.missed[m.id];
     const color = right ? palette.ok : palette.danger;
     roundRect(ctx, 24, CH - 186, CW - 48, 140, 26);
     ctx.fillStyle = palette.raised;
@@ -460,6 +461,7 @@ function PhoneRig({
   palette,
   brand,
   locked,
+  missed,
   reducedMotion,
   onOpen,
   onSender,
@@ -477,9 +479,9 @@ function PhoneRig({
   }, []);
 
   useEffect(() => {
-    hits.current = drawPhone(canvas, { messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, hover });
+    hits.current = drawPhone(canvas, { messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, missed, hover });
     if (tex.current) tex.current.needsUpdate = true;
-  }, [canvas, messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, hover]);
+  }, [canvas, messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, missed, hover]);
 
   useFrame(({ clock }) => {
     const g = group.current;

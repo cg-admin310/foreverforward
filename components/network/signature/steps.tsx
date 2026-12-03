@@ -7,7 +7,7 @@ import { SAVE_FAILED, attempt, reportError } from "@/lib/network/report-error";
 import type { SponsorView } from "@/lib/network/types";
 import { Markdown } from "@/components/network/markdown";
 import { SceneHost } from "@/components/network/scenes";
-import { LabOutcomeContext, wallClock, type LabOutcome } from "@/components/network/scenes/shared";
+import { LabMemoryContext, LabOutcomeContext, wallClock, type LabOutcome } from "@/components/network/scenes/shared";
 import { brandFor, type ScenePalette } from "@/components/network/scenes/theme";
 import { cn } from "@/lib/utils";
 import type { Elapsed } from "@/components/network/course-player";
@@ -403,6 +403,7 @@ export function InteractiveStep({
         </label>
       )}
 
+      <LabMemoryContext.Provider value={enrollmentId ? `ff-lab-tasks:${enrollmentId}:${step.itemId}` : null}>
       <LabOutcomeContext.Provider value={setOutcome}>
       <SceneHost
         key={`${step.scene}-${brand.name}`}
@@ -419,6 +420,7 @@ export function InteractiveStep({
         }}
       />
       </LabOutcomeContext.Provider>
+      </LabMemoryContext.Provider>
 
       {/* Continue never waits on the lab, or on the scene loading at all. Until
           the checklist is done it reads "Skip for now", and a skipped lab

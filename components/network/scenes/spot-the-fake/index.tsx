@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { AtSign, Link2, Play, RotateCcw, ShieldCheck, Timer, Trash2, Zap } from "lucide-react";
+import { AtSign, Link2, RotateCcw, ShieldCheck, Trash2, Zap } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -13,9 +13,11 @@ import {
   useSceneView,
   type SceneTask,
 } from "../shared";
+import { ChallengeHud, ChallengePanel, LIMIT_SECONDS, useChallenge } from "../challenge";
+import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import { FakeFlat } from "./view-flat";
-import { habits, messagesFor, pressureResult, scoreOf, shuffled, type Audience, type Message, type Verdict } from "./model";
+import { habits, messagesFor, pressureResult, roundInbox, scoreOf, type Audience, type Message, type Verdict } from "./model";
 import { COPY } from "./copy";
 
 const Fake3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
@@ -33,6 +35,10 @@ export interface FakeViewProps {
   sortHeld: boolean;
   /** True on a timed challenge run, where the pressure check isn't offered. */
   challenge: boolean;
+  /** Messages sorted wrong first on a challenge run (they stay in the inbox until sorted right). */
+  missed: Record<string, boolean>;
+  /** The challenge clock is on the stage (top-right), so the views leave room for it. */
+  clockShown: boolean;
   palette: SceneProps["palette"];
   brand: SceneProps["brand"];
   reducedMotion: boolean;
@@ -44,8 +50,6 @@ export interface FakeViewProps {
   onNext: () => void;
 }
 
-type Phase = "ready" | "running" | "won" | "lost";
-
 // The course picks the inbox: `config.audience` is "adult" or "teen", and
 // teens get theirs when it's missing. Keyed, so a change of audience starts a
 // clean inbox instead of carrying one set's sorting over to the other.
@@ -56,13 +60,20 @@ export default function SpotTheFakeScene(props: SceneProps) {
 
 function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { audience: Audience }) {
   const challenge = config.challenge === true;
-  const all = messagesFor(audience);
-  const byId = useMemo(() => new Map(all.map((m) => [m.id, m])), [all]);
   const limit =
-    typeof config.timeLimit === "number" && config.timeLimit >= 30 ? Math.round(config.timeLimit) : 150;
+    typeof config.timeLimit === "number" && config.timeLimit >= 30 ? Math.round(config.timeLimit) : LIMIT_SECONDS;
+  // The timed run: the shared clock and rules. Each round draws its own mix
+  // and order of messages from the round number.
+  const game = useChallenge(onEvent, { limit });
+  const phase = game.phase;
+  const full = messagesFor(audience);
+  const all = useMemo(
+    () => (challenge ? roundInbox(full, Math.max(1, game.round)) : full),
+    [challenge, full, game.round]
+  );
+  const byId = useMemo(() => new Map(all.map((m) => [m.id, m])), [all]);
   const { view, setView, support } = useSceneView();
 
-  const [order, setOrder] = useState<string[]>(() => all.map((m) => m.id));
   const [openId, setOpenId] = useState<string | null>(null);
   const [sorted, setSorted] = useState<Record<string, Verdict>>({});
   const [senderShown, setSenderShown] = useState<Record<string, boolean>>({});
@@ -75,23 +86,13 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   // True once a real message that sounds urgent has been sorted and its answer seen.
   const [urgentSeen, setUrgentSeen] = useState(false);
 
-  // Challenge
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [startedAt, setStartedAt] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [wrongId, setWrongId] = useState<string | null>(null);
+  // Challenge: messages sorted wrong first (they stay until sorted right), the
+  // last wrong call, and the messages a hint pointed at.
+  const [missed, setMissed] = useState<Record<string, boolean>>({});
+  const [wrongNote, setWrongNote] = useState<{ id: string; verdict: Verdict } | null>(null);
+  const [hinted, setHinted] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    if (phase !== "running") return;
-    const timer = setInterval(() => {
-      const s = Math.floor((Date.now() - startedAt) / 1000);
-      setElapsed(s);
-      if (s >= limit) setPhase("lost");
-    }, 250);
-    return () => clearInterval(timer);
-  }, [phase, startedAt, limit]);
-
-  const messages = useMemo(() => order.map((id) => byId.get(id)!), [order, byId]);
+  const messages = all;
   const locked = challenge && phase !== "running";
   // Sorting is the reveal for the prediction, so outside a challenge it waits for a guess.
   const sortHeld = !challenge && !guess;
@@ -99,10 +100,11 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   // The "Try this" tasks belong to the open inbox. A challenge run has its own
   // reward, so it never sends task events.
   const mark = (id: string, proof: string) => {
-    if (challenge || done[id]) return;
+    if (challenge || done[id]) return false;
     setDone((d) => ({ ...d, [id]: true }));
     setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
+    return true;
   };
 
   const onOpen = (id: string | null) => {
@@ -129,43 +131,51 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   const onSort = (id: string, verdict: Verdict) => {
     if (locked || sortHeld || sorted[id]) return;
     const m = byId.get(id)!;
-    const next = { ...sorted, [id]: verdict };
-    setSorted(next);
     const right = (verdict === "fake") === m.fake;
-    const allSorted = all.every((x) => next[x.id]);
     if (challenge) {
+      // A wrong call costs time, and the message stays to be sorted right.
       if (!right) {
-        setWrongId(id);
-        setPhase("lost");
+        setMissed((x) => ({ ...x, [id]: true }));
+        setWrongNote({ id, verdict });
+        game.wrong();
         return;
       }
-      if (allSorted) {
-        const seconds = Math.max(1, Math.floor((Date.now() - startedAt) / 1000));
-        setElapsed(seconds);
-        setPhase("won");
-        onEvent?.({ type: "challenge-complete", seconds });
-      }
+      const next = { ...sorted, [id]: verdict };
+      setSorted(next);
+      setWrongNote(null);
+      if (all.every((x) => next[x.id])) game.win();
+      else cue("right");
       return;
     }
+    const next = { ...sorted, [id]: verdict };
+    setSorted(next);
+    const allSorted = all.every((x) => next[x.id]);
+    let ticked = false;
     // A fake caught after checking where it came from or where its link goes.
     if (m.fake && right && (senderShown[id] || (m.link && linkShown[id]))) {
-      mark("checked-fake", senderShown[id] ? COPY.proofs.sender(m.from, m.address) : COPY.proofs.link(m.from, m.link!.goesTo));
+      ticked =
+        mark("checked-fake", senderShown[id] ? COPY.proofs.sender(m.from, m.address) : COPY.proofs.link(m.from, m.link!.goesTo)) ||
+        ticked;
     }
     // A real message that pushes you to act fast: the answer to the prediction.
     if (!m.fake && m.pressure.length > 0) {
       setUrgentSeen(true);
       if (right) {
         const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
-        mark("urgent-real", [COPY.proofs.urgentReal(m.from, m.pressure[0]), said].filter(Boolean).join(" "));
+        ticked = mark("urgent-real", [COPY.proofs.urgentReal(m.from, m.pressure[0]), said].filter(Boolean).join(" ")) || ticked;
       }
     }
     if (allSorted) {
       const s = scoreOf(all, next);
-      if (s.correct === all.length) mark("fakes", COPY.proofs.fakes(all.length, s.fakes, all.length - s.fakes));
+      if (s.correct === all.length) ticked = mark("fakes", COPY.proofs.fakes(all.length, s.fakes, all.length - s.fakes)) || ticked;
     }
+    // A checklist tick plays its own sound.
+    if (!right) cue("wrong");
+    else if (!ticked) cue("right");
   };
 
   const onNext = () => {
+    const order = messages.map((m) => m.id);
     const at = openId ? order.indexOf(openId) : -1;
     const after = [...order.slice(at + 1), ...order.slice(0, at + 1)];
     setOpenId(after.find((id) => !sorted[id]) ?? null);
@@ -177,16 +187,27 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     setSenderShown({});
     setLinkShown({});
     setPressureShown({});
-    setWrongId(null);
+    setMissed({});
+    setWrongNote(null);
+    setHinted({});
   };
 
+  // A new round: a fresh inbox (its own mix and order) and the shared clock.
   const startChallenge = () => {
     clearInbox();
-    // Shuffled on click, so each run is different.
-    setOrder(shuffled(all.map((m) => m.id), Math.random));
-    setStartedAt(Date.now());
-    setElapsed(0);
-    setPhase("running");
+    game.start();
+  };
+
+  // The hint: open the message in hand (or the next one to sort), run both
+  // checks on it, and name its tell.
+  const onHint = () => {
+    const target = (openId && !sorted[openId] ? openId : null) ?? messages.find((m) => !sorted[m.id])?.id ?? null;
+    if (!target) return;
+    const m = byId.get(target);
+    setOpenId(target);
+    setSenderShown((x) => ({ ...x, [target]: true }));
+    if (m?.link) setLinkShown((x) => ({ ...x, [target]: true }));
+    setHinted((x) => ({ ...x, [target]: true }));
   };
 
   const score = scoreOf(all, sorted);
@@ -280,7 +301,7 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
         </>
       );
     }
-    const right = (v === "fake") === m.fake;
+    const right = (v === "fake") === m.fake && !missed[m.id];
     return (
       <>
         <PanelText palette={palette} title={`${right ? "Good call" : "Not quite"}: it's ${m.fake ? "fake" : "real"}`}>
@@ -356,102 +377,70 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   );
 
   let panel: React.ReactNode;
-  if (challenge && phase === "ready") {
-    panel = (
-      <PanelText palette={palette} title="Clear the inbox">
-        <p>
-          Sort all {all.length} messages into real or fake in under {limit} seconds. One wrong call and the run is over.
-        </p>
-        <p>Check senders and links as you go. The clock starts when you do.</p>
-        <div className="pt-2">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <Play className="h-4 w-4" aria-hidden />
-            Start the clock
-          </SceneButton>
-        </div>
-      </PanelText>
-    );
-  } else if (challenge && phase === "lost") {
-    const wrong = wrongId ? byId.get(wrongId) : null;
-    panel = (
-      <PanelText palette={palette} title={wrong ? `That one was ${wrong.fake ? "fake" : "real"}` : "Out of time"}>
-        {wrong ? (
-          <>
-            <p style={{ color: palette.text }}>{wrong.why}</p>
-            <p>
-              <span className="font-semibold" style={{ color: palette.text }}>
-                Safe move:{" "}
-              </span>
-              {wrong.safeMove}
-            </p>
-          </>
-        ) : (
-          <p>
-            You sorted {score.sorted} of {all.length} before the clock ran out. Checking the sender first is the
-            fastest way through.
-          </p>
-        )}
-        <div className="pt-1">
-          <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            Try again
-          </SceneButton>
-        </div>
-      </PanelText>
-    );
-  } else if (challenge && phase === "won") {
-    panel = (
-      <>
-        <PanelText palette={palette} title={`Inbox cleared in ${elapsed} seconds`}>
-          <p>No mistakes. You caught all {score.fakes} fakes and kept every real message.</p>
-          <p>
-            Real life is slower than this, and that&apos;s the point: the fakes win when you rush. Take a breath, check the
-            sender, and go to the app yourself.
-          </p>
-        </PanelText>
-        <div>
-          <SceneButton palette={palette} onClick={startChallenge}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            Run it again
-          </SceneButton>
-        </div>
-      </>
-    );
-  } else if (open) {
-    panel = (
-      <>
-        {challenge && (
-          <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: palette.signal }}>
-            <Timer className="h-5 w-5" aria-hidden />
-            {Math.max(0, limit - elapsed)}s left
-          </p>
-        )}
-        {messagePanel(open)}
-      </>
-    );
-  } else if (left === 0) {
+  if (open) {
+    panel = messagePanel(open);
+  } else if (left === 0 && !challenge) {
     panel = summary;
   } else {
     panel = (
-      <>
-        {challenge && (
-          <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: palette.signal }}>
-            <Timer className="h-5 w-5" aria-hidden />
-            {Math.max(0, limit - elapsed)}s left
-          </p>
-        )}
-        <PanelText palette={palette} title="Your inbox">
-          <p>
-            {audience === "adult" ? "Texts, app messages and emails." : "Texts, DMs and emails."} Some are real and some
-            are scams. Open each one, look for clues, and sort it into real or fake.
-          </p>
-          <p>
-            {view === "3d"
-              ? "Tap a message on the phone to open it. Tap the sender to see the real address, and tap or hover the link to see where it goes."
-              : "Open a message, check the sender and the link, then decide."}
-          </p>
-        </PanelText>
-      </>
+      <PanelText palette={palette} title="Your inbox">
+        <p>
+          {audience === "adult" ? "Texts, app messages and emails." : "Texts, DMs and emails."} Some are real and some
+          are scams. Open each one, look for clues, and sort it into real or fake.
+        </p>
+        <p>
+          {view === "3d"
+            ? "Tap a message on the phone to open it. Tap the sender to see the real address, and tap or hover the link to see where it goes."
+            : "Open a message, check the sender and the link, then decide."}
+        </p>
+      </PanelText>
+    );
+  }
+
+  if (challenge) {
+    const C = COPY.challenge;
+    const wrongMsg = wrongNote ? byId.get(wrongNote.id) : null;
+    // The tell on the open message, once a hint pointed at it.
+    const tell = open && hinted[open.id] && !sorted[open.id] ? open.clues[0] : null;
+    panel = (
+      <ChallengePanel
+        palette={palette}
+        challenge={{ ...game, start: startChallenge }}
+        title={C.title}
+        rules={
+          <>
+            <p>{C.rules(all.length)}</p>
+            <p>{C.rulesHow}</p>
+          </>
+        }
+        running={
+          <>
+            <p className="text-sm" style={{ color: palette.muted }}>
+              {C.left(left, all.length)}
+            </p>
+            {wrongMsg && wrongNote && !sorted[wrongMsg.id] && (
+              <p className="text-sm" style={{ color: palette.danger }}>
+                {C.wrong(wrongMsg.from, wrongNote.verdict)}
+              </p>
+            )}
+            {tell && (
+              <p className="text-sm" style={{ color: palette.signal }}>
+                {C.tell(tell)}
+              </p>
+            )}
+            {panel}
+          </>
+        }
+        wonBody={
+          <>
+            <p>{C.won(all.length, score.fakes, all.length - score.fakes)}</p>
+            <p>{C.wonSlow}</p>
+          </>
+        }
+        failedBody={<p>{C.failed(score.sorted, all.length)}</p>}
+        hintLabel={C.hint}
+        onHint={onHint}
+      />
     );
   }
 
@@ -489,12 +478,6 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
         {score.sorted} of {all.length} sorted
         {score.sorted > 0 && !challenge ? `, ${score.correct} right` : ""}
       </span>
-      {challenge && phase === "running" && (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums" style={{ color: palette.signal }}>
-          <Timer className="h-4 w-4" aria-hidden />
-          {Math.max(0, limit - elapsed)}s
-        </span>
-      )}
       {!challenge && score.sorted > 0 && (
         <SceneButton palette={palette} className="ml-auto" onClick={clearInbox}>
           <RotateCcw className="h-4 w-4" aria-hidden />
@@ -514,6 +497,8 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     locked,
     sortHeld,
     challenge,
+    missed,
+    clockShown: challenge && phase === "running",
     palette,
     brand,
     reducedMotion: support.reducedMotion,
@@ -538,7 +523,14 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
       tasks={tasks}
       height={view === "diagram" ? "auto" : undefined}
     >
-      {!support.ready ? <SceneLoading /> : view === "3d" ? <Fake3D {...viewProps} /> : <FakeFlat {...viewProps} />}
+      {!support.ready ? (
+        <SceneLoading />
+      ) : (
+        <>
+          {view === "3d" ? <Fake3D {...viewProps} /> : <FakeFlat {...viewProps} />}
+          {challenge && <ChallengeHud palette={palette} challenge={game} />}
+        </>
+      )}
     </SceneFrame>
   );
 }

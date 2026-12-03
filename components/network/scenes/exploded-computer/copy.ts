@@ -92,7 +92,8 @@ export const COPY = {
   hint: {
     explore: "Tap a part. Drag to turn it.",
     ready: "Start the clock to scatter the parts.",
-    won: "Rebuilt. Run it again from the panel.",
+    won: "Rebuilt. Start a new round from the panel.",
+    failed: "Time's up. Start a new round from the panel.",
     bench: "Tap a part on the bench.",
     holding: (called: string) => `Holding the ${called}. Tap its outline.`,
     spec: (text: string, name: string) => `${text}: ${name}`,
@@ -100,20 +101,21 @@ export const COPY = {
 
   challenge: {
     readyTitle: (noun: string) => `Put the ${noun} back together`,
-    readyHow: "When the clock starts, the parts scatter across the bench. Tap a part, then tap the outline where it goes. The clock counts up: there's no time limit, only a time to beat.",
+    readyHow:
+      "When the clock starts, the parts scatter across the bench. Tap a part, then tap the outline where it goes. Every round lays the bench out differently and leaves a different part already in.",
     readyOrder: (noun: string) =>
-      `Order matters: a part can't go in until the thing it sits on is there. Real ${noun}s differ in the details, but that rule always holds.`,
-    start: "Start the clock",
+      `Order matters: a part can't go in until the thing it sits on is there. Real ${noun}s differ in the details, but that rule always holds. The right outline too early costs nothing; the wrong outline costs time.`,
     runningTitle: "Rebuild it",
-    seconds: (s: number) => `${s}s`,
     count: (n: number, total: number) => `${n} of ${total} parts back in.`,
+    leftIn: (called: string) => `This round, the ${called} was left in.`,
     holding: (called: string) => `Holding the ${called}. Now tap the spot where it goes, or tap the part again to put it down.`,
     pickFirst: "Tap a part on the bench to pick it up.",
-    canGo: (names: string) => `Parts that can go in right now: ${names}.`,
-    wonTitle: (s: number) => `Rebuilt in ${s} seconds`,
-    won: (noun: string) =>
-      `Every part is back where it belongs. You found the rule on the way: a part can't go in until the thing it sits on is there. Real ${noun}s differ in the details, but that rule always holds.`,
-    again: "Run it again",
+    hintSlot: (called: string) => `Hint: the glowing outline is where the ${called} goes.`,
+    hintPick: (called: string) => `Hint: the ${called} can go in now. It's glowing on the bench.`,
+    won: (noun: string, parts: number) =>
+      `You put ${parts} parts back where they belong. You found the rule on the way: a part can't go in until the thing it sits on is there. Real ${noun}s differ in the details, but that rule always holds.`,
+    failed: (n: number, total: number) =>
+      `The clock ran out with ${n} of ${total} parts back in. Next round, build from the bottom up: what sits straight on the base first, then the chips that plug into the board, and the screen last.`,
     alreadyIn: (called: string) => `The ${called} is already back in.`,
     slotFirst: (clue: string) => `Pick a part on the bench first. This slot: ${clue}.`,
     placed: (called: string, job: string) => `The ${called} is in. ${job}`,

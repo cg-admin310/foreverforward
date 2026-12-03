@@ -198,10 +198,6 @@ export const COPY = {
   units: {
     cm: (n: number) => `${n} cm`,
     nothingWithin: (meters: number) => `nothing within ${meters} m`,
-    minutes: (n: number) => `${n} minutes`,
-    seconds: (n: number) => `${n} seconds`,
-    /** A time on the clock: 90 seconds is "1:30". */
-    clock: (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`,
   },
 
   toolbar: {
@@ -225,25 +221,27 @@ export const COPY = {
 
   challenge: {
     blockHides: "The block hides the light from where the robot starts.",
-    clock: (time: string) =>
-      `You have ${time} to write a program that works. The clock starts when you press Start the clock, and it keeps counting between runs. Run as many times as you like.`,
-    fresh: "Every attempt starts with an empty program and the lamp in a new spot.",
-    readyPar: (par: string) => `Finish in under ${par} for the speed bonus. The bonus counts on your first clear only.`,
-    start: "Start the clock",
-    left: (time: string) => `${time} left`,
-    par: (par: string) => `Under ${par} for the bonus`,
-    parToGo: (time: string) => `${time} to go`,
-    parShort: (time: string) => `Bonus: ${time} to go`,
-    parGone: "The bonus time has passed. You can still clear it.",
-    lostTitle: "Out of time",
-    tryAgain: "Try again",
-    wonTitle: (time: string) => `Cleared in ${time}`,
-    wonBonus: (par: string) => `That's under ${par}, so it earns the speed bonus.`,
-    wonNoBonus: (par: string) => `The speed bonus was for under ${par}.`,
-    wonRepeat: (time: string) => `Your first clear is the one that counts: ${time}.`,
+    howItWorks:
+      "Run as many times as you like: the clock keeps counting between runs. A run that touches something, gets stuck or runs out of battery is a wrong move.",
+    fresh: "Every round starts with an empty program and a new layout.",
+    wrongRun: "That run counts as a wrong move.",
+    hint: "Which rule is missing?",
+    /** What the program still needs, named as the rule to add. */
+    missing: {
+      close:
+        "Add a rule that reads the distance sensor: when something is close ahead, turn left or turn right. That steers it around the block instead of into it.",
+      closeTurn: (action: string) =>
+        `Your distance rule tells it to ${action}. Make it turn left or turn right instead, so it steers around what's ahead.`,
+      lightLeft: "Add a rule that reads the light sensor: when the light is brighter on the left, turn left.",
+      lightRight: "Add a rule that reads the light sensor: when the light is brighter on the right, turn right.",
+      otherwise: "Set Otherwise to Drive forward, so it explores until a sensor has something to say.",
+      none: "Every rule it needs is there. If a run is slow or touches a wall, try turning the other way when something is close.",
+    },
     wonBody: (timesASecond: number) =>
       `Nobody steered. Your rules, checked ${timesASecond} times a second, found the light and drove to it.`,
-    playAgain: "Play again",
+    failedBody:
+      "The clock ran out before a run reached the light. Explore first: drive forward, and turn away when something is close. When the light is brighter on one side, turn that way.",
+    failedNext: "The next round is a new layout, so write the rules to work wherever the lamp is.",
   },
 
   tasks: {
@@ -363,7 +361,7 @@ export const COPY = {
       `${name}: ${left} cm from the left wall, ${bottom} cm from the bottom wall.`,
     blocked: (name: string) => `${name} can't go any further that way.`,
     lockedRunning: "Wait for the run to end, then you can move things.",
-    lockedChallenge: "In the challenge, the lamp and the block stay where they are.",
+    lockedChallenge: "In the challenge, the lamp and the block stay where they are. Each new round moves them.",
   },
 
   view: {

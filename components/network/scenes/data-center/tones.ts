@@ -17,6 +17,8 @@ export interface HallTones {
 }
 
 const FIBER_YELLOW = "#E8B923";
+/** A drive fault light: the steady amber servers use everywhere. */
+export const AMBER = "#FFB000";
 const BUSWAY_BLACK = "#1B1C1F";
 
 function toHsl(hex: string): [number, number, number] {

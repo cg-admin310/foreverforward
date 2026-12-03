@@ -216,6 +216,48 @@ export function challengeLinks(graph: MapGraph): string[] {
     .map((l) => l.id);
 }
 
+/** A small seeded random sequence (mulberry32), so a round's puzzle is the same on every render. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * The cables the timed challenge can break: any wired link past the ISP's
+ * own line into the building. Most rounds break a cable between two boxes
+ * (several devices go dark); some break the cable to a single device.
+ */
+function breakable(graph: MapGraph): { boxes: string[]; devices: string[] } {
+  const kind = new Map(graph.nodes.map((n) => [n.id, n.kind]));
+  const wired = graph.links.filter((l) => !l.wireless && l.from !== "internet");
+  return {
+    boxes: wired.filter((l) => kind.get(l.to) !== "device").map((l) => l.id),
+    devices: wired.filter((l) => kind.get(l.to) === "device").map((l) => l.id),
+  };
+}
+
+function drawBreak(graph: MapGraph, round: number): string | null {
+  const { boxes, devices } = breakable(graph);
+  const rand = seeded(4093 + round * 7919 + (graph.layout === "home" ? 17 : 0));
+  const pool = devices.length && rand() < 0.3 ? devices : boxes.length ? boxes : devices;
+  return pool.length ? pool[Math.floor(rand() * pool.length)] : null;
+}
+
+/** The cable that breaks in round `round` of the timed challenge: never the same one two rounds running. */
+export function brokenFor(graph: MapGraph, round: number): string | null {
+  const pick = drawBreak(graph, round);
+  if (round <= 1 || pick !== brokenFor(graph, round - 1)) return pick;
+  const { boxes, devices } = breakable(graph);
+  const all = [...boxes, ...devices];
+  return all[(all.indexOf(pick ?? "") + 1) % all.length] ?? pick;
+}
+
 export function nodeName(node: MapNode): string {
   return node.kind === "device" || node.kind === "switch" ? node.label : NODE_INFO[node.kind].name;
 }

@@ -436,6 +436,67 @@ export const CHALLENGE_LAYOUTS: World[] = [
   { block: blockAt(1.3, 1.1), light: { x: 2.4, y: 1.6 } },
 ];
 
+/** A small, fast, seeded random number generator (mulberry32). */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A layout and start seen in a mirror, left to right: the walls are the same, so it plays just as fairly. */
+function mirrored(world: World, start: Pose): { world: World; start: Pose } {
+  return {
+    world: {
+      block: { x0: ARENA.w - world.block.x1, y0: world.block.y0, x1: ARENA.w - world.block.x0, y1: world.block.y1 },
+      light: { x: ARENA.w - world.light.x, y: world.light.y },
+    },
+    start: { x: ARENA.w - start.x, y: start.y, heading: wrapAngle(Math.PI - start.heading) },
+  };
+}
+
+/** Every challenge round there is: each layout as drawn, and in a mirror with the robot starting in the other corner. */
+const CHALLENGE_ROUNDS: { world: World; start: Pose }[] = (() => {
+  const all = CHALLENGE_LAYOUTS.flatMap((world) => [{ world, start: MISSIONS.challenge.start }, mirrored(world, MISSIONS.challenge.start)]);
+  const rand = seeded(6061);
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all;
+})();
+
+/**
+ * The challenge for a round (1, 2, 3...; 0 shows the first): where the lamp
+ * and the block are, and where the robot starts. Rounds walk through a fixed
+ * shuffle of the layouts and their mirror images, so two rounds in a row are
+ * never the same. Every one is checked solvable: the block hides the lamp from
+ * the start, and a program of a distance rule that turns, two light rules
+ * that turn toward the brighter side and "otherwise drive forward" reaches it.
+ */
+export function challengeRound(round: number): { world: World; mission: Mission } {
+  const pick = CHALLENGE_ROUNDS[Math.max(0, round - 1) % CHALLENGE_ROUNDS.length];
+  return { world: pick.world, mission: { ...MISSIONS.challenge, start: pick.start } };
+}
+
+/** What a challenge program still needs, first thing first, for the hint. Null when it has it all. */
+export type Missing = "close" | "closeTurn" | "lightLeft" | "lightRight" | "otherwise";
+
+export function missingRule(program: Program): Missing | null {
+  const finished = program.rules.filter((r) => r.when && r.then);
+  const close = finished.find((r) => r.when === "close");
+  if (!close) return "close";
+  if (close.then !== "left" && close.then !== "right") return "closeTurn";
+  if (!finished.some((r) => r.when === "lightLeft" && r.then === "left")) return "lightLeft";
+  if (!finished.some((r) => r.when === "lightRight" && r.then === "right")) return "lightRight";
+  if (program.otherwise !== "forward") return "otherwise";
+  return null;
+}
+
 /* ----------------------------------------------------------------------------
  * Moving the lamp and the block
  * ------------------------------------------------------------------------- */

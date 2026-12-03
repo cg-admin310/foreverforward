@@ -1,15 +1,17 @@
 "use client";
 
-// The sign-up table as a real HTML table: sortable headers (with aria-sort),
-// filter chips as toggle buttons, and the filing cabinet as a button. Same
-// rows, same sorts and filters as the wall screen in 3D.
+// The sign-up table as a real HTML table: the query it's answering written
+// out above it, sortable headers (with aria-sort) for the columns the
+// question shows, and the filing cabinet as a button. Same rows and the same
+// question as the wall screen in 3D; the question itself is built in the side
+// panel, with ordinary form controls.
 
-import { Archive, ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react";
-import { COLUMNS, FILTERS, ROWS, shortDate, type Row } from "./model";
+import { Archive, ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { COLUMNS, ROWS, shortDate, type ColumnId, type Row } from "./model";
 import { COPY } from "./copy";
 import type { TableViewProps } from "./index";
 
-export function cellText(r: Row, col: (typeof COLUMNS)[number]["id"]): string {
+export function cellText(r: Row, col: ColumnId): string {
   switch (col) {
     case "age":
       return String(r.age);
@@ -23,55 +25,33 @@ export function cellText(r: Row, col: (typeof COLUMNS)[number]["id"]): string {
 }
 
 export function TableFlat({
-  sort,
-  filters,
+  query,
+  sql,
   visible,
   cabinetOpen,
   locked,
-  filterHeld,
+  hud,
   palette,
   onSort,
-  onFilter,
   onCabinet,
   showCabinet,
 }: TableViewProps & { showCabinet: boolean }) {
+  const { sort } = query;
+  const cols = COLUMNS.filter((c) => query.show.includes(c.id));
   return (
     <div className="space-y-3 p-3 sm:p-4" style={{ background: palette.bg }}>
-      <div role="group" aria-label={COPY.flat.filtersLabel} className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold" style={{ color: palette.muted }}>
-          {COPY.table.filter}
-        </span>
-        {FILTERS.map((f) => {
-          const on = !!filters[f.id];
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={on}
-              disabled={locked || (!on && filterHeld)}
-              onClick={() => onFilter(f.id)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40"
-              style={{
-                borderColor: on ? palette.signal : palette.line,
-                background: on ? palette.signal : "transparent",
-                color: on ? palette.bg : palette.text,
-                outlineColor: palette.signal,
-              }}
-            >
-              {on && <Check className="h-3.5 w-3.5" aria-hidden />}
-              {COPY.filters[f.id]}
-            </button>
-          );
-        })}
-        {filterHeld && (
-          <span className="text-sm" style={{ color: palette.muted }}>
-            {COPY.flat.predictFirst}
-          </span>
-        )}
-      </div>
+      {/* While a challenge runs, its clock sits over the top-right corner: keep the query clear of it. */}
+      <figure className="rounded-xl border px-3 py-2" style={{ borderColor: palette.line, background: palette.panel, marginRight: hud ? 168 : 0 }}>
+        <figcaption className="text-xs font-semibold" style={{ color: palette.muted }}>
+          {COPY.table.query}
+        </figcaption>
+        <code className="mt-0.5 block break-words font-mono text-[13px] leading-relaxed" style={{ color: palette.signal }}>
+          {sql}
+        </code>
+      </figure>
 
       <div className="overflow-x-auto rounded-xl border" style={{ borderColor: palette.line, background: palette.panel }}>
-        <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[320px] border-collapse text-left text-sm">
           <caption className="px-3 pb-1 pt-3 text-left" style={{ color: palette.text }}>
             <span className="font-bold">{COPY.table.name}</span>{" "}
             <span className="font-normal" style={{ color: palette.muted }}>
@@ -80,9 +60,9 @@ export function TableFlat({
           </caption>
           <thead>
             <tr style={{ borderBottom: `1px solid ${palette.line}` }}>
-              {COLUMNS.map((c) => {
+              {cols.map((c) => {
                 const on = sort?.col === c.id;
-                const words = on && sort ? COPY.sortWords[c.type][sort.dir] : "";
+                const words = on && sort ? COPY.orderWords[c.id][sort.dir] : "";
                 const Icon = !on ? ArrowUpDown : sort?.dir === "asc" ? ArrowUp : ArrowDown;
                 return (
                   <th key={c.id} scope="col" aria-sort={on ? (sort?.dir === "asc" ? "ascending" : "descending") : "none"} className="p-0">
@@ -110,8 +90,8 @@ export function TableFlat({
           <tbody>
             {visible.map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 ? "transparent" : palette.raised }}>
-                {COLUMNS.map((c) =>
-                  c.id === "name" ? (
+                {cols.map((c, k) =>
+                  k === 0 ? (
                     <th key={c.id} scope="row" className="px-3 py-1.5 font-semibold" style={{ color: palette.text }}>
                       {cellText(r, c.id)}
                     </th>
@@ -125,7 +105,7 @@ export function TableFlat({
             ))}
             {visible.length === 0 && (
               <tr>
-                <td colSpan={COLUMNS.length} className="px-3 py-4 text-center" style={{ color: palette.muted }}>
+                <td colSpan={cols.length} className="px-3 py-4 text-center" style={{ color: palette.muted }}>
                   {COPY.table.none}
                 </td>
               </tr>

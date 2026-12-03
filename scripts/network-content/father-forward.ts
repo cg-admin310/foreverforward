@@ -1222,17 +1222,17 @@ Inside are rows and rows of servers, the cooling that keeps them from overheatin
 
 I want you to see it because it changes how you think about your family's things. It's concrete, steel, cable, and people who show up every day to keep it running. A lot of that work is hands-on.
 
-Follow a photo in and see what keeps it safe.`,
+Follow a photo in, then take a shift keeping it safe.`,
           },
           see: {
             title: "Walk into the cloud",
-            body: "Follow a family photo into a data center and out to a backup in a second building far away. Then cut the power and see what keeps it running.",
+            body: "Follow a family photo into a data center, then run the floor for a shift: the power fails, a cooling unit quits and a drive goes bad. Keep every server up.",
             scene: "data-center",
           },
           lesson: "data-centers",
           back: {
             title: "The work nobody sees",
-            body: `Think about what you just watched. The photo didn't live in one place. It was copied to another building far away. When the power was cut, the batteries carried the load and the generators took over. Nothing went dark, and nobody at home ever knew there was a problem.
+            body: `Think about what you just did. When the power failed, the batteries caught it in the same instant, but only for minutes: you had to get the generator carrying the load before they ran out. When a cooling unit quit, you had to act before the servers overheated. And when a drive failed, the photo was never at risk, because a copy lived in another building far away. Nobody at home ever knew there was a problem.
 
 That's the thinking behind a data center: plan for the bad day before it comes. A spare for everything that matters. Power, cooling, network, copies of the data.
 
@@ -1285,13 +1285,13 @@ Every one of those is a row in somebody's table. One row per person, one column 
 
 That matters two ways. At work, this is everyday IT: pulling records, fixing the ones that are wrong, deciding who's allowed to see what. At home, it's your family's information, and you get a say in who has it.
 
-Start with a small table. Sort it, filter it, and ask it a question.`,
+Start with a small table, and ask it your own questions.`,
         },
         {
           key: "data-see",
           kind: "interactive",
           title: "Ask the table",
-          body: "A small table of records. Sort it, filter it, and watch a plain-English question turn into a query and come back with an answer.",
+          body: "A small table of sign-ups. Build your own question one part at a time, and watch it turn into the query a database runs and come back with exactly the right rows.",
           scene: "data-table",
           config: {},
         },
@@ -1301,7 +1301,7 @@ Start with a small table. Sort it, filter it, and ask it a question.`,
           kind: "segment",
           role: "return",
           title: "Who gets to see what",
-          body: `You just did what a lot of IT work looks like up close. Sort, filter, ask a precise question, get an answer. None of it changed the data. It only changed what you were looking at.
+          body: `You just did what a lot of IT work looks like up close. You built a precise question, ran it, and got exactly the rows you asked for. None of it changed the data. It only changed what you were looking at.
 
 The part to carry home is **permissions**: the rules for who can see or change what. A coach sees every player. A parent sees only their own kid. The same idea runs your family's records.
 

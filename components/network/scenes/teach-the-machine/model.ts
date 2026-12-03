@@ -313,3 +313,37 @@ export function clampPoint(x: number, y: number): [number, number] {
   const c = (v: number) => Math.min(0.98, Math.max(0.02, v));
   return [c(x), c(y)];
 }
+
+/**
+ * True when an example is labeled against where it sits: a "running shoe"
+ * placed among the basketball shoes, or the other way round. Shoes in the
+ * gaps between groups could be either, so they never count.
+ */
+export function mislabeled(shoe: Shoe): boolean {
+  const inside = (kind: Exclude<Kind, "custom">) => {
+    const r = RANGES[kind];
+    return shoe.x >= r.x[0] && shoe.x <= r.x[1] && shoe.y >= r.y[0] && shoe.y <= r.y[1];
+  };
+  const runSpot = inside("run");
+  const hoopSpot = inside("hoop-high") || inside("hoop-low");
+  return shoe.label === "run" ? hoopSpot && !runSpot : runSpot && !hoopSpot;
+}
+
+/**
+ * The tray shoe that would help most right now: the one whose test score is
+ * highest once it's added. Before there's a model, a shoe of the missing kind.
+ */
+export function bestNext(examples: Shoe[], tray: Shoe[]): Shoe | null {
+  let best: Shoe | null = null;
+  let bestScore = -Infinity;
+  const has = (label: Label) => examples.some((e) => e.label === label);
+  for (const s of tray) {
+    const g = grade(train([...examples, s]));
+    const value = g ? g.percent : has(s.label) ? -1 : 0;
+    if (value > bestScore) {
+      bestScore = value;
+      best = s;
+    }
+  }
+  return best;
+}

@@ -214,20 +214,90 @@ export interface BugCase {
   id: string;
   mission: MissionId;
   program: Card[];
+  /** The card that's wrong (its place, and its place inside a Repeat), for the hint. */
+  wrong: { card: number; inner: number | null };
 }
 
 export const BUGS: BugCase[] = [
+  /* -- One package, straight up the road -- */
   // A turn where a step forward belongs: it drives into a building.
-  { id: "turn", mission: "sequence", program: program("turn-", [s("forward"), s("pickup"), s("forward"), s("right"), s("forward"), s("dropoff")]) },
+  {
+    id: "turn",
+    mission: "sequence",
+    program: program("turn-", [s("forward"), s("pickup"), s("forward"), s("right"), s("forward"), s("dropoff")]),
+    wrong: { card: 3, inner: null },
+  },
   // One step too many: it drops the package on the wrong tile.
-  { id: "extra", mission: "sequence", program: program("extra-", [s("forward"), s("pickup"), s("forward"), s("forward"), s("forward"), s("forward"), s("dropoff")]) },
+  {
+    id: "extra",
+    mission: "sequence",
+    program: program("extra-", [s("forward"), s("pickup"), s("forward"), s("forward"), s("forward"), s("forward"), s("dropoff")]),
+    wrong: { card: 5, inner: null },
+  },
+  // Drop off where it meant pick up: it has nothing to drop.
+  {
+    id: "nopick",
+    mission: "sequence",
+    program: program("nopick-", [s("forward"), s("dropoff"), s("forward"), s("forward"), s("forward"), s("dropoff")]),
+    wrong: { card: 1, inner: null },
+  },
+
+  /* -- Three doors in a row -- */
   // Pick up where it meant drop off, so it repeats the mistake.
-  { id: "inside", mission: "loop", program: program("inside-", [s("pickup"), loop("forward", "pickup")]) },
+  { id: "inside", mission: "loop", program: program("inside-", [s("pickup"), loop("forward", "pickup")]), wrong: { card: 1, inner: 1 } },
   // The steps inside the loop are in the wrong order.
-  { id: "order", mission: "loop", program: program("order-", [s("pickup"), loop("dropoff", "forward")]) },
+  { id: "order", mission: "loop", program: program("order-", [s("pickup"), loop("dropoff", "forward")]), wrong: { card: 1, inner: 0 } },
+  // A turn inside the loop where a step forward belongs: it never reaches a door.
+  { id: "loopturn", mission: "loop", program: program("loopturn-", [s("pickup"), loop("right", "dropoff")]), wrong: { card: 1, inner: 0 } },
+  // It sets off before picking up, so it reaches the first door with nothing to deliver.
+  { id: "loopnopick", mission: "loop", program: program("loopnopick-", [s("forward"), loop("forward", "dropoff")]), wrong: { card: 0, inner: null } },
+
+  /* -- Road closed -- */
   // Left instead of right at the closed road.
-  { id: "left", mission: "decision", program: MISSIONS[3].starter },
+  { id: "left", mission: "decision", program: MISSIONS[3].starter, wrong: { card: 4, inner: null } },
+  // Straight on where it should turn: it drives into the road closure.
+  {
+    id: "cones",
+    mission: "decision",
+    program: program("cones-", [s("forward"), s("pickup"), s("forward"), s("forward"), s("forward"), s("forward"), s("forward"), s("forward"), s("dropoff")]),
+    wrong: { card: 4, inner: null },
+  },
+  // A turn where the last step forward belongs: it drops the package a tile short.
+  {
+    id: "short",
+    mission: "decision",
+    program: program("short-", [s("forward"), s("pickup"), s("forward"), s("forward"), s("right"), s("forward"), s("forward"), s("right"), s("dropoff")]),
+    wrong: { card: 7, inner: null },
+  },
 ];
+
+/**
+ * The challenge for a round (1, 2, 3...; 0 shows the first): one bugged
+ * program on each map, easiest map first. Each map's bugs are dealt from a
+ * fixed shuffle, one per round, so two rounds in a row never share a bug.
+ */
+export function challengeBugs(round: number): BugCase[] {
+  const r = Math.max(0, round - 1);
+  return (["sequence", "loop", "decision"] as MissionId[]).map((id, k) => {
+    const pool = shuffled(
+      BUGS.filter((b) => b.mission === id),
+      seeded(9001 + k * 7919)
+    );
+    return pool[r % pool.length];
+  });
+}
+
+/** A small, fast, seeded random number generator (mulberry32). */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 export function shuffled<T>(items: T[], random: () => number): T[] {
   const out = items.slice();
@@ -473,6 +543,6 @@ export const edit = {
 };
 
 /** Two places in a program are the same card. */
-export function sameAt(a: At | null | undefined, card: number, inner: number | null): boolean {
+export function sameAt(a: Pick<At, "card" | "inner"> | null | undefined, card: number, inner: number | null): boolean {
   return !!a && a.card === card && a.inner === inner;
 }

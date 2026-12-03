@@ -262,7 +262,13 @@ export default function Computer3D({
 }: ComputerViewProps) {
   const device = set.device;
   const laptop = device === "laptop";
-  const tray = useMemo(() => trayLayout(loose(set), device), [set, device]);
+  // The bench is laid out in this round's order (parts already in aren't on it).
+  const benchKey = challenge?.bench.join("|") ?? "";
+  const tray = useMemo(() => {
+    const order = benchKey ? benchKey.split("|") : [];
+    const parts = order.length ? order.map((id) => set.parts.find((p) => p.id === id)).filter((p): p is Part => !!p) : loose(set);
+    return trayLayout(parts, device);
+  }, [set, device, benchKey]);
   const maxLayer = set.layers.length - 1;
   const phase = challenge?.phase ?? null;
   const placed = challenge?.placed ?? [];
@@ -275,6 +281,9 @@ export default function Computer3D({
   const interactive = !challenge || running;
   const open = running ? loose(set).filter((p) => !placed.includes(p.id)) : [];
   const pending = challenge?.pending ?? null;
+  // After a hint: the held part's outline, or a part on the bench that can go in now.
+  const hintSlot = running && pending ? (challenge?.hint ?? null) : null;
+  const hintPart = running && !pending ? (challenge?.hint ?? null) : null;
   // A part or slot can vanish under the pointer (placed, or the phase moved on)
   // without a pointer-out, so only count hovers on things still in play.
   const partHover = interactive ? hovered : null;
@@ -315,7 +324,7 @@ export default function Computer3D({
       if (phase === "ready" || phase === "won" || p.base) {
         return { pos: p.home, scale: 1, delay: phase === "won" ? (maxLayer - p.layer) * 0.08 : 0 };
       }
-      if (placed.includes(p.id)) return { pos: p.out, scale: 1, delay: 0 };
+      if (placed.includes(p.id) || !tray[p.id]) return { pos: p.out, scale: 1, delay: 0 };
       return { ...tray[p.id], delay: i * 0.03 };
     }
     return exploded
@@ -400,7 +409,7 @@ export default function Computer3D({
       {set.parts.map((p, i) => {
         const t = targetOf(p, i);
         const state: NodeState = running
-          ? pending === p.id
+          ? pending === p.id || hintPart === p.id
             ? "pending"
             : "idle"
           : selected === p.id
@@ -437,7 +446,7 @@ export default function Computer3D({
           key={`slot-${p.id}`}
           part={p}
           device={device}
-          state={challenge?.flash === p.id ? "bad" : pending ? "armed" : "idle"}
+          state={challenge?.flash === p.id ? "bad" : hintSlot === p.id ? "hint" : pending ? "armed" : "idle"}
           hovered={slotHover === p.id}
           palette={palette}
           onClick={(e) => onSlot(slotUnder(e, p.id))}
@@ -532,15 +541,23 @@ function SlotGhost({
 }: {
   part: Part;
   device: Device;
-  state: "idle" | "armed" | "bad";
+  state: "idle" | "armed" | "hint" | "bad";
   hovered: boolean;
   palette: ScenePalette;
   onClick: (e: ThreeEvent<MouseEvent>) => void;
   onHover: (on: boolean) => void;
 }) {
   const color =
-    state === "bad" ? palette.danger : state === "armed" ? palette.signal : hovered ? palette.text : palette.muted;
-  const fill = state === "idle" ? (hovered ? 0.12 : 0.06) : hovered ? 0.26 : 0.14;
+    state === "bad"
+      ? palette.danger
+      : state === "hint"
+        ? palette.ok
+        : state === "armed"
+          ? palette.signal
+          : hovered
+            ? palette.text
+            : palette.muted;
+  const fill = state === "idle" ? (hovered ? 0.12 : 0.06) : state === "hint" ? 0.34 : hovered ? 0.26 : 0.14;
   return (
     <group position={part.out} rotation={[tiltOf(device, part.id), 0, 0]}>
       {part.hits.map((h, i) => (

@@ -19,11 +19,15 @@ export function initialOf(m: Message): string {
 }
 
 export function FakeFlat(props: FakeViewProps) {
-  const { messages, openId, sorted, palette, brand, locked, onOpen } = props;
+  const { messages, openId, sorted, palette, brand, locked, clockShown, onOpen } = props;
   const open = openId ? messages.find((m) => m.id === openId) ?? null : null;
 
   return (
-    <div className="grid gap-4 p-3 sm:p-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]" style={{ background: palette.bg }}>
+    <div
+      // Room at the top for the challenge clock, which sits in the stage's top-right corner.
+      className={`grid gap-4 p-3 sm:p-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] ${clockShown ? "pt-24 sm:pt-24" : ""}`}
+      style={{ background: palette.bg }}
+    >
       <div
         className={`rounded-2xl border p-2 ${open ? "hidden md:block" : ""}`}
         style={{ borderColor: palette.line, background: palette.panel }}
@@ -109,6 +113,7 @@ function Reader({
   locked,
   sortHeld,
   challenge,
+  missed,
   onOpen,
   onSender,
   onLink,
@@ -119,7 +124,8 @@ function Reader({
   const v = sorted[m.id];
   const showPressure = !!pressureShown[m.id] || !!v;
   const parts = showPressure ? markPressure(m.body, m.pressure) : [{ text: m.body, hot: false }];
-  const right = v ? (v === "fake") === m.fake : null;
+  // A message sorted wrong first on a challenge run still reads "Not quite".
+  const right = v ? (v === "fake") === m.fake && !missed[m.id] : null;
   const chat = m.channel !== "email";
   const left = messages.filter((x) => !sorted[x.id]).length;
 
