@@ -78,25 +78,6 @@ const HOW_WE_WORK = [
   },
 ] as const;
 
-const COSTS = [
-  {
-    label: "Free",
-    items: [
-      "A first conversation about your one task",
-      "Our online courses, run with your own members",
-      "Future Tech Sessions for your community",
-    ],
-  },
-  {
-    label: "Planned and priced with you",
-    items: [
-      "Websites and member systems",
-      "Custom tools and automations",
-      "Ongoing IT for your team",
-    ],
-  },
-] as const;
-
 const PROOF = [
   {
     name: "Our work",
@@ -328,41 +309,6 @@ function HowWeWork() {
 }
 
 /* ----------------------------------------------------------------------------
- * 4b. What it costs
- * ------------------------------------------------------------------------- */
-
-function Costs() {
-  return (
-    <section className="relative bg-white ff-light py-20 sm:py-24" aria-labelledby="costs-heading">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <h2 id="costs-heading" className="text-3xl font-semibold tracking-tight text-[#0F1E45] sm:text-4xl">
-          What it costs
-        </h2>
-        <p className="mt-3 max-w-2xl text-[var(--ff-muted)]">
-          We&apos;re a nonprofit. We tell you the price before any work starts, and we work to fit what a community
-          organization can afford.
-        </p>
-        <div className="mt-10 grid gap-8 border-t border-[#0F1E45]/12 pt-8 md:grid-cols-2">
-          {COSTS.map((c) => (
-            <div key={c.label}>
-              <h3 className="text-lg font-semibold text-[#0F1E45]">{c.label}</h3>
-              <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-[#0F1E45]">
-                {c.items.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F1E45] ff-dark" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
  * 5. Proof — real tools you can open today
  * ------------------------------------------------------------------------- */
 
@@ -526,7 +472,6 @@ export function TechForOrganizationsContent({ faqs }: { faqs: OrgFaq[] }) {
       <Services />
       <HowWeWork />
       <TryItLab lab={LABS["tech-for-organizations"]} />
-      <Costs />
       <Proof />
       <BuildTogether />
       <Faq faqs={faqs} />

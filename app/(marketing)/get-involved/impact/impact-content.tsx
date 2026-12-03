@@ -336,7 +336,6 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 icon: Crown,
                 color: "bg-gradient-to-br from-[#F2A93B] to-[#D98A1C]",
                 textColor: "text-white",
-                description: "$10,000+/year",
               },
               {
                 tier: "Champions",
@@ -344,7 +343,6 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 icon: Award,
                 color: "bg-gradient-to-br from-[#2B4C9B] to-[#1F3A7A]",
                 textColor: "text-white",
-                description: "$2,500+/year",
               },
               {
                 tier: "Supporters",
@@ -352,7 +350,6 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 icon: Star,
                 color: "bg-gradient-to-br from-[#1B2D5C] to-[#0F1E45]",
                 textColor: "text-white",
-                description: "$500+/year",
               },
               {
                 tier: "Friends",
@@ -360,7 +357,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 icon: Heart,
                 color: "bg-white ff-light border-2 border-[#D5DBEA]",
                 textColor: "text-[#0F1E45]",
-                description: "All Contributors",
+                description: "All contributors",
               },
             ].map((tier) => (
               <motion.div
@@ -373,7 +370,9 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                   {tier.count > 0 ? tier.count : "-"}
                 </p>
                 <p className={`font-semibold ${tier.textColor} mb-1`}>{tier.tier}</p>
-                <p className={`text-sm ${tier.textColor} opacity-70`}>{tier.description}</p>
+                {tier.description && (
+                  <p className={`text-sm ${tier.textColor} opacity-70`}>{tier.description}</p>
+                )}
               </motion.div>
             ))}
           </motion.div>

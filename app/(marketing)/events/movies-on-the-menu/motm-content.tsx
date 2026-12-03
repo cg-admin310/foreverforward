@@ -438,7 +438,7 @@ function MotmCTA() {
 
           <Reveal delay={0.1}>
             <Link
-              href="/get-involved/donate?fund=making-moments"
+              href="/get-involved/sponsor?interest=movie-night"
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
@@ -448,8 +448,8 @@ function MotmCTA() {
                 Put a family in the front row.
               </h2>
               <p className="mt-2 text-[var(--ff-muted)] max-w-md">
-                A $500 gift helps fund a family movie night: dinner, seats, and the
-                moment. You can be the reason it happens.
+                Sponsor a family movie night: dinner, seats, and the moment.
+                Request our sponsorship packet and we&apos;ll plan it with you.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 Sponsor a night

@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Clock, Users } from "lucide-react";
 import type { DirectoryCourse } from "@/lib/actions/network/orgs";
-import { formatPrice } from "@/lib/network/constants";
 import { aboutHours } from "@/components/network/syllabus/data";
 import { courseArt } from "@/components/network/public-chrome";
 
@@ -49,7 +48,8 @@ export function CourseCard({
             {c.delivery === "instructor_led" ? "With an instructor" : "At your own pace"}
             {hours && `, ${hours}`}
           </span>
-          <span className="font-semibold text-[#0F1E45]">{formatPrice(c.priceCents)}</span>
+          {/* Public pages show no prices: "Free" when it is, nothing otherwise. */}
+          {!c.priceCents && <span className="font-semibold text-[#0F1E45]">Free</span>}
           {showOrg && <span>From {c.orgName}</span>}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5">

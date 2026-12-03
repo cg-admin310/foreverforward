@@ -15,6 +15,7 @@ import {
   Sparkles,
   LogIn,
   Landmark,
+  Award,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PROGRAMS } from "@/lib/constants";
@@ -88,6 +89,13 @@ const getInvolvedLinks = [
     icon: Heart,
     description: "Support our mission",
     color: "text-rose-400",
+  },
+  {
+    href: "/get-involved/sponsor",
+    label: "Sponsor",
+    icon: Award,
+    description: "Fund a seat or a class",
+    color: "text-amber-300",
   },
   {
     href: "/get-involved/volunteer",

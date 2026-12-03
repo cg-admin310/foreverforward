@@ -35,7 +35,8 @@ export type FormType =
   | "partner"
   | "donation"
   | "newsletter"
-  | "event_ticket";
+  | "event_ticket"
+  | "sponsorship";
 
 export interface UTMParams {
   utm_source?: string;
@@ -71,6 +72,7 @@ const FORM_TO_LEAD_TYPE: Record<FormType, LeadType> = {
   donation: "donation",
   newsletter: "general",
   event_ticket: "general",
+  sponsorship: "donation",
 };
 
 // Form types that create secondary records
@@ -268,6 +270,21 @@ function prepareLeadData(
       return {
         ...baseData,
         notes: `Partnership Type: ${formData.partnershipType || "Not specified"}\nOrg Size: ${formData.organizationSize || "Not specified"}\n\n${formData.message || ""}`,
+      };
+
+    case "sponsorship":
+      return {
+        ...baseData,
+        notes: [
+          "Sponsorship packet request",
+          `They are: ${formData.role || "Not specified"}`,
+          `Interested in: ${(formData.interests as string[])?.join(", ") || "Not specified"}`,
+          `Timeframe: ${formData.timeframe || "Not specified"}`,
+          formData.message ? `\n${formData.message}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        tags: ["sponsorship", ...((formData.interests as string[]) ?? [])],
       };
 
     case "donation":

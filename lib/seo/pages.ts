@@ -149,6 +149,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Give to Forever Forward: free IT training for adults, robotics and 3D printing for kids, and free community events in Los Angeles.",
     image: share("donate"),
   },
+  "/get-involved/sponsor": {
+    title: "Sponsor a class",
+    description:
+      "Sponsor a father's or a teen's seat, a whole cohort, a Future Tech Session or a family night with Forever Forward in Los Angeles. Request the sponsorship packet.",
+    image: share("for-funders"),
+  },
   "/get-involved/volunteer": {
     title: "Volunteer",
     description:

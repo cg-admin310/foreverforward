@@ -793,7 +793,7 @@ function ProgramFaq({ program }: { program: ProgramDetail }) {
  * 11. Sponsor CTA — put a company in the room
  * ------------------------------------------------------------------------- */
 
-function SponsorCta() {
+function SponsorCta({ slug }: { slug: string }) {
   return (
     <section className="relative bg-[#F5F7FC] ff-light pb-4">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
@@ -803,14 +803,14 @@ function SponsorCta() {
               <Eyebrow>For Partners &amp; Sponsors</Eyebrow>
               <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
                 Put your company in the room. Sponsor this program, send a speaker, or host
-                the visit.
+                the visit. Request our sponsorship packet to start.
               </p>
             </div>
             <Link
-              href="/get-involved/partner"
+              href={`/get-involved/sponsor?program=${slug}`}
               className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 py-3.5 font-semibold text-[#FFC85C] transition-colors hover:bg-[#1B2D5C]"
             >
-              Sponsor this program
+              Request the sponsorship packet
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
@@ -878,7 +878,7 @@ export function ProgramPageClient({ program }: ProgramPageClientProps) {
       <HowToJoin slug={program.slug} name={program.name} />
       {program.testimonial && <Testimonial testimonial={program.testimonial} />}
       {program.faqs && <ProgramFaq program={program} />}
-      {program.sponsorCta && <SponsorCta />}
+      {program.sponsorCta && <SponsorCta slug={program.slug} />}
       <ProgramCTA program={program} />
     </>
   );

@@ -109,7 +109,7 @@ export default async function EventsPage() {
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </a>
             <Link
-              href="/get-involved/donate?fund=making-moments"
+              href="/get-involved/sponsor"
               className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold border border-white/25 text-white hover:border-[#F2A93B]/70 hover:bg-white/5 transition-colors"
             >
               Sponsor a Moment
@@ -173,7 +173,7 @@ export default async function EventsPage() {
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-6">
             <Link
-              href="/get-involved/donate?fund=making-moments"
+              href="/get-involved/sponsor?interest=movie-night"
               className="group relative block rounded-3xl overflow-hidden border border-[#F2A93B]/40 bg-gradient-to-br from-[#F2A93B] to-[#FFC85C] p-8 sm:p-10 min-h-[14rem] hover:shadow-[0_18px_50px_rgba(242,169,59,0.35)] transition-shadow"
             >
               <div className="absolute top-6 right-6 w-11 h-11 rounded-full bg-[#0F1E45]/10 flex items-center justify-center text-[#0F1E45] group-hover:bg-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
@@ -186,8 +186,9 @@ export default async function EventsPage() {
                 Put a family in the front row.
               </h2>
               <p className="mt-2 text-[#0F1E45]/80 max-w-md">
-                $500 covers a full Movies on the Menu night: dinner, seats, and a
-                memory people carry for years. You can be the reason it happens.
+                Sponsor a Movies on the Menu night: dinner, seats, and a memory
+                people carry for years. Request our sponsorship packet and
+                we&apos;ll plan it with you.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                 Sponsor a night

@@ -317,7 +317,7 @@ function OtcCTA() {
 
           <Reveal delay={0.1}>
             <Link
-              href="/get-involved/donate?fund=making-moments"
+              href="/get-involved/sponsor?interest=outing"
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
@@ -327,9 +327,10 @@ function OtcCTA() {
                 Send someone on the trip.
               </h2>
               <p className="mt-2 text-[var(--ff-muted)] max-w-md">
-                Your gift covers the boat, the range, the round. A parent or
-                neighbor gets a day that fills them back up, and goes home
-                lighter for the people who count on them.
+                Sponsor the boat, the range, the round. A parent or neighbor gets
+                a day that fills them back up, and goes home lighter for the
+                people who count on them. Request our sponsorship packet to
+                start.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 Sponsor an outing

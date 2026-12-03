@@ -739,7 +739,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       format: "In-person, mentor-led",
       schedule: "Weekends, year-round",
       ageRange: "Ages 6–12",
-      cost: "Free at community events; $100/$200 private plans",
+      cost: "Free at community events",
     },
     forYou: [
       "Your kid dreams up whole worlds and loves to draw.",
@@ -762,7 +762,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "Is it free?",
-        a: "Free at our community events. Private plans are available at $100 and $200 for a dedicated experience.",
+        a: "Free at our community events. Private or group sessions can be arranged too: ask us and we'll talk it through with you.",
       },
     ],
     curriculum: [

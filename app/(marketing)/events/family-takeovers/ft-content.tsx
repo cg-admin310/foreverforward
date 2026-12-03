@@ -107,7 +107,7 @@ function FtHero() {
               See the Next Takeover
             </Link>
             <Link
-              href="/get-involved/donate?fund=making-moments"
+              href="/get-involved/sponsor"
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
               <PartyPopper className="h-5 w-5 text-[var(--ff-accent)]" />
@@ -325,7 +325,7 @@ function FtCTA() {
 
           <Reveal delay={0.1}>
             <Link
-              href="/get-involved/donate?fund=making-moments"
+              href="/get-involved/sponsor"
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
@@ -335,8 +335,9 @@ function FtCTA() {
                 Rent the fun spot for a neighborhood.
               </h2>
               <p className="mt-2 text-[var(--ff-muted)] max-w-md">
-                Your gift books the lanes, the park, the whole day. Families and
-                neighbors just show up and play, no cost and no catch.
+                Sponsor the lanes, the park, the whole day. Families and neighbors
+                just show up and play, no cost and no catch. Request our
+                sponsorship packet and we&apos;ll plan it with you.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
                 Sponsor a takeover

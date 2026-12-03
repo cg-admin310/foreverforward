@@ -240,7 +240,7 @@ export default function ForFundersPage() {
         eyebrow="Fund the work"
         title="Ask us for the full grant packet."
         body="Logic models, evaluation plan, a sample outcomes report, partner and data-sharing templates, and an employer advisory review form."
-        primary={{ href: "/contact", label: "Request the packet" }}
+        primary={{ href: "/get-involved/sponsor", label: "Request the packet" }}
         secondary={{ href: "/get-involved/donate", label: "Give online" }}
       />
     </>

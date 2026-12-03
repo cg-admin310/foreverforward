@@ -73,7 +73,6 @@ export function generateLocalBusinessSchema() {
       { "@type": "City", name: "Carson" },
       { "@type": "City", name: "Long Beach" },
     ],
-    priceRange: "$$",
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],

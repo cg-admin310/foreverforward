@@ -470,14 +470,14 @@ function SponsorCta({ umbrella }: { umbrella: UmbrellaDetail }) {
               <Eyebrow>For Partners &amp; Sponsors</Eyebrow>
               <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
                 Put your company in the room. Sponsor a {umbrella.name} program, send a speaker,
-                or host a visit.
+                or host a visit. Request our sponsorship packet to start.
               </p>
             </div>
             <Link
-              href="/get-involved/partner"
+              href={`/get-involved/sponsor?program=${umbrella.slug}`}
               className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 py-3.5 font-semibold text-[#FFC85C] transition-colors hover:bg-[#1B2D5C]"
             >
-              Sponsor a program
+              Request the sponsorship packet
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>

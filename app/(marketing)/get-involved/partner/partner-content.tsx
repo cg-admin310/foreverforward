@@ -3,8 +3,8 @@
 /**
  * Partner — "Join forces with us."
  * Light-first community design: three ways to work with us (free courses,
- * a Future Tech session, tech help), each with what it takes and what it
- * costs; the host checklist; more ways in for employers, sponsors and
+ * a Future Tech session, tech help), each with what it takes; the host
+ * checklist; more ways in for employers, sponsors and
  * schools; the organizations we actually work with; and the form. Only
  * confirmed partners are named here.
  */
@@ -35,6 +35,7 @@ const PARTNER_TYPES: {
   title: string;
   who: string;
   text: string;
+  link?: { label: string; href: string };
 }[] = [
   {
     icon: "briefcase",
@@ -46,7 +47,8 @@ const PARTNER_TYPES: {
     icon: "spark",
     title: "Sponsors",
     who: "Companies, foundations, individuals",
-    text: "Sponsor a training cohort, a run of Future Tech Sessions, a youth robotics build, or a community movie night. Tell us what you want to fund and we'll show you what it covers.",
+    text: "Sponsor a training cohort, a run of Future Tech Sessions, a youth robotics build, or a community movie night. Tell us what you'd like to support and we'll send our sponsorship packet.",
+    link: { label: "Request our sponsorship packet", href: "/get-involved/sponsor" },
   },
   {
     icon: "book",
@@ -62,7 +64,6 @@ const OFFERS: {
   title: string;
   text: string;
   takes: string;
-  cost: string;
   cta: { label: string; href: string };
 }[] = [
   {
@@ -70,7 +71,6 @@ const OFFERS: {
     title: "Run our free courses with your members",
     text: "Your members take the Learning Network's courses on your organization's own page, on their own or as a class you lead.",
     takes: "One staff contact. Each course comes with a facilitator guide and printable worksheets, and you see your members' progress in your reports.",
-    cost: "Free",
     cta: { label: "Bring the courses to your organization", href: "/network/join-the-network" },
   },
   {
@@ -78,7 +78,6 @@ const OFFERS: {
     title: "Book a Future Tech session",
     text: "We bring AI, robots, drones and 3D printing to your hall, campus or center for your people to try with their own hands.",
     takes: "A room and the basics in the host checklist below.",
-    cost: "We work it out with you on the first call",
     cta: { label: "Ask about a session", href: "#partner-form" },
   },
   {
@@ -86,7 +85,6 @@ const OFFERS: {
     title: "Get tech help",
     text: "Bring us the one task that eats your week. We build the fix with your team, often with AI, and stay with it until you can run it yourselves.",
     takes: "A first conversation about the task, and the person on your team who will use the fix.",
-    cost: "Scoped with you before any work starts",
     cta: { label: "See Tech for Organizations", href: "/programs/tech-for-organizations" },
   },
 ];
@@ -231,10 +229,6 @@ function ThreeOffers() {
                     <dt className="font-semibold text-[#0F1E45]">What it takes</dt>
                     <dd className="mt-1 leading-relaxed text-[var(--ff-muted)]">{o.takes}</dd>
                   </div>
-                  <div>
-                    <dt className="font-semibold text-[#0F1E45]">Cost</dt>
-                    <dd className="mt-1 leading-relaxed text-[var(--ff-muted)]">{o.cost}</dd>
-                  </div>
                 </dl>
                 <div className="mt-auto pt-7">
                   <PrimaryButton href={o.cta.href}>{o.cta.label}</PrimaryButton>
@@ -317,13 +311,23 @@ function PartnerLanes() {
                 <p className="mt-3 text-[var(--ff-muted)] text-sm sm:text-base leading-relaxed">
                   {type.text}
                 </p>
-                <a
-                  href="#partner-form"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-accent)] group-hover:text-[#0F1E45] transition-colors"
-                >
-                  Talk about this lane
-                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </a>
+                {type.link ? (
+                  <Link
+                    href={type.link.href}
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-accent)] group-hover:text-[#0F1E45] transition-colors"
+                  >
+                    {type.link.label}
+                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                ) : (
+                  <a
+                    href="#partner-form"
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-accent)] group-hover:text-[#0F1E45] transition-colors"
+                  >
+                    Talk about this lane
+                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </a>
+                )}
               </div>
             </Reveal>
           ))}
@@ -689,7 +693,7 @@ function PartnerCTA() {
 
             <Reveal delay={0.08}>
               <Link
-                href="/get-involved/donate"
+                href="/get-involved/sponsor"
                 className="group relative block h-full rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/50 transition-colors"
               >
                 <p className="text-[#FFC85C] text-xs font-semibold tracking-[0.3em] uppercase">
@@ -699,11 +703,12 @@ function PartnerCTA() {
                   Sponsor something real.
                 </h2>
                 <p className="mt-2 text-white/65 max-w-md">
-                  Fund a community movie night, a youth robotics build, or an adult&apos;s
-                  first step into a new career. Every dollar is tax-deductible.
+                  Sponsor a community movie night, a youth robotics build, or an
+                  adult&apos;s first step into a new career. Gifts are
+                  tax-deductible.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#FFC85C]">
-                  Make it happen
+                  Request our sponsorship packet
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </span>
               </Link>

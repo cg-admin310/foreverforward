@@ -65,32 +65,27 @@ const AMOUNT_TIERS: {
   amount: number;
   icon: FFIconName;
   title: string;
-  impact: string;
   popular?: boolean;
 }[] = [
   {
     amount: 50,
     icon: "robot",
     title: "The Spark",
-    impact: "Helps put robotics kits in young people's hands.",
   },
   {
     amount: 200,
     icon: "certificate",
     title: "The Builder",
-    impact: "Helps fund free IT training for an adult learner.",
   },
   {
     amount: 500,
     icon: "spark",
     title: "The Moment",
-    impact: "Helps fund a community movie night, dinner included.",
   },
   {
     amount: 1000,
     icon: "route",
     title: "The Launch",
-    impact: "Helps fund a month of free adult training.",
   },
 ];
 
@@ -175,14 +170,18 @@ const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   },
 ];
 
-const MAJOR_GIFTS: { title: string; text: string }[] = [
+const MAJOR_GIFTS: { title: string; text: string; href?: string; cta?: string }[] = [
   {
-    title: "Sponsor a training cohort",
-    text: "Underwrite a full Career Forward cohort or a season of youth builds, and see exactly what your name makes possible.",
+    title: "Sponsor a cohort or a learner",
+    text: "Back a Career Forward cohort, one learner's seat, or a season of youth builds. Tell us what you'd like to support and we'll send our sponsorship packet.",
+    href: "/get-involved/sponsor",
+    cta: "Request our sponsorship packet",
   },
   {
     title: "Sponsor Future Tech Sessions",
     text: "Bring hands-on AI, robotics, and 3D printing sessions to a church hall, school, or community center, with your company's support named.",
+    href: "/get-involved/sponsor?interest=future-tech-session",
+    cta: "Request our sponsorship packet",
   },
   {
     title: "Corporate partnership & matching",
@@ -499,7 +498,7 @@ export function DonateContent() {
             {/* Amount Tiles */}
             <div className="mb-8">
               <p className="text-center text-sm font-medium text-[var(--ff-muted)] mb-6">
-                2. Pick what your gift does
+                2. Pick an amount
                 {donationType === "monthly" && (
                   <span className="text-[var(--ff-subtle)]"> (charged monthly)</span>
                 )}
@@ -544,9 +543,6 @@ export function DonateContent() {
                       <span className="mt-0.5 block text-xs font-semibold tracking-[0.18em] uppercase text-[var(--ff-accent)]">
                         {tier.title}
                       </span>
-                      <span className="mt-2 block text-sm text-[var(--ff-muted)] leading-snug">
-                        {tier.impact}
-                      </span>
                     </button>
                   );
                 })}
@@ -574,28 +570,13 @@ export function DonateContent() {
                   />
                 </div>
                 <p className="mt-2 text-center text-xs text-[var(--ff-subtle)]">
-                  No ceiling here. Giving $5,000 or more?{" "}
+                  No ceiling here. Planning a larger gift?{" "}
                   <a href="#major-gifts" className="text-[var(--ff-accent)] font-semibold hover:underline">
                     See major & corporate giving.
                   </a>
                 </p>
               </div>
             </div>
-
-            {/* Impact Preview */}
-            {currentAmount && currentAmount >= 25 && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="mb-8 p-4 rounded-xl bg-[#E8EEFB] ff-light border border-[#5B7FD1]"
-              >
-                <p className="text-[var(--ff-secondary)] text-center text-sm sm:text-base">
-                  <span className="font-semibold">Your ${currentAmount.toLocaleString()}</span>{" "}
-                  {donationType === "monthly" ? "monthly " : ""}gift will help
-                  us {currentAmount >= 1000 ? "fund a month of free adult training" : currentAmount >= 500 ? "fund a community movie night, dinner included" : currentAmount >= 200 ? "fund free IT training for an adult learner" : "put robotics kits in young people's hands"}.
-                </p>
-              </motion.div>
-            )}
 
             {/* Optional Donor Info */}
             <div className="mb-8 space-y-4">
@@ -787,16 +768,16 @@ export function DonateContent() {
                 Companies, foundations, and major donors move whole programs, not
                 just single gifts. Sponsor a training cohort, bring Future Tech
                 Sessions to a neighborhood, or back a full season of youth builds.
-                We&apos;ll shape the impact around your goals and show you exactly
-                what your name makes possible.
+                Request our sponsorship packet and we&apos;ll shape it around
+                your goals.
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
                 <Link
-                  href="/get-involved/partner"
+                  href="/get-involved/sponsor"
                   className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-[#0F1E45] ff-dark text-[#FFC85C] font-semibold hover:bg-[#1B2D5C] transition-colors"
                 >
-                  Start the conversation
+                  Request our sponsorship packet
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <a
@@ -824,6 +805,15 @@ export function DonateContent() {
                   <div>
                     <h3 className="font-semibold text-[#0F1E45]">{gift.title}</h3>
                     <p className="mt-1.5 text-[var(--ff-muted)] text-sm leading-relaxed">{gift.text}</p>
+                    {gift.href && gift.cta && (
+                      <Link
+                        href={gift.href}
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ff-accent)] hover:underline"
+                      >
+                        {gift.cta}
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
                   </div>
                 </motion.div>
               ))}
@@ -927,7 +917,7 @@ export function DonateContent() {
               transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
             >
               <Link
-                href="/get-involved/partner"
+                href="/get-involved/sponsor"
                 className="group relative block rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/50 transition-colors"
               >
                 <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
@@ -938,11 +928,11 @@ export function DonateContent() {
                 </h3>
                 <p className="mt-2 text-white/60 max-w-md">
                   Sponsor a training cohort, Future Tech Sessions, an event
-                  series, or a whole program. We&apos;ll show you exactly what
-                  your name makes possible.
+                  series, or a whole program. Request our sponsorship packet and
+                  we&apos;ll take it from there.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#FFC85C]">
-                  Explore partnership
+                  Request our sponsorship packet
                   <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </span>
               </Link>
