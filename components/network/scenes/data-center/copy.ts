@@ -19,9 +19,30 @@ export const COPY = {
 
   tasks: {
     photo: "Follow a photo to the cloud",
-    heat: "Find where the heat goes",
     power: "Keep the servers up through a power cut",
-    internet: "Find where the internet comes in",
+    outagePhoto: "Save a photo while the power is out",
+  },
+
+  /** What the learner did, for the "What you just proved" card. */
+  proofs: {
+    photo: (row: string, rack: number) =>
+      `You sent a photo from your phone, in through the meet-me room, onto a server in ${lower(row)}, rack ${rack}, and a copy went out to a second data center far away.`,
+    power: "You cut the power and not one server went dark: the UPS batteries took over in the same instant, then the generator took the load.",
+    outagePhoto: (row: string, rack: number) =>
+      `With the utility power cut, you still saved a photo to ${lower(row)}, rack ${rack}, and copied it far away. The backup power kept every server running.`,
+  },
+
+  /** Asked before the first power cut. */
+  predict: {
+    question: "If the power fails, what keeps the servers running for the first few seconds?",
+    options: [
+      { id: "generator", label: "The generator" },
+      { id: "ups", label: "The UPS batteries" },
+      { id: "nothing", label: "Nothing: they blink off" },
+    ],
+    answer: "ups",
+    explain:
+      "The batteries take over in the same instant, with no gap. The generator needs about ten seconds to start, and the batteries only have to last until it does.",
   },
 
   status: {

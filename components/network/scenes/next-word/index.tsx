@@ -4,7 +4,17 @@ import { useEffect, useId, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Dices, Play, RotateCcw, Search, Timer, Undo2, X } from "lucide-react";
 import { BOSS_PAR_SECONDS } from "@/lib/network/game";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  wallClock,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import {
   FIRST_SEED,
@@ -47,7 +57,6 @@ export interface NextWordViewProps {
 
 type Phase = "ready" | "running" | "won" | "lost";
 
-const HIGH = 1.5;
 /**
  * Seconds on the challenge clock, unless the step sets its own. Longer than
  * the speed-bonus par (BOSS_PAR_SECONDS), so a clear doesn't earn the bonus
@@ -61,6 +70,9 @@ const MAX_WRONG_CHECKS = 3;
 /** The server gives no speed bonus for a time shorter than this, so a quick clear is reported as this long. */
 const MIN_REPORT_SECONDS = 5;
 const NONE: Candidate[] = [];
+
+/** An answer as one line of text, for the proof lines. */
+const sentenceOf = (words: Placed[]) => words.map((w) => w.word).join(" ");
 /** The prompt with a fact in it: the guided first task happens there. */
 const FACT_PROMPT = PROMPTS.find((p) => p.check) ?? PROMPTS[0];
 
@@ -77,11 +89,13 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   const [words, setWords] = useState<(Placed & { node: string; index: number })[]>([]);
   const [temperature, setTemperature] = useState(1);
   const [seed, setSeed] = useState(FIRST_SEED);
-  const [autoCount, setAutoCount] = useState(0);
   const [checked, setChecked] = useState(false);
   // What the learner said about a finished answer that states a fact, before the source was shown.
   const [judged, setJudged] = useState<"true" | "wrong" | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const [proofs, setProofs] = useState<Record<string, string>>({});
+  // The learner's guess about turning creativity up, made before it chooses on High.
+  const [guess, setGuess] = useState<string | null>(null);
 
   const prompt = PROMPTS.find((p) => p.id === promptId) ?? PROMPTS[0];
   const last = words[words.length - 1];
@@ -118,9 +132,10 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     return () => clearInterval(timer);
   }, [phase, startedAt, timeLimit, penalty]);
 
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (challenge || done[id]) return;
     setDone((d) => ({ ...d, [id]: true }));
+    setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
@@ -136,19 +151,26 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     setWords(next);
     unchecked();
     const ended = !options[index].next;
-    if (ended && next.every((w) => w.by === "you")) mark("build");
+    if (ended && next.every((w) => w.by === "you")) mark("build", COPY.proofs.build(sentenceOf(next), next.length));
   };
 
   const pick = (index: number) => place(index, "you");
 
+  // Letting it choose on High is the reveal for the prediction, so it waits for a guess.
+  const high = creativityName(temperature) === "High";
+  const held = high && !guess;
+
   const letItChoose = () => {
-    if (!nodeId) return;
+    if (!nodeId || held) return;
     // The same odds the bars show.
     const result = weightedPick(shaped.named, seed);
     setSeed(result.seed);
-    const count = autoCount + 1;
-    setAutoCount(count);
-    if (count >= 3) mark("auto");
+    const top = topCandidate(options);
+    const picked = options[result.index];
+    if (high && top && picked && picked !== top) {
+      const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
+      mark("creative", [COPY.proofs.creative(picked.word, top.word), said].filter(Boolean).join(" "));
+    }
     place(result.index, "auto");
   };
 
@@ -174,10 +196,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     unchecked();
   };
 
-  const changeTemperature = (t: number) => {
-    setTemperature(t);
-    if (t >= HIGH) mark("creative");
-  };
+  const changeTemperature = (t: number) => setTemperature(t);
 
   /** For answers with nothing to fact-check. */
   const check = () => setChecked(true);
@@ -191,7 +210,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     if (!finished || judged) return;
     setJudged(call);
     setChecked(true);
-    if (lastCandidate?.verdict === "wrong" && call === "wrong") mark("wrong");
+    if (lastCandidate?.verdict === "wrong" && call === "wrong") mark("wrong", COPY.proofs.wrong(sentenceOf(words)));
   };
 
   // Challenge handlers
@@ -456,11 +475,11 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     );
   }
 
+  const task = (id: string, label: string): SceneTask => ({ id, label, done: !!done[id], proof: proofs[id] });
   const tasks: SceneTask[] = [
-    { id: "wrong", label: COPY.tasks.wrong(FACT_PROMPT.label), done: !!done.wrong },
-    { id: "build", label: COPY.tasks.build, done: !!done.build },
-    { id: "auto", label: COPY.tasks.auto, done: !!done.auto },
-    { id: "creative", label: COPY.tasks.creative, done: !!done.creative },
+    task("wrong", COPY.tasks.wrong(FACT_PROMPT.label)),
+    task("build", COPY.tasks.build),
+    task("creative", COPY.tasks.creative),
   ];
 
   const toolbar = (
@@ -502,7 +521,13 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
           <RotateCcw className="h-4 w-4" aria-hidden />
           {COPY.toolbar.restart}
         </SceneButton>
-        <SceneButton palette={palette} tone="primary" onClick={letItChoose} disabled={finished}>
+        <SceneButton
+          palette={palette}
+          tone="primary"
+          onClick={letItChoose}
+          disabled={finished || held}
+          title={held && !finished ? COPY.toolbar.predictFirst : undefined}
+        >
           <Dices className="h-4 w-4" aria-hidden />
           {COPY.toolbar.letItChoose}
         </SceneButton>
@@ -526,9 +551,23 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   // In 3D the question and the answer so far sit at the top of the side panel,
   // where their word buttons can be pressed and nothing on the stage is covered.
   // (The Diagram view shows the same card above its bars.)
+  // The prediction sits at the top, and stays with the answer once it has
+  // passed over the top word on High.
+  const predict = (
+    <PredictCard
+      palette={palette}
+      question={COPY.predict.question}
+      options={COPY.predict.options}
+      picked={guess}
+      onPick={setGuess}
+      answer={done.creative ? COPY.predict.answer : null}
+      explain={COPY.predict.explain}
+    />
+  );
   const sidePanel =
     support.ready && view === "3d" ? (
       <>
+        {predict}
         <div className="rounded-xl border px-3 py-2.5" style={{ borderColor: palette.line, background: palette.bg }}>
           <SentenceCard {...viewProps} compact />
           {!finished && (
@@ -540,7 +579,10 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         {panel}
       </>
     ) : (
-      panel
+      <>
+        {predict}
+        {panel}
+      </>
     );
 
   return (

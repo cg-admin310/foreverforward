@@ -3,7 +3,17 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, FastForward, Layers, Play, Printer, RotateCcw, Timer, X } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask, wallClock } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+  wallClock,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { COPY } from "./copy";
 import {
@@ -98,6 +108,11 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     allowed.includes(config?.start as ObjectId) ? (config?.start as ObjectId) : allowed[0]
   );
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  // The arch's guess (will it sag?), and whether an arch print has finished: the reveal.
+  const [guess, setGuess] = useState<string | null>(null);
+  const [archPrinted, setArchPrinted] = useState(false);
+  // An arch print sagged on the way to the clean one, for the proof.
+  const [sawSag, setSawSag] = useState(false);
   const [stage, setStage] = useState<Stage>("model");
   /** Null means the top layer. */
   const [layer, setLayer] = useState<number | null>(null);
@@ -105,7 +120,8 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
   const [lastChange, setLastChange] = useState<Change>(null);
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  // Each finished task, with its proof line in the values the learner had then.
+  const [done, setDone] = useState<Record<string, string>>({});
   const [part, setPart] = useState<PartId | null>(null);
   const [hoverPart, setHoverPart] = useState<PartId | null>(null);
 
@@ -130,10 +146,58 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   const path = useMemo(() => toolpath(obj, settings, pathLayer), [obj, settings, pathLayer]);
   const pathFrac = stage === "printer" ? (status === "running" ? progress - Math.floor(progress) : status === "done" ? 1 : 0) : 1;
 
-  const mark = (id: string) => {
-    if (done[id]) return;
-    setDone((d) => ({ ...d, [id]: true }));
+  const mark = (id: string, proof: string) => {
+    if (done[id] !== undefined) return;
+    setDone((d) => ({ ...d, [id]: proof }));
     onEvent?.({ type: "task", id });
+  };
+
+  // The arch's slice and print wait for a guess, so the slicer's red overhang
+  // and the sagging print are something to check the guess against.
+  const hasArch = !challenge && allowed.includes("arch");
+  const archWaits = hasArch && activeId === "arch" && !guess && !archPrinted;
+
+  /** What a finished print proves: tasks tick here, on the result, never on a setting. */
+  const printProofs = () => {
+    if (challenge) return;
+    const time = formatTime(est.seconds);
+    const plastic = formatGrams(est.grams);
+    mark("print", COPY.proofs.print(obj.short, layers, time, plastic));
+    if (STRENGTH[settings.infill].score > STRENGTH[DEFAULT_SETTINGS.infill].score) {
+      const base = estimate(obj, { ...settings, infill: DEFAULT_SETTINGS.infill });
+      const was = formatTime(base.seconds);
+      const wasPlastic = formatGrams(base.grams);
+      const p = COPY.proofs;
+      const cost =
+        time !== was && plastic !== wasPlastic
+          ? p.costBoth(time, was, plastic, wasPlastic)
+          : plastic !== wasPlastic
+            ? p.costPlastic(plastic, wasPlastic)
+            : time !== was
+              ? p.costTime(time, was)
+              : p.costNone;
+      mark("stronger", p.stronger(obj.short, settings.infill, STRENGTH[settings.infill].mid, cost));
+    }
+    if (hasArch && obj.id === "arch") {
+      setArchPrinted(true);
+      if (sag) setSawSag(true);
+      else if (settings.supports) {
+        const supportTime = formatTime(est.supportSeconds);
+        const supportPlastic = formatGrams(est.supportGrams);
+        mark(
+          "arch",
+          sawSag
+            ? COPY.proofs.archSagged(Math.round(ARCH_FAIL_Z), supportTime, supportPlastic)
+            : COPY.proofs.archClean(supportTime, supportPlastic)
+        );
+      }
+    }
+    if (!hasArch) {
+      const base = estimate(obj, { ...DEFAULT_SETTINGS, supports: settings.supports });
+      if (est.seconds < base.seconds - 30) {
+        mark("faster", COPY.proofs.faster(obj.short, time, formatTime(base.seconds), settings.layerHeight, settings.infill));
+      }
+    }
   };
 
   /* -- Printing ------------------------------------------------------------ */
@@ -148,7 +212,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     progressRef.current = B;
     setProgress(B);
     setStatus("done");
-    if (obj.id === "arch" && settings.supports) mark("arch");
+    printProofs();
   };
   const onPrintFinished = useEffectEvent(finishPrint);
 
@@ -207,8 +271,6 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
       return;
     }
     setPart(id);
-    // The task is "find the part that melts the plastic": that's the hot end and its nozzle.
-    if (!challenge && id === "nozzle") mark("nozzle");
   };
   const onHoverPart = (id: PartId, on: boolean) => setHoverPart((h) => (on ? id : h === id ? null : h));
 
@@ -229,9 +291,6 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     setLastChange(what);
     setNote(null);
     resetPrint();
-    const baseline = estimate(obj, { ...DEFAULT_SETTINGS, supports: next.supports }).seconds;
-    if (estimate(obj, next).seconds < baseline - 30) mark("faster");
-    if (STRENGTH[next.infill].score > STRENGTH[DEFAULT_SETTINGS.infill].score) mark("stronger");
   };
 
   const chooseObject = (id: ObjectId) => {
@@ -241,7 +300,8 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     setLastChange(null);
     setPart(null);
     resetPrint();
-    if (stage === "printer") setStage("model");
+    // The arch opens on its model until there's a guess: its slice shows the answer.
+    if (stage === "printer" || (hasArch && id === "arch" && !guess && !archPrinted)) setStage("model");
   };
 
   const submit = () => {
@@ -276,10 +336,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     setStage(next);
   };
 
-  const onLayer = (n: number) => {
-    setLayer(n);
-    if (stage === "sliced") mark("slice");
-  };
+  const onLayer = (n: number) => setLayer(n);
 
   /* -- Challenge ----------------------------------------------------------- */
 
@@ -452,8 +509,20 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           ? COPY.panel.supportsNote
           : null;
 
+  const archAnswer = archPrinted ? COPY.predict.answer : null;
   const panel = (
     <>
+      {hasArch && activeId === "arch" && (!archPrinted || guess) && (
+        <PredictCard
+          palette={palette}
+          question={COPY.predict.question}
+          options={COPY.predict.options}
+          picked={guess}
+          onPick={setGuess}
+          answer={archAnswer}
+          explain={COPY.predict.explain}
+        />
+      )}
       <PanelText palette={palette} title={title}>
         {body}
       </PanelText>
@@ -525,14 +594,22 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     </>
   );
 
+  const task = (id: string, label: string, extra?: string | null): SceneTask => ({
+    id,
+    label,
+    done: done[id] !== undefined,
+    proof: done[id] === undefined ? undefined : [done[id], extra].filter(Boolean).join(" "),
+  });
+  // A first print, then strength and what it costs, then the arch (or, when
+  // the arch isn't on offer, speed).
   const tasks: SceneTask[] = challenge
     ? []
     : [
-        { id: "slice", label: COPY.tasks.slice, done: !!done.slice },
-        { id: "faster", label: COPY.tasks.faster, done: !!done.faster },
-        { id: "stronger", label: COPY.tasks.stronger, done: !!done.stronger },
-        ...(allowed.includes("arch") ? [{ id: "arch", label: COPY.tasks.arch, done: !!done.arch }] : []),
-        { id: "nozzle", label: COPY.tasks.nozzle, done: !!done.nozzle },
+        task("print", COPY.tasks.print),
+        task("stronger", COPY.tasks.stronger),
+        hasArch
+          ? task("arch", COPY.tasks.arch, predictionProof(COPY.predict.options, guess, archAnswer))
+          : task("faster", COPY.tasks.faster),
       ];
 
   const printLocked = challenge && phase !== "running" && phase !== "won";
@@ -549,12 +626,25 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
         <SceneButton palette={palette} active={stage === "model"} aria-pressed={stage === "model"} onClick={() => goStage("model")}>
           {COPY.toolbar.model}
         </SceneButton>
-        <SceneButton palette={palette} active={stage === "sliced"} aria-pressed={stage === "sliced"} onClick={() => goStage("sliced")}>
+        <SceneButton
+          palette={palette}
+          active={stage === "sliced"}
+          aria-pressed={stage === "sliced"}
+          disabled={archWaits}
+          title={archWaits ? COPY.predict.first : undefined}
+          onClick={() => goStage("sliced")}
+        >
           <Layers className="h-4 w-4" aria-hidden />
           {COPY.toolbar.slice}
         </SceneButton>
         {stage !== "printer" || status === "idle" ? (
-          <SceneButton palette={palette} tone="primary" disabled={printLocked} onClick={() => goStage("printer")}>
+          <SceneButton
+            palette={palette}
+            tone="primary"
+            disabled={printLocked || archWaits}
+            title={archWaits ? COPY.predict.first : undefined}
+            onClick={() => goStage("printer")}
+          >
             <Printer className="h-4 w-4" aria-hidden />
             {stage === "printer" ? COPY.toolbar.startPrinting : COPY.toolbar.print}
           </SceneButton>

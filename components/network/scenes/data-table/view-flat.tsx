@@ -28,6 +28,7 @@ export function TableFlat({
   visible,
   cabinetOpen,
   locked,
+  filterHeld,
   palette,
   onSort,
   onFilter,
@@ -47,7 +48,7 @@ export function TableFlat({
               key={f.id}
               type="button"
               aria-pressed={on}
-              disabled={locked}
+              disabled={locked || (!on && filterHeld)}
               onClick={() => onFilter(f.id)}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40"
               style={{
@@ -62,6 +63,11 @@ export function TableFlat({
             </button>
           );
         })}
+        {filterHeld && (
+          <span className="text-sm" style={{ color: palette.muted }}>
+            {COPY.flat.predictFirst}
+          </span>
+        )}
       </div>
 
       <div className="overflow-x-auto rounded-xl border" style={{ borderColor: palette.line, background: palette.panel }}>

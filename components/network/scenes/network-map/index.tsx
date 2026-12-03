@@ -4,7 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Play, RotateCcw, Scissors, Timer, Wrench } from "lucide-react";
 import { BOSS_PAR_SECONDS } from "@/lib/network/game";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  wallClock,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { COPY, asClock } from "./copy";
 import { NetworkMapFlat, type MapViewProps } from "./view-flat";
@@ -25,8 +35,11 @@ const NO_CUT: Set<string> = new Set();
 const TICKET_HINT_AFTER = [1, 2, 3] as const;
 /** A ticket breaks one area, not the whole building, so the learner has something to compare. */
 const TICKET_LINKS = ["core-swA", "core-swB", "core-ap"];
-/** Which tasks are ticked, kept apart for each layout so the home's ticks don't show on the business. */
-type Done = Partial<Record<Layout, Record<string, boolean>>>;
+/**
+ * Which tasks are ticked, and the proof line each earned, kept apart for each
+ * layout so the home's ticks don't show on the business.
+ */
+type Done = Partial<Record<Layout, Record<string, string>>>;
 
 export default function NetworkMapScene({ config, brand, palette, onEvent }: SceneProps) {
   const layouts = (Array.isArray(config.layouts) ? config.layouts : ["business"]) as Layout[];
@@ -48,6 +61,10 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const [lastCut, setLastCut] = useState<string | null>(null);
   const [done, setDone] = useState<Done>({});
   const [note, setNote] = useState<string | null>(null);
+  // The prediction, asked before the first cut. `predictSeen` turns true the
+  // first time the cable into the router is cut, on either layout.
+  const [guess, setGuess] = useState<string | null>(null);
+  const [predictSeen, setPredictSeen] = useState(false);
 
   // Challenge
   const [phase, setPhase] = useState<Phase>("ready");
@@ -59,6 +76,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const [wrong, setWrong] = useState(0);
   // The speed bonus is decided on the first clear, so the par isn't shown on a rerun after a win.
   const [clearedOnce, setClearedOnce] = useState(false);
+  const [ticketProof, setTicketProof] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (phase !== "running" || ticket) return;
@@ -86,10 +104,10 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   // earned on. The points for a task are sent the first time it's ticked on
   // any layout (the server pays each task once).
   const here = done[layout] ?? {};
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (challenge || here[id]) return;
     const first = !Object.values(done).some((d) => d?.[id]);
-    setDone((d) => ({ ...d, [layout]: { ...d[layout], [id]: true } }));
+    setDone((d) => ({ ...d, [layout]: { ...d[layout], [id]: proof } }));
     if (first) onEvent?.({ type: "task", id });
   };
 
@@ -108,12 +126,13 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     if (!node) return;
     // The panel follows the newest action: a box picked after a cut shows that box.
     setLastCut(null);
-    // Only the business has a firewall task; at home that job is inside the router.
-    if (node.kind === "firewall") mark("firewall");
-    if (node.kind === "router" || node.kind === "homerouter") mark("router");
-    if (node.kind === "modem" || node.kind === "isp") mark("door");
-    // Selecting a device draws its path back to the internet.
-    if (node.kind === "device") mark("trace");
+    // A dark device traced back to the cut nearest the internet: that's the break.
+    if (challenge || node.kind !== "device" || online.has(node.id)) return;
+    const breakId = pathTo(graph, node.id).links.find((l) => cut.has(l));
+    const link = breakId ? graph.links.find((l) => l.id === breakId) : undefined;
+    const from = link ? byId.get(link.from) : undefined;
+    const to = link ? byId.get(link.to) : undefined;
+    if (from && to) mark("trace-break", COPY.proofs.traceBreak(node.label, nodeName(from), nodeName(to)));
   };
 
   const onLink = (id: string) => {
@@ -126,7 +145,10 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         setClearedOnce(true);
         setNote(null);
         if (ticket) {
-          if (!clearedOnce) onEvent?.({ type: "task", id: "ticket" });
+          if (!clearedOnce) {
+            setTicketProof(COPY.proofs.ticket(firstDark ? nodeName(firstDark) : COPY.challenge.wonBox, offlineDevices.length));
+            onEvent?.({ type: "task", id: "ticket" });
+          }
           return;
         }
         // "Show me" clears the challenge but gives up the speed bonus: the
@@ -154,8 +176,19 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     else next.add(id);
     setCut(next);
     setLastCut(wasCut ? null : id);
-    if (!wasCut) mark("cut");
     setSelected(null);
+    if (wasCut) return;
+    const link = graph.links.find((l) => l.id === id);
+    const nowOnline = reachable(graph, next);
+    const dark = graph.nodes.filter((n) => n.kind === "device" && !nowOnline.has(n.id));
+    if (dark.length === 1) mark("one-device", COPY.proofs.oneDevice(dark[0].label));
+    const router = byId.get("router");
+    if (link?.to === "router" && router) {
+      // The prediction is answered here. Cut before a pick, it no longer can be, so it goes away.
+      setPredictSeen(true);
+      const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
+      mark("router-cut", [COPY.proofs.routerCut(nodeName(router), dark.length), said].filter(Boolean).join(" "));
+    }
   };
 
   const startChallenge = () => {
@@ -186,25 +219,31 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const revealLink = challenge && phase === "running" && revealed ? broken : null;
   const fixedLink = challenge && phase === "won" ? broken : null;
 
+  const task = (id: string, label: string): SceneTask => ({ id, label, done: !!here[id], proof: here[id] });
   const tasks: SceneTask[] = ticket
-    ? [{ id: "ticket", label: COPY.ticket.task, done: clearedOnce }]
+    ? [{ id: "ticket", label: COPY.ticket.task, done: clearedOnce, proof: ticketProof }]
     : challenge
     ? []
     : [
-        {
-          id: "door",
-          label: layout === "home" ? COPY.tasks.doorHome : COPY.tasks.doorBusiness,
-          done: !!here.door,
-        },
-        {
-          id: "router",
-          label: COPY.tasks.router,
-          done: !!here.router,
-        },
-        ...(layout === "business" ? [{ id: "firewall", label: COPY.tasks.firewall, done: !!here.firewall }] : []),
-        { id: "cut", label: COPY.tasks.cut, done: !!here.cut },
-        { id: "trace", label: COPY.tasks.trace, done: !!here.trace },
+        task("one-device", COPY.tasks.oneDevice),
+        task("router-cut", COPY.tasks.routerCut),
+        task("trace-break", COPY.tasks.traceBreak),
       ];
+
+  // Shown before the first cut, and kept with its answer once the router's cable has been cut.
+  const P = COPY.predict;
+  const predict =
+    !challenge && (!predictSeen || guess) ? (
+      <PredictCard
+        palette={palette}
+        question={P.question}
+        options={P.options}
+        picked={guess}
+        onPick={setGuess}
+        answer={predictSeen ? P.answer : null}
+        explain={P.explain}
+      />
+    ) : null;
 
   const selectedNode = selected ? byId.get(selected) : null;
   // The path from the internet to whatever is selected, drawn in the signal color.
@@ -346,6 +385,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         ) : (
           <p>{COPY.panel.cutNothing}</p>
         )}
+        {offlineDevices.length > 0 && <p>{COPY.panel.cutTrace}</p>}
         <p>{COPY.panel.cutAgain}</p>
       </PanelText>
     );
@@ -469,7 +509,12 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
       onViewChange={setView}
       canUse3D={support.webgl}
       toolbar={toolbar}
-      panel={panel}
+      panel={
+        <>
+          {predict}
+          {panel}
+        </>
+      }
       tasks={tasks}
       height={view === "diagram" ? "auto" : undefined}
     >

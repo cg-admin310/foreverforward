@@ -51,6 +51,7 @@ export const orbitCopy = {
       next: "This orbit is chosen. Tap the home dish to send a signal through it.",
     },
     sent: {
+      callNext: "Now a video call. Send it through the orbit that won't lag.",
       trip: (km: string, delay: string, typical: string) =>
         `Up ${km} km and back down again. Even at the speed of light, that takes ${delay}, before any other delays. ${typical}`,
     },
@@ -73,10 +74,33 @@ export const orbitCopy = {
   },
 
   tasks: {
-    low: "Send a signal through low orbit",
-    high: "Send one through high orbit",
-    pick: "Tap a satellite",
-    dish: "Send a signal by tapping the home dish",
+    low: "Get a signal down through low orbit",
+    high: "Get one down through high orbit",
+    call: "Send a video call the way that won't lag",
+  },
+
+  /** What the learner did, for the "What you just proved" card. Numbers come in formatted. */
+  proofs: {
+    low: (km: string, ms: string) =>
+      `You sent a signal through low orbit, ${km} km up, and its shortest trip up and back down took ${ms} thousandths of a second.`,
+    high: (km: string, ms: string) =>
+      `You sent a signal through high orbit, ${km} km up, and its shortest trip up and back down took ${ms} thousandths of a second.`,
+    call: (lowMs: string, highMs: string) =>
+      `Knowing both, you sent the video call through low orbit: ${lowMs} thousandths of a second instead of ${highMs}, so the call doesn't lag.`,
+  },
+
+  /** Asked before the second orbit is timed; it's answered once both have been. */
+  predict: {
+    question: "Which orbit gets a signal to the ground station faster?",
+    options: (hops: number) => [
+      { id: "low", label: `Low orbit, with ${hops} satellites to hop` },
+      { id: "high", label: "High orbit, with just 1" },
+      { id: "same", label: "Same: it's all light speed" },
+    ],
+    answer: "low",
+    explain:
+      "Light is fast, but not instant. High orbit is about 65 times farther up, so the trip takes about 65 times longer. Hopping between low satellites costs far less than that climb.",
+    first: "Make your prediction above, then send through the other orbit.",
   },
 
   /** Labels drawn on the 3D scene. */

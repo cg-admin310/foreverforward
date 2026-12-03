@@ -142,12 +142,47 @@ export const COPY = {
       `Thick ${mm} mm layers cut the number of layers, which bought the time for ${infill}% infill. The teeth come out a little rougher, which a robot won't mind.`,
   },
 
+  // Each task ticks on a finished print, never on a setting alone.
   tasks: {
-    slice: "Slice it and look at a single layer",
-    faster: "Make it print faster",
-    stronger: "Make it stronger",
+    print: "Slice something into layers and print it",
+    stronger: "Print something stronger, and see what it costs",
     arch: "Print the arch without it sagging",
-    nozzle: "On the printer, find the part that melts the plastic",
+    /** Only when the arch isn't on offer. */
+    faster: "Print something faster than the everyday settings",
+  },
+
+  /** What the learner did, for the "What you just proved" card. */
+  proofs: {
+    print: (short: string, layers: number, time: string, plastic: string) =>
+      `You sliced the ${short} into ${layers} layers and printed it: about ${time} on a real printer, with ${plastic} of plastic.`,
+    stronger: (short: string, infill: number, strength: string, cost: string) =>
+      `You printed the ${short} at ${infill}% infill, ${strength} instead of everyday. ${cost}`,
+    costBoth: (time: string, was: string, plastic: string, wasPlastic: string) =>
+      `It took about ${time} instead of ${was} and used ${plastic} of plastic instead of ${wasPlastic}.`,
+    costPlastic: (plastic: string, wasPlastic: string) => `It used ${plastic} of plastic instead of ${wasPlastic}.`,
+    costTime: (time: string, was: string) => `It took about ${time} instead of ${was}.`,
+    costNone: "On something this small, the extra strength cost almost nothing.",
+    faster: (short: string, time: string, was: string, mm: number, infill: number) =>
+      `You printed the ${short} in about ${time} instead of ${was}, with ${mm} mm layers and ${infill}% infill.`,
+    archSagged: (mm: number, time: string, plastic: string) =>
+      `You watched the arch sag about ${mm} mm up, then turned supports on and printed it clean. The supports cost about ${time} and ${plastic} of plastic.`,
+    archClean: (time: string, plastic: string) =>
+      `You turned supports on and printed the arch clean. The supports cost about ${time} and ${plastic} of plastic you snap off afterward.`,
+  },
+
+  /** The guess before the arch is sliced or printed. */
+  predict: {
+    question: "The top of the arch's opening has nothing under it. Printed with supports off, what happens?",
+    options: [
+      { id: "clean", label: "It prints clean" },
+      { id: "sag", label: "The underside sags" },
+      { id: "skip", label: "The printer skips that part" },
+    ],
+    answer: "sag",
+    explain:
+      "Soft plastic needs something under it. Past about 45 degrees, each new line hangs mostly over air and droops before it cools. Supports hold it up while it prints, and you snap them off after.",
+    /** Shown under the toolbar's Slice and Print while the arch waits for a guess. */
+    first: "Make your guess first, then slice and print the arch.",
   },
 
   /** The four parts of the printer you can tap, and what each one does. */

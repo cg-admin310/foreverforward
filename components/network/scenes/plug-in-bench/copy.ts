@@ -26,8 +26,40 @@ export const COPY = {
   tasks: {
     monitor: "Get the monitor showing a picture",
     live: "Stream-ready: camera, mic and wired internet",
-    wireless: "Connect something without a cable",
+    /** "Get the keyboard, printer and flash drive all connected". */
+    usbShort: (names: string) => `Get the ${names} all connected`,
     all: (n: number) => `Connect all ${n}`,
+  },
+
+  /** What the learner did, for the "What you just proved" card. */
+  proofs: {
+    monitor: (port: string) => `You plugged the monitor into ${port} and got a picture on the second screen.`,
+    live: "You got stream-ready with the webcam and USB mic wired in and the laptop on a network cable to the router.",
+    /** wireless: "the keyboard on Bluetooth"; wired: "printer and flash drive". */
+    usbShort: (wireless: string, wired: string, ports: number) =>
+      `You put ${wireless} so the ${wired} could have ${ports === 1 ? "a USB-A port" : "both USB-A ports"}.`,
+    /** wireless: "the keyboard over Bluetooth and the printer over Wi-Fi". */
+    all: (n: number, cabled: number, wireless: string) =>
+      `You connected all ${n} devices: ${cabled} by cable, and ${wireless}.`,
+    on: (device: string, how: string) => `the ${device} on ${how}`,
+    over: (device: string, how: string) => `the ${device} over ${how}`,
+  },
+
+  /** The guess before the USB-A ports run out. */
+  predict: {
+    question: (names: string) =>
+      `The ${names} all need USB-A, and the laptop has two USB-A ports. How do all three get connected?`,
+    options: [
+      { id: "other-port", label: "One goes in a different port" },
+      { id: "wireless", label: "One connects without a cable" },
+      { id: "stuck", label: "They can't all connect" },
+    ],
+    answer: "wireless",
+    explain: {
+      desk: "A USB-A plug only fits USB-A. The flash drive has no other way in, so the keyboard pairs over Bluetooth or the printer joins the Wi-Fi. Each one costs something: a battery to charge, or a printer that needs the Wi-Fi.",
+      creator:
+        "A USB-A plug only fits USB-A. The webcam and mic have to stay wired, so the controller pairs over Bluetooth and gives up its port. A tiny delay is a fair trade for a mic that never drops out.",
+    },
   },
 
   gear: {

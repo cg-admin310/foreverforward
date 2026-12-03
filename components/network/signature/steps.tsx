@@ -7,7 +7,7 @@ import { SAVE_FAILED, attempt, reportError } from "@/lib/network/report-error";
 import type { SponsorView } from "@/lib/network/types";
 import { Markdown } from "@/components/network/markdown";
 import { SceneHost } from "@/components/network/scenes";
-import { wallClock } from "@/components/network/scenes/shared";
+import { LabOutcomeContext, wallClock, type LabOutcome } from "@/components/network/scenes/shared";
 import { brandFor, type ScenePalette } from "@/components/network/scenes/theme";
 import { cn } from "@/lib/utils";
 import type { Elapsed } from "@/components/network/course-player";
@@ -225,11 +225,14 @@ export function VoiceStep({
   byline,
   onDone,
   continueLabel,
+  lab,
 }: {
   step: Extract<PlayerStep, { type: "segment" }>;
   byline: { name: string; role: string; photo: string | null } | null;
   onDone: () => Promise<void>;
   continueLabel: string;
+  /** The lab this screen follows up on, and what the learner did in it (null when this device hasn't seen it). */
+  lab?: { title: string; result: LabResult | null; onBack: () => void } | null;
 }) {
   const [busy, setBusy] = useState(false);
   const isReturn = step.role === "return";
@@ -261,6 +264,7 @@ export function VoiceStep({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={step.imageUrl} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover" />
       )}
+      {lab?.result && <LabQuote title={lab.title} result={lab.result} onBack={lab.onBack} />}
       <div className="mt-7">
         <Markdown
           text={step.body}
@@ -280,6 +284,47 @@ export function VoiceStep({
         }}
       />
     </article>
+  );
+}
+
+/** What a learner did in a lab, kept on this device so the screen after the lesson can quote it. */
+export interface LabResult {
+  finished: boolean;
+  proofs: string[];
+}
+
+/** The follow-up screen quotes the lab: what was proved, or a way back to a lab that was skipped. */
+function LabQuote({ title, result, onBack }: { title: string; result: LabResult; onBack: () => void }) {
+  if (result.finished && result.proofs.length > 0) {
+    return (
+      <div className="mt-7 rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] p-5">
+        <p className="text-sm font-semibold text-[var(--stage-signal)]">From your lab: {title}</p>
+        <ul className="mt-2 space-y-1.5 text-[16px] leading-relaxed text-[var(--stage-text)]">
+          {result.proofs.map((p) => (
+            <li key={p} className="flex gap-2.5">
+              <Check className="mt-1 h-4 w-4 shrink-0 text-[var(--stage-signal)]" strokeWidth={3} aria-hidden />
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  if (result.finished) return null;
+  return (
+    <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--stage-line)] p-5">
+      <p className="text-[16px] leading-relaxed text-[var(--stage-muted)]">
+        You skipped <span className="font-semibold text-[var(--stage-text)]">{title}</span>, so this part talks about
+        things you haven&apos;t tried yet.
+      </p>
+      <button
+        type="button"
+        onClick={onBack}
+        className="rounded-lg border border-[var(--stage-line)] px-3 py-1.5 text-sm font-semibold text-[var(--stage-text)] hover:bg-[var(--stage-panel)]"
+      >
+        Go back to the lab
+      </button>
+    </div>
   );
 }
 
@@ -305,15 +350,22 @@ export function InteractiveStep({
   palette: ScenePalette;
   previewSponsors: SponsorView[] | null;
   continueLabel: string;
-  onDone: () => Promise<void>;
+  /** Called with what happened in the lab: whether its checklist (or challenge) was finished, and the proof lines. */
+  onDone: (result: LabResult) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<LabOutcome | null>(null);
+  const [cleared, setCleared] = useState(false);
   // Staff can see the scene as any sample sponsor would get it.
   const [preview, setPreview] = useState<string>("assigned");
   const shown =
     preview === "assigned" ? sponsor : preview === "none" ? null : previewSponsors?.find((s) => s.id === preview) ?? sponsor;
   const brand = brandFor(shown);
   const sceneEvent = useSceneEvents();
+  // A lab is finished when its checklist is; a timed challenge when it's cleared.
+  const challenge = step.sceneConfig?.challenge === true;
+  const finished = challenge ? cleared : !!outcome && outcome.total > 0 && outcome.done === outcome.total;
+  const proofs = challenge ? (cleared ? ["You cleared the chapter challenge."] : []) : (outcome?.proofs ?? []);
 
   return (
     <article className="mx-auto max-w-6xl">
@@ -351,6 +403,7 @@ export function InteractiveStep({
         </label>
       )}
 
+      <LabOutcomeContext.Provider value={setOutcome}>
       <SceneHost
         key={`${step.scene}-${brand.name}`}
         scene={step.scene}
@@ -360,18 +413,31 @@ export function InteractiveStep({
         stepKey={step.key}
         orgId={orgId}
         enrollmentId={enrollmentId}
-        onEvent={sceneEvent ? (event) => sceneEvent(step.itemId, event) : undefined}
+        onEvent={(event) => {
+          if (event.type === "challenge-complete") setCleared(true);
+          sceneEvent?.(step.itemId, event);
+        }}
       />
+      </LabOutcomeContext.Provider>
 
-      {/* The scene's tasks are a suggestion: Continue never waits on them, or on the scene loading at all. */}
+      {/* Continue never waits on the lab, or on the scene loading at all. Until
+          the checklist is done it reads "Skip for now", and a skipped lab
+          earns no points (finishing it later still does). */}
       <div className="mx-auto max-w-[700px]">
         <ContinueRow
-          label={continueLabel}
+          label={finished ? continueLabel : "Skip for now"}
+          hint={
+            finished || !sceneEvent
+              ? undefined
+              : challenge
+                ? "Clear the challenge to earn its points."
+                : "Finish the checklist to earn this lab's points."
+          }
           busy={busy}
           onClick={async () => {
             setBusy(true);
             try {
-              await onDone();
+              await onDone({ finished, proofs });
             } finally {
               setBusy(false);
             }

@@ -3,7 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Play, RotateCcw, Scale, Sparkles, Timer, Undo2 } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  wallClock,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import {
   GROUPS,
@@ -66,6 +76,9 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
   const [lopsided, setLopsided] = useState(false);
   const [strangerId, setStrangerId] = useState<string | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const [proofs, setProofs] = useState<Record<string, string>>({});
+  // The learner's guess about the lopsided examples, made before they go in.
+  const [guess, setGuess] = useState<string | null>(null);
 
   // Challenge
   const [phase, setPhase] = useState<Phase>("ready");
@@ -93,9 +106,10 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
   );
   const locked = challenge && phase !== "running";
 
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (done[id]) return;
     setDone((d) => ({ ...d, [id]: true }));
+    setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
@@ -104,8 +118,11 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
     setLopsided(false);
     const g = grade(train(next));
     if (!challenge) {
-      if (next.length >= 8) mark("eight");
-      if (g && g.percent > GOAL) mark("ninety");
+      if (g) {
+        const runs = next.filter((e) => e.label === "run").length;
+        mark("first-line", COPY.proofs.firstLine(runs, next.length - runs, g.correct, g.total));
+      }
+      if (g && g.percent > GOAL) mark("ninety", COPY.proofs.ninety(g.percent, next.length));
       return;
     }
     if (phase === "running" && g && g.percent >= CHALLENGE_GOAL) {
@@ -152,16 +169,22 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
 
   const toggleLopsided = () => {
     const next = !lopsided;
+    // Guess first: the lopsided set is the reveal.
+    if (next && !guess) return;
     setLopsided(next);
     setStrangerId(null);
-    if (next) mark("lopsided");
+    if (next) {
+      const g = grade(train(LOPSIDED_SET))!;
+      const low = g.byGroup["hoop-low"];
+      const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
+      mark("lopsided", [COPY.proofs.lopsided(low.total - low.correct, low.total, g.percent), said].filter(Boolean).join(" "));
+    }
   };
 
   const fool = () => {
     if (!model) return;
     const i = STRANGERS.findIndex((s) => s.id === strangerId);
     setStrangerId(STRANGERS[(i + 1) % STRANGERS.length].id);
-    mark("fool");
   };
 
   const startChallenge = () => {
@@ -288,13 +311,32 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
     );
   }
 
+  // Outside the challenge the guess sits at the top of the panel, and stays
+  // there with the answer once the lopsided examples have been seen.
+  const sidePanel = challenge ? (
+    panel
+  ) : (
+    <>
+      <PredictCard
+        palette={palette}
+        question={COPY.predict.question}
+        options={COPY.predict.options}
+        picked={guess}
+        onPick={setGuess}
+        answer={done.lopsided ? COPY.predict.answer : null}
+        explain={COPY.predict.explain}
+      />
+      {panel}
+    </>
+  );
+
+  const task = (id: string, label: string): SceneTask => ({ id, label, done: !!done[id], proof: proofs[id] });
   const tasks: SceneTask[] = challenge
     ? []
     : [
-        { id: "eight", label: COPY.tasks.eight, done: !!done.eight },
-        { id: "ninety", label: COPY.tasks.ninety(GOAL), done: !!done.ninety },
-        { id: "lopsided", label: COPY.tasks.lopsided, done: !!done.lopsided },
-        { id: "fool", label: COPY.tasks.fool, done: !!done.fool },
+        task("first-line", COPY.tasks.firstLine),
+        task("ninety", COPY.tasks.ninety(GOAL)),
+        task("lopsided", COPY.tasks.lopsided),
       ];
 
   const toolbar = (
@@ -319,7 +361,14 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
               <RotateCcw className="h-4 w-4" aria-hidden />
               {COPY.toolbar.startOver}
             </SceneButton>
-            <SceneButton palette={palette} active={lopsided} aria-pressed={lopsided} onClick={toggleLopsided}>
+            <SceneButton
+              palette={palette}
+              active={lopsided}
+              aria-pressed={lopsided}
+              onClick={toggleLopsided}
+              disabled={!lopsided && !guess}
+              title={!lopsided && !guess ? COPY.toolbar.predictFirst : undefined}
+            >
               <Scale className="h-4 w-4" aria-hidden />
               {COPY.toolbar.lopsided}
             </SceneButton>
@@ -370,7 +419,7 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
       onViewChange={setView}
       canUse3D={support.webgl}
       toolbar={toolbar}
-      panel={panel}
+      panel={sidePanel}
       tasks={tasks}
       height={view === "diagram" ? "auto" : undefined}
     >

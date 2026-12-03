@@ -4,7 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Lightbulb, Play, RotateCcw, Timer } from "lucide-react";
 import { BOSS_PAR_SECONDS } from "@/lib/network/game";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask, wallClock, frameClock } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+  wallClock,
+  frameClock,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { COPY } from "./copy";
 import { RobotFlat, Readout, SensorCard } from "./view-flat";
@@ -16,6 +27,8 @@ import {
   HZ,
   MISSIONS,
   SENSOR_IDS,
+  SENSOR_OF,
+  fmtDistance,
   lampHidden,
   placeThing,
   runToEnd,
@@ -65,8 +78,6 @@ type Phase = "ready" | "running" | "won" | "lost";
 
 const PRACTICE: MissionId[] = ["wall", "line", "light"];
 const START_PROGRAM: Program = { rules: [], otherwise: "forward" };
-/** The kinds of sensor the "use all three" task asks for. The bump switch is a bonus. */
-const THREE_KINDS: SensorKind[] = ["distance", "line", "light"];
 
 /** A challenge layout for the next attempt: any one but the one on the mat now. */
 function nextLayout(current: World): World {
@@ -96,6 +107,13 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
   const [running, setRunning] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  /** What the run that ticked each task showed, for the "What you just proved" card. */
+  const [proofs, setProofs] = useState<Record<string, string>>({});
+  // The guess before the first run on "Stop before the wall", and whether a run has shown the answer.
+  const [guess, setGuess] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  // The first run on "Stop before the wall" waits for a guess. Nothing else does.
+  const needGuess = !challenge && missionId === "wall" && guess === null;
   const [used, setUsed] = useState<SensorKind[]>([]);
   const [sensor, setSensor] = useState<SensorId | null>(null);
   const [hover, setHover] = useState<HoverId | null>(null);
@@ -132,10 +150,11 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     return () => clearInterval(timer);
   }, [phase, startedAt, limit]);
 
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (doneRef.current.has(id)) return;
     doneRef.current.add(id);
     setDone((d) => ({ ...d, [id]: true }));
+    setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
@@ -145,7 +164,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     setRunning(false);
   };
 
-  const finish = (end: SimState, m: Mission, clockStart: number) => {
+  const finish = (end: SimState, m: Mission, clockStart: number, prog: Program, layout: World) => {
     for (const k of end.fired) usedRef.current.add(k);
     setUsed([...usedRef.current]);
     if (challenge) {
@@ -163,16 +182,26 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       }
       return;
     }
-    if (end.outcome?.ok) {
-      if (m.id === "wall") mark("stop");
-      if (m.id === "line") mark("line");
-      if (m.id === "light") mark("light");
+    const seconds = (end.ticks / HZ).toFixed(1);
+    // The prediction: a run that drove into the wall with no distance rule firing is the answer, seen.
+    if (m.id === "wall" && end.touched === "wall" && !end.fired.includes("distance")) setRevealed(true);
+    if (!end.outcome?.ok) return;
+    if (m.id === "wall" && end.readings.ahead) {
+      const when = end.rule >= 0 ? prog.rules[end.rule]?.when : null;
+      const rule = when && SENSOR_OF[when] === "distance" ? end.rule + 1 : null;
+      mark("stop", COPY.proofs.stop(fmtDistance(end.readings.distance), COPY.outcomes.things[end.readings.ahead], rule));
     }
-    if (THREE_KINDS.every((k) => usedRef.current.has(k))) mark("sensors");
+    if (m.id === "line") {
+      const lineRules = prog.rules.filter((r, i) => r.when && r.then && SENSOR_OF[r.when] === "line" && (end.ruleTicks[i] ?? 0) > 0).length;
+      mark("line", COPY.proofs.line(seconds, Math.max(1, lineRules)));
+    }
+    // Only a run that steered by the light counts: one that bumbled into it doesn't.
+    if (m.id === "light" && end.fired.includes("light")) mark("light", COPY.proofs.light(seconds, layout.light !== DEFAULT_WORLD.light));
   };
 
   const run = () => {
     if (challenge && phase !== "running") return;
+    if (needGuess) return;
     stopLoop();
     setShowHint(false);
     setNotice(null);
@@ -184,7 +213,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       // No animation: run the whole thing at once and show where it went.
       const end = runToEnd(prog, m, layout);
       setSim(end);
-      finish(end, m, clockStart);
+      finish(end, m, clockStart, prog, layout);
       return;
     }
     let s = startState(m, layout);
@@ -204,7 +233,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       if (s.outcome) {
         frame.current = null;
         setRunning(false);
-        finish(s, m, clockStart);
+        finish(s, m, clockStart, prog, layout);
         return;
       }
       frame.current = requestAnimationFrame(tick);
@@ -265,7 +294,6 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     // The robot goes back to its mark and reads its sensors against the new layout.
     setSim(startState(mission, next));
     setNotice(null);
-    mark("move");
     return true;
   };
 
@@ -279,7 +307,6 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       return;
     }
     setSensor(id);
-    if (!challenge) mark("inspect");
   };
   const stepSensor = (by: number) => {
     const i = sensor ? SENSOR_IDS.indexOf(sensor) : 0;
@@ -439,8 +466,23 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     </div>
   );
 
+  const P = COPY.predict;
+  const showPredict = !challenge && (missionId === "wall" || revealed);
+  const predict = showPredict && (
+    <PredictCard
+      palette={palette}
+      question={P.question}
+      options={P.options}
+      picked={guess}
+      onPick={setGuess}
+      answer={revealed ? P.answer : null}
+      explain={P.explain}
+    />
+  );
+
   const panel = (
     <>
+      {predict}
       {readout}
       {status}
       <RuleEditor
@@ -462,12 +504,16 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
   const tasks: SceneTask[] = challenge
     ? []
     : [
-        { id: "stop", label: COPY.tasks.stop, done: !!done.stop },
-        { id: "line", label: COPY.tasks.line, done: !!done.line },
-        { id: "light", label: COPY.tasks.light, done: !!done.light },
-        { id: "sensors", label: COPY.tasks.sensors, done: !!done.sensors },
-        { id: "move", label: COPY.tasks.move, done: !!done.move },
-        { id: "inspect", label: COPY.tasks.inspect, done: !!done.inspect },
+        {
+          id: "stop",
+          label: COPY.tasks.stop,
+          done: !!done.stop,
+          proof: done.stop
+            ? [proofs.stop, predictionProof(P.options, guess, revealed ? P.answer : null)].filter(Boolean).join(" ")
+            : undefined,
+        },
+        { id: "line", label: COPY.tasks.line, done: !!done.line, proof: proofs.line },
+        { id: "light", label: COPY.tasks.light, done: !!done.light, proof: proofs.light },
       ];
 
   const canRun = !challenge || phase === "running";
@@ -488,12 +534,17 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
           {showPar && bonusLeft >= 0 && <span style={{ color: palette.muted }}>{COPY.challenge.parShort(COPY.units.clock(bonusLeft))}</span>}
         </span>
       )}
-      <span className="ml-auto flex gap-2">
+      <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        {needGuess && (
+          <span className="text-sm" style={{ color: palette.muted }}>
+            {COPY.toolbar.predictFirst}
+          </span>
+        )}
         <SceneButton palette={palette} onClick={reset} disabled={!running && sim.ticks === 0 && (challenge || world === DEFAULT_WORLD)}>
           <RotateCcw className="h-4 w-4" aria-hidden />
           {COPY.toolbar.reset}
         </SceneButton>
-        <SceneButton palette={palette} tone="primary" onClick={run} disabled={running || !canRun}>
+        <SceneButton palette={palette} tone="primary" onClick={run} disabled={running || !canRun || needGuess}>
           <Play className="h-4 w-4" aria-hidden />
           {running ? COPY.toolbar.running : sim.outcome ? COPY.toolbar.runAgain : COPY.toolbar.run}
         </SceneButton>

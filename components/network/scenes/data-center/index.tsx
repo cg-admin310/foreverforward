@@ -3,13 +3,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Image as ImageIcon, Play, Plug, RotateCcw, Timer, ZapOff } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask, wallClock } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+  wallClock,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import {
   CAREERS,
   ELEMENTS,
   GENERATOR_DELAY_MS,
   PHOTO_DONE,
+  PHOTO_RACK,
   PHOTO_STEPS,
   PHOTO_STEP_MS,
   POWER_TEXT,
@@ -32,6 +43,13 @@ import { DataCenterFlat } from "./view-flat";
 import { COPY } from "./copy";
 
 const DataCenter3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
+
+/** Where the photo is saved, for the proof lines: "row B, rack 4". */
+const PHOTO_AT = parseRack(PHOTO_RACK) ?? { row: "b" as Row, index: 0 };
+const photoProof = COPY.proofs.photo(rowName(PHOTO_AT.row), PHOTO_AT.index + 1);
+const outagePhotoProof = COPY.proofs.outagePhoto(rowName(PHOTO_AT.row), PHOTO_AT.index + 1);
+/** The copy is read-only; the prediction card takes a plain list. */
+const PREDICT_OPTIONS = [...COPY.predict.options];
 
 type Phase = "ready" | "running" | "won" | "lost";
 
@@ -64,7 +82,11 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   const [story, setStory] = useState<"photo" | "power" | null>(null);
   const [photo, setPhoto] = useState<PhotoStage>("idle");
   const [power, setPower] = useState<PowerState>("normal");
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  // Each ticked task, with the proof line it earned.
+  const [done, setDone] = useState<Record<string, string>>({});
+  // The prediction, answered by the first power cut.
+  const [guess, setGuess] = useState<string | null>(null);
+  const [cutSeen, setCutSeen] = useState(false);
 
   // Challenge
   const [phase, setPhase] = useState<Phase>("ready");
@@ -76,14 +98,16 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   const [endAt, setEndAt] = useState(0);
 
   // Task bookkeeping lives in refs so `mark` is stable inside timers.
-  const doneRef = useRef<Record<string, boolean>>({});
+  const doneRef = useRef<Record<string, string>>({});
   const eventRef = useRef(onEvent);
   useEffect(() => {
     eventRef.current = onEvent;
   }, [onEvent]);
-  const mark = useCallback((id: string) => {
+  // Whether the photo on its way was sent while the utility power was out.
+  const photoOnBackup = useRef(false);
+  const mark = useCallback((id: string, proof: string) => {
     if (doneRef.current[id]) return;
-    doneRef.current = { ...doneRef.current, [id]: true };
+    doneRef.current = { ...doneRef.current, [id]: proof };
     setDone(doneRef.current);
     eventRef.current?.({ type: "task", id });
   }, []);
@@ -94,7 +118,9 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     const t = setTimeout(() => {
       const next = nextPhoto(photo);
       setPhoto(next);
-      if (next === "done") mark("photo");
+      if (next !== "done") return;
+      mark("photo", photoProof);
+      if (photoOnBackup.current) mark("outage-photo", outagePhotoProof);
     }, PHOTO_STEP_MS);
     return () => clearTimeout(t);
   }, [photo, mark]);
@@ -104,7 +130,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     if (power !== "ups") return;
     const t = setTimeout(() => {
       setPower("generator");
-      mark("power");
+      mark("power", COPY.proofs.power);
     }, GENERATOR_DELAY_MS);
     return () => clearTimeout(t);
   }, [power, mark]);
@@ -136,9 +162,11 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   const sendPhoto = () => {
     setSelected(null);
     setStory("photo");
+    photoOnBackup.current = power !== "normal";
     if (reduced) {
       setPhoto("done");
-      mark("photo");
+      mark("photo", photoProof);
+      if (photoOnBackup.current) mark("outage-photo", outagePhotoProof);
     } else {
       setPhoto("up");
     }
@@ -148,9 +176,12 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     setSelected(null);
     setStory("power");
     if (power === "normal") {
+      // The first cut is the prediction's reveal, so it waits for a pick.
+      if (!guess && !cutSeen) return;
+      setCutSeen(true);
       if (reduced) {
         setPower("generator");
-        mark("power");
+        mark("power", COPY.proofs.power);
       } else {
         setPower("ups");
       }
@@ -220,10 +251,6 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     setSelected(next);
     if (!next) return;
     setStory(null);
-    if (challenge) return;
-    const el = elementOf(next);
-    if (el === "hot" || el === "cooling") mark("heat");
-    if (el === "mmr") mark("internet");
   };
 
   /* --------------------------------------------------------------------------
@@ -380,14 +407,33 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     );
   }
 
+  const P = COPY.predict;
+  const answer = cutSeen ? P.answer : null;
+  const said = predictionProof(PREDICT_OPTIONS, guess, answer);
   const tasks: SceneTask[] = challenge
     ? []
     : [
-        { id: "photo", label: COPY.tasks.photo, done: !!done.photo },
-        { id: "heat", label: COPY.tasks.heat, done: !!done.heat },
-        { id: "power", label: COPY.tasks.power, done: !!done.power },
-        { id: "internet", label: COPY.tasks.internet, done: !!done.internet },
+        { id: "photo", label: COPY.tasks.photo, done: !!done.photo, proof: done.photo },
+        {
+          id: "power",
+          label: COPY.tasks.power,
+          done: !!done.power,
+          proof: done.power && [done.power, said].filter(Boolean).join(" "),
+        },
+        { id: "outage-photo", label: COPY.tasks.outagePhoto, done: !!done["outage-photo"], proof: done["outage-photo"] },
       ];
+
+  const predict = !challenge && (
+    <PredictCard
+      palette={palette}
+      question={P.question}
+      options={PREDICT_OPTIONS}
+      picked={guess}
+      onPick={setGuess}
+      answer={answer}
+      explain={P.explain}
+    />
+  );
 
   const photoBusy = photo === "up" || photo === "store" || photo === "copy";
   const toolbar = !challenge ? (
@@ -396,7 +442,13 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         <ImageIcon className="h-4 w-4" aria-hidden />
         {photo === "done" ? COPY.toolbar.sendAnother : COPY.toolbar.sendPhoto}
       </SceneButton>
-      <SceneButton palette={palette} onClick={togglePower} disabled={power === "ups"} active={power !== "normal"} aria-pressed={power !== "normal"}>
+      <SceneButton
+        palette={palette}
+        onClick={togglePower}
+        disabled={power === "ups" || (power === "normal" && !guess && !cutSeen)}
+        active={power !== "normal"}
+        aria-pressed={power !== "normal"}
+      >
         {power === "normal" ? <ZapOff className="h-4 w-4" aria-hidden /> : <Plug className="h-4 w-4" aria-hidden />}
         {power === "normal" ? COPY.toolbar.cutPower : COPY.toolbar.restorePower}
       </SceneButton>
@@ -433,7 +485,12 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       onViewChange={setView}
       canUse3D={support.webgl}
       toolbar={toolbar}
-      panel={panel}
+      panel={
+        <>
+          {predict}
+          {panel}
+        </>
+      }
       tasks={tasks}
       height={view === "diagram" ? "auto" : undefined}
     >

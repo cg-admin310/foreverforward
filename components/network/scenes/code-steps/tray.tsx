@@ -22,6 +22,8 @@ export interface TrayProps {
   /** The card where the run went wrong. */
   failAt: At | null;
   locked: boolean;
+  /** Run and Step wait for something first (a prediction); editing doesn't. */
+  runBlocked?: boolean;
   playing: boolean;
   onChange: (next: Card[]) => void;
   onRun: () => void;
@@ -29,9 +31,9 @@ export interface TrayProps {
   onStop: () => void;
 }
 
-export function CardTray({ program, palette, activeAt, failAt, locked, playing, onChange, onRun, onStep, onStop }: TrayProps) {
+export function CardTray({ program, palette, activeAt, failAt, locked, runBlocked = false, playing, onChange, onRun, onStep, onStop }: TrayProps) {
   const [dragFrom, setDragFrom] = useState<number | null>(null);
-  const canRun = program.length > 0 && !locked;
+  const canRun = program.length > 0 && !locked && !runBlocked;
 
   return (
     <div className="flex h-full flex-col gap-3 p-3 sm:p-4">
@@ -62,6 +64,11 @@ export function CardTray({ program, palette, activeAt, failAt, locked, playing, 
       {locked && (
         <p className="text-sm" style={{ color: palette.muted }}>
           {T.locked}
+        </p>
+      )}
+      {!locked && runBlocked && (
+        <p className="text-sm" style={{ color: palette.muted }}>
+          {T.predictFirst}
         </p>
       )}
 

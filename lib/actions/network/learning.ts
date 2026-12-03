@@ -1721,7 +1721,9 @@ export async function completeItem(
   orgId: string,
   enrollmentId: string,
   itemId: string,
-  seconds?: number
+  seconds?: number,
+  /** For a lab: whether its checklist (or challenge) was finished. A skipped lab earns no points; finishing it later does. */
+  opts?: { finished?: boolean }
 ): Promise<ActionResult<{ percent: number; completed: boolean; gain: XpGain | null }>> {
   const access = await authorizeOrg(orgId, "member");
   if (!access) return NOT_ALLOWED;
@@ -1739,8 +1741,9 @@ export async function completeItem(
 
   const result = await writeProgress(db, loaded, { itemId, seconds });
   if (!result) return NOT_SAVED;
+  const skipped = item.kind === "interactive" && opts?.finished === false;
   const gain = await award(db, loaded, [
-    { reason: `step:${itemId}`, points: XP[item.kind as keyof typeof XP] ?? 0 },
+    skipped ? null : { reason: `step:${itemId}`, points: XP[item.kind as keyof typeof XP] ?? 0 },
     chapterGrant(loaded, itemId),
   ]);
   revalidatePath(orgPath(access.org.slug), "layout");

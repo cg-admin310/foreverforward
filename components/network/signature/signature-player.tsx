@@ -37,7 +37,9 @@ import {
   SaveFailedNotice,
   StageButton,
   VoiceStep,
+  type LabResult,
 } from "./steps";
+import { useLabResults } from "./lab-results";
 import { cn } from "@/lib/utils";
 import { signatureFontVars } from "@/lib/network/fonts";
 
@@ -83,6 +85,7 @@ export function SignaturePlayer({
   const [saveError, setSaveError] = useState<{ key: string; message: string } | null>(null);
   const { game, toast, moment, closeMoment, api } = useGame(data.game, data.orgId, data.enrollmentId);
   const accent = FOREVER_FORWARD_BRAND.accent;
+  const [labResults, saveLab] = useLabResults(data.enrollmentId);
 
   useEffect(() => {
     if (!outlineOpen) return;
@@ -121,13 +124,24 @@ export function SignaturePlayer({
   // A step is only done, and the member only moves on, once the server has
   // it. If the save fails (or the call itself throws) they stay on the step
   // with a "Try again" under it.
-  const finishItem = async (s: PlayerStep & { itemId: string }) => {
+  // A lab passes what happened in it: whether it was finished, and what was proved.
+  const finishItem = async (s: PlayerStep & { itemId: string }, lab?: LabResult) => {
+    if (lab) saveLab(s.itemId, lab);
     if (s.done) {
+      // A lab skipped earlier and finished now earns its points now. The
+      // server pays each step once, so this is safe to send on every finish.
+      if (lab?.finished) {
+        void attempt(() => completeItem(data.orgId, data.enrollmentId, s.itemId, undefined, { finished: true })).then(
+          (res) => res.success && res.data && api?.report(res.data.gain)
+        );
+      }
       next();
       return;
     }
     const seconds = elapsed();
-    const res = await attempt(() => completeItem(data.orgId, data.enrollmentId, s.itemId, seconds));
+    const res = await attempt(() =>
+      completeItem(data.orgId, data.enrollmentId, s.itemId, seconds, lab ? { finished: lab.finished } : undefined)
+    );
     if (!res.success || !res.data) {
       setSaveError({ key: s.key, message: res.error ?? SAVE_FAILED });
       reportError("save_failed", {
@@ -142,6 +156,21 @@ export function SignaturePlayer({
     api?.report(res.data.gain);
     patch(s.key, { done: true });
     next();
+  };
+
+  /**
+   * The lab a follow-up screen talks about: the nearest lab before it in the
+   * same chapter, with nothing but the lesson in between (open, lab, lesson,
+   * back). Null when there's none, or this device hasn't seen it.
+   */
+  const labFor = (i: number) => {
+    const here = steps[i];
+    for (let j = i - 1; j >= 0; j--) {
+      const s = steps[j];
+      if (s.moduleId !== here?.moduleId || (s.type === "segment" && s.role === "return")) return null;
+      if (s.type === "interactive") return { title: s.title, result: labResults[s.itemId] ?? null, onBack: () => go(j) };
+    }
+    return null;
   };
 
   const startPresenting = () => {
@@ -275,6 +304,7 @@ export function SignaturePlayer({
             step={step}
             byline={stage === "ember" && firstOfModule ? FOUNDER : null}
             continueLabel={continueLabel}
+            lab={step.role === "return" ? labFor(index) : null}
             onDone={() => finishItem(step)}
           />
         );
@@ -290,7 +320,7 @@ export function SignaturePlayer({
             palette={palette}
             previewSponsors={data.previewSponsors}
             continueLabel={continueLabel}
-            onDone={() => finishItem(step)}
+            onDone={(lab) => finishItem(step, lab)}
           />
         );
         break;

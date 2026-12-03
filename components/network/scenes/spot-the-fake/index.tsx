@@ -3,10 +3,20 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { AtSign, Link2, Play, RotateCcw, ShieldCheck, Timer, Trash2, Zap } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { FakeFlat } from "./view-flat";
 import { habits, messagesFor, pressureResult, scoreOf, shuffled, type Audience, type Message, type Verdict } from "./model";
+import { COPY } from "./copy";
 
 const Fake3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -19,6 +29,8 @@ export interface FakeViewProps {
   pressureShown: Record<string, boolean>;
   /** True when the inbox can't be used yet (a challenge that hasn't started, or has ended). */
   locked: boolean;
+  /** True while sorting waits for the learner's prediction (outside a challenge only). */
+  sortHeld: boolean;
   /** True on a timed challenge run, where the pressure check isn't offered. */
   challenge: boolean;
   palette: SceneProps["palette"];
@@ -57,6 +69,11 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   const [linkShown, setLinkShown] = useState<Record<string, boolean>>({});
   const [pressureShown, setPressureShown] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const [proofs, setProofs] = useState<Record<string, string>>({});
+  // The learner's guess about urgent messages, made before the first sort.
+  const [guess, setGuess] = useState<string | null>(null);
+  // True once a real message that sounds urgent has been sorted and its answer seen.
+  const [urgentSeen, setUrgentSeen] = useState(false);
 
   // Challenge
   const [phase, setPhase] = useState<Phase>("ready");
@@ -76,12 +93,15 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
 
   const messages = useMemo(() => order.map((id) => byId.get(id)!), [order, byId]);
   const locked = challenge && phase !== "running";
+  // Sorting is the reveal for the prediction, so outside a challenge it waits for a guess.
+  const sortHeld = !challenge && !guess;
 
   // The "Try this" tasks belong to the open inbox. A challenge run has its own
   // reward, so it never sends task events.
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (challenge || done[id]) return;
     setDone((d) => ({ ...d, [id]: true }));
+    setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
@@ -93,13 +113,11 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   const onSender = (id: string) => {
     if (locked) return;
     setSenderShown((s) => ({ ...s, [id]: true }));
-    mark("sender");
   };
 
   const onLink = (id: string) => {
     if (locked || !byId.get(id)?.link || linkShown[id]) return;
     setLinkShown((s) => ({ ...s, [id]: true }));
-    mark("link");
   };
 
   // Not offered on a challenge run: there the member reads the message cold.
@@ -109,7 +127,7 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   };
 
   const onSort = (id: string, verdict: Verdict) => {
-    if (locked || sorted[id]) return;
+    if (locked || sortHeld || sorted[id]) return;
     const m = byId.get(id)!;
     const next = { ...sorted, [id]: verdict };
     setSorted(next);
@@ -129,8 +147,22 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
       }
       return;
     }
-    if (allSorted) mark("sort");
-    if (all.every((x) => !x.fake || next[x.id] === "fake")) mark("fakes");
+    // A fake caught after checking where it came from or where its link goes.
+    if (m.fake && right && (senderShown[id] || (m.link && linkShown[id]))) {
+      mark("checked-fake", senderShown[id] ? COPY.proofs.sender(m.from, m.address) : COPY.proofs.link(m.from, m.link!.goesTo));
+    }
+    // A real message that pushes you to act fast: the answer to the prediction.
+    if (!m.fake && m.pressure.length > 0) {
+      setUrgentSeen(true);
+      if (right) {
+        const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
+        mark("urgent-real", [COPY.proofs.urgentReal(m.from, m.pressure[0]), said].filter(Boolean).join(" "));
+      }
+    }
+    if (allSorted) {
+      const s = scoreOf(all, next);
+      if (s.correct === all.length) mark("fakes", COPY.proofs.fakes(all.length, s.fakes, all.length - s.fakes));
+    }
   };
 
   const onNext = () => {
@@ -229,15 +261,20 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
                 </div>
               )}
               <div className="flex flex-wrap gap-2 pt-1">
-                <SceneButton palette={palette} onClick={() => onSort(m.id, "real")} disabled={locked}>
+                <SceneButton palette={palette} onClick={() => onSort(m.id, "real")} disabled={locked || sortHeld}>
                   <ShieldCheck className="h-4 w-4" aria-hidden />
                   Real
                 </SceneButton>
-                <SceneButton palette={palette} onClick={() => onSort(m.id, "fake")} disabled={locked}>
+                <SceneButton palette={palette} onClick={() => onSort(m.id, "fake")} disabled={locked || sortHeld}>
                   <Trash2 className="h-4 w-4" aria-hidden />
                   Fake
                 </SceneButton>
               </div>
+              {sortHeld && (
+                <p className="text-sm" style={{ color: palette.muted }}>
+                  {COPY.predictFirst}
+                </p>
+              )}
             </div>
           )}
         </>
@@ -314,6 +351,7 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
         Two more habits protect you even when a fake gets through: a different strong password for every account (a
         password manager makes that easy), and two-step verification, so a stolen password alone isn&apos;t enough.
       </p>
+      {!challenge && !done.fakes && <p style={{ color: palette.text }}>{COPY.again}</p>}
     </PanelText>
   );
 
@@ -417,13 +455,32 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     );
   }
 
+  // Outside the challenge the guess sits at the top of the panel, and stays
+  // there with the answer once a real message that sounds urgent is sorted.
+  const sidePanel = challenge ? (
+    panel
+  ) : (
+    <>
+      <PredictCard
+        palette={palette}
+        question={COPY.predict.question}
+        options={COPY.predict.options}
+        picked={guess}
+        onPick={setGuess}
+        answer={urgentSeen ? COPY.predict.answer : null}
+        explain={COPY.predict.explain}
+      />
+      {panel}
+    </>
+  );
+
+  const task = (id: string, label: string): SceneTask => ({ id, label, done: !!done[id], proof: proofs[id] });
   const tasks: SceneTask[] = challenge
     ? []
     : [
-        { id: "sender", label: "Check a sender's real address", done: !!done.sender },
-        { id: "link", label: "Check where a link really goes", done: !!done.link },
-        { id: "sort", label: "Sort every message", done: !!done.sort },
-        { id: "fakes", label: "Catch every fake", done: !!done.fakes },
+        task("checked-fake", COPY.tasks.checkedFake),
+        task("urgent-real", COPY.tasks.urgentReal),
+        task("fakes", COPY.tasks.fakes),
       ];
 
   const toolbar = (
@@ -455,6 +512,7 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     linkShown,
     pressureShown,
     locked,
+    sortHeld,
     challenge,
     palette,
     brand,
@@ -476,7 +534,7 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
       onViewChange={setView}
       canUse3D={support.webgl}
       toolbar={toolbar}
-      panel={panel}
+      panel={sidePanel}
       tasks={tasks}
       height={view === "diagram" ? "auto" : undefined}
     >

@@ -280,7 +280,7 @@ export const TECH_READY_YOUTH: SigCourse = {
           title: "How the game works",
           body: `This course keeps score. Here's exactly how.
 
-- **XP (points).** Every step you finish earns XP: 10 for a short talk like this one, 20 for a lab or a journal entry, 25 for a lesson, 40 for a mission and 50 for finishing a chapter. You earn each one once, so repeating a step doesn't add more.
+- **XP (points).** Every step you finish earns XP: 10 for a short talk like this one, 20 for a journal entry, 25 for a lesson, 40 for a mission and 50 for finishing a chapter. A lab pays 20 when you finish its checklist, plus 5 for each item on it. Skip a lab and it pays nothing until you come back and finish it. You earn each one once, so repeating a step doesn't add more.
 - **Levels.** XP moves you up seven levels: Starter, Tinkerer, Builder, Maker, Engineer, Architect and Future builder. XP doesn't buy anything. It shows how far you've come.
 - **Your machine.** Each chapter adds a part to a machine you're building: a power core here, then a chassis and processor, a signal dish, a vault, an AI mind, a maker arm and launch thrusters.
 - **Challenges.** Five chapters end with a timed challenge. Clear it for 100 XP. Clear it in under 90 seconds for 50 more.

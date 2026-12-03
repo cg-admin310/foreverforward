@@ -3,12 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Lock, LockOpen, RotateCcw, Search, Send } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, frameClock, useSceneView, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  frameClock,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { JourneyFlat } from "./view-flat";
 import { StopCard } from "./stop-card";
 import { journeyCopy as copy, stopName } from "./copy";
-import { ADDRESSES, SITE, SITE_IP, VPN_IP, hasNode, type JourneyNodeId, type Place } from "./model";
+import { ADDRESSES, DOCK_SLOT, SITE, SITE_IP, VPN_IP, hasNode, packetPaths, type JourneyNodeId, type Place } from "./model";
 
 const Journey3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -34,6 +44,13 @@ export interface JourneyViewProps {
 /** How long each part plays, in milliseconds. The lookup has farther to go when it travels through the tunnel. */
 const DURATION = { lookup: 2600, lookupTunnel: 3800, sending: 5200 };
 
+/** How many packets a request is cut into, and the order they arrive in ("1, 3, 2"). */
+const PACKETS = packetPaths(false).length;
+const ARRIVAL_ORDER = DOCK_SLOT.map((slot, i) => ({ slot, n: i + 1 }))
+  .sort((a, b) => a.slot - b.slot)
+  .map((p) => p.n)
+  .join(", ");
+
 export default function MessageJourneyScene({ config, brand, palette, onEvent }: SceneProps) {
   const { view, setView, support } = useSceneView();
   const [place, setPlace] = useState<Place>(config.place === "cafe" ? "cafe" : "home");
@@ -42,24 +59,29 @@ export default function MessageJourneyScene({ config, brand, palette, onEvent }:
   const [t, setT] = useState(0);
   const [selected, setSelected] = useState<JourneyNodeId | null>(null);
   const [hovered, setHovered] = useState<JourneyNodeId | null>(null);
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  // Each ticked task, with the proof line it earned.
+  const [done, setDone] = useState<Record<string, string>>({});
+  // The prediction, answered by the first request delivered through the tunnel at the café.
+  const [guess, setGuess] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const frame = useRef<number | null>(null);
 
   useEffect(() => () => void (frame.current && cancelAnimationFrame(frame.current)), []);
 
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (done[id]) return;
-    setDone((d) => ({ ...d, [id]: true }));
+    setDone((d) => ({ ...d, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
-  /** Plays one phase from 0 to 1, or jumps straight to the end when motion is reduced. */
-  const play = (next: "lookup" | "sending", after: Phase) => {
+  /** Plays one phase from 0 to 1, or jumps straight to the end when motion is reduced. Then runs `finished`. */
+  const play = (next: "lookup" | "sending", after: Phase, finished?: () => void) => {
     if (frame.current) cancelAnimationFrame(frame.current);
     setPhase(next);
     if (support.reducedMotion) {
       setT(1);
       setPhase(after);
+      finished?.();
       return;
     }
     const duration = next === "sending" ? DURATION.sending : tunnel ? DURATION.lookupTunnel : DURATION.lookup;
@@ -68,7 +90,10 @@ export default function MessageJourneyScene({ config, brand, palette, onEvent }:
       const p = Math.min(1, Math.max(0, (now - start) / duration));
       setT(p);
       if (p < 1) frame.current = requestAnimationFrame(tick);
-      else setPhase(after);
+      else {
+        setPhase(after);
+        finished?.();
+      }
     };
     setT(0);
     frame.current = requestAnimationFrame(tick);
@@ -86,21 +111,30 @@ export default function MessageJourneyScene({ config, brand, palette, onEvent }:
     setHovered(null);
   };
 
+  const P = copy.predict;
+  // At the café with the tunnel on, the request is the reveal, so it waits for a prediction.
+  const needsGuess = place === "cafe" && tunnel && !guess && !revealed;
+
   const lookUp = () => {
-    mark("lookup");
     setSelected(null);
     play("lookup", "looked");
   };
   const send = () => {
-    mark("send");
-    if (place === "cafe" && tunnel) mark("tunnel");
+    if (needsGuess) return;
     setSelected(null);
-    play("sending", "arrived");
+    // Ticked when the packets arrive. The setup can't change while they're on the way.
+    play("sending", "arrived", () => {
+      mark("send", copy.proofs.send(place, SITE, SITE_IP, PACKETS, ARRIVAL_ORDER));
+      if (place !== "cafe") return;
+      if (!tunnel) {
+        mark("cafe", copy.proofs.cafe(SITE));
+        return;
+      }
+      setRevealed(true);
+      mark("tunnel", [copy.proofs.tunnel(SITE, VPN_IP), predictionProof(P.options, guess, P.answer)].filter(Boolean).join(" "));
+    });
   };
-  const select = (id: JourneyNodeId | null) => {
-    if (id) mark("stop");
-    setSelected(id);
-  };
+  const select = (id: JourneyNodeId | null) => setSelected(id);
 
   let panel: React.ReactNode;
   if (selected) {
@@ -175,7 +209,7 @@ export default function MessageJourneyScene({ config, brand, palette, onEvent }:
         {copy.toolbar.lookUp}
       </SceneButton>
     ) : phase === "looked" ? (
-      <SceneButton palette={palette} tone="primary" onClick={send}>
+      <SceneButton palette={palette} tone="primary" onClick={send} disabled={needsGuess}>
         <Send className="h-4 w-4" aria-hidden />
         {copy.toolbar.send}
       </SceneButton>
@@ -186,12 +220,24 @@ export default function MessageJourneyScene({ config, brand, palette, onEvent }:
       </SceneButton>
     );
 
-  const tasks: SceneTask[] = [
-    { id: "lookup", label: copy.tasks.lookup, done: !!done.lookup },
-    { id: "send", label: copy.tasks.send, done: !!done.send },
-    { id: "tunnel", label: copy.tasks.tunnel, done: !!done.tunnel },
-    { id: "stop", label: copy.tasks.stop, done: !!done.stop },
-  ];
+  const tasks: SceneTask[] = (["send", "cafe", "tunnel"] as const).map((id) => ({
+    id,
+    label: copy.tasks[id],
+    done: !!done[id],
+    proof: done[id],
+  }));
+
+  const predict = (
+    <PredictCard
+      palette={palette}
+      question={P.question(SITE)}
+      options={P.options}
+      picked={guess}
+      onPick={setGuess}
+      answer={revealed ? P.answer : null}
+      explain={P.explain}
+    />
+  );
 
   const viewProps: JourneyViewProps = {
     place,
@@ -235,6 +281,12 @@ export default function MessageJourneyScene({ config, brand, palette, onEvent }:
       }
       panel={
         <>
+          {predict}
+          {needsGuess && phase === "looked" && (
+            <p className="text-sm" style={{ color: palette.muted }}>
+              {P.first}
+            </p>
+          )}
           {panel}
           {addresses}
           {wifiNote}

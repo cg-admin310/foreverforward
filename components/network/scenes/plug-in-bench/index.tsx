@@ -3,7 +3,16 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Bluetooth, Lightbulb, Unplug, Wifi } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { BenchFlat } from "./view-flat";
 import { PortMap } from "./port-map";
@@ -34,6 +43,14 @@ export interface BenchViewProps {
   onMiss: () => void;
 }
 
+/** "keyboard, printer and flash drive" */
+function listOf(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+const WIRELESS_NAME = { bluetooth: "Bluetooth", wifi: "Wi-Fi" } as const;
+const PREDICT_OPTIONS = [...COPY.predict.options];
+
 export default function PlugInBenchScene({ brand, palette, config, onEvent }: SceneProps) {
   const set: BenchSet = config?.set === "creator" ? "creator" : "desk";
   const { title, intro, devices } = SETS[set];
@@ -43,24 +60,57 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
   const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [hoveredPort, setHoveredPort] = useState<string | null>(null);
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  // Each finished task, with its proof line in the values the learner had then.
+  const [done, setDone] = useState<Record<string, string>>({});
+  const [guess, setGuess] = useState<string | null>(null);
   // Devices that have earned the hint (a wrong try, or the Hint button).
   const [hinted, setHinted] = useState<Record<string, boolean>>({});
 
-  const mark = (id: string) => {
-    if (done[id]) return;
-    setDone((d) => ({ ...d, [id]: true }));
+  // The three gear that want the two USB-A ports: one of them has to go without a cable.
+  const usbDevices = devices.filter((d) => d.fits.includes("usba"));
+  const usbNames = listOf(usbDevices.map(calledOf));
+
+  const mark = (id: string, proof: string) => {
+    if (done[id] !== undefined) return;
+    setDone((d) => ({ ...d, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
+
+  const isWireless = (c: Connection | undefined): c is "bluetooth" | "wifi" => c === "bluetooth" || c === "wifi";
 
   const connect = (deviceId: string, to: Connection) => {
     const next = { ...connections, [deviceId]: to };
     setConnections(next);
     setSelected(null);
-    if (deviceId === "monitor") mark("monitor");
-    if (to === "bluetooth" || to === "wifi") mark("wireless");
-    if (set === "creator" && ["webcam", "mic"].every((id) => next[id]) && next.router === "ethernet") mark("live");
-    if (devices.every((d) => next[d.id])) mark("all");
+    if (set === "desk" && deviceId === "monitor" && !isWireless(to)) {
+      mark("monitor", COPY.proofs.monitor(PORTS.find((p) => p.id === to)?.label ?? to));
+    }
+    if (set === "creator" && ["webcam", "mic"].every((id) => next[id]) && next.router === "ethernet") {
+      mark("live", COPY.proofs.live);
+    }
+    if (usbDevices.every((d) => next[d.id])) {
+      const away = usbDevices.filter((d) => isWireless(next[d.id]));
+      const wired = usbDevices.filter((d) => !isWireless(next[d.id]));
+      mark(
+        "usb-short",
+        COPY.proofs.usbShort(
+          listOf(away.map((d) => COPY.proofs.on(calledOf(d), WIRELESS_NAME[next[d.id] as "bluetooth" | "wifi"]))),
+          listOf(wired.map(calledOf)),
+          wired.length
+        )
+      );
+    }
+    if (devices.every((d) => next[d.id])) {
+      const away = devices.filter((d) => isWireless(next[d.id]));
+      mark(
+        "all",
+        COPY.proofs.all(
+          devices.length,
+          devices.length - away.length,
+          listOf(away.map((d) => COPY.proofs.over(calledOf(d), WIRELESS_NAME[next[d.id] as "bluetooth" | "wifi"])))
+        )
+      );
+    }
   };
 
   const onDevice = (id: string) => {
@@ -144,8 +194,24 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
   const hint = !!selectedDevice && !!hinted[selectedDevice.id];
   const count = Object.keys(connections).length;
 
+  // The guess shows until the USB-A ports have run out and all three are in;
+  // then it shows whether they called it. Skipped guesses aren't offered late.
+  const revealed = done["usb-short"] !== undefined;
+  const answer = revealed ? COPY.predict.answer : null;
+
   const panel = (
     <>
+      {(!revealed || guess) && (
+        <PredictCard
+          palette={palette}
+          question={COPY.predict.question(usbNames)}
+          options={PREDICT_OPTIONS}
+          picked={guess}
+          onPick={setGuess}
+          answer={answer}
+          explain={COPY.predict.explain[set]}
+        />
+      )}
       <PanelText palette={palette} title={selectedDevice ? selectedDevice.label : title}>
         {message ? (
           <p style={{ color: message.tone === "bad" ? palette.danger : palette.muted }}>{message.text}</p>
@@ -181,11 +247,19 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     </>
   );
 
+  const task = (id: string, label: string, extra?: string | null): SceneTask => ({
+    id,
+    label,
+    done: done[id] !== undefined,
+    proof: done[id] === undefined ? undefined : [done[id], extra].filter(Boolean).join(" "),
+  });
+  // Desk: a picture, then the USB-A squeeze, then the whole desk. Streaming:
+  // stream-ready first (the mic and the internet stay wired), then the squeeze
+  // that sends the controller to Bluetooth, then everything.
   const tasks: SceneTask[] = [
-    { id: "monitor", label: COPY.tasks.monitor, done: !!done.monitor },
-    ...(set === "creator" ? [{ id: "live", label: COPY.tasks.live, done: !!done.live }] : []),
-    { id: "wireless", label: COPY.tasks.wireless, done: !!done.wireless },
-    { id: "all", label: COPY.tasks.all(devices.length), done: !!done.all },
+    set === "creator" ? task("live", COPY.tasks.live) : task("monitor", COPY.tasks.monitor),
+    task("usb-short", COPY.tasks.usbShort(usbNames), predictionProof(PREDICT_OPTIONS, guess, answer)),
+    task("all", COPY.tasks.all(devices.length)),
   ];
 
   const viewProps: BenchViewProps = {

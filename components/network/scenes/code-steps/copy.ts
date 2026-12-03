@@ -60,11 +60,56 @@ export const COPY = {
     },
   } satisfies Record<MissionId, { tab: string; title: string; goal: string; hint: string }>,
 
+  /** The checklist. The "Find the bug" setup (`mission: "bug"`) has its own three, all on that one program. */
   tasks: {
     sequence: "Deliver one package, step by step",
-    loop: "Deliver to three doors with a loop",
-    decision: "Get round the closed road with an if",
+    loopOrIf: "Deliver with a Repeat or an If card",
     debug: "Find and fix the bug",
+    bugFail: "Run the program and see where it goes wrong",
+    bugIf: "Fix it again with the If card, so it checks the road",
+  },
+
+  /** What the learner did, for the "What you just proved" card, from the run that ticked each task. */
+  proofs: {
+    sequence: (cards: number, door: string) =>
+      `You delivered the package to the door at ${door} with ${cards} cards, each one exact step, in order.`,
+    loop: (cards: number, steps: number) =>
+      `You delivered to all three doors with a Repeat card: ${cards} cards ran ${steps} steps.`,
+    decision: (at: string | null, door: string) =>
+      at
+        ? `You got the package round the closed road to ${door}: at ${at} your If card checked the road, found it blocked and turned right.`
+        : `You got the package round the closed road to ${door} with an If card in your program.`,
+    fixedCard: (n: number, from: string, to: string, door: string) =>
+      `You found the wrong card, changed card ${n} from "${from}" to "${to}", and the package reached the door at ${door}.`,
+    fixed: (steps: number, door: string) => `You fixed the program, and the package reached the door at ${door} in ${steps} steps.`,
+    wentWrong: (step: number, what: string) => `You ran the program and saw it go wrong at step ${step}: ${what}.`,
+    bugIf: (at: string | null) =>
+      at
+        ? `You fixed it with the If card too: at ${at} the robot checked the road, found it closed and turned right on its own.`
+        : "You fixed it with the If card in the program too.",
+    /** How a run went wrong, for the middle of the "go wrong" sentence. */
+    wrong: {
+      crash: (what: string) => `it drove into ${what}`,
+      noPackage: "it tried to pick up where there was no package",
+      notADoor: "it dropped the package where there's no door",
+      alreadyDelivered: "it tried to deliver to the same door twice",
+      emptyHands: "it tried to drop off with nothing to carry",
+      unfinished: "the cards ran out before the package was delivered",
+      tooLong: "it kept repeating until it was stopped",
+    } satisfies Record<Failure, unknown>,
+  },
+
+  /** The guess before running the "Find the bug" program as written. */
+  predict: {
+    question: "Run these steps as written: will the package reach the door?",
+    options: [
+      { id: "yes", label: "Yes, it gets there" },
+      { id: "crash", label: "No, it crashes on the way" },
+      { id: "short", label: "No, it stops short of the door" },
+    ],
+    answer: "crash",
+    explain:
+      "Card 5 turns the robot left, toward the park, so the next Move forward drives straight into it. The computer did exactly what the card said.",
   },
 
   toolbar: {
@@ -95,6 +140,7 @@ export const COPY = {
     step: "Step",
     stop: "Stop",
     locked: "Start the clock to edit.",
+    predictFirst: "Make your prediction first, then run it.",
   },
 
   panel: {

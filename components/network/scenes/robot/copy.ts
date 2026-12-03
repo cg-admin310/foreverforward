@@ -209,6 +209,7 @@ export const COPY = {
     run: "Run",
     running: "Running",
     runAgain: "Run again",
+    predictFirst: "Make your prediction first, then run it.",
   },
 
   panel: {
@@ -248,10 +249,36 @@ export const COPY = {
   tasks: {
     stop: "Make it stop before the wall",
     line: "Follow the line to the end",
-    light: "Find the light",
-    sensors: "Use all three kinds of sensor",
-    move: "Move the lamp or the block",
-    inspect: "Tap a sensor to read it",
+    light: "Find the light by steering with the light sensor",
+  },
+
+  /**
+   * What the learner did, for the "What you just proved" card, put together
+   * from the run that ticked each task.
+   */
+  proofs: {
+    /** `rule` is the rule that stopped it when that rule reads the distance sensor, else null. */
+    stop: (gap: string, thing: string, rule: number | null) =>
+      rule === null
+        ? `You stopped the robot ${gap} from the ${thing} without touching it.`
+        : `You stopped the robot ${gap} from the ${thing}: rule ${rule} read the distance sensor and told it to stop.`,
+    line: (seconds: string, rules: number) =>
+      `Your ${rules === 1 ? "rule" : `${rules} rules`} reading the line sensors kept the robot on the tape all the way to the end, in ${seconds} seconds.`,
+    light: (seconds: string, lampMoved: boolean) =>
+      `You got the robot to the light in ${seconds} seconds by steering with the light sensor${lampMoved ? ", with the lamp where you put it" : ""}.`,
+  },
+
+  /** The guess before the first run, on "Stop before the wall". */
+  predict: {
+    question: 'Right now the program only says "drive forward". What will the robot do at the wall?',
+    options: [
+      { id: "stops", label: "Stop just before it" },
+      { id: "slows", label: "Slow down, then stop" },
+      { id: "hits", label: "Drive straight into it" },
+    ],
+    answer: "hits",
+    explain:
+      "Nothing in the program reads the distance sensor, so the robot has no way to know the wall is there. It keeps doing the one thing it was told.",
   },
 
   /** The rule editor. */

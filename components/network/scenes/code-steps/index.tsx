@@ -3,19 +3,32 @@
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Play, RotateCcw, Timer } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  wallClock,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import {
   BUGS,
   MISSIONS,
   MISSION_BY_ID,
+  cardCount,
   cellName,
   cloneProgram,
   missionMet,
   pathOf,
+  sameCards,
   shuffled,
   simulate,
   toCode,
+  uses,
   type At,
   type BugCase,
   type Card,
@@ -62,10 +75,35 @@ const STEP_MS = 650;
 const PENALTY = 5;
 const CHALLENGE_BUGS = 3;
 
-const TASK_FOR: Record<MissionId, string> = { sequence: "sequence", loop: "loop", decision: "decision", bug: "debug" };
+const PREDICT_OPTIONS = [...COPY.predict.options];
 
 function startingPrograms(): Record<MissionId, Card[]> {
   return { sequence: [], loop: [], decision: [], bug: MISSION_BY_ID.bug.starter };
+}
+
+/** Where an If card first turned the robot, as a tile name, or null if it never had to. */
+function ifTurnedAt(trace: Trace): string | null {
+  const f = trace.frames.find((fr) => fr.event === "checkTurn");
+  return f ? cellName(f.state.x, f.state.y) : null;
+}
+
+/** How the bug fix went, in words: the one card that changed, if only one did. */
+function fixProof(program: Card[], starter: Card[], trace: Trace, door: string): string {
+  const changed = program.length === starter.length ? program.flatMap((c, i) => (sameCards([c], [starter[i]]) ? [] : [i])) : [];
+  if (changed.length === 1) {
+    const i = changed[0];
+    return COPY.proofs.fixedCard(i + 1, COPY.cards[starter[i].kind], COPY.cards[program[i].kind], door);
+  }
+  return COPY.proofs.fixed(trace.frames.length - 1, door);
+}
+
+/** Where a run went wrong, in words, for the "see where it goes wrong" task. */
+function wrongProof(trace: Trace): string {
+  const W = COPY.proofs.wrong;
+  if (trace.failAt === null) return COPY.proofs.wentWrong(trace.frames.length - 1, trace.outcome === "tooLong" ? W.tooLong : W.unfinished);
+  const f = trace.frames[trace.failAt];
+  const fail = trace.outcome === "delivered" ? "crash" : trace.outcome;
+  return COPY.proofs.wentWrong(trace.failAt, fail === "crash" ? W.crash(COPY.blockers[f.blocker ?? "edge"]) : W[fail]);
 }
 
 /** One line saying what the robot just did, in the words the tray uses. */
@@ -108,12 +146,19 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   const challenge = config.challenge === true;
   const limit = typeof config.timeLimit === "number" && config.timeLimit >= 30 ? Math.round(config.timeLimit) : 180;
   const firstMission = typeof config.mission === "string" && config.mission in MISSION_BY_ID ? (config.mission as MissionId) : "sequence";
+  // "Find the bug" keeps its whole checklist on the one bugged program.
+  const bugOnly = !challenge && firstMission === "bug";
   const { view, setView, support } = useSceneView();
 
   const [missionId, setMissionId] = useState<MissionId>(firstMission);
   const [programs, setPrograms] = useState<Record<MissionId, Card[]>>(startingPrograms);
   const [missionDone, setMissionDone] = useState<Partial<Record<MissionId, boolean>>>({});
   const [done, setDone] = useState<Record<string, boolean>>({});
+  /** What the run that ticked each task showed, for the "What you just proved" card. */
+  const [proofs, setProofs] = useState<Record<string, string>>({});
+  // The guess before running the bugged program as written, and whether a run has shown the answer.
+  const [guess, setGuess] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
 
   // The run: which frame is on show, and whether it's playing by itself.
   const [cursor, setCursor] = useState<number | null>(null);
@@ -146,6 +191,8 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   const activeAt: At | null = cursor !== null && shown > 0 ? frame.at : null;
   const failAt: At | null = failed && trace.failAt !== null ? trace.frames[trace.failAt].at : null;
   const locked = challenge && (phase !== "running" || bugFixed);
+  // The bugged program waits for a guess before its first run. Editing doesn't.
+  const needGuess = !challenge && mission.id === "bug" && guess === null;
 
   useEffect(() => {
     if (!challenge || phase !== "running") return;
@@ -160,9 +207,10 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     return () => clearInterval(timer);
   }, [challenge, phase, startedAt, penalty, limit]);
 
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (done[id]) return;
     setDone((d) => ({ ...d, [id]: true }));
+    setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
@@ -185,9 +233,23 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
       } else setBugFixed(true);
       return;
     }
-    if (missionMet(mission, program, trace) && !missionDone[mission.id]) {
-      setMissionDone((d) => ({ ...d, [mission.id]: true }));
-      mark(TASK_FOR[mission.id]);
+    const met = missionMet(mission, program, trace);
+    if (met && !missionDone[mission.id]) setMissionDone((d) => ({ ...d, [mission.id]: true }));
+    // The bugged program, run as written, is the answer to the prediction.
+    if (mission.id === "bug" && sameCards(program, mission.starter)) setRevealed(true);
+    if (!ok) {
+      if (bugOnly && mission.id === "bug") mark("bug-fail", wrongProof(trace));
+      return;
+    }
+    if (!met) return;
+    const door = cellName(mission.doors[0].x, mission.doors[0].y);
+    if (mission.id === "bug") {
+      mark("debug", fixProof(program, mission.starter, trace, door));
+      if (bugOnly && uses(program, "ifBlocked")) mark("bug-if", COPY.proofs.bugIf(ifTurnedAt(trace)));
+    } else if (!bugOnly) {
+      if (mission.id === "sequence") mark("sequence", COPY.proofs.sequence(cardCount(program), door));
+      else if (mission.id === "loop") mark("loop-or-if", COPY.proofs.loop(cardCount(program), trace.frames.length - 1));
+      else mark("loop-or-if", COPY.proofs.decision(ifTurnedAt(trace), door));
     }
   };
 
@@ -219,14 +281,14 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   };
 
   const run = () => {
-    if (locked || !program.length) return;
+    if (locked || needGuess || !program.length) return;
     setRunId((r) => r + 1);
     setCursor(0);
     setPlaying(true);
   };
 
   const step = () => {
-    if (locked || !program.length) return;
+    if (locked || needGuess || !program.length) return;
     setPlaying(false);
     advance();
   };
@@ -447,8 +509,20 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     );
   } else {
     const allDone = MISSIONS.every((m) => missionDone[m.id]);
+    const ask = COPY.predict;
     panel = (
       <>
+        {!challenge && mission.id === "bug" && (
+          <PredictCard
+            palette={palette}
+            question={ask.question}
+            options={PREDICT_OPTIONS}
+            picked={guess}
+            onPick={setGuess}
+            answer={revealed ? ask.answer : null}
+            explain={ask.explain}
+          />
+        )}
         {challenge && (
           <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: limit - used <= 15 ? palette.danger : palette.signal }}>
             <Timer className="h-5 w-5" aria-hidden />
@@ -482,14 +556,27 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     );
   }
 
+  // The prediction's line goes with the task its reveal ticks: seeing it go wrong, or (with every mission) fixing it.
+  const predicted = predictionProof(PREDICT_OPTIONS, guess, revealed ? COPY.predict.answer : null);
+  const task = (id: string, label: string, withPrediction = false): SceneTask => ({
+    id,
+    label,
+    done: !!done[id],
+    proof: done[id] ? [proofs[id], withPrediction && predicted].filter(Boolean).join(" ") : undefined,
+  });
   const tasks: SceneTask[] = challenge
     ? []
-    : [
-        { id: "sequence", label: COPY.tasks.sequence, done: !!done.sequence },
-        { id: "loop", label: COPY.tasks.loop, done: !!done.loop },
-        { id: "decision", label: COPY.tasks.decision, done: !!done.decision },
-        { id: "debug", label: COPY.tasks.debug, done: !!done.debug },
-      ];
+    : bugOnly
+      ? [
+          task("bug-fail", COPY.tasks.bugFail, true),
+          task("debug", COPY.tasks.debug),
+          task("bug-if", COPY.tasks.bugIf),
+        ]
+      : [
+          task("sequence", COPY.tasks.sequence),
+          task("loop-or-if", COPY.tasks.loopOrIf),
+          task("debug", COPY.tasks.debug, true),
+        ];
 
   const toolbar = challenge ? (
     <>
@@ -550,6 +637,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
       activeAt={activeAt}
       failAt={failAt}
       locked={locked}
+      runBlocked={needGuess}
       playing={playing}
       onChange={setProgram}
       onRun={run}

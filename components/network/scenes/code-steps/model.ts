@@ -124,6 +124,19 @@ export function cardCount(program: Card[]): number {
   return program.reduce((n, c) => n + 1 + (c.kind === "repeat" ? c.body.length : 0), 0);
 }
 
+/** The same cards in the same order, ids aside (a starter, still as written). */
+export function sameCards(a: Card[], b: Card[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((c, i) => {
+      const d = b[i];
+      if (c.kind !== d.kind) return false;
+      if (c.kind !== "repeat" || d.kind !== "repeat") return true;
+      return c.body.length === d.body.length && c.body.every((x, j) => x.kind === d.body[j].kind);
+    })
+  );
+}
+
 export function uses(program: Card[], kind: CardKind): boolean {
   return program.some((c) => c.kind === kind || (c.kind === "repeat" && c.body.some((b) => b.kind === kind)));
 }

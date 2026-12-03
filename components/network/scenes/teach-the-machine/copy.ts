@@ -46,10 +46,34 @@ export const COPY = {
   weight: { light: "light", mid: "medium", heavy: "heavy" },
 
   tasks: {
-    eight: "Teach it with at least 8 examples",
+    firstLine: "Get it to draw its first line",
     ninety: (goal: number) => `Get it above ${goal}% on the test`,
-    lopsided: "See what lopsided examples do",
-    fool: "Fool it",
+    lopsided: "Find which shoes lopsided examples leave out",
+  },
+
+  /** What each finished task proved, with the real numbers from the run. */
+  proofs: {
+    firstLine: (runs: number, hoops: number, correct: number, total: number) =>
+      `You showed it ${runs} running shoe${runs === 1 ? "" : "s"} and ${hoops} basketball shoe${
+        hoops === 1 ? "" : "s"
+      }, and its first line got ${correct} of ${total} test shoes right.`,
+    ninety: (percent: number, n: number) =>
+      `You got it to ${percent}% on shoes it had never seen, teaching it with ${n} example${n === 1 ? "" : "s"}.`,
+    lopsided: (wrong: number, total: number, percent: number) =>
+      `With only high-tops as its basketball examples, it got ${wrong} of ${total} low-top basketball shoes wrong, while its overall score still read ${percent}%.`,
+  },
+
+  /** The guess before the lopsided examples go in. */
+  predict: {
+    question: "Next, a set of examples where every basketball shoe is a high-top. Which test shoes will it get wrong?",
+    options: [
+      { id: "low", label: "Low-top basketball shoes" },
+      { id: "high", label: "High-top basketball shoes" },
+      { id: "run", label: "Running shoes" },
+    ],
+    answer: "low",
+    explain:
+      "It learned a shortcut, high ankle means basketball, so low-tops land on the running side. The overall score still looks fine, which is how a gap like this hides.",
   },
 
   toolbar: {
@@ -61,6 +85,7 @@ export const COPY = {
     fool: "Fool it",
     another: "Try another",
     foolFirst: "Teach it one of each kind first",
+    predictFirst: "Make your prediction first",
   },
 
   panel: {

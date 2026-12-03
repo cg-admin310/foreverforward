@@ -378,9 +378,9 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
  * ------------------------------------------------------------------------- */
 
 export default function Fake3D(props: FakeViewProps) {
-  const { messages, sorted, openId, palette, brand, locked, reducedMotion, onSort } = props;
+  const { messages, sorted, openId, palette, brand, locked, sortHeld, reducedMotion, onSort } = props;
   const open = openId ? messages.find((m) => m.id === openId) ?? null : null;
-  const canSort = !!open && !sorted[open.id] && !locked;
+  const canSort = !!open && !sorted[open.id] && !locked && !sortHeld;
   // Object keys keep the order they were added, which is the order sorted.
   const order = Object.keys(sorted);
   const realIds = order.filter((id) => sorted[id] === "real");

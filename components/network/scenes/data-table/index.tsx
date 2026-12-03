@@ -3,7 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Archive, ArrowLeft, Check, Lock, Play, RotateCcw, Timer, X } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  wallClock,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import {
   ACCESS,
@@ -39,6 +49,8 @@ export interface TableViewProps {
   cabinetOpen: boolean;
   /** True when the table can't be used yet (a challenge that hasn't started, or has ended). */
   locked: boolean;
+  /** True while a second filter waits for the learner's prediction: filters that are off can't be turned on yet. */
+  filterHeld: boolean;
   palette: SceneProps["palette"];
   brand: SceneProps["brand"];
   reducedMotion: boolean;
@@ -70,8 +82,12 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
   const [picks, setPicks] = useState<Partial<Record<QuestionId, number>>>({});
   const [privacy, setPrivacy] = useState<Partial<Record<RoleId, Access>>>({});
   const [privacyChecked, setPrivacyChecked] = useState(false);
+  const [privacyChecks, setPrivacyChecks] = useState(0);
   const [cabinetOpen, setCabinetOpen] = useState(false);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const [proofs, setProofs] = useState<Record<string, string>>({});
+  // The learner's guess about a second filter, made before it goes on.
+  const [guess, setGuess] = useState<string | null>(null);
 
   // Challenge
   const [phase, setPhase] = useState<Phase>("ready");
@@ -95,24 +111,36 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
 
   const { ordered, visible } = useMemo(() => tableView(sort, filters), [sort, filters]);
   const locked = challenge && phase !== "running";
+  // A second filter is the reveal for the prediction, so it waits for a guess.
+  const filterHeld = !challenge && !guess && activeFilters(filters).length >= 1;
 
-  const mark = (id: string) => {
-    if (done[id]) return;
+  const mark = (id: string, proof: string) => {
+    if (challenge || done[id]) return;
     setDone((d) => ({ ...d, [id]: true }));
+    setProofs((p) => ({ ...p, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
   const onSort = (col: ColumnId) => {
     if (locked) return;
     setSort((s) => nextSort(s, col));
-    mark("sort");
   };
 
   const onFilter = (id: FilterId) => {
     if (locked) return;
     const on = !filters[id];
-    setFilters((f) => ({ ...f, [id]: on }));
-    if (on) mark("filter");
+    if (on && filterHeld) return;
+    const next = { ...filters, [id]: on };
+    setFilters(next);
+    const stacked = activeFilters(next);
+    if (on && stacked.length >= 2) {
+      const left = tableView(sort, next).visible.map((r) => r.name);
+      const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
+      mark(
+        "filter",
+        [COPY.proofs.filter(stacked.map((f) => COPY.filters[f.id]), ROWS.length, left), said].filter(Boolean).join(" ")
+      );
+    }
   };
 
   const onCabinet = () => setCabinetOpen((o) => !o);
@@ -136,7 +164,7 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
   const answer = (id: QuestionId, i: number) => {
     setPicks((p) => ({ ...p, [id]: i }));
     const q = QUESTIONS.find((x) => x.id === id);
-    if (q && q.answer === i) mark("query");
+    if (q && q.answer === i) mark("query", COPY.proofs.query(COPY.questions[id].card, q.options[i]));
   };
 
   const pickAccess = (role: RoleId, access: Access) => {
@@ -146,7 +174,9 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
 
   const checkPrivacy = () => {
     setPrivacyChecked(true);
-    if (ROLES.every((r) => privacy[r.id] === r.answer)) mark("privacy");
+    const checks = privacyChecks + 1;
+    setPrivacyChecks(checks);
+    if (ROLES.every((r) => privacy[r.id] === r.answer)) mark("privacy", COPY.proofs.privacy(checks));
   };
 
   const startChallenge = () => {
@@ -476,14 +506,29 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
     );
   }
 
+  // Outside the challenge the guess sits at the top of every panel, and stays
+  // there with the answer once a second filter has gone on.
+  const sidePanel = challenge ? (
+    panel
+  ) : (
+    <>
+      <PredictCard
+        palette={palette}
+        question={COPY.predict.question}
+        options={COPY.predict.options}
+        picked={guess}
+        onPick={setGuess}
+        answer={done.filter ? COPY.predict.answer : null}
+        explain={COPY.predict.explain}
+      />
+      {panel}
+    </>
+  );
+
+  const task = (id: string, label: string): SceneTask => ({ id, label, done: !!done[id], proof: proofs[id] });
   const tasks: SceneTask[] = challenge
     ? []
-    : [
-        { id: "sort", label: COPY.tasks.sort, done: !!done.sort },
-        { id: "filter", label: COPY.tasks.filter, done: !!done.filter },
-        { id: "query", label: COPY.tasks.query, done: !!done.query },
-        { id: "privacy", label: COPY.tasks.privacy, done: !!done.privacy },
-      ];
+    : [task("filter", COPY.tasks.filter), task("query", COPY.tasks.query), task("privacy", COPY.tasks.privacy)];
 
   const toolbar = (
     <>
@@ -523,6 +568,7 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
     visible,
     cabinetOpen,
     locked,
+    filterHeld,
     palette,
     brand,
     reducedMotion: support.reducedMotion,
@@ -540,7 +586,7 @@ export default function DataTableScene({ config, brand, palette, onEvent }: Scen
       onViewChange={setView}
       canUse3D={support.webgl}
       toolbar={toolbar}
-      panel={panel}
+      panel={sidePanel}
       tasks={tasks}
       height={view === "diagram" ? "auto" : undefined}
     >

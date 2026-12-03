@@ -7,6 +7,7 @@ import { AtSign, ChevronLeft, Link2, ShieldCheck, Trash2, Zap } from "lucide-rea
 import { SceneButton } from "../shared";
 import type { ScenePalette, SceneBrand } from "../theme";
 import { channelLabel, markPressure, pressureResult, type Channel, type Message } from "./model";
+import { COPY } from "./copy";
 import type { FakeViewProps } from "./index";
 
 export function channelColor(channel: Channel, palette: ScenePalette, brand: SceneBrand): string {
@@ -106,6 +107,7 @@ function Reader({
   palette,
   brand,
   locked,
+  sortHeld,
   challenge,
   onOpen,
   onSender,
@@ -243,15 +245,20 @@ function Reader({
             <span className="text-sm font-semibold" style={{ color: palette.text }}>
               Sort it:
             </span>
-            <SceneButton palette={palette} onClick={() => onSort(m.id, "real")} disabled={locked}>
+            <SceneButton palette={palette} onClick={() => onSort(m.id, "real")} disabled={locked || sortHeld}>
               <ShieldCheck className="h-4 w-4" aria-hidden />
               Real
             </SceneButton>
-            <SceneButton palette={palette} onClick={() => onSort(m.id, "fake")} disabled={locked}>
+            <SceneButton palette={palette} onClick={() => onSort(m.id, "fake")} disabled={locked || sortHeld}>
               <Trash2 className="h-4 w-4" aria-hidden />
               Fake
             </SceneButton>
           </div>
+          {sortHeld && (
+            <p className="text-sm" style={{ color: palette.muted }}>
+              {COPY.predictFirst}
+            </p>
+          )}
         </div>
       )}
 

@@ -3,7 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Play, RotateCcw, Shrink, Expand, Timer } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  wallClock,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { SETS, loose, partById, readyToPlace, tryPlace, type Device, type DeviceSet, type Role } from "./model";
 import { ComputerFlat } from "./view-flat";
@@ -22,14 +32,17 @@ export interface ChallengeState {
 
 /**
  * A find: a part's role, or "power" (the battery). Each is also a task id.
- * The full lab asks three, in this order; the 60-second teaser that opens
- * Tech Ready Youth (`config.teaser`) asks two.
+ * The full lab asks three, in this order, ending on the one people mix up
+ * (memory, not storage, is what runs out with too much open); the 60-second
+ * teaser that opens Tech Ready Youth (`config.teaser`) pops it open and asks two.
  */
 type Quest = Role | "power";
-const QUESTS: Quest[] = ["ram", "storage", "cpu"];
+const QUESTS: Quest[] = ["cpu", "storage", "ram"];
 const TEASER_QUESTS: Quest[] = ["power", "cpu"];
 const answers = (quest: Quest, part: { id: string; role?: Role }) =>
   quest === "power" ? part.id === "battery" : part.role === quest;
+
+const PREDICT_OPTIONS = [...COPY.predict.options];
 
 export interface ComputerViewProps {
   set: DeviceSet;
@@ -69,7 +82,11 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const [exploded, setExploded] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [spec, setSpec] = useState<string | null>(null);
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  // Each finished task, with its proof line in the values the learner had then.
+  const [done, setDone] = useState<Record<string, string>>({});
+  // Other parts tried for the find that's open, for the proof ("after checking 2 other parts").
+  const [tried, setTried] = useState<string[]>([]);
+  const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [verdict, setVerdict] = useState<Verdict | null>(null);
 
@@ -95,14 +112,14 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   }, [flash]);
 
   // Task bookkeeping lives in refs so `mark` is stable.
-  const doneRef = useRef<Record<string, boolean>>({});
+  const doneRef = useRef<Record<string, string>>({});
   const eventRef = useRef(onEvent);
   useEffect(() => {
     eventRef.current = onEvent;
   }, [onEvent]);
-  const mark = useCallback((id: string) => {
-    if (doneRef.current[id]) return;
-    doneRef.current = { ...doneRef.current, [id]: true };
+  const mark = useCallback((id: string, proof: string) => {
+    if (doneRef.current[id] !== undefined) return;
+    doneRef.current = { ...doneRef.current, [id]: proof };
     setDone(doneRef.current);
     eventRef.current?.({ type: "task", id });
   }, []);
@@ -111,7 +128,8 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     const next = !exploded;
     setExploded(next);
     setVerdict(null);
-    if (next) mark("explode");
+    // Only the teaser lists popping it open; the full lab starts at the finds.
+    if (next && teaser) mark("explode", COPY.proofs.explode(set.noun, set.parts.length));
   };
 
   const reveal = (id: string) => setRevealed((r) => (r[id] ? r : { ...r, [id]: true }));
@@ -140,10 +158,17 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     // Once it's pulled apart, the finds are asked one at a time, and a tap is
     // an answer to the one that's open. Only the right part ticks it; any
     // other part is named kindly and shows what it does.
-    const quest = exploded ? quests.find((q) => !doneRef.current[q]) ?? null : null;
+    const quest = exploded ? quests.find((q) => doneRef.current[q] === undefined) ?? null : null;
     if (quest) {
       if (answers(quest, part)) {
-        mark(quest);
+        const tries = COPY.proofs.tries(tried.length);
+        mark(
+          quest,
+          quest === "ram"
+            ? COPY.proofs.ram(part.called, tries)
+            : COPY.proofs[quest](part.called, set.noun, tries)
+        );
+        setTried([]);
         setSelected(id);
         setVerdict({ part: id, quest, right: true });
         return;
@@ -156,6 +181,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       }
       setSelected(id);
       setVerdict({ part: id, quest, right: false });
+      setTried((t) => (t.includes(id) ? t : [...t, id]));
       return;
     }
     setSelected(selected === id ? null : id);
@@ -174,7 +200,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     }
     if (!exploded) {
       setExploded(true);
-      mark("explode");
+      if (teaser) mark("explode", COPY.proofs.explode(set.noun, set.parts.length));
     }
     setSpec(text);
     setSelected(partId);
@@ -323,7 +349,26 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   }
 
   // The find that's open, shown under the panel so it's clear what a tap answers.
-  const openQuest = quests.find((q) => !done[q]) ?? null;
+  const openQuest = quests.find((q) => done[q] === undefined) ?? null;
+
+  // The full lab's guess, before the last find: what runs out with too much
+  // open. It shows until the RAM is found, then says whether they called it.
+  // A guess that wasn't made isn't offered late. The teaser skips it.
+  const predicting = !challenge && !teaser;
+  const ramFound = done.ram !== undefined;
+  const answer = ramFound ? COPY.predict.answer : null;
+  const predict =
+    predicting && (!ramFound || guess) ? (
+      <PredictCard
+        palette={palette}
+        question={COPY.predict.question[device]}
+        options={PREDICT_OPTIONS}
+        picked={guess}
+        onPick={setGuess}
+        answer={answer}
+        explain={COPY.predict.explain[device]}
+      />
+    ) : null;
   const questLine = challenge ? null : openQuest ? (
     <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
       {exploded ? (
@@ -383,11 +428,18 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     </div>
   ) : null;
 
+  const task = (id: string, label: string, extra?: string | null): SceneTask => ({
+    id,
+    label,
+    done: done[id] !== undefined,
+    proof: done[id] === undefined ? undefined : [done[id], extra].filter(Boolean).join(" "),
+  });
+  const predictLine = predictionProof(PREDICT_OPTIONS, guess, answer);
   const tasks: SceneTask[] = challenge
     ? []
     : [
-        { id: "explode", label: teaser ? COPY.teaser.explode : COPY.tasks.explode, done: !!done.explode },
-        ...quests.map((q) => ({ id: q, label: COPY.tasks[q], done: !!done[q] })),
+        ...(teaser ? [task("explode", COPY.teaser.explode)] : []),
+        ...quests.map((q) => task(q, COPY.tasks[q], q === "ram" && predicting ? predictLine : null)),
       ];
 
   const toolbar = !challenge ? (
@@ -444,6 +496,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       toolbar={toolbar}
       panel={
         <>
+          {predict}
           {panel}
           {questLine}
           {specPanel}

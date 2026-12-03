@@ -5,6 +5,9 @@
 import type { Access, ColumnId, ColumnType, FilterId, QuestionId, RoleId, SortDir } from "./model";
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+/** "A", "A and B", "A, B and C". */
+const list = (items: string[]) =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
 export const COPY = {
   title: {
@@ -59,10 +62,35 @@ export const COPY = {
   },
 
   tasks: {
-    sort: "Sort the table by a column",
-    filter: "Filter the table",
-    query: "Answer a question card",
-    privacy: "Decide who sees the Paid column",
+    filter: "Stack two filters and see who's left",
+    query: "Answer a question card right",
+    privacy: "Get who sees the Paid column right",
+  },
+
+  /** What each finished task proved, with the real rows and answers from the run. */
+  proofs: {
+    filter: (filters: string[], total: number, names: string[]) =>
+      `You stacked ${list(filters)}, and ${total} rows came down to ${names.length}${
+        names.length > 0 && names.length <= 4 ? `: ${list(names)}` : ""
+      }.`,
+    query: (card: string, answer: string) => `You asked "${card}" and read the answer off the table: ${answer}.`,
+    privacy: (checks: number) =>
+      `You set the Paid column so the coach sees every row, a family sees only their own, and nobody else sees it, ${
+        checks === 1 ? "right on your first check" : `after ${checks} checks`
+      }.`,
+  },
+
+  /** The guess before a second filter goes on. */
+  predict: {
+    question: "With one filter on, add a second. Will the table show more rows, or fewer?",
+    options: [
+      { id: "more", label: "More rows" },
+      { id: "fewer", label: "Fewer rows" },
+      { id: "same", label: "The same rows" },
+    ] as { id: string; label: string }[],
+    answer: "fewer",
+    explain:
+      "A row has to pass every filter that's on, so adding one can only hide rows, never bring them back. That's what \"filters add up\" means.",
   },
 
   panel: {
@@ -158,6 +186,7 @@ export const COPY = {
     notSorted: "Not sorted. Press to sort.",
     sortedState: (words: string) => `Sorted ${words}. Press to reverse.`,
     filtersLabel: "Filters",
+    predictFirst: "To add a second filter, make your prediction first.",
   },
 
   challenge: {

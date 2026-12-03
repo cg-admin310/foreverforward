@@ -16,6 +16,12 @@ export function inSentence(name: string): string {
     .join(" ");
 }
 
+/** A name with "the" in front, in a sentence: "the modem", "the internet" (never "the the"). */
+export function the(name: string): string {
+  const n = inSentence(name);
+  return n.startsWith("the ") ? n : `the ${n}`;
+}
+
 /** Seconds as a clock: 90 -> "1:30". */
 export const asClock = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds));
@@ -76,12 +82,34 @@ export const COPY = {
   },
 
   tasks: {
-    doorHome: "Tap where the internet comes into the house",
-    doorBusiness: "Tap where the internet comes into the building",
-    router: "Find the box that hands out addresses",
-    firewall: "Find the firewall",
-    cut: "Cut a link and see what goes dark",
-    trace: "Trace a device back to the internet",
+    oneDevice: "Knock just one device offline",
+    routerCut: "Cut off the router and see what goes dark",
+    traceBreak: "Trace a dark device back to the break",
+  },
+
+  /** What the learner did, for the "What you just proved" card. */
+  proofs: {
+    oneDevice: (device: string) =>
+      `You cut one cable and only ${the(device)} went dark, while every other device stayed online.`,
+    routerCut: (router: string, n: number) =>
+      `You cut the cable into ${the(router)} and all ${n} devices went dark, the Wi-Fi ones too.`,
+    traceBreak: (device: string, from: string, to: string) =>
+      `You traced ${the(device)} back to the break: the cable from ${the(from)} to ${the(to)}.`,
+    ticket: (box: string, n: number) =>
+      `You found the broken cable into ${the(box)} and brought ${n} device${n === 1 ? "" : "s"} back online.`,
+  },
+
+  /** Asked before the first cut; it's answered by cutting the cable into the router. */
+  predict: {
+    question: "If you cut the cable into the router, what goes dark?",
+    options: [
+      { id: "wired", label: "Only the wired devices" },
+      { id: "all", label: "Every device, Wi-Fi too" },
+      { id: "router", label: "Only the router" },
+    ],
+    answer: "all",
+    explain:
+      "Wi-Fi is only the last hop. Every device reaches the internet through the router, wired or not, so everything behind it goes dark.",
   },
 
   toolbar: {
@@ -104,6 +132,7 @@ export const COPY = {
     cutLost: (n: number) => `${n} device${n === 1 ? "" : "s"} lost the internet:`,
     cutImpact: (label: string, impact: string) => `The ${inSentence(label)} ${impact}.`,
     cutNothing: "Nothing else depended on it.",
+    cutTrace: "Tap a dark device to trace it back to the break.",
     cutAgain: "Tap the cut link again to reconnect it.",
     traceTitle: "Its path to the internet",
     traceIntro: (n: number) => `Your data passes through ${n} box${n === 1 ? "" : "es"} on the way:`,

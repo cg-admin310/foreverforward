@@ -79,11 +79,32 @@ export function useSceneView() {
   return { view, setView: setChoice, support };
 }
 
+/**
+ * One item on a lab's checklist. Each lab keeps three, and each ticks on a
+ * result (the call stopped freezing), never on a tap alone.
+ */
 export interface SceneTask {
   id: string;
   label: string;
   done: boolean;
+  /**
+   * What the learner actually did, once it's done: second person, past tense,
+   * with the real values ("You fixed the outage by finding the cable into the
+   * Wi-Fi access point."). Shown on the "What you just proved" card, and
+   * quoted on the screen after the lesson.
+   */
+  proof?: string;
 }
+
+/** What a lab has shown so far, for the step around it: Continue, and the screen that quotes it. */
+export interface LabOutcome {
+  total: number;
+  done: number;
+  proofs: string[];
+}
+
+/** Set by the course step around a scene; SceneFrame reports its checklist to it. */
+export const LabOutcomeContext = createContext<((outcome: LabOutcome) => void) | null>(null);
 
 /* --------------------------------------------------------------------------
  * When a scene fails. A scene is never worth losing the course over: the 3D
@@ -183,7 +204,18 @@ export function SceneFrame({
   height?: string;
 }) {
   const report = useContext(SceneReportContext);
+  const reportOutcome = useContext(LabOutcomeContext);
   const stage = useRef<HTMLDivElement>(null);
+  const list = tasks ?? [];
+  const doneCount = list.filter((t) => t.done).length;
+  const allDone = list.length > 0 && doneCount === list.length;
+  const proofs = list.filter((t) => t.done && t.proof).map((t) => t.proof!);
+  const outcomeKey = JSON.stringify([list.length, doneCount, proofs]);
+  useEffect(() => {
+    if (!reportOutcome) return;
+    const [total, done, lines] = JSON.parse(outcomeKey) as [number, number, string[]];
+    reportOutcome({ total, done, proofs: lines });
+  }, [reportOutcome, outcomeKey]);
   // True once the 3D view has failed here; cleared when the member asks for 3D again.
   const [fellBack, setFellBack] = useState(false);
 
@@ -295,29 +327,45 @@ export function SceneFrame({
         </p>
       )}
 
-      {/* On narrow screens the task list sits below the scene, out of sight
-          while playing: show the next one right above the stage. */}
-      {tasks && tasks.length > 0 && (() => {
-        const next = tasks.find((t) => !t.done);
-        const done = tasks.filter((t) => t.done).length;
-        return (
-          <div
-            className="flex items-center gap-2 border-b px-4 py-2 text-sm lg:hidden sm:px-5"
-            style={{ borderColor: palette.line }}
-            aria-hidden
-          >
+      {/* The checklist, pinned to the top of the stage at every width: on a
+          phone the next item, on a wide screen all three. */}
+      {list.length > 0 && (
+        <div className="border-b px-4 py-2 text-sm sm:px-5" style={{ borderColor: palette.line }}>
+          <p className="sr-only">
+            Checklist, {doneCount} of {list.length} done.
+          </p>
+          <div className="flex items-center gap-2 lg:hidden" aria-hidden>
             <span
               className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
-              style={{ background: palette.raised, color: next ? palette.muted : palette.ok }}
+              style={{ background: palette.raised, color: allDone ? palette.ok : palette.muted }}
             >
-              {done} of {tasks.length}
+              {doneCount} of {list.length}
             </span>
-            <span className="min-w-0 truncate" style={{ color: next ? palette.text : palette.muted }}>
-              {next ? next.label : "All done"}
+            <span className="min-w-0 truncate" style={{ color: allDone ? palette.ok : palette.text }}>
+              {allDone ? "Checklist done" : list.find((t) => !t.done)?.label}
             </span>
           </div>
-        );
-      })()}
+          <ul className="hidden flex-wrap gap-x-5 gap-y-1.5 lg:flex">
+            {list.map((t) => (
+              <li key={t.id} className="flex items-start gap-2">
+                <span
+                  className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                  style={
+                    t.done ? { background: palette.ok, borderColor: palette.ok, color: palette.bg } : { borderColor: palette.line }
+                  }
+                  aria-hidden
+                >
+                  {t.done && <Check className="h-3 w-3" strokeWidth={3} />}
+                </span>
+                <span style={{ color: t.done ? palette.muted : palette.text }}>
+                  {t.label}
+                  <span className="sr-only">{t.done ? " (done)" : ""}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
         <div ref={stage} data-stage className="relative min-w-0" style={{ height, background: palette.bg }}>
@@ -330,35 +378,8 @@ export function SceneFrame({
           style={{ borderColor: palette.line }}
           aria-live="polite"
         >
+          {allDone && proofs.length > 0 && <ProofCard palette={palette} proofs={proofs} />}
           {panel}
-          {tasks && tasks.length > 0 && (
-            <div>
-              <p className="mb-2 text-sm font-semibold" style={{ color: palette.muted }}>
-                Try this
-              </p>
-              <ul className="space-y-1.5">
-                {tasks.map((t) => (
-                  <li key={t.id} className="flex items-start gap-2 text-sm">
-                    <span
-                      className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
-                      style={
-                        t.done
-                          ? { background: palette.ok, borderColor: palette.ok, color: palette.bg }
-                          : { borderColor: palette.line }
-                      }
-                      aria-hidden
-                    >
-                      {t.done && <Check className="h-3 w-3" strokeWidth={3} />}
-                    </span>
-                    <span style={{ color: t.done ? palette.muted : palette.text }}>
-                      {t.label}
-                      <span className="sr-only">{t.done ? " (done)" : ""}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </aside>
       </div>
     </section>
@@ -437,4 +458,92 @@ export function wallClock(): number {
 /** Frame-timer milliseconds, in the same timebase as requestAnimationFrame. */
 export function frameClock(): number {
   return performance.now();
+}
+
+/** The card a finished lab shows: what the learner just did, in their own results. */
+export function ProofCard({ palette, proofs }: { palette: ScenePalette; proofs: string[] }) {
+  return (
+    <div className="rounded-xl border p-3.5" style={{ borderColor: palette.ok, background: palette.raised }}>
+      <p className="flex items-center gap-1.5 text-sm font-bold" style={{ color: palette.ok }}>
+        <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+        What you just proved
+      </p>
+      <ul className="mt-1.5 space-y-1 text-sm leading-relaxed" style={{ color: palette.text }}>
+        {proofs.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Guess first, then see. A lab shows this before its reveal (will fiber fix
+ * the lag?), keeps the pick in its own state, and passes `answer` once the
+ * learner has seen the result. Picking is quick and never graded.
+ */
+export interface PredictOption {
+  id: string;
+  label: string;
+}
+
+export function PredictCard({
+  palette,
+  question,
+  options,
+  picked,
+  onPick,
+  answer = null,
+  explain,
+}: {
+  palette: ScenePalette;
+  question: string;
+  options: PredictOption[];
+  picked: string | null;
+  onPick: (id: string) => void;
+  /** The right option's id, once the learner has seen the result. */
+  answer?: string | null;
+  /** One or two sentences on why, shown with the result. */
+  explain?: string;
+}) {
+  const label = (id: string | null) => options.find((o) => o.id === id)?.label ?? "";
+  return (
+    <div className="rounded-xl border p-3.5" style={{ borderColor: palette.signal }}>
+      <p className="text-xs font-bold" style={{ color: palette.signal }}>
+        {picked ? "Your prediction" : "Predict first"}
+      </p>
+      <p className="mt-1 text-[15px] font-semibold leading-snug" style={{ color: palette.text }}>
+        {question}
+      </p>
+      {!picked ? (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {options.map((o) => (
+            <SceneButton key={o.id} palette={palette} onClick={() => onPick(o.id)}>
+              {o.label}
+            </SceneButton>
+          ))}
+        </div>
+      ) : answer === null ? (
+        <p className="mt-1.5 text-sm" style={{ color: palette.muted }}>
+          You said: <span style={{ color: palette.text }}>{label(picked)}</span>. Now try it and see.
+        </p>
+      ) : (
+        <div className="mt-1.5 space-y-1 text-sm leading-relaxed" style={{ color: palette.muted }}>
+          <p className="font-semibold" style={{ color: picked === answer ? palette.ok : palette.text }}>
+            {picked === answer ? `You called it: ${label(answer)}.` : `You said ${label(picked)}. It was ${label(answer)}.`}
+          </p>
+          {explain && <p>{explain}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The proof line for a prediction, for a lab's checklist: "You predicted X, and you were right." */
+export function predictionProof(options: PredictOption[], picked: string | null, answer: string | null): string | null {
+  if (!picked || !answer) return null;
+  const label = (id: string) => options.find((o) => o.id === id)?.label.replace(/[.?!]$/, "") ?? id;
+  return picked === answer
+    ? `You predicted "${label(picked)}" before you saw it, and you were right.`
+    : `You predicted "${label(picked)}". It turned out to be "${label(answer)}", and now you know why.`;
 }

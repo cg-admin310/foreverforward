@@ -102,10 +102,33 @@ export const journeyCopy = {
   },
 
   tasks: {
-    lookup: "Look up an address",
-    send: "Send a request in packets",
-    tunnel: "At the café, send it through the private tunnel",
-    stop: "Tap a stop to see what it knows about you",
+    send: "Get a request delivered",
+    cafe: "At the café, find out what the Wi-Fi can see",
+    tunnel: "At the café, hide where you're going from the Wi-Fi",
+  },
+
+  /** What the learner did, for the "What you just proved" card. */
+  proofs: {
+    send: (place: Place, site: string, siteIp: string, packets: number, order: string) =>
+      `From ${place === "home" ? "home" : "the café"}, you looked up ${site} (${siteIp}) and your request arrived in ${packets} packets, in the order ${order}, and was put back together.`,
+    cafe: (site: string) =>
+      `At the café with no tunnel, someone on the same Wi-Fi could see you went to ${site}, but not what you typed there.`,
+    tunnel: (site: string, vpnIp: string) =>
+      `With the tunnel on at the café, the Wi-Fi saw only scrambled traffic going to a VPN company (${vpnIp}), and the VPN company saw ${site} instead.`,
+  },
+
+  /** Asked before the first request through the tunnel at the café. */
+  predict: {
+    question: (site: string) => `At the café with the private tunnel on, who can still see that you went to ${site}?`,
+    options: [
+      { id: "nobody", label: "Nobody" },
+      { id: "wifi", label: "The café Wi-Fi" },
+      { id: "vpn", label: "The VPN company" },
+    ],
+    answer: "vpn",
+    explain:
+      "The tunnel hides it from the café Wi-Fi and your provider, but the VPN company unwraps every packet to pass it on, so it sees where you went. A tunnel moves your trust. It doesn't make it disappear.",
+    first: "Make your prediction above, then send it.",
   },
 
   /** Names of the stops, on labels and buttons. */

@@ -14,11 +14,44 @@ export const COPY = {
    * pulled apart. A find is ticked only by tapping the part that answers it.
    */
   tasks: {
-    explode: "Pull it apart",
     ram: "Too many tabs open and it crawls: tap the part that's struggling",
     storage: "Find where your photos live when it's off",
     cpu: "Find the brain",
     power: "Find what powers it",
+  },
+
+  /** What the learner did, for the "What you just proved" card. */
+  proofs: {
+    /** ", on your first try" or ", after checking 2 other parts" */
+    tries: (misses: number) =>
+      misses === 0 ? ", on your first try" : `, after checking ${misses} other part${misses === 1 ? "" : "s"}`,
+    explode: (noun: string, parts: number) => `You popped the ${noun} open and saw all ${parts} of its parts.`,
+    cpu: (called: string, noun: string, tries: string) => `You found the ${called}, the ${noun}'s brain${tries}.`,
+    storage: (called: string, noun: string, tries: string) =>
+      `You found the ${called}, where your photos stay while the ${noun} is off${tries}.`,
+    ram: (called: string, tries: string) =>
+      `You found the ${called}, the part that runs out when too much is open${tries}.`,
+    power: (called: string, noun: string, tries: string) => `You found the ${called}, the ${noun}'s power core${tries}.`,
+  },
+
+  /** The guess before the last find: what runs out when too much is open. */
+  predict: {
+    question: {
+      laptop: "Too many tabs open and the laptop crawls. What's running out?",
+      phone: "Too many apps open and the phone keeps reloading them. What's running out?",
+    },
+    options: [
+      { id: "storage", label: "Storage space" },
+      { id: "ram", label: "Memory (RAM)" },
+      { id: "cpu", label: "Processor speed" },
+    ],
+    answer: "ram",
+    explain: {
+      laptop:
+        "Every open tab sits in memory. When it fills up, the laptop shuffles things out to storage, which is much slower, so everything crawls. A bigger SSD holds more files; it doesn't make room for more tabs.",
+      phone:
+        "Every open app sits in memory. When it fills up, the phone closes apps in the background, so they restart when you switch back. More storage holds more photos; it doesn't keep more apps open.",
+    },
   },
 
   /** The 60-second teaser that opens Tech Ready Youth. */

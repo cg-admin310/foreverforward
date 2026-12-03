@@ -3,7 +3,16 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { COPY } from "./copy";
 import {
@@ -124,6 +133,23 @@ function insight(
 
 type Cause = { kind: "plan" } | { kind: "priority" } | { kind: "toggle"; id: ActivityId };
 
+const PREDICT_OPTIONS = [...COPY.predict.options];
+
+/** How a fix happened, for a proof line: "turning on traffic priority", "pausing the game download". */
+function fixHow(cause: Cause): string {
+  const h = COPY.proofs.how;
+  if (cause.kind === "toggle") {
+    const a = activity(cause.id);
+    return a.kind === "bulk" ? h.pause(a.noun) : h.off(a.noun);
+  }
+  return h.priority;
+}
+
+/** The fix's proof, with the drop in delay when there was one. */
+function withDelay(line: string, before: Result, after: Result): string {
+  return before.pingMs === after.pingMs ? line : `${line} ${COPY.proofs.delay(before.pingMs, after.pingMs)}`;
+}
+
 /** One sentence on why a fix worked. */
 function fixedWhy(cause: Cause, cleared: Activity[], before: Result, after: Result): string {
   const t = COPY.panel.fixed;
@@ -155,18 +181,24 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
   const [notice, setNotice] = useState<Notice>(null);
   // Plans the game download has been timed on.
   const [timed, setTimed] = useState<PlanId[]>(() => (audience === "adult" ? [] : ["basic"]));
+  // How long the game took on each plan when it was timed, for the proof.
+  const [gameSeconds, setGameSeconds] = useState<Partial<Record<PlanId, number>>>(() =>
+    audience === "adult" ? {} : { basic: soloSeconds("game", PLANS[0]) }
+  );
   // The plan each activity was last seen squeezed on, until it runs well again.
   const [trouble, setTrouble] = useState<Partial<Record<ActivityId, PlanId>>>({});
-  // Adults: the upload has run short with the call, the stream and the video upload all going.
-  const [sawUploadShort, setSawUploadShort] = useState(false);
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  // Teens: the delay (ms) the match lagged at on Fiber, once they've seen it. That's the reveal.
+  const [fiberLag, setFiberLag] = useState<number | null>(null);
+  const [guess, setGuess] = useState<string | null>(null);
+  // Each finished task, with its proof line in the values the learner had then.
+  const [done, setDone] = useState<Record<string, string>>({});
 
   const plan = PLANS.find((p) => p.id === planId)!;
   const result = useMemo(() => simulate(plan, active, { priority }), [plan, active, priority]);
 
-  const mark = (id: string) => {
-    if (done[id]) return;
-    setDone((d) => ({ ...d, [id]: true }));
+  const mark = (id: string, proof: string) => {
+    if (done[id] !== undefined) return;
+    setDone((d) => ({ ...d, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
@@ -198,7 +230,12 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     const nextNotice: Notice =
       samePlan && cleared.length > 0 && !stillSqueezed ? { kind: "fixed", why: fixedWhy(cause, cleared, result, after) } : null;
 
-    const nextTimed = nextActive.includes("game") && !timed.includes(nextPlan.id) ? [...timed, nextPlan.id] : timed;
+    const timingNow = nextActive.includes("game") && !timed.includes(nextPlan.id);
+    const nextTimed = timingNow ? [...timed, nextPlan.id] : timed;
+    const nextGameSeconds = timingNow ? { ...gameSeconds, [nextPlan.id]: after.outcomes.game?.seconds ?? Infinity } : gameSeconds;
+    // The match lagging on the fastest plan: the answer to the prediction.
+    const lagOnFiber = nextPlan.id === "fiber" && after.outcomes.match?.why === "delay" ? after.pingMs : null;
+    const nextFiberLag = fiberLag ?? lagOnFiber;
 
     setPlanId(nextPlan.id);
     setActive(nextActive);
@@ -206,20 +243,27 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     setLast(nextLast);
     setNotice(nextNotice);
     setTimed(nextTimed);
+    setGameSeconds(nextGameSeconds);
+    setFiberLag(nextFiberLag);
     setTrouble(nextTrouble);
 
     // Tasks tick on results, never on the press itself.
     const o = after.outcomes;
-    if (nextTimed.length === PLANS.length) mark("times");
+    if (nextTimed.length === PLANS.length) {
+      const parts = PLANS.map((p) => COPY.proofs.timePart(duration(nextGameSeconds[p.id] ?? Infinity), p.name));
+      mark("times", COPY.proofs.times[audience](COPY.list(parts)));
+    }
     if (audience === "teen") {
-      if (o.live?.ok && o.post?.ok) mark("creator");
-      if (recovered.includes("match")) mark("lag");
+      if (o.live?.ok && o.post?.ok) mark("creator", COPY.proofs.creator(nextPlan.name, mbps(nextPlan.up)));
+      // Lag fixed for free, after seeing that Fiber didn't fix it.
+      if (nextFiberLag !== null && recovered.includes("match")) {
+        mark("lag", withDelay(COPY.proofs.lag(nextFiberLag, nextPlan.name, fixHow(cause)), result, after));
+      }
     } else {
-      if (recovered.includes("call")) mark("call");
-      const allThree = !!o.call && !!o.live && !!o.post;
-      const uploadShort = allThree && (!o.live.ok || !o.post.ok || (!o.call.ok && after.full.up));
-      if (uploadShort) setSawUploadShort(true);
-      if (sawUploadShort && allThree && o.call.ok && o.live.ok && o.post.ok) mark("upload");
+      if (nextPlan.id === "fiber" && o.call?.why === "delay") mark("faster-plan", COPY.proofs.faster(mbps(nextPlan.down), after.pingMs));
+      if (recovered.includes("call")) {
+        mark("call", withDelay(COPY.proofs.call(nextPlan.name, fixHow(cause)), result, after));
+      }
     }
   };
 
@@ -261,8 +305,25 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     </>
   );
 
+  // The guess shows until the learner has seen the line on Fiber, then says
+  // whether they called it. A guess that wasn't made isn't offered late.
+  const revealed = audience === "adult" ? done["faster-plan"] !== undefined : fiberLag !== null;
+  const answer = revealed ? COPY.predict.answer : null;
+  const predictLine = predictionProof(PREDICT_OPTIONS, guess, answer);
+
   const panel = (
     <>
+      {(!revealed || guess) && (
+        <PredictCard
+          palette={palette}
+          question={COPY.predict.question[audience]}
+          options={PREDICT_OPTIONS}
+          picked={guess}
+          onPick={setGuess}
+          answer={answer}
+          explain={COPY.predict.explain[audience]}
+        />
+      )}
       <PanelText palette={palette} title={COPY.panel.title(plan.name, mbps(plan.down), mbps(plan.up))}>
         {notice?.kind === "fixed" ? (
           <p>
@@ -347,17 +408,24 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     </>
   );
 
+  const task = (id: string, label: string, extra?: string | null): SceneTask => ({
+    id,
+    label,
+    done: done[id] !== undefined,
+    proof: done[id] === undefined ? undefined : [done[id], extra].filter(Boolean).join(" "),
+  });
+  // Download, then the main idea: a faster plan doesn't fix delay, the router does.
   const tasks: SceneTask[] =
     audience === "adult"
       ? [
-          { id: "call", label: COPY.tasks.adult.call, done: !!done.call },
-          { id: "upload", label: COPY.tasks.adult.upload, done: !!done.upload },
-          { id: "times", label: COPY.tasks.adult.times, done: !!done.times },
+          task("times", COPY.tasks.adult.times),
+          task("faster-plan", COPY.tasks.adult.faster, predictLine),
+          task("call", COPY.tasks.adult.call),
         ]
       : [
-          { id: "times", label: COPY.tasks.teen.times, done: !!done.times },
-          { id: "creator", label: COPY.tasks.teen.creator, done: !!done.creator },
-          { id: "lag", label: COPY.tasks.teen.lag, done: !!done.lag },
+          task("times", COPY.tasks.teen.times),
+          task("creator", COPY.tasks.teen.creator),
+          task("lag", COPY.tasks.teen.lag, predictLine),
         ];
 
   const viewProps: SpeedViewProps = {

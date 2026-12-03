@@ -23,13 +23,34 @@ export const COPY = {
     undo: "Undo",
     restart: "Start over",
     letItChoose: "Let it choose",
+    predictFirst: "Make your prediction first",
   },
 
   tasks: {
     wrong: (prompt: string) => `${prompt}: let it choose, then catch it being wrong`,
-    build: "Build a sentence word by word",
-    auto: "Let it choose three times",
-    creative: "Turn creativity up and see what changes",
+    build: "Build a whole answer word by word",
+    creative: "Turn creativity up and catch it skipping the top word",
+  },
+
+  /** What each finished task proved, with the real words from the run. */
+  proofs: {
+    wrong: (answer: string) => `It said "${answer}" and sounded sure of it. You marked it wrong before you saw the source.`,
+    build: (answer: string, n: number) => `You built "${answer}" yourself, one word at a time, in ${n} picks.`,
+    creative: (picked: string, top: string) =>
+      `With creativity on High, it picked "${picked}" over the most likely word, "${top}".`,
+  },
+
+  /** The guess before letting it choose with creativity turned up. */
+  predict: {
+    question: "Turn creativity up. Will it pick the most likely word more often, or less?",
+    options: [
+      { id: "more", label: "More often" },
+      { id: "less", label: "Less often" },
+      { id: "same", label: "No change" },
+    ] as { id: string; label: string }[],
+    answer: "less",
+    explain:
+      "Turning creativity up flattens the bars: the top word's share shrinks and the less likely words get a bigger chance. Turning it down does the opposite.",
   },
 
   panel: {

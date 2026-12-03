@@ -194,14 +194,57 @@ export const COPY = {
     teen: {
       times: "Time the 100 GB game on all three plans",
       creator: "Go live and post a video at the same time, with no dropped frames",
-      lag: "Make the online match lag, then fix it without changing plans",
+      lag: "Make the online match lag, try it on Fiber, then fix it without changing plans",
     },
     adult: {
+      times: "Time the game download on all three plans",
+      faster: "Freeze your call with the game download, then try it on Fiber",
       call: "Make your work call freeze, then fix it without changing plans",
-      upload:
-        "Someone goes live and posts a video during your call: find the number that's too small, then get all three working",
-      times: "Time the game download on all three plans and decide when it should run",
     },
+  },
+
+  /** What the learner did, for the "What you just proved" card. */
+  proofs: {
+    /** "about 2 hours 13 min on Basic" */
+    timePart: (time: string, plan: string) => `${time} on ${plan}`,
+    times: {
+      teen: (parts: string) => `You timed the 100 GB game on all three plans: ${parts}.`,
+      adult: (parts: string) =>
+        `You timed the 100 GB game download on all three plans: ${parts}. Overnight, any of them is done by morning.`,
+    } satisfies Record<Audience, (parts: string) => string>,
+    creator: (plan: string, up: string) =>
+      `You went live and posted a video at the same time on ${plan}, with ${up} of upload, and the stream didn't drop a frame.`,
+    faster: (speed: string, ms: number) =>
+      `You froze your work call with the game download, and it stayed frozen on Fiber at ${speed}, with the delay at ${ms} ms.`,
+    call: (plan: string, how: string) => `You unfroze your work call on ${plan} by ${how}, without paying for a faster plan.`,
+    lag: (ms: number, plan: string, how: string) =>
+      `You saw the match lag at ${ms} ms even on Fiber, then fixed it on ${plan} by ${how}.`,
+    /** Added when the fix brought the delay down. */
+    delay: (before: number, after: number) => `The delay dropped from ${before} to ${after} ms.`,
+    how: {
+      priority: "turning on traffic priority",
+      pause: (thing: string) => `pausing the ${thing}`,
+      off: (thing: string) => `turning off the ${thing}`,
+    },
+  },
+
+  /** The guess before the learner sees the line on Fiber. */
+  predict: {
+    question: {
+      teen: "The game download makes your match lag. Will a faster plan fix it?",
+      adult: "The game download freezes your call. Will a faster plan fix it?",
+    } satisfies Record<Audience, string>,
+    options: [
+      { id: "any", label: "Yes, any faster plan" },
+      { id: "fiber", label: "Only Fiber" },
+      { id: "none", label: "No plan fixes it" },
+    ],
+    answer: "none",
+    explain: {
+      teen: "The download fills whatever line it gets, even 1 Gbps, so your match's packets still wait behind it. Pausing the download or turning on traffic priority is what fixes lag.",
+      adult:
+        "The download fills whatever line it gets, even 1 Gbps, so the call's packets still wait behind it. Pausing the download or turning on traffic priority is what unfreezes the call, and neither costs a thing.",
+    } satisfies Record<Audience, string>,
   },
 
   meters: {

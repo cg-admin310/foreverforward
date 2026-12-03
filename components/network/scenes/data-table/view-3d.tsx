@@ -77,7 +77,9 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-type ScreenState = Pick<TableViewProps, "sort" | "filters" | "visible" | "palette" | "locked"> & { hover: string | null };
+type ScreenState = Pick<TableViewProps, "sort" | "filters" | "visible" | "palette" | "locked" | "filterHeld"> & {
+  hover: string | null;
+};
 
 function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
   const ctx = canvas.getContext("2d");
@@ -110,6 +112,8 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
     const label = COPY.filters[f.id];
     ctx.font = font(700, 34);
     const w = ctx.measureText(label).width + (on ? 92 : 56);
+    // Faded while a second filter waits for the prediction.
+    ctx.globalAlpha = !on && s.filterHeld ? 0.4 : 1;
     roundRect(ctx, x, 136, w, 68, 34);
     if (on) {
       ctx.fillStyle = palette.signal;
@@ -123,6 +127,7 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
     ctx.stroke();
     ctx.fillStyle = on ? palette.bg : palette.text;
     ctx.fillText(on ? `✓  ${label}` : label, x + 28, 182);
+    ctx.globalAlpha = 1;
     hits.push({ id: `filter:${f.id}`, x: x - 8, y: 126, w: w + 16, h: 88 });
     x += w + 20;
   }
@@ -308,6 +313,7 @@ function WallScreen({
   visible,
   palette,
   locked,
+  filterHeld,
   onSort,
   onFilter,
   hover,
@@ -323,9 +329,12 @@ function WallScreen({
   }, []);
 
   useEffect(() => {
-    hits.current = drawScreen(canvas, { sort, filters, visible, palette, locked, hover });
+    hits.current = drawScreen(canvas, { sort, filters, visible, palette, locked, filterHeld, hover });
     if (tex.current) tex.current.needsUpdate = true;
-  }, [canvas, sort, filters, visible, palette, locked, hover]);
+  }, [canvas, sort, filters, visible, palette, locked, filterHeld, hover]);
+
+  /** A filter that's off can't be turned on while a second filter waits for the prediction. */
+  const held = (id: string) => filterHeld && id.startsWith("filter:") && !filters[id.slice(7) as FilterId];
 
   const hitAt = (e: { uv?: THREE.Vector2 }): Hit | null => {
     if (!e.uv) return null;
@@ -347,7 +356,7 @@ function WallScreen({
       <mesh
         onPointerMove={(e: ThreeEvent<PointerEvent>) => {
           const h = hitAt(e);
-          const id = h && !locked ? h.id : null;
+          const id = h && !locked && !held(h.id) ? h.id : null;
           if (id !== hover) onHover(id);
           setCursor(!!id);
         }}
@@ -358,7 +367,7 @@ function WallScreen({
         onClick={(e: ThreeEvent<MouseEvent>) => {
           if (e.delta > 6 || locked) return;
           const h = hitAt(e);
-          if (!h) return;
+          if (!h || held(h.id)) return;
           e.stopPropagation();
           if (h.id.startsWith("col:")) onSort(h.id.slice(4) as ColumnId);
           else if (h.id.startsWith("filter:")) onFilter(h.id.slice(7) as FilterId);

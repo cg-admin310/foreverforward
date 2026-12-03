@@ -3,13 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Satellite } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, SceneLoading, frameClock, useSceneView, type SceneTask } from "../shared";
+import {
+  PanelText,
+  PredictCard,
+  SceneButton,
+  SceneFrame,
+  SceneLoading,
+  frameClock,
+  predictionProof,
+  useSceneView,
+  type SceneTask,
+} from "../shared";
 import type { SceneProps } from "../theme";
 import { OrbitFlat } from "./view-flat";
-import { ORBITS, ROUTES, type Route, type Target } from "./model";
+import { LOW_HOPS, ORBITS, ROUTES, type Route, type Target } from "./model";
 import { orbitCopy as copy } from "./copy";
 
 const Orbit3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
+
+const other = (r: Route): Route => (r === "low" ? "high" : "low");
+const PREDICT_OPTIONS = copy.predict.options(LOW_HOPS);
 
 /** What the side panel is explaining: one of the orbits, or the ground station. */
 export type OrbitCard = Route | "station";
@@ -49,7 +62,12 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
   const [chosen, setChosen] = useState<Route>("low");
   const [card, setCard] = useState<OrbitCard | null>(null);
   const [sent, setSent] = useState<Record<Route, boolean>>({ low: false, high: false });
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  // Each ticked task, with the proof line it earned.
+  const [done, setDone] = useState<Record<string, string>>({});
+  // The prediction, answered once both orbits have been timed. `revealedBy` is
+  // the orbit whose signal did that, so its task carries the prediction's line.
+  const [guess, setGuess] = useState<string | null>(null);
+  const [revealedBy, setRevealedBy] = useState<Route | null>(null);
   const [hovered, setHovered] = useState<Target | null>(null);
   const frame = useRef<number | null>(null);
 
@@ -57,23 +75,35 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
 
   const busy = route !== null && t < 1;
 
-  const mark = (id: string) => {
+  const mark = (id: string, proof: string) => {
     if (done[id]) return;
-    setDone((d) => ({ ...d, [id]: true }));
+    setDone((d) => ({ ...d, [id]: proof }));
     onEvent?.({ type: "task", id });
   };
 
-  const send = (r: Route, fromDish = false) => {
-    if (busy) return;
-    mark(r);
-    if (fromDish) mark("dish");
+  // The second orbit's signal is the reveal, so it waits for a prediction.
+  const blocked = (r: Route) => !guess && sent[other(r)] && !sent[r];
+  const bothTimed = sent.low && sent.high;
+
+  /** Ticks what this signal proved, once it has arrived. */
+  const arrived = (r: Route) => {
+    setSent((s) => ({ ...s, [r]: true }));
+    const o = ORBITS[r];
+    mark(r, copy.proofs[r](o.altitudeKm.toLocaleString(), o.shortMs));
+    if (sent[other(r)] && !sent[r]) setRevealedBy(r);
+    // The call counts once both orbits have been timed, so it's a choice made knowing both.
+    if (r === "low" && bothTimed) mark("call", copy.proofs.call(ORBITS.low.shortMs, ORBITS.high.shortMs));
+  };
+
+  const send = (r: Route) => {
+    if (busy || blocked(r)) return;
     setChosen(r);
     setCard(null);
     setRoute(r);
     if (frame.current) cancelAnimationFrame(frame.current);
     if (support.reducedMotion) {
       setT(1);
-      setSent((s) => ({ ...s, [r]: true }));
+      arrived(r);
       return;
     }
     const start = frameClock();
@@ -83,14 +113,13 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
       const p = Math.min(1, Math.max(0, (now - start) / duration));
       setT(p);
       if (p < 1) frame.current = requestAnimationFrame(tick);
-      else setSent((s) => ({ ...s, [r]: true }));
+      else arrived(r);
     };
     setT(0);
     frame.current = requestAnimationFrame(tick);
   };
 
   const choose = (r: Route) => {
-    mark("pick");
     setChosen(r);
     setCard(r);
   };
@@ -119,6 +148,7 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
       <PanelText palette={palette} title={o.through}>
         <p>{copy.panel.sent.trip(ORBITS[route].altitudeKm.toLocaleString(), o.delay(ORBITS[route].roundMs), o.typical)}</p>
         <p>{o.feel}</p>
+        {bothTimed && !busy && !done.call && <p style={{ color: palette.text }}>{copy.panel.sent.callNext}</p>}
       </PanelText>
     );
   } else {
@@ -154,12 +184,34 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
     </table>
   );
 
-  const tasks: SceneTask[] = [
-    { id: "low", label: copy.tasks.low, done: !!done.low },
-    { id: "high", label: copy.tasks.high, done: !!done.high },
-    { id: "pick", label: copy.tasks.pick, done: !!done.pick },
-    { id: "dish", label: copy.tasks.dish, done: !!done.dish },
-  ];
+  const P = copy.predict;
+  const answer = bothTimed ? P.answer : null;
+  const said = predictionProof(PREDICT_OPTIONS, guess, answer);
+  const tasks: SceneTask[] = (["low", "high", "call"] as const).map((id) => ({
+    id,
+    label: copy.tasks[id],
+    done: !!done[id],
+    proof: done[id] && [done[id], revealedBy === id ? said : null].filter(Boolean).join(" "),
+  }));
+
+  const predict = (
+    <>
+      <PredictCard
+        palette={palette}
+        question={P.question}
+        options={PREDICT_OPTIONS}
+        picked={guess}
+        onPick={setGuess}
+        answer={answer}
+        explain={P.explain}
+      />
+      {!guess && sent.low !== sent.high && !busy && (
+        <p className="text-sm" style={{ color: palette.muted }}>
+          {P.first}
+        </p>
+      )}
+    </>
+  );
 
   const viewProps: OrbitViewProps = {
     route,
@@ -173,7 +225,7 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
     brand,
     reducedMotion: support.reducedMotion,
     onChoose: choose,
-    onSend: () => send(chosen, true),
+    onSend: () => send(chosen),
     onStation: () => setCard("station"),
     onHover: setHovered,
     onMiss: () => setCard(null),
@@ -194,7 +246,7 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
       toolbar={
         <>
           {ROUTES.map((r) => (
-            <SceneButton key={r} palette={palette} tone={chosen === r ? "primary" : "default"} onClick={() => send(r)} disabled={busy}>
+            <SceneButton key={r} palette={palette} tone={chosen === r ? "primary" : "default"} onClick={() => send(r)} disabled={busy || blocked(r)}>
               {r === "low" && <Satellite className="h-4 w-4" aria-hidden />}
               {copy.toolbar.send[r]}
             </SceneButton>
@@ -206,6 +258,7 @@ export default function OrbitScene({ brand, palette, onEvent }: SceneProps) {
       }
       panel={
         <>
+          {predict}
           {panel}
           {compare}
         </>
