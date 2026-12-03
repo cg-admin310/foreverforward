@@ -48,7 +48,7 @@ export const TECH_READY_YOUTH: SigCourse = {
   summary:
     "Take the technology you use every day apart, see where it's heading, and find out what you could build with it.",
   audience: "Teens 13-18",
-  est_minutes: 430,
+  est_minutes: 390,
   stage_theme: "orbit",
   plan_title: "My Future File",
   cover_image_url: "/images/programs/try-satellite.jpg",
@@ -58,8 +58,13 @@ export const TECH_READY_YOUTH: SigCourse = {
   pretest: TRY_PRETEST,
   posttest: TRY_POSTTEST,
   final: TRY_FINAL,
-  version: "2.0",
+  version: "2.1",
   changelog: [
+    {
+      version: "2.1",
+      date: "2026-12-03",
+      note: "Tighter and more hands-on. Chapter 1 opens with a 60-second lab, every lab has a checklist, a prediction and a proof card, the five chapter challenges share one set of rules with a new puzzle every round, the orbit, data table and data center labs are rebuilt, lessons can be tested out of, 8 journal entries stay written and the rest are one tap, missions start with two things to do tonight, points lean toward doing, levels come one per chapter, and the post-test and final exam are one sitting of 20 questions.",
+    },
     {
       version: "2.0",
       date: "2026-11-30",
@@ -76,7 +81,7 @@ export const TECH_READY_YOUTH: SigCourse = {
     frameworks: ["techplus", "cacte", "iste", "csta", "cluster"],
     logicModel: {
       inputs: [
-        "The course: 7 chapters, about 7 hours self-paced, 7 sessions instructor-led",
+        "The course: 7 chapters, about 6.5 hours self-paced, 7 sessions instructor-led",
         "A trained facilitator or mentor",
         "A partner: a school, youth organization or after-school program",
         "Guardian consent and youth safety settings",
@@ -278,39 +283,39 @@ export const TECH_READY_YOUTH: SigCourse = {
           kind: "segment",
           role: "open",
           title: "How the game works",
-          body: `This course keeps score. Here's exactly how.
+          body: `This course keeps score. Here's how.
 
-- **XP (points).** Every step you finish earns XP: 10 for a short talk like this one, 20 for a journal entry, 25 for a lesson, 40 for a mission and 50 for finishing a chapter. A lab pays 20 when you finish its checklist, plus 5 for each item on it. Skip a lab and it pays nothing until you come back and finish it. You earn each one once, so repeating a step doesn't add more.
-- **Levels.** XP moves you up seven levels: Starter, Tinkerer, Builder, Maker, Engineer, Architect and Future builder. XP doesn't buy anything. It shows how far you've come.
-- **Your machine.** Each chapter adds a part to a machine you're building: a power core here, then a chassis and processor, a signal dish, a vault, an AI mind, a maker arm and launch thrusters.
-- **Challenges.** Five chapters end with a timed challenge. Clear it for 100 XP. If your first clear is under 90 seconds, that's 50 more. A wrong move adds 10 seconds, a hint costs the bonus, and at three minutes the round is over. Every round is a new puzzle, so you can always go again.
-- **The leaderboard.** In a class, you'll see a board with first names and last initials only. Nothing else about you shows, and your class leader can turn it off.
+- **XP (points).** You earn XP once for each step you finish, so repeating a step adds nothing. A lab: 30 when you finish its checklist, plus 10 for each item on it. A lab you skip pays nothing until you come back and finish it. A lesson: 25, and you can test out of one by getting 4 of its 5 questions right first. A mission: 40. Finishing a chapter: 50. A journal entry: 5 for a one-tap answer, 20 for a written one of a sentence or two. A short talk like this one: 5.
+- **Levels.** About one a chapter, seven in all: Starter, Tinkerer, Builder, Maker, Engineer, Architect and Future builder. XP doesn't buy anything. It shows how far you've come.
+- **Your machine.** Each chapter adds a part: a power core here, then a chassis and processor, a signal dish, a vault, an AI mind, a maker arm and launch thrusters.
+- **Challenges.** Five chapters end with a timed challenge. Clearing it: 100 XP. A first clear under 90 seconds: 50 more. A wrong move adds 10 seconds, a hint costs you the bonus, and each round ends at three minutes. Every round is a new puzzle, so you can always go again.
+- **The leaderboard.** In a class, the board shows first names and last initials, nothing else. Your class leader can turn it off.
 
 Finish this chapter and your power core switches on.
 
-First, a baseline run: a few questions to mark where you're starting. It isn't graded, and most people miss more than half.`,
+First, a baseline run: a few questions to mark where you start. It isn't graded, and most people miss more than half.`,
         },
         {
           key: "future-open",
           kind: "segment",
           role: "open",
           title: "Somebody is going to build it",
-          body: `Ten years from now, you'll use things that don't exist yet. An app nobody has written. A machine nobody has designed. Internet reaching places that can't get it today.
+          body: `Ten years from now, you'll use things that don't exist yet. An app nobody has written. A machine nobody has designed. Internet in places that can't get it today.
 
-People are building that future right now. Engineers are launching satellites so a farm miles from town can make a video call. Teams are training AI on millions of examples. Designers print a part in the morning and test it by lunch.
+People are building that right now. Engineers launch satellites so a farm miles from town can make a video call. Teams train AI on millions of examples. Designers print a part in the morning and test it by lunch.
 
-Most of them started where you are: using technology all day without knowing how it worked. Using something and understanding it are different. Understanding is what lets you fix it, change it and, one day, build the next one.
+Most of them started where you are: using technology all day without knowing how it works. Understanding it is what lets you fix it, change it and, one day, build the next one.
 
-That's what this course is for. Seven chapters: this one, then the machine, the signal, the vault, the mind and the maker. The last one is your plan.
+That's this course. Seven chapters: this one, then the machine, the signal, the vault, the mind and the maker. The last one is your plan.
 
-You've marked your starting line with the baseline run. At the end, you'll see how far you've come.`,
+You've marked your starting line. At the end, you'll see how far you've moved.`,
         },
         {
           key: "future-path",
           kind: "segment",
           role: "open",
           title: "A path at every age",
-          body: `Some programs in this course have age limits. Here's the honest version, so nobody is left waiting.
+          body: `Some programs have age limits. Here's the honest version, so nobody is left waiting.
 
 **At 13, 14 or 15**, you can start building this week. These are free and run in a web browser:
 
@@ -318,7 +323,7 @@ You've marked your starting line with the baseline run. At the end, you'll see h
 - [Tinkercad](https://www.tinkercad.com) to design 3D objects and wire circuits that can't break.
 - [Teachable Machine](https://teachablemachine.withgoogle.com) to train a small AI on your own examples.
 
-At school, ask about computer science classes, CTE (career technical education) classes, a robotics team or a coding club. The gear and the teacher are already there.
+At school, ask about computer science or CTE (career technical education) classes, a robotics team or a coding club. The gear and the teacher are already there.
 
 **At any age**, Forever Forward's free [Future Tech Sessions](/programs/future-tech-sessions) are 90-minute hands-on sessions at community sites around Los Angeles. Come with an adult.
 
@@ -333,7 +338,7 @@ Chapter 7 turns all of this into one plan. Yours.`,
           key: "future-reflect",
           kind: "reflection",
           title: "Start with what you want",
-          prompt: "Name something you wish existed. An app, a machine, a fix for something that bugs you every day. Don't worry about how. Just what.",
+          prompt: "Name something you wish existed: an app, a machine, a fix for something that bugs you every day. Who would it help? Don't worry about how yet. Just what.",
         },
       ],
     },
@@ -357,7 +362,7 @@ Chapter 7 turns all of this into one plan. Yours.`,
           standards: ["techplus:1.4", "techplus:2.5", "cacte:A6.0"],
         },
       ],
-      contactMinutes: 70,
+      contactMinutes: 65,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -452,7 +457,7 @@ Chapter 7 turns all of this into one plan. Yours.`,
             minutes: 10,
             label: "Journal and mission",
             stepKeys: ["computer-reflect", "hwsw-reflect", "setup-reflect", "machine-mission"],
-            how: "Quiet writing time for any one of the three journal prompts, then read the mission out loud.",
+            how: "Everyone taps the two quick reflections, then writes the 'rewrite the rules' entry. Read the mission out loud: the first two items are for tonight.",
           },
         ],
         talkingPoints: [
@@ -522,13 +527,13 @@ Chapter 7 turns all of this into one plan. Yours.`,
         ...loop("computer", {
           open: {
             title: "What you're really paying for",
-            body: `At some point you'll buy a device with your own money, or talk someone into buying one. A phone, a laptop for school, maybe a console or a gaming PC.
+            body: `One day you'll spend your own money on a device, or talk someone into buying one: a phone, a school laptop, a console, maybe a gaming PC.
 
-That's when the numbers start. 8 GB. 256 GB. Six cores. One laptop is $400 and the one next to it is $900, and they look the same. The people selling them are counting on you not knowing the difference.
+That's when the numbers hit. 8 GB. 256 GB. Six cores. One laptop is $400, the one next to it is $900, and they look the same. The seller is counting on you not knowing the difference.
 
-Most of that difference comes down to three parts. Every computer has them, including the phone in your pocket and the console under your TV. Once you know which is which, you can tell what you're paying for, spot an overpriced deal and figure out why a device feels slow.
+Most of that difference comes down to three parts every computer has, including your phone and your console. Know them and you can tell what you're paying for, spot a bad deal and work out why a device feels slow. It's also step one to building your own PC.
 
-It's also step one if you ever want to build your own PC. So let's open one up.`,
+So open one up.`,
           },
           see: {
             title: "Take it apart",
@@ -539,68 +544,68 @@ It's also step one if you ever want to build your own PC. So let's open one up.`
           lesson: "inside-a-computer",
           back: {
             title: "Now you can read the box",
-            body: `You just found the three parts that matter most. The processor does the thinking. Memory holds whatever you have open right now. Storage keeps your stuff when the power's off.
+            body: `Now the box makes sense. The processor thinks, memory holds what's open right now, and storage keeps your stuff when the power's off. So:
 
-Now a spec sheet makes sense:
-
-- **"8 GB" on a laptop** is usually memory. More of it means more tabs, apps and games open at once without stalling.
-- **"256 GB"** is storage. That's how many games, videos and photos fit.
+- **"8 GB" on a laptop** is usually memory: more means more tabs, apps and games open without stalling.
+- **"256 GB"** is storage: how many games, videos and photos fit.
 - **"Storage full" on your phone** has nothing to do with memory. Clearing out old videos fixes it. A faster processor won't.
 - **A game that takes forever to load** often points to storage. An SSD loads much faster than an old spinning drive.
 
-That's why this chapter adds a chassis and processor to your machine: a body, and something to do the thinking.
+That's why this chapter adds a chassis and a processor to your machine: a body, and something to think with.
 
 > **Where this goes:** Computer hardware and repair. Ask whether your school has a computer repair or IT class. At 16 and up, Forever Forward's Future Tech Lab has you tear down a PC and rebuild it with your own hands.`,
           },
           reflect: {
             title: "Your upgrade",
-            prompt: "Think about the device you use most. Which of the three parts would you upgrade first, and what would it change for you?",
+            prompt: "Think about the device you use most. If you could upgrade one part, which would change the most for you?",
+            quick: [
+              "The processor. It's slow when I'm doing a lot.",
+              "Memory. It stalls with too much open.",
+              "Storage. It's always full.",
+              "None yet. It does what I need.",
+            ],
           },
         }),
         ...loop("hwsw", {
           open: {
             title: "The machine and what runs on it",
-            body: `Think about a game you like. There's the stuff you can hold: the console, the controller, the screen. And there's the game itself, which isn't a physical thing at all. It's instructions somebody wrote.
+            body: `Think about a game you like. There's what you can hold: the console, the controller, the screen. And there's the game itself, which isn't a thing at all. It's instructions somebody wrote.
 
-The same console can run a racing game, a horror game or a music app. Nothing about the machine changed. The instructions did. When a game drops a patch overnight and a glitch disappears, nobody came to your house and touched your console. Somebody changed the instructions.
+The same console runs a racing game, a horror game or a music app. The machine didn't change. The instructions did. When a patch drops overnight and a glitch disappears, nobody touched your console. Somebody changed the instructions.
 
-That split matters for two reasons. First, it tells you what kind of problem you're looking at when something breaks, and whether it costs anything to fix.
-
-Second, it's where your opportunity is. You can't build a phone factory in your bedroom. You can make a website, a simple game or an app with free tools, sometimes right in a browser.
+That split tells you what kind of problem you have when something breaks, and whether it costs anything to fix. It's also where your opportunity is. You can't build a phone factory in your bedroom, but you can make a game or an app with free tools, right in a browser.
 
 Here's how the two halves fit together, and why your phone keeps asking to update.`,
           },
           lesson: "hardware-and-software",
           back: {
             title: "Hardware or software?",
-            body: `One question solves a lot of tech problems before you ask anyone for help: is this hardware or software?
+            body: `One question solves a lot of problems before you ask anyone for help: hardware or software?
 
-- **An app freezes, or your phone acts strange after a change?** Software. Restart it, update it or reinstall the app. It costs nothing.
-- **Your controller drifts or your screen is cracked?** Usually hardware. Something physical needs a repair or a replacement.
-- **Not sure?** Try the same hardware in a different app. If it works there, the problem is software.
+- **An app freezes, or your phone acts strange after a change?** Software. Restart, update or reinstall. It's free.
+- **A controller drifts or a screen cracks?** Usually hardware. Something physical needs a repair.
+- **Not sure?** Try the same hardware in a different app. If it works there, it's software.
 - **Your school laptop wants to restart for an update?** Let it. Updates close the holes people use to break in.
 
-Every app, game, beat maker and video editor you've used is software, and people wrote every one of them. They learned it one piece at a time, the same way you're learning now.
+Every app, game, beat maker and video editor you've used is software, and people wrote every one of them, one piece at a time, the way you're learning now.
 
 > **Where this goes:** Software and game development. You can start at any age: [Scratch](https://scratch.mit.edu) and [MakeCode Arcade](https://arcade.makecode.com) are free, run in a browser, and let you make a game this week. Chapter 6 shows how software gets made.`,
           },
           reflect: {
             title: "Rewrite the rules",
-            prompt: "Think of an app or game you use every day. If you could rewrite one thing about how it works, what would you change?",
+            prompt: "Think of an app or game you use every day. If you could rewrite one thing about how it works, what would you change, and who else would it help?",
           },
         }),
         ...loop("setup", {
           open: {
             title: "Your setup",
-            body: `Everybody ends up with a setup, even if they don't call it that. The earbuds you won't leave home without. A controller. Maybe a second screen, a mic, or a keyboard you picked because of how it sounds.
+            body: `Everybody ends up with a setup: the earbuds you won't leave home without, a controller, maybe a second screen, a mic or a keyboard you picked for how it sounds.
 
-It's also where things go wrong at the worst times. The earbuds won't connect right before practice. The printer does nothing the night a paper is due. The monitor says "no signal."
+It's also where things break at the worst time. The earbuds won't connect right before practice. The printer does nothing the night a paper is due. The monitor says "no signal."
 
-All of those come down to one idea: every device needs the right kind of connection. Some plug into a port. Some connect without a wire, over Bluetooth, once they're paired.
+All of those come down to one idea: every device needs the right connection. Some plug into a port. Some connect over Bluetooth once they're paired. Your internet can come over Wi-Fi or over a network cable straight to the router, and the cable is steadier when you're live. Chapter 3 shows why.
 
-Your internet can arrive two ways too: through the air over Wi-Fi, or over a network cable straight to the router. The cable is steadier, which matters when you're live. Chapter 3 shows why.
-
-Let's build one. Not a generic desk: a setup you could actually go live from.`,
+Build a setup you could actually go live from.`,
           },
           see: {
             title: "Build a streaming setup",
@@ -611,9 +616,7 @@ Let's build one. Not a generic desk: a setup you could actually go live from.`,
           lesson: "screens-printers-peripherals",
           back: {
             title: "Set up like the pros",
-            body: `Look at what you just decided. The mic stayed wired, because a mic that drops out ruins a stream. The internet went on a cable, because Wi-Fi hiccups show up as freezes. The controller went Bluetooth, because it can handle a tiny delay and you needed the port.
-
-That's the rule of thumb streamers live by: the mic stays wired, the controller goes Bluetooth, and the internet goes on a cable when you're live.
+            body: `That's the rule of thumb streamers live by. The mic stays wired, because a mic that drops out ruins a stream. The internet goes on a cable, because Wi-Fi hiccups show up as freezes. The controller goes Bluetooth, because it can handle a tiny delay and you need the port.
 
 People who run esports events and studios think the same way. When gear stops working, they check the power, then the connection, then restart or pair again, before calling anything broken.
 
@@ -621,7 +624,13 @@ People who run esports events and studios think the same way. When gear stops wo
           },
           reflect: {
             title: "Your dream setup",
-            prompt: "Describe the setup you'd build if money didn't matter. What would you plug into what, and what would you make wireless? Why?",
+            prompt: "You're going live tonight. What's the first thing you'd move onto a cable, and why?",
+            quick: [
+              "The internet. No more freezes mid-stream.",
+              "The mic. Nobody wants to hear me cut out.",
+              "Nothing. My setup works fine wireless.",
+              "I don't have a setup yet, but now I know where I'd start.",
+            ],
           },
         }),
         {
@@ -636,7 +645,7 @@ People who run esports events and studios think the same way. When gear stops wo
           key: "machine-mission",
           kind: "action",
           title: "Know your machine",
-          body: "Before the next chapter, get to know the devices you already have. About twenty minutes, and you don't have to change anything to do it. If the device belongs to someone else in your house, ask first.",
+          body: "Get to know the devices you already have. Tonight, do the first two: about fifteen minutes, and you're only looking. Save the rest for later in the week. If the device belongs to someone else in your house, ask first.",
           checklist: [
             "Find how much storage your phone or laptop has and how much is left. If the settings also show memory (RAM), note that too.",
             "Look up which operating system it runs and whether an update is waiting. On a school laptop, look but don't change any settings.",
@@ -673,7 +682,7 @@ People who run esports events and studios think the same way. When gear stops wo
           standards: ["techplus:6.4", "cacte:B8.0", "csta:HS-SYS-SE"],
         },
       ],
-      contactMinutes: 95,
+      contactMinutes: 85,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -762,7 +771,7 @@ People who run esports events and studios think the same way. When gear stops wo
             minutes: 15,
             label: "Journal and mission",
             stepKeys: ["home-reflect", "speed-reflect", "finds-reflect", "space-reflect", "signal-mission"],
-            how: "Each teen picks one journal prompt. Read the mission and the router rule out loud.",
+            how: "Everyone taps the three quick reflections, then writes the satellite entry. Read the mission and the router rule out loud: the first two items are for tonight.",
           },
         ],
         talkingPoints: [
@@ -842,13 +851,11 @@ People who run esports events and studios think the same way. When gear stops wo
         ...loop("home", {
           open: {
             title: "Everything, everywhere, connected",
-            body: `There are more devices online than there are people on Earth. Phones, consoles, doorbells, traffic lights, the card reader at the corner store. Every one of them needs a path to the internet.
+            body: `There are more devices online than people on Earth: phones, consoles, doorbells, traffic lights, the card reader at the corner store. Every one needs a path to the internet.
 
-You use that path all day. Every video you scroll past, every match you queue for, every message, every song. Most people treat it like weather: it works or it doesn't, and nobody knows why.
+You use that path all day, and most people treat it like weather: it works or it doesn't, and nobody knows why. It isn't weather. It's a few boxes, some cables and some radio waves, following rules you can learn in an afternoon. The people who know those rules build the networks for schools, hospitals, stadiums and whole cities.
 
-It isn't weather. It's a handful of boxes, some cables and some radio waves, following rules you can learn in an afternoon. The people who know those rules build the networks for schools, hospitals, stadiums and whole cities.
-
-Start with the one in your house.`,
+Start with the one where you live.`,
           },
           see: {
             title: "Take your network apart",
@@ -859,27 +866,29 @@ Start with the one in your house.`,
           lesson: "home-gets-online",
           back: {
             title: "Every building runs on this",
-            body: `Here's what you just worked out. The modem brings the internet in, the router shares it, and every device needs a path back to both. Break one link and everything behind it goes dark, even when the devices themselves are fine.
+            body: `The modem brings the internet in, the router shares it, and every device needs a path back to both. Break one link and everything behind it goes dark, even when the devices are fine. It's also why your streaming setup put the internet on a cable: a cable doesn't fight walls and distance the way Wi-Fi does.
 
-It also explains your setup from last chapter. A cable to the router doesn't fight walls and distance the way Wi-Fi does, so it stays steady.
-
-That's how network technicians think. They don't guess. They start at what's broken and trace it back toward the internet, one link at a time. Every school, store and hospital needs people who can do that.
+Network technicians don't guess. They start at what's broken and trace it back toward the internet, one link at a time. Every school, store and hospital needs people who can do that.
 
 > **Where this goes:** Network technician. Start with this chapter's mission at home. At 16 and up, Future Tech Lab covers networking fundamentals hands-on, then has you run the network for a gaming tournament.`,
           },
           reflect: {
             title: "Your network",
-            prompt: "Think of the worst Wi-Fi spot you deal with. Using what you just learned, what's your best guess for why?",
+            prompt: "Think of the worst Wi-Fi spot you deal with. What's your best guess for why?",
+            quick: [
+              "Too many walls between it and the router.",
+              "It's just too far from the router.",
+              "The router's stuck in a corner or down low.",
+              "No idea yet. I'll test it on the mission.",
+            ],
           },
         }),
         ...loop("speed", {
           open: {
             title: "Why it lags",
-            body: `You've felt it. The game is at 4% and the download says three more hours. Your stream freezes right when it gets good. Your video sits on "posting" forever. Your match lags at the worst moment. Same Wi-Fi as always, so what changed?
+            body: `You've felt it. The game is at 4% with three hours to go. Your stream freezes right when it gets good. Your video sits on "posting" forever. Your match lags at the worst moment. Same Wi-Fi as always, so what changed?
 
-Most people say "the internet's slow" and leave it there. But slow is three different problems, with three different fixes: download, upload and lag. Once you can tell them apart, you'll know exactly what's happening.
-
-The same three numbers decide whether a game server holds up on launch night, or a video app survives millions of people posting at once. Let's run some tests.`,
+"The internet's slow" is really three different problems with three different fixes: download, upload and lag. The same three numbers decide whether a game server holds up on launch night. Run some tests.`,
           },
           see: {
             title: "Run the speed lab",
@@ -890,31 +899,33 @@ The same three numbers decide whether a game server holds up on launch night, or
           lesson: "internet-speed",
           back: {
             title: "Now you know which slow it is",
-            body: `Download, upload, lag. You can tell them apart now, and that changes what you do:
+            body: `Now you know which slow it is, and that changes what you do:
 
-- **The game is taking forever?** That's download. Start it before bed.
-- **Your stream freezes when you post?** That's upload, and you're splitting it. Post after you're done.
-- **Your match lags while someone downloads?** That's delay from a full line. A faster plan won't fix it. Pause the download.
+- **The game is taking forever?** Download. Start it before bed.
+- **Your stream freezes when you post?** Upload, and you're splitting it. Post after you're done.
+- **Your match lags while someone downloads?** Delay from a full line. A faster plan won't fix it. Pause the download.
 
-Streamers think about this before they ever go live. So do the engineers who build the networks behind games and video apps: they work out what everything needs and design it so nothing gets squeezed.
-
-> **Where this goes:** Network engineering. Engineers plan networks so a stream, a call and a download can share one line. At 16 and up, Future Tech Lab's capstone tournament runs on a network you set up, so you see it under real load.`,
+> **Where this goes:** Network engineering. Engineers work out what a stream, a call and a download each need, and design networks so nothing gets squeezed. At 16 and up, Future Tech Lab's capstone tournament runs on a network you set up, so you see it under real load.`,
           },
           reflect: {
             title: "Which slow was it?",
-            prompt: "Think about the last time your internet felt slow. Was it download, upload or lag? What would you do differently now?",
+            prompt: "Think about the last time your internet felt slow. Which slow was it?",
+            quick: [
+              "Download. Something big took forever.",
+              "Upload. My post or stream got stuck.",
+              "Lag. Fine until the match started.",
+              "Not sure. Next time I'll check what else was running.",
+            ],
           },
         }),
         ...loop("finds", {
           open: {
             title: "How it finds you",
-            body: `When you send a message, it lands on one phone out of billions. Not your friend's sister's. Not someone with a similar name in another state. That one.
+            body: `Send a message and it lands on one phone out of billions. Not someone with a similar name in another state. That one. Open a video and the clip comes from a server you'll never see, maybe hundreds of miles away, and finds your phone in a blink.
 
-When you open a video app, the clip comes from a server you'll never see, maybe hundreds of miles away, and finds its way back to your phone in a blink.
+How? And while it travels, who else can see it? On school Wi-Fi, at a café or at the airport, more people than you'd think.
 
-How? And while it's traveling, who else can see it? On school Wi-Fi, at a café, at the airport, the honest answer is: more people than you'd think.
-
-More of your life is online than anyone's before you. That gives you more reason than anyone to know how it moves. Let's follow one request from your phone to a website and back.`,
+Follow one request from your phone to a website and back.`,
           },
           see: {
             title: "Follow a request",
@@ -924,35 +935,37 @@ More of your life is online than anyone's before you. That gives you more reason
           lesson: "addresses-and-tunnels",
           back: {
             title: "Your traffic, your call",
-            body: `You just saw what's usually invisible: an address lookup, numbered packets, and a stranger on shared Wi-Fi watching where you're headed.
+            body: `The padlock, or "https," already scrambles what you send, so people on the same Wi-Fi mostly can't read your password or messages. The network can still see which sites you visit.
 
-Here's what protects you, in order. Most sites and apps already scramble what you send. That's the padlock or "https" in the address. So people on the same Wi-Fi mostly can't read your password or messages, though the network can still see which sites you visit.
+The real dangers are a fake hotspot with a name that looks right and a fake site that looks like the real one. The padlock means the connection is private, not that the site is real. So your café rules are short:
 
-The bigger dangers are a fake hotspot with a name that looks right and a fake site that looks like the real one. The padlock means the connection is private, not that the site is real.
-
-So ask someone who works there for the real Wi-Fi name, and open the real app or type the address yourself.
-
-A VPN is one more layer on top. It hides where you're headed from the network you're on, but whoever runs the VPN can still see it, and it won't stop you from using a fake site.
+- **Ask someone who works there** for the real Wi-Fi name.
+- **Open the real app or type the address yourself.** Don't sign in through a link.
+- **Treat a VPN as one more layer, not a shield.** Whoever runs it can still see where you go, and it won't stop a fake site.
 
 > **Where this goes:** Cybersecurity. Security teams decide what gets through, what stays private and what gets blocked. Ask whether your school has a cyber club or a computer science class.`,
           },
           reflect: {
             title: "Café rules",
-            prompt: "You're on free café Wi-Fi with an hour to kill. What will you do on it, and what will you wait to do at home? Why?",
+            prompt: "You're on free café Wi-Fi with an hour to kill. Honestly, what's your move?",
+            quick: [
+              "Ask staff for the real network name first.",
+              "Watch videos, but save signing in for home.",
+              "Skip it and use my phone's data.",
+              "Before today, I'd have joined the strongest one.",
+            ],
           },
         }),
         ...loop("space", {
           open: {
             title: "The internet goes to space",
-            body: `Not everywhere has cables. Ships at sea, farms miles from town, a school at the end of a long rural road, neighborhoods rebuilding after a storm. Running a cable to each one can cost more than anyone will pay, so for a long time those places were cut off.
+            body: `Not everywhere has cables. Ships at sea, farms miles from town, a school at the end of a long rural road: running a cable to each one can cost more than anyone will pay, so for a long time those places were cut off.
 
-Now the internet is going up instead of down. A dish on the roof sends your data by radio to a satellite. The satellite passes it down to a ground station, a big dish that connects to the rest of the internet.
+Now the internet goes up instead. A dish on the roof sends your data by radio to a satellite, which passes it down to a ground station connected to the rest of the internet.
 
-Companies are launching thousands of small satellites into low orbit, about 550 km up, close enough to make a video call feel normal.
+Companies are launching thousands of small satellites into low orbit, close enough for a video call to feel normal. Others sit far higher and cover huge areas at once, but for internet you can feel the distance.
 
-Other satellites sit in a much higher orbit, about 35,786 km up. That's a different orbit with a different job: TV, weather and covering huge areas at once. For internet, you can feel the delay.
-
-This part of the network is still being built. Let's send a signal through it.`,
+This part of the network is still being built. Send a signal through it.`,
           },
           see: {
             title: "Send a signal through space",
@@ -962,9 +975,7 @@ This part of the network is still being built. Let's send a signal through it.`,
           lesson: "satellites-space-internet",
           back: {
             title: "The sky is part of the network now",
-            body: `You just matched three customers to the right orbit. The farm's call needed low orbit: through high orbit, every reply comes back about half a second late, and people end up talking over each other. The ship needed low orbit satellites passing the signal to each other by laser, because no ground station was in reach. The TV channel needed one high satellite that stays put over a third of the Earth.
-
-You also saw why low orbit needs so many satellites. Each one circles Earth in about 95 minutes and is overhead for only a few of them, so a ring of satellites hands your connection from one to the next. Too few, and the call drops.
+            body: `Up there, height decides everything. Through high orbit, every reply comes back about half a second late: fine for a movie, painful on a call. Low orbit is fast, but each satellite circles Earth in about 95 minutes and is overhead for only a few of them, so it takes thousands, handing your connection from one to the next. Too few, and the call drops.
 
 Internet from space still costs more than cable in most places. But it reaches places cables never will, and every satellite needs people to design it, launch it, track it and keep it talking to the ground.
 
@@ -972,7 +983,7 @@ Internet from space still costs more than cable in most places. But it reaches p
           },
           reflect: {
             title: "Your satellite",
-            prompt: "If you could put one satellite in orbit, what would you have it do, and who would it help?",
+            prompt: "If you could put one satellite in orbit, what would you have it do, and who would it help? Low orbit or high, and why?",
           },
         }),
         {
@@ -987,7 +998,7 @@ Internet from space still costs more than cable in most places. But it reaches p
           key: "signal-mission",
           kind: "action",
           title: "Map your home network",
-          body: "Before the next chapter, look at the real thing. About fifteen minutes. You're only looking, not changing anything.",
+          body: "Look at the real thing. Tonight, do the first two: about fifteen minutes. Save the rest for later in the week. You're only looking, not changing anything.",
           checklist: [
             "Find the modem and router where you live. Are they one box or two?",
             "Figure out which devices are on Wi-Fi and which are plugged in with a cable.",
@@ -1020,7 +1031,7 @@ Internet from space still costs more than cable in most places. But it reaches p
           standards: ["techplus:6.2", "techplus:6.3", "iste:1.2"],
         },
       ],
-      contactMinutes: 70,
+      contactMinutes: 65,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -1108,7 +1119,7 @@ Internet from space still costs more than cable in most places. But it reaches p
             minutes: 15,
             label: "Journal and mission",
             stepKeys: ["cloud-reflect", "accounts-reflect", "vault-mission"],
-            how: "Journal time, then walk through where the two-step sign-in setting usually lives, on screen, without anyone opening a real account in session.",
+            how: "Everyone taps the two quick reflections. Then walk through where the two-step sign-in setting usually lives, on screen, without anyone opening a real account in session, and point out the two mission items for tonight.",
           },
         ],
         talkingPoints: [
@@ -1182,11 +1193,11 @@ Internet from space still costs more than cable in most places. But it reaches p
             title: "The building behind the app",
             body: `Every time you stream a show, post a video or load into a match, a building somewhere does the work. You'll probably never see it.
 
-These buildings are called data centers. Some cover more ground than several football fields, packed with rows of computers that never turn off. They hum. They get hot. They pull a huge amount of electricity, and some use a lot of water to stay cool.
+It's called a data center: rows of computers that never turn off, sometimes covering more ground than several football fields. They hum, they run hot and they pull huge amounts of electricity. Some use a lot of water to stay cool.
 
-Lots of new ones are being built, partly because AI needs so much computing power. That makes them a big deal for the towns they land in: new jobs, new demand on the power grid, and real questions about energy and water that people are arguing about right now.
+Lots of new ones are going up, partly because AI needs so much computing power. That makes them a big deal for the towns they land in: new jobs, new demand on the power grid, and real arguments about energy and water happening right now.
 
-You live on what these buildings do every day, and this chapter is about protecting what's yours. So start with where your stuff actually goes. Follow one of your photos in.`,
+This chapter is about protecting what's yours, so start with where your stuff actually goes. Follow one of your photos in.`,
           },
           see: {
             title: "Walk into the cloud",
@@ -1196,19 +1207,17 @@ You live on what these buildings do every day, and this chapter is about protect
           lesson: "data-centers",
           back: {
             title: "Somebody keeps the lights on",
-            body: `Now you've done what most people never see. Your photo landed on a server in a rack, in a row of racks, in a building designed never to go dark. Then you kept it that way.
+            body: `None of what you just handled happens by itself. Batteries last only minutes, so somebody has to plan the generators. Cooling can't stop, because servers turn power into heat. Your photo survived a dead drive because somebody set up a copy in a second building far away.
 
-The power cut out, and the batteries took over instantly, but only for minutes, so you got the generator carrying the load. Servers make heat, so when a cooling unit quit you had minutes to act. A drive failed, and your photo was fine anyway, because it's copied to a second building far away.
+People swap failed drives, run cables, watch temperatures and plan for the day something breaks. When a big app goes down and everyone notices, a team somewhere is racing to bring it back.
 
-None of that happens by itself. People swap failed drives, run cables, watch temperatures and plan for the day something breaks. When a big app goes down and everyone notices, there's a team somewhere racing to bring it back.
-
-It's also a field where your generation's questions matter: how to run all of this on cleaner energy, with less water, in a way that's fair to the neighborhoods around it.
+It's also a field where your generation's questions matter: how to run all this on cleaner energy, with less water, in a way that's fair to the neighborhoods around it.
 
 > **Where this goes:** Data center technician. Hands-on work with servers, cables and power, built on the last two chapters. At any age, Forever Forward's free Future Tech Sessions include one on where data lives.`,
           },
           reflect: {
             title: "Your town, your questions",
-            prompt: "If a company wanted to build a data center near where you live, what would you want to ask them first?",
+            prompt: "A company wants to build a data center near where you live. What would you ask them first, and what answer would win you over?",
           },
         }),
         ...loop("cloud", {
@@ -1216,45 +1225,41 @@ It's also a field where your generation's questions matter: how to run all of th
             title: "Where your stuff really is",
             body: `Quick question: where are your photos right now?
 
-"On my phone" is half true. Odds are they're also somewhere else, along with your messages, your playlists, your game saves and that essay for school.
+"On my phone" is half true. Odds are they're also somewhere else, with your messages, playlists, game saves and that essay for school. If your phone got run over tomorrow, a lot of it would come right back on a new one. Some of it wouldn't. Do you know which?
 
-If your phone got run over tomorrow, a lot of it would come right back on a new one. Some of it wouldn't. Do you know which?
-
-This matters more once you start making things. Your art, your videos, your writing, your music: those are yours. Where they're kept, and who controls them, decides whether they last.
-
-You've seen the building. Now the part that decides whether your stuff lasts: what "the cloud" actually does with it, and what it doesn't.`,
+That matters more once you make things. Your art, videos, writing and music are yours, and where they're kept, and who controls them, decides whether they last. Here's what "the cloud" actually does with them, and what it doesn't.`,
           },
           lesson: "what-the-cloud-is",
           back: {
             title: "Know where your work lives",
-            body: `So the cloud isn't a cloud. It's somebody else's computers, and your stuff sits on them until you ask for it back. That's why a new phone can pull down your old photos, and why you can start an essay on a school laptop and finish it on your phone.
+            body: `The cloud is somebody else's computers, holding your stuff until you ask for it back. Two things follow, and most people learn them the hard way:
 
-Two things follow from that, and most people learn them the hard way:
-
-- **Check what's actually backed up.** Photos often are, if backup is turned on. Drafts inside an app, or a project saved on one laptop, might not be.
+- **Check what's actually backed up.** Photos often are, if backup is on. Drafts inside an app, or a project saved on one laptop, might not be.
 - **Keep your own copy of what you make.** If a video, a beat or a drawing only lives inside one app, that company controls it. Accounts get locked and apps shut down. Keep the original somewhere you control too.
 
-And remember the catch: your password is the key to all of it. That's where this chapter ends up.
+And your password is the key to all of it. That's where this chapter ends up.
 
 > **Where this goes:** Cloud computing. Nearly every app you use runs on servers somebody has to set up, watch and fix. Cloud engineers do that work.`,
           },
           reflect: {
             title: "Gone for good",
-            prompt: "If you lost your phone tonight, what would be gone for good? You don't need to name any accounts.",
+            prompt: "If you lost your phone tonight, how much of what you made would come back?",
+            quick: [
+              "All of it. I know my backup is on.",
+              "Most of it, I think. I should check.",
+              "Not much. A lot of it only lives on my phone.",
+              "No idea. That's my first thing to check.",
+            ],
           },
         }),
         ...loop("accounts", {
           open: {
             title: "Your accounts are worth something",
-            body: `Your accounts are worth more than you'd think. The game account with years of progress and skins you earned. The accounts with your photos and the people you talk to. The email every other account is tied to. Before long, a bank account with your first paychecks in it.
+            body: `Your accounts are worth more than you'd think. The game account with years of progress and skins you earned. The ones with your photos and the people you talk to. The email every other account is tied to. Soon, a bank account with your first paychecks in it.
 
-People try to steal those, and teens get targeted too. A "free skins" link. A text saying a package can't be delivered. A DM from a friend's account that isn't your friend anymore, asking for the code you just got.
+People try to steal them, and teens get targeted too: a "free skins" link, a text about a package that can't be delivered, a DM from a friend's account asking for the code you just got. It works on adults too, when they're busy or distracted.
 
-It works on everyone, adults included, when they're busy or distracted.
-
-The good news: almost all of it can be stopped with a few habits. Once they're automatic, you barely think about them.
-
-Start by learning to spot the fakes. Here's an inbox. Some of these messages are real.`,
+A few habits stop almost all of it. Start by learning to spot the fakes. Here's an inbox. Some of these messages are real.`,
           },
           see: {
             title: "Sort the inbox",
@@ -1264,14 +1269,12 @@ Start by learning to spot the fakes. Here's an inbox. Some of these messages are
           lesson: "staying-safe-online",
           back: {
             title: "Your vault, locked",
-            body: `You just sorted real from fake by checking who really sent each message and where each link really went. Scammers count on you being in a hurry. Slowing down for five seconds beats most of them.
-
-The habits:
+            body: `Scammers count on you being in a hurry. Five seconds of checking who really sent it and where the link really goes beats most of them. Then the habits:
 
 - **Never share a code.** Not with a company, not with a friend. If a friend asks for one, it might not be your friend typing. Check with them another way, like a call or in person.
 - **Go to the app yourself.** Don't tap the link. Open the app or type the site in.
 - **Turn on two-step sign-in for your email first,** then for the accounts you'd hate to lose.
-- **Use a different password for every account.** Let a password manager remember them.
+- **Use a different password for every account,** and let a password manager remember them.
 
 If something does go wrong, or anyone online ever pressures or threatens you, don't pay and don't handle it alone. Tell a trusted adult. That's not getting in trouble. That's getting backup.
 
@@ -1279,7 +1282,13 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
           },
           reflect: {
             title: "Lock it down",
-            prompt: "Which kind of account would hurt most to lose, and what's one thing you'll do this week to protect it? No account names needed.",
+            prompt: "Think of the account you'd hate most to lose. Which habit will you start with this week? No account names needed.",
+            quick: [
+              "Two-step sign-in, starting with my email.",
+              "A new password where I reused one.",
+              "Opening the app myself instead of tapping links.",
+              "A no-codes deal with my friends.",
+            ],
           },
         }),
         {
@@ -1294,10 +1303,10 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
           key: "vault-mission",
           kind: "action",
           title: "Lock your vault",
-          body: "Lock down what's yours before the next chapter. About half an hour, and most of it you only do once. If a parent or guardian manages your phone or accounts, do these together.",
+          body: "Lock down what's yours. Tonight, do the first two: about fifteen minutes, and you only do them once. Save the rest for later in the week. If a parent or guardian manages your phone or accounts, do these together.",
           checklist: [
-            "Turn on two-step sign-in for your main email, then for the one account you'd hate to lose most.",
-            "Find any account where you reused a password and give it a new, long one. The password manager built into your phone or browser can remember it, if your family is fine with that.",
+            "Turn on two-step sign-in for your main email. Later, do the same for the one account you'd hate to lose most.",
+            "Find one account where you reused a password and give it a new, long one. The password manager built into your phone or browser can remember it, if your family is fine with that.",
             "Check what your phone backs up to the cloud and make sure the things you made are included. You don't need to buy more space to do this.",
             "Save a second copy of one thing you made, like a video, a beat or a drawing, somewhere other than the app you made it in.",
             "Make a deal with a friend: neither of you will ever ask the other for a code. If a message asks, you'll check by phone or in person first.",
@@ -1332,7 +1341,7 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
           standards: ["techplus:3.5", "iste:1.2", "iste:1.3"],
         },
       ],
-      contactMinutes: 80,
+      contactMinutes: 70,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -1427,7 +1436,7 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
             minutes: 10,
             label: "Journal and mission",
             stepKeys: ["ai-learns-reflect", "data-reflect", "chatbots-reflect", "aiwork-reflect", "mind-mission"],
-            how: "Each teen picks one journal prompt. Read the mission, including the no-chatbot option.",
+            how: "Everyone taps the three quick reflections, then writes the 'your field, with AI' entry. Read the mission, including the no-chatbot option: the first two items are for tonight.",
           },
         ],
         talkingPoints: [
@@ -1513,11 +1522,11 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
         ...loop("ai-learns", {
           open: {
             title: "Practice, not magic",
-            body: `Think of something you're good at. A sport, an instrument, drawing, a game. Nobody handed you a rulebook and then you were good. You did it badly a lot of times, got feedback and adjusted until it became something you could just do.
+            body: `Think of something you're good at: a sport, an instrument, drawing, a game. Nobody handed you a rulebook and then you were good. You did it badly a lot, got feedback and adjusted until you could just do it.
 
-Keep that in mind, because AI gets talked about like it's either magic or a monster. It's neither. It learns a lot like you got good at your thing: a huge amount of practice on examples, with corrections.
+AI gets talked about like it's magic or a monster. It's neither. It learns a lot like you got good at your thing: huge amounts of practice on examples, with corrections.
 
-You've already been training one. Your For You page didn't come with your taste built in. It paid attention to what you watched, what you skipped and what you replayed, and it learned.
+You've already trained one. Your For You page didn't come with your taste built in. It watched what you played, skipped and replayed, and it learned.
 
 AI will be part of whatever work you end up doing. Using it is easy. Knowing how it learns is what lets you tell when it's wrong, fix it and build better ones. So teach one yourself.`,
           },
@@ -1529,7 +1538,7 @@ AI will be part of whatever work you end up doing. Using it is easy. Knowing how
           lesson: "how-ai-learns",
           back: {
             title: "It learns what it's shown",
-            body: `You just trained a model. It got better with good examples, got strange with lopsided ones, and fell for a trick it had never seen. Real AI works the same way, with far more examples.
+            body: `Real AI learns the way your model did, from far more examples. Two things follow:
 
 - **Your feed is trainable, and you're the trainer.** What you watch, skip and replay teaches it. If it keeps serving you stuff you don't want, change what you're teaching it.
 - **What goes in decides what comes out.** If the examples leave people out, the AI works worse for them. A face filter trained mostly on one kind of face can struggle with others. A voice assistant trained mostly on one accent can miss yours.
@@ -1540,7 +1549,13 @@ That's why it matters who builds AI. The people who pick the examples decide who
           },
           reflect: {
             title: "What your feed thinks",
-            prompt: "What do you think your feed has learned about you, and is it right? Keep it general; you don't need to name the app.",
+            prompt: "How well has your feed learned you? You don't need to name the app.",
+            quick: [
+              "Scary well. It's mostly right.",
+              "It's stuck on an old version of me.",
+              "It's way off. It keeps showing stuff I skip.",
+              "I want to retrain it on purpose now.",
+            ],
           },
         }),
         ...loop("data", {
@@ -1548,11 +1563,9 @@ That's why it matters who builds AI. The people who pick the examples decide who
             title: "What it learned from",
             body: `Every AI learns from data. So does your feed, and so does the app that guesses what you want to order.
 
-Data is facts stored so a computer can use them. Some of it is about you. Think about one ordinary day. A school app keeps grades and attendance. A music app keeps every song you skipped. A game keeps when you play and for how long.
+Data is facts stored so a computer can use them, and plenty of it is about you. A school app keeps grades and attendance. A music app keeps every song you skipped. A game keeps when you play and for how long.
 
-None of that sits in a pile. It's organized in tables, rows and columns, so a program can find any one fact in a blink.
-
-Once you see how a table works, you can see what an app could learn about you, and what questions it could ask. Let's work one.`,
+None of it sits in a pile. It's in tables, rows and columns, so a program can find any one fact in a blink. Once you see how a table works, you can see what an app could learn about you. Work one.`,
           },
           see: {
             title: "Sort it, filter it, ask it",
@@ -1563,11 +1576,7 @@ Once you see how a table works, you can see what an app could learn about you, a
           lesson: "data-and-databases",
           back: {
             title: "Who gets to see it",
-            body: `You just did what apps do every second: build a precise question and run it against a table to get one exact answer. Your past orders, your saved songs, your class schedule: each one is a query to a database.
-
-Now turn that around. If an app keeps a table about you, it can ask questions about you. What time you're usually online. Which videos you replay. That's how a feed learns, and it's why data about you is worth something.
-
-Two questions to ask about any app:
+            body: `Apps run questions like yours every second. Now turn that around. An app that keeps a table about you can ask questions about you: what time you're usually online, which videos you replay. That's how a feed learns, and why data about you is worth something. Ask two questions about any app:
 
 - **What does it keep?** Look in its settings and its privacy page. Many apps let you see or download what they hold.
 - **Who can see it?** In a good database, permissions give each person only what they need. A coach sees the whole roster. A parent sees their own kid.
@@ -1576,19 +1585,23 @@ Two questions to ask about any app:
           },
           reflect: {
             title: "Your data, your call",
-            prompt: "Think of one app you use a lot. What could it learn from the data it keeps about you, and is there anything you'd rather it didn't keep? You don't need to name the app.",
+            prompt: "Think of one app you use a lot and what it could learn from its table about you. How do you feel about that? No need to name the app.",
+            quick: [
+              "Fine. It makes the app better for me.",
+              "I'd rather it kept less.",
+              "I don't know what it keeps. I want to check.",
+              "I never thought about it until now.",
+            ],
           },
         }),
         ...loop("chatbots", {
           open: {
             title: "It sounds sure. Is it right?",
-            body: `You already know people who say everything with total confidence. Sometimes they know what they're talking about. Sometimes they're making it up. With people, you've gotten pretty good at telling which.
+            body: `You know people who say everything with total confidence. Sometimes they know what they're talking about. Sometimes they're making it up, and you've gotten good at telling which.
 
-AI chatbots are harder to read. When they're right and when they're completely wrong, they sound exactly the same.
+Chatbots are harder to read. Right or completely wrong, they sound exactly the same.
 
-You might already use one to explain something a teacher went over too fast, get ideas for a project or figure out why some code won't run. These tools will be around for the rest of your life, and using them well is a real skill.
-
-But using a tool is different from being used by it. If you don't know how it comes up with answers, you can't tell when to trust it. So try building a sentence the way it does.`,
+You might already use one to explain something a teacher went over too fast, get ideas for a project or figure out why some code won't run. Using them well is a real skill, and using a tool is different from being used by it. If you don't know how it comes up with answers, you can't tell when to trust it. So build a sentence the way it does.`,
           },
           see: {
             title: "Build a sentence like a chatbot",
@@ -1598,9 +1611,7 @@ But using a tool is different from being used by it. If you don't know how it co
           lesson: "how-chatbots-answer",
           back: {
             title: "Sounding right isn't being right",
-            body: `Now you know the trick. A chatbot picks a likely next word, then another, then another. Most of the time likely words are true words. When they aren't, it doesn't notice, and it says the wrong thing just as calmly as the right thing.
-
-Some chatbots can also search the web and show their sources. That helps, but they can still misread a page or answer without searching.
+            body: `A chatbot picks a likely next word, then another, then another. Most of the time likely words are true words. When they aren't, it doesn't notice, and it says the wrong thing as calmly as the right thing. Some can search the web and show sources, but they can still misread a page or answer without searching.
 
 So use it like someone who knows how it works:
 
@@ -1612,7 +1623,13 @@ So use it like someone who knows how it works:
           },
           reflect: {
             title: "Your call",
-            prompt: "Where would a chatbot actually help you this week, and where would using it mean skipping something you want to learn yourself?",
+            prompt: "Where's your line this week between a chatbot helping you and doing something you want to learn yourself?",
+            quick: [
+              "It can quiz me, but the writing is mine.",
+              "It can explain, but I do the problems.",
+              "I'd rather not use one yet.",
+              "I'm not sure where my line is yet.",
+            ],
           },
         }),
         {
@@ -1620,15 +1637,12 @@ So use it like someone who knows how it works:
           kind: "segment",
           role: "open",
           title: "Make things with AI, honestly",
-          body: `AI can help you write, draw, code and study. Using it isn't automatically cheating, and it isn't automatically fine. The line is honesty: about what you made and what the tool made.
-
-Here's how people who use it well work:
+          body: `AI can help you write, draw, code and study. Using it isn't automatically cheating, and it isn't automatically fine. The line is honesty about what you made and what the tool made. People who use it well work like this:
 
 - **You lead, it helps.** Start with your own idea. Use AI to brainstorm, explain or check, then you decide what stays.
 - **Check it.** Anything you'll repeat as fact gets checked against a real source.
 - **Credit it.** If AI wrote, drew or fixed part of your work, say so, the way you'd credit a friend who helped.
 - **Follow the rules.** Your teacher decides what's allowed on each assignment. When you're not sure, ask before, not after.
-- **Keep private things out.** No passwords, no addresses, nothing about your friends.
 
 > [!TRY]
 > Next time you use AI on a project, add one line at the end: what you asked it, and what you changed.`,
@@ -1638,13 +1652,13 @@ Here's how people who use it well work:
           kind: "segment",
           role: "return",
           title: "AI and the jobs you'll want",
-          body: `People ask whether AI will take the jobs. The honest answer: it's changing a lot of them, and nobody knows exactly how far it goes.
+          body: `Will AI take the jobs? The honest answer: it's changing a lot of them, and nobody knows exactly how far it goes.
 
-**Some things change.** A first draft, sorting data, simple code: AI makes tasks like those faster. Jobs made mostly of those tasks will shift.
+**Some things change.** First drafts, sorting data, simple code: AI makes tasks like those faster, and jobs made mostly of them will shift.
 
-**Some things don't.** Somebody still decides what to build and who it's for. Somebody checks whether the answer is right, fixes it when it isn't, and takes responsibility. Somebody builds and repairs the machines, networks and data centers AI runs on.
+**Some things don't.** Somebody still decides what to build and who it's for. Somebody checks whether the answer is right, fixes it when it isn't and takes responsibility. Somebody builds and repairs the machines, networks and data centers AI runs on.
 
-That's where knowing how it works pays off. AI learns from data, predicts the next word and can be confidently wrong. You learned all three in this chapter, and that's what lets you check it, fix it and build with it.
+You now know that AI learns from data, predicts the next word and can be confidently wrong. That's exactly what lets you check it, fix it and build with it.
 
 > **Where this goes:** Almost any field. People in health care, art, the trades and engineering already use AI tools. At 16 and up, Future Tech Lab has you build a project with AI as your assistant and see where AI shows up in real jobs.`,
         },
@@ -1666,7 +1680,7 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
           key: "mind-mission",
           kind: "action",
           title: "Test the machine",
-          body: "Put what you learned to work before the next chapter. Under an hour in all, and you can spread it over a few days. The chatbot steps are optional: only use one your school or family allows, and only if you meet its age rules.",
+          body: "Put what you learned to work. Tonight, do the first two: about fifteen minutes. Save the rest for later in the week. The chatbot steps are optional: only use one your school or family allows, and only if you meet its age rules.",
           checklist: [
             "Spend ten minutes retraining one feed: skip or mark \"not interested\" on things you don't want, then notice what changes.",
             "Find the setting in one app that shows, explains or resets what it knows about you, if it has one.",
@@ -1700,7 +1714,7 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
           standards: ["csta:HS-ALG-PS", "cacte:C9.0", "iste:1.4"],
         },
       ],
-      contactMinutes: 90,
+      contactMinutes: 80,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -1796,7 +1810,7 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
             minutes: 15,
             label: "Journal and mission",
             stepKeys: ["newtech-reflect", "code-reflect", "robots-reflect", "printing-reflect", "maker-mission"],
-            how: "Each teen picks one journal prompt. Read the mission and name the free tools.",
+            how: "Everyone taps the three quick reflections, then writes about their first print. Read the mission and name the free tools: the first two items are for tonight.",
           },
         ],
         talkingPoints: [
@@ -1872,13 +1886,11 @@ That's where knowing how it works pays off. AI learns from data, predicts the ne
         ...loop("code", {
           open: {
             title: "Exact steps",
-            body: `This chapter is where tech leaves the screen and gets into the real world: gadgets, robots, things you can hold. Every one of them runs on a program: a list of steps somebody wrote down. The hard part isn't typing. It's being exact.
+            body: `This chapter is where tech leaves the screen: gadgets, robots, things you can hold. Every one runs on a program, a list of steps somebody wrote. The hard part isn't typing. It's being exact.
 
-Try telling a friend how to make a sandwich, and have them follow your words and nothing else. "Put the peanut butter on the bread." With what? On which side? The jar's still closed.
+Tell a friend how to make a sandwich, and have them follow your words and nothing else. "Put the peanut butter on the bread." With what? Which side? The jar's still closed.
 
-Computers are that friend, every time. They don't guess what you meant. They do exactly what the steps say, in order. When the result is wrong, the mistake is almost always in the steps.
-
-That's what programmers spend their days on: writing steps, running them, finding where they went wrong and fixing them. Try it before you write a single line of code.`,
+Computers are that friend, every time. They don't guess what you meant. They do exactly what the steps say, in order, so when the result is wrong, the mistake is almost always in the steps. Try it before you write a line of code.`,
           },
           see: {
             title: "Put the steps in order",
@@ -1889,9 +1901,7 @@ That's what programmers spend their days on: writing steps, running them, findin
           lesson: "how-software-is-made",
           back: {
             title: "What you said, not what you meant",
-            body: `You just debugged a program. You ran the steps, saw a result you didn't expect, and traced back to the step that caused it. That's the core of programming, in any language.
-
-Notice the building blocks too. A **variable** holds a value, like a score. An **if/else** makes a decision. A **loop** repeats steps. A **function** packages steps under one name. Nearly every app you use is built from those four.
+            body: `You just debugged a program: you ran the steps, saw a result you didn't expect and traced it back to the step that caused it. That's the core of programming in any language, and it's what programmers spend their days on.
 
 AI can write code now, too. But somebody still has to say exactly what's wanted, read what comes back and test it. That takes everything you just practiced.
 
@@ -1899,50 +1909,52 @@ AI can write code now, too. But somebody still has to say exactly what's wanted,
           },
           reflect: {
             title: "Your first program",
-            prompt: "What's something you do the same way every day that you could write as exact steps? Where would a computer following your steps get it wrong?",
+            prompt: "Picture a computer following your morning routine word for word. Where would it break first?",
+            quick: [
+              "Waking up. \"Get up\" isn't one step.",
+              "Getting dressed. Too many choices to spell out.",
+              "Breakfast. Same problem as the sandwich.",
+              "Leaving. \"Grab my stuff\": what stuff?",
+            ],
           },
         }),
         ...loop("newtech", {
           open: {
             title: "Things you could build",
-            body: `Somebody had to design the headset that puts you inside a game. Somebody wrote the code that lets a shopping app show sneakers on your feet through your camera, or drops a creature onto your sidewalk in a game's AR mode.
+            body: `Somebody designed the headset that puts you inside a game. Somebody wrote the code that shows sneakers on your feet through your phone's camera. Somebody programmed the light-up controller, the drum pad and the smart speaker in the kitchen.
 
-Somebody programmed the light-up controller, the drum pad and the smart speaker in the kitchen.
+Look closer and there's a tiny computer inside almost anything with a button, a light or a beep. Some cost less than a candy bar, and a person decided exactly what each one does. People your age use the same parts to build plant waterers, light-up costumes and custom controllers.
 
-Look closer and you'll find a tiny computer inside almost every object with a button, a light or a beep. Some of those computers cost less than a candy bar, and a person decided exactly what each one does.
-
-People your age use the same parts to build plant waterers, light-up costumes, custom game controllers and music gear.
-
-Every one of those tiny computers runs on steps like the ones you just debugged. Here's what's inside them.`,
+They all run on steps like the ones you just debugged. Here's what's inside.`,
           },
           lesson: "new-tech-around-you",
           back: {
             title: "Tech that leaves the screen",
-            body: `Now you can name what's going on around you. Sneakers on your feet through the camera is AR: the real world, with something drawn on top. A headset that drops you into a game is VR: a whole world made by a computer.
+            body: `Now you can name what's around you. Sneakers on your feet through the camera is AR, and a headset that drops you into a game is VR. The chip in the remote, the microwave and the drum pad is a microcontroller, running one loop over and over: read a sensor, decide, act.
 
-And the thing inside the remote, the microwave and the drum pad is a microcontroller, running the same loop over and over: read a sensor, decide, act.
-
-That loop runs through this whole chapter. Some musicians build their own controllers with it. Artists wire it into light-up clothes. Students build gadgets that water a plant or count how many people walk into a room.
-
-Next: give that tiny computer a body.
+That loop runs through the rest of this chapter. Next: give that tiny computer a body.
 
 > **Where this goes:** Embedded systems and AR development. Try this now: [Tinkercad](https://www.tinkercad.com) has a free circuits simulator in your browser, where you wire a virtual microcontroller and nothing can break. It needs an account, so check with a parent or guardian first.`,
           },
           reflect: {
             title: "Make it smart",
-            prompt: "If you could add a sensor and a tiny computer to one thing you own, what would it be and what would it do?",
+            prompt: "If you could add a sensor and a tiny computer to one thing you own, where would you start?",
+            quick: [
+              "My room: lights or sound that react to me.",
+              "Something I play: a controller or an instrument.",
+              "Something that helps at home, like a plant waterer.",
+              "My stuff, so it tells me where it is.",
+            ],
           },
         }),
         ...loop("robots", {
           open: {
             title: "Give it a body",
-            body: `Robots already vacuum living rooms, move shelves around giant warehouses, weld car frames and help surgeons make steadier movements. Rovers have been driving around on Mars for years.
+            body: `Robots already vacuum living rooms, move shelves around giant warehouses, weld car frames and help surgeons make steadier movements. Rovers have been driving around Mars for years.
 
-Strip away the movie version and a robot is simpler than you'd think. It's a small computer with a body: sensors to notice what's around it, a program to decide what to do, and motors to move. Same loop as the remote, except this one can roll, grab and turn.
+Strip away the movie version and a robot is a small computer with a body: sensors to notice what's around it, a program to decide and motors to move. Same loop as the remote, except this one rolls, grabs and turns.
 
-The hard part isn't the metal. It's the rules. A robot does exactly what you tell it, not what you meant. Tell it to drive forward until it sees a wall, and it will. Forget to say what happens next, and it just sits there.
-
-Same lesson as exact steps, now with wheels. Robotics teams spend most of their time writing rules, watching them fail and fixing them. Your turn.`,
+The hard part isn't the metal. It's the rules. A robot does exactly what you tell it, not what you meant. Tell it to drive until it sees a wall, and it will. Forget to say what happens next, and it just sits there. Your turn.`,
           },
           see: {
             title: "Wire a robot",
@@ -1952,29 +1964,31 @@ Same lesson as exact steps, now with wheels. Robotics teams spend most of their 
           lesson: "robots-sense-move",
           back: {
             title: "It does what you say, not what you mean",
-            body: `You just did what robotics engineers do all day. You gave a robot sensors and rules, watched it do something you didn't expect, and fixed the rules. Nobody gets a robot right on the first try.
+            body: `Nobody gets a robot right on the first try. Robotics engineers spend most of their time doing what you just did: watching rules fail and fixing them. Every robot, from a warehouse arm to a Mars rover, runs a bigger version of sense, decide, act. Your machine's maker arm works the same way.
 
-Notice the pattern too: sense, decide, act. Stop before the wall. Follow the line. Find the light. Every robot, from a warehouse arm to a Mars rover, runs some bigger version of those same rules. Your machine's maker arm works the same way.
-
-Robots are changing a lot of jobs, and that's worth thinking about. Somebody designs them, programs them, tests them and fixes them, and those people help decide what robots are used for and when a person stays in charge.
+Robots are changing a lot of jobs. The people who design, program, test and fix them help decide what robots are used for, and when a person stays in charge.
 
 > **Where this goes:** Robotics. Ask whether your school has a robotics team or club. At 16 and up, Future Tech Lab has you assemble and program a robot with your team, then watch its first run on its own.`,
           },
           reflect: {
             title: "Hand it off",
-            prompt: "What's a boring or dangerous job you'd hand to a robot, and what would it need to sense to do it safely?",
+            prompt: "What kind of job would you hand to a robot first? Think about what it would need to sense to do it safely.",
+            quick: [
+              "Something boring, like folding laundry.",
+              "Something dangerous, like checking a smoky building.",
+              "Something heavy, like moving boxes.",
+              "Nothing yet. I'd want a person checking its work.",
+            ],
           },
         }),
         ...loop("printing", {
           open: {
             title: "From idea to object",
-            body: `Look at your sneakers. Before a new shoe hits shelves, designers build and test early versions of it, and 3D printers have become one of the fastest ways to do that.
+            body: `A 3D printer builds a solid object one thin layer at a time, usually by melting plastic along a path, like a hot glue gun with a perfectly steady hand. Stack a few hundred layers and you're holding something that didn't exist this morning.
 
-A 3D printer builds a solid object one thin layer at a time, usually by melting plastic and laying it down along a path, like a hot glue gun with a perfectly steady hand. Stack a few hundred layers and you're holding something that didn't exist this morning.
+People print replacement knobs, phone stands, cosplay armor, controller grips and robot parts. Shoe designers print early versions of a sneaker to test before it hits shelves. Engineers test an idea before paying to make thousands of it.
 
-People use them for all kinds of things: a replacement knob for a broken dresser, a phone stand, cosplay armor, a custom grip for a controller, a part for a robot. Engineers use them to test an idea before paying to make thousands of it.
-
-The best part is the rhythm. Design it, print it, find what's wrong, fix it, print again. Let's run one.`,
+The best part is the rhythm: design it, print it, find what's wrong, fix it, print again. Run one.`,
           },
           see: {
             title: "Print it layer by layer",
@@ -1984,19 +1998,15 @@ The best part is the rhythm. Design it, print it, find what's wrong, fix it, pri
           lesson: "3d-printing",
           back: {
             title: "Design, print, fix, repeat",
-            body: `You just ran a real print job. You sliced an object into layers, then traded speed for quality and weight for strength.
+            body: `Each trade you just made was a design decision: speed for smoothness, plastic for strength. How strong does it need to be? How fast do I need it? What shape will print without sagging? Designers and engineers ask those questions all day, and every one of them learned that a printer can't lay plastic on thin air.
 
-You also found what trips up every beginner: a printer can't lay plastic down on thin air. An arch needs support in the middle while it prints, or it sags.
-
-Every one of those is a design decision. How strong does this need to be? How fast do I need it? What shape will print without falling apart? Designers and engineers ask those questions all day.
-
-And printing is only half of it. The object has to be designed first. Free 3D design tools like Tinkercad run in a web browser, and you can start with something simple, like a keychain. Some schools and public libraries have a printer you can ask about.
+Printing is only half of it. The object has to be designed first. Free 3D design tools like Tinkercad run in a web browser, and a keychain is a fine first design. Some schools and public libraries have a printer you can ask about.
 
 > **Where this goes:** Product design and engineering. At 16 and up, Future Tech Lab has you design in CAD and print on real machines: fail fast, print again.`,
           },
           reflect: {
             title: "Your first print",
-            prompt: "What's the first thing you'd design and print, and who would use it?",
+            prompt: "What's the first thing you'd design and print? Who would use it, and what would it have to do well?",
           },
         }),
         {
@@ -2011,7 +2021,7 @@ And printing is only half of it. The object has to be designed first. Free 3D de
           key: "maker-mission",
           kind: "action",
           title: "Go find the makers' tools",
-          body: "Before the final chapter, go looking. Under an hour, and you don't need to buy a single part.",
+          body: "Go looking. Tonight, do the first two: about fifteen minutes together. Save the rest for later in the week. You don't need to buy a single part.",
           checklist: [
             "Pick one gadget at home, like a microwave, a remote or a game controller, and write down its loop: what does it sense, what does it decide, what does it do?",
             "Write exact steps for one thing you do every day. Have someone follow them word for word, then fix the step where it goes wrong.",
@@ -2137,7 +2147,7 @@ And printing is only half of it. The object has to be designed first. Free 3D de
           "Notice where time flew in this course. That's the best clue you have about what to do next.",
           "A goal says where you want to go. A plan says what you'll do this week.",
           "There's a next step at every age. Under 16: free tools, school classes, clubs. 16 and up: Future Tech Lab too.",
-          "You don't need money or permission to start. You need a plan and twenty minutes.",
+          "You don't need money to start. You need a plan and ten minutes tonight.",
         ],
         discussion: [
           "Which lab or challenge made you lose track of time?",
@@ -2185,9 +2195,9 @@ And printing is only half of it. The object has to be designed first. Free 3D de
           title: "What you want to build next",
           body: `You've taken a laptop apart, built a streaming setup, traced a broken network, sent a signal through space and walked into a data center. You've taught a machine, sorted a table, debugged a program, wired a robot and printed something layer by layer.
 
-Some of that you'll forget. Some of it, you'll notice, you didn't want to stop doing. Pay attention to that. It's the best clue you have about what to do next.
+Some of it you'll forget. Some of it you didn't want to stop doing. Pay attention to that. It's the best clue you have about what to do next.
 
-Before the final, put down what you want next. This goes into your Future File. Nobody grades it.`,
+Look back at the wish you wrote in chapter 1, too. You know a lot more now about what it would take to build. Before the final, put down what you want next. It goes in your Future File, and nobody grades it.`,
         },
         {
           key: "file-paths",
@@ -2204,9 +2214,7 @@ Before the final, put down what you want next. This goes into your Future File. 
 
 **At any age**, Forever Forward's free [Future Tech Sessions](/programs/future-tech-sessions) are 90-minute hands-on sessions around Los Angeles. Bring an adult.
 
-**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs and track satellites.
-
-You'll also go inside a real tech company and run a gaming tournament on rigs you set up. It's eight weeks, after school and on Saturdays, free for qualifying participants.`,
+**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up. It's eight weeks, after school and on Saturdays, free for qualifying participants.`,
         },
         {
           key: "file-fit",
@@ -2224,10 +2232,10 @@ You'll also go inside a real tech company and run a gaming tournament on rigs yo
           key: "file-mission",
           kind: "action",
           title: "Make your first move",
-          body: "One small step this week turns a plan into something real. Do the ones that fit you. None of them cost anything.",
+          body: "One small step turns a plan into something real. Tonight, do the first two: about fifteen minutes. The rest are for later in the week, so do the ones that fit you. None of them cost anything.",
           checklist: [
             "Write your plan in one sentence: what you'll build, who it's for, which free tool you'll use and when you'll start.",
-            "Open that tool and spend twenty minutes on it. If it asks you to make an account, check with a parent or guardian first.",
+            "Open that tool and spend ten minutes on it. If it asks you to make an account, check with a parent or guardian first.",
             "Ask a teacher or counselor which computer science, CTE or tech classes and clubs your school offers next term.",
             "If you're 16 or older, or will be soon, look at Future Tech Lab with a parent or guardian.",
             "Tell one person your plan. Saying it out loud makes it harder to drop.",

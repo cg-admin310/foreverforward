@@ -26,7 +26,7 @@ export const FATHER_FORWARD: SigCourse = {
   summary:
     "Learn the technology running your house and your job, see what IT work really asks and pays, and build a plan for your career, your family and your money, with another man checking in on you every week.",
   audience: "Fathers",
-  est_minutes: 330,
+  est_minutes: 265,
   stage_theme: "ember",
   plan_title: "My Path Forward Plan",
   cover_image_url: "/images/authentic/fathers/father-teaching-daughter.jpg",
@@ -36,8 +36,13 @@ export const FATHER_FORWARD: SigCourse = {
   pretest: FF_PRETEST,
   posttest: FF_POSTTEST,
   final: FF_FINAL,
-  version: "2.0",
+  version: "2.1",
   changelog: [
+    {
+      version: "2.1",
+      date: "2026-12-03",
+      note: "Tighter and more hands-on. Chapter 1 opens with a try-the-work lab, chapters 3 to 5 come down to about an hour each (the peripherals and cloud lessons fold into the course's own words, and the AR and VR loop is gone), every lab has a checklist, a prediction and a proof card, journal prompts that don't need writing are one tap, missions start with two things to do tonight, and the post-test and final exam are one sitting of 20 questions.",
+    },
     {
       version: "2.0",
       date: "2026-11-30",
@@ -53,7 +58,7 @@ export const FATHER_FORWARD: SigCourse = {
     frameworks: ["techplus", "cacte", "cluster"],
     logicModel: {
       inputs: [
-        "The course: 6 chapters, about 5.5 hours self-paced, or 6 weekly sessions led by a facilitator",
+        "The course: 6 chapters, about 4.5 hours self-paced, or 6 weekly sessions led by a facilitator",
         "A trained facilitator (Forever Forward's free facilitator course)",
         "A partner organization's space, devices and outreach",
         "Forever Forward's learning network (free)",
@@ -370,7 +375,7 @@ What people in this spot usually do: keep the current job while they train, put 
           key: "start-partner",
           kind: "action",
           title: "Pick your partner",
-          body: "Men don't usually ask each other for this. Ask anyway. Pick one man, a friend, a brother, a cousin or a coworker, to check in with once a week while you take this course. He doesn't have to take it with you. He just asks every week whether you did what you said, and you ask him the same.",
+          body: "Men don't usually ask each other for this. Ask anyway. Pick one man, a friend, a brother, a cousin or a coworker, to check in with once a week while you take this course. He doesn't have to take it with you. He just asks every week whether you did what you said, and you ask him the same. Do the first two today.",
           checklist: [
             "Ask him. Tell him it's five minutes a week for as long as the course takes.",
             "Swap numbers, or start a text thread just for this.",
@@ -447,7 +452,7 @@ What people in this spot usually do: keep the current job while they train, put 
             minutes: 5,
             label: "Reflect",
             stepKeys: ["computer-reflect", "hwsw-reflect"],
-            how: "Quiet writing. Journals are private.",
+            how: "Quiet time: one short journal entry and one quick tap. Journals are private.",
           },
           {
             minutes: 5,
@@ -490,7 +495,7 @@ What people in this spot usually do: keep the current job while they train, put 
             minutes: 5,
             label: "Reflect",
             stepKeys: ["computer-reflect", "hwsw-reflect"],
-            how: "Quiet writing. Journals are private.",
+            how: "Quiet time: one short journal entry and one quick tap. Journals are private.",
           },
           {
             minutes: 10,
@@ -596,7 +601,8 @@ Next time you shop, bring your kid and read the label together. Let them watch y
           },
           reflect: {
             title: "What you put up with",
-            prompt: "What's one thing in your house, tech or not, that you've been paying for or putting up with without really understanding it?",
+            prompt:
+              "What's one thing in your house, tech or not, that you've been paying for or putting up with without really understanding it? Keep it in mind for the money part of your plan.",
           },
         }),
         ...loop("hwsw", {
@@ -623,7 +629,8 @@ And the updates you keep pushing to "remind me later"? They close the weak spots
           },
           reflect: {
             title: "Who makes the call",
-            prompt: "Who in your house decides when devices get updated, replaced or set up, and is that the way you want it?",
+            prompt: "Who in your house decides when devices get updated, replaced or set up? Pick the closest, then ask yourself if that's the way you want it.",
+            quick: ["Me", "Another adult in the house", "The kids, mostly", "Nobody, it just happens"],
           },
         }),
         {
@@ -647,7 +654,7 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
           key: "tools-mission",
           kind: "action",
           title: "Know what you own",
-          body: "Before the next chapter, take stock of the devices in your house with one of your kids or whoever shares the house with you. Give it thirty minutes, and let them do the looking up.",
+          body: "Take stock of the devices in your house with one of your kids, or whoever shares the house with you, and let them do the looking up. The first two are for tonight, about fifteen minutes together. Do the rest later in the week.",
           checklist: [
             "List every computer, tablet and phone in the house, and who uses each one.",
             "Pick one computer and find its processor, memory (RAM) and storage together. On Windows, try Settings, then System, then About. On a Mac, open the Apple menu and choose About This Mac.",
@@ -687,7 +694,7 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
           standards: ["techplus:2.8", "techplus:6.4", "cacte:A5.0"],
         },
       ],
-      contactMinutes: 85,
+      contactMinutes: 60,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -732,7 +739,7 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
             minutes: 5,
             label: "The mission",
             stepKeys: ["connected-mission"],
-            how: "Walk the checklist. The four lessons and the three reflections go home with the mission this week.",
+            how: "Walk the checklist: the first two are for tonight. The three lessons and the reflections go home with the mission this week.",
           },
         ],
         plan90: [
@@ -744,7 +751,7 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
           {
             minutes: 15,
             label: "Present, then the desk",
-            stepKeys: ["present-open", "present-see", "present-lesson", "present-back"],
+            stepKeys: ["present-open", "present-see", "present-back"],
             how: "Read the open, run the desk scene on screen, then hold up each cable and have the room name it and what it carries.",
           },
           {
@@ -769,7 +776,7 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
             minutes: 5,
             label: "Reflect",
             stepKeys: ["present-reflect", "signal-reflect", "private-reflect"],
-            how: "Quiet writing. Journals are private.",
+            how: "Quiet time: two short journal entries and one quick tap. Journals are private.",
           },
           {
             minutes: 5,
@@ -865,41 +872,43 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
             title: "Present is a choice you make every night",
             body: `Here's something nobody tells you about being a father: you can be in the house every night and still be missing.
 
-You know the version I mean. Phone in your hand, game on, half listening while your kid tells you about their day. You're there, and you're not there. Most of us did it this week.
+You know the version I mean. Phone in your hand, game on, half listening while your kid tells you about their day. Most of us did it this week.
 
-I can't fix that with a 3D scene, and I won't pretend a cable teaches it. What works is simpler: one hour this week with the phone in another room, and whoever's in front of you gets all of you. Try it and notice what you hear.
+No 3D scene fixes that, and I won't pretend a cable teaches it. What works is simpler: one hour this week with the phone in another room, and whoever's in front of you gets all of you. Notice what you hear.
 
-The rest of this chapter is about the other kind of connection, the kind I can teach: the cables, the Wi-Fi and the line into the house that carry your family's day. Start at the desk. Getting the right thing plugged into the right place is half of help-desk work.`,
+The rest of this chapter is the kind of connection I can teach: the cables, the Wi-Fi and the line into the house that carry your family's day. Start at the desk. Getting the right thing plugged into the right place is half of help-desk work.`,
           },
           see: {
             title: "Set up the desk",
             body: "Seven devices, one laptop, and not enough of the right ports. Plug each thing in where it belongs. When you run out of room, find another way.",
             scene: "plug-in-bench",
           },
-          lesson: "screens-printers-peripherals",
           back: {
             title: "Name it, then fix it",
-            body: `Notice what you did when the third USB device wouldn't fit. You didn't force it. You worked out what it needed and gave it another way in.
+            body: `You didn't force the third USB device. You worked out what it needed and gave it another way in. That's the skill: name the port, then fix the problem.
 
-That's the order a tech follows when something won't connect: check the power, check the cable or the pairing, restart it, and only then call it broken.
+Three ports you'll see everywhere:
 
-At home, do it out loud. When you fix something in front of your kids, say what you're doing: "This one needs HDMI. That port's taken, so let's try a USB-C cable that carries video." You're showing them that problems have parts, and parts have answers.
+- **USB-A**, the flat rectangle: data and power, for a mouse, a keyboard or a charger.
+- **USB-C**, the small oval that goes in either way up: data and power, and on many laptops a picture to a monitor too.
+- **HDMI**, wide with two slanted corners: picture and sound to a TV or monitor.
 
-> [!TIP] Before you buy an adapter or a new cable, check which ports you already have and what's in the drawer. The fix is often already in the house.`,
+Wireless gear like earbuds and headsets uses **Bluetooth**, which links two nearby devices to each other. They have to be introduced once, which is called pairing. Bluetooth isn't Wi-Fi, so restarting the router won't fix a headset.
+
+When something won't connect, a tech goes in order: the power, then the cable or the pairing, then a restart, and only then does he call it broken. Do it out loud in front of your kids. And check the drawer before you buy an adapter. The fix is often already in the house.`,
           },
           reflect: {
             title: "Be honest with yourself",
-            prompt: "Think about this past week. When were you in the room but not really there? What pulled you away?",
+            prompt:
+              "Think about this past week. When were you in the room but not really there, and what pulled you away? You'll come back to this when you write the family part of your plan.",
           },
         }),
         ...loop("signal", {
           open: {
             title: "The house runs on a signal",
-            body: `Count what runs through your Wi-Fi on a normal night. Homework. A video call with grandma. Somebody's game. Maybe your own job search, after everyone's asleep.
+            body: `Count what runs through your Wi-Fi on a normal night. Homework. A video call with grandma. Somebody's game. Maybe your own job search, after everyone's asleep. When it drops, every head in the house turns toward you.
 
-That connection is how your family reaches the world, and more and more, how they reach each other. When it drops, every head in the house turns toward you.
-
-The biggest networks in the world run on the same few ideas as the box blinking in your hallway. A line brings the internet in from outside. At your house, the box it plugs into is called a modem. A router shares it out. Every device gets an address. Learn it at home and you can read a network anywhere.
+The biggest networks in the world run on the same few ideas as the box blinking in your hallway. A line brings the internet in from outside. A **modem** connects your house to that line. A **router** shares the connection with every device and gives each one an address. Learn it at home and you can read a network anywhere.
 
 Look at yours first, then at a business that runs on the same path.`,
           },
@@ -912,9 +921,9 @@ Look at yours first, then at a business that runs on the same path.`,
           lesson: "home-gets-online",
           back: {
             title: "The next rung on the ladder",
-            body: `What you just took apart is what a network technician works on every day: the modem, the router, the switches, the Wi-Fi, and every cable in between. When a store's registers go down or an office loses email, a network tech traces it back, link by link, the way you just did.
+            body: `What you just traced is a network technician's day: the modem, the router, the switches, the Wi-Fi and every cable in between. When a store's registers go down or an office loses email, a network tech works back link by link, the way you just did.
 
-At home the move is the same. When the Wi-Fi drops, don't guess and don't fight the router. Start at the device that's dark and work back toward the internet: the device, then the router, then the modem, then the line. Say each step out loud so the kids learn the order too.
+At home the move is the same. When the Wi-Fi drops, don't guess. Start at the device that's dark and work back toward the internet: the device, the router, the modem, the line. If the other devices still work, the problem is at the dark one. If nothing works and the modem's lights look wrong, it's the modem or the line. Say each step out loud so the kids learn the order too.
 
 > **Where this goes:** Network technician, the second rung. The national median pay for computer network support specialists is $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.
 
@@ -922,7 +931,13 @@ Want your hands on it first? Forever Forward's Networking Live is a hands-on hal
           },
           reflect: {
             title: "Under pressure",
-            prompt: "When something breaks at home and everyone is looking at you, how do you usually react? How do you want your kids to see you handle it?",
+            prompt: "When something breaks at home and everyone looks at you, what do you usually do? Then ask yourself whether it's what you want your kids to copy.",
+            quick: [
+              "I get short with people, then fix it",
+              "I fix it fast, and nobody sees how",
+              "I hand it to someone else",
+              "I stay calm and talk it through",
+            ],
           },
         }),
         {
@@ -932,15 +947,13 @@ Want your hands on it first? Forever Forward's Networking Live is a hands-on hal
           title: "Before you pay for a bigger plan",
           body: `You know this one. You're on a video call for work, the kids are gaming in the next room, and your face freezes mid-sentence.
 
-The easy answer is a bigger plan, and the internet company will gladly sell you one. Sometimes that is the fix. A lot of the time it isn't, and you'd be paying more every month for the same freeze.
-
-So before you spend anything, look at what's really happening on the line.`,
+Most people blame the plan. But "slow" comes in more than one kind, and the speed on your bill only tells you about one of them. Before you spend anything, see what's really happening on the line.`,
         },
         {
           key: "signal-speed",
           kind: "interactive",
           title: "Why the call freezes when the kids are gaming",
-          body: "Your work call, a game download, a show in 4K and somebody going live, all on one connection. Pick a plan, turn things on, and see who gets squeezed and why. Then fix it without paying for a faster plan.",
+          body: "Your work call, a game download, a show in 4K and somebody going live, all on one connection. Pick a plan, turn things on, and see who gets squeezed and why. Then fix the freeze without changing the plan.",
           scene: "speed-lab",
           config: { audience: "adult" },
         },
@@ -950,13 +963,15 @@ So before you spend anything, look at what's really happening on the line.`,
           kind: "segment",
           role: "return",
           title: "Check first, spend last",
-          body: `Now you know "slow" comes in three kinds: download, upload and delay. So when the call freezes, check three things before you call the internet company:
+          body: `Here's the money point. A big download takes everything it can get, and your call waits in line behind it. A bigger plan often doesn't fix that, because the download fills the bigger pipe too. The internet company will still gladly sell you one.
+
+So when the call freezes, check three things before you call them:
 
 1. Is a big download or upload running? Pause it, or set it for overnight.
 2. Is your laptop far from the router? Move closer, or plug in with a cable.
 3. Does a free speed test, run when the house is quiet, match the plan on your bill?
 
-If the call still freezes when the house is quiet, then a bigger plan, or one with more upload, is worth pricing.
+If the call still freezes in a quiet house, then a bigger plan, or one with more upload, is worth pricing. That's when paying more actually buys you something.
 
 > [!TIP] While the bill is out, read every line: the plan, any equipment fee, and any promo price with an end date. Put that date on your calendar so the bill doesn't surprise you.`,
         },
@@ -965,9 +980,9 @@ If the call still freezes when the house is quiet, then a bigger plan, or one wi
             title: "Some conversations are just for us",
             body: `Every family has things that stay in the family. You don't talk about money trouble in the grocery line. You don't get into your kid's struggles where strangers can hear. You wait until you're home, or you step outside and lower your voice.
 
-Your phone has to make that same call thousands of times a day. Your bank login, your pay stub, a message from the doctor. Every one of them crosses a lot of other people's equipment to get where it's going.
+Your phone makes that same call thousands of times a day. Your bank login, your pay stub, a message from the doctor: each one crosses a lot of other people's equipment to get where it's going.
 
-So how does it find the right place? And who gets to see it on the way? Follow one and find out.`,
+So how does it find the right place, and who can see it on the way? Follow one and find out.`,
           },
           see: {
             title: "Follow a request",
@@ -977,15 +992,13 @@ So how does it find the right place? And who gets to see it on the way? Follow o
           lesson: "addresses-and-tunnels",
           back: {
             title: "Privacy is part of protecting the house",
-            body: `You just watched something most adults never see. A request split into packets, took different roads, and landed in the right place because of an address. DNS turned the name you typed into that address, like the contacts list on your phone.
+            body: `You just watched something most adults never see. A request split into packets, took different roads and landed in the right place because of an address. DNS turned the name you typed into that address, like the contacts list on your phone.
 
-You also saw the catch: on shared Wi-Fi, other people can see where you're going.
+You also saw the catch: on shared Wi-Fi, other people can see which sites you visit. They mostly can't read what you send, because most sites and apps scramble it. That's what the padlock or "https" in the address means. So on free Wi-Fi, the bigger dangers are a fake hotspot and a fake site. The padlock means the connection is private, not that the site is the real one.
 
-Most sites and apps already scramble what you send. That's the padlock or "https" in the address. So on free Wi-Fi, the bigger dangers are a fake hotspot and a fake site. The padlock means the connection is private, not that the site is the real one.
+A VPN, a private tunnel, hides where you're going from whoever runs the Wi-Fi. It's one more layer, not the thing that makes banking safe.
 
-A private tunnel, called a VPN, hides where you're going from whoever runs the Wi-Fi. It's one more layer, not the thing that makes banking safe.
-
-The family version: free Wi-Fi isn't free of risk. Use the real app, check the network's name with the staff, and save the banking for home when you can.`,
+The family version: free Wi-Fi isn't free of risk. Ask the staff for the network's real name, use the real app, and save the banking for home when you can.`,
           },
           reflect: {
             title: "Say it the way you'd say it",
@@ -996,13 +1009,13 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
           key: "connected-mission",
           kind: "action",
           title: "Map your home network",
-          body: "Before the next chapter, walk through your own network with someone in your house. Keep it to twenty minutes, and let them find things before you explain them.",
+          body: "Walk through your own network with someone in your house, and let them find things before you explain them. The first two are for tonight, about fifteen minutes together. Do the rest later in the week.",
           checklist: [
-            "Find your modem and router. Are they one box or two?",
-            "Look up your Wi-Fi name and password. If it's still the one printed on the sticker, change it.",
-            "Open your router's app or settings page and count the devices on your network. Any you don't recognize?",
+            "Find your modem and router (one box or two?) and walk someone at home through the path: the line, the modem, the router, the device.",
             "Run a free speed test when the house is quiet and compare it with the plan on your bill.",
-            "Explain the path to someone at home: internet, modem, router, device.",
+            "Open your router's app or settings page and count the devices on your network. Any you don't recognize?",
+            "If your Wi-Fi password is still the one printed on the sticker, change it. Every device will need the new one, so pick a night when that's easy.",
+            "Take one hour with your phone in another room, and give whoever's in front of you all of you.",
             "Tell your partner what you found: one box, one number, one thing you changed.",
           ],
         },
@@ -1036,7 +1049,7 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
           standards: ["techplus:6.2", "techplus:6.3", "cacte:A5.0"],
         },
       ],
-      contactMinutes: 80,
+      contactMinutes: 60,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -1080,7 +1093,7 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
             minutes: 10,
             label: "Lock it down",
             stepKeys: ["protect-mission"],
-            how: "Phones out: anyone who wants to turns on two-step sign-in for his email right now, with help by pointing, never by taking the phone. The four lessons and the reflections go home.",
+            how: "Phones out: anyone who wants to turns on two-step sign-in for his email right now, with help by pointing, never by taking the phone. The three lessons and the reflections go home.",
           },
         ],
         plan90: [
@@ -1098,8 +1111,8 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
           {
             minutes: 15,
             label: "What you'd grab in a fire",
-            stepKeys: ["cloud-open", "cloud-lesson", "cloud-back"],
-            how: "Read the open, skim the lesson's trade-offs together, then each man checks whether his phone's photo backup is on.",
+            stepKeys: ["cloud-open", "cloud-back"],
+            how: "Read the open, then go through the three things in 'Two copies, two places' together. Each man checks whether his phone's photo backup is on, using the steps on screen.",
           },
           {
             minutes: 15,
@@ -1117,7 +1130,7 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
             minutes: 5,
             label: "Reflect",
             stepKeys: ["cloud-reflect", "datacenter-reflect", "safety-reflect"],
-            how: "Quiet writing. Journals are private.",
+            how: "Quiet time: one short journal entry and two quick taps. Journals are private.",
           },
           {
             minutes: 10,
@@ -1216,9 +1229,7 @@ The family version: free Wi-Fi isn't free of risk. Use the real app, check the n
             // STORY: TJ, a real moment from building data centers (walking a finished floor for the first time, or a power test that held) would land here.
             body: `This is the part of the course closest to my own work.
 
-You've heard people say a photo is "saved to the cloud." The cloud is a real building. You may have driven past one without knowing it: a big, plain building with few windows, a serious fence, and a lot of power running into it.
-
-Inside are rows and rows of servers, the cooling that keeps them from overheating, and the backup power that keeps them running when the grid doesn't.
+You've heard people say a photo is "saved to the cloud." The cloud is a real building. You may have driven past one without knowing it: big and plain, few windows, a serious fence, and a lot of power running in. Inside are rows of servers, the cooling that keeps them from overheating, and the backup power that keeps them running when the grid doesn't.
 
 I want you to see it because it changes how you think about your family's things. It's concrete, steel, cable, and people who show up every day to keep it running. A lot of that work is hands-on.
 
@@ -1232,9 +1243,9 @@ Follow a photo in, then take a shift keeping it safe.`,
           lesson: "data-centers",
           back: {
             title: "The work nobody sees",
-            body: `Think about what you just did. When the power failed, the batteries caught it in the same instant, but only for minutes: you had to get the generator carrying the load before they ran out. When a cooling unit quit, you had to act before the servers overheated. And when a drive failed, the photo was never at risk, because a copy lived in another building far away. Nobody at home ever knew there was a problem.
+            body: `Every save on your shift was planned before the bad day came: batteries for the first minutes, a generator for the long haul, a copy of the photo in another building. Nobody at home ever knew there was a problem.
 
-That's the thinking behind a data center: plan for the bad day before it comes. A spare for everything that matters. Power, cooling, network, copies of the data.
+That's the thinking behind a data center: a spare for everything that matters. Power, cooling, network, copies of the data.
 
 It's a good way to run a household. A little money set aside. A spare key with someone you trust. The important papers in two places. Your kids won't thank you for the emergency that never happened, but they'll grow up in a house that held steady.
 
@@ -1242,7 +1253,8 @@ It's a good way to run a household. A little money set aside. A spare key with s
           },
           reflect: {
             title: "The bad day",
-            prompt: "What's one bad day your family isn't ready for yet, and what's the smallest step that would cover it?",
+            prompt:
+              "What's one bad day your family isn't ready for yet (a lost phone, a lost job, a car that won't start), and what's the smallest step that would cover it? Keep it: it may become the money part of your plan.",
           },
         }),
         ...loop("cloud", {
@@ -1250,28 +1262,33 @@ It's a good way to run a household. A little money set aside. A spare key with s
             title: "What you'd grab in a fire",
             body: `Ask anyone what they'd grab if the house were on fire, after the people, and the answer is almost always the same: the pictures.
 
-First steps. Birthday candles. The one photo you have of your own father. For most families now, all of that lives on a phone. One phone. The same phone that rides in a back pocket, sits on the edge of the sink, and gets handed to a three-year-old.
+First steps. Birthday candles. The one photo you have of your own father. For most families, all of that lives on one phone: the same phone that rides in a back pocket, sits on the edge of the sink, and gets handed to a three-year-old.
 
-The paperwork is the same story: birth certificates, tax returns, the lease, the insurance cards. A lot of us couldn't put our hands on all of it in ten minutes.
+The papers are the same story: birth certificates, tax returns, the lease, the insurance cards. A lot of us couldn't put our hands on all of them in ten minutes.
 
-I call this stewardship: taking care of what's been put in your hands so it's still there for the people coming after you. Most of it is quiet work nobody notices until the day it matters.
+I call this stewardship: taking care of what's been put in your hands so it's still there for the people coming after you. It's quiet work nobody notices until the day it matters.
 
-You just followed a photo into the building where "the cloud" lives. Here's what saving to it means for your family, so you can decide what belongs there.`,
+You just walked through the building where "the cloud" lives: somebody else's computers, reached over the internet. Here's how to use it for what your family can't replace.`,
           },
-          lesson: "what-the-cloud-is",
           back: {
             title: "Two copies, two places",
-            body: `So the cloud is somebody else's computers, reached over the internet. For most families, it's one of the simplest ways to protect the things that can't be replaced.
+            body: `The rule I want you to keep: **anything that matters lives in at least two places.** Photos on the phone and in the cloud. Papers in a safe spot at home, and a clear photo or scan of each in a protected cloud folder, so if an original is lost you still have the numbers and details to replace it. One copy is one bad day away from gone.
 
-The rule I want you to keep: anything that matters lives in at least two places. The phone and the cloud. The laptop and a backup. One copy is one bad day away from gone.
+Three things to know before you count on it:
 
-Two trade-offs. First, your account is the key. If your cloud account has a reused password and no two-step sign-in, you've moved the family photos from the edge of the sink to a storage unit with a cheap lock. We'll fix that before this chapter is done.
-
-Second, extra space costs money. Before you pay for more, clear out the duplicates and the blurry ones, and check whether a plan you already pay for includes storage.`,
+- **A backup only saves what it has already copied.** Most phones copy new photos when they're on Wi-Fi, so a day of pictures with no signal isn't saved until the phone gets back on. Check that backup is really on: on an iPhone, open Settings, tap your name, then iCloud. On most Android phones, open the Photos app and tap your profile picture.
+- **Your account is the key.** A reused password and no two-step sign-in moves the family photos from the edge of the sink to a storage unit with a cheap lock. We'll fix that before this chapter is done.
+- **Extra space costs money.** Before you pay for more, clear out the duplicates and the blurry ones, and check whether a plan you already pay for includes storage.`,
           },
           reflect: {
             title: "If it all went in the lake",
-            prompt: "If your phone went in a lake tonight, what would your family lose for good?",
+            prompt: "If your phone went in a lake tonight, what would your family lose for good? Pick the closest, then fix it in this week's mission.",
+            quick: [
+              "Photos that aren't backed up anywhere",
+              "Papers I couldn't replace quickly",
+              "Not much, it's already in two places",
+              "Honestly, I don't know yet",
+            ],
           },
         }),
         {
@@ -1279,13 +1296,13 @@ Second, extra space costs money. Before you pay for more, clear out the duplicat
           kind: "segment",
           role: "open",
           title: "Who has your family's information",
-          body: `Think about every place your family's information lives. The school has your kid's name, birthday, address and who's allowed to pick them up. The clinic has your health history. The bank has every dollar in and out. Your phone company knows who you call.
+          body: `Think about every place your family's information lives. The school has your kid's name, birthday, address and who's allowed to pick them up. The clinic has your health history. The bank has every dollar in and out.
 
-Every one of those is a row in somebody's table. One row per person, one column per fact. When the school pulls up the pickup list, or the bank flags a strange charge, a program is asking that table a question.
+Each of those is a row in somebody's table: one row per person, one column per fact. When the school pulls up the pickup list, or the bank flags a strange charge, a program is asking that table a question.
 
-That matters two ways. At work, this is everyday IT: pulling records, fixing the ones that are wrong, deciding who's allowed to see what. At home, it's your family's information, and you get a say in who has it.
+That matters two ways. At work, it's everyday IT: pulling records, fixing wrong ones, deciding who can see what. At home, it's your family's information, and you get a say in who has it.
 
-Start with a small table, and ask it your own questions.`,
+Start with a small table and ask it your own questions.`,
         },
         {
           key: "data-see",
@@ -1301,15 +1318,13 @@ Start with a small table, and ask it your own questions.`,
           kind: "segment",
           role: "return",
           title: "Who gets to see what",
-          body: `You just did what a lot of IT work looks like up close. You built a precise question, ran it, and got exactly the rows you asked for. None of it changed the data. It only changed what you were looking at.
+          body: `That's a lot of IT work up close: a precise question, run against a table, bringing back exactly the rows you asked for. None of it changed the data, only what you were looking at.
 
-The part to carry home is **permissions**: the rules for who can see or change what. A coach sees every player. A parent sees only their own kid. The same idea runs your family's records.
+The part to carry home is **permissions**: the rules for who can see or change what. A coach sees every player. A parent sees only their own kid. The same idea runs your family's records:
 
 - **Fewer copies of your card.** Every app or site with your card saved is one more place it can leak. Remove the ones you don't use.
 - **Ask why.** When a form wants your Social Security number, ask whether it's required and how it's kept.
-- **Keep a second copy.** A list that matters needs a backup somewhere else.
-
-A wrong record can cost real money, like a bill marked unpaid after you paid it. Fixing it starts with knowing who keeps that table and asking them to correct it.`,
+- **Get wrong records fixed.** A wrong row can cost real money, like a bill marked unpaid after you paid it. Find out who keeps that table and ask them to correct it.`,
         },
         ...loop("safety", {
           open: {
@@ -1317,11 +1332,11 @@ A wrong record can cost real money, like a bill marked unpaid after you paid it.
             // STORY: a scam message that reached someone in TJ's family, and how they caught it (or didn't), would land here.
             body: `You lock the door at night. You check that the stove is off. You know who your kids are riding with. None of that is fear. It's part of looking after people.
 
-The front door isn't the only way into your home anymore. Your bank account, your kids' photos, your tax records and your name can all be reached from the phone in your hand.
+The front door isn't the only way in anymore. Your bank account, your kids' photos, your tax records and your name can all be reached from the phone in your hand.
 
-The people trying to get in aren't picking locks. They're sending texts that look like they came from your bank, and they're counting on you being busy, tired and worried about money. A fake overdraft alert is a lot harder to ignore when the account really is tight.
+The people trying to get in aren't picking locks. They send texts that look like they came from your bank, and they count on you being busy, tired and worried about money. A fake overdraft alert is a lot harder to ignore when the account really is tight.
 
-Everything we just put in the cloud is only as safe as the account that holds it. Protecting it doesn't take technical skill. It takes a few habits, about as hard as locking a door. First, see how convincing the fakes have gotten.`,
+Everything we just put in the cloud is only as safe as the account that holds it. Protecting it takes a few habits, about as hard as locking a door. First, see how convincing the fakes have gotten.`,
           },
           see: {
             title: "Sort the inbox",
@@ -1332,7 +1347,7 @@ Everything we just put in the cloud is only as safe as the account that holds it
           lesson: "staying-safe-online",
           back: {
             title: "Lock it down, then teach it",
-            body: `You just did what a help-desk tech does when someone forwards a strange message: slowed down, checked the sender, checked the link, and didn't let pressure make the decision.
+            body: `You just did what a help-desk tech does when someone forwards a strange message: slowed down, checked the sender, checked the link, and didn't let pressure decide.
 
 Now lock the house:
 
@@ -1347,19 +1362,21 @@ Then teach it to your kids and your parents. Show them a real fake and let them 
           },
           reflect: {
             title: "Bring it up right",
-            prompt: "Who in your family is most likely to fall for a scam message, and how will you bring it up without making them feel foolish?",
+            prompt: "Who in your family is most likely to fall for a scam message? Pick one, then think about how you'll bring it up without making them feel foolish.",
+            quick: ["My parents or an older relative", "My kids", "Another adult in my house", "Me, if I'm honest"],
           },
         }),
         {
           key: "protect-mission",
           kind: "action",
           title: "Back up and lock down",
-          body: "This week, protect what your family can't replace. Do it with someone in your house, and let them do the tapping while you talk it through.",
+          body: "Protect what your family can't replace. Do it with someone in your house, and let them do the tapping while you talk it through. The first two are for tonight, about fifteen minutes together. Do the rest later in the week.",
           checklist: [
-            "Turn on automatic photo backup on every phone in the house, then confirm the photos are actually showing up in the cloud account.",
-            "Turn on two-step sign-in for your email first, then your bank.",
+            "Turn on automatic photo backup on your phone, then check that the photos are actually showing up in the cloud account.",
+            "Turn on two-step sign-in for your email.",
+            "Do the same backup check on every other phone in the house, and turn on two-step sign-in for your bank.",
             "Start using a password manager (your phone or browser has one built in) and move your most important accounts to long, different passwords.",
-            "Keep your key documents in two places: originals in one safe spot at home, copies in a protected cloud folder.",
+            "Keep your key papers in two places: originals in one safe spot at home, clear photos or scans in a protected cloud folder.",
             "Remove your saved card from one app or site you don't use anymore.",
             "Agree on a family rule out loud: we never share a sign-in code with anyone who calls or texts, and we check with each other before acting on an urgent message.",
             "Tell your partner which two things you locked down, and ask him what he did.",
@@ -1374,7 +1391,7 @@ Then teach it to your kids and your parents. Show them a real fake and let them 
       key: "lead",
       title: "Lead what's next",
       summary:
-        "Being the example your kids learn from, and leading your family through AI, chatbots, the software that runs everything, and the small computers already in your house.",
+        "Being the example your kids learn from, and leading your family through AI, chatbots, the software that runs everything, and the smart devices already on your Wi-Fi.",
       coverImageUrl: "/images/future/hero-father-future.jpg",
       sponsorSlot: 4,
       finished: true,
@@ -1400,7 +1417,7 @@ Then teach it to your kids and your parents. Show them a real fake and let them 
           standards: ["techplus:2.1", "techplus:6.2"],
         },
       ],
-      contactMinutes: 80,
+      contactMinutes: 60,
       ledMinutes: 90,
       guide: {
         materials: [
@@ -1434,16 +1451,10 @@ Then teach it to your kids and your parents. Show them a real fake and let them 
             how: "Pairs put the shuffled index cards in order first. Then run the steps scene on screen and find the bug together. Ask: did the computer make a mistake, or did the steps?",
           },
           {
-            minutes: 5,
-            label: "Where it's all heading",
-            stepKeys: ["newtech-open", "newtech-back"],
-            how: "Read the return on screen. Show of hands: how many smart devices are on your Wi-Fi? Nobody knows for sure. That's the mission.",
-          },
-          {
-            minutes: 5,
+            minutes: 10,
             label: "The mission",
             stepKeys: ["lead-mission"],
-            how: "Walk the checklist. The four lessons and the three reflections go home with it.",
+            how: "Show of hands: how many smart devices are on your Wi-Fi? Nobody knows for sure. That's the third item. Walk the checklist: the first two are for tonight. The three lessons and the reflections go home with it.",
           },
         ],
         plan90: [
@@ -1465,28 +1476,22 @@ Then teach it to your kids and your parents. Show them a real fake and let them 
             how: "Run the scene, then ask a real chatbot something the room already knows the answer to, live on screen, and check it together. Never type anyone's private information.",
           },
           {
-            minutes: 20,
+            minutes: 25,
             label: "Put the steps in order",
             stepKeys: ["software-open", "software-see", "software-lesson", "software-back"],
             how: "Index cards in pairs, then the scene, then the sandwich test from the lesson: one man reads steps, another follows them word for word.",
           },
           {
-            minutes: 10,
-            label: "Where it's all heading",
-            stepKeys: ["newtech-open", "newtech-lesson", "newtech-back"],
-            how: "Skim the lesson together. Each man lists the small computers in his own kitchen and car.",
-          },
-          {
             minutes: 5,
             label: "Reflect",
-            stepKeys: ["ai-learns-reflect", "chatbots-reflect", "newtech-reflect"],
-            how: "Quiet writing. Journals are private.",
+            stepKeys: ["ai-learns-reflect", "chatbots-reflect"],
+            how: "Quiet time: one short journal entry and one quick tap. Journals are private.",
           },
           {
-            minutes: 5,
+            minutes: 10,
             label: "The mission",
             stepKeys: ["lead-mission"],
-            how: "Walk the checklist and set the night for it.",
+            how: "Each man lists the smart devices in his own house and car, then walk the checklist and set the night for it.",
           },
         ],
         talkingPoints: [
@@ -1566,13 +1571,13 @@ Then teach it to your kids and your parents. Show them a real fake and let them 
         ...loop("ai-learns", {
           open: {
             title: "They learn from what they see",
-            body: `Your kids are learning from you all the time, and mostly not from what you tell them. They learn from what they see. How you talk to their mother. What you do when you're angry. Whether you finish what you start. Whether you apologize when you're wrong.
+            body: `Your kids are learning from you all the time, and mostly not from what you tell them. They learn from what they see. How you talk to the people you love. What you do when you're angry. Whether you finish what you start. Whether you apologize when you're wrong.
 
-That's heavy, if you sit with it. It's also good news. It means you don't have to give perfect speeches. You have to give them good examples, over and over, for years.
+That's heavy. It's also good news. You don't have to give perfect speeches. You have to give them good examples, over and over, for years.
 
-The biggest technology story of your lifetime runs on the same idea. Artificial intelligence isn't handed rules the way older software was. It's shown examples, a huge number of them, and it learns patterns from what it sees. Good examples, better results. Lopsided examples, lopsided results.
+The biggest technology story of your lifetime runs on the same idea. Artificial intelligence isn't handed rules the way older software was. It's shown a huge number of examples, and it learns patterns from them. Good examples, better results. Lopsided examples, lopsided results.
 
-You already know that principle better than a lot of people talking about AI on the news. Now try it on a machine.`,
+You already know that better than a lot of people talking about AI on the news. Now try it on a machine.`,
           },
           see: {
             title: "Teach the machine",
@@ -1582,17 +1587,16 @@ You already know that principle better than a lot of people talking about AI on 
           lesson: "how-ai-learns",
           back: {
             title: "You are the training data",
-            body: `You just watched a machine learn exactly what it was shown, lopsided parts included. It didn't decide to be unfair. It found the pattern in front of it and repeated it with confidence.
+            body: `The machine learned exactly what it was shown, lopsided parts included. It didn't decide to be unfair. It found the pattern in front of it and repeated it with confidence.
 
-That's the question to ask about any AI that makes decisions touching your family: what was it trained on? A tool that screens job applications, flags a bank charge or recognizes faces is only as good as its examples.
+So ask one question about any AI that makes decisions touching your family: what was it trained on? A tool that screens job applications, flags a bank charge or recognizes faces is only as good as its examples. When the examples leave people out, the people left out get worse results. Asking that question makes you useful at work, at the bank and at your kid's school.
 
-When the examples leave people out, the people left out get worse results. Knowing that makes you the person who asks the right question at work, at the bank, or at your kid's school.
-
-At home, the lesson runs the other direction. You are your kids' training data. Not your speeches. Your patterns. If you want them to handle frustration, money and mistakes a certain way, the surest way is to let them watch you do it.`,
+At home, the lesson runs the other way. You are your kids' training data. Not your speeches: your patterns. If you want them to handle frustration, money and mistakes a certain way, the surest way is to let them watch you do it.`,
           },
           reflect: {
             title: "Your patterns",
-            prompt: "What's one pattern your kids are learning from you right now, on purpose or not?",
+            prompt:
+              "What's one pattern your kids are learning from you right now, on purpose or not? Name one you want to keep and one you want to change. The one to change may be your family step in the last chapter.",
           },
         }),
         ...loop("chatbots", {
@@ -1601,11 +1605,11 @@ At home, the lesson runs the other direction. You are your kids' training data. 
             // STORY: a time TJ answered one of his kids with total confidence and turned out to be wrong, and what he said after.
             body: `Every father has done it. Your kid asks a question, you don't really know, and you answer anyway in your sure-of-yourself voice. Sometimes you're right. Sometimes they repeat it at school and find out you weren't.
 
-One of the better things you can show a child is a grown man saying "I'm not sure. Let's check." It costs you nothing, and it teaches them the difference between sounding sure and being right.
+One of the better things you can show a child is a grown man saying "I'm not sure. Let's check." It costs you nothing, and it teaches the difference between sounding sure and being right.
 
-That difference just got more important. Your kids can reach AI chatbots that answer any question instantly, in clean sentences, with total confidence. Often the answers are good. Sometimes they're made up. The tone is the same either way.
+That difference matters more now. Your kids can reach AI chatbots that answer any question instantly, in clean sentences, with total confidence. Often the answers are good. Sometimes they're made up. The tone is the same either way.
 
-These tools are also useful: a résumé, a hard email to the landlord, fractions explained at 9 p.m. when you've forgotten how. So don't run from them. Build a sentence the way a chatbot does, and see where all that confidence comes from.`,
+These tools are also useful: a résumé, a hard email to the landlord, fractions explained at 9 p.m. when you've forgotten how. So don't run from them. Build a sentence the way a chatbot does, and see where the confidence comes from.`,
           },
           see: {
             title: "Build a sentence like a chatbot",
@@ -1615,7 +1619,7 @@ These tools are also useful: a résumé, a hard email to the landlord, fractions
           lesson: "how-chatbots-answer",
           back: {
             title: "How do we know that's true",
-            body: `Now you know the trick. At its core, a chatbot is choosing the next likely word, one after another. Some can also search the web and show you their sources, but they can misread a page, or skip the search, and still sound sure. When it's right, it sounds sure. When it's wrong, it sounds exactly the same.
+            body: `At its core, a chatbot picks a likely next word, then another, then another. Some can search the web and show sources, but they can misread a page or skip the search and still sound sure. Right or wrong, it sounds the same.
 
 So use it the way you'd use a sharp coworker who sometimes makes things up:
 
@@ -1627,11 +1631,12 @@ So use it the way you'd use a sharp coworker who sometimes makes things up:
 
 With your kids, don't ban it and don't just hand it over. Sit next to them and ask: how do we know that's true? Asked often enough, that question becomes theirs.
 
-The same habit is a job skill. Help desks use AI tools too, and the tech who catches a wrong answer before it reaches a customer is the one people trust.`,
+It's a job skill too. Help desks use AI tools, and the tech who catches a wrong answer before it reaches a customer is the one people trust.`,
           },
           reflect: {
             title: "Let's find out",
-            prompt: `When was the last time you told your kids "I don't know, let's find out," and what would make it easier to say?`,
+            prompt: `How easy is it for you to say "I don't know, let's find out" in front of your kids? Pick the closest, then think about what would make it easier.`,
+            quick: ["Easy, I say it a lot", "I say it, but it doesn't come easy", "I usually answer anyway", "I can't remember the last time"],
           },
         }),
         {
@@ -1639,9 +1644,9 @@ The same habit is a job skill. Help desks use AI tools too, and the tech who cat
           kind: "segment",
           role: "open",
           title: "Somebody still has to say what we want",
-          body: `Here's something a lot of people haven't caught up to: AI tools can write computer code now. You type what you want in plain English, and code comes back.
+          body: `AI tools can write computer code now. You type what you want in plain English, and code comes back.
 
-So is programming over? Not the way people think. A program is a list of exact steps, and a computer follows them exactly, whether or not they're what you meant. Somebody has to decide what's wanted, say it clearly, read what comes back, and test it before anyone depends on it.
+So is programming over? Not the way people think. A program is a list of exact steps, and a computer follows them exactly, whether or not they're what you meant. Somebody has to decide what's wanted, say it clearly, read what comes back and test it before anyone depends on it.
 
 You do this already. Tell a ten-year-old to "clean your room" and see what you get. Then try "clothes in the hamper, books on the shelf, trash in the can, then come get me." Same kid, different result.
 
@@ -1661,54 +1666,27 @@ Put some steps in order, run them, and find where they go wrong.`,
           kind: "segment",
           role: "return",
           title: "The thinking is the job",
-          body: `Notice where the bug came from. The computer didn't slip. It did exactly what the steps said. The steps just didn't say what was meant.
+          body: `The computer didn't slip. It did exactly what the steps said, and the steps didn't say what was meant.
 
-That's why AI writing code doesn't take the person out of it. A vague request gets a program that runs fine and does the wrong thing, like the coach who asked for "over 100" and meant "100 or more." Somebody has to catch that. The typing is getting cheaper. The thinking is the job.
+That's why AI writing code doesn't take the person out of it. A vague request gets a program that runs fine and does the wrong thing, like the coach who asked for "over 100" and meant "100 or more." The typing is getting cheaper. The thinking is the job.
 
-It's the same at a help desk. A user says "the system is broken." Your job is to find out exactly what they did, what they expected, and where the two split. That's debugging, with a person instead of a program.
+It's the same at a help desk. A user says "the system is broken." You find out what they did, what they expected, and where the two split. That's debugging, with a person instead of a program.
 
-At home, try the sandwich test from the lesson with your kids: write the steps, have someone follow them word for word, and see where they fall apart.`,
+Now look around your house. The doorbell, the cameras, the TV, the smart plugs: each one is a small computer running somebody's steps, on the same Wi-Fi as your bank app. Each needs a password you chose and its updates. That's in this week's mission.
+
+> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support work with experience and certifications. The climb starts at the first rung, and Forever Forward's 12-week IT program gets you ready for it and introduces you to employers.`,
         },
-        ...loop("newtech", {
-          open: {
-            title: "Staying curious",
-            body: `Your kids are going to work jobs that don't exist yet, with tools nobody has invented. You can't prepare them by knowing everything. Nobody can.
-
-What you can do is show them what staying curious looks like. A father who picks up something new and says "huh, how does that work?" teaches more than one who has all the answers. Kids who see that grow up believing new things are for them to understand and build, not only to buy.
-
-The same goes for you. You don't have to be twenty-two to get into this field. You have to be curious and willing to put in the hours.
-
-This lesson looks at technology already showing up in your home, your car and your job: headsets, tiny computers inside everyday things, and the smart devices on your Wi-Fi. Some of it you could build at the kitchen table with your kid.`,
-          },
-          lesson: "new-tech-around-you",
-          back: {
-            title: "Where it's all heading",
-            body: `Look around your house with what you just learned. The thermostat, the doorbell, the TV remote, the car in the driveway: small computers, each running a loop of check, decide, act. A lot of them are on your Wi-Fi, and every one of those needs a strong password and updates like any other computer.
-
-That's the direction of the whole field: more computers, in more places, with AI built into more of them. Somebody has to set them up, connect them, secure them and fix them. What you've built in this course is the ground all of it stands on.
-
-Build something small with your kids. An inexpensive microcontroller board and a free weekend is plenty. Let them see you learn something new on purpose, as a grown man with a full plate.
-
-> **Where this goes:** Systems and network administrator, the third rung, running the servers, accounts and networks all of this depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support work with experience and certifications.
-
-The first rung is where the climb starts. Forever Forward's 12-week IT program gets you ready for it and introduces you to employers.`,
-          },
-          reflect: {
-            title: "What they'll say",
-            prompt: "Picture your family five years from now: what do you want your kids to say their father taught them about what was coming?",
-          },
-        }),
         {
           key: "lead-mission",
           kind: "action",
           title: "Lead the AI conversation",
-          body: "This week, take this home. Pick a night, sit down with your kids, or a niece, nephew or younger cousin, and do these together. Let them do most of the finding.",
+          body: "Sit down with your kids, or a niece, nephew or younger cousin, and let them do most of the finding. The first two are for tonight, about fifteen minutes together. Do the rest later in the week.",
           checklist: [
             "Ask a chatbot something you already know the answer to and see if it gets it right. Then ask it something you can check, and check it together.",
-            "List the AI already in your house: face unlock, voice assistants, recommendations, autocorrect. See who can find the most.",
             "Set one family rule for AI tools, like 'we check anything important' or 'nothing private goes in,' and say it out loud.",
+            "Walk the house and count the smart devices on your Wi-Fi: doorbell, cameras, TV, speakers, smart plugs. Make sure each one has a password you chose and updates turned on.",
+            "List the AI already in your house: face unlock, voice assistants, recommendations, autocorrect. See who can find the most.",
             "Do the sandwich test: write exact steps for a simple job, have someone follow them word for word, and fix the steps that fail.",
-            "Walk the house and count the smart devices. Make sure each one has a password you chose and updates turned on.",
             "Use a chatbot to draft one real thing for yourself, like a résumé summary, then rewrite it in your own voice.",
             "Tell your partner one thing the chatbot got wrong, or one bug you found in your steps.",
           ],
@@ -1964,7 +1942,7 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
           kind: "action",
           title: "Bring the next man in",
           // STORY: the man who first pointed TJ toward this work, or the first father TJ told about Forever Forward, belongs here.
-          body: "Somebody probably pointed you here. Do the same for one more father. No speech. Just tell him what you learned and what you're doing about it.",
+          body: "Somebody probably pointed you here. Do the same for one more father. No speech. Just tell him what you learned and what you're doing about it. Do the first two this week, while it's fresh.",
           checklist: [
             "Write down the name of one father who'd get something out of this course.",
             "Tell him one thing you learned that he could use this week, like turning on two-step sign-in for his email.",

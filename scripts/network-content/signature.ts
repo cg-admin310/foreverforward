@@ -12,7 +12,18 @@ export type SigItem =
   | { key: string; kind: "segment"; role: "open" | "return"; title: string; body: string; imageUrl?: string }
   | { key: string; kind: "lesson"; lessonKey: string }
   | { key: string; kind: "interactive"; title: string; body: string; scene: string; config?: Record<string, unknown> }
-  | { key: string; kind: "reflection"; title: string; prompt: string }
+  | {
+      key: string;
+      kind: "reflection";
+      title: string;
+      prompt: string;
+      /**
+       * A one-tap reflection: the learner picks one of these (in their own
+       * voice, 2 to 4 short options) and can add a line if they want. Leave
+       * out for a written journal entry. Saved in the step's scene_config.
+       */
+      quick?: string[];
+    }
   | { key: string; kind: "action"; title: string; body: string; checklist: string[] }
   | { key: string; kind: "sponsor"; slot: number };
 
@@ -136,14 +147,15 @@ export function loop(
   parts: {
     open: { title: string; body: string };
     see?: { title: string; body: string; scene: string; config?: Record<string, unknown> };
-    lesson: string;
+    /** The library lesson. Leave out for a loop that teaches through the lab and the course's own words. */
+    lesson?: string;
     back?: { title: string; body: string };
-    reflect?: { title: string; prompt: string };
+    reflect?: { title: string; prompt: string; quick?: string[] };
   }
 ): SigItem[] {
   const items: SigItem[] = [{ key: `${key}-open`, kind: "segment", role: "open", ...parts.open }];
   if (parts.see) items.push({ key: `${key}-see`, kind: "interactive", ...parts.see });
-  items.push({ key: `${key}-lesson`, kind: "lesson", lessonKey: parts.lesson });
+  if (parts.lesson) items.push({ key: `${key}-lesson`, kind: "lesson", lessonKey: parts.lesson });
   if (parts.back) items.push({ key: `${key}-back`, kind: "segment", role: "return", ...parts.back });
   if (parts.reflect) items.push({ key: `${key}-reflect`, kind: "reflection", ...parts.reflect });
   return items;

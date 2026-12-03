@@ -713,7 +713,16 @@ export function ReflectionStep({
     }
   };
 
-  const tooShort = text.trim().length < 2;
+  // A one-tap reflection keeps the pick on the first line and any note after it.
+  const quick = step.quick;
+  const picked = quick ? quick.find((o) => text === o || text.startsWith(`${o}\n`)) ?? null : null;
+  const note = quick ? (picked ? text.slice(picked.length).replace(/^\n+/, "") : text) : "";
+  const setQuick = (option: string | null, nextNote: string) =>
+    change([option, nextNote.trim() ? nextNote : ""].filter(Boolean).join("\n\n"));
+  const gameOn = useSceneEvents() !== null;
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+
+  const tooShort = quick ? !picked : text.trim().length < 2;
   const saveLine = !dirty
     ? savedText
       ? "Saved"
@@ -728,16 +737,61 @@ export function ReflectionStep({
       <h2 className="mt-3 font-[family-name:var(--font-ff-serif)] text-[34px] leading-[1.2] text-[var(--stage-text)] sm:text-[42px]">
         {step.prompt}
       </h2>
-      <label className="mt-8 block">
-        <span className="sr-only">Your answer</span>
-        <textarea
-          value={text}
-          onChange={(e) => change(e.target.value)}
-          rows={7}
-          placeholder="Write it the way you'd say it."
-          className="w-full resize-y rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] px-5 py-4 text-[18px] leading-relaxed text-[var(--stage-text)] placeholder:text-[var(--stage-muted)] focus:border-[var(--stage-signal)] focus:outline-none"
-        />
-      </label>
+      {quick ? (
+        <>
+          <div className="mt-8 grid gap-2.5" role="radiogroup" aria-label="Your answer">
+            {quick.map((o) => {
+              const on = picked === o;
+              return (
+                <button
+                  key={o}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setQuick(on ? null : o, note)}
+                  className={cn(
+                    "flex items-start gap-3 rounded-2xl border px-5 py-4 text-left text-[18px] leading-snug transition-colors",
+                    on
+                      ? "border-[var(--stage-signal)] bg-[var(--stage-panel)] text-[var(--stage-text)]"
+                      : "border-[var(--stage-line)] text-[var(--stage-text)] hover:bg-[var(--stage-panel)]"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                      on ? "border-[var(--stage-signal)] bg-[var(--stage-signal)] text-[var(--stage-bg)]" : "border-[var(--stage-line)]"
+                    )}
+                    aria-hidden
+                  >
+                    {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                  </span>
+                  {o}
+                </button>
+              );
+            })}
+          </div>
+          <label className="mt-4 block">
+            <span className="text-sm text-[var(--stage-muted)]">Want to say more? Add a line (optional).</span>
+            <textarea
+              value={note}
+              onChange={(e) => setQuick(picked, e.target.value)}
+              rows={2}
+              className="mt-1.5 w-full resize-y rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] px-5 py-3 text-[17px] leading-relaxed text-[var(--stage-text)] focus:border-[var(--stage-signal)] focus:outline-none"
+            />
+          </label>
+        </>
+      ) : (
+        <label className="mt-8 block">
+          <span className="sr-only">Your answer</span>
+          <textarea
+            value={text}
+            onChange={(e) => change(e.target.value)}
+            rows={7}
+            placeholder="Write it the way you'd say it."
+            className="w-full resize-y rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] px-5 py-4 text-[18px] leading-relaxed text-[var(--stage-text)] placeholder:text-[var(--stage-muted)] focus:border-[var(--stage-signal)] focus:outline-none"
+          />
+        </label>
+      )}
       {restored !== null && !savedHere && (
         <p className="mt-2 text-sm text-[var(--stage-muted)]" role="status">
           We restored what you&apos;d typed on this device.
@@ -768,7 +822,15 @@ export function ReflectionStep({
         label={step.done ? "Continue" : `Save to ${planTitle}`}
         busy={busy}
         disabled={tooShort}
-        hint={tooShort ? "Write a few words to keep going." : undefined}
+        hint={
+          tooShort
+            ? quick
+              ? "Pick the one that fits to keep going."
+              : "Write a few words to keep going."
+            : !quick && gameOn && words < 12
+              ? "A sentence or two (12 words or more) earns the full 20 points."
+              : undefined
+        }
         onClick={step.done && !dirty && text === step.answer ? onNext : finish}
       />
     </article>
@@ -889,35 +951,48 @@ export function MissionStep({
         <div className="mt-5">
           <Markdown text={step.body} className="text-[18px] leading-[1.7]" />
         </div>
-        {step.checklist.length > 0 && (
-          <ul className="mt-6 space-y-2">
-            {step.checklist.map((item, i) => {
-              const on = checked.includes(i);
-              return (
-                <li key={i}>
-                  <label
-                    className={cn(
-                      "flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--stage-line)] px-4 py-3 text-[16px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--stage-signal)]",
-                      savingBox === i && "opacity-70"
-                    )}
-                  >
-                    <input type="checkbox" checked={on} onChange={() => toggle(i)} className="sr-only" />
-                    <span
-                      className={cn(
-                        "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2",
-                        on ? "border-[var(--stage-signal)] bg-[var(--stage-signal)] text-[var(--stage-bg)]" : "border-[var(--stage-line)]"
-                      )}
-                      aria-hidden
-                    >
-                      {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                    </span>
-                    <span className={on ? "text-[var(--stage-muted)] line-through" : "text-[var(--stage-text)]"}>{item}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {step.checklist.length > 0 &&
+          // The first two are for tonight (about 15 minutes); the rest, for later in the week.
+          [
+            { label: "Tonight", from: 0, to: Math.min(2, step.checklist.length) },
+            { label: "Later this week", from: 2, to: step.checklist.length },
+          ]
+            .filter((g) => g.to > g.from)
+            .map((g) => (
+              <div key={g.label} className="mt-6">
+                {step.checklist.length > 2 && (
+                  <p className="mb-2 text-sm font-semibold text-[var(--stage-signal)]">{g.label}</p>
+                )}
+                <ul className="space-y-2">
+                  {step.checklist.slice(g.from, g.to).map((item, k) => {
+                    const i = g.from + k;
+                    const on = checked.includes(i);
+                    return (
+                      <li key={i}>
+                        <label
+                          className={cn(
+                            "flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--stage-line)] px-4 py-3 text-[16px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--stage-signal)]",
+                            savingBox === i && "opacity-70"
+                          )}
+                        >
+                          <input type="checkbox" checked={on} onChange={() => toggle(i)} className="sr-only" />
+                          <span
+                            className={cn(
+                              "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2",
+                              on ? "border-[var(--stage-signal)] bg-[var(--stage-signal)] text-[var(--stage-bg)]" : "border-[var(--stage-line)]"
+                            )}
+                            aria-hidden
+                          >
+                            {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                          </span>
+                          <span className={on ? "text-[var(--stage-muted)] line-through" : "text-[var(--stage-text)]"}>{item}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
         {accepted && (
           <p className="mt-6 text-[15px] text-[var(--stage-muted)]" role="status">
             Mission accepted. Check things off here or in your journal whenever you get to them.

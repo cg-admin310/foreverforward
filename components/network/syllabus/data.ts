@@ -339,7 +339,17 @@ export function measurement(s: Syllabus): MeasureLine[] {
       text: `${q(pre.questions)} before the first chapter, on ${pre.objectives.length} of the course's objectives. It shows where each learner starts.`,
     });
   }
-  if (post) {
+  // Signature courses end in one sitting: the post-test's questions plus enough
+  // of the final's to make 20 (lib/actions/network/learning.ts, finalSitting).
+  const merged = s.course.tier === "signature" && !!post && !!final;
+  if (merged) {
+    const extra = Math.max(0, Math.min(final.questions, 20 - post.questions));
+    out.push({
+      label: "Last sitting",
+      text: `${q(post.questions + extra)} after the last chapter, in one sitting: the post-test's ${post.questions}${pre ? ", on the same objectives as the pre-test" : ""}, and ${extra} from the final exam. ${pre ? "Skill gain is the change from pre-test to post-test on those objectives. " : ""}The pass mark is ${s.course.passThreshold}% on the whole sitting.`,
+    });
+  }
+  if (post && !merged) {
     out.push({
       label: "Post-test",
       text: pre
@@ -347,7 +357,7 @@ export function measurement(s: Syllabus): MeasureLine[] {
         : `${q(post.questions)} after the last chapter, on ${post.objectives.length} of the course's objectives.`,
     });
   }
-  if (final) {
+  if (final && !merged) {
     out.push({ label: "Final exam", text: `${q(final.questions)}. The pass mark is ${s.course.passThreshold}%.` });
   }
   const total = s.chapters.reduce((n, c) => n + c.objectives.length, 0);
@@ -376,13 +386,18 @@ export function groupTesting(s: Syllabus): MeasureLine[] {
       text: "In the first session, before any teaching. Each learner answers on their own device. It shows where each person starts, so don't coach it.",
     });
   }
-  if (kinds.has("posttest")) {
+  if (s.course.tier === "signature" && kinds.has("posttest") && kinds.has("final")) {
+    out.push({
+      label: "Last sitting",
+      text: `In the last session, after the last chapter, on each learner's own device: one sitting of about 20 questions. It holds the post-test (the same objectives as the pre-test, so the change between the two is the class's skill gain) and part of the final exam. The pass mark is ${s.course.passThreshold}%.`,
+    });
+  } else if (kinds.has("posttest")) {
     out.push({
       label: "Post-test",
       text: "In the last session, after the last chapter. It checks the same objectives as the pre-test, so the change between the two is the class's skill gain.",
     });
   }
-  if (kinds.has("final")) {
+  if (kinds.has("final") && !(s.course.tier === "signature" && kinds.has("posttest"))) {
     out.push({
       label: "Final exam",
       text: `At the end, on each learner's own device. The pass mark is ${s.course.passThreshold}%.`,

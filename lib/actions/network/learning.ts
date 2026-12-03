@@ -619,6 +619,8 @@ export type PlayerStep =
       prompt: string;
       answer: string;
       savedAt: string | null;
+      /** Set for a one-tap reflection: the options to pick from. */
+      quick: string[] | null;
     })
   | (StepBase & {
       type: "action";
@@ -683,6 +685,8 @@ export interface PlayerData {
   prefs: LearnerPrefs & { isSet: boolean };
   engineOn: boolean;
   pretestScore: TestScore | null;
+  /** The after-the-course score (its own step, or the post-test share of the last sitting). */
+  posttestScore: TestScore | null;
   canTeach: boolean;
   /** For admins and instructors: sponsors they can preview scenes with. */
   previewSponsors: SponsorView[] | null;
@@ -1313,7 +1317,54 @@ const score = (a: { score: number; total: number; passed: boolean } | null): Tes
 function testQuestionsFor(loaded: Loaded, kind: "pretest" | "posttest" | "final"): NetQuestion[] {
   const own = loaded.courseQuestions.filter((q) => q.kind === kind);
   if (kind === "posttest" && own.length === 0) return loaded.courseQuestions.filter((q) => q.kind === "pretest");
+  if (kind === "final" && mergedEnding(loaded)) return finalSitting(loaded);
   return own;
+}
+
+/** How many questions the last sitting has when the post-test is folded into the final. */
+const LAST_SITTING = 20;
+
+/**
+ * Signature courses end in one sitting, not two: the post-test's own questions
+ * (so the skill gain from the pre-test is measured exactly as before) plus
+ * enough of the final exam's to make LAST_SITTING, picked to cover the
+ * objectives the post-test covers least. The first time it's submitted, the
+ * post-test's share is saved as the post-test too. A member who passed the
+ * final before this change but never took the post-test gets it on its own.
+ */
+function mergedEnding(loaded: Loaded): boolean {
+  if (loaded.course.tier !== "signature") return false;
+  const post = loaded.courseQuestions.filter((q) => q.kind === "posttest");
+  const fin = loaded.courseQuestions.filter((q) => q.kind === "final");
+  if (!post.length || !fin.length) return false;
+  const finalPassed = loaded.attempts.some((a) => a.kind === "final" && a.passed);
+  const postTaken = loaded.attempts.some((a) => a.kind === "posttest");
+  return !(finalPassed && !postTaken);
+}
+
+function finalSitting(loaded: Loaded): NetQuestion[] {
+  const post = loaded.courseQuestions.filter((q) => q.kind === "posttest");
+  const fin = loaded.courseQuestions.filter((q) => q.kind === "final");
+  const room = Math.max(0, LAST_SITTING - post.length);
+  const seen = new Map<string, number>();
+  for (const q of post) if (q.objective_key) seen.set(q.objective_key, (seen.get(q.objective_key) ?? 0) + 1);
+  const picked: NetQuestion[] = [];
+  const left = [...fin];
+  while (picked.length < room && left.length) {
+    // The final question whose objective has the fewest questions so far; ties keep course order.
+    let best = 0;
+    for (let i = 1; i < left.length; i++) {
+      const a = seen.get(left[i].objective_key ?? "") ?? 0;
+      const b = seen.get(left[best].objective_key ?? "") ?? 0;
+      if (a < b) best = i;
+    }
+    const [q] = left.splice(best, 1);
+    picked.push(q);
+    if (q.objective_key) seen.set(q.objective_key, (seen.get(q.objective_key) ?? 0) + 1);
+  }
+  const order = new Map(fin.map((q, i) => [q.id, i]));
+  picked.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  return [...post, ...picked];
 }
 
 /** Every chapter objective by key, in course order, with its chapter. */
@@ -1483,6 +1534,7 @@ async function buildSteps(
           prompt: item.body ?? "",
           answer: r?.body ?? "",
           savedAt: r?.updated_at ?? null,
+          quick: quickOptions(item.scene_config),
         });
         break;
       }
@@ -1530,7 +1582,8 @@ async function buildSteps(
     signature ? firstModule : null
   );
   const fin = testStep("final", "Final exam", p.finalDone, signature ? lastModule : null);
-  const post = testStep("posttest", "After the course", p.posttestDone, signature ? lastModule : null);
+  // Folded into the final's one sitting, the post-test has no step of its own.
+  const post = mergedEnding(loaded) ? null : testStep("posttest", "After the course", p.posttestDone, signature ? lastModule : null);
   const ending = [fin, post].filter((s): s is PlayerStep => !!s);
 
   if (signature) {
@@ -1704,6 +1757,7 @@ export async function getPlayer(orgId: string, enrollmentId: string): Promise<Ac
       },
       engineOn: engineEnabled(),
       pretestScore: score(p.last("pretest")),
+      posttestScore: score(p.last("posttest")),
       canTeach: access.canTeach,
       previewSponsors,
       certificateCode: (cert?.code as string | undefined) ?? null,
@@ -1857,6 +1911,15 @@ export async function openChapterThread(
  * Journal: reflections and missions. Private to the member who wrote them.
  * ------------------------------------------------------------------------ */
 
+/** A written journal entry of at least this many words earns its full points. */
+const WRITTEN_WORDS = 12;
+
+/** The options of a one-tap reflection, or null for a written one. */
+function quickOptions(config: unknown): string[] | null {
+  const quick = (config as { quick?: unknown } | null)?.quick;
+  return Array.isArray(quick) && quick.length >= 2 && quick.every((o) => typeof o === "string") ? (quick as string[]) : null;
+}
+
 export async function saveResponse(
   orgId: string,
   enrollmentId: string,
@@ -1911,16 +1974,27 @@ export async function saveResponse(
   let result = { percent: progress.percent, completed: loaded.enrollment.status === "completed" };
   const alreadyDone = loaded.enrollment.completed_item_ids.includes(itemId);
   let gain: XpGain | null = null;
+  // A journal entry pays for thought, not for typing two letters: a one-tap
+  // answer or a short note earns the base points, and a written answer of
+  // WRITTEN_WORDS or more earns the rest, whenever it gets there (an entry
+  // grown later still counts, once).
+  const quick = item.kind === "reflection" && quickOptions(item.scene_config) !== null;
+  const wroteEnough =
+    item.kind === "reflection" && !quick && body.trim().split(/\s+/).filter(Boolean).length >= WRITTEN_WORDS;
+  const writingGrant = wroteEnough ? { reason: `writing:${itemId}`, points: XP.reflection - XP.quick } : null;
   if (finishing && !alreadyDone) {
     // The answer is saved by now; the step only counts once progress is too.
     const written = await writeProgress(db, loaded, { itemId, seconds: input.seconds });
     if (!written) return NOT_SAVED;
     result = written;
     gain = await award(db, loaded, [
-      { reason: `step:${itemId}`, points: item.kind === "action" ? XP.action : XP.reflection },
+      { reason: `step:${itemId}`, points: item.kind === "action" ? XP.action : XP.quick },
+      writingGrant,
       chapterGrant(loaded, itemId),
     ]);
     revalidatePath(orgPath(access.org.slug), "layout");
+  } else if (writingGrant && (alreadyDone || existing?.completed_at)) {
+    gain = await award(db, loaded, [writingGrant]);
   }
   return {
     success: true,
@@ -2006,6 +2080,8 @@ export interface GradedTest {
   percent: number;
   completed: boolean;
   gain: XpGain | null;
+  /** The last sitting's post-test share, when this submission saved it (the after-the-course score). */
+  post?: TestScore | null;
 }
 
 /**
@@ -2094,6 +2170,12 @@ export async function submitTest(
     objective_scores: objectiveScores(questions, kept),
     seconds: clampSeconds(seconds, TEST_SECONDS_CAP),
   };
+  // The last sitting holds the post-test's questions too: the first time it's
+  // submitted, their share is saved as the post-test, so the gain from the
+  // pre-test is measured on the same form as before.
+  const postIds = new Set(loaded.courseQuestions.filter((q) => q.kind === "posttest").map((q) => q.id));
+  const recordPost =
+    target.kind === "final" && mergedEnding(loaded) && !loaded.attempts.some((a) => a.kind === "posttest");
   const { data: saved, error: attemptError } = await db
     .from("net_attempts")
     .insert({ ...row, ...extra })
@@ -2106,6 +2188,30 @@ export async function submitTest(
     const { data: plain, error: plainError } = await db.from("net_attempts").insert(row).select("created_at").single();
     if (plainError) return NOT_SAVED;
     createdAt = (plain?.created_at as string | undefined) ?? null;
+  }
+  if (recordPost) {
+    const postQs = questions.filter((q) => postIds.has(q.id));
+    const postAnswers: Record<string, number> = {};
+    for (const q of postQs) postAnswers[q.id] = kept[q.id];
+    const postScore = postQs.filter((q) => kept[q.id] === q.correct_index).length;
+    const postRow = { ...row, kind: "posttest", score: postScore, total: postQs.length, passed: true, answers: postAnswers };
+    const { error: postError } = await db
+      .from("net_attempts")
+      .insert({ ...postRow, objective_scores: objectiveScores(postQs, postAnswers), seconds: extra.seconds });
+    if (postError) {
+      if (!isMissing(postError)) return NOT_SAVED;
+      const { error: plainPost } = await db.from("net_attempts").insert(postRow);
+      if (plainPost) return NOT_SAVED;
+    }
+    loaded.attempts.push({
+      kind: "posttest",
+      lesson_id: null,
+      score: postScore,
+      total: postQs.length,
+      passed: true,
+      created_at: createdAt ?? new Date().toISOString(),
+      answers: postAnswers,
+    });
   }
   loaded.attempts.push({
     kind: target.kind,
@@ -2144,6 +2250,7 @@ export async function submitTest(
       retryAt: target.kind === "final" && !finalPassed ? waitUntil(finals) : null,
       ...progress,
       gain,
+      post: recordPost ? score(loaded.attempts.find((a) => a.kind === "posttest") ?? null) : null,
     },
   };
 }

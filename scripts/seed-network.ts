@@ -365,7 +365,7 @@ function itemRow(item: SigItem, lessonIds: Map<string, string>): Record<string, 
     case "interactive":
       return { ...base, kind: "interactive", title: item.title, body: item.body, scene: item.scene, scene_config: item.config ?? {} };
     case "reflection":
-      return { ...base, kind: "reflection", title: item.title, body: item.prompt };
+      return { ...base, kind: "reflection", title: item.title, body: item.prompt, scene_config: item.quick ? { quick: item.quick } : {} };
     case "action":
       return { ...base, kind: "action", title: item.title, body: item.body, checklist: item.checklist };
     case "sponsor":

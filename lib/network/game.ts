@@ -10,18 +10,22 @@
 // which lights up rung by rung as chapters are finished.
 
 /** Points for each kind of moment. */
+// Weighted toward doing: a finished lab with its three results (30 + 3 x 10)
+// is worth more than any reading step. A journal entry earns `quick` for a
+// one-tap answer or a short note, and `reflection` for real writing.
 export const XP = {
-  segment: 10,
+  segment: 5,
   lesson: 25,
-  interactive: 20,
+  interactive: 30,
   reflection: 20,
+  quick: 5,
   action: 40,
   sponsor: 0,
   pretest: 10,
   quizPass: 15,
   quizPerfect: 10,
   final: 75,
-  task: 5,
+  task: 10,
   boss: 100,
   bossFast: 50,
   chapter: 50,
@@ -32,15 +36,19 @@ export const MAX_TASKS_PER_SCENE = 8;
 /** Finish a boss challenge faster than this (seconds) for the speed bonus. */
 export const BOSS_PAR_SECONDS = 90;
 
+// One level per chapter of Tech Ready Youth, the last in chapter 6 ("The
+// maker"). Each sits just under what a learner earns by the end of that
+// chapter after skipping half the lab checklists and tapping every journal
+// entry, so everyone levels up as a chapter ends and nobody gets two in one.
+// (Doing everything well reaches each a little earlier in the same chapter.)
 export const LEVELS: { at: number; title: string }[] = [
   { at: 0, title: "Starter" },
-  // Set so finishing chapter 1 (about 95 points, then 50 for the chapter) always ends on a level-up.
-  { at: 100, title: "Tinkerer" },
-  { at: 400, title: "Builder" },
-  { at: 750, title: "Maker" },
-  { at: 1200, title: "Engineer" },
-  { at: 1800, title: "Architect" },
-  { at: 2600, title: "Future builder" },
+  { at: 120, title: "Tinkerer" },
+  { at: 500, title: "Builder" },
+  { at: 1000, title: "Maker" },
+  { at: 1450, title: "Engineer" },
+  { at: 1900, title: "Architect" },
+  { at: 2450, title: "Future builder" },
 ];
 
 export interface LevelInfo {

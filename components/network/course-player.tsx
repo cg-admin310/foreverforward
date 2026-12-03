@@ -828,6 +828,14 @@ export function LessonStep({
   const [content, setContent] = useState<Loaded | null>(null);
   const [quizDone, setQuizDone] = useState(step.questions.length === 0 || !!step.last || step.done);
   const [busy, setBusy] = useState(false);
+  // Test out: someone who already knows this can take the lesson's check
+  // first. TEST_OUT_SHARE right skips the reading, with full credit; fewer, and
+  // they read it (the check at the end is another try).
+  const canTestOut = step.questions.length >= 3 && !step.done && !step.last;
+  const [testOut, setTestOut] = useState<"offer" | "taking" | "passed" | "missed" | null>(canTestOut ? "offer" : null);
+  const [testOutScore, setTestOutScore] = useState<{ score: number; total: number } | null>(null);
+  const [readAnyway, setReadAnyway] = useState(false);
+  const testOutNeed = Math.ceil(step.questions.length * TEST_OUT_SHARE);
   /** Bumped by "Try again" to load the lesson afresh. */
   const [loadTry, setLoadTry] = useState(0);
   /** The load (style + lens + try) that ended with nothing to read. */
@@ -949,6 +957,97 @@ export function LessonStep({
       <h2 className="mt-6 text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">{step.title}</h2>
       {step.estMinutes && <p className="mt-1.5 text-sm text-[var(--ff-subtle)]">About {step.estMinutes} minutes</p>}
 
+      {testOut === "offer" && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D5DBEA] px-4 py-3">
+          <p className="text-[15px] text-[#26345F]">
+            Know this already? Answer the {step.questions.length} questions first. Get {testOutNeed} right and skip the
+            reading, with full credit.
+          </p>
+          <Button size="sm" variant="outline" onClick={() => setTestOut("taking")}>
+            Test out
+          </Button>
+        </div>
+      )}
+      {testOut === "taking" && (
+        <section className="mt-6 rounded-2xl border border-[#D5DBEA] p-5">
+          <h3 className="text-xl font-bold tracking-tight">Test out of this lesson</h3>
+          <p className="mt-1 text-[15px] text-[var(--ff-muted)]">
+            Get {testOutNeed} of {step.questions.length} right and you can move on. If not, the lesson is right below.
+          </p>
+          <div className="mt-5">
+            <Quiz
+              questions={step.questions}
+              submitLabel="Check my answers"
+              allowRetry={false}
+              onSubmit={async (answers) => {
+                const seconds = elapsed?.(TEST_SECONDS_CAP);
+                const res = await attempt(() =>
+                  submitTest(data.orgId, data.enrollmentId, { kind: "lesson", lessonId: step.lessonId }, answers, seconds)
+                );
+                if (res.success && res.data) {
+                  report(res.data.gain);
+                  onQuiz(res.data);
+                  setTestOutScore({ score: res.data.score, total: res.data.total });
+                  if (res.data.score >= testOutNeed) {
+                    setQuizDone(true);
+                    setTestOut("passed");
+                  } else {
+                    setTestOut("missed");
+                  }
+                } else {
+                  reportError("save_failed", {
+                    stepKey: step.key,
+                    enrollmentId: data.enrollmentId,
+                    orgId: data.orgId,
+                    message: `Test-out quiz didn't save: ${res.error ?? NO_RESPONSE}`,
+                  });
+                }
+                return res;
+              }}
+            />
+          </div>
+        </section>
+      )}
+      {testOut === "missed" && testOutScore && (
+        <div className="mt-5">
+          <Notice>
+            You got {testOutScore.score} of {testOutScore.total}. Read the lesson below: the check at the end is another try.
+          </Notice>
+        </div>
+      )}
+      {testOut === "passed" && testOutScore && (
+        <div className="mt-6 space-y-4">
+          <Notice tone="good">
+            You got {testOutScore.score} of {testOutScore.total}. You know this one, so you can skip the reading with full
+            credit.
+          </Notice>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {!readAnyway && (
+              <Button variant="outline" onClick={() => setReadAnyway(true)}>
+                Read it anyway
+              </Button>
+            )}
+            <Button
+              size="lg"
+              busy={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await onDone();
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Continue
+              {!busy && <ArrowRight className="h-4 w-4" aria-hidden />}
+            </Button>
+          </div>
+        </div>
+      )}
+      {(testOut === "taking" || (testOut === "passed" && !readAnyway)) ? null : (
+      <>
+
       {current?.note && (
         <div className="mt-5">
           <Notice tone="warn">
@@ -1061,6 +1160,8 @@ export function LessonStep({
             </Button>
           </div>
         </>
+      )}
+      </>
       )}
     </article>
   );
@@ -1232,6 +1333,9 @@ const BASELINE_COPY = {
   submit: "Save my baseline",
 };
 
+/** The share of a lesson's check a learner needs right to test out of the reading (4 of 5). */
+const TEST_OUT_SHARE = 0.8;
+
 /** "9:41" from seconds. */
 function clockText(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -1317,7 +1421,7 @@ export function TestStep({
 
   const cooldownMinutes = Math.round(FINAL_COOLDOWN_MS / 60000);
   const lead = isFinal
-    ? `${step.questions.length} questions on everything in the course. You need ${data.course.passThreshold}% to pass. If you don't pass, you'll see what to review and can try again. After ${FINAL_FREE_FAILS} tries, there's a ${cooldownMinutes} minute break between tries.`
+    ? `${step.questions.length} questions on everything in the course${data.course.tier === "signature" ? ", including the same skills you checked at the start, so you'll see how far you've come" : ""}. You need ${data.course.passThreshold}% to pass. If you don't pass, you'll see what to review and can try again. After ${FINAL_FREE_FAILS} tries, there's a ${cooldownMinutes} minute break between tries.`
     : copy.lead;
 
   const submit = async (answers: Record<string, number>) => {

@@ -45,6 +45,9 @@ import { signatureFontVars } from "@/lib/network/fonts";
 
 const FOUNDER = { name: "Thomas “TJ” Wilform", role: "Founder, Forever Forward", photo: "/images/brand/founderpic.jpg" };
 
+/** Chapters with at least this many steps show a halfway marker. */
+const HALFWAY_MIN_STEPS = 14;
+
 function stepTitle(s: PlayerStep): string {
   if (s.type === "reflection") return s.title || "Reflect";
   return s.title;
@@ -71,6 +74,7 @@ export function SignaturePlayer({
   const [percent, setPercent] = useState(data.percent);
   const [prefs, setPrefs] = useState(data.prefs);
   const [pretest, setPretest] = useState<TestScore | null>(data.pretestScore);
+  const [posttest, setPosttest] = useState<TestScore | null>(data.posttestScore);
   const firstOpen = steps.findIndex((s) => !s.done);
   const [index, setIndex] = useState(firstOpen === -1 ? steps.length : firstOpen);
   const stepRef = useStepFocus(index);
@@ -195,6 +199,10 @@ export function SignaturePlayer({
   const chapter = step?.moduleId ? data.modules.find((m) => m.id === step.moduleId) ?? null : null;
   const moduleNumber = chapter ? data.modules.indexOf(chapter) + 1 : 0;
   const firstOfModule = !!step && !!step.moduleId && steps.findIndex((s) => s.moduleId === step.moduleId) === index;
+  // The middle step of a chapter of HALFWAY_MIN_STEPS or more.
+  const chapterSteps = step?.moduleId ? steps.flatMap((s, i) => (s.moduleId === step.moduleId ? [i] : [])) : [];
+  const halfway =
+    !finished && chapterSteps.length >= HALFWAY_MIN_STEPS && index === chapterSteps[Math.floor(chapterSteps.length / 2)];
   const sponsorOf = (slot: number | null | undefined) => (slot ? data.sponsors[slot] ?? null : null);
 
   const following = steps[index + 1];
@@ -227,7 +235,7 @@ export function SignaturePlayer({
   let body: React.ReactNode = null;
   if (finished) {
     const postStep = steps.find((s) => s.type === "posttest");
-    const after = postStep && "last" in postStep ? postStep.last : null;
+    const after = (postStep && "last" in postStep ? postStep.last : null) ?? posttest;
     body = (
       <section className="mx-auto max-w-3xl py-10 text-center">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--stage-signal)] text-[var(--stage-bg)]">
@@ -425,6 +433,7 @@ export function SignaturePlayer({
                 setPercent(graded.percent);
                 const last = { score: graded.score, total: graded.total, passed: graded.passed };
                 if (step.type === "pretest") setPretest(last);
+                if (graded.post) setPosttest(graded.post);
                 patch(step.key, {
                   last,
                   retryAt: graded.retryAt,
@@ -524,6 +533,12 @@ export function SignaturePlayer({
             sponsor={sponsorOf(chapter.sponsorSlot)}
             showNotes={data.canTeach}
           />
+        )}
+        {/* A long chapter says where its middle is: a good place to stop for the night. */}
+        {halfway && (
+          <p className="mx-auto mb-8 max-w-[700px] rounded-xl border border-[var(--stage-line)] px-4 py-3 text-center text-[15px] text-[var(--stage-muted)]">
+            You&apos;re halfway through this chapter. If tonight&apos;s done, this is a good place to stop: your place is saved.
+          </p>
         )}
         {/* Leaders see the chapter's notes on every step of it, not only its opener. */}
         {!firstOfModule && chapter?.facilitatorNotes && data.canTeach && (
