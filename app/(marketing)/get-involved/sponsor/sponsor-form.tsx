@@ -142,7 +142,7 @@ export function SponsorRequestForm({ initial }: { initial: string[] }) {
                       className={cn(
                         "rounded-full border px-3.5 py-2 text-sm font-medium transition-colors",
                         on
-                          ? "border-[#0F1E45] bg-[#0F1E45] text-white"
+                          ? "border-[#0F1E45] bg-[#0F1E45] ff-dark text-white"
                           : "border-[#CBD2E3] text-[#0F1E45] hover:border-[#0F1E45]/60"
                       )}
                     >

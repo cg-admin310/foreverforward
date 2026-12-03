@@ -151,7 +151,7 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
               {STEPS.map((s, i) => (
                 <li key={s.title} className="flex gap-4">
                   <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F1E45] text-sm font-semibold text-[#FFC85C]"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F1E45] ff-dark text-sm font-semibold text-[#FFC85C]"
                     aria-hidden
                   >
                     {i + 1}
