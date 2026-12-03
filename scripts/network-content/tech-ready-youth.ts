@@ -2208,7 +2208,7 @@ Look back at the wish you wrote in chapter 1, too. You know a lot more now about
 
 **At any age**, Forever Forward's free [Future Tech Sessions](/programs/future-tech-sessions) are 90-minute hands-on sessions around Los Angeles. Bring an adult.
 
-**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up. It's eight weeks, after school and on Saturdays, free for qualifying participants.`,
+**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up. It's eight weeks, after school and on Saturdays, and free for the teens in it: we open enrollment when a class is funded.`,
         },
         {
           key: "file-fit",

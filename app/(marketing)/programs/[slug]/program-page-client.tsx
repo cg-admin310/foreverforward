@@ -192,9 +192,15 @@ function ProgramHero({ program }: { program: ProgramDetail }) {
           transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
         >
           <PrimaryButton href={`/get-involved/enroll?program=${program.slug}`}>I&rsquo;m interested</PrimaryButton>
-          <SecondaryButton href="/contact" light>
-            Ask a question
-          </SecondaryButton>
+          {program.hostCta ? (
+            <SecondaryButton href={program.hostCta.href} light>
+              {program.hostCta.label}
+            </SecondaryButton>
+          ) : (
+            <SecondaryButton href="/contact" light>
+              Ask a question
+            </SecondaryButton>
+          )}
         </motion.div>
       </div>
     </section>
@@ -349,6 +355,14 @@ function WhoItsFor({ program }: { program: ProgramDetail }) {
             </Reveal>
           ))}
         </div>
+        {program.beforeYouSignUp && (
+          <Reveal className="mt-6">
+            <div className="rounded-3xl border border-[#F2A93B]/60 bg-[#FEF4E2] ff-light p-6 sm:p-7">
+              <h3 className="text-base font-semibold text-[#0F1E45] sm:text-lg">Before you sign up</h3>
+              <p className="mt-2 text-base leading-relaxed text-[#0F1E45]">{program.beforeYouSignUp}</p>
+            </div>
+          </Reveal>
+        )}
       </div>
     </section>
   );
@@ -790,6 +804,32 @@ function ProgramFaq({ program }: { program: ProgramDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
+ * 10b. Host CTA — bring the program to your site
+ * ------------------------------------------------------------------------- */
+
+function HostCta({ cta }: { cta: NonNullable<ProgramDetail["hostCta"]> }) {
+  return (
+    <section className="relative bg-[#F5F7FC] ff-light pb-4">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:flex-row sm:items-center sm:p-9">
+            <div>
+              <Eyebrow>For Organizations</Eyebrow>
+              <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
+                {cta.text}
+              </p>
+            </div>
+            <PrimaryButton href={cta.href} className="shrink-0">
+              {cta.label}
+            </PrimaryButton>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
  * 11. Sponsor CTA — put a company in the room
  * ------------------------------------------------------------------------- */
 
@@ -878,6 +918,7 @@ export function ProgramPageClient({ program }: ProgramPageClientProps) {
       <HowToJoin slug={program.slug} name={program.name} />
       {program.testimonial && <Testimonial testimonial={program.testimonial} />}
       {program.faqs && <ProgramFaq program={program} />}
+      {program.hostCta && <HostCta cta={program.hostCta} />}
       {program.sponsorCta && <SponsorCta slug={program.slug} />}
       <ProgramCTA program={program} />
     </>

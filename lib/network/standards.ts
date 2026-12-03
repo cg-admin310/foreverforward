@@ -259,7 +259,7 @@ export const STANDARDS: Record<FrameworkId, StandardsFramework> = {
       "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
     ],
     checked: "2026-11-30",
-    note: "Say which edition a code comes from. Codes starting HS- are the 2026 edition; codes starting 3A- or 3B- are the 2017 edition.",
+    note: "Codes starting HS- are from the 2026 edition; 3A- and 3B- codes are from 2017.",
     codes: {
       // 2026 edition, high school band.
       "HS-ALG": { label: "Algorithms & Design", level: "concept", edition: "2026" },

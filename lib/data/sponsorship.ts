@@ -60,14 +60,14 @@ export const SPONSOR_OPTIONS: SponsorOption[] = [
   {
     id: "father-cohort",
     group: "group",
-    name: "A Father Forward cohort",
-    blurb: "A full class of fathers with an instructor, a data center visit, and a report on attendance, skill gain and who finished.",
+    name: "A class of The Father Forward Project",
+    blurb: "About 12 fathers through the 6-session course with an instructor, a data center visit, and a report on attendance, skill gain and who finished.",
   },
   {
     id: "youth-cohort",
     group: "group",
-    name: "A Tech Ready Youth cohort",
-    blurb: "A full class of teens with an instructor, a data center visit, and the same report on what they learned.",
+    name: "A class of Tech Ready Youth",
+    blurb: "About 15 teens, 13 to 18, through the 7-session course with an instructor, a data center visit, and the same report on what they learned.",
   },
   {
     id: "data-center-day",
@@ -100,6 +100,18 @@ export const SPONSOR_OPTIONS: SponsorOption[] = [
     blurb: "Kids 6 to 12 invent a hero, write the story with an AI partner, and take home a 3D-printed figure of their hero.",
   },
   {
+    id: "host-visit",
+    group: "group",
+    name: "Host a data center or workplace visit",
+    blurb: "Open your site so a class sees the work up close, with your team as guides.",
+  },
+  {
+    id: "team-volunteers",
+    group: "group",
+    name: "Send a team of volunteers",
+    blurb: "Your people mentor at sessions or help run a night. Anyone working with young people completes a Live Scan background check and mandated-reporter training first.",
+  },
+  {
     id: "name-a-cohort",
     group: "year",
     name: "Name a cohort",
@@ -111,12 +123,19 @@ export const SPONSOR_OPTIONS: SponsorOption[] = [
     name: "A year with us",
     blurb: "Cohorts for fathers and teens across the year, sessions in the neighborhood, and a report every quarter.",
   },
+  {
+    id: "grant",
+    group: "year",
+    name: "A grant for a program or general support",
+    blurb: "Fund a program, an evaluation, or the work as a whole. We send the grant packet: logic models, the evaluation plan, measures and templates.",
+  },
 ];
 
 export const SPONSOR_ROLES: { id: string; label: string }[] = [
   { id: "individual", label: "Someone who wants to give" },
   { id: "parent", label: "A parent or family member" },
   { id: "foundation", label: "A foundation or grant writer" },
+  { id: "agency", label: "A public agency or school district" },
   { id: "company", label: "A company or employer" },
   { id: "community", label: "A church or community group" },
   { id: "other", label: "Something else" },

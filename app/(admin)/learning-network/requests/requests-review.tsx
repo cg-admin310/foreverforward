@@ -30,7 +30,12 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
         return;
       }
       if (decision === "declined") {
-        setNotice({ tone: "good", text: `Declined ${row.org_name}. Email ${row.contact_email} to let them know why.` });
+        setNotice({
+          tone: "good",
+          text: res.data?.emailed
+            ? `Declined ${row.org_name}. We emailed ${row.contact_email} to say so. Write to them if you want to say why.`
+            : `Declined ${row.org_name}. The email to ${row.contact_email} didn't go out, so let them know yourself.`,
+        });
       } else if (res.data?.inviteLink) {
         setNotice({
           tone: "warn",

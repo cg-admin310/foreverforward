@@ -58,7 +58,7 @@ export const WHO_WE_SERVE = [
   { group: "Teens 13 to 18", detail: "A free online course with hands-on 3D labs, with a parent or guardian's consent." },
   { group: "Kids 6 to 12", detail: "Stories from My Future: kids write a story with an AI partner and 3D-print their hero, with a mentor." },
   { group: "Families and neighbors", detail: "Future Tech Sessions for every age, and free community events." },
-  { group: "Organizations and small businesses", detail: "Hands-on AI and tech help, and free courses they can run with their own members." },
+  { group: "Organizations and small businesses", detail: "Hands-on AI and tech help, and courses they can run with their own members, free for every learner." },
 ] as const;
 
 /** How change happens, in four steps (from the logic model). */
@@ -81,17 +81,24 @@ export const CHANGE = [
   },
 ] as const;
 
-/** What we measure. Every row names the report that produces it. */
+/**
+ * What we measure. Every row names the report that produces it, when it's
+ * collected and who collects it (docs/grants/evaluation-plan.md).
+ */
 export const MEASURES = [
-  { outcome: "Enrollment", measure: "Learners enrolled, by class and date range", source: "Outcomes report (CSV or PDF)" },
-  { outcome: "Instruction", measure: "Sessions held and hours attended per learner", source: "Attendance log" },
-  { outcome: "Skill gain", measure: "Post-test minus pre-test score, per learner and per objective (different questions, same objectives)", source: "Outcomes report" },
-  { outcome: "Mastery", measure: "Final exam passed at 70% or higher", source: "Outcomes report" },
-  { outcome: "Completion", measure: "Every chapter, lesson and test finished", source: "Outcomes report" },
-  { outcome: "Credential", measure: "Certificate issued (anyone can verify it online); industry credential earned", source: "Certificates; 30 and 90 day follow-up" },
-  { outcome: "Next step", measure: "Further training, school, or employment in IT", source: "30 and 90 day follow-up" },
-  { outcome: "Satisfaction", measure: "End-of-course survey (ratings only for under-18s)", source: "Outcomes report" },
+  { outcome: "Enrollment", measure: "Learners enrolled, by class and date range", source: "Outcomes report (CSV or PDF)", when: "Monthly", who: "The organization" },
+  { outcome: "People served", measure: "Each person counted once; for youth, age bands", source: "Outcomes report", when: "Monthly", who: "The organization" },
+  { outcome: "Instruction", measure: "Sessions held and hours attended per learner", source: "Attendance log", when: "Each session", who: "The facilitator" },
+  { outcome: "Skill gain", measure: "Post-test minus pre-test score, per learner and per objective (different questions, same objectives)", source: "Outcomes report", when: "Pre-test in the first session; post-test at the last", who: "Scored automatically" },
+  { outcome: "Mastery", measure: "Final exam passed at 70% or higher", source: "Outcomes report", when: "At the last session", who: "Scored automatically" },
+  { outcome: "Completion", measure: "Every chapter, lesson and test finished", source: "Outcomes report", when: "Monthly", who: "Recorded automatically" },
+  { outcome: "Credential", measure: "Certificate issued (anyone can verify it online); industry credential earned", source: "Certificates; 30 and 90 day follow-up", when: "Course end; 30 and 90 days after", who: "Certificates automatically; follow-ups by the organization" },
+  { outcome: "Next step", measure: "Further training, school, or employment in IT", source: "30 and 90 day follow-up", when: "30 and 90 days after the course", who: "The organization" },
+  { outcome: "Satisfaction", measure: "End-of-course survey (ratings only for under-18s)", source: "Outcomes report", when: "At the last session", who: "The learner, if they choose to answer" },
 ] as const;
+
+/** Shown with the measures table and on the one-page PDF. */
+export const MEASURES_NOTE = "Skill gain counts only learners who took both checks, the pre-test and the post-test.";
 
 export const CURRICULUM = [
   {

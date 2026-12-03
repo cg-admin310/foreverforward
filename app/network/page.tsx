@@ -48,7 +48,7 @@ const SIGNATURE: DirectoryCourse[] = [
     title: "The Father Forward Project",
     summary:
       "Learn the technology running your house and your job, see what IT work really asks and pays, and build a plan for your career, your family and your money.",
-    audience: "Fathers",
+    audience: "Fathers and other adults",
     delivery: "self_paced",
     priceCents: 0,
     estMinutes: 265,
@@ -184,8 +184,10 @@ export default async function NetworkHomePage() {
                 Run it as a class with your people.
               </h2>
               <p className="mt-5 text-[17px] leading-relaxed text-[#33405F]">
-                Churches, schools, job centers and community groups can teach these courses under their own name, at no cost.
-                You bring the room and the people. We bring the rest.
+                If you run a church, school, job center or community group, you can teach these courses on your own branded
+                member site; the courses keep Forever Forward&apos;s name, and certificates name your organization. Lead the
+                class yourself, or have one of our instructors teach it at your site. We&apos;ll send you a quote, a sponsor can
+                cover it, and your learners never pay.
               </p>
               <ul className="mt-6 space-y-3 text-[16px] text-[#1B2D5C]">
                 {[

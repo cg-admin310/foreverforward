@@ -25,13 +25,13 @@ export const FATHER_FORWARD: SigCourse = {
   tagline: "Career. Leadership. Brotherhood.",
   summary:
     "Learn the technology running your house and your job, see what IT work really asks and pays, and build a plan for your career, your family and your money, with another man checking in on you every week.",
-  audience: "Fathers",
+  audience: "Fathers and other adults",
   est_minutes: 265,
   stage_theme: "ember",
   plan_title: "My Path Forward Plan",
   cover_image_url: "/images/authentic/fathers/father-teaching-daughter.jpg",
   game_mode: false,
-  next_step_label: "See the IT program, free for qualifying participants",
+  next_step_label: "See the free IT program",
   next_step_url: "/programs/it-foundations",
   pretest: FF_PRETEST,
   posttest: FF_POSTTEST,
@@ -88,7 +88,7 @@ export const FATHER_FORWARD: SigCourse = {
       key: "start",
       title: "Start where you stand",
       summary:
-        "Why this course exists, what IT work really looks like and pays, the honest outlook, and straight answers to the worries that keep men from starting.",
+        "Why this course exists, what IT work really looks like and pays, the honest outlook, and straight answers to the worries that keep men from starting, including having a record.",
       coverImageUrl: "/images/programs/ff-orientation.jpg",
       finished: true,
       objectives: [
@@ -203,7 +203,7 @@ export const FATHER_FORWARD: SigCourse = {
           "Most IT work is helping people and keeping things running. The first rung is help desk, and many employers ask for a certification or some college instead of a four-year degree.",
           "Every pay figure in this course is a median from the US Bureau of Labor Statistics. Half the people in the job make more and half make less. It's not a promise.",
           "Computer support jobs are projected to go down 3% from 2025 to 2035. The routine work is shrinking. The hard calls aren't, and the plan is to climb past the first rung.",
-          "Forever Forward's 12-week IT program runs evenings and Saturdays and is free for qualifying participants.",
+          "Forever Forward's 12-week IT program runs evenings and Saturdays and is free for the people in it. Enrollment opens when a class is funded.",
           "Nobody does this alone. Before you leave today, you'll have one man who checks on you every week.",
         ],
         discussion: [
@@ -355,7 +355,7 @@ A grown man brings things a 22-year-old is still learning: showing up on time, t
 
 What people in this spot usually do: keep the current job while they train, put a little aside first, and don't quit until there's an offer in hand. Then they weigh the first job against where the ladder goes, not against this month's overtime.
 
-**"Child care. My shifts."** Forever Forward's 12-week IT program runs evenings and Saturdays, built around work and kids, with in-person labs and online parts. It's free for qualifying participants. Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
+**"Child care. My shifts."** Forever Forward's 12-week IT program runs evenings and Saturdays, built around work and kids, with in-person labs and online parts. It's free for the people in it; we open enrollment when a class is funded, starting with fathers. Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
 
 **"I'll feel like a fraud."** Most people who start the program walk in not knowing what an IP address is. Nobody in that room was born knowing this. You'll learn it the way you learned everything else you're good at.`,
         },
@@ -620,7 +620,7 @@ A cracked screen or a battery that won't hold a charge is hardware. Something ge
 
 And the updates you keep pushing to "remind me later"? They close the weak spots crooks use. Somebody in the house has to make sure they get installed. That's probably you, and soon it can be you and your kid together.
 
-> **Where this goes:** Help desk, the first rung. "Hardware or software?" is the first question on almost every call. Forever Forward's 12-week IT program, free for qualifying participants, starts at zero and spends its second week on computer hardware and the troubleshooting method techs actually use.`,
+> **Where this goes:** Help desk, the first rung. "Hardware or software?" is the first question on almost every call. Forever Forward's 12-week IT program, free for the people in it, starts at zero and spends its second week on computer hardware and the troubleshooting method techs actually use.`,
           },
           reflect: {
             title: "Who makes the call",
@@ -922,7 +922,7 @@ At home the move is the same. When the Wi-Fi drops, don't guess. Start at the de
 
 > **Where this goes:** Network technician, the second rung. The national median pay for computer network support specialists is $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.
 
-Want your hands on it first? Forever Forward's Networking Live is a hands-on half day, free for qualifying participants. You build and test your own network cable, wire up a rig that sends video over ethernet, then see that same skill running the giant LED screen at Cosm in Inglewood.`,
+Want your hands on it first? Forever Forward's Networking Live is a hands-on half day, free for the people in it. You build and test your own network cable, wire up a rig that sends video over ethernet, then see that same skill running the giant LED screen at Cosm in Inglewood.`,
           },
           reflect: {
             title: "Under pressure",
@@ -1883,7 +1883,7 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
           title: "The steps, in order",
           body: `If you're seriously thinking about IT, here's the road. You don't have to walk all of it this month. You just have to know where it goes.
 
-1. **Look at the free IT program.** Forever Forward's IT & Cybersecurity Foundations runs 12 weeks, evenings and Saturdays, with in-person labs and online parts. It's free for qualifying participants and includes CompTIA Tech+ certification prep. Read the program page on the Forever Forward site, including the week-by-week plan.
+1. **Look at the free IT program.** Forever Forward's IT & Cybersecurity Foundations runs 12 weeks, evenings and Saturdays, with in-person labs and online parts. It's free for the people in it (we open enrollment when a class is funded, starting with fathers) and includes CompTIA Tech+ certification prep. Read the program page on the Forever Forward site, including the week-by-week plan.
 2. **Look at what Tech+ covers.** Six areas: IT concepts and terminology, infrastructure, applications and software, software development, data and databases, and security. This course touched every one. Circle the ones that felt hardest.
 3. **Know the test.** Tech+ is up to 70 questions in 60 minutes, with a passing score of 650 on a scale of 100 to 900 (CompTIA, checked November 2026). For the price, check CompTIA's store. Students can often get a discount, and many training programs cover the voucher, so ask.
 4. **Know what comes after.** Tech+ is a first certification. Most help-desk job posts ask for CompTIA A+, and network roles often ask for Network+.
@@ -1898,7 +1898,7 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
 
 **Time.** Twelve weeks of evenings and Saturdays, plus study time between sessions. That's time away from overtime, side work and your kids. Say it out loud at home before you start, so nobody's surprised.
 
-**Money.** No tuition for qualifying participants. But count the rest: getting there, child care on Saturdays, the exam voucher if it isn't covered, and a possible pay dip if your first IT job pays less than you make now.
+**Money.** No tuition. But count the rest: getting there, child care on Saturdays, the exam voucher if it isn't covered, and a possible pay dip if your first IT job pays less than you make now.
 
 **What it could lead to.** The first rung's national median is $61,860 a year (US Bureau of Labor Statistics, May 2025). A median isn't a promise, and first-year pay is often below it. The bigger number is where the ladder goes.
 

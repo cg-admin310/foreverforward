@@ -105,8 +105,8 @@ const PROOF = [
 
 const PARTNER_WAYS = [
   {
-    title: "Run our free courses with your members",
-    body: "Courses with hands-on 3D labs, a facilitator guide, class tools and outcome reports for your funders. Under your own name, free.",
+    title: "Bring our courses to your members",
+    body: "Courses with hands-on 3D labs, a facilitator guide, class tools and outcome reports for your funders. Lead them yourself or have one of our instructors teach. Learners never pay.",
     href: "/network/join-the-network",
     cta: "See the courses for organizations",
     icon: "book",
@@ -380,7 +380,7 @@ function BuildTogether() {
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-[4/5]">
             <Image
               src="/images/community/future-tech-sessions.jpg"
-              alt="An instructor demonstrating a drone and a robot to adults and elders in a fellowship hall"
+              alt="A presenter pointing to a drawing of a satellite on a projector screen while a room of adults and kids listens from folding chairs"
               fill
               sizes="(max-width: 1024px) 100vw, 520px"
               className="object-cover"

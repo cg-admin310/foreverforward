@@ -24,6 +24,8 @@ const Request = z.object({
   interests: z.array(z.enum(optionIds)).max(optionIds.length),
   timeframe: z.enum(timeframeIds),
   message: z.string().trim().max(2000).optional(),
+  /** A grant or giving deadline, as typed ("March 15", "end of quarter"). */
+  deadline: z.string().trim().max(80).optional(),
   /** A field people can't see: anything in it means a bot filled the form. */
   website: z.string().max(0).optional(),
 });
@@ -60,7 +62,7 @@ export async function requestSponsorshipPacket(
       role: roleLabel,
       interests: interestLabels,
       timeframe: timeframeLabel,
-      message: r.message || undefined,
+      message: [r.deadline ? `Deadline: ${r.deadline}` : "", r.message ?? ""].filter(Boolean).join("\n\n") || undefined,
     },
   });
   if (!saved.success) {
@@ -76,6 +78,8 @@ export async function requestSponsorshipPacket(
     ["They are", roleLabel],
     ["Interested in", interestLabels.join(", ") || "Not sure yet"],
     ["Timeframe", timeframeLabel],
+    ...(r.deadline ? ([["Deadline", r.deadline]] as [string, string][]) : []),
+    ...(r.interests.includes("grant") ? ([["Send", "The grant packet too (logic models, evaluation plan, templates)"]] as [string, string][]) : []),
   ];
   const html = `
     <div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E45;max-width:560px">
@@ -101,7 +105,7 @@ export async function requestSponsorshipPacket(
   ].join("\n");
   await sendEmail({
     to: CONTACT_INFO.email,
-    subject: `Sponsorship packet request: ${r.name}${r.organization ? `, ${r.organization}` : ""}`,
+    subject: `${r.interests.includes("grant") ? "Grant and sponsorship packet" : "Sponsorship packet"} request: ${r.name}${r.organization ? `, ${r.organization}` : ""}`,
     html,
     text,
     replyTo: r.email,

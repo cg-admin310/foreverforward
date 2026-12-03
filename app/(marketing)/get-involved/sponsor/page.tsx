@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata("/get-involved/sponsor");
 const WHO = [
   {
     title: "Donors and families",
-    body: "Sponsor a seat for a father or a teen you'll never meet, or for your own child or a classmate. One learner is a real place to start.",
+    body: "Sponsor a seat for a father or a teen you'll never meet, or for someone in your family or a classmate. One learner is a real place to start.",
   },
   {
     title: "Foundations and grant writers",
@@ -23,14 +23,14 @@ const WHO = [
   },
   {
     title: "Companies and congregations",
-    body: "Put your name on a cohort, sponsor a night for families, or stand behind the work for a whole year.",
+    body: "Name a class, host a data center or workplace visit, send a team to mentor, or stand behind the work for a whole year. One request covers all of it.",
   },
 ];
 
 const BACK = [
   "A report when the class ends: attendance, hours, the skill gain from the first check to the last, and who finished and earned a certificate.",
   "Credit the way you want it: your name on the cohort, a thank-you in public, or no mention at all.",
-  `A tax-deductible gift. Forever Forward is a 501(c)(3) nonprofit, EIN ${CONTACT_INFO.ein}.`,
+  `A tax-deductible gift, to the extent the law allows. Forever Forward is a 501(c)(3) nonprofit, EIN ${CONTACT_INFO.ein}. Paying for your own child's or family member's seat is generally not a deductible gift; ask your tax adviser.`,
 ];
 
 const STEPS = [
@@ -44,7 +44,8 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const asked = one(q.interest);
   const program = one(q.program);
-  const initial = [asked, program ? PROGRAM_TO_OPTION[program] : undefined].filter(
+  const forGrant = one(q.for) === "grant";
+  const initial = [asked, program ? PROGRAM_TO_OPTION[program] : undefined, forGrant ? "grant" : undefined].filter(
     (id): id is string => !!id && SPONSOR_OPTIONS.some((o) => o.id === id)
   );
 
@@ -58,8 +59,9 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
             Put a father or a teen <span className="text-[#FFC85C]">in the room.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-            Our classes are free for the people in them. Sponsors are the reason. Fund one learner&apos;s seat, a whole
-            cohort or a night for families, and see what it made happen.
+            Our classes are free for the people in them. Sponsors are the reason: we open a class when it&apos;s funded,
+            starting with fathers and young people from underserved neighborhoods. Fund one learner&apos;s seat, a whole
+            class or a night for families, and see what it made happen.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
@@ -100,7 +102,16 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
             What you can sponsor
           </h2>
           <p className="mt-3 max-w-2xl text-[var(--ff-muted)]">
-            The packet has what each one covers, what it takes to fund it, and what you get back.
+            The packet has what each one covers, what it takes to fund it, and what you get back. Rather give toward a
+            seat right now, any amount?{" "}
+            <Link href="/get-involved/donate?fund=father-forward" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+              Give to adult training
+            </Link>{" "}
+            or{" "}
+            <Link href="/get-involved/donate?fund=tech-ready-youth" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+              to youth programs
+            </Link>
+            .
           </p>
           <div className="mt-10 space-y-12">
             {SPONSOR_GROUPS.map((g) => (
@@ -176,7 +187,7 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
             It comes from TJ and the Forever Forward team, by email, usually within two business days. Nothing is charged
             and nothing is committed by asking.
           </p>
-          <SponsorRequestForm initial={initial} />
+          <SponsorRequestForm initial={initial} initialRole={forGrant ? "foundation" : ""} />
           <p className="mt-8 text-sm text-[var(--ff-muted)]">
             Rather give now, any amount?{" "}
             <Link href="/get-involved/donate" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">

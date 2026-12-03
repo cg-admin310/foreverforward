@@ -131,10 +131,10 @@ export const PAGES: Record<string, PageSeo> = {
     image: share("network"),
   },
   "/network/join-the-network": {
-    title: "Bring our free courses to your organization | Forever Forward",
+    title: "Bring our courses to your organization | Forever Forward",
     absolute: true,
     description:
-      "Run Forever Forward's free tech courses with your members, with a facilitator guide, printable worksheets and reports for funders.",
+      "Run Forever Forward's tech courses with your members, or have our instructors lead them. Facilitator guide, worksheets and funder reports. Learners never pay.",
     image: share("network"),
   },
   "/contact": {
@@ -164,7 +164,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/get-involved/partner": {
     title: "Partner with us",
     description:
-      "Run our free courses, book a Future Tech session or get tech help for your organization: three ways to work with Forever Forward.",
+      "Bring our courses to your members, book a Future Tech session or get tech help for your organization: three ways to work with Forever Forward.",
     image: share("partner"),
   },
   "/get-involved/enroll": {

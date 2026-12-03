@@ -12,16 +12,19 @@ side gives 30 days' written notice.
 ## 1. What Forever Forward provides
 
 - Access to its learning network, a branded member site for Partner, and the
-  signature courses The Father Forward Project and Tech Ready Youth, **free of
-  charge** to Partner and its learners.
+  signature courses The Father Forward Project and Tech Ready Youth, on the terms
+  of the written quote Forever Forward sends Partner. A sponsor may cover the
+  quoted amount. Learners never pay.
+- Delivery as the quote sets out: either Partner's own facilitators lead the
+  classes, or a Forever Forward instructor teaches them at Partner's site.
 - The facilitator guide, worksheets and the facilitator training course.
 - Course updates. A class that has started keeps the version it started with.
 - Reports on Partner's learners, for Partner's own use and grant reporting.
 
 ## 2. What Partner provides
 
-- A named lead contact and at least one facilitator who completes the
-  facilitator course before leading a class.
+- A named lead contact and, for classes Partner's own staff lead, at least one
+  facilitator who completes the facilitator course before leading a class.
 - Space, devices or device access, and outreach to learners.
 - For learners 13 to 17: runs the course only in a Partner site that has
   "Teens 13 to 17 can join" switched on, follows the guardian-consent process,

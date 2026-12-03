@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PARTNER_TERMS } from "@/lib/network/org-requests";
+import { CONTACT_INFO } from "@/lib/constants";
+import { NetworkFooter } from "@/components/network/public-chrome";
 import { JoinNetworkForm } from "./join-form";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -15,6 +17,64 @@ const INCLUDED = [
   "Reports for funders: hours, skill gain from pre-test to post-test, completions, certificates",
 ];
 
+const linkClass = "font-semibold text-[#0F1E45] underline underline-offset-4";
+
+/** The two ways an organization can bring a course to its group. Both are quoted privately. */
+const TWO_WAYS: { title: string; body: string; link: { label: string; href: string } }[] = [
+  {
+    title: "Run it yourself",
+    body: "Your staff lead the class after the short facilitator course, with ready-made session plans and worksheets. This is the lower-cost option.",
+    link: { label: "Ask to join the network", href: "#ask-to-join" },
+  },
+  {
+    title: "Have us lead it",
+    body: "A Forever Forward instructor teaches the class at your site. It's more interactive, and it includes the data center visit.",
+    link: { label: "Ask about an instructor-led class", href: "/get-involved/partner?interest=class#partner-form" },
+  },
+];
+
+/** The practical questions a church, school or youth group asks before applying. */
+const GOOD_TO_KNOW: { title: string; body: React.ReactNode }[] = [
+  {
+    title: "Staff time",
+    body: "Your facilitator takes a short online course, about 50 minutes, first. After that, each class session follows a ready-made plan.",
+  },
+  {
+    title: "How long the courses run",
+    body: (
+      <>
+        The Father Forward Project is 6 chapters: about 4.5 hours on your own, or 6 sessions as a class. Tech Ready Youth is 7
+        chapters: about 6.5 hours on your own, or 7 sessions as a class.
+      </>
+    ),
+  },
+  {
+    title: "Who can join",
+    body: "Learners must be 13 or older. A teen needs a parent or guardian's OK, by email or on a signed paper slip. Your \"Start here\" checklist has a ready-made parent letter with the slip on it, and you can record a paper OK yourself.",
+  },
+  {
+    title: "Short on screens",
+    body: "Learners can share devices. Project the lab, pair people up and hand out the printable worksheets, which cover the same skills without a screen.",
+  },
+  {
+    title: "Whose name is on it",
+    body: "The courses keep Forever Forward's name. Your members sign up on your own branded site, and certificates name your organization as the one that ran the class.",
+  },
+  {
+    title: "What you can report",
+    body: (
+      <>
+        Hours, skill gain from pre-test to post-test, completions and certificates.{" "}
+        <Link href="/for-funders#measure" className={linkClass}>
+          See what the outcomes report contains
+        </Link>
+        . We never collect demographics from anyone under 18. Adults can choose to answer a few questions, so you can report on
+        the people you serve. Groups smaller than 5 are hidden.
+      </>
+    ),
+  },
+];
+
 export default function JoinTheNetworkPage() {
   return (
     <div className="min-h-screen bg-[#F0F3FA] ff-light">
@@ -27,8 +87,8 @@ export default function JoinTheNetworkPage() {
             Bring these courses to your organization.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Run Forever Forward&apos;s technology courses with your own members, under your own name, at no cost. You bring the
-            people and the room. We bring the courses, the training and the reports.
+            Run Forever Forward&apos;s technology courses with your own members, on your own branded member site. Your
+            learners never pay. You bring the people and the room. We bring the courses, the training and the reports.
           </p>
           <div className="mt-7 flex flex-wrap gap-3 text-sm">
             <Link href="/network/courses/father-forward-project" className="rounded-full border border-white/30 px-4 py-2 hover:bg-white/10">
@@ -44,6 +104,24 @@ export default function JoinTheNetworkPage() {
       <main className="mx-auto grid max-w-5xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_420px]">
         <div className="space-y-10">
           <section>
+            <h2 className="text-2xl font-bold tracking-tight">Two ways to bring a course to your group</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {TWO_WAYS.map((w) => (
+                <div key={w.title} className="flex flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-5">
+                  <h3 className="text-lg font-semibold">{w.title}</h3>
+                  <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{w.body}</p>
+                  <Link href={w.link.href} className={`${linkClass} mt-4 text-[15px]`}>
+                    {w.link.label}
+                  </Link>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-[16px] leading-relaxed text-[#1B2D5C]">
+              Either way, we&apos;ll send you a quote, and a sponsor can cover it. Your learners never pay.
+            </p>
+          </section>
+
+          <section>
             <h2 className="text-2xl font-bold tracking-tight">What you get</h2>
             <ul className="mt-4 space-y-2.5 text-[16px] leading-relaxed text-[#1B2D5C]">
               {INCLUDED.map((line) => (
@@ -53,6 +131,18 @@ export default function JoinTheNetworkPage() {
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold tracking-tight">Good to know before you apply</h2>
+            <dl className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+              {GOOD_TO_KNOW.map((t) => (
+                <div key={t.title}>
+                  <dt className="font-semibold">{t.title}</dt>
+                  <dd className="mt-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{t.body}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <section>
@@ -80,10 +170,23 @@ export default function JoinTheNetworkPage() {
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
+        <aside id="ask-to-join" className="scroll-mt-6 lg:sticky lg:top-6 lg:self-start">
           <JoinNetworkForm />
+          <p className="mt-4 text-sm leading-relaxed text-[var(--ff-muted)]">
+            Questions? Call{" "}
+            <a href={`tel:+1${CONTACT_INFO.phone.replace(/\D/g, "")}`} className={linkClass}>
+              {CONTACT_INFO.phone}
+            </a>{" "}
+            or email{" "}
+            <a href={`mailto:${CONTACT_INFO.email}`} className={`${linkClass} break-all`}>
+              {CONTACT_INFO.email}
+            </a>
+            .
+          </p>
         </aside>
       </main>
+
+      <NetworkFooter />
     </div>
   );
 }

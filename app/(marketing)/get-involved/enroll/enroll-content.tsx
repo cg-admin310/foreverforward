@@ -80,6 +80,10 @@ interface FormData {
   notes: string;
   emergencyContactName: string;
   emergencyContactPhone: string;
+  // Optional: an agency or case manager who referred them
+  referralAgency: string;
+  referralName: string;
+  referralEmail: string;
 }
 
 type FieldKey = Exclude<keyof FormData, "program">;
@@ -106,6 +110,9 @@ const initialFormData: FormData = {
   notes: "",
   emergencyContactName: "",
   emergencyContactPhone: "",
+  referralAgency: "",
+  referralName: "",
+  referralEmail: "",
 };
 
 const STEPS: { key: FormStep; label: string }[] = [
@@ -205,6 +212,20 @@ type FormLayout = {
   fields: Partial<Record<FieldKey, FieldSpec>>;
 };
 
+/** The optional referral group every form ends with. */
+const REFERRAL_SECTION: SectionDef = {
+  title: "Referred by an agency or case manager?",
+  icon: "network",
+  intro: "Optional. If an agency or a case manager sent you our way, tell us who.",
+  rows: [["referralAgency"], ["referralName", "referralEmail"]],
+};
+
+const REFERRAL_FIELDS: Partial<Record<FieldKey, FieldSpec>> = {
+  referralAgency: { label: "Agency", required: false, autoComplete: "off" },
+  referralName: { label: "Their name", required: false, autoComplete: "off" },
+  referralEmail: { label: "Their email", required: false, check: "email", type: "email", autoComplete: "off" },
+};
+
 function getFormLayout(program: EnrollableProgram): FormLayout {
   if (program.formKind === "short") {
     return {
@@ -214,12 +235,23 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
           icon: "compass",
           rows: [["firstName", "lastName"], ["email", "phone"], ["zip"], ["notes"]],
         },
+        REFERRAL_SECTION,
       ],
       fields: {
         firstName: { label: "First name", required: true, missing: "Enter your first name", autoComplete: "given-name" },
         lastName: { label: "Last name", required: true, missing: "Enter your last name", autoComplete: "family-name" },
         email: { label: "Email", required: true, missing: "Enter your email address", check: "email", type: "email", autoComplete: "email" },
-        phone: { label: "Phone", required: false, check: "phone", type: "tel", autoComplete: "tel", hint: "For a text reminder before it starts." },
+        phone: program.classInterest
+          ? {
+              label: "Phone",
+              required: true,
+              missing: "Enter your phone number",
+              check: "phone",
+              type: "tel",
+              autoComplete: "tel",
+              hint: "We'll call you with the next class dates and place.",
+            }
+          : { label: "Phone", required: false, check: "phone", type: "tel", autoComplete: "tel", hint: "For a text reminder before it starts." },
         zip: { label: "ZIP code", required: true, missing: "Enter your ZIP code", check: "zip", autoComplete: "postal-code", inputMode: "numeric" },
         notes: {
           label: "Anything we should know?",
@@ -227,6 +259,7 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
           hint: "Questions, access needs, or who's coming with you.",
           rows: 3,
         },
+        ...REFERRAL_FIELDS,
       },
     };
   }
@@ -288,6 +321,7 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
         : "Someone we can call if we can't reach you.",
       rows: [["emergencyContactName", "emergencyContactPhone"]],
     },
+    REFERRAL_SECTION,
   ];
 
   if (isYouth) {
@@ -329,6 +363,7 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
         gradeLevel: { label: "Grade", required: false, options: GRADE_OPTIONS },
         ...addressFields,
         ...goalFields,
+        ...REFERRAL_FIELDS,
       },
     };
   }
@@ -381,6 +416,7 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
         options: IT_OPTIONS,
       },
       ...goalFields,
+      ...REFERRAL_FIELDS,
     },
   };
 }
@@ -562,6 +598,12 @@ export function EnrollContent({
       Object.entries(formData).map(([k, v]) => [k, v.trim()])
     ) as unknown as FormData;
     const participantName = `${trimmed.firstName} ${trimmed.lastName}`.trim();
+    // Only the referral lines they filled in.
+    const referral = Object.fromEntries(
+      (["referralAgency", "referralName", "referralEmail"] as const)
+        .filter((key) => trimmed[key])
+        .map((key) => [key, trimmed[key]])
+    );
 
     // The application lands directly in Program Requests, keyed by email, with
     // every field the applicant filled in. Approving it grants program access.
@@ -576,6 +618,7 @@ export function EnrollContent({
             programName: selectedProgram.name,
             umbrella: selectedProgram.umbrella,
             formKind: kind,
+            ...referral,
           }
         : {
             firstName: trimmed.firstName,
@@ -608,6 +651,7 @@ export function EnrollContent({
             emergencyContactName: trimmed.emergencyContactName,
             emergencyContactPhone: trimmed.emergencyContactPhone,
             howDidYouHear: trimmed.howDidYouHear,
+            ...referral,
           };
 
     try {
@@ -702,13 +746,20 @@ export function EnrollContent({
     );
   };
 
+  const isClassInterest = Boolean(selectedProgram?.classInterest);
   const confirmationItems = [
     emailSent ? "Check your inbox: a confirmation email is on its way" : null,
     "Our team reads what you sent, every word",
-    isShort
-      ? "We get in touch with the date, time, and place"
-      : "We set up a quick call (more conversation than interview)",
-    isShort ? "You show up and build something" : "You get your acceptance and next steps",
+    isClassInterest
+      ? "We call you with the next class dates and place"
+      : isShort
+        ? "We get in touch with the date, time, and place"
+        : "We set up a quick call (more conversation than interview)",
+    isClassInterest
+      ? null
+      : isShort
+        ? "You show up and build something"
+        : "You get your acceptance and next steps",
   ].filter((item): item is string => Boolean(item));
 
   return (
@@ -752,7 +803,7 @@ export function EnrollContent({
             </p>
             <div className="mt-7 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm text-white/70">
               {[
-                "Free for qualifying participants",
+                "Free for the people in our programs",
                 "Adults, youth, and families welcome",
                 "Real humans review every application",
               ].map((chip) => (
@@ -764,8 +815,8 @@ export function EnrollContent({
             </div>
             <p className="mt-6 text-sm text-white/70">
               Want to start learning today?{" "}
-              <Link href="/portal/signup" className="font-semibold text-[#FFC85C] underline-offset-2 hover:underline">
-                Free self-paced courses are waiting in the member portal.
+              <Link href="/network" className="font-semibold text-[#FFC85C] underline-offset-2 hover:underline">
+                Free self-paced courses are waiting in the Learning Network, for ages 13 and up.
               </Link>
             </p>
           </motion.div>
@@ -990,10 +1041,10 @@ export function EnrollContent({
                 <p className="text-center text-sm text-[var(--ff-subtle)] mt-2">
                   Rather learn at your own pace?{" "}
                   <Link
-                    href="/portal/signup"
+                    href="/network"
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    Create a free account for self-paced courses
+                    Take free self-paced courses in the Learning Network (ages 13 and up)
                   </Link>
                 </p>
               </motion.div>
@@ -1050,9 +1101,9 @@ export function EnrollContent({
                     </p>
                     <p>
                       Fill it in yourself, or sit down and do it together with your {noun}.
-                      {selectedProgram.slug === "future-tech-lab"
-                        ? " Future Tech Lab is for ages 16 and up."
-                        : " Stories from My Future is for ages 6 to 12."}
+                      {selectedProgram.ages
+                        ? ` This one is for ages ${selectedProgram.ages}.`
+                        : ""}
                     </p>
                     <p>
                       Looking for something your teen can start online today?{" "}
@@ -1157,12 +1208,12 @@ export function EnrollContent({
                 <p className="mt-3 text-sm text-[var(--ff-subtle)] max-w-lg mx-auto">
                   Can&apos;t wait to start?{" "}
                   <Link
-                    href="/portal/signup"
+                    href="/network"
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    Make a free member portal account
+                    Join the Learning Network
                   </Link>{" "}
-                  and jump into self-paced courses today.
+                  (ages 13 and up) and start a free self-paced course today.
                 </p>
 
                 <div className="mt-8 bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3] text-left max-w-md mx-auto">

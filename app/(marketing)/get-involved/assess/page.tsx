@@ -1248,9 +1248,9 @@ export default function AssessPage() {
                       <div className="mt-4 p-4 bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 rounded-lg">
                         <p className="text-sm text-[var(--ff-muted)]">
                           <strong className="text-[#0F1E45]">Want to start learning today?</strong>{" "}
-                          Free self-paced courses are waiting in the member portal.{" "}
-                          <Link href="/portal/signup" className="font-semibold text-[var(--ff-accent)] hover:underline">
-                            Create your free account
+                          Free self-paced courses are waiting in the Learning Network, for ages 13 and up.{" "}
+                          <Link href="/network" className="font-semibold text-[var(--ff-accent)] hover:underline">
+                            Join the Learning Network
                           </Link>
                         </p>
                       </div>

@@ -257,7 +257,9 @@ The week before:
 - Create the class and share its join code, or add the list of learners all at once.
 - Check the room's Wi-Fi and open one 3D lab on the screen you'll project to.
 - Print the chapter worksheet for anyone without a device.
-- Read the sensitive notes for chapter 1.`,
+- Read the sensitive notes for chapter 1.
+- Ask who doesn't have an email address. Signing up needs one, so plan time in the first session to help them create a free email account. Coach while they type, and never type their password for them.
+- If teens use school email accounts, some schools block outside emails and invites. Have them use a personal email with a parent's OK, or check with the school's IT first.`,
         },
         {
           key: "session-during",
@@ -278,6 +280,8 @@ Use **Present** in the course player to put a step on the big screen. It hides n
           role: "return",
           title: "Ending well",
           body: `End every session on the chapter's **mission**. Read it out, ask who'll do it, and open the next session by asking how it went.
+
+**On shared or public computers, everyone signs out** at the end of every session, so the next person can't open their account. Make it the last thing you say before people leave.
 
 **The last session** is one sitting of about 20 questions: the post-test and the final exam together. The post-test part counts only the first time, so give people quiet time. If someone doesn't pass the final, the course shows them which skills to review and lets them try again after a short wait. That's normal. Help them review rather than drilling answers.`,
         },

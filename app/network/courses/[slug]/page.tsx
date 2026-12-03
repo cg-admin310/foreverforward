@@ -22,6 +22,7 @@ import {
   getPublicSyllabus,
   leadsToCareers,
   measurement,
+  REVIEWER_PENDING,
   sessionCount,
   stepChip,
   type StageLook,
@@ -149,7 +150,7 @@ export default async function SyllabusPage({ params }: Props) {
   const facts = [
     selfPaced && { big: cap(selfPaced), small: "at your own pace" },
     sessions > 0 && { big: `${sessions} sessions`, small: led ? `with a facilitator, ${led} in all` : "with a facilitator" },
-    { big: "Free", small: "for learners and partner organizations" },
+    { big: "Free", small: "for every learner" },
   ].filter((x): x is { big: string; small: string } => !!x);
   const forTeens = !careers;
   const learnerNote = forTeens
@@ -458,7 +459,13 @@ export default async function SyllabusPage({ params }: Props) {
               ))}
             </div>
             <p className="mt-6 text-sm text-[#4A5677]">
-              <span className="font-semibold text-[#0F1E45]">Mapping reviewed by:</span> {extras.reviewer}
+              {extras.reviewer ? (
+                <>
+                  <span className="font-semibold text-[#0F1E45]">Mapping reviewed by:</span> {extras.reviewer}
+                </>
+              ) : (
+                REVIEWER_PENDING
+              )}
             </p>
           </section>
         )}
@@ -599,7 +606,8 @@ export default async function SyllabusPage({ params }: Props) {
             </h2>
             <ul className="mt-5 space-y-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
               {[
-                "Free for every partner organization on the Forever Forward Learning Network.",
+                "Lead it yourself after a short facilitator course, or have one of our instructors teach it at your site.",
+                "We'll send you a quote, and a sponsor can cover it. Your learners never pay.",
                 "A facilitator guide and printable worksheets come with it.",
                 "Your members sign up on your organization's own page, and you see their progress and outcomes in your reports.",
               ].map((t) => (

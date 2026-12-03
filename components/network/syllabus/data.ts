@@ -38,8 +38,8 @@ export function stageLook(theme: string | null | undefined): StageLook {
   return { theme: t, stage: p.bg, signal: p.signal, onStage: p.text, mutedOnStage: p.muted };
 }
 
-/** Until a credentialed reviewer signs off, the syllabus says so. */
-export const REVIEWER_PENDING = "[pending credentialed reviewer]";
+/** Until a credentialed reviewer signs off, the syllabus says so, in place of "Mapping reviewed by: ...". */
+export const REVIEWER_PENDING = "Review by a credentialed California CTE teacher is in progress.";
 
 /* --------------------------------------------------------------------------
  * What a syllabus or guide needs beyond loadSyllabus
@@ -56,8 +56,8 @@ export interface CourseExtras {
   look: StageLook;
   nextStepLabel: string | null;
   nextStepUrl: string | null;
-  /** "Mapping reviewed by: ..." Read from net_courses.alignment.reviewedBy when someone fills it in. */
-  reviewer: string;
+  /** Who reviewed the mapping, from net_courses.alignment.reviewedBy. Null until someone fills it in. */
+  reviewer: string | null;
   /** The organization that owns the course. */
   ownerName: string;
   ownerContactEmail: string | null;
@@ -123,7 +123,7 @@ async function loadExtras(db: AdminClient, syllabus: Syllabus): Promise<CourseEx
     nextStepLabel: (row.next_step_label ?? "").trim() || null,
     // Only site paths and web links; nothing else ends up in an href.
     nextStepUrl: url.startsWith("/") || /^https?:\/\//i.test(url) ? url : null,
-    reviewer: reviewedBy || REVIEWER_PENDING,
+    reviewer: reviewedBy || null,
     ownerName: owner?.name ?? "Forever Forward",
     ownerContactEmail: owner?.contact_email ?? null,
     sample,

@@ -24,9 +24,9 @@ import { timing } from "@/lib/animations";
 // Short "who it's for / what you get" lines for the Programs dropdown. Falls
 // back to the program tagline for anything not listed here.
 const PROGRAM_MENU_DESCRIPTIONS: Record<string, string> = {
-  "career-forward": "Tech and trades training for adults",
+  "career-forward": "IT career training for adults, with trades coming next",
   "future-tech": "AI, robots, and space tech for all ages",
-  "tech-ready-youth": "Robots, AI, and 3D printing for kids",
+  "tech-ready-youth": "Robots, AI, and 3D printing for ages 6 to 18",
   "tech-for-organizations": "IT and AI help for nonprofits",
 };
 

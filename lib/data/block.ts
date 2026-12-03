@@ -84,7 +84,7 @@ export const BLOCK: BlockPlace[] = [
     name: "Train for a better-paying tech job",
     label: "Train",
     who: "Moms, dads and anyone ready for a career that pays.",
-    line: "Twelve weeks of hands-on IT training on evenings and Saturdays, built around your shift and your kids. You finish ready to sit for the CompTIA Tech+ exam. Free for people who qualify, with a track just for fathers.",
+    line: "Twelve weeks of hands-on IT training on evenings and Saturdays, built around your shift and your kids. You finish ready to sit for the CompTIA Tech+ exam. Free for the people in it when a cohort opens, with a track just for fathers.",
     links: [
       { href: "/programs/career-forward", label: "See career training" },
       { href: "/programs/father-forward", label: "The fathers' track" },

@@ -16,9 +16,19 @@ const LINK_GROUPS = [
     title: "Free for you",
     links: [
       { label: "Free online courses", href: "/network" },
+      { label: "Free IT career training", href: "/programs/it-foundations" },
       { label: "Marigold: IEP help", href: "/programs/marigold" },
-      { label: "Travis (in development)", href: "/about/travis" },
       { label: "Courses for organizations", href: "/network/join-the-network" },
+    ],
+  },
+  {
+    title: "Get involved",
+    links: [
+      { label: "Donate", href: "/get-involved/donate" },
+      { label: "Sponsor", href: "/get-involved/sponsor" },
+      { label: "Partner", href: "/get-involved/partner" },
+      { label: "Volunteer", href: "/get-involved/volunteer" },
+      { label: "Enroll", href: "/get-involved/enroll" },
     ],
   },
   {
@@ -27,7 +37,6 @@ const LINK_GROUPS = [
       { label: "Our work", href: "/our-work" },
       { label: "For funders", href: "/for-funders" },
       { label: "Accountability", href: "/accountability" },
-      { label: "Donate", href: "/get-involved/donate" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -50,7 +59,7 @@ export function FooterPremium() {
   return (
     <footer className="border-t border-[#1B2D5C] bg-[#0F1E45] ff-dark">
       <div className="mx-auto max-w-6xl px-5 pb-4 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-        <div className="grid gap-7 md:grid-cols-[1.1fr_1.4fr_1.2fr] md:gap-10">
+        <div className="grid gap-7 md:grid-cols-[1.1fr_1.4fr_1.2fr] md:gap-10 lg:grid-cols-[1fr_2fr_1.1fr]">
           {/* Who we are */}
           <div>
             <Link href="/" className="inline-block" aria-label="Forever Forward home">
@@ -66,8 +75,8 @@ export function FooterPremium() {
             <p className="mt-3 text-xs text-[#9AA6C4]">501(c)(3) nonprofit · EIN {CONTACT_INFO.ein}</p>
           </div>
 
-          {/* Links: two columns on every screen size */}
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-6">
+          {/* Links: two columns on phones and tablets, three on wide screens */}
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-3">
             {LINK_GROUPS.map((g) => (
               <div key={g.title}>
                 <h2 className="text-sm font-semibold text-[#F5F7FC]">{g.title}</h2>

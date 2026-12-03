@@ -17,6 +17,8 @@ import {
   Calendar,
   Laptop,
   Users,
+  Building2,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +61,10 @@ const inquiryTypes = [
   { value: "volunteer", label: "Volunteering" },
   { value: "partnership", label: "Partner With Us / Tech for Organizations" },
   { value: "donation", label: "Donations" },
+  { value: "sponsorship", label: "Sponsorship" },
+  { value: "referral", label: "Referring someone we serve" },
+  { value: "matching_gift", label: "Matching gift or volunteer grant" },
+  { value: "grants_agency", label: "Grants or a public agency" },
   { value: "media", label: "Media & Press" },
 ];
 
@@ -81,7 +87,7 @@ const quickLinks = [
     title: "Tech for Organizations",
     description: "IT, AI, and custom tools for your mission",
     href: "/programs/tech-for-organizations",
-    icon: Handshake,
+    icon: Building2,
     color: "gold",
   },
   {
@@ -103,6 +109,20 @@ const quickLinks = [
     description: "Movies on the Menu, Future Tech Sessions, and more",
     href: "/events",
     icon: Calendar,
+    color: "olive",
+  },
+  {
+    title: "Sponsor",
+    description: "Request our sponsorship packet",
+    href: "/get-involved/sponsor",
+    icon: Sparkles,
+    color: "gold",
+  },
+  {
+    title: "Partner With Us",
+    description: "Courses, sessions, and classes for your members",
+    href: "/get-involved/partner",
+    icon: Handshake,
     color: "olive",
   },
 ];
@@ -135,6 +155,7 @@ export function ContactContentPremium() {
           email: formData.email,
           phone: formData.phone || undefined,
           inquiryType: formData.inquiryType,
+          topic: inquiryTypes.find((t) => t.value === formData.inquiryType)?.label,
           subject: formData.subject,
           message: formData.message,
           source: "contact_form",

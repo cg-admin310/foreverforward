@@ -59,8 +59,15 @@ export interface ProgramDetail {
   curriculumSubtitle?: string;
   // When true, render a "For Partners & Sponsors" call to action on the page.
   sponsorCta?: boolean;
+  /**
+   * For programs an organization can bring to its own site: a "host one" call
+   * to action in the hero and as its own block on the page.
+   */
+  hostCta?: { label: string; text: string; href: string };
   // "This is for you if..." self-identification bullets.
   forYou?: string[];
+  /** A plain note shown under "Who it's for": something to check before signing up. */
+  beforeYouSignUp?: string;
   // Honest objection-busting Q&A ("the stuff you're actually wondering").
   faqs?: { q: string; a: string }[];
   curriculum: {
@@ -100,10 +107,10 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     icon: "certificate",
     heroImage: "/images/future/program-it-pathway.jpg",
     heroDescription:
-      "Twelve weeks of hands-on IT training built around work and family. It prepares you to sit for the CompTIA Tech+ exam. You stand inside a working data center, build a portfolio, and get people in your corner. Free for people who qualify. IT is the first track. HVAC, auto, and the trades are next.",
+      "Twelve weeks of hands-on IT training built around work and family. It prepares you to sit for the CompTIA Tech+ exam. You stand inside a working data center, build a portfolio, and get people in your corner. Free for the people in it. Enrollment opens when a cohort is funded. IT is the first track. HVAC, auto, and the trades are next.",
     overview: [
       "IT & Cybersecurity Foundations is the main program inside Career Forward, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. The course prepares you to sit for the CompTIA Tech+ exam. You learn how networks run, stand inside a working data center, and see the road from help desk to network and systems engineer laid out in front of you.",
-      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, an AI mentor we're building. It's free for people who qualify. We'll tell you on your first call whether you do. IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
+      "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, an AI mentor we're building. It's free for the people in it. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
       "For a company, this is more than goodwill. It's a way to meet motivated people training in IT, from the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or talk with us about hiring people who finish.",
     ],
     atAGlance: {
@@ -111,7 +118,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       format: "Hybrid (in-person labs + online)",
       schedule: "Evenings & Saturdays, built around work and kids",
       examPrep: "Prepares you to sit for the CompTIA Tech+ exam",
-      cost: "Free for people who qualify",
+      cost: "Free when a cohort opens",
     },
     sponsorCta: true,
     forYou: [
@@ -126,8 +133,12 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         a: "You're right on time. We start at zero: no degree, no experience, no jargon. Week one starts with how the internet works, top to bottom.",
       },
       {
-        q: "What does it cost?",
-        a: "Nothing, if you qualify. No tuition, no hidden fees. We'll tell you on your first call whether you do. We're a 501(c)(3) nonprofit.",
+        q: "Is it free?",
+        a: "Yes. No tuition and no hidden fees for anyone in the class. We open enrollment when a class is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens. We're a 501(c)(3) nonprofit.",
+      },
+      {
+        q: "Do you take people with a record?",
+        a: "Yes. People with records are welcome in all our adult programs, and we don't ask about it. Some steps outside our classes can have their own rules: a data center may check ID for a visit, and some employers run background checks, so the course helps you ask early and directly.",
       },
       {
         q: "I work full-time. When are classes?",
@@ -151,7 +162,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Meet Travis, the AI mentor we're building",
         ],
         image: "/images/programs/ff-orientation.jpg",
-        imageAlt: "Adults in a bright classroom on orientation day, laptops open, building their Path Forward Plan",
+        imageAlt: "Adults taking notes at tables in an evening class while an instructor draws a diagram on a whiteboard",
       },
       {
         week: 2,
@@ -203,7 +214,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Leadership thread: showing your kids what work looks like",
         ],
         image: "/images/programs/ff-datacenter.jpg",
-        imageAlt: "A learner standing among glowing server racks inside a real data center, looking up in awe",
+        imageAlt: "A guide pointing out cabling to a small group of adults and a teen in an aisle of server racks in a data center",
       },
       {
         week: 7,
@@ -235,7 +246,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Leadership thread: handling pressure without passing it down",
         ],
         image: "/images/programs/ff-certprep.jpg",
-        imageAlt: "A study group of adults around a table with laptops and notebooks, prepping for their Tech+ exam together",
+        imageAlt: "An instructor leaning over a library table to help two adults working on laptops, with coffee cups and note cards on the table",
       },
       {
         week: 10,
@@ -267,7 +278,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Your next step, on the calendar before you leave",
         ],
         image: "/images/programs/ff-graduation.jpg",
-        imageAlt: "A graduate holding their certificate on graduation day while family cheers from the front row",
+        imageAlt: "An instructor pointing to a network diagram on a projector screen while a room of adults, one with a toddler on her lap, watches from folding chairs",
       },
     ],
     deliverables: [
@@ -317,7 +328,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       duration: "Half-day experience",
       format: "Hands-on + field trip",
       schedule: "Scheduled cohorts, evenings & weekends",
-      cost: "Free for people who qualify",
+      cost: "Free when a cohort opens",
     },
     sponsorCta: true,
     forYou: [
@@ -333,7 +344,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "Is it really free, including the Cosm trip?",
-        a: "If you qualify, yes. Lunch, materials, the build, and the field trip are covered. We'll tell you on your first call whether you do.",
+        a: "Yes. Lunch, materials, the build, and the field trip are covered for everyone in the group. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens.",
       },
       {
         q: "What if I've never touched networking gear?",
@@ -366,7 +377,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         ],
         image: "/images/programs/ff-event-networking.jpg",
         imageAlt:
-          "Black and brown adults building network cables and a demo rig with bright synced displays at a lunch-and-learn",
+          "Close-up of hands crimping a connector onto a blue network cable at a workbench, with a spool of cable and a cable tester",
       },
       {
         phase: "See It Live",
@@ -425,7 +436,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       duration: "One day",
       format: "Firearm safety + career information",
       schedule: "Scheduled cohorts",
-      cost: "Free for people who qualify",
+      cost: "Free when a cohort opens",
     },
     sponsorCta: true,
     forYou: [
@@ -434,6 +445,8 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       "You want a respectful, safety-first introduction, not a stunt.",
       "You want the real steps laid out before you spend time or money on them.",
     ],
+    beforeYouSignUp:
+      "If you're on parole or probation, or you have a conviction that limits owning or handling a firearm, check with your officer and with us before you sign up. A California guard card also requires a state background check.",
     faqs: [
       {
         q: "Do I need any experience with firearms?",
@@ -444,8 +457,12 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         a: "Not on its own. In California, security work needs a BSIS guard card, and armed work also needs a separate firearm permit. This day introduces those steps and the training each one asks for, so you know what comes next. It doesn't issue either one.",
       },
       {
-        q: "What does it cost?",
-        a: "Nothing, if you qualify, and safety gear is included. We'll tell you on your first call whether you do.",
+        q: "Is it free?",
+        a: "Yes, and safety gear is included. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens.",
+      },
+      {
+        q: "Is there anything I should check before I sign up?",
+        a: "Yes. If you're on parole or probation, or you have a conviction that limits owning or handling a firearm, check with your officer and with us before you sign up. And if security work is your goal, a California guard card requires a state background check.",
       },
     ],
     curriculumEyebrow: "How the Day Flows",
@@ -470,7 +487,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         ],
         image: "/images/programs/ff-event-security.jpg",
         imageAlt:
-          "A man in a security uniform with safety glasses beside an instructor at a range",
+          "An instructor at a whiteboard talking to a room of adults seated at tables, with ear protection set out in front of them",
       },
       {
         phase: "What Comes Next",
@@ -518,14 +535,14 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     overview: [
       "Talent is everywhere. Access isn't. Future Tech Lab throws the doors wide open. Over eight weeks, young people get their hands on the tools most kids only ever see on a screen: they build and program robots, direct AI instead of scrolling past it, design and 3D-print their own creations, and track the satellites crossing their own sky.",
       "The heart of it is exposure. We take the whole crew inside a real tech company, one of our sponsors, to see the machines up close and meet the engineers, builders, and creatives who run them. Suddenly a career in tech stops being a far-off idea. It becomes a real person, doing real work, in a room these kids are standing in.",
-      "It all builds to a capstone gaming tournament on rigs they set up themselves, with the whole community cheering them on. Free for people who qualify, and proof that this world is theirs to step into.",
+      "It all builds to a capstone gaming tournament on rigs they set up themselves, with the whole community cheering them on. Free for every young person in it, and proof that this world is theirs to step into.",
     ],
     atAGlance: {
       duration: "8 weeks",
       format: "Hybrid (labs + a tech sponsor site visit)",
       schedule: "After school & Saturdays",
       ageRange: "16+",
-      cost: "Free for people who qualify",
+      cost: "Free when a cohort opens",
     },
     onlineCourse: TECH_READY_YOUTH_ONLINE,
     sponsorCta: true,
@@ -537,12 +554,16 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     ],
     faqs: [
       {
+        q: "Who works with the kids?",
+        a: "Forever Forward staff and trained mentors, always supervised. Everyone who works with young people under 18 completes a Live Scan background check and mandated-reporter training before their first session.",
+      },
+      {
         q: "Does my kid need any experience?",
         a: "None at all. We start from curiosity, and every tool is put in their hands with a mentor right beside them.",
       },
       {
-        q: "How much does it cost?",
-        a: "Nothing, if they qualify, and there's nothing to buy. We'll tell you on your first call whether they do.",
+        q: "Is it free?",
+        a: "Yes, and there's nothing to buy. We open enrollment when a cohort is funded, starting with young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens.",
       },
       {
         q: "What's the field trip?",
@@ -567,7 +588,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         flagship: true,
         image: "/images/programs/try-facility.jpg",
         imageAlt:
-          "Teenagers on a field trip inside a tech company, an engineer showing them advanced equipment",
+          "An empty classroom set up with closed laptops on the tables, a small network rack, and a network diagram on the whiteboard",
       },
       {
         name: "Build-a-Bot Robotics",
@@ -635,7 +656,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "First autonomous run",
         ],
         image: "/images/programs/try-robotics.jpg",
-        imageAlt: "Teenagers gathered around a table building and programming a robot together",
+        imageAlt: "Two people's hands wiring a small wheeled robot with a circuit board on a workbench, with screwdrivers and a box of parts beside it",
       },
       {
         week: 4,
@@ -655,7 +676,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Turn an idea in your head into something you can hold",
         ],
         image: "/images/programs/try-3dprint.jpg",
-        imageAlt: "A teenager watching a desktop 3D printer mid-print with amazement as their design takes shape",
+        imageAlt: "An older man watching a 3D printer print an orange part in a workshop, with other adults working at benches behind him",
       },
       {
         week: 6,
@@ -666,7 +687,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Meet the engineers and creatives, and the jobs they do",
         ],
         image: "/images/programs/try-facility.jpg",
-        imageAlt: "Teenagers on a field trip inside a tech company, an engineer showing them advanced equipment",
+        imageAlt: "An empty classroom set up with closed laptops on the tables, a small network rack, and a network diagram on the whiteboard",
       },
       {
         week: 7,
@@ -677,7 +698,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "How space internet reaches places like ours",
         ],
         image: "/images/programs/try-satellite.jpg",
-        imageAlt: "A teenager looking through a telescope at night, tablet in hand tracking a satellite overhead",
+        imageAlt: "Teenagers and an adult holding a star chart, gathered on a rooftop at dusk around a laptop and a small satellite dish on a tripod",
       },
       {
         week: 8,
@@ -688,7 +709,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Celebrate the crew and what comes next",
         ],
         image: "/images/programs/try-tournament.jpg",
-        imageAlt: "Teenagers cheering and high-fiving at a community gaming tournament with colorful RGB-lit rigs",
+        imageAlt: "Rows of teens in headsets playing on laptops while a crowd cheers beside a big projected game screen",
       },
     ],
     deliverables: [
@@ -749,6 +770,10 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     ],
     faqs: [
       {
+        q: "Who works with the kids?",
+        a: "Forever Forward staff and trained mentors, always supervised. Everyone who works with young people under 18 completes a Live Scan background check and mandated-reporter training before their first session.",
+      },
+      {
         q: "What ages is this for?",
         a: "Ages 6 to 12. Mentors meet each kid where they are, from first-time writers to little authors who never stop.",
       },
@@ -775,7 +800,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Read, react, and dream up ideas out loud",
         ],
         image: "/images/programs/sfmf-mentor.jpg",
-        imageAlt: "A mentor guiding a small group of kids through storytelling in a bright creative space",
+        imageAlt: "A woman reading a picture book aloud to four kids sitting on a rug in a library corner",
       },
       {
         phase: "Invent",
@@ -786,7 +811,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Decide what adventure they're headed into",
         ],
         image: "/images/programs/sfmf-character.jpg",
-        imageAlt: "A kid joyfully drawing and coloring their own original hero character at a craft table",
+        imageAlt: "A child coloring a drawing of a caped superhero with colored pencils at a classroom desk",
       },
       {
         phase: "Write",
@@ -797,7 +822,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Revise it until it sounds like you",
         ],
         image: "/images/programs/sfmf-aistory.jpg",
-        imageAlt: "A kid building a story with an AI writing assistant on a laptop while a mentor guides",
+        imageAlt: "A child and an older woman looking together at a laptop that shows a cartoon hero flying over a city",
       },
       {
         phase: "Create",
@@ -808,7 +833,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Take home your figure and your finished digital story",
         ],
         image: "/images/programs/sfmf-figure.jpg",
-        imageAlt: "A kid proudly holding the colorful 3D-printed figure of the character they created",
+        imageAlt: "A child holding an orange 3D-printed figure beside a colored drawing of the same hero, with a 3D printer on the table behind",
       },
     ],
     deliverables: [
@@ -848,7 +873,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     icon: "crew",
     heroImage: "/images/programs/ff-graduation.jpg",
     heroDescription:
-      "The fathers track inside Career Forward. The same Career Forward training, plus a brotherhood of dads, mentors who have walked the road, and a leadership thread on money, goals, and showing up for your kids. Free for people who qualify.",
+      "The fathers track inside Career Forward. The same Career Forward training, plus a brotherhood of dads, mentors who have walked the road, and a leadership thread on money, goals, and showing up for your kids. Free for the fathers in it. Enrollment opens when a cohort is funded.",
     overview: [
       "Father Forward is where it all started, and it's still close to our heart. The idea is simple: when a father moves forward, his whole family moves with him. So fathers in Career Forward can join a track built just for them.",
       "You take the same training everyone does, starting with IT & Cybersecurity Foundations, plus hands-on days like Networking Live. Around it, you get a crew of dads who keep each other accountable, mentors who answer the phone, and monthly sessions on money, goals, communication, and leading at home. Your kids get a front-row seat when you finish.",
@@ -858,7 +883,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       duration: "Ongoing, alongside your training",
       format: "Cohort + monthly brotherhood sessions",
       schedule: "Evenings & Saturdays, built around work and kids",
-      cost: "Free for people who qualify",
+      cost: "Free when a cohort opens",
     },
     onlineCourse: FATHER_FORWARD_PROJECT,
     sponsorCta: true,
@@ -878,8 +903,12 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         a: "Most fathers start with IT & Cybersecurity Foundations. We'll help you choose on your first call.",
       },
       {
-        q: "What does it cost?",
-        a: "Nothing, if you qualify. No tuition and no hidden fees. We'll tell you on your first call whether you do.",
+        q: "Is it free?",
+        a: "Yes. No tuition and no hidden fees for anyone in the track. We open enrollment when a class is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens.",
+      },
+      {
+        q: "Do you take people with a record?",
+        a: "Yes. People with records are welcome in all our adult programs, and we don't ask about it. Some steps outside our classes can have their own rules: a data center may check ID for a visit, and some employers run background checks, so the course helps you ask early and directly.",
       },
       {
         q: "Can I start before a cohort begins?",
@@ -902,7 +931,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Choose your Career Forward training program",
         ],
         image: "/images/programs/ff-orientation.jpg",
-        imageAlt: "Fathers in a bright classroom on orientation day, laptops open",
+        imageAlt: "Adults taking notes at tables in an evening class while an instructor draws a diagram on a whiteboard",
       },
       {
         phase: "Train",
@@ -931,7 +960,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
           "Alumni brotherhood that keeps showing up",
         ],
         image: "/images/programs/ff-graduation.jpg",
-        imageAlt: "A father holding his certificate while his family cheers",
+        imageAlt: "An instructor pointing to a network diagram on a projector screen while a room of adults, one with a toddler on her lap, watches from folding chairs",
       },
     ],
     deliverables: [
@@ -986,6 +1015,11 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       cost: "Free",
     },
     sponsorCta: true,
+    hostCta: {
+      label: "Host a session",
+      text: "Bring a Future Tech Session to your church, school, library or center. We bring the gear and run it; you bring the room and your people.",
+      href: "/get-involved/partner?interest=session#partner-form",
+    },
     forYou: [
       "You've heard about AI and robots but nobody's ever shown you how they work.",
       "You learn best when you can touch it and try it.",
@@ -1023,7 +1057,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         icon: "satellite",
         flagship: true,
         image: "/images/community/orbit-night.jpg",
-        imageAlt: "Neighbors on a rooftop at dusk watching a satellite cross the sky",
+        imageAlt: "A man pointing at the evening sky while a child looks through a telescope, with neighbors gathered on a street lined with palm trees",
       },
       {
         name: "AI for Everyday Life",
@@ -1069,7 +1103,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Hands On",
         topics: ["Get the tools in your own hands", "Mentors at every table", "Mistakes welcome"],
         image: "/images/community/future-tech-sessions.jpg",
-        imageAlt: "An instructor demonstrating a drone and robot to a community audience",
+        imageAlt: "A presenter pointing to a drawing of a satellite on a projector screen while a room of adults and kids listens from folding chairs",
       },
       {
         phase: "Use It",

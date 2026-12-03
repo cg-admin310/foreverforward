@@ -57,6 +57,9 @@ export default function AccessibilityPage() {
               <li>A few pop-up panels in the course player don&apos;t yet keep keyboard focus inside them while open.</li>
               <li>Pictures that partner organizations add to their own lessons may not have text descriptions yet.</li>
               <li>
+                Downloadable PDFs aren&apos;t yet tagged for screen readers. The same content is on the web page, which is.
+              </li>
+              <li>
                 Marigold and CommonGround are separate apps with their own accessibility work; contact us if you have trouble
                 with them.
               </li>
@@ -67,6 +70,7 @@ export default function AccessibilityPage() {
               If something on our site doesn&apos;t work for you, or you need a lesson, form or event information in another
               format, tell us and we&apos;ll help you get what you need. Let us know the page and what happened.
             </p>
+            <p className={p}>Need something in Spanish or another language? Ask us and we&apos;ll help.</p>
             <div className="bg-[#ECEFF7] ff-light rounded-lg p-6 mt-4">
               <p className="text-[var(--ff-muted)]">
                 Email:{" "}

@@ -256,21 +256,42 @@ function prepareLeadData(
     case "contact":
       return {
         ...baseData,
-        notes: `Subject: ${formData.subject || "General Inquiry"}\n\n${formData.message || ""}`,
+        notes: `${formData.topic ? `Topic: ${formData.topic}\n` : ""}Subject: ${formData.subject || "General Inquiry"}\n\n${formData.message || ""}`,
       };
 
     case "volunteer":
       return {
         ...baseData,
-        notes: `Availability: ${formData.availability || "Not specified"}\nSkills: ${(formData.skills as string[])?.join(", ") || "Not specified"}\n\n${formData.message || ""}`,
+        notes: `Availability: ${formData.availability || "Not specified"}\nSkills: ${(formData.skills as string[])?.join(", ") || "Not specified"}${
+          typeof formData.employer === "string" && formData.employer.trim()
+            ? `\nEmployer (volunteer grants or a company team): ${formData.employer.trim()}`
+            : ""
+        }\n\n${formData.message || ""}`,
         tags: formData.skills as string[] || null,
       };
 
-    case "partner":
+    case "partner": {
+      // Host and class requests can carry dates, group size and ages; each
+      // line appears only when the form sent it.
+      const optional: [string, unknown][] = [
+        ["Preferred dates or season", formData.preferredDates],
+        ["Expected group size", formData.groupSize],
+        ["Ages", formData.ages],
+      ];
+      const extra = optional
+        .filter(([, value]) => typeof value === "string" && value.trim() !== "")
+        .map(([label, value]) => `${label}: ${(value as string).trim()}`);
       return {
         ...baseData,
-        notes: `Partnership Type: ${formData.partnershipType || "Not specified"}\nOrg Size: ${formData.organizationSize || "Not specified"}\n\n${formData.message || ""}`,
+        notes: [
+          `Partnership Type: ${formData.partnershipType || "Not specified"}`,
+          `Org Size: ${formData.organizationSize || "Not specified"}`,
+          ...extra,
+          "",
+          `${formData.message || ""}`,
+        ].join("\n"),
       };
+    }
 
     case "sponsorship":
       return {

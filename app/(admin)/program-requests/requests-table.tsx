@@ -26,6 +26,9 @@ const DETAIL_FIELDS: [string, string][] = [
   ["howDidYouHear", "How they heard"],
   ["goals", "Goals"],
   ["barriers", "Barriers"],
+  ["referralAgency", "Referred by (agency)"],
+  ["referralName", "Referrer's name"],
+  ["referralEmail", "Referrer's email"],
 ];
 
 const STATUS_STYLES: Record<string, string> = {

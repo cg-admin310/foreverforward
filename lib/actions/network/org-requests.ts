@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeStaff, NOT_ALLOWED } from "@/lib/network/access";
 import { createOrg } from "@/lib/actions/network/orgs";
 import { generateEmailTemplate, sendEmail } from "@/lib/resend";
+import { CONTACT_INFO } from "@/lib/constants";
 import { siteOrigin } from "@/lib/network/safety";
 import { slugify } from "@/lib/network/constants";
 import type { ActionResult, NetOrgRequest } from "@/lib/network/types";
@@ -79,8 +80,33 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
   } catch {
     // Email is optional here.
   }
+
+  // Tell the requester it arrived. Best effort. Nothing they typed goes in it,
+  // so the form can't be used to send someone else a message.
+  try {
+    await sendEmail({
+      to: contactEmail,
+      subject: "We got your request to join the Forever Forward Learning Network",
+      html: generateEmailTemplate({
+        heading: "We got your request",
+        body: `<p>Thank you for asking to bring Forever Forward's courses to your organization. We usually reply within a week, and we may email you a question or two first.</p>${reachUsHtml()}`,
+      }),
+      text: `Thank you for asking to bring Forever Forward's courses to your organization. We usually reply within a week, and we may email you a question or two first.\n\n${reachUsText()}`,
+      replyTo: CONTACT_INFO.email,
+    });
+  } catch {
+    // The request is saved either way.
+  }
   revalidatePath("/learning-network/requests");
   return { success: true };
+}
+
+function reachUsHtml(): string {
+  return `<p>Questions? Call ${CONTACT_INFO.phone} or email <a href="mailto:${CONTACT_INFO.email}">${CONTACT_INFO.email}</a>.</p>`;
+}
+
+function reachUsText(): string {
+  return `Questions? Call ${CONTACT_INFO.phone} or email ${CONTACT_INFO.email}.`;
 }
 
 export async function listOrgRequests(): Promise<ActionResult<NetOrgRequest[]>> {
@@ -107,7 +133,7 @@ export async function decideOrgRequest(
   id: string,
   decision: "approved" | "declined",
   options: { slug?: string } = {}
-): Promise<ActionResult<{ slug?: string; inviteLink?: string }>> {
+): Promise<ActionResult<{ slug?: string; inviteLink?: string; emailed?: boolean }>> {
   const staff = await authorizeStaff();
   if (!staff) return NOT_ALLOWED;
   const db = createAdminClient();
@@ -121,8 +147,9 @@ export async function decideOrgRequest(
   if (decision === "declined") {
     const { error } = await db.from("net_org_requests").update({ status: "declined", ...stamp }).eq("id", id);
     if (error) return { success: false, error: error.message };
+    const emailed = await sendDeclinedEmail(req.contact_email as string, req.contact_name as string, req.org_name as string);
     revalidatePath("/learning-network/requests");
-    return { success: true, data: {} };
+    return { success: true, data: { emailed } };
   }
 
   const created = await createOrg({
@@ -141,6 +168,31 @@ export async function decideOrgRequest(
   revalidatePath("/learning-network/requests");
   revalidatePath("/learning-network");
   return { success: true, data: { slug: created.data.slug, inviteLink: created.data.inviteLink } };
+}
+
+/** A short, kind note to the requester. Best effort: false when it didn't go out. */
+async function sendDeclinedEmail(to: string, name: string, orgName: string): Promise<boolean> {
+  if (!EMAIL.test(to ?? "")) return false;
+  const first = (name ?? "").trim().split(/\s+/)[0] || "there";
+  const lines = [
+    `Thank you for asking to bring Forever Forward's courses to ${orgName}. We've read your request, and we can't approve it right now.`,
+    "We're grateful you thought of us. If you'd like to talk it over, we'd be glad to hear from you.",
+  ];
+  try {
+    const res = await sendEmail({
+      to,
+      subject: "Your request to join the Forever Forward Learning Network",
+      html: generateEmailTemplate({
+        heading: `Hi ${escapeHtml(first)},`,
+        body: `${lines.map((l) => `<p>${escapeHtml(l)}</p>`).join("")}${reachUsHtml()}`,
+      }),
+      text: `Hi ${first},\n\n${lines.join("\n\n")}\n\n${reachUsText()}`,
+      replyTo: CONTACT_INFO.email,
+    });
+    return res.success;
+  } catch {
+    return false;
+  }
 }
 
 function escapeHtml(s: string): string {

@@ -120,7 +120,7 @@ export default function OurWorkPage() {
             We build technology for the people <span className="text-[#FFC85C]">doing the work.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75">
-            Websites, member systems, AI tools and free courses for nonprofits and community organizations around Los
+            Websites, member systems, AI tools and courses for nonprofits and community organizations around Los
             Angeles. Here&apos;s what we&apos;ve built, what we&apos;re building, and what changed.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

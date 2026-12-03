@@ -538,7 +538,8 @@ export async function loadSyllabus(
       }
     }
   }
-  const standards: SyllabusStandardsFramework[] = [...byFramework.keys()].sort(frameworkOrder).map((id) => {
+  // A framework with nothing mapped to it yet is left out, so no page shows "0 standards covered".
+  const standards: SyllabusStandardsFramework[] = [...byFramework.keys()].sort(frameworkOrder).flatMap((id) => {
     const rows = [...byFramework.get(id)!.values()];
     // Registry order when the framework is known, so the table reads like the publisher's.
     const order = isFrameworkId(id) ? Object.keys(STANDARDS[id].codes) : [];
@@ -547,7 +548,7 @@ export async function loadSyllabus(
       return at >= 0 ? at : order.length;
     };
     rows.sort((a, b) => rank(a.code) - rank(b.code) || a.code.localeCompare(b.code, "en", { numeric: true }));
-    return { ...frameworkInfo(id), rows };
+    return rows.length ? [{ ...frameworkInfo(id), rows }] : [];
   });
 
   const changelog = (Array.isArray(course.changelog) ? course.changelog : []).filter(

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CtaBand, Eyebrow, PrimaryButton, SecondaryButton } from "@/components/marketing/blocks";
-import { CHANGE, CURRICULUM, MEASURES, NEED, WHO_WE_SERVE } from "@/lib/data/funders";
+import { CHANGE, CURRICULUM, MEASURES, MEASURES_NOTE, NEED, WHO_WE_SERVE } from "@/lib/data/funders";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { CONTACT_INFO, MISSION } from "@/lib/constants";
 import { pageMetadata } from "@/lib/seo/pages";
@@ -146,26 +146,33 @@ export default function ForFundersPage() {
             What we measure
           </SectionTitle>
           <div className="mt-10 overflow-x-auto">
-            <table className="w-full min-w-[36rem] border-collapse text-left text-[15px]">
-              <caption className="sr-only">Outcomes, how each is measured, and the report it comes from</caption>
+            <table className="w-full min-w-[52rem] border-collapse text-left text-[15px]">
+              <caption className="sr-only">
+                Outcomes, how each is measured, the report it comes from, when it&apos;s collected and who collects it
+              </caption>
               <thead>
                 <tr className="border-b-2 border-[#0F1E45]">
-                  <th scope="col" className="py-3 pr-6 font-semibold text-[#0F1E45]">Outcome</th>
-                  <th scope="col" className="py-3 pr-6 font-semibold text-[#0F1E45]">How we measure it</th>
-                  <th scope="col" className="py-3 font-semibold text-[#0F1E45]">Where it comes from</th>
+                  <th scope="col" className="py-3 pr-5 font-semibold text-[#0F1E45]">Outcome</th>
+                  <th scope="col" className="py-3 pr-5 font-semibold text-[#0F1E45]">How we measure it</th>
+                  <th scope="col" className="py-3 pr-5 font-semibold text-[#0F1E45]">Where it comes from</th>
+                  <th scope="col" className="py-3 pr-5 font-semibold text-[#0F1E45]">When</th>
+                  <th scope="col" className="py-3 font-semibold text-[#0F1E45]">Who collects it</th>
                 </tr>
               </thead>
               <tbody>
                 {MEASURES.map((m) => (
                   <tr key={m.outcome} className="border-b border-[#0F1E45]/12 align-top">
-                    <th scope="row" className="py-4 pr-6 font-semibold text-[#0F1E45]">{m.outcome}</th>
-                    <td className="py-4 pr-6 leading-relaxed text-[#0F1E45]">{m.measure}</td>
-                    <td className="py-4 leading-relaxed text-[var(--ff-muted)]">{m.source}</td>
+                    <th scope="row" className="py-4 pr-5 font-semibold text-[#0F1E45]">{m.outcome}</th>
+                    <td className="py-4 pr-5 leading-relaxed text-[#0F1E45]">{m.measure}</td>
+                    <td className="py-4 pr-5 leading-relaxed text-[var(--ff-muted)]">{m.source}</td>
+                    <td className="py-4 pr-5 leading-relaxed text-[var(--ff-muted)]">{m.when}</td>
+                    <td className="py-4 leading-relaxed text-[var(--ff-muted)]">{m.who}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-[var(--ff-muted)]">{MEASURES_NOTE}</p>
         </div>
       </section>
 
@@ -240,7 +247,7 @@ export default function ForFundersPage() {
         eyebrow="Fund the work"
         title="Ask us for the full grant packet."
         body="Logic models, evaluation plan, a sample outcomes report, partner and data-sharing templates, and an employer advisory review form."
-        primary={{ href: "/get-involved/sponsor", label: "Request the packet" }}
+        primary={{ href: "/get-involved/sponsor?for=grant#request", label: "Request the grant packet" }}
         secondary={{ href: "/get-involved/donate", label: "Give online" }}
       />
     </>

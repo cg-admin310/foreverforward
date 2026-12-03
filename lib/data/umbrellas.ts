@@ -65,7 +65,7 @@ export const TECH_READY_YOUTH_ONLINE: OnlineCourseLink = {
   linkLabel: "See what's inside",
   icon: "satellite",
   image: "/images/programs/try-satellite.jpg",
-  imageAlt: "A teenager looking through a telescope at night, tablet in hand tracking a satellite overhead",
+  imageAlt: "Teenagers and an adult holding a star chart, gathered on a rooftop at dusk around a laptop and a small satellite dish on a tripod",
 };
 
 export interface UmbrellaProgramCard {
@@ -120,7 +120,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     tagline: "Real training. Real skills. Built around your life.",
     heroImage: "/images/community/career-forward.jpg",
     heroDescription:
-      "Hands-on training in IT, with HVAC, auto, and the trades coming next. For mothers, fathers, and anyone ready for more. Prepare for a recognized exam, build real skills with your own hands, and meet people who hire for this work. Free for people who qualify.",
+      "Hands-on training in IT, with HVAC, auto, and the trades coming next. For mothers, fathers, and anyone ready for more. Prepare for a recognized exam, build real skills with your own hands, and meet people who hire for this work. Free for the people in it, when a cohort opens.",
     outcomes: [
       "Preparation for a recognized credential (CompTIA Tech+)",
       "Hands-on skills you can use the next day",
@@ -129,7 +129,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     ],
     overview: [
       "Career Forward is built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Not a pamphlet. Not a someday. Real skills, a recognized exam to aim for, and people in your corner.",
-      "Start with IT & Cybersecurity Foundations, which prepares you to sit for the CompTIA Tech+ exam. Come to Networking Live and wire a real network with your own hands. Fathers can join the Father Forward track for the brotherhood and leadership that come with it. HVAC, auto, and the skilled trades are next. Free for people who qualify. We'll tell you on your first call whether you do. Every schedule is built around work and family.",
+      "Start with IT & Cybersecurity Foundations, which prepares you to sit for the CompTIA Tech+ exam. Come to Networking Live and wire a real network with your own hands. Fathers can join the Father Forward track for the brotherhood and leadership that come with it. HVAC, auto, and the skilled trades are next. Every program is free for the people in it. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens. Every schedule is built around work and family.",
       "For a company, this is a way to meet motivated people training for real work, from the neighborhoods you want to reach. Sponsor a cohort, send a speaker, host a visit, or talk with us about hiring people who finish.",
     ],
     programsEyebrow: "The Programs",
@@ -146,7 +146,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "Prepare to sit for the CompTIA Tech+ exam, stand inside a real data center, and see the road from help desk to network engineer.",
         image: "/images/future/program-it-pathway.jpg",
-        imageAlt: "An adult in IT training, hands-on with networks and hardware",
+        imageAlt: "A man working on a laptop at a library table, with a notebook beside him and other people studying behind",
         icon: "certificate",
       },
       {
@@ -158,7 +158,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "Learn networking over lunch, build a live demo rig that sends video over ethernet, then tour the Cosm LED dome in Inglewood.",
         image: "/images/programs/ff-event-networking.jpg",
-        imageAlt: "Adults building network cables and a demo rig with synced displays",
+        imageAlt: "Close-up of hands crimping a connector onto a blue network cable at a workbench, with a spool of cable and a cable tester",
         icon: "network",
       },
       {
@@ -170,7 +170,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "The same training, plus a brotherhood of dads, mentorship, and a leadership thread on money, goals, and showing up for your kids.",
         image: "/images/programs/ff-graduation.jpg",
-        imageAlt: "A father holding his certificate while his family cheers",
+        imageAlt: "An instructor pointing to a network diagram on a projector screen while a room of adults, one with a toddler on her lap, watches from folding chairs",
         icon: "crew",
       },
       {
@@ -182,7 +182,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "One day of firearm safety with a licensed partner, plus the steps California requires for security work.",
         image: "/images/programs/ff-event-security.jpg",
-        imageAlt: "A man in a security uniform with safety glasses beside an instructor at a range",
+        imageAlt: "An instructor at a whiteboard talking to a room of adults seated at tables, with ear protection set out in front of them",
         icon: "bolt",
       },
     ],
@@ -224,7 +224,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "Hands-on introductions to AI, robots, 3D printing, satellites, and future storage, at churches, community centers, and partner sites.",
         image: "/images/community/future-tech-sessions.jpg",
-        imageAlt: "An instructor demonstrating a drone and robot to a community audience",
+        imageAlt: "A presenter pointing to a drawing of a satellite on a projector screen while a room of adults and kids listens from folding chairs",
         icon: "rocket",
       },
       {
@@ -236,7 +236,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "Robots, AI, 3D printing, and satellites in real hands, plus a field trip inside a real tech company and a capstone gaming tournament.",
         image: "/images/programs/try-facility.jpg",
-        imageAlt: "Teenagers on a field trip inside a tech company with an engineer",
+        imageAlt: "An empty classroom set up with closed laptops on the tables, a small network rack, and a network diagram on the whiteboard",
         icon: "robot",
       },
     ],
@@ -277,7 +277,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "Robots, AI, 3D printing, and satellites in real hands, plus a field trip inside a real tech company and a capstone gaming tournament.",
         image: "/images/programs/try-facility.jpg",
-        imageAlt: "Teenagers on a field trip inside a tech company with an engineer showing them equipment",
+        imageAlt: "An empty classroom set up with closed laptops on the tables, a small network rack, and a network diagram on the whiteboard",
         icon: "robot",
       },
       {
@@ -289,7 +289,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         blurb:
           "Kids invent a hero, build a full story with an AI writing partner, then 3D-print their character to take home along with their digital story.",
         image: "/images/programs/sfmf-character.jpg",
-        imageAlt: "A kid drawing their own original hero character at a creative writing workshop",
+        imageAlt: "A child coloring a drawing of a caped superhero with colored pencils at a classroom desk",
         icon: "spark",
       },
     ],

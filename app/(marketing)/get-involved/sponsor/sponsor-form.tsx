@@ -10,13 +10,14 @@ const label = "mb-1.5 block text-sm font-semibold text-[#0F1E45]";
 const field =
   "w-full rounded-xl border border-[#CBD2E3] bg-white ff-light px-4 py-3 text-[#0F1E45] placeholder:text-[#8A94AE] focus:border-[#0F1E45] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]/40";
 
-export function SponsorRequestForm({ initial }: { initial: string[] }) {
+export function SponsorRequestForm({ initial, initialRole = "" }: { initial: string[]; initialRole?: string }) {
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
     organization: "",
-    role: "",
+    role: initialRole,
+    deadline: "",
     timeframe: "",
     message: "",
     website: "",
@@ -40,6 +41,7 @@ export function SponsorRequestForm({ initial }: { initial: string[] }) {
         phone: form.phone || undefined,
         organization: form.organization || undefined,
         message: form.message || undefined,
+        deadline: form.deadline || undefined,
         interests,
       });
       if (res.success) setSent(true);
@@ -155,6 +157,15 @@ export function SponsorRequestForm({ initial }: { initial: string[] }) {
           ))}
         </div>
       </fieldset>
+
+      {(form.role === "foundation" || form.role === "agency" || interests.includes("grant")) && (
+        <div>
+          <label htmlFor="sp-deadline" className={label}>
+            Grant or giving deadline <span className="font-normal text-[var(--ff-muted)]">(optional)</span>
+          </label>
+          <input id="sp-deadline" className={field} value={form.deadline} onChange={set("deadline")} placeholder="For example, March 15" />
+        </div>
+      )}
 
       <div>
         <label htmlFor="sp-message" className={label}>

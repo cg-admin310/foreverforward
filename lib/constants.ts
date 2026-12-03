@@ -31,7 +31,7 @@ export const MISSION = {
     "We put tomorrow's technology in our community's hands: we teach people to use it, train them for careers in it, and help local organizations run on it.",
   /** For search results and share cards (under 160 characters). */
   meta:
-    "Free tech courses, career training and hands-on AI help for families, organizations and small businesses in South Los Angeles.",
+    "Free tech courses and career training for families, and hands-on AI help for organizations and small businesses in South Los Angeles.",
   founderNote: "You don't have to know everything to start. Start with what you know, and keep building forward.",
   mantra: "Progress over perfection.",
 } as const;

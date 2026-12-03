@@ -4,10 +4,14 @@
 import path from "path";
 import React from "react";
 import { Document, Font, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { CHANGE, CURRICULUM, MEASURES, NEED, WHO_WE_SERVE } from "@/lib/data/funders";
+import { CHANGE, CURRICULUM, MEASURES, MEASURES_NOTE, NEED, WHO_WE_SERVE } from "@/lib/data/funders";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { CONTACT_INFO, MISSION } from "@/lib/constants";
 import { SITE_HOST, siteUrl } from "@/lib/site";
+
+// No hyphenation: without this, react-pdf breaks long words and leaks stray
+// hyphens (like "(-") into the text. Registered once, whichever font is used.
+Font.registerHyphenationCallback((w) => [w]);
 
 let fontsReady: boolean | null = null;
 /** Brand faces from the installed font packages; falls back to Helvetica. */
@@ -26,7 +30,6 @@ function fonts(): { body: string; display: string } {
         family: "Big Shoulders",
         fonts: [{ src: path.join(dir("big-shoulders"), "big-shoulders-latin-800-normal.woff"), fontWeight: 800 }],
       });
-      Font.registerHyphenationCallback((word) => [word]);
       fontsReady = true;
     } catch {
       fontsReady = false;
@@ -100,7 +103,9 @@ function Summary() {
                   <Text style={s.strong}>{m.outcome}:</Text> {m.measure} <Text style={s.muted}>({m.source})</Text>
                 </Text>
               ))}
-              <Text style={s.item}>Groups of fewer than five are hidden. No demographics are collected from anyone under 18.</Text>
+              <Text style={s.item}>
+                {MEASURES_NOTE} Groups of fewer than five are hidden. No demographics are collected from anyone under 18.
+              </Text>
               <Text style={s.h}>Curriculum</Text>
               {CURRICULUM.map((c) => (
                 <Text key={c.href} style={s.item}>
@@ -119,7 +124,7 @@ function Summary() {
           <Text style={s.h}>Who&apos;s accountable</Text>
           <Text>
             Forever Forward Foundation, 501(c)(3), EIN {CONTACT_INFO.ein}. Founded 2023. Thomas &ldquo;TJ&rdquo; Wilform,
-            founder and CEO. {CONTACT_INFO.address}.
+            founder and CEO. {CONTACT_INFO.address}. {CONTACT_INFO.email} · {CONTACT_INFO.phone}.
           </Text>
         </View>
         <View style={s.foot} fixed>

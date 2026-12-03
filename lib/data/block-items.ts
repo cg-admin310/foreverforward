@@ -131,7 +131,7 @@ export const BLOCK_FACTS: Record<"learn" | "train" | "gather", { k: string; v: s
   train: [
     { k: "Length", v: "12 weeks" },
     { k: "When", v: "Evenings and Saturdays" },
-    { k: "Cost", v: "Free for people who qualify" },
+    { k: "Cost", v: "Free when a cohort opens" },
   ],
   gather: [
     { k: "Cost", v: "Free" },

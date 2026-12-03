@@ -148,13 +148,13 @@ export const WORK: WorkStory[] = [
     org: "The Forever Forward Learning Network",
     url: "/network",
     kind: "ours",
-    where: "Free, online",
+    where: "Online, free for learners",
     serves: "Organizations that want to run tech courses with their members, and the learners in them.",
     problem:
       "Community organizations want to teach technology, but don't have courses, instructors' guides or a way to report results to funders.",
     did: [
       "Built a course platform any partner organization can run with its own members, under its own name.",
-      "Wrote three courses with hands-on 3D labs (take a laptop apart, fix a network outage, run a data center through a power cut, program a robot), each taken at your own pace or with an instructor.",
+      "Wrote two courses with hands-on 3D labs (take a laptop apart, fix a network outage, run a data center through a power cut, program a robot), each taken at your own pace or with an instructor, and a facilitator course for the people who lead them.",
       "Added classes, attendance, parent consent for teens, facilitator guides and funder-ready outcome reports.",
     ],
     changed: "An organization can go from first look to a running class without building anything itself.",

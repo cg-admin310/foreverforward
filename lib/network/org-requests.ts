@@ -16,12 +16,12 @@ export interface OrgRequestInput {
 /** The partner terms in plain words, shown before someone asks to join. */
 export const PARTNER_TERMS: { title: string; body: string }[] = [
   {
-    title: "The courses are free",
-    body: "Your organization and your learners never pay for Forever Forward's courses, the member site or the facilitator guide. You may not charge learners for them.",
+    title: "Learners never pay",
+    body: "Your learners never pay for Forever Forward's courses, and you may not charge them. For your organization, we send a quote, whether your staff lead the class or one of our instructors does, and a sponsor can cover it.",
   },
   {
     title: "You run the room",
-    body: "You name a lead contact and at least one facilitator, who takes the short facilitator course before leading a class. You provide the space and devices, or device access.",
+    body: "You name a lead contact. When your own staff lead the class, at least one of them takes the short facilitator course first. You provide the space and devices, or device access.",
   },
   {
     title: "Teens need extra care",

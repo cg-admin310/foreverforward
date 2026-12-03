@@ -2,7 +2,7 @@
 
 /**
  * Partner — "Join forces with us."
- * Light-first community design: three ways to work with us (free courses,
+ * Light-first community design: three ways to work with us (our courses,
  * a Future Tech session, tech help), each with what it takes; the host
  * checklist; more ways in for employers, sponsors and
  * schools; the organizations we actually work with; and the form. Only
@@ -68,9 +68,9 @@ const OFFERS: {
 }[] = [
   {
     icon: "book",
-    title: "Run our free courses with your members",
-    text: "Your members take the Learning Network's courses on your organization's own page, on their own or as a class you lead.",
-    takes: "One staff contact. Each course comes with a facilitator guide and printable worksheets, and you see your members' progress in your reports.",
+    title: "Bring our courses to your members",
+    text: "Your members take the Learning Network's courses on your organization's own page, on their own or as a class. Your staff can lead it, or one of our instructors can teach it at your site. We'll send you a quote, a sponsor can cover it, and learners never pay.",
+    takes: "A lead contact, someone to lead the class (a short online training, about 50 minutes), a room, and devices or printed worksheets.",
     cta: { label: "Bring the courses to your organization", href: "/network/join-the-network" },
   },
   {
@@ -78,7 +78,7 @@ const OFFERS: {
     title: "Book a Future Tech session",
     text: "We bring AI, robots, drones and 3D printing to your hall, campus or center for your people to try with their own hands.",
     takes: "A room and the basics in the host checklist below.",
-    cta: { label: "Ask about a session", href: "#partner-form" },
+    cta: { label: "Ask about a session", href: "/get-involved/partner?interest=session#partner-form" },
   },
   {
     icon: "network",
@@ -416,15 +416,22 @@ const labelClass =
 const SEND_FAILED =
   "That didn't go through, and nothing was sent. Please try again, or email us using the contact page.";
 
-function PartnerForm() {
+/** Choices that ask for dates, group size and ages. */
+const SCHEDULED_TYPES = new Set(["host_session", "instructor_class"]);
+
+function PartnerForm({ initialType = "" }: { initialType?: string }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     organization: "",
     title: "",
-    partnershipType: "",
+    partnershipType: initialType,
+    preferredDates: "",
+    groupSize: "",
+    ages: "",
     message: "",
   });
+  const isScheduled = SCHEDULED_TYPES.has(formData.partnershipType);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -449,6 +456,13 @@ function PartnerForm() {
           organization: formData.organization,
           title: formData.title || undefined,
           partnershipType: formData.partnershipType,
+          ...(isScheduled
+            ? {
+                preferredDates: formData.preferredDates.trim() || undefined,
+                groupSize: formData.groupSize.trim() || undefined,
+                ages: formData.ages.trim() || undefined,
+              }
+            : {}),
           message: formData.message,
           source: "partner_form",
         },
@@ -598,13 +612,75 @@ function PartnerForm() {
                 >
                   <option value="">Select a partnership type</option>
                   <option value="offer_courses">Offer our courses to our members</option>
+                  <option value="host_session">Host a Future Tech Session at our site</option>
+                  <option value="instructor_class">Have a Forever Forward instructor teach a class for our members</option>
+                  <option value="refer_people">Refer people we serve to your programs</option>
                   <option value="community_org">Community Organization</option>
                   <option value="employer">Employer / Trade Program</option>
                   <option value="sponsor">Sponsor</option>
                   <option value="school">School</option>
                   <option value="other">Other / Not Sure</option>
                 </select>
+                {formData.partnershipType === "offer_courses" && (
+                  <p className="mt-3 rounded-xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light px-4 py-3 text-sm leading-relaxed text-[#1B2D5C]">
+                    Course requests go through the Learning Network.{" "}
+                    <Link
+                      href="/network/join-the-network"
+                      className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
+                    >
+                      Bring the courses to your organization
+                    </Link>
+                    . You can still send this form if you have questions.
+                  </p>
+                )}
               </div>
+
+              {isScheduled && (
+                <fieldset className="space-y-5">
+                  <legend className="text-sm text-[var(--ff-muted)]">
+                    A few details help us plan. All optional.
+                  </legend>
+                  <div>
+                    <label htmlFor="pf-dates" className={labelClass}>Preferred dates or season</label>
+                    <input
+                      id="pf-dates"
+                      className={fieldClass}
+                      value={formData.preferredDates}
+                      onChange={(e) =>
+                        setFormData({ ...formData, preferredDates: e.target.value })
+                      }
+                      placeholder="Optional, e.g. Saturday mornings this spring"
+                    />
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <div>
+                      <label htmlFor="pf-size" className={labelClass}>Expected group size</label>
+                      <input
+                        id="pf-size"
+                        className={fieldClass}
+                        inputMode="numeric"
+                        value={formData.groupSize}
+                        onChange={(e) =>
+                          setFormData({ ...formData, groupSize: e.target.value })
+                        }
+                        placeholder="Optional"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="pf-ages" className={labelClass}>Ages</label>
+                      <input
+                        id="pf-ages"
+                        className={fieldClass}
+                        value={formData.ages}
+                        onChange={(e) =>
+                          setFormData({ ...formData, ages: e.target.value })
+                        }
+                        placeholder="Optional, e.g. adults, or teens 13 to 18"
+                      />
+                    </div>
+                  </div>
+                </fieldset>
+              )}
 
               <div>
                 <label htmlFor="pf-ideas" className={labelClass}>Your Partnership Ideas</label>
@@ -732,7 +808,7 @@ function PartnerCTA() {
  * Page
  * ------------------------------------------------------------------------- */
 
-export function PartnerContent() {
+export function PartnerContent({ initialType = "" }: { initialType?: string }) {
   return (
     <>
       <PartnerHero />
@@ -740,7 +816,8 @@ export function PartnerContent() {
       <HostChecklist />
       <PartnerLanes />
       <OrganizationsWeWorkWith />
-      <PartnerForm />
+      {/* Keyed so a hop to a different ?interest= starts the form fresh. */}
+      <PartnerForm key={initialType || "none"} initialType={initialType} />
       <PartnerCTA />
     </>
   );

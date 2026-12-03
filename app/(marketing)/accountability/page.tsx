@@ -7,7 +7,8 @@ import { pageMetadata } from "@/lib/seo/pages";
 // for Forever Forward and how it keeps people safe and treats them fairly.
 // Have a lawyer check the nondiscrimination, youth safety and privacy wording
 // before relying on it. Only state facts that are true today: no board, no
-// financial figures, no background-check or ratio claims until confirmed.
+// financial figures, no ratio claims until confirmed. The Live Scan and
+// mandated-reporter policy was confirmed by TJ on 2026-12-03.
 
 export const metadata: Metadata = pageMetadata("/accountability");
 
@@ -59,7 +60,7 @@ export default function AccountabilityPage() {
                   rel="noopener noreferrer"
                   className={link}
                 >
-                  Verify our status with the IRS
+                  Verify our status with the IRS: search EIN {CONTACT_INFO.ein}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </p>
@@ -109,6 +110,12 @@ export default function AccountabilityPage() {
                 overlooked, and every program is open to anyone who meets its
                 age and program rules.
               </p>
+              <p className={p}>
+                People with a record are welcome in all of our adult programs,
+                and we don&apos;t ask about it. Some steps outside our classes
+                can have their own rules: a data center may check ID for a
+                visit, and some employers run background checks.
+              </p>
 
               <h2 id="youth-safety" className={h2}>
                 Keeping young people safe
@@ -126,8 +133,9 @@ export default function AccountabilityPage() {
                   Other members see only a first name and last initial.
                 </li>
                 <li>
-                  Journal answers are private. Not even our staff can read
-                  them.
+                  Journal answers are private: other members and your
+                  organization&apos;s leaders can&apos;t see them, and our staff
+                  reach the database only to keep the service working.
                 </li>
                 <li>
                   The member wall is moderated, and anyone can report anything
@@ -136,9 +144,20 @@ export default function AccountabilityPage() {
                 <li>Teens are never asked for demographic information.</li>
               </ul>
               <p className={p}>
-                In-person youth programs are always supervised by Forever
-                Forward staff or trained partners.
+                In person:
               </p>
+              <ul className={list}>
+                <li>
+                  Everyone who works with young people under 18 completes a
+                  Live Scan background check and mandated-reporter training
+                  before their first session. That includes our staff,
+                  instructors and volunteers.
+                </li>
+                <li>
+                  In-person youth programs are always supervised by Forever
+                  Forward staff or trained partners.
+                </li>
+              </ul>
 
               <h2 id="your-information-and-ai" className={h2}>
                 Your information and AI

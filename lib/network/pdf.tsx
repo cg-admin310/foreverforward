@@ -22,6 +22,7 @@ import {
   groupTesting,
   leadsToCareers,
   measurement,
+  REVIEWER_PENDING,
   sessionCount,
   stageLook,
   stepChip,
@@ -619,8 +620,14 @@ function SyllabusDoc({ d, f }: { d: SyllabusPdfInput; f: FontSet }) {
           </View>
         ))}
         <Text style={{ fontSize: 10, marginTop: 10 }} wrap={false}>
-          <Text style={{ fontWeight: 600 }}>Mapping reviewed by: </Text>
-          {extras.reviewer}
+          {extras.reviewer ? (
+            <>
+              <Text style={{ fontWeight: 600 }}>Mapping reviewed by: </Text>
+              {extras.reviewer}
+            </>
+          ) : (
+            REVIEWER_PENDING
+          )}
         </Text>
         <Footer f={f} left={footer} />
       </Page>
@@ -690,7 +697,8 @@ function SyllabusDoc({ d, f }: { d: SyllabusPdfInput; f: FontSet }) {
         <Bullets
           f={f}
           items={[
-            "Free for every partner organization on the Forever Forward Learning Network.",
+            "Lead it yourself after a short facilitator course, or have one of our instructors teach it at your site.",
+            "We'll send you a quote, and a sponsor can cover it. Your learners never pay.",
             "A facilitator guide and printable worksheets come with it.",
             "Your members sign up on your organization's own page. You see their progress and outcomes in your reports.",
           ]}

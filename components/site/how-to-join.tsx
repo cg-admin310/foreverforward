@@ -22,7 +22,7 @@ const KIND: Record<string, Kind> = {
 const STEPS: Record<Kind, { title: string; body: string }[]> = {
   cohort: [
     { title: "Tell us you're interested", body: "A short form: your name, how to reach you, and a few questions about where you're starting. About five minutes." },
-    { title: "Get a call from a real person", body: "Someone from Forever Forward calls you within a week to answer your questions and check whether you qualify for a free seat." },
+    { title: "Get a call from a real person", body: "Someone from Forever Forward calls you within a week to answer your questions. Seats are free, and we'll tell you when the next cohort opens." },
     { title: "Get your start date", body: "We tell you when and where the next group starts, and what to bring. No experience needed." },
     { title: "Show up for day one", body: "Come to the first session. If something comes up, tell us and we'll find the next start date." },
   ],

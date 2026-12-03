@@ -28,6 +28,13 @@ export type EnrollableProgram = {
   formKind: EnrollFormKind;
   /** Youth programs only: what to call the young person in labels. */
   participantNoun?: "child" | "teen";
+  /** Youth programs only: the ages, shown in the parent or guardian note. */
+  ages?: string;
+  /**
+   * An instructor-led class with no dates set yet: the sign-up is a show of
+   * interest, and we call with the next class dates and place.
+   */
+  classInterest?: boolean;
 };
 
 export const enrollablePrograms: EnrollableProgram[] = [
@@ -36,7 +43,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     name: "IT & Cybersecurity Foundations",
     umbrella: "Career Forward",
     audience: "adults",
-    blurb: "Earn your CompTIA Tech+ and start a real tech career, help desk to network engineer.",
+    blurb: "Prepare to sit for the CompTIA Tech+ exam and start a real tech career, help desk to network engineer.",
     duration: "12 weeks",
     format: "Hybrid",
     icon: "certificate",
@@ -60,7 +67,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     name: "The Security Path",
     umbrella: "Career Forward",
     audience: "adults",
-    blurb: "Certified safety training and a real door into an armed-security career.",
+    blurb: "Safety training and a real door into an armed-security career.",
     duration: "One-day",
     format: "Training",
     icon: "bolt",
@@ -78,6 +85,20 @@ export const enrollablePrograms: EnrollableProgram[] = [
     icon: "crew",
     programType: "father_forward",
     formKind: "adult",
+  },
+  {
+    slug: "father-forward-project-class",
+    name: "The Father Forward Project, with an instructor",
+    umbrella: "Career Forward",
+    audience: "adults",
+    blurb:
+      "Join an instructor-led class of our free online course for adults. Tell us you're interested and we'll call you with the next class dates and place.",
+    duration: "Next class",
+    format: "With an instructor",
+    icon: "book",
+    programType: "father_forward",
+    formKind: "short",
+    classInterest: true,
   },
   {
     slug: "future-tech-sessions",
@@ -103,6 +124,23 @@ export const enrollablePrograms: EnrollableProgram[] = [
     programType: "tech_ready_youth",
     formKind: "youth",
     participantNoun: "teen",
+    ages: "16 and up",
+  },
+  {
+    slug: "tech-ready-youth-class",
+    name: "Tech Ready Youth, with an instructor",
+    umbrella: "Tech-Ready Youth",
+    audience: "youth",
+    blurb:
+      "Join an instructor-led class of our free online course for ages 13 to 18. Tell us you're interested and we'll call you with the next class dates and place.",
+    duration: "Next class",
+    format: "With an instructor",
+    icon: "satellite",
+    programType: "tech_ready_youth",
+    formKind: "youth",
+    participantNoun: "teen",
+    ages: "13 to 18",
+    classInterest: true,
   },
   {
     slug: "stories-from-my-future",
@@ -116,6 +154,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     programType: "stories_from_my_future",
     formKind: "youth",
     participantNoun: "child",
+    ages: "6 to 12",
   },
 ];
 
@@ -143,9 +182,16 @@ export function resolveProgramParam(raw: string | string[] | undefined): {
   // "constructor" must not match an inherited property.
   const umbrella = Object.hasOwn(UMBRELLAS, value) ? getUmbrellaBySlug(value) : undefined;
   if (umbrella && Array.isArray(umbrella.programs)) {
-    const slugs = umbrella.programs
-      .map((p) => p.slug)
-      .filter((slug) => Boolean(getEnrollableProgram(slug)));
+    // The umbrella's program pages, plus choices filed under it here (like the
+    // instructor-led classes), each once.
+    const slugs = [
+      ...new Set([
+        ...umbrella.programs
+          .map((p) => p.slug)
+          .filter((slug) => Boolean(getEnrollableProgram(slug))),
+        ...enrollablePrograms.filter((p) => p.umbrella === umbrella.name).map((p) => p.slug),
+      ]),
+    ];
     if (slugs.length > 0) return { umbrella: { name: umbrella.name, slugs } };
   }
 

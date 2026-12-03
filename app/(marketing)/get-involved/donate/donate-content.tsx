@@ -29,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FFIcon, type FFIconName } from "@/components/shared/ff-icons";
 import { EASE, Eyebrow, Reveal, SectionHeading } from "@/components/marketing/blocks";
-import { IMPACT_GOALS, DONATION_FUNDS, type DonationFundId } from "@/lib/constants";
+import { CONTACT_INFO, IMPACT_GOALS, DONATION_FUNDS, type DonationFundId } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 /**
@@ -117,8 +117,8 @@ const GIVING_AREAS: {
     icon: "briefcase",
     label: "Adults",
     who: "Mothers, fathers, anyone ready",
-    blurb: "Career Forward: free IT training that prepares adults to sit for the CompTIA Tech+ exam, with the skilled trades coming next.",
-    includes: "Career Forward · IT training",
+    blurb: "Career Forward: free IT training that prepares adults to sit for the CompTIA Tech+ exam, and the Father Forward track for dads, with the skilled trades coming next.",
+    includes: "Career Forward · IT training · Father Forward",
   },
   {
     id: "youth",
@@ -166,7 +166,7 @@ const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "network",
     title: "Help for local organizations",
-    text: "Free courses and tech help for fellow nonprofits, churches, and schools, so the whole community levels up together.",
+    text: "Tech help, and courses their members take for free, for fellow nonprofits, churches, and schools, so the whole community levels up together.",
   },
 ];
 
@@ -325,7 +325,7 @@ export function DonateContent() {
               Help an adult train for a new career. Put robotics in a kid&apos;s hands.
               Bring the whole neighborhood together around the tech shaping
               tomorrow. Pick the area, or let us put it where the community needs
-              it most. Every gift is tax-deductible.
+              it most. Gifts are tax-deductible to the extent the law allows.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row gap-4">
@@ -635,7 +635,7 @@ export function DonateContent() {
 
             {/* Security Note */}
             <p className="text-center text-sm text-[var(--ff-subtle)] mt-4">
-              Secure checkout through Stripe. Every gift is tax-deductible.
+              Secure checkout through Stripe. Gifts are tax-deductible to the extent the law allows.
             </p>
           </motion.div>
         </div>
@@ -946,10 +946,38 @@ export function DonateContent() {
         <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
           <p className="text-[var(--ff-muted)]">
             Forever Forward Foundation is a registered 501(c)(3) nonprofit
-            organization. Your donation is tax-deductible to the fullest extent
-            allowed by law.
+            organization. Gifts are tax-deductible to the extent the law allows.
           </p>
-          <p className="text-[var(--ff-subtle)] text-sm mt-2">EIN: 87-0944016</p>
+          <p className="text-[var(--ff-subtle)] text-sm mt-2">EIN: {CONTACT_INFO.ein}</p>
+
+          <div
+            id="matching"
+            className="mt-8 scroll-mt-24 rounded-2xl border border-[#F2A93B]/40 bg-white ff-light p-6 text-left"
+          >
+            <h2 className="text-lg font-semibold text-[#0F1E45]">Get your gift matched</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">
+              If your employer matches gifts, here&apos;s what to put on its
+              matching form:
+            </p>
+            <dl className="mt-3 grid gap-1 text-sm text-[#0F1E45] sm:grid-cols-[auto_1fr] sm:gap-x-4">
+              <dt className="font-semibold">Legal name</dt>
+              <dd>Forever Forward Foundation</dd>
+              <dt className="font-semibold">EIN</dt>
+              <dd>{CONTACT_INFO.ein}</dd>
+              <dt className="font-semibold">Mailing address</dt>
+              <dd>{CONTACT_INFO.address}</dd>
+            </dl>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ff-muted)]">
+              Then{" "}
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
+              >
+                email us
+              </a>{" "}
+              and we&apos;ll confirm the match.
+            </p>
+          </div>
         </div>
       </section>
     </>

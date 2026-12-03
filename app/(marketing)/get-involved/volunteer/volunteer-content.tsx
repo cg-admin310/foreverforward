@@ -87,7 +87,7 @@ function VolunteerHero() {
             or trade skills. Our community would love to meet you.
           </p>
           <p className="mt-4 text-sm text-[var(--ff-subtle)] tracking-wide">
-            Background-friendly onboarding · We train you · 501(c)(3) nonprofit
+            We train you · Live Scan for youth roles · 501(c)(3) nonprofit
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
             <a
@@ -109,7 +109,7 @@ function VolunteerHero() {
         >
           <Image
             src="/images/community/future-tech-sessions.jpg"
-            alt="An instructor demonstrating a drone and a robot to adults and elders in a community fellowship hall"
+            alt="A presenter pointing to a drawing of a satellite on a projector screen while a room of adults and kids listens from folding chairs"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 50vw"
@@ -171,7 +171,7 @@ function VolunteerRoles() {
 
 const TAKES: { icon: FFIconName; text: string }[] = [
   { icon: "route", text: "A few hours a month. We schedule around your actual life." },
-  { icon: "certificate", text: "We train you and onboard you. Backgrounds welcome here." },
+  { icon: "certificate", text: "We train you. A record doesn't rule you out of work with adults; anyone working with young people under 18 completes a Live Scan background check and mandated-reporter training first." },
   { icon: "crew", text: "You're never solo. There's always a crew beside you." },
 ];
 
@@ -220,6 +220,7 @@ function VolunteerForm() {
     name: "",
     email: "",
     phone: "",
+    employer: "",
     interests: [] as string[],
     availability: "",
     experience: "",
@@ -246,6 +247,7 @@ function VolunteerForm() {
           lastName,
           email: formData.email,
           phone: formData.phone || undefined,
+          employer: formData.employer.trim() || undefined,
           skills: formData.interests,
           availability: formData.availability,
           message: formData.experience,
@@ -356,12 +358,28 @@ function VolunteerForm() {
               <div>
                 <label htmlFor="vf-phone" className={labelClass}>Phone Number</label>
                 <input
- id="vf-phone"
+                  id="vf-phone"
                   className={fieldClass}
                   type="tel"
                   value={formData.phone}
                   onChange={(e) =>
                     setFormData({ ...formData, phone: e.target.value })
+                  }
+                  placeholder="Optional"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="vf-employer" className={labelClass}>
+                  Employer (for volunteer grants or a company team)
+                </label>
+                <input
+                  id="vf-employer"
+                  autoComplete="organization"
+                  className={fieldClass}
+                  value={formData.employer}
+                  onChange={(e) =>
+                    setFormData({ ...formData, employer: e.target.value })
                   }
                   placeholder="Optional"
                 />
@@ -461,7 +479,7 @@ function VolunteerForm() {
                 )}
               </button>
               <p className="text-center text-xs text-[var(--ff-subtle)]">
-                501(c)(3) nonprofit. Background-friendly onboarding, and we train
+                501(c)(3) nonprofit. Live Scan and mandated-reporter training for anyone working with young people, and we train
                 every volunteer before day one.
               </p>
             </div>
