@@ -119,14 +119,18 @@ export function Reveal({
   delay = 0,
   className,
   y = 22,
+  as = "div",
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
   y?: number;
+  /** "li" when it's a direct child of a list, so the list stays valid. */
+  as?: "div" | "li";
 }) {
+  const Tag = as === "li" ? motion.li : motion.div;
   return (
-    <motion.div
+    <Tag
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-8%" }}
@@ -134,7 +138,7 @@ export function Reveal({
       className={className}
     >
       {children}
-    </motion.div>
+    </Tag>
   );
 }
 
@@ -425,7 +429,7 @@ export function Steps({
             light ? "border-white/10 bg-white/[0.04]" : "border-[#D5DBEA] bg-white ff-light"
           )}
         >
-          <span className="text-outline-gold text-4xl font-bold leading-none select-none">
+          <span className="text-outline-gold text-4xl font-bold leading-none select-none" aria-hidden>
             {String(i + 1).padStart(2, "0")}
           </span>
           <h3 className={cn("mt-3 text-lg font-semibold", light ? "text-white" : "text-[#0F1E45]")}>

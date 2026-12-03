@@ -219,8 +219,7 @@ function ThreeOffers() {
         </Reveal>
         <ol className="mt-12 grid gap-5 lg:grid-cols-3">
           {OFFERS.map((o, i) => (
-            <Reveal key={o.title} delay={i * 0.06}>
-              <li className="flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-7">
+            <Reveal as="li" key={o.title} delay={i * 0.06} className="flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-7">
                 <IconChip icon={o.icon} />
                 <h3 className="mt-5 text-xl font-semibold leading-snug text-[#0F1E45]">{o.title}</h3>
                 <p className="mt-2 leading-relaxed text-[var(--ff-muted)]">{o.text}</p>
@@ -233,7 +232,6 @@ function ThreeOffers() {
                 <div className="mt-auto pt-7">
                   <PrimaryButton href={o.cta.href}>{o.cta.label}</PrimaryButton>
                 </div>
-              </li>
             </Reveal>
           ))}
         </ol>
@@ -297,7 +295,7 @@ function PartnerLanes() {
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF4E2] ff-light border border-[#F2A93B]/25 text-[var(--ff-accent)]">
                     <FFIcon name={type.icon} className="h-7 w-7" />
                   </span>
-                  <span className="text-outline-gold font-bold text-4xl sm:text-5xl leading-none select-none">
+                  <span className="text-outline-gold font-bold text-4xl sm:text-5xl leading-none select-none" aria-hidden>
                     0{i + 1}
                   </span>
                 </div>

@@ -29,8 +29,29 @@ const WHO = [
 
 const BACK = [
   "A report when the class ends: attendance, hours, the skill gain from the first check to the last, and who finished and earned a certificate.",
-  "Credit the way you want it: your name on the cohort, a thank-you in public, or no mention at all.",
+  "Credit the way you want it: your brand in a chapter's labs, your name on a class, a thank-you in public, or no mention at all.",
   `A tax-deductible gift, to the extent the law allows. Forever Forward is a 501(c)(3) nonprofit, EIN ${CONTACT_INFO.ein}. Paying for your own child's or family member's seat is generally not a deductible gift; ask your tax adviser.`,
+];
+
+// How sponsors are recognized. A chapter "presented by" a sponsor is built
+// into the Learning Network (sponsor slots on a course; see Manage > Sponsors).
+const RECOGNITION = [
+  {
+    title: "Your brand in the labs",
+    body: "Present a chapter and, for a year, its 3D labs carry your logo, colors and font, and the business learners fix and explore is yours.",
+  },
+  {
+    title: "A page in the course",
+    body: "Learners meet you inside the course: your message, a link to you, and a sponsorship video of up to about 90 seconds, with captions.",
+  },
+  {
+    title: "Our sponsors page",
+    body: "Your logo, message and video on our public sponsors page, with the chapter you present.",
+  },
+  {
+    title: "Your name on a class",
+    body: "Sponsor a class and it can carry your name or your company's, with a visit to a session if you'd like.",
+  },
 ];
 
 const STEPS = [
@@ -131,6 +152,30 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="bg-[#0A1533] ff-dark py-16 sm:py-20" aria-labelledby="recognition">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+          <h2 id="recognition" className="max-w-3xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            How we recognize sponsors
+          </h2>
+          <p className="mt-3 max-w-2xl text-white/75">
+            Every sponsor chooses how they&apos;re credited, from all of this to no mention at all.
+          </p>
+          <ul className="mt-10 grid gap-8 border-t border-white/15 pt-8 md:grid-cols-2 lg:grid-cols-4">
+            {RECOGNITION.map((r) => (
+              <li key={r.title}>
+                <h3 className="text-lg font-semibold text-[#FFC85C]">{r.title}</h3>
+                <p className="mt-2 leading-relaxed text-white/80">{r.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-sm text-white/75">
+            <Link href="/sponsors" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+              See our sponsors
+            </Link>
+          </p>
         </div>
       </section>
 

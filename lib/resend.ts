@@ -17,7 +17,7 @@ export const resend = resendApiKey ? new Resend(resendApiKey) : null;
 // CONFIGURATION
 // =============================================================================
 
-const FROM_EMAIL = process.env.EMAIL_FROM_ADDRESS || "4ever4wardfoundation@gmail.com";
+const FROM_EMAIL = process.env.EMAIL_FROM_ADDRESS || "hello@4everforward.net";
 const FROM_NAME = process.env.EMAIL_FROM_NAME || "Forever Forward";
 
 // =============================================================================

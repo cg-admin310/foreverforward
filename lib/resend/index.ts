@@ -14,7 +14,7 @@ export const resend = process.env.RESEND_API_KEY
 
 // Default from address
 const FROM_EMAIL = process.env.FROM_EMAIL || "Forever Forward <hello@forever4ward.org>";
-const REPLY_TO = process.env.REPLY_TO_EMAIL || "4ever4wardfoundation@gmail.com";
+const REPLY_TO = process.env.REPLY_TO_EMAIL || "hello@4everforward.net";
 
 // =============================================================================
 // TYPES
@@ -172,7 +172,7 @@ export function generateEmailTemplate(params: {
     <div class="footer">
       <p>${footer || "Forever Forward Foundation"}</p>
       <p>6111 S Gramercy Pl, Suite 4, Los Angeles, CA 90047</p>
-      <p><a href="https://forever4ward.org">forever4ward.org</a> | <a href="tel:+19518775196">(951) 877-5196</a></p>
+      <p><a href="https://4everforward.net">4everforward.net</a> | <a href="tel:+13239707083">(323) 970-7083</a></p>
       <p style="margin-top: 12px;">
         <a href="{{{unsubscribe}}}">Unsubscribe</a>
       </p>
@@ -276,12 +276,12 @@ export function mspFollowUpEmail(
           <li><strong>Low Voltage Infrastructure</strong> - Cabling, CCTV, and network setup</li>
         </ul>
         <p>I'd love to schedule a brief call to learn more about your organization's needs and see how we can help.</p>
-        <p style="color: #0F1E45; font-weight: 500;">Best regards,<br>Thomas "TJ" Wilform<br>Founder, Forever Forward<br>(951) 877-5196</p>
+        <p style="color: #0F1E45; font-weight: 500;">Best regards,<br>Thomas "TJ" Wilform<br>Founder, Forever Forward<br>(323) 970-7083</p>
       `,
       ctaText: "Schedule a Call",
       ctaUrl: "https://calendly.com/forever-forward/it-consultation",
     }),
-    text: `Hi ${firstName}, Thank you for your interest in Forever Forward's IT services for ${organizationName}. I'd love to schedule a brief call to learn more about your needs. - TJ Wilform, (951) 877-5196`,
+    text: `Hi ${firstName}, Thank you for your interest in Forever Forward's IT services for ${organizationName}. I'd love to schedule a brief call to learn more about your needs. - TJ Wilform, (323) 970-7083`,
   };
 }
 

@@ -672,13 +672,13 @@ export function EnrollContent({
       } else {
         console.error("Failed to submit application:", result.error);
         setSubmitError(
-          "Something went wrong and your sign-up wasn't sent. Please try again, or call us at (951) 877-5196."
+          "Something went wrong and your sign-up wasn't sent. Please try again, or call us at (323) 970-7083."
         );
       }
     } catch (error) {
       console.error("Error submitting enrollment:", error);
       setSubmitError(
-        "Something went wrong and your sign-up wasn't sent. Please try again, or call us at (951) 877-5196."
+        "Something went wrong and your sign-up wasn't sent. Please try again, or call us at (323) 970-7083."
       );
     } finally {
       setIsSubmitting(false);
@@ -1313,10 +1313,10 @@ export function EnrollContent({
               </Link>{" "}
               or call{" "}
               <a
-                href="tel:+19518775196"
+                href="tel:+13239707083"
                 className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
               >
-                (951) 877-5196
+                (323) 970-7083
               </a>
             </p>
           </div>

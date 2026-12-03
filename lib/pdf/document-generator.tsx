@@ -345,8 +345,8 @@ function DocumentPDF({ data }: { data: DocumentData }) {
           <View style={styles.headerInfo}>
             <Text>6111 S Gramercy Pl, Suite 4</Text>
             <Text>Los Angeles, CA 90047</Text>
-            <Text>(951) 877-5196</Text>
-            <Text>4ever4wardfoundation@gmail.com</Text>
+            <Text>(323) 970-7083</Text>
+            <Text>hello@4everforward.net</Text>
           </View>
         </View>
 
@@ -381,7 +381,7 @@ function DocumentPDF({ data }: { data: DocumentData }) {
 
         {/* Footer */}
         <Text style={styles.footer}>
-          Forever Forward Foundation • 501(c)(3) Nonprofit • forever4ward.org
+          Forever Forward Foundation • 501(c)(3) Nonprofit • 4everforward.net
         </Text>
         <Text
           style={styles.pageNumber}
@@ -539,7 +539,7 @@ function CertificatePDF({
                   fontStyle: "italic",
                 }}
               >
-                Thomas "TJ" Wilform
+                Thomas “TJ” Wilform
               </Text>
               <View
                 style={{

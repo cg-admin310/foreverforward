@@ -140,7 +140,7 @@ export const env = {
 
   // Email
   resendApiKey: process.env.RESEND_API_KEY,
-  emailFromAddress: process.env.EMAIL_FROM_ADDRESS || "4ever4wardfoundation@gmail.com",
+  emailFromAddress: process.env.EMAIL_FROM_ADDRESS || "hello@4everforward.net",
   emailFromName: process.env.EMAIL_FROM_NAME || "Forever Forward",
 
   // Mode checks

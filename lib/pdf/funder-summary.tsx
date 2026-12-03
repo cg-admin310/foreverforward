@@ -4,10 +4,15 @@
 import path from "path";
 import React from "react";
 import { Document, Font, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { CHANGE, CURRICULUM, MEASURES, MEASURES_NOTE, NEED, WHO_WE_SERVE } from "@/lib/data/funders";
+import { CHANGE, CURRICULUM, MEASURES, MEASURES_NOTE, STORY, STORY_TAKEAWAY, WHO_WE_SERVE, type SourcedFigure } from "@/lib/data/funders";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { CONTACT_INFO, MISSION } from "@/lib/constants";
 import { SITE_HOST, siteUrl } from "@/lib/site";
+
+/** The comparison in words, from the text or else from the bars. */
+const pdfCompare = (f: SourcedFigure) =>
+  (f.compare && f.compare.charAt(0).toLowerCase() + f.compare.slice(1)) ||
+  (f.bars ? `vs. ${f.bars.filter((b) => !b.ours).map((b) => `${b.label} ${b.display}`).join(", ")}` : "");
 
 // No hyphenation: without this, react-pdf breaks long words and leaks stray
 // hyphens (like "(-") into the text. Registered once, whichever font is used.
@@ -67,17 +72,23 @@ function Summary() {
           <Text style={s.lead}>{MISSION.statement}</Text>
         </View>
         <View style={s.body}>
-          {NEED.length > 0 && (
-            <View>
-              <Text style={s.h}>The need</Text>
-              {NEED.map((n) => (
-                <Text key={n.label} style={s.item}>
-                  <Text style={s.strong}>{n.value}</Text> {n.label}
-                  {n.compare ? `; ${n.compare}` : ""}. <Text style={s.muted}>{n.source}, {n.year}.</Text>
+          <View>
+            <Text style={s.h}>Why technology, and why here</Text>
+            {STORY.map((part) => (
+              <Text key={part.id} style={s.item}>
+                <Text style={s.strong}>{part.title}.</Text>{" "}
+                {part.figures
+                  .filter((f) => f.pdf)
+                  .map((f) => `${f.value} ${f.label}${pdfCompare(f) ? ` (${pdfCompare(f)})` : ""}`)
+                  .join("; ")}
+                .{" "}
+                <Text style={s.muted}>
+                  {[...new Set(part.figures.filter((f) => f.pdf).map((f) => `${f.source}, ${f.year}`))].join("; ")}.
                 </Text>
-              ))}
-            </View>
-          )}
+              </Text>
+            ))}
+            <Text style={s.item}>{STORY_TAKEAWAY}</Text>
+          </View>
           <View style={s.row}>
             <View style={s.col}>
               <Text style={s.h}>Who we serve</Text>

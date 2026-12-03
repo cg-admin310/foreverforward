@@ -37,6 +37,7 @@ const EMPTY: SponsorInput = {
   font: "sans",
   message: "",
   linkUrl: "",
+  videoUrl: "",
   businessType: "office",
 };
 
@@ -50,6 +51,7 @@ function toInput(s: SponsorRow): SponsorInput {
     font: s.font,
     message: s.message ?? "",
     linkUrl: s.link_url ?? "",
+    videoUrl: s.video_url ?? "",
     businessType: s.business_type,
   };
 }
@@ -124,9 +126,9 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
             isHost={data.isHost}
             initial={EMPTY}
             onCancel={data.sponsors.length ? () => setEditing(null) : undefined}
-            onSaved={(name) => {
+            onSaved={(name, note) => {
               setEditing(null);
-              setMessage({ tone: "good", text: `${name} added.` });
+              setMessage({ tone: "good", text: `${name} added.${note}` });
               router.refresh();
             }}
           />
@@ -142,9 +144,9 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
                   sponsorId={s.id}
                   initial={toInput(s)}
                   onCancel={() => setEditing(null)}
-                  onSaved={(name) => {
+                  onSaved={(name, note) => {
                     setEditing(null);
-                    setMessage({ tone: "good", text: `${name} saved.` });
+                    setMessage({ tone: "good", text: `${name} saved.${note}` });
                     router.refresh();
                   }}
                 />
@@ -266,7 +268,8 @@ function SponsorForm({
   sponsorId?: string;
   initial: SponsorInput;
   onCancel?: () => void;
-  onSaved: (name: string) => void;
+  /** `note` is extra text for the confirmation, or empty. */
+  onSaved: (name: string, note: string) => void;
 }) {
   const [v, setV] = useState<SponsorInput>(initial);
   const [busy, setBusy] = useState(false);
@@ -282,7 +285,10 @@ function SponsorForm({
       setError(res.error ?? "Could not save the sponsor.");
       return;
     }
-    onSaved(v.name.trim());
+    onSaved(
+      v.name.trim(),
+      res.data?.videoNotSaved ? " The video wasn't saved: videos need a database update that hasn't been applied yet." : ""
+    );
   };
 
   return (
@@ -333,6 +339,19 @@ function SponsorForm({
           <Field label="Link" hint="Optional. Where “Visit” on their page goes.">
             <input className={inputClass} value={v.linkUrl} onChange={(e) => set("linkUrl")(e.target.value)} placeholder="https://" inputMode="url" />
           </Field>
+          <Field
+            label="Sponsorship video"
+            hint="A YouTube or Vimeo link, up to about 90 seconds. Turn on captions: every video on our site needs them."
+          >
+            <input
+              className={inputClass}
+              value={v.videoUrl}
+              onChange={(e) => set("videoUrl")(e.target.value)}
+              placeholder="https://"
+              inputMode="url"
+              maxLength={300}
+            />
+          </Field>
           {error && <Notice tone="bad">{error}</Notice>}
           <div className="flex flex-wrap gap-2">
             <Button busy={busy} onClick={submit}>
@@ -347,7 +366,7 @@ function SponsorForm({
         </div>
         <div className="border-t border-[#E9EDF6] bg-[#F0F3FA] ff-light p-5 sm:p-6 lg:border-l lg:border-t-0">
           <p className="mb-3 text-sm font-semibold text-[var(--ff-muted)]">What members see</p>
-          <div className="pointer-events-none origin-top scale-[0.92]">
+          <div className="pointer-events-none origin-top scale-[0.92]" inert>
             <SponsorPage
               tone="light"
               sponsor={{
@@ -360,6 +379,7 @@ function SponsorForm({
                 font: v.font,
                 message: v.message || "Their message appears here.",
                 link_url: v.linkUrl || null,
+                video_url: v.videoUrl || null,
                 business_type: v.businessType,
                 is_sample: false,
               }}

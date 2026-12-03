@@ -132,7 +132,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">Phone</label>
-                <Input type="tel" defaultValue="(951) 877-5196" />
+                <Input type="tel" defaultValue="(323) 970-7083" />
               </div>
             </div>
 
@@ -344,11 +344,11 @@ export default function SettingsPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">Phone</label>
-                <Input type="tel" defaultValue="(951) 877-5196" />
+                <Input type="tel" defaultValue="(323) 970-7083" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">Email</label>
-                <Input type="email" defaultValue="4ever4wardfoundation@gmail.com" />
+                <Input type="email" defaultValue="hello@4everforward.net" />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-[var(--ff-muted)] mb-2">Address</label>

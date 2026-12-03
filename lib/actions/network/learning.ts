@@ -734,19 +734,32 @@ interface Loaded {
   sessions: { starts_at: string; module_ids: string[] }[];
 }
 
-const SPONSOR_FIELDS =
+const SPONSOR_FIELDS_BEFORE_023 =
   "id, name, logo_url, logo_on_dark_url, primary_color, accent_color, font, message, link_url, business_type, is_sample";
+const SPONSOR_FIELDS = `${SPONSOR_FIELDS_BEFORE_023}, video_url`;
+
+/**
+ * Sponsors as members see them. Migration 023 adds video_url; until it's
+ * applied, read them without it (no video shows).
+ */
+async function readSponsors(
+  query: (fields: string) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>
+): Promise<SponsorView[]> {
+  const first = await query(SPONSOR_FIELDS);
+  if (!first.error) return (first.data ?? []) as SponsorView[];
+  if (!isMissing(first.error)) return [];
+  const plain = await query(SPONSOR_FIELDS_BEFORE_023);
+  return (plain.data ?? []) as SponsorView[];
+}
 
 /** The sponsors filling a course's slots, keyed by slot number. */
 async function sponsorsFor(db: AdminClient, courseId: string): Promise<Record<number, SponsorView>> {
   const { data: slots } = await db.from("net_course_sponsors").select("slot, sponsor_id").eq("course_id", courseId);
   const list = (slots ?? []) as { slot: number; sponsor_id: string }[];
   if (list.length === 0) return {};
-  const { data: sponsors } = await db.from("net_sponsors").select(SPONSOR_FIELDS).in(
-    "id",
-    list.map((s) => s.sponsor_id)
-  );
-  const byId = new Map(((sponsors ?? []) as SponsorView[]).map((s) => [s.id, s]));
+  const ids = list.map((s) => s.sponsor_id);
+  const sponsors = await readSponsors((fields) => db.from("net_sponsors").select(fields).in("id", ids));
+  const byId = new Map(sponsors.map((s) => [s.id, s]));
   const out: Record<number, SponsorView> = {};
   for (const s of list) {
     const sponsor = byId.get(s.sponsor_id);
@@ -1697,12 +1710,13 @@ export async function getPlayer(orgId: string, enrollmentId: string): Promise<Ac
     .maybeSingle();
   let previewSponsors: SponsorView[] | null = null;
   if (access.canTeach && signature) {
-    const { data: list } = await db
-      .from("net_sponsors")
-      .select(SPONSOR_FIELDS)
-      .or(`is_sample.eq.true,org_id.eq.${loaded.course.org_id},org_id.eq.${orgId}`)
-      .order("name");
-    previewSponsors = (list ?? []) as SponsorView[];
+    previewSponsors = await readSponsors((fields) =>
+      db
+        .from("net_sponsors")
+        .select(fields)
+        .or(`is_sample.eq.true,org_id.eq.${loaded.course.org_id},org_id.eq.${orgId}`)
+        .order("name")
+    );
   }
   const completed = loaded.enrollment.status === "completed" || p.allDone;
   const c = loaded.course;

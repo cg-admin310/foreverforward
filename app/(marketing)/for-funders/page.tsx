@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CtaBand, Eyebrow, PrimaryButton, SecondaryButton } from "@/components/marketing/blocks";
-import { CHANGE, CURRICULUM, MEASURES, MEASURES_NOTE, NEED, WHO_WE_SERVE } from "@/lib/data/funders";
+import { CHANGE, CURRICULUM, MEASURES, MEASURES_NOTE, STORY, STORY_TAKEAWAY, WHO_WE_SERVE, type SourcedFigure } from "@/lib/data/funders";
 import { PUBLISHED_WORK } from "@/lib/data/work";
 import { CONTACT_INFO, MISSION } from "@/lib/constants";
 import { pageMetadata } from "@/lib/seo/pages";
@@ -20,6 +20,45 @@ function SectionTitle({ id, children, intro }: { id: string; children: React.Rea
       </h2>
       {intro && <p className="mt-3 text-[var(--ff-muted)]">{intro}</p>}
     </div>
+  );
+}
+
+function Figure({ f }: { f: SourcedFigure }) {
+  const max = f.bars ? Math.max(...f.bars.map((b) => b.value)) : 0;
+  return (
+    <>
+      <p className="text-5xl font-semibold tracking-tight text-[#0F1E45] tabular-nums">{f.value}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#0F1E45]">{f.label}</p>
+      {f.bars && (
+        <ul className="mt-4 space-y-2">
+          {f.bars.map((b) => (
+            <li key={b.label} className="grid grid-cols-[8.5rem_1fr_3.75rem] items-center gap-3 text-sm">
+              <span className={b.ours ? "font-semibold text-[#0F1E45]" : "text-[var(--ff-muted)]"}>{b.label}</span>
+              <span className="h-2.5 rounded-full bg-[#0F1E45]/10" aria-hidden>
+                <span
+                  className={`block h-full rounded-full ${b.ours ? "bg-[#F2A93B]" : "bg-[#0F1E45]/45"}`}
+                  style={{ width: `${(b.value / max) * 100}%` }}
+                />
+              </span>
+              <span className="text-right font-semibold tabular-nums text-[#0F1E45]">{b.display}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {f.compare && <p className="mt-3 text-sm text-[var(--ff-muted)]">{f.compare}</p>}
+      <a
+        href={f.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex items-start gap-1 text-sm text-[var(--ff-muted)] underline underline-offset-4 hover:text-[#0F1E45]"
+      >
+        <span>
+          {f.source}, {f.year}
+        </span>
+        <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    </>
   );
 }
 
@@ -49,16 +88,14 @@ export default function ForFundersPage() {
           <nav aria-label="On this page" className="mt-8">
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85">
               {[
-                ["#need", "The need"],
+                ["#why", "Why technology, why here"],
                 ["#who", "Who we serve"],
                 ["#change", "How change happens"],
                 ["#measure", "What we measure"],
                 ["#curriculum", "Curriculum and standards"],
                 ["#partners", "Partners"],
                 ["#accountable", "Who's accountable"],
-              ]
-                .filter(([href]) => href !== "#need" || NEED.length > 0)
-                .map(([href, label]) => (
+              ].map(([href, label]) => (
                 <li key={href}>
                   <a href={href} className="underline decoration-white/40 underline-offset-4 hover:decoration-white">
                     {label}
@@ -70,36 +107,41 @@ export default function ForFundersPage() {
         </div>
       </section>
 
-      {NEED.length > 0 && (
-        <section className="scroll-mt-24 bg-[#F5F7FC] ff-light py-16 sm:py-24" aria-labelledby="need">
-          <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-            <SectionTitle id="need" intro="Public figures for South Los Angeles. Each one links to its source.">
-              The need
-            </SectionTitle>
-            <dl className="mt-10 grid gap-x-10 gap-y-8 border-t border-[#0F1E45]/12 pt-8 md:grid-cols-2">
-              {NEED.map((f) => (
-                <div key={f.label}>
-                  <dt className="text-[15px] leading-relaxed text-[#0F1E45]">{f.label}</dt>
-                  <dd className="mt-2">
-                    <span className="block text-4xl font-semibold tracking-tight text-[#0F1E45] tabular-nums">{f.value}</span>
-                    {f.compare && <span className="mt-1 block text-sm text-[var(--ff-muted)]">{f.compare}</span>}
-                    <a
-                      href={f.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-sm text-[var(--ff-muted)] underline underline-offset-4 hover:text-[#0F1E45]"
-                    >
-                      {f.source}, {f.year}
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  </dd>
+      <section className="scroll-mt-24 bg-[#F5F7FC] ff-light py-16 sm:py-24" aria-labelledby="why">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+          <SectionTitle
+            id="why"
+            intro="Technology is changing how people work, learn and run a business. When the people of South LA learn it, use it and help shape it, what it opens up stays in the neighborhood. Each figure links to its source."
+          >
+            Why technology, and why here
+          </SectionTitle>
+
+          <div className="mt-12 space-y-14 sm:space-y-16">
+            {STORY.map((part) => (
+              <div
+                key={part.id}
+                className="grid gap-8 border-t-2 border-[#0F1E45] pt-8 lg:grid-cols-[19rem_1fr] lg:gap-12"
+              >
+                <div>
+                  <h3 className="text-2xl font-semibold leading-snug tracking-tight text-[#0F1E45]">{part.title}</h3>
+                  <p className="mt-3 leading-relaxed text-[#1B2D5C]">{part.point}</p>
                 </div>
-              ))}
-            </dl>
+                <ul className="grid gap-x-10 gap-y-10 md:grid-cols-2">
+                  {part.figures.map((f) => (
+                    <li key={f.label}>
+                      <Figure f={f} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-        </section>
-      )}
+
+          <p className="mt-14 max-w-3xl border-l-4 border-[#F2A93B] pl-5 text-xl font-medium leading-relaxed text-[#0F1E45] sm:text-2xl">
+            {STORY_TAKEAWAY}
+          </p>
+        </div>
+      </section>
 
       <section className="scroll-mt-24 bg-white ff-light py-16 sm:py-24" aria-labelledby="who">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
@@ -145,7 +187,12 @@ export default function ForFundersPage() {
           >
             What we measure
           </SectionTitle>
-          <div className="mt-10 overflow-x-auto">
+          <div
+            className="mt-10 overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F2A93B]/60"
+            tabIndex={0}
+            role="region"
+            aria-label="What we measure (scrolls sideways on small screens)"
+          >
             <table className="w-full min-w-[52rem] border-collapse text-left text-[15px]">
               <caption className="sr-only">
                 Outcomes, how each is measured, the report it comes from, when it&apos;s collected and who collects it

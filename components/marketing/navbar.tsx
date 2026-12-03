@@ -999,10 +999,10 @@ export function Navbar() {
               >
                 <p className="text-white/50 text-sm">Need help?</p>
                 <a
-                  href="tel:+19518775196"
+                  href="tel:+13239707083"
                   className="text-[var(--ff-accent)] font-semibold hover:underline"
                 >
-                  (951) 877-5196
+                  (323) 970-7083
                 </a>
               </motion.div>
             </div>

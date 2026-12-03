@@ -14,6 +14,8 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
 import { MAX_SPONSOR_SLOTS, normalizeHex, orgPath } from "@/lib/network/constants";
+import { isMissing } from "@/lib/network/missing";
+import { parseVideoUrl } from "@/lib/network/video";
 import type { ActionResult, BusinessType, NetSponsor } from "@/lib/network/types";
 
 const BUSINESS_TYPES: BusinessType[] = ["store", "restaurant", "office", "clinic", "warehouse", "school"];
@@ -149,6 +151,8 @@ export interface SponsorInput {
   font: string;
   message: string;
   linkUrl: string;
+  /** A YouTube or Vimeo link, or empty for no video. */
+  videoUrl: string;
   businessType: BusinessType;
 }
 
@@ -165,15 +169,31 @@ function cleanLink(raw: string): { url: string | null; error?: string } {
   }
 }
 
-export async function saveSponsor(orgId: string, sponsorId: string | null, input: SponsorInput): Promise<ActionResult<{ id: string }>> {
+/** Only YouTube and Vimeo links. Stored as entered (with https:// added when it was left off). */
+function cleanVideo(raw: string | undefined): { url: string | null; error?: string } {
+  const value = (raw ?? "").trim();
+  if (!value) return { url: null };
+  if (value.length > 300 || !parseVideoUrl(value)) {
+    return { url: null, error: "That isn't a YouTube or Vimeo video link. Copy the link from the video's Share button." };
+  }
+  return { url: /^https?:\/\//i.test(value) ? value : `https://${value}` };
+}
+
+export async function saveSponsor(
+  orgId: string,
+  sponsorId: string | null,
+  input: SponsorInput
+): Promise<ActionResult<{ id: string; videoNotSaved?: boolean }>> {
   const access = await authorizeOrg(orgId, "admin");
   if (!access) return NOT_ALLOWED;
   const name = input.name.trim();
   if (name.length < 2) return { success: false, error: "Give the sponsor a name." };
   const link = cleanLink(input.linkUrl);
   if (link.error) return { success: false, error: link.error };
+  const video = cleanVideo(input.videoUrl);
+  if (video.error) return { success: false, error: video.error };
 
-  const row = {
+  const base = {
     org_id: orgId,
     name: name.slice(0, 80),
     logo_url: input.logoUrl || null,
@@ -186,21 +206,39 @@ export async function saveSponsor(orgId: string, sponsorId: string | null, input
     business_type: BUSINESS_TYPES.includes(input.businessType) ? input.businessType : "office",
     updated_at: new Date().toISOString(),
   };
+  const row = { ...base, video_url: video.url };
 
   const db = createAdminClient();
   if (sponsorId) {
     const { data: existing } = await db.from("net_sponsors").select("org_id").eq("id", sponsorId).maybeSingle();
     if (!existing || existing.org_id !== orgId) return NOT_ALLOWED;
     // A sample stops being a sample once an admin edits it into a real sponsor.
-    const { error } = await db.from("net_sponsors").update({ ...row, is_sample: false }).eq("id", sponsorId);
+    let { error } = await db.from("net_sponsors").update({ ...row, is_sample: false }).eq("id", sponsorId);
+    // Before migration 023 there's no video_url column: save everything else.
+    let videoNotSaved = false;
+    if (isMissing(error)) {
+      ({ error } = await db.from("net_sponsors").update({ ...base, is_sample: false }).eq("id", sponsorId));
+      videoNotSaved = !!video.url;
+    }
     if (error) return { success: false, error: error.message };
-    revalidatePath(orgPath(access.org.slug), "layout");
-    return { success: true, data: { id: sponsorId } };
+    revalidateSponsors(access.org.slug);
+    return { success: true, data: { id: sponsorId, videoNotSaved } };
   }
-  const { data, error } = await db.from("net_sponsors").insert(row).select("id").single();
+  let { data, error } = await db.from("net_sponsors").insert(row).select("id").single();
+  let videoNotSaved = false;
+  if (isMissing(error)) {
+    ({ data, error } = await db.from("net_sponsors").insert(base).select("id").single());
+    videoNotSaved = !!video.url;
+  }
   if (error || !data) return { success: false, error: error?.message ?? "Could not add the sponsor." };
-  revalidatePath(orgPath(access.org.slug), "layout");
-  return { success: true, data: { id: data.id as string } };
+  revalidateSponsors(access.org.slug);
+  return { success: true, data: { id: data.id as string, videoNotSaved } };
+}
+
+/** The org's pages, and the public Sponsors page (which lists the host's sponsors). */
+function revalidateSponsors(orgSlug: string) {
+  revalidatePath(orgPath(orgSlug), "layout");
+  revalidatePath("/sponsors");
 }
 
 export async function deleteSponsor(orgId: string, sponsorId: string): Promise<ActionResult> {
@@ -220,7 +258,7 @@ export async function deleteSponsor(orgId: string, sponsorId: string): Promise<A
   }
   const { error } = await db.from("net_sponsors").delete().eq("id", sponsorId);
   if (error) return { success: false, error: error.message };
-  revalidatePath(orgPath(access.org.slug), "layout");
+  revalidateSponsors(access.org.slug);
   return { success: true };
 }
 
@@ -248,5 +286,6 @@ export async function assignSignatureSlot(
     await db.from("net_course_sponsors").delete().eq("course_id", courseId).eq("slot", slot);
   }
   revalidatePath("/network", "layout");
+  revalidatePath("/sponsors");
   return { success: true };
 }

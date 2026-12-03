@@ -781,7 +781,7 @@ export function DonateContent() {
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <a
-                  href="mailto:4ever4wardfoundation@gmail.com"
+                  href="mailto:hello@4everforward.net"
                   className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border-2 border-[#0F1E45]/20 text-[#0F1E45] font-semibold hover:border-[#0F1E45] transition-colors"
                 >
                   Email our team

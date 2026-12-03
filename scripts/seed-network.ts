@@ -1054,7 +1054,7 @@ async function main() {
       "Forever Forward is a 501(c)(3) nonprofit in Greater Los Angeles. We introduce our community to the technologies shaping tomorrow and train people to use them, so our neighborhoods create the future and don't only consume it.",
     primary_color: "#1A1A1A",
     accent_color: "#C9A84C",
-    contact_email: "4ever4wardfoundation@gmail.com",
+    contact_email: "hello@4everforward.net",
     landing_headline: "Understand the technology you use every day",
     landing_body:
       "Join the Forever Forward Learning Network to take courses built for real life. Every lesson can be explained the way you learn best: plain and simple, as a story, with diagrams, or through something you already know, like sports or your job.",

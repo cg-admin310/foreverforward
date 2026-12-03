@@ -41,16 +41,16 @@ const contactInfo = [
   {
     icon: Phone,
     label: "Phone",
-    value: "(951) 877-5196",
+    value: "(323) 970-7083",
     detail: "Mon-Fri 9am-5pm PT",
-    href: "tel:+19518775196",
+    href: "tel:+13239707083",
   },
   {
     icon: Mail,
     label: "Email",
-    value: "4ever4wardfoundation@gmail.com",
+    value: "hello@4everforward.net",
     detail: "We usually reply within a few business days",
-    href: "mailto:4ever4wardfoundation@gmail.com",
+    href: "mailto:hello@4everforward.net",
   },
 ];
 

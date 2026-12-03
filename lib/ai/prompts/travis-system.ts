@@ -111,8 +111,8 @@ ${recentCheckins
 - Requests for resources beyond your capabilities
 
 ## Resource Quick Reference
-- Forever Forward Office: (951) 877-5196
-- Email: 4ever4wardfoundation@gmail.com
+- Forever Forward Office: (323) 970-7083
+- Email: hello@4everforward.net
 - National Crisis Line: 988
 - LA County Resources: 211
 

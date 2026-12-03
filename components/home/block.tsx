@@ -214,7 +214,11 @@ export function NeighborhoodBlock({ serverPhase, next = null }: { serverPhase: P
       <div className="relative">
         <div
           ref={scroller}
-          className="relative aspect-[4/5] overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-3xl border border-[#1B2D5C] bg-[#0A1533] ff-dark [scrollbar-width:none] sm:aspect-auto sm:overflow-hidden"
+          // Scrolls sideways on phones, so it takes keyboard focus (arrow keys) there
+          tabIndex={0}
+          role="region"
+          aria-label="The neighborhood. Scroll sideways to see the whole block."
+          className="relative aspect-[4/5] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFC85C]/70 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-3xl border border-[#1B2D5C] bg-[#0A1533] ff-dark [scrollbar-width:none] sm:aspect-auto sm:overflow-hidden"
         >
           <div
             // overflow-hidden: vehicles waiting off the edge must not make the stage scrollable

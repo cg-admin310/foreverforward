@@ -160,6 +160,8 @@ export interface NetSponsor {
   font: string;
   message: string | null;
   link_url: string | null;
+  /** A YouTube or Vimeo link as entered (migration 023). Missing before that migration runs. */
+  video_url?: string | null;
   business_type: BusinessType;
   is_sample: boolean;
 }
@@ -176,6 +178,7 @@ export type SponsorView = Pick<
   | "font"
   | "message"
   | "link_url"
+  | "video_url"
   | "business_type"
   | "is_sample"
 >;

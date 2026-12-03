@@ -4,9 +4,11 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { normalizeHex, readableOn } from "@/lib/network/constants";
 import type { SponsorView } from "@/lib/network/types";
 import { SPONSOR_FONTS } from "@/components/network/scenes/theme";
+import { SponsorVideo } from "@/components/network/sponsor-video";
 
 /**
- * A sponsor's page inside a course: their name, logo, colors and message.
+ * A sponsor's page inside a course: their name, logo, colors, message and,
+ * when they have one, a short video that only plays when pressed.
  * Restrained on purpose, so a sponsored course never reads like an ad.
  */
 export function SponsorPage({
@@ -57,6 +59,7 @@ export function SponsorPage({
               {sponsor.message}
             </p>
           )}
+          <SponsorVideo name={sponsor.name} url={sponsor.video_url} className="mt-8 max-w-xl" />
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {sponsor.link_url && (
               <a

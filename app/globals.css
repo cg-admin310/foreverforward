@@ -906,6 +906,12 @@
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
+/* On light surfaces pale gold reads at about 1.5:1; the deep accent keeps the
+   outline visible (WCAG 1.4.11 asks 3:1 for large display type). */
+.ff-light .text-outline-gold,
+.ff-light.text-outline-gold {
+  -webkit-text-stroke-color: var(--ff-accent);
+}
 
 .text-outline-white {
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);

@@ -349,8 +349,8 @@ export const PROGRAMS = [
 export const CONTACT_INFO = {
   founder: "Thomas TJ Wilform",
   address: "6111 S Gramercy Pl, Suite 4, Los Angeles, CA 90047",
-  phone: "(951) 877-5196",
-  email: "4ever4wardfoundation@gmail.com",
+  phone: "(323) 970-7083",
+  email: "hello@4everforward.net",
   website: "4everforward.net",
   ein: "87-0944016",
 } as const;

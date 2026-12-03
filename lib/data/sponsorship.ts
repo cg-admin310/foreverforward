@@ -112,6 +112,12 @@ export const SPONSOR_OPTIONS: SponsorOption[] = [
     blurb: "Your people mentor at sessions or help run a night. Anyone working with young people completes a Live Scan background check and mandated-reporter training first.",
   },
   {
+    id: "present-chapter",
+    group: "year",
+    name: "Present a chapter",
+    blurb: "For a year, one chapter of a course carries your brand: your logo, colors and business in its 3D labs, and a page in the course with your message and a short video.",
+  },
+  {
     id: "name-a-cohort",
     group: "year",
     name: "Name a cohort",
@@ -121,7 +127,7 @@ export const SPONSOR_OPTIONS: SponsorOption[] = [
     id: "year-partner",
     group: "year",
     name: "A year with us",
-    blurb: "Cohorts for fathers and teens across the year, sessions in the neighborhood, and a report every quarter.",
+    blurb: "Cohorts for fathers and teens across the year, sessions in the neighborhood, a chapter in each course in your brand, and a report every quarter.",
   },
   {
     id: "grant",

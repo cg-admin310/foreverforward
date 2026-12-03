@@ -29,9 +29,9 @@ export function getDocumentGeneratorSystemPrompt(): string {
 ## About Forever Forward
 - Founded by Thomas "TJ" Wilform
 - Based at 6111 S Gramercy Pl, Suite 4, Los Angeles, CA 90047
-- Phone: (951) 877-5196
-- Email: 4ever4wardfoundation@gmail.com
-- Website: forever4ward.org
+- Phone: (323) 970-7083
+- Email: hello@4everforward.net
+- Website: 4everforward.net
 - EIN: 87-0944016 (501(c)(3) nonprofit)
 
 ## Our Unique Value Proposition
