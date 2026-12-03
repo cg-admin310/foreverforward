@@ -59,7 +59,7 @@ export function TryItLab({ lab, headingId = "try-it" }: { lab: ProgramLab; headi
         </div>
         {lab.course && (
           <p className="mt-6 text-[#0F1E45]">
-            This lab is part of {lab.course.name}, a free online course.{" "}
+            This lab is part of {lab.course.name}, a free course you can take at your own pace or with an instructor.{" "}
             <Link
               href={`/network/courses/${lab.course.slug}`}
               className="inline-flex items-center gap-1 font-semibold underline decoration-[#F2A93B] decoration-2 underline-offset-4"

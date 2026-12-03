@@ -296,7 +296,11 @@ export default async function SyllabusPage({ params }: Props) {
         <section aria-labelledby="chapters">
           <SectionTitle
             id="chapters"
-            sub="Take each chapter on your own, at your own pace, or as a class with a facilitator. The steps are the same either way."
+            sub={
+              course.tier === "signature"
+                ? "Take it on your own, at your own pace, or as a class with an instructor. It's the same course either way: a class led by Forever Forward adds more time together and a visit to a real data center."
+                : "Take each chapter on your own, at your own pace, or as a class with a facilitator. The steps are the same either way."
+            }
           >
             {sy.chapters.length} chapters
           </SectionTitle>

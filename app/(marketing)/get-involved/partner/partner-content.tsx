@@ -111,19 +111,31 @@ const PARTNERS: { name: string; work: string; logo?: string; url?: string }[] = 
     name: "A New Day Foundation",
     work: "Programs, website, member management system, and tech workshops for kids.",
     logo: "/images/partners/a-new-day-foundation.png",
-    url: "https://anewdayfoundation.net/",
+    url: "https://www.anewdayfoundation.net/",
   },
   {
     name: "Eve's Garden of Wellness",
     work: "Website and member portal.",
+    url: "https://www.evesgardenofwellness.org/",
   },
   {
     name: "Julia Lee Performing Arts Academy",
     work: "Emerging-tech programs for children.",
   },
   {
-    name: "Data Driven Educators (starting)",
-    work: "An ABA clinic in Riverside: internal tools and a website.",
+    name: "Data Driven Educators",
+    work: "An ABA clinic in Riverside: website and internal tools.",
+    url: "https://www.datadrivenedu.com/",
+  },
+  {
+    name: "Jaden's Place",
+    work: "Website and AI tools.",
+    url: "https://www.jadensplace2014.org/",
+  },
+  {
+    name: "Carson Arts Foundation",
+    work: "Website and AI tools.",
+    url: "https://www.carsonartsfoundation.org/",
   },
 ];
 

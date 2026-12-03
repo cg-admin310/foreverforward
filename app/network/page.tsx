@@ -155,7 +155,8 @@ export default async function NetworkHomePage() {
               <h2 className={`${display} text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl`}>The courses</h2>
               <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
                 Each one has hands-on 3D labs where you guess first and then try it, a check at the start and the end so you
-                can see how far you&apos;ve come, and a plan you keep.
+                can see how far you&apos;ve come, and a plan you keep. Take it at your own pace, or with an instructor and a
+                class.
               </p>
             </div>
             <ul className={`mt-10 grid gap-6 sm:grid-cols-2 ${courses.length > 2 ? "lg:grid-cols-3" : ""}`}>

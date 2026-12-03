@@ -62,6 +62,11 @@ export function SignatureCoursePage({
       title: "A machine you build",
       body: "Every chapter adds a part. Clear a chapter's timed challenge and its part lights up. Finish the course and it launches.",
     },
+    !madeBy && {
+      icon: Users,
+      title: "On your own or with an instructor",
+      body: "Go at your own pace, or take it with a Forever Forward instructor and a class: the same course, with more time together and a visit to a real data center.",
+    },
     course.nextStepLabel && {
       icon: Route,
       title: "A next step",

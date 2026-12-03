@@ -883,7 +883,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "Can I start before a cohort begins?",
-        a: "Yes. The Father Forward Project is a free online course you can start today, on your own time.",
+        a: "Yes. The Father Forward Project is a free course you can start today on your own time, or take with one of our instructors: the same course, with more time together and a visit to a real data center.",
       },
       {
         q: "Can my kids be part of it?",
