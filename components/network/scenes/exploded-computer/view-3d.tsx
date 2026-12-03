@@ -2,9 +2,14 @@
 
 // The device in 3D, built to real proportions: a 14" laptop (1 unit = 10 cm)
 // or a phone at twice life size. Every part sits where it really does, and
-// "Pull it apart" lifts them out in tiers along clean vertical lines, the way
-// an exploded diagram is drawn. In the rebuild challenge the parts shrink onto
-// a tray at the front of the bench and their slots show as outlines.
+// "Pull it apart" lifts them out in tiers, the way an exploded diagram is
+// drawn. The laptop's tiers step back as they rise, so no layer hides the one
+// below from the stage's camera (see model.ts). In the rebuild challenge the
+// parts shrink onto a tray at the front of the bench and their slots show as
+// outlines.
+//
+// While the three finds are open, a part's name only shows once it has been
+// tapped: the names are the answers.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -26,6 +31,12 @@ const PCB_DARK = "#16392D";
 const COPPER = { color: "#C7834A", metalness: 0.9, roughness: 0.3 } as const;
 const GOLD = { color: "#D4AF37", metalness: 0.95, roughness: 0.25 } as const;
 const CHIP = { color: "#141518", metalness: 0.2, roughness: 0.5 } as const;
+/** The base's shell: brushed aluminium, rough enough that it doesn't mirror the overhead light. */
+const SHELL = { color: "#A2A7AD", metalness: 0.8, roughness: 0.5 } as const;
+/** How far up the base's side walls reach from the part's origin: to the underside of the keyboard deck. */
+const WALL_TOP = 0.13;
+const WALL_BOTTOM = -0.04;
+const WALL = 0.03;
 
 function setCursor(on: boolean) {
   document.body.style.cursor = on ? "pointer" : "";
@@ -147,17 +158,21 @@ function Rig({
  * ------------------------------------------------------------------------- */
 
 const LEADERS: Record<Device, Record<string, { a: V3; d: V3 }>> = {
+  // Left of the stack: keyboard deck, cooler, memory, ports, motherboard and
+  // the base. Right of it: screen, fan, Wi-Fi, storage and battery. The
+  // processor's name sits in front. Checked at an 800 px and a 1100 px stage:
+  // no two names overlap, and none sits on a part.
   laptop: {
     screen: { a: [1.5, 0.75, -0.15], d: [0.8, 0.3, 0] },
     keyboard: { a: [-1.55, 0.01, 0.55], d: [-0.85, 0.3, 0] },
-    cooler: { a: [-0.15, 0.02, 0], d: [-1.15, 0.38, 0] },
+    cooler: { a: [-0.15, 0.02, 0], d: [-2.0, 0.3, 0] },
     fan: { a: [0.3, 0.02, 0], d: [0.7, 0.28, 0] },
-    cpu: { a: [0, 0.02, 0.15], d: [-0.4, 0.08, 0.95] },
-    ram: { a: [-0.35, 0.02, 0], d: [-0.85, 0.23, 0] },
-    ssd: { a: [0.4, 0.02, 0], d: [1.1, 0.08, 0.4] },
-    wifi: { a: [0.15, 0.02, 0], d: [1.3, 0.38, 0] },
-    board: { a: [0.95, 0.02, -0.25], d: [1.0, 0.28, -0.1] },
-    ports: { a: [0, 0.07, 0], d: [-0.6, 0.33, 0] },
+    cpu: { a: [0, 0.02, 0.15], d: [-0.45, 0, 0.95] },
+    ram: { a: [-0.35, 0.02, 0], d: [-0.95, 0.2, 0] },
+    ssd: { a: [0.4, 0.02, 0], d: [1.6, 0, 0.3] },
+    wifi: { a: [0.15, 0.02, 0], d: [2.1, -0.12, 0] },
+    board: { a: [-0.95, 0.02, 0.4], d: [-1.0, -0.1, 0.6] },
+    ports: { a: [-0.07, 0, 0.1], d: [-0.6, 0.1, 0] },
     battery: { a: [1.2, 0.04, 0], d: [0.85, 0.16, 0.35] },
     bottom: { a: [-1.2, 0.01, 1.1], d: [-0.7, 0.25, 0.5] },
   },
@@ -236,6 +251,7 @@ export default function Computer3D({
   exploded,
   selected,
   highlight,
+  named,
   challenge,
   palette,
   brand,
@@ -279,6 +295,21 @@ export default function Computer3D({
   }, [exploded, reducedMotion]);
   const leaders = exploded && settled && !challenge;
 
+  // While the finds are open, only parts that have been tapped show a name
+  // (and a leader line to it).
+  const namedKey = named ? named.join("|") : "*";
+  const isNamed = (id: string) => !named || named.includes(id);
+  const namedParts = useMemo(
+    () => (namedKey === "*" ? set.parts : set.parts.filter((p) => namedKey.split("|").includes(p.id))),
+    [set, namedKey]
+  );
+
+  // With a part in hand, a tap that passes through that part's own outline
+  // counts as that outline, even when another outline (the keyboard deck's
+  // covers the cooler's) or a part already back in is in front of it.
+  const slotUnder = (e: ThreeEvent<MouseEvent>, fallback: string) =>
+    pending && e.intersections.some((hit) => hit.object.userData?.slot === pending) ? pending : fallback;
+
   const targetOf = (p: Part, i: number): Target & { delay: number } => {
     if (challenge) {
       if (phase === "ready" || phase === "won" || p.base) {
@@ -304,6 +335,7 @@ export default function Computer3D({
   set.parts.forEach((p, i) => {
     const on = partHover === p.id || selected === p.id || highlight === p.id || pending === p.id;
     const tone = selected === p.id ? brand.primary : on ? palette.signal : undefined;
+    if (!isNamed(p.id)) return;
     if (leaders) {
       labels.push({
         id: `lead-${p.id}`,
@@ -388,13 +420,17 @@ export default function Computer3D({
             reducedMotion={reducedMotion}
             palette={palette}
             brand={brand}
-            onClick={() => onPart(p.id)}
+            onClick={(e) => {
+              // A part already back in can sit in front of the outline the held part belongs in.
+              if (running && pending && placed.includes(p.id) && slotUnder(e, "") === pending) onSlot(pending);
+              else onPart(p.id);
+            }}
             onHover={(on) => setHovered((h) => (on ? p.id : h === p.id ? null : h))}
           />
         );
       })}
 
-      {leaders && <Leaders device={device} parts={set.parts} color={palette.muted} />}
+      {leaders && <Leaders device={device} parts={namedParts} color={palette.muted} />}
 
       {open.map((p) => (
         <SlotGhost
@@ -404,7 +440,7 @@ export default function Computer3D({
           state={challenge?.flash === p.id ? "bad" : pending ? "armed" : "idle"}
           hovered={slotHover === p.id}
           palette={palette}
-          onClick={() => onSlot(p.id)}
+          onClick={(e) => onSlot(slotUnder(e, p.id))}
           onHover={(on) => setHoveredSlot((h) => (on ? p.id : h === p.id ? null : h))}
         />
       ))}
@@ -436,7 +472,7 @@ function PartNode({
   reducedMotion: boolean;
   palette: ScenePalette;
   brand: SceneBrand;
-  onClick: () => void;
+  onClick: (e: ThreeEvent<MouseEvent>) => void;
   onHover: (on: boolean) => void;
 }) {
   const lit = state === "selected" ? brand.primary : state === "lit" || state === "pending" ? palette.signal : null;
@@ -460,7 +496,7 @@ function PartNode({
                 ? (e: ThreeEvent<MouseEvent>) => {
                     if (e.delta > 6) return;
                     e.stopPropagation();
-                    onClick();
+                    onClick(e);
                   }
                 : undefined
             }
@@ -499,7 +535,7 @@ function SlotGhost({
   state: "idle" | "armed" | "bad";
   hovered: boolean;
   palette: ScenePalette;
-  onClick: () => void;
+  onClick: (e: ThreeEvent<MouseEvent>) => void;
   onHover: (on: boolean) => void;
 }) {
   const color =
@@ -511,10 +547,12 @@ function SlotGhost({
         <mesh
           key={i}
           position={h.at ?? ZERO}
+          // Read by slotUnder, to find the held part's own outline behind another.
+          userData={{ slot: part.id }}
           onClick={(e: ThreeEvent<MouseEvent>) => {
             if (e.delta > 6) return;
             e.stopPropagation();
-            onClick();
+            onClick(e);
           }}
           onPointerOver={(e: ThreeEvent<PointerEvent>) => {
             e.stopPropagation();
@@ -729,7 +767,8 @@ function LaptopPart({ id, palette, brand, reducedMotion }: { id: string; palette
     case "keyboard":
       return (
         <group>
-          <RoundedBox args={[3.2, 0.06, 2.2]} radius={0.02} smoothness={2}>
+          {/* A soft, nearly full-round edge: a tight bevel catches the overhead light as a hard bright line. */}
+          <RoundedBox args={[3.2, 0.06, 2.2]} radius={0.028} smoothness={4}>
             <meshStandardMaterial {...M.aluminum} />
           </RoundedBox>
           <mesh position={[0, 0.031, -0.47]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -740,7 +779,7 @@ function LaptopPart({ id, palette, brand, reducedMotion }: { id: string; palette
           <SpeakerGrilles />
           <mesh position={[0, 0.031, 0.55]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[1.1, 0.66]} />
-            <meshStandardMaterial color="#B2B7BD" metalness={0.7} roughness={0.45} />
+            <meshStandardMaterial color="#B2B7BD" metalness={0.7} roughness={0.5} />
           </mesh>
         </group>
       );
@@ -827,26 +866,41 @@ function LaptopPart({ id, palette, brand, reducedMotion }: { id: string; palette
       return (
         <group>
           <RoundedBox args={[3.2, 0.02, 2.2]} radius={0.008} smoothness={2} position={[0, -0.03, 0]}>
-            <meshStandardMaterial color="#A2A7AD" metalness={0.8} roughness={0.38} />
+            <meshStandardMaterial {...SHELL} />
           </RoundedBox>
-          {[
-            [0, -1.0875, 3.2, 0.025],
-            [0, 1.0875, 3.2, 0.025],
-          ].map(([x, z, w, d]) => (
-            <mesh key={z} position={[x, 0, z]}>
-              <boxGeometry args={[w, 0.08, d]} />
-              <meshStandardMaterial color="#A2A7AD" metalness={0.8} roughness={0.38} />
+          {/* Side walls, tall enough to meet the keyboard deck so no lit slit
+              shows around the closed base. Front, back and right are solid. */}
+          {(
+            [
+              [0, -1.1 + WALL / 2, 3.2, WALL],
+              [0, 1.1 - WALL / 2, 3.2, WALL],
+              [1.6 - WALL / 2, 0, WALL, 2.2],
+            ] as const
+          ).map(([x, z, w, d]) => (
+            <mesh key={`${x}${z}`} position={[x, (WALL_TOP + WALL_BOTTOM) / 2, z]}>
+              <boxGeometry args={[w, WALL_TOP - WALL_BOTTOM, d]} />
+              <meshStandardMaterial {...SHELL} />
             </mesh>
           ))}
-          {[-1.5875, 1.5875].map((x) => (
-            <mesh key={x} position={[x, 0, 0]}>
-              <boxGeometry args={[0.025, 0.08, 2.2]} />
-              <meshStandardMaterial color="#A2A7AD" metalness={0.8} roughness={0.38} />
+          {/* The left wall has a window where the ports show through: a strip
+              below it, a strip above, and a piece at each end. The window is a
+              little smaller than the port block behind it. */}
+          {(
+            [
+              [-0.01, 0.06, 0, 2.2],
+              [0.115, 0.03, 0, 2.2],
+              [0.06, 0.08, -1.005, 0.19],
+              [0.06, 0.08, 0.455, 1.29],
+            ] as const
+          ).map(([y, h, z, d]) => (
+            <mesh key={`${y}${z}`} position={[-1.6 + WALL / 2, y, z]}>
+              <boxGeometry args={[WALL, h, d]} />
+              <meshStandardMaterial {...SHELL} />
             </mesh>
           ))}
-          {/* Vent slots behind the fan */}
+          {/* Vent slots behind the fan, facing out of the back wall */}
           {Array.from({ length: 9 }, (_, i) => (
-            <mesh key={i} position={[0.78 + i * 0.07, 0.005, -1.101]}>
+            <mesh key={i} position={[0.78 + i * 0.07, 0.005, -1.101]} rotation={[0, Math.PI, 0]}>
               <planeGeometry args={[0.035, 0.05]} />
               <meshBasicMaterial color="#0B0C0E" />
             </mesh>
@@ -1088,7 +1142,7 @@ function Lid({ palette, brand }: { palette: ScenePalette; brand: SceneBrand }) {
   const tex = useDesktop(brand, palette);
   return (
     <group>
-      <RoundedBox args={[3.2, 2.1, 0.035]} radius={0.015} smoothness={2} position={[0, 1.05, -0.018]}>
+      <RoundedBox args={[3.2, 2.1, 0.035]} radius={0.015} smoothness={4} position={[0, 1.05, -0.018]}>
         <meshStandardMaterial {...M.aluminum} />
       </RoundedBox>
       <mesh position={[0, 1.05, 0.0005]}>
@@ -1354,13 +1408,13 @@ function PhonePart({ id, palette, brand }: { id: string; palette: ScenePalette; 
           {[-1.485, 1.485].map((x) => (
             <mesh key={x} position={[x, 0.07, 0]}>
               <boxGeometry args={[0.03, 0.16, 1.46]} />
-              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.3} />
+              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.5} />
             </mesh>
           ))}
           {[-0.715, 0.715].map((z) => (
             <mesh key={z} position={[0, 0.07, z]}>
               <boxGeometry args={[3.0, 0.16, 0.03]} />
-              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.3} />
+              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.5} />
             </mesh>
           ))}
         </group>

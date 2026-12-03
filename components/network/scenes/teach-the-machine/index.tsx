@@ -379,7 +379,7 @@ export default function TeachTheMachineScene({ brand, palette, config, onEvent }
       ) : view === "3d" ? (
         <>
           <Teach3D {...viewProps} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2 sm:p-3">
+          <div data-stage-hud className="pointer-events-none absolute inset-x-0 bottom-0 p-2 sm:p-3">
             <div
               className="pointer-events-auto rounded-xl border px-2.5 py-2 backdrop-blur-md"
               style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}

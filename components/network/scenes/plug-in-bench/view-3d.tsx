@@ -5,8 +5,9 @@
 // on a real desk. Cables leave from the device's actual socket, lie on the
 // desk, route around the laptop, and end in a plug shaped for its port, with
 // a colored band that matches the port map. Hover any gear for what it plugs
-// into; pick one and the ports it fits glow; cables run out and their plugs
-// push home (instantly, with reduced motion).
+// into. Picking gear doesn't light anything: the ports it fits only glow after
+// a wrong try or the Hint button. Cables run out and their plugs push home
+// (instantly, with reduced motion).
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -127,8 +128,10 @@ function cablePath(spot: Spot, port: Port): THREE.Vector3[] {
  * Materials
  * ------------------------------------------------------------------------- */
 
+// Kept in step with the shared kit's aluminium: rough enough that the laptop
+// doesn't mirror the studio lights along its edges.
 const MAT = {
-  aluminum: { color: "#C6CACF", metalness: 0.85, roughness: 0.32 },
+  aluminum: { color: "#C2C6CB", metalness: 0.8, roughness: 0.5 },
   darkMetal: { color: "#3A3D42", metalness: 0.8, roughness: 0.35 },
   blackPlastic: { color: "#1B1C1F", metalness: 0.1, roughness: 0.55 },
   gloss: { color: "#141416", metalness: 0.3, roughness: 0.18 },
@@ -138,6 +141,9 @@ const MAT = {
 };
 
 const CABLE_COLOR: Partial<Record<string, string>> = { charger: "#ECECEA", router: "#2F6FD6", printer: "#8E9196" };
+
+/** Amber for "works, but with a catch" on the stream preview (the same amber as the monitor's standby light). */
+const WARN = "#F5A524";
 
 function setCursor(on: boolean) {
   document.body.style.cursor = on ? "pointer" : "";
@@ -290,7 +296,10 @@ function MonitorScreen({
     ctx.font = "600 28px system-ui, sans-serif";
     ctx.fillStyle = "rgba(255,255,255,0.85)";
     if (set === "creator") {
-      const live = !!connections.webcam && !!connections.mic && connections.router === "ethernet";
+      // On Wi-Fi the stream still goes out, with a warning: it may drop frames.
+      const wired = connections.router === "ethernet";
+      const onWifi = connections.router === "wifi";
+      const live = !!connections.webcam && !!connections.mic && (wired || onWifi);
       ctx.fillText(COPY.screens.streamPreview, wx + 130, wy + 36);
       // Camera frame
       const fx = wx + 40;
@@ -322,21 +331,28 @@ function MonitorScreen({
       ctx.fillText(live ? COPY.screens.live : COPY.screens.offline, fx + 36, fy + 51);
       // Checklist
       const cx = fx + fw + 36;
-      const rows: [string, boolean][] = [
-        [COPY.screens.camera, !!connections.webcam],
-        [COPY.screens.mic, !!connections.mic],
-        [COPY.screens.wired, connections.router === "ethernet"],
-        [COPY.screens.sound, !!connections.headset],
-        [COPY.screens.controller, !!connections.controller],
+      const rows: [string, boolean, boolean][] = [
+        [COPY.screens.camera, !!connections.webcam, false],
+        [COPY.screens.mic, !!connections.mic, false],
+        [onWifi ? COPY.screens.wifiRisk : COPY.screens.wired, wired, onWifi],
+        [COPY.screens.sound, !!connections.headset, false],
+        [COPY.screens.controller, !!connections.controller, false],
       ];
-      ctx.font = "600 26px system-ui, sans-serif";
-      rows.forEach(([label, ok], i) => {
+      const room = wx + ww - (cx + 36) - 20;
+      rows.forEach(([label, ok, warn], i) => {
         const y = fy + 30 + i * 62;
         ctx.beginPath();
         ctx.arc(cx + 12, y, 12, 0, Math.PI * 2);
-        ctx.fillStyle = ok ? palette.ok : "rgba(255,255,255,0.14)";
+        ctx.fillStyle = warn ? WARN : ok ? palette.ok : "rgba(255,255,255,0.14)";
         ctx.fill();
-        ctx.fillStyle = ok ? "#FFFFFF" : "rgba(255,255,255,0.5)";
+        ctx.fillStyle = warn ? WARN : ok ? "#FFFFFF" : "rgba(255,255,255,0.5)";
+        // A longer line (the Wi-Fi warning) shrinks to stay inside the window.
+        let size = 26;
+        ctx.font = `600 ${size}px system-ui, sans-serif`;
+        while (size > 16 && ctx.measureText(label).width > room) {
+          size -= 1;
+          ctx.font = `600 ${size}px system-ui, sans-serif`;
+        }
         ctx.fillText(label, cx + 36, y + 9);
       });
     } else {
@@ -371,7 +387,7 @@ function MonitorScreen({
  * ------------------------------------------------------------------------- */
 
 export default function Bench3D(props: BenchViewProps) {
-  const { set, devices, connections, selected, flash, hoveredPort, palette, brand, reducedMotion, onDevice, onPort, onHoverPort, onMiss } = props;
+  const { set, devices, connections, selected, hint, flash, hoveredPort, palette, brand, reducedMotion, onDevice, onPort, onHoverPort, onMiss } = props;
   const gamer = palette.bg === PALETTES.orbit.bg;
   const has = (id: string) => devices.some((d) => d.id === id);
   const on = (id: string) => !!connections[id];
@@ -392,7 +408,14 @@ export default function Bench3D(props: BenchViewProps) {
   const labels: SceneLabel[] = devices.map((d) => {
     const s = SPOTS[d.id];
     // With a webcam on top, the monitor's label moves to its corner so the two don't collide.
-    const label = d.id === "monitor" && has("webcam") ? ([-5.0, 4.5, -2.3] as V3) : s.label;
+    // A flash drive that's plugged in takes its label with it to the port.
+    const drivePort = d.direct ? PORTS.find((p) => p.id === connections[d.id]) : undefined;
+    const label =
+      d.id === "monitor" && has("webcam")
+        ? ([-5.0, 4.5, -2.3] as V3)
+        : drivePort
+          ? directLabel(drivePort)
+          : s.label;
     const hot = hoveredGear === d.id;
     return {
       id: `device-${d.id}`,
@@ -457,7 +480,7 @@ export default function Bench3D(props: BenchViewProps) {
         palette={palette}
         flash={flash}
         hoveredPort={hoveredPort}
-        selectedDevice={selectedDevice}
+        hintDevice={hint ? selectedDevice : null}
         reducedMotion={reducedMotion}
         onPort={onPort}
         onHoverPort={onHoverPort}
@@ -478,7 +501,8 @@ export default function Bench3D(props: BenchViewProps) {
             {d.id === "printer" && <Printer {...dp} />}
             {d.id === "drive" && <FlashDrive {...dp} port={port} brand={brand} />}
             {d.id === "charger" && <Charger {...dp} palette={palette} />}
-            {d.id === "router" && <Router {...dp} palette={palette} />}
+            {/* The router's port light is for the cable: on Wi-Fi it stays dark. */}
+            {d.id === "router" && <Router {...dp} connected={!!port} palette={palette} />}
             {d.id === "webcam" && <Webcam {...dp} palette={palette} />}
             {d.id === "mic" && <Mic {...dp} brand={brand} />}
             {d.id === "controller" && <Controller {...dp} brand={brand} />}
@@ -497,13 +521,27 @@ export default function Bench3D(props: BenchViewProps) {
               <WirelessLink from={spot.label} to={[LAP.x, 1.6, LAP.z - 0.6]} color="#7FB7FF" reducedMotion={reducedMotion} />
             )}
             {c === "wifi" && (
-              <WirelessLink from={[spot.pos[0], 1.4, spot.pos[2]]} to={[SPOTS.router.pos[0], 1.5, SPOTS.router.pos[2]]} color={palette.signal} reducedMotion={reducedMotion} />
+              // A device joins the router's network. The router's own Wi-Fi
+              // link is the laptop joining it instead of using the cable.
+              <WirelessLink
+                from={d.id === "router" ? [LAP.x, 1.6, LAP.z - 0.6] : [spot.pos[0], 1.4, spot.pos[2]]}
+                to={[SPOTS.router.pos[0], 1.5, SPOTS.router.pos[2]]}
+                color={palette.signal}
+                reducedMotion={reducedMotion}
+              />
             )}
           </group>
         );
       })}
     </Stage3D>
   );
+}
+
+/** Where a plugged-in flash drive's label sits: just outside the port it's in. */
+function directLabel(port: Port): V3 {
+  const [x, y, z] = portWorld(port);
+  const dir = port.side === "left" ? -1 : 1;
+  return [x + dir * 0.75, y + 0.55, z];
 }
 
 /** How a device can connect, for its hover label: "USB-A or Bluetooth". */
@@ -561,13 +599,14 @@ function Laptop({
   palette,
   flash,
   hoveredPort,
-  selectedDevice,
+  hintDevice,
   reducedMotion,
   onPort,
   onHoverPort,
   onPointPort,
 }: Pick<BenchViewProps, "devices" | "connections" | "brand" | "palette" | "flash" | "hoveredPort" | "onPort" | "onHoverPort" | "reducedMotion"> & {
-  selectedDevice: Device | null;
+  /** The picked device, once a hint is showing for it: the ports it fits glow. */
+  hintDevice: Device | null;
   onPointPort: (id: string, over: boolean) => void;
 }) {
   const keys = useMemo(() => {
@@ -636,7 +675,7 @@ function Laptop({
               ? "bad"
               : hoveredPort === p.id
                 ? "hover"
-                : selectedDevice && portFits(p, selectedDevice.fits, devices, connections, selectedDevice.id)
+                : hintDevice && portFits(p, hintDevice.fits, devices, connections, hintDevice.id)
                   ? "fits"
                   : "idle"
           }
@@ -673,7 +712,7 @@ function PortSocket({
   const { h, w } = PORT_SIZE[port.type];
   const ring = state === "bad" ? palette.danger : state === "hover" ? palette.signal : state === "fits" ? PORT_COLOR[port.type] : null;
   const ringColor = useMemo(() => (ring ? glow(ring, state === "fits" ? 1.6 : 1.2) : null), [ring, state]);
-  // Ports the picked gear fits breathe gently, so they read as "here" before a tap.
+  // With a hint showing, the ports the picked gear fits breathe gently, so they read as "here".
   const ringMat = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(({ clock }) => {
     const m = ringMat.current;
@@ -954,9 +993,10 @@ function Pickable({
   onHover,
   hit,
   hitAt = [0, 0.5, 0],
+  ring,
   lift = true,
   children,
-}: Omit<GearProps, "id" | "connected"> & { hit: V3; hitAt?: V3; lift?: boolean; children: React.ReactNode }) {
+}: Omit<GearProps, "id" | "connected"> & { hit: V3; hitAt?: V3; /** Ring radius, when the tap target isn't a good guide to it. */ ring?: number; lift?: boolean; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const g = ref.current;
@@ -966,7 +1006,7 @@ function Pickable({
     if (reducedMotion) g.position.y = target;
     else g.position.y += (target - g.position.y) * 0.18;
   });
-  const r = Math.max(hit[0], hit[2]) * 0.55;
+  const r = ring ?? Math.max(hit[0], hit[2]) * 0.55;
   return (
     <group position={spot.pos}>
       {(selected || hovered) && (
@@ -1008,7 +1048,11 @@ function Monitor({
 }: GearProps & { set: BenchViewProps["set"]; connections: BenchViewProps["connections"]; brand: SceneBrand; palette: ScenePalette }) {
   const on = rest.connected;
   return (
-    <Pickable spot={spot} {...rest} hit={[5.6, 4.3, 1.4]} hitAt={[0, 2.2, 0]} lift={false}>
+    // The tap target hugs the panel and the neck of the stand. A box as deep
+    // as the stand's base (and as tall as the webcam) took taps meant for the
+    // charger beside it and the webcam on top; the base is solid, so it still
+    // takes taps of its own. `ring` keeps the selection ring the size it was.
+    <Pickable spot={spot} {...rest} hit={[5.5, 4.05, 0.3]} hitAt={[0, 2.075, -0.08]} ring={3.1} lift={false}>
       {/* Stand */}
       <RoundedBox args={[1.8, 0.06, 1.3]} radius={0.03} position={[0, 0.03, 0.05]}>
         <meshStandardMaterial {...MAT.darkMetal} />

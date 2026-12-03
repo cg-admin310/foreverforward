@@ -1,10 +1,15 @@
 // The plug-in bench as data: a laptop's ports, the gear people plug into
-// them, and which fits where. There are more USB-A devices than USB-A ports
-// on purpose: going wireless (or using the other port a device accepts) is
-// how you finish.
+// them, and which fits where.
 //
 // Two sets of gear share the same laptop: an everyday desk (Father Forward)
-// and a creator's streaming setup (Tech Ready Youth).
+// and a creator's streaming setup (Tech Ready Youth). Both are short of USB-A
+// on purpose: three devices want the laptop's two USB-A ports, so one of them
+// has to connect another way, and the member has to choose which.
+//   Desk: keyboard, printer and flash drive. The drive has no other way in,
+//   so the keyboard (Bluetooth) or the printer (Wi-Fi) gives up its port.
+//   Creator: webcam, mic and controller. The webcam and mic are wired only,
+//   so the controller goes Bluetooth.
+// Going wireless is never free: each wirelessNote says what it costs.
 
 export type PortType = "usbc" | "usba" | "hdmi" | "ethernet" | "audio";
 export type Wireless = "bluetooth" | "wifi";
@@ -32,7 +37,7 @@ export interface Device {
   why: string;
   /** What the laptop gains once it's connected, shown on its screen. */
   gives: string;
-  /** Said when it connects without a cable. */
+  /** Said when it connects without a cable, including what that costs. */
   wirelessNote?: string;
 }
 
@@ -41,7 +46,7 @@ export const PORT_INFO: Record<PortType, { name: string; short: string; does: st
     name: "USB-C",
     short: "USB-C",
     shape: "small and oval, the same either way up",
-    does: "The small oval port. It carries data, power and even video, so one can charge the laptop and another can run a monitor.",
+    does: "The small oval port. It always carries data, and on most laptops power and video too, but not every USB-C port or cable does all three. On this laptop both ports do.",
   },
   usba: {
     name: "USB-A",
@@ -93,14 +98,14 @@ const CHARGER: Device = {
   label: "Charger",
   role: "Power",
   fits: ["usbc"],
-  why: "It's plugged into the power strip. USB-C carries power as well as data, so the laptop charges through the same kind of port.",
+  why: "It's plugged into the power strip. On this laptop USB-C carries power as well as data, so it charges through the same kind of port.",
   gives: "Charging",
 };
 
 export const SETS: Record<BenchSet, { title: string; intro: string; devices: Device[] }> = {
   desk: {
     title: "Set up the desk",
-    intro: "Tap a device, then tap the port it belongs in. Some devices can skip the cable altogether.",
+    intro: "Tap a device, then tap the port it belongs in. There are more plugs than ports, so something has to skip the cable.",
     devices: [
       MONITOR,
       {
@@ -112,7 +117,7 @@ export const SETS: Record<BenchSet, { title: string; intro: string; devices: Dev
         why: "It sends your typing into the computer.",
         gives: "Keyboard",
         wirelessNote:
-          "The keyboard is paired over Bluetooth. Pairing happens once; after that it connects on its own. Bluetooth links nearby devices to each other. It isn't Wi-Fi and doesn't bring internet.",
+          "The keyboard is paired over Bluetooth, so its USB port stays free. The trade: it runs on a battery you'll have to charge. Bluetooth links nearby devices to each other. It isn't Wi-Fi and doesn't bring internet.",
       },
       {
         id: "headphones",
@@ -123,7 +128,7 @@ export const SETS: Record<BenchSet, { title: string; intro: string; devices: Dev
         why: "They play the computer's sound.",
         gives: "Sound",
         wirelessNote:
-          "The headphones are paired over Bluetooth. Pairing happens once; after that they connect on their own whenever they're close.",
+          "The headphones are paired over Bluetooth. Pairing happens once; after that they connect on their own whenever they're close. The trade: they run on a battery you'll have to charge.",
       },
       {
         id: "printer",
@@ -135,7 +140,7 @@ export const SETS: Record<BenchSet, { title: string; intro: string; devices: Dev
         why: "It puts the computer's work on paper. Its cable has USB-A on the laptop end and a square USB-B plug on the printer end.",
         gives: "Printer",
         wirelessNote:
-          "The printer joins the Wi-Fi network instead. Now the laptop prints to it through the router, and so can every phone and laptop in the house.",
+          "The printer joins the Wi-Fi network instead, so its USB port stays free. Now every phone and laptop in the house can print to it through the router. The trade: when the Wi-Fi is down, so is the printer.",
       },
       {
         id: "drive",
@@ -159,7 +164,7 @@ export const SETS: Record<BenchSet, { title: string; intro: string; devices: Dev
   },
   creator: {
     title: "Build a streaming setup",
-    intro: "Get this setup ready to go live. Tap a piece of gear, then tap the port it belongs in. Some gear can skip the cable.",
+    intro: "Get this setup ready to go live. Tap a piece of gear, then tap the port it belongs in. There are more plugs than ports, so something has to skip the cable.",
     devices: [
       MONITOR,
       {
@@ -174,8 +179,8 @@ export const SETS: Record<BenchSet, { title: string; intro: string; devices: Dev
         id: "mic",
         label: "USB mic",
         role: "Input",
-        fits: ["usba", "usbc"],
-        why: "It sends your voice in. Streamers keep the mic wired: no lag, no dropouts, and the same cable powers it. This one accepts USB-A or USB-C.",
+        fits: ["usba"],
+        why: "It sends your voice in. Streamers keep the mic wired: no lag, no dropouts, and the same cable powers it. Its cable ends in a USB-A plug.",
         gives: "Mic",
       },
       {
@@ -188,7 +193,7 @@ export const SETS: Record<BenchSet, { title: string; intro: string; devices: Dev
         why: "It sends your button presses in. Its cable has USB-C on the controller end and USB-A on the laptop end, and it charges while it's plugged in.",
         gives: "Controller",
         wirelessNote:
-          "The controller is paired over Bluetooth. That frees a USB port, and you'll only plug it in to charge.",
+          "The controller is paired over Bluetooth. That frees a USB port for gear that has to stay wired. The trade is a tiny delay most players never feel, and you'll plug it in now and then to charge.",
       },
       {
         id: "headset",
@@ -207,18 +212,33 @@ export const SETS: Record<BenchSet, { title: string; intro: string; devices: Dev
         label: "Router",
         role: "Network",
         fits: ["ethernet"],
+        wireless: "wifi",
         why: "It's your internet. For streaming and online games, wire in: Wi-Fi drops show up on stream as freezes and in games as lag.",
-        gives: "Ethernet",
+        gives: "Internet",
+        wirelessNote:
+          "The laptop is on Wi-Fi now. It works, but when the signal dips your stream drops frames. The cable is steadier, and the Ethernet port is sitting empty.",
       },
     ],
   },
 };
+
+/** A device's name mid-sentence: "keyboard", but "USB mic" keeps its capitals. */
+export function calledOf(d: Device): string {
+  return /^[A-Z]{2}/.test(d.label) ? d.label : d.label.toLowerCase();
+}
 
 export function devicesFor(set: BenchSet): Device[] {
   return SETS[set].devices;
 }
 
 export type Connection = string; // a port id, "bluetooth", or "wifi"
+
+/** The ports this device could go in right now: the right kind, and free (or already its own). */
+export function openPortsFor(device: Device, connections: Record<string, Connection>): Port[] {
+  return PORTS.filter(
+    (p) => device.fits.includes(p.type) && !Object.entries(connections).some(([id, c]) => c === p.id && id !== device.id)
+  );
+}
 
 export function tryPlug(
   device: Device,
@@ -233,25 +253,30 @@ export function tryPlug(
     if (!sameTypeFree && device.fits.includes(port.type)) {
       const plural = PORTS.filter((p) => p.type === port.type).length > 1;
       const others = device.fits.filter((t) => t !== port.type).map((t) => PORT_INFO[t].name);
-      const ways = [
-        others.length ? `try ${others.join(" or ")}` : null,
-        device.wireless ? "connect it without a cable" : null,
-        "unplug something",
-      ]
-        .filter(Boolean)
-        .join(", or ");
+      // This device has no other way in, so something else has to give up its
+      // port. Ask which, rather than naming it: that choice is the lesson.
+      const stuck = !others.length && !device.wireless;
+      const ways = stuck
+        ? "something here has to give up its port. Unplug a device that could connect without a cable"
+        : [
+            others.length ? `try ${others.join(" or ")}` : null,
+            device.wireless ? "connect it without a cable" : null,
+            "unplug something",
+          ]
+            .filter(Boolean)
+            .join(", or ");
       return {
         ok: false,
-        reason: `${plural ? `Every ${PORT_INFO[port.type].name} port is taken` : `The ${PORT_INFO[port.type].name} port is taken`} (the ${other.label.toLowerCase()} is in this one). ${ways[0].toUpperCase()}${ways.slice(1)}.`,
+        reason: `${plural ? `Every ${PORT_INFO[port.type].name} port is taken` : `The ${PORT_INFO[port.type].name} port is taken`} (the ${calledOf(other)} is in this one). ${ways[0].toUpperCase()}${ways.slice(1)}.`,
       };
     }
-    return { ok: false, reason: `The ${other.label.toLowerCase()} is already in that port.` };
+    return { ok: false, reason: `The ${calledOf(other)} is already in that port.` };
   }
   if (!device.fits.includes(port.type)) {
     const right = device.fits.map((t) => PORT_INFO[t].name).join(" or ");
     return {
       ok: false,
-      reason: `That's ${PORT_INFO[port.type].name}: ${PORT_INFO[port.type].shape}. The ${device.label.toLowerCase()}'s plug won't fit. It needs ${right}.`,
+      reason: `That's ${PORT_INFO[port.type].name}: ${PORT_INFO[port.type].shape}. The ${calledOf(device)}'s plug won't fit. It needs ${right}.`,
     };
   }
   return { ok: true };

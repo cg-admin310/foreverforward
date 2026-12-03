@@ -14,6 +14,12 @@ export const COPY = {
     pair: "Pair over Bluetooth",
     joinWifi: "Join the Wi-Fi",
     disconnect: "Disconnect",
+    hint: "Hint",
+    hintLit: "The ports it fits are lit. Match the shape of the plug to the shape of the port.",
+    hintNone: (wireless: boolean) =>
+      wireless
+        ? "Every port it fits is taken. Connect it without a cable, or unplug something."
+        : "Every port it fits is taken. Something has to give up its port: unplug a device that could connect without a cable.",
     count: (n: number, total: number) => `${n} of ${total} connected`,
   },
 
@@ -40,6 +46,7 @@ export const COPY = {
     empty: "Empty",
     aria: (name: string, side: string, holder: string | null) =>
       `${name} port on the ${side} side${holder ? `, the ${holder} is plugged in` : ", empty"}`,
+    /** Added to a port's spoken name once a hint is showing. */
     fits: "fits",
   },
 
@@ -55,6 +62,8 @@ export const COPY = {
     camera: "Camera",
     mic: "Mic",
     wired: "Wired internet",
+    /** Shown in place of "Wired internet" when the laptop is on Wi-Fi. */
+    wifiRisk: "Wi-Fi: may drop frames",
     sound: "Sound",
     controller: "Controller",
     weeklyPlan: "Weekly plan",

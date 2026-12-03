@@ -1775,9 +1775,20 @@ export async function recordSceneEvent(
   if (!challenge) return { success: false, error: "This scene has no challenge." };
   const seconds = Number(event.seconds);
   if (!Number.isFinite(seconds) || seconds < 0) return { success: false, error: "Unknown time." };
+  // The speed bonus is decided by the first clear only. Each reason is paid
+  // once, so `boss:` being on record means this challenge was already cleared,
+  // and a faster rerun must not add `boss-fast:` afterwards. The time comes
+  // from the browser, so one too short to be a real run earns no bonus either.
+  // If the lookup fails there's no bonus: the clear itself is still recorded.
+  const { count: cleared } = await db
+    .from("net_xp_events")
+    .select("id", { count: "exact", head: true })
+    .eq("enrollment_id", enrollmentId)
+    .eq("reason", `boss:${itemId}`);
+  const fast = cleared === 0 && seconds >= 5 && seconds <= BOSS_PAR_SECONDS;
   const gain = await award(db, loaded, [
     { reason: `boss:${itemId}`, points: XP.boss },
-    seconds <= BOSS_PAR_SECONDS ? { reason: `boss-fast:${itemId}`, points: XP.bossFast } : null,
+    fast ? { reason: `boss-fast:${itemId}`, points: XP.bossFast } : null,
   ]);
   return { success: true, data: { gain } };
 }

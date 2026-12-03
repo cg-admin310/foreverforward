@@ -8,10 +8,10 @@
 // up (away from the viewer), and headings turn counterclockwise from +x.
 //
 // The lamp and the block can be moved, so where they are is a `World` that is
-// passed in. `DEFAULT_WORLD` is the layout every mission was designed around,
-// and the only one the challenge uses.
+// passed in. `DEFAULT_WORLD` is the layout the practice missions were designed
+// around. The challenge has its own short list, `CHALLENGE_LAYOUTS`.
 
-import { COPY } from "./copy";
+import { COPY, QUOTED } from "./copy";
 
 export type SensorKind = "distance" | "line" | "light" | "bump";
 /** The five sensors on the robot, one per condition a rule can check. */
@@ -19,13 +19,14 @@ export type SensorId = "distance" | "lineLeft" | "lineRight" | "light" | "bump";
 export const SENSOR_IDS: SensorId[] = ["distance", "lineLeft", "lineRight", "light", "bump"];
 /** The two things on the mat that can be moved. */
 export type Movable = "block" | "lamp";
-export type ConditionId = "close" | "lineLeft" | "lineRight" | "light" | "bump";
+export type ConditionId = "close" | "lineLeft" | "lineRight" | "light" | "lightLeft" | "lightRight" | "bump";
 export type ActionId = "forward" | "left" | "right" | "stop" | "back";
 export type MissionId = "wall" | "line" | "light" | "challenge";
 
+/** A rule starts with both halves unchosen. Until both are picked, the robot skips it. */
 export interface Rule {
-  when: ConditionId;
-  then: ActionId;
+  when: ConditionId | null;
+  then: ActionId | null;
 }
 
 export interface Program {
@@ -35,12 +36,17 @@ export interface Program {
 
 export const MAX_RULES = 4;
 
-/** `mid` is the wording for the middle of a sentence. The words live in copy.ts. */
-export const CONDITIONS: { id: ConditionId; label: string; mid: string; sensor: SensorKind }[] = [
+/**
+ * `mid` is the wording for the middle of a sentence, and `read` is what the
+ * sensor read when the rule fired. The words live in copy.ts.
+ */
+export const CONDITIONS: { id: ConditionId; label: string; mid: string; read: string; sensor: SensorKind }[] = [
   { id: "close", ...COPY.conditions.close, sensor: "distance" },
   { id: "lineLeft", ...COPY.conditions.lineLeft, sensor: "line" },
   { id: "lineRight", ...COPY.conditions.lineRight, sensor: "line" },
   { id: "light", ...COPY.conditions.light, sensor: "light" },
+  { id: "lightLeft", ...COPY.conditions.lightLeft, sensor: "light" },
+  { id: "lightRight", ...COPY.conditions.lightRight, sensor: "light" },
   { id: "bump", ...COPY.conditions.bump, sensor: "bump" },
 ];
 
@@ -83,8 +89,11 @@ export interface World {
   light: { x: number; y: number };
 }
 
-/** The layout the missions were designed around. The challenge always uses it. */
+/** The layout the practice missions were designed around. */
 export const DEFAULT_WORLD: World = { block: OBSTACLE, light: LIGHT };
+
+/** What the robot can run into. */
+export type Thing = "wall" | "block";
 
 export const blockCenter = (w: World) => ({ x: (w.block.x0 + w.block.x1) / 2, y: (w.block.y0 + w.block.y1) / 2 });
 
@@ -146,12 +155,27 @@ export const ROBOT = {
   track: 0.2,
   /** Distance sensor: three beams across the front, read from the bumper. */
   range: 1.0,
-  closeAt: 0.2,
+  closeAt: QUOTED.closeCm / 100,
   beamSpread: 0.12,
   /** Line sensors look straight down, a little ahead of the wheels. */
   lineAhead: 0.1,
   lineSide: 0.045,
-  /** The light sensor is shaded, so it only sees light in front of it. */
+  /**
+   * The light sensor reads 0 to 100: brightest facing the lamp, falling away
+   * as the robot turns from it (the hood) and a little with distance. Every
+   * light rule fires on that number, the one the learner is shown: at
+   * `lightSees` or more it "sees the light", and from `lightSide` up to that
+   * it can tell which side is brighter.
+   */
+  lightSees: QUOTED.lightSees,
+  lightSide: QUOTED.lightSide,
+  /** How sharply the hood cuts the reading as the robot turns away: cos(angle) to this power. */
+  lightHood: 4,
+  /** Points of brightness lost per meter from the lamp. */
+  lightFalloff: 2,
+  /** What it reads with no lamp in view. */
+  lightFloor: 3,
+  /** For drawing only: about how far either side of straight ahead it still reads `lightSees`. */
   lightCone: (10 * Math.PI) / 180,
 };
 
@@ -168,12 +192,18 @@ export interface Pose {
 export interface Readings {
   /** Meters from the bumper to the nearest thing ahead, or null if nothing within range. */
   distance: number | null;
+  /** What that nearest thing is. */
+  ahead: Thing | null;
   close: boolean;
   lineLeft: boolean;
   lineRight: boolean;
   /** Brightness the light sensor reads, 0 to 100. */
   brightness: number;
+  /** Reading `lightSees` or more. */
   light: boolean;
+  /** Reading between `lightSide` and `lightSees`, with the lamp off to that side. */
+  lightLeft: boolean;
+  lightRight: boolean;
   bump: boolean;
 }
 
@@ -209,16 +239,26 @@ function circleHitsRect(x: number, y: number, r: number, s: Rect): boolean {
   return (x - cx) ** 2 + (y - cy) ** 2 < r * r;
 }
 
-function circleHits(x: number, y: number, r: number, world: World): boolean {
-  for (const s of WALLS) if (circleHitsRect(x, y, r, s)) return true;
-  return circleHitsRect(x, y, r, world.block);
+/** What a circle at (x, y) is touching, if anything. */
+function touching(x: number, y: number, r: number, world: World): Thing | null {
+  if (circleHitsRect(x, y, r, world.block)) return "block";
+  for (const s of WALLS) if (circleHitsRect(x, y, r, s)) return "wall";
+  return null;
 }
+
+const circleHits = (x: number, y: number, r: number, world: World) => touching(x, y, r, world) !== null;
 
 /** True if the straight path between two points passes through the block. */
 function blocked(ax: number, ay: number, bx: number, by: number, block: Rect): boolean {
   const len = Math.hypot(bx - ax, by - ay);
+  if (len < 1e-9) return false;
   const t = rayRect(ax, ay, (bx - ax) / len, (by - ay) / len, block);
   return t < len;
+}
+
+/** True if the block is between a spot on the mat and the lamp. */
+export function lampHidden(x: number, y: number, world: World): boolean {
+  return blocked(x, y, world.light.x, world.light.y, world.block);
 }
 
 function distToSegment(px: number, py: number, a: [number, number], b: [number, number]): number {
@@ -258,35 +298,59 @@ export function sense(p: Pose, world: World = DEFAULT_WORLD): Readings {
   const spots = sensorSpots(p);
   const [dx, dy] = spots.dir;
   let nearest = Infinity;
+  let what: Thing | null = null;
   for (const [bx, by] of spots.beams) {
-    for (const s of WALLS) nearest = Math.min(nearest, rayRect(bx, by, dx, dy, s));
-    nearest = Math.min(nearest, rayRect(bx, by, dx, dy, world.block));
+    for (const s of WALLS) {
+      const t = rayRect(bx, by, dx, dy, s);
+      if (t < nearest) {
+        nearest = t;
+        what = "wall";
+      }
+    }
+    const t = rayRect(bx, by, dx, dy, world.block);
+    if (t < nearest) {
+      nearest = t;
+      what = "block";
+    }
   }
   const distance = nearest <= ROBOT.range ? nearest : null;
 
   const lx = world.light.x - p.x;
   const ly = world.light.y - p.y;
   const lightDist = Math.hypot(lx, ly);
-  const off = Math.abs(wrapAngle(Math.atan2(ly, lx) - p.heading));
-  const clear = !blocked(p.x, p.y, world.light.x, world.light.y, world.block);
-  const facing = Math.max(0, Math.cos(off));
-  const brightness = clear ? Math.round(Math.max(3, Math.min(100, facing ** 6 * (100 - lightDist * 16)))) : 3;
+  // Positive when the lamp is to the robot's left.
+  const bearing = wrapAngle(Math.atan2(ly, lx) - p.heading);
+  const clear = !lampHidden(p.x, p.y, world);
+  const facing = Math.max(0, Math.cos(bearing));
+  const brightness = clear
+    ? Math.round(Math.max(ROBOT.lightFloor, Math.min(100, facing ** ROBOT.lightHood * (100 - lightDist * ROBOT.lightFalloff))))
+    : ROBOT.lightFloor;
+  // Everything a light rule checks comes from the number on the readout.
+  const light = brightness >= ROBOT.lightSees;
+  const side = !light && brightness >= ROBOT.lightSide;
 
   return {
     distance,
+    ahead: distance === null ? null : what,
     close: distance !== null && distance < ROBOT.closeAt,
     lineLeft: distToLine(...spots.lineLeft) < LINE_HALF,
     lineRight: distToLine(...spots.lineRight) < LINE_HALF,
     brightness,
-    light: clear && off < ROBOT.lightCone,
+    light,
+    lightLeft: side && bearing > 0,
+    lightRight: side && bearing <= 0,
     bump: circleHits(p.x, p.y, ROBOT.radius + 0.006, world),
   };
 }
 
-/** The first rule whose condition is true wins; otherwise the default. -1 means "otherwise". */
+/**
+ * The first finished rule whose condition is true wins; otherwise the default.
+ * -1 means "otherwise". A rule with a half still unchosen is skipped.
+ */
 export function decide(program: Program, r: Readings): { action: ActionId; rule: number } {
   for (let i = 0; i < program.rules.length; i++) {
-    if (r[program.rules[i].when]) return { action: program.rules[i].then, rule: i };
+    const { when, then } = program.rules[i];
+    if (when && then && r[when]) return { action: then, rule: i };
   }
   return { action: program.otherwise, rule: -1 };
 }
@@ -327,7 +391,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
   wall: {
     id: "wall",
     ...COPY.missions.wall,
-    start: { x: 1.05, y: 1.9, heading: Math.PI },
+    // Out in the middle of the mat, where the whole run is easy to watch. The
+    // wall starts just out of the distance sensor's range.
+    start: { x: 1.2, y: 1.2, heading: Math.PI },
     limit: 12,
     touchEnds: true,
   },
@@ -353,6 +419,22 @@ export const MISSIONS: Record<MissionId, Mission> = {
     touchEnds: true,
   },
 };
+
+const blockAt = (x: number, y: number): Rect => ({ x0: x - BLOCK_HALF, y0: y - BLOCK_HALF, x1: x + BLOCK_HALF, y1: y + BLOCK_HALF });
+
+/**
+ * The challenge's layouts: one is picked for each attempt. In every one the
+ * lamp is out in the middle of the mat, well away from the walls and the tape
+ * (so a robot that only follows a wall or the line never gets to it), and the
+ * block hides it from where the robot starts (so turning on the spot can't
+ * find it).
+ */
+export const CHALLENGE_LAYOUTS: World[] = [
+  { block: blockAt(0.9, 1.1), light: { x: 1.5, y: 1.5 } },
+  { block: blockAt(1.1, 1.4), light: { x: 1.8, y: 1.6 } },
+  { block: blockAt(1.5, 1.3), light: { x: 2.1, y: 1.6 } },
+  { block: blockAt(1.3, 1.1), light: { x: 2.4, y: 1.6 } },
+];
 
 /* ----------------------------------------------------------------------------
  * Moving the lamp and the block
@@ -408,6 +490,67 @@ export function placeThing(world: World, what: Movable, x: number, y: number): W
 }
 
 /* ----------------------------------------------------------------------------
+ * The lamp's shadow
+ * ------------------------------------------------------------------------- */
+
+/** Cuts a polygon down to the part on one side of a straight wall: x (axis 0) or y (axis 1) at `at`, keeping the `sign` side. */
+function keepSide(poly: [number, number][], axis: 0 | 1, at: number, sign: 1 | -1): [number, number][] {
+  const inside = (p: [number, number]) => (p[axis] - at) * sign >= 0;
+  const out: [number, number][] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i];
+    const q = poly[(i + 1) % poly.length];
+    if (inside(p)) out.push(p);
+    if (inside(p) !== inside(q)) {
+      const t = (at - p[axis]) / (q[axis] - p[axis]);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  }
+  return out;
+}
+
+/**
+ * The patch of mat the block hides from the lamp, as a polygon in meters:
+ * from anywhere inside it, the robot can't see the light. Empty if there's
+ * nothing to draw.
+ */
+export function lampShadow(world: World): [number, number][] {
+  const { x: lx, y: ly } = world.light;
+  const b = world.block;
+  const c = blockCenter(world);
+  const toward = Math.atan2(c.y - ly, c.x - lx);
+  // The two corners of the block that stick out furthest either side, seen from the lamp.
+  let lo: [number, number] = [b.x0, b.y0];
+  let hi = lo;
+  let loAngle = Infinity;
+  let hiAngle = -Infinity;
+  for (const p of [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]] as [number, number][]) {
+    const a = wrapAngle(Math.atan2(p[1] - ly, p[0] - lx) - toward);
+    if (a < loAngle) {
+      loAngle = a;
+      lo = p;
+    }
+    if (a > hiAngle) {
+      hiAngle = a;
+      hi = p;
+    }
+  }
+  // From those corners, straight away from the lamp to well past the walls...
+  const reach = ARENA.w + ARENA.h;
+  const away = (p: [number, number]): [number, number] => {
+    const d = Math.hypot(p[0] - lx, p[1] - ly) || 1;
+    return [p[0] + ((p[0] - lx) / d) * reach, p[1] + ((p[1] - ly) / d) * reach];
+  };
+  // ...then trimmed to the mat, one wall at a time.
+  let poly: [number, number][] = [lo, hi, away(hi), away(lo)];
+  poly = keepSide(poly, 0, 0, 1);
+  poly = keepSide(poly, 0, ARENA.w, -1);
+  poly = keepSide(poly, 1, 0, 1);
+  poly = keepSide(poly, 1, ARENA.h, -1);
+  return poly.length >= 3 ? poly : [];
+}
+
+/* ----------------------------------------------------------------------------
  * Running it
  * ------------------------------------------------------------------------- */
 
@@ -425,59 +568,207 @@ export interface SimState {
   rule: number;
   ticks: number;
   traveled: number;
-  touched: boolean;
+  /** The first thing it ran into, if it has run into anything. */
+  touched: Thing | null;
   stillTicks: number;
   /** Kinds of sensor whose rules fired at least once this run. */
   fired: SensorKind[];
+  /** How many trips around the loop each rule fired on, by its place in the program. */
+  ruleTicks: number[];
+  /** The highest the light sensor has read this run. */
+  brightest: number;
+  /** The last place it made real progress from, and when it was there. */
+  anchor: { x: number; y: number; tick: number };
+  /** The rules (-1 for "otherwise") that have been in charge since then. */
+  spotRules: number[];
   /** Where it's been, a point every few ticks. */
   trail: [number, number][];
   outcome: Outcome | null;
 }
 
+/** A robot that is still within this many meters of where it was this long ago is getting nowhere. */
+const STALL_RADIUS = 0.03;
+const STALL_TICKS = Math.round(HZ * 1.5);
+/** How far from the tape counts as having lost the line. */
+const LINE_LOST = 0.3;
+
 export function startState(mission: Mission, world: World = DEFAULT_WORLD): SimState {
   const pose = { ...mission.start };
+  const readings = sense(pose, world);
   return {
     pose,
-    readings: sense(pose, world),
+    readings,
     action: "stop",
     rule: -1,
     ticks: 0,
     traveled: 0,
-    touched: false,
+    touched: null,
     stillTicks: 0,
     fired: [],
+    ruleTicks: [],
+    brightest: readings.brightness,
+    anchor: { x: pose.x, y: pose.y, tick: 0 },
+    spotRules: [],
     trail: [[pose.x, pose.y]],
     outcome: null,
   };
 }
 
-function judge(s: SimState, m: Mission, readings: Readings, world: World): Outcome | null {
+/* -- Saying how a run ended, from what happened in it -- */
+
+const CONDITION_OF = Object.fromEntries(CONDITIONS.map((c) => [c.id, c])) as Record<ConditionId, (typeof CONDITIONS)[number]>;
+const ACTION_MID = Object.fromEntries(ACTIONS.map((a) => [a.id, a.mid])) as Record<ActionId, string>;
+
+const sentences = (...parts: (string | false | null)[]) => parts.filter(Boolean).join(" ");
+
+/** Why it did what it did on its last trip around the loop: the rule that fired and what its sensor read. */
+function why(s: SimState, program: Program): string {
+  const when = s.rule >= 0 ? program.rules[s.rule]?.when : null;
+  return when
+    ? COPY.outcomes.whyRule(s.rule + 1, CONDITION_OF[when].read, ACTION_MID[s.action])
+    : COPY.outcomes.whyDefault(ACTION_MID[s.action]);
+}
+
+/** Which rules fired over the whole run, and on how many trips around the loop. */
+function tally(s: SimState, program: Program): string {
+  const out = COPY.outcomes;
+  const items: string[] = [];
+  s.ruleTicks.forEach((count, i) => {
+    if (count > 0) items.push(items.length ? out.firedNext(i + 1, count) : out.firedFirst(i + 1, count));
+  });
+  return items.length ? out.fired(out.list(items), s.ticks) : out.firedNone(s.ticks, ACTION_MID[program.otherwise]);
+}
+
+/** The first finished rule that reads this kind of sensor: its place in the program, or -1. */
+const ruleFor = (program: Program, kind: SensorKind) =>
+  program.rules.findIndex((r) => r.when !== null && r.then !== null && SENSOR_OF[r.when] === kind);
+
+/** It ran into something in a mission where that ends the run. */
+function touchOutcome(s: SimState, m: Mission, program: Program, hit: Thing): Outcome {
+  const out = COPY.outcomes;
+  const thing = out.things[hit];
+  const inCharge = s.rule >= 0 ? program.rules[s.rule]?.when : null;
+  const distanceRule = ruleFor(program, "distance");
+  // The distance rule that did fire at some point, if one did.
+  const firedRule = program.rules.findIndex((r, i) => r.when !== null && SENSOR_OF[r.when] === "distance" && (s.ruleTicks[i] ?? 0) > 0);
+  const firedThen = firedRule >= 0 ? program.rules[firedRule].then : null;
+  let tip: string;
+  if (inCharge && SENSOR_OF[inCharge] === "distance") tip = out.notClear(thing);
+  else if (s.action === "back") tip = out.backedIn;
+  else if (distanceRule < 0) tip = out.noDistanceRule(thing);
+  else if (firedRule < 0 || !firedThen) tip = out.distanceNeverFired(distanceRule + 1);
+  else tip = out.distanceFiredAnyway(firedRule + 1, ACTION_MID[firedThen]);
+  return {
+    ok: false,
+    title: m.id === "wall" ? out.hitTitle(thing) : out.touchedTitle(thing),
+    detail: sentences(out.touchedAfter(thing, (s.ticks / HZ).toFixed(1)), why(s, program), tip),
+  };
+}
+
+/** It hasn't got anywhere for a while: stopped, wedged against something, or undoing its own moves. */
+function stallOutcome(s: SimState, program: Program, world: World): Outcome {
+  const out = COPY.outcomes;
+  if (s.action === "stop") return { ok: false, title: out.stayedPutTitle, detail: sentences(why(s, program), out.stayedPut) };
+  // What it has been told to do while going nowhere, in the order it first came up.
+  const acts: ActionId[] = [];
+  for (const r of s.spotRules) {
+    const a = r >= 0 ? program.rules[r]?.then ?? program.otherwise : program.otherwise;
+    if (!acts.includes(a)) acts.push(a);
+  }
+  if (acts.length === 0) acts.push(s.action);
+  const who = s.rule >= 0 ? out.ruleName(s.rule + 1) : out.defaultName;
+  const doing = acts.length === 1 ? out.keepsTelling(who, ACTION_MID[acts[0]]) : null;
+  const names = out.list(acts.map((a) => ACTION_MID[a]));
+  const against = touching(s.pose.x, s.pose.y, ROBOT.radius + 0.006, world);
+  if (against) {
+    const thing = out.things[against];
+    const turns = acts.some((a) => a === "left" || a === "right");
+    return {
+      ok: false,
+      title: out.stuckTitle(thing),
+      detail: sentences(out.stuck(thing), doing ?? out.keepsSwitching(names), turns ? out.turnOneWay : out.turnAway),
+    };
+  }
+  return { ok: false, title: out.backAndForthTitle, detail: doing ?? out.backAndForth(names) };
+}
+
+function judge(s: SimState, m: Mission, program: Program, world: World): Outcome | null {
   const secs = s.ticks / HZ;
   const out = COPY.outcomes;
-  if (m.touchEnds && s.touched) {
-    return m.id === "wall" ? { ok: false, ...out.hitWall } : { ok: false, ...out.touched };
-  }
+  const readings = s.readings;
+  if (m.touchEnds && s.touched) return touchOutcome(s, m, program, s.touched);
+
   if (m.id === "wall" && s.stillTicks >= HZ) {
-    if (s.traveled < 0.3) return { ok: false, ...out.wentNowhere };
-    const gap = readings.distance !== null ? COPY.units.cm(Math.round(readings.distance * 100)) : out.stoppedInTime.short;
-    return { ok: true, title: out.stoppedInTime.title, detail: out.stoppedInTime.detail(gap, HZ) };
+    if (s.traveled < 0.3) {
+      const first = s.traveled < 0.005 ? out.neverMoved : out.stoppedAfter(COPY.units.cm(Math.round(s.traveled * 100)));
+      return { ok: false, title: out.wentNowhereTitle, detail: sentences(first, why(s, program), out.driveFirst) };
+    }
+    if (readings.distance === null || !readings.ahead) {
+      return {
+        ok: false,
+        title: out.stoppedOpenTitle,
+        detail: sentences(out.stoppedOpen(COPY.units.nothingWithin(ROBOT.range)), why(s, program)),
+      };
+    }
+    const thing = out.things[readings.ahead];
+    return {
+      ok: true,
+      title: out.stoppedTitle(thing),
+      detail: sentences(out.stopped(fmtDistance(readings.distance), thing), why(s, program)),
+    };
   }
+
   if (m.id === "line") {
     if (Math.hypot(s.pose.x - LINE_END[0], s.pose.y - LINE_END[1]) < 0.12) {
-      return { ok: true, title: out.followedLine.title, detail: out.followedLine.detail(secs.toFixed(1), s.ticks) };
+      return { ok: true, title: out.followedLineTitle, detail: sentences(out.followedLine(secs.toFixed(1)), tally(s, program)) };
     }
-    if (distToLine(s.pose.x, s.pose.y) > 0.3) return { ok: false, ...out.lostLine };
+    if (distToLine(s.pose.x, s.pose.y) > LINE_LOST) {
+      const reads = ruleFor(program, "line") >= 0;
+      return {
+        ok: false,
+        title: out.lostLineTitle,
+        detail: sentences(out.lostLine(secs.toFixed(1), Math.round(LINE_LOST * 100)), reads ? tally(s, program) : out.noLineRule, reads && out.lineTip),
+      };
+    }
   }
+
   if ((m.id === "light" || m.id === "challenge") && Math.hypot(s.pose.x - world.light.x, s.pose.y - world.light.y) < LIGHT_REACH) {
-    return m.id === "challenge"
-      ? { ok: true, title: out.challengeDone.title, detail: out.challengeDone.detail(secs.toFixed(1), s.ticks) }
-      : { ok: true, title: out.foundLight.title, detail: out.foundLight.detail(secs.toFixed(1)) };
+    // Did a rule that reads the light sensor fire on the way? The challenge only counts a run where one did.
+    const byLight = s.fired.includes("light");
+    if (m.id === "challenge") {
+      return byLight
+        ? { ok: true, title: out.challengeDoneTitle, detail: sentences(out.challengeDone(secs.toFixed(1)), tally(s, program)) }
+        : { ok: false, title: out.challengeBlindTitle, detail: out.challengeBlind };
+    }
+    return byLight
+      ? { ok: true, title: out.foundLightTitle, detail: sentences(out.reachedLight(secs.toFixed(1)), tally(s, program)) }
+      : { ok: true, title: out.reachedLightTitle, detail: out.reachedBlind(secs.toFixed(1)) };
   }
-  if (m.id !== "wall" && s.stillTicks >= HZ * 3) return { ok: false, ...out.stuck };
+
+  if (s.ticks - s.anchor.tick >= STALL_TICKS) return stallOutcome(s, program, world);
+
   if (secs >= m.limit) {
-    return m.id === "wall"
-      ? { ok: false, ...out.neverStopped }
-      : { ok: false, title: out.battery.title, detail: out.battery.detail(m.limit) };
+    if (m.id === "wall") {
+      const stopRule = program.rules.findIndex((r) => r.when !== null && r.then === "stop");
+      const tip =
+        stopRule < 0
+          ? program.otherwise !== "stop" && out.noStopRule
+          : (s.ruleTicks[stopRule] ?? 0) === 0 && out.stopNeverFired(stopRule + 1);
+      return { ok: false, title: out.neverStoppedTitle, detail: sentences(out.neverStopped(m.limit), tally(s, program), tip) };
+    }
+    if (m.id === "line") {
+      return {
+        ok: false,
+        title: out.batteryTitle,
+        detail: sentences(out.batteryLine(m.limit), ruleFor(program, "line") < 0 ? out.noLineRule : tally(s, program)),
+      };
+    }
+    const reads = ruleFor(program, "light") >= 0;
+    return {
+      ok: false,
+      title: out.batteryTitle,
+      detail: sentences(out.batteryLight(m.limit), reads ? out.lightPeak(s.brightest) : out.noLightRule, tally(s, program)),
+    };
   }
   return null;
 }
@@ -493,9 +784,10 @@ export function step(s: SimState, program: Program, m: Mission, world: World = D
   let x = s.pose.x + Math.cos(heading) * v * DT;
   let y = s.pose.y + Math.sin(heading) * v * DT;
   let touched = s.touched;
-  if (circleHits(x, y, ROBOT.radius, world)) {
+  const hit = touching(x, y, ROBOT.radius, world);
+  if (hit) {
     // Move as far as it can before contact, then stop there.
-    touched = true;
+    touched = touched ?? hit;
     let lo = 0;
     let hi = 1;
     for (let i = 0; i < 8; i++) {
@@ -509,10 +801,19 @@ export function step(s: SimState, program: Program, m: Mission, world: World = D
   const moved = Math.hypot(x - s.pose.x, y - s.pose.y);
   const pose = { x, y, heading };
   const ticks = s.ticks + 1;
-  const sensor = rule >= 0 ? SENSOR_OF[program.rules[rule].when] : null;
+  const when = rule >= 0 ? program.rules[rule].when : null;
+  const sensor = when ? SENSOR_OF[when] : null;
+  let ruleTicks = s.ruleTicks;
+  if (rule >= 0) {
+    ruleTicks = program.rules.map((_, i) => s.ruleTicks[i] ?? 0);
+    ruleTicks[rule] += 1;
+  }
+  // Has it got anywhere lately? Far enough from the anchor, and that spot becomes the new anchor.
+  const progressed = Math.hypot(x - s.anchor.x, y - s.anchor.y) > STALL_RADIUS;
+  const after = sense(pose, world);
   const next: SimState = {
     pose,
-    readings: sense(pose, world),
+    readings: after,
     action,
     rule,
     ticks,
@@ -520,10 +821,14 @@ export function step(s: SimState, program: Program, m: Mission, world: World = D
     touched,
     stillTicks: action === "stop" ? s.stillTicks + 1 : 0,
     fired: sensor && !s.fired.includes(sensor) ? [...s.fired, sensor] : s.fired,
+    ruleTicks,
+    brightest: Math.max(s.brightest, after.brightness),
+    anchor: progressed ? { x, y, tick: ticks } : s.anchor,
+    spotRules: progressed ? [] : s.spotRules.includes(rule) ? s.spotRules : [...s.spotRules, rule],
     trail: ticks % 3 === 0 ? [...s.trail, [x, y]] : s.trail,
     outcome: null,
   };
-  next.outcome = judge(next, m, next.readings, world);
+  next.outcome = judge(next, m, program, world);
   return next;
 }
 
@@ -535,11 +840,15 @@ export function runToEnd(program: Program, m: Mission, world: World = DEFAULT_WO
   return s;
 }
 
+/**
+ * A distance reading in words. Whole centimeters, rounded down, so the number
+ * shown drops under the "close" mark at the same moment the rule fires.
+ */
 export function fmtDistance(d: number | null): string {
-  return d === null ? COPY.units.nothingWithin(ROBOT.range) : COPY.units.cm(Math.round(d * 100));
+  return d === null ? COPY.units.nothingWithin(ROBOT.range) : COPY.units.cm(Math.floor(d * 100));
 }
 
-/** What a sensor reads right now, in words, and whether that would make its rule fire. */
+/** What a sensor reads right now, in words, and whether that would make one of its rules fire. */
 export function readingOf(id: SensorId, r: Readings): { text: string; on: boolean } {
   switch (id) {
     case "distance":
@@ -549,7 +858,10 @@ export function readingOf(id: SensorId, r: Readings): { text: string; on: boolea
     case "lineRight":
       return { text: r.lineRight ? COPY.readout.onLine : COPY.readout.onMat, on: r.lineRight };
     case "light":
-      return { text: COPY.readout.brightness(r.brightness, r.light), on: r.light };
+      return {
+        text: COPY.readout.brightness(r.brightness, r.light, r.lightLeft ? "left" : r.lightRight ? "right" : null),
+        on: r.light || r.lightLeft || r.lightRight,
+      };
     case "bump":
       return { text: r.bump ? COPY.readout.pressed : COPY.readout.notPressed, on: r.bump };
   }

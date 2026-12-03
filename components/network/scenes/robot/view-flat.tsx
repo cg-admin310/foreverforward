@@ -24,6 +24,7 @@ import {
   SENSOR_IDS,
   WALL,
   blockCenter,
+  lampShadow,
   readingOf,
   sensorSpots,
   type Movable,
@@ -116,18 +117,17 @@ export function Readout({
         <p className="mb-0.5 font-semibold" style={{ color: palette.text }}>
           {COPY.readout.think}
         </p>
-        <p style={{ color: palette.muted }}>
+        {/* Room for two lines and the loop count from the start, so nothing below jumps as the wording changes mid-run. */}
+        <p style={{ color: palette.muted, minHeight: compact ? "2rem" : "2.5rem" }}>
           {!started
             ? COPY.readout.waiting
             : rule && cond
               ? COPY.readout.ruleFired(sim.rule + 1, cond.mid, actionMid(sim.action))
               : COPY.readout.noRule(actionMid(sim.action))}
         </p>
-        {started && (
-          <p className="mt-0.5 tabular-nums" style={{ color: palette.muted }}>
-            {COPY.readout.loop(sim.ticks.toLocaleString(), (sim.ticks / HZ).toFixed(1))}
-          </p>
-        )}
+        <p className="mt-0.5 tabular-nums" style={{ color: palette.muted }}>
+          {COPY.readout.loop(sim.ticks.toLocaleString(), (sim.ticks / HZ).toFixed(1))}
+        </p>
       </div>
     </div>
   );
@@ -246,6 +246,8 @@ export function RobotFlat(props: RobotViewProps & { notice: string | null; card:
   const block = blockCenter(world);
   const lamp = world.light;
   const where = (what: Movable) => (what === "block" ? block : lamp);
+  // The patch of mat the block hides from the lamp.
+  const shadow = useMemo(() => lampShadow(world).map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(" "), [world]);
   const R = cm(ROBOT.radius);
   const bumpArc = 0.9;
 
@@ -367,6 +369,9 @@ export function RobotFlat(props: RobotViewProps & { notice: string | null; card:
 
           {/* The lamp's pool of light. Its post is drawn further down, above the robot's trail. */}
           <circle cx={sx(lamp.x)} cy={sy(lamp.y)} r={cm(LIGHT_REACH)} fill={colors.lamp} opacity={showLight ? 0.45 : 0.22} />
+
+          {/* The block's shadow: from inside it, the light sensor can't see the lamp. */}
+          {shadow && <polygon points={shadow} fill={colors.tape} opacity={showLight ? 0.14 : 0.06} />}
 
           {/* Where it's been */}
           {sim.trail.length > 1 && (

@@ -1,9 +1,11 @@
 "use client";
 
-// What comes next, in 3D: the answer is a row of word blocks on a stage at the
-// back, each one dropping into place as it's picked. In front, the candidates
-// for the next word rise from the floor as bars, as tall as they are likely.
-// Tap a bar to pick that word. Each block has its word printed on its face.
+// What comes next, in 3D: the answer is a row of word blocks on a platform at
+// the front, each one dropping into place as it's picked. Behind it, the
+// candidates for the next word rise from the floor as bars, as tall as they
+// are likely. Tap a bar to pick that word. Each block has its word printed on
+// its face. The question and the answer so far are also in the side panel,
+// where the words are buttons.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -20,6 +22,12 @@ import type { NextWordViewProps } from "./index";
 // The answer is built at the front; the choices rise behind it.
 const ROW_Z = 2.3;
 const PLATFORM_TOP = 0.4;
+// Short enough that both ends are inside the frame at the default camera,
+// on a wide stage and on a phone.
+const PLATFORM_W = 10;
+const PLATFORM_D = 1.8;
+// The longest answer is scaled to fit inside the platform, with a margin.
+const ROW_MAX = PLATFORM_W - 0.8;
 const BLOCK_H = 0.7;
 const BAR_Z = -1.4;
 const BAR_GAP = 1.75;
@@ -31,7 +39,7 @@ function setCursor(on: boolean) {
   document.body.style.cursor = on ? "pointer" : "";
 }
 
-export default function NextWord3D({ words, options, shaped, finished, palette, reducedMotion, onPick, onTrim }: NextWordViewProps) {
+export default function NextWord3D({ prompt, words, options, shaped, finished, palette, reducedMotion, onPick, onTrim }: NextWordViewProps) {
   // Never leave the pointer cursor behind when the view goes away.
   useEffect(() => () => setCursor(false), []);
 
@@ -39,17 +47,15 @@ export default function NextWord3D({ words, options, shaped, finished, palette, 
   const widths = words.map((w) => blockWidth(w.word));
   const gap = 0.16;
   const total = widths.reduce((s, w) => s + w, 0) + gap * Math.max(0, widths.length - 1);
-  const fit = Math.min(1, 11.4 / Math.max(total, 0.001));
+  const fit = Math.min(1, ROW_MAX / Math.max(total, 0.001));
   // Each block's center: where the row starts, plus every block and gap before it.
   const slots = widths.map((w, i) => {
     const before = widths.slice(0, i).reduce((s, v) => s + v + gap, 0);
     return (-total * fit) / 2 + (before + w / 2) * fit;
   });
 
-  const bars = [
-    ...options.map((o, i) => ({ key: `w${i}`, word: o.word, p: shaped.named[i], index: i as number | null })),
-    ...(shaped.other > 0.0005 ? [{ key: "other", word: COPY.bars.other as string, p: shaped.other, index: null as number | null }] : []),
-  ];
+  // One bar per word the demo follows. Their odds add up to 1.
+  const bars = options.map((o, i) => ({ key: `w${i}`, word: o.word, p: shaped.named[i], index: i }));
   const barX = (i: number) => (i - (bars.length - 1) / 2) * BAR_GAP;
   const barH = (p: number) => 0.12 + p * BAR_SCALE;
 
@@ -60,7 +66,7 @@ export default function NextWord3D({ words, options, shaped, finished, palette, 
       position: [barX(i), barH(b.p) + 0.42, BAR_Z],
       content: (
         <span className="block text-center">
-          <Pill3D color={b.index === null ? palette.muted : palette.text} border={b.index === null ? undefined : palette.signal} size={12}>
+          <Pill3D color={palette.text} border={palette.signal} size={12}>
             {b.word}
           </Pill3D>
           <span
@@ -72,20 +78,30 @@ export default function NextWord3D({ words, options, shaped, finished, palette, 
         </span>
       ),
     })),
+    // On the floor in front of the platform: the question, so it's on the
+    // stage at every screen size, and the note about the numbers.
     {
       id: "note",
-      position: [0, 0, ROW_Z + 1.45],
+      position: [0, 0, ROW_Z + 1.9],
       content: (
-        <Pill3D color={palette.muted} size={10}>
-          {finished ? COPY.stage.done : EXAMPLE_NOTE}
-        </Pill3D>
+        <span className="block text-center">
+          <Pill3D color={palette.text} size={11}>
+            {COPY.stage.asked(prompt.ask)}
+          </Pill3D>
+          <span
+            className="mx-auto mt-0.5 block w-fit whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold"
+            style={{ background: "rgba(0,0,0,0.66)", color: palette.muted }}
+          >
+            {finished ? COPY.stage.done : EXAMPLE_NOTE}
+          </span>
+        </span>
       ),
     },
   ];
   if (!words.length) {
     labels.push({
       id: "empty",
-      position: [-4.2, PLATFORM_TOP + 0.35, ROW_Z],
+      position: [0, PLATFORM_TOP + 0.35, ROW_Z],
       content: (
         <Pill3D color={palette.muted} size={11}>
           {COPY.stage.empty}
@@ -111,12 +127,13 @@ export default function NextWord3D({ words, options, shaped, finished, palette, 
       <Grid position={[0, 0.004, 0]} args={[20, 20]} cellSize={1} cellThickness={0.6} cellColor={palette.line} sectionSize={4} sectionThickness={1} sectionColor={palette.line} fadeDistance={11} fadeStrength={1.6} followCamera={false} />
 
       {/* The stage the answer is built on */}
-      <RoundedBox args={[12.4, PLATFORM_TOP, 1.8]} radius={0.08} position={[0, PLATFORM_TOP / 2, ROW_Z]}>
+      <RoundedBox args={[PLATFORM_W, PLATFORM_TOP, PLATFORM_D]} radius={0.08} position={[0, PLATFORM_TOP / 2, ROW_Z]}>
         <meshStandardMaterial color={palette.raised} roughness={0.6} metalness={0.15} />
       </RoundedBox>
-      <mesh position={[0, PLATFORM_TOP + 0.002, ROW_Z + 0.86]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[12.2, 0.05]} />
-        <meshBasicMaterial color={glow(palette.signal, 1.8)} toneMapped={false} />
+      {/* A thin lit line along the front edge: lit, but under the strength that blooms. */}
+      <mesh position={[0, PLATFORM_TOP + 0.002, ROW_Z + PLATFORM_D / 2 - 0.04]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[PLATFORM_W - 0.2, 0.035]} />
+        <meshBasicMaterial color={glow(palette.signal, 1.5)} toneMapped={false} />
       </mesh>
       <PlatformEdge color={palette.signal} />
 
@@ -134,19 +151,16 @@ export default function NextWord3D({ words, options, shaped, finished, palette, 
         />
       ))}
 
-      {bars.map((b, i) => {
-        const index = b.index;
-        return (
-          <Bar
-            key={`${words.length}-${b.key}`}
-            x={barX(i)}
-            height={barH(b.p)}
-            color={index === null ? palette.line : palette.signal}
-            reducedMotion={reducedMotion}
-            onPick={index === null ? undefined : () => onPick(index)}
-          />
-        );
-      })}
+      {bars.map((b, i) => (
+        <Bar
+          key={`${words.length}-${b.key}`}
+          x={barX(i)}
+          height={barH(b.p)}
+          color={palette.signal}
+          reducedMotion={reducedMotion}
+          onPick={() => onPick(b.index)}
+        />
+      ))}
     </Stage3D>
   );
 }
@@ -157,8 +171,8 @@ export default function NextWord3D({ words, options, shaped, finished, palette, 
  */
 function PlatformEdge({ color }: { color: string }) {
   const soft = useMemo(() => glow(color, 1.25), [color]);
-  const W = 12.4;
-  const D = 1.8;
+  const W = PLATFORM_W;
+  const D = PLATFORM_D;
   return (
     <group position={[0, 0, ROW_Z]}>
       {/* Base line, where the platform meets the floor */}
@@ -276,6 +290,17 @@ function WordBlock({
   );
 }
 
+/** How wide a bar is, and how thick the lit line around its top edge is. */
+const BAR_W = 1.1;
+const RIM = 0.03;
+// The four strips of the rim, lying flat on the top face: [x, z, width, depth].
+const RIM_STRIPS: [number, number, number, number][] = [
+  [0, BAR_W / 2 - RIM / 2, BAR_W, RIM],
+  [0, -(BAR_W / 2 - RIM / 2), BAR_W, RIM],
+  [BAR_W / 2 - RIM / 2, 0, RIM, BAR_W - RIM * 2],
+  [-(BAR_W / 2 - RIM / 2), 0, RIM, BAR_W - RIM * 2],
+];
+
 function Bar({
   x,
   height,
@@ -287,7 +312,7 @@ function Bar({
   height: number;
   color: string;
   reducedMotion: boolean;
-  onPick?: () => void;
+  onPick: () => void;
 }) {
   const ref = useRef<THREE.Group>(null);
   const goal = useRef(height);
@@ -315,53 +340,50 @@ function Bar({
     const k = 1 - Math.exp(-delta * 6);
     g.scale.y += (goal.current - g.scale.y) * k;
   });
-  const clickable = !!onPick;
+  // The rim is lit but stays under the strength that blooms, so a tall bar
+  // doesn't smear into a white streak. Hover brightens it a little.
+  const rim = useMemo(() => glow(color, hover ? 1.6 : 1.3), [color, hover]);
   return (
     <group position={[x, 0, BAR_Z]}>
       <group ref={ref} scale={[1, initial, 1]}>
         <mesh
           position={[0, 0.5, 0]}
-          onClick={
-            clickable
-              ? (e: ThreeEvent<MouseEvent>) => {
-                  if (e.delta > 6) return;
-                  e.stopPropagation();
-                  onPick?.();
-                }
-              : undefined
-          }
-          onPointerOver={
-            clickable
-              ? (e: ThreeEvent<PointerEvent>) => {
-                  e.stopPropagation();
-                  setHover(true);
-                }
-              : undefined
-          }
-          onPointerOut={clickable ? () => setHover(false) : undefined}
+          onClick={(e: ThreeEvent<MouseEvent>) => {
+            // A drag to turn the camera isn't a pick.
+            if (e.delta > 6) return;
+            e.stopPropagation();
+            onPick();
+          }}
+          onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+            e.stopPropagation();
+            setHover(true);
+          }}
+          onPointerOut={() => setHover(false)}
         >
-          <boxGeometry args={[1.1, 1, 1.1]} />
-          <meshPhysicalMaterial
+          <boxGeometry args={[BAR_W, 1, BAR_W]} />
+          {/* A plain matte body: no clearcoat, so the studio lights don't streak across it. */}
+          <meshStandardMaterial
             color={color}
-            roughness={0.18}
+            roughness={0.55}
             metalness={0}
-            clearcoat={1}
-            clearcoatRoughness={0.15}
             emissive={color}
-            emissiveIntensity={clickable ? (hover ? 0.6 : 0.22) : 0}
+            emissiveIntensity={hover ? 0.4 : 0.14}
             transparent
-            opacity={clickable ? 0.82 : 0.45}
+            opacity={0.86}
           />
         </mesh>
-        <mesh position={[0, 1.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.1, 1.1]} />
-          <meshBasicMaterial color={clickable ? glow(color, hover ? 2.6 : 1.9) : "#000"} toneMapped={false} transparent opacity={clickable ? 1 : 0} />
-        </mesh>
+        {/* A thin lit rim around the top edge, in place of a glowing cap. */}
+        {RIM_STRIPS.map(([rx, rz, w, d], i) => (
+          <mesh key={i} position={[rx, 1.001, rz]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[w, d]} />
+            <meshBasicMaterial color={rim} toneMapped={false} />
+          </mesh>
+        ))}
       </group>
       {/* A footprint ring so short bars are still easy to find and tap. */}
       <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.78, 0.84, 40]} />
-        <meshBasicMaterial color={clickable ? glow(color, 1.6) : color} toneMapped={false} transparent opacity={clickable ? 0.85 : 0.35} />
+        <meshBasicMaterial color={glow(color, 1.3)} toneMapped={false} transparent opacity={0.7} />
       </mesh>
     </group>
   );

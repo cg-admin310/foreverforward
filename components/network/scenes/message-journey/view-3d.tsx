@@ -295,7 +295,7 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
 
       {/* On small screens the side panel is below the scene, so the open card also shows here. Tap it to close. */}
       {selected && (
-        <div aria-hidden className="absolute inset-x-2 bottom-2 cursor-pointer lg:hidden" onClick={() => onSelect(null)}>
+        <div aria-hidden data-stage-hud className="absolute inset-x-2 bottom-2 cursor-pointer lg:hidden" onClick={() => onSelect(null)}>
           <StopCard id={selected} place={place} tunnel={tunnel} palette={palette} compact />
         </div>
       )}

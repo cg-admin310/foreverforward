@@ -11,7 +11,7 @@ import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel } from "../stage-3d";
 import { Led, M, seedOf, type V3 } from "../kit";
-import { CHANNEL_LABEL, markPressure, type Message, type Verdict } from "./model";
+import { channelLabel, markPressure, type Message, type Verdict } from "./model";
 import { channelColor, initialOf } from "./view-flat";
 import type { FakeViewProps } from "./index";
 
@@ -32,6 +32,9 @@ const font = (weight: number, size: number, family = SANS) => `${weight} ${size}
 function setCursor(on: boolean) {
   document.body.style.cursor = on ? "pointer" : "";
 }
+
+/** A drag to turn the camera isn't a tap, even when it ends over the phone or a bin. */
+const isTap = (e: ThreeEvent<MouseEvent>) => e.delta <= 6;
 
 /* ----------------------------------------------------------------------------
  * The screen, drawn on a canvas
@@ -213,7 +216,7 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
   ctx.fillStyle = palette.muted;
   ctx.font = font(500, 24);
   ctx.textAlign = "right";
-  ctx.fillText(`${CHANNEL_LABEL[m.channel]}, ${m.time}`, CW - pad, 122);
+  ctx.fillText(`${channelLabel(m)}, ${m.time}`, CW - pad, 122);
   ctx.textAlign = "left";
 
   // Sender: the name, and the real address once they've checked it
@@ -303,23 +306,29 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
   // The link: what it says, and where it really goes once previewed
   if (m.link) {
     ctx.font = font(700, 28);
-    const label = clip(ctx, m.link.text, inner - 70);
-    const bw = Math.min(inner, ctx.measureText(label).width + 80);
+    // A long address wraps onto a second line instead of being cut off: the
+    // end of it is the part that says where the link really goes.
+    const wrapped = wrapChars(ctx, m.link.text, inner - 70);
+    const labels = wrapped.length > 2 ? [wrapped[0], clip(ctx, wrapped.slice(1).join(""), inner - 70)] : wrapped;
+    const bw = Math.min(inner, Math.max(...labels.map((l) => ctx.measureText(l).width)) + 80);
+    const bh = 62 + (labels.length - 1) * 36;
     if (s.hover === "link") {
       ctx.fillStyle = palette.raised;
-      roundRect(ctx, pad, y, bw, 62, 14);
+      roundRect(ctx, pad, y, bw, bh, 14);
       ctx.fill();
     }
-    roundRect(ctx, pad, y, bw, 62, 14);
+    roundRect(ctx, pad, y, bw, bh, 14);
     ctx.lineWidth = 3;
     ctx.strokeStyle = palette.signal;
     ctx.stroke();
     ctx.fillStyle = palette.signal;
     ctx.fillText("↗", pad + 18, y + 41);
-    ctx.fillText(label, pad + 54, y + 41);
-    ctx.fillRect(pad + 54, y + 47, ctx.measureText(label).width, 2);
-    hits.push({ id: "link", x: pad - 10, y: y - 10, w: bw + 20, h: 82 });
-    y += 92;
+    labels.forEach((label, i) => {
+      ctx.fillText(label, pad + 54, y + 41 + i * 36);
+      ctx.fillRect(pad + 54, y + 47 + i * 36, ctx.measureText(label).width, 2);
+    });
+    hits.push({ id: "link", x: pad - 10, y: y - 10, w: bw + 20, h: bh + 20 });
+    y += bh + 30;
     if (s.linkShown[m.id]) {
       ctx.fillStyle = palette.muted;
       ctx.font = font(600, 24);
@@ -526,6 +535,7 @@ function PhoneRig({
         position={[0, 0, 0.082]}
         onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
+          if (!isTap(e)) return;
           const h = hitAt(e);
           if (h) act(h.id);
         }}
@@ -535,7 +545,9 @@ function PhoneRig({
           setHover(id);
           setCursor(!!id);
           // Hovering a link previews it, the way a desktop browser shows where a link goes.
-          if (id === "link" && openId && !linkShown[openId]) onLink(openId);
+          // Only a mouse at rest counts: a finger or a held button passing over is a camera drag.
+          const hovering = e.nativeEvent.pointerType === "mouse" && e.nativeEvent.buttons === 0;
+          if (hovering && id === "link" && openId && !linkShown[openId]) onLink(openId);
         }}
         onPointerOut={() => {
           setHover(null);
@@ -575,7 +587,7 @@ function Tray({
       position={TRAY}
       onClick={(e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation();
-        if (active) onPick();
+        if (active && isTap(e)) onPick();
       }}
       onPointerOver={(e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
@@ -633,7 +645,7 @@ function Shredder({
       position={SHRED}
       onClick={(e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation();
-        if (active) onPick();
+        if (active && isTap(e)) onPick();
       }}
       onPointerOver={(e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();

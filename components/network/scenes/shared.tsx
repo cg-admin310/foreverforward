@@ -166,7 +166,9 @@ export function SceneFrame({
   panel,
   tasks,
   children,
-  height = "clamp(380px, 62vh, 640px)",
+  // On a phone held upright, a near-square stage: a tall narrow one leaves the
+  // scene a thin strip in the middle.
+  height = "clamp(300px, min(62vh, 84vw), 640px)",
 }: {
   brand: SceneBrand;
   palette: ScenePalette;
@@ -228,7 +230,7 @@ export function SceneFrame({
           <img src={brand.logoUrl} alt="" className="h-8 w-auto max-w-[96px] object-contain" />
         )}
         <h3
-          className="min-w-0 flex-1 text-[22px] font-extrabold leading-tight tracking-tight sm:text-[26px]"
+          className="min-w-[min(100%,13rem)] flex-1 text-[22px] font-extrabold leading-tight tracking-tight sm:text-[26px]"
           style={{ fontFamily: brand.font, color: brand.isSponsor ? brand.primary : palette.text }}
         >
           {title}
@@ -293,8 +295,32 @@ export function SceneFrame({
         </p>
       )}
 
+      {/* On narrow screens the task list sits below the scene, out of sight
+          while playing: show the next one right above the stage. */}
+      {tasks && tasks.length > 0 && (() => {
+        const next = tasks.find((t) => !t.done);
+        const done = tasks.filter((t) => t.done).length;
+        return (
+          <div
+            className="flex items-center gap-2 border-b px-4 py-2 text-sm lg:hidden sm:px-5"
+            style={{ borderColor: palette.line }}
+            aria-hidden
+          >
+            <span
+              className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
+              style={{ background: palette.raised, color: next ? palette.muted : palette.ok }}
+            >
+              {done} of {tasks.length}
+            </span>
+            <span className="min-w-0 truncate" style={{ color: next ? palette.text : palette.muted }}>
+              {next ? next.label : "All done"}
+            </span>
+          </div>
+        );
+      })()}
+
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div ref={stage} className="relative min-w-0" style={{ height, background: palette.bg }}>
+        <div ref={stage} data-stage className="relative min-w-0" style={{ height, background: palette.bg }}>
           <SceneBoundary resetKey={view} recover={view === "3d"} onError={onViewError} fallback={<SceneLoading />}>
             {children}
           </SceneBoundary>

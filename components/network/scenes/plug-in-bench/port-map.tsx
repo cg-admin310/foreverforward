@@ -4,7 +4,7 @@
 // real shape, so members learn to recognize a port by looking at it.
 
 import { Check } from "lucide-react";
-import { PORTS, PORT_INFO, type Device, type PortType } from "./model";
+import { PORTS, PORT_INFO, calledOf, type Device, type PortType } from "./model";
 import type { ScenePalette } from "../theme";
 import { COPY } from "./copy";
 
@@ -96,7 +96,11 @@ export function PortMap({
   hovered?: string | null;
   /** A device is picked and waiting for a port. */
   armed: boolean;
-  /** The selected device's port types, so the ports it fits can light up. */
+  /**
+   * The selected device's port types, passed only once a hint is showing (a
+   * wrong try, or the Hint button), so the ports it fits can light up. Left
+   * out, nothing glows: picking a device doesn't give the answer away.
+   */
   fits?: readonly PortType[] | null;
   selectedId?: string | null;
   onPort: (id: string) => void;
@@ -116,8 +120,8 @@ export function PortMap({
               const bad = flash === p.id;
               const hot = hovered === p.id;
               const color = bad ? palette.danger : holder ? palette.ok : PORT_COLOR[p.type];
-              // With a device picked, the ports it fits glow and the rest step back.
-              const good = armed && (fits ? portFits(p, fits, devices, connections, selectedId) : !holder);
+              // Once a hint is showing, the ports the picked device fits glow and the rest step back.
+              const good = armed && !!fits && portFits(p, fits, devices, connections, selectedId);
               const dim = armed && !!fits && !good && !bad;
               return (
                 <button
@@ -128,7 +132,7 @@ export function PortMap({
                   onMouseLeave={() => onHover?.(null)}
                   onFocus={() => onHover?.(p.id)}
                   onBlur={() => onHover?.(null)}
-                  aria-label={`${COPY.ports.aria(PORT_INFO[p.type].name, side, holder ? holder.label.toLowerCase() : null)}${good ? `, ${COPY.ports.fits}` : ""}`}
+                  aria-label={`${COPY.ports.aria(PORT_INFO[p.type].name, side, holder ? calledOf(holder) : null)}${good ? `, ${COPY.ports.fits}` : ""}`}
                   className="flex flex-col items-center rounded-lg border px-1.5 py-1 transition-[colors,opacity,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                   style={{
                     width: compact ? 60 : 66,

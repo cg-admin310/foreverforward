@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Bluetooth, Unplug, Wifi } from "lucide-react";
+import { Bluetooth, Lightbulb, Unplug, Wifi } from "lucide-react";
 import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask } from "../shared";
 import type { SceneProps } from "../theme";
 import { BenchFlat } from "./view-flat";
 import { PortMap } from "./port-map";
-import { PORTS, PORT_INFO, SETS, tryPlug, type BenchSet, type Connection, type Device } from "./model";
+import { PORTS, PORT_INFO, SETS, calledOf, openPortsFor, tryPlug, type BenchSet, type Connection, type Device } from "./model";
 import { COPY } from "./copy";
 
 const Bench3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
@@ -17,6 +17,12 @@ export interface BenchViewProps {
   devices: Device[];
   connections: Record<string, Connection>;
   selected: string | null;
+  /**
+   * Light the ports the picked device fits. Off when a device is first
+   * picked, so the member has to read the plug and the port; on after a wrong
+   * try with that device, or the Hint button.
+   */
+  hint: boolean;
   flash: string | null;
   hoveredPort: string | null;
   palette: SceneProps["palette"];
@@ -38,6 +44,8 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
   const [flash, setFlash] = useState<string | null>(null);
   const [hoveredPort, setHoveredPort] = useState<string | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  // Devices that have earned the hint (a wrong try, or the Hint button).
+  const [hinted, setHinted] = useState<Record<string, boolean>>({});
 
   const mark = (id: string) => {
     if (done[id]) return;
@@ -79,7 +87,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
       const info = PORT_INFO[port.type];
       setMessage({
         tone: "ok",
-        text: COPY.panel.portInfo(info.name, info.shape, info.does, holder ? holder.label.toLowerCase() : null),
+        text: COPY.panel.portInfo(info.name, info.shape, info.does, holder ? calledOf(holder) : null),
       });
       return;
     }
@@ -87,7 +95,10 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     if (connections[device.id] === id) return;
     const result = tryPlug(device, port, connections, devices);
     if (!result.ok) {
+      // The reason says what's wrong with this port; from here on, the ports
+      // that would work are lit for this device.
       setFlash(id);
+      setHinted((h) => ({ ...h, [device.id]: true }));
       setMessage({ tone: "bad", text: result.reason });
       return;
     }
@@ -96,7 +107,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     setMessage({
       tone: "ok",
       text: device.direct
-        ? COPY.panel.pluggedDirect(device.label.toLowerCase(), PORT_INFO[port.type].does)
+        ? COPY.panel.pluggedDirect(calledOf(device), PORT_INFO[port.type].does)
         : COPY.panel.cabled(device.label, PORT_INFO[port.type].name, PORT_INFO[port.type].does),
     });
   };
@@ -106,6 +117,17 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     if (!device?.wireless) return;
     connect(device.id, device.wireless);
     setMessage({ tone: "ok", text: device.wirelessNote ?? "" });
+  };
+
+  const showHint = () => {
+    const device = devices.find((d) => d.id === selected);
+    if (!device) return;
+    setHinted((h) => ({ ...h, [device.id]: true }));
+    setFlash(null);
+    setMessage({
+      tone: "ok",
+      text: openPortsFor(device, connections).length ? COPY.panel.hintLit : COPY.panel.hintNone(!!device.wireless),
+    });
   };
 
   const unplug = (id: string) => {
@@ -119,6 +141,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
   };
 
   const selectedDevice = devices.find((d) => d.id === selected) ?? null;
+  const hint = !!selectedDevice && !!hinted[selectedDevice.id];
   const count = Object.keys(connections).length;
 
   const panel = (
@@ -130,8 +153,14 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
           <p>{intro}</p>
         )}
       </PanelText>
-      {(selectedDevice?.wireless && !connections[selectedDevice.id]) || (selectedDevice && connections[selectedDevice.id]) ? (
+      {selectedDevice && (!hint || selectedDevice.wireless || connections[selectedDevice.id]) ? (
         <div className="flex flex-wrap gap-2">
+          {!hint && (
+            <SceneButton palette={palette} onClick={showHint}>
+              <Lightbulb className="h-4 w-4" aria-hidden />
+              {COPY.panel.hint}
+            </SceneButton>
+          )}
           {selectedDevice?.wireless && !connections[selectedDevice.id] && (
             <SceneButton palette={palette} onClick={goWireless}>
               {selectedDevice.wireless === "bluetooth" ? <Bluetooth className="h-4 w-4" aria-hidden /> : <Wifi className="h-4 w-4" aria-hidden />}
@@ -164,6 +193,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     devices,
     connections,
     selected,
+    hint,
     flash,
     hoveredPort,
     palette,
@@ -196,7 +226,9 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
         <>
           <Bench3D {...viewProps} />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2 sm:p-3">
+            {/* data-stage-hud: the stage keeps labels (and its framing) clear of this panel. */}
             <div
+              data-stage-hud
               className="pointer-events-auto inline-block rounded-xl border px-2.5 py-2 backdrop-blur-md"
               style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}
             >
@@ -207,7 +239,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
                 flash={flash}
                 hovered={hoveredPort}
                 armed={!!selected}
-                fits={selectedDevice?.fits ?? null}
+                fits={hint ? selectedDevice?.fits ?? null : null}
                 selectedId={selected}
                 onPort={onPort}
                 onHover={setHoveredPort}

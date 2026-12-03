@@ -5,38 +5,50 @@
 // delay reading, and the household's devices below it. The devices are the
 // buttons that start and stop each activity, and each lane is a button that
 // switches plans, so everything the 3D view does works from the keyboard.
+// (The router's traffic priority is switched in the side panel, in both views.)
 
 import { useMemo } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { laneColors } from "./color";
 import { COPY } from "./copy";
-import { ACTIVITIES, CONGESTED_PING, fullLanes, mbps, needsText, nextPlan, pingText, type Activity } from "./model";
+import { ACTIVITIES, CONGESTED_PING, mbps, needsText, nextPlan, pingText, type Activity } from "./model";
 import type { SpeedViewProps } from "./index";
 
 type Lane = "down" | "up";
 
-/** Download and upload, each as a bar split by what's using it. Used over the 3D view. */
-export function Meters({ plan, active, result, palette, compact = false }: SpeedViewProps & { compact?: boolean }) {
+/**
+ * Download and upload, each as a bar split by what's using it, with the delay
+ * under them. Sits in a band along the bottom of the 3D view: side by side on
+ * a wide stage, stacked on a phone.
+ */
+export function Meters({ plan, active, result, palette }: SpeedViewProps) {
   const colors = useMemo(() => laneColors(palette), [palette]);
   const lanes = [
     { key: "down" as const, label: COPY.meters.download, cap: plan.down, used: result.usedDown },
     { key: "up" as const, label: COPY.meters.upload, cap: plan.up, used: result.usedUp },
   ];
   return (
-    <div className={compact ? "space-y-2" : "space-y-4"}>
+    <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
       {lanes.map((lane) => (
-        <div key={lane.key}>
+        <div key={lane.key} className="min-w-0">
           <div className="flex items-baseline justify-between gap-2 text-xs" style={{ color: palette.muted }}>
             <span className="font-semibold" style={{ color: colors[lane.key] }}>
               {lane.label}
             </span>
-            <span className="tabular-nums">{COPY.meters.inUse(mbps(lane.used), mbps(lane.cap))}</span>
+            <span className="tabular-nums" style={result.full[lane.key] ? { color: palette.danger } : undefined}>
+              {COPY.meters.inUse(mbps(lane.used), mbps(lane.cap))}
+            </span>
           </div>
-          <ShareBar lane={lane.key} cap={lane.cap} active={active} result={result} palette={palette} height={compact ? 10 : 16} />
+          <ShareBar lane={lane.key} cap={lane.cap} active={active} result={result} palette={palette} height={10} />
         </div>
       ))}
-      <p className="text-xs tabular-nums" style={{ color: result.congested && active.includes("match") ? palette.danger : palette.muted }}>
-        {COPY.meters.ping(result.pingMs)}
+      {/* Always one line, so the band (and the scene above it) never changes height. */}
+      <p className="flex min-w-0 gap-x-3 overflow-hidden whitespace-nowrap text-xs sm:col-span-2">
+        <span className="tabular-nums" style={{ color: result.congested ? palette.danger : palette.muted }}>
+          {COPY.meters.ping(result.pingMs)}
+        </span>
+        {result.congested && <span style={{ color: palette.danger }}>{COPY.meters.waiting}</span>}
+        {result.priority && <span style={{ color: palette.ok }}>{COPY.meters.priority}</span>}
       </p>
     </div>
   );
@@ -161,7 +173,7 @@ function Icon({ kind, color, size = 28 }: { kind: Activity["device"] | "globe" |
 export function SpeedFlat(props: SpeedViewProps) {
   const { plan, active, result, palette, onToggle, onCyclePlan } = props;
   const colors = useMemo(() => laneColors(palette), [palette]);
-  const full = fullLanes(plan, active, result);
+  const full = result.full;
   const next = nextPlan(plan.id);
   const squeezed = ACTIVITIES.filter((a) => result.outcomes[a.id] && !result.outcomes[a.id].ok);
   const pingFrac = Math.min(1, result.pingMs / (CONGESTED_PING * 1.12));
@@ -235,8 +247,13 @@ export function SpeedFlat(props: SpeedViewProps) {
             <span className="block h-full rounded-full" style={{ width: `${pingFrac * 100}%`, background: pingColor }} />
           </span>
           <span className="text-[10px] leading-tight" style={{ color: palette.muted }}>
-            {result.congested ? COPY.diagram.delayHigh : COPY.diagram.delayLow}
+            {result.congested ? COPY.diagram.delayHigh : result.priority ? COPY.diagram.delayPriority : COPY.diagram.delayLow}
           </span>
+          {result.priority && (
+            <span className="text-[10px] font-semibold leading-tight" style={{ color: palette.ok }}>
+              {COPY.scene3d.priority}
+            </span>
+          )}
         </div>
       </div>
 

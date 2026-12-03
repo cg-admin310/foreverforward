@@ -14,15 +14,17 @@ import type { ScenePalette } from "./theme";
 
 export type V3 = [number, number, number];
 
+// Roughness is kept at a satin level or above: mirror-smooth metal catches
+// the studio's light panels as hot white lines along every bevel (glare).
 export const M = {
-  aluminum: { color: "#C6CACF", metalness: 0.85, roughness: 0.32 },
-  darkMetal: { color: "#3A3D42", metalness: 0.8, roughness: 0.38 },
-  rackSteel: { color: "#24262B", metalness: 0.7, roughness: 0.45 },
-  blackPlastic: { color: "#1B1C1F", metalness: 0.1, roughness: 0.55 },
-  gloss: { color: "#141416", metalness: 0.3, roughness: 0.2 },
-  whitePlastic: { color: "#E9E8E4", metalness: 0.05, roughness: 0.45 },
-  wood: { color: "#5A4030", metalness: 0.02, roughness: 0.65 },
-  steel: { color: "#D4D7DB", metalness: 1, roughness: 0.25 },
+  aluminum: { color: "#C2C6CB", metalness: 0.8, roughness: 0.5 },
+  darkMetal: { color: "#3A3D42", metalness: 0.75, roughness: 0.48 },
+  rackSteel: { color: "#24262B", metalness: 0.65, roughness: 0.52 },
+  blackPlastic: { color: "#1B1C1F", metalness: 0.08, roughness: 0.6 },
+  gloss: { color: "#141416", metalness: 0.25, roughness: 0.3 },
+  whitePlastic: { color: "#D6D5D0", metalness: 0.04, roughness: 0.55 },
+  wood: { color: "#5A4030", metalness: 0.02, roughness: 0.7 },
+  steel: { color: "#CDD0D4", metalness: 0.9, roughness: 0.4 },
 } as const;
 
 /** Real cable jackets. */
@@ -819,11 +821,16 @@ export function WorkMat({ size, position = [0, 0, 0], palette }: { size: [number
 
 /**
  * A color pushed past normal brightness, for screens, caps and signals that
- * should glow. Only these bloom; lit surfaces stay below the threshold. Use
- * on materials with toneMapped={false}.
+ * should glow. Brightness is set by luminance, not by multiplying the color,
+ * so a red warning glows as much as a gold or green one at the same strength.
+ * Around 1.6 and below reads as lit but doesn't bloom; the default blooms
+ * gently. Use on materials with toneMapped={false}.
  */
 export function glow(color: string, strength = 2.2): THREE.Color {
-  return new THREE.Color(color).multiplyScalar(strength);
+  const c = new THREE.Color(color);
+  const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const target = strength * 0.58;
+  return c.multiplyScalar(Math.min(6, target / Math.max(lum, 0.04)));
 }
 
 /** Wood planks drawn in code: staggered boards with grain and a little tone variation. */

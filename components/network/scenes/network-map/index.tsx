@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Play, RotateCcw, Scissors, Timer, Wrench } from "lucide-react";
+import { BOSS_PAR_SECONDS } from "@/lib/network/game";
 import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
 import type { SceneProps } from "../theme";
-import { COPY } from "./copy";
+import { COPY, asClock } from "./copy";
 import { NetworkMapFlat, type MapViewProps } from "./view-flat";
 import { NODE_INFO, buildGraph, challengeLinks, nodeName, pathTo, reachable, type Layout } from "./model";
 
@@ -14,8 +15,14 @@ const NetworkMap3D = dynamic(() => import("./view-3d"), { ssr: false, loading: (
 type Phase = "ready" | "running" | "won";
 
 /** Seconds added to the challenge time for tapping a cable that works. */
-const WRONG_GUESS_SECONDS = 5;
+const WRONG_GUESS_SECONDS = 15;
+/** "Show me" is offered once the clock (with penalties) reaches this. */
+const SHOW_ME_AFTER = 75;
+/** The server gives no speed bonus for a time shorter than this, so a quick fix is reported as this long. */
+const MIN_REPORT_SECONDS = 5;
 const NO_CUT: Set<string> = new Set();
+/** Which tasks are ticked, kept apart for each layout so the home's ticks don't show on the business. */
+type Done = Partial<Record<Layout, Record<string, boolean>>>;
 
 export default function NetworkMapScene({ config, brand, palette, onEvent }: SceneProps) {
   const layouts = (Array.isArray(config.layouts) ? config.layouts : ["business"]) as Layout[];
@@ -31,7 +38,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const [selected, setSelected] = useState<string | null>(null);
   const [cut, setCut] = useState<Set<string>>(new Set());
   const [lastCut, setLastCut] = useState<string | null>(null);
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  const [done, setDone] = useState<Done>({});
   const [note, setNote] = useState<string | null>(null);
 
   // Challenge
@@ -41,6 +48,8 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const [elapsed, setElapsed] = useState(0);
   const [penalty, setPenalty] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  // The speed bonus is decided on the first clear, so the par isn't shown on a rerun after a win.
+  const [clearedOnce, setClearedOnce] = useState(false);
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -63,10 +72,16 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   const total = elapsed + penalty;
   const offlineDevices = graph.nodes.filter((n) => n.kind === "device" && !online.has(n.id));
 
+  // Tasks belong to the practice map: nothing is ticked, and no task points
+  // are sent, from inside the challenge. A tick counts for the layout it was
+  // earned on. The points for a task are sent the first time it's ticked on
+  // any layout (the server pays each task once).
+  const here = done[layout] ?? {};
   const mark = (id: string) => {
-    if (done[id]) return;
-    setDone((d) => ({ ...d, [id]: true }));
-    onEvent?.({ type: "task", id });
+    if (challenge || here[id]) return;
+    const first = !Object.values(done).some((d) => d?.[id]);
+    setDone((d) => ({ ...d, [layout]: { ...d[layout], [id]: true } }));
+    if (first) onEvent?.({ type: "task", id });
   };
 
   const switchLayout = (next: Layout) => {
@@ -84,7 +99,8 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     if (!node) return;
     // The panel follows the newest action: a box picked after a cut shows that box.
     setLastCut(null);
-    if (node.kind === "firewall" || node.kind === "homerouter") mark("firewall");
+    // Only the business has a firewall task; at home that job is inside the router.
+    if (node.kind === "firewall") mark("firewall");
     if (node.kind === "router" || node.kind === "homerouter") mark("router");
     if (node.kind === "modem" || node.kind === "isp") mark("door");
     // Selecting a device draws its path back to the internet.
@@ -95,11 +111,15 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
     if (challenge) {
       if (phase !== "running") return;
       if (id === broken) {
-        const clock = Math.floor((wallClock() - startedAt) / 1000);
-        setElapsed(clock);
+        const ticked = Math.floor((wallClock() - startedAt) / 1000);
+        setElapsed(ticked);
         setPhase("won");
+        setClearedOnce(true);
         setNote(null);
-        onEvent?.({ type: "challenge-complete", seconds: Math.max(1, clock + penalty) });
+        // "Show me" clears the challenge but gives up the speed bonus: the
+        // time reported is never inside the par. (The panel shows the real time.)
+        const time = Math.max(MIN_REPORT_SECONDS, ticked + penalty);
+        onEvent?.({ type: "challenge-complete", seconds: revealed ? Math.max(time, BOSS_PAR_SECONDS + 1) : time });
       } else {
         const link = graph.links.find((l) => l.id === id);
         const from = link ? byId.get(link.from) : null;
@@ -137,6 +157,8 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   // The dark box closest to the internet: the one the broken link feeds.
   const firstDark = brokenLink ? byId.get(brokenLink.to) : undefined;
   const hintNode = challenge && phase === "running" && total >= 45 && firstDark ? firstDark.id : null;
+  // Time left to finish inside the speed-bonus par.
+  const bonusLeft = BOSS_PAR_SECONDS - total;
   const revealLink = challenge && phase === "running" && revealed ? broken : null;
   const fixedLink = challenge && phase === "won" ? broken : null;
 
@@ -146,16 +168,16 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         {
           id: "door",
           label: layout === "home" ? COPY.tasks.doorHome : COPY.tasks.doorBusiness,
-          done: !!done.door,
+          done: !!here.door,
         },
         {
           id: "router",
           label: COPY.tasks.router,
-          done: !!done.router,
+          done: !!here.router,
         },
-        ...(layout === "business" ? [{ id: "firewall", label: COPY.tasks.firewall, done: !!done.firewall }] : []),
-        { id: "cut", label: COPY.tasks.cut, done: !!done.cut },
-        { id: "trace", label: COPY.tasks.trace, done: !!done.trace },
+        ...(layout === "business" ? [{ id: "firewall", label: COPY.tasks.firewall, done: !!here.firewall }] : []),
+        { id: "cut", label: COPY.tasks.cut, done: !!here.cut },
+        { id: "trace", label: COPY.tasks.trace, done: !!here.trace },
       ];
 
   const selectedNode = selected ? byId.get(selected) : null;
@@ -170,6 +192,7 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
         <p>{COPY.challenge.readyBody1}</p>
         <p>{COPY.challenge.readyBody2}</p>
         <p>{COPY.challenge.readyBody3(WRONG_GUESS_SECONDS)}</p>
+        {!clearedOnce && <p>{COPY.challenge.readyPar(asClock(BOSS_PAR_SECONDS))}</p>}
         <div className="pt-2">
           <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
             <Play className="h-4 w-4" aria-hidden />
@@ -183,20 +206,37 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
       <PanelText palette={palette} title={COPY.challenge.runningTitle}>
         <p className="flex items-center gap-2 text-2xl font-bold tabular-nums" style={{ color: palette.signal }}>
           <Timer className="h-5 w-5" aria-hidden />
-          {COPY.challenge.seconds(total)}
+          {asClock(total)}
           {penalty > 0 && (
             <span className="text-sm font-semibold" style={{ color: palette.danger }}>
               {COPY.challenge.penalty(penalty)}
             </span>
           )}
         </p>
+        {!clearedOnce && (
+          <p className="text-sm">
+            {revealed ? (
+              COPY.challenge.parForfeit
+            ) : bonusLeft >= 0 ? (
+              <>
+                {COPY.challenge.par(asClock(BOSS_PAR_SECONDS))}:{" "}
+                <span className="font-semibold tabular-nums" style={{ color: palette.text }}>
+                  {COPY.challenge.parToGo(asClock(bonusLeft))}
+                </span>
+              </>
+            ) : (
+              COPY.challenge.parGone
+            )}
+          </p>
+        )}
         <p>{COPY.challenge.offline(offlineDevices.length, offlineDevices.map((d) => d.label).join(", "))}</p>
         {total >= 20 && <p>{COPY.challenge.hint1}</p>}
         {total >= 45 && firstDark && <p>{COPY.challenge.hint2(nodeName(firstDark))}</p>}
         {revealed && <p>{COPY.challenge.revealed}</p>}
         {note && <p style={{ color: palette.danger }}>{note}</p>}
-        {total >= 75 && !revealed && (
-          <div className="pt-1">
+        {total >= SHOW_ME_AFTER && !revealed && (
+          <div className="space-y-1.5 pt-1">
+            {!clearedOnce && bonusLeft >= 0 && <p className="text-sm">{COPY.challenge.showMeCost}</p>}
             <SceneButton palette={palette} onClick={() => setRevealed(true)}>
               {COPY.challenge.showMe}
             </SceneButton>
@@ -207,8 +247,9 @@ export default function NetworkMapScene({ config, brand, palette, onEvent }: Sce
   } else if (challenge && phase === "won") {
     panel = (
       <PanelText palette={palette} title={COPY.challenge.wonTitle(Math.max(1, total))}>
-        <p>{COPY.challenge.wonBody1(firstDark ? nodeName(firstDark).toLowerCase() : COPY.challenge.wonBox)}</p>
+        <p>{COPY.challenge.wonBody1(firstDark ? nodeName(firstDark) : COPY.challenge.wonBox)}</p>
         {penalty > 0 && <p>{COPY.challenge.wonPenalty(penalty)}</p>}
+        {revealed && <p>{COPY.challenge.wonShown}</p>}
         <p>{COPY.challenge.wonBody2}</p>
         <div className="pt-1">
           <SceneButton palette={palette} onClick={startChallenge}>

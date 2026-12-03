@@ -278,7 +278,7 @@ There's a quick check-in at the start, so at the end you can see how far you've 
 - **XP (points).** Every step you finish earns XP: 10 for a short talk like this one, 20 for a lab or a journal entry, 25 for a lesson, 40 for a mission and 50 for finishing a chapter. You earn each one once, so repeating a step doesn't add more.
 - **Levels.** XP moves you up seven levels: Starter, Tinkerer, Builder, Maker, Engineer, Architect and Future builder. XP doesn't buy anything. It shows how far you've come.
 - **Your machine.** Each chapter adds a part to a machine you're building: a power core here, then a chassis and processor, a signal dish, a vault, an AI mind, a maker arm and launch thrusters.
-- **Challenges.** Four chapters end with a timed challenge. Clear it for 100 XP. Clear it in under 90 seconds for 50 more.
+- **Challenges.** Five chapters end with a timed challenge. Clear it for 100 XP. Clear it in under 90 seconds for 50 more.
 - **The leaderboard.** In a class, you'll see a board with first names and last initials only. Nothing else about you shows, and your class leader can turn it off.
 
 Finish this chapter and your power core switches on.`,
@@ -606,7 +606,7 @@ People who run esports events and studios think the same way. When gear stops wo
           key: "machine-challenge",
           kind: "interactive",
           title: "Chapter challenge: rebuild it",
-          body: "The laptop's in pieces. Put every part back where it belongs before the clock runs out. Clear it for 100 XP, and finish in under 90 seconds for 50 more.",
+          body: "The laptop's in pieces. Put every part back where it belongs, against the clock. Clear it for 100 XP, and finish in under 90 seconds for 50 more.",
           scene: "exploded-computer",
           config: { challenge: true, device: "laptop" },
         },

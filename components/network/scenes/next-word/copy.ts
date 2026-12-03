@@ -4,6 +4,12 @@
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
+/** Seconds as a clock: 90 -> "1:30". */
+export const asClock = (seconds: number) => {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
 export const COPY = {
   title: {
     explore: "What comes next",
@@ -13,15 +19,16 @@ export const COPY = {
   toolbar: {
     creativity: "Creativity",
     creativityValue: (name: string, value: number) => `${name}, ${value.toFixed(1)}`,
+    creativityNote: "Low creativity makes it consistent, not correct.",
     undo: "Undo",
     restart: "Start over",
     letItChoose: "Let it choose",
   },
 
   tasks: {
+    wrong: (prompt: string) => `${prompt}: let it choose, then catch it being wrong`,
     build: "Build a sentence word by word",
     auto: "Let it choose three times",
-    wrong: "Catch it being confidently wrong",
     creative: "Turn creativity up and see what changes",
   },
 
@@ -32,6 +39,14 @@ export const COPY = {
     introHow: 'Pick each next word yourself, or press "Let it choose".',
     introHigh: "Creativity is high: the bars are flatter, so less likely words get a better chance.",
     introLow: "Creativity is low: it will almost always take the top word.",
+
+    // The guided first task, on the prompt with a fact in it.
+    guideTitle: "Start here",
+    guideDown: "Slide Creativity all the way down.",
+    guideChoose: 'Press "Let it choose" until the answer is done.',
+    guideJudge: "Then decide: is the answer true?",
+    guideKeepGoing: 'Keep pressing "Let it choose" until the answer is done.',
+    guideElsewhere: (prompt: string) => `Start with "${prompt}". It's the one with a fact you can check.`,
 
     pickedByIt: (word: string) => `It picked "${word}"`,
     pickedByYou: (word: string) => `You picked "${word}"`,
@@ -46,13 +61,27 @@ export const COPY = {
       "Read it out loud. It sounds smooth and sure of itself. That's because each word was picked to fit the words before it, not because anything was checked.",
     checkSource: "Check a source",
 
+    // Answers that state a fact: the learner says whether it's true before the source is shown.
+    judgeAsk: "Is this answer true?",
+    judgeTrue: "It's true",
+    judgeWrong: "It's wrong",
+
     checkedTitle: "Checked",
+    caughtTitle: "You caught it",
     wrongTitle: "Confident, and wrong",
     rightTitle: "Right this time",
+    rightDoubtedTitle: "It's right this time",
+    youSaidTrue: "You marked it true. It isn't.",
+    youSaidWrong: "You marked it wrong, but this one is right.",
+    likelyNotTrue: (likely: string, truth: string) =>
+      `"${likely}" was the most likely next word. "${truth}" was the true one. The most likely next word is not the same as the true one.`,
+    notTrue: "The most likely next word is not the same as the true one.",
     wrongWhy:
-      "The chatbot didn't look anything up. It picked likely words, and the likely word was wrong. It sounds just as sure either way. Unless a chatbot is connected to a source like a search tool, it isn't checking facts.",
+      "The chatbot didn't look anything up. It sounds just as sure either way. Unless a chatbot is connected to a source like a search tool, it isn't checking facts.",
     rightWhy:
       "Same confident voice as a wrong answer, though. Most of the time the likely word is also the true one. Not always, and you can't tell which from how it sounds.",
+    tryLow: 'Now press "Start over", slide Creativity all the way down and let it choose every word. See which word it lands on.',
+    tryAgain: 'Press "Start over" and run it again. To finish the task, mark a wrong answer wrong before you see the check.',
     where: (where: string) => `Where to check: ${where}.`,
   },
 
@@ -67,11 +96,11 @@ export const COPY = {
 
   bars: {
     heading: "How likely each next word is",
-    other: "All other words",
     pick: (word: string, pct: string) => `Pick "${word}", ${pct} likely`,
     finished: 'The answer is done. A real chatbot stops when it picks a special "end of answer" piece.',
     example: "Example numbers, not from a real chatbot.",
-    exampleMore: "A real one scores thousands of possible words at every step. This demo follows only the top few.",
+    exampleMore:
+      "A real one scores tens of thousands of word pieces, called tokens, at every step. This demo follows only the top few, and shares the odds among them.",
   },
 
   stage: {
@@ -79,19 +108,25 @@ export const COPY = {
       `A sentence built from ${words} word blocks, with ${bars} bars showing how likely each next word is`,
     empty: "The answer appears here, one word at a time",
     done: "The answer is done",
+    asked: (ask: string) => `You asked: ${ask}`,
   },
 
   challenge: {
     readyTitle: "Challenge: spot the wrong answers",
-    readyIntro: (seconds: number) =>
-      `You'll see six answers written the way a chatbot writes: smooth and sure of itself. Some are true. Some are wrong. Mark every wrong one in ${seconds} seconds.`,
-    readyPoint: "They all sound equally confident. That's the point.",
+    readyIntro: (limit: string) =>
+      `You'll see six questions, each with the answer a chatbot gave. Every answer is smooth and sure of itself. Some are right. Some are wrong. Mark every wrong one within ${limit}.`,
+    readyPoint:
+      "They all sound equally confident. That's the point. Use what you know, and think about how a chatbot comes up with its words.",
     readyRules: (penalty: number, max: number) =>
       `Each wrong check costs ${penalty} seconds. ${max} wrong checks and the run is over.`,
+    readyPar: (par: string) => `Finish in under ${par} for the speed bonus. The bonus counts on your first clear only.`,
     start: "Start the clock",
 
     runningTitle: "Which ones are wrong?",
-    left: (s: number) => `${s}s left`,
+    left: (time: string) => `${time} left`,
+    par: (par: string) => `Under ${par} for the bonus`,
+    parToGo: (time: string) => `${time} to go`,
+    parGone: "The bonus time has passed. You can still clear it.",
     howTo: "Tap an answer to mark it wrong. Tap again to unmark it. Then check your marks.",
     misses: (n: number) => `${n} of your marks ${plural(n, "is", "are")} off. Look again.`,
     penaltyAmount: (s: number) => `+${s}s`,
@@ -102,7 +137,7 @@ export const COPY = {
     wonTitle: (s: number) => `All six right in ${s} seconds`,
     wonPenalty: (s: number, n: number) => `That includes ${s} seconds for ${n} wrong ${plural(n, "check", "checks")}.`,
     wonWhy:
-      "Every one of those answers sounded sure. The wrong ones repeat things people say a lot, which is exactly the kind of pattern a chatbot picks up from text.",
+      "Every one of those answers sounded sure. A chatbot picks likely words. It doesn't check them, so a wrong answer comes out just as smooth as a right one.",
     wonCheck: "When an answer matters, check it against a source you trust.",
     again: "Run it again",
 
@@ -113,11 +148,13 @@ export const COPY = {
     tryAgain: "Try again",
 
     boardReady: "Start the clock to see the answers.",
-    boardHeading: "Six chatbot-style answers, written for this lesson",
+    boardHeading: "Six questions and chatbot-style answers, written for this lesson",
+    asked: "You asked:",
+    said: "It said:",
     marked: "You marked this wrong",
-    tapIfWrong: "Tap if it's wrong",
+    tapIfWrong: "Tap if the answer is wrong",
     wrong: "Wrong.",
-    true: "True.",
+    right: "Right.",
     checkMarks: "Check my marks",
     wrongChecks: (n: number, max: number, s: number) => `Wrong checks: ${n} of ${max} (+${s}s)`,
   },

@@ -442,7 +442,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       ) : view === "3d" ? (
         <>
           <DataCenter3D {...viewProps} />
-          <div className="pointer-events-none absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
+          <div data-stage-hud className="pointer-events-none absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
             <span
               className="inline-block rounded-lg border px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md"
               style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)", color: power === "normal" ? palette.text : palette.signal }}

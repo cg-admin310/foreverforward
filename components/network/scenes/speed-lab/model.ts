@@ -1,10 +1,20 @@
 // Internet speed as data: a plan's download and upload, the things a
 // household does at once, and how they share the line.
 //
-// Sharing follows "max-min fairness", which is close to how a busy connection
-// behaves: each activity gets an equal share, and anything that needs less
-// than its share gives the rest back. A big download doesn't politely wait,
-// which is why posting a video can make a live stream drop frames.
+// How a home line with no traffic priority behaves, kept simple:
+// - Everything shares the line. Each connection gets an equal share, and
+//   anything that needs less than its share gives the rest back.
+// - A big transfer doesn't politely wait. It fills whatever is left, and a big
+//   game download opens several connections at once, so it takes several
+//   shares. That's how it can leave a 4K show short on a slower plan.
+// - When a big transfer fills a lane, packets queue behind it and the delay
+//   (ping) climbs. A video call and an online match still get their small
+//   share of speed, but it arrives late: the call freezes, the match lags.
+//   A faster plan doesn't change that, because the transfer fills that too.
+// - With traffic priority on (QoS, Smart Queue), the router sends calls,
+//   matches and streams first and gives a big transfer most of what's left,
+//   holding a little back so nothing has to queue.
+// - A transfer that's over in a few seconds isn't felt by anything else.
 //
 // The figures are typical, rounded, and labeled that way in the scene:
 // - 1080p live streaming at 60 frames a second: about 6 Mbps up.
@@ -20,6 +30,7 @@ import { COPY } from "./copy";
 export type PlanId = "basic" | "cable" | "fiber";
 export type ActivityId = "game" | "post" | "live" | "show" | "call" | "match";
 export type Audience = "teen" | "adult";
+export type Lane = "down" | "up";
 
 export interface Plan {
   id: PlanId;
@@ -49,9 +60,16 @@ export interface Activity {
   up: number;
   /** For bulk jobs: how much has to move, in megabytes, and which way. */
   sizeMB?: number;
-  direction?: "down" | "up";
+  direction?: Lane;
+  /**
+   * How many equal shares of a busy line it takes. Most things use one
+   * connection. A big game download opens several at once.
+   */
+  shares: number;
   label: Record<Audience, string>;
   short: string;
+  /** Its name inside a sentence, after "the". */
+  noun: string;
   /** Whether delay (ping) changes how it feels, not just speed. */
   pingMatters: boolean;
   device: "console" | "phone" | "camera" | "tv" | "laptop" | "headset";
@@ -68,6 +86,7 @@ export const ACTIVITIES: Activity[] = [
     up: 0,
     sizeMB: 100_000,
     direction: "down",
+    shares: 8,
     device: "console",
     color: "#41E0FF",
   },
@@ -80,6 +99,7 @@ export const ACTIVITIES: Activity[] = [
     up: Infinity,
     sizeMB: 50,
     direction: "up",
+    shares: 1,
     device: "phone",
     color: "#FF4FA3",
   },
@@ -90,6 +110,7 @@ export const ACTIVITIES: Activity[] = [
     kind: "steady",
     down: 0,
     up: 6,
+    shares: 1,
     device: "camera",
     color: "#FF5C5C",
   },
@@ -100,6 +121,7 @@ export const ACTIVITIES: Activity[] = [
     kind: "steady",
     down: 15,
     up: 0,
+    shares: 1,
     device: "tv",
     color: "#B48CFF",
   },
@@ -110,6 +132,7 @@ export const ACTIVITIES: Activity[] = [
     kind: "steady",
     down: 3,
     up: 3,
+    shares: 1,
     device: "laptop",
     color: "#6CF2B0",
   },
@@ -120,29 +143,77 @@ export const ACTIVITIES: Activity[] = [
     kind: "steady",
     down: 1,
     up: 1,
+    shares: 1,
     device: "headset",
     color: "#F5C451",
   },
 ];
 
-/** Max-min fair shares of one direction's capacity. */
-function share(capacity: number, demands: { id: ActivityId; need: number }[]): Record<string, number> {
+/**
+ * Fair shares of one direction's capacity. Each demand counts for `shares`
+ * equal parts; anything that needs less than its part gives the rest back.
+ */
+function share(capacity: number, demands: { id: ActivityId; need: number; shares: number }[]): Record<string, number> {
   const out: Record<string, number> = {};
   let left = capacity;
-  let rest = [...demands].sort((a, b) => a.need - b.need);
+  let rest = [...demands].sort((a, b) => a.need / a.shares - b.need / b.shares);
   while (rest.length) {
-    const fair = left / rest.length;
+    const part = left / rest.reduce((s, d) => s + d.shares, 0);
     const [first] = rest;
-    if (first.need <= fair) {
+    if (first.need <= part * first.shares) {
       out[first.id] = first.need;
       left -= first.need;
       rest = rest.slice(1);
     } else {
-      for (const d of rest) out[d.id] = fair;
+      for (const d of rest) out[d.id] = part * d.shares;
       rest = [];
     }
   }
   return out;
+}
+
+const total = (shares: Record<string, number>) => Object.values(shares).reduce((s, v) => s + v, 0);
+
+export const BASE_PING = 22;
+export const CONGESTED_PING = 130;
+/** With traffic priority on, a big transfer gets this much of what calls, matches and streams leave. */
+export const PRIORITY_KEEP = 0.9;
+/** A transfer shorter than this many seconds is over before anything else feels it. */
+export const BRIEF_SECONDS = 5;
+
+interface LaneResult {
+  got: Record<string, number>;
+  used: number;
+  /** The big transfer filling this lane, if one is. That's where packets queue. */
+  hog: ActivityId | null;
+}
+
+/** One direction of the line, shared among whatever is using it. */
+function shareLane(capacity: number, acts: Activity[], lane: Lane, priority: boolean): LaneResult {
+  const users = acts.filter((a) => a[lane] > 0);
+  const bulk = users.filter((a) => a.kind === "bulk");
+  let got: Record<string, number>;
+  if (priority && bulk.length) {
+    // Calls, matches and streams first. Big transfers split most of the rest;
+    // the little the router holds back is what keeps a queue from forming.
+    const steady = users.filter((a) => a.kind === "steady");
+    got = share(
+      capacity,
+      steady.map((a) => ({ id: a.id, need: a[lane], shares: 1 }))
+    );
+    const left = Math.max(0, capacity - total(got));
+    for (const a of bulk) got[a.id] = (left * PRIORITY_KEEP) / bulk.length;
+  } else {
+    got = share(
+      capacity,
+      users.map((a) => ({ id: a.id, need: a[lane], shares: a.shares }))
+    );
+  }
+  const used = total(got);
+  // A transfer long enough to notice, with the lane full: packets queue behind it.
+  const filling = bulk.find((a) => (a.sizeMB! * 8) / got[a.id] >= BRIEF_SECONDS);
+  const hog = !priority && filling && used >= capacity - 0.01 ? filling.id : null;
+  return { got, used, hog };
 }
 
 export interface Outcome {
@@ -151,8 +222,15 @@ export interface Outcome {
   up: number;
   ok: boolean;
   status: string;
+  /**
+   * Why it isn't ok: its packets arrive late ("delay"), it gets less speed
+   * than it needs ("share"), or it's a transfer with no room left ("waiting").
+   */
+  why?: "delay" | "share" | "waiting";
   /** For bulk jobs: seconds to finish. */
   seconds?: number;
+  /** For bulk jobs: so short that nothing else feels it. */
+  brief?: boolean;
 }
 
 export interface Result {
@@ -160,49 +238,61 @@ export interface Result {
   usedUp: number;
   outcomes: Record<string, Outcome>;
   pingMs: number;
+  /** A big transfer is filling a lane, so packets are queuing and the delay is up. */
   congested: boolean;
+  /** Which lanes are full because a big transfer is filling them. */
+  full: Record<Lane, boolean>;
+  /** The transfer filling each lane, if one is. */
+  hog: Record<Lane, ActivityId | null>;
+  /** Whether the router's traffic priority is on. */
+  priority: boolean;
 }
 
-export const BASE_PING = 22;
-export const CONGESTED_PING = 130;
-
-export function simulate(plan: Plan, active: ActivityId[]): Result {
+export function simulate(plan: Plan, active: ActivityId[], options: { priority?: boolean } = {}): Result {
+  const priority = !!options.priority;
   const acts = ACTIVITIES.filter((a) => active.includes(a.id));
-  const downShare = share(
-    plan.down,
-    acts.filter((a) => a.down > 0).map((a) => ({ id: a.id, need: a.down }))
-  );
-  const upShare = share(
-    plan.up,
-    acts.filter((a) => a.up > 0).map((a) => ({ id: a.id, need: a.up }))
-  );
+  const down = shareLane(plan.down, acts, "down", priority);
+  const up = shareLane(plan.up, acts, "up", priority);
+  // A big transfer fills the line. Packets queue up behind it, and everything
+  // else (including a call's and a game's small packets) waits in that line.
+  const congested = !!down.hog || !!up.hog;
+  const pingMs = congested ? CONGESTED_PING : BASE_PING;
   const outcomes: Record<string, Outcome> = {};
   for (const a of acts) {
-    const d = downShare[a.id] ?? 0;
-    const u = upShare[a.id] ?? 0;
+    const d = down.got[a.id] ?? 0;
+    const u = up.got[a.id] ?? 0;
+    const base = { id: a.id, down: d, up: u };
     if (a.kind === "bulk") {
       const rate = a.direction === "down" ? d : u;
-      const seconds = (a.sizeMB! * 8) / rate;
-      outcomes[a.id] = { id: a.id, down: d, up: u, ok: true, seconds, status: COPY.status.done(duration(seconds)) };
-    } else {
-      const short = (a.down > 0 && d < a.down - 0.01) || (a.up > 0 && u < a.up - 0.01);
-      outcomes[a.id] = { id: a.id, down: d, up: u, ok: !short, status: short ? COPY.status.starved[a.id] : COPY.status.fine[a.id] };
+      if (rate < 0.05) {
+        // Traffic priority is on and the things that go first use the whole lane.
+        outcomes[a.id] = { ...base, ok: false, why: "waiting", seconds: Infinity, status: COPY.status.waiting };
+      } else {
+        const seconds = (a.sizeMB! * 8) / rate;
+        outcomes[a.id] = { ...base, ok: true, seconds, brief: seconds < BRIEF_SECONDS, status: COPY.status.done(duration(seconds)) };
+      }
+      continue;
     }
+    const short = (a.down > 0 && d < a.down - 0.01) || (a.up > 0 && u < a.up - 0.01);
+    const late = a.pingMatters && congested;
+    const ok = !short && !late;
+    let status = ok ? COPY.status.fine[a.id] : COPY.status.starved[a.id];
+    // The match shows its delay either way: delay is the whole story for it.
+    if (a.id === "match" && !short) status = late ? COPY.status.matchLag(pingMs) : COPY.status.matchSmooth(pingMs);
+    const outcome: Outcome = { ...base, ok, status };
+    if (!ok) outcome.why = short ? "share" : "delay";
+    outcomes[a.id] = outcome;
   }
-  const usedDown = Object.values(downShare).reduce((s, v) => s + v, 0);
-  const usedUp = Object.values(upShare).reduce((s, v) => s + v, 0);
-  // A bulk transfer fills the line. Packets queue up behind it, and everything
-  // else (including a game's tiny packets) waits in that line.
-  const congested = acts.some(
-    (a) => a.kind === "bulk" && (a.direction === "down" ? usedDown >= plan.down - 0.01 : usedUp >= plan.up - 0.01)
-  );
-  const pingMs = congested ? CONGESTED_PING : BASE_PING;
-  if (outcomes.match) {
-    outcomes.match = congested
-      ? { ...outcomes.match, ok: false, status: COPY.status.matchLag(pingMs) }
-      : { ...outcomes.match, ok: true, status: COPY.status.matchSmooth(pingMs) };
-  }
-  return { usedDown, usedUp, outcomes, pingMs, congested };
+  return {
+    usedDown: down.used,
+    usedUp: up.used,
+    outcomes,
+    pingMs,
+    congested,
+    full: { down: !!down.hog, up: !!up.hog },
+    hog: { down: down.hog, up: up.hog },
+    priority,
+  };
 }
 
 export function duration(seconds: number): string {
@@ -228,15 +318,11 @@ export function pingText(a: Activity): string {
   return a.pingMatters ? COPY.needs.pingYes : COPY.needs.pingNo;
 }
 
-/**
- * Which lanes are full because a bulk transfer is filling them. That's where
- * packets wait in line, and why the delay goes up.
- */
-export function fullLanes(plan: Plan, active: ActivityId[], result: Result): { down: boolean; up: boolean } {
-  return {
-    down: active.includes("game") && result.usedDown >= plan.down - 0.01,
-    up: active.includes("post") && result.usedUp >= plan.up - 0.01,
-  };
+/** How long a transfer takes on a plan with the line to itself. */
+export function soloSeconds(id: ActivityId, plan: Plan): number {
+  const a = ACTIVITIES.find((x) => x.id === id);
+  if (!a || a.kind !== "bulk") return Infinity;
+  return (a.sizeMB! * 8) / (a.direction === "down" ? plan.down : plan.up);
 }
 
 /** How long a 100 GB game takes on each plan with nothing else running. */

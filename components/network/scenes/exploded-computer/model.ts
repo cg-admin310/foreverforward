@@ -7,6 +7,15 @@
 // faces the member. `home` is the part's place inside the device; `out` is its
 // place in the exploded view, which is also its slot in the rebuild challenge.
 //
+// The laptop's `out` positions are a staircase, not a straight lift: the stage
+// looks down from the front, so a layer straight above another hides it. Each
+// tier sits high enough that the one below shows in front of it, the keyboard
+// deck also steps back, and the lid stands behind the deck's back edge the way
+// it does on the closed laptop. The Wi-Fi card comes forward so the heat pipe
+// doesn't cover it. From the default camera no part hides another (only the
+// chips float over the board they plug into, and the battery over the open
+// base). If you move one, check the layers above and below it from the front.
+//
 // Facts are kept general and true for most current devices. Where something
 // varies (RAM is soldered on many thin laptops; ports sit on their own little
 // board in some and on the motherboard in others), the copy says so or stays
@@ -79,7 +88,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "A window into the computer's work.",
     fails: "A cracked or dead screen doesn't touch your files. Plug in an outside monitor and everything is still there.",
     home: [0, 0.23, -1.1],
-    out: [0, 1.55, -2.85],
+    out: [0, 3.0, -2.15],
     hits: [{ size: [3.2, 2.1, 0.08], at: [0, 1.05, 0] }],
     layer: 0,
     needs: ["keyboard"],
@@ -96,7 +105,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "The steering wheel and pedals of a car.",
     fails: "A spill can short out keys. A plug-in keyboard and mouse keep you working while it gets fixed.",
     home: [0, 0.2, 0],
-    out: [0, 2.85, 0.15],
+    out: [0, 2.8, -0.7],
     hits: [{ size: [3.2, 0.07, 2.2] }],
     layer: 1,
     needs: ["board", "battery", "ports", "fan", "cpu", "cooler", "ram", "ssd", "wifi"],
@@ -113,7 +122,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "The radiator in a car.",
     fails: "Clogged with dust, it can't shed heat. The processor gets too hot and slows itself down to stay safe.",
     home: [-0.3, 0.115, -0.55],
-    out: [-0.3, 2.1, -0.55],
+    out: [-0.3, 1.5, -0.55],
     hits: [{ size: [2.05, 0.1, 0.62], at: [0.67, 0, -0.18] }],
     layer: 2,
     needs: ["cpu"],
@@ -130,7 +139,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "A box fan in a hot room.",
     fails: "With a dead fan, heat builds up fast. The computer slows down or shuts itself off to protect the chip.",
     home: [1.05, 0.085, -0.56],
-    out: [1.95, 2.1, -0.5],
+    out: [1.95, 1.5, -0.5],
     hits: [{ size: [0.66, 0.1, 0.66] }],
     layer: 2,
     needs: [],
@@ -147,7 +156,7 @@ const LAPTOP_PARTS: Part[] = [
     fails: "A slower processor makes everything wait: apps open slower and big jobs like video editing take longer.",
     role: "cpu",
     home: [-0.3, 0.0875, -0.55],
-    out: [-0.3, 1.45, -0.55],
+    out: [-0.3, 1.0, -0.55],
     hits: [{ size: [0.36, 0.06, 0.36] }],
     layer: 3,
     needs: ["board"],
@@ -165,7 +174,7 @@ const LAPTOP_PARTS: Part[] = [
     fails: "With too little, apps reload when you switch back to them, browser tabs refresh, and the computer slows down while it shuffles things out to storage.",
     role: "ram",
     home: [-1.05, 0.085, -0.58],
-    out: [-1.3, 1.45, -0.6],
+    out: [-1.3, 1.0, -0.6],
     hits: [{ size: [0.72, 0.05, 0.7] }],
     layer: 3,
     needs: ["board"],
@@ -183,7 +192,7 @@ const LAPTOP_PARTS: Part[] = [
     fails: "When it's full you can't save new photos or install updates. If it fails, files can be lost, which is why backups matter.",
     role: "storage",
     home: [0.12, 0.08, -0.25],
-    out: [0.4, 1.45, 0.05],
+    out: [0.4, 1.0, 0.1],
     hits: [{ size: [0.84, 0.05, 0.26] }],
     layer: 3,
     needs: ["board"],
@@ -200,7 +209,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "A walkie-talkie for the internet.",
     fails: "If it fails you can't join Wi-Fi, but a network cable or a small plug-in adapter gets you back online.",
     home: [0.25, 0.08, -0.82],
-    out: [0.45, 1.45, -1.05],
+    out: [0.6, 1.0, -0.45],
     hits: [{ size: [0.34, 0.05, 0.26] }],
     layer: 3,
     needs: ["board"],
@@ -217,7 +226,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "The roads and power lines of a city.",
     fails: "If it fails, nothing works. It's often the most expensive repair, so sometimes replacing the laptop costs less.",
     home: [-0.45, 0.06, -0.55],
-    out: [-0.45, 0.75, -0.65],
+    out: [-0.45, 0.55, -0.65],
     hits: [{ size: [2.0, 0.04, 0.92] }],
     layer: 4,
     needs: [],
@@ -233,7 +242,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "The doors of a building.",
     fails: "A loose or broken port can stop charging or connecting. Sometimes that one part can be swapped; in other laptops it's soldered to the motherboard.",
     home: [-1.52, 0.1, -0.55],
-    out: [-2.4, 0.75, -0.65],
+    out: [-2.4, 0.55, -0.65],
     hits: [{ size: [0.14, 0.12, 0.78] }],
     layer: 4,
     needs: [],
@@ -249,7 +258,7 @@ const LAPTOP_PARTS: Part[] = [
     like: "A fuel tank.",
     fails: "Every battery holds less charge as it ages. One that swells up is a safety risk: stop using it and get it replaced.",
     home: [-0.05, 0.085, 0.55],
-    out: [-0.05, 0.75, 1.05],
+    out: [-0.05, 0.55, 1.05],
     hits: [{ size: [2.4, 0.08, 0.8] }],
     layer: 4,
     needs: [],
@@ -266,7 +275,8 @@ const LAPTOP_PARTS: Part[] = [
     fails: "A cracked case usually still runs, but blocked vents make the laptop run hot.",
     home: [0, 0.04, 0],
     out: [0, 0.04, 0],
-    hits: [{ size: [3.2, 0.08, 2.2] }],
+    // The side walls rise to meet the keyboard deck; the tap target stops just short of it.
+    hits: [{ size: [3.2, 0.14, 2.2], at: [0, 0.03, 0] }],
     layer: 5,
     needs: [],
     fits: "This is the base everything else is built on.",
@@ -447,8 +457,8 @@ export const SETS: Record<Device, DeviceSet> = {
     layers: ["Lid", "Top", "Cooling", "On the board", "Inside the base", "Base"],
     specLine: [
       { text: "8-core CPU", part: "cpu", means: "The processor has eight cores, so it can work on about eight jobs at the same time." },
-      { text: "16 GB RAM", part: "ram", means: "16 gigabytes of memory for whatever you have open. That's plenty for schoolwork, office apps and lots of browser tabs." },
-      { text: "512 GB SSD", part: "ssd", means: "512 gigabytes of storage. That's room for tens of thousands of photos, though apps and the system take a share." },
+      { text: "8 GB RAM", part: "ram", means: "8 gigabytes of memory for whatever you have open, here as two 4 GB sticks. That's enough for schoolwork, office apps and a fair few browser tabs. Open a lot more and it slows down." },
+      { text: "256 GB SSD", part: "ssd", means: "256 gigabytes of storage. That's room for tens of thousands of photos, though apps and the system take a share." },
       { text: "14-inch screen", part: "screen", means: "Screens are measured corner to corner, across the glass." },
       { text: "Wi-Fi 6", part: "wifi", means: "The version of Wi-Fi the card speaks. Newer versions handle busy networks better, if your router speaks it too." },
       { text: "60 Wh battery", part: "battery", means: "Watt-hours: how much energy the battery holds. Bigger lasts longer, but how long depends on what you're doing." },

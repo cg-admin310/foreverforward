@@ -315,7 +315,7 @@ Every lab has a **Diagram** view: a flat version that works by keyboard and scre
           title: "Try one yourself",
           body: "Sort this inbox the way your learners will. Notice which message almost fools you, and why.",
           scene: "spot-the-fake",
-          config: {},
+          config: { audience: "adult" },
         },
         {
           key: "labs-debrief",

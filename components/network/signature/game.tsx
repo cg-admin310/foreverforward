@@ -1,16 +1,25 @@
 "use client";
 
 // The game layer's player UI: a level chip in the header, a short "+XP" note,
-// one celebration when a level or a chapter badge lands, and the progress
-// panel (machine, badges, class leaderboard). For courses without points it
-// shows the career ladder instead.
+// one celebration when a level, a chapter badge or a challenge clear lands,
+// and the progress panel (machine, badges, class leaderboard). For courses
+// without points it shows the career ladder instead.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { Check, Lock, Trophy } from "lucide-react";
 import { recordSceneEvent } from "@/lib/actions/network/learning";
-import { MACHINE_PARTS, type GameState, type LadderRung, type LeaderRow, type MachinePart, type XpGain } from "@/lib/network/game";
+import {
+  BOSS_PAR_SECONDS,
+  MACHINE_PARTS,
+  XP,
+  type GameState,
+  type LadderRung,
+  type LeaderRow,
+  type MachinePart,
+  type XpGain,
+} from "@/lib/network/game";
 import type { SceneEvent, ScenePalette } from "@/components/network/scenes/theme";
 import { useSceneSupport } from "@/components/network/scenes/shared";
 import { cn } from "@/lib/utils";
@@ -42,13 +51,20 @@ export function useSceneEvents(): ((itemId: string, event: SceneEvent) => void) 
 }
 function noop() {}
 
+/** What the celebration shows: the points that landed and, for a challenge, how the clear went. */
+export type MomentGain = XpGain & {
+  /** Set when these points came from clearing a scene's timed challenge. */
+  challenge?: { seconds: number; bonus: boolean };
+};
+
 export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null }) | null, orgId: string, enrollmentId: string) {
   const [game, setGame] = useState(initial);
   const [toast, setToast] = useState<{ id: number; points: number } | null>(null);
-  const [moment, setMoment] = useState<XpGain | null>(null);
+  const [moment, setMoment] = useState<MomentGain | null>(null);
 
   const report = useCallback(
-    (gain: XpGain | null | undefined) => {
+    // `clearedIn` is the challenge time, in seconds, when the points are for clearing one.
+    (gain: XpGain | null | undefined, clearedIn?: number) => {
       if (!gain || !initial) return;
       setGame((prev) =>
         prev
@@ -60,7 +76,14 @@ export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null 
           : prev
       );
       setToast({ id: Date.now(), points: gain.points });
-      if (gain.levelUp || gain.badge) setMoment(gain);
+      if (clearedIn !== undefined) {
+        // The speed bonus is in these points if they come to more than the clear alone,
+        // or to just the bonus (the clear itself was paid out on an earlier run).
+        const bonus = gain.points >= XP.boss + XP.bossFast || gain.points === XP.bossFast;
+        setMoment({ ...gain, challenge: { seconds: clearedIn, bonus } });
+      } else if (gain.levelUp || gain.badge) {
+        setMoment(gain);
+      }
     },
     [initial]
   );
@@ -71,7 +94,7 @@ export function useGame(initial: (GameState & { leaderboard: LeaderRow[] | null 
       // the learner carries on, and nothing else waits on it.
       void recordSceneEvent(orgId, enrollmentId, itemId, event)
         .then((res) => {
-          if (res.success) report(res.data?.gain);
+          if (res.success) report(res.data?.gain, event.type === "challenge-complete" ? event.seconds : undefined);
         })
         .catch(() => {});
     },
@@ -162,9 +185,24 @@ function earnedIn(game: { chapters: { title: string; part?: { id: string } | nul
   return Object.fromEntries(game.chapters.filter((c) => c.part).map((c) => [c.part!.id, c.title]));
 }
 
-/** The one celebration: a new level, or a finished chapter and the part it unlocks. */
-export function Moment({ gain, palette, accent, onClose }: { gain: XpGain; palette: ScenePalette; accent: string; onClose: () => void }) {
+/** "a Builder", "an Engineer": level titles read as a sentence need the right article. */
+function withArticle(title: string): string {
+  return `${/^[aeiou]/i.test(title) ? "an" : "a"} ${title}`;
+}
+
+/** A time on the clock: 90 seconds is "1:30". */
+function asClock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** The one celebration: a new level, a finished chapter and the part it unlocks, or a cleared challenge. */
+export function Moment({ gain, palette, accent, onClose }: { gain: MomentGain; palette: ScenePalette; accent: string; onClose: () => void }) {
   const support = useSceneSupport();
+  const cleared = gain.challenge;
+  // The line under the heading: which chapter, or how fast.
+  const subject = gain.badge ? gain.badge.title : cleared ? `In ${asClock(cleared.seconds)}` : null;
+  const also = gain.levelUp ? ` And you reached level ${gain.levelUp.level}, ${gain.levelUp.title}.` : null;
   const part = gain.badge?.part ? MACHINE_PARTS.find((p) => p.label === gain.badge?.part)?.id : undefined;
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -201,15 +239,20 @@ export function Moment({ gain, palette, accent, onClose }: { gain: XpGain; palet
         <div className="p-6">
           <p className="text-sm font-semibold text-[var(--stage-signal)]">+{gain.points} XP</p>
           <h2 id="moment-title" className="mt-1 font-[family-name:var(--font-ff-display)] text-4xl font-extrabold leading-tight">
-            {gain.badge ? `${gain.badge.title}: done` : `Level ${gain.levelUp!.level}`}
+            {gain.badge ? "Chapter complete" : cleared ? "Challenge cleared" : `Level ${gain.levelUp!.level}`}
           </h2>
+          {subject && <p className="mt-1 text-lg font-semibold leading-snug">{subject}</p>}
           <p className="mt-2 text-[var(--stage-muted)]">
             {gain.badge?.part
               ? `New part for your machine: ${gain.badge.part}.`
-              : gain.levelUp
-                ? `You're a ${gain.levelUp.title} now.`
-                : null}
-            {gain.badge && gain.levelUp ? ` And you reached level ${gain.levelUp.level}, ${gain.levelUp.title}.` : null}
+              : cleared
+                ? cleared.bonus
+                  ? `That's under ${asClock(BOSS_PAR_SECONDS)}, so you earned the speed bonus.`
+                  : `No speed bonus this time. That was for under ${asClock(BOSS_PAR_SECONDS)}.`
+                : gain.levelUp
+                  ? `You're ${withArticle(gain.levelUp.title)} now.`
+                  : null}
+            {gain.badge || cleared ? also : null}
           </p>
           <button
             type="button"

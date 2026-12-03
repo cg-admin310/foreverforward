@@ -77,7 +77,7 @@ export function SentenceCard({
   );
 }
 
-/** One row per candidate, plus the long tail of everything else. */
+/** One row per candidate. The percentages add up to 100, and they are the odds "Let it choose" uses. */
 export function Bars({ options, shaped, finished, palette, onPick }: NextWordViewProps) {
   if (finished) {
     return (
@@ -86,7 +86,7 @@ export function Bars({ options, shaped, finished, palette, onPick }: NextWordVie
       </p>
     );
   }
-  const top = Math.max(...shaped.named, shaped.other);
+  const top = Math.max(...shaped.named);
   return (
     <div>
       <p className="mb-2 text-sm font-semibold" style={{ color: palette.muted }}>
@@ -118,21 +118,6 @@ export function Bars({ options, shaped, finished, palette, onPick }: NextWordVie
             </li>
           );
         })}
-        {shaped.other > 0.0005 && (
-          <li
-            className="grid grid-cols-[7.5rem_minmax(0,1fr)_3rem] items-center gap-2 px-2.5 py-1 text-sm"
-            style={{ color: palette.muted }}
-          >
-            <span>{COPY.bars.other}</span>
-            <span className="h-3 overflow-hidden rounded-full" style={{ background: palette.raised }}>
-              <span
-                className="block h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
-                style={{ width: `${(shaped.other / (top || 1)) * 100}%`, background: palette.line }}
-              />
-            </span>
-            <span className="text-right tabular-nums">{percent(shaped.other)}</span>
-          </li>
-        )}
       </ul>
       <p className="mt-2 text-xs" style={{ color: palette.muted }}>
         {EXAMPLE_NOTE} {COPY.bars.exampleMore}
@@ -205,7 +190,20 @@ export function ChallengeBoard({
                 className="flex h-full w-full flex-col gap-1.5 rounded-xl border px-3 py-2.5 text-left text-[15px] disabled:cursor-default"
                 style={{ borderColor: edge, background: marked && !reveal ? palette.raised : "transparent", color: palette.text }}
               >
-                <span>{s.text}</span>
+                <span className="text-[13px] leading-snug" style={{ color: palette.muted }}>
+                  <span className="font-semibold">{COPY.challenge.asked}</span> {s.ask}
+                  {s.note && (
+                    <span className="mt-0.5 block text-xs font-semibold" style={{ color: palette.signal }}>
+                      {s.note}
+                    </span>
+                  )}
+                </span>
+                <span>
+                  <span className="text-[13px] font-semibold" style={{ color: palette.muted }}>
+                    {COPY.challenge.said}
+                  </span>{" "}
+                  {s.text}
+                </span>
                 {!reveal && (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: marked ? palette.danger : palette.muted }}>
                     {marked ? <X className="h-3.5 w-3.5" aria-hidden /> : null}
@@ -216,7 +214,7 @@ export function ChallengeBoard({
                   <span className="text-xs" style={{ color: palette.muted }}>
                     <span className="mr-1 inline-flex items-center gap-1 font-semibold" style={{ color: s.wrong ? palette.danger : palette.ok }}>
                       {s.wrong ? <X className="h-3.5 w-3.5" aria-hidden /> : <Check className="h-3.5 w-3.5" aria-hidden />}
-                      {s.wrong ? COPY.challenge.wrong : COPY.challenge.true}
+                      {s.wrong ? COPY.challenge.wrong : COPY.challenge.right}
                     </span>
                     {s.why}
                   </span>

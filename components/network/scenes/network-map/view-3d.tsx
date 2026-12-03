@@ -8,9 +8,13 @@
 // kind of place it is. Cut a cable and it shows the break; anything behind it
 // goes dark. Select a device and its path back to the internet lights up in
 // the signal color, through every box its data passes.
+//
+// Cables are thin, so each one has a wide tap area around it that is never
+// drawn. When several of those overlap, the tap goes to the cable whose centre
+// line is closest to the pointer, and a box under the pointer always wins.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Line, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel } from "../stage-3d";
@@ -46,7 +50,7 @@ function setCursor(on: boolean) {
   document.body.style.cursor = on ? "pointer" : "";
 }
 
-/** A drag to turn the camera isn't a tap. */
+/** A drag to turn the camera isn't a tap: the pointer moved more than a few pixels between press and release. */
 const isTap = (e: ThreeEvent<MouseEvent>) => e.delta <= 6;
 
 interface HoverLink {
@@ -54,7 +58,83 @@ interface HoverLink {
   at: V3;
 }
 
+/* ----------------------------------------------------------------------------
+ * Tap areas
+ * ------------------------------------------------------------------------- */
+
+/** About how far from a cable, in screen pixels, a tap still counts as on it. */
+const TAP_PX = 20;
+/** The tap area's radius in scene units: never thinner or fatter than this, however far the camera is. */
+const TAP_MIN = 0.3;
+const TAP_MAX = 1.1;
+
+/** What a cable's tap area carries, so whichever area the pointer hits first can find the closest cable. */
+type CableTap = {
+  linkId: string;
+  /** Points along the cable's centre line. */
+  samples: THREE.Vector3[];
+  /** Where the cable's hover label goes. */
+  at: V3;
+};
+
+/** Marks the group a box's pointer handlers sit on. */
+const NODE_TAP = { nodeTap: true };
+
+/**
+ * The cable the pointer is on: of every cable tap area under it, the one
+ * whose centre line passes closest. Null when a box is under the pointer
+ * too, because the box wins, as it does in the diagram.
+ */
+function cableUnder(e: ThreeEvent<MouseEvent> | ThreeEvent<PointerEvent>): CableTap | null {
+  let best: CableTap | null = null;
+  let bestD = Infinity;
+  for (const hit of e.intersections) {
+    const data = hit.eventObject.userData as Partial<CableTap> & { nodeTap?: boolean };
+    if (data.nodeTap) return null;
+    if (!data.linkId || !data.samples || !data.at) continue;
+    for (const p of data.samples) {
+      const d = e.ray.distanceSqToPoint(p);
+      if (d < bestD) {
+        bestD = d;
+        best = data as CableTap;
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Keeps the cables' tap areas about a fingertip wide on screen: works out the
+ * radius from how far the camera is and how tall the stage is, in steps, so
+ * the areas are only rebuilt when the zoom or the screen really changes.
+ */
+function TapRoom({ target, onChange }: { target: THREE.Vector3; onChange: (radius: number) => void }) {
+  const size = useThree((s) => s.size);
+  const last = useRef(0);
+  useFrame(({ camera, controls }) => {
+    const fov = (camera as THREE.PerspectiveCamera).fov ?? 38;
+    // Measured to where the camera is really looking (the stage's orbit
+    // controls), or to the layout's own look-at point before those exist.
+    const lookAt = (controls as { target?: THREE.Vector3 } | null)?.target ?? target;
+    const distance = camera.position.distanceTo(lookAt);
+    const pxPerUnit = size.height / (2 * distance * Math.tan((fov * Math.PI) / 360));
+    const radius = Math.min(TAP_MAX, Math.max(TAP_MIN, Math.round((TAP_PX / pxPerUnit) * 10) / 10));
+    if (radius !== last.current) {
+      last.current = radius;
+      onChange(radius);
+    }
+  });
+  return null;
+}
+
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** Where the camera looks, for each layout. */
+const LOOK_AT: Record<"home" | "business", [number, number, number]> = {
+  home: [-1.2, 0.4, -0.4],
+  business: [-1.6, 0.6, 0],
+};
+const LOOK_AT_POINT = { home: v(...LOOK_AT.home), business: v(...LOOK_AT.business) };
 
 /* ----------------------------------------------------------------------------
  * Where things sit and where cables attach
@@ -172,7 +252,20 @@ export default function NetworkMap3D(props: MapViewProps) {
   const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [hoverLink, setHoverLink] = useState<HoverLink | null>(null);
-  useEffect(() => () => setCursor(false), []);
+  const [tapRadius, setTapRadius] = useState(TAP_MIN);
+  // The pointer cursor follows whatever is hovered, a box or a cable.
+  const pointing = !!hovered || !!hoverLink;
+  useEffect(() => {
+    setCursor(pointing);
+    return () => setCursor(false);
+  }, [pointing]);
+  /**
+   * The cable under the pointer, from whichever tap area reported it, or none.
+   * Leaving any tap area clears it; if the pointer is still inside another
+   * one, that area reports again in the same pointer move.
+   */
+  const hoverCable = (tap: CableTap | null) =>
+    setHoverLink((h) => (tap ? (h?.id === tap.linkId ? h : { id: tap.linkId, at: tap.at }) : null));
   // The traced path stays lit up to the first link drawn as cut.
   const traced = new Set<string>();
   if (trace) {
@@ -218,7 +311,10 @@ export default function NetworkMap3D(props: MapViewProps) {
     ...graph.nodes
       .filter((n) => {
         const live = !challengeReady && online.has(n.id);
-        return n.kind !== "device" || hovered === n.id || selected === n.id || (!live && !challengeReady);
+        // At home every device carries its name, so the TV can be told from
+        // the laptop without tapping. A business has too many devices for
+        // that: theirs show on hover, when selected, and when they go dark.
+        return n.kind !== "device" || home || hovered === n.id || selected === n.id || (!live && !challengeReady);
       })
       .map((n) => {
         const live = challengeReady || online.has(n.id);
@@ -248,6 +344,7 @@ export default function NetworkMap3D(props: MapViewProps) {
             <Pill3D
               color={live ? palette.text : palette.danger}
               border={selected === n.id ? palette.signal : hovered === n.id ? palette.text : undefined}
+              size={n.kind === "device" ? 10 : 11}
             >
               {n.label}
             </Pill3D>
@@ -277,13 +374,14 @@ export default function NetworkMap3D(props: MapViewProps) {
       palette={palette}
       label={graph.title}
       camera={home ? [1, 9.5, 12.5] : [1.5, 12, 15.5]}
-      target={home ? [-1.2, 0.4, -0.4] : [-1.6, 0.6, 0]}
+      target={home ? LOOK_AT.home : LOOK_AT.business}
       minDistance={7}
       maxDistance={30}
       labels={labels}
       onMiss={() => onSelect(null)}
       shadow={{ y: 0, size: home ? 26 : 34, opacity: 0.5 }}
     >
+      <TapRoom target={home ? LOOK_AT_POINT.home : LOOK_AT_POINT.business} onChange={setTapRadius} />
       <Building graph={graph} accent={brand.primary} />
 
       {!home && rack && (
@@ -309,10 +407,8 @@ export default function NetworkMap3D(props: MapViewProps) {
           {...props}
           traced={traced.has(l.id)}
           hovered={hoverLink?.id === l.id}
-          onHover={(at) => {
-            setHoverLink((h) => (at ? { id: l.id, at } : h?.id === l.id ? null : h));
-            setCursor(!!at);
-          }}
+          tapRadius={tapRadius}
+          onHoverCable={hoverCable}
         />
       ))}
       {graph.nodes.map((n) => (
@@ -342,7 +438,8 @@ function Link3D({
   onLink,
   traced,
   hovered,
-  onHover,
+  tapRadius,
+  onHoverCable,
 }: MapViewProps & {
   link: MapLink;
   a: MapNode;
@@ -350,7 +447,9 @@ function Link3D({
   /** On the path from the internet to the selected box. */
   traced: boolean;
   hovered: boolean;
-  onHover: (at: V3 | null) => void;
+  /** How far around the cable a tap still lands on it, in scene units. */
+  tapRadius: number;
+  onHoverCable: (tap: CableTap | null) => void;
 }) {
   const points = useMemo(() => {
     const raw = cableRoute(link, a, b, graph);
@@ -366,7 +465,8 @@ function Link3D({
     return new THREE.QuadraticBezierCurve3(A, mid, B).getPoints(32);
   }, [link.wireless, points]);
   const waveCurve = useMemo(() => (wavePoints.length ? new THREE.CatmullRomCurve3(wavePoints) : null), [wavePoints]);
-  const hit = useMemo(() => new THREE.TubeGeometry(waveCurve ?? curve, 40, 0.16, 6, false), [curve, waveCurve]);
+  // The tap area: a tube much fatter than the cable, around the line as it's drawn. Never rendered.
+  const hit = useMemo(() => new THREE.TubeGeometry(waveCurve ?? curve, 40, tapRadius, 6, false), [curve, waveCurve, tapRadius]);
   useEffect(() => () => hit.dispose(), [hit]);
 
   const isCut = cut.has(link.id);
@@ -379,10 +479,11 @@ function Link3D({
   const jacket = link.fiber ? CABLE.fiber : link.coax ? CABLE.coax : CABLE.ethernet;
   const color = reveal ? palette.danger : live || challengeReady ? jacket : CABLE.ethernetDead;
   const cutAt = useMemo(() => curve.getPointAt(0.5), [curve]);
-  const labelAt = useMemo<V3>(() => {
-    const p = (waveCurve ?? curve).getPointAt(0.5);
-    return [p.x, p.y, p.z];
-  }, [curve, waveCurve]);
+  const tap = useMemo<CableTap>(() => {
+    const line = waveCurve ?? curve;
+    const p = line.getPointAt(0.5);
+    return { linkId: link.id, samples: line.getSpacedPoints(48), at: [p.x, p.y, p.z] };
+  }, [link.id, curve, waveCurve]);
 
   return (
     <group>
@@ -413,21 +514,28 @@ function Link3D({
       {traced && link.wireless && waveCurve && !reducedMotion && (
         <Packets curve={waveCurve} color={palette.signal} count={4} speed={0.4} seed={seedOf(link.id)} size={0.07} />
       )}
+      {/* Not visible, so it's never drawn (the floor-shadow pass would turn a see-through mesh into a dark smear), but it still catches the pointer. */}
       <mesh
         geometry={hit}
+        visible={false}
+        userData={tap}
         onClick={(e: ThreeEvent<MouseEvent>) => {
           if (!isTap(e)) return;
+          const under = cableUnder(e);
+          // A box is under the pointer too: leave the tap for the box.
+          if (!under) return;
           e.stopPropagation();
-          onLink(link.id);
+          onLink(under.linkId);
         }}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
-          e.stopPropagation();
-          onHover(labelAt);
+        onPointerMove={(e: ThreeEvent<PointerEvent>) => {
+          const under = cableUnder(e);
+          // Stop first: it ends the hover on tap areas behind this one, and
+          // their "out" must not clear the cable set on the next line.
+          if (under) e.stopPropagation();
+          onHoverCable(under);
         }}
-        onPointerOut={() => onHover(null)}
-      >
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
+        onPointerOut={() => onHoverCable(null)}
+      />
       {live && !traced && !reducedMotion && (
         <Packets
           curve={waveCurve ?? curve}
@@ -523,12 +631,8 @@ function Node3D({
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
       onHover(node.id);
-      setCursor(true);
     },
-    onPointerOut: () => {
-      onHover(null);
-      setCursor(false);
-    },
+    onPointerOut: () => onHover(null),
   };
 
   const screen = brand.accent;
@@ -587,11 +691,11 @@ function Node3D({
   return (
     <group position={[x, y, z]}>
       {home && (node.kind === "modem" || node.kind === "homerouter") && <SideTable />}
-      <group {...handlers}>
+      <group {...handlers} userData={NODE_TAP}>
         {body}
-        <mesh position={hit.at}>
+        {/* The box's tap area. Not visible, so it casts no shadow on the floor. */}
+        <mesh position={hit.at} visible={false}>
           <boxGeometry args={hit.size} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </group>
       {(isSel || hintNode === node.id) && <Ring y={ringY} color={palette.signal} pulse={hintNode === node.id && !reducedMotion} />}

@@ -9,15 +9,16 @@
 // mast, a bump switch behind the bumper), wired to a controller board.
 //
 // What each sensor senses is drawn as a faint beam. Tap a sensor to open its
-// card; drag the lamp or the block to try a different layout.
+// card; drag the lamp or the block to try a different layout. While a run is
+// on, the stage's camera follows the robot in close, then eases back out.
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Edges, Grid, Line, RoundedBox } from "@react-three/drei";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Grid, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel, StageFloor } from "../stage-3d";
 import { Led, M, glow, type V3 } from "../kit";
-import { LAMP_LIGHT, WOOD, WOOD_EDGE, arenaColors, type ArenaColors } from "./colors";
+import { LAMP_LIGHT, WOOD, arenaColors, type ArenaColors } from "./colors";
 import { COPY } from "./copy";
 import { useStageDrag } from "./drag";
 import {
@@ -32,9 +33,12 @@ import {
   SENSOR_IDS,
   WALL,
   blockCenter,
+  lampShadow,
   motors,
   type Movable,
+  type Outcome,
   type SensorId,
+  type World,
 } from "./model";
 import type { RobotViewProps } from "./index";
 
@@ -43,6 +47,15 @@ const S = 2.5;
 const to3 = (x: number, y: number, h = 0): V3 => [(x - ARENA.w / 2) * S, h, -(y - ARENA.h / 2) * S];
 
 const WALL_H = 0.36;
+
+/**
+ * Flat marks on the mat, glows and sensor beams are drawn on a layer of their
+ * own. The stage's floor shadows only look at the default layer, so none of
+ * these prints a dark blob on the mat.
+ */
+const MARK_LAYER = 1;
+/** How long the camera stays in close after a run ends, so the ending can be read. */
+const LINGER_MS = 1400;
 
 // The robot, in stage units, built facing +x. Its left is -z.
 const R = ROBOT.radius * S;
@@ -141,6 +154,20 @@ export default function Robot3D({
   // The pointer may still be a hand or a grab when this view goes away.
   useEffect(() => () => setCursor(""), []);
 
+  // The robot is small on the mat, so the camera goes with it while it runs,
+  // stays a moment on how the run ended, then eases back to the whole mat.
+  // With motion reduced a run is worked out at once and there's nothing to
+  // follow, so the stage keeps its still framing of the whole mat.
+  const outcome = sim.outcome;
+  // A run that was already over when this view opened has had its moment.
+  const [released, setReleased] = useState<Outcome | null>(outcome);
+  useEffect(() => {
+    if (!outcome) return;
+    const timer = window.setTimeout(() => setReleased(outcome), LINGER_MS);
+    return () => window.clearTimeout(timer);
+  }, [outcome]);
+  const following = !reducedMotion && (running || (outcome !== null && released !== outcome));
+
   const labels: SceneLabel[] = [
     {
       id: "light",
@@ -199,14 +226,17 @@ export default function Robot3D({
       fov={40}
       minDistance={3}
       maxDistance={20}
+      focus={following ? { target: [robotAt[0], 0.2, robotAt[2]] } : null}
       labels={labels}
       onMiss={() => {
         if (sensor) onSensor(sensor);
       }}
       shadow={{ y: 0, size: 14, opacity: 0.45 }}
     >
+      <MarkLayer />
       <StageFloor radius={9} color={palette.panel} y={-0.03} />
       <Arena colors={colors} accent={brand.primary} finish={showLine ? palette.ok : colors.grid} />
+      <LampShadow world={world} strong={showLight} />
       <Block
         x={block.x}
         y={block.y}
@@ -308,7 +338,7 @@ const Arena = memo(function Arena({ colors, accent, finish }: { colors: ArenaCol
       <mesh geometry={tape}>
         <meshStandardMaterial color={colors.tape} roughness={0.55} side={THREE.DoubleSide} />
       </mesh>
-      <mesh position={end} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={end} rotation={[-Math.PI / 2, 0, 0]} layers={MARK_LAYER}>
         <ringGeometry args={[0.24, 0.3, 40]} />
         <meshBasicMaterial color={finish} toneMapped={false} />
       </mesh>
@@ -423,11 +453,10 @@ function Block(props: MoveProps) {
       {/* Lifted a little while it's being carried */}
       <RoundedBox args={[size, 0.55, size]} radius={0.03} position={[0, 0.275 + (held ? 0.05 : 0), 0]}>
         <meshStandardMaterial color={WOOD} roughness={0.55} metalness={0.02} />
-        <Edges color={WOOD_EDGE} threshold={20} />
       </RoundedBox>
       {canMove && (lit || held) && (
         // A lit square on the mat around it
-        <mesh position={[0, 0.007, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0.007, 0]} rotation={[-Math.PI / 2, 0, 0]} layers={MARK_LAYER}>
           <ringGeometry args={[(size / 2 + 0.07) * Math.SQRT2, (size / 2 + 0.11) * Math.SQRT2, 4, 1, Math.PI / 4]} />
           <meshBasicMaterial color={ring} toneMapped={false} />
         </mesh>
@@ -460,14 +489,16 @@ function Lamp(props: MoveProps & { seen: boolean }) {
         <sphereGeometry args={[0.13, 24, 16]} />
         <meshBasicMaterial color={bulb} toneMapped={false} />
       </mesh>
-      <pointLight position={[0, 0.94, 0]} color={LAMP_LIGHT} intensity={seen ? 5 : 3} distance={5} decay={2} />
+      {/* A soft warm glow, kept low: a point light here shines straight through the block, and the
+          lesson is that the block hides the lamp. The block's shadow is drawn on the mat instead. */}
+      <pointLight position={[0, 0.94, 0]} color={LAMP_LIGHT} intensity={seen ? 2 : 1.5} distance={5} decay={2} />
       {/* How close the robot has to get */}
-      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} layers={MARK_LAYER}>
         <circleGeometry args={[LIGHT_REACH * S, 48]} />
         <meshBasicMaterial color={LAMP_LIGHT} transparent opacity={seen ? 0.35 : 0.2} depthWrite={false} />
       </mesh>
       {canMove && (lit || held) && (
-        <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} layers={MARK_LAYER}>
           <ringGeometry args={[0.27, 0.31, 48]} />
           <meshBasicMaterial color={ring} toneMapped={false} />
         </mesh>
@@ -479,10 +510,117 @@ function Lamp(props: MoveProps & { seen: boolean }) {
   );
 }
 
+/** Lets the stage's camera see what is drawn on the mark layer. */
+function MarkLayer() {
+  const camera = useThree((s) => s.camera);
+  // Like the controls in drag.ts, the camera is changed through a ref, never during render.
+  const stageCamera = useRef<THREE.Camera | null>(null);
+  useEffect(() => {
+    stageCamera.current = camera;
+    stageCamera.current.layers.enable(MARK_LAYER);
+  }, [camera]);
+  return null;
+}
+
+/** The most corners the block's shadow can have once it's trimmed to the mat. */
+const SHADOW_CORNERS = 8;
+
+/**
+ * The patch of mat the block hides from the lamp, drawn as a shadow: from
+ * inside it the light sensor can't see the light. It stands in for the lamp's
+ * own shadow, which the stage's lights don't cast. One small geometry,
+ * rewritten in place when the lamp or the block moves.
+ */
+function LampShadow({ world, strong }: { world: World; strong: boolean }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  useLayoutEffect(() => {
+    const geometry = mesh.current?.geometry;
+    if (!geometry) return;
+    let corners = geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+    if (!corners) {
+      corners = new THREE.BufferAttribute(new Float32Array(SHADOW_CORNERS * 3), 3);
+      geometry.setAttribute("position", corners);
+      // A fan of triangles from the first corner.
+      const fan: number[] = [];
+      for (let i = 1; i < SHADOW_CORNERS - 1; i++) fan.push(0, i, i + 1);
+      geometry.setIndex(fan);
+    }
+    const shape = lampShadow(world).slice(0, SHADOW_CORNERS);
+    for (let i = 0; i < shape.length; i++) {
+      const [x, , z] = to3(shape[i][0], shape[i][1]);
+      // Just above the mat's printed grid, under the tape.
+      corners.setXYZ(i, x, 0.003, z);
+    }
+    corners.needsUpdate = true;
+    geometry.setDrawRange(0, Math.max(0, shape.length - 2) * 3);
+  }, [world]);
+  return (
+    // No geometry is declared: the mesh's own (empty to begin with) is the one filled in above.
+    // Drawn after the mat's printed grid, so the grid is in the shadow too.
+    <mesh ref={mesh} frustumCulled={false} renderOrder={1} layers={MARK_LAYER} userData={{ noFit: true }}>
+      <meshBasicMaterial color="#000000" transparent opacity={strong ? 0.14 : 0.06} depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
+  );
+}
+
+/** Room for the longest run there is (a point every three ticks), with some to spare. */
+const TRAIL_POINTS = 512;
+/** Half the width of the trail, in stage units. */
+const TRAIL_HALF = 0.02;
+
+/**
+ * Where the robot has been, as a flat ribbon on the mat. The ribbon's
+ * geometry and material are made once; as the trail grows its corners are
+ * rewritten in place, so nothing is thrown away and rebuilt mid-run.
+ */
 function Trail({ points, color }: { points: [number, number][]; color: string }) {
-  const pts = useMemo(() => points.map(([x, y]) => new THREE.Vector3(...to3(x, y, 0.012))), [points]);
-  if (pts.length < 2) return null;
-  return <Line points={pts} color={color} lineWidth={2.5} transparent opacity={0.85} />;
+  const mesh = useRef<THREE.Mesh>(null);
+  useLayoutEffect(() => {
+    const geometry = mesh.current?.geometry;
+    if (!geometry) return;
+    let corners = geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+    if (!corners) {
+      corners = new THREE.BufferAttribute(new Float32Array(TRAIL_POINTS * 2 * 3), 3);
+      corners.setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute("position", corners);
+      // Two corners per point, and two triangles between each pair of points.
+      const strip: number[] = [];
+      for (let i = 0; i < TRAIL_POINTS - 1; i++) {
+        const k = i * 2;
+        strip.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      }
+      geometry.setIndex(strip);
+    }
+    // If a run ever outgrew the room there is, the oldest stretch would drop off.
+    const n = Math.min(points.length, TRAIL_POINTS);
+    const from = points.length - n;
+    // The way across the ribbon. Standing still keeps the last one.
+    let ax = 0;
+    let az = 1;
+    for (let i = 0; i < n; i++) {
+      const before = points[from + Math.max(0, i - 1)];
+      const after = points[from + Math.min(n - 1, i + 1)];
+      const tx = (after[0] - before[0]) * S;
+      const tz = -(after[1] - before[1]) * S;
+      const len = Math.hypot(tx, tz);
+      if (len > 1e-6) {
+        ax = (-tz / len) * TRAIL_HALF;
+        az = (tx / len) * TRAIL_HALF;
+      }
+      const [x, y, z] = to3(points[from + i][0], points[from + i][1], 0.012);
+      corners.setXYZ(i * 2, x + ax, y, z + az);
+      corners.setXYZ(i * 2 + 1, x - ax, y, z - az);
+    }
+    corners.needsUpdate = true;
+    geometry.setDrawRange(0, Math.max(0, n - 1) * 6);
+  }, [points]);
+  return (
+    // No geometry is declared: the mesh's own (empty to begin with) is the one filled in above.
+    // Drawn after the mat's printed grid and the block's shadow, so it lies on top of both.
+    <mesh ref={mesh} frustumCulled={false} renderOrder={2} layers={MARK_LAYER} userData={{ noFit: true }}>
+      <meshBasicMaterial color={color} transparent opacity={0.85} depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
+  );
 }
 
 /* ----------------------------------------------------------------------------
@@ -564,11 +702,16 @@ function RobotCar({
       </group>
 
       {/* Rangefinder beam, out to whatever it hit */}
-      <mesh position={[R + beam / 2, EYE_Y, 0]} rotation={[0, 0, Math.PI / 2]} scale={[Math.max(0.02, beam * 0.12), beam, Math.max(0.02, beam * 0.12)]}>
+      <mesh
+        position={[R + beam / 2, EYE_Y, 0]}
+        rotation={[0, 0, Math.PI / 2]}
+        scale={[Math.max(0.02, beam * 0.12), beam, Math.max(0.02, beam * 0.12)]}
+        layers={MARK_LAYER}
+      >
         <coneGeometry args={[1, 1, 24, 1, true]} />
         <meshBasicMaterial color={beamColor} transparent opacity={r.close ? 0.32 : 0.16} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
-      <mesh position={[R + beam, EYE_Y, 0]}>
+      <mesh position={[R + beam, EYE_Y, 0]} layers={MARK_LAYER}>
         <sphereGeometry args={[0.03, 10, 10]} />
         <meshBasicMaterial color={beamColor} toneMapped={false} />
       </mesh>
@@ -585,22 +728,29 @@ function RobotCar({
             <boxGeometry args={[0.018, 0.01, 0.018]} />
             {on ? <meshBasicMaterial key="on" color={seesLine} toneMapped={false} /> : <meshStandardMaterial key="off" color="#3A1614" roughness={0.4} />}
           </mesh>
-          <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} layers={MARK_LAYER}>
             <circleGeometry args={[0.03, 16]} />
             <meshBasicMaterial color={on ? palette.ok : "#FFFFFF"} transparent opacity={on ? 0.9 : 0.3} toneMapped={false} />
           </mesh>
         </group>
       ))}
 
-      {/* Light sensor: the cell inside the hood, and the narrow cone it sees */}
+      {/* Light sensor: the cell inside the hood, and the narrow cone where it reads enough to see the light */}
       <group position={HEAD}>
         <mesh position={[-0.03, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
           <circleGeometry args={[0.028, 20]} />
           {r.light ? <meshBasicMaterial key="on" color={seesLight} toneMapped={false} /> : <meshStandardMaterial key="off" color="#B58A3C" roughness={0.5} />}
         </mesh>
-        <mesh position={[coneLen / 2 + 0.045, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <mesh position={[coneLen / 2 + 0.045, 0, 0]} rotation={[0, 0, Math.PI / 2]} layers={MARK_LAYER}>
           <coneGeometry args={[coneR, coneLen, 24, 1, true]} />
-          <meshBasicMaterial color={palette.signal} transparent opacity={r.light ? 0.28 : 0.07} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+          <meshBasicMaterial
+            color={palette.signal}
+            transparent
+            opacity={r.light ? 0.28 : r.lightLeft || r.lightRight ? 0.14 : 0.07}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+            toneMapped={false}
+          />
         </mesh>
       </group>
 
@@ -623,7 +773,7 @@ function RobotCar({
         const level = sensor === id ? 2 : pointed === id ? 1 : 0;
         if (!level) return null;
         return (
-          <mesh key={id} position={ANCHOR[id]}>
+          <mesh key={id} position={ANCHOR[id]} layers={MARK_LAYER}>
             <sphereGeometry args={[HALO[id], 20, 14]} />
             <meshBasicMaterial color={halo} transparent opacity={level === 2 ? 0.3 : 0.18} depthWrite={false} toneMapped={false} />
           </mesh>

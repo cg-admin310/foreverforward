@@ -1317,13 +1317,14 @@ Everything we just put in the cloud is only as safe as the account that holds it
           },
           see: {
             title: "Sort the inbox",
-            body: "A delivery fee, a bank alert, a job offer, a message from a friend's account. Check each one the way a security analyst would, then sort it: real or fake.",
+            body: "An overdraft alert, an unpaid toll, a job offer, a message from a cousin's account. Check who really sent each one and where its link goes, then sort it: real or fake.",
             scene: "spot-the-fake",
+            config: { audience: "adult" },
           },
           lesson: "staying-safe-online",
           back: {
             title: "Lock it down, then teach it",
-            body: `You just did what a security analyst does all day: slowed down, checked the sender, checked the link, and didn't let pressure make the decision.
+            body: `You just did what a help-desk tech does when someone forwards a strange message: slowed down, checked the sender, checked the link, and didn't let pressure make the decision.
 
 Now lock the house:
 

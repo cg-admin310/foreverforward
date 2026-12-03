@@ -28,7 +28,8 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
   orbit: [{ label: "Default", config: {} }],
   "data-center": [{ label: "Default", config: {} }],
   "spot-the-fake": [
-    { label: "Sort the inbox", config: {} },
+    { label: "Sort the inbox (teens)", config: {} },
+    { label: "Sort the inbox (adults)", config: { audience: "adult" } },
     { label: "Clear-the-inbox challenge", config: { challenge: true } },
   ],
   "teach-the-machine": [{ label: "Default", config: {} }],

@@ -9,11 +9,29 @@ export const COPY = {
     hint: "Tap any part to see its job",
   },
 
+  /**
+   * The three finds are questions, asked one at a time once the device is
+   * pulled apart. A find is ticked only by tapping the part that answers it.
+   */
   tasks: {
     explode: "Pull it apart",
-    ram: "Find the part that remembers what you're doing right now",
+    ram: "Too many tabs open and it crawls: tap the part that's struggling",
     storage: "Find where your photos live when it's off",
     cpu: "Find the brain",
+  },
+
+  /** What the panel says while a find is being answered. */
+  quest: {
+    label: "Up next: ",
+    closed: "There are three things to find inside. Pull it apart to start looking.",
+    /** A wrong tap: name the part kindly. Its description follows in the panel. */
+    miss: (called: string) => `Not this one. This is the ${called}. Here's what it does.`,
+    right: {
+      ram: (noun: string) => `That's the one. Every open tab sits in memory. When it fills up, the ${noun} slows to a crawl.`,
+      storage: (noun: string) => `That's it. Storage keeps your photos and files while the ${noun} is off.`,
+      cpu: (noun: string) => `That's the brain. The processor carries out every step of every app the ${noun} runs.`,
+    },
+    allFound: "You found all three. Every part is named now, so tap any of them to see its job.",
   },
 
   panel: {
@@ -25,7 +43,7 @@ export const COPY = {
 
   spec: {
     title: "What's the spec sheet saying?",
-    hint: "Tap a number to light up the part it describes.",
+    hint: "Tap a number to pull out the part it describes.",
   },
 
   hint: {
@@ -39,17 +57,19 @@ export const COPY = {
 
   challenge: {
     readyTitle: (noun: string) => `Put the ${noun} back together`,
-    readyHow: "When the clock starts, the parts scatter across the bench. Tap a part, then tap the outline where it goes.",
-    readyOrder: "Order matters: some parts sit on top of others, the way a technician rebuilds one.",
+    readyHow: "When the clock starts, the parts scatter across the bench. Tap a part, then tap the outline where it goes. The clock counts up: there's no time limit, only a time to beat.",
+    readyOrder: (noun: string) =>
+      `Order matters: a part can't go in until the thing it sits on is there. Real ${noun}s differ in the details, but that rule always holds.`,
     start: "Start the clock",
     runningTitle: "Rebuild it",
     seconds: (s: number) => `${s}s`,
     count: (n: number, total: number) => `${n} of ${total} parts back in.`,
-    holding: (called: string) => `Holding the ${called}. Now tap the spot where it goes.`,
+    holding: (called: string) => `Holding the ${called}. Now tap the spot where it goes, or tap the part again to put it down.`,
     pickFirst: "Tap a part on the bench to pick it up.",
     canGo: (names: string) => `Parts that can go in right now: ${names}.`,
     wonTitle: (s: number) => `Rebuilt in ${s} seconds`,
-    won: "Every part is back where it belongs. Technicians work in the same order: the big pieces first, then the chips that sit on them, then the cover.",
+    won: (noun: string) =>
+      `Every part is back where it belongs. You found the rule on the way: a part can't go in until the thing it sits on is there. Real ${noun}s differ in the details, but that rule always holds.`,
     again: "Run it again",
     alreadyIn: (called: string) => `The ${called} is already back in.`,
     slotFirst: (clue: string) => `Pick a part on the bench first. This slot: ${clue}.`,
@@ -69,16 +89,17 @@ export const COPY = {
     about: "About this laptop",
     rows: [
       ["Processor", "8-core CPU"],
-      ["Memory", "16 GB RAM"],
-      ["Storage", "512 GB SSD"],
+      ["Memory", "8 GB RAM"],
+      ["Storage", "256 GB SSD"],
       ["Display", "14-inch"],
       ["Battery", "60 Wh"],
     ],
   },
 
   stickers: {
-    ram: ["16GB DDR5", "SO-DIMM"],
-    ssd: ["NVMe SSD", "512 GB  M.2 2280"],
+    // Two 4 GB sticks make the 8 GB on the spec sheet.
+    ram: ["4GB DDR4", "SO-DIMM"],
+    ssd: ["NVMe SSD", "256 GB  M.2 2280"],
     battery: ["Li-ion battery", "11.4 V  60 Wh"],
   },
 

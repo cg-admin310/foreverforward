@@ -4,6 +4,24 @@
 
 import type { NodeKind } from "./model";
 
+/**
+ * A name for the middle of a sentence: plain capitalised words are
+ * lower-cased ("Game console" -> "game console"), and anything written in its
+ * own way is left alone ("ISP line", "TV", "Back office PC", "Wi-Fi access point").
+ */
+export function inSentence(name: string): string {
+  return name
+    .split(" ")
+    .map((word) => (/^[A-Z][a-z]+(-[a-z]+)*$/.test(word) ? word.toLowerCase() : word))
+    .join(" ");
+}
+
+/** Seconds as a clock: 90 -> "1:30". */
+export const asClock = (seconds: number) => {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
 export const COPY = {
   nodes: {
     internet: {
@@ -32,7 +50,7 @@ export const COPY = {
     },
     core: {
       name: "Core switch",
-      does: "The hub that ties every wired part of the building together.",
+      does: "The main switch. Every other switch in the building connects back to it.",
     },
     switch: {
       name: "Switch",
@@ -79,12 +97,12 @@ export const COPY = {
     introBusiness:
       "The internet comes in from the street, through the modem, and the firewall checks it before the router and switches send it to every device in the building.",
     introHow: "Tap any box to see its job, or a device to trace its path. Tap a line to cut it.",
-    servesZone: (zone: string) => `This one serves the ${zone.toLowerCase()}.`,
+    servesZone: (zone: string) => `This one serves the ${inSentence(zone)}.`,
     deviceImpact: (impact: string) => `If it loses the network, it ${impact}.`,
     offline: "It's offline right now.",
-    cutTitle: (to: string) => `You cut the link to the ${to.toLowerCase()}`,
+    cutTitle: (to: string) => `You cut the link to the ${inSentence(to)}`,
     cutLost: (n: number) => `${n} device${n === 1 ? "" : "s"} lost the internet:`,
-    cutImpact: (label: string, impact: string) => `The ${label.toLowerCase()} ${impact}.`,
+    cutImpact: (label: string, impact: string) => `The ${inSentence(label)} ${impact}.`,
     cutNothing: "Nothing else depended on it.",
     cutAgain: "Tap the cut link again to reconnect it.",
     traceTitle: "Its path to the internet",
@@ -98,23 +116,30 @@ export const COPY = {
     readyBody1: "A cable somewhere between the internet and the devices just failed. Some of the building can't get online.",
     readyBody2: "The broken cable looks like all the others, so work it out from which devices went dark. Then tap it to fix it.",
     readyBody3: (seconds: number) => `A wrong guess adds ${seconds} seconds. The clock starts when you do.`,
+    readyPar: (par: string) => `Fix it in under ${par} for the speed bonus. The bonus counts on your first clear only.`,
     start: "Start the clock",
     runningTitle: "Find the broken link",
-    seconds: (n: number) => `${n}s`,
     penalty: (n: number) => `+${n}s from wrong guesses`,
+    par: (par: string) => `Under ${par} for the bonus`,
+    parToGo: (time: string) => `${time} to go`,
+    parGone: "The bonus time has passed. You can still fix it.",
+    parForfeit: "No speed bonus this run: you used Show me.",
     offline: (n: number, names: string) => `${n} device${n === 1 ? " is" : "s are"} offline: ${names}.`,
-    hint1: "Follow the dark devices back toward the internet until you reach a box that still works. The break is just before it.",
+    hint1:
+      "Follow the dark devices back toward the internet until you reach a box that still works. The break is the cable between that working box and the first dark one.",
     hint2: (box: string) =>
       `Look at the glowing box: ${box}. It's the dark box closest to the internet, so the break is in the cable that feeds it.`,
     revealed: "The broken link is marked in red now. Tap it to fix it.",
     showMe: "Show me",
+    showMeCost: "Show me marks the broken link, but you give up the speed bonus.",
     wrongGuess: (link: string | null, seconds: number) =>
       `That link${link ? ` (${link})` : ""} is fine. Look at which devices went dark. That guess added ${seconds} seconds.`,
     wonTitle: (seconds: number) => `Fixed in ${seconds} seconds`,
     wonBody1: (box: string) =>
-      `The link into the ${box} was down, so everything behind it lost the internet even though the devices themselves were fine.`,
+      `The link into the ${inSentence(box)} was down, so everything behind it lost the internet even though the devices themselves were fine.`,
     wonBox: "box",
     wonPenalty: (n: number) => `That time includes ${n} seconds for wrong guesses.`,
+    wonShown: "You used Show me, so there's no speed bonus for this clear.",
     wonBody2: "That's how network techs think: start from what's dark and work back toward the internet.",
     again: "Run it again",
   },

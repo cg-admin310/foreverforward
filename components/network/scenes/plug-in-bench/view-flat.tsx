@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bluetooth, Check, Wifi } from "lucide-react";
-import { PORTS, PORT_INFO, type Device, type Port } from "./model";
+import { PORTS, PORT_INFO, calledOf, type Device, type Port } from "./model";
 import { PORT_COLOR, PortGlyph, PortMap, portFits } from "./port-map";
 import type { BenchViewProps } from "./index";
 import { COPY } from "./copy";
@@ -46,10 +46,12 @@ interface Line {
 }
 
 export function BenchFlat(props: BenchViewProps) {
-  const { set, devices, connections, selected, flash, hoveredPort, palette, onDevice, onPort, onHoverPort } = props;
+  const { set, devices, connections, selected, hint, flash, hoveredPort, palette, onDevice, onPort, onHoverPort } = props;
   const wrap = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const selectedDevice = devices.find((d) => d.id === selected) ?? null;
+  // The ports the picked device fits only light up once a hint is showing.
+  const hintDevice = hint ? selectedDevice : null;
   const left = devices.filter((d) => sideOf(d) === "left");
   const right = devices.filter((d) => sideOf(d) === "right");
 
@@ -84,6 +86,15 @@ export function BenchFlat(props: BenchViewProps) {
             tx = (cardSide === "left" ? target.left : target.right) - box.left;
             ty = target.top + target.height / 2 - box.top;
             color = "#7FB7FF";
+            dashed = true;
+          } else if (c === "wifi" && d.id === "router") {
+            // The router's own Wi-Fi link is the laptop joining its network.
+            // It lands between two port buttons, clear of a Bluetooth link.
+            const target = at("laptop-body");
+            if (!target) continue;
+            tx = (cardSide === "left" ? target.left : target.right) - box.left;
+            ty = target.top + target.height * 0.35 - box.top;
+            color = palette.signal;
             dashed = true;
           } else if (c === "wifi") {
             // Wi-Fi joins the router, which sits on the right.
@@ -149,7 +160,7 @@ export function BenchFlat(props: BenchViewProps) {
           <LaptopDrawing
             devices={devices}
             connections={connections}
-            selectedDevice={selectedDevice}
+            hintDevice={hintDevice}
             flash={flash}
             hoveredPort={hoveredPort}
             brand={props.brand}
@@ -172,7 +183,7 @@ export function BenchFlat(props: BenchViewProps) {
           connections={connections}
           flash={flash}
           armed={!!selected}
-          fits={selectedDevice?.fits ?? null}
+          fits={hintDevice?.fits ?? null}
           selectedId={selected}
           onPort={onPort}
         />
@@ -234,7 +245,7 @@ function GearCard({
 function LaptopDrawing({
   devices,
   connections,
-  selectedDevice,
+  hintDevice,
   flash,
   hoveredPort,
   brand,
@@ -244,7 +255,8 @@ function LaptopDrawing({
 }: {
   devices: Device[];
   connections: Record<string, string>;
-  selectedDevice: Device | null;
+  /** The picked device, once a hint is showing for it: its ports light up. */
+  hintDevice: Device | null;
   flash: string | null;
   hoveredPort: string | null;
   brand: BenchViewProps["brand"];
@@ -281,8 +293,8 @@ function LaptopDrawing({
               port={p}
               top={`${((i + 0.5) / ports.length) * 100}%`}
               holder={devices.find((d) => connections[d.id] === p.id) ?? null}
-              fits={!!selectedDevice && portFits(p, selectedDevice.fits, devices, connections, selectedDevice.id)}
-              armed={!!selectedDevice}
+              fits={!!hintDevice && portFits(p, hintDevice.fits, devices, connections, hintDevice.id)}
+              armed={!!hintDevice}
               bad={flash === p.id}
               hot={hoveredPort === p.id}
               palette={palette}
@@ -343,7 +355,7 @@ function PortButton({
       onMouseLeave={() => onHoverPort(null)}
       onFocus={() => onHoverPort(port.id)}
       onBlur={() => onHoverPort(null)}
-      aria-label={`${COPY.ports.aria(PORT_INFO[port.type].name, side, holder ? holder.label.toLowerCase() : null)}${fits ? `, ${COPY.ports.fits}` : ""}`}
+      aria-label={`${COPY.ports.aria(PORT_INFO[port.type].name, side, holder ? calledOf(holder) : null)}${fits ? `, ${COPY.ports.fits}` : ""}`}
       title={PORT_INFO[port.type].name}
       className="absolute flex h-11 w-12 -translate-y-1/2 flex-col items-center justify-center rounded-lg border-2 transition-[opacity,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)] motion-reduce:transition-none"
       style={vars}
@@ -359,6 +371,9 @@ function PortButton({
 /* ----------------------------------------------------------------------------
  * The two screens, matching what the 3D screens draw
  * ------------------------------------------------------------------------- */
+
+/** Amber for "works, but with a catch" on the stream preview (the same amber as the monitor's standby light). */
+const WARN = "#F5A524";
 
 function wallpaper(brand: BenchViewProps["brand"], palette: Palette, shift = 0): React.CSSProperties {
   return {
@@ -428,7 +443,10 @@ function MonitorPanel({
   palette: Palette;
 }) {
   const S = COPY.screens;
-  const live = !!connections.webcam && !!connections.mic && connections.router === "ethernet";
+  // On Wi-Fi the stream still goes out, with a warning: it may drop frames.
+  const wired = connections.router === "ethernet";
+  const onWifi = connections.router === "wifi";
+  const live = !!connections.webcam && !!connections.mic && (wired || onWifi);
   let body: React.ReactNode;
   let summary: string;
   if (!on) {
@@ -441,7 +459,7 @@ function MonitorPanel({
       </div>
     );
   } else {
-    summary = set === "creator" ? `${S.streamPreview}, ${live ? S.live : S.offline}` : S.weeklyPlan;
+    summary = set === "creator" ? `${S.streamPreview}, ${live ? S.live : S.offline}${onWifi ? `, ${S.wifiRisk}` : ""}` : S.weeklyPlan;
     body = (
       <div className="h-full p-[6%]" style={wallpaper(brand, palette, 0.15)}>
         <div className="flex h-full flex-col overflow-hidden rounded" style={{ background: "rgba(10,12,16,0.9)" }}>
@@ -473,15 +491,19 @@ function MonitorPanel({
               <ul className="flex flex-[0.38] flex-col justify-center gap-[2px]">
                 {(
                   [
-                    [S.camera, !!connections.webcam],
-                    [S.mic, !!connections.mic],
-                    [S.wired, connections.router === "ethernet"],
-                    [S.sound, !!connections.headset],
-                    [S.controller, !!connections.controller],
+                    [S.camera, !!connections.webcam, false],
+                    [S.mic, !!connections.mic, false],
+                    [onWifi ? S.wifiRisk : S.wired, wired, onWifi],
+                    [S.sound, !!connections.headset, false],
+                    [S.controller, !!connections.controller, false],
                   ] as const
-                ).map(([label, ok]) => (
-                  <li key={label} className="flex items-center gap-[3px] text-[6px] leading-none" style={{ color: ok ? "#FFFFFF" : "rgba(255,255,255,0.5)" }}>
-                    <span className="h-1 w-1 shrink-0 rounded-full" style={{ background: ok ? palette.ok : "rgba(255,255,255,0.14)" }} />
+                ).map(([label, ok, warn]) => (
+                  <li
+                    key={label}
+                    className="flex items-center gap-[3px] text-[6px] leading-none"
+                    style={{ color: warn ? WARN : ok ? "#FFFFFF" : "rgba(255,255,255,0.5)" }}
+                  >
+                    <span className="h-1 w-1 shrink-0 rounded-full" style={{ background: warn ? WARN : ok ? palette.ok : "rgba(255,255,255,0.14)" }} />
                     {label}
                   </li>
                 ))}

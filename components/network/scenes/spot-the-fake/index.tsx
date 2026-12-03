@@ -6,7 +6,7 @@ import { AtSign, Link2, Play, RotateCcw, ShieldCheck, Timer, Trash2, Zap } from 
 import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, type SceneTask } from "../shared";
 import type { SceneProps } from "../theme";
 import { FakeFlat } from "./view-flat";
-import { FAKE_IDS, MESSAGES, habits, scoreOf, shuffled, type Message, type Verdict } from "./model";
+import { habits, messagesFor, pressureResult, scoreOf, shuffled, type Audience, type Message, type Verdict } from "./model";
 
 const Fake3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -19,6 +19,8 @@ export interface FakeViewProps {
   pressureShown: Record<string, boolean>;
   /** True when the inbox can't be used yet (a challenge that hasn't started, or has ended). */
   locked: boolean;
+  /** True on a timed challenge run, where the pressure check isn't offered. */
+  challenge: boolean;
   palette: SceneProps["palette"];
   brand: SceneProps["brand"];
   reducedMotion: boolean;
@@ -32,16 +34,23 @@ export interface FakeViewProps {
 
 type Phase = "ready" | "running" | "won" | "lost";
 
-const BY_ID = new Map(MESSAGES.map((m) => [m.id, m]));
-const DEFAULT_ORDER = MESSAGES.map((m) => m.id);
+// The course picks the inbox: `config.audience` is "adult" or "teen", and
+// teens get theirs when it's missing. Keyed, so a change of audience starts a
+// clean inbox instead of carrying one set's sorting over to the other.
+export default function SpotTheFakeScene(props: SceneProps) {
+  const audience: Audience = props.config.audience === "adult" ? "adult" : "teen";
+  return <Inbox key={audience} audience={audience} {...props} />;
+}
 
-export default function SpotTheFakeScene({ config, brand, palette, onEvent }: SceneProps) {
+function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { audience: Audience }) {
   const challenge = config.challenge === true;
+  const all = messagesFor(audience);
+  const byId = useMemo(() => new Map(all.map((m) => [m.id, m])), [all]);
   const limit =
     typeof config.timeLimit === "number" && config.timeLimit >= 30 ? Math.round(config.timeLimit) : 150;
   const { view, setView, support } = useSceneView();
 
-  const [order, setOrder] = useState<string[]>(DEFAULT_ORDER);
+  const [order, setOrder] = useState<string[]>(() => all.map((m) => m.id));
   const [openId, setOpenId] = useState<string | null>(null);
   const [sorted, setSorted] = useState<Record<string, Verdict>>({});
   const [senderShown, setSenderShown] = useState<Record<string, boolean>>({});
@@ -65,11 +74,13 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
     return () => clearInterval(timer);
   }, [phase, startedAt, limit]);
 
-  const messages = useMemo(() => order.map((id) => BY_ID.get(id)!), [order]);
+  const messages = useMemo(() => order.map((id) => byId.get(id)!), [order, byId]);
   const locked = challenge && phase !== "running";
 
+  // The "Try this" tasks belong to the open inbox. A challenge run has its own
+  // reward, so it never sends task events.
   const mark = (id: string) => {
-    if (done[id]) return;
+    if (challenge || done[id]) return;
     setDone((d) => ({ ...d, [id]: true }));
     onEvent?.({ type: "task", id });
   };
@@ -86,30 +97,31 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
   };
 
   const onLink = (id: string) => {
-    if (locked || !BY_ID.get(id)?.link || linkShown[id]) return;
+    if (locked || !byId.get(id)?.link || linkShown[id]) return;
     setLinkShown((s) => ({ ...s, [id]: true }));
     mark("link");
   };
 
+  // Not offered on a challenge run: there the member reads the message cold.
   const onPressure = (id: string) => {
-    if (locked) return;
+    if (locked || challenge) return;
     setPressureShown((s) => ({ ...s, [id]: true }));
   };
 
   const onSort = (id: string, verdict: Verdict) => {
     if (locked || sorted[id]) return;
-    const m = BY_ID.get(id)!;
+    const m = byId.get(id)!;
     const next = { ...sorted, [id]: verdict };
     setSorted(next);
     const right = (verdict === "fake") === m.fake;
-    const all = MESSAGES.every((x) => next[x.id]);
+    const allSorted = all.every((x) => next[x.id]);
     if (challenge) {
       if (!right) {
         setWrongId(id);
         setPhase("lost");
         return;
       }
-      if (all) {
+      if (allSorted) {
         const seconds = Math.max(1, Math.floor((Date.now() - startedAt) / 1000));
         setElapsed(seconds);
         setPhase("won");
@@ -117,8 +129,8 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
       }
       return;
     }
-    if (all) mark("sort");
-    if (FAKE_IDS.every((f) => next[f] === "fake")) mark("fakes");
+    if (allSorted) mark("sort");
+    if (all.every((x) => !x.fake || next[x.id] === "fake")) mark("fakes");
   };
 
   const onNext = () => {
@@ -139,25 +151,30 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
   const startChallenge = () => {
     clearInbox();
     // Shuffled on click, so each run is different.
-    setOrder(shuffled(DEFAULT_ORDER, Math.random));
+    setOrder(shuffled(all.map((m) => m.id), Math.random));
     setStartedAt(Date.now());
     setElapsed(0);
     setPhase("running");
   };
 
-  const score = scoreOf(sorted);
-  const left = MESSAGES.length - score.sorted;
-  const open = openId ? BY_ID.get(openId) ?? null : null;
+  const score = scoreOf(all, sorted);
+  const left = all.length - score.sorted;
+  const open = openId ? byId.get(openId) ?? null : null;
 
   // What the open message's side panel says: before sorting, how to check it;
   // after, what gave it away and what to do.
   const messagePanel = (m: Message) => {
     const v = sorted[m.id];
     if (!v) {
+      const link = m.link && linkShown[m.id] ? m.link : null;
       return (
         <>
           <PanelText palette={palette} title="Real or fake?">
-            <p>Before you decide, check three things: who really sent it, where any link really goes, and whether it&apos;s trying to rush you.</p>
+            <p>
+              {challenge
+                ? "Check who really sent it and where any link really goes, then sort it."
+                : "Before you decide, check three things: who really sent it, where any link really goes, and whether it's trying to rush you. No single clue settles it."}
+            </p>
           </PanelText>
           {view === "3d" && (
             <div className="flex flex-col gap-2">
@@ -172,15 +189,44 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
                     Preview the link
                   </SceneButton>
                 )}
-                <SceneButton palette={palette} onClick={() => onPressure(m.id)} disabled={locked || pressureShown[m.id]}>
-                  <Zap className="h-4 w-4" aria-hidden />
-                  Spot the pressure
-                </SceneButton>
+                {!challenge && (
+                  <SceneButton palette={palette} onClick={() => onPressure(m.id)} disabled={locked || pressureShown[m.id]}>
+                    <Zap className="h-4 w-4" aria-hidden />
+                    Spot the pressure
+                  </SceneButton>
+                )}
               </div>
-              {pressureShown[m.id] && m.pressure.length === 0 && (
-                <p className="text-sm" style={{ color: palette.muted }}>
-                  No pressure words in this one.
-                </p>
+              {/* What the checks turned up, as ordinary text: on a small screen the phone in the scene is too small to read. */}
+              {(senderShown[m.id] || link) && (
+                <dl className="space-y-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: palette.line }}>
+                  {senderShown[m.id] && (
+                    <div>
+                      <dt style={{ color: palette.muted }}>Real sender</dt>
+                      <dd className="break-words font-mono" style={{ color: palette.text }}>
+                        {m.address}
+                      </dd>
+                    </div>
+                  )}
+                  {link && (
+                    <div>
+                      <dt style={{ color: palette.muted }}>Link really goes to</dt>
+                      <dd className="break-all font-mono" style={{ color: palette.text }}>
+                        {link.goesTo}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+              {!challenge && pressureShown[m.id] && (
+                <div className="space-y-1 text-sm" style={{ color: palette.muted }}>
+                  {m.pressure.length > 0 && (
+                    <p style={{ color: palette.text }}>
+                      <span className="font-semibold">Pressure words: </span>
+                      {m.pressure.map((p) => `"${p}"`).join(", ")}
+                    </p>
+                  )}
+                  <p>{pressureResult(m)}</p>
+                </div>
               )}
               <div className="flex flex-wrap gap-2 pt-1">
                 <SceneButton palette={palette} onClick={() => onSort(m.id, "real")} disabled={locked}>
@@ -211,14 +257,28 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
             <span className="font-semibold" style={{ color: palette.text }}>
               Sender:{" "}
             </span>
-            {m.address}. {m.addressNote}
+            <span className="block break-words font-mono text-sm" style={{ color: palette.text }}>
+              {m.address}
+            </span>
+            {m.addressNote}
           </p>
           {m.link && (
             <p>
               <span className="font-semibold" style={{ color: palette.text }}>
-                Link:{" "}
+                Link really goes to:{" "}
+              </span>
+              <span className="block break-all font-mono text-sm" style={{ color: palette.text }}>
+                {m.link.goesTo}
               </span>
               {m.link.note}
+            </p>
+          )}
+          {m.pressureNote && (
+            <p>
+              <span className="font-semibold" style={{ color: palette.text }}>
+                Pressure:{" "}
+              </span>
+              {m.pressureNote}
             </p>
           )}
           <p className="rounded-lg border px-3 py-2" style={{ borderColor: palette.ok, color: palette.text }}>
@@ -238,22 +298,21 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
   };
 
   const summary = (
-    <PanelText palette={palette} title={`You got ${score.correct} of ${MESSAGES.length} right`}>
+    <PanelText palette={palette} title={`You got ${score.correct} of ${all.length} right`}>
       <p>
-        You caught {score.caught} of {FAKE_IDS.length} fakes.
+        You caught {score.caught} of {score.fakes} fakes.
       </p>
       <p className="font-semibold" style={{ color: palette.text }}>
         Your habits
       </p>
       <ul className="list-disc space-y-1 pl-5">
-        {habits(sorted, senderShown, linkShown).map((h) => (
+        {habits(all, sorted, senderShown, linkShown).map((h) => (
           <li key={h}>{h}</li>
         ))}
       </ul>
       <p>
         Two more habits protect you even when a fake gets through: a different strong password for every account (a
-        password manager or a long passphrase makes that easy), and two-step verification, so a stolen password alone
-        isn&apos;t enough.
+        password manager makes that easy), and two-step verification, so a stolen password alone isn&apos;t enough.
       </p>
     </PanelText>
   );
@@ -263,7 +322,7 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
     panel = (
       <PanelText palette={palette} title="Clear the inbox">
         <p>
-          Sort all {MESSAGES.length} messages into real or fake in under {limit} seconds. One wrong call and the run is over.
+          Sort all {all.length} messages into real or fake in under {limit} seconds. One wrong call and the run is over.
         </p>
         <p>Check senders and links as you go. The clock starts when you do.</p>
         <div className="pt-2">
@@ -275,7 +334,7 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
       </PanelText>
     );
   } else if (challenge && phase === "lost") {
-    const wrong = wrongId ? BY_ID.get(wrongId) : null;
+    const wrong = wrongId ? byId.get(wrongId) : null;
     panel = (
       <PanelText palette={palette} title={wrong ? `That one was ${wrong.fake ? "fake" : "real"}` : "Out of time"}>
         {wrong ? (
@@ -290,7 +349,7 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
           </>
         ) : (
           <p>
-            You sorted {score.sorted} of {MESSAGES.length} before the clock ran out. Checking the sender first is the
+            You sorted {score.sorted} of {all.length} before the clock ran out. Checking the sender first is the
             fastest way through.
           </p>
         )}
@@ -306,7 +365,7 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
     panel = (
       <>
         <PanelText palette={palette} title={`Inbox cleared in ${elapsed} seconds`}>
-          <p>No mistakes. You caught all {FAKE_IDS.length} fakes and kept every real message.</p>
+          <p>No mistakes. You caught all {score.fakes} fakes and kept every real message.</p>
           <p>
             Real life is slower than this, and that&apos;s the point: the fakes win when you rush. Take a breath, check the
             sender, and go to the app yourself.
@@ -345,12 +404,12 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
         )}
         <PanelText palette={palette} title="Your inbox">
           <p>
-            Texts, DMs and emails. Some are real and some are scams. Open each one, look for clues, and sort it into real
-            or fake.
+            {audience === "adult" ? "Texts, app messages and emails." : "Texts, DMs and emails."} Some are real and some
+            are scams. Open each one, look for clues, and sort it into real or fake.
           </p>
           <p>
             {view === "3d"
-              ? "Tap a message on the phone to open it. Tap the sender to see the real address, and hover the link to see where it goes."
+              ? "Tap a message on the phone to open it. Tap the sender to see the real address, and tap or hover the link to see where it goes."
               : "Open a message, check the sender and the link, then decide."}
           </p>
         </PanelText>
@@ -370,7 +429,7 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
   const toolbar = (
     <>
       <span className="text-sm" style={{ color: palette.muted }}>
-        {score.sorted} of {MESSAGES.length} sorted
+        {score.sorted} of {all.length} sorted
         {score.sorted > 0 && !challenge ? `, ${score.correct} right` : ""}
       </span>
       {challenge && phase === "running" && (
@@ -396,6 +455,7 @@ export default function SpotTheFakeScene({ config, brand, palette, onEvent }: Sc
     linkShown,
     pressureShown,
     locked,
+    challenge,
     palette,
     brand,
     reducedMotion: support.reducedMotion,

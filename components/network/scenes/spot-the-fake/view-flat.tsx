@@ -6,7 +6,7 @@
 import { AtSign, ChevronLeft, Link2, ShieldCheck, Trash2, Zap } from "lucide-react";
 import { SceneButton } from "../shared";
 import type { ScenePalette, SceneBrand } from "../theme";
-import { CHANNEL_LABEL, markPressure, type Channel, type Message } from "./model";
+import { channelLabel, markPressure, pressureResult, type Channel, type Message } from "./model";
 import type { FakeViewProps } from "./index";
 
 export function channelColor(channel: Channel, palette: ScenePalette, brand: SceneBrand): string {
@@ -61,7 +61,7 @@ export function FakeFlat(props: FakeViewProps) {
                       </span>
                     </span>
                     <span className="block truncate text-xs" style={{ color: palette.muted }}>
-                      <span className="sr-only">{CHANNEL_LABEL[m.channel]}. </span>
+                      <span className="sr-only">{channelLabel(m)}. </span>
                       {m.subject ?? m.body}
                     </span>
                     {v && (
@@ -106,6 +106,7 @@ function Reader({
   palette,
   brand,
   locked,
+  challenge,
   onOpen,
   onSender,
   onLink,
@@ -133,7 +134,7 @@ function Reader({
           Inbox
         </button>
         <span className="ml-auto text-xs" style={{ color: palette.muted }}>
-          {CHANNEL_LABEL[m.channel]}, {m.time}
+          {channelLabel(m)}, {m.time}
         </span>
       </div>
 
@@ -224,17 +225,20 @@ function Reader({
 
       {!v && (
         <div className="space-y-3 border-t pt-3" style={{ borderColor: palette.line }}>
-          <div>
-            <SceneButton palette={palette} onClick={() => onPressure(m.id)} disabled={locked || pressureShown[m.id]}>
-              <Zap className="h-4 w-4" aria-hidden />
-              Spot the pressure
-            </SceneButton>
-            {pressureShown[m.id] && (
-              <p className="mt-1.5 text-sm" style={{ color: palette.muted }}>
-                {m.pressure.length ? "Words meant to rush or scare you are highlighted." : "No pressure words in this one."}
-              </p>
-            )}
-          </div>
+          {/* Left out of a challenge run, where the member reads the message cold. */}
+          {!challenge && (
+            <div>
+              <SceneButton palette={palette} onClick={() => onPressure(m.id)} disabled={locked || pressureShown[m.id]}>
+                <Zap className="h-4 w-4" aria-hidden />
+                Spot the pressure
+              </SceneButton>
+              {pressureShown[m.id] && (
+                <p className="mt-1.5 text-sm" style={{ color: palette.muted }}>
+                  {pressureResult(m)}
+                </p>
+              )}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold" style={{ color: palette.text }}>
               Sort it:

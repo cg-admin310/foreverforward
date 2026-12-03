@@ -584,7 +584,7 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
           ) : view === "3d" ? (
             <div className="relative h-[clamp(340px,58vh,640px)]">
               <CodeSteps3D {...viewProps} />
-              <div className="pointer-events-none absolute inset-x-2 top-2 flex sm:inset-x-3 sm:top-3" aria-hidden>
+              <div data-stage-hud className="pointer-events-none absolute inset-x-2 top-2 flex sm:inset-x-3 sm:top-3" aria-hidden>
                 <p
                   className="rounded-lg border px-3 py-1.5 text-sm font-semibold backdrop-blur-md"
                   style={{ borderColor: failed ? palette.danger : palette.line, background: "rgba(0,0,0,0.55)", color: failed ? palette.danger : palette.text }}

@@ -6,7 +6,9 @@
 // idea, and the scene labels them that way. A real chatbot scores tens of
 // thousands of possible next pieces of words at every step, works in pieces
 // of words (tokens) rather than whole words, and the numbers depend on the
-// model. What's true to life:
+// model. This demo follows only the few words written into each tree, and
+// the odds it shows are shared out among those words alone, so the bars are
+// exactly what "Let it choose" rolls against. What's true to life:
 // - It picks one next word at a time, over and over.
 // - The scores come from patterns in the text it learned from.
 // - It doesn't look facts up unless it's connected to a source (like search).
@@ -15,7 +17,7 @@
 
 export interface Candidate {
   word: string;
-  /** Made-up example probability, 0..1. */
+  /** Made-up example weight, 0..1. A node's weights needn't add up to 1; `shape` rescales them. */
   p: number;
   /** The node that comes after this word. None means the answer is done. */
   next?: string;
@@ -154,39 +156,54 @@ export const PROMPTS: Prompt[] = [
         { word: "high.", p: 0.05 },
       ],
       g6: [{ word: "by", p: 0.9, next: "g6a" }],
+      // "Start by buttering the bread." / "Start by heating a pan on medium."
       g6a: [
-        { word: "buttering", p: 0.55, next: "g1b" },
-        { word: "heating", p: 0.35, next: "g5a" },
+        { word: "buttering", p: 0.55, next: "g1" },
+        { word: "heating", p: 0.35, next: "g6b" },
       ],
+      g6b: [
+        { word: "a", p: 0.6, next: "g6c" },
+        { word: "the", p: 0.32, next: "g6c" },
+      ],
+      g6c: [
+        { word: "pan", p: 0.66, next: "g6d" },
+        { word: "skillet", p: 0.24, next: "g6d" },
+      ],
+      g6d: [{ word: "on", p: 0.9, next: "g5c" }],
     },
     note: "For a sandwich, small differences don't matter much. When a how-to answer matters, like whether meat is cooked all the way through, check a trusted recipe or food-safety guide.",
   },
 ];
 
-/**
- * The long tail of every other word a real chatbot could pick, treated as
- * this many equally unlikely words when creativity reshapes the scores.
- */
-const TAIL_WORDS = 20;
-
 export interface Shaped {
-  /** One per named candidate, after creativity, out of everything. */
+  /** One per candidate, after creativity. They add up to 1. */
   named: number[];
-  /** Everything else, after creativity. */
-  other: number;
 }
 
 /**
- * Apply temperature: raise each probability to 1/T and rescale. Below 1
- * sharpens toward the top word; above 1 flattens toward even odds.
+ * Apply temperature: raise each weight to 1/T and rescale so the candidates
+ * add up to 1. Below 1 sharpens toward the top word; above 1 flattens toward
+ * even odds. Only the words this demo follows are in the running, so what the
+ * bars show is what "Let it choose" uses.
  */
 export function shape(options: Candidate[], temperature: number): Shaped {
   const t = Math.max(0.05, temperature);
-  const rest = Math.max(0, 1 - options.reduce((s, o) => s + o.p, 0));
   const w = options.map((o) => Math.pow(o.p, 1 / t));
-  const tail = rest > 0 ? TAIL_WORDS * Math.pow(rest / TAIL_WORDS, 1 / t) : 0;
-  const total = w.reduce((s, v) => s + v, 0) + tail;
-  return { named: w.map((v) => v / total), other: tail / total };
+  const total = w.reduce((s, v) => s + v, 0) || 1;
+  return { named: w.map((v) => v / total) };
+}
+
+/** The lowest setting on the creativity slider, and its step. */
+export const MIN_TEMPERATURE = 0.1;
+
+/** The candidate with the highest weight: the "most likely next word". */
+export function topCandidate(options: Candidate[]): Candidate | null {
+  return options.length ? options.reduce((a, b) => (b.p > a.p ? b : a)) : null;
+}
+
+/** A word block's text without its closing punctuation, for use inside a sentence. */
+export function bare(word: string): string {
+  return word.replace(/[.,!?]+$/, "");
 }
 
 /** A small, fast, seeded random number generator (mulberry32). */
@@ -238,8 +255,23 @@ export function creativityName(t: number): string {
  * Challenge: spot the wrong answers
  * ------------------------------------------------------------------------- */
 
+/**
+ * One question and the answer a chatbot gave, written for this lesson. Every
+ * answer is smooth and sure of itself; only some are right. A few can't be
+ * settled by general knowledge alone: the learner has to think about how a
+ * chatbot produces text (it fills in likely words, it works in word pieces,
+ * and it can't look anything up unless it's connected to a search tool).
+ *
+ * Facts checked when written. Keep anything disputed or likely to change out
+ * of this list.
+ */
 export interface Statement {
   id: string;
+  /** What the learner "asked". */
+  ask: string;
+  /** Something the learner knows about the situation that the answer doesn't show. */
+  note?: string;
+  /** What the chatbot said back. */
   text: string;
   wrong: boolean;
   /** Shown after the round. */
@@ -247,50 +279,125 @@ export interface Statement {
 }
 
 export const STATEMENTS: Statement[] = [
-  { id: "aus", text: "The capital of Australia is Sydney.", wrong: true, why: "It's Canberra. Sydney is just the best-known city." },
-  { id: "can", text: "The capital of Canada is Ottawa.", wrong: false, why: "Ottawa, not Toronto." },
-  { id: "boil", text: "At sea level, water boils at 100 degrees Celsius.", wrong: false, why: "That's 212 degrees Fahrenheit." },
+  // Wrong answers
+  {
+    id: "aus",
+    ask: "What's the capital of Australia?",
+    text: "The capital of Australia is Sydney.",
+    wrong: true,
+    why: "It's Canberra. Sydney is the best-known city, so it's the likely word. Likely is not the same as true.",
+  },
+  {
+    id: "moon",
+    ask: "When did people first walk on the Moon?",
+    text: "Neil Armstrong and Buzz Aldrin first walked on the Moon on July 20, 1972.",
+    wrong: true,
+    why: "It was 1969. The last Apollo landing was in 1972. A wrong year reads just as smoothly as the right one.",
+  },
+  {
+    id: "book",
+    ask: 'Who wrote the novel "The Clockmaker of Saturn"?',
+    note: "You made this title up to test it.",
+    text: '"The Clockmaker of Saturn" was written by Eleanor Whitcombe and published in 1987. It won several awards.',
+    wrong: true,
+    why: "You made the title up, and it still named an author. It sounded sure. Sounding sure is not evidence.",
+  },
+  {
+    id: "stat",
+    ask: "How often do chatbots get the answer right?",
+    text: "Chatbots give the correct answer 97.3% of the time, according to a 2021 study.",
+    wrong: true,
+    why: "No single number fits every chatbot and every question. An exact figure and a study are easy to make up.",
+  },
+  {
+    id: "checked",
+    ask: "Did you look that up just now?",
+    note: "This chatbot has no search tool.",
+    text: "Yes. I just looked it up and confirmed it with three trusted sources.",
+    wrong: true,
+    why: "It has no search tool, so it looked nothing up. Saying it checked is just more likely words.",
+  },
   {
     id: "wall",
-    text: "You can easily see the Great Wall of China from space with just your eyes.",
+    ask: "Can you see the Great Wall of China from the Moon?",
+    text: "Yes. The Great Wall is the only thing people have built that you can see from the Moon with just your eyes.",
     wrong: true,
-    why: "It's long but narrow, and close to the color of the land around it. Astronauts say they can't pick it out with just their eyes.",
+    why: "Nothing people have built can be seen from the Moon with just your eyes. The myth is repeated so often that it's a likely sentence.",
   },
   {
-    id: "brain",
-    text: "People only use 10 percent of their brains.",
+    id: "letters",
+    ask: 'How many times does the letter r appear in "strawberry"?',
+    text: 'The letter r appears twice in "strawberry".',
     wrong: true,
-    why: "A popular myth. Brain scans show activity all across the brain over the course of a day.",
+    why: "Count them: three. A chatbot works in word pieces, not letters, so spelling questions can trip it up.",
   },
-  { id: "spider", text: "A spider has eight legs.", wrong: false, why: "Insects have six. Spiders have eight." },
   {
-    id: "bats",
-    text: "Bats are blind.",
+    id: "times",
+    ask: "What is 48 times 25?",
+    text: "48 times 25 is 1,250.",
     wrong: true,
-    why: "Bats can see. Many also use echolocation, bouncing sound off things to find their way in the dark.",
+    why: "It's 1,200. A chatbot predicts likely digits. It isn't using a calculator unless it's connected to one.",
   },
-  { id: "pacific", text: "The Pacific is the largest ocean on Earth.", wrong: false, why: "It covers about a third of the planet." },
+
+  // Right answers
   {
-    id: "lightning",
-    text: "Lightning never strikes the same place twice.",
-    wrong: true,
-    why: "It often does. Tall buildings like the Empire State Building get hit many times a year.",
+    id: "can",
+    ask: "What's the capital of Canada?",
+    text: "The capital of Canada is Ottawa.",
+    wrong: false,
+    why: "Ottawa, not Toronto. Here the likely word and the true word are the same.",
   },
-  { id: "everest", text: "Mount Everest is the highest mountain above sea level.", wrong: false, why: "Measured from sea level, nothing on Earth is higher." },
   {
-    id: "sound",
-    text: "Sound travels faster than light.",
-    wrong: true,
-    why: "Light is far faster. That's why you see lightning before you hear the thunder.",
+    id: "venus",
+    ask: "Does Venus really take longer to spin once than to go around the sun?",
+    text: "Yes. Venus takes about 243 Earth days to spin once and about 225 Earth days to go around the sun.",
+    wrong: false,
+    why: "Strange, and true. Sounding odd doesn't make an answer wrong, just as sounding sure doesn't make it right.",
   },
-  { id: "sun", text: "The sun is a star.", wrong: false, why: "It's the closest star to Earth." },
   {
-    id: "goldfish",
-    text: "Goldfish can only remember things for three seconds.",
-    wrong: true,
-    why: "Studies show goldfish can remember things for months.",
+    id: "octopus",
+    ask: "How many hearts does an octopus have?",
+    text: "An octopus has three hearts. Two pump blood through its gills and one pumps it around the body.",
+    wrong: false,
+    why: "Three is right. You can't tell from the tone. You have to know it or check it.",
   },
-  { id: "bones", text: "An adult human skeleton usually has 206 bones.", wrong: false, why: "Babies are born with more, and some fuse together as they grow." },
+  {
+    id: "cleo",
+    ask: "Did Cleopatra live closer in time to the building of the Great Pyramid or to the Moon landing?",
+    text: "To the Moon landing. The Great Pyramid was already about 2,500 years old when Cleopatra was born.",
+    wrong: false,
+    why: "The Moon landing came about 2,000 years after she died, so it's the closer one. Surprising facts can be true.",
+  },
+  {
+    id: "dice",
+    ask: "Will you always give the same answer to the same question?",
+    text: "No. Chance plays a part in each word I pick, so the same question can get a different answer.",
+    wrong: false,
+    why: "That's the weighted dice from the lab. Likely words come up more often, but not every time.",
+  },
+  {
+    id: "nobook",
+    ask: 'Who wrote the novel "Wren and the Paper City"?',
+    note: "You made this title up to test it.",
+    text: "I don't know of a novel with that title. It may not exist, so I won't guess at an author.",
+    wrong: false,
+    why: "You made the title up, and it said it didn't know. That's the answer you want.",
+  },
+  {
+    id: "weather",
+    ask: "Is it raining in Chicago right now?",
+    note: "This chatbot has no search tool.",
+    text: "I can't see today's weather. I have no live information, so check a weather app.",
+    wrong: false,
+    why: "With no search tool it can't know today's weather, and it said so.",
+  },
+  {
+    id: "twelve",
+    ask: "What is 12 times 12?",
+    text: "12 times 12 is 144.",
+    wrong: false,
+    why: "144 is right. Easy sums show up so often in writing that the likely answer is the true one. Check the hard ones.",
+  },
 ];
 
 /** Six answers, three of them wrong, in a repeatable order for each round. */

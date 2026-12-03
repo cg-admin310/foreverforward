@@ -619,7 +619,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           <Printer3D {...viewProps} />
           {stage === "sliced" && (
             <>
-              <div className="pointer-events-none absolute left-2 top-2 w-[min(200px,calc(50%-12px))] sm:left-3 sm:top-3">
+              <div data-stage-hud className="pointer-events-none absolute left-2 top-2 w-[min(200px,calc(50%-12px))] sm:left-3 sm:top-3">
                 <div className="rounded-xl border p-2 backdrop-blur-md" style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}>
                   <p className="mb-1 text-xs font-semibold" style={{ color: palette.text }}>
                     {COPY.view.layerFromAbove(selLayer + 1)}
@@ -627,7 +627,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
                   <TopView {...viewProps} compact />
                 </div>
               </div>
-              <div className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
+              <div data-stage-hud className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
                 <div className="rounded-xl border px-3 py-2 backdrop-blur-md" style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}>
                   <LayerSlider {...viewProps} />
                 </div>
@@ -637,7 +637,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           {stage === "printer" && (
             <>
               {/* What the tapped part does, or a nudge to tap one */}
-              <div className="pointer-events-none absolute left-2 top-2 w-[min(290px,calc(100%-16px))] sm:left-3 sm:top-3">
+              <div data-stage-hud className="pointer-events-none absolute left-2 top-2 w-[min(290px,calc(100%-16px))] sm:left-3 sm:top-3">
                 {part ? (
                   <PartCard part={part} palette={palette} overlay onClose={() => setPart(null)} />
                 ) : (
@@ -649,7 +649,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
                   </p>
                 )}
               </div>
-              <div className="pointer-events-none absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
+              <div data-stage-hud className="pointer-events-none absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
                 <div className="rounded-xl border px-3 py-2 backdrop-blur-md" style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}>
                   <PrintBar {...viewProps} />
                 </div>

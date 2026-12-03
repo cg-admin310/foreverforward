@@ -21,7 +21,6 @@ import { Gadget } from "./devices";
 import {
   ACTIVITIES,
   CONGESTED_PING,
-  fullLanes,
   mbps,
   needsText,
   nextPlan,
@@ -67,7 +66,7 @@ export default function Speed3D({ plan, active, result, palette, brand, reducedM
   const lanes = useMemo(() => laneColors(palette), [palette]);
   const [hoverDevice, setHoverDevice] = useState<ActivityId | null>(null);
   const [hoverLane, setHoverLane] = useState<Lane | null>(null);
-  const full = fullLanes(plan, active, result);
+  const full = result.full;
   const next = nextPlan(plan.id);
 
   useEffect(() => () => setCursor(false), []);
@@ -103,7 +102,16 @@ export default function Speed3D({ plan, active, result, palette, brand, reducedM
     {
       id: "router",
       position: [ROUTER[0], 1.9, ROUTER[2]],
-      content: <Pill3D color={palette.text}>{COPY.scene3d.router}</Pill3D>,
+      content: (
+        <span className="flex flex-col items-center gap-0.5">
+          <Pill3D color={palette.text}>{COPY.scene3d.router}</Pill3D>
+          {result.priority && (
+            <Pill3D color={palette.ok} border={palette.ok} size={10}>
+              {COPY.scene3d.priority}
+            </Pill3D>
+          )}
+        </span>
+      ),
     },
     {
       id: "meter",

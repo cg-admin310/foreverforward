@@ -2,12 +2,13 @@
 
 // The robot's program: up to four "when this, do that" rules checked top to
 // bottom, then a default. Plain selects, so it works the same with a mouse,
-// a keyboard or a screen reader, in either view.
+// a keyboard or a screen reader, in either view. A new rule starts with
+// nothing chosen: picking the sensor and the action is the learner's job.
 
 import { ArrowUp, Plus, X } from "lucide-react";
 import type { ScenePalette } from "../theme";
 import { COPY } from "./copy";
-import { ACTIONS, CONDITIONS, MAX_RULES, type ActionId, type ConditionId, type Program } from "./model";
+import { ACTIONS, CONDITIONS, MAX_RULES, type ActionId, type ConditionId, type Program, type Rule } from "./model";
 
 export function RuleEditor({
   program,
@@ -30,7 +31,7 @@ export function RuleEditor({
   };
   const selectClass = "w-full min-w-0 rounded-md border px-2 py-1.5 text-sm disabled:opacity-60";
 
-  const setRule = (i: number, patch: Partial<{ when: ConditionId; then: ActionId }>) =>
+  const setRule = (i: number, patch: Partial<Rule>) =>
     onChange({ ...program, rules: program.rules.map((r, k) => (k === i ? { ...r, ...patch } : r)) });
   const remove = (i: number) => onChange({ ...program, rules: program.rules.filter((_, k) => k !== i) });
   const moveUp = (i: number) => {
@@ -41,9 +42,7 @@ export function RuleEditor({
   };
   const add = () => {
     if (program.rules.length >= MAX_RULES) return;
-    const used = new Set(program.rules.map((r) => r.when));
-    const when = CONDITIONS.find((c) => !used.has(c.id))?.id ?? "close";
-    onChange({ ...program, rules: [...program.rules, { when, then: "stop" }] });
+    onChange({ ...program, rules: [...program.rules, { when: null, then: null }] });
   };
 
   const rowStyle = (on: boolean): React.CSSProperties => ({
@@ -93,12 +92,15 @@ export function RuleEditor({
               </label>
               <select
                 id={`rule-${i}-when`}
-                value={r.when}
+                value={r.when ?? ""}
                 disabled={disabled}
-                onChange={(e) => setRule(i, { when: e.target.value as ConditionId })}
+                onChange={(e) => setRule(i, { when: (e.target.value || null) as ConditionId | null })}
                 className={selectClass}
                 style={selectStyle}
               >
+                <option value="" disabled>
+                  {COPY.editor.choose}
+                </option>
                 {CONDITIONS.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
@@ -110,12 +112,15 @@ export function RuleEditor({
               </label>
               <select
                 id={`rule-${i}-then`}
-                value={r.then}
+                value={r.then ?? ""}
                 disabled={disabled}
-                onChange={(e) => setRule(i, { then: e.target.value as ActionId })}
+                onChange={(e) => setRule(i, { then: (e.target.value || null) as ActionId | null })}
                 className={selectClass}
                 style={selectStyle}
               >
+                <option value="" disabled>
+                  {COPY.editor.choose}
+                </option>
                 {ACTIONS.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.label}
@@ -123,6 +128,11 @@ export function RuleEditor({
                 ))}
               </select>
             </div>
+            {(r.when === null || r.then === null) && (
+              <p className="mt-1.5 text-xs" style={{ color: palette.muted }}>
+                {COPY.editor.unfinished}
+              </p>
+            )}
           </li>
         ))}
         <li className="rounded-lg border p-2" style={rowStyle(firing === -1)}>

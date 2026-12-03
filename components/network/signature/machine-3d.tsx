@@ -176,16 +176,16 @@ function Part({ id, parts, highlight, hovered, onHover, palette, reducedMotion, 
     >
       <group ref={lift}>
         {/* Until it's earned, a ghost of the part: wireframe outline only */}
-        {earned ? children : <Ghost color={hot ? palette.muted : palette.line}>{children}</Ghost>}
+        {earned ? children : <Ghost color={hot ? palette.text : palette.signal}>{children}</Ghost>}
       </group>
     </group>
   );
 }
 
-/** Renders its children with every material swapped for one shared faint wireframe. */
+/** Renders its children as a faint hologram in the stage's signal color: a part still to earn. */
 function Ghost({ color, children }: { color: string; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.25 }), [color]);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false }), [color]);
   useEffect(() => () => material.dispose(), [material]);
   useFrame(() => {
     ref.current?.traverse((o) => {
@@ -259,7 +259,8 @@ function Craft({
   });
 
   const p: PartShared = { parts, highlight, hovered, onHover, palette, reducedMotion };
-  const paint = { color: "#E4E2DC", metalness: 0.15, roughness: 0.42 } as const;
+  // A warm off-white that stays below the glow threshold under the studio light.
+  const paint = { color: "#CFCDC6", metalness: 0.12, roughness: 0.5 } as const;
   const seam = { color: "#2A2D33", metalness: 0.4, roughness: 0.6 } as const;
 
   return (

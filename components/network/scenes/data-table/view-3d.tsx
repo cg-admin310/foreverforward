@@ -28,7 +28,8 @@ const CW = 2048;
 const CH = 1152;
 const SW = 7.2;
 const SH = (SW * CH) / CW;
-const SCREEN: [number, number, number] = [0, 2.45, -2.9];
+// High enough that the desk laptop in front never covers the bottom row.
+const SCREEN: [number, number, number] = [0, 2.95, -2.9];
 const ROWS_Y = 334;
 const ROW_H = 66;
 const COL_X: Record<ColumnId, [number, number]> = {
@@ -262,7 +263,7 @@ export default function Table3D(props: TableViewProps) {
       palette={palette}
       label={COPY.stage.label(visible.length)}
       camera={[0.4, 2.6, 6.4]}
-      target={[0.3, 1.95, -1.2]}
+      target={[0.3, 2.35, -1.2]}
       fov={42}
       minDistance={3.5}
       maxDistance={14}
@@ -272,7 +273,7 @@ export default function Table3D(props: TableViewProps) {
       shadow={{ y: 0, size: 14, opacity: 0.5 }}
     >
       <StageFloor radius={11} color={palette.panel} y={-0.002} />
-      <PlankFloor size={[13, 7]} position={[0, 0.002, 0.2]} />
+      <PlankFloor size={[15, 12]} position={[0, 0.002, 2.6]} />
       <Wall palette={palette} />
       <WallScreen {...props} hover={hover} onHover={setHover} />
       <TableRows {...props} hotRow={row} onRow={setRow} />
@@ -289,12 +290,12 @@ export default function Table3D(props: TableViewProps) {
 function Wall({ palette }: { palette: ScenePalette }) {
   return (
     <group position={[0, 0, -3.2]}>
-      <mesh position={[0, 2.5, 0]}>
-        <planeGeometry args={[13, 5]} />
+      <mesh position={[0, 3, 0]}>
+        <planeGeometry args={[15, 6]} />
         <meshStandardMaterial color={palette.raised} roughness={0.95} />
       </mesh>
       <mesh position={[0, 0.06, 0.02]}>
-        <boxGeometry args={[13, 0.12, 0.04]} />
+        <boxGeometry args={[15, 0.12, 0.04]} />
         <meshStandardMaterial {...M.darkMetal} />
       </mesh>
     </group>

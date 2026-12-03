@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { Play, RotateCcw, Shrink, Expand, Timer } from "lucide-react";
 import { PanelText, SceneButton, SceneFrame, SceneLoading, useSceneView, wallClock, type SceneTask } from "../shared";
 import type { SceneProps } from "../theme";
-import { SETS, loose, partById, readyToPlace, tryPlace, type Device, type DeviceSet } from "./model";
+import { SETS, loose, partById, readyToPlace, tryPlace, type Device, type DeviceSet, type Role } from "./model";
 import { ComputerFlat } from "./view-flat";
 import { COPY } from "./copy";
 
@@ -20,11 +20,22 @@ export interface ChallengeState {
   flash: string | null;
 }
 
+/** The three finds, in the order they're asked. Each is also a task id and a part's role. */
+const QUESTS: Role[] = ["ram", "storage", "cpu"];
+
 export interface ComputerViewProps {
   set: DeviceSet;
   exploded: boolean;
   selected: string | null;
   highlight: string | null;
+  /**
+   * The parts whose names the 3D view may show, or null for all of them.
+   * While the finds are open, a part is only named once it's been tapped (or
+   * pulled out from the spec sheet), so the answers aren't printed on screen.
+   * The Diagram view always names every part: it's the keyboard and
+   * screen-reader version, and its buttons need their names.
+   */
+  named: string[] | null;
   challenge: ChallengeState | null;
   palette: SceneProps["palette"];
   brand: SceneProps["brand"];
@@ -35,6 +46,8 @@ export interface ComputerViewProps {
 }
 
 type Note = { tone: "ok" | "bad"; text: string };
+/** How the last tap answered the find that was open: the part tapped, and whether it was the one. */
+type Verdict = { part: string; quest: Role; right: boolean };
 
 export default function ExplodedComputerScene({ config, brand, palette, onEvent }: SceneProps) {
   const device: Device = config?.device === "phone" ? "phone" : "laptop";
@@ -46,6 +59,8 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const [selected, setSelected] = useState<string | null>(null);
   const [spec, setSpec] = useState<string | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
 
   // Challenge
   const [phase, setPhase] = useState<Phase>("ready");
@@ -84,8 +99,11 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const toggleExplode = () => {
     const next = !exploded;
     setExploded(next);
+    setVerdict(null);
     if (next) mark("explode");
   };
+
+  const reveal = (id: string) => setRevealed((r) => (r[id] ? r : { ...r, [id]: true }));
 
   const running = challenge && phase === "running";
 
@@ -104,12 +122,53 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     // explored: the panel keeps the challenge's instructions and its Start
     // button, so parts aren't selectable then. The views don't offer them.
     if (challenge) return;
-    const next = selected === id ? null : id;
-    setSelected(next);
+    const part = partById(set, id);
+    if (!part) return;
     setSpec(null);
-    if (!next) return;
-    const role = partById(set, next)?.role;
-    if (role) mark(role);
+    reveal(id);
+    // Once it's pulled apart, the finds are asked one at a time, and a tap is
+    // an answer to the one that's open. Only the right part ticks it; any
+    // other part is named kindly and shows what it does.
+    const quest = exploded ? QUESTS.find((q) => !doneRef.current[q]) ?? null : null;
+    if (quest) {
+      if (part.role === quest) {
+        mark(quest);
+        setSelected(id);
+        setVerdict({ part: id, quest, right: true });
+        return;
+      }
+      // A second tap on the part just tried puts it down.
+      if (selected === id && verdict?.part === id) {
+        setSelected(null);
+        setVerdict(null);
+        return;
+      }
+      setSelected(id);
+      setVerdict({ part: id, quest, right: false });
+      return;
+    }
+    setSelected(selected === id ? null : id);
+    setVerdict(null);
+  };
+
+  // A number on the spec sheet: pull the device apart if it's closed, so the
+  // part the number describes can be seen, then select that part. This names
+  // the part but doesn't answer a find; that still takes a tap on the part.
+  const onSpec = (text: string, partId: string) => {
+    if (spec === text) {
+      setSpec(null);
+      setSelected(null);
+      setVerdict(null);
+      return;
+    }
+    if (!exploded) {
+      setExploded(true);
+      mark("explode");
+    }
+    setSpec(text);
+    setSelected(partId);
+    setVerdict(null);
+    reveal(partId);
   };
 
   const onSlot = (slotId: string) => {
@@ -154,11 +213,12 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   };
 
   const onMiss = () => {
-    if (running) {
-      setPending(null);
-      return;
-    }
+    // A missed tap during the rebuild keeps the part in hand: tapping the
+    // part again is how it's put down.
+    if (running) return;
     setSelected(null);
+    setSpec(null);
+    setVerdict(null);
   };
 
   const selectedPart = selected ? partById(set, selected) : null;
@@ -173,7 +233,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     panel = (
       <PanelText palette={palette} title={COPY.challenge.readyTitle(set.noun)}>
         <p>{COPY.challenge.readyHow}</p>
-        <p>{COPY.challenge.readyOrder}</p>
+        <p>{COPY.challenge.readyOrder(set.noun)}</p>
         <div className="pt-2">
           <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
             <Play className="h-4 w-4" aria-hidden />
@@ -203,7 +263,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   } else if (challenge && phase === "won") {
     panel = (
       <PanelText palette={palette} title={COPY.challenge.wonTitle(elapsed)}>
-        <p>{COPY.challenge.won}</p>
+        <p>{COPY.challenge.won(set.noun)}</p>
         <div className="pt-1">
           <SceneButton palette={palette} onClick={startChallenge}>
             <RotateCcw className="h-4 w-4" aria-hidden />
@@ -213,8 +273,14 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       </PanelText>
     );
   } else if (selectedPart) {
+    const answer = verdict && verdict.part === selectedPart.id ? verdict : null;
     panel = (
       <PanelText palette={palette} title={selectedPart.name}>
+        {answer && (
+          <p className="font-semibold" style={{ color: answer.right ? palette.ok : palette.text }}>
+            {answer.right ? COPY.quest.right[answer.quest](set.noun) : COPY.quest.miss(selectedPart.called)}
+          </p>
+        )}
         <p>{selectedPart.what}</p>
         <p>
           <span className="font-semibold" style={{ color: palette.text }}>
@@ -245,6 +311,27 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     );
   }
 
+  // The find that's open, shown under the panel so it's clear what a tap answers.
+  const openQuest = QUESTS.find((q) => !done[q]) ?? null;
+  const questLine = challenge ? null : openQuest ? (
+    <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
+      {exploded ? (
+        <>
+          <span className="font-semibold" style={{ color: palette.signal }}>
+            {COPY.quest.label}
+          </span>
+          <span style={{ color: palette.text }}>{COPY.tasks[openQuest]}</span>
+        </>
+      ) : (
+        COPY.quest.closed
+      )}
+    </p>
+  ) : (
+    <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
+      {COPY.quest.allFound}
+    </p>
+  );
+
   const specPanel = !challenge ? (
     <div className="rounded-xl border p-3" style={{ borderColor: palette.line }}>
       <p className="text-sm font-semibold" style={{ color: palette.text }}>
@@ -261,10 +348,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
               key={s.text}
               type="button"
               aria-pressed={on}
-              onClick={() => {
-                setSpec(on ? null : s.text);
-                setSelected(null);
-              }}
+              onClick={() => onSpec(s.text, s.part)}
               className="rounded-md border px-2 py-1 text-xs font-semibold tabular-nums"
               style={
                 on
@@ -314,6 +398,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     exploded,
     selected: running ? null : selected,
     highlight: running ? null : highlight,
+    named: challenge || !openQuest ? null : Object.keys(revealed),
     challenge: challenge ? { phase, placed, pending, flash } : null,
     palette,
     brand,
@@ -331,11 +416,13 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       ? phase === "won"
         ? COPY.hint.won
         : COPY.hint.ready
-      : selectedPart
-        ? selectedPart.name
-        : specItem
-          ? COPY.hint.spec(specItem.text, partById(set, specItem.part)?.name ?? "")
-          : COPY.hint.explore;
+      : specItem
+        ? COPY.hint.spec(specItem.text, partById(set, specItem.part)?.name ?? "")
+        : selectedPart
+          ? selectedPart.name
+          : exploded && openQuest
+            ? COPY.tasks[openQuest]
+            : COPY.hint.explore;
 
   return (
     <SceneFrame
@@ -349,6 +436,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       panel={
         <>
           {panel}
+          {questLine}
           {specPanel}
         </>
       }
@@ -360,8 +448,10 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       ) : view === "3d" ? (
         <>
           <Computer3D {...viewProps} />
-          <div className="pointer-events-none absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
+          <div className="pointer-events-none absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3">
+            {/* data-stage-hud: the stage keeps labels (and its framing) clear of this chip. */}
             <span
+              data-stage-hud
               className="inline-block rounded-lg border px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md"
               style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)", color: palette.text }}
             >
