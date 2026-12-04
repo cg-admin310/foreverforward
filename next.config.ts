@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/network/**/*": PDF_FONTS,
     "/api/funders-summary": PDF_FONTS,
+    "/api/proposals/**/*": PDF_FONTS,
   },
   async redirects() {
     return [
@@ -68,6 +69,11 @@ const nextConfig: NextConfig = {
       {
         source: "/images/block/v1/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      // Private sponsor proposals: never indexed, even if a link gets out.
+      {
+        source: "/proposals/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
     ];
   },

@@ -12,7 +12,7 @@ import { useState } from "react";
 import { Box, Network } from "lucide-react";
 import { SceneHost } from "@/components/network/scenes";
 import { SceneViewDefault } from "@/components/network/scenes/shared";
-import { FOREVER_FORWARD_BRAND, PALETTES } from "@/components/network/scenes/theme";
+import { FOREVER_FORWARD_BRAND, PALETTES, type SceneBrand } from "@/components/network/scenes/theme";
 import type { StageTheme } from "@/lib/network/types";
 
 export function SampleScene({
@@ -20,11 +20,14 @@ export function SampleScene({
   label,
   theme,
   config,
+  brand = FOREVER_FORWARD_BRAND,
 }: {
   scene: string;
   label: string;
   theme: StageTheme;
   config: Record<string, unknown>;
+  /** Whose brand the lab wears; Forever Forward's unless a page shows a sponsor's. */
+  brand?: SceneBrand;
 }) {
   const palette = PALETTES[theme];
   const [mode, setMode] = useState<"diagram" | "3d">("diagram");
@@ -57,7 +60,7 @@ export function SampleScene({
         )}
       </div>
       <SceneViewDefault.Provider value={mode}>
-        <SceneHost key={mode} scene={scene} stepKey={null} config={config} brand={FOREVER_FORWARD_BRAND} palette={palette} />
+        <SceneHost key={mode} scene={scene} stepKey={null} config={config} brand={brand} palette={palette} />
       </SceneViewDefault.Provider>
     </div>
   );

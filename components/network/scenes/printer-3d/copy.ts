@@ -270,6 +270,22 @@ export const COPY = {
     },
   },
 
+  /** The enclosed printer: the parts that work differently from the open one. */
+  enclosed: {
+    bed: {
+      name: "Heated bed",
+      label: "Heated bed",
+      text: "The print is built on this plate, kept at about 60 °C so the first layer sticks. On this printer the head moves side to side and front to back, and the bed lowers one layer at a time.",
+    },
+    spool: (unit: string) => ({
+      name: `${unit}: the filament unit`,
+      label: unit,
+      text: `The plastic comes as filament, wound on spools. The ${unit} holds several spools and feeds the one the print needs, so one print can change color layer by layer.`,
+    }),
+    door: "The glass door and sides keep the warm air in and little hands out while it prints.",
+    concept: (model: string) => `Concept: your ${model} here`,
+  },
+
   /** The small screen on the printer's control box. */
   screen: {
     ready: "READY",

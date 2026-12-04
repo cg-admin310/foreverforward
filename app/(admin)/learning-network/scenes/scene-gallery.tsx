@@ -52,6 +52,15 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
   "printer-3d": [
     { label: "Print it", config: {} },
     { label: "Rush-job challenge", config: { challenge: true } },
+    // A sponsor's classroom printer: enclosed, four spools, the name on the front.
+    {
+      label: "Enclosed printer",
+      config: { printer: { style: "enclosed", shape: "cube", unitLabel: "Color unit", slots: 4, colors: ["#2E8B57", "#F1F1EC", "#F2A93B", "#3E8EDE"] } },
+    },
+    {
+      label: "Enclosed, lid lifts",
+      config: { printer: { style: "enclosed", shape: "compact", unitLabel: "Color unit", slots: 2, lid: true } },
+    },
   ],
   "code-steps": [
     { label: "Missions", config: {} },

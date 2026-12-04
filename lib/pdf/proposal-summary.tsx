@@ -1,0 +1,149 @@
+// The one-page summary of a sponsor proposal, as a PDF: what the person who
+// opened the page forwards to the one who decides. Same words as the page.
+
+import path from "path";
+import React from "react";
+import { Document, Font, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { CONTACT_INFO } from "@/lib/constants";
+import {
+  CATEGORY_LINE,
+  FIRST_90_DAYS,
+  STATUS_LINE,
+  TIERS,
+  WHAT_IT_TAKES,
+  WHAT_YOU_APPROVE,
+  WHAT_YOU_GET,
+  notEndorsed,
+} from "@/lib/proposals/shared";
+import type { Proposal } from "@/lib/proposals/types";
+import { siteUrl } from "@/lib/site";
+
+Font.registerHyphenationCallback((w) => [w]);
+
+let fontsReady: boolean | null = null;
+function fonts(): { body: string; display: string } {
+  if (fontsReady === null) {
+    try {
+      const dir = (pkg: string) => path.join(process.cwd(), "node_modules", "@fontsource", pkg, "files");
+      Font.register({
+        family: "Poppins",
+        fonts: [
+          { src: path.join(dir("poppins"), "poppins-latin-400-normal.woff"), fontWeight: 400 },
+          { src: path.join(dir("poppins"), "poppins-latin-600-normal.woff"), fontWeight: 600 },
+        ],
+      });
+      Font.register({
+        family: "Big Shoulders",
+        fonts: [{ src: path.join(dir("big-shoulders"), "big-shoulders-latin-800-normal.woff"), fontWeight: 800 }],
+      });
+      fontsReady = true;
+    } catch {
+      fontsReady = false;
+    }
+  }
+  return fontsReady ? { body: "Poppins", display: "Big Shoulders" } : { body: "Helvetica", display: "Helvetica-Bold" };
+}
+
+const C = { ink: "#0F1E45", muted: "#4A5677", line: "#CBD2E3", night: "#0A1533", gold: "#FFC85C" };
+
+function Summary({ p }: { p: Proposal }) {
+  const f = fonts();
+  const s = StyleSheet.create({
+    page: { fontFamily: f.body, color: C.ink, fontSize: 8.4, lineHeight: 1.38, paddingBottom: 34 },
+    band: { backgroundColor: C.night, paddingVertical: 18, paddingHorizontal: 36 },
+    kicker: { color: C.gold, fontSize: 8.5, fontWeight: 600 },
+    title: { color: "#FFFFFF", fontFamily: f.display, fontWeight: 800, fontSize: 21, lineHeight: 1.1, marginTop: 6 },
+    lead: { color: "#E6E6E6", fontSize: 9, lineHeight: 1.4, marginTop: 6 },
+    body: { paddingHorizontal: 36, paddingTop: 10 },
+    row: { flexDirection: "row", gap: 18 },
+    col: { flex: 1 },
+    h: { fontSize: 10, fontWeight: 600, marginTop: 10, marginBottom: 4, paddingBottom: 2, borderBottomWidth: 1, borderBottomColor: C.line },
+    item: { marginBottom: 2.4 },
+    strong: { fontWeight: 600 },
+    muted: { color: C.muted },
+    status: { marginTop: 8, padding: 8, borderLeftWidth: 3, borderLeftColor: "#F2A93B", backgroundColor: "#F5F7FC", fontWeight: 600 },
+    foot: { position: "absolute", bottom: 16, left: 36, right: 36, flexDirection: "row", justifyContent: "space-between", fontSize: 7, color: C.muted },
+  });
+  const pickTiers = p.tiers.length ? p.tiers : (["pilot", "starter", "full"] as const);
+  return (
+    <Document title={`A proposal for ${p.company} from Forever Forward`} author="Forever Forward Foundation">
+      <Page size="LETTER" style={s.page}>
+        <View style={s.band}>
+          <Text style={s.kicker}>A PROPOSAL FOR {p.company.toUpperCase()}, FROM FOREVER FORWARD</Text>
+          <Text style={s.title}>{p.headline}</Text>
+          <Text style={s.lead}>{p.sub}</Text>
+        </View>
+        <View style={s.body}>
+          <View style={s.row}>
+            <View style={s.col}>
+              <Text style={s.h}>In 30 seconds</Text>
+              <Text style={s.item}>
+                <Text style={s.strong}>We ask: </Text>
+                {p.summary.ask}
+              </Text>
+              <Text style={s.item}>
+                <Text style={s.strong}>You get: </Text>
+                {p.summary.get}
+              </Text>
+              <Text style={s.item}>
+                <Text style={s.strong}>Why you: </Text>
+                {p.summary.why}
+              </Text>
+              <Text style={s.h}>Why {p.company}</Text>
+              {p.matches.map((m) => (
+                <Text key={m.theirs} style={s.item}>
+                  <Text style={s.strong}>{m.theirs}. </Text>
+                  {m.quote ? `"${m.quote}" ` : ""}
+                  {m.ours} <Link src={m.source.url}>{m.source.label}</Link>
+                </Text>
+              ))}
+              <Text style={s.h}>Starting points (in kind)</Text>
+              {pickTiers.map((id) => (
+                <Text key={id} style={s.item}>
+                  <Text style={s.strong}>{TIERS[id].name}: </Text>
+                  {TIERS[id].printers(p.printer.modelName)}, {TIERS[id].filament.charAt(0).toLowerCase() + TIERS[id].filament.slice(1)}. {p.tierNotes?.[id] ?? TIERS[id].unlocks}
+                </Text>
+              ))}
+            </View>
+            <View style={s.col}>
+              <Text style={s.h}>What you get</Text>
+              {WHAT_YOU_GET.map((g) => (
+                <Text key={g.title} style={s.item}>
+                  <Text style={s.strong}>{g.title}. </Text>
+                  {g.body}
+                </Text>
+              ))}
+              <Text style={s.h}>What it takes, and what you approve</Text>
+              {[...WHAT_IT_TAKES, ...WHAT_YOU_APPROVE].map((t) => (
+                <Text key={t} style={s.item}>
+                  - {t}
+                </Text>
+              ))}
+              <Text style={s.h}>The first 90 days</Text>
+              {FIRST_90_DAYS.map((d) => (
+                <Text key={d.when} style={s.item}>
+                  <Text style={s.strong}>{d.when}: </Text>
+                  {d.what}
+                </Text>
+              ))}
+            </View>
+          </View>
+          <Text style={s.status}>{STATUS_LINE} {CATEGORY_LINE}</Text>
+          <Text style={s.h}>Who&apos;s asking</Text>
+          <Text>
+            Forever Forward Foundation, a 501(c)(3) nonprofit in South Los Angeles, EIN {CONTACT_INFO.ein}. Founded 2023.
+            Thomas &ldquo;TJ&rdquo; Wilform, founder and CEO. {CONTACT_INFO.email} · {CONTACT_INFO.phone}.
+          </Text>
+        </View>
+        <View style={s.foot} fixed>
+          <Text>{notEndorsed(p.company)}</Text>
+          <Link src={siteUrl(`/proposals/${p.key}`)}>The full page</Link>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+export async function renderProposalSummary(p: Proposal): Promise<Buffer> {
+  return renderToBuffer(<Summary p={p} />);
+}

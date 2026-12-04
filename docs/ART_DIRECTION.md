@@ -162,3 +162,13 @@ Read December 1, 2026 from Higgsfield's Terms of Use (last updated October
   reference image.
 - Pictures of people must not depict real, identifiable people without
   their consent (4.2, 5.1). Our prompts describe made-up people only.
+
+## Sponsor proposals
+
+Private pages at /proposals/<key> ask a company to become a sponsor before it has agreed to anything. They follow every rule above, plus these:
+
+- A prospective sponsor's name and color may appear only in the code-built labs (the printer lab's enclosed printer, with `config.printer`), labeled "Concept", and in the page's own text. Never in a generated photo.
+- The name is set in the site's typeface with a bar of their color beside it. No logo files until they say yes and send their brand kit.
+- Their color is an accent: a bar, a filament, a light. Text stays white on midnight; a color under 3:1 on midnight uses the "plate" look.
+- Generated images for these pages show rooms, tools and hands, and kids only from behind. No printed result, no product of theirs. Each carries the line "Illustrations made with AI."
+- Company-specific content lives in the database (sponsor_proposals), never in this repository.

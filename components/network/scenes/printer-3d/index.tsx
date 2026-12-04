@@ -51,6 +51,7 @@ import {
   type Toolpath,
 } from "./model";
 import { LayerSlider, PartCard, PrintBar, PrinterFlat, TopView } from "./view-flat";
+import { lookFrom, type PrinterLook } from "./look";
 
 const Printer3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -89,12 +90,16 @@ export interface PrinterViewProps {
   /** Opens a part's card, or closes it if it's already open. */
   onPart: (id: PartId) => void;
   onHoverPart: (id: PartId, on: boolean) => void;
+  /** Which printer to show: the open bed-slinger, or a sponsor's enclosed model. */
+  look: PrinterLook;
 }
 
 export default function Printer3DScene({ config, brand, palette, onEvent }: SceneProps) {
   const challengeMode = config?.challenge === true;
   const objectsConfig = config?.objects;
   const objects = useMemo(() => makeObjects(initialsOf(brand.name)), [brand.name]);
+  // Which printer to show (cheap to work out, so it isn't memoized).
+  const look = lookFrom({ printer: config?.printer }, brand);
   const allowed = useMemo<ObjectId[]>(() => {
     const list = Array.isArray(objectsConfig)
       ? (objectsConfig as unknown[]).filter((x): x is ObjectId => OBJECT_IDS.includes(x as ObjectId))
@@ -737,6 +742,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     hoverPart: stage === "printer" ? hoverPart : null,
     onPart,
     onHoverPart,
+    look,
   };
 
   return (
@@ -780,7 +786,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
               {/* What the tapped part does, or a nudge to tap one */}
               <div data-stage-hud className="pointer-events-none absolute left-2 top-2 w-[min(290px,calc(100%-16px))] sm:left-3 sm:top-3">
                 {part ? (
-                  <PartCard part={part} palette={palette} overlay onClose={() => setPart(null)} />
+                  <PartCard part={part} palette={palette} look={look} overlay onClose={() => setPart(null)} />
                 ) : (
                   <p
                     className="inline-block rounded-lg px-2.5 py-1.5 text-xs font-semibold"

@@ -9,6 +9,7 @@ import { X } from "lucide-react";
 import { COPY } from "./copy";
 import { SAG_MM, archUnderside, pathProgress, type Band, type Box, type PartId, type Pt, type Seg } from "./model";
 import type { PrinterViewProps } from "./index";
+import { bandColor, type PrinterLook } from "./look";
 
 /** Brass, the one real-world color the diagram keeps: nozzles are brass. */
 const BRASS = "#C9A246";
@@ -412,16 +413,19 @@ export function PrinterFront({
 export function PartCard({
   part,
   palette,
+  look,
   overlay = false,
   onClose,
 }: {
   part: PartId;
   palette: PrinterViewProps["palette"];
+  /** The enclosed printer words its bed and spool differently. */
+  look?: PrinterLook;
   /** Over the 3D canvas: darker, and it has to ask for pointer events back. */
   overlay?: boolean;
   onClose: () => void;
 }) {
-  const copy = COPY.parts[part];
+  const copy = partCopy(part, look);
   return (
     <div
       role="status"
@@ -544,7 +548,7 @@ export function PrinterFlat(props: PrinterViewProps) {
         <figcaption className="mb-1.5 text-sm font-semibold" style={{ color: palette.muted }}>
           {printing ? COPY.view.printerFront : stage === "sliced" ? COPY.view.fromSideSliced : COPY.view.fromSide}
         </figcaption>
-        {printing ? <PrinterFront {...props} /> : <SideView {...props} />}
+        {printing ? props.look.style === "enclosed" ? <PrinterFrontEnclosed {...props} /> : <PrinterFront {...props} /> : <SideView {...props} />}
       </figure>
       <figure className="min-w-0">
         <figcaption className="mb-1.5 text-sm font-semibold" style={{ color: palette.muted }}>
@@ -555,7 +559,7 @@ export function PrinterFlat(props: PrinterViewProps) {
       <div className="space-y-3 md:col-span-2">
         {printing &&
           (part ? (
-            <PartCard part={part} palette={palette} onClose={() => onPart(part)} />
+            <PartCard part={part} palette={palette} look={props.look} onClose={() => onPart(part)} />
           ) : (
             <p className="text-sm" style={{ color: palette.muted }}>
               {COPY.parts.hint}
@@ -572,5 +576,206 @@ export function PrinterFlat(props: PrinterViewProps) {
         )}
       </div>
     </div>
+  );
+}
+
+/** A part's name and words: the enclosed printer's bed and filament unit work differently. */
+export function partCopy(part: PartId, look?: PrinterLook): { name: string; label: string; text: string } {
+  if (look?.style === "enclosed") {
+    if (part === "bed") return COPY.enclosed.bed;
+    if (part === "spool" && look.unitLabel) return COPY.enclosed.spool(look.unitLabel);
+  }
+  return COPY.parts[part];
+}
+
+/**
+ * The enclosed printer from the front: the cabinet, the head riding near the
+ * top, and the bed that lowers a layer at a time. Same parts to tap as the
+ * open printer's diagram.
+ */
+export function PrinterFrontEnclosed({
+  object,
+  bands,
+  progress,
+  status,
+  failAt,
+  path,
+  pathFrac,
+  palette,
+  brand,
+  part,
+  hoverPart,
+  onPart,
+  onHoverPart,
+  look,
+}: PrinterViewProps) {
+  const { w, h } = object.size;
+  const running = status === "running";
+  const shown = status === "done" ? bands.length : running ? Math.floor(progress) : 0;
+  const cur = Math.max(0, Math.min(bands.length - 1, Math.floor(progress)));
+
+  const bedHalf = Math.max(w / 2 + 14, 42);
+  const halfW = bedHalf + 12;
+  const unitH = 20;
+  const top = 6 + unitH;
+  const headY = top + 34;
+  // The bed sits under the nozzle by the height printed so far: it lowers as the print grows.
+  const nz = running && bands[cur] ? bands[cur].z1 : status === "done" ? h + 16 : 12;
+  const bedY = headY + nz;
+  const floor = headY + Math.max(h + 30, 60);
+  const baseH = 16;
+  const height = floor + baseH + 4;
+  const yOf = (z: number) => bedY - z;
+
+  const at = running ? pathProgress(path, pathFrac).at : null;
+  const nx = at ? at[0] : status === "done" ? 0 : -(bedHalf - 10);
+  const frac = bands.length ? (status === "done" ? 1 : running ? progress / bands.length : 0) : 0;
+  const feeding = (() => {
+    const c = running ? bandColor(look, cur, bands.length) : null;
+    return Math.max(0, c ? look.colors.indexOf(c) : 0);
+  })();
+
+  const button = (id: PartId) => ({
+    role: "button" as const,
+    tabIndex: 0,
+    "aria-label": COPY.parts.open(partCopy(id, look).name),
+    "aria-pressed": part === id,
+    onClick: () => onPart(id),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onPart(id);
+      }
+    },
+    onFocus: () => onHoverPart(id, true),
+    onBlur: () => onHoverPart(id, false),
+    onMouseEnter: () => onHoverPart(id, true),
+    onMouseLeave: () => onHoverPart(id, false),
+    style: { cursor: "pointer", outline: "none" } as React.CSSProperties,
+  });
+  const ringProps = (id: PartId) => {
+    const open = part === id;
+    const on = open || hoverPart === id;
+    return {
+      fill: on ? palette.signal : "transparent",
+      fillOpacity: on ? 0.08 : 0,
+      stroke: on ? palette.signal : "none",
+      strokeWidth: open ? 1.2 : 0.8,
+      strokeDasharray: open ? undefined : "2.4 1.4",
+    };
+  };
+
+  const slotW = 16;
+  const unitW = look.slots * slotW + 10;
+  const unitX = -unitW / 2;
+
+  return (
+    <svg
+      viewBox={`${-halfW - 6} 0 ${halfW * 2 + 12} ${height}`}
+      className="block h-auto w-full"
+      style={{ maxHeight: 400 }}
+      role="group"
+      aria-label={COPY.view.aria.printer(shown, bands.length)}
+    >
+      {/* The multicolor unit on top, a spool behind each window */}
+      <g {...button("spool")}>
+        <rect x={unitX} y={6} width={unitW} height={unitH} rx={3} fill={palette.raised} stroke={palette.line} strokeWidth={0.5} />
+        {look.colors.map((c, i) => (
+          <g key={i}>
+            <circle cx={unitX + 5 + slotW / 2 + i * slotW} cy={6 + unitH / 2} r={6} fill={c} stroke={i === feeding && running ? palette.signal : palette.line} strokeWidth={i === feeding && running ? 1 : 0.4} />
+            <circle cx={unitX + 5 + slotW / 2 + i * slotW} cy={6 + unitH / 2} r={1.6} fill={palette.raised} />
+          </g>
+        ))}
+        <rect x={unitX - 2} y={4} width={unitW + 4} height={unitH + 4} rx={4} {...ringProps("spool")} />
+      </g>
+
+      {/* The cabinet: walls, top and the glass door */}
+      <rect x={-halfW} y={top} width={halfW * 2} height={floor - top} rx={2} fill={palette.bg} stroke={palette.body} strokeWidth={2.4} />
+      <rect x={-halfW + 4} y={top + 4} width={halfW * 2 - 8} height={floor - top - 8} rx={1.5} fill={palette.signal} fillOpacity={0.03} stroke={palette.line} strokeWidth={0.4} />
+      {/* The light strip under the top */}
+      <line x1={-halfW + 10} y1={top + 3} x2={halfW - 10} y2={top + 3} stroke={palette.signal} strokeOpacity={0.6} strokeWidth={0.8} />
+
+      {/* Filament: from the feeding spool, down through the top, into the head */}
+      <path
+        d={`M${unitX + 5 + slotW / 2 + feeding * slotW} ${6 + unitH}Q${nx} ${top + 4} ${nx} ${headY - 14}`}
+        fill="none"
+        stroke={look.colors[feeding] ?? brand.primary}
+        strokeWidth={0.9}
+      />
+
+      {/* The beam the head rides on */}
+      <rect x={-halfW + 6} y={headY - 22} width={halfW * 2 - 12} height={4} rx={0.6} fill={palette.body} stroke={palette.line} strokeWidth={0.3} />
+
+      {/* The part on the bed */}
+      {bands.map((b, i) => {
+        if (i >= shown) return null;
+        const color = bandColor(look, i, bands.length) ?? brand.primary;
+        return (
+          <g key={i}>
+            {b.supports.map((sp, k) => (
+              <rect key={`s${k}`} x={sp.x0} y={yOf(sp.z1)} width={sp.x1 - sp.x0} height={sp.z1 - sp.z0} fill={palette.muted} opacity={0.7} />
+            ))}
+            {spansOf(b, true).map((r, k) => (
+              <rect key={k} x={r.x0} y={yOf(r.z1 - r.drop)} width={r.x1 - r.x0} height={r.z1 - r.z0} fill={r.risk ? palette.danger : color} fillOpacity={r.risk ? 0.9 : i % 2 ? 0.85 : 1} />
+            ))}
+          </g>
+        );
+      })}
+
+      {/* The bed: build sheet and plate, lowered by the screws at the back */}
+      {[-(bedHalf - 6), bedHalf - 6].map((x) => (
+        <line key={x} x1={x} y1={top + 6} x2={x} y2={floor - 4} stroke={palette.muted} strokeWidth={1} strokeDasharray="0.7 0.7" />
+      ))}
+      <g {...button("bed")}>
+        <rect x={-bedHalf} y={bedY} width={bedHalf * 2} height={1.2} fill={palette.raised} stroke={palette.line} strokeWidth={0.25} />
+        <rect x={-bedHalf} y={bedY + 1.2} width={bedHalf * 2} height={2.6} fill={palette.muted} />
+        <rect x={-bedHalf - 2} y={bedY - 2} width={bedHalf * 2 + 4} height={8} rx={1.5} {...ringProps("bed")} />
+      </g>
+
+      {/* The print head */}
+      <g {...button("nozzle")}>
+        <rect x={nx - 7} y={headY - 26} width={14} height={12} rx={1} fill={palette.raised} stroke={palette.line} strokeWidth={0.4} />
+        <rect x={nx + 2.6} y={headY - 24} width={2.2} height={7} rx={0.4} fill={brand.accent} />
+        <rect x={nx - 3} y={headY - 14} width={6} height={8} fill={palette.body} />
+        <rect x={nx - 4.2} y={headY - 7} width={8.4} height={4} rx={0.4} fill={palette.muted} />
+        {running && <circle cx={nx} cy={headY - 0.6} r={2.6} fill={palette.danger} opacity={0.35} />}
+        <path d={`M${nx - 0.8} ${headY}L${nx + 0.8} ${headY}L${nx + 2.4} ${headY - 3}L${nx - 2.4} ${headY - 3}Z`} fill={BRASS} />
+        <rect x={nx - 9.5} y={headY - 28} width={19} height={30.5} rx={2} {...ringProps("nozzle")} />
+      </g>
+
+      {/* Base: the name, and the screen */}
+      <rect x={-halfW} y={floor} width={halfW * 2} height={baseH} rx={2} fill={palette.raised} stroke={palette.line} strokeWidth={0.5} />
+      {look.wordmark && (
+        <g>
+          <rect x={-halfW + 6} y={floor + 5} width={2.2} height={6} fill={brand.primary} />
+          <text x={-halfW + 11} y={floor + 10.2} fontSize={6} fontWeight={700} fill={palette.text}>
+            {look.wordmark}
+          </text>
+        </g>
+      )}
+      <g {...button("screen")}>
+        <rect x={halfW - 30} y={floor + 3} width={24} height={10} rx={1} fill={palette.bg} stroke={palette.line} strokeWidth={0.3} />
+        <text x={halfW - 18} y={floor + 9.6} textAnchor="middle" fontSize={5} fontWeight={700} fill={palette.signal}>
+          {COPY.units.percent(Math.round(frac * 100))}
+        </text>
+        <rect x={halfW - 32} y={floor + 1} width={28} height={14} rx={2} {...ringProps("screen")} />
+      </g>
+
+      {failAt >= 0 && shown > failAt && (
+        <text
+          x={0}
+          y={yOf(archUnderside(0) - SAG_MM - 9.4)}
+          textAnchor="middle"
+          fontSize={4.4}
+          fontWeight={700}
+          fill={palette.danger}
+          stroke={palette.bg}
+          strokeWidth={1.1}
+          paintOrder="stroke"
+        >
+          {COPY.view.sagging}
+        </text>
+      )}
+    </svg>
   );
 }

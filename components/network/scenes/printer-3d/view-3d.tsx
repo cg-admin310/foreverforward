@@ -36,6 +36,7 @@ import {
   type Toolpath,
 } from "./model";
 import type { PrinterViewProps } from "./index";
+import { bandColor, type PrinterLook } from "./look";
 
 type V3 = [number, number, number];
 type Palette = PrinterViewProps["palette"];
@@ -414,10 +415,12 @@ export default function Printer3D(props: PrinterViewProps) {
     const on = part === id || hoverPart === id;
     return (
       <Pill3D color={on ? palette.signal : quiet ? palette.muted : palette.text} border={on ? palette.signal : undefined}>
-        {COPY.parts[id].label}
+        {id === "spool" && props.look.unitLabel ? props.look.unitLabel : COPY.parts[id].label}
       </Pill3D>
     );
   };
+
+  if (props.look.style === "enclosed") return <EnclosedPrinter {...props} fit={fit} nozzle={nozzle} failed={failed} partPill={partPill} />;
 
   const labels: SceneLabel[] = printing
     ? [
@@ -490,6 +493,95 @@ export default function Printer3D(props: PrinterViewProps) {
     >
       <MakerCorner />
       <PrinterRig {...props} fit={fit} />
+    </Stage3D>
+  );
+}
+
+/** The enclosed printer on its stage, with its own labels and a camera that takes in the taller cabinet. */
+function EnclosedPrinter(
+  props: PrinterViewProps & {
+    fit: PreviewFit;
+    nozzle: { x: number; z: number; bed: number };
+    failed: boolean;
+    partPill: (id: PartId, quiet?: boolean) => React.ReactNode;
+  }
+) {
+  const { object, stage, palette, layer, layers, part, onPart, look, fit, nozzle, failed, partPill } = props;
+  const printing = stage === "printer";
+  const at = (id: Parameters<typeof enclosedLabelAt>[0], extra = 0) => enclosedLabelAt(id, look, nozzle, extra);
+  const labels: SceneLabel[] = printing
+    ? [
+        { id: "spool", position: at("spool"), content: partPill("spool") },
+        { id: "nozzle", position: at("nozzle"), content: partPill("nozzle") },
+        { id: "bed", position: at("bed"), content: partPill("bed", true) },
+        { id: "screen", position: at("screen"), content: partPill("screen", true) },
+        ...(failed
+          ? [
+              {
+                id: "sag",
+                position: at("sag", archUnderside(0) * U),
+                content: (
+                  <Pill3D color={palette.danger} border={palette.danger}>
+                    {COPY.view.sagging}
+                  </Pill3D>
+                ),
+              },
+            ]
+          : []),
+      ]
+    : stage === "sliced"
+      ? [
+          {
+            id: "layer",
+            position: (() => {
+              const p = at("layer", ((layer + 1) / layers) * fit.railH);
+              return [fit.railX, p[1], p[2]] as V3;
+            })(),
+            content: (
+              <div style={{ transform: "translateX(calc(50% + 18px))" }}>
+                <Pill3D color={palette.signal} border={palette.signal}>
+                  {COPY.view.layer(layer + 1, layers)}
+                </Pill3D>
+              </div>
+            ),
+          },
+        ]
+      : [
+          {
+            id: "preview",
+            position: at("preview", object.size.h * fit.scale),
+            content: (
+              <Pill3D color={palette.muted} border={palette.line}>
+                {COPY.view.preview}
+              </Pill3D>
+            ),
+          },
+        ];
+
+  return (
+    <Stage3D
+      palette={palette}
+      label={
+        printing
+          ? COPY.view.aria.stagePrinting(object.short)
+          : stage === "sliced"
+            ? COPY.view.aria.stageSliced(object.short, layers)
+            : COPY.view.aria.stageModel(object.short)
+      }
+      camera={[6.6, 8.2, 14.2]}
+      target={[0.2, 4.3, 0]}
+      fov={38}
+      minDistance={4}
+      maxDistance={26}
+      maxPolar={1.45}
+      labels={labels}
+      onMiss={() => {
+        if (part) onPart(part);
+      }}
+      shadow={{ y: 0, size: 18, opacity: 0.5 }}
+    >
+      <MakerCorner />
+      <EnclosedRig {...props} />
     </Stage3D>
   );
 }
@@ -1233,7 +1325,10 @@ function ControlBox({
   palette,
   accent,
   level,
+  panel,
 }: {
+  /** Set to draw just the screen, flush on a panel at this point and facing front (the enclosed printer). */
+  panel?: V3;
   mode: "model" | "sliced" | "print";
   name: string;
   path: Toolpath | null;
@@ -1356,6 +1451,21 @@ function ControlBox({
 
   const gain = useGlow("#FFFFFF", 1.2);
   const ring = useGlow(signal, level === 2 ? 2.1 : 1.4);
+
+  if (panel) {
+    return (
+      <group position={panel}>
+        <mesh position={[0, 0, -0.004]}>
+          <planeGeometry args={[0.98, 0.66]} />
+          {level > 0 ? <meshBasicMaterial key="lit" color={ring} toneMapped={false} /> : <meshStandardMaterial key="dark" {...M.gloss} />}
+        </mesh>
+        <mesh>
+          <planeGeometry args={[0.86, 0.54]} />
+          <meshBasicMaterial map={tex} color={gain} toneMapped={false} />
+        </mesh>
+      </group>
+    );
+  }
 
   return (
     <group position={CONTROL_BOX} rotation={[0, -0.2, 0]}>
@@ -1655,5 +1765,418 @@ function SpoolHalo({ signal, level }: { signal: string; level: number }) {
       <torusGeometry args={[SPOOL_R + 0.03, 0.022, 8, 64]} />
       <meshBasicMaterial color={ring} toneMapped={false} />
     </mesh>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * The enclosed printer: a sponsor's classroom model
+ * ------------------------------------------------------------------------- */
+
+/**
+ * An enclosed CoreXY printer, like the ones made for classrooms: a cabinet
+ * with glass on three sides and a door, the print head riding a beam near the
+ * top, and the bed lowering one layer at a time. Its name is on the front and
+ * its multicolor unit sits on top (or at the side, when the lid opens). The
+ * same parts can be tapped as on the open printer; a tapped part opens the
+ * door (and the lid, where it lifts) so you can see in.
+ */
+const ENC = { W: 6.8, D: 6.8, H: 7.9, BASE: 0.9, HEAD_Y: 5.6, POST: 0.16 } as const;
+const ENC_BEAM_Y = ENC.HEAD_Y + 0.75;
+const ENC_SCREEN: V3 = [ENC.W / 2 - 1.0, ENC.BASE / 2, ENC.D / 2 + 0.012];
+
+/** How far the bed group sits above its open-printer height, so the layer being printed meets the nozzle. */
+export function enclosedLift(zMm: number): number {
+  return THREE.MathUtils.clamp(ENC.HEAD_Y - BED_TOP - zMm * U, 0, 6);
+}
+
+/** Where the unit of spools sits: on top, or beside the cabinet when the lid lifts. */
+function unitFrame(look: PrinterLook) {
+  const w = 1.0 + look.slots * 1.05;
+  return look.lid
+    ? { pos: [ENC.W / 2 + 0.95, 0, -0.6] as V3, rot: Math.PI / 2, w, d: 2.0, h: 1.5 }
+    : { pos: [0, ENC.H + 0.04, -0.6] as V3, rot: 0, w, d: 2.4, h: 1.15 };
+}
+
+/** The label positions for the enclosed printer's parts, in world space. */
+export function enclosedLabelAt(id: PartId | "preview" | "layer" | "sag", look: PrinterLook, t: { x: number; z: number; bed: number }, extra = 0): V3 {
+  const bedTop = BED_TOP + enclosedLift(t.z);
+  const u = unitFrame(look);
+  switch (id) {
+    case "spool":
+      return look.lid ? [u.pos[0], u.h + 0.45, u.pos[2]] : [0, u.pos[1] + u.h + 0.45, u.pos[2]];
+    case "nozzle":
+      return [t.x * U - 1.0, ENC.HEAD_Y + 0.35, -t.bed];
+    case "bed":
+      return [-2.0, bedTop + 0.05, 2.6];
+    case "screen":
+      return [ENC_SCREEN[0], ENC.BASE + 0.3, ENC_SCREEN[2] + 0.1];
+    case "preview":
+      return [0, bedTop + PREVIEW_LIFT + extra + 0.5, 0];
+    case "layer":
+      return [0, bedTop + PREVIEW_LIFT + extra, 0];
+    case "sag":
+      return [0, bedTop + extra - 0.25, 0.6];
+  }
+}
+
+/** The name on the front: the sponsor's name in the site's typeface, with a bar of their color beside it. */
+function useWordmark(text: string | null, color: string, ink: string, height = 160): THREE.CanvasTexture | null {
+  const tex = useMemo(() => {
+    if (!text) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const bar = Math.round(height * 0.14);
+    ctx.fillStyle = color;
+    ctx.fillRect(0, Math.round(height * 0.22), bar, Math.round(height * 0.56));
+    let size = Math.round(height * 0.62);
+    ctx.font = `700 ${size}px ${family}`;
+    const room = canvas.width - bar * 2.4;
+    while (ctx.measureText(text).width > room && size > 20) {
+      size -= 4;
+      ctx.font = `700 ${size}px ${family}`;
+    }
+    ctx.fillStyle = ink;
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, bar * 2.2, height / 2 + 2);
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [text, color, ink, height]);
+  useEffect(() => () => tex?.dispose(), [tex]);
+  return tex;
+}
+
+const GLASS = { color: "#D6E6EE", transparent: true, opacity: 0.13, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide } as const;
+
+function EnclosedRig(props: PrinterViewProps & { fit: PreviewFit }) {
+  const { object, stage, bands, layers, layer, status, progress, path, pathFrac, sag, failAt, palette, brand, reducedMotion, part, hoverPart, onPart, onHoverPart, look } = props;
+  const printing = stage === "printer";
+  const geos = useBandGeometry(printing ? bands : NO_BANDS, sag);
+  const [c0, c1] = useShades(brand.primary);
+  const sheet = useSheetColor(palette);
+  const target = printerTargets(props);
+  const running = printing && status === "running";
+  const finished = printing && status === "done";
+  const shown = finished ? bands.length : running ? Math.floor(progress) : 0;
+  const curIndex = Math.max(0, Math.min(bands.length - 1, Math.floor(progress)));
+  const cur = bands[curIndex];
+  const level = (id: PartId) => (part === id ? 2 : hoverPart === id ? 1 : 0);
+  const frac = bands.length ? (finished ? 1 : running ? progress / bands.length : 0) : 0;
+  const layerNow = finished ? layers : Math.min(layers, Math.floor(frac * layers) + (running ? 1 : 0));
+  const light = look.shape === "compact";
+  const shell = light ? { color: "#E7EAEE", metalness: 0.05, roughness: 0.55 } : { color: "#1E2024", metalness: 0.15, roughness: 0.55 };
+  const trim = light ? { color: "#C9CED5", metalness: 0.1, roughness: 0.5 } : M.darkMetal;
+  const ink = light ? "#0F1E45" : "#F4F6F8";
+  const wordmark = useWordmark(look.wordmark, brand.primary, ink);
+  const unitWord = useWordmark(look.unitLabel, brand.primary, ink, 120);
+  const u = unitFrame(look);
+  const open = part !== null && !running;
+  /** The spool feeding right now: the color of the band being printed. */
+  const feeding = (() => {
+    if (look.slots < 2 || !printing) return 0;
+    const c = bandColor(look, curIndex, bands.length);
+    return Math.max(0, look.colors.indexOf(c ?? look.colors[0]));
+  })();
+
+  const bed = useRef<THREE.Group>(null);
+  const beam = useRef<THREE.Group>(null);
+  const head = useRef<THREE.Group>(null);
+  const door = useRef<THREE.Group>(null);
+  const lid = useRef<THREE.Group>(null);
+  const spools = useRef<(THREE.Group | null)[]>([]);
+  const started = useRef(false);
+  const settled = useRef(false);
+  const bentAt = useRef<{ x: number; z: number } | null>(null);
+  const curve = useRef<Float32Array | null>(null);
+  const tubes = useMemo(() => ({ feed: makeTube(), filament: makeTube() }), []);
+  useEffect(
+    () => () => {
+      tubes.feed.dispose();
+      tubes.filament.dispose();
+    },
+    [tubes]
+  );
+
+  const lift = enclosedLift(target.z);
+  const headX = THREE.MathUtils.clamp(target.x * U, -2.4, 2.4);
+  const headZ = THREE.MathUtils.clamp(-target.bed, -2.2, 2.2);
+
+  useFrame((_, dt) => {
+    if (!running) settled.current = false;
+    else if (!settled.current && bed.current && head.current && beam.current) {
+      const off = Math.abs(bed.current.position.y - lift) + Math.abs(head.current.position.x - headX) + Math.abs(beam.current.position.z - headZ);
+      settled.current = off < 0.04;
+    }
+    const snap = reducedMotion || (running && settled.current) || !started.current;
+    started.current = true;
+    const speed = running ? 9 : 5;
+    const ease = (from: number, to: number, s = speed) => (snap ? to : THREE.MathUtils.damp(from, to, s, dt));
+    if (bed.current) bed.current.position.y = ease(bed.current.position.y, lift);
+    if (beam.current) beam.current.position.z = ease(beam.current.position.z, headZ);
+    if (head.current) head.current.position.x = ease(head.current.position.x, headX);
+    const still = reducedMotion || !started.current;
+    if (door.current) door.current.rotation.y = still ? (open ? -1.75 : 0) : THREE.MathUtils.damp(door.current.rotation.y, open ? -1.75 : 0, 4, dt);
+    if (lid.current) lid.current.rotation.x = still ? (open ? -1.05 : 0) : THREE.MathUtils.damp(lid.current.rotation.x, open ? -1.05 : 0, 4, dt);
+    if (running && !reducedMotion) {
+      const s = spools.current[feeding];
+      if (s) s.rotation.x -= dt * 0.6;
+    }
+    // The feed tube: from the unit, through the top, down into the head. Re-bent only when the head moves.
+    const hx = head.current ? head.current.position.x : headX;
+    const hz = beam.current ? beam.current.position.z : headZ;
+    const at = (bentAt.current ??= { x: NaN, z: NaN });
+    if (at.x !== hx || at.z !== hz) {
+      at.x = hx;
+      at.z = hz;
+      const p = (curve.current ??= new Float32Array(12));
+      const top = ENC.HEAD_Y + 1.92;
+      if (look.lid) {
+        // From the unit at the side, in through the right wall, over to the head.
+        setCurve(p, ENC.W / 2 + 0.2, u.h + 0.1, u.pos[2], ENC.W / 2 - 0.3, top + 0.9, u.pos[2], hx + 0.6, top + 0.9, hz - 0.1, hx, top, hz - 0.12);
+      } else {
+        setCurve(p, 0.35, ENC.H + 0.1, -1.7, 0.35, ENC.H - 0.3, -1.4, hx + 0.1, top + 0.8, hz - 0.3, hx, top, hz - 0.12);
+      }
+      bendTube(tubes.feed, 0.05, p);
+      bendTube(tubes.filament, 0.018, p);
+    }
+  });
+
+  const halfW = ENC.W / 2;
+  const halfD = ENC.D / 2;
+  const wallH = ENC.H - ENC.BASE;
+  const feedColor = look.colors[feeding] ?? brand.primary;
+
+  return (
+    <group>
+      {/* Base: the electronics, with the name and the screen on its front */}
+      <RoundedBox args={[ENC.W, ENC.BASE, ENC.D]} radius={light ? 0.18 : 0.06} position={[0, ENC.BASE / 2, 0]}>
+        <meshStandardMaterial {...shell} />
+      </RoundedBox>
+      {wordmark && (
+        <mesh position={[-halfW + 1.75, ENC.BASE / 2, halfD + 0.012]}>
+          <planeGeometry args={[2.9, 2.9 * (160 / 1024)]} />
+          <meshBasicMaterial map={wordmark} transparent toneMapped={false} />
+        </mesh>
+      )}
+      <ControlBox
+        mode={printing ? "print" : stage === "sliced" ? "sliced" : "model"}
+        name={object.name}
+        path={stage === "sliced" ? path : null}
+        size={object.size}
+        state={finished ? COPY.screen.done : running ? COPY.screen.printing : COPY.screen.ready}
+        layerText={COPY.screen.layer(printing ? layerNow : layer + 1, layers)}
+        percent={Math.round(frac * 100)}
+        nozzleText={COPY.screen.nozzle(running ? NOZZLE_C : ROOM_C)}
+        bedText={COPY.screen.bed(running ? BED_C : ROOM_C)}
+        hot={running}
+        palette={palette}
+        accent={brand.primary}
+        level={level("screen")}
+        panel={ENC_SCREEN}
+      />
+      {printing && <PartHit id="screen" position={ENC_SCREEN} size={[1.1, 0.8, 0.3]} onPart={onPart} onHoverPart={onHoverPart} />}
+
+      {/* Corner posts, the back wall and the top frame */}
+      {[
+        [-halfW + ENC.POST / 2, -halfD + ENC.POST / 2],
+        [halfW - ENC.POST / 2, -halfD + ENC.POST / 2],
+        [-halfW + ENC.POST / 2, halfD - ENC.POST / 2],
+        [halfW - ENC.POST / 2, halfD - ENC.POST / 2],
+      ].map(([x, z]) => (
+        <RoundedBox key={`${x}${z}`} args={[ENC.POST, wallH, ENC.POST]} radius={0.03} position={[x, ENC.BASE + wallH / 2, z]}>
+          <meshStandardMaterial {...shell} />
+        </RoundedBox>
+      ))}
+      <mesh position={[0, ENC.BASE + wallH / 2, -halfD + 0.04]}>
+        <boxGeometry args={[ENC.W - 0.1, wallH, 0.06]} />
+        <meshStandardMaterial {...shell} />
+      </mesh>
+      {[-halfD + 0.08, halfD - 0.08].map((z) => (
+        <mesh key={z} position={[0, ENC.H - 0.08, z]}>
+          <boxGeometry args={[ENC.W, 0.16, 0.16]} />
+          <meshStandardMaterial {...shell} />
+        </mesh>
+      ))}
+      {[-halfW + 0.08, halfW - 0.08].map((x) => (
+        <mesh key={x} position={[x, ENC.H - 0.08, 0]}>
+          <boxGeometry args={[0.16, 0.16, ENC.D]} />
+          <meshStandardMaterial {...shell} />
+        </mesh>
+      ))}
+      {/* Glass sides */}
+      {[-halfW + 0.05, halfW - 0.05].map((x) => (
+        <mesh key={x} position={[x, ENC.BASE + wallH / 2, 0]}>
+          <boxGeometry args={[0.03, wallH - 0.2, ENC.D - 0.3]} />
+          <meshStandardMaterial {...GLASS} />
+        </mesh>
+      ))}
+      {/* A light strip under the front of the top, lighting the bed */}
+      <mesh position={[0, ENC.H - 0.2, halfD - 0.25]}>
+        <boxGeometry args={[ENC.W - 0.8, 0.04, 0.08]} />
+        <meshBasicMaterial color={glow("#FFF4E0", 1.6)} toneMapped={false} />
+      </mesh>
+      <pointLight position={[0, ENC.H - 0.5, 1.2]} intensity={6} distance={9} color="#FFF4E0" />
+
+      {/* The glass lid, hinged at the back */}
+      <group ref={lid} position={[0, ENC.H, -halfD + 0.1]}>
+        <mesh position={[0, 0.02, halfD - 0.1]}>
+          <boxGeometry args={[ENC.W - 0.3, 0.03, ENC.D - 0.3]} />
+          <meshStandardMaterial {...GLASS} />
+        </mesh>
+      </group>
+
+      {/* The glass door, hinged on the left */}
+      <group ref={door} position={[-halfW + ENC.POST, ENC.BASE + 0.05, halfD - 0.02]}>
+        <mesh position={[(ENC.W - ENC.POST * 2) / 2, (wallH - 0.25) / 2, 0]}>
+          <boxGeometry args={[ENC.W - ENC.POST * 2, wallH - 0.25, 0.035]} />
+          <meshStandardMaterial {...GLASS} />
+        </mesh>
+        <RoundedBox args={[0.08, 1.2, 0.1]} radius={0.03} position={[ENC.W - ENC.POST * 2 - 0.3, wallH / 2, 0.08]}>
+          <meshStandardMaterial {...trim} />
+        </RoundedBox>
+      </group>
+
+      {/* Lead screws at the back corners: they lower the bed a layer at a time */}
+      {[
+        [-halfW + 0.55, -halfD + 0.55],
+        [halfW - 0.55, -halfD + 0.55],
+        [0, -halfD + 0.35],
+      ].map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, ENC.BASE + (ENC_BEAM_Y - ENC.BASE) / 2, z]}>
+          <cylinderGeometry args={[0.05, 0.05, ENC_BEAM_Y - ENC.BASE, 10]} />
+          <meshStandardMaterial {...M.steel} />
+        </mesh>
+      ))}
+
+      {/* The bed, lowering as the print grows */}
+      <group ref={bed}>
+        <Bed accent={brand.accent} sheet={sheet} signal={palette.signal} level={level("bed")} />
+        {printing && <PartHit id="bed" position={[0, BED_TOP - 0.14, 0]} size={[4.7, 0.34, 4.7]} onPart={onPart} onHoverPart={onHoverPart} />}
+        {!printing && <PreviewStand {...props} />}
+        <group position={[0, BED_TOP, 0]} scale={U}>
+          {bands.map((b, i) =>
+            i < shown ? (
+              <group key={`${b.index}-${b.z0}`} position={[0, b.z0, 0]}>
+                <SliceMesh geo={geos[i]} color={bandColor(look, i, bands.length) ?? (i % 2 ? c1 : c0)} riskColor={palette.danger} supportColor={palette.muted} />
+              </group>
+            ) : null
+          )}
+          {running && cur && <PrintingLines path={path} frac={pathFrac} y={cur.z1} color={feedColor} />}
+          {failAt >= 0 && shown > failAt + 1 && <Strings color={palette.danger} />}
+        </group>
+      </group>
+
+      {/* Side rails, and the beam that slides front to back on them carrying the head */}
+      {[-halfW + 0.35, halfW - 0.35].map((x) => (
+        <mesh key={x} position={[x, ENC_BEAM_Y, 0]}>
+          <boxGeometry args={[0.16, 0.18, ENC.D - 0.5]} />
+          <meshStandardMaterial {...M.aluminum} />
+        </mesh>
+      ))}
+      <group ref={beam}>
+        <mesh position={[0, ENC_BEAM_Y, BEAM_Z]}>
+          <boxGeometry args={[ENC.W - 0.7, 0.22, 0.26]} />
+          <meshStandardMaterial {...M.darkMetal} />
+        </mesh>
+        {[-halfW + 0.35, halfW - 0.35].map((x) => (
+          <RoundedBox key={x} args={[0.34, 0.3, 0.5]} radius={0.04} position={[x, ENC_BEAM_Y, BEAM_Z]}>
+            <meshStandardMaterial {...M.blackPlastic} />
+          </RoundedBox>
+        ))}
+        <group ref={head} position={[0, ENC.HEAD_Y, 0]}>
+          <Hotend hot={running} accent={brand.accent} signal={palette.signal} level={level("nozzle")} />
+          {printing && <PartHit id="nozzle" position={[0.06, 0.92, -0.1]} size={[1.05, 1.95, 1.0]} onPart={onPart} onHoverPart={onHoverPart} />}
+        </group>
+      </group>
+
+      {/* Filament: from its spool in the unit, through the clear feed tube, into the head */}
+      <mesh geometry={tubes.filament} frustumCulled={false}>
+        <meshStandardMaterial color={feedColor} roughness={0.45} />
+      </mesh>
+      <mesh geometry={tubes.feed} frustumCulled={false}>
+        <meshStandardMaterial color="#F4F6F7" transparent opacity={0.38} roughness={0.25} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+
+      {/* The multicolor unit: a spool behind each window, with its name on the front */}
+      <group position={u.pos} rotation={[0, u.rot, 0]}>
+        {/* The back half is solid; the front half is a bay with a see-through lid, so the spools show */}
+        <RoundedBox args={[u.w, u.h, u.d * 0.45]} radius={light ? 0.16 : 0.08} position={[0, u.h / 2, -u.d * 0.275]}>
+          <meshStandardMaterial {...shell} />
+        </RoundedBox>
+        <mesh position={[0, 0.06, u.d * 0.22]}>
+          <boxGeometry args={[u.w, 0.12, u.d * 0.56]} />
+          <meshStandardMaterial {...shell} />
+        </mesh>
+        {[-u.w / 2 + 0.06, u.w / 2 - 0.06].map((x) => (
+          <mesh key={x} position={[x, u.h / 2, u.d * 0.22]}>
+            <boxGeometry args={[0.12, u.h, u.d * 0.56]} />
+            <meshStandardMaterial {...shell} />
+          </mesh>
+        ))}
+        <mesh position={[0, u.h - 0.03, u.d * 0.22]}>
+          <boxGeometry args={[u.w - 0.2, 0.04, u.d * 0.56]} />
+          <meshStandardMaterial {...GLASS} opacity={0.25} />
+        </mesh>
+        <mesh position={[0, u.h / 2 + 0.06, u.d / 2 - 0.01]}>
+          <planeGeometry args={[u.w - 0.2, u.h - 0.3]} />
+          <meshStandardMaterial {...GLASS} opacity={0.18} />
+        </mesh>
+        {look.colors.map((c, i) => {
+          const x = (i - (look.slots - 1) / 2) * 1.05;
+          return (
+            <group key={i} position={[x, u.h / 2 + 0.05, u.d * 0.2]}>
+              <group
+                ref={(g) => {
+                  spools.current[i] = g;
+                }}
+              >
+                <group rotation={[0, 0, Math.PI / 2]}>
+                  <mesh>
+                    <cylinderGeometry args={[0.42, 0.42, 0.5, 32]} />
+                    <meshStandardMaterial color={c} roughness={0.45} />
+                  </mesh>
+                  {[-0.27, 0.27].map((y) => (
+                    <mesh key={y} position={[0, y, 0]}>
+                      <cylinderGeometry args={[0.47, 0.47, 0.03, 32]} />
+                      <meshStandardMaterial {...M.blackPlastic} transparent opacity={0.85} />
+                    </mesh>
+                  ))}
+                </group>
+              </group>
+            </group>
+          );
+        })}
+        {unitWord && (
+          <mesh position={[0, u.h + 0.012, -u.d * 0.275]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[Math.min(u.w - 0.3, 2.4), Math.min(u.w - 0.3, 2.4) * (120 / 1024)]} />
+            <meshBasicMaterial map={unitWord} transparent toneMapped={false} />
+          </mesh>
+        )}
+        <UnitHalo w={u.w} h={u.h} d={u.d} signal={palette.signal} level={level("spool")} />
+        {printing && <PartHit id="spool" position={[0, u.h / 2, 0]} size={[u.w, u.h, u.d]} onPart={onPart} onHoverPart={onHoverPart} />}
+      </group>
+    </group>
+  );
+}
+
+/** A lit edge along the front of the unit while it's hovered or its card is open. */
+function UnitHalo({ w, h, d, signal, level }: { w: number; h: number; d: number; signal: string; level: number }) {
+  const ring = useGlow(signal, level === 2 ? 2.1 : 1.4);
+  if (level === 0) return null;
+  return (
+    <group position={[0, 0, d / 2 + 0.03]}>
+      {[0.02, h - 0.02].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <boxGeometry args={[w, 0.035, 0.02]} />
+          <meshBasicMaterial color={ring} toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }

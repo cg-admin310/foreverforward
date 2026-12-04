@@ -45,6 +45,7 @@ next-env.d.ts
 docs/private/
 art/block/candidates/
 art/photos/candidates/
+art/proposals/candidates/
 art/block/masters/*.png
 supabase/.temp/
 art/flyers/*/candidates/

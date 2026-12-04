@@ -1402,5 +1402,136 @@
     "started": "2026-12-01T23:06:15.885Z",
     "sha256": "27622def8fe301b53d34c10d4118eabbc82f2a5ac1c43d3aed56cea4eba80760",
     "verdict": "candidate"
+  },
+  {
+    "id": "pp-room",
+    "file": "art/proposals/candidates/pp-room.png",
+    "model": "nano_banana_pro",
+    "aspect": "3:2",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/photos/candidates/p1-tech-room.webp",
+      "art/photos/candidates/p5-3d-printer.webp"
+    ],
+    "extra": null,
+    "prompt": "A community room in South Los Angeles set up as a small 3D printing lab for families: three plain enclosed desktop 3D printers with dark frames and glass doors sit on a long folding table, spools of colorful filament stand on a wire shelf, children's paper drawings of heroes are taped to the wall, folding chairs are pulled up to the table, afternoon light comes through the windows. No people in the scene. The printers are plain and unbranded. Documentary photograph, eye level, 35mm lens, natural available light from windows and ordinary ceiling lights, true-to-life colors, subtle film grain, real skin texture and everyday clothes, candid: people are focused on what they are doing and are not looking at the camera. The people are residents of South Los Angeles, mostly Black, some Latino, of all ages and body types. No readable signs, logos, brand names or lettering anywhere in the scene. Ordinary real-world details, a little clutter, nothing staged. Midnight blue and warm marigold appear naturally somewhere in the scene, such as a jacket, a chair or a painted wall.",
+    "job": "b3141e2a-4135-42b1-a313-01d60548bdec",
+    "status": "completed",
+    "started": "2026-12-04T01:18:55.003Z",
+    "sha256": "c4ea1f09ec6a04d84dbb47ecd73fc8fb7f2c3693dabc5a19ba1660cd6cc16568",
+    "verdict": "candidate"
+  },
+  {
+    "id": "pp-printer",
+    "file": "art/proposals/candidates/pp-printer.png",
+    "model": "nano_banana_pro",
+    "aspect": "3:2",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/photos/candidates/p1-tech-room.webp",
+      "art/photos/candidates/p5-3d-printer.webp"
+    ],
+    "extra": null,
+    "prompt": "A plain enclosed desktop 3D printer with a dark frame and a glass door stands on a wooden workbench in a community workshop, its interior lit by a soft warm light, the build plate empty and the print head parked, two spools of filament (one marigold, one white) beside it, a laptop with its screen turned away, a pencil cup. Close, eye-level, shallow depth of field. No people. The printer is plain and unbranded. Documentary photograph, eye level, 35mm lens, natural available light from windows and ordinary ceiling lights, true-to-life colors, subtle film grain, real skin texture and everyday clothes, candid: people are focused on what they are doing and are not looking at the camera. The people are residents of South Los Angeles, mostly Black, some Latino, of all ages and body types. No readable signs, logos, brand names or lettering anywhere in the scene. Ordinary real-world details, a little clutter, nothing staged. Midnight blue and warm marigold appear naturally somewhere in the scene, such as a jacket, a chair or a painted wall.",
+    "job": "d8b49ee2-e7dd-49a6-b7be-dac41da80273",
+    "status": "completed",
+    "started": "2026-12-04T01:19:39.064Z",
+    "sha256": "194cec2f7781ae6a82bacf4730e742f75f290abc231a06e8d0842305ca7590df",
+    "verdict": "candidate"
+  },
+  {
+    "id": "pp-sketch",
+    "file": "art/proposals/candidates/pp-sketch.png",
+    "model": "nano_banana_pro",
+    "aspect": "3:2",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/photos/candidates/p1-tech-room.webp",
+      "art/photos/candidates/p5-3d-printer.webp"
+    ],
+    "extra": null,
+    "prompt": "Seen from above: a child's small hands drawing a superhero with a cape on white paper with thick markers at a wooden table, other markers scattered around, a grown-up's hand resting nearby pointing at the drawing. Only hands and the drawing are visible, no faces. Documentary photograph, eye level, 35mm lens, natural available light from windows and ordinary ceiling lights, true-to-life colors, subtle film grain, real skin texture and everyday clothes, candid: people are focused on what they are doing and are not looking at the camera. The people are residents of South Los Angeles, mostly Black, some Latino, of all ages and body types. No readable signs, logos, brand names or lettering anywhere in the scene. Ordinary real-world details, a little clutter, nothing staged. Midnight blue and warm marigold appear naturally somewhere in the scene, such as a jacket, a chair or a painted wall.",
+    "job": "d2c69a6e-6b59-4b5d-9635-f1d3cfda5b4c",
+    "status": "completed",
+    "started": "2026-12-04T01:20:20.834Z",
+    "sha256": "8f67f56608fda8d2d9fa62ef703cbc062c5484f13c8425fb8a74a784710ca306",
+    "verdict": "candidate"
+  },
+  {
+    "id": "pp-spool",
+    "file": "art/proposals/candidates/pp-spool.png",
+    "model": "nano_banana_pro",
+    "aspect": "3:2",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/photos/candidates/p1-tech-room.webp",
+      "art/photos/candidates/p5-3d-printer.webp"
+    ],
+    "extra": null,
+    "prompt": "Close-up: a father's hands and a young child's small hands together placing a spool of orange filament onto the spool holder of a plain enclosed desktop 3D printer, guiding the filament end into the tube. Only hands are visible, no faces. The printer is plain and unbranded. Documentary photograph, eye level, 35mm lens, natural available light from windows and ordinary ceiling lights, true-to-life colors, subtle film grain, real skin texture and everyday clothes, candid: people are focused on what they are doing and are not looking at the camera. The people are residents of South Los Angeles, mostly Black, some Latino, of all ages and body types. No readable signs, logos, brand names or lettering anywhere in the scene. Ordinary real-world details, a little clutter, nothing staged. Midnight blue and warm marigold appear naturally somewhere in the scene, such as a jacket, a chair or a painted wall.",
+    "job": "a81bd20d-5894-42c9-96f5-72b89a0d5294",
+    "status": "completed",
+    "started": "2026-12-04T01:21:17.393Z",
+    "sha256": "75a6cfecf512e1adfe3b4526918c334b655694a912b7d2104db813a9579ae00d",
+    "verdict": "candidate"
+  },
+  {
+    "id": "pp-together",
+    "file": "art/proposals/candidates/pp-together.png",
+    "model": "nano_banana_pro",
+    "aspect": "3:2",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/photos/candidates/p1-tech-room.webp",
+      "art/photos/candidates/p5-3d-printer.webp"
+    ],
+    "extra": null,
+    "prompt": "Seen from behind: a father and his young child, about seven years old, sit side by side on folding chairs at a table, leaning toward a plain enclosed desktop 3D printer with a glass door, watching it work, the father's arm around the child. The child is small in the frame. No faces visible. The printer is plain and unbranded. Documentary photograph, eye level, 35mm lens, natural available light from windows and ordinary ceiling lights, true-to-life colors, subtle film grain, real skin texture and everyday clothes, candid: people are focused on what they are doing and are not looking at the camera. The people are residents of South Los Angeles, mostly Black, some Latino, of all ages and body types. No readable signs, logos, brand names or lettering anywhere in the scene. Ordinary real-world details, a little clutter, nothing staged. Midnight blue and warm marigold appear naturally somewhere in the scene, such as a jacket, a chair or a painted wall.",
+    "job": "a7d5764e-f374-4882-aee8-bb1506976e94",
+    "status": "completed",
+    "started": "2026-12-04T01:22:00.903Z",
+    "sha256": "4dd08069317ffe2c7c5b945358e035453a9a5da125e5eace0c97a14bf59c502d",
+    "verdict": "candidate"
+  },
+  {
+    "id": "pp-room-b",
+    "file": "art/proposals/candidates/pp-room-b.png",
+    "model": "nano_banana_pro",
+    "aspect": "3:2",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/photos/candidates/p1-tech-room.webp"
+    ],
+    "extra": null,
+    "prompt": "An empty community room in South Los Angeles, early morning before the families arrive, set up as a small 3D printing lab: three plain enclosed desktop 3D printers with dark frames and glass doors sit in a row on a long folding table, spools of colorful filament stand on a wire shelf, children's crayon drawings of invented heroes, robots and dragons, simple and original, are taped to a marigold wall, empty folding chairs are tucked under the table, soft light comes through the windows. The room is empty and quiet. The printers are plain and unbranded. Documentary photograph, eye level, 35mm lens, natural available light from windows and ordinary ceiling lights, true-to-life colors, subtle film grain, real skin texture and everyday clothes, No readable signs, logos, brand names or lettering anywhere in the scene. Ordinary real-world details, a little clutter, nothing staged. Midnight blue and warm marigold appear naturally somewhere in the scene, such as a jacket, a chair or a painted wall.",
+    "job": "9d6337d2-47aa-45f4-a949-91d242c3aa75",
+    "status": "completed",
+    "started": "2026-12-04T01:23:52.050Z",
+    "sha256": "479c3473e2335ec59afd24b65f1bed8ef27db2699db25acaf2f3cb0ec01565f9",
+    "verdict": "candidate"
+  },
+  {
+    "id": "pp-printer-b",
+    "file": "art/proposals/candidates/pp-printer-b.png",
+    "model": "nano_banana_pro",
+    "aspect": "3:2",
+    "resolution": "2k",
+    "quality": null,
+    "references": [
+      "art/photos/candidates/p1-tech-room.webp"
+    ],
+    "extra": null,
+    "prompt": "A still life in an empty community workshop after hours: a plain enclosed desktop 3D printer with a dark frame and a glass door stands on a wooden workbench, its interior lit by a soft warm light, the build plate empty and the print head parked, two spools of filament (one marigold, one white) beside it, a closed laptop and a pencil cup. Close, eye-level, shallow depth of field, the room behind it empty and softly out of focus. The printer is plain and unbranded. Documentary photograph, eye level, 35mm lens, natural available light from windows and ordinary ceiling lights, true-to-life colors, subtle film grain, real skin texture and everyday clothes, No readable signs, logos, brand names or lettering anywhere in the scene. Ordinary real-world details, a little clutter, nothing staged. Midnight blue and warm marigold appear naturally somewhere in the scene, such as a jacket, a chair or a painted wall.",
+    "job": "2a06d822-317e-45a8-bb9b-5c7a9e089cad",
+    "status": "completed",
+    "started": "2026-12-04T01:24:31.826Z",
+    "sha256": "429c1c92f52e548a63a7ab884c48a8ebc2e727f046ad4d28a114c1148c59f8f0",
+    "verdict": "candidate"
   }
 ]
