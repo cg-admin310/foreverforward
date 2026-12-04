@@ -61,6 +61,30 @@ export interface LeadRoutingResult {
   secondaryRecordType?: "participant" | "msp_client" | "donation" | "attendee";
 }
 
+// Columns added by migration 012 (lead assessment). The live database may not
+// have them, and a column that doesn't exist fails the whole insert, so every
+// form would fail. They're only sent when a form actually fills them in.
+const ASSESSMENT_COLUMNS = [
+  "assessment_data",
+  "assessment_completed_at",
+  "fit_score",
+  "recommended_programs",
+  "barriers",
+  "support_needs",
+  "readiness_level",
+  "compliance_requirements",
+  "disaster_recovery_status",
+  "growth_projection_users",
+  "office_count",
+  "remote_worker_percent",
+] as const;
+
+function withoutUnsetAssessment<T extends Record<string, unknown>>(row: T): T {
+  const out = { ...row };
+  for (const c of ASSESSMENT_COLUMNS) if (out[c] == null) delete out[c];
+  return out;
+}
+
 // Form type to lead type mapping
 const FORM_TO_LEAD_TYPE: Record<FormType, LeadType> = {
   program_enrollment: "program",
@@ -96,7 +120,7 @@ export async function routeFormSubmission(
     const leadType = FORM_TO_LEAD_TYPE[formType];
 
     // Step 1: Prepare lead data based on form type
-    const leadData = prepareLeadData(formType, formData, utmParams);
+    const leadData = withoutUnsetAssessment(prepareLeadData(formType, formData, utmParams));
 
     // Step 2: Create lead record
     const { data: lead, error: leadError } = await adminClient
