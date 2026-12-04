@@ -110,3 +110,37 @@ export interface Proposal {
   /** Optional note from TJ, shown in "Who's asking". Falls back to the shared note. */
   note?: string;
 }
+
+/** What a packet amount means: once, per child, or per year. */
+export type AmountUnit = "each" | "child" | "year" | "group";
+
+/** The suggested gift for one sponsorship option (lib/data/sponsorship.ts ids). Private: database only. */
+export interface PacketAmount {
+  /** Dollars; null means "let's talk". */
+  amount: number | null;
+  unit?: AmountUnit;
+  /** "and up", "exam voucher extra"… */
+  note?: string;
+  /** A second price for a whole group, like a group of 10 kids. */
+  group?: { amount: number; size: number; label: string };
+}
+
+export type PacketAmounts = Record<string, PacketAmount>;
+
+/** A personal sponsorship packet, made when someone asks for it on /get-involved/sponsor. */
+export interface PacketRequest {
+  key: string;
+  kind: "packet";
+  name: string;
+  firstName: string;
+  organization?: string;
+  /** SPONSOR_ROLES id. */
+  role: string;
+  /** SPONSOR_OPTIONS ids they picked on the form. */
+  interests: string[];
+  /** SPONSOR_TIMEFRAMES id. */
+  timeframe: string;
+  deadline?: string;
+  message?: string;
+  createdAt: string;
+}

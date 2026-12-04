@@ -7,19 +7,18 @@
 // A slim bar with the reply button follows the reader once the offer has
 // scrolled away. Written in plain English that reads well after translation.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Check, ChevronDown, Copy, FileDown, Mail } from "lucide-react";
+import { ArrowUpRight, Check, FileDown, Mail } from "lucide-react";
 import { HeroForge } from "./hero-forge";
 import { ProposalLab } from "./proposal-lab";
 import { TalkForm } from "./talk-form";
-import { proposalOpened } from "@/lib/actions/proposals";
+import { FOCUS, PRIMARY, PasteBlock, SECONDARY, SectionHead, SlimBar, StraightAnswers, WhoIsAsking, usePastElement, useRealOpen } from "./parts";
 import { CONTACT_INFO } from "@/lib/constants";
 import {
   CATEGORY_LINE,
   DEFAULT_ADD_ONS,
   FIRST_90_DAYS,
-  NOTE_FROM_TJ,
   SESSIONS,
   SHIP_TO,
   STATUS_LINE,
@@ -28,7 +27,6 @@ import {
   WHAT_IT_TAKES,
   WHAT_YOU_APPROVE,
   WHAT_YOU_GET,
-  WHO_WE_ARE,
   notEndorsed,
 } from "@/lib/proposals/shared";
 import type { Proposal, TierId } from "@/lib/proposals/types";
@@ -46,9 +44,6 @@ const PHOTOS = {
 };
 const PHOTO_NOTE = "Illustrations made with AI. Photos of real families come after the first group, with their OK.";
 
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC85C]";
-const PRIMARY = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] px-6 font-semibold text-[#0F1E45] ${FOCUS}`;
-const SECONDARY = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 px-6 font-semibold text-white hover:border-white/60 ${FOCUS}`;
 
 /** A color mixed toward white, for a brand color too dark to see on midnight. */
 function tint(hex: string, amount: number): string {
@@ -67,62 +62,17 @@ function CoBrand({ p, size = "md" }: { p: Proposal; size?: "md" | "lg" }) {
   );
 }
 
-function SectionHead({ id, kicker, title, intro }: { id: string; kicker?: string; title: string; intro?: string }) {
-  return (
-    <div className="max-w-3xl">
-      {kicker && <p className="text-sm font-semibold text-[#FFC85C]">{kicker}</p>}
-      <h2 id={id} className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
-        {title}
-      </h2>
-      {intro && <p className="mt-4 text-lg leading-relaxed text-white/75">{intro}</p>}
-    </div>
-  );
-}
-
 export function ProposalPage({ proposal: p, url, preview }: { proposal: Proposal; url: string; preview: boolean }) {
   const offer = useRef<HTMLElement>(null);
-  const [showBar, setShowBar] = useState(false);
+  const showBar = usePastElement(offer);
+  useRealOpen(p.key, preview);
   const tiers = p.tiers.length ? p.tiers : (["pilot", "starter", "full"] as TierId[]);
   const [tier, setTier] = useState<TierId>(tiers[1] ?? tiers[0]);
   const addOns = p.addOns.length ? p.addOns : DEFAULT_ADD_ONS;
   const [picked, setPicked] = useState<string[]>([]);
-  const [copied, setCopied] = useState(false);
   const mail = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(p.replySubject)}`;
   const big = p.look === "big";
   const card = p.look === "warm" ? "rounded-3xl" : p.look === "plain" ? "rounded-lg" : "rounded-2xl";
-
-  // The bar appears once the offer has scrolled out of view.
-  useEffect(() => {
-    const el = offer.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting), { threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // A real reader: the page visible for 8 seconds and some sign of a person (a scroll, a tap, a key).
-  useEffect(() => {
-    if (preview) return;
-    let touched = false;
-    let sent = false;
-    const mark = () => {
-      touched = true;
-    };
-    const events = ["scroll", "pointerdown", "pointermove", "keydown", "touchstart"] as const;
-    events.forEach((e) => window.addEventListener(e, mark, { passive: true, once: true }));
-    const timer = window.setInterval(() => {
-      if (sent || document.visibilityState !== "visible") return;
-      if (performance.now() > 8000 && touched) {
-        sent = true;
-        void proposalOpened(p.key);
-        window.clearInterval(timer);
-      }
-    }, 1000);
-    return () => {
-      window.clearInterval(timer);
-      events.forEach((e) => window.removeEventListener(e, mark));
-    };
-  }, [p.key, preview]);
 
   const paste = useMemo(() => {
     const t = TIERS[tier];
@@ -211,24 +161,15 @@ export function ProposalPage({ proposal: p, url, preview }: { proposal: Proposal
 
   return (
     <div className="bg-[#0A1533] ff-dark text-white">
-      {/* Slim bar that follows the reader */}
-      <div
-        className={cn(
-          "fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0A1533]/95 ff-dark backdrop-blur transition-transform duration-300 motion-reduce:transition-none",
-          showBar ? "translate-y-0" : "-translate-y-full"
-        )}
-        aria-hidden={!showBar}
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-2.5 sm:px-6 lg:px-8">
-          <p className="hidden truncate text-sm text-white/75 sm:block">
+      <SlimBar
+        show={showBar}
+        mail={mail}
+        label={
+          <>
             A proposal for <span className="font-semibold text-white">{p.company}</span>, from Forever Forward
-          </p>
-          <a href={mail} tabIndex={showBar ? 0 : -1} className={cn(PRIMARY, "min-h-10 px-4 text-sm")}>
-            <Mail className="h-4 w-4" aria-hidden />
-            Reply to TJ
-          </a>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* 1. The offer, on one screen */}
       <section ref={offer} className="relative overflow-hidden pb-16 pt-28 sm:pb-20 sm:pt-32" aria-labelledby="offer">
@@ -511,49 +452,8 @@ export function ProposalPage({ proposal: p, url, preview }: { proposal: Proposal
       {/* 8. Straight answers, and 9. who's asking */}
       <section className="scroll-mt-24 bg-[#F5F7FC] ff-light py-20 text-[#0F1E45] sm:py-24" aria-labelledby="answers">
         <div className="mx-auto grid max-w-6xl gap-14 px-5 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:px-8">
-          <div>
-            <h2 id="answers" className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Straight answers
-            </h2>
-            <p className="mt-4 rounded-xl border-l-4 border-[#F2A93B] bg-white ff-light px-5 py-4 font-semibold">{STATUS_LINE}</p>
-            <div className="mt-6 divide-y divide-[#0F1E45]/12 border-y border-[#0F1E45]/12">
-              {STRAIGHT_ANSWERS(CONTACT_INFO.ein).map((qa) => (
-                <details key={qa.q} className="group py-1">
-                  <summary
-                    className={cn(
-                      "flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F1E45] [&::-webkit-details-marker]:hidden"
-                    )}
-                  >
-                    {qa.q}
-                    <ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-                  </summary>
-                  <p className="pb-4 leading-relaxed text-[var(--ff-muted)]">{qa.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-          <div aria-labelledby="who">
-            <h2 id="who" className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Who&apos;s asking
-            </h2>
-            <ul className="mt-6 space-y-3">
-              {WHO_WE_ARE.map((t) => (
-                <li key={t} className="flex gap-3 leading-relaxed">
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-[var(--ff-accent)]" aria-hidden />
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <figure className="mt-8 flex gap-5 rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5">
-              <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl">
-                <Image src="/images/brand/founderpic.jpg" alt="Thomas TJ Wilform" fill sizes="80px" className="object-cover object-right" />
-              </div>
-              <div>
-                <blockquote className="leading-relaxed">{p.note ?? NOTE_FROM_TJ}</blockquote>
-                <figcaption className="mt-3 text-sm text-[var(--ff-muted)]">Thomas &ldquo;TJ&rdquo; Wilform, founder and CEO</figcaption>
-              </div>
-            </figure>
-          </div>
+          <StraightAnswers status={STATUS_LINE} answers={STRAIGHT_ANSWERS(CONTACT_INFO.ein)} />
+          <WhoIsAsking note={p.note} />
         </div>
       </section>
 
@@ -572,28 +472,8 @@ export function ProposalPage({ proposal: p, url, preview }: { proposal: Proposal
                 One-page summary (PDF)
               </a>
             </div>
-            <div className={cn("mt-10 border border-white/15 bg-white/[0.03] p-5", card)}>
-              <p className="text-sm font-semibold text-white">Sharing this with your team? Paste this:</p>
-              <p className="mt-3 text-sm leading-relaxed text-white/80">{paste}</p>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(paste);
-                    setCopied(true);
-                    window.setTimeout(() => setCopied(false), 2500);
-                  } catch {
-                    setCopied(false);
-                  }
-                }}
-                className={cn("mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/25 px-4 text-sm font-semibold text-white hover:border-white/60", FOCUS)}
-              >
-                {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-                {copied ? "Copied" : "Copy the summary"}
-              </button>
-              <span className="sr-only" aria-live="polite">
-                {copied ? "Copied" : ""}
-              </span>
+            <div className="mt-10">
+              <PasteBlock text={paste} rounded={card} />
             </div>
           </div>
           <TalkForm proposal={p} tier={tier} picked={picked} addOns={addOns} onTier={setTier} tiers={tiers} />

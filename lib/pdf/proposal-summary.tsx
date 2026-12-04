@@ -15,7 +15,9 @@ import {
   WHAT_YOU_GET,
   notEndorsed,
 } from "@/lib/proposals/shared";
-import type { Proposal } from "@/lib/proposals/types";
+import type { PacketAmounts, PacketRequest, Proposal } from "@/lib/proposals/types";
+import { SPONSOR_OPTIONS } from "@/lib/data/sponsorship";
+import { PACKET_STATUS, WHERE_IT_GOES, addsUpTo, giftFor } from "@/lib/proposals/packet-copy";
 import { siteUrl } from "@/lib/site";
 
 Font.registerHyphenationCallback((w) => [w]);
@@ -146,4 +148,85 @@ function Summary({ p }: { p: Proposal }) {
 
 export async function renderProposalSummary(p: Proposal): Promise<Buffer> {
   return renderToBuffer(<Summary p={p} />);
+}
+
+/** A packet's one-page summary: who it's for, what they picked, the suggested gift, and how to give. */
+function PacketSummary({ k, amounts, picks }: { k: PacketRequest; amounts: PacketAmounts; picks: { id: string; qty: number }[] }) {
+  const f = fonts();
+  const s = StyleSheet.create({
+    page: { fontFamily: f.body, color: C.ink, fontSize: 9, lineHeight: 1.42, paddingBottom: 34 },
+    band: { backgroundColor: C.night, paddingVertical: 20, paddingHorizontal: 36 },
+    kicker: { color: C.gold, fontSize: 8.5, fontWeight: 600 },
+    title: { color: "#FFFFFF", fontFamily: f.display, fontWeight: 800, fontSize: 22, lineHeight: 1.1, marginTop: 6 },
+    body: { paddingHorizontal: 36, paddingTop: 12 },
+    h: { fontSize: 10.5, fontWeight: 600, marginTop: 12, marginBottom: 4, paddingBottom: 2, borderBottomWidth: 1, borderBottomColor: C.line },
+    row: { flexDirection: "row", justifyContent: "space-between", marginBottom: 3 },
+    strong: { fontWeight: 600 },
+    muted: { color: C.muted },
+    total: { marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.line, flexDirection: "row", justifyContent: "space-between", fontWeight: 600, fontSize: 11 },
+    status: { marginTop: 10, padding: 8, borderLeftWidth: 3, borderLeftColor: "#F2A93B", backgroundColor: "#F5F7FC", fontWeight: 600 },
+    foot: { position: "absolute", bottom: 16, left: 36, right: 36, flexDirection: "row", justifyContent: "space-between", fontSize: 7, color: C.muted },
+  });
+  const money = (v: number) => `$${v.toLocaleString("en-US")}`;
+  const rows = picks.map(({ id, qty }) => ({
+    id,
+    qty,
+    name: SPONSOR_OPTIONS.find((o) => o.id === id)?.name ?? id,
+    gift: giftFor(amounts[id], qty),
+    adds: addsUpTo(id, qty),
+  }));
+  const total = rows.reduce((sum, r) => sum + (r.gift ?? 0), 0);
+  const open = rows.some((r) => r.gift == null);
+  const showAmounts = Object.keys(amounts).length > 0;
+  return (
+    <Document title={`A sponsorship packet for ${k.organization || k.name}`} author="Forever Forward Foundation">
+      <Page size="LETTER" style={s.page}>
+        <View style={s.band}>
+          <Text style={s.kicker}>A SPONSORSHIP PACKET FOR {(k.organization || k.name).toUpperCase()}, FROM FOREVER FORWARD</Text>
+          <Text style={s.title}>What your sponsorship makes possible</Text>
+        </View>
+        <View style={s.body}>
+          <Text style={s.h}>Your picks</Text>
+          {rows.length ? (
+            rows.map((r) => (
+              <View key={r.id} style={s.row}>
+                <Text style={{ flex: 1 }}>
+                  <Text style={s.strong}>{r.name}{r.qty > 1 ? ` x ${r.qty}` : ""}. </Text>
+                  {r.adds ? r.adds.charAt(0).toUpperCase() + r.adds.slice(1) + "." : ""}
+                </Text>
+                {showAmounts && <Text style={{ width: 90, textAlign: "right" }}>{r.gift != null ? money(r.gift) : "To talk about"}</Text>}
+              </View>
+            ))
+          ) : (
+            <Text style={s.muted}>Nothing picked yet: tell us what you have in mind, and we&apos;ll suggest a fit.</Text>
+          )}
+          {showAmounts && rows.length > 0 && (
+            <View style={s.total}>
+              <Text>Suggested gift</Text>
+              <Text>{total ? money(total) : "To talk about"}{total && open ? " plus items to talk about" : ""}</Text>
+            </View>
+          )}
+          {showAmounts && <Text style={[s.muted, { marginTop: 4 }]}>Suggested gifts. Any amount helps.</Text>}
+          <Text style={s.h}>Where the money goes</Text>
+          {WHERE_IT_GOES.map((w) => (
+            <Text key={w.title} style={{ marginBottom: 2 }}>
+              <Text style={s.strong}>{w.title}. </Text>
+              {w.body}
+            </Text>
+          ))}
+          <Text style={s.status}>{PACKET_STATUS}</Text>
+          <Text style={s.h}>How to give</Text>
+          <Text>Reply to TJ at {CONTACT_INFO.email} or {CONTACT_INFO.phone}, or give online at {siteUrl("/get-involved/donate")}. Forever Forward Foundation is a 501(c)(3) nonprofit, EIN {CONTACT_INFO.ein}; every gift gets a receipt. Paying for your own child&apos;s or family member&apos;s seat is generally not a deductible gift.</Text>
+        </View>
+        <View style={s.foot} fixed>
+          <Text>Forever Forward Foundation · South Los Angeles</Text>
+          <Link src={siteUrl(`/packet/${k.key}`)}>Your packet page</Link>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+export async function renderPacketSummary(k: PacketRequest, amounts: PacketAmounts, picks: { id: string; qty: number }[]): Promise<Buffer> {
+  return renderToBuffer(<PacketSummary k={k} amounts={amounts} picks={picks} />);
 }

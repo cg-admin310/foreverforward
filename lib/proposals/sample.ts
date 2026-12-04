@@ -1,7 +1,7 @@
 // A made-up company, for building and testing the proposal page. The real
 // proposals live in the database (sponsor_proposals), never in this repo.
 
-import type { Proposal } from "./types";
+import type { PacketRequest, Proposal } from "./types";
 
 export const SAMPLE_PROPOSAL: Proposal = {
   key: "sample-printworks-demo0000",
@@ -49,3 +49,27 @@ export const SAMPLE_PROPOSAL: Proposal = {
   replySubject: "Sample Printworks and Forever Forward",
   avoidWords: [],
 };
+
+/** Made-up packet requests, one per role, for building and reviewing the packet page. */
+const sample = (role: string, name: string, organization: string | undefined, interests: string[], extra: Partial<PacketRequest> = {}): PacketRequest => ({
+  key: `sample-${role}-demo0000`,
+  kind: "packet",
+  name,
+  firstName: name.split(" ")[0],
+  organization,
+  role,
+  interests,
+  timeframe: "quarter",
+  createdAt: "2026-12-03T00:00:00.000Z",
+  ...extra,
+});
+
+export const SAMPLE_PACKETS: PacketRequest[] = [
+  sample("parent", "Jordan Sample", undefined, ["teen-seat"]),
+  sample("individual", "Alex Sample", undefined, ["father-seat", "laptop"]),
+  sample("company", "Sam Sample", "Sample Logistics", ["name-a-cohort", "team-volunteers"]),
+  sample("foundation", "Riley Sample", "The Sample Foundation", ["youth-cohort", "grant"], { deadline: "March 15" }),
+  sample("agency", "Morgan Sample", "Sample County Workforce Board", ["father-cohort"]),
+  sample("community", "Casey Sample", "Sample Community Church", ["future-tech-session", "movie-night"]),
+  sample("other", "Taylor Sample", undefined, []),
+];
