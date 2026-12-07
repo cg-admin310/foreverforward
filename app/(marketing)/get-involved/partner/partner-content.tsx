@@ -25,7 +25,6 @@ import {
   SectionHeading,
 } from "@/components/marketing/blocks";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
-import { partnerLogo } from "@/lib/data/partner-logos";
 
 /* ----------------------------------------------------------------------------
  * Data — titles align with the form's select options; values stay untouched
@@ -101,8 +100,8 @@ const HOST_CHECKLIST = [
 ];
 
 /**
- * Organizations we actually work with, and what we do with them. Logos come
- * from lib/data/partner-logos.ts (each from the partner's own site).
+ * Organizations we actually work with, and what we do with them. Plain text
+ * cards, no logos.
  * Add an organization here only once the work is real.
  */
 const PARTNERS: { name: string; work: string; url?: string }[] = [
@@ -359,19 +358,9 @@ function OrganizationsWeWorkWith() {
 
         <div className="mt-12 grid sm:grid-cols-2 gap-5">
           {PARTNERS.map((partner, i) => {
-            const logo = partnerLogo(partner.name);
             return (
             <Reveal key={partner.name} delay={(i % 2) * 0.06}>
               <div className="flex h-full flex-col gap-4 rounded-3xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-6 sm:p-7">
-                {logo && (
-                  <Image
-                    src={logo.src}
-                    alt=""
-                    width={logo.width}
-                    height={logo.height}
-                    className="h-10 w-auto max-w-[200px] self-start object-contain"
-                  />
-                )}
                 <div>
                   <h3 className="text-lg font-semibold text-[#0F1E45]">
                     {partner.url ? (
