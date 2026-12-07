@@ -40,7 +40,7 @@ export interface OnlineCourseLink {
 export const FATHER_FORWARD_PROJECT: OnlineCourseLink = {
   name: "The Father Forward Project",
   kind: "Free Online Course",
-  tagline: "A free online course you can start today.",
+  tagline: "A free online course. Get on the list for the next class.",
   blurb:
     "Learn the technology running your house and your job by doing it: fix a business's outage, run a data center through a power cut, sort real messages from scams. See what IT work asks and pays, and build a plan for your career, your family, and your money. Six chapters, about four and a half hours. Take it at your own pace, or with a Forever Forward instructor: the same course, with more time together and a visit to a real data center.",
   who: "Fathers and other adults",
@@ -54,7 +54,7 @@ export const FATHER_FORWARD_PROJECT: OnlineCourseLink = {
 export const TECH_READY_YOUTH_ONLINE: OnlineCourseLink = {
   name: "Tech Ready Youth online",
   kind: "Free Online Course · Ages 13 to 18",
-  tagline: "Free, ages 13 to 18, start today.",
+  tagline: "Free, ages 13 to 18. Get on the list for the next class.",
   blurb:
     "Take a laptop apart, connect a ship to the internet from space, train an AI, program a robot and print in 3D, all in hands-on 3D labs. Earn a level every chapter, add a part to your own machine, and clear five timed challenges to make it glow. Seven chapters, about six and a half hours, with a certificate when you finish. Take it at your own pace, or with a Forever Forward instructor: the same course, with more time together and a visit to a real data center.",
   who: "Teens 13 to 18",
@@ -252,7 +252,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     tagline: "The future, in their hands.",
     heroImage: "/images/future/pillar-future-tech.jpg",
     heroDescription:
-      "How we spark the next generation, with a door for each age. Future Tech Lab (16 and up) puts real technology in their hands and takes them inside a real tech company. Stories from My Future (6 to 12) turns their imagination into a story and a 3D-printed hero they take home. Tech Ready Youth online (13 to 18) is a free course teens can start today.",
+      "How we spark the next generation, with a door for each age. Future Tech Lab (16 and up) puts real technology in their hands and takes them inside a real tech company. Stories from My Future (6 to 12) turns their imagination into a story and a 3D-printed hero they take home. Tech Ready Youth online (13 to 18) is a free course in our Learning Network.",
     outcomes: [
       "Projects they built themselves",
       "A look inside a real tech company",

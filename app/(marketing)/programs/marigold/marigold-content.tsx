@@ -97,7 +97,7 @@ function MarigoldHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
         >
-          <Eyebrow light>A Forever Forward Tech Initiative · Free for Families</Eyebrow>
+          <Eyebrow light>A Forever Forward tech initiative · Free for families</Eyebrow>
         </motion.div>
 
         <h1 className="mt-5 font-bold leading-[0.95] tracking-tight max-w-4xl">
@@ -195,7 +195,7 @@ function ProblemSection() {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <Eyebrow>Why Marigold Exists</Eyebrow>
+            <Eyebrow>Why Marigold exists</Eyebrow>
             <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.14] tracking-tight">
               You deserve to understand your child&rsquo;s plan{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -372,7 +372,7 @@ function HowItWorksSection() {
       <div className="absolute top-0 inset-x-0 h-20 bg-chevron-band opacity-60" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="max-w-2xl">
-          <Eyebrow>How It Works</Eyebrow>
+          <Eyebrow>How it works</Eyebrow>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
             Three steps.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -457,7 +457,7 @@ function TechInitiativeSection() {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <Eyebrow light>Technology, Put to Work</Eyebrow>
+            <Eyebrow light>Technology, put to work</Eyebrow>
             <h2 className="mt-6 font-semibold text-white text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
               Real tools for real problems.{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">
@@ -555,7 +555,7 @@ function GetInvolvedSection() {
       <div className="absolute inset-0 bg-blueprint opacity-50" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="max-w-2xl">
-          <Eyebrow>Get Involved</Eyebrow>
+          <Eyebrow>Get involved</Eyebrow>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
             It takes a village.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -640,7 +640,7 @@ function MarigoldCTA() {
           viewport={{ once: true, margin: "-12%" }}
           transition={{ duration: 0.9, ease: EASE }}
         >
-          <Eyebrow light>Your Move</Eyebrow>
+          <Eyebrow light>Your move</Eyebrow>
           <h2 className="mt-5 font-semibold text-white text-3xl sm:text-5xl lg:text-[3.2rem] tracking-tight leading-[1.05]">
             Walk in knowing.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">

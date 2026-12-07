@@ -203,7 +203,7 @@ export function ProgramCard({
               {/* CTA with animated arrow */}
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-[var(--ff-secondary)] group-hover:text-[var(--ff-accent)] transition-colors">
-                  Explore Program
+                  Explore program
                 </span>
                 <motion.div
                   className="flex items-center justify-center w-6 h-6 rounded-full bg-[#2B4C9B]/10 group-hover:bg-[#F2A93B]/10 transition-colors"

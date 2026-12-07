@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Partner — "Join forces with us."
+ * Partner — "Bring Forever Forward to your organization."
  * Light-first community design: three ways to work with us (our courses,
  * a Future Tech session, tech help), each with what it takes; the host
  * checklist; more ways in for employers, sponsors and
@@ -151,18 +151,18 @@ function PartnerHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          <Eyebrow>Partner With Us</Eyebrow>
+          <Eyebrow>Partner with us</Eyebrow>
           <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#0F1E45] leading-[1.04] tracking-tight">
-            Join forces{" "}
+            Bring Forever Forward{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
-              with us.
+              to your organization.
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg sm:text-xl text-[var(--ff-muted)] leading-relaxed">
             Nonprofits, churches, schools, employers, and sponsors. Get IT and AI
             help for your organization, bring Future Tech Sessions to your people,
-            sponsor a cohort, or meet the people in our training. When one
-            organization levels up, everyone it serves rises with it.
+            sponsor a cohort, or meet the people in our training. When your
+            organization runs better, the people you serve feel it.
           </p>
           <p className="mt-4 text-sm text-[var(--ff-subtle)] tracking-wide">
             501(c)(3) nonprofit · Greater Los Angeles
@@ -172,7 +172,7 @@ function PartnerHero() {
               href="#partner-form"
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_8px_30px_rgba(242,169,59,0.25)] hover:shadow-[0_10px_40px_rgba(242,169,59,0.45)] transition-shadow"
             >
-              Start the Conversation
+              Start the conversation
               <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
             </a>
             <SecondaryButton href="/programs/tech-for-organizations">
@@ -345,7 +345,7 @@ function OrganizationsWeWorkWith() {
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="Our Partners"
+            eyebrow="Our partners"
             title="Organizations"
             highlight="we work with."
             intro="The organizations we build with today, and what we do together."
@@ -486,7 +486,7 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
       <div className="relative max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="text-center">
           <div className="flex justify-center">
-            <Eyebrow>Step One</Eyebrow>
+            <Eyebrow>Step one</Eyebrow>
           </div>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-5xl leading-[1.12] tracking-tight">
             Start the{" "}
@@ -712,7 +712,7 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
                   </>
                 ) : (
                   <>
-                    Submit Partnership Inquiry
+                    Submit partnership inquiry
                     <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
@@ -749,7 +749,7 @@ function PartnerCTA() {
                 className="group relative block h-full rounded-3xl overflow-hidden border border-[#F2A93B]/30 bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(242,169,59,0.35)] transition-shadow"
               >
                 <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                  For Organizations
+                  For organizations
                 </p>
                 <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                   Start the conversation.
@@ -771,7 +771,7 @@ function PartnerCTA() {
                 className="group relative block h-full rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/50 transition-colors"
               >
                 <p className="text-[#FFC85C] text-xs font-semibold tracking-[0.3em] uppercase">
-                  For Believers
+                  For believers
                 </p>
                 <h2 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
                   Sponsor something real.

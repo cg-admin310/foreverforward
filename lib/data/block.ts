@@ -69,7 +69,7 @@ export const BLOCK: BlockPlace[] = [
     who: "Free online courses for anyone 13 and up. Go at your own pace.",
     line: "Short courses you can take on a phone or laptop, each with a hands-on lab: open up a computer, follow a signal to a satellite, catch a scam before it catches you, and put AI to work.",
     links: [
-      { href: "/network", label: "Start a free course" },
+      { href: "/network", label: "See the free courses" },
       { href: "/programs/tech-ready-youth", label: "Programs for kids and teens" },
     ],
     building: "A bungalow home with a solar roof and a garden",

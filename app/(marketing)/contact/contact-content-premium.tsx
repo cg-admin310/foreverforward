@@ -70,15 +70,15 @@ const inquiryTypes = [
 
 const quickLinks = [
   {
-    title: "Enroll in a Program",
+    title: "Enroll in a program",
     description: "Free training for adults, future tech for all ages",
     href: "/get-involved/enroll",
     icon: GraduationCap,
     color: "gold",
   },
   {
-    title: "Free Self-Paced Courses",
-    description: "Start a free course on the Learning Network",
+    title: "Free online courses",
+    description: "See the free courses on the Learning Network",
     href: "/network",
     icon: Laptop,
     color: "olive",
@@ -98,14 +98,14 @@ const quickLinks = [
     color: "olive",
   },
   {
-    title: "Make a Donation",
+    title: "Make a donation",
     description: "Fuel careers, kids' tech, and community nights",
     href: "/get-involved/donate",
     icon: Heart,
     color: "gold",
   },
   {
-    title: "Attend an Event",
+    title: "Attend an event",
     description: "Movies on the Menu, Future Tech Sessions, and more",
     href: "/events",
     icon: Calendar,
@@ -119,7 +119,7 @@ const quickLinks = [
     color: "gold",
   },
   {
-    title: "Partner With Us",
+    title: "Partner with us",
     description: "Courses, sessions, and classes for your members",
     href: "/get-involved/partner",
     icon: Handshake,
@@ -186,7 +186,7 @@ export function ContactContentPremium() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE }}
             >
-              <Eyebrow>Get in Touch</Eyebrow>
+              <Eyebrow>Get in touch</Eyebrow>
             </motion.div>
 
             <motion.h1
@@ -195,9 +195,9 @@ export function ContactContentPremium() {
               transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
               className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#0F1E45] leading-[1.06] tracking-tight"
             >
-              We&apos;d love to{" "}
+              Tell us{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
-                hear from you.
+                what you need.
               </span>
             </motion.h1>
 
@@ -278,7 +278,7 @@ export function ContactContentPremium() {
             >
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FEF4E2] ff-light text-[var(--ff-accent)] text-sm font-semibold mb-6">
                 <Send className="h-4 w-4" />
-                Send a Message
+                Send a message
               </span>
 
               <h2 className="text-3xl sm:text-4xl font-bold text-[#0F1E45] mb-3">
@@ -438,7 +438,7 @@ export function ContactContentPremium() {
                       ) : (
                         <>
                           <Send className="mr-2 h-4 w-4" />
-                          Send Message
+                          Send message
                         </>
                       )}
                     </Button>
@@ -529,11 +529,11 @@ export function ContactContentPremium() {
 
       {/* Closing CTA (the page's one dark accent) */}
       <CtaBand
-        eyebrow="Ready When You Are"
+        eyebrow="Ready when you are"
         title="You don't need it all figured out."
         body="Mothers, fathers, elders, kids, and organizations: just show up and we'll take it from there."
-        primary={{ href: "/get-involved/enroll", label: "Enroll in a Program" }}
-        secondary={{ href: "/events", label: "See Upcoming Events" }}
+        primary={{ href: "/get-involved/enroll", label: "Enroll in a program" }}
+        secondary={{ href: "/events", label: "See upcoming events" }}
       />
     </>
   );

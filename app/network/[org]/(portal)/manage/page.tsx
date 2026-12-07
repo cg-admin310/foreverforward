@@ -6,6 +6,7 @@ import { orgPath } from "@/lib/network/constants";
 import { loadStartChecklist } from "@/lib/network/partner-start";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CopyField } from "@/components/network/copy-field";
+import { SELF_SIGNUP_OPEN } from "@/lib/signup";
 import { LinkButton, Notice, PageHeader, Panel } from "@/components/network/ui";
 
 export const metadata: Metadata = { title: "Manage" };
@@ -28,7 +29,10 @@ export default async function ManageOverviewPage({ params }: { params: Promise<{
 
   return (
     <>
-      <PageHeader title={`Manage ${org.name}`} description="Your members, your courses, and how your site looks." />
+      <PageHeader
+        title={`Manage ${org.name}`}
+        description={access.isAdmin ? "Your classes, courses and members in one place." : "Your classes and courses in one place."}
+      />
 
       <div className="space-y-3">
         {start.done < start.total && (
@@ -76,13 +80,18 @@ export default async function ManageOverviewPage({ params }: { params: Promise<{
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Panel className="p-6">
-          <h2 className="text-lg font-bold tracking-tight">Bring members in</h2>
+          <h2 className="text-lg font-bold tracking-tight">Bring people in</h2>
           <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">
-            Put the sign-up link on your own website, in an email, or on a flyer. Members land on a sign-up window with
-            your name and colors, then go straight into your member home.
+            {SELF_SIGNUP_OPEN
+              ? "Put the sign-up link on your own website, in an email, or on a flyer. People land on a sign-up window with your name and colors, then go straight into their home page."
+              : "People join by invitation. Share the waiting list link: people say they're interested, and you add them to a class from Classes."}
           </p>
           <div className="mt-5 space-y-4">
-            <CopyField label="Sign-up link" path={orgPath(slug, "join")} />
+            {SELF_SIGNUP_OPEN ? (
+              <CopyField label="Sign-up link" path={orgPath(slug, "join")} />
+            ) : (
+              <CopyField label="Waiting list link" path={orgPath(slug, "next-class")} />
+            )}
             <CopyField label="Sign-in link" path={orgPath(slug, "sign-in")} />
             <CopyField label="Your landing page" path={orgPath(slug)} />
           </div>

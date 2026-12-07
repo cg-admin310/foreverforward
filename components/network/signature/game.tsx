@@ -433,3 +433,51 @@ export function Ladder({ rungs, title = "Your career ladder" }: { rungs: LadderR
     </section>
   );
 }
+
+/**
+ * The career ladder in the player's header: one segment per rung, lit as its
+ * chapter is finished, with the rung the current chapter climbs to. Opens the
+ * progress drawer, where every rung is spelled out.
+ */
+export function LadderStrip({
+  rungs,
+  chapter,
+  onOpen,
+}: {
+  rungs: LadderRung[];
+  /** The chapter on screen (1-based); its rung is the one with the same number. */
+  chapter: { number: number; total: number } | null;
+  onOpen: () => void;
+}) {
+  const lit = rungs.filter((r) => r.lit).length;
+  const current = chapter && chapter.total === rungs.length ? chapter.number - 1 : -1;
+  const label = current >= 0 ? `Chapter ${chapter!.number} of ${chapter!.total}: ${rungs[current].title}` : "Your career ladder";
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      aria-label={`Career ladder, ${lit} of ${rungs.length} rungs lit. ${label}. Open progress`}
+      className="order-last min-w-0 basis-full rounded-md text-left md:order-none md:min-w-[240px] md:basis-auto"
+    >
+      <span className="flex gap-1" aria-hidden>
+        {rungs.map((r, i) => (
+          <span
+            key={r.title}
+            className={cn(
+              "h-2 flex-1 rounded-full",
+              r.lit ? "bg-[var(--stage-signal)]" : "bg-[var(--stage-raised)]",
+              i === current && "ring-1 ring-[var(--stage-text)]"
+            )}
+          />
+        ))}
+      </span>
+      <span className="mt-1.5 flex items-baseline justify-between gap-3 text-xs text-[var(--stage-muted)]" aria-hidden>
+        <span className="truncate">{label}</span>
+        <span className="shrink-0 tabular-nums">
+          {lit} of {rungs.length} rungs
+        </span>
+      </span>
+    </button>
+  );
+}

@@ -4,7 +4,7 @@ import { listReports } from "@/lib/actions/network/community";
 import { ReportsReview } from "@/components/network/reports-review";
 import { Notice, PageHeader } from "@/components/network/ui";
 
-export const metadata: Metadata = { title: "Reports" };
+export const metadata: Metadata = { title: "Flagged posts" };
 
 export default async function ReportsPage({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
@@ -13,7 +13,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ org: s
   return (
     <>
       <PageHeader
-        title="Reports"
+        title="Flagged posts"
         description="Posts and replies members flagged. Remove what breaks your group's rules, or keep it and close the report."
       />
       {res.success && res.data ? (

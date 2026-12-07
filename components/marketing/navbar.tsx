@@ -9,10 +9,7 @@ import {
   ChevronDown,
   Heart,
   Users,
-  Handshake,
-  GraduationCap,
   ArrowRight,
-  Sparkles,
   LogIn,
   Landmark,
   Award,
@@ -34,26 +31,28 @@ type NavLink = {
   label: string;
   href?: string;
   dropdown?: { href: string; label: string; description: string }[];
-  viewAllHref?: string;
+  /** Links in the dropdown's bottom row. The first is the "see everything" link. */
+  footerLinks?: { href: string; label: string }[];
+  /** Open the desktop dropdown from the right edge (for the last menus). */
+  alignRight?: boolean;
 };
 
+// The sign-in page for learners in a Learning Network class.
+const SIGN_IN_HREF = "/network/forever-forward/sign-in";
+
+// Five top-level choices, each a clear group. Everything the site offers is
+// reachable from one of them, the Sign in link or the Get involved button.
 const navLinks: NavLink[] = [
-  { href: "/about", label: "About" },
   {
     label: "Programs",
     dropdown: [
-      // Stories from My Future lives under the Tech-Ready Youth umbrella, so it
-      // is not surfaced as a top-level menu item.
-      ...PROGRAMS.filter((p) => p.slug !== "stories-from-my-future").map((p) => ({
+      // Stories from My Future lives under the Tech-Ready Youth umbrella, and
+      // Tech for Organizations under "For organizations", so neither repeats here.
+      ...PROGRAMS.filter((p) => p.slug !== "stories-from-my-future" && p.slug !== "tech-for-organizations").map((p) => ({
         href: `/programs/${p.slug}`,
         label: p.name,
         description: PROGRAM_MENU_DESCRIPTIONS[p.slug] ?? p.tagline,
       })),
-      {
-        href: "/network",
-        label: "Free online courses",
-        description: "Self-paced courses in the Learning Network",
-      },
       {
         href: "/programs/marigold",
         label: "Marigold",
@@ -65,14 +64,61 @@ const navLinks: NavLink[] = [
         description: "A calmer co-parenting app",
       },
     ],
-    viewAllHref: "/programs",
+    footerLinks: [
+      { href: "/programs", label: "View all programs" },
+      { href: "/get-involved/enroll", label: "Enroll" },
+    ],
   },
-  { href: "/our-work", label: "Our work" },
+  {
+    label: "Learning Network",
+    dropdown: [
+      {
+        href: "/network",
+        label: "Free online courses",
+        description: "See the courses and get on the list for the next class",
+      },
+      {
+        href: "/headset-practice",
+        label: "Headset practice",
+        description: "IT jobs in a virtual data center, in class",
+      },
+    ],
+  },
+  {
+    label: "For organizations",
+    dropdown: [
+      {
+        href: "/programs/tech-for-organizations",
+        label: "Tech help",
+        description: "IT and AI help for nonprofits",
+      },
+      {
+        href: "/network/join-the-network",
+        label: "Courses for your members",
+        description: "Bring the Learning Network to your organization",
+      },
+      {
+        href: "/get-involved/partner",
+        label: "Partner with us",
+        description: "Work with Forever Forward",
+      },
+    ],
+  },
   { href: "/events", label: "Events" },
+  {
+    label: "About",
+    alignRight: true,
+    dropdown: [
+      { href: "/about", label: "Our mission", description: "Who we are and why we do this" },
+      { href: "/our-work", label: "Our work", description: "What we've built with organizations" },
+      { href: "/accountability", label: "Accountability", description: "How we run, spend and keep people safe" },
+      { href: "/contact", label: "Contact", description: "Call, email or visit" },
+    ],
+  },
 ];
 
-// Keys for the two desktop dropdowns. The mobile accordions reuse the
-// Programs key (its label) for their open state.
+// Keys for the desktop dropdowns: each menu's label, plus the Get involved
+// button. The mobile accordions reuse the menu labels for their open state.
 const GET_INVOLVED_KEY = "get-involved";
 const slug = (key: string) => key.toLowerCase().replace(/\s+/g, "-");
 const desktopMenuId = (key: string) => `nav-menu-${slug(key)}`;
@@ -103,20 +149,6 @@ const getInvolvedLinks = [
     icon: Users,
     description: "Give your time",
     color: "text-sky-400",
-  },
-  {
-    href: "/get-involved/partner",
-    label: "Partner",
-    icon: Handshake,
-    description: "Collaborate with us",
-    color: "text-emerald-400",
-  },
-  {
-    href: "/get-involved/enroll",
-    label: "Enroll",
-    icon: GraduationCap,
-    description: "Join a program",
-    color: "text-[var(--ff-accent)]",
   },
   {
     href: "/for-funders",
@@ -395,7 +427,7 @@ export function Navbar() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
-  // Desktop dropdown behavior shared by Programs and Get Involved.
+  // Desktop dropdown behavior shared by the menus and Get involved.
   const toggleDropdown = (key: string, e: React.MouseEvent) => {
     // A mouse click on a menu that hover just opened keeps it open. Keyboard
     // activation (Enter/Space) reports detail 0 and always toggles.
@@ -476,7 +508,7 @@ export function Navbar() {
                     alt="Forever Forward"
                     width={180}
                     height={40}
-                    className="h-8 lg:h-10 w-auto"
+                    className="h-8 xl:h-10 w-auto"
                     priority
                   />
                 </motion.div>
@@ -508,7 +540,7 @@ export function Navbar() {
                         aria-controls={desktopMenuId(link.label)}
                         onClick={(e) => toggleDropdown(link.label, e)}
                         className={cn(
-                          "relative flex items-center gap-1 px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                          "relative flex items-center gap-1 px-2.5 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                           openDropdown === link.label
                             ? "text-[var(--ff-accent)]"
                             : "text-white/90 hover:text-white"
@@ -533,7 +565,10 @@ export function Navbar() {
                             initial="hidden"
                             animate="visible"
                             exit="exit"
-                            className="absolute top-full left-0 mt-2 w-80 origin-top"
+                            className={cn(
+                              "absolute top-full mt-2 w-80",
+                              link.alignRight ? "right-0 origin-top-right" : "left-0 origin-top"
+                            )}
                           >
                             {/* Dropdown card with glassmorphism */}
                             <div className="relative bg-white/95 ff-light backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
@@ -573,14 +608,25 @@ export function Navbar() {
                                 ))}
                               </ul>
 
-                              {link.viewAllHref && (
-                                <Link
-                                  href={link.viewAllHref}
-                                  className="flex items-center justify-between px-6 py-3 text-sm font-semibold text-[var(--ff-secondary)] border-t border-[#CBD2E3] hover:bg-[#E8EEFB] transition-colors group"
-                                >
-                                  <span>View all {link.label.toLowerCase()}</span>
-                                  <ArrowRight aria-hidden className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                                </Link>
+                              {link.footerLinks && (
+                                <div className="flex border-t border-[#CBD2E3]">
+                                  {link.footerLinks.map((f, i) => (
+                                    <Link
+                                      key={f.href}
+                                      href={f.href}
+                                      aria-current={isActive(f.href) ? "page" : undefined}
+                                      className={cn(
+                                        "group flex flex-1 items-center justify-between gap-2 px-6 py-3 text-sm font-semibold transition-colors",
+                                        i === 0
+                                          ? "text-[var(--ff-secondary)] hover:bg-[#E8EEFB]"
+                                          : "border-l border-[#CBD2E3] bg-[#FEF4E2] text-[#0F1E45] hover:bg-[#FCE6BF]"
+                                      )}
+                                    >
+                                      <span>{f.label}</span>
+                                      <ArrowRight aria-hidden className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                                    </Link>
+                                  ))}
+                                </div>
                               )}
                             </div>
                           </motion.div>
@@ -592,7 +638,7 @@ export function Navbar() {
                       href={link.href!}
                       aria-current={isActive(link.href!) ? "page" : undefined}
                       className={cn(
-                        "relative px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                        "relative px-2.5 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                         isActive(link.href!)
                           ? "text-[var(--ff-accent)]"
                           : "text-white/90 hover:text-white"
@@ -606,7 +652,7 @@ export function Navbar() {
               ))}
             </div>
 
-            {/* Sign in + Get Involved (Desktop) */}
+            {/* Sign in + Get involved (Desktop) */}
             <div className="hidden lg:flex items-center gap-2">
               <motion.div
                 variants={navItemVariants}
@@ -614,19 +660,20 @@ export function Navbar() {
                 animate="visible"
                 custom={navLinks.length}
               >
-                {/* Courses live in the Learning Network; /portal still works. */}
+                {/* Learners in a Learning Network class sign in here. */}
                 <Link
-                  href="/network"
+                  href={SIGN_IN_HREF}
+                  aria-current={isActive(SIGN_IN_HREF) ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
-                    isActive("/network")
+                    "relative inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                    isActive(SIGN_IN_HREF)
                       ? "text-[var(--ff-accent)]"
                       : "text-white/75 hover:text-white"
                   )}
                 >
-                  <LogIn className="h-4 w-4" aria-hidden />
+                  <LogIn className="hidden xl:block h-4 w-4" aria-hidden />
                   <span>Sign in</span>
-                  <AnimatedUnderline isActive={isActive("/network")} />
+                  <AnimatedUnderline isActive={isActive(SIGN_IN_HREF)} />
                 </Link>
               </motion.div>
 
@@ -646,8 +693,7 @@ export function Navbar() {
                   aria-controls={desktopMenuId(GET_INVOLVED_KEY)}
                   onClick={(e) => toggleDropdown(GET_INVOLVED_KEY, e)}
                 >
-                  <Sparkles className="h-4 w-4" aria-hidden />
-                  Get Involved
+                  Get involved
                   <motion.span
                     aria-hidden
                     animate={{ rotate: openDropdown === GET_INVOLVED_KEY ? 180 : 0 }}
@@ -877,18 +923,19 @@ export function Navbar() {
                                     </Link>
                                   </motion.li>
                                 ))}
-                                {link.viewAllHref && (
-                                  <li>
+                                {link.footerLinks?.map((f) => (
+                                  <li key={f.href}>
                                     <Link
-                                      href={link.viewAllHref}
+                                      href={f.href}
                                       onClick={closeMobileMenu}
+                                      aria-current={isActive(f.href) ? "page" : undefined}
                                       className="flex items-center gap-2 py-3 px-4 text-[var(--ff-accent)] font-semibold"
                                     >
-                                      View all {link.label.toLowerCase()}
+                                      {f.label}
                                       <ArrowRight aria-hidden className="h-4 w-4" />
                                     </Link>
                                   </li>
-                                )}
+                                ))}
                               </ul>
                             </motion.div>
                           )}
@@ -913,7 +960,7 @@ export function Navbar() {
                 ))}
               </nav>
 
-              {/* Get Involved Section (Mobile) */}
+              {/* Get involved section (Mobile) */}
               <motion.div
                 className="pt-6 mt-6 border-t border-white/10"
                 variants={mobileNavItemVariants}
@@ -922,9 +969,8 @@ export function Navbar() {
                 exit="exit"
                 custom={navLinks.length}
               >
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--ff-accent)] mb-4">
-                  <Sparkles className="h-4 w-4" aria-hidden />
-                  Get Involved
+                <h2 className="text-sm font-semibold text-[var(--ff-accent)] mb-4">
+                  Get involved
                 </h2>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -971,11 +1017,12 @@ export function Navbar() {
                 custom={navLinks.length + 1}
               >
                 <Link
-                  href="/network"
+                  href={SIGN_IN_HREF}
                   onClick={closeMobileMenu}
+                  aria-current={isActive(SIGN_IN_HREF) ? "page" : undefined}
                   className={cn(
                     "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl border font-semibold transition-colors",
-                    isActive("/network")
+                    isActive(SIGN_IN_HREF)
                       ? "border-[#F2A93B]/60 text-[var(--ff-accent)] bg-[#F2A93B]/10"
                       : "border-white/15 text-white hover:border-[#F2A93B]/50 hover:text-[var(--ff-accent)]"
                   )}
@@ -984,7 +1031,7 @@ export function Navbar() {
                   Sign in
                 </Link>
                 <p className="mt-2 text-center text-xs text-white/45">
-                  Free online courses in the Learning Network
+                  For learners in a Learning Network class
                 </p>
               </motion.div>
 

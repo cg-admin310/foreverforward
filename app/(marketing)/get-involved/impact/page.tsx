@@ -56,7 +56,7 @@ export default async function ImpactDashboardPage() {
         <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex justify-center">
-            <Eyebrow>Transparency Report</Eyebrow>
+            <Eyebrow>Transparency report</Eyebrow>
           </div>
           <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#0F1E45] leading-tight tracking-tight">
             Your impact,{" "}
@@ -84,11 +84,11 @@ export default async function ImpactDashboardPage() {
 
       {/* Join our donor community (the page's one dark accent) */}
       <CtaBand
-        eyebrow="Join the Community"
+        eyebrow="Join the community"
         title={`Join ${tierStats.total > 0 ? tierStats.total : "our"} donors making a difference.`}
         body="Your gift trains adults for careers in tech and the trades, puts future tech in kids' hands, and brings the whole community together."
-        primary={{ href: "/get-involved/donate", label: "Donate Now" }}
-        secondary={{ href: "/get-involved/partner", label: "Become a Partner" }}
+        primary={{ href: "/get-involved/donate", label: "Donate now" }}
+        secondary={{ href: "/get-involved/partner", label: "Become a partner" }}
       />
 
       {/* Transparency Commitment */}
@@ -97,7 +97,7 @@ export default async function ImpactDashboardPage() {
           <div>
             <Sparkles className="h-8 w-8 text-[var(--ff-accent)] mx-auto mb-4" />
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0F1E45] mb-4">
-              Our Transparency Commitment
+              Our transparency commitment
             </h2>
             <p className="text-[var(--ff-muted)] leading-relaxed">
               As a 501(c)(3) nonprofit, we believe in complete financial transparency.

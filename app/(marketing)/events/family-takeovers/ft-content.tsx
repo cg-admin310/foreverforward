@@ -57,7 +57,7 @@ function FtHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
           >
-            <Eyebrow light>A Making Moments Series · The Whole Crew</Eyebrow>
+            <Eyebrow light>A Making Moments series · The whole crew</Eyebrow>
           </motion.div>
 
           <h1 className="mt-5 font-bold tracking-tight leading-[0.95]">
@@ -104,14 +104,14 @@ function FtHero() {
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_40px_rgba(242,169,59,0.3)] hover:shadow-[0_0_60px_rgba(242,169,59,0.5)] transition-shadow"
             >
               <CalendarDays className="h-5 w-5" />
-              See the Next Takeover
+              See the next takeover
             </Link>
             <Link
               href="/get-involved/sponsor"
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
               <PartyPopper className="h-5 w-5 text-[var(--ff-accent)]" />
-              Sponsor a Takeover
+              Sponsor a takeover
             </Link>
           </motion.div>
         </div>
@@ -203,7 +203,7 @@ function WhatItLooksLike() {
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="What a Takeover Looks Like"
+            eyebrow="What a takeover looks like"
             title="The whole spot,"
             highlight="just for our people."
             intro="We book it, cover it, and open the doors. All you have to do is round up your crew."
@@ -244,7 +244,7 @@ function WhatItLooksLike() {
               </span>
               <div className="mt-8">
                 <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--ff-accent)]">
-                  The Point
+                  The point
                 </p>
                 <h3 className="mt-2 font-semibold text-[#0F1E45] text-xl sm:text-2xl tracking-tight leading-snug">
                   Everybody in. Nobody watching from the car.
@@ -269,7 +269,7 @@ function WhyBlock() {
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="Why This Exists"
+            eyebrow="Why this exists"
             title="People remember the day"
             highlight="everybody showed up."
             intro="Joy is a strategy. We plan it like one, so families and neighbors get a day together that nobody had to pay for or plan."
@@ -307,7 +307,7 @@ function FtCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#F2A93B]/40 bg-gradient-to-br from-[#F2A93B] to-[#FFC85C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(242,169,59,0.35)] transition-shadow"
             >
               <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                For the Whole Crew
+                For the whole crew
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring everybody to the next one.
@@ -329,7 +329,7 @@ function FtCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                For Believers
+                For believers
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Rent the fun spot for a neighborhood.

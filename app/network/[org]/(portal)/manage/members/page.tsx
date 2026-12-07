@@ -17,7 +17,7 @@ export default async function MembersPage({ params }: { params: Promise<{ org: s
         description={
           access.org.join_mode === "approval"
             ? "New sign-ups wait here until you approve them."
-            : "Anyone with your sign-up link can join. You can turn any member off at any time."
+            : "People join by invitation: add them here or to a class. You can turn any member off at any time."
         }
       />
       <MembersManager

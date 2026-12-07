@@ -432,7 +432,7 @@ export function EventsContent({
                 </motion.div>
 
                 <h2 className="text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
-                  The Next Moment Is in the Works
+                  The next moment is in the works
                 </h2>
                 <p className="text-lg text-[var(--ff-muted)] mb-8 max-w-lg mx-auto leading-relaxed">
                   The next movie night, grown-folks outing, or family takeover is
@@ -462,7 +462,7 @@ export function EventsContent({
             id="series"
           >
             <SectionHeading
-              eyebrow="The Series"
+              eyebrow="The series"
               title="Three ways we"
               highlight="make moments."
               className="mb-8"
@@ -488,7 +488,7 @@ export function EventsContent({
             id="series"
           >
             <SectionHeading
-              eyebrow="The Series"
+              eyebrow="The series"
               title="Three ways we"
               highlight="make moments."
               intro="Pick the one that fits your crew. Every series is free or low-cost, and every one is built around showing up together."
@@ -505,7 +505,7 @@ export function EventsContent({
             className="mb-8"
           >
             <SectionHeading
-              eyebrow="On the Calendar"
+              eyebrow="On the calendar"
               title="Upcoming"
               highlight="events."
               intro="Grab your spot. Free events still need a quick registration so we save you a seat."
@@ -687,7 +687,7 @@ export function EventsContent({
                             </div>
                           ) : (
                             <span className="text-2xl font-bold text-[var(--ff-secondary)]">
-                              Free Event
+                              Free event
                             </span>
                           )}
                         </div>
@@ -705,7 +705,7 @@ export function EventsContent({
                             `}
                           >
                             <Link href={`/events/${event.slug}`}>
-                              View Details
+                              View details
                             </Link>
                           </Button>
                           <Button
@@ -766,7 +766,7 @@ export function EventsContent({
               className="text-center mb-12"
             >
               <h2 className="text-2xl lg:text-3xl font-bold text-[#0F1E45] mb-2">
-                Moments We&apos;ve Made
+                Moments we&apos;ve made
               </h2>
               <p className="text-[var(--ff-subtle)]">
                 A look back at recent gatherings, and the neighbors who showed up
@@ -884,7 +884,7 @@ export function EventsContent({
                     <CheckCircle className="h-10 w-10 text-[var(--ff-secondary)]" />
                   </div>
                   <h3 className="text-2xl font-bold text-[#0F1E45] mb-2">
-                    You&apos;re In
+                    You&apos;re in
                   </h3>
                   <p className="text-[var(--ff-muted)] mb-6">
                     The details are on their way to your inbox. Your only job now
@@ -927,7 +927,7 @@ export function EventsContent({
                                     <h4 className="font-semibold text-[#0F1E45]">{ticketType.name}</h4>
                                     {isSoldOut && (
                                       <span className="text-xs px-2 py-0.5 rounded bg-red-100 text-red-600 font-medium">
-                                        Sold Out
+                                        Sold out
                                       </span>
                                     )}
                                   </div>
@@ -1040,7 +1040,7 @@ export function EventsContent({
                                     )}
                                     {isSoldOut && (
                                       <span className="text-xs px-2 py-0.5 rounded bg-red-100 text-red-600 font-medium">
-                                        Sold Out
+                                        Sold out
                                       </span>
                                     )}
                                   </div>
@@ -1219,12 +1219,12 @@ export function EventsContent({
                     ) : grandTotal > 0 ? (
                       <>
                         <ArrowRight className="h-5 w-5 mr-2" />
-                        Continue to Payment
+                        Continue to payment
                       </>
                     ) : (
                       <>
                         <CheckCircle className="h-5 w-5 mr-2" />
-                        Complete Registration
+                        Complete registration
                       </>
                     )}
                   </Button>

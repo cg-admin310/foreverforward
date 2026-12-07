@@ -4,9 +4,9 @@ import { SignupForm } from "./signup-form";
 import { SELF_SIGNUP_OPEN } from "@/lib/signup";
 
 export const metadata: Metadata = {
-  title: "Create an account",
+  title: "Sign in to the Learning Network",
   description:
-    "Create a free Forever Forward member account for self-paced courses. Accounts are for adults; teens join through the Learning Network with a parent or guardian's OK.",
+    "Forever Forward accounts are set up by invitation. See the free courses in the Learning Network and get on the list for the next class.",
 };
 
 export default function MemberSignupPage() {

@@ -93,7 +93,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
             className="text-center mb-12"
           >
             <div className="flex justify-center">
-              <Eyebrow>By the Numbers</Eyebrow>
+              <Eyebrow>By the numbers</Eyebrow>
             </div>
             <h2 className="mt-4 text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
               Impact You Can{" "}
@@ -155,7 +155,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               viewport={{ once: true }}
             >
               <h2 className="text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
-                Where Your Dollar Goes
+                Where your dollar goes
               </h2>
               <p className="text-[var(--ff-muted)] mb-8">
                 No mystery math. Here&apos;s where the dollars given in this
@@ -314,7 +314,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
             className="text-center mb-12"
           >
             <h2 className="text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
-              Our Donor Community
+              Our donor community
             </h2>
             <p className="text-[var(--ff-muted)] max-w-2xl mx-auto">
               These are the people and organizations who put their money where
@@ -391,7 +391,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               className="text-center mb-12"
             >
               <h2 className="text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
-                Program Outcomes
+                Program outcomes
               </h2>
               <p className="text-[var(--ff-muted)] max-w-2xl mx-auto">
                 We count what matters: careers started, certifications earned,

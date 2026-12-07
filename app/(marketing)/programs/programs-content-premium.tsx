@@ -168,13 +168,12 @@ function ProgramsHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE }}
         >
-          <Eyebrow>Programs · Greater Los Angeles + Virtual</Eyebrow>
+          <Eyebrow>Programs · Greater Los Angeles + virtual</Eyebrow>
           <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-[#0F1E45] sm:text-5xl lg:text-6xl">
             Find your <Highlight>way forward.</Highlight>
           </h1>
           <p className="mt-6 text-base leading-relaxed text-[var(--ff-muted)] sm:text-lg">
-            {MISSION.short} Five pillars, one for every part of the community. Find the one that
-            fits you today and jump straight to it.
+            {MISSION.short} Five ways in. Pick the one that fits you today.
           </p>
         </motion.div>
 
@@ -261,7 +260,7 @@ function CareerForwardSection() {
               />
             </div>
             <div className="p-6 sm:p-8 lg:col-span-7 lg:p-10">
-              <Eyebrow>Career Pathways</Eyebrow>
+              <Eyebrow>Career pathways</Eyebrow>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#0F1E45] sm:text-3xl">
                 IT is open now. The trades are next.
               </h3>
@@ -551,9 +550,9 @@ function FreeToolsSection() {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="Free Tools for Families"
-            title="Tech that solves"
-            highlight="real family problems."
+            eyebrow="Free tools for families"
+            title="Free tools we built"
+            highlight="for families."
             intro="Forever Forward builds and backs technology that solves problems families actually face. Marigold is ours, built by Forever Forward. CommonGround is a partner app we stand behind."
           />
         </Reveal>

@@ -5,4 +5,17 @@
 export const SELF_SIGNUP_OPEN = false;
 
 export const SIGNUP_CLOSED_MESSAGE =
-  "New accounts are by invitation right now. Ask your instructor or Forever Forward staff to add you.";
+  "New accounts are by invitation right now. Get on the list for the next class, or ask your instructor to add you.";
+
+/**
+ * Where "start" buttons go: the join page while sign-up is open, otherwise
+ * the "Get on the list" page for the org's next class (optionally one course).
+ */
+export function startPath(orgSlug: string, offeringId?: string): string {
+  const base = `/network/${orgSlug}`;
+  if (SELF_SIGNUP_OPEN) return `${base}/join`;
+  return offeringId ? `${base}/next-class?course=${encodeURIComponent(offeringId)}` : `${base}/next-class`;
+}
+
+/** The label for those buttons. */
+export const START_LABEL = SELF_SIGNUP_OPEN ? "Start free" : "Get on the list";

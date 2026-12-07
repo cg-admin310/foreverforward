@@ -380,7 +380,7 @@ export default function AssessPage() {
             <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
               Find Your{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
-                Path Forward
+                Path forward
               </span>
             </h1>
             <p className="text-lg text-white/70 max-w-2xl mx-auto">
@@ -450,7 +450,7 @@ export default function AssessPage() {
                 <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
                   <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
                     <User className="w-6 h-6 text-[var(--ff-accent)]" />
-                    About You
+                    About you
                   </h2>
 
                   <div className="space-y-6">
@@ -605,7 +605,7 @@ export default function AssessPage() {
                 <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
                   <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
                     <Heart className="w-6 h-6 text-[var(--ff-accent)]" />
-                    Your Current Situation
+                    Your current situation
                   </h2>
 
                   <div className="space-y-6">
@@ -714,7 +714,7 @@ export default function AssessPage() {
                 <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
                   <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
                     <Laptop className="w-6 h-6 text-[var(--ff-accent)]" />
-                    Tech Background
+                    Tech background
                   </h2>
 
                   <div className="space-y-6">
@@ -838,7 +838,7 @@ export default function AssessPage() {
                 <div className="bg-white ff-light rounded-xl shadow-sm p-6 md:p-8">
                   <h2 className="text-2xl font-semibold text-[#0F1E45] mb-6 flex items-center gap-3">
                     <Target className="w-6 h-6 text-[var(--ff-accent)]" />
-                    Your Goals
+                    Your goals
                   </h2>
 
                   <div className="space-y-6">
@@ -1095,7 +1095,7 @@ export default function AssessPage() {
                       </h3>
                       <p className="text-[var(--ff-subtle)] mb-6">{error}</p>
                       <Button onClick={() => setStep("goals")}>
-                        Try Again
+                        Try again
                       </Button>
                     </div>
                   ) : results ? (
@@ -1105,7 +1105,7 @@ export default function AssessPage() {
                           <CheckCircle2 className="w-8 h-8 text-[var(--ff-secondary)]" />
                         </div>
                         <h2 className="text-2xl font-semibold text-[#0F1E45] mb-2">
-                          Here&apos;s Your Path Forward
+                          Here&apos;s your path forward
                         </h2>
                         <p className="text-[var(--ff-subtle)]">
                           Based on your answers, these are the doors we&apos;d knock on first.
@@ -1134,11 +1134,11 @@ export default function AssessPage() {
                                     <div className="flex items-center gap-2 mb-1">
                                       <span className="text-2xl">🍿</span>
                                       <h3 className="text-lg font-semibold text-[#0F1E45]">
-                                        Making Moments Community Events
+                                        Making Moments community events
                                       </h3>
                                       {idx === 0 && (
                                         <span className="px-2 py-0.5 bg-[#F2A93B] text-black text-xs font-semibold rounded-full">
-                                          Best Match
+                                          Best match
                                         </span>
                                       )}
                                     </div>
@@ -1198,7 +1198,7 @@ export default function AssessPage() {
                                     </h3>
                                     {idx === 0 && (
                                       <span className="px-2 py-0.5 bg-[#F2A93B] text-black text-xs font-semibold rounded-full">
-                                        Best Match
+                                        Best match
                                       </span>
                                     )}
                                   </div>
@@ -1247,10 +1247,10 @@ export default function AssessPage() {
 
                       <div className="mt-4 p-4 bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 rounded-lg">
                         <p className="text-sm text-[var(--ff-muted)]">
-                          <strong className="text-[#0F1E45]">Want to start learning today?</strong>{" "}
-                          Free self-paced courses are waiting in the Learning Network, for ages 13 and up.{" "}
+                          <strong className="text-[#0F1E45]">Looking for a free online course?</strong>{" "}
+                          The Learning Network has free courses for ages 13 and up.{" "}
                           <Link href="/network" className="font-semibold text-[var(--ff-accent)] hover:underline">
-                            Join the Learning Network
+                            Get on the list for the next class
                           </Link>
                         </p>
                       </div>

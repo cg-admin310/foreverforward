@@ -84,7 +84,7 @@ export default async function StartHerePage({ params }: { params: Promise<{ org:
         <Panel className="p-6">
           <h2 className="text-lg font-bold tracking-tight">To bring people in</h2>
           <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">
-            A one-page flyer with your sign-up link, and a letter for parents and guardians that explains the youth course
+            A one-page flyer, and a letter for parents and guardians that explains the youth course
             and how consent works.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">

@@ -36,6 +36,12 @@ export default async function JoinPage({
       {!SELF_SIGNUP_OPEN ? (
         <div className="space-y-3">
           <Notice>{SIGNUP_CLOSED_MESSAGE}</Notice>
+          <Link
+            href={orgPath(org.slug, "next-class")}
+            className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--org-accent)] px-6 font-bold text-[var(--org-on-accent)] hover:opacity-90"
+          >
+            Get on the list for the next class
+          </Link>
           {!viewer && (
             <p className="text-center text-sm text-[var(--ff-muted)]">
               Already have an account?{" "}

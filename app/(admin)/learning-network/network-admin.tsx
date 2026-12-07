@@ -29,12 +29,12 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
   // XR practice: the Headsets tab on this org's class pages (Quest headsets running the simulator).
   const toggleXr = async (org: OrgRow) => {
     const on = !xrEnabled(org);
-    if (!on && !window.confirm(`Switch XR practice off for ${org.name}? Their headsets are signed out; saved results are kept.`)) return;
+    if (!on && !window.confirm(`Turn headsets off for ${org.name}? Their headsets are signed out; saved results are kept.`)) return;
     if (
       on &&
       org.serves_minors &&
       !window.confirm(
-        `${org.name} takes teens. The guardian consent form doesn't mention headsets or the live view yet. Switch XR practice on anyway?`
+        `${org.name} takes teens. The guardian consent form doesn't mention headsets or the live view yet. Turn headsets on anyway?`
       )
     )
       return;
@@ -42,7 +42,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
     const res = await setOrgXr(org.id, on);
     setBusyId(null);
     if (!res.success) setNotice({ tone: "bad", text: res.error ?? "Could not update the organization." });
-    else setNotice({ tone: "good", text: `XR practice is ${on ? "on" : "off"} for ${org.name}.` });
+    else setNotice({ tone: "good", text: `Headsets are ${on ? "on" : "off"} for ${org.name}.` });
     router.refresh();
   };
 
@@ -193,7 +193,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
                         title="The Headsets tab on this organization's class pages"
                         onClick={() => toggleXr(org)}
                       >
-                        XR practice: {xrEnabled(org) ? "On" : "Off"}
+                        Headsets: {xrEnabled(org) ? "On" : "Off"}
                       </Button>
                       {!org.is_host && (
                         <Button variant="ghost" size="sm" busy={busyId === org.id} onClick={() => toggle(org)}>
@@ -210,9 +210,9 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
       )}
       <p className="text-sm text-[var(--ff-subtle)]">
         As Forever Forward staff you can open and manage every organization&apos;s site. Pausing an organization keeps
-        all of its members, posts, and progress, and closes the site until you resume it. XR practice adds a Headsets
-        tab to the organization&apos;s class pages, for instructors running the Quest simulator in class; switch it on once
-        their instructors are trained and have headsets.
+        all of its members, posts, and progress, and closes the site until you resume it. Turning headsets on
+        adds Headset practice to the organization&apos;s classes; turn it on once their instructors are trained and have
+        Quest headsets.
       </p>
     </div>
   );

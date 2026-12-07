@@ -234,7 +234,7 @@ function WhoWeServe() {
 
       <div className="mx-auto mt-20 max-w-6xl px-5 sm:mt-28 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Who We Serve"
+          eyebrow="Who we serve"
           title="For the organizations and businesses that"
           highlight="hold a community together."
           intro="If your team does important work with tools that hold you back, this is for you. No technical experience needed."
@@ -265,7 +265,7 @@ function Services() {
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="What We Do"
+          eyebrow="What we do"
           title="Everything you need to"
           highlight="power up."
           intro="Start with the one that's hurting most. Most organizations end up using a few."
@@ -317,7 +317,7 @@ function Proof() {
     <section className="relative bg-warm-glow py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Proof of What We Build"
+          eyebrow="Proof of what we build"
           title="We don't just talk tech."
           highlight="We build it."
           intro="Websites, member systems and AI tools for organizations around LA, and free tools we built for families."
@@ -390,10 +390,10 @@ function BuildTogether() {
 
         <div>
           <SectionHeading
-            eyebrow="Build Together"
+            eyebrow="Build together"
             title="Partner with us on"
             highlight="community tech projects."
-            intro="When one organization levels up, everyone it serves rises with it. Here's how we team up."
+            intro="When your organization runs better, the people you serve feel it. Here's how we team up."
           />
           <div className="mt-10 space-y-4">
             {PARTNER_WAYS.map((way, i) => (
@@ -431,7 +431,7 @@ function Faq({ faqs }: { faqs: OrgFaq[] }) {
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-16 lg:px-8">
         <SectionHeading
-          eyebrow="Real Talk"
+          eyebrow="Before you start"
           title="The questions"
           highlight="organizations ask first."
           intro="Don't see yours? Ask us directly."

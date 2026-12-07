@@ -247,6 +247,11 @@ export default function ForFundersPage() {
             in-person IT program prepares adults to sit for the exam. Any organization can run the courses free with
             its own members: <Link href="/network/join-the-network" className={LINK}>courses for organizations</Link>.
           </p>
+          <p className="mt-4 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
+            In classes whose organization has headsets switched on, learners also practice IT jobs in a virtual data
+            center on Meta Quest 3 headsets, and the instructor confirms each result:{" "}
+            <Link href="/headset-practice" className={LINK}>headset practice</Link>.
+          </p>
         </div>
       </section>
 

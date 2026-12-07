@@ -555,7 +555,7 @@ export function ImpactCalculatorCompact() {
     <div className="p-6 bg-white ff-light rounded-2xl border border-brand-gold/20 shadow-lg">
       <h3 className="text-lg font-bold text-brand-black mb-4 flex items-center gap-2">
         <Sparkles className="w-5 h-5 text-brand-gold" />
-        Calculate Your Impact
+        Calculate your impact
       </h3>
 
       <div className="mb-6">

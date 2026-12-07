@@ -31,7 +31,7 @@ type Sample = {
 
 const UNAVAILABLE_NOTE: Record<string, string> = {
   engine_off:
-    "This version hasn't been written yet, and lesson rewriting isn't switched on for this site. Plain and simple with everyday examples is always available.",
+    "That version isn't available yet. Plain and simple with everyday examples is always available.",
   daily_limit: DAILY_LIMIT_MESSAGE,
   unavailable: "This version isn't available. Try another style or topic, or go with plain and simple.",
   failed: "We couldn't write that sample just now. Try again in a moment, or go with plain and simple.",

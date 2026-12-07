@@ -11,8 +11,8 @@
 export const XR_LIMITS = {
   /** How long a pairing code lasts. */
   code: 10 * 60,
-  /** How long a headset's token lasts: one class session. */
-  token: 4 * 60 * 60,
+  /** How long a headset's pairing lasts. Headsets belong to the org and stay paired between classes. */
+  token: 30 * 24 * 60 * 60,
   /** Seen within this long: shown as online. */
   online: 12,
   /** Unseen this long: a running job is interrupted and the headset is free again. */
@@ -25,8 +25,6 @@ export const XR_LIMITS = {
   watch: 10 * 60,
   /** Watching ends when the page stops asking for pictures this long (tab closed or hidden). */
   watchIdle: 20,
-  /** Offline headsets with nothing running are forgotten after this long. */
-  forget: 30 * 60,
 } as const;
 
 /** New pairing codes one address may ask for in ten minutes. */
@@ -46,15 +44,16 @@ export const XR_SCENARIOS: readonly { module: string; label: string }[] = [
   { module: "lab_cabling", label: "Cable the network" },
   { module: "lab_helpdesk", label: "Helpdesk tickets" },
   { module: "lab_patching", label: "Patch the office drops" },
-  { module: "lab_hw_swap", label: "Hardware swap (PSU + DIMM)" },
+  { module: "lab_hw_swap", label: "Hardware swap: power supply and memory" },
   { module: "lab_console", label: "Console: guest VLAN" },
   { module: "lab_server_out", label: "Server out: fix it, rack it again" },
+  { module: "lab_storage", label: "Storage: replace a failed drive" },
 ];
 
 /** Every module name the headset accepts (the list above plus older names). */
 export const XR_MODULES: ReadonlySet<string> = new Set([
   "drive_swap", "bench", "network", "help_desk", "print_farm",
-  "lab_power", "lab_cabling", "lab_helpdesk", "lab_patching", "lab_hw_swap", "lab_console", "lab_server_out",
+  "lab_power", "lab_cabling", "lab_helpdesk", "lab_patching", "lab_hw_swap", "lab_console", "lab_server_out", "lab_storage",
 ]);
 
 /** Mistakes the headset may report. Keep in step with the app's FFTypes.h. */
@@ -153,6 +152,27 @@ export interface XrDeviceView {
   left: boolean;
   unseenSeconds: number;
   currentTurnId: string | null;
+  /** The learner (enrollment) it's assigned to in this class. */
+  assignedEnrollmentId: string | null;
+}
+
+/** An org headset not assigned to anyone: can be assigned in a class. */
+export interface XrFreeDevice {
+  id: string;
+  name: string;
+  online: boolean;
+}
+
+/** A headset on the org's Headsets page. */
+export interface XrOrgDevice {
+  id: string;
+  name: string;
+  online: boolean;
+  left: boolean;
+  unseenSeconds: number;
+  running: boolean;
+  /** Who has it now: first name and class name. */
+  assignedTo: { firstName: string; className: string; classId: string; courseId: string } | null;
 }
 
 export interface XrTurnView {
@@ -175,6 +195,27 @@ export interface XrTurnView {
 }
 
 export interface XrState {
+  /** Headsets assigned to learners in this class. */
   devices: XrDeviceView[];
+  /** The org's headsets nobody has right now. */
+  free: XrFreeDevice[];
   turns: XrTurnView[];
+  /** Enrollments in this class that have signed the current headset agreement. */
+  signed: string[];
 }
+
+/* --------------------------------------------------------------------------
+ * The headset-use agreement a learner signs before a headset is assigned to
+ * them. Changing the wording: bump the version, and everyone signs again.
+ * ------------------------------------------------------------------------ */
+
+export const XR_AGREEMENT_VERSION = "2026-12-v1";
+
+export const XR_AGREEMENT_POINTS: readonly string[] = [
+  "I'll play only in the space my instructor sets up, clear of furniture, walls and other people.",
+  "I'll stop and take the headset off if I feel dizzy, sick, or my eyes or head hurt, and tell my instructor.",
+  "I'll handle the headset and controllers with care: no food or drink nearby, and I'll keep the lenses out of direct sun.",
+  "The headset belongs to the program. It stays in class, and I'll hand it back when my instructor asks.",
+  "I'll tell my instructor straight away if anything gets damaged or stops working.",
+  "I understand my instructor may watch the virtual lab while I work. Only the virtual lab is shared: never the room or the camera, and nothing is recorded.",
+];

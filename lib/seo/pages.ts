@@ -63,6 +63,12 @@ export const PAGES: Record<string, PageSeo> = {
       "What Forever Forward's website runs on, how the painted neighborhood and the pictures were made, and where the site uses AI.",
     image: DEFAULT_IMAGE,
   },
+  "/headset-practice": {
+    title: "Headset practice: a virtual data center",
+    description:
+      "Learners practice IT jobs in a virtual data center on Meta Quest 3 headsets, in class, while their instructor starts each job and confirms the result.",
+    image: DEFAULT_IMAGE,
+  },
   "/for-funders": {
     title: "For funders",
     description:

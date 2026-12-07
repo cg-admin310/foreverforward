@@ -93,7 +93,7 @@ function CgHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
         >
-          <Eyebrow light>A Forever Forward Partner · For Co-Parents</Eyebrow>
+          <Eyebrow light>A Forever Forward partner · For co-parents</Eyebrow>
         </motion.div>
 
         <h1 className="mt-5 font-bold leading-[0.95] tracking-tight max-w-4xl">
@@ -185,7 +185,7 @@ function ProblemSection() {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <Eyebrow>Why CommonGround Exists</Eyebrow>
+            <Eyebrow>Why CommonGround exists</Eyebrow>
             <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.14] tracking-tight">
               When co-parents are at war,{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -287,7 +287,7 @@ function FeaturesSection() {
 
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="max-w-2xl">
-          <Eyebrow light>What&rsquo;s Inside</Eyebrow>
+          <Eyebrow light>What&rsquo;s inside</Eyebrow>
           <h2 className="mt-6 font-semibold text-white text-3xl sm:text-5xl tracking-tight leading-[1.08]">
             Built for the hard parts,{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">
@@ -357,7 +357,7 @@ function HowItWorksSection() {
       <div className="absolute top-0 inset-x-0 h-20 bg-chevron-band opacity-60" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="max-w-2xl">
-          <Eyebrow>Getting Started</Eyebrow>
+          <Eyebrow>Getting started</Eyebrow>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
             You can be set up{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -459,7 +459,7 @@ function PartnershipSection() {
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
             className="order-1 lg:order-2"
           >
-            <Eyebrow light>Why We Stand With It</Eyebrow>
+            <Eyebrow light>Why we stand with it</Eyebrow>
             <h2 className="mt-6 font-semibold text-white text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
               Strong families are the whole point.{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">
@@ -537,7 +537,7 @@ function GetInvolvedSection() {
       <div className="absolute inset-0 bg-blueprint opacity-50" aria-hidden />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8" ref={ref}>
         <div className="max-w-2xl">
-          <Eyebrow>Get Involved</Eyebrow>
+          <Eyebrow>Get involved</Eyebrow>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
             Be part of it.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -622,7 +622,7 @@ function CgCTA() {
           viewport={{ once: true, margin: "-12%" }}
           transition={{ duration: 0.9, ease: EASE }}
         >
-          <Eyebrow light>Your Move</Eyebrow>
+          <Eyebrow light>Your move</Eyebrow>
           <h2 className="mt-5 font-semibold text-white text-3xl sm:text-5xl lg:text-[3.2rem] tracking-tight leading-[1.05]">
             Give your kids{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">

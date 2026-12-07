@@ -57,7 +57,7 @@ function OtcHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
           >
-            <Eyebrow light>A Making Moments Series · Grown Folks</Eyebrow>
+            <Eyebrow light>A Making Moments series · Grown folks</Eyebrow>
           </motion.div>
 
           <h1 className="mt-5 font-bold tracking-tight leading-[0.95]">
@@ -104,14 +104,14 @@ function OtcHero() {
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_40px_rgba(242,169,59,0.3)] hover:shadow-[0_0_60px_rgba(242,169,59,0.5)] transition-shadow"
             >
               <CalendarDays className="h-5 w-5" />
-              See the Next Outing
+              See the next outing
             </Link>
             <Link
               href="/get-involved/enroll"
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
               <Handshake className="h-5 w-5 text-[var(--ff-accent)]" />
-              Join the Crew
+              Join the crew
             </Link>
           </motion.div>
         </div>
@@ -195,7 +195,7 @@ function WhatADayLooksLike() {
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="What an Outing Looks Like"
+            eyebrow="What an outing looks like"
             title="Grown-folks time,"
             highlight="on the calendar."
             intro="Moms, dads, couples, and any adult who could use a day that's just for them. Come with a friend or come solo and meet the crew."
@@ -236,7 +236,7 @@ function WhatADayLooksLike() {
               </span>
               <div className="mt-8">
                 <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--ff-accent)]">
-                  The Fellowship
+                  The fellowship
                 </p>
                 <h3 className="mt-2 font-semibold text-[#0F1E45] text-xl sm:text-2xl tracking-tight leading-snug">
                   Some days you learn something. Some days you just talk.
@@ -261,7 +261,7 @@ function WhyBlock() {
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="Why This Exists"
+            eyebrow="Why this exists"
             title="Grown folks pour out all week."
             highlight="This is where we refill."
             intro="Parents, caregivers, and working adults carry a lot. A day off the clock with good people sends you home lighter, and the people who count on you feel it."
@@ -299,7 +299,7 @@ function OtcCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#F2A93B]/40 bg-gradient-to-br from-[#F2A93B] to-[#FFC85C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(242,169,59,0.35)] transition-shadow"
             >
               <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                For Grown Folks
+                For grown folks
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Pull up to the next one.
@@ -321,7 +321,7 @@ function OtcCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                For Believers
+                For believers
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Send someone on the trip.

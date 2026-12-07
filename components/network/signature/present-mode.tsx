@@ -297,7 +297,7 @@ function PresentStep({
         <article>
           <p className="flex items-center gap-2 text-lg font-semibold text-[var(--stage-signal)]">
             <Target className="h-5 w-5" aria-hidden />
-            Your mission this week
+            Your mission
           </p>
           <h2 className="mt-2 font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight sm:text-7xl">
             {step.title}

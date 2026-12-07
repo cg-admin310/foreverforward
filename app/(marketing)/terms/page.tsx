@@ -27,7 +27,7 @@ export default function TermsPage() {
       <section className="relative py-16 lg:py-24 bg-[#0F1E45] ff-dark">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
-            Terms of Use
+            Terms of use
           </h1>
           <p className="text-white/70">Last updated: December 2, 2026</p>
         </div>
@@ -104,7 +104,7 @@ export default function TermsPage() {
 
               <h2 className={h2}>Organizations on the Learning Network</h2>
               <p className={p}>
-                Partner organizations run their own member sites on the
+                Partner organizations run their own spaces on the
                 Learning Network. Their admins and instructors can see and
                 manage their own members, as described in our privacy policy.
                 An organization that builds its own courses is responsible for

@@ -5,6 +5,7 @@
  */
 
 import Image from "next/image";
+import { START_LABEL, startPath } from "@/lib/signup";
 import Link from "next/link";
 import { LEARNING_LENSES, LEARNING_STYLES, orgPath } from "@/lib/network/constants";
 
@@ -41,10 +42,10 @@ export function NetworkHeader() {
             Sign in
           </Link>
           <Link
-            href={orgPath("forever-forward", "join")}
+            href={startPath("forever-forward")}
             className="inline-flex min-h-10 items-center rounded-lg bg-[#F2A93B] px-4 text-[#0F1E45] hover:bg-[#FFC85C]"
           >
-            Start free
+            {START_LABEL}
           </Link>
         </nav>
       </div>

@@ -28,6 +28,7 @@ const staticRoutes = [
   "/events/crown-work",
   "/network",
   "/network/join-the-network",
+  "/headset-practice",
   "/contact",
   "/privacy",
   "/terms",

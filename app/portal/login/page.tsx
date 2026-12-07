@@ -23,7 +23,17 @@ function LoginInner() {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      setError(error.message);
+      // Keep the raw auth message out of sight; say what it means in plain words.
+      const msg = error.message.toLowerCase();
+      setError(
+        msg.includes("invalid") || msg.includes("credentials")
+          ? "That email or password didn't match. Try again."
+          : msg.includes("confirm")
+            ? "Check your email for the link to confirm your account, then sign in."
+            : msg.includes("rate") || msg.includes("too many")
+              ? "Too many tries. Wait a minute, then try again."
+              : "We couldn't sign you in just now. Try again in a moment.",
+      );
       setLoading(false);
       return;
     }
@@ -42,7 +52,7 @@ function LoginInner() {
               <span className="text-white">Forward</span>
             </h1>
           </Link>
-          <p className="text-white/60 mt-2">Member sign in</p>
+          <p className="text-white/60 mt-2">Learning Network sign in</p>
         </div>
 
         <div className="bg-[#1f1f1e] rounded-2xl p-8 border border-[#333] shadow-2xl">
@@ -81,7 +91,7 @@ function LoginInner() {
               className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] py-3 font-semibold text-[#0F1E45] disabled:opacity-60"
             >
               <LogIn className="h-5 w-5" />
-              {loading ? "Signing in…" : "Sign In"}
+              {loading ? "Signing in…" : "Sign in"}
             </button>
           </form>
           <p className="mt-6 text-center text-white/50 text-sm">
@@ -93,7 +103,13 @@ function LoginInner() {
                 </Link>
               </>
             ) : (
-              "New here? Ask Forever Forward staff for an account."
+              <>
+                New here?{" "}
+                <Link href="/network" className="text-[var(--ff-accent)] hover:underline">
+                  See the free courses
+                </Link>{" "}
+                and get on the list for the next class.
+              </>
             )}
           </p>
         </div>

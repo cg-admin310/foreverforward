@@ -105,7 +105,7 @@ export default function DonationSuccessPage() {
             className="text-center mb-12"
           >
             <h2 className="text-3xl font-bold text-[#0F1E45] mb-4">
-              What Happens Next
+              What happens next
             </h2>
             <p className="text-[var(--ff-muted)]">
               Here&apos;s what you can expect after your donation.
@@ -164,7 +164,7 @@ export default function DonationSuccessPage() {
             className="text-center mb-12"
           >
             <h2 className="text-3xl font-bold text-[#0F1E45] mb-4">
-              Continue Your Impact
+              Continue your impact
             </h2>
             <p className="text-[var(--ff-muted)]">
               There are many ways to stay involved with Forever Forward.
@@ -183,7 +183,7 @@ export default function DonationSuccessPage() {
                 className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
                 <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
-                  Volunteer With Us
+                  Volunteer with us
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
@@ -204,7 +204,7 @@ export default function DonationSuccessPage() {
                 className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
                 <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
-                  Corporate Partnership
+                  Corporate partnership
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
@@ -226,7 +226,7 @@ export default function DonationSuccessPage() {
                 className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
                 <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
-                  Explore Our Programs
+                  Explore our programs
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
@@ -247,7 +247,7 @@ export default function DonationSuccessPage() {
                 className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
                 <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
-                  Come Make a Moment
+                  Come make a moment
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
@@ -265,7 +265,7 @@ export default function DonationSuccessPage() {
           >
             <Button asChild size="lg">
               <Link href="/">
-                Return Home
+                Return home
               </Link>
             </Button>
           </motion.div>

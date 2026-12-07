@@ -11,6 +11,9 @@ import { ClassInvite } from "@/components/network/class-invite";
 import { CLASS_CODE_COOKIE } from "@/lib/network/class-invite";
 import { cookies } from "next/headers";
 import { LinkButton, Notice, Panel, ProgressBar } from "@/components/network/ui";
+import { Headset } from "lucide-react";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { practiceApplies } from "@/lib/network/xr-server";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -38,6 +41,14 @@ export default async function OrgHomePage({
   const inProgress = mine.filter((c) => c.enrollment!.status !== "completed");
   const open = (catalog.data ?? []).filter((c) => !c.enrollment);
   const upcoming = events.data ?? [];
+  // Classes with headsets: a shortcut to Headset practice (agreement, headset, results).
+  let practiceFor: string | null = null;
+  for (const c of inProgress) {
+    if (await practiceApplies(createAdminClient(), org, c.enrollment!.id)) {
+      practiceFor = c.enrollment!.id;
+      break;
+    }
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -66,6 +77,23 @@ export default async function OrgHomePage({
       </section>
 
       <aside className="space-y-6 lg:pt-[52px]">
+        {practiceFor && (
+          <Panel className="flex items-start gap-3 border-[#0F1E45] bg-[#0F1E45] p-5 text-white">
+            <Headset className="mt-0.5 h-6 w-6 shrink-0 text-[#F2A93B]" aria-hidden />
+            <div>
+              <h2 className="font-semibold">Headset practice</h2>
+              <p className="mt-1 text-sm text-white/80">
+                Rack, cable and fix servers in a virtual data center, in class. Sign the headset agreement first.
+              </p>
+              <Link
+                href={orgPath(slug, `learn/${practiceFor}/practice`)}
+                className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-[#F2A93B] px-4 text-sm font-semibold text-[#0F1E45] hover:bg-[#FFC85C]"
+              >
+                Open Headset practice
+              </Link>
+            </div>
+          </Panel>
+        )}
         <Panel className="p-5">
           <h2 className="font-semibold">My learning</h2>
           {inProgress.length > 0 ? (

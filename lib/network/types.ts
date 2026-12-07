@@ -532,6 +532,10 @@ export interface NetOrgRequest {
   reviewed_at: string | null;
   /** The organization created from this request. */
   org_id: string | null;
+  /** Who they want to lead classes (migration 028; null on older requests). */
+  lead_preference?: "own" | "forever_forward" | "not_sure" | null;
+  courses?: string[] | null;
+  wants_headsets?: boolean | null;
   created_at: string;
 }
 

@@ -123,7 +123,7 @@ function MissionSection() {
       <div className="relative mx-auto max-w-5xl px-5 text-center sm:px-6 lg:px-8">
         <Reveal>
           <div className="flex justify-center">
-            <Eyebrow light>Our Mission</Eyebrow>
+            <Eyebrow light>Our mission</Eyebrow>
           </div>
           <h2 className="mt-6 text-2xl font-semibold leading-snug tracking-tight text-white sm:text-3xl lg:text-[2.4rem] lg:leading-[1.25]">
             {MISSION.statement}
@@ -183,7 +183,7 @@ function StorySection() {
         <div className="lg:col-span-5">
           <Reveal>
             <SectionHeading
-              eyebrow="Our Story"
+              eyebrow="Our story"
               title="One door opened."
               highlight="Then we kept opening them."
               intro="Forever Forward began by helping fathers into better careers. The more we did it, the clearer it got: the whole neighborhood needed the same doors opened. So the mission grew to meet everyone."
@@ -245,7 +245,7 @@ function FounderSection() {
 
           <div className="lg:col-span-8">
             <Reveal delay={0.08}>
-              <Eyebrow>Meet the Founder</Eyebrow>
+              <Eyebrow>Meet the founder</Eyebrow>
               <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight text-[#0F1E45] sm:text-4xl">
                 He started with what he knew. <Highlight>Then he built forward.</Highlight>
               </h2>
@@ -325,7 +325,7 @@ function BeliefsSection() {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="What We Believe"
+            eyebrow="What we believe"
             title="Five things we"
             highlight="won't bend on."
             intro="These shape every class we teach, every event we host, and every organization we help."
@@ -392,7 +392,7 @@ function HowWeWorkSection() {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="How We Work"
+            eyebrow="How we work"
             title="Four moves."
             highlight="One direction: forward."
             intro="Everything we do is one of these four. Most people start with one and end up in all of them."
@@ -439,7 +439,7 @@ function PillarsSection() {
         <div className="lg:col-span-4">
           <Reveal className="lg:sticky lg:top-28">
             <SectionHeading
-              eyebrow="The Five Pillars"
+              eyebrow="The five pillars"
               title="Everything we do,"
               highlight="in five places."
               intro="Pick the one that fits you today. Each has its own programs and its own next step."
@@ -540,7 +540,7 @@ function WhoWeServeSection() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="Who We Serve"
+            eyebrow="Who we serve"
             title="If you're in our community,"
             highlight="there's a place for you."
           />
@@ -604,7 +604,7 @@ export function AboutContentPremium() {
       <PillarsSection />
       <WhoWeServeSection />
       <CtaBand
-        eyebrow="Your Move"
+        eyebrow="Your move"
         title="The future belongs to our community. Come build it with us."
         body="Join a program, bring your organization, or back the work. Every door here leads forward."
         primary={{ href: "/get-involved/enroll", label: "Join a program" }}

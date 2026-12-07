@@ -49,9 +49,9 @@ export default async function ClassPage({
         title={data.cohort.name}
         description={`${data.course.title}. ${classDates(data.cohort.starts_on, data.cohort.ends_on)}.`}
         actions={
-          <LinkButton href={orgPath(slug, "manage/courses")} variant="ghost" size="sm">
+          <LinkButton href={orgPath(slug, "manage/classes")} variant="ghost" size="sm">
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            All courses
+            All classes
           </LinkButton>
         }
       />

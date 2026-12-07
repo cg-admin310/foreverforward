@@ -6,6 +6,7 @@
 // Lamplight brand (withHostBrand) and gets its display face and photo.
 
 import Image from "next/image";
+import { SELF_SIGNUP_OPEN, startPath } from "@/lib/signup";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { DirectoryCourse } from "@/lib/actions/network/orgs";
@@ -44,11 +45,11 @@ export function OrgLanding({
   const body =
     org.landing_body ||
     org.tagline ||
-    "Join our member community to take courses, keep up with events, and stay connected.";
+    "Courses, events and a place to talk, for our members.";
   const photo = org.hero_image_url ? { src: org.hero_image_url, alt: "" } : host ? HOST_PHOTO : null;
   const points = org.landing_points ?? [];
 
-  const joinHref = orgPath(org.slug, "join");
+  const joinHref = startPath(org.slug);
   const signInHref = orgPath(org.slug, "sign-in");
 
   return (
@@ -101,7 +102,7 @@ export function OrgLanding({
                       href={joinHref}
                       className="inline-flex min-h-10 items-center rounded-lg bg-[var(--org-accent)] px-4 text-[var(--org-on-accent)] hover:opacity-90"
                     >
-                      Join free
+                      {SELF_SIGNUP_OPEN ? "Join free" : "Get on the list"}
                     </Link>
                   )}
                 </>
@@ -134,7 +135,7 @@ export function OrgLanding({
                       href={joinHref}
                       className="inline-flex min-h-12 items-center rounded-xl bg-[var(--org-accent)] px-6 text-lg font-bold text-[var(--org-on-accent)] hover:opacity-90"
                     >
-                      {host ? "Start free" : `Join ${org.name}`}
+                      {SELF_SIGNUP_OPEN ? (host ? "Start free" : `Join ${org.name}`) : "Get on the list for the next class"}
                     </Link>
                     <Link
                       href={signInHref}
@@ -212,8 +213,8 @@ export function OrgLanding({
                   key={c.offeringId}
                   c={c}
                   syllabus={syllabi.get(c.offeringId)}
-                  startHref={signedIn ? orgPath(org.slug, "courses") : joinHref}
-                  startLabel={signedIn ? "Open in my courses" : "Join to start"}
+                  startHref={signedIn ? orgPath(org.slug, "courses") : startPath(org.slug, c.offeringId)}
+                  startLabel={signedIn ? "Open in my courses" : SELF_SIGNUP_OPEN ? "Join to start" : "Get on the list"}
                   headingClass={host ? undefined : "text-xl font-bold leading-snug"}
                 />
               ))}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { scrollToTop, useStepFocus } from "@/lib/network/use-step-focus";
 import Link from "next/link";
-import { ArrowLeft, Award, BookOpenText, Check, Download, ListTree, Presentation, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, BookOpenText, Check, Download, ListTree, Presentation, X, Headset } from "lucide-react";
 import {
   completeItem,
   openChapterThread,
@@ -25,7 +25,7 @@ import {
 } from "@/components/network/course-player";
 import { SceneBoundary, reportSceneFailure } from "@/components/network/scenes/shared";
 import { FOREVER_FORWARD_BRAND, PALETTES } from "@/components/network/scenes/theme";
-import { GameProvider, Ladder, LevelChip, Moment, ProgressPanel, StagePortal, XpToast, useGame } from "./game";
+import { GameProvider, Ladder, LadderStrip, LevelChip, Moment, ProgressPanel, StagePortal, XpToast, useGame } from "./game";
 import { LaunchFinale } from "./launch";
 import { PresentMode, requestPresentScreen } from "./present-mode";
 import { SponsorPage } from "./sponsor-page";
@@ -49,9 +49,30 @@ const FOUNDER = { name: "Thomas “TJ” Wilform", role: "Founder, Forever Forwa
 /** Chapters with at least this many steps show a halfway marker. */
 const HALFWAY_MIN_STEPS = 14;
 
+/**
+ * Labs a class with headsets can also practice on a Quest: after the lesson
+ * that follows one of these scenes, the member sees a "Try it on a headset" card.
+ */
+const HEADSET_SCENES = new Set(["data-center"]);
+
 function stepTitle(s: PlayerStep): string {
   if (s.type === "reflection") return s.title || "Reflect";
   return s.title;
+}
+
+/** A chapter is done when every step in it but its sponsor pages is (as the server counts it). */
+function chapterDone(steps: PlayerStep[], moduleId: string): boolean {
+  const mine = steps.filter((s) => s.moduleId === moduleId && s.type !== "sponsor");
+  return mine.length > 0 && mine.every((s) => s.done);
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "a, b and c" */
+function listOf(parts: string[]): string {
+  return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
 /**
@@ -63,11 +84,14 @@ export function SignaturePlayer({
   data,
   orgSlug,
   autoPresent = false,
+  practiceHref,
 }: {
   data: PlayerData;
   orgSlug: string;
   /** Opened with ?present=1: start in present mode (admins and instructors only; ignored for anyone else). */
   autoPresent?: boolean;
+  /** XR practice (classes with headsets): the learner's Data center practice page. */
+  practiceHref?: string;
 }) {
   const stage = data.course.stageTheme ?? "ember";
   const palette = PALETTES[stage];
@@ -168,15 +192,29 @@ export function SignaturePlayer({
    * same chapter, with nothing but the lesson in between (open, lab, lesson,
    * back). Null when there's none, or this device hasn't seen it.
    */
-  const labFor = (i: number) => {
+  const labIndexFor = (i: number) => {
     const here = steps[i];
     for (let j = i - 1; j >= 0; j--) {
       const s = steps[j];
-      if (s.moduleId !== here?.moduleId || (s.type === "segment" && s.role === "return")) return null;
-      if (s.type === "interactive") return { title: s.title, result: labResults[s.itemId] ?? null, onBack: () => go(j) };
+      if (s.moduleId !== here?.moduleId || (s.type === "segment" && s.role === "return")) return -1;
+      if (s.type === "interactive") return j;
     }
-    return null;
+    return -1;
   };
+  const labFor = (i: number) => {
+    const j = labIndexFor(i);
+    const s = steps[j];
+    if (!s || s.type !== "interactive") return null;
+    return { title: s.title, result: labResults[s.itemId] ?? null, onBack: () => go(j) };
+  };
+
+  // The career ladder (Father Forward). The server lights rungs as of page
+  // load; with one rung per chapter, a chapter finished since then lights its
+  // rung here too.
+  const ladder =
+    data.ladder && data.ladder.length === data.modules.length
+      ? data.ladder.map((r, i) => ({ ...r, lit: r.lit || chapterDone(steps, data.modules[i].id) }))
+      : data.ladder;
 
   const startPresenting = () => {
     requestPresentScreen();
@@ -206,13 +244,59 @@ export function SignaturePlayer({
     !finished && chapterSteps.length >= HALFWAY_MIN_STEPS && index === chapterSteps[Math.floor(chapterSteps.length / 2)];
   const sponsorOf = (slot: number | null | undefined) => (slot ? data.sponsors[slot] ?? null : null);
 
+  // A chapter's recap shows at its end: on the sponsor page that closes it,
+  // or, with no sponsor page, on the first step after it.
+  const recapModuleId = (() => {
+    if (finished || !step || step.opensLabel || index === 0) return null;
+    const prev = steps[index - 1];
+    if (step.type === "sponsor" && step.moduleId) {
+      const tail = steps.slice(index + 1).filter((s) => s.moduleId === step.moduleId);
+      const firstSponsor = prev.moduleId !== step.moduleId || prev.type !== "sponsor";
+      return firstSponsor && tail.every((s) => s.type === "sponsor") ? step.moduleId : null;
+    }
+    if (prev.moduleId && prev.moduleId !== step.moduleId && prev.type !== "sponsor") return prev.moduleId;
+    return null;
+  })();
+  const recap = (() => {
+    if (!recapModuleId || !chapterDone(steps, recapModuleId)) return null;
+    const at = data.modules.findIndex((m) => m.id === recapModuleId);
+    if (at < 0) return null;
+    const mine = steps.filter((s) => s.moduleId === recapModuleId && s.done);
+    const count = (type: PlayerStep["type"]) => mine.filter((s) => s.type === type).length;
+    const parts = [
+      [count("interactive"), "lab", "labs"],
+      [count("lesson"), "lesson", "lessons"],
+      [count("reflection"), "reflection", "reflections"],
+      [count("action"), "mission", "missions"],
+    ] as const;
+    const missions = steps.filter((s) => s.type === "action");
+    const nextModule = data.modules[at + 1] ?? null;
+    return {
+      number: at + 1,
+      did: listOf(parts.filter(([n]) => n > 0).map(([n, one, many]) => plural(n, one, many))),
+      rung: ladder && ladder.length === data.modules.length ? ladder[at].title : null,
+      missions: missions.length ? { done: missions.filter((s) => s.done).length, total: missions.length } : null,
+      next: nextModule ? { number: at + 2, title: nextModule.title } : null,
+    };
+  })();
+
+  // After the lesson that follows a lab a headset can practice (the data
+  // center), a class with headsets sees where to try it. Optional: it doesn't
+  // hold anyone up or count toward the course.
+  const headsetCard = (() => {
+    if (!practiceHref || finished || !step || step.type !== "segment" || step.role !== "return") return false;
+    const j = labIndexFor(index);
+    const lab = steps[j];
+    return !!lab && lab.type === "interactive" && HEADSET_SCENES.has(lab.scene) && steps.slice(j, index).every((s) => s.done);
+  })();
+
   const following = steps[index + 1];
   const continueLabel = !following
     ? "Finish"
     : following.type === "lesson"
       ? "Start the lesson"
       : following.type === "interactive"
-        ? "See it"
+        ? "Open the lab"
         : following.type === "action"
           ? "Your mission"
           : "Continue";
@@ -240,27 +324,50 @@ export function SignaturePlayer({
     // A course with the game layer ends with the machine's launch; the rest of
     // the screen settles in under it. Courses without one (Father Forward,
     // with its career ladder) keep the plain check.
-    const launch = !!game && !data.ladder;
+    const launch = !!game && !ladder;
+    const gained = pretest && after && after.total === pretest.total ? after.score - pretest.score : 0;
     const rest = (
       <>
         <h2 className="mt-8 font-[family-name:var(--font-ff-display)] text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
           You finished {data.course.title}.
         </h2>
-        {pretest && (
+        {pretest && after ? (
+          <div className="mx-auto mt-6 max-w-md">
+            <div className="flex items-center justify-center gap-4 rounded-2xl border border-[var(--stage-line)] px-5 py-4 sm:gap-6">
+              <div>
+                <p className="text-xs font-semibold text-[var(--stage-muted)]">Check-in at the start</p>
+                <p className="mt-1 font-[family-name:var(--font-ff-display)] text-3xl font-extrabold tabular-nums">
+                  {pretest.score} of {pretest.total}
+                </p>
+              </div>
+              <ArrowRight className="h-6 w-6 shrink-0 text-[var(--stage-signal)]" aria-hidden />
+              <div>
+                <p className="text-xs font-semibold text-[var(--stage-muted)]">At the end</p>
+                <p className="mt-1 font-[family-name:var(--font-ff-display)] text-3xl font-extrabold tabular-nums text-[var(--stage-signal)]">
+                  {after.score} of {after.total}
+                </p>
+              </div>
+            </div>
+            {gained > 0 && (
+              <p className="mt-3 text-[var(--stage-muted)]">
+                {plural(gained, "more question", "more questions")} right than when you started.
+              </p>
+            )}
+          </div>
+        ) : pretest ? (
           <p className="mx-auto mt-5 max-w-lg text-lg text-[var(--stage-muted)]">
-            You started at {pretest.score} of {pretest.total} on the first check-in
-            {after ? `, and finished at ${after.score} of ${after.total}.` : "."}
+            You started at {pretest.score} of {pretest.total} on the first check-in.
           </p>
-        )}
+        ) : null}
         {data.course.facilitatorCourse && (
           <p className="mx-auto mt-5 max-w-lg text-xl font-semibold text-[var(--stage-signal)]">
             You&apos;re marked as a trained facilitator.
           </p>
         )}
-        {(game || data.ladder) && (
+        {(game || ladder) && (
           <div className="mx-auto mt-10 max-w-md text-left">
-            {data.ladder ? (
-              <Ladder rungs={data.ladder} title="The ladder you climbed" />
+            {ladder ? (
+              <Ladder rungs={ladder} title="The ladder you climbed" />
             ) : (
               <SceneBoundary onError={(error) => reportSceneFailure({ scene: "machine" }, "progress panel failed", error)}>
                 <ProgressPanel game={game} ladder={null} palette={palette} accent={accent} machine={!launch} />
@@ -502,7 +609,15 @@ export function SignaturePlayer({
               {data.course.title}
             </p>
           </div>
-          <ChapterBar data={data} steps={steps} index={index} />
+          {ladder ? (
+            <LadderStrip
+              rungs={ladder}
+              chapter={moduleNumber > 0 ? { number: moduleNumber, total: data.modules.length } : null}
+              onOpen={() => setOutlineOpen(true)}
+            />
+          ) : (
+            <ChapterBar data={data} steps={steps} index={index} />
+          )}
           <div className="ml-auto flex items-center gap-2 sm:ml-0">
             {game && <LevelChip game={game} onOpen={() => setOutlineOpen(true)} />}
             {data.canTeach && steps.length > 0 && (
@@ -522,6 +637,16 @@ export function SignaturePlayer({
               <BookOpenText className="h-4 w-4" aria-hidden />
               Journal
             </Link>
+            {practiceHref && (
+              <Link
+                href={practiceHref}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--stage-line)] px-3 py-2 text-sm font-semibold"
+              >
+                <Headset className="h-4 w-4" aria-hidden />
+                <span className="sm:hidden">Headset</span>
+                <span className="hidden sm:inline">Headset practice</span>
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setOutlineOpen(true)}
@@ -529,7 +654,7 @@ export function SignaturePlayer({
               aria-haspopup="dialog"
             >
               <ListTree className="h-4 w-4" aria-hidden />
-              Outline
+              Progress
             </button>
           </div>
         </div>
@@ -549,6 +674,41 @@ export function SignaturePlayer({
             Back
           </button>
         )}
+        {recap && (
+          <section
+            aria-label={`Chapter ${recap.number} recap`}
+            className="mx-auto mb-10 max-w-[700px] rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] px-5 py-5 sm:px-6"
+          >
+            <p className="flex items-center gap-2.5 font-[family-name:var(--font-ff-display)] text-2xl font-extrabold tracking-tight">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--stage-signal)] text-[var(--stage-bg)]" aria-hidden>
+                <Check className="h-4 w-4" strokeWidth={3} />
+              </span>
+              Chapter {recap.number} done
+            </p>
+            <ul className="mt-3 space-y-1 text-[15px] text-[var(--stage-muted)]">
+              {recap.did && <li>You finished {recap.did}.</li>}
+              {recap.rung && (
+                <li>
+                  Rung lit on your ladder: <span className="font-semibold text-[var(--stage-text)]">{recap.rung}</span>
+                </li>
+              )}
+              {recap.missions && (
+                <li>
+                  Missions done:{" "}
+                  <span className="font-semibold tabular-nums text-[var(--stage-text)]">
+                    {recap.missions.done} of {recap.missions.total}
+                  </span>
+                </li>
+              )}
+            </ul>
+            {recap.next && (
+              <p className="mt-4 border-t border-[var(--stage-line)] pt-3 text-[15px]">
+                <span className="text-[var(--stage-muted)]">Next, chapter {recap.next.number}: </span>
+                <span className="font-semibold">{recap.next.title}</span>
+              </p>
+            )}
+          </section>
+        )}
         {firstOfModule && chapter && (
           <ChapterHead
             module={chapter}
@@ -561,7 +721,7 @@ export function SignaturePlayer({
         {/* A long chapter says where its middle is: a good place to stop for the night. */}
         {halfway && (
           <p className="mx-auto mb-8 max-w-[700px] rounded-xl border border-[var(--stage-line)] px-4 py-3 text-center text-[15px] text-[var(--stage-muted)]">
-            You&apos;re halfway through this chapter. If tonight&apos;s done, this is a good place to stop: your place is saved.
+            Halfway through this chapter. A good place to stop if you need to. Your place is saved.
           </p>
         )}
         {/* Leaders see the chapter's notes on every step of it, not only its opener. */}
@@ -581,6 +741,29 @@ export function SignaturePlayer({
         >
           <GameProvider api={api}>{body}</GameProvider>
         </div>
+        {headsetCard && practiceHref && (
+          <aside
+            aria-label="Headset practice"
+            className="mx-auto mt-8 flex max-w-[700px] flex-col gap-4 rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] px-5 py-5 sm:flex-row sm:items-center sm:px-6"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--stage-raised)] text-[var(--stage-signal)]" aria-hidden>
+              <Headset className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">Try it on a headset</p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--stage-muted)]">
+                Your class can practice this in a virtual data center on a Quest 3. It&apos;s optional and separate from your course progress.
+              </p>
+            </div>
+            <Link
+              href={practiceHref}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--stage-line)] px-4 py-2.5 text-sm font-semibold hover:bg-white/5"
+            >
+              Headset practice
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </aside>
+        )}
         {askClear && step && "itemId" in step && (
           <div className={cn("mx-auto mt-8", step.type === "lesson" ? "max-w-3xl" : "max-w-[700px]")}>
             <StepFeedback key={step.key} data={data} itemId={step.itemId} tone="stage" />
@@ -627,18 +810,18 @@ export function SignaturePlayer({
           <nav
             role="dialog"
             aria-modal="true"
-            aria-label="Course outline"
+            aria-label="Progress"
             onClick={(e) => e.stopPropagation()}
             className="h-full w-full max-w-sm overflow-y-auto border-l border-[var(--stage-line)] bg-[var(--stage-panel)] p-5"
           >
             <div className="mb-4 flex items-center justify-between">
-              <p className="font-[family-name:var(--font-ff-display)] text-2xl font-extrabold">{game || data.ladder ? "Your progress" : "Outline"}</p>
-              <button type="button" onClick={() => setOutlineOpen(false)} className="rounded-md p-2 hover:bg-white/5" aria-label="Close outline">
+              <p className="font-[family-name:var(--font-ff-display)] text-2xl font-extrabold">Progress</p>
+              <button type="button" onClick={() => setOutlineOpen(false)} className="rounded-md p-2 hover:bg-white/5" aria-label="Close progress">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <SceneBoundary onError={(error) => reportSceneFailure({ scene: "machine" }, "progress panel failed", error)}>
-              <ProgressPanel game={game} ladder={data.ladder} palette={palette} accent={accent} />
+              <ProgressPanel game={game} ladder={ladder} palette={palette} accent={accent} />
             </SceneBoundary>
             {(data.modules.length ? data.modules : [{ id: "", title: data.course.title, opensLabel: null }]).map((m, mi) => {
               const inModule = steps.map((s, i) => ({ s, i })).filter(({ s }) => (m.id ? s.moduleId === m.id : true));

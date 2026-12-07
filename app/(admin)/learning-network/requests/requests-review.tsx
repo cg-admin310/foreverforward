@@ -8,6 +8,7 @@ import { decideOrgRequest } from "@/lib/actions/network/org-requests";
 import { attempt } from "@/lib/network/report-error";
 import { orgPath, slugify } from "@/lib/network/constants";
 import type { NetOrgRequest } from "@/lib/network/types";
+import { LEAD_LABEL, REQUEST_COURSES } from "@/lib/network/org-requests";
 import { Button, EmptyState, Notice, PageHeader, Panel, Pill, inputClass } from "@/components/network/ui";
 
 function formatDate(iso: string): string {
@@ -94,6 +95,15 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
               {r.audience && <p className="text-[15px] text-[var(--ff-muted)]">Serves: {r.audience}</p>}
               {r.expected_learners != null && (
                 <p className="text-[15px] text-[var(--ff-muted)]">About {r.expected_learners} learners in the first year</p>
+              )}
+              {(r.lead_preference || (r.courses?.length ?? 0) > 0 || r.wants_headsets) && (
+                <div className="flex flex-wrap gap-1.5">
+                  {r.lead_preference && <Pill tone="accent">{LEAD_LABEL[r.lead_preference]}</Pill>}
+                  {(r.courses ?? []).map((c) => (
+                    <Pill key={c}>{REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c}</Pill>
+                  ))}
+                  {r.wants_headsets && <Pill>Headset practice</Pill>}
+                </div>
               )}
               {r.about && <p className="whitespace-pre-line text-[15px] text-[#1B2D5C]">{r.about}</p>}
               <div className="flex flex-wrap items-end gap-3 pt-1">

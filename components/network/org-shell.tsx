@@ -97,7 +97,7 @@ export function OrgShell({
           <div className="ml-auto flex items-center gap-2">
             {canTeach && (
               <Link
-                href={orgPath(org.slug, "manage")}
+                href={orgPath(org.slug, "manage/classes")}
                 aria-current={managing ? "page" : undefined}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors",

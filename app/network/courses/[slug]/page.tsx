@@ -14,6 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Clock, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
+import { SELF_SIGNUP_OPEN, START_LABEL, startPath } from "@/lib/signup";
 import { orgPath } from "@/lib/network/constants";
 import { SITE_URL } from "@/lib/site";
 import {
@@ -100,18 +101,17 @@ function SectionTitle({ id, children, sub }: { id: string; children: React.React
   );
 }
 
-// Learners start on Forever Forward's own member site (the host org). Its
-// join page runs the age check and, for under-18s, the parent-consent email.
-const LEARNER_JOIN = orgPath("forever-forward", "join");
-
-function StartFree({ look }: { look: StageLook }) {
+// Learners start on Forever Forward's own Learning Network site (the host
+// org): its join page while sign-up is open (age check, parent consent), or
+// the "Get on the list" page for the next class while it's closed.
+function StartFree({ look, courseSlug }: { look: StageLook; courseSlug: string }) {
   return (
     <Link
-      href={LEARNER_JOIN}
+      href={SELF_SIGNUP_OPEN ? startPath("forever-forward") : `${startPath("forever-forward")}?course=${encodeURIComponent(courseSlug)}`}
       className="inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90"
       style={{ background: look.signal, color: look.stage }}
     >
-      Start free
+      {START_LABEL}
       <ArrowUpRight className="h-5 w-5" aria-hidden />
     </Link>
   );
@@ -226,7 +226,7 @@ export default async function SyllabusPage({ params }: Props) {
                 </p>
               )}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
-                <StartFree look={look} />
+                <StartFree look={look} courseSlug={course.slug} />
                 <a
                   href="#bring"
                   className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
@@ -597,7 +597,7 @@ export default async function SyllabusPage({ params }: Props) {
               {learnerNote}
             </p>
             <div className="mt-7">
-              <StartFree look={look} />
+              <StartFree look={look} courseSlug={course.slug} />
             </div>
           </div>
           <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">

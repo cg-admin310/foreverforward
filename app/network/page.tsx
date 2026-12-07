@@ -3,6 +3,7 @@
 // sample of the lesson engine, the courses, and the way in for organizations.
 
 import type { Metadata } from "next";
+import { SELF_SIGNUP_OPEN, START_LABEL, startPath } from "@/lib/signup";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata("/network");
 
 const display = "font-[family-name:var(--font-ff-display)]";
-const START = orgPath("forever-forward", "join");
+const START = startPath("forever-forward");
 
 /** Shown if the course list can't be loaded, so the page never comes up empty. */
 const SIGNATURE: DirectoryCourse[] = [
@@ -93,7 +94,7 @@ export default async function NetworkHomePage() {
                   href={START}
                   className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]"
                 >
-                  Start free
+                  {START_LABEL}
                   <ArrowUpRight className="h-5 w-5" aria-hidden />
                 </Link>
                 <a
@@ -161,7 +162,8 @@ export default async function NetworkHomePage() {
             </div>
             <ul className={`mt-10 grid gap-6 sm:grid-cols-2 ${courses.length > 2 ? "lg:grid-cols-3" : ""}`}>
               {courses.map((c) => (
-                <CourseCard key={c.offeringId} c={c} syllabus={syllabusFor(c)} startHref={orgPath(c.orgSlug, "join")} showOrg={!c.isHost} />
+                <CourseCard key={c.offeringId} c={c} syllabus={syllabusFor(c)} startHref={startPath(c.orgSlug, c.offeringId)}
+                  startLabel={SELF_SIGNUP_OPEN ? undefined : "Get on the list"} showOrg={!c.isHost} />
               ))}
             </ul>
           </div>

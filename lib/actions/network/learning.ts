@@ -4,6 +4,7 @@ import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, getViewer, NOT_ALLOWED } from "@/lib/network/access";
+import { classAccess } from "@/lib/network/class-access";
 import { engineEnabled, parseEngineRequest } from "@/lib/network/engine";
 import { DEFAULT_LENS, DEFAULT_STYLE, lensLabel, orgPath } from "@/lib/network/constants";
 import { ageOn, ADULT_AGE } from "@/lib/network/safety";
@@ -2353,4 +2354,120 @@ export async function getResumePoint(orgId: string): Promise<ActionResult<Resume
       percent: typeof e.percent === "number" ? e.percent : 0,
     },
   };
+}
+
+/* --------------------------------------------------------------------------
+ * Instructor overrides: pass a step for a learner, or start it over.
+ * For the people who run the learner's class (lib/network/class-access.ts).
+ * ------------------------------------------------------------------------ */
+
+export interface LearnerStepsChapter {
+  id: string | null;
+  title: string;
+  steps: {
+    id: string;
+    title: string;
+    kind: string;
+    done: boolean;
+    /** Passed by an instructor rather than finished by the learner. */
+    passed: boolean;
+  }[];
+}
+
+async function classEnrollment(orgId: string, classId: string, enrollmentId: string) {
+  const ctx = await classAccess(orgId, classId);
+  if (!ctx || typeof enrollmentId !== "string" || !enrollmentId) return null;
+  const { data: enrollment } = await ctx.db
+    .from("net_enrollments")
+    .select("*")
+    .eq("id", enrollmentId)
+    .eq("org_id", orgId)
+    .eq("cohort_id", classId)
+    .maybeSingle();
+  if (!enrollment) return null;
+  const loaded = await loadAround(ctx.db, enrollment as NetEnrollment, true);
+  return loaded ? { ...ctx, loaded } : null;
+}
+
+/** A learner's steps, chapter by chapter, with which are done (and which an instructor passed). */
+export async function getLearnerSteps(
+  orgId: string,
+  classId: string,
+  enrollmentId: string
+): Promise<ActionResult<{ name: string; percent: number; chapters: LearnerStepsChapter[] }>> {
+  const ctx = await classEnrollment(orgId, classId, enrollmentId);
+  if (!ctx) return NOT_ALLOWED;
+  const { db, loaded } = ctx;
+  const [{ data: passedRows }, { data: member }] = await Promise.all([
+    db.from("net_item_completions").select("item_id").eq("enrollment_id", enrollmentId).not("passed_by", "is", null),
+    db.from("members").select("full_name").eq("id", loaded.enrollment.member_id).maybeSingle(),
+  ]);
+  const passed = new Set((passedRows ?? []).map((r) => r.item_id as string));
+  const done = new Set(loaded.enrollment.completed_item_ids);
+  const items = loaded.items.filter(counts);
+  const chapters: LearnerStepsChapter[] = loaded.modules.map((m) => ({ id: m.id, title: m.title, steps: [] }));
+  const byId = new Map(chapters.map((c) => [c.id, c]));
+  const loose: LearnerStepsChapter = { id: null, title: "Other steps", steps: [] };
+  for (const i of items) {
+    (byId.get(i.module_id ?? "") ?? loose).steps.push({
+      id: i.id,
+      title: i.title,
+      kind: i.kind,
+      done: done.has(i.id),
+      passed: passed.has(i.id),
+    });
+  }
+  if (loose.steps.length) chapters.push(loose);
+  return {
+    success: true,
+    data: {
+      name: (member?.full_name as string | null) ?? "Learner",
+      percent: progressOf(loaded).percent,
+      chapters: chapters.filter((c) => c.steps.length > 0),
+    },
+  };
+}
+
+/**
+ * Passes a step for a learner (done = true: it counts as finished, marked as
+ * passed by the instructor), or starts it over (done = false: it's not
+ * finished any more; anything they wrote is kept for them to edit).
+ */
+export async function setLearnerStep(
+  orgId: string,
+  classId: string,
+  enrollmentId: string,
+  itemId: string,
+  done: boolean
+): Promise<ActionResult<{ percent: number }>> {
+  const ctx = await classEnrollment(orgId, classId, enrollmentId);
+  if (!ctx) return NOT_ALLOWED;
+  const { db, loaded, me } = ctx;
+  const item = loaded.items.find((i) => i.id === itemId);
+  if (!item || !counts(item)) return { success: false, error: "That step isn't in this course." };
+
+  if (done) {
+    if (loaded.enrollment.completed_item_ids.includes(itemId)) return { success: true, data: { percent: progressOf(loaded).percent } };
+    const result = await writeProgress(db, loaded, { itemId, seconds: null });
+    if (!result) return NOT_SAVED;
+    await db.from("net_item_completions").update({ passed_by: me }).eq("enrollment_id", enrollmentId).eq("item_id", itemId);
+    revalidatePath(orgPath(ctx.access.org.slug), "layout");
+    return { success: true, data: { percent: result.percent } };
+  }
+
+  // Start over: take the step off the finished list and recount.
+  await db.from("net_item_completions").delete().eq("enrollment_id", enrollmentId).eq("item_id", itemId);
+  const { data: fresh } = await db.from("net_enrollments").select("completed_item_ids").eq("id", enrollmentId).maybeSingle();
+  const ids = (Array.isArray(fresh?.completed_item_ids) ? fresh.completed_item_ids : []) as string[];
+  const { error } = await db
+    .from("net_enrollments")
+    .update({ completed_item_ids: ids.filter((id) => id !== itemId), status: "in_progress", completed_at: null })
+    .eq("id", enrollmentId);
+  if (error) return NOT_SAVED;
+  loaded.enrollment.status = "in_progress";
+  loaded.enrollment.completed_at = null;
+  const result = await writeProgress(db, loaded, null);
+  if (!result) return NOT_SAVED;
+  revalidatePath(orgPath(ctx.access.org.slug), "layout");
+  return { success: true, data: { percent: result.percent } };
 }

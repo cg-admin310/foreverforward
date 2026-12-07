@@ -1,24 +1,27 @@
 "use client";
 
-// The class's Headsets tab: pair Quest headsets running the Forever Forward
-// data-center simulator, start a job for a learner, pause / resume / stop /
-// watch it, and confirm the results. Shown only when the org has XR practice
-// switched on. It asks the site for the class's headsets every 2 s while open.
+// The class's Headsets tab: give the org's Quest headsets (running the Forever
+// Forward data-center simulator) to learners who've signed the headset
+// agreement, start jobs for them, pause / resume / stop / watch, confirm the
+// results, and hand the headsets back. Shown only when the org has XR practice
+// switched on. Pairing a new headset happens on the org's Headsets page. The
+// tab asks the site for the class's headsets every 2 s while it's open.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Eye, EyeOff, Headset, Pause, Play, Square } from "lucide-react";
 import {
+  assignHeadset,
   confirmTurn,
   discardTurn,
   endXrSession,
-  forgetHeadset,
-  pairHeadset,
-  renameHeadset,
+  handBackHeadset,
   setTurnControl,
   setTurnWatch,
   startTurn,
 } from "@/lib/actions/network/xr";
 import { attempt } from "@/lib/network/report-error";
+import { orgPath } from "@/lib/network/constants";
 import {
   XR_ERROR_LABELS,
   XR_LIMITS,
@@ -38,11 +41,11 @@ import { cn } from "@/lib/utils";
 const POLL_MS = 2000;
 const PICTURE_MS = 1000;
 
-const mmss = (s: number) => {
+export const mmss = (s: number) => {
   const v = Math.max(0, Math.round(s));
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
 };
-const ago = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`);
+export const ago = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`);
 
 interface Learner {
   enrollmentId: string;
@@ -54,13 +57,12 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
   const learners: Learner[] = data.learners
     .map((l) => ({ enrollmentId: l.enrollmentId, label: shortName(l.name) }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  const learnerLabel = (id: string) => learners.find((l) => l.enrollmentId === id)?.label;
+  const learnerLabel = (id: string | null) => (id ? learners.find((l) => l.enrollmentId === id)?.label : undefined);
 
   const [state, setState] = useState<XrState | null>(null);
   const [offline, setOffline] = useState(false);
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [ended, setEnded] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -95,19 +97,19 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
     return res;
   };
 
-  const devices = state ? [...state.devices].sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name)) : [];
+  const devices = state ? [...state.devices].sort((a, b) => a.name.localeCompare(b.name)) : [];
   const turns = state?.turns ?? [];
+  const signed = new Set(state?.signed ?? []);
   const turnById = new Map(turns.map((t) => [t.id, t]));
   const watching = turns.find((t) => t.status === "in_progress" && t.watch) ?? null;
   const toConfirm = turns.filter((t) => t.status === "awaiting_confirmation");
   const earlier = turns.filter((t) => t.status !== "in_progress" && t.status !== "awaiting_confirmation");
-  const onlineCount = devices.filter((d) => d.online).length;
   const playing = turns.filter((t) => t.status === "in_progress").length;
+  const holding = new Set(devices.map((d) => d.assignedEnrollmentId));
 
   const endSession = async () => {
-    if (!window.confirm("End the class session? Running jobs stop and every headset goes back to its pairing screen.")) return;
-    const res = await act("end", () => endXrSession(orgId, classId));
-    if (res.success) setEnded(true);
+    if (!window.confirm("Collect all headsets? Running jobs stop and every headset in this class is handed back.")) return;
+    await act("end", () => endXrSession(orgId, classId), "Class session ended. The headsets are back with the organization.");
   };
 
   return (
@@ -116,52 +118,48 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
         <p className="text-sm text-[var(--ff-muted)]">
           {state ? (
             <>
-              {onlineCount} headset{onlineCount === 1 ? "" : "s"} online · {playing} playing · {toConfirm.length} to confirm
+              {devices.length} headset{devices.length === 1 ? "" : "s"} out · {playing} playing · {toConfirm.length} to confirm ·{" "}
+              {signed.size} of {learners.length} signed the agreement
             </>
           ) : (
             "Loading headsets…"
           )}
         </p>
         <Button variant="danger" size="sm" busy={busy === "end"} disabled={devices.length === 0} onClick={endSession}>
-          End class session
+          Collect all headsets
         </Button>
       </div>
 
       {offline && <Notice tone="warn">Can&apos;t reach the site right now. Retrying every few seconds.</Notice>}
-      {ended && devices.length === 0 && (
-        <Notice tone="good">This class session has ended. The headsets went back to their pairing screen.</Notice>
-      )}
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="space-y-6">
           <section>
-            <h2 className="text-lg font-semibold text-[#0F1E45]">Headsets</h2>
+            <h2 className="text-lg font-semibold text-[#0F1E45]">Headsets in this class</h2>
             <p className="mt-1 text-sm text-[var(--ff-muted)]">
-              Pick who plays and the job, then Start. Pause, Resume and Stop reach the headset within a few seconds.
+              Pick a job and Start. Pause, Resume and Stop reach the headset within a few seconds. Hand a headset back when
+              they&apos;re done.
             </p>
             <div className="mt-3 space-y-3">
               {state && devices.length === 0 ? (
                 <EmptyState
                   icon={Headset}
-                  title="No headset paired yet"
-                  body="Open the simulator on a headset and type the code it shows under Pair a headset."
+                  title="No headsets given out yet"
+                  body="Give one to a learner under Give out a headset. Learners sign the headset agreement on their course page first."
                 />
               ) : (
                 devices.map((d) => (
                   <DeviceCard
                     key={d.id}
                     device={d}
+                    holder={learnerLabel(d.assignedEnrollmentId) ?? "A learner"}
                     turn={d.currentTurnId ? turnById.get(d.currentTurnId) ?? null : null}
-                    learners={learners}
                     busy={busy}
-                    onStart={(enrollmentId, module) =>
-                      act(`start-${d.id}`, () => startTurn(orgId, classId, { deviceId: d.id, enrollmentId, module, stage: 2 }))
-                    }
+                    onStart={(module) => act(`start-${d.id}`, () => startTurn(orgId, classId, { deviceId: d.id, module, stage: 2 }))}
                     onControl={(turnId, control) => act(`ctl-${turnId}`, () => setTurnControl(orgId, classId, turnId, control))}
                     onWatch={(turnId, watch) => act(`watch-${turnId}`, () => setTurnWatch(orgId, classId, turnId, watch))}
-                    onRename={(name) => act(`rename-${d.id}`, () => renameHeadset(orgId, classId, d.id, name))}
-                    onForget={() => act(`forget-${d.id}`, () => forgetHeadset(orgId, classId, d.id), `${d.name} was removed.`)}
+                    onHandBack={() => act(`back-${d.id}`, () => handBackHeadset(orgId, classId, d.id), `${d.name} is back with the organization.`)}
                   />
                 ))
               )}
@@ -172,6 +170,7 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
             <h2 className="text-lg font-semibold text-[#0F1E45]">Results to confirm</h2>
             <p className="mt-1 text-sm text-[var(--ff-muted)]">
               Check the name is right (change it if someone else played), then Confirm. Discard a result that shouldn&apos;t count.
+              Confirmed results show on the learner&apos;s course page.
             </p>
             <div className="mt-3 space-y-2">
               {toConfirm.length === 0 ? (
@@ -185,9 +184,7 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
                     turn={t}
                     learners={learners}
                     busy={busy}
-                    onConfirm={(enrollmentId) =>
-                      act(`confirm-${t.id}`, () => confirmTurn(orgId, classId, t.id, enrollmentId))
-                    }
+                    onConfirm={(enrollmentId) => act(`confirm-${t.id}`, () => confirmTurn(orgId, classId, t.id, enrollmentId))}
                     onDiscard={() => {
                       if (window.confirm("Discard this result? It won't count for anyone.")) {
                         act(`discard-${t.id}`, () => discardTurn(orgId, classId, t.id));
@@ -230,15 +227,15 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
             busy={busy}
             onWatch={(turnId, watch) => act(`watch-${turnId}`, () => setTurnWatch(orgId, classId, turnId, watch))}
           />
-          <PairPanel
-            devices={devices}
-            busy={busy === "pair"}
-            onPair={async (code, replaces) => {
-              const res = await act("pair", () => pairHeadset(orgId, classId, code, replaces));
-              if (res.success && res.data) {
-                setEnded(false);
-                setMessage({ tone: "good", text: `${res.data.name} is paired.` });
-              }
+          <AssignPanel
+            orgSlug={data.orgSlug}
+            free={state?.free ?? []}
+            learners={learners}
+            signed={signed}
+            holding={holding}
+            busy={busy === "assign"}
+            onAssign={async (deviceId, enrollmentId) => {
+              const res = await act("assign", () => assignHeadset(orgId, classId, deviceId, enrollmentId));
               return res.success;
             }}
           />
@@ -249,33 +246,29 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
 }
 
 /* --------------------------------------------------------------------------
- * One headset
+ * One headset, out with a learner
  * ------------------------------------------------------------------------ */
 
 function DeviceCard({
   device: d,
+  holder,
   turn: t,
-  learners,
   busy,
   onStart,
   onControl,
   onWatch,
-  onRename,
-  onForget,
+  onHandBack,
 }: {
   device: XrDeviceView;
+  holder: string;
   turn: XrTurnView | null;
-  learners: Learner[];
   busy: string | null;
-  onStart: (enrollmentId: string, module: string) => void;
+  onStart: (module: string) => void;
   onControl: (turnId: string, control: "run" | "pause" | "stop") => void;
   onWatch: (turnId: string, watch: boolean) => void;
-  onRename: (name: string) => void;
-  onForget: () => void;
+  onHandBack: () => void;
 }) {
-  const [who, setWho] = useState("");
   const [job, setJob] = useState(XR_SCENARIOS[0].module);
-  const pick = who && learners.some((l) => l.enrollmentId === who) ? who : learners[0]?.enrollmentId ?? "";
 
   const status = d.online ? (
     <Pill tone="good">Online</Pill>
@@ -287,33 +280,25 @@ function DeviceCard({
     <Pill>Offline {ago(d.unseenSeconds)}</Pill>
   );
 
-  const rename = () => {
-    const name = window.prompt("Name for this headset (for example the number on its case):", d.name);
-    if (name && name.trim()) onRename(name);
-  };
-  const forget = () => {
-    const extra = t ? " Its running job ends without a result." : "";
-    if (window.confirm(`Remove ${d.name}?${extra} The headset will show a new pairing code.`)) onForget();
+  const handBack = () => {
+    const extra = t ? " Their running job ends without a result." : "";
+    if (window.confirm(`Take ${d.name} back from ${holder}?${extra}`)) onHandBack();
   };
   const stop = () => {
     if (t && window.confirm(`Stop ${t.firstName}'s job? It's saved as not finished.`)) onControl(t.id, "stop");
   };
 
   return (
-    <Panel className={cn("p-4", !d.online && !t && "opacity-75")}>
+    <Panel className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-[#0F1E45]">{d.name}</span>
+          <span className="text-sm text-[var(--ff-muted)]">with {holder}</span>
           {status}
         </div>
-        <div className="flex gap-1">
-          <Button variant="ghost" size="sm" onClick={rename} busy={busy === `rename-${d.id}`}>
-            Rename
-          </Button>
-          <Button variant="ghost" size="sm" onClick={forget} busy={busy === `forget-${d.id}`}>
-            Remove
-          </Button>
-        </div>
+        <Button variant="ghost" size="sm" onClick={handBack} busy={busy === `back-${d.id}`}>
+          Hand back
+        </Button>
       </div>
 
       {t ? (
@@ -343,7 +328,7 @@ function DeviceCard({
               The headset isn&apos;t answering. If it stays silent for {Math.round(XR_LIMITS.lost / 60)} minutes the job ends by itself.
             </p>
           )}
-          {d.left && <p className="mt-2 text-sm text-[var(--ff-muted)]">The app was closed. Waiting a few seconds for its result.</p>}
+          {d.left && <p className="mt-2 text-sm text-[var(--ff-muted)]">Headset practice was closed on the headset. Waiting a few seconds for its result.</p>}
           {t.control !== "stop" && (
             <div className="mt-3 flex flex-wrap gap-2">
               {t.control === "pause" ? (
@@ -360,13 +345,7 @@ function DeviceCard({
                   <EyeOff className="h-4 w-4" aria-hidden /> Stop watching
                 </Button>
               ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!d.online}
-                  busy={busy === `watch-${t.id}`}
-                  onClick={() => onWatch(t.id, true)}
-                >
+                <Button variant="outline" size="sm" disabled={!d.online} busy={busy === `watch-${t.id}`} onClick={() => onWatch(t.id, true)}>
                   <Eye className="h-4 w-4" aria-hidden /> Watch
                 </Button>
               )}
@@ -377,38 +356,111 @@ function DeviceCard({
           )}
         </div>
       ) : d.online ? (
-        learners.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--ff-muted)]">Add learners to this class to start a job.</p>
-        ) : (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <select aria-label="Who plays" className={cn(inputClass, "w-auto py-1.5")} value={pick} onChange={(e) => setWho(e.target.value)}>
-              {learners.map((l) => (
-                <option key={l.enrollmentId} value={l.enrollmentId}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-            <select aria-label="Job" className={cn(inputClass, "w-auto py-1.5")} value={job} onChange={(e) => setJob(e.target.value)}>
-              {XR_SCENARIOS.map((s) => (
-                <option key={s.module} value={s.module}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <Button variant="primary" size="sm" busy={busy === `start-${d.id}`} disabled={!pick} onClick={() => onStart(pick, job)}>
-              Start
-            </Button>
-          </div>
-        )
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <select aria-label="Job" className={cn(inputClass, "w-auto py-1.5")} value={job} onChange={(e) => setJob(e.target.value)}>
+            {XR_SCENARIOS.map((s) => (
+              <option key={s.module} value={s.module}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <Button variant="primary" size="sm" busy={busy === `start-${d.id}`} onClick={() => onStart(job)}>
+            Start
+          </Button>
+        </div>
       ) : (
         <p className="mt-3 text-sm text-[var(--ff-muted)]">
           {d.left
-            ? `The app was closed on this headset. When it opens again, pair its new code as ${d.name}.`
-            : `Not seen for ${ago(d.unseenSeconds)}. Check it's on, the app is open and it has Wi-Fi. Removed after ${Math.round(
-                XR_LIMITS.forget / 60
-              )} minutes offline.`}
+            ? "Headset practice was closed on this headset. Open it again to start a job."
+            : `Not seen for ${ago(d.unseenSeconds)}. Check it's on, the simulator is open and it has Wi-Fi.`}
         </p>
       )}
+    </Panel>
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * Giving out a headset
+ * ------------------------------------------------------------------------ */
+
+function AssignPanel({
+  orgSlug,
+  free,
+  learners,
+  signed,
+  holding,
+  busy,
+  onAssign,
+}: {
+  orgSlug: string;
+  free: { id: string; name: string; online: boolean }[];
+  learners: Learner[];
+  signed: Set<string>;
+  holding: Set<string | null>;
+  busy: boolean;
+  onAssign: (deviceId: string, enrollmentId: string) => Promise<boolean>;
+}) {
+  const [deviceId, setDeviceId] = useState("");
+  const [who, setWho] = useState("");
+  const ready = learners.filter((l) => signed.has(l.enrollmentId) && !holding.has(l.enrollmentId));
+  const pickDevice = free.some((d) => d.id === deviceId) ? deviceId : free[0]?.id ?? "";
+  const pickWho = ready.some((l) => l.enrollmentId === who) ? who : ready[0]?.enrollmentId ?? "";
+  const notSigned = learners.filter((l) => !signed.has(l.enrollmentId));
+
+  return (
+    <Panel className="p-4">
+      <h2 className="text-lg font-semibold text-[#0F1E45]">Give out a headset</h2>
+      <p className="mt-1 text-sm text-[var(--ff-muted)]">
+        One of the organization&apos;s headsets, to a learner who has signed the headset agreement.
+      </p>
+      {free.length === 0 ? (
+        <p className="mt-3 text-sm text-[var(--ff-muted)]">
+          Every headset is out. Pair a new one on the{" "}
+          <Link href={orgPath(orgSlug, "manage/headsets")} className="font-semibold underline">
+            Headsets page
+          </Link>
+          .
+        </p>
+      ) : ready.length === 0 ? (
+        <p className="mt-3 text-sm text-[var(--ff-muted)]">Nobody is ready for a headset yet: learners sign the agreement first.</p>
+      ) : (
+        <form
+          className="mt-3 space-y-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await onAssign(pickDevice, pickWho)) setWho("");
+          }}
+        >
+          <select aria-label="Headset" className={inputClass} value={pickDevice} onChange={(e) => setDeviceId(e.target.value)}>
+            {free.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+                {d.online ? "" : " (offline)"}
+              </option>
+            ))}
+          </select>
+          <select aria-label="Learner" className={inputClass} value={pickWho} onChange={(e) => setWho(e.target.value)}>
+            {ready.map((l) => (
+              <option key={l.enrollmentId} value={l.enrollmentId}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+          <Button type="submit" variant="primary" size="sm" busy={busy} disabled={!pickDevice || !pickWho}>
+            Give out
+          </Button>
+        </form>
+      )}
+      {notSigned.length > 0 && (
+        <p className="mt-3 text-xs text-[var(--ff-subtle)]">
+          Not signed yet: {notSigned.map((l) => l.label).join(", ")}. They sign it in their course: Headset practice, at the top.
+        </p>
+      )}
+      <p className="mt-3 text-xs text-[var(--ff-subtle)]">
+        <Link href={orgPath(orgSlug, "manage/headsets")} className="underline">
+          Pair or rename headsets
+        </Link>
+      </p>
     </Panel>
   );
 }
@@ -417,7 +469,7 @@ function DeviceCard({
  * Results
  * ------------------------------------------------------------------------ */
 
-function ResultSummary({ result: r }: { result: XrResultBody }) {
+export function ResultSummary({ result: r }: { result: XrResultBody }) {
   return (
     <div className="mt-1 text-xs text-[var(--ff-muted)]">
       <span className={r.done ? "font-semibold text-[#27562A]" : "font-semibold text-[#96291A]"}>
@@ -585,68 +637,6 @@ function LiveView({
           this page.
         </p>
       )}
-    </Panel>
-  );
-}
-
-/* --------------------------------------------------------------------------
- * Pairing
- * ------------------------------------------------------------------------ */
-
-function PairPanel({
-  devices,
-  busy,
-  onPair,
-}: {
-  devices: XrDeviceView[];
-  busy: boolean;
-  onPair: (code: string, replaces: string | null) => Promise<boolean>;
-}) {
-  const [code, setCode] = useState("");
-  const [replaces, setReplaces] = useState<string | null>(null);
-  const replaceable = devices.filter((d) => !d.online && !d.currentTurnId);
-  const chosen = replaces !== null && (replaces === "" || replaceable.some((d) => d.id === replaces)) ? replaces : replaceable[0]?.id ?? "";
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (await onPair(code, chosen || null)) {
-      setCode("");
-      setReplaces(null);
-    }
-  };
-
-  return (
-    <Panel className="p-4">
-      <h2 className="text-lg font-semibold text-[#0F1E45]">Pair a headset</h2>
-      <p className="mt-1 text-sm text-[var(--ff-muted)]">
-        The headset shows a 6-letter code when the simulator starts. After an app restart it shows a new code: pair it as the
-        headset it replaces to keep the same name.
-      </p>
-      <form onSubmit={submit} className="mt-3 space-y-2">
-        <input
-          aria-label="Code from the headset"
-          className={cn(inputClass, "font-mono text-lg uppercase tracking-[0.3em]")}
-          maxLength={7}
-          placeholder="CODE"
-          autoComplete="off"
-          spellCheck={false}
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
-        />
-        {replaceable.length > 0 && (
-          <select aria-label="Pair as" className={inputClass} value={chosen} onChange={(e) => setReplaces(e.target.value)}>
-            <option value="">As a new headset</option>
-            {replaceable.map((d) => (
-              <option key={d.id} value={d.id}>
-                As {d.name} (replaces it)
-              </option>
-            ))}
-          </select>
-        )}
-        <Button type="submit" variant="primary" size="sm" busy={busy} disabled={code.replace(/[\s-]/g, "").length !== 6}>
-          Pair
-        </Button>
-      </form>
     </Panel>
   );
 }

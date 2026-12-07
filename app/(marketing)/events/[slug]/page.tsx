@@ -122,7 +122,7 @@ export default async function EventPage({ params }: EventPageProps) {
             }`}
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Events
+            Back to events
           </Link>
 
           <div className="grid lg:grid-cols-2 gap-12 items-start">
@@ -165,12 +165,12 @@ export default async function EventPage({ params }: EventPageProps) {
               <div className="absolute top-4 left-4 flex flex-wrap gap-2">
                 {isPastEvent && (
                   <span className="px-3 py-1.5 rounded-full bg-[#0F1E45]/80 ff-dark text-white text-sm font-semibold">
-                    Past Event
+                    Past event
                   </span>
                 )}
                 {!isPastEvent && isSoldOut && (
                   <span className="px-3 py-1.5 rounded-full bg-red-500 text-white text-sm font-semibold">
-                    Sold Out
+                    Sold out
                   </span>
                 )}
                 {!isPastEvent && event.is_featured && (
@@ -234,7 +234,7 @@ export default async function EventPage({ params }: EventPageProps) {
                     <MapPin className={`h-5 w-5 shrink-0 mt-0.5 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
                     <div>
                       <p className={`font-semibold ${isMoviesOnMenu ? 'text-white' : 'text-[#0F1E45]'}`}>
-                        Virtual Event
+                        Virtual event
                       </p>
                       <p className="text-sm">Link will be sent after registration</p>
                     </div>
@@ -258,7 +258,7 @@ export default async function EventPage({ params }: EventPageProps) {
                           } hover:underline`}
                         >
                           <Navigation className="h-3 w-3" />
-                          Get Directions
+                          Get directions
                         </a>
                       )}
                     </div>
@@ -327,11 +327,11 @@ export default async function EventPage({ params }: EventPageProps) {
               <div className="flex items-center gap-4">
                 <Button variant="outline" size="sm" className={isMoviesOnMenu ? 'border-white/20 text-white hover:bg-white/10' : ''}>
                   <Share2 className="h-4 w-4 mr-2" />
-                  Share Event
+                  Share event
                 </Button>
                 <Button variant="outline" size="sm" className={isMoviesOnMenu ? 'border-white/20 text-white hover:bg-white/10' : ''}>
                   <CalendarPlus className="h-4 w-4 mr-2" />
-                  Add to Calendar
+                  Add to calendar
                 </Button>
               </div>
             </div>
@@ -359,7 +359,7 @@ export default async function EventPage({ params }: EventPageProps) {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
               <h2 className="text-3xl font-bold text-[#0F1E45] mb-2">
-                Register for This Event
+                Register for this event
               </h2>
               <p className="text-[var(--ff-muted)]">
                 Secure your spot at {event.title}
@@ -380,7 +380,7 @@ export default async function EventPage({ params }: EventPageProps) {
           <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="p-8 rounded-2xl bg-white ff-light border border-[#CBD2E3]">
               <h2 className="text-2xl font-bold text-[#0F1E45] mb-4">
-                This Event Has Ended
+                This event has ended
               </h2>
               <p className="text-[var(--ff-muted)] mb-6">
                 Thanks to everyone who attended! Check out our upcoming events for more opportunities to connect.

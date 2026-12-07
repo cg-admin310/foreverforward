@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Download, MonitorPlay, Pencil, Printer, RefreshCw } from "lucide-react";
+import { Check, Copy, Download, MonitorPlay, Pencil, Printer, RefreshCw, UserPlus } from "lucide-react";
 import { closeClass, regenerateJoinCode } from "@/lib/actions/network/cohorts";
 import { attempt } from "@/lib/network/report-error";
 import { orgPath } from "@/lib/network/constants";
@@ -19,14 +19,16 @@ import { cn } from "@/lib/utils";
 
 export type ClassTab = "overview" | "learners" | "sessions" | "add" | "download" | "headsets";
 
-const TABS: { id: ClassTab; label: string }[] = [
+/** Four tabs. "Add learners" and "Download" are actions on the Learners tab (old links to them still work). */
+type MainTab = "overview" | "learners" | "sessions" | "headsets";
+const TABS: { id: MainTab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "learners", label: "Learners" },
-  { id: "sessions", label: "Sessions" },
-  { id: "add", label: "Add learners" },
-  { id: "download", label: "Download" },
+  { id: "sessions", label: "Meetings" },
   { id: "headsets", label: "Headsets" },
 ];
+
+const mainOf = (t: ClassTab): MainTab => (t === "add" || t === "download" ? "learners" : t);
 
 export function ClassDashboardView({
   orgId,
@@ -40,7 +42,20 @@ export function ClassDashboardView({
   /** The org has XR practice switched on: show the Headsets tab. */
   xrEnabled?: boolean;
 }) {
-  const [tab, setTab] = useState<ClassTab>(initialTab);
+  const [tab, setTabState] = useState<MainTab>(mainOf(initialTab));
+  const [tool, setTool] = useState<"add" | "download" | null>(
+    initialTab === "add" || initialTab === "download" ? initialTab : null
+  );
+  // Keep the open tab in the address, so a refresh or a shared link lands in the same place.
+  const setTab = (next: ClassTab) => {
+    const main = mainOf(next);
+    setTabState(main);
+    setTool(next === "add" || next === "download" ? next : null);
+    const url = new URL(window.location.href);
+    if (next === "overview") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url.toString());
+  };
   const tabs = xrEnabled ? TABS : TABS.filter((t) => t.id !== "headsets");
   const stuck = data.learners.filter((l) => l.stuck).length;
 
@@ -75,10 +90,42 @@ export function ClassDashboardView({
 
       <div role="tabpanel" id={`class-panel-${tab}`} aria-labelledby={`class-tab-${tab}`}>
         {tab === "overview" && <Overview orgId={orgId} data={data} onTab={setTab} />}
-        {tab === "learners" && <LearnersTab orgId={orgId} data={data} onAdd={() => setTab("add")} />}
+        {tab === "learners" && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={tool === "add" ? "primary" : "outline"}
+                size="sm"
+                aria-expanded={tool === "add"}
+                onClick={() => setTab(tool === "add" ? "learners" : "add")}
+              >
+                <UserPlus className="h-4 w-4" aria-hidden />
+                Add learners
+              </Button>
+              <Button
+                variant={tool === "download" ? "primary" : "outline"}
+                size="sm"
+                aria-expanded={tool === "download"}
+                onClick={() => setTab(tool === "download" ? "learners" : "download")}
+              >
+                <Download className="h-4 w-4" aria-hidden />
+                Download
+              </Button>
+            </div>
+            {tool === "add" && (
+              <Panel className="p-4 sm:p-5">
+                <AddLearners orgId={orgId} classId={data.cohort.id} closed={data.cohort.status === "closed"} />
+              </Panel>
+            )}
+            {tool === "download" && (
+              <Panel className="p-4 sm:p-5">
+                <DownloadTab data={data} />
+              </Panel>
+            )}
+            <LearnersTab orgId={orgId} data={data} onAdd={() => setTab("add")} />
+          </div>
+        )}
         {tab === "sessions" && <SessionsTab orgId={orgId} data={data} />}
-        {tab === "add" && <AddLearners orgId={orgId} classId={data.cohort.id} closed={data.cohort.status === "closed"} />}
-        {tab === "download" && <DownloadTab data={data} />}
         {tab === "headsets" && xrEnabled && <HeadsetsTab orgId={orgId} data={data} />}
       </div>
     </div>
@@ -260,7 +307,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
       <div className="space-y-6">
         <Panel className="p-5">
           <h2 className="font-semibold">Join code</h2>
-          <p className="mt-1 text-sm text-[var(--ff-muted)]">Learners sign in or sign up, then enter this code to join the class.</p>
+          <p className="mt-1 text-sm text-[var(--ff-muted)]">Learners sign in, then enter this code to join the class.</p>
           {joinCode ? (
             <>
               <p className="mt-4 select-all text-center font-mono text-4xl font-bold tracking-[0.12em]">{joinCode}</p>
@@ -334,7 +381,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
             <p className="font-mono text-7xl font-bold tracking-[0.12em]">{joinCode}</p>
             <p className="text-lg">
               Go to {host}
-              {orgPath(data.orgSlug, "join")}, sign in or sign up, and enter the code.
+              {orgPath(data.orgSlug, "sign-in")}, sign in, and enter the code.
             </p>
             {c.schedule_note && <p className="text-lg">{c.schedule_note}</p>}
           </div>

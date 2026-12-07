@@ -48,7 +48,7 @@ Forever Forward introduces underserved communities across Greater Los Angeles (B
 - /get-involved/enroll - For program enrollment
 - /programs - For an overview of all programs
 - /programs/tech-for-organizations - For nonprofits and community organizations looking to partner on tech
-- /portal/signup - For free self-paced courses in the member learning portal
+- /network - For free courses in the Learning Network (readers get on the list for the next class)
 - /get-involved/donate - For donation asks
 - /events - For event promotion
 - /contact - For general inquiries`;

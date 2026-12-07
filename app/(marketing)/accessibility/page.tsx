@@ -38,7 +38,7 @@ export default function AccessibilityPage() {
             <h2 className={h2}>What we do</h2>
             <ul className={list}>
               <li>Our pages are built to work with a keyboard, with a visible focus outline and a &ldquo;Skip to main content&rdquo; link on pages with menus.</li>
-              <li>Text and buttons meet WCAG color-contrast levels, including the colors partner organizations choose for their member sites.</li>
+              <li>Text and buttons meet WCAG color-contrast levels, including the colors partner organizations choose for their pages on the Learning Network.</li>
               <li>Forms have labels, and errors say what went wrong and how to fix it.</li>
               <li>Images have text descriptions, or are marked as decoration when they add nothing to read.</li>
               <li>Animations slow down or stop when your device is set to reduce motion.</li>

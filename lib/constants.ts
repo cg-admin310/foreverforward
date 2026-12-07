@@ -319,7 +319,7 @@ export const PROGRAMS = [
     duration: "Ongoing",
     format: "In person and online",
     description:
-      "Three ways in, by age. Stories from My Future (6 to 12) turns a kid's imagination into a story and a 3D-printed hero. Tech Ready Youth online (13 to 18) is a free course you can start today. Future Tech Lab (16 and up) puts robotics, AI and 3D printing in their hands.",
+      "Three ways in, by age. Stories from My Future (6 to 12) turns a kid's imagination into a story and a 3D-printed hero. Tech Ready Youth online (13 to 18) is a free course in our Learning Network. Future Tech Lab (16 and up) puts robotics, AI and 3D printing in their hands.",
     icon: "robot",
   },
   {

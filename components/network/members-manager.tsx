@@ -161,7 +161,7 @@ export function MembersManager({
           title={rows.length === 0 ? "No members yet" : "Nobody matches"}
           body={
             rows.length === 0
-              ? "Share your sign-up link from the Overview tab, or add someone yourself."
+              ? "Add your first person below, or add a class list from a class."
               : "Try a different search or filter."
           }
         />

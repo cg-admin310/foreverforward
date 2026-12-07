@@ -14,6 +14,7 @@ import { ArrowRight, BadgeCheck, ChevronRight } from "lucide-react";
 import { CAREER_PATHWAYS, FUTURE_TECH } from "@/lib/constants";
 import { LABS } from "@/lib/data/labs";
 import { TryItLab } from "@/components/site/try-it-lab";
+import { HeadsetPracticeNote } from "@/components/site/headset-practice-note";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import {
   EASE,
@@ -370,7 +371,7 @@ function CareerPathways() {
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="The Tracks"
+          eyebrow="The tracks"
           title="IT is open now."
           highlight="The trades are next."
           intro="Start with IT, our first track, and get first in line for the trade tracks we're building next."
@@ -382,7 +383,7 @@ function CareerPathways() {
               <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9">
                 <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                   <BadgeCheck className="h-3.5 w-3.5" />
-                  First Track
+                  First track
                 </span>
                 <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] sm:text-3xl">
                   {openTrack.name}
@@ -414,7 +415,7 @@ function CareerPathways() {
                   className="object-cover"
                 />
                 <span className="absolute left-4 top-4 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
-                  Coming Next
+                  Coming next
                 </span>
               </div>
               <div className="flex flex-1 flex-col p-6 sm:p-8">
@@ -424,7 +425,7 @@ function CareerPathways() {
                       <div className="flex items-center justify-between gap-3">
                         <span className="font-semibold text-[#0F1E45]">{track.name}</span>
                         <span className="shrink-0 rounded-full border border-[#D5DBEA] bg-[#ECEFF7] ff-light px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
-                          Coming Soon
+                          Coming soon
                         </span>
                       </div>
                       <p className="mt-1 text-sm leading-relaxed text-[var(--ff-muted)]">{track.detail}</p>
@@ -467,7 +468,7 @@ function SponsorCta({ umbrella }: { umbrella: UmbrellaDetail }) {
         <Reveal>
           <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#F2A93B]/35 bg-[#FEF4E2] ff-light p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
-              <Eyebrow>For Partners &amp; Sponsors</Eyebrow>
+              <Eyebrow>For partners &amp; sponsors</Eyebrow>
               <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
                 Put your company in the room. Sponsor a {umbrella.name} program, send a speaker,
                 or host a visit. Request our sponsorship packet to start.
@@ -529,6 +530,7 @@ export function UmbrellaPageClient({ umbrella }: { umbrella: UmbrellaDetail }) {
       {umbrella.slug === "future-tech" && <TechGrid />}
       <Programs umbrella={umbrella} />
       {LABS[umbrella.slug] && <TryItLab lab={LABS[umbrella.slug]} />}
+      {umbrella.slug === "career-forward" && <HeadsetPracticeNote />}
       {umbrella.slug === "career-forward" && <CareerPathways />}
       {umbrella.sponsorCta && <SponsorCta umbrella={umbrella} />}
       <UmbrellaCTA umbrella={umbrella} />

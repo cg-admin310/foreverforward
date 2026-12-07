@@ -92,16 +92,17 @@ export function partForChapter(index: number): { id: MachinePart; label: string 
 
 /**
  * Career ladders, keyed by course slug. Each rung lights when the chapter
- * with that key is finished. Wording follows what the Forever Forward site
+ * with that key is finished, one rung per chapter, in chapter order. Wording follows what the Forever Forward site
  * says about the path: help desk to network to systems engineer.
  */
 export const CAREER_LADDERS: Record<string, { chapterKey: string; title: string; does: string }[]> = {
   "father-forward-project": [
+    { chapterKey: "start", title: "Know the work", does: "You know what the jobs are, how the ladder goes and why you're climbing it." },
     { chapterKey: "tools", title: "Help desk", does: "The first call when something won't work. You find what's wrong and fix it, or pass it up." },
     { chapterKey: "connected", title: "Network technician", does: "Keeps the connections running: routers, switches, Wi-Fi and every cable in between." },
     { chapterKey: "protect", title: "Security and data center", does: "Protects systems and the buildings full of servers that run the cloud." },
     { chapterKey: "lead", title: "Systems engineer", does: "Designs and runs whole systems, and leads the people who keep them going." },
-    { chapterKey: "path", title: "Your path forward", does: "A plan for your next 90 days, and the cohort that gets you certified." },
+    { chapterKey: "path", title: "Your path forward", does: "A plan for your next 90 days, and the next class or training that fits it." },
   ],
 };
 

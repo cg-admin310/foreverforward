@@ -943,7 +943,7 @@ export function MissionStep({
       <div className="rounded-3xl border-2 border-[var(--stage-signal)] bg-[var(--stage-panel)] p-6 sm:p-10">
         <p className="flex items-center gap-2 text-sm font-semibold text-[var(--stage-signal)]">
           <Target className="h-4 w-4" aria-hidden />
-          Your mission this week
+          Your mission
         </p>
         <h2 className="mt-2 font-[family-name:var(--font-ff-display)] text-4xl font-extrabold leading-[1] tracking-tight text-[var(--stage-text)] sm:text-5xl">
           {step.title}

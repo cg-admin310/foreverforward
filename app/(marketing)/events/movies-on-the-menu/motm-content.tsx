@@ -67,7 +67,7 @@ function MotmHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
           >
-            <Eyebrow light>A Making Moments Signature Night</Eyebrow>
+            <Eyebrow light>A Making Moments signature night</Eyebrow>
           </motion.div>
 
           <h1 className="mt-5 font-bold tracking-tight leading-[0.95]">
@@ -115,14 +115,14 @@ function MotmHero() {
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_0_40px_rgba(242,169,59,0.3)] hover:shadow-[0_0_60px_rgba(242,169,59,0.5)] transition-shadow"
             >
               <Clapperboard className="h-5 w-5" />
-              See What&apos;s Showing
+              See what&apos;s showing
             </a>
             <Link
               href="/events"
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
               <Ticket className="h-5 w-5 text-[var(--ff-accent)]" />
-              Grab Seats for the Next One
+              Grab seats for the next one
             </Link>
           </motion.div>
         </div>
@@ -179,7 +179,7 @@ function WhyItMatters() {
       <div className="absolute inset-0 bg-mesh" aria-hidden />
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
-          <Eyebrow>Why This Night Exists</Eyebrow>
+          <Eyebrow>Why this night exists</Eyebrow>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-5xl leading-[1.12] tracking-tight">
             Nobody remembers every dinner. They remember the night everyone was{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -246,7 +246,7 @@ function ExperienceSection() {
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="The Experience"
+            eyebrow="The experience"
             title="We go all out."
             highlight="Here's what that looks like."
           />
@@ -339,7 +339,7 @@ function NowShowing() {
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
           <div>
-            <Eyebrow light>On the Marquee</Eyebrow>
+            <Eyebrow light>On the marquee</Eyebrow>
             <h2 className="mt-5 font-bold text-white text-4xl sm:text-6xl tracking-tight leading-[0.98]">
               Three kinds of nights
             </h2>
@@ -381,7 +381,7 @@ function NowShowing() {
                 </div>
                 <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#F2A93B]/40 bg-[#F2A93B]/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase text-[#FFC85C]">
                   <CalendarClock className="h-3.5 w-3.5" />
-                  Date Soon
+                  Date soon
                 </span>
               </div>
             </motion.article>
@@ -421,7 +421,7 @@ function MotmCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#F2A93B]/40 bg-gradient-to-br from-[#F2A93B] to-[#FFC85C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_18px_50px_rgba(242,169,59,0.35)] transition-shadow"
             >
               <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                For Everybody
+                For everybody
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring your crew to the next one.
@@ -442,7 +442,7 @@ function MotmCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                For Believers
+                For believers
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Put a family in the front row.

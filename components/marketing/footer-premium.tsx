@@ -11,14 +11,25 @@ import { CONTACT_INFO, MISSION, SOCIAL_LINKS } from "@/lib/constants";
  * as three buttons); desktop is one band with three zones.
  */
 
+// The same groups as the main menu, shortest path first.
 const LINK_GROUPS = [
   {
-    title: "Free for you",
+    title: "Learn for free",
     links: [
-      { label: "Free online courses", href: "/network" },
-      { label: "Free IT career training", href: "/programs/it-foundations" },
+      { label: "Programs", href: "/programs" },
+      { label: "Enroll", href: "/get-involved/enroll" },
+      { label: "Learning Network courses", href: "/network" },
+      { label: "Headset practice", href: "/headset-practice" },
       { label: "Marigold: IEP help", href: "/programs/marigold" },
-      { label: "Courses for organizations", href: "/network/join-the-network" },
+    ],
+  },
+  {
+    title: "For organizations",
+    links: [
+      { label: "Tech help", href: "/programs/tech-for-organizations" },
+      { label: "Courses for your members", href: "/network/join-the-network" },
+      { label: "Partner with us", href: "/get-involved/partner" },
+      { label: "Our work", href: "/our-work" },
     ],
   },
   {
@@ -26,18 +37,8 @@ const LINK_GROUPS = [
     links: [
       { label: "Donate", href: "/get-involved/donate" },
       { label: "Sponsor", href: "/get-involved/sponsor" },
-      { label: "Partner", href: "/get-involved/partner" },
       { label: "Volunteer", href: "/get-involved/volunteer" },
-      { label: "Enroll", href: "/get-involved/enroll" },
-    ],
-  },
-  {
-    title: "Forever Forward",
-    links: [
-      { label: "Our work", href: "/our-work" },
       { label: "For funders", href: "/for-funders" },
-      { label: "Accountability", href: "/accountability" },
-      { label: "Contact", href: "/contact" },
     ],
   },
 ] as const;
@@ -158,6 +159,21 @@ export function FooterPremium() {
           <p>© {year} Forever Forward Foundation. Gifts are tax-deductible to the extent the law allows.</p>
           <ul className="flex flex-wrap gap-x-5">
             <li>
+              <Link href="/about" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link href="/accountability" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
+                Accountability
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
+                Contact
+              </Link>
+            </li>
+            <li>
               <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
                 Privacy
               </Link>
@@ -178,7 +194,10 @@ export function FooterPremium() {
               </Link>
             </li>
             <li>
-              <Link href="/network" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
+              <Link
+                href="/network/forever-forward/sign-in"
+                className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0"
+              >
                 Sign in
               </Link>
             </li>

@@ -314,7 +314,7 @@ export function DonateContent() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <Eyebrow>Fund the Mission</Eyebrow>
+            <Eyebrow>Fund the mission</Eyebrow>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#0F1E45] leading-[1.04] tracking-tight">
               Put your gift where{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
@@ -333,7 +333,7 @@ export function DonateContent() {
                 href="#give"
                 className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] font-semibold shadow-[0_8px_30px_rgba(242,169,59,0.25)] hover:shadow-[0_10px_40px_rgba(242,169,59,0.45)] transition-shadow"
               >
-                Give Now
+                Give now
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </a>
               <a
@@ -490,7 +490,7 @@ export function DonateContent() {
                       : "text-[var(--ff-muted)] hover:text-[#0F1E45]"
                   )}
                 >
-                  Monthly Giving
+                  Monthly giving
                 </button>
               </div>
             </div>
@@ -524,7 +524,7 @@ export function DonateContent() {
                     >
                       {tier.popular && (
                         <span className="absolute -top-3 left-5 px-3 py-1 bg-[#F2A93B] text-[#0F1E45] text-[11px] font-semibold uppercase tracking-wide rounded-full">
-                          Most Popular
+                          Most popular
                         </span>
                       )}
                       <span
@@ -647,7 +647,7 @@ export function DonateContent() {
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Where Every Dollar Goes"
+              eyebrow="Where every dollar goes"
               title="Three areas."
               highlight="Zero mystery."
               intro="We're a 501(c)(3) and we like receipts as much as you do. Your gift lands with adults, youth, or the whole community, or wherever the need is greatest."
@@ -693,7 +693,7 @@ export function DonateContent() {
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Where It Goes"
+              eyebrow="Where it goes"
               title="What your gift"
               highlight="pays for."
               intro="We're young, and we move. These are the things your gift keeps going."
@@ -723,7 +723,7 @@ export function DonateContent() {
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Our Goals"
+              eyebrow="Our goals"
               title="This is what we're"
               highlight="building toward."
               intro="These are goals, not results. Every gift moves us toward them."
@@ -757,7 +757,7 @@ export function DonateContent() {
               viewport={{ once: true, margin: "-10%" }}
               transition={{ duration: 0.8, ease: EASE }}
             >
-              <Eyebrow>Major & Corporate Giving</Eyebrow>
+              <Eyebrow>Major & corporate giving</Eyebrow>
               <h2 className="mt-5 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] tracking-tight">
                 Thinking bigger?{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
@@ -831,7 +831,7 @@ export function DonateContent() {
             viewport={{ once: true, margin: "-10%" }}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <Eyebrow>Other Ways In</Eyebrow>
+            <Eyebrow>Other ways in</Eyebrow>
             <h2 className="mt-5 font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight">
               Cash isn&apos;t the only way to move the community forward.
             </h2>
@@ -893,7 +893,7 @@ export function DonateContent() {
                 className="group relative block w-full text-left rounded-3xl overflow-hidden border border-[#F2A93B]/30 bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(242,169,59,0.35)] transition-shadow"
               >
                 <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                  Keep It Going
+                  Keep it going
                 </p>
                 <h3 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                   Give monthly. Build steady.
@@ -921,7 +921,7 @@ export function DonateContent() {
                 className="group relative block rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/50 transition-colors"
               >
                 <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                  Go Bigger
+                  Go bigger
                 </p>
                 <h3 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
                   Bring your company to the table.

@@ -13,7 +13,8 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { siteOrigin } from "@/lib/network/safety";
 import { slugify } from "@/lib/network/constants";
 import type { ActionResult, NetOrgRequest } from "@/lib/network/types";
-import type { OrgRequestInput } from "@/lib/network/org-requests";
+import { LEAD_LABEL, REQUEST_COURSES, type LeadPreference, type OrgRequestInput } from "@/lib/network/org-requests";
+import { isMissing } from "@/lib/network/missing";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const clean = (s: string | undefined, max: number) => (s ?? "").trim().replace(/\s+/g, " ").slice(0, max);
@@ -44,7 +45,13 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
     return { success: false, error: "We already have your request. We'll be in touch soon." };
   }
 
-  const { error } = await db.from("net_org_requests").insert({
+  const lead: LeadPreference | null =
+    input.lead && (Object.keys(LEAD_LABEL) as LeadPreference[]).includes(input.lead) ? input.lead : null;
+  const known = new Set(REQUEST_COURSES.map((c) => c.slug));
+  const courses = [...new Set((input.courses ?? []).filter((c) => known.has(c)))];
+  const wantsHeadsets = !!input.wantsHeadsets;
+
+  const row = {
     org_name: orgName,
     contact_name: contactName,
     contact_email: contactEmail,
@@ -53,7 +60,19 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
     expected_learners: expected,
     agreed_at: new Date().toISOString(),
     status: "new",
-  });
+  };
+  let { error } = await db.from("net_org_requests").insert({ ...row, lead_preference: lead, courses, wants_headsets: wantsHeadsets });
+  if (isMissing(error)) {
+    // Migration 028 isn't applied yet: keep the choices in the note instead.
+    const extra = [
+      lead ? `Who leads: ${LEAD_LABEL[lead]}.` : "",
+      courses.length ? `Courses: ${courses.map((c) => REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c).join(", ")}.` : "",
+      wantsHeadsets ? "Interested in headset practice." : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    ({ error } = await db.from("net_org_requests").insert({ ...row, about: [about, extra].filter(Boolean).join("\n\n") || null }));
+  }
   if (error) return { success: false, error: "That didn't send. Try again in a minute." };
 
   // Tell Forever Forward. Best effort: the request is saved either way.
@@ -69,7 +88,11 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
           heading: `${orgName} wants to join the network`,
           body: `<p>${escapeHtml(contactName)} (${escapeHtml(contactEmail)}) asked to bring Forever Forward's courses to ${escapeHtml(orgName)}.</p>${
             audience ? `<p>Who they serve: ${escapeHtml(audience)}</p>` : ""
-          }${about ? `<p>${escapeHtml(about)}</p>` : ""}`,
+          }${lead ? `<p>Who leads: ${escapeHtml(LEAD_LABEL[lead])}</p>` : ""}${
+            courses.length
+              ? `<p>Courses: ${escapeHtml(courses.map((c) => REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c).join(", "))}</p>`
+              : ""
+          }${wantsHeadsets ? "<p>Interested in headset practice.</p>" : ""}${about ? `<p>${escapeHtml(about)}</p>` : ""}`,
           ctaText: "Review requests",
           ctaUrl: `${origin}/learning-network/requests`,
         }),

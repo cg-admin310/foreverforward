@@ -12,5 +12,5 @@ export const CLASS_STATUS_LABEL: Record<CohortStatus, string> = {
 export function classDates(startsOn: string | null, endsOn: string | null): string {
   if (startsOn && endsOn) return `${formatDay(startsOn)} to ${formatDay(endsOn)}`;
   if (startsOn) return `Starts ${formatDay(startsOn)}`;
-  return "No dates yet";
+  return "Date to be announced";
 }

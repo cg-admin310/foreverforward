@@ -6,6 +6,8 @@ import { signatureFontVars } from "@/lib/network/fonts";
 import { CoursePlayer } from "@/components/network/course-player";
 import { SignaturePlayer } from "@/components/network/signature/signature-player";
 import { EmptyState, LinkButton } from "@/components/network/ui";
+import { practiceApplies } from "@/lib/network/xr-server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "Your course" };
 
@@ -33,9 +35,16 @@ export default async function LearnPage({
   if (res.data.course.tier === "signature" && !res.data.locked) {
     // ?present=1 (from the class tools) opens present mode, for admins and instructors only.
     const present = query.present === "1" && res.data.canTeach;
+    // Classes with headsets: a Practice link to the Data center practice page.
+    const practice = await practiceApplies(createAdminClient(), access.org, enrollmentId);
     return (
       <div className={signatureFontVars}>
-        <SignaturePlayer data={res.data} orgSlug={slug} autoPresent={present} />
+        <SignaturePlayer
+          data={res.data}
+          orgSlug={slug}
+          autoPresent={present}
+          practiceHref={practice ? orgPath(slug, `learn/${enrollmentId}/practice`) : undefined}
+        />
       </div>
     );
   }

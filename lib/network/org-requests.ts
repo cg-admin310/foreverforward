@@ -8,10 +8,45 @@ export interface OrgRequestInput {
   about?: string;
   audience?: string;
   expectedLearners?: number;
+  /** Who should lead their classes. */
+  lead?: LeadPreference;
+  /** Course slugs they're interested in (see REQUEST_COURSES). */
+  courses?: string[];
+  /** Interested in headset practice (Quest headsets in class). */
+  wantsHeadsets?: boolean;
   agreed: boolean;
   /** A hidden field people never see; only bots fill it in. */
   website?: string;
 }
+
+export type LeadPreference = "own" | "forever_forward" | "not_sure";
+
+/** The ways an organization can run a class, as the request form offers them. */
+export const LEAD_OPTIONS: { value: LeadPreference; title: string; body: string }[] = [
+  {
+    value: "own",
+    title: "We'll lead it",
+    body: "Your staff lead the class after a short facilitator course, with session plans and worksheets ready to go.",
+  },
+  {
+    value: "forever_forward",
+    title: "Forever Forward leads it",
+    body: "One of our instructors teaches the class at your site.",
+  },
+  { value: "not_sure", title: "Not sure yet", body: "We'll talk it through with you." },
+];
+
+export const LEAD_LABEL: Record<LeadPreference, string> = {
+  own: "Their own staff lead it",
+  forever_forward: "Forever Forward leads it",
+  not_sure: "Not sure yet",
+};
+
+/** The courses an organization can ask for, by course slug. */
+export const REQUEST_COURSES: { slug: string; title: string; who: string }[] = [
+  { slug: "father-forward-project", title: "The Father Forward Project", who: "For fathers and father figures" },
+  { slug: "tech-ready-youth", title: "Tech Ready Youth", who: "For ages 13 to 18" },
+];
 
 /** The partner terms in plain words, shown before someone asks to join. */
 export const PARTNER_TERMS: { title: string; body: string }[] = [

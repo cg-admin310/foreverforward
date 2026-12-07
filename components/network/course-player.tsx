@@ -292,7 +292,7 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
             <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#D5DBEA] px-2.5 pt-3 text-xs text-[var(--ff-subtle)]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="block h-3 w-3 rounded-[4px] border-2 border-[var(--org-ink)]" aria-hidden />
-                Lesson you can tailor
+                A lesson you can have explained your way
               </span>
             </p>
           </nav>
@@ -379,7 +379,7 @@ export function CoursePlayer({ data, orgSlug }: { data: PlayerData; orgSlug: str
             />
           ) : (
             <div className="mx-auto max-w-2xl rounded-xl border border-[#D5DBEA] bg-white ff-light p-6 text-[15px] text-[var(--ff-muted)]">
-              This step only works in the Forever Forward course view.
+              This step isn&apos;t available in this view. Continue to the next one.
               <div className="mt-4">
                 <Button onClick={next}>Continue</Button>
               </div>
@@ -950,7 +950,7 @@ export function LessonStep({
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F1E45] underline-offset-4 hover:underline"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
-          Change how this reads
+          Explain it another way
         </button>
       </div>
 
@@ -1052,12 +1052,12 @@ export function LessonStep({
         <div className="mt-5">
           <Notice tone="warn">
             {current.note === "engine_off"
-              ? "That version isn't written yet and lesson rewriting isn't switched on, so here is the plain and simple version."
+              ? "That version isn't available yet. Here is the plain and simple version."
               : current.note === "daily_limit"
                 ? DAILY_LIMIT_MESSAGE
                 : current.note === "unavailable"
-                  ? "That version isn't available, so here is the plain and simple version. You can pick another with \"Change how this reads\"."
-                  : "We couldn't write your version just now, so here is the plain and simple version. You can try again with \"Change how this reads\"."}
+                  ? "That version isn't available, so here is the plain and simple version. You can pick another with \"Explain it another way\"."
+                  : "We couldn't write your version just now, so here is the plain and simple version. You can try again with \"Explain it another way\"."}
           </Notice>
         </div>
       )}
@@ -1316,7 +1316,7 @@ const TEST_COPY: Record<TestStepData["type"], { title: string; lead: string; sub
   },
   final: {
     title: "Final exam",
-    lead: "",
+    lead: "Covers every chapter. If you don't pass, you'll see what to review and can try again.",
     submit: "Submit exam",
   },
   posttest: {
@@ -1460,7 +1460,7 @@ export function TestStep({
         <div className="mt-5">
           <Notice tone="good">
             {step.type === "final"
-              ? `Done. You got ${step.last.score} of ${step.last.total} and passed.`
+              ? `You passed the final exam: ${step.last.score} of ${step.last.total}.`
               : step.type === "posttest" && pretest
                 ? `Your answers are saved. You started at ${pretest.score} of ${pretest.total} and finished at ${step.last.score} of ${step.last.total}.`
                 : `Your answers are saved. You got ${step.last.score} of ${step.last.total}.`}

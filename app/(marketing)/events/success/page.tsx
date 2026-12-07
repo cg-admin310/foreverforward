@@ -191,7 +191,7 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
         <Button asChild size="lg">
           <Link href="/events">
-            Browse More Events
+            Browse more events
             <ArrowRight className="h-4 w-4 ml-2" />
           </Link>
         </Button>

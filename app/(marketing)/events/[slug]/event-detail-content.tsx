@@ -203,7 +203,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
           We&apos;ve sent a confirmation email to <strong>{formData.email}</strong> with all the event details.
         </p>
         <Button onClick={() => router.push("/events")} size="lg">
-          Browse More Events
+          Browse more events
         </Button>
       </motion.div>
     );
@@ -217,7 +217,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
           <div>
             <label className="block text-sm font-semibold text-[#0F1E45] mb-4">
               <Ticket className="h-4 w-4 inline-block mr-2 text-[var(--ff-accent)]" />
-              Select Your Tickets
+              Select your tickets
             </label>
             <div className="space-y-3">
               {event.ticket_types?.map((ticketType) => {
@@ -243,7 +243,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
                           <h4 className="font-semibold text-[#0F1E45] text-lg">{ticketType.name}</h4>
                           {isSoldOut && (
                             <span className="text-xs px-2 py-0.5 rounded bg-red-100 text-red-600 font-medium">
-                              Sold Out
+                              Sold out
                             </span>
                           )}
                         </div>
@@ -353,7 +353,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
                           )}
                           {isSoldOut && (
                             <span className="text-xs px-2 py-0.5 rounded bg-red-100 text-red-600 font-medium">
-                              Sold Out
+                              Sold out
                             </span>
                           )}
                         </div>
@@ -528,12 +528,12 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
             ) : grandTotal > 0 ? (
               <>
                 <ArrowRight className="h-5 w-5 mr-2" />
-                Continue to Payment
+                Continue to payment
               </>
             ) : (
               <>
                 <CheckCircle className="h-5 w-5 mr-2" />
-                Complete Registration
+                Complete registration
               </>
             )}
           </Button>

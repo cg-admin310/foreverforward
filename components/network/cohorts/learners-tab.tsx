@@ -7,6 +7,7 @@ import { removeFromClass } from "@/lib/actions/network/cohorts";
 import { attempt } from "@/lib/network/report-error";
 import type { ChapterState, ClassDashboard, LearnerRow } from "@/lib/network/cohorts";
 import { Button, EmptyState, Notice, Pill, formatDay } from "@/components/network/ui";
+import { LearnerSteps } from "@/components/network/cohorts/learner-steps";
 import { cn } from "@/lib/utils";
 
 const STATE_LABEL: Record<ChapterState, string> = {
@@ -42,6 +43,7 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
   const [onlyStuck, setOnlyStuck] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [stepsFor, setStepsFor] = useState<string | null>(null);
 
   const stuck = data.learners.filter((l) => l.stuck);
   const rows = onlyStuck ? stuck : data.learners;
@@ -73,6 +75,9 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
 
   return (
     <div className="space-y-4">
+      {stepsFor && (
+        <LearnerSteps orgId={orgId} classId={data.cohort.id} enrollmentId={stepsFor} onClose={() => setStepsFor(null)} />
+      )}
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--ff-muted)]">
@@ -183,7 +188,10 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
                   <td className="whitespace-nowrap px-3 py-2.5 text-[var(--ff-muted)]">
                     {l.lastActivityAt ? formatDay(l.lastActivityAt) : "Not yet"}
                   </td>
-                  <td className="px-3 py-2 text-right">
+                  <td className="whitespace-nowrap px-3 py-2 text-right">
+                    <Button variant="outline" size="sm" onClick={() => setStepsFor(l.enrollmentId)}>
+                      Steps
+                    </Button>{" "}
                     <Button variant="ghost" size="sm" busy={busyId === l.enrollmentId} onClick={() => remove(l)}>
                       Remove
                     </Button>

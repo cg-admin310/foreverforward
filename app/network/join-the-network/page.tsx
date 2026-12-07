@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PARTNER_TERMS } from "@/lib/network/org-requests";
+import { PARTNER_TERMS, type LeadPreference } from "@/lib/network/org-requests";
 import { CONTACT_INFO } from "@/lib/constants";
 import { NetworkFooter } from "@/components/network/public-chrome";
 import { JoinNetworkForm } from "./join-form";
@@ -9,11 +9,13 @@ import { pageMetadata } from "@/lib/seo/pages";
 export const metadata: Metadata = pageMetadata("/network/join-the-network");
 
 const INCLUDED = [
-  "Your own branded member site: sign-up, wall, calendar and courses",
+  "Your own branded Learning Network site: courses, a member wall and a calendar",
   "The Father Forward Project and Tech Ready Youth, free for your members",
   "A facilitator guide with 60 and 90-minute session plans, and printable worksheets",
   "A short training course for whoever leads your classes",
   "Classes with join codes, attendance and a dashboard that shows who's stuck",
+  "A waiting list: people say they're interested in your next class, and you add them when it's set",
+  "Headset practice, on request: a virtual data center on Quest headsets that the instructor runs from the class page",
   "Reports for funders: hours, skill gain from pre-test to post-test, completions, certificates",
 ];
 
@@ -22,14 +24,14 @@ const linkClass = "font-semibold text-[#0F1E45] underline underline-offset-4";
 /** The two ways an organization can bring a course to its group. Both are quoted privately. */
 const TWO_WAYS: { title: string; body: string; link: { label: string; href: string } }[] = [
   {
-    title: "Run it yourself",
+    title: "Lead it yourself",
     body: "Your staff lead the class after the short facilitator course, with ready-made session plans and worksheets. This is the lower-cost option.",
-    link: { label: "Ask to join the network", href: "#ask-to-join" },
+    link: { label: "Ask to lead your own class", href: "?lead=own#ask-to-join" },
   },
   {
     title: "Have us lead it",
-    body: "A Forever Forward instructor teaches the class at your site. It's more interactive, and it includes the data center visit.",
-    link: { label: "Ask about an instructor-led class", href: "/get-involved/partner?interest=class#partner-form" },
+    body: "A Forever Forward instructor teaches the class at your site. It's more hands-on, and it includes the data center visit.",
+    link: { label: "Ask for a Forever Forward instructor", href: "?lead=forever_forward#ask-to-join" },
   },
 ];
 
@@ -75,7 +77,11 @@ const GOOD_TO_KNOW: { title: string; body: React.ReactNode }[] = [
   },
 ];
 
-export default function JoinTheNetworkPage() {
+const LEADS: LeadPreference[] = ["own", "forever_forward", "not_sure"];
+
+export default async function JoinTheNetworkPage({ searchParams }: { searchParams: Promise<{ lead?: string }> }) {
+  const { lead } = await searchParams;
+  const initialLead = LEADS.find((l) => l === lead);
   return (
     <div className="min-h-screen bg-[#F0F3FA] ff-light">
       <header className="bg-[#0F1E45] ff-dark text-white">
@@ -87,7 +93,7 @@ export default function JoinTheNetworkPage() {
             Bring these courses to your organization.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Run Forever Forward&apos;s technology courses with your own members, on your own branded member site. Your
+            Run Forever Forward&apos;s technology courses with your own members, on your own branded Learning Network site. Your
             learners never pay. You bring the people and the room. We bring the courses, the training and the reports.
           </p>
           <div className="mt-7 flex flex-wrap gap-3 text-sm">
@@ -171,7 +177,7 @@ export default function JoinTheNetworkPage() {
         </div>
 
         <aside id="ask-to-join" className="scroll-mt-6 lg:sticky lg:top-6 lg:self-start">
-          <JoinNetworkForm />
+          <JoinNetworkForm key={initialLead ?? "none"} initialLead={initialLead} />
           <p className="mt-4 text-sm leading-relaxed text-[var(--ff-muted)]">
             Questions? Call{" "}
             <a href={`tel:+1${CONTACT_INFO.phone.replace(/\D/g, "")}`} className={linkClass}>

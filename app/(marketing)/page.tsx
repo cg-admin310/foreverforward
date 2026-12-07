@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Rotate3d, Server, WandSparkles } from "lucide-react";
 import { CtaBand } from "@/components/marketing/blocks";
 import { NeighborhoodBlock } from "@/components/home/block";
 import { BlockPlaces } from "@/components/home/places";
@@ -18,6 +18,41 @@ export const revalidate = 1800;
 export const metadata: Metadata = pageMetadata("/");
 
 const FEATURED_WORK = ["a-new-day-foundation", "eves-garden-of-wellness", "carson-arts-foundation"];
+
+// "See it in action": what the learning looks like, drawn in type and icons
+// (there's no footage yet, so no stand-in screenshots).
+const IN_ACTION = [
+  {
+    id: "headset",
+    Icon: Server,
+    kicker: "In class, on a headset",
+    title: "Headset practice",
+    body: "A virtual data center on Meta Quest 3 headsets. Learners rack and cable servers, swap parts and fix problems, while their instructor starts each job and confirms the result from the class page.",
+    chips: ["Power up the rack", "Cable the network", "Hardware swap"],
+    href: "/headset-practice",
+    cta: "How headset practice works",
+  },
+  {
+    id: "lab",
+    Icon: Rotate3d,
+    kicker: "In your browser, right now",
+    title: "A 3D lab you can try",
+    body: "Run a data center for a shift and keep everything running. It opens right in your browser, free, with no sign-up.",
+    chips: ["Diagram view", "Show in 3D"],
+    href: "/programs/career-forward#try-it",
+    cta: "Try the lab",
+  },
+  {
+    id: "lessons",
+    Icon: WandSparkles,
+    kicker: "In every course",
+    title: "Lessons explained your way",
+    body: "The same lesson as plain steps, a story, a diagram, or through something you know, like sports or trucking. AI rewrites the wording; the facts stay the same.",
+    chips: ["Plain steps", "A story", "A diagram", "Sports", "Trucking"],
+    href: "/network",
+    cta: "Try it on the Learning Network",
+  },
+] as const;
 
 const LINK = "font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]";
 
@@ -86,6 +121,63 @@ export default async function HomePage() {
             </p>
           </div>
           <BlockPlaces />
+        </div>
+      </section>
+
+      {/* See it in action: headset practice, a 3D lab, lessons your way */}
+      <section aria-labelledby="in-action" className="relative overflow-hidden bg-[#0A1533] ff-dark py-16 sm:py-24">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #F2A93B 1px, transparent 1px), linear-gradient(to bottom, #F2A93B 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+          <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+            <div>
+              <p className="font-semibold text-[#FFC85C]">How people learn with us</p>
+              <h2 id="in-action" className="mt-2 text-3xl font-extrabold tracking-tight text-[#F5F7FC] sm:text-5xl">
+                See it in action.
+              </h2>
+            </div>
+            <p className="max-w-xl text-lg leading-relaxed text-[#B8C2DC]">
+              Hands-on from the first lesson: on a headset in class, in your browser at home, and in the words that make
+              sense to you.
+            </p>
+          </div>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {IN_ACTION.map(({ id, Icon, kicker, title, body, chips, href, cta }) => (
+              <li
+                key={id}
+                className="group relative flex flex-col rounded-2xl border border-[#33447A] bg-[#0F1E45] ff-dark p-6 transition-colors hover:border-[#F2A93B]/70"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F2A93B]/40 bg-[#F2A93B]/10">
+                    <Icon className="h-5 w-5 text-[#FFC85C]" aria-hidden />
+                  </span>
+                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B8C2DC]">{kicker}</p>
+                </div>
+                <h3 className="mt-5 text-xl font-extrabold text-[#F5F7FC]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-[#B8C2DC]">{body}</p>
+                <ul aria-label={`${title}: examples`} className="mt-5 flex flex-wrap gap-2">
+                  {chips.map((c) => (
+                    <li key={c} className="rounded-md border border-[#33447A] px-2.5 py-1 font-mono text-xs text-[#F5F7FC]">
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={href}
+                  className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-6 font-semibold text-[#F5F7FC] underline decoration-[#F2A93B] decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-2xl"
+                >
+                  {cta} <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -204,7 +296,7 @@ export default async function HomePage() {
       <CtaBand
         eyebrow="Your move"
         title="Start something free today, or help someone else start."
-        body="Find a program or a free course for you or your kids. Or put your gift where the future gets built."
+        body="Find a program for you or your kids, or see the free courses in the Learning Network. Or put your gift where the future gets built."
         primary={{ href: "/programs", label: "Find your program" }}
         secondary={{ href: "/get-involved/donate", label: "Donate" }}
       />

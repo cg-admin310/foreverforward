@@ -24,6 +24,7 @@ import {
 import { CAREER_PATHWAYS } from "@/lib/constants";
 import { LABS } from "@/lib/data/labs";
 import { TryItLab } from "@/components/site/try-it-lab";
+import { HeadsetPracticeNote } from "@/components/site/headset-practice-note";
 import { HowToJoin } from "@/components/site/how-to-join";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import {
@@ -263,7 +264,7 @@ function Overview({ program }: { program: ProgramDetail }) {
     <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-8">
         <Reveal>
-          <Eyebrow>The Story</Eyebrow>
+          <Eyebrow>The story</Eyebrow>
           {lead && (
             <p className="mt-5 text-xl font-medium leading-[1.45] tracking-tight text-[#0F1E45] sm:text-2xl lg:text-[1.65rem]">
               {lead}
@@ -339,7 +340,7 @@ function WhoItsFor({ program }: { program: ProgramDetail }) {
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Who It's For"
+          eyebrow="Who it's for"
           title="This is for you if"
           highlight="any of this sounds like you."
         />
@@ -520,7 +521,7 @@ function CareerPathways() {
       <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="The Track"
+          eyebrow="The track"
           title="Right now, this one's about IT."
           highlight="The trades are next."
         />
@@ -531,7 +532,7 @@ function CareerPathways() {
               <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9">
                 <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
                   <BadgeCheck className="h-3.5 w-3.5" />
-                  First Track
+                  First track
                 </span>
                 <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] sm:text-3xl">
                   {openTrack.name}
@@ -550,7 +551,7 @@ function CareerPathways() {
           <Reveal delay={0.1} className="h-full">
             <div className="flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-9">
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ff-subtle)]">
-                Expanding Soon
+                Expanding soon
               </p>
               <ul className="mt-4 space-y-3">
                 {comingTracks.map((track) => (
@@ -559,7 +560,7 @@ function CareerPathways() {
                       {track.name}
                     </span>
                     <span className="shrink-0 rounded-full border border-[#D5DBEA] bg-[#ECEFF7] ff-light px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
-                      Coming Soon
+                      Coming soon
                     </span>
                   </li>
                 ))}
@@ -715,7 +716,7 @@ function Deliverables({ program }: { program: ProgramDetail }) {
   return (
     <section className="relative bg-white ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="What You Walk Away With" title="What you" highlight="leave with." />
+        <SectionHeading eyebrow="What you walk away with" title="What you" highlight="leave with." />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {program.deliverables.map((item, index) => (
             <Reveal key={item.title} delay={index * 0.06}>
@@ -777,7 +778,7 @@ function ProgramFaq({ program }: { program: ProgramDetail }) {
   return (
     <section className="relative bg-[#F5F7FC] ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="Real Talk" title="The stuff you're" highlight="actually wondering." />
+        <SectionHeading eyebrow="Before you start" title="Questions" highlight="people ask." />
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           {faqs.map((faq, i) => (
             <Reveal key={i} delay={(i % 2) * 0.06}>
@@ -814,7 +815,7 @@ function HostCta({ cta }: { cta: NonNullable<ProgramDetail["hostCta"]> }) {
         <Reveal>
           <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
-              <Eyebrow>For Organizations</Eyebrow>
+              <Eyebrow>For organizations</Eyebrow>
               <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
                 {cta.text}
               </p>
@@ -840,7 +841,7 @@ function SponsorCta({ slug }: { slug: string }) {
         <Reveal>
           <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#F2A93B]/35 bg-[#FEF4E2] ff-light p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
-              <Eyebrow>For Partners &amp; Sponsors</Eyebrow>
+              <Eyebrow>For partners &amp; sponsors</Eyebrow>
               <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
                 Put your company in the room. Sponsor this program, send a speaker, or host
                 the visit. Request our sponsorship packet to start.
@@ -870,8 +871,8 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
     <>
       <CtaBand
         eyebrow={`${AUDIENCE_LABELS[program.audience]} · ${program.atAGlance.cost}`}
-        title={`Ready for ${program.name}? The door is open.`}
-        body="Tell us you're interested and we'll contact you about the next start date. Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
+        title={`Ready for ${program.name}? Tell us, and we'll call you with the next start date.`}
+        body="Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
         primary={{ href: `/get-involved/enroll?program=${program.slug}`, label: "I'm interested" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />
@@ -913,6 +914,7 @@ export function ProgramPageClient({ program }: ProgramPageClientProps) {
       <ProgramEvents program={program} />
       {program.slug === "it-foundations" && <CareerPathways />}
       {LABS[program.slug] && <TryItLab lab={LABS[program.slug]} />}
+      {program.slug === "it-foundations" && LABS[program.slug] && <HeadsetPracticeNote />}
       <Curriculum program={program} />
       <Deliverables program={program} />
       <HowToJoin slug={program.slug} name={program.name} />

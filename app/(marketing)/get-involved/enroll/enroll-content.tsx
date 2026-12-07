@@ -786,14 +786,14 @@ export function EnrollContent({
           >
             <div className="flex justify-center">
               <Eyebrow>
-                Program Enrollment
+                Program enrollment
                 <span className="inline-block h-px w-8 bg-current opacity-60" />
               </Eyebrow>
             </div>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.05] tracking-tight">
-              Your path forward{" "}
+              Pick a program.{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
-                starts here.
+                We&apos;ll call you.
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
@@ -814,9 +814,9 @@ export function EnrollContent({
               ))}
             </div>
             <p className="mt-6 text-sm text-white/70">
-              Want to start learning today?{" "}
+              Looking for a free online course?{" "}
               <Link href="/network" className="font-semibold text-[#FFC85C] underline-offset-2 hover:underline">
-                Free self-paced courses are waiting in the Learning Network, for ages 13 and up.
+                See the free courses in the Learning Network, for ages 13 and up.
               </Link>
             </p>
           </motion.div>
@@ -891,7 +891,7 @@ export function EnrollContent({
               >
                 <div className="text-center">
                   <div className="flex justify-center">
-                    <Eyebrow>Step One</Eyebrow>
+                    <Eyebrow>Step one</Eyebrow>
                   </div>
                   <h2
                     ref={stepHeadingRef}
@@ -1044,7 +1044,7 @@ export function EnrollContent({
                     href="/network"
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    Take free self-paced courses in the Learning Network (ages 13 and up)
+                    See the free courses in the Learning Network (ages 13 and up)
                   </Link>
                 </p>
               </motion.div>
@@ -1211,9 +1211,9 @@ export function EnrollContent({
                     href="/network"
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    Join the Learning Network
+                    See the free courses
                   </Link>{" "}
-                  (ages 13 and up) and start a free self-paced course today.
+                  in the Learning Network (ages 13 and up) and get on the list for the next class.
                 </p>
 
                 <div className="mt-8 bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3] text-left max-w-md mx-auto">
@@ -1264,7 +1264,7 @@ export function EnrollContent({
               className="text-center"
             >
               <div className="flex justify-center">
-                <Eyebrow>What Happens Next</Eyebrow>
+                <Eyebrow>What happens next</Eyebrow>
               </div>
               <h2 className="mt-5 font-semibold text-white text-3xl sm:text-4xl tracking-tight">
                 Three steps. That&apos;s the whole thing.

@@ -12,5 +12,5 @@ export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const ctx = await xrClassContext(q.get("org"), q.get("class"));
   if (!ctx) return noStore({ error: "You don't have access to do that." }, 403);
-  return noStore(await loadXrState(ctx.db, ctx.cohort.id));
+  return noStore(await loadXrState(ctx.db, ctx.cohort.id, ctx.orgId));
 }

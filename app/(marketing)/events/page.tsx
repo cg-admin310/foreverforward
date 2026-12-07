@@ -105,14 +105,14 @@ export default async function EventsPage() {
               href="#series"
               className="group inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45] shadow-[0_8px_30px_rgba(242,169,59,0.25)] hover:shadow-[0_10px_40px_rgba(242,169,59,0.45)] transition-shadow"
             >
-              See What&apos;s Coming Up
+              See what&apos;s coming up
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </a>
             <Link
               href="/get-involved/sponsor"
               className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold border border-white/25 text-white hover:border-[#F2A93B]/70 hover:bg-white/5 transition-colors"
             >
-              Sponsor a Moment
+              Sponsor a moment
             </Link>
           </div>
 
@@ -128,7 +128,7 @@ export default async function EventsPage() {
         <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Who It's For"
+              eyebrow="Who it's for"
               title="Bring whoever you call"
               highlight="your people."
               intro="Making Moments is for the whole community. Strong neighborhoods are built in moments, so we make them on purpose."
@@ -180,7 +180,7 @@ export default async function EventsPage() {
                 <Heart className="h-5 w-5" />
               </div>
               <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                Sponsor a Night
+                Sponsor a night
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Put a family in the front row.
@@ -204,7 +204,7 @@ export default async function EventsPage() {
                 <Handshake className="h-5 w-5" />
               </div>
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                Host With Us
+                Host with us
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Bring a moment to your block.
