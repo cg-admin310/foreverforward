@@ -5,36 +5,33 @@ import { NotifyForm } from "@/components/marketing/notify-form";
 import { CONTACT_INFO, MISSION, SOCIAL_LINKS } from "@/lib/constants";
 
 /**
- * The site footer. Short on purpose: only what the menu doesn't already
- * cover, plus what people look for at the bottom of a page. Phones get their
- * own layout (stacked, two-column links with full-size tap targets, contact
- * as three buttons); desktop is one band with three zones.
+ * The site footer. Kept short on purpose: the top menu already reaches every
+ * page, so the footer holds only what people look for at the bottom of a
+ * page (the main doors, how to reach us, the newsletter and the legal links).
+ * Desktop: one band with three small link columns. Phones: six key links,
+ * contact as three big buttons, then the newsletter.
  */
 
-// The same groups as the main menu, shortest path first.
+// Wide screens: three short columns.
 const LINK_GROUPS = [
   {
-    title: "Programs and courses",
+    title: "Learn",
     links: [
       { label: "Programs", href: "/programs" },
-      { label: "Upcoming events", href: "/events" },
-      { label: "Enroll", href: "/get-involved/enroll" },
-      { label: "Learning Network: find a class", href: "/network#classes" },
-      { label: "Proving Ground", href: "/proving-ground" },
-      { label: "Marigold: IEP help", href: "/programs/marigold" },
+      { label: "Learning Network", href: "/network" },
+      { label: "Events", href: "/events" },
     ],
   },
   {
-    title: "For organizations",
+    title: "Organizations",
     links: [
+      { label: "Become a partner", href: "/network/join-the-network" },
       { label: "Tech help", href: "/programs/tech-for-organizations" },
-      { label: "Become a network partner", href: "/network/join-the-network" },
-      { label: "Partner with us", href: "/get-involved/partner" },
       { label: "Our work", href: "/our-work" },
     ],
   },
   {
-    title: "Get involved",
+    title: "Give",
     links: [
       { label: "Donate", href: "/get-involved/donate" },
       { label: "Sponsor", href: "/get-involved/sponsor" },
@@ -42,6 +39,23 @@ const LINK_GROUPS = [
       { label: "For funders", href: "/for-funders" },
     ],
   },
+] as const;
+
+// Phones: the six doors people tap most, in two columns.
+const PHONE_LINKS = [
+  { label: "Programs", href: "/programs" },
+  { label: "Learning Network", href: "/network" },
+  { label: "Events", href: "/events" },
+  { label: "Donate", href: "/get-involved/donate" },
+  { label: "Partner with us", href: "/get-involved/partner" },
+  { label: "About us", href: "/about" },
+] as const;
+
+const LEGAL_LINKS = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Accessibility", href: "/accessibility" },
+  { label: "Accountability", href: "/accountability" },
 ] as const;
 
 const SOCIALS = (["instagram", "linkedin", "facebook", "youtube"] as const).flatMap((key) => {
@@ -60,10 +74,10 @@ export function FooterPremium() {
   const year = new Date().getFullYear();
   return (
     <footer className="border-t border-[#1B2D5C] bg-[#0F1E45] ff-dark">
-      <div className="mx-auto max-w-6xl px-5 pb-4 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-        <div className="grid gap-7 md:grid-cols-[1.1fr_1.4fr_1.2fr] md:gap-10 lg:grid-cols-[1fr_2fr_1.1fr]">
-          {/* Who we are */}
-          <div>
+      <div className="mx-auto max-w-6xl px-5 pb-5 pt-10 sm:px-6 lg:px-8 lg:pt-12">
+        <div className="grid gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,0.9fr)_auto_minmax(18rem,1fr)]">
+          {/* Who we are: its own row on a tablet, a column on a wide screen */}
+          <div className="md:col-span-2 md:flex md:items-start md:justify-between md:gap-10 lg:col-span-1 lg:block">
             <Link href="/" className="inline-block" aria-label="Forever Forward home">
               <Image
                 src="/images/brand/ff-logo-horizontal-dark-bg.svg"
@@ -73,26 +87,36 @@ export function FooterPremium() {
                 className="h-9 w-auto"
               />
             </Link>
-            <p className="mt-4 hidden max-w-xs text-sm leading-relaxed text-[#B8C2DC] md:block">{MISSION.short}</p>
-            <p className="mt-3 text-xs text-[#9AA6C4]">501(c)(3) nonprofit · EIN {CONTACT_INFO.ein}</p>
+            <p className="mt-4 hidden max-w-md text-sm leading-relaxed text-[#B8C2DC] md:mt-1 md:block lg:mt-4 lg:max-w-xs">{MISSION.short}</p>
           </div>
 
-          {/* Links: two columns on phones and tablets, three on wide screens */}
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-3">
-            {LINK_GROUPS.map((g) => (
-              <div key={g.title}>
-                <h2 className="text-sm font-semibold text-[#F5F7FC]">{g.title}</h2>
-                <ul className="mt-2">
-                  {g.links.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className={`${LINK} flex min-h-11 items-center text-sm md:min-h-9`}>
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          {/* Links. Phones: six doors in two columns. Wider: three short columns. */}
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-x-6 md:hidden">
+              {PHONE_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={`${LINK} flex min-h-11 items-center text-[15px]`}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden gap-10 whitespace-nowrap md:flex">
+              {LINK_GROUPS.map((g) => (
+                <div key={g.title}>
+                  <h2 className="text-sm font-semibold text-[#F5F7FC]">{g.title}</h2>
+                  <ul className="mt-2 space-y-0.5">
+                    {g.links.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className={`${LINK} inline-flex min-h-9 items-center text-sm`}>
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </nav>
 
           {/* Contact and newsletter */}
@@ -118,8 +142,8 @@ export function FooterPremium() {
                 </li>
               ))}
             </ul>
-            {/* Desktop: the details as text */}
-            <ul className="mt-3 hidden space-y-1.5 text-sm md:block">
+            {/* Wider: the details as text */}
+            <ul className="mt-2 hidden space-y-1 text-sm md:block">
               <li>
                 <a href={TEL} className={LINK}>
                   {CONTACT_INFO.phone}
@@ -128,12 +152,6 @@ export function FooterPremium() {
               <li>
                 <a href={`mailto:${CONTACT_INFO.email}`} className={`${LINK} break-all`}>
                   {CONTACT_INFO.email}
-                </a>
-              </li>
-              <li>
-                <a href={MAP} target="_blank" rel="noopener noreferrer" className={LINK}>
-                  {CONTACT_INFO.address}
-                  <span className="sr-only"> (map, opens in a new tab)</span>
                 </a>
               </li>
             </ul>
@@ -155,53 +173,19 @@ export function FooterPremium() {
           </div>
         </div>
 
-        {/* Legal line: wraps instead of clipping */}
-        <div className="mt-6 flex flex-col gap-1 border-t border-[#1B2D5C] pt-4 text-xs text-[#9AA6C4] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Forever Forward Foundation. Gifts are tax-deductible to the extent the law allows.</p>
+        {/* Legal line */}
+        <div className="mt-8 flex flex-col gap-2 border-t border-[#1B2D5C] pt-4 text-xs text-[#9AA6C4] md:flex-row md:items-center md:justify-between">
+          <p>
+            © {year} Forever Forward Foundation, a 501(c)(3) nonprofit. EIN {CONTACT_INFO.ein}.
+          </p>
           <ul className="flex flex-wrap gap-x-5">
-            <li>
-              <Link href="/about" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
-                About
-              </Link>
-            </li>
-            <li>
-              <Link href="/accountability" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
-                Accountability
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
-                Contact
-              </Link>
-            </li>
-            <li>
-              <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
-                Privacy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
-                Terms
-              </Link>
-            </li>
-            <li>
-              <Link href="/accessibility" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
-                Accessibility
-              </Link>
-            </li>
-            <li>
-              <Link href="/how-we-built-this" className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0">
-                How we built this
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/network/forever-forward/sign-in"
-                className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] sm:min-h-0"
-              >
-                Sign in
-              </Link>
-            </li>
+            {LEGAL_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-[#F5F7FC] md:min-h-0">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
