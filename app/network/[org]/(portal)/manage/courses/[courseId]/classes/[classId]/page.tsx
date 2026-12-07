@@ -5,11 +5,12 @@ import { getClassDashboard } from "@/lib/actions/network/cohorts";
 import { orgPath } from "@/lib/network/constants";
 import { ClassDashboardView, type ClassTab } from "@/components/network/cohorts/class-dashboard";
 import { classDates } from "@/components/network/cohorts/format";
+import { xrEnabled } from "@/lib/network/xr";
 import { EmptyState, LinkButton, PageHeader } from "@/components/network/ui";
 
 export const metadata: Metadata = { title: "Class" };
 
-const TABS: ClassTab[] = ["overview", "learners", "sessions", "add", "download"];
+const TABS: ClassTab[] = ["overview", "learners", "sessions", "add", "download", "headsets"];
 
 /** One class: who's where, sessions and attendance, adding learners, the report. Admins, staff and the class's instructor. */
 export default async function ClassPage({
@@ -37,7 +38,10 @@ export default async function ClassPage({
     );
   }
   const data = res.data;
-  const tab = typeof query.tab === "string" && (TABS as string[]).includes(query.tab) ? (query.tab as ClassTab) : "overview";
+  // The Headsets tab exists only while the org has XR practice switched on.
+  const xr = xrEnabled(access.org);
+  const tabs = xr ? TABS : TABS.filter((t) => t !== "headsets");
+  const tab = typeof query.tab === "string" && (tabs as string[]).includes(query.tab) ? (query.tab as ClassTab) : "overview";
 
   return (
     <>
@@ -51,7 +55,7 @@ export default async function ClassPage({
           </LinkButton>
         }
       />
-      <ClassDashboardView key={data.cohort.id} orgId={access.org.id} data={data} initialTab={tab} />
+      <ClassDashboardView key={data.cohort.id} orgId={access.org.id} data={data} initialTab={tab} xrEnabled={xr} />
     </>
   );
 }

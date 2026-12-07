@@ -14,9 +14,10 @@ import { CLASS_STATUS_LABEL, classDates } from "@/components/network/cohorts/for
 import { LearnersTab } from "@/components/network/cohorts/learners-tab";
 import { SessionsTab } from "@/components/network/cohorts/sessions-tab";
 import { AddLearners } from "@/components/network/cohorts/add-learners";
+import { HeadsetsTab } from "@/components/network/cohorts/headsets-tab";
 import { cn } from "@/lib/utils";
 
-export type ClassTab = "overview" | "learners" | "sessions" | "add" | "download";
+export type ClassTab = "overview" | "learners" | "sessions" | "add" | "download" | "headsets";
 
 const TABS: { id: ClassTab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -24,24 +25,29 @@ const TABS: { id: ClassTab; label: string }[] = [
   { id: "sessions", label: "Sessions" },
   { id: "add", label: "Add learners" },
   { id: "download", label: "Download" },
+  { id: "headsets", label: "Headsets" },
 ];
 
 export function ClassDashboardView({
   orgId,
   data,
   initialTab,
+  xrEnabled = false,
 }: {
   orgId: string;
   data: ClassDashboard;
   initialTab: ClassTab;
+  /** The org has XR practice switched on: show the Headsets tab. */
+  xrEnabled?: boolean;
 }) {
   const [tab, setTab] = useState<ClassTab>(initialTab);
+  const tabs = xrEnabled ? TABS : TABS.filter((t) => t.id !== "headsets");
   const stuck = data.learners.filter((l) => l.stuck).length;
 
   return (
     <div>
       <div role="tablist" aria-label="Class" className="mb-6 flex gap-1 overflow-x-auto border-b border-[#D5DBEA] [scrollbar-width:none]">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -73,6 +79,7 @@ export function ClassDashboardView({
         {tab === "sessions" && <SessionsTab orgId={orgId} data={data} />}
         {tab === "add" && <AddLearners orgId={orgId} classId={data.cohort.id} closed={data.cohort.status === "closed"} />}
         {tab === "download" && <DownloadTab data={data} />}
+        {tab === "headsets" && xrEnabled && <HeadsetsTab orgId={orgId} data={data} />}
       </div>
     </div>
   );

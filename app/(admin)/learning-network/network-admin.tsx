@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BarChart3, Building2, CircleAlert, ExternalLink, FileText, Plus, Inbox, Box, MessageSquare } from "lucide-react";
 import { createOrg, setOrgStatus, type OrgRow } from "@/lib/actions/network/orgs";
+import { setOrgXr } from "@/lib/actions/network/xr";
+import { xrEnabled } from "@/lib/network/xr";
 import { NETWORK_BASE, orgPath, orgThemeVars, slugify } from "@/lib/network/constants";
 import { Button, EmptyState, Field, Notice, OrgMark, Panel, Pill, inputClass } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,26 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
     const res = await setOrgStatus(org.id, org.status === "active" ? "suspended" : "active");
     setBusyId(null);
     if (!res.success) setNotice({ tone: "bad", text: res.error ?? "Could not update the organization." });
+    router.refresh();
+  };
+
+  // XR practice: the Headsets tab on this org's class pages (Quest headsets running the simulator).
+  const toggleXr = async (org: OrgRow) => {
+    const on = !xrEnabled(org);
+    if (!on && !window.confirm(`Switch XR practice off for ${org.name}? Their headsets are signed out; saved results are kept.`)) return;
+    if (
+      on &&
+      org.serves_minors &&
+      !window.confirm(
+        `${org.name} takes teens. The guardian consent form doesn't mention headsets or the live view yet. Switch XR practice on anyway?`
+      )
+    )
+      return;
+    setBusyId(`xr-${org.id}`);
+    const res = await setOrgXr(org.id, on);
+    setBusyId(null);
+    if (!res.success) setNotice({ tone: "bad", text: res.error ?? "Could not update the organization." });
+    else setNotice({ tone: "good", text: `XR practice is ${on ? "on" : "off"} for ${org.name}.` });
     router.refresh();
   };
 
@@ -163,6 +185,16 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
                       >
                         Manage
                       </Link>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        busy={busyId === `xr-${org.id}`}
+                        aria-pressed={xrEnabled(org)}
+                        title="The Headsets tab on this organization's class pages"
+                        onClick={() => toggleXr(org)}
+                      >
+                        XR practice: {xrEnabled(org) ? "On" : "Off"}
+                      </Button>
                       {!org.is_host && (
                         <Button variant="ghost" size="sm" busy={busyId === org.id} onClick={() => toggle(org)}>
                           {org.status === "active" ? "Pause" : "Resume"}
@@ -178,7 +210,9 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
       )}
       <p className="text-sm text-[var(--ff-subtle)]">
         As Forever Forward staff you can open and manage every organization&apos;s site. Pausing an organization keeps
-        all of its members, posts, and progress, and closes the site until you resume it.
+        all of its members, posts, and progress, and closes the site until you resume it. XR practice adds a Headsets
+        tab to the organization&apos;s class pages, for instructors running the Quest simulator in class; switch it on once
+        their instructors are trained and have headsets.
       </p>
     </div>
   );
