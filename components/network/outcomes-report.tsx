@@ -200,7 +200,7 @@ export function OutcomesReportView({
           <Stat label="Learners in this report" value={count(r.learners.inReport)} note={`${count(r.learners.people)} people`} />
           <Stat label="Enrolled" value={count(r.learners.enrolled)} />
           <Stat label="Active, 30 days" value={count(r.learners.active30)} />
-          <Stat label="Completed" value={count(r.learners.completed)} />
+          <Stat label="Finished" value={count(r.learners.completed)} />
           <Stat label="Completion rate" value={pct(r.learners.completionRate)} />
           <Stat label="Certificates" value={count(r.learners.certificates)} />
         </div>

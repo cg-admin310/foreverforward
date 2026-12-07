@@ -1,4 +1,4 @@
-// Forever Forward's sponsors, for the public Sponsors page (/sponsors).
+// Forever Forward's sponsors, for the public sponsor page (/get-involved/sponsor#our-sponsors).
 //
 // Server only, and not a server action module: it uses the service-role
 // client and returns only what's public anyway: real sponsors (never samples)

@@ -8,7 +8,7 @@ import { signOutAndForget } from "@/lib/network/sign-out";
 import { orgPath } from "@/lib/network/constants";
 import { cn } from "@/lib/utils";
 import { siteUrl } from "@/lib/site";
-import { Avatar, OrgMark } from "@/components/network/ui";
+import { Avatar, OrgMark, networkTokens } from "@/components/network/ui";
 
 export function OrgShell({
   org,
@@ -74,7 +74,7 @@ export function OrgShell({
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F5F7FC] ff-light">
+    <div className="min-h-screen overflow-x-clip bg-[var(--ff-surface)] ff-light" style={networkTokens}>
       {/* Keeps scroll-to-content and anchor jumps clear of the sticky header. */}
       <style>{"html{scroll-padding-top:7.5rem}"}</style>
       <a href="#main" className="skip-link">
@@ -127,8 +127,8 @@ export function OrgShell({
               {menuOpen && (
                 <div
                   id="account-menu"
-                  style={{ "--ff-ring": "#0F1E45" } as React.CSSProperties}
-                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-[#D5DBEA] bg-white ff-light py-1.5 text-[#0F1E45] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
+                  style={{ "--ff-ring": "var(--ff-ink)" } as React.CSSProperties}
+                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-[var(--ff-line)] bg-white ff-light py-1.5 text-[var(--ff-ink)] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
                 >
                   <p className="truncate px-4 pb-2 pt-1.5 text-sm font-semibold">{memberName}</p>
                   <Link
@@ -137,7 +137,7 @@ export function OrgShell({
                     className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[#F0F3FA]"
                   >
                     <SlidersHorizontal className="h-4 w-4 text-[var(--ff-subtle)]" aria-hidden />
-                    How I learn
+                    My settings
                   </Link>
                   <button
                     type="button"

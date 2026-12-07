@@ -1,12 +1,16 @@
 // Typefaces for Forever Forward signature courses and sponsor branding.
 // Loaded only on the pages that use them (the course player and course page).
 
-import { Big_Shoulders, DM_Serif_Display, Fredoka } from "next/font/google";
+import { Archivo, DM_Serif_Display, Fredoka } from "next/font/google";
 
-/** The display face of signature courses: condensed, industrial, confident. */
-export const ffDisplay = Big_Shoulders({
+/**
+ * The display face of signature courses and the Learning Network: Archivo at
+ * its widest, the same headline face as the main site (globals.css sets the
+ * width with font-stretch).
+ */
+export const ffDisplay = Archivo({
   subsets: ["latin"],
-  weight: ["600", "800"],
+  axes: ["wdth"],
   variable: "--font-ff-display",
   display: "swap",
 });

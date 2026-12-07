@@ -1,16 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
+import { ExternalLink } from "lucide-react";
 import { Eyebrow } from "@/components/marketing/blocks";
+import { SponsorVideo } from "@/components/network/sponsor-video";
 import { CONTACT_INFO } from "@/lib/constants";
 import { PROGRAM_TO_OPTION, SPONSOR_GROUPS, SPONSOR_OPTIONS } from "@/lib/data/sponsorship";
+import { normalizeHex } from "@/lib/network/constants";
+import { getPublicSponsors, type PublicSponsor, type PublicSponsorCredit } from "@/lib/network/public-sponsors";
+import { videoEmbedUrl } from "@/lib/network/video";
 import { pageMetadata } from "@/lib/seo/pages";
 import { SponsorRequestForm } from "./sponsor-form";
 
 export const metadata: Metadata = pageMetadata("/get-involved/sponsor");
 
+// The one sponsor page: who sponsors, what can be sponsored, how sponsors are
+// recognized, our current sponsors (#our-sponsors) and the packet request
+// (#request). The old /sponsors page was merged in here and redirects to
+// #our-sponsors (next.config.ts).
+//
 // Sponsorship is asked for, not bought off a price list: this page explains
 // what can be sponsored and takes a request for the packet (amounts, what each
 // one covers, what sponsors get back), which Forever Forward sends privately.
+
+// Forever Forward's real sponsors (never samples), read from the Learning
+// Network. The page itself is dynamic (it reads ?interest, ?program, ?for), so
+// the list is cached for an hour; tag "public-sponsors" refreshes it sooner.
+const getCachedPublicSponsors = unstable_cache(getPublicSponsors, ["public-sponsors"], {
+  revalidate: 3600,
+  tags: ["public-sponsors"],
+});
+
+const LINK = "font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]";
 
 const WHO = [
   {
@@ -45,8 +66,8 @@ const RECOGNITION = [
     body: "Learners meet you inside the course: your message, a link to you, and a sponsorship video of up to about 90 seconds, with captions.",
   },
   {
-    title: "Our sponsors page",
-    body: "Your logo, message and video on our public sponsors page, with the chapter you present.",
+    title: "A place on this page",
+    body: "Your logo, message and video in Our sponsors below, with the chapter and course you present.",
   },
   {
     title: "Your name on a class",
@@ -66,6 +87,7 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
   const asked = one(q.interest);
   const program = one(q.program);
   const forGrant = one(q.for) === "grant";
+  const sponsors = await getCachedPublicSponsors();
   const initial = [asked, program ? PROGRAM_TO_OPTION[program] : undefined, forGrant ? "grant" : undefined].filter(
     (id): id is string => !!id && SPONSOR_OPTIONS.some((o) => o.id === id)
   );
@@ -172,8 +194,41 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
           <p className="mt-8 text-sm text-white/75">
-            <Link href="/sponsors" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+            <a href="#our-sponsors" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
               See our sponsors
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <section id="our-sponsors" className="scroll-mt-24 bg-white ff-light py-16 sm:py-20" aria-labelledby="our-sponsors-heading">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+          <h2 id="our-sponsors-heading" className="max-w-3xl text-3xl font-semibold tracking-tight text-[#0F1E45] sm:text-4xl">
+            Our sponsors
+          </h2>
+          {sponsors.length > 0 ? (
+            <>
+              <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
+                Our courses are free for the fathers and young people who take them. These sponsors help keep them that
+                way, and learners meet each one inside the course, in the chapter that sponsor presents.
+              </p>
+              <ul className="mt-10 space-y-12">
+                {sponsors.map((s) => (
+                  <li key={s.id}>
+                    <SponsorEntry sponsor={s} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
+              Our sponsors will be listed here, with the chapter and course each one presents.
+            </p>
+          )}
+          <p className="mt-10 text-sm text-[var(--ff-muted)]">
+            Want to see a course first?{" "}
+            <Link href="/network" className={LINK}>
+              Explore the Learning Network
             </Link>
           </p>
         </div>
@@ -243,5 +298,61 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
         </div>
       </section>
     </>
+  );
+}
+
+function creditLine(c: PublicSponsorCredit): string {
+  if (c.chapters.length === 0) return `Sponsors ${c.courseTitle}`;
+  return `Presents “${c.chapters.join("” and “")}” in ${c.courseTitle}`;
+}
+
+function SponsorEntry({ sponsor: s }: { sponsor: PublicSponsor }) {
+  const headingId = `sponsor-${s.id}`;
+  // Their usual logo on white; a logo made for dark backgrounds on their main color.
+  const logo = s.logoUrl || s.logoOnDarkUrl;
+  const tile = s.logoUrl ? "#FFFFFF" : normalizeHex(s.primaryColor, "#0F1E45");
+  const hasVideo = !!videoEmbedUrl(s.videoUrl);
+
+  return (
+    <article
+      aria-labelledby={headingId}
+      className={`grid gap-8 border-t border-[#0F1E45]/12 pt-8 ${hasVideo ? "lg:grid-cols-2" : ""}`}
+    >
+      <div>
+        <div className="flex flex-wrap items-center gap-5">
+          {logo && (
+            <div
+              className="flex h-20 w-40 shrink-0 items-center justify-center rounded-xl border border-[#0F1E45]/12 p-3"
+              style={{ background: tile }}
+            >
+              {/* Sponsor logos are uploaded by admins and can come from anywhere. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt={`${s.name} logo`} className="max-h-full max-w-full object-contain" />
+            </div>
+          )}
+          <h3 id={headingId} className="text-2xl font-semibold tracking-tight text-[#0F1E45]">
+            {s.name}
+          </h3>
+        </div>
+        {s.credits.length > 0 && (
+          <ul className="mt-4 space-y-1 text-sm font-medium text-[#0F1E45]">
+            {s.credits.map((c) => (
+              <li key={creditLine(c)}>{creditLine(c)}</li>
+            ))}
+          </ul>
+        )}
+        {s.message && <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#1B2D5C]">{s.message}</p>}
+        {s.linkUrl && (
+          <p className="mt-5">
+            <a href={s.linkUrl} target="_blank" rel="noopener noreferrer sponsored" className={`inline-flex items-center gap-1.5 ${LINK}`}>
+              Visit {s.name}
+              <ExternalLink className="h-4 w-4" aria-hidden />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </p>
+        )}
+      </div>
+      {hasVideo && <SponsorVideo name={s.name} url={s.videoUrl} />}
+    </article>
   );
 }

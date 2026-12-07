@@ -90,7 +90,7 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
           <p className="text-sm font-semibold" style={{ color: look.signal }}>
             Facilitator guide
           </p>
-          <h1 className={`${display} mt-2 text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl`}>
+          <h1 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
             {course.title}
           </h1>
           <p className="mt-4 text-[15px]" style={{ color: look.mutedOnStage }}>

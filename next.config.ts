@@ -60,6 +60,36 @@ const nextConfig: NextConfig = {
         destination: "/events",
         permanent: true,
       },
+      // Sponsor pages merged December 2026 — the sponsor list now lives on the
+      // one sponsor page, which the nav, footer and every ask already link to.
+      {
+        source: "/sponsors",
+        destination: "/get-involved/sponsor#our-sponsors",
+        permanent: true,
+      },
+      // The old member portal (/portal) is retired: no one has memberships or
+      // progress there. Learners use the Learning Network now. Not permanent, so
+      // browsers don't cache it if /portal is ever reused.
+      {
+        source: "/portal/login",
+        destination: "/network/forever-forward/sign-in",
+        permanent: false,
+      },
+      {
+        source: "/portal/signup",
+        destination: "/network/forever-forward/next-class",
+        permanent: false,
+      },
+      {
+        source: "/portal/:path*",
+        destination: "/network/forever-forward/home",
+        permanent: false,
+      },
+      {
+        source: "/portal",
+        destination: "/network/forever-forward/home",
+        permanent: false,
+      },
     ];
   },
   async headers() {

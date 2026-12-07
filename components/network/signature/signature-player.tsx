@@ -328,7 +328,7 @@ export function SignaturePlayer({
     const gained = pretest && after && after.total === pretest.total ? after.score - pretest.score : 0;
     const rest = (
       <>
-        <h2 className="mt-8 font-[family-name:var(--font-ff-display)] text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
+        <h2 className="mt-8 font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl">
           You finished {data.course.title}.
         </h2>
         {pretest && after ? (

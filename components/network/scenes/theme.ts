@@ -19,7 +19,7 @@ export interface SceneBrand {
 /** The typefaces a sponsor can choose for their name on a scene. */
 export const SPONSOR_FONTS: Record<string, { label: string; css: string }> = {
   sans: { label: "Clean sans", css: "var(--font-public-sans), system-ui, sans-serif" },
-  condensed: { label: "Bold condensed", css: "var(--font-ff-display), var(--font-public-sans), sans-serif" },
+  condensed: { label: "Bold wide", css: "var(--font-ff-display), var(--font-public-sans), sans-serif" },
   serif: { label: "Classic serif", css: "var(--font-ff-serif), Georgia, serif" },
   rounded: { label: "Friendly rounded", css: "var(--font-ff-rounded), var(--font-public-sans), sans-serif" },
 };

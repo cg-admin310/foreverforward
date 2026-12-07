@@ -209,7 +209,7 @@ export default async function SyllabusPage({ params }: Props) {
               <p className="text-sm font-semibold" style={{ color: look.signal }}>
                 Free course syllabus
               </p>
-              <h1 className={`${display} mt-2 text-6xl font-extrabold leading-[0.9] tracking-tight sm:text-7xl lg:text-8xl`}>
+              <h1 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl lg:text-7xl`}>
                 {course.title}
               </h1>
               {course.tagline && (

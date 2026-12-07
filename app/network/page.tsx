@@ -82,7 +82,7 @@ export default async function NetworkHomePage() {
           <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-24 lg:pt-16">
             <div>
               <p className="text-[15px] font-semibold text-[#FFC85C]">Free online tech courses</p>
-              <h1 className={`${display} mt-3 text-[56px] font-extrabold leading-[0.92] tracking-tight sm:text-[80px]`}>
+              <h1 className={`${display} mt-3 text-[44px] font-extrabold leading-[1] tracking-tight sm:text-[64px]`}>
                 Learn tech the way you already think.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
@@ -130,7 +130,7 @@ export default async function NetworkHomePage() {
         {/* The lesson engine, working */}
         <section className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
-            <h2 className={`${display} text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl`}>
+            <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
               One idea, four ways.
             </h2>
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-[#33405F]">
@@ -153,7 +153,7 @@ export default async function NetworkHomePage() {
         <section id="courses" className="scroll-mt-6 border-t border-[#D5DBEA] bg-[#ECEFF7] ff-light">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className={`${display} text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl`}>The courses</h2>
+              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>The courses</h2>
               <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
                 Each one has hands-on 3D labs where you guess first and then try it, a check at the start and the end so you
                 can see how far you&apos;ve come, and a plan you keep. Take it at your own pace, or with an instructor and a
@@ -182,7 +182,7 @@ export default async function NetworkHomePage() {
               />
             </div>
             <div>
-              <h2 className={`${display} text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl`}>
+              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
                 Run it as a class with your people.
               </h2>
               <p className="mt-5 text-[17px] leading-relaxed text-[#33405F]">

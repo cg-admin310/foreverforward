@@ -21,8 +21,8 @@ function CourseRow({ slug, course }: { slug: string; course: CatalogCourse }) {
               {course.title}
             </Link>
           </h3>
-          {e?.status === "completed" && <Pill tone="good">Completed</Pill>}
-          {waiting && <Pill tone="warn">Waiting on payment</Pill>}
+          {e?.status === "completed" && <Pill tone="good">Finished</Pill>}
+          {waiting && <Pill tone="warn">Waiting for payment</Pill>}
         </div>
         {course.summary && <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[var(--ff-muted)]">{course.summary}</p>}
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[var(--ff-muted)]">
@@ -89,7 +89,7 @@ export default async function CoursesPage({ params }: { params: Promise<{ org: s
         <EmptyState
           icon={BookOpen}
           title="No courses yet"
-          body={`${access.org.name} hasn't opened any courses to members yet. Check back soon.`}
+          body={`${access.org.name} hasn't opened any courses to members yet. Courses appear here when they're added.`}
           action={
             access.canTeach ? <LinkButton href={orgPath(slug, "manage/courses")}>Add courses</LinkButton> : undefined
           }

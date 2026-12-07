@@ -11,7 +11,7 @@ import { attempt } from "@/lib/network/report-error";
 import { orgPath } from "@/lib/network/constants";
 import type { XrOrgDevice } from "@/lib/network/xr";
 import type { ActionResult } from "@/lib/network/types";
-import { Button, EmptyState, Notice, Panel, Pill, inputClass } from "@/components/network/ui";
+import { Button, EmptyState, Notice, Panel, Pill, inputClass, useConfirm, usePrompt } from "@/components/network/ui";
 import { ago } from "@/components/network/cohorts/headsets-tab";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,8 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
   const [offline, setOffline] = useState(false);
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
+  const [prompt, promptDialog] = usePrompt();
 
   const load = useCallback(async () => {
     try {
@@ -57,6 +59,8 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      {confirmDialog}
+      {promptDialog}
       <div className="space-y-3">
         {offline && <Notice tone="warn">Can&apos;t reach the site right now. Retrying every few seconds.</Notice>}
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
@@ -71,7 +75,7 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
             <Panel key={d.id} className={cn("flex flex-wrap items-center justify-between gap-3 p-4", !d.online && "opacity-80")}>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-[#0F1E45]">{d.name}</span>
+                  <span className="font-semibold text-[var(--ff-ink)]">{d.name}</span>
                   {d.online ? (
                     <Pill tone="good">Online</Pill>
                   ) : d.left ? (
@@ -107,9 +111,15 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
                   variant="ghost"
                   size="sm"
                   busy={busy === `rename-${d.id}`}
-                  onClick={() => {
-                    const name = window.prompt("Name for this headset (for example the number on its case):", d.name);
-                    if (name && name.trim()) act(`rename-${d.id}`, () => renameHeadset(orgId, d.id, name));
+                  onClick={async () => {
+                    const name = await prompt({
+                      title: `Rename ${d.name}`,
+                      label: "Name for this headset",
+                      hint: "For example, the number on its case.",
+                      initialValue: d.name,
+                      maxLength: 30,
+                    });
+                    if (name) act(`rename-${d.id}`, () => renameHeadset(orgId, d.id, name));
                   }}
                 >
                   Rename
@@ -118,11 +128,15 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
                   variant="ghost"
                   size="sm"
                   busy={busy === `forget-${d.id}`}
-                  onClick={() => {
-                    const extra = d.running ? " Its running job ends without a result." : "";
-                    if (window.confirm(`Remove ${d.name}?${extra} It will need pairing again.`)) {
-                      act(`forget-${d.id}`, () => forgetHeadset(orgId, d.id), `${d.name} was removed.`);
-                    }
+                  onClick={async () => {
+                    const extra = d.running ? "Its running job ends without a result. " : "";
+                    const ok = await confirm({
+                      title: `Remove ${d.name}?`,
+                      body: `${extra}It will need pairing again.`,
+                      confirmLabel: "Remove",
+                      tone: "danger",
+                    });
+                    if (ok) act(`forget-${d.id}`, () => forgetHeadset(orgId, d.id), `${d.name} was removed.`);
                   }}
                 >
                   Remove
@@ -163,7 +177,7 @@ function PairPanel({
 
   return (
     <Panel className="h-fit p-4">
-      <h2 className="text-lg font-semibold text-[#0F1E45]">Pair a headset</h2>
+      <h2 className="text-lg font-semibold text-[var(--ff-ink)]">Pair a headset</h2>
       <p className="mt-1 text-sm text-[var(--ff-muted)]">
         Open the simulator on the headset: it shows a 6-letter code. Type it here. A headset stays paired to the organization, so
         this is once per headset. If one shows a code again (after a reset), pair it as the headset it replaces to keep its name.

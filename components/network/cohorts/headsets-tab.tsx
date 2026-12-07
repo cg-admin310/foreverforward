@@ -7,7 +7,7 @@
 // switched on. Pairing a new headset happens on the org's Headsets page. The
 // tab asks the site for the class's headsets every 2 s while it's open.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Headset, Pause, Play, Square } from "lucide-react";
 import {
@@ -30,12 +30,12 @@ import {
   shortName,
   type XrDeviceView,
   type XrResultBody,
-  type XrState,
   type XrTurnView,
 } from "@/lib/network/xr";
 import type { ClassDashboard } from "@/lib/network/cohorts";
 import type { ActionResult } from "@/lib/network/types";
-import { Button, EmptyState, Notice, Panel, Pill, inputClass } from "@/components/network/ui";
+import { Button, EmptyState, Notice, Panel, Pill, inputClass, useConfirm, type ConfirmOptions } from "@/components/network/ui";
+import { useXrState } from "@/components/network/cohorts/use-xr-state";
 import { cn } from "@/lib/utils";
 
 const POLL_MS = 2000;
@@ -52,38 +52,28 @@ interface Learner {
   label: string;
 }
 
-export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboard }) {
+type Confirm = (options: ConfirmOptions) => Promise<boolean>;
+
+export function HeadsetsTab({
+  orgId,
+  data,
+  giveTo = null,
+}: {
+  orgId: string;
+  data: ClassDashboard;
+  /** A learner to pick in Give out a headset (from the Learners tab). */
+  giveTo?: string | null;
+}) {
   const classId = data.cohort.id;
   const learners: Learner[] = data.learners
     .map((l) => ({ enrollmentId: l.enrollmentId, label: shortName(l.name) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const learnerLabel = (id: string | null) => (id ? learners.find((l) => l.enrollmentId === id)?.label : undefined);
 
-  const [state, setState] = useState<XrState | null>(null);
-  const [offline, setOffline] = useState(false);
+  const { state, offline, reload: load } = useXrState(orgId, classId, { pollMs: POLL_MS });
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/network/xr/state?org=${encodeURIComponent(orgId)}&class=${encodeURIComponent(classId)}`, {
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      setState((await res.json()) as XrState);
-      setOffline(false);
-    } catch {
-      setOffline(true);
-    }
-  }, [orgId, classId]);
-
-  useEffect(() => {
-    load();
-    const timer = window.setInterval(() => {
-      if (!document.hidden) load();
-    }, POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [load]);
+  const [confirm, confirmDialog] = useConfirm();
 
   /** Runs an instructor action, shows its message, and refreshes right away. */
   const act = async <T,>(key: string, run: () => Promise<ActionResult<T>>, okText?: string) => {
@@ -108,12 +98,19 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
   const holding = new Set(devices.map((d) => d.assignedEnrollmentId));
 
   const endSession = async () => {
-    if (!window.confirm("Collect all headsets? Running jobs stop and every headset in this class is handed back.")) return;
+    const ok = await confirm({
+      title: "Collect all headsets?",
+      body: "Running jobs stop and every headset in this class is handed back.",
+      confirmLabel: "Collect all headsets",
+      tone: "danger",
+    });
+    if (!ok) return;
     await act("end", () => endXrSession(orgId, classId), "Class session ended. The headsets are back with the organization.");
   };
 
   return (
     <div className="space-y-6">
+      {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--ff-muted)]">
           {state ? (
@@ -136,7 +133,7 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="space-y-6">
           <section>
-            <h2 className="text-lg font-semibold text-[#0F1E45]">Headsets in this class</h2>
+            <h2 className="text-lg font-semibold text-[var(--ff-ink)]">Headsets in this class</h2>
             <p className="mt-1 text-sm text-[var(--ff-muted)]">
               Pick a job and Start. Pause, Resume and Stop reach the headset within a few seconds. Hand a headset back when
               they&apos;re done.
@@ -156,6 +153,7 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
                     holder={learnerLabel(d.assignedEnrollmentId) ?? "A learner"}
                     turn={d.currentTurnId ? turnById.get(d.currentTurnId) ?? null : null}
                     busy={busy}
+                    confirm={confirm}
                     onStart={(module) => act(`start-${d.id}`, () => startTurn(orgId, classId, { deviceId: d.id, module, stage: 2 }))}
                     onControl={(turnId, control) => act(`ctl-${turnId}`, () => setTurnControl(orgId, classId, turnId, control))}
                     onWatch={(turnId, watch) => act(`watch-${turnId}`, () => setTurnWatch(orgId, classId, turnId, watch))}
@@ -167,14 +165,14 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-[#0F1E45]">Results to confirm</h2>
+            <h2 className="text-lg font-semibold text-[var(--ff-ink)]">Results to confirm</h2>
             <p className="mt-1 text-sm text-[var(--ff-muted)]">
               Check the name is right (change it if someone else played), then Confirm. Discard a result that shouldn&apos;t count.
               Confirmed results show on the learner&apos;s course page.
             </p>
             <div className="mt-3 space-y-2">
               {toConfirm.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-[#C2CADD] px-4 py-5 text-center text-sm text-[var(--ff-muted)]">
+                <p className="rounded-lg border border-dashed border-[var(--ff-line-strong)] px-4 py-5 text-center text-sm text-[var(--ff-muted)]">
                   Nothing to confirm. Results show up here when a job ends.
                 </p>
               ) : (
@@ -185,10 +183,14 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
                     learners={learners}
                     busy={busy}
                     onConfirm={(enrollmentId) => act(`confirm-${t.id}`, () => confirmTurn(orgId, classId, t.id, enrollmentId))}
-                    onDiscard={() => {
-                      if (window.confirm("Discard this result? It won't count for anyone.")) {
-                        act(`discard-${t.id}`, () => discardTurn(orgId, classId, t.id));
-                      }
+                    onDiscard={async () => {
+                      const ok = await confirm({
+                        title: "Discard this result?",
+                        body: "It won't count for anyone.",
+                        confirmLabel: "Discard",
+                        tone: "danger",
+                      });
+                      if (ok) act(`discard-${t.id}`, () => discardTurn(orgId, classId, t.id));
                     }}
                   />
                 ))
@@ -196,12 +198,12 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
             </div>
             {earlier.length > 0 && (
               <details className="mt-4">
-                <summary className="cursor-pointer text-sm font-semibold text-[#0F1E45]">Earlier jobs ({earlier.length})</summary>
-                <ul className="mt-2 divide-y divide-[#E4E8F2] rounded-lg border border-[#D5DBEA]">
+                <summary className="cursor-pointer text-sm font-semibold text-[var(--ff-ink)]">Earlier jobs ({earlier.length})</summary>
+                <ul className="mt-2 divide-y divide-[var(--ff-line-soft)] rounded-lg border border-[var(--ff-line)]">
                   {earlier.map((t) => (
                     <li key={t.id} className="flex flex-wrap items-start justify-between gap-2 px-3.5 py-2.5 text-sm">
                       <div>
-                        <span className="font-medium text-[#0F1E45]">{learnerLabel(t.enrollmentId) ?? t.firstName}</span>
+                        <span className="font-medium text-[var(--ff-ink)]">{learnerLabel(t.enrollmentId) ?? t.firstName}</span>
                         <span className="text-[var(--ff-muted)]"> · {scenarioLabel(t.module)}</span>
                         {t.result ? (
                           <ResultSummary result={t.result} />
@@ -234,6 +236,7 @@ export function HeadsetsTab({ orgId, data }: { orgId: string; data: ClassDashboa
             signed={signed}
             holding={holding}
             busy={busy === "assign"}
+            preselect={giveTo}
             onAssign={async (deviceId, enrollmentId) => {
               const res = await act("assign", () => assignHeadset(orgId, classId, deviceId, enrollmentId));
               return res.success;
@@ -254,6 +257,7 @@ function DeviceCard({
   holder,
   turn: t,
   busy,
+  confirm,
   onStart,
   onControl,
   onWatch,
@@ -263,6 +267,7 @@ function DeviceCard({
   holder: string;
   turn: XrTurnView | null;
   busy: string | null;
+  confirm: Confirm;
   onStart: (module: string) => void;
   onControl: (turnId: string, control: "run" | "pause" | "stop") => void;
   onWatch: (turnId: string, watch: boolean) => void;
@@ -280,19 +285,30 @@ function DeviceCard({
     <Pill>Offline {ago(d.unseenSeconds)}</Pill>
   );
 
-  const handBack = () => {
-    const extra = t ? " Their running job ends without a result." : "";
-    if (window.confirm(`Take ${d.name} back from ${holder}?${extra}`)) onHandBack();
+  const handBack = async () => {
+    const ok = await confirm({
+      title: `Take ${d.name} back from ${holder}?`,
+      body: t ? "Their running job ends without a result." : undefined,
+      confirmLabel: "Hand back",
+    });
+    if (ok) onHandBack();
   };
-  const stop = () => {
-    if (t && window.confirm(`Stop ${t.firstName}'s job? It's saved as not finished.`)) onControl(t.id, "stop");
+  const stop = async () => {
+    if (!t) return;
+    const ok = await confirm({
+      title: `Stop ${t.firstName}'s job?`,
+      body: "It's saved as not finished.",
+      confirmLabel: "Stop the job",
+      tone: "danger",
+    });
+    if (ok) onControl(t.id, "stop");
   };
 
   return (
     <Panel className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-[#0F1E45]">{d.name}</span>
+          <span className="font-semibold text-[var(--ff-ink)]">{d.name}</span>
           <span className="text-sm text-[var(--ff-muted)]">with {holder}</span>
           {status}
         </div>
@@ -305,7 +321,7 @@ function DeviceCard({
         <div className="mt-3">
           <div className="flex items-start justify-between gap-3 rounded-lg bg-[#F4F6FB] px-3.5 py-2.5">
             <div>
-              <p className="font-medium text-[#0F1E45]">
+              <p className="font-medium text-[var(--ff-ink)]">
                 {t.firstName} · {scenarioLabel(t.module)}
               </p>
               <p className="mt-1 flex flex-wrap gap-1.5">
@@ -319,7 +335,7 @@ function DeviceCard({
                 {t.watch && <Pill tone="accent">Watching</Pill>}
               </p>
             </div>
-            <span className="font-mono text-lg tabular-nums text-[#0F1E45]" title="Time played (pauses not counted)">
+            <span className="font-mono text-lg tabular-nums text-[var(--ff-ink)]" title="Time played (pauses not counted)">
               {mmss(t.playedSeconds)}
             </span>
           </div>
@@ -390,6 +406,7 @@ function AssignPanel({
   signed,
   holding,
   busy,
+  preselect,
   onAssign,
 }: {
   orgSlug: string;
@@ -398,18 +415,33 @@ function AssignPanel({
   signed: Set<string>;
   holding: Set<string | null>;
   busy: boolean;
+  /** Pick this learner (Give headset on the Learners tab). */
+  preselect: string | null;
   onAssign: (deviceId: string, enrollmentId: string) => Promise<boolean>;
 }) {
   const [deviceId, setDeviceId] = useState("");
-  const [who, setWho] = useState("");
+  const [who, setWho] = useState(preselect ?? "");
+  const headsetRef = useRef<HTMLSelectElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const focused = useRef(false);
   const ready = learners.filter((l) => signed.has(l.enrollmentId) && !holding.has(l.enrollmentId));
   const pickDevice = free.some((d) => d.id === deviceId) ? deviceId : free[0]?.id ?? "";
   const pickWho = ready.some((l) => l.enrollmentId === who) ? who : ready[0]?.enrollmentId ?? "";
   const notSigned = learners.filter((l) => !signed.has(l.enrollmentId));
+  const preselectReady = !!preselect && ready.some((l) => l.enrollmentId === preselect);
+
+  // Coming from Give headset: once that learner shows as ready, bring the form
+  // into view and put focus on the headset choice.
+  useEffect(() => {
+    if (!preselectReady || focused.current) return;
+    focused.current = true;
+    panelRef.current?.scrollIntoView({ block: "nearest" });
+    headsetRef.current?.focus();
+  }, [preselectReady]);
 
   return (
-    <Panel className="p-4">
-      <h2 className="text-lg font-semibold text-[#0F1E45]">Give out a headset</h2>
+    <Panel className="p-4" ref={panelRef}>
+      <h2 className="text-lg font-semibold text-[var(--ff-ink)]">Give out a headset</h2>
       <p className="mt-1 text-sm text-[var(--ff-muted)]">
         One of the organization&apos;s headsets, to a learner who has signed the headset agreement.
       </p>
@@ -431,7 +463,7 @@ function AssignPanel({
             if (await onAssign(pickDevice, pickWho)) setWho("");
           }}
         >
-          <select aria-label="Headset" className={inputClass} value={pickDevice} onChange={(e) => setDeviceId(e.target.value)}>
+          <select ref={headsetRef} aria-label="Headset" className={inputClass} value={pickDevice} onChange={(e) => setDeviceId(e.target.value)}>
             {free.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -597,7 +629,7 @@ function LiveView({
   return (
     <Panel className="p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-[#0F1E45]">Live view</h2>
+        <h2 className="text-lg font-semibold text-[var(--ff-ink)]">Live view</h2>
         {turn && <Pill tone="accent">Watching</Pill>}
       </div>
       <p className="mt-1 text-sm text-[var(--ff-muted)]">
@@ -613,7 +645,7 @@ function LiveView({
               <p className="flex h-full items-center justify-center text-sm text-white/80">Waiting for the first picture…</p>
             )}
           </div>
-          <p className="mt-2 text-sm text-[#0F1E45]">
+          <p className="mt-2 text-sm text-[var(--ff-ink)]">
             <span className="font-semibold">{turn.firstName}</span> on {device?.name ?? "the headset"} · {scenarioLabel(turn.module)}
           </p>
           <p className="text-xs text-[var(--ff-subtle)]">
@@ -632,7 +664,7 @@ function LiveView({
           </div>
         </div>
       ) : (
-        <p className="mt-3 rounded-lg border border-dashed border-[#C2CADD] px-4 py-6 text-center text-sm text-[var(--ff-muted)]">
+        <p className="mt-3 rounded-lg border border-dashed border-[var(--ff-line-strong)] px-4 py-6 text-center text-sm text-[var(--ff-muted)]">
           Press Watch on a running headset to see its lab view here. Watching lasts 10 minutes at a time and stops when you leave
           this page.
         </p>

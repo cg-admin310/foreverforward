@@ -137,7 +137,7 @@ export default async function OfferingPage({
           <Panel className="p-6 lg:sticky lg:top-24">
             {e && !waiting ? (
               <>
-                <p className="font-semibold">{e.status === "completed" ? "You finished this course" : "You're enrolled"}</p>
+                <p className="font-semibold">{e.status === "completed" ? "You finished this course" : "You're taking this course"}</p>
                 <div className="mt-3 flex items-center gap-3">
                   <ProgressBar percent={e.percent} />
                   <span className="text-xs tabular-nums text-[var(--ff-subtle)]">{e.percent}%</span>

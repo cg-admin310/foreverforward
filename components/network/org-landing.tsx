@@ -40,7 +40,7 @@ export function OrgLanding({
   const open = org.status === "active";
 
   const host = org.is_host;
-  const heading = host ? "font-[family-name:var(--font-ff-display)] font-extrabold leading-[0.95]" : "font-bold leading-[1.08]";
+  const heading = host ? "font-[family-name:var(--font-ff-display)] font-extrabold leading-[1]" : "font-bold leading-[1.08]";
   const headline = org.landing_headline || (host ? "Learn tech the way you already think." : `Welcome to ${org.name}`);
   const body =
     org.landing_body ||
@@ -118,7 +118,7 @@ export function OrgLanding({
           }`}
         >
           <div>
-            <h1 className={`${heading} max-w-xl text-[48px] tracking-tight sm:text-[68px]`}>{headline}</h1>
+            <h1 className={`${heading} max-w-xl text-[40px] tracking-tight sm:text-[56px]`}>{headline}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed opacity-85">{body}</p>
             {open ? (
               <div className="mt-8 flex flex-wrap items-center gap-3">

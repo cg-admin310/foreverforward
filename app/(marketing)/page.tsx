@@ -8,6 +8,7 @@ import { BlockPlaces } from "@/components/home/places";
 import { WhatsNext, getNextEvent } from "@/components/home/whats-next";
 import { phaseAt } from "@/lib/block/sun";
 import { PUBLISHED_WORK } from "@/lib/data/work";
+import { PARTNER_LOGOS } from "@/lib/data/partner-logos";
 import { MISSION } from "@/lib/constants";
 import { pageMetadata } from "@/lib/seo/pages";
 import { JsonLd, generateOrganizationSchema } from "@/lib/seo/jsonld";
@@ -192,6 +193,15 @@ export default async function HomePage() {
               See all our work
             </Link>
           </div>
+          <ul aria-label="Partners" className="mt-10 flex flex-wrap items-center gap-x-12 gap-y-6 border-y border-[#E4E8F2] py-6">
+            {PARTNER_LOGOS.map((p) => (
+              <li key={p.name}>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="block opacity-80 transition-opacity hover:opacity-100">
+                  <Image src={p.src} alt={p.name} width={p.width} height={p.height} className="h-9 w-auto max-w-[180px] object-contain sm:h-10" />
+                </a>
+              </li>
+            ))}
+          </ul>
           <ul className="mt-10 grid gap-8 md:grid-cols-3">
             {work.map((w) => (
               <li key={w.slug} className="border-t-2 border-[#0F1E45] pt-5">

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { orgPath } from "@/lib/network/constants";
 import { cn } from "@/lib/utils";
+import { tabClass } from "@/components/network/ui";
 
 interface NavLink {
   href: string;
@@ -62,7 +63,7 @@ export function ManageNav({ slug, isAdmin, xr = false }: { slug: string; isAdmin
 
   return (
     <div className="mb-8">
-      <nav aria-label="Manage" className="flex gap-1 overflow-x-auto border-b border-[#D5DBEA] [scrollbar-width:thin]">
+      <nav aria-label="Manage" className="flex gap-1 overflow-x-auto border-b border-[var(--ff-line)] [scrollbar-width:thin]">
         {groups.map((g) => {
           const active = g === current;
           return (
@@ -70,10 +71,7 @@ export function ManageNav({ slug, isAdmin, xr = false }: { slug: string; isAdmin
               key={g.label}
               href={g.href}
               aria-current={active ? "page" : undefined}
-              className={cn(
-                "-mb-px whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors",
-                active ? "border-[#0F1E45] text-[#0F1E45]" : "border-transparent text-[var(--ff-subtle)] hover:text-[#0F1E45]"
-              )}
+              className={tabClass(active)}
             >
               {g.label}
             </Link>
@@ -91,7 +89,7 @@ export function ManageNav({ slug, isAdmin, xr = false }: { slug: string; isAdmin
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors",
-                  active ? "bg-[#0F1E45] text-white" : "bg-[#EBEFF8] text-[#33405F] hover:bg-[#DDE3F0]"
+                  active ? "bg-[var(--ff-ink)] text-white" : "bg-[var(--ff-surface-muted)] text-[#33405F] hover:bg-[#DDE3F0]"
                 )}
               >
                 {l.label}

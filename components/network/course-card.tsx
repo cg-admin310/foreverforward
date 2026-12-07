@@ -15,7 +15,7 @@ export function CourseCard({
   startHref,
   startLabel = "Start this course",
   showOrg = false,
-  headingClass = "font-[family-name:var(--font-ff-display)] text-[28px] font-extrabold leading-none",
+  headingClass = "font-[family-name:var(--font-ff-display)] text-[24px] font-extrabold leading-tight",
 }: {
   c: DirectoryCourse;
   syllabus: string | undefined;

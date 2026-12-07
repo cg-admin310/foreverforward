@@ -8,14 +8,25 @@ import { attempt } from "@/lib/network/report-error";
 import { orgPath } from "@/lib/network/constants";
 import { TIMEZONES, formatSessionTime, type ClassDashboard } from "@/lib/network/cohorts";
 import { CopyField } from "@/components/network/copy-field";
-import { Button, Field, LinkButton, Notice, Panel, Pill, buttonClass, inputClass } from "@/components/network/ui";
+import {
+  Button,
+  Field,
+  LinkButton,
+  Notice,
+  Panel,
+  Pill,
+  TabPanel,
+  Tabs,
+  buttonClass,
+  inputClass,
+  useConfirm,
+} from "@/components/network/ui";
 import { ClassForm } from "@/components/network/cohorts/class-form";
 import { CLASS_STATUS_LABEL, classDates } from "@/components/network/cohorts/format";
 import { LearnersTab } from "@/components/network/cohorts/learners-tab";
 import { SessionsTab } from "@/components/network/cohorts/sessions-tab";
 import { AddLearners } from "@/components/network/cohorts/add-learners";
 import { HeadsetsTab } from "@/components/network/cohorts/headsets-tab";
-import { cn } from "@/lib/utils";
 
 export type ClassTab = "overview" | "learners" | "sessions" | "add" | "download" | "headsets";
 
@@ -46,10 +57,13 @@ export function ClassDashboardView({
   const [tool, setTool] = useState<"add" | "download" | null>(
     initialTab === "add" || initialTab === "download" ? initialTab : null
   );
+  // The learner picked with Give headset on the Learners tab.
+  const [giveTo, setGiveTo] = useState<string | null>(null);
   // Keep the open tab in the address, so a refresh or a shared link lands in the same place.
   const setTab = (next: ClassTab) => {
     const main = mainOf(next);
     setTabState(main);
+    setGiveTo(null);
     setTool(next === "add" || next === "download" ? next : null);
     const url = new URL(window.location.href);
     if (next === "overview") url.searchParams.delete("tab");
@@ -58,37 +72,37 @@ export function ClassDashboardView({
   };
   const tabs = xrEnabled ? TABS : TABS.filter((t) => t.id !== "headsets");
   const stuck = data.learners.filter((l) => l.stuck).length;
+  const giveHeadset = (enrollmentId: string) => {
+    setTab("headsets");
+    setGiveTo(enrollmentId);
+  };
 
   return (
     <div>
-      <div role="tablist" aria-label="Class" className="mb-6 flex gap-1 overflow-x-auto border-b border-[#D5DBEA] [scrollbar-width:none]">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`class-tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`class-panel-${t.id}`}
-            onClick={() => setTab(t.id)}
-            className={cn(
-              "-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--org-ink)]",
-              tab === t.id ? "border-[#0F1E45] text-[#0F1E45]" : "border-transparent text-[var(--ff-subtle)] hover:text-[#0F1E45]"
-            )}
-          >
-            {t.label}
-            {t.id === "learners" && (
-              <span className="tabular-nums text-[var(--ff-subtle)]">
-                {data.learners.length}
-                {stuck > 0 && <span className="ml-1 text-[#96291A]">({stuck} stuck)</span>}
-              </span>
-            )}
-            {t.id === "sessions" && <span className="tabular-nums text-[var(--ff-subtle)]">{data.sessions.length}</span>}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label="Class"
+        idBase="class"
+        className="mb-6"
+        value={tab}
+        onChange={setTab}
+        items={tabs.map((t) => ({
+          id: t.id,
+          label: (
+            <>
+              {t.label}
+              {t.id === "learners" && (
+                <span className="tabular-nums text-[var(--ff-subtle)]">
+                  {data.learners.length}
+                  {stuck > 0 && <span className="ml-1 text-[#96291A]">({stuck} stuck)</span>}
+                </span>
+              )}
+              {t.id === "sessions" && <span className="tabular-nums text-[var(--ff-subtle)]">{data.sessions.length}</span>}
+            </>
+          ),
+        }))}
+      />
 
-      <div role="tabpanel" id={`class-panel-${tab}`} aria-labelledby={`class-tab-${tab}`}>
+      <TabPanel idBase="class" id={tab}>
         {tab === "overview" && <Overview orgId={orgId} data={data} onTab={setTab} />}
         {tab === "learners" && (
           <div className="space-y-5">
@@ -122,12 +136,18 @@ export function ClassDashboardView({
                 <DownloadTab data={data} />
               </Panel>
             )}
-            <LearnersTab orgId={orgId} data={data} onAdd={() => setTab("add")} />
+            <LearnersTab
+              orgId={orgId}
+              data={data}
+              onAdd={() => setTab("add")}
+              xrEnabled={xrEnabled}
+              onGiveHeadset={giveHeadset}
+            />
           </div>
         )}
         {tab === "sessions" && <SessionsTab orgId={orgId} data={data} />}
-        {tab === "headsets" && xrEnabled && <HeadsetsTab orgId={orgId} data={data} />}
-      </div>
+        {tab === "headsets" && xrEnabled && <HeadsetsTab orgId={orgId} data={data} giveTo={giveTo} />}
+      </TabPanel>
     </div>
   );
 }
@@ -140,7 +160,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div>
       <dt className="text-xs font-medium uppercase tracking-wide text-[var(--ff-subtle)]">{label}</dt>
-      <dd className="mt-0.5 text-[15px] text-[#0F1E45]">{children}</dd>
+      <dd className="mt-0.5 text-[15px] text-[var(--ff-ink)]">{children}</dd>
     </div>
   );
 }
@@ -155,6 +175,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
   const [error, setError] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
   const [host, setHost] = useState("");
+  const [confirm, confirmDialog] = useConfirm();
 
   // Printing shows only the join card (see the print styles below), then puts the page back.
   useEffect(() => {
@@ -187,7 +208,15 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
   };
 
   const newCode = async () => {
-    if (joinCode && !window.confirm("Make a new join code? The old code stops working, including on printed cards.")) return;
+    if (
+      joinCode &&
+      !(await confirm({
+        title: "Make a new join code?",
+        body: "The old code stops working, including on printed cards.",
+        confirmLabel: "Make a new code",
+      }))
+    )
+      return;
     setBusy("code");
     setError(null);
     const res = await attempt(() => regenerateJoinCode(orgId, c.id));
@@ -201,7 +230,12 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
   };
 
   const close = async () => {
-    if (!window.confirm("Close this class? Learners keep their progress, and you can reopen it by editing the class.")) return;
+    const ok = await confirm({
+      title: "Close this class?",
+      body: "Learners keep their progress, and you can reopen it by editing the class.",
+      confirmLabel: "Close class",
+    });
+    if (!ok) return;
     setBusy("close");
     setError(null);
     const res = await attempt(() => closeClass(orgId, c.id));
@@ -215,6 +249,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      {confirmDialog}
       <div className="space-y-6">
         {error && <Notice>{error}</Notice>}
         <Panel className="p-5">
@@ -373,7 +408,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
 }`}</style>
           <div
             id="ff-join-card"
-            className="hidden flex-col items-center justify-center gap-6 bg-white ff-light p-12 text-center text-[#0F1E45]"
+            className="hidden flex-col items-center justify-center gap-6 bg-white ff-light p-12 text-center text-[var(--ff-ink)]"
           >
             <p className="text-2xl font-semibold">{data.course.title}</p>
             <p className="text-xl">{c.name}</p>

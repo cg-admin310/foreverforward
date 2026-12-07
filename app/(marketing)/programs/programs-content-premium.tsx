@@ -31,7 +31,6 @@ import {
   SecondaryButton,
   IconChip,
   UtilityGrid,
-  CtaBand,
 } from "@/components/marketing/blocks";
 import { cn } from "@/lib/utils";
 
@@ -211,19 +210,27 @@ function ProgramsHero() {
           ))}
         </motion.nav>
 
-        <p className="mt-5 text-sm text-[var(--ff-muted)]">
-          Also here:{" "}
-          <a
-            href="#free-tools"
-            className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B]/50 underline-offset-4 hover:decoration-[#F2A93B]"
-          >
-            free tools for families
-          </a>
-          , including one we built ourselves.
-        </p>
-
-        <div className="mt-10">
-          <ProgramFinder />
+        <div className="mt-6 flex flex-col gap-3 text-sm text-[var(--ff-muted)] sm:flex-row sm:items-center sm:gap-8">
+          <p>
+            Not sure which one fits?{" "}
+            <a
+              href="#not-sure"
+              className="inline-flex items-center gap-1 font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]"
+            >
+              Tell us a little about you
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </p>
+          <p>
+            Also here:{" "}
+            <a
+              href="#free-tools"
+              className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B]/50 underline-offset-4 hover:decoration-[#F2A93B]"
+            >
+              free tools for families
+            </a>
+            , including one we built ourselves.
+          </p>
         </div>
       </div>
     </section>
@@ -614,6 +621,36 @@ function FreeToolsSection() {
 }
 
 /* ----------------------------------------------------------------------------
+ * 8. Not sure? One block: the program finder (instant, nothing saved), with
+ *    the fit quiz linked for people who'd rather answer a few questions.
+ * ------------------------------------------------------------------------- */
+
+function NotSureSection() {
+  return (
+    <section id="not-sure" className="relative scroll-mt-20 bg-[#F5F7FC] ff-light py-16 sm:py-24" aria-label="Not sure where to start">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <Reveal>
+          <Eyebrow>Not sure where to start?</Eyebrow>
+          <div className="mt-5">
+            <ProgramFinder />
+          </div>
+          <p className="mt-5 text-sm text-[var(--ff-muted)]">
+            Rather answer a few questions?{" "}
+            <Link
+              href="/get-involved/assess"
+              className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]"
+            >
+              Take the two-minute fit quiz
+            </Link>{" "}
+            and we&rsquo;ll point you to your first step.
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------------------
  * Page
  * ------------------------------------------------------------------------- */
 
@@ -627,13 +664,7 @@ export function ProgramsContentPremium() {
       <TechForOrgsSection />
       <MakingMomentsSection />
       <FreeToolsSection />
-      <CtaBand
-        eyebrow="Not sure where to start?"
-        title="Take the two-minute fit quiz. We'll point you to your first step."
-        body="A few quick questions and we'll match you with the program that fits. Already know? Tell us you're interested and we'll contact you about the next start date."
-        primary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
-        secondary={{ href: "/get-involved/enroll", label: "I'm interested" }}
-      />
+      <NotSureSection />
     </>
   );
 }

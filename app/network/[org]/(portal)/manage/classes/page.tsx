@@ -45,7 +45,7 @@ export default async function ManageClassesPage({ params }: { params: Promise<{ 
                 <EmptyState
                   icon={CalendarClock}
                   title="No classes yet"
-                  body="Start a class for a course. Leave the date empty if it isn't set yet: it shows as “date to be announced” and people can get on the list for it."
+                  body="Pick a course under Start a class to make one. Leave the date empty if it isn't set yet: it shows as “date to be announced” and people can get on the list for it."
                 />
               </div>
             ) : (

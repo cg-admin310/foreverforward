@@ -191,6 +191,15 @@
   }
 }
 
+/* The Learning Network's display face (lib/network/fonts.ts) is the same
+   wide Archivo: anything set in it gets the same width as the headings. */
+@layer base {
+  [class*="--font-ff-display"] {
+    font-stretch: var(--ff-display-stretch, 125%);
+    letter-spacing: -0.01em;
+  }
+}
+
 @media (max-width: 40rem) {
   :root {
     --ff-display-stretch: 112%;

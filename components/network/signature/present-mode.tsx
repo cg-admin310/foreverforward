@@ -192,13 +192,13 @@ export function PresentMode({
             {firstOfChapter && chapter && (
               <header className="mb-10">
                 <p
-                  className="font-[family-name:var(--font-ff-display)] text-[120px] font-extrabold leading-[0.8] text-transparent"
+                  className="font-[family-name:var(--font-ff-display)] text-[96px] font-extrabold leading-[0.8] text-transparent"
                   style={{ WebkitTextStroke: "2px var(--stage-signal)" }}
                   aria-hidden
                 >
                   {String(chapterNumber).padStart(2, "0")}
                 </p>
-                <h1 className="mt-6 font-[family-name:var(--font-ff-display)] text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-8xl">
+                <h1 className="mt-6 font-[family-name:var(--font-ff-display)] text-6xl font-extrabold leading-[1] tracking-tight sm:text-7xl">
                   {chapter.title}
                 </h1>
                 {chapter.summary && <p className="mt-6 max-w-3xl text-2xl leading-relaxed text-[var(--stage-text)]/85">{chapter.summary}</p>}
@@ -227,7 +227,7 @@ function StepTitle({ kicker, children }: { kicker?: string; children: React.Reac
   return (
     <>
       {kicker && <p className="text-lg font-semibold text-[var(--stage-signal)]">{kicker}</p>}
-      <h2 className="mt-2 font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight sm:text-7xl">
+      <h2 className="mt-2 font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl">
         {children}
       </h2>
     </>
@@ -299,7 +299,7 @@ function PresentStep({
             <Target className="h-5 w-5" aria-hidden />
             Your mission
           </p>
-          <h2 className="mt-2 font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight sm:text-7xl">
+          <h2 className="mt-2 font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl">
             {step.title}
           </h2>
           <div className="mt-8">

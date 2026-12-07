@@ -157,7 +157,7 @@ export function ChapterHead({
       )}
       <div className="relative px-6 py-12 sm:px-12 sm:py-16">
         <p
-          className="font-[family-name:var(--font-ff-display)] text-[88px] font-extrabold leading-[0.8] text-transparent sm:text-[128px]"
+          className="font-[family-name:var(--font-ff-display)] text-[72px] font-extrabold leading-[0.8] text-transparent sm:text-[104px]"
           style={{ WebkitTextStroke: "1.5px var(--stage-signal)" }}
           aria-hidden
         >
@@ -166,7 +166,7 @@ export function ChapterHead({
         <p className="mt-6 text-[15px] text-[var(--stage-muted)]">
           Chapter {number} of {total}
         </p>
-        <h2 className="mt-1 max-w-3xl font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[0.95] tracking-tight text-[var(--stage-text)] sm:text-7xl">
+        <h2 className="mt-1 max-w-3xl font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight text-[var(--stage-text)] sm:text-6xl">
           {module.title}
         </h2>
         {module.summary && (

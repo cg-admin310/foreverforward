@@ -158,13 +158,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/get-involved/sponsor": {
     title: "Sponsor a class",
     description:
-      "Sponsor a father's or a teen's seat, a whole cohort, a Future Tech Session or a family night with Forever Forward in Los Angeles. Request the sponsorship packet.",
-    image: share("for-funders"),
-  },
-  "/sponsors": {
-    title: "Our sponsors",
-    description:
-      "The businesses and neighbors who sponsor Forever Forward's free courses, and the chapter each one presents in the Learning Network.",
+      "Sponsor a seat, a cohort, a Future Tech Session or a family night with Forever Forward in Los Angeles, meet our sponsors, and request the sponsorship packet.",
     image: share("for-funders"),
   },
   "/get-involved/volunteer": {

@@ -12,7 +12,7 @@ import {
   type RosterRow,
 } from "@/lib/actions/network/membership";
 import type { OrgMemberStatus, OrgRole } from "@/lib/network/types";
-import { Avatar, Button, EmptyState, Field, Notice, Panel, Pill, inputClass } from "@/components/network/ui";
+import { Avatar, Button, EmptyState, Field, Notice, Panel, Pill, inputClass, useConfirm } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
 
 const ROLE_LABEL: Record<OrgRole, string> = { admin: "Admin", instructor: "Instructor", member: "Member" };
@@ -35,6 +35,7 @@ export function MembersManager({
   const [error, setError] = useState<string | null>(null);
   const [parentLink, setParentLink] = useState<{ name: string; link: string; copied: boolean } | null>(null);
   const [adding, setAdding] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   const change = async (row: RosterRow, patch: { status?: OrgMemberStatus; role?: OrgRole }) => {
     setPendingId(row.membershipId);
@@ -46,7 +47,12 @@ export function MembersManager({
   };
 
   const recordConsent = async (row: RosterRow) => {
-    if (!window.confirm(`Record that ${row.name}'s parent or guardian gave consent (for example, a signed form) and let them in?`)) return;
+    const ok = await confirm({
+      title: `Record consent for ${row.name}?`,
+      body: "This records that their parent or guardian gave consent (for example, a signed form) and lets them in.",
+      confirmLabel: "Record consent",
+    });
+    if (!ok) return;
     setPendingId(row.membershipId);
     setError(null);
     const res = await recordGuardianConsent(orgId, row.membershipId);
@@ -105,6 +111,7 @@ export function MembersManager({
 
   return (
     <div className="space-y-4">
+      {confirmDialog}
       {error && <Notice>{error}</Notice>}
       {parentLink && (
         <Notice tone="good">
@@ -125,8 +132,8 @@ export function MembersManager({
               className={cn(
                 "rounded-full border px-3 py-1.5 text-sm font-medium",
                 filter === f.id
-                  ? "border-[#0F1E45] bg-[#0F1E45] ff-dark text-white"
-                  : "border-[#C2CADD] bg-white ff-light text-[#26345F] hover:border-[#0F1E45]/50"
+                  ? "border-[var(--ff-ink)] bg-[#0F1E45] ff-dark text-white"
+                  : "border-[var(--ff-line-strong)] bg-white ff-light text-[#26345F] hover:border-[#0F1E45]/50"
               )}
             >
               {f.label}
@@ -169,7 +176,7 @@ export function MembersManager({
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-[15px]">
             <thead>
-              <tr className="border-b border-[#D5DBEA] text-sm text-[var(--ff-subtle)]">
+              <tr className="border-b border-[var(--ff-line)] text-sm text-[var(--ff-subtle)]">
                 <th className="px-4 py-3 font-medium sm:px-5">Member</th>
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium">Courses</th>
@@ -182,7 +189,7 @@ export function MembersManager({
                 const self = r.memberId === meId;
                 const busy = pendingId === r.membershipId;
                 return (
-                  <tr key={r.membershipId} className="border-b border-[#E9EDF6] last:border-0">
+                  <tr key={r.membershipId} className="border-b border-[var(--ff-line-soft)] last:border-0">
                     <td className="px-4 py-3 sm:px-5">
                       <div className="flex items-center gap-3">
                         <Avatar name={r.name} size={34} />
@@ -207,7 +214,7 @@ export function MembersManager({
                     </td>
                     <td className="px-4 py-3">
                       <select
-                        className="rounded-md border border-[#C2CADD] bg-white ff-light px-2 py-1.5 text-sm disabled:opacity-60"
+                        className="rounded-md border border-[var(--ff-line-strong)] bg-white ff-light px-2 py-1.5 text-sm disabled:opacity-60"
                         value={r.role}
                         disabled={self || busy}
                         onChange={(e) => change(r, { role: e.target.value as OrgRole })}

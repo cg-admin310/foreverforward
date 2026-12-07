@@ -19,7 +19,7 @@ import {
   type SessionRow,
 } from "@/lib/network/cohorts";
 import type { AttendanceStatus } from "@/lib/network/types";
-import { Button, EmptyState, Field, Notice, Panel, inputClass } from "@/components/network/ui";
+import { Button, EmptyState, Field, Notice, Panel, inputClass, useConfirm } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -40,6 +40,7 @@ export function SessionsTab({ orgId, data }: { orgId: string; data: ClassDashboa
   const [taking, setTaking] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const tz = data.cohort.timezone;
   const chapterTitle = new Map(data.chapters.map((c, i) => [c.id, `${i + 1}. ${c.title}`]));
 
@@ -49,7 +50,13 @@ export function SessionsTab({ orgId, data }: { orgId: string; data: ClassDashboa
   };
 
   const remove = async (s: SessionRow) => {
-    if (!window.confirm(`Delete “${s.title}”? Its attendance marks are deleted too.`)) return;
+    const ok = await confirm({
+      title: `Delete “${s.title}”?`,
+      body: "Its attendance marks are deleted too.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     setBusyId(s.id);
     setError(null);
     const res = await attempt(() => deleteSession(orgId, s.id));
@@ -63,6 +70,7 @@ export function SessionsTab({ orgId, data }: { orgId: string; data: ClassDashboa
 
   return (
     <div className="space-y-5">
+      {confirmDialog}
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-xl text-sm text-[var(--ff-muted)]">
@@ -420,7 +428,7 @@ function PlanForm({
         <>
           <ol className="space-y-3">
             {drafts.map((d, i) => (
-              <li key={d.key} className="rounded-lg border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-3">
+              <li key={d.key} className="rounded-lg border border-[var(--ff-line)] bg-[var(--ff-surface)] ff-light p-3">
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_1fr_110px_100px_auto] sm:items-end">
                   <Field label={`Session ${i + 1}`}>
                     <input className={inputClass} value={d.title} onChange={(e) => edit(d.key, { title: e.target.value })} maxLength={160} />
@@ -471,8 +479,8 @@ function PlanForm({
 
 const STATUS_TONE: Record<AttendanceStatus, string> = {
   present: "border-[#2F7A36] bg-[#2F7A36] text-white",
-  late: "border-[#F2A93B] bg-[#E8C766] text-[#0F1E45]",
-  excused: "border-[#5B6785] bg-[#E3E8F3] ff-light text-[#0F1E45]",
+  late: "border-[#F2A93B] bg-[#E8C766] text-[var(--ff-ink)]",
+  excused: "border-[#5B6785] bg-[#E3E8F3] ff-light text-[var(--ff-ink)]",
   absent: "border-[#A3301F] bg-[#A3301F] text-white",
 };
 
@@ -523,17 +531,17 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
 
   if (error && !sheet) {
     return (
-      <div className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
+      <div className="border-t border-[var(--ff-line)] bg-[#F0F3FA] ff-light p-4 sm:p-5">
         <Notice>{error}</Notice>
       </div>
     );
   }
   if (!sheet) {
-    return <p className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 text-sm text-[var(--ff-muted)] sm:p-5">Loading…</p>;
+    return <p className="border-t border-[var(--ff-line)] bg-[#F0F3FA] ff-light p-4 text-sm text-[var(--ff-muted)] sm:p-5">Loading…</p>;
   }
 
   return (
-    <div className="space-y-3 border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
+    <div className="space-y-3 border-t border-[var(--ff-line)] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
       {sheet.learners.length === 0 ? (
         <p className="text-sm text-[var(--ff-muted)]">Add learners to the class to take attendance.</p>
@@ -553,7 +561,7 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
               Everyone present
             </Button>
           </div>
-          <ul className="divide-y divide-[#E9EDF6] overflow-hidden rounded-lg border border-[#D5DBEA] bg-white ff-light">
+          <ul className="divide-y divide-[var(--ff-line-soft)] overflow-hidden rounded-lg border border-[var(--ff-line)] bg-white ff-light">
             {sheet.learners.map((l) => (
               <li key={l.enrollmentId} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
                 <span className="min-w-0 flex-1 basis-40 font-medium">{l.name}</span>
@@ -573,7 +581,7 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
                       }
                       className={cn(
                         "rounded-md border px-2.5 py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--org-ink)] disabled:opacity-60",
-                        l.status === status ? STATUS_TONE[status] : "border-[#C2CADD] bg-white ff-light text-[#26345F] hover:border-[#0F1E45]/50"
+                        l.status === status ? STATUS_TONE[status] : "border-[var(--ff-line-strong)] bg-white ff-light text-[#26345F] hover:border-[#0F1E45]/50"
                       )}
                     >
                       {ATTENDANCE_LABEL[status]}

@@ -6,6 +6,54 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// Tabs, Drawer, ConfirmDialog / useConfirm and PromptDialog / usePrompt live in
+// a client module (they need state and effects); this file stays usable from
+// server components.
+export {
+  ConfirmDialog,
+  Drawer,
+  PromptDialog,
+  TabPanel,
+  Tabs,
+  tabId,
+  tabPanelId,
+  useConfirm,
+  usePrompt,
+  type ConfirmOptions,
+  type PromptOptions,
+  type TabItem,
+} from "@/components/network/ui-client";
+
+/**
+ * The portal's neutral colors, as CSS custom properties. Set once on the portal
+ * shell (components/network/org-shell.tsx) and the staff page; everything here
+ * also falls back to the same values, so it reads the same outside them.
+ *   --ff-ink            headings and body text on light surfaces
+ *   --ff-line           panel and table borders
+ *   --ff-line-soft      row dividers inside a panel
+ *   --ff-line-strong    outline buttons, dashed empty states
+ *   --ff-surface        the page behind panels
+ *   --ff-surface-muted  quiet fills (neutral pills, inactive chips)
+ */
+export const networkTokens = {
+  "--ff-ink": "#0F1E45",
+  "--ff-line": "#D5DBEA",
+  "--ff-line-soft": "#E9EDF6",
+  "--ff-line-strong": "#C2CADD",
+  "--ff-surface": "#F5F7FC",
+  "--ff-surface-muted": "#EBEFF8",
+} as React.CSSProperties;
+
+/** A tab's look, shared by real tabs (Tabs) and tab-style navigation links (ManageNav). */
+export function tabClass(active: boolean) {
+  return cn(
+    "-mb-px whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--org-ink,#0F1E45)]",
+    active
+      ? "border-[var(--ff-ink,#0F1E45)] text-[var(--ff-ink,#0F1E45)]"
+      : "border-transparent text-[var(--ff-subtle)] hover:text-[var(--ff-ink,#0F1E45)]"
+  );
+}
+
 type ButtonVariant = "accent" | "primary" | "outline" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
@@ -17,7 +65,8 @@ const BUTTON_VARIANT: Record<ButtonVariant, string> = {
     "bg-[var(--org-accent,#F2A93B)] text-[var(--org-on-accent,#0F1E45)] hover:brightness-95 active:brightness-90",
   primary:
     "bg-[var(--org-primary,#0F1E45)] text-[var(--org-on-primary,#FFFFFF)] hover:opacity-90",
-  outline: "border border-[#C2CADD] bg-white ff-light text-[#0F1E45] hover:border-[#0F1E45]/50",
+  outline:
+    "border border-[var(--ff-line-strong,#C2CADD)] bg-white ff-light text-[var(--ff-ink,#0F1E45)] hover:border-[var(--ff-ink,#0F1E45)]/50",
   ghost: "text-[#26345F] hover:bg-[#0F1E45]/5",
   danger: "border border-[#E7C4BE] bg-white ff-light text-[#A3301F] hover:bg-[#FBEDEA]",
 };
@@ -81,7 +130,7 @@ export function LinkButton({
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-[#6B7695] bg-white ff-light px-3 py-2.5 text-[15px] text-[#0F1E45] placeholder:text-[var(--ff-subtle)] focus:border-[var(--org-ink,#0F1E45)] focus:outline-none focus:ring-2 focus:ring-[var(--org-ink,#0F1E45)]";
+  "w-full rounded-lg border border-[#6B7695] bg-white ff-light px-3 py-2.5 text-[15px] text-[var(--ff-ink,#0F1E45)] placeholder:text-[var(--ff-subtle)] focus:border-[var(--org-ink,#0F1E45)] focus:outline-none focus:ring-2 focus:ring-[var(--org-ink,#0F1E45)]";
 
 export function Field({
   label,
@@ -96,7 +145,7 @@ export function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-sm font-medium text-[#0F1E45]">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-[var(--ff-ink,#0F1E45)]">{label}</span>
       {children}
       {hint && <span className="mt-1.5 block text-xs leading-relaxed text-[var(--ff-subtle)]">{hint}</span>}
     </label>
@@ -107,9 +156,9 @@ export function Panel({
   className,
   children,
   ...rest
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.ComponentProps<"div">) {
   return (
-    <div className={cn("rounded-xl border border-[#D5DBEA] bg-white ff-light", className)} {...rest}>
+    <div className={cn("rounded-xl border border-[var(--ff-line,#D5DBEA)] bg-white ff-light", className)} {...rest}>
       {children}
     </div>
   );
@@ -127,7 +176,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F1E45] sm:text-[28px]">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--ff-ink,#0F1E45)] sm:text-[28px]">{title}</h1>
         {description && <p className="mt-1.5 max-w-2xl text-[15px] text-[var(--ff-muted)]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -137,7 +186,7 @@ export function PageHeader({
 
 type Tone = "neutral" | "good" | "warn" | "bad" | "accent";
 const TONE: Record<Tone, string> = {
-  neutral: "bg-[#EBEFF8] ff-light text-[var(--ff-muted)]",
+  neutral: "bg-[var(--ff-surface-muted,#EBEFF8)] ff-light text-[var(--ff-muted)]",
   good: "bg-[#E6F2E4] text-[#27562A]",
   warn: "bg-[#FBF0D6] text-[var(--ff-accent)]",
   bad: "bg-[#FBE7E3] text-[#96291A]",
@@ -178,9 +227,9 @@ export function EmptyState({
   icon?: React.ElementType;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#C2CADD] px-6 py-12 text-center">
+    <div className="rounded-xl border border-dashed border-[var(--ff-line-strong,#C2CADD)] px-6 py-12 text-center">
       {Icon && <Icon className="mx-auto mb-3 h-7 w-7 text-[var(--ff-subtle)]" aria-hidden />}
-      <p className="font-semibold text-[#0F1E45]">{title}</p>
+      <p className="font-semibold text-[var(--ff-ink,#0F1E45)]">{title}</p>
       {body && <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--ff-muted)]">{body}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>

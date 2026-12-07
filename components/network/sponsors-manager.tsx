@@ -16,7 +16,7 @@ import type { BusinessType } from "@/lib/network/types";
 import { SPONSOR_FONTS } from "@/components/network/scenes/theme";
 import { SponsorPage } from "@/components/network/signature/sponsor-page";
 import { ColorField, ImageField } from "@/components/network/settings-form";
-import { Button, Field, Notice, Panel, Pill, inputClass } from "@/components/network/ui";
+import { Button, Field, Notice, Panel, Pill, inputClass, useConfirm } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
 
 const BUSINESS: { value: BusinessType; label: string; shows: string }[] = [
@@ -60,12 +60,19 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
   const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(data.sponsors.length === 0 ? "new" : null);
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   const remove = async (s: SponsorRow) => {
     const where = s.uses.length
-      ? ` It's on ${s.uses.length} course${s.uses.length === 1 ? "" : "s"}; ${data.isHost ? "its slots will be emptied" : "its sponsor pages will be removed"}.`
+      ? `It's on ${s.uses.length} course${s.uses.length === 1 ? "" : "s"}; ${data.isHost ? "its slots will be emptied" : "its sponsor pages will be removed"}. `
       : "";
-    if (!window.confirm(`Delete ${s.name}?${where} This can't be undone.`)) return;
+    const ok = await confirm({
+      title: `Delete ${s.name}?`,
+      body: `${where}This can't be undone.`,
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     const res = await deleteSponsor(orgId, s.id);
     setMessage(res.success ? { tone: "good", text: `${s.name} deleted.` } : { tone: "bad", text: res.error ?? "Could not delete." });
     router.refresh();
@@ -73,6 +80,7 @@ export function SponsorsManager({ orgId, data, fontVars }: { orgId: string; data
 
   return (
     <div className={cn("space-y-8", fontVars)}>
+      {confirmDialog}
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       {data.isHost && data.signature.length > 0 && (

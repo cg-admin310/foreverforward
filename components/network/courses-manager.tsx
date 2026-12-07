@@ -208,7 +208,7 @@ function CourseRow({
           {o && (
             <Button variant={open === "roster" ? "primary" : "outline"} size="sm" onClick={() => onToggle("roster")}>
               <Users className="h-4 w-4" aria-hidden />
-              {course.enrolledCount} enrolled
+              {course.enrolledCount} learner{course.enrolledCount === 1 ? "" : "s"}
             </Button>
           )}
           {o && (
@@ -366,7 +366,7 @@ function OfferingForm({ orgId, course, onSaved }: { orgId: string; course: Manag
       {price.trim() && Number(price) > 0 && (
         <p className="text-sm text-[var(--ff-muted)]">
           For paid courses, members sign up and wait. You collect payment your usual way, then open the course for them
-          under “enrolled”.
+          from its learner list.
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -405,7 +405,7 @@ function Roster({
   const load = useCallback(async () => {
     const res = await attempt(() => getOfferingRoster(orgId, offeringId));
     if (res.success) setRows(res.data ?? []);
-    else setError(res.error ?? "Could not load the roster. Check your connection and try again.");
+    else setError(res.error ?? "Could not load the learner list. Check your connection and try again.");
   }, [orgId, offeringId]);
 
   useEffect(() => {
@@ -413,7 +413,7 @@ function Roster({
     attempt(() => getOfferingRoster(orgId, offeringId)).then((res) => {
       if (!current) return;
       if (res.success) setRows(res.data ?? []);
-      else setError(res.error ?? "Could not load the roster. Check your connection and try again.");
+      else setError(res.error ?? "Could not load the learner list. Check your connection and try again.");
     });
     return () => {
       current = false;
@@ -433,7 +433,7 @@ function Roster({
     <div className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
       {!rows && !error && <p className="text-sm text-[var(--ff-muted)]">Loading…</p>}
-      {rows?.length === 0 && <p className="text-sm text-[var(--ff-muted)]">Nobody has enrolled yet.</p>}
+      {rows?.length === 0 && <p className="text-sm text-[var(--ff-muted)]">No learners yet.</p>}
       {rows && rows.length > 0 && isAdmin && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-[var(--ff-muted)]">

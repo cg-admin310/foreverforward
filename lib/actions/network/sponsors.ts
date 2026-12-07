@@ -10,7 +10,7 @@
 //
 // Only an organization's admins can add, edit, delete or assign sponsors.
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
 import { MAX_SPONSOR_SLOTS, normalizeHex, orgPath } from "@/lib/network/constants";
@@ -238,7 +238,8 @@ export async function saveSponsor(
 /** The org's pages, and the public Sponsors page (which lists the host's sponsors). */
 function revalidateSponsors(orgSlug: string) {
   revalidatePath(orgPath(orgSlug), "layout");
-  revalidatePath("/sponsors");
+  revalidateTag("public-sponsors", { expire: 0 });
+  revalidatePath("/get-involved/sponsor");
 }
 
 export async function deleteSponsor(orgId: string, sponsorId: string): Promise<ActionResult> {
@@ -286,6 +287,7 @@ export async function assignSignatureSlot(
     await db.from("net_course_sponsors").delete().eq("course_id", courseId).eq("slot", slot);
   }
   revalidatePath("/network", "layout");
-  revalidatePath("/sponsors");
+  revalidateTag("public-sponsors", { expire: 0 });
+  revalidatePath("/get-involved/sponsor");
   return { success: true };
 }

@@ -23,7 +23,7 @@ export default async function ManageOverviewPage({ params }: { params: Promise<{
         { label: "Active members", value: o.activeMembers, href: access.isAdmin ? "manage/members" : null },
         { label: "Courses offered", value: o.offeredCourses, href: "manage/courses" },
         { label: "Enrollments", value: o.enrollments, href: "manage/courses" },
-        { label: "Courses completed", value: o.completions, href: "manage/courses" },
+        { label: "Courses finished", value: o.completions, href: "manage/courses" },
       ]
     : [];
 

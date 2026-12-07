@@ -104,7 +104,7 @@ export function SignatureCoursePage({
             <p className="text-sm text-[var(--stage-muted)]">
               {madeBy ? `A ${madeBy} course, offered by ${orgName}` : `A ${orgName} course`}
             </p>
-            <h1 className="mt-3 font-[family-name:var(--font-ff-display)] text-6xl font-extrabold leading-[0.9] tracking-tight sm:text-8xl">
+            <h1 className="mt-3 font-[family-name:var(--font-ff-display)] text-5xl font-extrabold leading-[1] tracking-tight sm:text-7xl">
               {course.title}
             </h1>
             {course.tagline && (

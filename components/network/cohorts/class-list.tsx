@@ -34,7 +34,7 @@ export function ClassesPanel({ orgId, slug, offeringId }: { orgId: string; slug:
   const classPath = (id: string) => orgPath(slug, `manage/courses/${data?.courseId ?? ""}/classes/${id}`);
 
   return (
-    <div className="border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
+    <div className="border-t border-[var(--ff-line)] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
       {!data && !error && <p className="text-sm text-[var(--ff-muted)]">Loading…</p>}
       {data && (
@@ -53,7 +53,7 @@ export function ClassesPanel({ orgId, slug, offeringId }: { orgId: string; slug:
           </div>
 
           {creating && (
-            <div className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4 sm:p-5">
+            <div className="rounded-xl border border-[var(--ff-line)] bg-white ff-light p-4 sm:p-5">
               <h4 className="mb-3 font-semibold">New class</h4>
               <ClassForm
                 orgId={orgId}
@@ -69,14 +69,14 @@ export function ClassesPanel({ orgId, slug, offeringId }: { orgId: string; slug:
           )}
 
           {data.classes.length === 0 ? (
-            !creating && <p className="text-sm text-[var(--ff-muted)]">No classes yet.</p>
+            !creating && <p className="text-sm text-[var(--ff-muted)]">No classes yet. Choose New class to start one.</p>
           ) : (
-            <ul className="divide-y divide-[#E9EDF6] overflow-hidden rounded-lg border border-[#D5DBEA] bg-white ff-light">
+            <ul className="divide-y divide-[var(--ff-line-soft)] overflow-hidden rounded-lg border border-[var(--ff-line)] bg-white ff-light">
               {data.classes.map((c) => (
                 <li key={c.id}>
                   <Link
                     href={classPath(c.id)}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[#F5F7FC] focus-visible:outline-2 focus-visible:outline-[var(--org-ink)]"
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[var(--ff-surface)] focus-visible:outline-2 focus-visible:outline-[var(--org-ink)]"
                   >
                     <span className="min-w-0 flex-1 basis-48">
                       <span className="flex flex-wrap items-center gap-2">

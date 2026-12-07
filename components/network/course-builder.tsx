@@ -230,7 +230,7 @@ export function CourseBuilder({ orgId, slug, data }: { orgId: string; slug: stri
       </div>
       {data.enrolledCount > 0 && (
         <p className="mt-1 px-2 text-sm text-[var(--ff-muted)]">
-          {data.enrolledCount} member{data.enrolledCount === 1 ? " is" : "s are"} enrolled. Their progress is kept when
+          {data.enrolledCount} learner{data.enrolledCount === 1 ? " is" : "s are"} taking this course. Their progress is kept when
           you edit or reorder steps.
         </p>
       )}

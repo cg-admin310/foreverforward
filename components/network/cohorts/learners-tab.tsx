@@ -6,7 +6,8 @@ import { UserPlus } from "lucide-react";
 import { removeFromClass } from "@/lib/actions/network/cohorts";
 import { attempt } from "@/lib/network/report-error";
 import type { ChapterState, ClassDashboard, LearnerRow } from "@/lib/network/cohorts";
-import { Button, EmptyState, Notice, Pill, formatDay } from "@/components/network/ui";
+import { Button, EmptyState, Notice, Pill, formatDay, useConfirm } from "@/components/network/ui";
+import { useXrState } from "@/components/network/cohorts/use-xr-state";
 import { LearnerSteps } from "@/components/network/cohorts/learner-steps";
 import { cn } from "@/lib/utils";
 
@@ -38,8 +39,29 @@ function Cell({ state, chapter }: { state: ChapterState; chapter: string }) {
 const pctText = (v: number | null) => (v === null ? "–" : `${v}%`);
 const hours = (minutes: number) => (minutes ? `${Math.round((minutes / 60) * 10) / 10}` : "–");
 
-export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: ClassDashboard; onAdd: () => void }) {
+/** How often the Learners tab rechecks headsets and agreements (the Headsets tab is live). */
+const XR_POLL_MS = 15000;
+
+export function LearnersTab({
+  orgId,
+  data,
+  onAdd,
+  xrEnabled = false,
+  onGiveHeadset,
+}: {
+  orgId: string;
+  data: ClassDashboard;
+  onAdd: () => void;
+  /** The org has headsets on: show the Headset column. */
+  xrEnabled?: boolean;
+  /** Opens the Headsets tab with this learner picked to get a headset. */
+  onGiveHeadset?: (enrollmentId: string) => void;
+}) {
   const router = useRouter();
+  const [confirm, confirmDialog] = useConfirm();
+  const xr = useXrState(orgId, data.cohort.id, { pollMs: XR_POLL_MS, enabled: xrEnabled });
+  const signed = new Set(xr.state?.signed ?? []);
+  const headsetOf = new Map((xr.state?.devices ?? []).map((d) => [d.assignedEnrollmentId, d.name]));
   const [onlyStuck, setOnlyStuck] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +72,13 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
   const { course } = data;
 
   const remove = async (l: LearnerRow) => {
-    if (!window.confirm(`Take ${l.name} out of this class? They keep their progress and can finish at their own pace.`)) return;
+    const ok = await confirm({
+      title: `Take ${l.name} out of this class?`,
+      body: "They keep their progress and can finish at their own pace.",
+      confirmLabel: "Take out of class",
+      tone: "danger",
+    });
+    if (!ok) return;
     setBusyId(l.enrollmentId);
     setError(null);
     const res = await attempt(() => removeFromClass(orgId, data.cohort.id, l.enrollmentId));
@@ -75,6 +103,7 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
 
   return (
     <div className="space-y-4">
+      {confirmDialog}
       {stepsFor && (
         <LearnerSteps orgId={orgId} classId={data.cohort.id} enrollmentId={stepsFor} onClose={() => setStepsFor(null)} />
       )}
@@ -108,10 +137,10 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
       {rows.length === 0 ? (
         <p className="text-sm text-[var(--ff-muted)]">Nobody is stuck right now.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[#D5DBEA] bg-white ff-light">
+        <div className="overflow-x-auto rounded-lg border border-[var(--ff-line)] bg-white ff-light">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#D5DBEA] text-[var(--ff-subtle)]">
+              <tr className="border-b border-[var(--ff-line)] text-[var(--ff-subtle)]">
                 <th className="sticky left-0 z-10 bg-white ff-light px-4 py-2.5 font-medium">Learner</th>
                 <th className="px-2 py-2.5 font-medium">
                   <span className="sr-only">Chapters</span>
@@ -130,6 +159,7 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
                 {course.hasFinal && <th className="px-3 py-2.5 font-medium">Final</th>}
                 <th className="px-3 py-2.5 text-right font-medium">Hours</th>
                 <th className="px-3 py-2.5 font-medium">Last active</th>
+                {xrEnabled && <th className="px-3 py-2.5 font-medium">Headset</th>}
                 <th className="px-3 py-2.5">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -137,7 +167,7 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
             </thead>
             <tbody>
               {rows.map((l) => (
-                <tr key={l.enrollmentId} className="border-b border-[#E9EDF6] align-top last:border-0">
+                <tr key={l.enrollmentId} className="border-b border-[var(--ff-line-soft)] align-top last:border-0">
                   <td className="sticky left-0 z-10 bg-white ff-light px-4 py-2.5">
                     <p className="font-medium">{l.name}</p>
                     <p className="text-[var(--ff-muted)]">{l.email}</p>
@@ -188,6 +218,17 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
                   <td className="whitespace-nowrap px-3 py-2.5 text-[var(--ff-muted)]">
                     {l.lastActivityAt ? formatDay(l.lastActivityAt) : "Not yet"}
                   </td>
+                  {xrEnabled && (
+                    <td className="px-3 py-2.5">
+                      <HeadsetCell
+                        loading={!xr.state}
+                        signed={signed.has(l.enrollmentId)}
+                        headset={headsetOf.get(l.enrollmentId) ?? null}
+                        name={l.name}
+                        onGive={onGiveHeadset ? () => onGiveHeadset(l.enrollmentId) : undefined}
+                      />
+                    </td>
+                  )}
                   <td className="whitespace-nowrap px-3 py-2 text-right">
                     <Button variant="outline" size="sm" onClick={() => setStepsFor(l.enrollmentId)}>
                       Steps
@@ -201,6 +242,38 @@ export function LearnersTab({ orgId, data, onAdd }: { orgId: string; data: Class
             </tbody>
           </table>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Headset agreement and the headset they have, if any. */
+function HeadsetCell({
+  loading,
+  signed,
+  headset,
+  name,
+  onGive,
+}: {
+  loading: boolean;
+  signed: boolean;
+  headset: string | null;
+  name: string;
+  onGive?: () => void;
+}) {
+  if (loading) return <span className="text-[var(--ff-subtle)]">–</span>;
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {signed ? <Pill tone="good">Signed</Pill> : <Pill>Not signed</Pill>}
+      {headset ? (
+        <span className="whitespace-nowrap text-[var(--ff-muted)]">Has {headset}</span>
+      ) : (
+        signed &&
+        onGive && (
+          <Button variant="ghost" size="sm" className="-ml-3" onClick={onGive}>
+            Give headset<span className="sr-only"> to {name}</span>
+          </Button>
+        )
       )}
     </div>
   );
