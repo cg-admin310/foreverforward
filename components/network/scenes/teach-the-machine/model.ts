@@ -27,6 +27,11 @@ export interface Shoe {
   x: number;
   /** Weight, 0..1. */
   y: number;
+  /**
+   * A tray shoe whose tag (its `label`) is wrong: it's really the other kind.
+   * Teaching with it is the learner's mistake to catch.
+   */
+  mistagged?: boolean;
 }
 
 /**
@@ -137,7 +142,23 @@ export function makePool(round: number): Shoe[] {
     const j = Math.floor(rand() * (i + 1));
     [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
   }
-  return kinds.map((k, i) => makeShoe(k, rand, `pool-${round}-${i}`));
+  const shoes = kinds.map((k, i) => makeShoe(k, rand, `pool-${round}-${i}`));
+  // A few shoes carry the wrong tag, two of them in the first tray, so
+  // tapping at random teaches it something wrong: the learner checks each
+  // tag against the shoe's two numbers before using it.
+  for (const i of MISTAGGED_AT) {
+    const s = shoes[i];
+    shoes[i] = { ...s, label: s.label === "run" ? "hoop" : "run", mistagged: true };
+  }
+  return shoes;
+}
+
+/** Where the wrongly tagged shoes sit in a pool. */
+const MISTAGGED_AT = [1, 4, 11];
+
+/** True when every example's tag fits where it sits. */
+export function allTagsRight(examples: Shoe[]): boolean {
+  return examples.every((e) => !mislabeled(e));
 }
 
 export const TRAY_SIZE = 6;
@@ -338,6 +359,8 @@ export function bestNext(examples: Shoe[], tray: Shoe[]): Shoe | null {
   let bestScore = -Infinity;
   const has = (label: Label) => examples.some((e) => e.label === label);
   for (const s of tray) {
+    // Never point at a shoe with the wrong tag.
+    if (mislabeled(s)) continue;
     const g = grade(train([...examples, s]));
     const value = g ? g.percent : has(s.label) ? -1 : 0;
     if (value > bestScore) {

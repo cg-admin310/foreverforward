@@ -108,10 +108,12 @@ export function PortMap({
   compact?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+    // Compact (over the 3D stage): one row that scrolls sideways on a phone,
+    // instead of wrapping into a block that hides half the stage.
+    <div className={compact ? "flex w-max flex-nowrap items-start gap-x-3" : "flex flex-wrap items-start gap-x-4 gap-y-2"}>
       {(["left", "right"] as const).map((side) => (
-        <div key={side}>
-          <p className="mb-1 text-[11px] font-semibold" style={{ color: palette.muted }}>
+        <div key={side} className="shrink-0">
+          <p className="mb-1 text-[12px] font-semibold" style={{ color: palette.muted }}>
             {side === "left" ? COPY.ports.left : COPY.ports.right}
           </p>
           <div className="flex gap-1">
@@ -133,9 +135,9 @@ export function PortMap({
                   onFocus={() => onHover?.(p.id)}
                   onBlur={() => onHover?.(null)}
                   aria-label={`${COPY.ports.aria(PORT_INFO[p.type].name, side, holder ? calledOf(holder) : null)}${good ? `, ${COPY.ports.fits}` : ""}`}
-                  className="flex flex-col items-center rounded-lg border px-1.5 py-1 transition-[colors,opacity,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                  className="flex min-h-11 flex-col items-center rounded-lg border px-1.5 py-1 transition-[colors,opacity,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                   style={{
-                    width: compact ? 60 : 66,
+                    width: compact ? 66 : 72,
                     borderColor: bad ? palette.danger : hot || good ? palette.signal : palette.line,
                     background: hot ? palette.raised : "rgba(0,0,0,0.35)",
                     boxShadow: good ? `0 0 0 2px ${palette.signal}40, 0 0 14px ${palette.signal}55` : undefined,
@@ -144,15 +146,17 @@ export function PortMap({
                   }}
                 >
                   <PortGlyph type={p.type} color={color} size={compact ? 28 : 32} />
-                  <span className="mt-0.5 text-[10.5px] font-semibold leading-tight" style={{ color: palette.text }}>
+                  <span className="mt-0.5 text-[12px] font-semibold leading-tight" style={{ color: palette.text }}>
                     {PORT_INFO[p.type].short}
                   </span>
                   <span
-                    className="flex w-full items-center justify-center gap-0.5 truncate text-center text-[10px] leading-tight"
+                    className="flex w-full items-center justify-center gap-0.5 truncate text-center text-[12px] leading-tight"
                     style={{ color: holder ? palette.ok : palette.muted }}
                   >
-                    {holder && <Check className="h-2.5 w-2.5 shrink-0" aria-hidden />}
-                    <span className="truncate">{holder ? holder.label : COPY.ports.empty}</span>
+                    {holder && <Check className="h-3 w-3 shrink-0" aria-hidden />}
+                    <span className="truncate" style={good && !holder ? { color: palette.signal, fontWeight: 700 } : undefined}>
+                      {holder ? holder.label : good ? COPY.ports.fitsHere : COPY.ports.empty}
+                    </span>
                   </span>
                 </button>
               );

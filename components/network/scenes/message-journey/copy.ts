@@ -46,13 +46,80 @@ const facts: Record<FactId, (f: JourneyFacts) => string> = {
 export const journeyCopy = {
   title: "Where a request goes",
   stage: "Where a request goes",
+  why: "See what public Wi-Fi can see about you.",
+  takeaway: "Look for the lock icon before you sign in on public Wi-Fi.",
 
   toolbar: {
-    place: { home: "At home", cafe: "At a café" },
-    tunnel: { on: "Private tunnel on", off: "Private tunnel off" },
+    place: { home: "Home", cafe: "Café" },
+    placeAria: { home: "At home", cafe: "At a café" },
+    tunnel: { on: "Tunnel on", off: "Tunnel off" },
+    tunnelAria: "Private tunnel (VPN)",
     lookUp: "Look it up",
     send: "Send the request",
     reset: "Start over",
+    guessFirst: "Make your guess first",
+  },
+
+  /** What to do next, in one line above the stage. */
+  prompts: {
+    lookUp: "Tap Look it up to find the site's address.",
+    send: "Tap Send the request.",
+    guessThenSend: "Make your guess, then send the request.",
+    busy: "Watch where it goes.",
+    order: "Which order did the packets arrive in? Pick below.",
+    again: "Start over and send it again. Watch the row by the site.",
+    goCafe: "Switch to Café, above the stage.",
+    tunnelOff: "Turn the tunnel off, above the stage.",
+    tunnelOn: "Turn the tunnel on, above the stage.",
+    open: "Tap the café Wi-Fi or the person on it to see what it knows.",
+    reopen: "Close the card, then open it again and reread it.",
+    quiz: "Read its card. What can it see? Pick below.",
+    guessFirst: "Make your guess first.",
+    explore: "Tap any stop to see what it knows about you.",
+    fast: "Pick every stop that can still see the site, then tap Check.",
+  },
+
+  /** Quick questions that tick the checklist: each one is answered from what's on screen. */
+  quiz: {
+    order: {
+      label: (order: string) => `Arrived ${order}`,
+      right: (order: string) => `Right: ${order}. The site put them back in order.`,
+      wrong: (order: string) => `They arrived ${order}: packet 2 took the long road. Start over and send it again to answer.`,
+    },
+    see: {
+      site: "Which site you're on",
+      type: "What you type",
+      nothing: "Nothing at all",
+      vpn: "Only scrambled traffic to a VPN",
+      rightOff: (site: string) => `Right. It sees you're on ${site}, but not what you type.`,
+      rightOn: "Right. Now it sees only scrambled traffic going to a VPN company.",
+      wrongType: "The padlock scrambles what you type, tunnel or not. Reopen the card and read it again.",
+      wrongNothing: "The site's name isn't scrambled, so it can see where you go. Reopen the card and read it again.",
+      wrongSite: "With the tunnel on, the site's name travels inside it. Reopen the card and read it again.",
+    },
+    fast: {
+      question: (site: string) => `With the tunnel on at the café, which stops can still see ${site}?`,
+      check: "Check",
+      pickOne: "Pick at least one",
+      right: "Right: only DNS and the VPN company still see the site's name.",
+      extra: "The tunnel hides the site from the café Wi-Fi, the person on it, and your provider.",
+      noVpn: "The VPN company unwraps every packet to pass it on, so it sees the site.",
+      noDns: "DNS still hears the site's name when the VPN asks it for the address.",
+      noProof: "This round no longer counts as proof, but keep going.",
+    },
+  },
+
+  /** What "Show me" says while it points at the next thing. */
+  hints: {
+    lookUp: "Tap Look it up at the bottom of the stage.",
+    send: "Tap Send the request at the bottom of the stage.",
+    order: "Look at the numbered packets lined up by the site, left to right.",
+    goCafe: "Tap Café above the stage.",
+    tunnelOff: "Tap Tunnel on above the stage to switch it off.",
+    tunnelOn: "Tap Tunnel off above the stage to switch it on.",
+    open: "Tap the glowing stop to open its card.",
+    guessFirst: "Pick an answer in the Guess first card.",
+    explore: "Tap any stop to see what it knows.",
   },
 
   panel: {
@@ -102,19 +169,24 @@ export const journeyCopy = {
   },
 
   tasks: {
-    send: "Get a request delivered",
-    cafe: "At the café, find out what the Wi-Fi can see",
-    tunnel: "At the café, hide where you're going from the Wi-Fi",
+    send: "Send a request and read how it arrived",
+    cafe: "At the café, find out what the Wi-Fi sees",
+    tunnel: "Turn on the tunnel and check what's hidden",
   },
 
   /** What the learner did, for the "What you just proved" card. */
   proofs: {
     send: (place: Place, site: string, siteIp: string, packets: number, order: string) =>
-      `From ${place === "home" ? "home" : "the café"}, you looked up ${site} (${siteIp}) and your request arrived in ${packets} packets, in the order ${order}, and was put back together.`,
+      `From ${place === "home" ? "home" : "the café"}, you looked up ${site} (${siteIp}). Your request arrived in ${packets} packets, in the order ${order}, and you read the order right.`,
     cafe: (site: string) =>
-      `At the café with no tunnel, someone on the same Wi-Fi could see you went to ${site}, but not what you typed there.`,
+      `At the café with no tunnel, you checked: the Wi-Fi could see you went to ${site}, but not what you typed there.`,
     tunnel: (site: string, vpnIp: string) =>
-      `With the tunnel on at the café, the Wi-Fi saw only scrambled traffic going to a VPN company (${vpnIp}), and the VPN company saw ${site} instead.`,
+      `With the tunnel on at the café, you checked: the Wi-Fi saw only scrambled traffic going to a VPN company (${vpnIp}), and the VPN company saw ${site} instead.`,
+    fast: {
+      send: "You proved it straight away: you knew which stops a request passes on its way, and what each one reads.",
+      cafe: "You proved it straight away: you knew the café Wi-Fi sees which sites you visit unless a tunnel hides them.",
+      tunnel: (site: string) => `You proved it straight away: with the tunnel on, you picked out who still sees ${site}: DNS and the VPN company.`,
+    },
   },
 
   /** Asked before the first request through the tunnel at the café. */
@@ -127,7 +199,7 @@ export const journeyCopy = {
     ],
     answer: "vpn",
     explain:
-      "The tunnel hides it from the café Wi-Fi and your provider, but the VPN company unwraps every packet to pass it on, so it sees where you went. A tunnel moves your trust. It doesn't make it disappear.",
+      "The tunnel hides it from the café Wi-Fi and your provider, but the VPN company unwraps every packet to pass it on. A tunnel moves your trust. It doesn't remove it.",
     first: "Make your prediction above, then send it.",
   },
 
@@ -200,11 +272,12 @@ export const journeyCopy = {
 
   diagram: {
     label: "Diagram of the request's path. Each stop is a button.",
+    arrived: (order: string) => `Packets arrived in the order ${order}.`,
     caption: "Packets are numbered so the other end can put them back in order. Choose any stop to see what it knows about you.",
     show: "Show what this stop knows.",
     watcher: {
-      off: (site: string) => `Sees you're going to ${site}. Can't read what you type there.`,
-      on: "Sees only scrambled traffic going to a VPN company.",
+      off: (site: string) => `Sees you're on ${site}. Not what you type.`,
+      on: "Sees only scrambled traffic to a VPN.",
     },
   },
 };

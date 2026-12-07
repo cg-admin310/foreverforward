@@ -8,12 +8,15 @@
 //   is running, moves the load onto it before the batteries run down, and
 //   switches back to the utility once it returns.
 // - Cooling: a cooling unit stops and one row's inlet air climbs. The learner
-//   brings the spare online or moves the work onto the cool row before the
-//   servers overheat.
-// - A drive: a rack shows an amber fault light. The learner finds the rack and
-//   swaps the drive; the data was never at risk, because copies exist.
+//   first finds the unit that stopped (checking the wrong one is a wrong
+//   move), then brings the spare online or moves the work onto the cool row
+//   before the servers overheat.
+// - A drive: a rack shows an amber fault light. The learner finds the rack,
+//   opens it and pulls the drive from the server with the amber light. A good
+//   drive pulled by mistake puts that server at risk while it goes back in.
 // In a challenge (config.challenge) the three come in a new order, each
-// somewhere new, on the shared challenge clock.
+// somewhere new, on the shared challenge clock. "Prove it" runs a practice
+// night shift the same way, without the clock, and ticks all three.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -26,6 +29,7 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
   wallClock,
 } from "../shared";
@@ -54,6 +58,7 @@ import {
   coolDown,
   drawShift,
   elementOf,
+  genHz,
   heatUp,
   minutes,
   nextPhoto,
@@ -78,8 +83,10 @@ const DataCenter3D = dynamic(() => import("./view-3d"), { ssr: false, loading: (
 const PREDICT_OPTIONS = [...COPY.predict.options];
 /** In practice, where to look lights up after this long on one incident. */
 const HINT_AFTER_MS = 15000;
-/** In a challenge, the pause between one incident being fixed and the next. */
+/** In a challenge (and a "Prove it" shift), the pause between one incident being fixed and the next. */
 const NEXT_GAP_MS = 1400;
+/** A good drive pulled by mistake goes back in and resyncs for this long before the next pull. */
+const PUT_BACK_MS = 4000;
 
 type Status = "live" | "fixed" | "lost";
 interface Base {
@@ -103,12 +110,20 @@ interface CoolingIncident extends Base {
   fix: "spare" | "move" | null;
   /** The hot row's inlet air at the moment it was fixed, °F. */
   peak: number | null;
+  /** The stopped unit has been opened: the fix is unlocked. */
+  found: boolean;
+  /** Healthy units checked before finding it. */
+  looks: number;
 }
 interface DriveIncident extends Base {
   kind: "drive";
   rack: string;
   server: number;
   swappedAt: number | null;
+  /** Good drives pulled by mistake. */
+  wrong: number;
+  /** Wall-clock ms until the good drive is back in and the next pull is allowed. */
+  busyUntil: number;
 }
 type Incident = PowerIncident | CoolingIncident | DriveIncident;
 
@@ -180,15 +195,28 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   /** Index into the shift's order of the incident shown (or about to start). */
   const [step, setStep] = useState(0);
   const [now, setNow] = useState(0);
-  const [note, setNote] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [notice, setNotice] = useState<SceneNotice | null>(null);
+  const noticeId = useRef(0);
   const [hintOn, setHintOn] = useState(false);
   const [results, setResults] = useState<Results>(NO_RESULTS);
+  // "Prove it": a practice night shift, back to back, with no guidance. Clearing it ticks all three.
+  const [proving, setProving] = useState(false);
+  const [proofRound, setProofRound] = useState(0);
+  const provedLines = useRef<Record<string, string>>({});
 
   const plan: ShiftPlan = useMemo(
-    () => (isChallenge ? drawShift(Math.max(1, challenge.round)) : PRACTICE_SHIFT),
-    [isChallenge, challenge.round]
+    () =>
+      isChallenge ? drawShift(Math.max(1, challenge.round)) : proving ? drawShift(1000 + proofRound) : PRACTICE_SHIFT,
+    [isChallenge, challenge.round, proving, proofRound]
   );
   const running = isChallenge && challenge.phase === "running";
+  /** The next incident starts on its own: a challenge round, or a "Prove it" shift. */
+  const autoNext = running || proving;
+
+  const say = useCallback((tone: SceneNotice["tone"], text: string) => {
+    noticeId.current += 1;
+    setNotice({ id: noticeId.current, tone, text });
+  }, []);
 
   // Task bookkeeping lives in refs so `mark` is stable inside timers.
   const doneRef = useRef<Record<string, string>>({});
@@ -225,6 +253,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   let batteryLeft: number | null = null;
   let utilityBack = false;
   let genReady = false;
+  let hz = 0;
   if (incident?.kind === "power") {
     if (incident.status === "lost") {
       power = "dark";
@@ -234,6 +263,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     } else if (incident.status === "live" && incident.movedAt === null) {
       const s = sceneSecs(incident.at);
       genReady = s >= GEN_READY_SECONDS;
+      hz = genHz(s);
       power = "ups";
       gridUp = false;
       generator = genReady ? "running" : "starting";
@@ -241,6 +271,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       charge = batteryLeft / plan.battery;
     } else if (incident.status === "live") {
       genReady = true;
+      hz = 60;
       utilityBack = now - (incident.movedAt ?? now) >= UTILITY_BACK_MS;
       power = "generator";
       gridUp = utilityBack;
@@ -283,9 +314,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   // Keep the clock ticking while anything on the floor is still changing.
   const ticking =
     !!incident &&
-    ((live && (!isChallenge || running)) ||
-      settling ||
-      (isChallenge && running && incident.status === "fixed" && !isLast));
+    ((live && (!isChallenge || running)) || settling || (autoNext && incident.status === "fixed" && !isLast));
 
   /* --------------------------------------------------------------------------
    * Starting, fixing and losing incidents
@@ -297,7 +326,6 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     const base = { at: t, status: "live" as const, doneAt: null };
     setStep(index);
     setNow(t);
-    setNote(null);
     setHintOn(false);
     setSelected(null);
     setFocus("incident");
@@ -305,27 +333,42 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       setCutSeen(true);
       setIncident({ ...base, kind, checked: false, movedAt: null, left: null });
     } else if (kind === "cooling") {
-      setIncident({ ...base, kind, unit: p.unit, fix: null, peak: null });
+      setIncident({ ...base, kind, unit: p.unit, fix: null, peak: null, found: false, looks: 0 });
     } else {
-      setIncident({ ...base, kind, rack: p.rack, server: p.server, swappedAt: null });
+      setIncident({ ...base, kind, rack: p.rack, server: p.server, swappedAt: null, wrong: 0, busyUntil: 0 });
     }
   };
 
-  /** An incident is fixed: tick it off in practice, or win the round on the last one. */
+  /** An incident is fixed: tick it off in practice, win the round on the last one, or finish a "Prove it" shift. */
   const finish = (next: Incident, t: number, taskId: "power-cut" | "cooling" | "drive", proof: string) => {
     setIncident(next);
     setNow(t);
-    setNote(null);
+    setSelected(null);
     if (isChallenge) {
       if (isLast) challenge.win();
       else cue("right");
+      return;
+    }
+    if (proving) {
+      provedLines.current = { ...provedLines.current, [taskId]: COPY.proofs.proved(proof) };
+      if (!isLast) {
+        cue("right");
+        return;
+      }
+      // The whole night shift, cleared without the guidance: all three tick.
+      const lines = provedLines.current;
+      let any = false;
+      (["power-cut", "cooling", "drive"] as const).forEach((id) => {
+        if (lines[id] && mark(id, lines[id])) any = true;
+      });
+      if (!any) cue("right");
       return;
     }
     if (!mark(taskId, proof)) cue("right");
   };
 
   const wrongMove = (text: string) => {
-    setNote({ tone: "bad", text });
+    say("wrong", text);
     if (isChallenge) challenge.wrong();
     else cue("wrong");
   };
@@ -338,17 +381,18 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       challenge.wrong();
       const text = incident.kind === "power" ? COPY.challenge.dark : COPY.challenge.hot(rowName(hotRow ?? "a"));
       begin(step, plan);
-      setNote({ tone: "bad", text });
+      say("wrong", text);
       return;
     }
     if (isChallenge) challenge.wrong();
     else cue("fail");
     setIncident({ ...incident, status: "lost", doneAt: t });
     setNow(t);
+    say("wrong", incident.kind === "power" ? COPY.power.lostTry : COPY.cooling.lostTry);
   };
 
   // Every tick: check for the batteries running down, the row overheating,
-  // the rebuild finishing, and (in a challenge) the next incident's turn.
+  // the rebuild finishing, and (in a challenge or "Prove it") the next incident's turn.
   const handled = useRef(-1);
   const onTick = (t: number) => {
     if (!incident) return;
@@ -364,11 +408,16 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       } else if (incident.kind === "drive" && incident.swappedAt !== null && t - incident.swappedAt >= REBUILD_MS) {
         handled.current = incident.at;
         setResults((r) => ({ ...r, rack: incident.rack }));
-        finish({ ...incident, status: "fixed", doneAt: t }, t, "drive", COPY.proofs.drive(rackName(incident.rack), incident.server + 1));
+        finish(
+          { ...incident, status: "fixed", doneAt: t },
+          t,
+          "drive",
+          COPY.proofs.drive(rackName(incident.rack), incident.server + 1, incident.wrong)
+        );
       }
     } else if (
       incident.status === "fixed" &&
-      running &&
+      autoNext &&
       !isLast &&
       incident.doneAt !== null &&
       t - incident.doneAt >= NEXT_GAP_MS
@@ -393,9 +442,13 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   /* Power ------------------------------------------------------------------ */
 
   const confirmGenerator = () => {
-    if (incident?.kind !== "power" || !live || incident.checked || !genReady) return;
+    if (incident?.kind !== "power" || !live || incident.checked || incident.movedAt !== null) return;
+    if (!genReady) {
+      wrongMove(COPY.wrong.genStarting(hz));
+      return;
+    }
     setIncident({ ...incident, checked: true });
-    setNote(null);
+    say("ok", COPY.gear.genConfirmed);
     cue("right");
   };
 
@@ -410,7 +463,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     setIncident({ ...incident, movedAt: t, left });
     setResults((r) => ({ ...r, left }));
     setNow(t);
-    setNote(null);
+    say("ok", COPY.power.moved(minutes(left)));
     cue("right");
   };
 
@@ -421,26 +474,30 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       return;
     }
     const t = wallClock();
-    finish({ ...incident, status: "fixed", doneAt: t }, t, "power-cut", COPY.proofs.power(minutes(incident.left ?? 0)));
+    const left = minutes(incident.left ?? 0);
+    say("ok", COPY.power.done(left));
+    finish({ ...incident, status: "fixed", doneAt: t }, t, "power-cut", COPY.proofs.power(left));
   };
 
   /* Cooling ---------------------------------------------------------------- */
 
   const fixCooling = (fix: "spare" | "move") => {
-    if (incident?.kind !== "cooling" || !live || !hotRow) return;
+    if (incident?.kind !== "cooling" || !live || !hotRow || !incident.found) return;
     const t = wallClock();
     const peak = Math.round(heatUp(((t - incident.at) / 1000) * SHIFT_SPEED));
     setResults((r) => ({ ...r, peak }));
     const hot = rowName(hotRow);
+    const cool = rowName(otherRow(hotRow));
     const proof =
       fix === "spare"
-        ? COPY.proofs.coolingSpare(incident.unit, hot, peak)
-        : COPY.proofs.coolingMove(incident.unit, hot, rowName(otherRow(hotRow)), peak);
+        ? COPY.proofs.coolingSpare(incident.unit, hot, peak, incident.looks)
+        : COPY.proofs.coolingMove(incident.unit, hot, cool, peak, incident.looks);
+    say("ok", fix === "spare" ? COPY.cooling.doneSpare(incident.unit, hot, peak) : COPY.cooling.doneMove(hot, cool, peak));
     finish({ ...incident, status: "fixed", doneAt: t, fix, peak }, t, "cooling", proof);
   };
 
   const moveWork = (row: Row) => {
-    if (incident?.kind !== "cooling" || !live || !hotRow) return;
+    if (incident?.kind !== "cooling" || !live || !hotRow || !incident.found) return;
     if (row === hotRow) {
       wrongMove(COPY.wrong.hotRow(rowName(row)));
       return;
@@ -448,18 +505,38 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     fixCooling("move");
   };
 
-  /* Drive ------------------------------------------------------------------ */
-
-  const swapDrive = (rack: string) => {
-    if (incident?.kind !== "drive" || !live || incident.swappedAt !== null) return;
-    if (rack !== incident.rack) {
-      wrongMove(COPY.wrong.healthy(rackName(rack)));
+  /** Opening a cooling unit during the incident: the stopped one unlocks the fix; a running one is a wrong look. */
+  const inspectUnit = (id: string) => {
+    if (incident?.kind !== "cooling" || !live || incident.found || !hotRow) return;
+    const unit = id === "cooling-1" ? 1 : id === "cooling-2" ? 2 : null;
+    if (!unit) return;
+    if (unit === incident.unit) {
+      setIncident({ ...incident, found: true });
+      setHintOn(false);
+      say("ok", COPY.cooling.found(unit, rowName(hotRow)));
+      cue("right");
       return;
     }
+    setIncident({ ...incident, looks: incident.looks + 1 });
+    wrongMove(COPY.wrong.wrongUnit(unit, rowName(ROW_OF_UNIT[unit as Unit]), rowName(hotRow)));
+  };
+
+  /* Drive ------------------------------------------------------------------ */
+
+  /** Pull the drive from one server of the open rack. Only the one with the amber light is right. */
+  const pullDrive = (rack: string, server: number) => {
+    if (incident?.kind !== "drive" || !live || incident.swappedAt !== null) return;
     const t = wallClock();
+    if (t < incident.busyUntil) return;
+    if (rack !== incident.rack || server !== incident.server) {
+      setIncident({ ...incident, wrong: incident.wrong + 1, busyUntil: t + PUT_BACK_MS });
+      setNow(t);
+      wrongMove(rack !== incident.rack ? COPY.wrong.healthyRack(rackName(rack)) : COPY.wrong.healthyServer(server + 1));
+      return;
+    }
     setIncident({ ...incident, swappedAt: t });
     setNow(t);
-    setNote(null);
+    say("ok", COPY.drive.rebuilding);
     cue("right");
   };
 
@@ -475,15 +552,21 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     // Before a round starts (and after it ends) the panel shows the
     // challenge's own text, so a tap shouldn't switch it to a part.
     if (isChallenge && !running) return;
-    setSelected(id === selected ? null : id);
+    const next = id === selected ? null : id;
+    setSelected(next);
+    if (next) inspectUnit(next);
   };
 
   // The one button that moves the practice shift along.
   const nextIndex = !incident ? 0 : incident.status === "fixed" ? step + 1 : step;
   const shiftOver = !!incident && incident.status === "fixed" && isLast;
   const startNext = () => {
-    if (shiftOver) begin(0, plan);
-    else begin(nextIndex, plan);
+    if (shiftOver) {
+      if (proving) {
+        setProving(false);
+        begin(0, PRACTICE_SHIFT);
+      } else begin(0, plan);
+    } else begin(nextIndex, plan);
   };
   const nextLabel =
     incident?.status === "lost"
@@ -492,7 +575,15 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         ? COPY.toolbar.again
         : COPY.toolbar.start[plan.order[Math.min(nextIndex, plan.order.length - 1)]];
   const needsGuess = !incident && !guess && !cutSeen;
-  const nextDisabled = live || needsGuess;
+
+  const proveIt = () => {
+    const n = proofRound + 1;
+    provedLines.current = {};
+    setProofRound(n);
+    setProving(true);
+    begin(0, drawShift(1000 + n));
+    say("info", COPY.toolbar.proveStart);
+  };
 
   /* Hints: where the incident is ------------------------------------------- */
 
@@ -510,37 +601,71 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       hintText = COPY.hints.powerBack;
     }
   } else if (incident?.kind === "cooling" && live && hotRow) {
-    hintIds = [`cooling-${incident.unit}`, `cooling-${SPARE}`];
-    hintText = COPY.hints.cooling(incident.unit, rowName(hotRow), rowName(otherRow(hotRow)));
+    if (!incident.found) {
+      hintIds = [`cooling-${incident.unit}`];
+      hintText = COPY.hints.coolingFind(incident.unit, rowName(hotRow));
+    } else {
+      hintIds = [`cooling-${SPARE}`];
+      hintText = COPY.hints.coolingFix(rowName(otherRow(hotRow)));
+    }
   } else if (incident?.kind === "drive" && live && incident.swappedAt === null) {
     hintIds = [incident.rack];
-    hintText = COPY.hints.drive(rackName(incident.rack));
+    hintText = selected === incident.rack ? COPY.hints.server(incident.server + 1) : COPY.hints.drive(rackName(incident.rack));
   }
-  const stuck = !isChallenge && live && !!incident && now - incident.at > HINT_AFTER_MS;
+  // In practice, where to look lights up on its own after a while (never in a challenge or "Prove it").
+  const stuck = !isChallenge && !proving && live && !!incident && now - incident.at > HINT_AFTER_MS;
   const showHint = (hintOn || stuck) && hintIds.length > 0;
+
+  const showMe = () => {
+    if (hintText) {
+      setHintOn(true);
+      say("info", hintText);
+      return;
+    }
+    if (!incident) say("info", needsGuess ? COPY.hints.guess : COPY.hints.start);
+    else if (!live) say("info", incident.status === "lost" ? COPY.prompts.retry : COPY.prompts.next);
+  };
+
+  /* What to do next, in one line above the stage ---------------------------- */
+
+  let prompt: string | null = null;
+  if (isChallenge) {
+    prompt = running ? null : COPY.prompts.challenge;
+  } else if (!incident) {
+    prompt = needsGuess ? COPY.prompts.guess : COPY.prompts.start;
+  } else if (incident.status === "lost") {
+    prompt = COPY.prompts.retry;
+  } else if (incident.status === "fixed") {
+    prompt = autoNext && !isLast ? null : shiftOver ? COPY.prompts.again : COPY.prompts.next;
+  }
+  if (live && incident && !proving && !isChallenge) {
+    if (incident.kind === "power") {
+      prompt = !incident.checked
+        ? COPY.prompts.genStart
+        : incident.movedAt === null
+          ? COPY.prompts.genSwitch
+          : utilityBack
+            ? COPY.prompts.switchBack
+            : COPY.prompts.waitUtility;
+    } else if (incident.kind === "cooling" && hotRow) {
+      prompt = incident.found ? COPY.prompts.fixCooling(rowName(otherRow(hotRow))) : COPY.prompts.findUnit(rowName(hotRow));
+    } else if (incident.kind === "drive") {
+      prompt =
+        incident.swappedAt !== null
+          ? COPY.prompts.rebuilding
+          : parseRack(selected)
+            ? COPY.prompts.pickServer
+            : COPY.prompts.findRack;
+    }
+  }
 
   /* --------------------------------------------------------------------------
    * Side panel
    * ----------------------------------------------------------------------- */
 
-  const noteLine = note && (
-    <p className="text-sm font-semibold" style={{ color: note.tone === "bad" ? palette.danger : palette.ok }}>
-      {note.text}
-    </p>
-  );
-
-  const nextButton = !isChallenge && incident && incident.status !== "live" && (
-    <div className="pt-1">
-      <SceneButton palette={palette} tone="primary" onClick={startNext}>
-        {incident.status === "lost" || shiftOver ? <RotateCcw className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-        {nextLabel}
-      </SceneButton>
-    </div>
-  );
-
   const steps = (items: readonly string[], doneCount: number) => (
     <div>
-      <p className="text-xs font-bold" style={{ color: palette.muted }}>
+      <p className="text-sm font-bold" style={{ color: palette.muted }}>
         {COPY.panel.stepsHeading}
       </p>
       <ol className="mt-1 space-y-1 text-sm">
@@ -576,8 +701,8 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
   /** What's happening in the current incident, and what to do about it. */
   const incidentCard = (() => {
     if (!incident) return null;
-    const progress = isChallenge && (
-      <p className="text-xs font-bold" style={{ color: palette.signal }}>
+    const progress = (isChallenge || proving) && (
+      <p className="text-sm font-bold" style={{ color: palette.signal }}>
         {COPY.challenge.progress(step + 1, plan.order.length)}
       </p>
     );
@@ -588,7 +713,6 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
           <PanelText palette={palette} title={P.lostTitle}>
             <p>{P.lost}</p>
             <p>{P.lostTry}</p>
-            {nextButton}
           </PanelText>
         );
       }
@@ -597,7 +721,6 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
           <PanelText palette={palette} title={P.doneTitle}>
             {progress}
             <p>{P.done(minutes(incident.left ?? 0))}</p>
-            {nextButton}
           </PanelText>
         );
       }
@@ -616,10 +739,9 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
           ) : (
             <p>{utilityBack ? P.back : P.moved(minutes(incident.left ?? 0))}</p>
           )}
-          {steps(P.steps, stepsDone)}
+          {!proving && steps(P.steps, stepsDone)}
           {incident.movedAt === null && <p className="text-sm">{P.watch}</p>}
           {incident.movedAt === null && <p className="text-sm">{COPY.panel.speed}</p>}
-          {noteLine}
           {hintLine}
         </PanelText>
       );
@@ -633,7 +755,6 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
           <PanelText palette={palette} title={C.lostTitle(hot)}>
             <p>{C.lost(hot)}</p>
             <p>{C.lostTry}</p>
-            {nextButton}
           </PanelText>
         );
       }
@@ -643,7 +764,6 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
           <PanelText palette={palette} title={C.doneTitle}>
             {progress}
             <p>{incident.fix === "spare" ? C.doneSpare(incident.unit, hot, peak) : C.doneMove(hot, cool, peak)}</p>
-            {nextButton}
           </PanelText>
         );
       }
@@ -651,9 +771,8 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         <PanelText palette={palette} title={C.title(hot)}>
           {progress}
           <p>{C.happened(hot)}</p>
-          <p>{C.ask}</p>
+          <p>{incident.found ? C.found(incident.unit, hot) : C.ask}</p>
           <p className="text-sm">{COPY.panel.speed}</p>
-          {noteLine}
           {hintLine}
         </PanelText>
       );
@@ -674,7 +793,6 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
               <p>{COPY.panel.shiftDone}</p>
             </>
           )}
-          {nextButton}
         </PanelText>
       );
     }
@@ -691,27 +809,39 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         {progress}
         <p>{D.happened}</p>
         <p>{D.ask}</p>
-        {noteLine}
         {hintLine}
       </PanelText>
     );
   })();
 
-  /** A piece of equipment during an incident: its live state and what you can do with it. */
-  const gearCard = (() => {
+  /**
+   * A piece of equipment during an incident: its live state (for the panel,
+   * and a short version for the stage) and the buttons it offers. The buttons
+   * go in the bar on the stage, in reach while the clock runs.
+   */
+  const gear = (() => {
     if (!selected || !incident || !live) return null;
     const G = COPY.gear;
     const rack = parseRack(selected);
     let title = ELEMENTS[elementOf(selected)].name;
     let state: string | null = null;
+    let short: string | null = null;
     let action: React.ReactNode = null;
 
     if (incident.kind === "power") {
       if (selected === "generator") {
         state = incident.movedAt !== null ? G.genLoaded : incident.checked ? G.genConfirmed : genReady ? G.genRunning : G.genStarting;
+        short =
+          incident.movedAt !== null
+            ? G.genShort.loaded
+            : incident.checked
+              ? G.genShort.confirmed
+              : genReady
+                ? G.genShort.running
+                : G.genShort.starting(hz);
         if (!incident.checked && incident.movedAt === null) {
           action = (
-            <SceneButton palette={palette} tone="primary" onClick={confirmGenerator} disabled={!genReady}>
+            <SceneButton palette={palette} tone="primary" onClick={confirmGenerator}>
               <Check className="h-4 w-4" aria-hidden />
               {G.genConfirm}
             </SceneButton>
@@ -719,6 +849,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         }
       } else if (selected === "switchgear") {
         state = incident.movedAt === null ? G.swgOnUps : utilityBack ? G.swgReady : G.swgWaiting;
+        short = incident.movedAt === null ? G.swgShort.ups : utilityBack ? G.swgShort.ready : G.swgShort.waiting;
         action =
           incident.movedAt === null ? (
             <SceneButton palette={palette} tone="primary" onClick={moveLoad}>
@@ -740,11 +871,13 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       }
     } else if (incident.kind === "cooling") {
       const unit = selected === "cooling-1" ? 1 : selected === "cooling-2" ? 2 : selected === `cooling-${SPARE}` ? SPARE : null;
+      const locked = incident.found ? null : G.findFirst;
       if (unit === SPARE) {
         title = COPY.names.spare;
         state = G.spareStandby;
+        short = G.spareShort;
         action = (
-          <SceneButton palette={palette} tone="primary" onClick={() => fixCooling("spare")}>
+          <SceneButton palette={palette} tone={locked ? "default" : "primary"} onClick={() => fixCooling("spare")} disabled={!!locked} lockedReason={locked}>
             <Fan className="h-4 w-4" aria-hidden />
             {G.spareAction}
           </SceneButton>
@@ -752,12 +885,14 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       } else if (unit) {
         title = COPY.names.cooling(unit);
         state = unit === incident.unit ? G.unitFailed(unit) : G.unitOk;
+        short = G.unitShort(unit, unit !== incident.unit);
       } else if (rack) {
         title = rackName(selected);
         const row = rowName(rack.row);
         state = rack.row === hotRow ? G.rowHot(row) : G.rowCool(row);
+        short = state;
         action = (
-          <SceneButton palette={palette} tone="primary" onClick={() => moveWork(rack.row)}>
+          <SceneButton palette={palette} tone={locked ? "default" : "primary"} onClick={() => moveWork(rack.row)} disabled={!!locked} lockedReason={locked}>
             <ArrowRightLeft className="h-4 w-4" aria-hidden />
             {G.moveHere(row)}
           </SceneButton>
@@ -770,24 +905,30 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       title = rackName(selected);
       if (incident.swappedAt === null) {
         state = G.rackLook;
+        const wait = Math.max(0, incident.busyUntil - now);
+        short = wait > 0 ? G.putBack(Math.ceil(wait / 1000)) : G.pullFrom;
         action = (
-          <SceneButton palette={palette} tone="primary" onClick={() => swapDrive(selected)}>
-            <HardDrive className="h-4 w-4" aria-hidden />
-            {G.swap}
-          </SceneButton>
+          <>
+            {[0, 1, 2, 3].map((k) => (
+              <SceneButton key={k} palette={palette} onClick={() => pullDrive(selected, k)} disabled={wait > 0}>
+                <HardDrive className="h-4 w-4" aria-hidden />
+                {G.server(k + 1)}
+              </SceneButton>
+            ))}
+          </>
         );
       } else {
         state = COPY.drive.rebuilding;
       }
     }
-    return (
-      <PanelText palette={palette} title={title}>
-        {state && <p>{state}</p>}
-        {action && <div className="pt-1">{action}</div>}
-        {noteLine}
-      </PanelText>
-    );
+    return { title, state, short, action };
   })();
+
+  const gearCard = gear && (
+    <PanelText palette={palette} title={gear.title}>
+      {gear.state && <p>{gear.state}</p>}
+    </PanelText>
+  );
 
   /** A part of the building, outside an incident (or one that isn't part of it). */
   const infoCard = (() => {
@@ -823,7 +964,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         )}
         {career && (
           <div className="rounded-xl border p-3" style={{ borderColor: palette.line }}>
-            <p className="text-xs font-semibold" style={{ color: palette.muted }}>
+            <p className="text-sm font-semibold" style={{ color: palette.muted }}>
               {COPY.panel.careerHeading}
             </p>
             <p className="mt-0.5 font-semibold" style={{ color: brand.isSponsor ? brand.primary : palette.text }}>
@@ -859,6 +1000,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
                   {passed && <Check className="h-3 w-3" strokeWidth={3} />}
                 </span>
                 {s.title}
+                <span className="sr-only">{passed ? " (done)" : active ? " (now)" : ""}</span>
               </li>
             );
           })}
@@ -867,6 +1009,19 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     );
   })();
 
+  // A new round draws a new shift and starts its first incident.
+  const startRound = () => {
+    const next = challenge.round + 1;
+    challenge.start();
+    setResults(NO_RESULTS);
+    begin(0, drawShift(next));
+  };
+  const challengeHint = () => {
+    setHintOn(true);
+    setSelected(null);
+    if (hintText) say("info", hintText);
+  };
+
   let panel: React.ReactNode;
   if (isChallenge) {
     const C = COPY.challenge;
@@ -874,16 +1029,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
     panel = (
       <ChallengePanel
         palette={palette}
-        challenge={{
-          ...challenge,
-          // A new round draws a new shift and starts its first incident.
-          start: () => {
-            const next = challenge.round + 1;
-            challenge.start();
-            setResults(NO_RESULTS);
-            begin(0, drawShift(next));
-          },
-        }}
+        challenge={{ ...challenge, start: startRound }}
         title={C.title}
         rules={
           <>
@@ -895,10 +1041,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         wonBody={<p>{C.won(minutes(results.left ?? 0), results.peak ?? TEMP_BASE, rackDone)}</p>}
         failedBody={<p>{C.failed}</p>}
         hintLabel={C.hint}
-        onHint={() => {
-          setHintOn(true);
-          setSelected(null);
-        }}
+        onHint={challengeHint}
       />
     );
   } else if (gearCard) {
@@ -934,7 +1077,7 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         { id: "drive", label: COPY.tasks.drive, done: !!done.drive, proof: done.drive },
       ];
 
-  const predict = !isChallenge && (
+  const predict = !isChallenge ? (
     <PredictCard
       palette={palette}
       question={P.question}
@@ -943,31 +1086,58 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       onPick={setGuess}
       answer={answer}
       explain={P.explain}
+      missed={cutSeen && !guess}
     />
-  );
+  ) : undefined;
+
+  /* The buttons for this moment, on the stage ------------------------------ */
 
   const photoBusy = photo === "up" || photo === "store" || photo === "copy";
-  const toolbar = !isChallenge ? (
+  const gearBar = gear && (gear.short || gear.action) && (
     <>
-      <SceneButton palette={palette} onClick={sendPhoto} disabled={photoBusy || live}>
-        <ImageIcon className="h-4 w-4" aria-hidden />
-        {photo === "done" ? COPY.toolbar.sendAnother : COPY.toolbar.sendPhoto}
-      </SceneButton>
-      <SceneButton
-        palette={palette}
-        tone={nextDisabled ? "default" : "primary"}
-        onClick={startNext}
-        disabled={nextDisabled}
-        title={needsGuess ? COPY.toolbar.predictFirst : undefined}
-      >
-        {incident?.status === "lost" || shiftOver ? <RotateCcw className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-        {nextLabel}
-      </SceneButton>
-      <span className="ml-auto hidden text-xs sm:inline" style={{ color: palette.muted }}>
-        {needsGuess ? COPY.toolbar.predictFirst : COPY.toolbar.hint}
-      </span>
+      {gear.short && (
+        <span className="px-1 text-[13px] font-semibold" style={{ color: palette.text }}>
+          {gear.short}
+        </span>
+      )}
+      {gear.action}
     </>
-  ) : undefined;
+  );
+  let actions: React.ReactNode = null;
+  if (isChallenge) {
+    actions =
+      challenge.phase === "running" ? (
+        gearBar
+      ) : (
+        <SceneButton palette={palette} tone="primary" onClick={startRound}>
+          {challenge.phase === "ready" ? <Play className="h-4 w-4" aria-hidden /> : <RotateCcw className="h-4 w-4" aria-hidden />}
+          {challenge.phase === "ready" ? "Start the clock" : "New round"}
+        </SceneButton>
+      );
+  } else if (live) {
+    actions = gearBar;
+  } else if (!(incident?.status === "fixed" && autoNext && !isLast)) {
+    actions = (
+      <>
+        {!incident && (
+          <SceneButton palette={palette} onClick={sendPhoto} disabled={photoBusy}>
+            <ImageIcon className="h-4 w-4" aria-hidden />
+            {photo === "done" ? COPY.toolbar.sendAnother : COPY.toolbar.sendPhoto}
+          </SceneButton>
+        )}
+        <SceneButton
+          palette={palette}
+          tone={needsGuess ? "default" : "primary"}
+          onClick={startNext}
+          disabled={needsGuess}
+          lockedReason={needsGuess ? COPY.toolbar.predictFirst : null}
+        >
+          {incident?.status === "lost" || shiftOver ? <RotateCcw className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+          {nextLabel}
+        </SceneButton>
+      </>
+    );
+  }
 
   const viewProps: DataCenterViewProps = {
     palette,
@@ -1012,15 +1182,17 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
-      toolbar={toolbar}
-      panel={
-        <>
-          {predict}
-          {panel}
-        </>
-      }
+      panel={panel}
       tasks={tasks}
       share={{ headline: SHARE.headline }}
+      why={COPY.why}
+      prompt={prompt}
+      predict={predict}
+      notice={notice}
+      actions={actions}
+      hint={isChallenge ? null : { onShow: showMe }}
+      takeaway={COPY.takeaway}
+      proveIt={isChallenge ? null : { onStart: proveIt }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (
@@ -1028,7 +1200,8 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
       ) : view === "3d" ? (
         <>
           <DataCenter3D {...viewProps} />
-          <div data-stage-hud className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-1rem)] sm:bottom-3 sm:left-3">
+          {/* Top left, under the stage's "+N more names" chip, clear of the action bar at the bottom. */}
+          <div data-stage-hud className="pointer-events-none absolute left-2 top-11 max-w-[calc(100%-7rem)] sm:left-3 sm:top-12">
             {readouts}
           </div>
         </>
@@ -1036,18 +1209,21 @@ export default function DataCenterScene({ config, brand, palette, onEvent }: Sce
         <div style={{ background: palette.bg }}>
           {/* While a round runs, the challenge clock sits top-right: keep the plan below it. */}
           <div
-            className="mx-auto max-w-[640px] px-3 pt-3 sm:px-4"
+            className="mx-auto max-w-[760px] px-3 pt-3 sm:px-4"
             style={running ? { minHeight: 84, paddingRight: 176 } : undefined}
           >
             {readouts}
           </div>
           <DataCenterFlat {...viewProps} />
+          {/* Room for the action bar, so it never covers the plan. */}
+          {actions && <div className="h-20" aria-hidden />}
         </div>
       )}
-      <ChallengeHud palette={palette} challenge={challenge} />
+      <ChallengeHud palette={palette} challenge={challenge} onHint={challengeHint} hintLabel={COPY.challenge.hint} />
     </SceneFrame>
   );
 }
+
 
 /** The live numbers on the stage: what feeds the racks, the battery countdown, row temperatures, a drive fault. */
 function Readouts({
@@ -1101,7 +1277,7 @@ function Readouts({
       {chips.map((c) => (
         <span
           key={c.key}
-          className="inline-block rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums backdrop-blur-md"
+          className="inline-block rounded-lg border px-2.5 py-1.5 text-[13px] font-semibold tabular-nums backdrop-blur-md"
           style={{
             borderColor: c.strong ? c.color : palette.line,
             background: "rgba(0,0,0,0.55)",

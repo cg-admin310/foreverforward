@@ -17,7 +17,7 @@ import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel } from "../stage-3d";
 import { PlankFloor, glow, seedOf } from "../kit";
-import { PALETTES, type SceneBrand, type ScenePalette } from "../theme";
+import type { SceneBrand, ScenePalette } from "../theme";
 import { PORTS, PORT_INFO, type Device, type Port, type PortType } from "./model";
 import { PORT_COLOR, portFits } from "./port-map";
 import type { BenchViewProps } from "./index";
@@ -542,8 +542,9 @@ function MonitorScreen({
  * ------------------------------------------------------------------------- */
 
 export default function Bench3D(props: BenchViewProps) {
-  const { set, devices, connections, selected, hint, flash, hoveredPort, palette, brand, reducedMotion, onDevice, onPort, onHoverPort, onMiss } = props;
-  const gamer = palette.bg === PALETTES.orbit.bg;
+  const { set, devices, connections, selected, hint, proving, flash, hoveredPort, palette, brand, reducedMotion, onDevice, onPort, onHoverPort, onMiss } = props;
+  // The streaming setup gets the gamer's desk.
+  const gamer = set === "creator";
   const has = (id: string) => devices.some((d) => d.id === id);
   const on = (id: string) => !!connections[id];
   const selectedDevice = devices.find((d) => d.id === selected) ?? null;
@@ -574,16 +575,17 @@ export default function Bench3D(props: BenchViewProps) {
           ? directLabel(drivePort)
           : s.label;
     const hot = hoveredGear === d.id;
+    // How it can connect shows on hover, and on a tap (a phone has no hover).
+    // The prove-it round leaves it off.
+    const ways = (hot || selected === d.id) && !proving;
     return {
       id: `device-${d.id}`,
       position: label,
+      priority: selected === d.id ? 2 : hot ? 1 : 0,
       content: (
-        <Pill3D
-          color={on(d.id) ? palette.ok : palette.text}
-          border={selected === d.id ? palette.signal : hot ? palette.text : undefined}
-          size={hot ? 12 : 11}
-        >
-          {hot ? COPY.gear.fits(d.label, waysOf(d)) : d.label}
+        <Pill3D color={on(d.id) ? palette.ok : palette.text} border={selected === d.id ? palette.signal : hot ? palette.text : undefined}>
+          {on(d.id) ? "✓ " : ""}
+          {ways ? COPY.gear.fits(d.label, waysOf(d)) : d.label}
         </Pill3D>
       ),
     };
@@ -595,7 +597,7 @@ export default function Bench3D(props: BenchViewProps) {
       id: "port-hover",
       position: [x + (p.side === "left" ? -0.5 : 0.5), y + 0.35, z],
       content: (
-        <Pill3D color={PORT_COLOR[p.type]} size={11}>
+        <Pill3D color={PORT_COLOR[p.type]}>
           {p.label}
         </Pill3D>
       ),
@@ -625,6 +627,8 @@ export default function Bench3D(props: BenchViewProps) {
       maxDistance={26}
       maxPolar={1.25}
       labels={labels}
+      // Lights blink and wireless links pulse on their own; with reduced motion nothing does.
+      animating={!reducedMotion}
       onMiss={onMiss}
       // Contact shadows only on the desktop: a wider sheet would print the room's shadows in mid-air.
       shadow={{ y: 0, size: 16.4, opacity: 0.6 }}

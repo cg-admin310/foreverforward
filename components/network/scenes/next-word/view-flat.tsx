@@ -1,7 +1,6 @@
 "use client";
 
 import { Bot, Check, MessageSquare, X } from "lucide-react";
-import { SceneButton } from "../shared";
 import { percent, type Statement } from "./model";
 import type { SceneProps } from "../theme";
 import type { ChallengePhase } from "../challenge";
@@ -16,13 +15,12 @@ export function SentenceCard({
   words,
   finished,
   palette,
-  onTrim,
   compact = false,
 }: NextWordViewProps & { compact?: boolean }) {
   return (
     <div className={compact ? "space-y-2" : "space-y-3"}>
       <div>
-        <p className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: palette.muted }}>
+        <p className="flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: palette.muted }}>
           <MessageSquare className="h-3.5 w-3.5" aria-hidden />
           {COPY.sentence.youAsked}
         </p>
@@ -31,7 +29,7 @@ export function SentenceCard({
         </p>
       </div>
       <div>
-        <p className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: palette.muted }}>
+        <p className="flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: palette.muted }}>
           <Bot className="h-3.5 w-3.5" aria-hidden />
           {COPY.sentence.soFar}
         </p>
@@ -39,25 +37,16 @@ export function SentenceCard({
           className={`flex flex-wrap items-baseline gap-x-1.5 gap-y-1 font-semibold ${compact ? "text-base" : "text-xl"}`}
           aria-live="polite"
         >
-          {words.map((w, i) =>
-            onTrim ? (
-              <button
-                key={i}
-                type="button"
-                onClick={() => onTrim(i)}
-                aria-label={COPY.sentence.trim(w.word)}
-                title={COPY.sentence.trim(w.word)}
-                className="rounded px-0.5 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ color: w.by === "auto" ? palette.signal : palette.text }}
-              >
-                {w.word}
-              </button>
-            ) : (
-              <span key={i} style={{ color: w.by === "auto" ? palette.signal : palette.text }}>
-                {w.word}
-              </span>
-            )
-          )}
+          {/* Who chose each word: color, and an underline for the chatbot's, so color isn't the only sign. */}
+          {words.map((w, i) => (
+            <span
+              key={i}
+              className={w.by === "auto" ? "underline decoration-dotted decoration-2 underline-offset-4" : undefined}
+              style={{ color: w.by === "auto" ? palette.signal : palette.text }}
+            >
+              {w.word}
+            </span>
+          ))}
           {!finished && (
             <span
               className="inline-block h-[1em] w-2 translate-y-[0.15em] rounded-sm"
@@ -67,9 +56,11 @@ export function SentenceCard({
           )}
         </p>
         {words.some((w) => w.by === "auto") && (
-          <p className="mt-1 text-[11px]" style={{ color: palette.muted }}>
+          <p className="mt-1 text-[13px]" style={{ color: palette.muted }}>
             {COPY.sentence.legendBefore}
-            <span style={{ color: palette.signal }}>{COPY.sentence.legendColor}</span>
+            <span className="underline decoration-dotted decoration-2 underline-offset-4" style={{ color: palette.signal }}>
+              {COPY.sentence.legendColor}
+            </span>
             {COPY.sentence.legendAfter}
           </p>
         )}
@@ -102,8 +93,8 @@ export function Bars({ options, shaped, finished, palette, onPick }: NextWordVie
                 type="button"
                 onClick={() => onPick(i)}
                 aria-label={COPY.bars.pick(o.word, percent(p))}
-                className="grid w-full grid-cols-[7.5rem_minmax(0,1fr)_3rem] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm transition-opacity hover:opacity-90"
-                style={{ borderColor: palette.line, color: palette.text }}
+                className="grid w-full grid-cols-[7.5rem_minmax(0,1fr)_3rem] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 [@media(pointer:coarse)]:min-h-11"
+                style={{ borderColor: palette.line, color: palette.text, outlineColor: palette.signal }}
               >
                 <span className="truncate font-semibold">{o.word}</span>
                 <span className="h-3 overflow-hidden rounded-full" style={{ background: palette.raised }}>
@@ -120,7 +111,7 @@ export function Bars({ options, shaped, finished, palette, onPick }: NextWordVie
           );
         })}
       </ul>
-      <p className="mt-2 text-xs" style={{ color: palette.muted }}>
+      <p className="mt-2 text-[13px]" style={{ color: palette.muted }}>
         {EXAMPLE_NOTE} {COPY.bars.exampleMore}
       </p>
     </div>
@@ -129,7 +120,8 @@ export function Bars({ options, shaped, finished, palette, onPick }: NextWordVie
 
 export function NextWordFlat(props: NextWordViewProps) {
   return (
-    <div className="grid gap-5 p-4" style={{ background: props.palette.bg }}>
+    // Room at the bottom for the bar of buttons the frame lays over the stage.
+    <div className="grid gap-5 p-4 pb-40" style={{ background: props.palette.bg }}>
       <SentenceCard {...props} />
       <Bars {...props} />
     </div>
@@ -147,16 +139,17 @@ export function ChallengeBoard({
   lookAgain,
   palette,
   onToggle,
-  onSubmit,
+  clock = true,
 }: {
   statements: Statement[];
   marks: Record<string, boolean>;
   phase: ChallengePhase;
+  /** The challenge clock sits top-right on the stage while a round runs ("Prove it" has none). */
+  clock?: boolean;
   /** The answer the hint points at, while the mark on it is still off. */
   lookAgain: string | null;
   palette: SceneProps["palette"];
   onToggle: (id: string) => void;
-  onSubmit: () => void;
 }) {
   if (phase === "ready") {
     return (
@@ -167,10 +160,11 @@ export function ChallengeBoard({
   }
   const reveal = phase !== "running";
   return (
-    <div className="grid gap-4 p-4" style={{ background: palette.bg }}>
+    // Room at the bottom for the bar of buttons the frame lays over the stage.
+    <div className="grid gap-4 p-4 pb-24" style={{ background: palette.bg }}>
       {/* While a round runs, the clock sits top-right on the stage: this row keeps the cards below it. */}
       <p
-        className={`flex gap-1.5 text-xs font-semibold ${phase === "running" ? "min-h-[4.5rem] items-start pr-40" : "items-center"}`}
+        className={`flex gap-1.5 text-[13px] font-semibold ${phase === "running" && clock ? "min-h-[4.5rem] items-start pr-40" : "items-center"}`}
         style={{ color: palette.muted }}
       >
         <Bot className="h-3.5 w-3.5" aria-hidden />
@@ -196,9 +190,10 @@ export function ChallengeBoard({
                 onClick={() => onToggle(s.id)}
                 disabled={reveal}
                 aria-pressed={marked}
-                className="flex h-full w-full flex-col gap-1.5 rounded-xl border px-3 py-2.5 text-left text-[15px] disabled:cursor-default"
+                className="flex h-full w-full flex-col gap-1.5 rounded-xl border px-3 py-2.5 text-left text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default"
                 style={{
                   borderColor: edge,
+                  outlineColor: palette.signal,
                   background: marked && !reveal ? palette.raised : "transparent",
                   color: palette.text,
                   boxShadow: glow ? `0 0 0 2px ${palette.signal}, 0 0 18px ${palette.signal}` : undefined,
@@ -207,7 +202,7 @@ export function ChallengeBoard({
                 <span className="text-[13px] leading-snug" style={{ color: palette.muted }}>
                   <span className="font-semibold">{COPY.challenge.asked}</span> {s.ask}
                   {s.note && (
-                    <span className="mt-0.5 block text-xs font-semibold" style={{ color: palette.signal }}>
+                    <span className="mt-0.5 block text-[13px] font-semibold" style={{ color: palette.signal }}>
                       {s.note}
                     </span>
                   )}
@@ -219,18 +214,18 @@ export function ChallengeBoard({
                   {s.text}
                 </span>
                 {!reveal && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: marked ? palette.danger : palette.muted }}>
+                  <span className="inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: marked ? palette.danger : palette.muted }}>
                     {marked ? <X className="h-3.5 w-3.5" aria-hidden /> : null}
                     {marked ? COPY.challenge.marked : COPY.challenge.tapIfWrong}
                   </span>
                 )}
                 {glow && (
-                  <span className="text-xs font-semibold" style={{ color: palette.signal }}>
+                  <span className="text-[13px] font-semibold" style={{ color: palette.signal }}>
                     {COPY.challenge.lookAgain}
                   </span>
                 )}
                 {reveal && (
-                  <span className="text-xs" style={{ color: palette.muted }}>
+                  <span className="text-[13px]" style={{ color: palette.muted }}>
                     <span className="mr-1 inline-flex items-center gap-1 font-semibold" style={{ color: s.wrong ? palette.danger : palette.ok }}>
                       {s.wrong ? <X className="h-3.5 w-3.5" aria-hidden /> : <Check className="h-3.5 w-3.5" aria-hidden />}
                       {s.wrong ? COPY.challenge.wrong : COPY.challenge.right}
@@ -243,14 +238,6 @@ export function ChallengeBoard({
           );
         })}
       </ul>
-      {phase === "running" && (
-        <div className="flex flex-wrap items-center gap-3">
-          <SceneButton palette={palette} tone="primary" onClick={onSubmit}>
-            <Check className="h-4 w-4" aria-hidden />
-            {COPY.challenge.checkMarks}
-          </SceneButton>
-        </div>
-      )}
     </div>
   );
 }

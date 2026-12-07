@@ -253,6 +253,18 @@ export function outcomeOf(customer: Customer, plan: Plan): Outcome {
     : { ...base, verdict: "ship-stranded", served: false };
 }
 
+/** A test playing out: when it started (frame clock, ms) and how long it runs. */
+export interface OrbitRun {
+  start: number;
+  duration: number;
+}
+
+/** How far a test has played, 0 to 1, read fresh each frame. No run (or a finished one) is 1. */
+export function runProgress(run: OrbitRun | null): number {
+  if (!run || run.duration <= 0) return 1;
+  return Math.min(1, Math.max(0, (performance.now() - run.start) / run.duration));
+}
+
 /** How long the test plays, in ms. The farm's ring plays out SIM_MIN minutes; a high-orbit signal visibly takes longer. */
 export function testDuration(o: Outcome): number {
   if (o.ring) return 6500;

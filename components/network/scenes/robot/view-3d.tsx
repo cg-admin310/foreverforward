@@ -124,8 +124,15 @@ function useGlow(color: string, strength: number): THREE.Color {
   return useMemo(() => glow(color, strength), [color, strength]);
 }
 
+/** True on a touchscreen, where nothing can be hovered: what hover shows is shown all the time instead. */
+function useCoarsePointer(): boolean {
+  const [coarse] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
+  return coarse;
+}
+
 export default function Robot3D({
   sim,
+  live,
   mission,
   world,
   palette,
@@ -150,6 +157,7 @@ export default function Robot3D({
   const hoverSensor: SensorId | null = hover && hover !== "block" && hover !== "lamp" ? hover : null;
   // The sensor to name on the stage: the one under the pointer, or else the one whose card is open.
   const named = hoverSensor ?? sensor;
+  const coarse = useCoarsePointer();
 
   // The pointer may still be a hand or a grab when this view goes away.
   useEffect(() => () => setCursor(""), []);
@@ -210,7 +218,7 @@ export default function Robot3D({
       id: "sensor",
       position: [robotAt[0] + ax * c + az * s, ay + 0.3, robotAt[2] - ax * s + az * c],
       content: (
-        <Pill3D color={palette.signal} border={palette.signal} size={10}>
+        <Pill3D color={palette.signal} border={palette.signal}>
           {COPY.sensors[named].name}
         </Pill3D>
       ),
@@ -232,6 +240,8 @@ export default function Robot3D({
         if (sensor) onSensor(sensor);
       }}
       shadow={{ y: 0, size: 14, opacity: 0.45 }}
+      // Nothing moves on its own between runs: the stage then draws only when something changes.
+      animating={running}
     >
       <MarkLayer />
       <StageFloor radius={9} color={palette.panel} y={-0.03} />
@@ -241,7 +251,7 @@ export default function Robot3D({
         x={block.x}
         y={block.y}
         canMove={canMove}
-        lit={hover === "block"}
+        lit={hover === "block" || coarse}
         signal={palette.signal}
         onMove={onMove}
         onHover={onHover}
@@ -252,16 +262,17 @@ export default function Robot3D({
         y={world.light.y}
         seen={readings.light}
         canMove={canMove}
-        lit={hover === "lamp"}
+        lit={hover === "lamp" || coarse}
         signal={palette.signal}
         onMove={onMove}
         onHover={onHover}
         onLocked={onLocked}
       />
-      <Trail points={sim.trail} color={brand.primary} />
-      <group position={robotAt} rotation={[0, pose.heading, 0]}>
+      <Trail points={sim.trail} live={live} running={running} color={brand.primary} />
+      <RobotPlace live={live} running={running} at={robotAt} heading={pose.heading}>
         <RobotCar
           sim={sim}
+          live={live}
           running={running}
           palette={palette}
           accent={brand.primary}
@@ -271,8 +282,42 @@ export default function Robot3D({
           onSensor={onSensor}
           onHover={onHover}
         />
-      </group>
+      </RobotPlace>
     </Stage3D>
+  );
+}
+
+/**
+ * Where the robot stands. Between runs it's placed from `sim`, like anything
+ * else; during a run its own frame loop places it from the live state, so the
+ * scene isn't re-rendered every frame to move it.
+ */
+function RobotPlace({
+  live,
+  running,
+  at,
+  heading,
+  children,
+}: {
+  live: RobotViewProps["live"];
+  running: boolean;
+  at: V3;
+  heading: number;
+  children: React.ReactNode;
+}) {
+  const group = useRef<THREE.Group>(null);
+  useFrame(() => {
+    const g = group.current;
+    if (!g || !running) return;
+    const { pose } = live.current;
+    const [x, , z] = to3(pose.x, pose.y);
+    g.position.set(x, 0, z);
+    g.rotation.y = pose.heading;
+  });
+  return (
+    <group ref={group} position={at} rotation={[0, heading, 0]}>
+      {children}
+    </group>
   );
 }
 
@@ -573,11 +618,24 @@ const TRAIL_HALF = 0.02;
  * geometry and material are made once; as the trail grows its corners are
  * rewritten in place, so nothing is thrown away and rebuilt mid-run.
  */
-function Trail({ points, color }: { points: [number, number][]; color: string }) {
+function Trail({
+  points,
+  live,
+  running,
+  color,
+}: {
+  points: [number, number][];
+  live: RobotViewProps["live"];
+  running: boolean;
+  color: string;
+}) {
   const mesh = useRef<THREE.Mesh>(null);
-  useLayoutEffect(() => {
+  /** The points last written, so a frame with nothing new does nothing. */
+  const drawn = useRef<[number, number][] | null>(null);
+  const write = (pts: [number, number][]) => {
     const geometry = mesh.current?.geometry;
-    if (!geometry) return;
+    if (!geometry || drawn.current === pts) return;
+    drawn.current = pts;
     let corners = geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
     if (!corners) {
       corners = new THREE.BufferAttribute(new Float32Array(TRAIL_POINTS * 2 * 3), 3);
@@ -592,14 +650,14 @@ function Trail({ points, color }: { points: [number, number][]; color: string })
       geometry.setIndex(strip);
     }
     // If a run ever outgrew the room there is, the oldest stretch would drop off.
-    const n = Math.min(points.length, TRAIL_POINTS);
-    const from = points.length - n;
+    const n = Math.min(pts.length, TRAIL_POINTS);
+    const from = pts.length - n;
     // The way across the ribbon. Standing still keeps the last one.
     let ax = 0;
     let az = 1;
     for (let i = 0; i < n; i++) {
-      const before = points[from + Math.max(0, i - 1)];
-      const after = points[from + Math.min(n - 1, i + 1)];
+      const before = pts[from + Math.max(0, i - 1)];
+      const after = pts[from + Math.min(n - 1, i + 1)];
       const tx = (after[0] - before[0]) * S;
       const tz = -(after[1] - before[1]) * S;
       const len = Math.hypot(tx, tz);
@@ -607,13 +665,20 @@ function Trail({ points, color }: { points: [number, number][]; color: string })
         ax = (-tz / len) * TRAIL_HALF;
         az = (tx / len) * TRAIL_HALF;
       }
-      const [x, y, z] = to3(points[from + i][0], points[from + i][1], 0.012);
+      const [x, y, z] = to3(pts[from + i][0], pts[from + i][1], 0.012);
       corners.setXYZ(i * 2, x + ax, y, z + az);
       corners.setXYZ(i * 2 + 1, x - ax, y, z - az);
     }
     corners.needsUpdate = true;
     geometry.setDrawRange(0, Math.max(0, n - 1) * 6);
-  }, [points]);
+  };
+  useLayoutEffect(() => {
+    if (!running) write(points);
+  });
+  // During a run the trail grows from the live state, between the few renders a second.
+  useFrame(() => {
+    if (running) write(live.current.trail);
+  });
   return (
     // No geometry is declared: the mesh's own (empty to begin with) is the one filled in above.
     // Drawn after the mat's printed grid and the block's shadow, so it lies on top of both.
@@ -635,6 +700,7 @@ function Trail({ points, color }: { points: [number, number][]; color: string })
  */
 function RobotCar({
   sim,
+  live,
   running,
   palette,
   accent,
@@ -645,6 +711,7 @@ function RobotCar({
   onHover,
 }: {
   sim: RobotViewProps["sim"];
+  live: RobotViewProps["live"];
   running: boolean;
   palette: RobotViewProps["palette"];
   accent: string;
@@ -666,6 +733,19 @@ function RobotCar({
   const { v, w } = motors(sim.action);
   const left = moving ? (v - (w * ROBOT.track) / 2) * S : 0;
   const right = moving ? (v + (w * ROBOT.track) / 2) * S : 0;
+
+  // The rangefinder's beam reaches to whatever it hits: during a run that's read from the live
+  // state in the frame loop, so it shortens smoothly as the robot closes in.
+  const beamMesh = useRef<THREE.Mesh>(null);
+  const beamTip = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    if (!running) return;
+    const len = (live.current.readings.distance ?? ROBOT.range) * S;
+    const w = Math.max(0.02, len * 0.12);
+    beamMesh.current?.position.set(R + len / 2, EYE_Y, 0);
+    beamMesh.current?.scale.set(w, len, w);
+    beamTip.current?.position.set(R + len, EYE_Y, 0);
+  });
 
   const halo = useGlow(palette.signal, 1.7);
   const seesLine = useGlow(palette.ok, 2.6);
@@ -703,6 +783,7 @@ function RobotCar({
 
       {/* Rangefinder beam, out to whatever it hit */}
       <mesh
+        ref={beamMesh}
         position={[R + beam / 2, EYE_Y, 0]}
         rotation={[0, 0, Math.PI / 2]}
         scale={[Math.max(0.02, beam * 0.12), beam, Math.max(0.02, beam * 0.12)]}
@@ -711,7 +792,7 @@ function RobotCar({
         <coneGeometry args={[1, 1, 24, 1, true]} />
         <meshBasicMaterial color={beamColor} transparent opacity={r.close ? 0.32 : 0.16} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
-      <mesh position={[R + beam, EYE_Y, 0]} layers={MARK_LAYER}>
+      <mesh ref={beamTip} position={[R + beam, EYE_Y, 0]} layers={MARK_LAYER}>
         <sphereGeometry args={[0.03, 10, 10]} />
         <meshBasicMaterial color={beamColor} toneMapped={false} />
       </mesh>

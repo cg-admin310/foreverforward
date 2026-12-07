@@ -18,7 +18,8 @@
 // Labels are plain DOM in one overlay above the canvas, moved every frame to
 // follow their 3D anchor. (One React tree, no per-label roots.)
 
-import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Move3d, RotateCcw } from "lucide-react";
 import { StageQualityOverride, type StageQuality } from "./quality";
 import { registerCapture } from "./capture";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -177,12 +178,15 @@ function LabelProjector({
   lines,
   wrap,
   color,
+  crowded,
 }: {
   labels: SceneLabel[];
   overlay: React.RefObject<HTMLDivElement | null>;
   lines: React.RefObject<SVGSVGElement | null>;
   wrap: React.RefObject<HTMLDivElement | null>;
   color: string;
+  /** Where to say how many names didn't fit ("+3 names"), instead of hiding them silently. */
+  crowded: React.RefObject<HTMLDivElement | null>;
 }) {
   const { camera, size } = useThree();
   const latest = useRef(labels);
@@ -195,14 +199,20 @@ function LabelProjector({
     placed: [] as Rect[],
     order: [] as SceneLabel[],
   });
+  // Scenes pass a new array on every render; only a change in which labels
+  // there are (or their order of importance) needs a fresh measure.
+  const signature = labels.map((l) => `${l.id}:${l.priority ?? 0}`).join("|");
   useEffect(() => {
     latest.current = labels;
     state.current.order = labels
       .map((l, i) => ({ l, i }))
       .sort((a, b) => (b.l.priority ?? 0) - (a.l.priority ?? 0) || a.i - b.i)
       .map((x) => x.l);
-    state.current.frame = 0;
   }, [labels]);
+  useEffect(() => {
+    state.current.frame = 0;
+  }, [signature]);
+  const lastCrowded = useRef(-1);
 
   useFrame(() => {
     const root = overlay.current;
@@ -230,6 +240,7 @@ function LabelProjector({
     s.placed.length = 0;
     const svg = lines.current;
     let lineIndex = 0;
+    let squeezed = 0;
 
     for (const label of s.order) {
       const el = elements.get(label.id);
@@ -281,6 +292,7 @@ function LabelProjector({
       if (!rect) {
         el.style.visibility = "hidden";
         s.chosen.delete(label.id);
+        squeezed++;
         continue;
       }
       s.chosen.set(label.id, pick);
@@ -313,8 +325,18 @@ function LabelProjector({
     if (svg) {
       for (let i = lineIndex; i < svg.children.length; i++) svg.children[i].setAttribute("visibility", "hidden");
     }
+    if (squeezed !== lastCrowded.current && crowded.current) {
+      lastCrowded.current = squeezed;
+      showCrowded(crowded.current, squeezed);
+    }
   });
   return null;
+}
+
+/** Says how many names didn't fit on the stage ("+3 more names"), or hides the note. */
+function showCrowded(chip: HTMLElement, count: number) {
+  chip.textContent = count ? `+${count} more name${count === 1 ? "" : "s"}: zoom in, or tap a thing` : "";
+  chip.style.display = count ? "block" : "none";
 }
 
 /** Where the camera should look and how far back it should sit. */
@@ -328,6 +350,7 @@ export interface StageFocus {
 function subjectBounds(root: THREE.Object3D, out: THREE.Box3, points?: THREE.Vector3[]): THREE.Box3 {
   out.makeEmpty();
   if (points) points.length = 0;
+  let used = 0;
   // Corners closer than a few centimetres count once: a rack of LEDs shouldn't cost thousands of checks.
   const seenCorner = new Set<string>();
   const tmp = new THREE.Box3();
@@ -369,7 +392,9 @@ function subjectBounds(root: THREE.Object3D, out: THREE.Box3, points?: THREE.Vec
               const key = `${Math.round(x * 8)},${Math.round(y * 8)},${Math.round(z * 8)}`;
               if (seenCorner.has(key)) continue;
               seenCorner.add(key);
-              points.push(new THREE.Vector3(x, y, z));
+              const pv = pointPool[used] ?? (pointPool[used] = new THREE.Vector3());
+              used++;
+              points.push(pv.set(x, y, z));
             }
           }
         }
@@ -383,6 +408,8 @@ function subjectBounds(root: THREE.Object3D, out: THREE.Box3, points?: THREE.Vec
 }
 
 const tmpCamera = new THREE.PerspectiveCamera();
+/** Reused corner points, so measuring the scene every few frames doesn't make garbage. */
+const pointPool: THREE.Vector3[] = [];
 const corner = new THREE.Vector3();
 
 /**
@@ -443,6 +470,15 @@ function fitDistance(
  * apart), and re-frames on resize. Hands control to the member the moment they
  * change the zoom themselves.
  */
+/** What the stage's own Tilt and Reset buttons ask of the camera. */
+interface CameraApi {
+  reset: () => void;
+  tilt: () => void;
+}
+
+/** Viewing heights the Tilt button steps through: a low look, the authored one, and from above. */
+const TILTS = [0.62, 0.95, 1.22];
+
 function Framer({
   subject,
   camera: authored,
@@ -456,7 +492,11 @@ function Framer({
   maxDistance,
   onReady,
   onFramed,
+  api,
+  maxPolar,
 }: {
+  api: React.MutableRefObject<CameraApi | null>;
+  maxPolar: number;
   subject: React.RefObject<THREE.Group | null>;
   camera: [number, number, number];
   target: [number, number, number];
@@ -480,7 +520,10 @@ function Framer({
       })
     | null;
   const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
   const st = useRef({
+    wantDir: null as THREE.Vector3 | null,
+    authoredDir: new THREE.Vector3(),
     frames: 0,
     framed: false,
     base: { target: new THREE.Vector3(), distance: 0 },
@@ -567,6 +610,39 @@ function Framer({
     [frame, subject, cam, size.width, size.height, insetPx]
   );
 
+  // The stage's Tilt and Reset buttons: the same moves a mouse drag makes, for touch and keyboard.
+  useEffect(() => {
+    api.current = {
+      reset: () => {
+        const s = st.current;
+        if (!controls) return;
+        s.userZoomed = false;
+        s.want.target.copy(s.base.target);
+        s.want.distance = s.base.distance;
+        s.wantDir = s.authoredDir.clone();
+        s.easing = true;
+        invalidate();
+      },
+      tilt: () => {
+        const s = st.current;
+        if (!controls) return;
+        const offset = cam.position.clone().sub(controls.target);
+        const sph = new THREE.Spherical().setFromVector3(offset);
+        // Lowest look first: each press looks from a little higher, then wraps back down.
+        const options = TILTS.map((t) => Math.min(t, maxPolar - 0.02)).sort((x, y) => y - x);
+        sph.phi = options.find((p) => p < sph.phi - 0.08) ?? options[0];
+        s.wantDir = new THREE.Vector3().setFromSpherical(sph).normalize();
+        s.want.target.copy(controls.target);
+        s.want.distance = offset.length();
+        s.easing = true;
+        invalidate();
+      },
+    };
+    return () => {
+      api.current = null;
+    };
+  }, [api, controls, cam, invalidate, maxPolar]);
+
   // The member takes over the zoom: stop adjusting it for them.
   useEffect(() => {
     if (!controls) return;
@@ -612,9 +688,11 @@ function Framer({
     s.frames++;
     if (!s.framed) {
       // Give lazily built geometry a couple of frames to arrive.
+      invalidate();
       if (s.frames < 3) return;
       s.reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const dir = new THREE.Vector3(...authored).sub(new THREE.Vector3(...authoredTarget)).normalize();
+      s.authoredDir.copy(dir);
       const m = fit ? measure(dir) : null;
       const target = m ? m.target : new THREE.Vector3(...authoredTarget);
       const distance = m ? m.distance : new THREE.Vector3(...authored).distanceTo(target);
@@ -680,10 +758,16 @@ function Framer({
     }
 
     if (!s.easing) return;
+    // Keep frames coming while the camera eases, even when the stage only draws on demand.
+    invalidate();
     const k = s.reduce ? 1 : 1 - Math.exp(-delta * 3.2);
     const dir = cam.position.clone().sub(controls.target);
     const dist = dir.length();
     dir.normalize();
+    if (s.wantDir) {
+      dir.lerp(s.wantDir, k).normalize();
+      if (dir.angleTo(s.wantDir) < 0.002) s.wantDir = null;
+    }
     controls.target.lerp(s.want.target, k);
     const nd = dist + (s.want.distance - dist) * k;
     cam.position.copy(controls.target).addScaledVector(dir, nd);
@@ -691,7 +775,8 @@ function Framer({
     controls.minDistance = Math.min(controls.minDistance, nd * 0.5);
     cam.near = Math.max(0.02, nd / 90);
     cam.updateProjectionMatrix();
-    const done = Math.abs(nd - s.want.distance) < s.want.distance * 0.002 && controls.target.distanceTo(s.want.target) < 0.01;
+    const done =
+      !s.wantDir && Math.abs(nd - s.want.distance) < s.want.distance * 0.002 && controls.target.distanceTo(s.want.target) < 0.01;
     if (done && !focus) s.easing = false;
   });
   return null;
@@ -880,6 +965,24 @@ function CaptureBridge() {
   return null;
 }
 
+/**
+ * Lets a scene take over a finger drag on one of its own objects (the robot's
+ * lamp, the printer's layer handle): while locked, the drag moves the object
+ * instead of scrolling the page or turning the camera.
+ */
+export const StageDragLock = createContext<(on: boolean) => void>(() => {});
+export function useStageDragLock() {
+  return useContext(StageDragLock);
+}
+
+function isPhone(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse)").matches &&
+    Math.min(window.innerWidth, window.innerHeight) < 600
+  );
+}
+
 export function Stage3D({
   palette,
   camera = [0, 10, 14],
@@ -897,9 +1000,18 @@ export function Stage3D({
   frame,
   insets,
   focus = null,
+  animating = true,
+  cameraControls = true,
   children,
 }: {
   palette: ScenePalette;
+  /**
+   * False while nothing in the scene moves on its own: the stage then draws
+   * only when something changes, which saves a phone's battery. Default true.
+   */
+  animating?: boolean;
+  /** The Tilt and Reset buttons in the corner of the stage. Default true. */
+  cameraControls?: boolean;
   /** The viewing angle (camera position relative to target). The stage works out the distance itself unless fit is false. */
   camera?: [number, number, number];
   target?: [number, number, number];
@@ -930,7 +1042,14 @@ export function Stage3D({
   const subject = useRef<THREE.Group>(null);
   const orbit = useRef<{ domElement?: HTMLElement | null } | null>(null);
   // Only loaded in the browser (the 3D views are client-only), so the device can be read up front.
-  const [measured, setQuality] = useState<Quality>(() => (typeof window === "undefined" ? "medium" : startingQuality()));
+  const [ceiling] = useState<Quality>(() => (typeof window === "undefined" ? "medium" : startingQuality()));
+  const [measured, setQuality] = useState<Quality>(ceiling);
+  const [phone] = useState(isPhone);
+  const [reduce] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const crowded = useRef<HTMLDivElement>(null);
+  const cameraApi = useRef<CameraApi | null>(null);
+  const dragging = useRef(false);
+  const [wheelHint, setWheelHint] = useState(false);
   const [ready, setReady] = useState(false);
   const [box, setBox] = useState<THREE.Box3 | null>(null);
   const [inView, setInView] = useState(true);
@@ -947,29 +1066,67 @@ export function Stage3D({
     return () => io.disconnect();
   }, []);
 
-  // The wheel scrolls the page; Ctrl+wheel (and a trackpad pinch) zooms the scene.
+  // The wheel scrolls the page; Ctrl+wheel (and a trackpad pinch) zooms the
+  // scene. The first plain scroll over the stage says so, once in a while.
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    let shownAt = 0;
+    let hide = 0;
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+      if (e.ctrlKey || e.metaKey) return;
+      e.stopPropagation();
+      // Only where there's a mouse or trackpad to zoom with.
+      if (!window.matchMedia("(pointer: fine)").matches) return;
+      if (Math.abs(e.deltaY) < 4 || Date.now() - shownAt < 15000) return;
+      shownAt = Date.now();
+      setWheelHint(true);
+      window.clearTimeout(hide);
+      hide = window.setTimeout(() => setWheelHint(false), 2200);
     };
     el.addEventListener("wheel", onWheel, { capture: true });
-    return () => el.removeEventListener("wheel", onWheel, { capture: true });
+    return () => {
+      el.removeEventListener("wheel", onWheel, { capture: true });
+      window.clearTimeout(hide);
+    };
   }, []);
 
+  // A scene's own drag (see StageDragLock) holds the page still while it lasts.
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const onMove = (e: TouchEvent) => {
+      if (dragging.current && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener("touchmove", onMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onMove);
+  }, []);
+  const dragLock = useCallback((on: boolean) => {
+    dragging.current = on;
+    const controls = orbit.current as { enabled?: boolean } | null;
+    if (controls) controls.enabled = !on;
+  }, []);
+
+  const rank = (q: Quality) => (q === "low" ? 0 : q === "medium" ? 1 : 2);
   const stepDown = () => setQuality((q) => (q === "high" ? "medium" : "low"));
+  // Frames recovered (a heavy moment passed): step back up, never past what the device started at.
+  const stepUp = () =>
+    setQuality((q) => {
+      const up: Quality = q === "low" ? "medium" : "high";
+      return rank(up) <= rank(ceiling) ? up : q;
+    });
   const onFramed = useCallback((b: THREE.Box3) => setBox(b), []);
   const onReady = useCallback(() => setReady(true), []);
   const rim = useMemo(() => mixHex(palette.signal, "#FFFFFF", 0.6), [palette.signal]);
 
   return (
+    <StageDragLock.Provider value={dragLock}>
     <div ref={wrap} className="relative h-full w-full">
       <Canvas
-          aria-label={`${label}. Drag sideways to turn it; use the Diagram view for a keyboard-friendly version.`}
+          aria-label={`${label}. Drag sideways to turn it, or use the Tilt and Reset buttons. The Diagram view works with a keyboard and a screen reader.`}
           role="img"
-          dpr={quality === "low" ? 1 : [1, 1.75]}
-          frameloop={inView ? "always" : "never"}
+          dpr={quality === "low" ? 1 : [1, phone ? 1.5 : 1.75]}
+          frameloop={!inView ? "never" : animating ? "always" : "demand"}
           shadows={castShadows ? { type: THREE.PCFShadowMap } : false}
           camera={{ position: camera, fov, near: 0.1, far: 400 }}
           gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
@@ -987,7 +1144,7 @@ export function Stage3D({
           }}
           style={{ touchAction: "pan-y", opacity: ready ? 1 : 0, transition: "opacity 260ms ease-out" }}
         >
-          <PerformanceMonitor onDecline={stepDown} flipflops={2} />
+          <PerformanceMonitor onDecline={stepDown} onIncline={stepUp} flipflops={3} />
           <CaptureBridge />
           <Backdrop palette={palette} />
           <StageFog color={palette.bg} box={box} />
@@ -1021,7 +1178,7 @@ export function Stage3D({
             minDistance={minDistance}
             maxDistance={maxDistance}
             maxPolarAngle={maxPolar}
-            autoRotate={autoRotate}
+            autoRotate={autoRotate && !reduce}
             autoRotateSpeed={0.35}
           />
           <TouchPolicy controls={orbit} />
@@ -1038,9 +1195,11 @@ export function Stage3D({
             maxDistance={maxDistance}
             onReady={onReady}
             onFramed={onFramed}
+            api={cameraApi}
+            maxPolar={maxPolar}
           />
           <ShadowSetup subject={subject} castShadows={castShadows} />
-          <LabelProjector labels={labels} overlay={overlay} lines={lines} wrap={wrap} color={palette.muted} />
+          <LabelProjector labels={labels} overlay={overlay} lines={lines} wrap={wrap} color={palette.muted} crowded={crowded} />
           <Finish quality={quality} palette={palette} />
         </Canvas>
       <div
@@ -1056,7 +1215,52 @@ export function Stage3D({
           </div>
         ))}
       </div>
+      {/* How many names didn't fit, so nothing disappears without a word. */}
+      <div
+        ref={crowded}
+        data-stage-hud
+        className="pointer-events-none absolute left-2 top-2 rounded-md px-2 py-1 text-xs font-semibold sm:left-3 sm:top-3"
+        style={{ background: "rgba(0,0,0,0.66)", color: palette.muted, display: "none" }}
+        aria-hidden
+      />
+      {wheelHint && (
+        <div
+          className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-lg px-3 py-1.5 text-sm font-semibold"
+          style={{ background: "rgba(0,0,0,0.72)", color: palette.text }}
+          aria-hidden
+        >
+          Hold Ctrl (or ⌘) and scroll to zoom
+        </div>
+      )}
+      {cameraControls && ready && (
+        <div className="absolute right-2 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-1.5 sm:right-3" data-stage-hud>
+          {(
+            [
+              ["Tilt the view", Move3d, "tilt"],
+              ["Reset the view", RotateCcw, "reset"],
+            ] as const
+          ).map(([name, Icon, move]) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => (move === "tilt" ? cameraApi.current?.tilt() : cameraApi.current?.reset())}
+              aria-label={name}
+              title={name}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+              style={{
+                background: "rgba(0,0,0,0.55)",
+                borderColor: `color-mix(in srgb, ${palette.muted} 55%, transparent)`,
+                color: palette.text,
+                outlineColor: palette.signal,
+              }}
+            >
+              <Icon className="h-[18px] w-[18px]" aria-hidden />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
+    </StageDragLock.Provider>
   );
 }
 
@@ -1065,20 +1269,21 @@ export function Pill3D({
   children,
   color,
   border,
-  size = 11,
+  size = 13,
 }: {
   children: React.ReactNode;
   color: string;
   border?: string;
+  /** In pixels. Never drawn smaller than the stage's minimum (12px, 13px on a phone, more on a projector). */
   size?: number;
 }) {
   return (
     <span
-      className="block whitespace-nowrap rounded px-1.5 py-0.5 font-semibold"
+      className="block whitespace-nowrap rounded-md px-2 py-0.5 font-semibold leading-snug"
       style={{
-        background: "rgba(0,0,0,0.66)",
+        background: "rgba(0,0,0,0.72)",
         color,
-        fontSize: size,
+        fontSize: `max(${size}px, var(--pill-min, 12px))`,
         border: `1px solid ${border ?? "transparent"}`,
       }}
     >

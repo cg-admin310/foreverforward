@@ -4,6 +4,28 @@
 // why it matters) is content and lives in model.ts.
 
 export const COPY = {
+  why: "Stop buying the wrong cable.",
+  takeaway: "Name every port on your own laptop or TV.",
+
+  prompt: {
+    start: "Tap a device, then a port.",
+    port: (device: string) => `Now tap the port the ${device} plugs into.`,
+    portOrAir: (device: string) => `Now tap the port the ${device} plugs into, or connect it without a cable.`,
+    connected: "Disconnect it, or tap another device.",
+    done: "Everything is connected.",
+    prove: (n: number) => `Connect all ${n}. No ports light up.`,
+  },
+
+  /** Verdicts on the stage. */
+  notices: {
+    /** A plug that doesn't fit: say how the shapes differ, not which port is right. */
+    shape: (device: string, plug: string, port: string, portShape: string) =>
+      `The ${device}'s plug is ${plug}, and ${port} is ${portShape}.`,
+    lit: " The ports it fits are lit now.",
+    pick: (device: string) => `Start with the ${device}: it's picked. Look at its plug, then find that shape.`,
+    prove: (n: number) => `Connect all ${n} with no ports lit. Wrong tries count.`,
+  },
+
   panel: {
     deviceIntro: (role: string, why: string, end: string | null) =>
       `${role}. ${why}${end ? ` (The other end is ${end}.)` : ""} Now pick the port it goes in.`,
@@ -14,7 +36,6 @@ export const COPY = {
     pair: "Pair over Bluetooth",
     joinWifi: "Join the Wi-Fi",
     disconnect: "Disconnect",
-    hint: "Hint",
     hintLit: "The ports it fits are lit. Match the shape of the plug to the shape of the port.",
     hintNone: (wireless: boolean) =>
       wireless
@@ -42,6 +63,9 @@ export const COPY = {
     all: (n: number, cabled: number, wireless: string) =>
       `You connected all ${n} devices: ${cabled} by cable, and ${wireless}.`,
     on: (device: string, how: string) => `the ${device} on ${how}`,
+    /** The prove-it round: the same proof, said as proved straight away. */
+    proved: (proof: string) => `You proved it straight away: ${proof.charAt(0).toLowerCase()}${proof.slice(1)}`,
+    tries: (n: number) => (n === 0 ? "" : ` (${n} wrong ${n === 1 ? "try" : "tries"} on the way.)`),
     over: (device: string, how: string) => `the ${device} over ${how}`,
   },
 
@@ -76,6 +100,8 @@ export const COPY = {
     left: "Left side",
     right: "Right side",
     empty: "Empty",
+    /** Under a lit port, so the hint isn't color alone. */
+    fitsHere: "Fits",
     aria: (name: string, side: string, holder: string | null) =>
       `${name} port on the ${side} side${holder ? `, the ${holder} is plugged in` : ", empty"}`,
     /** Added to a port's spoken name once a hint is showing. */

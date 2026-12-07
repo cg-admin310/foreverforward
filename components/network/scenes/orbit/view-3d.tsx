@@ -23,14 +23,17 @@ import {
   R_LEO,
   SHIP_PATH,
   SHIP_SHORE_DEG,
+  RING_MAX,
   SIM_MIN,
   along,
   latLon,
   ringAngle,
   route3D,
+  runProgress,
   servingSat,
   siteAt,
   type Customer,
+  type OrbitRun,
   type V3,
 } from "./model";
 import { orbitCopy as copy } from "./copy";
@@ -79,6 +82,7 @@ const LABEL_AT = {
   tv: lifted(latLon(-4, 56, R_EARTH), 0.3),
   laser: lifted(SHIP_PATH.at(SHIP_SHORE_DEG / 2, R_LEO), 0.7),
   shipSat: lifted(SHIP_SAT, 0.55),
+  low: [-3.1, 0.9, 0.6] as V3,
   scale: [0, -2.7, 0] as V3,
 };
 
@@ -140,6 +144,7 @@ export default function Orbit3D({
   plan,
   shown,
   t,
+  run,
   busy,
   served,
   seen,
@@ -158,6 +163,9 @@ export default function Orbit3D({
   const kit = useSatKit(palette.signal, palette.ok, palette.danger, brand.primary);
   // Where the low-orbit satellite under the pointer is, for its label.
   const [leoAt, setLeoAt] = useState<V3 | null>(null);
+  // Which of the farm's satellites is serving it, as the ring turns. Set by
+  // the ring itself, only when it changes (not every frame).
+  const [serving, setServing] = useState<number | null>(null);
 
   useEffect(
     () => () => {
@@ -171,21 +179,11 @@ export default function Orbit3D({
   // test the ring turns through SIM_MIN minutes.
   const farmRing = customer === "farm" && plan.orbit === "low";
   const ringCount = shown?.ring ? shown.ring.count : plan.count;
-  const minute = shown?.ring ? t * SIM_MIN : 0;
-  const serving = farmRing ? servingSat(ringCount, minute) : null;
   const ringTesting = farmRing && !!shown?.ring;
 
   // Every other test is a signal travelling a path.
   const path = useMemo(() => (shown && !shown.ring ? route3D(shown.customer, shown.plan) : null), [shown]);
   const legs = useMemo(() => (path ? legsOf(path) : null), [path]);
-  const head = path && t < 1 ? (along(path, t) as V3) : null;
-
-  // The farm's live link: up to whichever satellite is overhead, down to the ground station.
-  const farmLink = useMemo(() => {
-    if (!ringTesting || serving === null) return null;
-    const sat = FARM_RING.at(ringAngle(serving, ringCount, minute), R_LEO);
-    return legsOf([siteAt("farm", R_EARTH + DISH_LIFT), sat, siteAt("station", R_EARTH + DISH_LIFT)]);
-  }, [ringTesting, serving, ringCount, minute]);
 
   const hoverLeo = (at: V3 | null) => {
     setLeoAt(at);
@@ -195,17 +193,22 @@ export default function Orbit3D({
   const shipLow = customer === "ship" && plan.orbit === "low";
   const tvLow = customer === "tv" && plan.orbit === "low";
   const high = plan.orbit === "high";
+  const farmServing = farmRing ? serving : null;
 
   /** The color a site's ring shows: how its last test went, or the signal color. */
   const tone = (c: Customer): string | undefined => {
     if (c !== customer) return served[c] ? palette.ok : undefined;
-    if (ringTesting && c === "farm") return serving === null ? palette.danger : palette.ok;
+    if (ringTesting && c === "farm") return farmServing === null ? palette.danger : palette.ok;
     if (finished && shown?.customer === c) return shown.served ? palette.ok : palette.danger;
     return undefined;
   };
 
+  // Notes under a label: never under 12px (13px on a phone), in the same style as the pills.
   const note = (text: string, color: string) => (
-    <span className="mt-0.5 block whitespace-nowrap text-center text-[10px] font-semibold" style={{ color, textShadow: "0 1px 3px rgba(0,0,0,0.95)" }}>
+    <span
+      className="mt-0.5 block whitespace-nowrap text-center font-semibold"
+      style={{ color, fontSize: "max(12px, var(--pill-min, 12px))", textShadow: "0 1px 3px rgba(0,0,0,0.95)" }}
+    >
       {text}
     </span>
   );
@@ -219,24 +222,27 @@ export default function Orbit3D({
     </span>
   );
 
+  // "Tap to use this orbit" shows on its own until an orbit is chosen, so a
+  // phone (no hover) still says the satellites can be tapped.
+  const offerOrbits = !plan.orbit && !busy;
   const geoNotes: React.ReactNode[] = [];
-  if (hovered === "high" && !high) geoNotes.push(<span key="a">{note(copy.labels.tapToChoose, palette.signal)}</span>);
-  else if (high) geoNotes.push(<span key="a">{note(copy.labels.chosen, palette.signal)}</span>);
+  if (high) geoNotes.push(<span key="a">{note(copy.labels.chosen, palette.signal)}</span>);
+  else if (hovered === "high" || offerOrbits) geoNotes.push(<span key="a">{note(copy.labels.tapToChoose, palette.signal)}</span>);
   if (seen.high) geoNotes.push(<span key="b">{note(copy.labels.each(ORBITS.high.shortMs), palette.signal)}</span>);
   if (seen.high && high) geoNotes.push(<span key="c">{note(copy.labels.sees(ORBITS.high.coverPct), palette.muted)}</span>);
 
   const siteNotes = (c: Customer): React.ReactNode[] => {
     if (c === customer) {
       if (ringTesting && c === "farm")
-        return [<span key="s">{note(serving === null ? copy.labels.dropped : copy.labels.up, serving === null ? palette.danger : palette.ok)}</span>];
+        return [<span key="s">{note(farmServing === null ? `✗ ${copy.labels.dropped}` : `✓ ${copy.labels.up}`, farmServing === null ? palette.danger : palette.ok)}</span>];
       return [];
     }
-    if (served[c]) return [<span key="s">{note(copy.labels.served, palette.ok)}</span>];
+    if (served[c]) return [<span key="s">{note(`✓ ${copy.labels.served}`, palette.ok)}</span>];
     return hovered === c ? [<span key="s">{note(copy.labels.tapToPick, palette.signal)}</span>] : [];
   };
 
   const labels: SceneLabel[] = [
-    { id: "geo", position: LABEL_AT.geo, content: pill(copy.labels.high, high || hovered === "high", geoNotes) },
+    { id: "geo", position: LABEL_AT.geo, priority: offerOrbits ? 2 : 0, content: pill(copy.labels.high, high || hovered === "high", geoNotes) },
     ...(["farm", "ship", "tv"] as Customer[]).map((c) => ({
       id: c,
       position: LABEL_AT[c],
@@ -251,13 +257,19 @@ export default function Orbit3D({
     {
       id: "scale",
       position: LABEL_AT.scale,
-      content: (
-        <span className="whitespace-nowrap text-[11px]" style={{ color: palette.muted }}>
-          {copy.labels.squeezed}
-        </span>
-      ),
+      priority: -1,
+      content: <Pill3D color={palette.muted}>{copy.labels.squeezed}</Pill3D>,
     },
   ];
+  // Low orbit gets a name of its own until it's chosen, since its satellites are small and moving.
+  if (!leoAt && (offerOrbits || hovered === "low")) {
+    labels.push({
+      id: "low",
+      position: LABEL_AT.low,
+      priority: 2,
+      content: pill(copy.labels.low, hovered === "low", [<span key="s">{note(copy.labels.tapLow, palette.signal)}</span>]),
+    });
+  }
   if (leoAt) {
     labels.push({
       id: "leo",
@@ -272,13 +284,7 @@ export default function Orbit3D({
     labels.push({
       id: "laser",
       position: LABEL_AT.laser,
-      content: (
-        <span className="block text-center">
-          <Pill3D color={palette.ok} size={10}>
-            {copy.labels.laser}
-          </Pill3D>
-        </span>
-      ),
+      content: <Pill3D color={palette.ok}>{copy.labels.laser}</Pill3D>,
     });
   }
   if (shown?.verdict === "ship-stranded" && finished) {
@@ -287,8 +293,8 @@ export default function Orbit3D({
       position: LABEL_AT.shipSat,
       priority: 2,
       content: (
-        <Pill3D color={palette.danger} border={palette.danger} size={10}>
-          {copy.labels.noStation}
+        <Pill3D color={palette.danger} border={palette.danger}>
+          ✗ {copy.labels.noStation}
         </Pill3D>
       ),
     });
@@ -320,6 +326,7 @@ export default function Orbit3D({
       maxDistance={20}
       maxPolar={Math.PI}
       autoRotate={false}
+      animating={!reducedMotion || busy}
       onMiss={onMiss}
     >
       <points>
@@ -368,7 +375,17 @@ export default function Orbit3D({
 
         {/* Low orbit. The farm's plan gets its own ring, with exactly the satellites the learner chose. */}
         {farmRing ? (
-          <FarmRing count={ringCount} minute={minute} serving={serving} kit={kit} palette={palette} onPick={() => onOrbit("low")} onHover={hoverLeo} />
+          <FarmRing
+            count={ringCount}
+            run={run}
+            testing={ringTesting}
+            serving={farmServing}
+            kit={kit}
+            palette={palette}
+            onPick={() => onOrbit("low")}
+            onHover={hoverLeo}
+            onServing={setServing}
+          />
         ) : (
           PLANES.map((p, i) => (
             <LeoPlane
@@ -376,7 +393,7 @@ export default function Orbit3D({
               {...p}
               kit={kit}
               palette={palette}
-              lit={plan.orbit === "low"}
+              lit={plan.orbit === "low" || hovered === "low"}
               reducedMotion={reducedMotion}
               onPick={() => onOrbit("low")}
               onHover={hoverLeo}
@@ -418,36 +435,107 @@ export default function Orbit3D({
           onHover={(on) => onHover(on ? "station" : null)}
         />
 
-        {farmLink && <Signal legs={farmLink} t={1} kit={kit} />}
-        {legs && <Signal legs={legs} t={t} kit={kit} />}
-        {head && (
-          <group position={head}>
-            <mesh geometry={kit.sphere} material={kit.pulse} scale={0.075} />
-            <mesh geometry={kit.sphere} material={kit.haloHot} scale={0.2} />
-          </group>
-        )}
+        {ringTesting && <FarmLink count={ringCount} run={run} kit={kit} />}
+        {legs && path && <Signal key={`${shown?.customer}-${shown?.verdict}`} legs={legs} path={path} run={run} kit={kit} />}
       </group>
     </Stage3D>
   );
 }
 
-/** The signal's path so far: radio up and down, and laser links between satellites. */
-function Signal({ legs, t, kit }: { legs: Leg[]; t: number; kit: SatKit }) {
+/** Where a test is, 0 to 1, read fresh every frame. */
+const progress = runProgress;
+
+/** Lays a unit rod (standing on the origin) from a to b. */
+function layRod(obj: THREE.Object3D, a: V3, b: V3, dir: THREE.Vector3) {
+  dir.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const len = dir.length();
+  obj.position.set(a[0], a[1], a[2]);
+  if (len > 1e-6) obj.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / len));
+  obj.scale.set(1, Math.max(1e-4, len), 1);
+}
+
+/** A radio beam: a bright core in a soft sheath. Scale its group's y for length. */
+function RadioBeam({ kit }: { kit: SatKit }) {
   return (
     <>
-      {legs.map((leg, i) => {
-        const f = t >= 1 ? 1 : Math.min(1, Math.max(0, (t - leg.from) / (leg.to - leg.from)));
-        if (f <= 0) return null;
-        const length = leg.len * f;
-        return leg.laser ? (
-          <mesh key={i} geometry={kit.rod} material={kit.laserBeam} position={leg.at} quaternion={leg.quat} scale={[0.026, length, 0.026]} />
-        ) : (
-          <group key={i} position={leg.at} quaternion={leg.quat}>
-            <mesh geometry={kit.rod} material={kit.radio} scale={[0.04, length, 0.04]} />
-            <mesh geometry={kit.rod} material={kit.radioSheath} scale={[0.15, length, 0.15]} />
-          </group>
-        );
-      })}
+      <mesh geometry={kit.rod} material={kit.radio} scale={[0.04, 1, 0.04]} />
+      <mesh geometry={kit.rod} material={kit.radioSheath} scale={[0.15, 1, 0.15]} />
+    </>
+  );
+}
+
+/** The signal's path so far, and the bright head travelling it. Grows every frame without redrawing React. */
+function Signal({ legs, path, run, kit }: { legs: Leg[]; path: V3[]; run: OrbitRun | null; kit: SatKit }) {
+  const parts = useRef<(THREE.Group | null)[]>([]);
+  const head = useRef<THREE.Group>(null);
+  useFrame(() => {
+    const t = progress(run);
+    legs.forEach((leg, i) => {
+      const g = parts.current[i];
+      if (!g) return;
+      const f = t >= 1 ? 1 : Math.min(1, Math.max(0, (t - leg.from) / (leg.to - leg.from)));
+      g.visible = f > 0;
+      g.scale.set(1, Math.max(1e-4, leg.len * f), 1);
+    });
+    const h = head.current;
+    if (h) {
+      h.visible = t < 1;
+      if (t < 1) {
+        const p = along(path, t);
+        h.position.set(p[0], p[1], p[2]);
+      }
+    }
+  });
+  return (
+    <>
+      {legs.map((leg, i) => (
+        <group
+          key={i}
+          ref={(g) => {
+            parts.current[i] = g;
+          }}
+          position={leg.at}
+          quaternion={leg.quat}
+          visible={false}
+        >
+          {leg.laser ? <mesh geometry={kit.rod} material={kit.laserBeam} scale={[0.026, 1, 0.026]} /> : <RadioBeam kit={kit} />}
+        </group>
+      ))}
+      <group ref={head} visible={false}>
+        <mesh geometry={kit.sphere} material={kit.pulse} scale={0.075} />
+        <mesh geometry={kit.sphere} material={kit.haloHot} scale={0.2} />
+      </group>
+    </>
+  );
+}
+
+const FARM_UP = siteAt("farm", R_EARTH + DISH_LIFT);
+const STATION_UP = siteAt("station", R_EARTH + DISH_LIFT);
+
+/** The farm's live link during its test: up to whichever satellite is overhead, down to the ground station. */
+function FarmLink({ count, run, kit }: { count: number; run: OrbitRun | null; kit: SatKit }) {
+  const up = useRef<THREE.Group>(null);
+  const down = useRef<THREE.Group>(null);
+  const dir = useMemo(() => new THREE.Vector3(), []);
+  useFrame(() => {
+    const minute = progress(run) * SIM_MIN;
+    const k = servingSat(count, minute);
+    const show = k !== null;
+    if (up.current) up.current.visible = show;
+    if (down.current) down.current.visible = show;
+    if (!show || !up.current || !down.current) return;
+    const sat = FARM_RING.at(ringAngle(k, count, minute), R_LEO);
+    layRod(up.current, FARM_UP, sat, dir);
+    layRod(down.current, sat, STATION_UP, dir);
+  });
+  return (
+    <>
+      <group ref={up} visible={false}>
+        <RadioBeam kit={kit} />
+      </group>
+      <group ref={down} visible={false}>
+        <RadioBeam kit={kit} />
+      </group>
     </>
   );
 }
@@ -481,41 +569,100 @@ function Cap({ dir, reach, color, strong }: { dir: V3; reach: number; color: str
   );
 }
 
+/** The glow of one low satellite's reach, pointing up +Y. Shared by every satellite in the farm's ring. */
+function capGeometry(reach: number) {
+  const r = R_EARTH * 1.016;
+  return new THREE.SphereGeometry(r, 40, Math.max(4, Math.round(reach / 6)), 0, Math.PI * 2, 0, reach * RAD);
+}
+
 /**
  * The farm's ring: exactly as many satellites as the learner chose, evenly
  * spaced on one orbit that passes over the farm, each with the patch it
- * serves. `minute` turns them along the orbit at their real speed.
+ * serves. During a test the ring turns at its real speed: the satellites are
+ * moved in the frame loop, and the patches are one instanced mesh, so up to
+ * 24 satellites cost one draw for all their glows.
  */
 function FarmRing({
   count,
-  minute,
+  run,
+  testing,
   serving,
   kit,
   palette,
   onPick,
   onHover,
+  onServing,
 }: {
   count: number;
-  minute: number;
+  run: OrbitRun | null;
+  /** A ring test is shown: turn through SIM_MIN minutes (or rest at its end). */
+  testing: boolean;
   serving: number | null;
   kit: SatKit;
   palette: ScenePalette;
   onPick: () => void;
   onHover: (at: V3 | null) => void;
+  /** Called when the satellite over the farm changes (null: none in reach). */
+  onServing: (k: number | null) => void;
 }) {
   const ring = useMemo(() => Array.from({ length: 129 }, (_, i) => FARM_RING.at((i / 128) * 360, R_LEO)), []);
+  const sats = useRef<(THREE.Group | null)[]>([]);
+  const caps = useRef<THREE.InstancedMesh>(null);
+  const lit = useRef<THREE.Group>(null);
+  const last = useRef<number | null | undefined>(undefined);
+  const geometry = useMemo(() => capGeometry(ORBITS.low.reach), []);
+  const material = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: palette.signal, transparent: true, opacity: 0.1, depthWrite: false, toneMapped: false }),
+    [palette.signal]
+  );
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
+  const tmp = useMemo(() => ({ q: new THREE.Quaternion(), c: new THREE.Quaternion(), m: new THREE.Matrix4(), base: new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...FARM_RING.f)) }), []);
+
+  useFrame(() => {
+    const minute = testing ? progress(run) * SIM_MIN : 0;
+    const mesh = caps.current;
+    for (let k = 0; k < count; k++) {
+      tmp.q.setFromAxisAngle(FARM_AXIS, ringAngle(k, count, minute) * RAD);
+      sats.current[k]?.quaternion.copy(tmp.q);
+      if (mesh) {
+        tmp.m.makeRotationFromQuaternion(tmp.c.copy(tmp.q).multiply(tmp.base));
+        mesh.setMatrixAt(k, tmp.m);
+      }
+    }
+    if (mesh) {
+      mesh.count = count;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    const k = servingSat(count, minute);
+    if (lit.current) {
+      lit.current.visible = k !== null;
+      if (k !== null) lit.current.quaternion.setFromAxisAngle(FARM_AXIS, ringAngle(k, count, minute) * RAD);
+    }
+    if (k !== last.current) {
+      last.current = k;
+      onServing(k);
+    }
+  });
+
   return (
     <>
       <Line points={ring} color={palette.signal} lineWidth={1.6} dashed dashSize={0.2} gapSize={0.15} transparent opacity={0.9} />
-      {Array.from({ length: count }, (_, k) => {
-        const q = new THREE.Quaternion().setFromAxisAngle(FARM_AXIS, ringAngle(k, count, minute) * RAD);
-        return (
-          <group key={k} quaternion={q}>
-            <LeoSat kit={kit} position={FARM_SAT} lit relay={serving === k} onPick={onPick} onHover={onHover} />
-            <Cap dir={FARM_RING.f} reach={ORBITS.low.reach} color={serving === k ? palette.ok : palette.signal} strong={serving === k} />
-          </group>
-        );
-      })}
+      <instancedMesh ref={caps} args={[geometry, material, RING_MAX]} frustumCulled={false} />
+      {/* The one serving the farm gets a bright patch with an edge. */}
+      <group ref={lit} visible={false}>
+        <Cap dir={FARM_RING.f} reach={ORBITS.low.reach} color={palette.ok} strong />
+      </group>
+      {Array.from({ length: count }, (_, k) => (
+        <group
+          key={k}
+          ref={(g) => {
+            sats.current[k] = g;
+          }}
+        >
+          <LeoSat kit={kit} position={FARM_SAT} lit relay={serving === k} onPick={onPick} onHover={onHover} />
+        </group>
+      ))}
     </>
   );
 }

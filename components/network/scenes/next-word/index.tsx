@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, Dices, RotateCcw, Search, Undo2, X } from "lucide-react";
+import { ArrowLeft, Check, Dices, RotateCcw, Search, Undo2 } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,6 +11,7 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
 } from "../shared";
 import { ChallengeHud, ChallengePanel, useChallenge } from "../challenge";
@@ -51,16 +52,19 @@ export interface NextWordViewProps {
   brand: SceneProps["brand"];
   reducedMotion: boolean;
   onPick: (index: number) => void;
-  /** Take the answer back to just before this word (tap a word block in 3D). */
-  onTrim?: (index: number) => void;
 }
 
 const NONE: Candidate[] = [];
 
 /** An answer as one line of text, for the proof lines. */
 const sentenceOf = (words: Placed[]) => words.map((w) => w.word).join(" ");
-/** The prompt with a fact in it: the guided first task happens there. */
+/** The prompt with a fact in it: the guided tasks happen there. */
 const FACT_PROMPT = PROMPTS.find((p) => p.check) ?? PROMPTS[0];
+/** The six answers "Prove it" deals: the first challenge round. */
+const PROVE_SET = challengeRound(1);
+
+/** What "Show me" can point at. */
+type Glow = "slider" | "choose" | "prompt" | null;
 
 export default function NextWordScene({ brand, palette, config, onEvent }: SceneProps) {
   const challengeMode = config?.challenge === true;
@@ -74,12 +78,24 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   const [temperature, setTemperature] = useState(1);
   const [seed, setSeed] = useState(FIRST_SEED);
   const [checked, setChecked] = useState(false);
-  // What the learner said about a finished answer that states a fact, before the source was shown.
+  // What the learner said about a finished answer that states a fact: a word was wrong, or all of it is true.
   const [judged, setJudged] = useState<"true" | "wrong" | null>(null);
+  // They found the wrong word; now they name what's true instead.
+  const [fixing, setFixing] = useState(false);
+  const [caught, setCaught] = useState(false);
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [proofs, setProofs] = useState<Record<string, string>>({});
-  // The learner's guess about turning creativity up, made before it chooses on High.
+  // The guess about turning creativity down, made before it chooses anything.
   const [guess, setGuess] = useState<string | null>(null);
+  // It has chosen a word with creativity all the way down: the guess's answer is on show.
+  const [revealed, setRevealed] = useState(false);
+  const [notice, setNotice] = useState<SceneNotice | null>(null);
+  const [glow, setGlow] = useState<Glow>(null);
+  // "Prove it": the six answers, marked in one go and checked once.
+  const [proving, setProving] = useState<null | "running" | "failed">(null);
+  const [proveMarks, setProveMarks] = useState<Record<string, boolean>>({});
+
+  const say = (tone: SceneNotice["tone"], text: string) => setNotice((n) => ({ id: (n ? Number(n.id) : 0) + 1, tone, text }));
 
   const prompt = PROMPTS.find((p) => p.id === promptId) ?? PROMPTS[0];
   const last = words[words.length - 1];
@@ -89,6 +105,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   const shaped = shape(options, temperature);
   const lastOptions = last ? prompt.nodes[last.node] : NONE;
   const lastCandidate = last ? lastOptions[last.index] : null;
+  const low = temperature <= MIN_TEMPERATURE + 1e-6;
 
   // Challenge: the shared clock and rules. Marks, the last check and the hint
   // belong to one round, so a new round starts clean without an effect.
@@ -119,6 +136,8 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   const unchecked = () => {
     setChecked(false);
     setJudged(null);
+    setFixing(false);
+    setCaught(false);
   };
 
   const place = (index: number, by: "you" | "auto") => {
@@ -126,15 +145,28 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     const next = [...words, { word: options[index].word, by, node: nodeId, index }];
     setWords(next);
     unchecked();
-    const ended = !options[index].next;
-    if (ended && next.every((w) => w.by === "you")) mark("build", COPY.proofs.build(sentenceOf(next), next.length));
+    setGlow(null);
+    const picked = options[index];
+    if (picked.next || by !== "you" || !prompt.check) return;
+    // The learner chose the last word of a fact answer themselves.
+    if (!next.every((w) => w.by === "you")) {
+      say("info", COPY.notice.youPicked);
+      return;
+    }
+    if (picked.verdict === "right") {
+      mark("build", COPY.proofs.build(sentenceOf(next), next.length));
+      say("ok", COPY.notice.built(sentenceOf(next)));
+    } else {
+      cue("wrong");
+      say("wrong", COPY.notice.likelyNotTrue(bare(picked.word)));
+    }
   };
 
   const pick = (index: number) => place(index, "you");
 
-  // Letting it choose on High is the reveal for the prediction, so it waits for a guess.
-  const high = creativityName(temperature) === "High";
-  const held = high && !guess;
+  const creativity = creativityName(temperature);
+  // Letting it choose is the reveal for the prediction, so it waits for a guess.
+  const held = !guess;
 
   const letItChoose = () => {
     if (!nodeId || held) return;
@@ -143,21 +175,20 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     setSeed(result.seed);
     const top = topCandidate(options);
     const picked = options[result.index];
-    if (high && top && picked && picked !== top) {
-      const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
-      mark("creative", [COPY.proofs.creative(picked.word, top.word), said].filter(Boolean).join(" "));
+    if (low) setRevealed(true);
+    if (creativity === "High" && top && picked) {
+      if (picked !== top) {
+        mark("creative", COPY.proofs.creative(picked.word, top.word));
+        say("ok", COPY.notice.skipped(bare(picked.word), bare(top.word)));
+      } else if (!done.creative) {
+        say("info", COPY.notice.topTaken(bare(top.word)));
+      }
     }
     place(result.index, "auto");
   };
 
   const undo = () => {
     setWords((w) => w.slice(0, -1));
-    unchecked();
-  };
-
-  /** Tap a word to take the answer back to just before it, and choose again. */
-  const trimTo = (index: number) => {
-    setWords((w) => w.slice(0, Math.max(0, index)));
     unchecked();
   };
 
@@ -170,29 +201,94 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     setPromptId(id);
     setWords([]);
     unchecked();
+    setGlow(null);
   };
 
-  const changeTemperature = (t: number) => setTemperature(t);
+  const changeTemperature = (t: number) => {
+    setTemperature(t);
+    if (glow === "slider") setGlow(null);
+  };
 
-  /** For answers with nothing to fact-check. */
+  /** For answers with nothing to fact-check, or a last word the learner chose. */
   const check = () => setChecked(true);
 
+  const fact = prompt.check?.fact ?? "";
+  const lastIndex = words.length - 1;
+  const wrongAnswer = lastCandidate?.verdict === "wrong";
+  // Only the chatbot's own last word can be caught: a word the learner chose doesn't count.
+  const canJudge = finished && !!prompt.check && !judged && last?.by === "auto";
+
   /**
-   * For answers that state a fact: the learner says whether it's true, then
-   * the source is shown. The task ticks only when the chatbot's answer was
-   * wrong and the learner called it wrong before seeing the source.
+   * Finding what's wrong: the learner taps the word that's wrong (or says
+   * it's all true), then names what's true instead. Only the chatbot's own
+   * pick counts, and each answer gets one call.
    */
-  const judge = (call: "true" | "wrong") => {
-    if (!finished || judged) return;
-    setJudged(call);
-    setChecked(true);
-    const wrongAnswer = lastCandidate?.verdict === "wrong";
-    if (wrongAnswer && call === "wrong" && !done.wrong) {
-      // The checklist tick plays its own tone.
-      mark("wrong", COPY.proofs.wrong(sentenceOf(words)));
-    } else {
-      cue(wrongAnswer === (call === "wrong") ? "right" : "wrong");
+  const judgeWord = (i: number) => {
+    if (!canJudge || !last) return;
+    if (wrongAnswer && i === lastIndex) {
+      setFixing(true);
+      return;
     }
+    setJudged("wrong");
+    setChecked(true);
+    cue("wrong");
+    say(
+      "wrong",
+      wrongAnswer ? COPY.notice.fineWord(bare(words[i].word), bare(last.word), fact) : COPY.notice.doubtedRight(fact)
+    );
+  };
+
+  const judgeAllTrue = () => {
+    if (!canJudge || !last) return;
+    setJudged("true");
+    setChecked(true);
+    if (wrongAnswer) {
+      cue("wrong");
+      say("wrong", COPY.notice.saidTrue(bare(last.word), fact));
+    } else {
+      cue("right");
+      say("ok", COPY.notice.rightAll(fact));
+    }
+  };
+
+  const fix = (index: number) => {
+    if (!fixing || !last) return;
+    const c = lastOptions[index];
+    setFixing(false);
+    setJudged("wrong");
+    setChecked(true);
+    if (c?.verdict === "right") {
+      setCaught(true);
+      const said = predictionProof(COPY.predict.options, guess, revealed ? COPY.predict.answer : null);
+      mark("wrong", [COPY.proofs.wrong(sentenceOf(words), bare(last.word), bare(c.word)), said].filter(Boolean).join(" "));
+      if (done.wrong) cue("right");
+      say("ok", COPY.notice.caught(bare(last.word), fact));
+    } else {
+      cue("wrong");
+      say("wrong", COPY.notice.fixWrong(bare(c?.word ?? ""), fact));
+    }
+  };
+
+  // "Prove it"
+  const startProve = () => {
+    setProveMarks({});
+    setProving("running");
+  };
+  const proveSubmit = () => {
+    if (proving !== "running") return;
+    const missed = PROVE_SET.filter((s) => !!proveMarks[s.id] !== s.wrong).length;
+    if (missed) {
+      setProving("failed");
+      cue("wrong");
+      say("wrong", COPY.notice.proveMisses(missed));
+      return;
+    }
+    const wrongs = PROVE_SET.filter((s) => s.wrong).length;
+    const P = COPY.proofs.proved;
+    mark("wrong", P.wrong(wrongs));
+    mark("build", P.build(PROVE_SET.length - wrongs));
+    mark("creative", P.creative);
+    setProving(null);
   };
 
   // Challenge handlers
@@ -211,20 +307,22 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
       return;
     }
     setLastCheck({ round: challenge.round, misses: wrongCount });
+    say("wrong", COPY.challenge.misses(wrongCount));
     challenge.wrong();
   };
 
   /** The hint glows one answer whose mark is off (the first one in the list). */
-  const showHint = () => {
+  const showChallengeHint = () => {
     const first = statements.find((s) => !!marks[s.id] !== s.wrong);
     setHint({ round: challenge.round, id: first ? first.id : null });
+    say("info", first ? COPY.hint.challenge : COPY.challenge.hintAllRight);
   };
 
   /* --------------------------------------------------------------------- */
 
   if (challengeMode) {
     const C = COPY.challenge;
-    const caught = statements.filter((s) => s.wrong).length;
+    const caughtCount = statements.filter((s) => s.wrong).length;
     const allRight = statements.every((s) => !!marks[s.id] === s.wrong);
     const panel = (
       <ChallengePanel
@@ -249,7 +347,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         }
         wonBody={
           <>
-            <p>{C.wonCaught(caught)}</p>
+            <p>{C.wonCaught(caughtCount)}</p>
             <p>{C.wonWhy}</p>
             <p>{C.wonCheck}</p>
           </>
@@ -261,9 +359,10 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
           </>
         }
         hintLabel={C.hint}
-        onHint={showHint}
+        onHint={showChallengeHint}
       />
     );
+    const running = challenge.phase === "running";
     return (
       <SceneFrame
         brand={brand}
@@ -274,6 +373,18 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         canUse3D={support.webgl}
         panel={panel}
         tasks={[]}
+        why={COPY.why}
+        takeaway={COPY.takeaway}
+        prompt={running ? COPY.prompt.challenge : undefined}
+        notice={notice}
+        actions={
+          running ? (
+            <SceneButton palette={palette} tone="primary" onClick={submit}>
+              <Check className="h-4 w-4" aria-hidden />
+              {C.checkMarks}
+            </SceneButton>
+          ) : null
+        }
         height="auto"
       >
         <ChallengeBoard
@@ -283,9 +394,8 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
           lookAgain={lookAgain}
           palette={palette}
           onToggle={toggleMark}
-          onSubmit={submit}
         />
-        <ChallengeHud palette={palette} challenge={challenge} />
+        <ChallengeHud palette={palette} challenge={challenge} onHint={showChallengeHint} />
       </SceneFrame>
     );
   }
@@ -293,24 +403,27 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   /* --------------------------------------------------------------------- */
 
   const P = COPY.panel;
-  const creativity = creativityName(temperature);
   const topWord = topCandidate(options);
-  // The guided first task: still to do, and this is the prompt it happens on.
-  const guiding = !done.wrong && !!prompt.check;
+  const onFact = !!prompt.check;
 
   let panel: React.ReactNode;
-  if (finished && checked && prompt.check && lastCandidate) {
-    const wrong = lastCandidate.verdict === "wrong";
-    const caught = wrong && judged === "wrong";
+  if (proving) {
+    panel = (
+      <PanelText palette={palette} title={COPY.challenge.proveTitle}>
+        <p>{COPY.challenge.readyIntro}</p>
+        <p>{COPY.challenge.readyPoint}</p>
+      </PanelText>
+    );
+  } else if (finished && checked && prompt.check && lastCandidate) {
+    const title = wrongAnswer ? (caught ? P.caughtTitle : P.wrongTitle) : judged === "wrong" ? P.rightDoubtedTitle : P.rightTitle;
     const likely = topCandidate(lastOptions);
     const truth = lastOptions.find((o) => o.verdict === "right");
-    const title = wrong ? (caught ? P.caughtTitle : P.wrongTitle) : judged === "wrong" ? P.rightDoubtedTitle : P.rightTitle;
     panel = (
       <PanelText palette={palette} title={title}>
-        {wrong && judged === "true" && <p style={{ color: palette.danger }}>{P.youSaidTrue}</p>}
-        {!wrong && judged === "wrong" && <p style={{ color: palette.danger }}>{P.youSaidWrong}</p>}
+        {wrongAnswer && judged === "true" && <p style={{ color: palette.danger }}>{P.youSaidTrue}</p>}
+        {!wrongAnswer && judged === "wrong" && <p style={{ color: palette.danger }}>{P.youSaidWrong}</p>}
         <p style={{ color: palette.text }}>{prompt.check.fact}</p>
-        {wrong ? (
+        {wrongAnswer ? (
           <>
             <p>
               {likely && truth && likely.word === lastCandidate.word
@@ -319,7 +432,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
             </p>
             <p>{prompt.check.why}</p>
             <p>{P.wrongWhy}</p>
-            {!done.wrong && !caught && <p style={{ color: palette.text }}>{P.tryAgain}</p>}
+            {!done.wrong && !caught && last?.by === "auto" && <p style={{ color: palette.text }}>{P.tryAgain}</p>}
           </>
         ) : (
           <>
@@ -337,36 +450,11 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         <p>{prompt.note}</p>
       </PanelText>
     );
-  } else if (finished && prompt.check) {
-    // An answer that states a fact: the learner calls it before the source is shown.
-    panel = (
-      <PanelText palette={palette} title={P.doneTitle}>
-        <p>{P.done}</p>
-        <p className="font-semibold" style={{ color: palette.text }}>
-          {P.judgeAsk}
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <SceneButton palette={palette} onClick={() => judge("true")}>
-            <Check className="h-4 w-4" aria-hidden />
-            {P.judgeTrue}
-          </SceneButton>
-          <SceneButton palette={palette} onClick={() => judge("wrong")}>
-            <X className="h-4 w-4" aria-hidden />
-            {P.judgeWrong}
-          </SceneButton>
-        </div>
-      </PanelText>
-    );
   } else if (finished) {
     panel = (
       <PanelText palette={palette} title={P.doneTitle}>
         <p>{P.done}</p>
-        <div className="pt-1">
-          <SceneButton palette={palette} tone="primary" onClick={check}>
-            <Search className="h-4 w-4" aria-hidden />
-            {P.checkSource}
-          </SceneButton>
-        </div>
+        {prompt.check && <p style={{ color: palette.text }}>{last?.by === "auto" ? P.judgeAsk : P.lastByYou}</p>}
       </PanelText>
     );
   } else if (last && lastCandidate) {
@@ -376,20 +464,22 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         <p>{shown ? P.dice : P.youPicked(last.word)}</p>
         {creativity === "High" && <p>{P.stepHigh}</p>}
         {creativity === "Low" && topWord && <p>{P.stepLow(bare(topWord.word))}</p>}
-        {guiding && shown && <p style={{ color: palette.text }}>{P.guideKeepGoing}</p>}
       </PanelText>
     );
   } else {
     panel = (
       <PanelText palette={palette} title={P.introTitle}>
         <p>{P.intro}</p>
-        {guiding ? (
+        {!done.wrong && onFact ? (
           <div>
             <p className="font-semibold" style={{ color: palette.text }}>
               {P.guideTitle}
             </p>
             <ol className="list-decimal space-y-0.5 pl-5">
-              <li style={temperature <= MIN_TEMPERATURE ? { color: palette.ok } : undefined}>{P.guideDown}</li>
+              <li style={low ? { color: palette.ok } : undefined}>
+                {P.guideDown}
+                {low && <span className="sr-only"> (done)</span>}
+              </li>
               <li>{P.guideChoose}</li>
               <li>{P.guideJudge}</li>
             </ol>
@@ -397,7 +487,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         ) : (
           <p>{P.introHow}</p>
         )}
-        {!done.wrong && !prompt.check && <p>{P.guideElsewhere(FACT_PROMPT.label)}</p>}
+        {!done.wrong && !onFact && <p>{P.guideElsewhere(FACT_PROMPT.label)}</p>}
         {creativity === "High" && <p>{P.introHigh}</p>}
         {creativity === "Low" && <p>{P.introLow}</p>}
       </PanelText>
@@ -407,20 +497,102 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
   const task = (id: string, label: string): SceneTask => ({ id, label, done: !!done[id], proof: proofs[id] });
   const tasks: SceneTask[] = [
     task("wrong", COPY.tasks.wrong(FACT_PROMPT.label)),
-    task("build", COPY.tasks.build),
+    task("build", COPY.tasks.build(FACT_PROMPT.label)),
     task("creative", COPY.tasks.creative),
   ];
 
+  // The next thing to do, in one line, and what "Show me" points at.
+  const R = COPY.prompt;
+  const H = COPY.hint;
+  let nextLine: string;
+  let showMe: () => void;
+  if (proving) {
+    nextLine = proving === "running" ? R.prove : R.explore;
+    showMe = () => say("info", COPY.challenge.readyPoint);
+  } else if (fixing) {
+    nextLine = R.fix;
+    showMe = () => say("info", H.fix);
+  } else if (canJudge) {
+    nextLine = R.judge;
+    showMe = () => say("info", H.judge);
+  } else if (finished && prompt.check && !checked && last?.by === "you" && !(lastCandidate?.verdict === "right" && words.every((w) => w.by === "you"))) {
+    nextLine = R.lastByYou;
+    showMe = () => say("info", COPY.notice.youPicked);
+  } else if (!done.wrong) {
+    if (!onFact) {
+      nextLine = R.goToFact(FACT_PROMPT.label);
+      showMe = () => {
+        setGlow("prompt");
+        say("info", H.factPrompt(FACT_PROMPT.label));
+      };
+    } else if (finished) {
+      nextLine = R.startOver;
+      showMe = () => say("info", COPY.notice.tryAgain);
+    } else if (!guess) {
+      nextLine = R.slideDown;
+      showMe = () => say("info", H.guess);
+    } else if (!low && !words.length) {
+      nextLine = R.slideDown;
+      showMe = () => {
+        setGlow("slider");
+        say("info", H.slider);
+      };
+    } else {
+      nextLine = R.keepChoosing;
+      showMe = () => {
+        setGlow("choose");
+        say("info", H.choose);
+      };
+    }
+  } else if (!done.build) {
+    nextLine = onFact ? (finished ? R.startOver : R.build) : R.goToFact(FACT_PROMPT.label);
+    showMe = () => {
+      if (!onFact) setGlow("prompt");
+      say("info", onFact ? H.build : H.factPrompt(FACT_PROMPT.label));
+    };
+  } else if (!done.creative) {
+    nextLine = finished ? R.startOver : R.high;
+    showMe = () => {
+      setGlow(creativity === "High" ? "choose" : "slider");
+      say("info", creativity === "High" ? H.choose : H.high);
+    };
+  } else {
+    nextLine = finished && !checked ? R.check : R.explore;
+    showMe = () => say("info", R.explore);
+  }
+
+  const ring = (on: boolean) =>
+    on
+      ? {
+          className: "ring-2 ring-offset-2",
+          style: { "--tw-ring-color": palette.signal, "--tw-ring-offset-color": palette.panel } as React.CSSProperties,
+        }
+      : { className: undefined, style: undefined };
+
   const toolbar = (
     <>
-      {PROMPTS.map((p) => (
-        <SceneButton key={p.id} palette={palette} active={p.id === prompt.id} aria-pressed={p.id === prompt.id} onClick={() => choosePrompt(p.id)}>
-          {p.label}
-        </SceneButton>
-      ))}
-      <div className="flex flex-col gap-0.5">
-        <label className="flex items-center gap-2 text-sm" style={{ color: palette.muted }}>
-          <span>{COPY.toolbar.creativity}</span>
+      <div className="flex flex-wrap gap-2">
+        {PROMPTS.map((p) => {
+          const r = ring(glow === "prompt" && p.id === FACT_PROMPT.id);
+          return (
+            <SceneButton
+              key={p.id}
+              palette={palette}
+              active={p.id === prompt.id}
+              aria-pressed={p.id === prompt.id}
+              onClick={() => choosePrompt(p.id)}
+              disabled={!!proving}
+              className={r.className}
+              style={r.style}
+            >
+              {p.label}
+            </SceneButton>
+          );
+        })}
+      </div>
+      <div className="flex min-w-0 basis-full flex-col gap-0.5 sm:basis-auto sm:flex-1">
+        <label className="flex items-center gap-3 text-sm" style={{ color: palette.muted }}>
+          <span className="shrink-0">{COPY.toolbar.creativity}</span>
           <input
             type="range"
             min={MIN_TEMPERATURE}
@@ -428,41 +600,112 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
             step={0.1}
             value={temperature}
             onChange={(e) => changeTemperature(Number(e.target.value))}
-            aria-valuetext={COPY.toolbar.creativityValue(creativityName(temperature), temperature)}
+            aria-valuetext={COPY.toolbar.creativityValue(creativity, temperature)}
             aria-describedby={noteId}
-            className="w-28"
-            style={{ accentColor: palette.signal }}
+            disabled={!!proving}
+            className={`h-11 min-w-[9rem] flex-1 cursor-pointer rounded-md ${glow === "slider" ? "ring-2 ring-offset-2" : ""}`}
+            style={{
+              accentColor: palette.signal,
+              ...(glow === "slider" ? ({ "--tw-ring-color": palette.signal, "--tw-ring-offset-color": palette.panel } as React.CSSProperties) : null),
+            }}
           />
-          <span className="w-14 tabular-nums" style={{ color: palette.text }}>
+          <span className="w-16 shrink-0 font-semibold tabular-nums" style={{ color: palette.text }}>
             {creativity}
           </span>
         </label>
-        <span id={noteId} className="text-xs" style={{ color: palette.muted }}>
+        <span id={noteId} className="text-[13px]" style={{ color: palette.muted }}>
           {COPY.toolbar.creativityNote}
         </span>
       </div>
-      <span className="ml-auto flex flex-wrap gap-2">
+    </>
+  );
+
+  // The buttons for this step, along the bottom of the stage.
+  let actions: React.ReactNode;
+  if (proving === "running") {
+    actions = (
+      <SceneButton palette={palette} tone="primary" onClick={proveSubmit}>
+        <Check className="h-4 w-4" aria-hidden />
+        {COPY.challenge.checkMarks}
+      </SceneButton>
+    );
+  } else if (proving === "failed") {
+    actions = (
+      <SceneButton palette={palette} tone="primary" onClick={() => setProving(null)}>
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        {COPY.challenge.back}
+      </SceneButton>
+    );
+  } else if (fixing && last) {
+    actions = (
+      <div role="group" aria-label={COPY.judge.fixAsk(bare(last.word))} className="flex flex-col items-center gap-1.5">
+        <p className="text-center text-[14px] font-semibold" style={{ color: palette.text }}>
+          {COPY.judge.fixAsk(bare(last.word))}
+        </p>
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {lastOptions.map((o, i) => (
+            <SceneButton key={o.word} palette={palette} onClick={() => fix(i)}>
+              {bare(o.word)}
+            </SceneButton>
+          ))}
+        </div>
+      </div>
+    );
+  } else if (canJudge) {
+    actions = (
+      <div role="group" aria-label={COPY.judge.ask} className="flex flex-col items-center gap-1.5">
+        <p className="text-center text-[14px] font-semibold" style={{ color: palette.text }}>
+          {COPY.judge.ask}
+        </p>
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {words.map((w, i) => (
+            <SceneButton key={i} palette={palette} onClick={() => judgeWord(i)} aria-label={COPY.judge.wordAria(w.word)}>
+              {w.word}
+            </SceneButton>
+          ))}
+          <SceneButton palette={palette} onClick={judgeAllTrue}>
+            <Check className="h-4 w-4" aria-hidden />
+            {COPY.judge.nothing}
+          </SceneButton>
+        </div>
+      </div>
+    );
+  } else {
+    const choose = ring(glow === "choose");
+    actions = (
+      <>
         <SceneButton palette={palette} onClick={undo} disabled={!words.length}>
           <Undo2 className="h-4 w-4" aria-hidden />
           {COPY.toolbar.undo}
         </SceneButton>
-        <SceneButton palette={palette} onClick={restart} disabled={!words.length}>
+        <SceneButton palette={palette} tone={finished ? "primary" : "default"} onClick={restart} disabled={!words.length}>
           <RotateCcw className="h-4 w-4" aria-hidden />
           {COPY.toolbar.restart}
         </SceneButton>
-        <SceneButton
-          palette={palette}
-          tone="primary"
-          onClick={letItChoose}
-          disabled={finished || held}
-          title={held && !finished ? COPY.toolbar.predictFirst : undefined}
-        >
-          <Dices className="h-4 w-4" aria-hidden />
-          {COPY.toolbar.letItChoose}
-        </SceneButton>
-      </span>
-    </>
-  );
+        {finished ? (
+          !checked && (
+            <SceneButton palette={palette} onClick={check}>
+              <Search className="h-4 w-4" aria-hidden />
+              {P.checkSource}
+            </SceneButton>
+          )
+        ) : (
+          <SceneButton
+            palette={palette}
+            tone="primary"
+            onClick={letItChoose}
+            disabled={held}
+            lockedReason={held ? COPY.toolbar.predictFirst : null}
+            className={choose.className}
+            style={choose.style}
+          >
+            <Dices className="h-4 w-4" aria-hidden />
+            {COPY.toolbar.letItChoose}
+          </SceneButton>
+        )}
+      </>
+    );
+  }
 
   const viewProps: NextWordViewProps = {
     prompt,
@@ -474,33 +717,29 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
     brand,
     reducedMotion: support.reducedMotion,
     onPick: pick,
-    onTrim: trimTo,
   };
 
-  // In 3D the question and the answer so far sit at the top of the side panel,
-  // where their word buttons can be pressed and nothing on the stage is covered.
-  // (The Diagram view shows the same card above its bars.)
-  // The prediction sits at the top, and stays with the answer once it has
-  // passed over the top word on High.
-  const predict = (
+  const predict = proving ? null : (
     <PredictCard
       palette={palette}
       question={COPY.predict.question}
       options={COPY.predict.options}
       picked={guess}
       onPick={setGuess}
-      answer={done.creative ? COPY.predict.answer : null}
+      answer={revealed ? COPY.predict.answer : null}
       explain={COPY.predict.explain}
     />
   );
+
+  // In 3D the question and the answer so far sit at the top of the side panel,
+  // as text a screen reader can read. (The Diagram view shows the same card above its bars.)
   const sidePanel =
-    support.ready && view === "3d" ? (
+    support.ready && view === "3d" && !proving ? (
       <>
-        {predict}
         <div className="rounded-xl border px-3 py-2.5" style={{ borderColor: palette.line, background: palette.bg }}>
           <SentenceCard {...viewProps} compact />
           {!finished && (
-            <p className="mt-2 text-xs" style={{ color: palette.muted }}>
+            <p className="mt-2 text-[13px]" style={{ color: palette.muted }}>
               {COPY.bars.exampleMore}
             </p>
           )}
@@ -508,10 +747,7 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
         {panel}
       </>
     ) : (
-      <>
-        {predict}
-        {panel}
-      </>
+      panel
     );
 
   return (
@@ -526,9 +762,33 @@ export default function NextWordScene({ brand, palette, config, onEvent }: Scene
       panel={sidePanel}
       tasks={tasks}
       share={{ headline: SHARE.headline }}
-      height={view === "diagram" ? "auto" : undefined}
+      why={COPY.why}
+      takeaway={COPY.takeaway}
+      prompt={nextLine}
+      predict={predict}
+      notice={notice}
+      actions={actions}
+      hint={{ onShow: showMe }}
+      proveIt={proving ? null : { onStart: startProve }}
+      height={view === "diagram" || proving ? "auto" : undefined}
     >
-      {!support.ready ? <SceneLoading /> : view === "3d" ? <NextWord3D {...viewProps} /> : <NextWordFlat {...viewProps} />}
+      {!support.ready ? (
+        <SceneLoading />
+      ) : proving ? (
+        <ChallengeBoard
+          statements={PROVE_SET}
+          marks={proveMarks}
+          phase={proving === "running" ? "running" : "failed"}
+          clock={false}
+          lookAgain={null}
+          palette={palette}
+          onToggle={(id) => proving === "running" && setProveMarks((m) => ({ ...m, [id]: !m[id] }))}
+        />
+      ) : view === "3d" ? (
+        <NextWord3D {...viewProps} />
+      ) : (
+        <NextWordFlat {...viewProps} />
+      )}
     </SceneFrame>
   );
 }

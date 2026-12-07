@@ -375,10 +375,12 @@ function cableRoute(link: MapLink, a: MapNode, b: MapNode, graph: MapGraph): THR
  * ------------------------------------------------------------------------- */
 
 export default function NetworkMap3D(props: MapViewProps) {
-  const { graph, palette, brand, onSelect, online, selected, trace, cut, challengeReady, reducedMotion } = props;
+  const { graph, palette, brand, onSelect, onLink, online, selected, trace, cut, challengeReady, hintNode, reducedMotion } = props;
   const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [hoverLink, setHoverLink] = useState<HoverLink | null>(null);
+  // The cable last tapped: its name stays up, so a phone (with no hover) still learns which cable it was.
+  const [tapped, setTapped] = useState<HoverLink | null>(null);
   const [tapRadius, setTapRadius] = useState(TAP_MIN);
   // The pointer cursor follows whatever is hovered, a box or a cable.
   const pointing = !!hovered || !!hoverLink;
@@ -401,7 +403,12 @@ export default function NetworkMap3D(props: MapViewProps) {
       traced.add(id);
     }
   }
-  const hoveredLink = hoverLink ? graph.links.find((l) => l.id === hoverLink.id) : undefined;
+  const named = hoverLink ?? tapped;
+  const hoveredLink = named ? graph.links.find((l) => l.id === named.id) : undefined;
+  const onTapCable = (tap: CableTap) => {
+    setTapped({ id: tap.linkId, at: tap.at });
+    onLink(tap.linkId);
+  };
   const home = graph.layout === "home";
   const [fw, fd] = graph.floor.size;
   const [fx, , fz] = graph.floor.center;
@@ -435,19 +442,16 @@ export default function NetworkMap3D(props: MapViewProps) {
       id: `zone-${z.name}`,
       position: z.at,
       content: (
-        <span className="whitespace-nowrap text-[11px] font-semibold" style={{ color: palette.muted }}>
+        <Pill3D color={palette.muted} size={12}>
           {z.name}
-        </span>
+        </Pill3D>
       ),
     })),
+    // Every box and device carries its name, so the TV can be told from the
+    // laptop without hovering (a phone can't). When names crowd on a narrow
+    // stage, the stage drops the least important first: the picked, hinted
+    // and dark ones stay, then the boxes, then devices.
     ...graph.nodes
-      .filter((n) => {
-        const live = !challengeReady && online.has(n.id);
-        // At home every device carries its name, so the TV can be told from
-        // the laptop without tapping. A business has too many devices for
-        // that: theirs show on hover, when selected, and when they go dark.
-        return n.kind !== "device" || home || hovered === n.id || selected === n.id || (!live && !challengeReady);
-      })
       .map((n) => {
         const live = challengeReady || online.has(n.id);
         const inRack = RACK_KINDS.has(n.kind) && !home;
@@ -455,32 +459,39 @@ export default function NetworkMap3D(props: MapViewProps) {
         // A business's area switches hang in the two-post rack: their names go out to the right, over the aisle.
         const shopSwitch = !home && n.kind === "switch";
         const dy = labelLift(n, home);
+        const dark = !live;
+        const priority =
+          selected === n.id || hintNode === n.id || hovered === n.id ? 10 : dark ? 6 : n.kind !== "device" ? 4 : home ? 3 : 1;
         return {
           id: `node-${n.id}`,
+          priority,
           // Rack labels alternate sides so four stacked units stay readable.
           position: [x + (inRack ? (["modem", "router"].includes(n.kind) ? 1.4 : -1.4) : shopSwitch ? 1.5 : 0), y + dy, z + (shopSwitch ? 0.3 : 0)],
           content: (
             <Pill3D
               color={live ? palette.text : palette.danger}
-              border={selected === n.id ? palette.signal : hovered === n.id ? palette.text : undefined}
-              size={n.kind === "device" ? 10 : 11}
+              border={selected === n.id || hintNode === n.id ? palette.signal : hovered === n.id ? palette.text : dark ? palette.danger : undefined}
+              size={n.kind === "device" ? 12 : 13}
             >
-              {n.label}
+              {/* Offline says so in words too, not only in red. */}
+              {dark ? `✕ ${n.label}` : n.label}
             </Pill3D>
           ),
         };
       }),
-    ...(hoverLink && hoveredLink
+    ...(named && hoveredLink
       ? [
           {
             id: "link-hover",
-            position: [hoverLink.at[0], hoverLink.at[1] + 0.35, hoverLink.at[2]],
+            priority: 12,
+            position: [named.at[0], named.at[1] + 0.35, named.at[2]],
             content: (
-              <Pill3D color={palette.text} border={palette.signal} size={10}>
+              <Pill3D color={palette.text} border={cut.has(hoveredLink.id) ? palette.danger : palette.signal} size={12}>
                 {(hoveredLink.wireless ? COPY.links.wifi3d : COPY.links.cable3d)(
                   nodeName(byId.get(hoveredLink.from)!),
                   nodeName(byId.get(hoveredLink.to)!)
                 )}
+                {cut.has(hoveredLink.id) ? ` (${props.challenge ? COPY.links.broken : COPY.links.cut})` : ""}
               </Pill3D>
             ),
           },
@@ -497,7 +508,12 @@ export default function NetworkMap3D(props: MapViewProps) {
       minDistance={7}
       maxDistance={30}
       labels={labels}
-      onMiss={() => onSelect(null)}
+      // Packets run along live cables; with reduced motion nothing moves, so the stage only draws on change.
+      animating={!reducedMotion}
+      onMiss={() => {
+        setTapped(null);
+        onSelect(null);
+      }}
       shadow={{ y: 0, size: home ? 26 : 34, opacity: 0.5 }}
     >
       <TapRoom target={home ? LOOK_AT_POINT.home : LOOK_AT_POINT.business} onChange={setTapRadius} />
@@ -520,6 +536,7 @@ export default function NetworkMap3D(props: MapViewProps) {
           hovered={hoverLink?.id === l.id}
           tapRadius={tapRadius}
           onHoverCable={hoverCable}
+          onTapCable={onTapCable}
         />
       ))}
       {graph.nodes.map((n) => (
@@ -546,11 +563,11 @@ function Link3D({
   fixedLink,
   reducedMotion,
   challengeReady,
-  onLink,
   traced,
   hovered,
   tapRadius,
   onHoverCable,
+  onTapCable,
 }: MapViewProps & {
   link: MapLink;
   a: MapNode;
@@ -561,6 +578,7 @@ function Link3D({
   /** How far around the cable a tap still lands on it, in scene units. */
   tapRadius: number;
   onHoverCable: (tap: CableTap | null) => void;
+  onTapCable: (tap: CableTap) => void;
 }) {
   const points = useMemo(() => {
     const raw = cableRoute(link, a, b, graph);
@@ -636,7 +654,7 @@ function Link3D({
           // A box is under the pointer too: leave the tap for the box.
           if (!under) return;
           e.stopPropagation();
-          onLink(under.linkId);
+          onTapCable(under);
         }}
         onPointerMove={(e: ThreeEvent<PointerEvent>) => {
           const under = cableUnder(e);
@@ -799,7 +817,7 @@ function Node3D({
       break;
     case "device":
       if (home) {
-        body = <DeviceBody node={node} live={live} screen={screen} palette={palette} reducedMotion={reducedMotion} />;
+        body = <DeviceBody node={node} live={live} screen={screen} palette={palette} />;
         hit = node.wireless && node.icon !== "speaker" ? { size: [0.9, 0.9, 0.6], at: [0, 0, 0] } : { size: [1.3, 1.6, 1.0], at: [0, 0.7, 0] };
       } else {
         // A business device sits on its furniture (or its wall mount), turned the way the floor plan says.
@@ -856,22 +874,16 @@ function DeviceBody({
   live,
   screen,
   palette,
-  reducedMotion,
 }: {
   node: MapNode;
   live: boolean;
   screen: string;
   palette: ScenePalette;
-  reducedMotion: boolean;
 }) {
-  const ref = useRef<THREE.Group>(null);
-  const phase = seedOf(node.id) * Math.PI * 2;
+  // A phone or tablet is held, so it floats at a slight tilt, turned a little
+  // its own way. It stays still: a bob every frame cost battery and taught nothing.
   const held = !!node.wireless && node.icon !== "speaker";
-  useFrame(({ clock }) => {
-    if (!held || reducedMotion || !ref.current) return;
-    ref.current.position.y = Math.sin(clock.getElapsedTime() * 1.4 + phase) * 0.05;
-    ref.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.6 + phase) * 0.25;
-  });
+  const turn = (seedOf(node.id) - 0.5) * 0.5;
   const kind = node.icon ?? "desk";
   if (node.wireless && kind === "speaker") {
     return (
@@ -882,7 +894,7 @@ function DeviceBody({
     );
   }
   return (
-    <group ref={ref} rotation={held ? [-0.25, 0, 0] : undefined}>
+    <group rotation={held ? [-0.25, turn, 0] : undefined}>
       <Endpoint kind={kind} on={live} color={screen} palette={palette} />
     </group>
   );

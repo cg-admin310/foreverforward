@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check } from "lucide-react";
+import { Check, Gauge } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,8 +11,10 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
 } from "../shared";
+import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import { COPY, SHARE } from "./copy";
 import {
@@ -48,6 +50,8 @@ export interface SpeedViewProps {
   onToggle: (id: ActivityId) => void;
   /** Switches to the next plan, as tapping a lane does. */
   onCyclePlan: () => void;
+  /** What "Show me" is pointing at: a device, or the lanes (change the plan). */
+  pointAt: ActivityId | "lane" | null;
 }
 
 /** What the learner did last: started something, changed plan, or flipped the router's setting. */
@@ -179,7 +183,7 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
   const [priority, setPriority] = useState(false);
   const [last, setLast] = useState<Last>(() => (audience === "adult" ? "call" : "game"));
   const [notice, setNotice] = useState<Notice>(null);
-  // Plans the game download has been timed on.
+  // Plans the game download has been timed on, always with the line to itself.
   const [timed, setTimed] = useState<PlanId[]>(() => (audience === "adult" ? [] : ["basic"]));
   // How long the game took on each plan when it was timed, for the proof.
   const [gameSeconds, setGameSeconds] = useState<Partial<Record<PlanId, number>>>(() =>
@@ -189,12 +193,28 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
   const [trouble, setTrouble] = useState<Partial<Record<ActivityId, PlanId>>>({});
   // Teens: the delay (ms) the match lagged at on Fiber, once they've seen it. That's the reveal.
   const [fiberLag, setFiberLag] = useState<number | null>(null);
+  // Teens: the live stream has dropped frames at least once, so there's something to fix.
+  const [liveDropped, setLiveDropped] = useState(false);
   const [guess, setGuess] = useState<string | null>(null);
   // Each finished task, with its proof line in the values the learner had then.
   const [done, setDone] = useState<Record<string, string>>({});
+  // "I know this. Prove it": one try at the fix, on Fiber. `proved` once it passed.
+  const [fast, setFast] = useState(false);
+  const [proved, setProved] = useState(false);
+  // The verdict on the stage, and what Show me points at.
+  const [stageNotice, setStageNotice] = useState<SceneNotice | null>(null);
+  const noticeSeq = useRef(0);
+  const say = (tone: SceneNotice["tone"], text: string) => {
+    noticeSeq.current += 1;
+    setStageNotice({ id: noticeSeq.current, tone, text });
+    if (tone === "wrong") cue("wrong");
+  };
+  const [pointAt, setPointAt] = useState<ActivityId | "lane" | null>(null);
 
   const plan = PLANS.find((p) => p.id === planId)!;
   const result = useMemo(() => simulate(plan, active, { priority }), [plan, active, priority]);
+  // The thing the adult or teen cares about most: the work call, or the match.
+  const mine: ActivityId = audience === "adult" ? "call" : "match";
 
   const mark = (id: string, proof: string) => {
     if (done[id] !== undefined) return;
@@ -209,6 +229,7 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     const nextPriority = next.priority ?? priority;
     const after = simulate(nextPlan, nextActive, { priority: nextPriority });
     const samePlan = nextPlan.id === plan.id;
+    setPointAt(null);
 
     // What's squeezed now, and what has come good again without a change of plan.
     const nextTrouble = { ...trouble };
@@ -227,15 +248,18 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     // The success message: this move cleared something, the plan is the same, and nothing is left squeezed.
     const cleared = ACTIVITIES.filter((a) => result.outcomes[a.id]?.ok === false && after.outcomes[a.id]?.ok === true);
     const stillSqueezed = Object.values(after.outcomes).some((o) => !o.ok);
-    const nextNotice: Notice =
-      samePlan && cleared.length > 0 && !stillSqueezed ? { kind: "fixed", why: fixedWhy(cause, cleared, result, after) } : null;
+    const fixedNow = samePlan && cleared.length > 0 && !stillSqueezed;
+    const nextNotice: Notice = fixedNow ? { kind: "fixed", why: fixedWhy(cause, cleared, result, after) } : null;
 
-    const timingNow = nextActive.includes("game") && !timed.includes(nextPlan.id);
+    // The game is timed only with the line to itself, so every plan's time is a fair one.
+    const quiet = nextActive.length === 1 && nextActive[0] === "game";
+    const timingNow = quiet && !timed.includes(nextPlan.id);
     const nextTimed = timingNow ? [...timed, nextPlan.id] : timed;
-    const nextGameSeconds = timingNow ? { ...gameSeconds, [nextPlan.id]: after.outcomes.game?.seconds ?? Infinity } : gameSeconds;
+    const nextGameSeconds = timingNow ? { ...gameSeconds, [nextPlan.id]: soloSeconds("game", nextPlan) } : gameSeconds;
     // The match lagging on the fastest plan: the answer to the prediction.
     const lagOnFiber = nextPlan.id === "fiber" && after.outcomes.match?.why === "delay" ? after.pingMs : null;
     const nextFiberLag = fiberLag ?? lagOnFiber;
+    const nextDropped = liveDropped || after.outcomes.live?.ok === false;
 
     setPlanId(nextPlan.id);
     setActive(nextActive);
@@ -246,15 +270,41 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     setGameSeconds(nextGameSeconds);
     setFiberLag(nextFiberLag);
     setTrouble(nextTrouble);
+    setLiveDropped(nextDropped);
+
+    const o = after.outcomes;
+    const myWasBad = result.outcomes[mine]?.ok === false;
+
+    // The fast path: one try at fixing it on Fiber, without changing plans.
+    if (fast) {
+      setFast(false);
+      if (recovered.includes(mine)) {
+        const how = fixHow(cause);
+        mark("times", COPY.proofs.fast.times);
+        if (audience === "adult") {
+          mark("faster-plan", COPY.proofs.fast.faster);
+          mark("call", COPY.proofs.fast.fix(activity("call").noun, how));
+        } else {
+          mark("creator", COPY.proofs.fast.creator);
+          mark("lag", COPY.proofs.fast.fix(activity("match").noun, how));
+        }
+        setProved(true);
+        say("ok", COPY.notices.fixed(fixedWhy(cause, cleared, result, after)));
+        return;
+      }
+      const why = !samePlan ? COPY.notices.planNoFix : !nextActive.includes(mine) ? COPY.notices.hangUp[audience] : COPY.notices.notFixed;
+      say("wrong", `${why} ${COPY.notices.fastNoProof}`);
+      return;
+    }
 
     // Tasks tick on results, never on the press itself.
-    const o = after.outcomes;
     if (nextTimed.length === PLANS.length) {
       const parts = PLANS.map((p) => COPY.proofs.timePart(duration(nextGameSeconds[p.id] ?? Infinity), p.name));
       mark("times", COPY.proofs.times[audience](COPY.list(parts)));
     }
     if (audience === "teen") {
-      if (o.live?.ok && o.post?.ok) mark("creator", COPY.proofs.creator(nextPlan.name, mbps(nextPlan.up)));
+      // Only a stream that has dropped frames can be fixed.
+      if (liveDropped && o.live?.ok && o.post?.ok) mark("creator", COPY.proofs.creator(nextPlan.name, mbps(nextPlan.up)));
       // Lag fixed for free, after seeing that Fiber didn't fix it.
       if (nextFiberLag !== null && recovered.includes("match")) {
         mark("lag", withDelay(COPY.proofs.lag(nextFiberLag, nextPlan.name, fixHow(cause)), result, after));
@@ -264,6 +314,23 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
       if (recovered.includes("call")) {
         mark("call", withDelay(COPY.proofs.call(nextPlan.name, fixHow(cause)), result, after));
       }
+    }
+
+    // One sentence on the stage about what just happened.
+    if (fixedNow) {
+      say("ok", COPY.notices.fixed(nextNotice!.why));
+    } else if (nextPlan.id === "fiber" && !samePlan && o[mine]?.why === "delay") {
+      say("info", audience === "adult" ? COPY.notices.stillFrozen : COPY.notices.stillLagging);
+    } else if (!samePlan && myWasBad && o[mine]?.ok === false && o[mine]?.why === "delay") {
+      say("wrong", COPY.notices.planNoFix);
+    } else if (cause.kind === "toggle" && cause.id === mine && myWasBad && !nextActive.includes(mine)) {
+      say("wrong", COPY.notices.hangUp[audience]);
+    } else if (timingNow) {
+      say("info", COPY.notices.timed(nextPlan.name, duration(soloSeconds("game", nextPlan))));
+    } else if (done.times === undefined && nextActive.includes("game") && !quiet && !timed.includes(nextPlan.id)) {
+      say("info", COPY.notices.noisy);
+    } else if (audience === "teen" && !liveDropped && nextDropped) {
+      say("info", COPY.notices.framesDropped);
     }
   };
 
@@ -278,6 +345,27 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
 
   const togglePriority = () => step({ kind: "priority" }, { priority: !priority }, "priority");
 
+  // The fast path: the hardest check, straight away. The call (or match)
+  // is already frozen by the game download on Fiber; fix it without
+  // changing plans, first try.
+  const startFast = () => {
+    const fiber = PLANS.find((p) => p.id === "fiber")!;
+    const nextActive: ActivityId[] = [mine, "game"];
+    const after = simulate(fiber, nextActive, { priority: false });
+    setPlanId("fiber");
+    setActive(nextActive);
+    setPriority(false);
+    setLast(mine);
+    setNotice(null);
+    const stuck: Partial<Record<ActivityId, PlanId>> = {};
+    stuck[mine] = "fiber";
+    setTrouble(stuck);
+    if (audience === "teen") setFiberLag((v) => v ?? after.pingMs);
+    setFast(true);
+    setPointAt(null);
+    say("info", COPY.notices.fastStart[audience]);
+  };
+
   // A transfer that takes a second or two is over before anything else feels
   // it, so it finishes on its own instead of holding the line forever.
   const briefKey = active.filter((id) => result.outcomes[id]?.brief).join(",");
@@ -291,39 +379,48 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     return () => clearTimeout(timer);
   }, [briefKey]);
 
+  // Short plan names only, so the three fit on one row on a phone. The speeds are on the stage and in the panel.
   const toolbar = (
-    <>
-      <span className="text-sm" style={{ color: palette.muted }}>
+    <div role="group" aria-label={COPY.toolbar.plan} className="flex flex-wrap items-center gap-2">
+      <span className="hidden text-sm sm:inline" style={{ color: palette.muted }}>
         {COPY.toolbar.plan}
       </span>
       {PLANS.map((p) => (
-        <SceneButton key={p.id} palette={palette} active={p.id === planId} onClick={() => choosePlan(p.id)} aria-pressed={p.id === planId}>
+        <SceneButton
+          key={p.id}
+          palette={palette}
+          active={p.id === planId}
+          onClick={() => choosePlan(p.id)}
+          aria-pressed={p.id === planId}
+          aria-label={`${p.name}: ${COPY.toolbar.speeds(mbps(p.down), mbps(p.up))}`}
+        >
           {p.name}
-          <span className="font-normal opacity-75">{COPY.toolbar.speeds(mbps(p.down), mbps(p.up))}</span>
         </SceneButton>
       ))}
-    </>
+    </div>
   );
 
-  // The guess shows until the learner has seen the line on Fiber, then says
-  // whether they called it. A guess that wasn't made isn't offered late.
+  // The guess shows from the start and says whether the learner called it
+  // once they've seen the line on Fiber. Seen first, it gives the answer.
   const revealed = audience === "adult" ? done["faster-plan"] !== undefined : fiberLag !== null;
   const answer = revealed ? COPY.predict.answer : null;
   const predictLine = predictionProof(PREDICT_OPTIONS, guess, answer);
+  const predict =
+    fast || (proved && !guess) ? null : (
+      <PredictCard
+        palette={palette}
+        question={COPY.predict.question[audience]}
+        options={PREDICT_OPTIONS}
+        picked={guess}
+        onPick={setGuess}
+        answer={answer}
+        explain={COPY.predict.explain[audience]}
+        missed={revealed && !guess}
+      />
+    );
 
   const panel = (
     <>
-      {(!revealed || guess) && (
-        <PredictCard
-          palette={palette}
-          question={COPY.predict.question[audience]}
-          options={PREDICT_OPTIONS}
-          picked={guess}
-          onPick={setGuess}
-          answer={answer}
-          explain={COPY.predict.explain[audience]}
-        />
-      )}
       <PanelText palette={palette} title={COPY.panel.title(plan.name, mbps(plan.down), mbps(plan.up))}>
         {notice?.kind === "fixed" ? (
           <p>
@@ -350,8 +447,12 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
                   type="button"
                   onClick={() => toggle(a.id)}
                   aria-pressed={on}
-                  className="flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-sm"
-                  style={{ borderColor: on ? a.color : palette.line, background: on ? palette.raised : "transparent" }}
+                  className="flex min-h-11 w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    borderColor: pointAt === a.id ? palette.signal : on ? a.color : palette.line,
+                    background: on ? palette.raised : "transparent",
+                    outlineColor: palette.signal,
+                  }}
                 >
                   <span
                     className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border"
@@ -365,7 +466,8 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
                       {a.label[audience]}
                     </span>
                     {o && (
-                      <span className="block text-xs" style={{ color: o.ok ? palette.ok : palette.danger }}>
+                      <span className="block text-xs font-semibold" style={{ color: o.ok ? palette.ok : palette.danger }}>
+                        {o.ok ? "✓ " : "✕ "}
                         {o.status}
                       </span>
                     )}
@@ -375,32 +477,12 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
             );
           })}
         </ul>
-        <p className="mb-2 mt-4 text-sm font-semibold" style={{ color: palette.muted }}>
-          {COPY.router.heading}
+        <p className="mt-3 text-sm" style={{ color: palette.muted }}>
+          <span className="font-semibold" style={{ color: palette.text }}>
+            {COPY.router.heading}:{" "}
+          </span>
+          {priority ? COPY.router.on : COPY.router.off}
         </p>
-        <button
-          type="button"
-          onClick={togglePriority}
-          aria-pressed={priority}
-          className="flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-sm"
-          style={{ borderColor: priority ? palette.ok : palette.line, background: priority ? palette.raised : "transparent" }}
-        >
-          <span
-            className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border"
-            style={priority ? { background: palette.ok, borderColor: palette.ok, color: palette.bg } : { borderColor: palette.line }}
-            aria-hidden
-          >
-            {priority && <Check className="h-3 w-3" strokeWidth={3} />}
-          </span>
-          <span className="min-w-0">
-            <span className="block font-semibold" style={{ color: palette.text }}>
-              {COPY.router.toggle}
-            </span>
-            <span className="block text-xs" style={{ color: priority ? palette.ok : palette.muted }}>
-              {priority ? COPY.router.on : COPY.router.off}
-            </span>
-          </span>
-        </button>
         <p className="mt-2 text-xs" style={{ color: palette.muted }}>
           {COPY.panel.disclaimer}
         </p>
@@ -428,6 +510,60 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
           task("lag", COPY.tasks.teen.lag, predictLine),
         ];
 
+  // The next move, in one line, and what Show me points at for it.
+  const P = COPY.prompts;
+  const nextTask = tasks.find((t) => !t.done)?.id ?? null;
+  const on = (id: ActivityId) => active.includes(id);
+  const firstOther = active.find((id) => id !== "game") ?? null;
+  const mineBad = result.outcomes[mine]?.ok === false;
+  type Point = ActivityId | "lane" | "fix" | "fixFrames" | null;
+  const move = (): [string, Point] => {
+    if (fast) return [P.fast[audience], "fix"];
+    if (nextTask === "times") {
+      if (!on("game")) return [P.startGame, "game"];
+      if (firstOther) return [P.quiet, firstOther];
+      return [P.changePlan[view], "lane"];
+    }
+    if (nextTask === "faster-plan" || (nextTask === "lag" && fiberLag === null)) {
+      const missing: ActivityId | null = !on(mine) ? mine : !on("game") ? "game" : null;
+      if (missing) return [audience === "adult" ? P.callAndGame : P.matchAndGame, missing];
+      if (!mineBad && priority) return [P.priorityOff, "fix"];
+      return [guess ? P.fiber : P.guessFiber, "lane"];
+    }
+    if (nextTask === "call" || nextTask === "lag") {
+      if (mineBad) return [audience === "adult" ? P.fixCall : P.fixMatch, "fix"];
+      return [audience === "adult" ? P.freezeAgain : P.lagAgain, !on(mine) ? mine : "game"];
+    }
+    if (nextTask === "creator") {
+      if (!liveDropped || !on("live") || !on("post")) return [P.liveAndPost, !on("live") ? "live" : "post"];
+      return [P.fixFrames, "fixFrames"];
+    }
+    return [P.explore, null];
+  };
+  const [prompt, point] = move();
+
+  const showHint = () => {
+    if (point === "fix") return say("info", COPY.hints.fix);
+    if (point === "fixFrames") return say("info", COPY.hints.fixFrames);
+    if (point === "lane") {
+      setPointAt("lane");
+      return say("info", COPY.hints.lane);
+    }
+    if (point) {
+      setPointAt(point);
+      return say("info", COPY.hints.device(activity(point).noun));
+    }
+    say("info", COPY.hints.explore);
+  };
+
+  // The router's one setting is the step's main fix, so it sits on the stage.
+  const actions = (
+    <SceneButton palette={palette} active={priority} aria-pressed={priority} onClick={togglePriority}>
+      <Gauge className="h-4 w-4" aria-hidden />
+      {COPY.actions.priority(priority)}
+    </SceneButton>
+  );
+
   const viewProps: SpeedViewProps = {
     plan,
     active,
@@ -438,6 +574,7 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
     reducedMotion: support.reducedMotion,
     onToggle: toggle,
     onCyclePlan: cyclePlan,
+    pointAt,
   };
 
   return (
@@ -450,6 +587,14 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
       canUse3D={support.webgl}
       toolbar={toolbar}
       panel={panel}
+      predict={predict}
+      notice={stageNotice}
+      actions={actions}
+      prompt={prompt}
+      why={COPY.why}
+      takeaway={COPY.takeaway}
+      hint={{ onShow: showHint }}
+      proveIt={{ onStart: startFast }}
       tasks={tasks}
       share={{ headline: SHARE.headline[audience], detail: done[audience === "adult" ? "call" : "lag"] }}
       height={view === "diagram" ? "auto" : undefined}
@@ -457,15 +602,15 @@ export default function SpeedLabScene({ brand, palette, config, onEvent }: Scene
       {!support.ready ? (
         <SceneLoading />
       ) : view === "3d" ? (
-        // The scene on top, the meters in their own band along the bottom, so
-        // nothing sits over the globe, the lanes or a device.
+        // The scene on top, the meters in a slim band along the bottom (one
+        // row on a phone), so nothing sits over the globe, the lanes or a device.
         <div className="flex h-full flex-col">
           <div className="relative min-h-0 flex-1">
             <div className="absolute inset-0">
               <Speed3D {...viewProps} />
             </div>
           </div>
-          <div className="border-t px-3 py-2 sm:px-4 sm:py-2.5" style={{ borderColor: palette.line, background: palette.panel }}>
+          <div className="border-t px-3 py-1.5 sm:px-4 sm:py-2.5" style={{ borderColor: palette.line, background: palette.panel }}>
             <Meters {...viewProps} />
           </div>
         </div>

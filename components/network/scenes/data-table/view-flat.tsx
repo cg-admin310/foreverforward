@@ -40,8 +40,12 @@ export function TableFlat({
   const cols = COLUMNS.filter((c) => query.show.includes(c.id));
   return (
     <div className="space-y-3 p-3 sm:p-4" style={{ background: palette.bg }}>
-      {/* While a challenge runs, its clock sits over the top-right corner: keep the query clear of it. */}
-      <figure className="rounded-xl border px-3 py-2" style={{ borderColor: palette.line, background: palette.panel, marginRight: hud ? 168 : 0 }}>
+      {/* While a challenge runs, its clock sits over the top-right corner. On a phone the query goes under
+          it (the full width is worth more than the height); on a wider screen it keeps clear beside it. */}
+      <figure
+        className={`rounded-xl border px-3 py-2 ${hud ? "mt-[136px] sm:mr-[176px] sm:mt-0" : ""}`}
+        style={{ borderColor: palette.line, background: palette.panel }}
+      >
         <figcaption className="text-xs font-semibold" style={{ color: palette.muted }}>
           {COPY.table.query}
         </figcaption>
@@ -55,7 +59,7 @@ export function TableFlat({
           <caption className="px-3 pb-1 pt-3 text-left" style={{ color: palette.text }}>
             <span className="font-bold">{COPY.table.name}</span>{" "}
             <span className="font-normal" style={{ color: palette.muted }}>
-              {COPY.table.todayLong} {COPY.table.showing(visible.length, ROWS.length)}.
+              {COPY.table.todayLong} {COPY.table.showing(visible.length, ROWS.length)}.{locked ? "" : ` ${COPY.stage.tapToSort}.`}
             </span>
           </caption>
           <thead>
@@ -71,12 +75,12 @@ export function TableFlat({
                       disabled={locked}
                       onClick={() => onSort(c.id)}
                       aria-label={COPY.flat.sortButton(COPY.columns[c.id], COPY.types[c.type], on ? COPY.flat.sortedState(words) : COPY.flat.notSorted)}
-                      className="flex w-full items-center gap-1.5 px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed"
+                      className="flex w-full items-center gap-1.5 px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed [@media(pointer:coarse)]:min-h-11"
                       style={{ color: on ? palette.signal : palette.text, outlineColor: palette.signal }}
                     >
                       <span>
                         <span className="block font-bold">{COPY.columns[c.id]}</span>
-                        <span className="block text-[11px] font-medium" style={{ color: palette.muted }}>
+                        <span className="block text-xs font-medium" style={{ color: palette.muted }}>
                           {COPY.types[c.type]}
                         </span>
                       </span>
@@ -119,7 +123,7 @@ export function TableFlat({
           type="button"
           aria-pressed={cabinetOpen}
           onClick={onCabinet}
-          className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2"
+          className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 [@media(pointer:coarse)]:min-h-11"
           style={{ borderColor: palette.line, color: palette.text, outlineColor: palette.signal }}
         >
           <Archive className="h-4 w-4" aria-hidden />

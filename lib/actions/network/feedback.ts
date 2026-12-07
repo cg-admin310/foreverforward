@@ -106,7 +106,7 @@ export async function saveStepFeedback(
     db.from("net_course_items").select("id, kind, course_id").eq("id", itemId).maybeSingle(),
   ]);
   if (!course?.collect_step_feedback) return { success: false, error: "This course isn't asking for feedback." };
-  if (!item || item.course_id !== offering.course_id || (item.kind !== "lesson" && item.kind !== "segment")) {
+  if (!item || item.course_id !== offering.course_id || (item.kind !== "lesson" && item.kind !== "segment" && item.kind !== "interactive")) {
     return { success: false, error: "That step isn't in this course." };
   }
 

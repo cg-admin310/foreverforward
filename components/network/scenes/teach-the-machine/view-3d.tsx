@@ -6,19 +6,25 @@
 // and the machine's dividing line is a glowing wall that slides into place as
 // it learns.
 //
-// A see-through shoe follows the pointer over the table to show where a tap
-// will place one. Tap a shoe you placed to take it back. Dragging turns the
-// camera and never places or removes anything.
+// With a mouse, a see-through shoe follows the pointer over the table to show
+// where a click will place one, and a shoe you placed says "Click to take
+// back" when pointed at. On a touch screen there's no hover, so the first tap
+// shows the see-through shoe where it would go (tap again to place it), and
+// the first tap on a placed shoe marks it (tap again to take it back).
+// Dragging turns the camera and never places or removes anything.
+//
+// Nothing moves on its own here, so the stage draws on demand: each moving
+// part asks for the next frame only until it has settled.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Grid, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, StageFloor, type SceneLabel } from "../stage-3d";
 import { M, glow, seedOf, type V3 } from "../kit";
 import { COPY } from "./copy";
 import { LABELS, TEST_SET, clampPoint, classify, lineSegment, sidePolygon, type Label, type Model, type Shoe, type Stranger } from "./model";
-import { ShoeModel, useMeshTexture } from "./shoe";
+import { BootModel, FlipFlopModel, ShoeModel, useMeshTexture } from "./shoe";
 import type { TeachViewProps } from "./index";
 
 const SIZE = 8;
@@ -35,30 +41,96 @@ function setCursor(value: string) {
 /** A drag to turn the camera isn't a tap. */
 const isTap = (e: ThreeEvent<MouseEvent>) => e.delta <= 6;
 
-export default function Teach3D({ examples, model, grade, stranger, placing, locked, palette, reducedMotion, onPlace, onRemove }: TeachViewProps) {
+/** A touch screen: no hover, so previews and take-backs work on a first tap instead. */
+function isCoarse(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+}
+
+export default function Teach3D({
+  examples,
+  model,
+  grade,
+  stranger,
+  placing,
+  locked,
+  hideResults = false,
+  palette,
+  reducedMotion,
+  onPlace,
+  onRemove,
+}: TeachViewProps) {
   const seg = model ? lineSegment(model) : null;
   const guess = stranger && model ? classify(model, stranger.x, stranger.y) : null;
   const mesh = useMeshTexture();
+  const [coarse] = useState(isCoarse);
   const [hoverShoe, setHoverShoe] = useState<string | null>(null);
   const [overTable, setOverTable] = useState(false);
+  // Touch: the spot a first tap picked (shown as a see-through shoe), and the shoe a first tap marked.
+  const [pending, setPending] = useState<{ x: number; y: number; at: string } | null>(null);
+  const [marked, setMarked] = useState<{ id: string; at: string } | null>(null);
+  // Both belong to the examples they were made over: any change clears them.
+  const examplesKey = examples.map((e) => e.id).join(",") + (locked ? "L" : "");
+  const pendingNow = pending && pending.at === examplesKey && !locked ? pending : null;
+  const markedNow = marked && marked.at === examplesKey && onRemove && !locked ? examples.find((e) => e.id === marked.id) : undefined;
   useEffect(() => () => setCursor(""), []);
   const hovered = hoverShoe ? examples.find((e) => e.id === hoverShoe) : undefined;
+  const pointed = markedNow ?? (coarse ? undefined : hovered);
+
+  const tapTable = (x: number, y: number) => {
+    if (locked) return;
+    if (!coarse) {
+      onPlace(x, y);
+      return;
+    }
+    const [px, py] = clampPoint(x, y);
+    if (pendingNow && Math.hypot(pendingNow.x - px, pendingNow.y - py) < 0.07) {
+      setPending(null);
+      onPlace(pendingNow.x, pendingNow.y);
+      return;
+    }
+    setMarked(null);
+    setPending({ x: px, y: py, at: examplesKey });
+  };
+
+  const tapShoe = (id: string) => {
+    if (!onRemove || locked) return;
+    if (coarse && markedNow?.id !== id) {
+      setPending(null);
+      setMarked({ id, at: examplesKey });
+      return;
+    }
+    setMarked(null);
+    onRemove(id);
+  };
 
   const labels: SceneLabel[] = [
     { id: "x-low", position: [-SIZE / 2 + 0.4, 0, SIZE / 2 + 0.75], content: <Pill3D color={palette.muted}>{COPY.scene3d.lowCut}</Pill3D> },
-    { id: "x-name", position: [0, 0, SIZE / 2 + 0.75], content: <Pill3D color={palette.text}>{COPY.scene3d.ankleAxis}</Pill3D> },
+    { id: "x-name", priority: 2, position: [0, 0, SIZE / 2 + 0.75], content: <Pill3D color={palette.text}>{COPY.scene3d.ankleAxis}</Pill3D> },
     { id: "x-high", position: [SIZE / 2 - 0.4, 0, SIZE / 2 + 0.75], content: <Pill3D color={palette.muted}>{COPY.scene3d.highTop}</Pill3D> },
     { id: "y-light", position: [-SIZE / 2 - 0.9, 0, SIZE / 2 - 0.4], content: <Pill3D color={palette.muted}>{COPY.scene3d.light}</Pill3D> },
-    { id: "y-name", position: [-SIZE / 2 - 0.9, 0, 0], content: <Pill3D color={palette.text}>{COPY.scene3d.weightAxis}</Pill3D> },
+    { id: "y-name", priority: 2, position: [-SIZE / 2 - 0.9, 0, 0], content: <Pill3D color={palette.text}>{COPY.scene3d.weightAxis}</Pill3D> },
     { id: "y-heavy", position: [-SIZE / 2 - 0.9, 0, -SIZE / 2 + 0.4], content: <Pill3D color={palette.muted}>{COPY.scene3d.heavy}</Pill3D> },
   ];
-  if (hovered && onRemove) {
+  if (pointed && onRemove && !locked) {
     labels.push({
-      id: "shoe-hover",
-      position: toWorld(hovered.x, hovered.y, 0.95),
+      id: `shoe-take-${pointed.id}`,
+      priority: 5,
+      position: toWorld(pointed.x, pointed.y, 0.95),
       content: (
-        <Pill3D color={palette.text} border={LABELS[hovered.label].color} size={10}>
-          {COPY.scene3d.remove}
+        <Pill3D color={palette.text} border={LABELS[pointed.label].color}>
+          {coarse ? COPY.scene3d.removeTouch : COPY.scene3d.remove}
+        </Pill3D>
+      ),
+    });
+  }
+  if (pendingNow) {
+    labels.push({
+      id: "place-pending",
+      priority: 5,
+      position: toWorld(pendingNow.x, pendingNow.y, 0.95),
+      content: (
+        <Pill3D color={palette.text} border={LABELS[placing].color}>
+          {COPY.scene3d.placeTouch(LABELS[placing].name)}
         </Pill3D>
       ),
     });
@@ -67,9 +139,10 @@ export default function Teach3D({ examples, model, grade, stranger, placing, loc
     (["run", "hoop"] as const).forEach((l) => {
       labels.push({
         id: `mid-${l}`,
+        priority: 1,
         position: toWorld(model[l][0], model[l][1], 1.35),
         content: (
-          <Pill3D color={LABELS[l].color} border={LABELS[l].color} size={10}>
+          <Pill3D color={LABELS[l].color} border={LABELS[l].color}>
             {COPY.scene3d.middle(LABELS[l].plural)}
           </Pill3D>
         ),
@@ -81,9 +154,10 @@ export default function Teach3D({ examples, model, grade, stranger, placing, loc
     const my = (seg[0][1] + seg[1][1]) / 2;
     labels.push({
       id: "wall",
+      priority: 3,
       position: toWorld(mx, my, 1.35),
       content: (
-        <Pill3D color={palette.signal} border={palette.signal} size={10}>
+        <Pill3D color={palette.signal} border={palette.signal}>
           {COPY.scene3d.divider}
         </Pill3D>
       ),
@@ -92,6 +166,7 @@ export default function Teach3D({ examples, model, grade, stranger, placing, loc
   if (stranger && guess) {
     labels.push({
       id: "stranger",
+      priority: 4,
       position: toWorld(stranger.x, stranger.y, 1.6),
       content: (
         <Pill3D color={palette.text} border={palette.text}>
@@ -104,7 +179,7 @@ export default function Teach3D({ examples, model, grade, stranger, placing, loc
   return (
     <Stage3D
       palette={palette}
-      label={COPY.scene3d.aria(examples.length, grade ? grade.percent : null)}
+      label={COPY.scene3d.aria(examples.length, grade && !hideResults ? grade.percent : null)}
       camera={[0, 9.5, 9.8]}
       target={[0, 0, 1.75]}
       fov={40}
@@ -112,14 +187,15 @@ export default function Teach3D({ examples, model, grade, stranger, placing, loc
       maxDistance={22}
       labels={labels}
       shadow={{ y: 0, size: 14, opacity: 0.45 }}
+      animating={false}
     >
       <StageFloor radius={13} color={palette.panel} y={FLOOR_Y} />
-      <Table palette={palette} placing={placing} onPlace={onPlace} onOver={setOverTable} />
+      <Table palette={palette} placing={placing} watchPointer={!coarse} onTap={tapTable} onOver={setOverTable} />
       <Divider model={model} palette={palette} reducedMotion={reducedMotion} />
-      <GhostShoe active={overTable && !hovered && !locked} placing={placing} />
+      <GhostShoe active={!coarse && overTable && !hovered && !locked} at={pendingNow} placing={placing} />
 
       {TEST_SET.map((t) => (
-        <TestDisc key={t.id} shoe={t} wrong={!!grade?.wrong.has(t.id)} palette={palette} />
+        <TestDisc key={t.id} shoe={t} wrong={!hideResults && !!grade?.wrong.has(t.id)} palette={palette} />
       ))}
 
       {examples.map((s) => (
@@ -129,12 +205,13 @@ export default function Teach3D({ examples, model, grade, stranger, placing, loc
           mesh={mesh}
           palette={palette}
           reducedMotion={reducedMotion}
-          hovered={hoverShoe === s.id}
+          hovered={pointed?.id === s.id}
           onHover={(on) => {
+            if (coarse) return;
             setHoverShoe((h) => (on ? s.id : h === s.id ? null : h));
             setCursor(on ? "pointer" : "crosshair");
           }}
-          onRemove={onRemove && !locked ? () => onRemove(s.id) : null}
+          onRemove={onRemove && !locked ? () => tapShoe(s.id) : null}
         />
       ))}
 
@@ -151,15 +228,19 @@ export default function Teach3D({ examples, model, grade, stranger, placing, loc
 function Table({
   palette,
   placing,
-  onPlace,
+  watchPointer,
+  onTap,
   onOver,
 }: {
   palette: TeachViewProps["palette"];
   placing: Label;
-  onPlace: (x: number, y: number) => void;
+  /** A mouse: draw a frame as it moves, so the see-through shoe follows it. */
+  watchPointer: boolean;
+  onTap: (x: number, y: number) => void;
   /** Whether the pointer is over the chart, for the ghost shoe. */
   onOver: (over: boolean) => void;
 }) {
+  const invalidate = useThree((s) => s.invalidate);
   const W = SIZE + 0.7;
   const inset = W / 2 - 0.3;
   const legH = -FLOOR_Y - TOP_T - 0.05;
@@ -203,13 +284,14 @@ function Table({
         onClick={(e: ThreeEvent<MouseEvent>) => {
           if (!isTap(e)) return;
           e.stopPropagation();
-          onPlace(e.point.x / SIZE + 0.5, 0.5 - e.point.z / SIZE);
+          onTap(e.point.x / SIZE + 0.5, 0.5 - e.point.z / SIZE);
         }}
         onPointerOver={(e: ThreeEvent<PointerEvent>) => {
           e.stopPropagation();
           setCursor("crosshair");
           onOver(true);
         }}
+        onPointerMove={watchPointer ? () => invalidate() : undefined}
         onPointerOut={() => {
           setCursor("");
           onOver(false);
@@ -240,11 +322,11 @@ function Table({
 }
 
 /**
- * A see-through shoe that follows the pointer over the chart, showing what a
- * tap would place and where. It's moved every frame from the pointer; its
- * shape is rebuilt only when the spot changes by a step.
+ * A see-through shoe showing what a tap would place, and where. With a mouse
+ * it follows the pointer; on a touch screen it stands where the first tap
+ * was (`at`). Its shape comes from the shared cache, in the same 5% steps.
  */
-function GhostShoe({ active, placing }: { active: boolean; placing: Label }) {
+function GhostShoe({ active, at, placing }: { active: boolean; at: { x: number; y: number } | null; placing: Label }) {
   const ref = useRef<THREE.Group>(null);
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
   const last = useRef("");
@@ -253,7 +335,7 @@ function GhostShoe({ active, placing }: { active: boolean; placing: Label }) {
   const ray = useMemo(() => new THREE.Raycaster(), []);
   useFrame(({ pointer, camera }) => {
     const g = ref.current;
-    if (!g) return;
+    if (!g || at) return;
     if (!active) {
       g.visible = false;
       return;
@@ -275,11 +357,12 @@ function GhostShoe({ active, placing }: { active: boolean; placing: Label }) {
     }
   });
   const color = LABELS[placing].color;
+  const shown = at ?? spot;
   return (
-    <group ref={ref} visible={false}>
-      {spot && (
+    <group ref={ref} visible={!!at} position={at ? toWorld(at.x, at.y) : undefined}>
+      {shown && (
         <>
-          <ShoeModel type={placing} ankle={spot.x} weight={spot.y} color={color} ghost />
+          <ShoeModel type={placing} ankle={shown.x} weight={shown.y} color={color} ghost />
           <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[0.36, 0.4, 40]} />
             <meshBasicMaterial color={color} transparent opacity={0.7} toneMapped={false} />
@@ -316,7 +399,7 @@ function Divider({ model, palette, reducedMotion }: { model: Model | null; palet
   );
   useEffect(() => () => shades.forEach((s) => s.geometry.dispose()), [shades]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const t = latest.current;
     const w = wall.current;
     if (!t) {
@@ -335,6 +418,8 @@ function Divider({ model, palette, reducedMotion }: { model: Model | null; palet
       while (dTheta < -Math.PI) dTheta += Math.PI * 2;
       c.theta += dTheta * k;
       c.d += (t.d - c.d) * k;
+      // Keep drawing until it has slid into place.
+      if (Math.abs(dTheta) > 1e-4 || Math.abs(t.d - c.d) > 1e-4) state.invalidate();
     }
     const { theta, d } = current.current!;
     const n: [number, number] = [Math.cos(theta), Math.sin(theta)];
@@ -422,13 +507,14 @@ function useDrop(reducedMotion: boolean) {
   const ref = useRef<THREE.Group>(null);
   const t = useRef(reducedMotion ? 1 : 0);
   const [startY] = useState(reducedMotion ? 0 : 1.4);
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const g = ref.current;
     if (!g) return;
     if (t.current >= 1) {
       g.position.y = 0;
       return;
     }
+    state.invalidate();
     t.current = Math.min(1, t.current + delta / 0.45);
     const e = 1 - Math.pow(1 - t.current, 3);
     g.position.y = (1 - e) * 1.4;
@@ -484,7 +570,6 @@ function ShoeOnTable({
           onClick={(e: ThreeEvent<MouseEvent>) => {
             if (!isTap(e)) return;
             e.stopPropagation();
-            onHover(false);
             onRemove();
           }}
           onPointerOver={(e: ThreeEvent<PointerEvent>) => {
@@ -510,7 +595,7 @@ function MiddlePin({ to, color, reducedMotion }: { to: V3; color: string; reduce
   useEffect(() => {
     goal.current = to;
   }, [to]);
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const g = ref.current;
     if (!g) return;
     const [x, , z] = goal.current;
@@ -521,6 +606,7 @@ function MiddlePin({ to, color, reducedMotion }: { to: V3; color: string; reduce
     const k = 1 - Math.exp(-delta * 5);
     g.position.x += (x - g.position.x) * k;
     g.position.z += (z - g.position.z) * k;
+    if (Math.abs(x - g.position.x) + Math.abs(z - g.position.z) > 1e-3) state.invalidate();
   });
   return (
     <group ref={ref} position={start}>
@@ -543,10 +629,12 @@ function MiddlePin({ to, color, reducedMotion }: { to: V3; color: string; reduce
 function StrangerOnTable({ stranger, palette, reducedMotion }: { stranger: Stranger; palette: TeachViewProps["palette"]; reducedMotion: boolean }) {
   const ring = useRef<THREE.Mesh>(null);
   const { ref: dropRef, start: dropStart } = useDrop(reducedMotion);
-  useFrame(({ clock }) => {
+  useFrame((state) => {
     if (!ring.current) return;
-    const s = reducedMotion ? 1 : 1 + 0.12 * Math.sin(clock.getElapsedTime() * 3);
+    const s = reducedMotion ? 1 : 1 + 0.12 * Math.sin(state.clock.getElapsedTime() * 3);
     ring.current.scale.set(s, s, s);
+    // The ring breathes while a stranger is on the table (held still with reduced motion).
+    if (!reducedMotion) state.invalidate();
   });
   return (
     <group position={toWorld(stranger.x, stranger.y)}>
@@ -555,42 +643,10 @@ function StrangerOnTable({ stranger, palette, reducedMotion }: { stranger: Stran
         <meshBasicMaterial color={palette.text} toneMapped={false} />
       </mesh>
       <group ref={dropRef} position={dropStart}>
-        {stranger.id === "boot" ? <Boot /> : <FlipFlop />}
+        <group rotation={[0, stranger.id === "boot" ? -0.4 : 0.5, 0]} scale={1.15}>
+          {stranger.id === "boot" ? <BootModel /> : <FlipFlopModel />}
+        </group>
       </group>
-    </group>
-  );
-}
-
-function Boot() {
-  return (
-    <group rotation={[0, -0.4, 0]}>
-      <RoundedBox args={[0.64, 0.12, 0.27]} radius={0.04} position={[0, 0.06, 0]}>
-        <meshStandardMaterial color="#2A211B" roughness={0.9} />
-      </RoundedBox>
-      <RoundedBox args={[0.6, 0.18, 0.24]} radius={0.07} position={[0.02, 0.2, 0]}>
-        <meshStandardMaterial color="#7A5232" roughness={0.75} />
-      </RoundedBox>
-      <RoundedBox args={[0.28, 0.62, 0.24]} radius={0.07} position={[-0.16, 0.42, 0]}>
-        <meshStandardMaterial color="#7A5232" roughness={0.75} />
-      </RoundedBox>
-      <mesh position={[-0.16, 0.72, 0]}>
-        <boxGeometry args={[0.3, 0.06, 0.26]} />
-        <meshStandardMaterial color="#3B2A1D" roughness={0.8} />
-      </mesh>
-    </group>
-  );
-}
-
-function FlipFlop() {
-  return (
-    <group rotation={[0, 0.5, 0]}>
-      <RoundedBox args={[0.56, 0.035, 0.22]} radius={0.015} position={[0, 0.018, 0]}>
-        <meshStandardMaterial color="#F2C14E" roughness={0.6} />
-      </RoundedBox>
-      <mesh position={[0.05, 0.035, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <torusGeometry args={[0.1, 0.012, 8, 24, Math.PI]} />
-        <meshStandardMaterial color="#2F6FD6" roughness={0.5} />
-      </mesh>
     </group>
   );
 }

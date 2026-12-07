@@ -581,13 +581,13 @@ export function SignaturePlayer({
     }
   }
 
-  // "Was this clear?" under lessons and sections, when the course asks it.
+  // "Was this clear?" under lessons, sections and labs, when the course asks it.
   const askClear =
     !finished &&
     !!step &&
     !step.opensLabel &&
     data.course.collectStepFeedback &&
-    (step.type === "lesson" || step.type === "segment");
+    (step.type === "lesson" || step.type === "segment" || step.type === "interactive");
 
   return (
     <div

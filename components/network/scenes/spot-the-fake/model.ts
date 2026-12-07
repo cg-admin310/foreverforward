@@ -670,3 +670,17 @@ export function roundInbox(messages: Message[], round: number): Message[] {
     rand
   ).map((id) => messages.find((m) => m.id === id)!);
 }
+
+/**
+ * The open inbox, dealt again: deal 0 is the authored order, and every
+ * "Start over" after it shuffles the same messages into a new order, so a
+ * clean pass means reading them, not remembering their places.
+ */
+export function dealInbox(messages: Message[], deal: number): Message[] {
+  if (deal <= 0) return messages;
+  const rand = seeded(9173 + deal * 104729);
+  return shuffled(
+    messages.map((m) => m.id),
+    rand
+  ).map((id) => messages.find((m) => m.id === id)!);
+}

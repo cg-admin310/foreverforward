@@ -4,9 +4,15 @@
 // screen, a "Real" letter tray on one side and a shredder on the other. The
 // screen is drawn onto a canvas, so taps land on the right row, sender or
 // link by where they hit the glass. Sorted messages fly out as cards.
+//
+// The phone is the picture; the same inbox and message are ordinary buttons
+// and text in the side panel and the bar on the stage, so nothing depends on
+// tapping the glass. The phone holds still while a message is open, and the
+// canvas is redrawn only when what it shows changes (the hover highlight is a
+// separate plane over the glass). The stage draws only while something moves.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel } from "../stage-3d";
@@ -51,7 +57,7 @@ interface Hit {
 type DrawState = Pick<
   FakeViewProps,
   "messages" | "openId" | "sorted" | "senderShown" | "linkShown" | "pressureShown" | "palette" | "brand" | "locked" | "missed"
-> & { hover: string | null };
+>;
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   const rr = Math.min(r, w / 2, h / 2);
@@ -126,8 +132,8 @@ function drawPhone(canvas: HTMLCanvasElement, s: DrawState): Hit[] {
 
   // Status bar
   ctx.fillStyle = palette.text;
-  ctx.font = font(700, 28);
-  ctx.fillText("9:41", 52, 58);
+  ctx.font = font(700, 30);
+  ctx.fillText("9:41", 52, 60);
   ctx.strokeStyle = palette.text;
   ctx.lineWidth = 3;
   roundRect(ctx, CW - 96, 36, 48, 24, 6);
@@ -144,22 +150,19 @@ function drawInbox(ctx: CanvasRenderingContext2D, s: DrawState): Hit[] {
   const hits: Hit[] = [];
   const left = s.messages.filter((m) => !s.sorted[m.id]).length;
   ctx.fillStyle = palette.text;
-  ctx.font = font(800, 54);
-  ctx.fillText("Messages", 36, 140);
+  ctx.font = font(800, 56);
+  ctx.fillText("Messages", 36, 138);
   ctx.fillStyle = palette.muted;
-  ctx.font = font(500, 28);
+  ctx.font = font(600, 32);
   ctx.fillText(s.locked ? "Start the clock to open them" : left ? `${left} to sort` : "All sorted", 36, 186);
 
-  const top = 214;
-  const rowH = 102;
+  const top = 210;
+  // Room for every message in the inbox, at the biggest rows that fit.
+  const rowH = Math.min(116, Math.floor((CH - top - 12) / Math.max(1, s.messages.length)));
   s.messages.forEach((m, i) => {
     const y = top + i * rowH;
     const v = s.sorted[m.id];
-    if (s.hover === `row:${m.id}`) {
-      ctx.fillStyle = palette.raised;
-      ctx.fillRect(0, y, CW, rowH);
-    }
-    ctx.globalAlpha = v ? 0.5 : 1;
+    ctx.globalAlpha = v ? 0.55 : 1;
     // Avatar ringed in the channel's color
     ctx.beginPath();
     ctx.arc(72, y + rowH / 2, 33, 0, Math.PI * 2);
@@ -169,30 +172,31 @@ function drawInbox(ctx: CanvasRenderingContext2D, s: DrawState): Hit[] {
     ctx.strokeStyle = channelColor(m.channel, palette, brand);
     ctx.stroke();
     ctx.fillStyle = palette.text;
-    ctx.font = font(800, 30);
+    ctx.font = font(800, 32);
     ctx.textAlign = "center";
     ctx.fillText(initialOf(m), 72, y + rowH / 2 + 11);
     ctx.textAlign = "right";
     ctx.fillStyle = palette.muted;
-    ctx.font = font(500, 23);
-    ctx.fillText(m.time, CW - 28, y + 42);
+    ctx.font = font(600, 28);
+    ctx.fillText(m.time, CW - 28, y + 40);
     ctx.textAlign = "left";
     ctx.fillStyle = palette.text;
-    ctx.font = font(700, 31);
-    ctx.fillText(clip(ctx, m.from, CW - 124 - 130), 124, y + 42);
+    ctx.font = font(700, 36);
+    ctx.fillText(clip(ctx, m.from, CW - 124 - 120), 124, y + 42);
     ctx.fillStyle = palette.muted;
-    ctx.font = font(500, 26);
-    ctx.fillText(clip(ctx, m.subject ?? m.body, v ? CW - 124 - 120 : CW - 124 - 28), 124, y + 80);
+    ctx.font = font(500, 30);
+    ctx.fillText(clip(ctx, m.subject ?? m.body, v ? CW - 124 - 150 : CW - 124 - 28), 124, y + 80);
     ctx.globalAlpha = 1;
     if (v) {
-      const label = v === "fake" ? "Fake" : "Real";
-      ctx.font = font(800, 22);
-      const w = ctx.measureText(label).width + 26;
-      roundRect(ctx, CW - 28 - w, y + 56, w, 34, 17);
+      // The sort, in a word and a mark, not color alone.
+      const label = v === "fake" ? "✕ Fake" : "✓ Real";
+      ctx.font = font(800, 28);
+      const w = ctx.measureText(label).width + 28;
+      roundRect(ctx, CW - 28 - w, y + 52, w, 40, 20);
       ctx.fillStyle = v === "fake" ? palette.danger : palette.ok;
       ctx.fill();
       ctx.fillStyle = palette.bg;
-      ctx.fillText(label, CW - 28 - w + 13, y + 81);
+      ctx.fillText(label, CW - 28 - w + 14, y + 82);
     }
     ctx.fillStyle = palette.line;
     ctx.fillRect(124, y + rowH - 1, CW - 124, 2);
@@ -210,23 +214,30 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
 
   // Back to the inbox
   ctx.fillStyle = palette.signal;
-  ctx.font = font(700, 32);
-  ctx.fillText("‹ Inbox", pad - 6, 124);
-  hits.push({ id: "back", x: 0, y: 84, w: 240, h: 60 });
-  ctx.fillStyle = palette.muted;
-  ctx.font = font(500, 24);
+  ctx.font = font(700, 36);
+  ctx.fillText("‹ Inbox", pad - 6, 126);
+  hits.push({ id: "back", x: 0, y: 80, w: 260, h: 70 });
   ctx.textAlign = "right";
-  ctx.fillText(`${channelLabel(m)}, ${m.time}`, CW - pad, 122);
+  if (v) {
+    // Sorted: a stamp in the corner, in a word and a mark.
+    const label = v === "fake" ? "✕ Fake" : "✓ Real";
+    ctx.font = font(800, 30);
+    const w = ctx.measureText(label).width + 30;
+    roundRect(ctx, CW - pad - w, 92, w, 44, 22);
+    ctx.fillStyle = v === "fake" ? palette.danger : palette.ok;
+    ctx.fill();
+    ctx.fillStyle = palette.bg;
+    ctx.fillText(label, CW - pad - 15, 124);
+  } else {
+    ctx.fillStyle = palette.muted;
+    ctx.font = font(600, 28);
+    ctx.fillText(clip(ctx, `${channelLabel(m)}, ${m.time}`, CW - pad - 240), CW - pad, 124);
+  }
   ctx.textAlign = "left";
 
   // Sender: the name, and the real address once they've checked it
   let y = 164;
   const senderTop = y;
-  if (s.hover === "sender" && !s.senderShown[m.id]) {
-    ctx.fillStyle = palette.raised;
-    roundRect(ctx, 12, y - 6, CW - 24, 120, 18);
-    ctx.fill();
-  }
   ctx.beginPath();
   ctx.arc(pad + 36, y + 44, 36, 0, Math.PI * 2);
   ctx.fillStyle = palette.raised;
@@ -240,33 +251,33 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
   ctx.fillText(initialOf(m), pad + 36, y + 56);
   ctx.textAlign = "left";
   const nx = pad + 92;
-  ctx.font = font(800, 36);
-  ctx.fillText(clip(ctx, m.from, CW - nx - pad), nx, y + 38);
-  y += 74;
+  ctx.font = font(800, 40);
+  ctx.fillText(clip(ctx, m.from, CW - nx - pad), nx, y + 40);
+  y += 80;
   if (s.senderShown[m.id]) {
     ctx.fillStyle = palette.signal;
-    ctx.font = font(600, 24, MONO);
+    ctx.font = font(600, 30, MONO);
     for (const line of wrapChars(ctx, m.address, CW - nx - pad)) {
       ctx.fillText(line, nx, y);
-      y += 32;
+      y += 38;
     }
   } else {
-    ctx.fillStyle = palette.muted;
-    ctx.font = font(500, 25);
-    const t = "Tap to see the real address";
+    ctx.fillStyle = palette.text;
+    ctx.font = font(600, 30);
+    const t = "Tap: real address";
     ctx.fillText(t, nx, y);
-    ctx.fillRect(nx, y + 6, ctx.measureText(t).width, 2);
-    y += 32;
+    ctx.fillRect(nx, y + 7, ctx.measureText(t).width, 2);
+    y += 38;
   }
   hits.push({ id: "sender", x: 0, y: senderTop - 6, w: CW, h: y - senderTop + 6 });
   y += 26;
 
   if (m.subject) {
     ctx.fillStyle = palette.text;
-    ctx.font = font(800, 33);
+    ctx.font = font(800, 36);
     for (const line of wrapWords(ctx, [{ text: m.subject, hot: false }], inner)) {
-      ctx.fillText(line.map((w) => w.text).join(""), pad, y + 30);
-      y += 42;
+      ctx.fillText(line.map((w) => w.text).join(""), pad, y + 32);
+      y += 46;
     }
     y += 12;
   }
@@ -275,10 +286,10 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
   const showPressure = !!s.pressureShown[m.id] || !!v;
   const parts = showPressure ? markPressure(m.body, m.pressure) : [{ text: m.body, hot: false }];
   const chat = m.channel !== "email";
-  ctx.font = font(500, 32);
+  ctx.font = font(500, 34);
   const bodyW = chat ? inner - 40 : inner;
   const lines = wrapWords(ctx, parts, bodyW);
-  const lineH = 44;
+  const lineH = 46;
   const bx = chat ? pad + 20 : pad;
   if (chat) {
     ctx.fillStyle = palette.raised;
@@ -295,7 +306,7 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
         ctx.fillRect(x - 1, y + 4, width + 2, lineH - 6);
       }
       ctx.fillStyle = w.hot ? palette.bg : palette.text;
-      ctx.fillText(w.text, x, y + 32);
+      ctx.fillText(w.text, x, y + 33);
       x += width;
     }
     y += lineH;
@@ -305,18 +316,13 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
 
   // The link: what it says, and where it really goes once previewed
   if (m.link) {
-    ctx.font = font(700, 28);
+    ctx.font = font(700, 30);
     // A long address wraps onto a second line instead of being cut off: the
     // end of it is the part that says where the link really goes.
     const wrapped = wrapChars(ctx, m.link.text, inner - 70);
     const labels = wrapped.length > 2 ? [wrapped[0], clip(ctx, wrapped.slice(1).join(""), inner - 70)] : wrapped;
     const bw = Math.min(inner, Math.max(...labels.map((l) => ctx.measureText(l).width)) + 80);
     const bh = 62 + (labels.length - 1) * 36;
-    if (s.hover === "link") {
-      ctx.fillStyle = palette.raised;
-      roundRect(ctx, pad, y, bw, bh, 14);
-      ctx.fill();
-    }
     roundRect(ctx, pad, y, bw, bh, 14);
     ctx.lineWidth = 3;
     ctx.strokeStyle = palette.signal;
@@ -331,46 +337,22 @@ function drawMessage(ctx: CanvasRenderingContext2D, s: DrawState, m: Message): H
     y += bh + 30;
     if (s.linkShown[m.id]) {
       ctx.fillStyle = palette.muted;
-      ctx.font = font(600, 24);
+      ctx.font = font(600, 30);
       ctx.fillText("Really goes to", pad, y);
-      y += 34;
+      y += 40;
       ctx.fillStyle = palette.text;
-      ctx.font = font(600, 24, MONO);
+      ctx.font = font(600, 30, MONO);
       for (const line of wrapChars(ctx, m.link.goesTo, inner)) {
         ctx.fillText(line, pad, y);
-        y += 32;
+        y += 38;
       }
     } else {
       ctx.fillStyle = palette.muted;
-      ctx.font = font(500, 24);
-      ctx.fillText("Hover or press and hold to preview", pad, y);
+      ctx.font = font(600, 30);
+      ctx.fillText("Tap the link to preview it", pad, y);
     }
   }
 
-  // The verdict, once sorted
-  if (v) {
-    // A message sorted wrong first on a challenge run still reads "Not quite".
-    const right = (v === "fake") === m.fake && !s.missed[m.id];
-    const color = right ? palette.ok : palette.danger;
-    roundRect(ctx, 24, CH - 186, CW - 48, 140, 26);
-    ctx.fillStyle = palette.raised;
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = color;
-    ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.font = font(800, 36);
-    ctx.fillText(`${right ? "Good call" : "Not quite"}: it's ${m.fake ? "fake" : "real"}`, 54, CH - 122);
-    ctx.fillStyle = palette.muted;
-    ctx.font = font(500, 25);
-    ctx.fillText("The clues are beside the phone.", 54, CH - 80);
-  } else if (!s.locked) {
-    ctx.fillStyle = palette.muted;
-    ctx.font = font(500, 25);
-    ctx.textAlign = "center";
-    ctx.fillText("Sort it: tap the Real tray or the shredder", CW / 2, CH - 60);
-    ctx.textAlign = "left";
-  }
   return hits;
 }
 
@@ -392,8 +374,8 @@ export default function Fake3D(props: FakeViewProps) {
       id: "real",
       position: [TRAY[0], 1.05, TRAY[2]],
       content: (
-        <Pill3D color={palette.ok} border={canSort ? palette.ok : undefined} size={13}>
-          Real{realIds.length ? ` (${realIds.length})` : ""}
+        <Pill3D color={palette.ok} border={canSort ? palette.ok : undefined}>
+          ✓ Real{realIds.length ? ` (${realIds.length})` : ""}
         </Pill3D>
       ),
     },
@@ -401,12 +383,24 @@ export default function Fake3D(props: FakeViewProps) {
       id: "fake",
       position: [SHRED[0], 2.0, SHRED[2]],
       content: (
-        <Pill3D color={palette.danger} border={canSort ? palette.danger : undefined} size={13}>
-          Fake{fakeIds.length ? ` (${fakeIds.length})` : ""}
+        <Pill3D color={palette.danger} border={canSort ? palette.danger : undefined}>
+          ✕ Fake{fakeIds.length ? ` (${fakeIds.length})` : ""}
         </Pill3D>
       ),
     },
   ];
+
+  // Cards fly for a moment after each sort; draw while they do.
+  const [landed, setLanded] = useState(order.length);
+  const flying = landed !== order.length;
+  useEffect(() => {
+    const t = window.setTimeout(() => setLanded(order.length), 2200);
+    return () => window.clearTimeout(t);
+  }, [order.length]);
+  // The phone bobs only while the inbox is showing, and the bins breathe while they can take a message.
+  const moving = flying || (!reducedMotion && (!open || canSort));
+  // Reading a message: the camera moves in on the phone, and back out once it's sorted (to watch it land).
+  const reading = !!open && !sorted[open.id];
 
   return (
     <Stage3D
@@ -420,6 +414,8 @@ export default function Fake3D(props: FakeViewProps) {
       maxPolar={1.52}
       labels={labels}
       shadow={{ y: 0, size: 14, opacity: 0.5 }}
+      animating={moving}
+      focus={reading ? { target: [PHONE[0], PHONE[1], 0], distance: 6.4 } : null}
     >
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[7, 64]} />
@@ -470,7 +466,10 @@ function PhoneRig({
   const group = useRef<THREE.Group>(null);
   const tex = useRef<THREE.CanvasTexture>(null);
   const hits = useRef<Hit[]>([]);
-  const [hover, setHover] = useState<string | null>(null);
+  // The hit under a mouse, and which screen it was on (an inbox row is gone once a message opens).
+  const [hovered, setHover] = useState<(Hit & { on: string | null }) | null>(null);
+  const hover = hovered && hovered.on === openId ? hovered : null;
+  const invalidate = useThree((st) => st.invalidate);
   const canvas = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = CW;
@@ -478,17 +477,24 @@ function PhoneRig({
     return c;
   }, []);
 
+  // Redrawn only when what the screen shows changes; the hover highlight is a plane over the glass.
   useEffect(() => {
-    hits.current = drawPhone(canvas, { messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, missed, hover });
+    hits.current = drawPhone(canvas, { messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, missed });
     if (tex.current) tex.current.needsUpdate = true;
-  }, [canvas, messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, missed, hover]);
+    invalidate();
+  }, [canvas, messages, openId, sorted, senderShown, linkShown, pressureShown, palette, brand, locked, missed, invalidate]);
 
-  useFrame(({ clock }) => {
+  // A gentle bob while the inbox is showing; still while a message is open, so it can be read.
+  const still = reducedMotion || !!openId;
+  const settle = useRef(0);
+  useFrame(({ clock }, dt) => {
     const g = group.current;
     if (!g) return;
-    const t = reducedMotion ? 0 : clock.getElapsedTime();
-    g.position.y = PHONE[1] + Math.sin(t * 0.9) * 0.06;
-    g.rotation.y = Math.sin(t * 0.35) * 0.06;
+    settle.current = still ? Math.max(0, settle.current - dt * 2.5) : Math.min(1, settle.current + dt * 0.8);
+    const t = clock.getElapsedTime();
+    const k = reducedMotion ? 0 : settle.current;
+    g.position.y = PHONE[1] + Math.sin(t * 0.9) * 0.06 * k;
+    g.rotation.y = Math.sin(t * 0.35) * 0.06 * k;
   });
 
   const hitAt = (e: { uv?: THREE.Vector2 }): Hit | null => {
@@ -542,14 +548,12 @@ function PhoneRig({
           if (h) act(h.id);
         }}
         onPointerMove={(e: ThreeEvent<PointerEvent>) => {
+          // Only a mouse shows a highlight: a finger passing over is a camera drag.
+          if (e.nativeEvent.pointerType !== "mouse") return;
           const h = hitAt(e);
-          const id = h && !locked ? h.id : null;
-          setHover(id);
-          setCursor(!!id);
-          // Hovering a link previews it, the way a desktop browser shows where a link goes.
-          // Only a mouse at rest counts: a finger or a held button passing over is a camera drag.
-          const hovering = e.nativeEvent.pointerType === "mouse" && e.nativeEvent.buttons === 0;
-          if (hovering && id === "link" && openId && !linkShown[openId]) onLink(openId);
+          const next = h && !locked ? { ...h, on: openId } : null;
+          if (next?.id !== hover?.id) setHover(next);
+          setCursor(!!next);
         }}
         onPointerOut={() => {
           setHover(null);
@@ -561,6 +565,20 @@ function PhoneRig({
           <canvasTexture ref={tex} attach="map" args={[canvas]} colorSpace={THREE.SRGBColorSpace} anisotropy={8} />
         </meshBasicMaterial>
       </mesh>
+      {/* The hover highlight: a soft plane over the glass, so the canvas isn't redrawn for it */}
+      {hover && (
+        <mesh
+          position={[
+            ((hover.x + hover.w / 2) / CW) * SCREEN_W - SCREEN_W / 2,
+            SCREEN_H / 2 - ((hover.y + hover.h / 2) / CH) * SCREEN_H,
+            0.083,
+          ]}
+          raycast={() => null}
+        >
+          <planeGeometry args={[(hover.w / CW) * SCREEN_W, (hover.h / CH) * SCREEN_H]} />
+          <meshBasicMaterial color={palette.text} transparent opacity={0.08} toneMapped={false} depthWrite={false} />
+        </mesh>
+      )}
       {/* Front camera cutout over the status bar */}
       <mesh position={[0, SCREEN_H / 2 - 0.11, 0.084]} rotation={[0, 0, Math.PI / 2]}>
         <capsuleGeometry args={[0.045, 0.22, 4, 12]} />

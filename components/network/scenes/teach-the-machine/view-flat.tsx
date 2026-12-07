@@ -3,13 +3,15 @@
 // Teach the machine as a flat chart. The chart itself takes the keyboard:
 // arrow keys move a visible cursor, Enter places the chosen kind of shoe
 // there, Delete takes back the example nearest the cursor, and a status line
-// says what happened. Clicking the chart (or an example) works too.
+// says what happened. Clicking or tapping the chart (or an example) works too.
+//
+// Text in the chart is sized for a 375px phone: the chart scales down to
+// about 0.8 there, so nothing is set under 15 units.
 
 import { useId, useState } from "react";
-import { Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { COPY } from "./copy";
 import {
-  KIND_NAMES,
   LABELS,
   TEST_SET,
   clampPoint,
@@ -26,12 +28,12 @@ import type { SceneProps } from "../theme";
 import type { TeachViewProps } from "./index";
 
 // Plot geometry, in SVG units.
-const W = 420;
-const H = 400;
-const L = 56;
+const W = 440;
+const H = 420;
+const L = 66;
 const R = W - 16;
 const T = 16;
-const B = H - 52;
+const B = H - 66;
 const px = (x: number) => L + x * (R - L);
 const py = (y: number) => B - y * (B - T);
 
@@ -44,18 +46,24 @@ function labelColor(label: Label, palette: SceneProps["palette"]): string {
 }
 
 /** A small picture of a shoe's two numbers, so the tray reads at a glance. */
-function Meter({ label, value, palette }: { label: string; value: number; palette: SceneProps["palette"] }) {
+function Meter({ label, value, word, palette }: { label: string; value: number; word: string; palette: SceneProps["palette"] }) {
   return (
-    <span className="flex items-center gap-1.5 text-[10px]" style={{ color: palette.muted }}>
-      <span className="w-10 shrink-0">{label}</span>
-      <span className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: palette.raised }}>
+    <span className="flex items-center gap-1.5 text-[12px] leading-tight" style={{ color: palette.muted }}>
+      <span className="w-[3.25rem] shrink-0">{label}</span>
+      <span className="h-1.5 min-w-6 flex-1 overflow-hidden rounded-full" style={{ background: palette.raised }}>
         <span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: palette.text }} />
+      </span>
+      <span className="w-12 shrink-0 text-right font-semibold" style={{ color: palette.text }}>
+        {word}
       </span>
     </span>
   );
 }
 
-/** Shoes waiting to be used as examples. */
+/**
+ * Shoes waiting to be used as examples. Each shows its tag and its two
+ * numbers, and some tags are wrong: the learner checks before teaching.
+ */
 export function Tray({
   tray,
   palette,
@@ -68,19 +76,49 @@ export function Tray({
   tray: Shoe[];
   palette: SceneProps["palette"];
   disabled?: boolean;
-  /** A challenge hint: the shoe that would help most right now glows. */
+  /** "Show me" or a challenge hint: the shoe that would help most right now glows. */
   hint?: string | null;
   note?: string;
-  /** One scrolling row, for the overlay on the 3D view. */
+  /** One scrolling row that can be folded away, for the bar along the bottom of the 3D view. */
   compact?: boolean;
   onAdd: (shoe: Shoe) => void;
 }) {
+  const [open, setOpen] = useState(true);
+  const coarse = "[@media(pointer:coarse)]:min-h-11";
+  if (compact && !open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-expanded={false}
+        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold ${coarse}`}
+        style={{ borderColor: palette.line, color: palette.text }}
+      >
+        <ChevronUp className="h-4 w-4" aria-hidden />
+        {COPY.tray.show(tray.length)}
+      </button>
+    );
+  }
   return (
-    <div>
-      <p className="mb-1.5 text-xs font-semibold" style={{ color: palette.muted }}>
-        {COPY.tray.title}
-        {note ? `. ${note}` : ""}
-      </p>
+    <div className="w-full">
+      <div className="mb-1.5 flex items-center gap-2">
+        <p className="flex-1 text-[13px] font-semibold" style={{ color: palette.muted }}>
+          {COPY.tray.title}
+          {note ? `. ${note}` : ""}
+        </p>
+        {compact && (
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-expanded
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-semibold ${coarse}`}
+            style={{ color: palette.text }}
+          >
+            <ChevronDown className="h-4 w-4" aria-hidden />
+            {COPY.tray.hide}
+          </button>
+        )}
+      </div>
       <ul
         className={
           compact
@@ -89,34 +127,38 @@ export function Tray({
         }
       >
         {tray.length === 0 && (
-          <li className="text-xs" style={{ color: palette.muted }}>
+          <li className="text-[13px]" style={{ color: palette.muted }}>
             {COPY.tray.empty}
           </li>
         )}
         {tray.map((s) => {
           const color = labelColor(s.label, palette);
           const glow = hint === s.id;
+          const words = describe(s.x, s.y);
           return (
-            <li key={s.id} className={compact ? "w-[128px] shrink-0" : "min-w-[132px] sm:min-w-0"}>
+            <li key={s.id} className={compact ? "w-[150px] shrink-0" : "min-w-[156px] sm:min-w-0"}>
               <button
                 type="button"
                 onClick={() => onAdd(s)}
                 disabled={disabled}
-                aria-label={COPY.tray.aria(KIND_NAMES[s.kind], Math.round(s.x * 10), Math.round(s.y * 10))}
-                className="flex h-full w-full flex-col gap-1 rounded-lg border px-2 py-1.5 text-left transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={COPY.tray.aria(LABELS[s.label].name, Math.round(s.x * 10), Math.round(s.y * 10))}
+                className="flex h-full w-full flex-col gap-1 rounded-lg border px-2 py-1.5 text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
                 style={{
                   borderColor: color,
                   background: "rgba(0,0,0,0.25)",
                   color: palette.text,
+                  outlineColor: palette.signal,
                   boxShadow: glow ? `0 0 0 3px ${palette.signal}` : undefined,
                 }}
               >
-                <span className="flex items-center gap-1 text-[11px] font-semibold leading-tight">
-                  <Plus className="h-3 w-3 shrink-0" aria-hidden style={{ color }} />
-                  {KIND_NAMES[s.kind]}
+                <span className="flex items-center gap-1 text-[13px] font-semibold leading-tight">
+                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden style={{ color }} />
+                  {/* Shape as well as color: a circle for running, a square for basketball. */}
+                  <span className={`h-2.5 w-2.5 shrink-0 ${s.label === "run" ? "rounded-full" : "rounded-[2px]"}`} style={{ background: color }} aria-hidden />
+                  {COPY.tray.tagged(LABELS[s.label].name)}
                 </span>
-                <Meter label={COPY.tray.ankle} value={s.x} palette={palette} />
-                <Meter label={COPY.tray.weight} value={s.y} palette={palette} />
+                <Meter label={COPY.tray.ankle} value={s.x} word={words.ankle} palette={palette} />
+                <Meter label={COPY.tray.weight} value={s.y} word={words.weight} palette={palette} />
               </button>
             </li>
           );
@@ -162,6 +204,7 @@ export function TeachFlat({
   stranger,
   placing,
   locked,
+  hideResults = false,
   clockShown = false,
   palette,
   onPlace,
@@ -169,6 +212,8 @@ export function TeachFlat({
   tray,
 }: TeachViewProps & { tray: React.ReactNode }) {
   const instructionsId = useId();
+  // A phone gets tap wording, not keyboard instructions it can't use.
+  const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
   const [cursor, setCursor] = useState<[number, number]>([0.5, 0.5]);
   const [focused, setFocused] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -264,10 +309,11 @@ export function TeachFlat({
   const cursorWords = where(cursor[0], cursor[1]);
 
   return (
-    // Room at the top for the challenge clock, which sits in the stage's top-right corner.
-    <div className={`grid gap-4 p-4 ${clockShown ? "pt-24" : ""}`} style={{ background: palette.bg }}>
-      <p id={instructionsId} className="mx-auto max-w-[560px] text-xs" style={{ color: palette.muted }}>
-        {COPY.diagram.instructions(LABELS[placing].name)}
+    // Room at the top for the challenge clock, which sits in the stage's top-right corner, and at
+    // the bottom for the bar of buttons the frame lays over the stage.
+    <div className={`grid gap-4 p-4 pb-36 ${clockShown ? "pt-24" : ""}`} style={{ background: palette.bg }}>
+      <p id={instructionsId} className="mx-auto max-w-[560px] text-[13px]" style={{ color: palette.muted }}>
+        {touch ? COPY.diagram.instructionsTouch(LABELS[placing].name) : COPY.diagram.instructions(LABELS[placing].name)}
       </p>
       <svg
         viewBox={`0 0 ${W} ${H}`}
@@ -278,7 +324,7 @@ export function TeachFlat({
         tabIndex={0}
         aria-label={COPY.diagram.aria(
           examples.length,
-          grade ? COPY.diagram.scoreKnown(grade.correct, grade.total) : COPY.diagram.scoreNone
+          hideResults ? COPY.diagram.hidden : grade ? COPY.diagram.scoreKnown(grade.correct, grade.total) : COPY.diagram.scoreNone
         )}
         aria-describedby={instructionsId}
         onClick={onClick}
@@ -301,32 +347,32 @@ export function TeachFlat({
         ))}
 
         {/* Axes */}
-        <text x={(L + R) / 2} y={H - 18} textAnchor="middle" fontSize={13} fill={palette.text}>
+        <text x={(L + R) / 2} y={H - 12} textAnchor="middle" fontSize={17} fontWeight={600} fill={palette.text}>
           {COPY.diagram.xAxis}
         </text>
-        <text x={L} y={H - 34} fontSize={11} fill={palette.muted}>
+        <text x={L} y={B + 24} fontSize={15} fill={palette.muted}>
           {COPY.diagram.lowCut}
         </text>
-        <text x={R} y={H - 34} textAnchor="end" fontSize={11} fill={palette.muted}>
+        <text x={R} y={B + 24} textAnchor="end" fontSize={15} fill={palette.muted}>
           {COPY.diagram.highTop}
         </text>
-        <text transform={`translate(18 ${(T + B) / 2}) rotate(-90)`} textAnchor="middle" fontSize={13} fill={palette.text}>
+        <text transform={`translate(20 ${(T + B) / 2}) rotate(-90)`} textAnchor="middle" fontSize={17} fontWeight={600} fill={palette.text}>
           {COPY.diagram.yAxis}
         </text>
-        <text transform={`translate(38 ${B}) rotate(-90)`} fontSize={11} fill={palette.muted}>
+        <text transform={`translate(48 ${B}) rotate(-90)`} fontSize={15} fill={palette.muted}>
           {COPY.diagram.light}
         </text>
-        <text transform={`translate(38 ${T}) rotate(-90)`} textAnchor="end" fontSize={11} fill={palette.muted}>
+        <text transform={`translate(48 ${T}) rotate(-90)`} textAnchor="end" fontSize={15} fill={palette.muted}>
           {COPY.diagram.heavy}
         </text>
 
         {/* Test shoes: small and hollow. Red rings are ones it gets wrong. */}
         {TEST_SET.map((t) => {
-          const wrong = grade?.wrong.has(t.id);
+          const wrong = !hideResults && grade?.wrong.has(t.id);
           return (
             <g key={t.id}>
-              <Mark shoe={t} size={3.2} filled={false} color={colors[t.label]} />
-              {wrong && <circle cx={px(t.x)} cy={py(t.y)} r={7} fill="none" stroke={palette.danger} strokeWidth={1.6} />}
+              <Mark shoe={t} size={3.4} filled={false} color={colors[t.label]} />
+              {wrong && <circle cx={px(t.x)} cy={py(t.y)} r={7.5} fill="none" stroke={palette.danger} strokeWidth={2} />}
             </g>
           );
         })}
@@ -384,9 +430,12 @@ export function TeachFlat({
               x={px(stranger.x) + (stranger.x > 0.5 ? -14 : 14)}
               y={py(stranger.y) + (stranger.y > 0.5 ? 18 : -10)}
               textAnchor={stranger.x > 0.5 ? "end" : "start"}
-              fontSize={12}
+              fontSize={15}
               fontWeight={700}
               fill={palette.text}
+              stroke={palette.bg}
+              strokeWidth={4}
+              paintOrder="stroke"
             >
               {COPY.diagram.stranger(stranger.name, LABELS[strangerGuess].name)}
             </text>
@@ -408,7 +457,7 @@ export function TeachFlat({
         {message ?? COPY.diagram.cursorAt(cursorWords.ankle, cursorWords.weight)}
       </p>
 
-      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs" style={{ color: palette.muted }}>
+      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px]" style={{ color: palette.muted }}>
         <li className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: colors.run }} aria-hidden />
           {COPY.diagram.legend.run}

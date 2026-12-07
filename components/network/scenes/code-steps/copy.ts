@@ -7,6 +7,10 @@ import type { Blocker, CardKind, Failure, MissionId, StepEvent, TileKind } from 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const COPY = {
+  /** One line about the member's own life, and one thing to try tonight. */
+  why: "This is all code is: exact steps, in order.",
+  takeaway: "Write the exact steps for one thing you do every morning.",
+
   title: {
     explore: "Put the steps in order",
     challenge: "Fix the bugs",
@@ -38,27 +42,59 @@ export const COPY = {
       tab: "1. Deliver",
       title: "Mission 1: one package",
       goal: "Drive to the package, pick it up, and drop it off at the lit door. Every card is one exact step.",
-      hint: "Count the tiles. The robot does exactly what the cards say, in order, and nothing else.",
+      prompt: "Get the package to the lit door. Count the tiles: each Move forward is one.",
+      hint: "Count the tiles. Each Move forward is one tile, and the numbers on the route count your moves.",
     },
     loop: {
       tab: "2. Three doors",
       title: "Mission 2: three doors in a row",
       goal: "Pick up all three packages, then leave one at each door. Use a Repeat card so you don't write the same steps three times.",
+      prompt: "Deliver to all three doors, with a Repeat card.",
       hint: "What do you do at each door? Put those cards inside Repeat 3 times.",
     },
     decision: {
       tab: "3. Road closed",
       title: "Mission 3: road closed",
       goal: "The road north is closed. Get the package to the door, and use the If card so the robot checks the road for itself.",
+      prompt: "Get round the closed road to the door, with the If card.",
       hint: "Put the If card where the robot reaches the cones. Or put it inside a Repeat with Move forward.",
     },
     bug: {
       tab: "Find the bug",
       title: "Find the bug",
       goal: "This program was meant to deliver the package. One card says something other than what was meant. Run it, watch where it goes wrong, and fix that card.",
+      prompt: "Run it, see where it goes wrong, and fix that one card.",
       hint: "The step where it crashes isn't always the step that's wrong. Look at the step just before.",
     },
-  } satisfies Record<MissionId, { tab: string; title: string; goal: string; hint: string }>,
+  } satisfies Record<MissionId, { tab: string; title: string; goal: string; prompt: string; hint: string }>,
+
+  /** What to do next, one line, above the stage. */
+  prompt: {
+    empty: "Add your first card in Your program.",
+    guess: "Make your guess, then press Run.",
+    prove: "Fix the program by reading it, then press Run. One run counts.",
+    next: "Done. Press Next mission.",
+    allDone: "Every mission done. Try one again with fewer cards.",
+    challenge: "Run it, find the wrong card, and fix it.",
+    challengeFixed: "Fixed. Press the button for the next bug.",
+    challengeReady: "Press Start the clock in the panel.",
+  },
+
+  /** "I know this. Prove it": one honest line per task. */
+  proved: {
+    sequence: "You proved it straight away: you read a program card by card and saw where it would go.",
+    loopOrIf: "You proved it straight away: you got the package round the closed road.",
+    debug: (line: string) => `You proved it straight away, without a test run. ${line}`,
+    bugFail: "You proved it straight away: you saw where it would go wrong by reading it, before running it.",
+    bugIfNot: "You proved it straight away: you fixed it by reading the cards, without a test run.",
+    failed: "That run didn't deliver. Carry on step by step: watch where it goes wrong.",
+  },
+
+  /** Verdicts on the stage. */
+  notice: {
+    failed: (what: string, why: string) => `${what} ${why}`,
+    challengeWrong: "That run didn't deliver, so it counts as a wrong move.",
+  },
 
   /** The checklist. The "Find the bug" setup (`mission: "bug"`) has its own three, all on that one program. */
   tasks: {
@@ -141,7 +177,10 @@ export const COPY = {
     stop: "Stop",
     locked: "Start the clock to edit.",
     lockedFixed: "Fixed. Move on to the next bug.",
-    predictFirst: "Make your prediction first, then run it.",
+    predictFirst: "Make your guess first",
+    addFirst: "Add a card first",
+    clockFirst: "Start the clock first",
+    fixedFirst: "Go to the next bug",
   },
 
   panel: {
@@ -159,7 +198,7 @@ export const COPY = {
     stoppedAt: (n: number) => `Stopped at step ${n}`,
     debugTip: "Debugging means running it, comparing what happened with what you meant, and tracing back to the card that's wrong. Fix it, then run again.",
     unfinishedTitle: "The program ran out of cards",
-    tapRobot: "Tap the robot to run one card at a time. Tap any tile to see what's there.",
+    tapRobot: "Press Step to run one card at a time. Tap any tile to see what's there.",
     allDone: "All four done. You built programs from exact steps, saved work with a loop, let the robot decide with an if, and fixed a bug by watching it run.",
   },
 
@@ -244,13 +283,13 @@ export const COPY = {
 
   stage: {
     label: (mission: string) => `${mission}. A delivery robot on a small city grid of roads, buildings and a park.`,
-    tapToStep: "Tap to step",
     done: "Delivered",
   },
 
   diagram: {
     gridLabel: "The city grid. Use the arrow keys to look at each tile.",
-    gridHelp: "Arrow keys move the tile cursor. The faint line is the route your program will take.",
+    gridHelp: "Arrow keys move the tile cursor. The faint line is the route your program will take; the numbers count its moves.",
+    gridHelpTouch: "Tap a tile to see what's there. The faint line is the route your program will take; the numbers count its moves.",
     tile: (name: string, what: string) => `${name}: ${what}.`,
     door: (n: number | null) => (n === null ? "Door" : `Door ${n}`),
   },

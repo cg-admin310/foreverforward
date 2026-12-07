@@ -9,11 +9,12 @@
 import type { ActivityId, Audience, PlanId } from "./model";
 
 /** The line every delay explanation ends on. */
-const FASTER_PLAN =
-  "A faster plan often won't fix it: a big transfer fills whatever line you give it. Pause it, or turn on your router's traffic priority.";
+const FASTER_PLAN = "More speed won't fix it. Pause the transfer or turn on traffic priority.";
 
 export const COPY = {
   title: "The speed lab",
+  why: "Before you pay for a faster plan, find out if it would fix anything.",
+  takeaway: "Run a speed test, then pause one download and run it again.",
 
   units: {
     mbps: "Mbps",
@@ -115,6 +116,58 @@ export const COPY = {
     speeds: (down: string, up: string) => `${down} down, ${up} up`,
   },
 
+  /** The router's one setting, as a button on the stage. */
+  actions: {
+    priority: (on: boolean) => `Traffic priority: ${on ? "on" : "off"}`,
+  },
+
+  /** What to do next, in one line above the stage. */
+  prompts: {
+    startGame: "Start the game download.",
+    quiet: "Stop everything else, so the game has the line to itself.",
+    changePlan: { "3d": "Tap a lane to change the plan.", diagram: "Pick another plan to time it again." },
+    callAndGame: "Start your call and the game download together.",
+    matchAndGame: "Play a match while the game downloads.",
+    priorityOff: "Turn traffic priority off to see the problem.",
+    guessFiber: "Make your guess, then switch to Fiber.",
+    fiber: "Switch to Fiber.",
+    fixCall: "Unfreeze the call without changing plans.",
+    fixMatch: "Fix the lag without changing plans.",
+    freezeAgain: "Freeze the call again: call plus game download.",
+    lagAgain: "Make the match lag again: match plus game download.",
+    liveAndPost: "Go live and post a video at the same time.",
+    fixFrames: "Stop the dropped frames while still live and posting.",
+    explore: "Try things at once and watch the delay.",
+    fast: { adult: "Unfreeze the call without changing plans. One try.", teen: "Fix the lag without changing plans. One try." },
+  },
+
+  /** Verdicts and heads-ups on the stage, one plain sentence each. */
+  notices: {
+    noisy: "Other things share the line, so that's not a fair time. Stop them to time the game.",
+    timed: (plan: string, time: string) => `On a quiet line, ${plan} downloads the game in ${time}.`,
+    stillFrozen: "Still frozen on Fiber. The download fills even 1 Gbps, so the call still waits behind it.",
+    stillLagging: "Still lagging on Fiber. The download fills even 1 Gbps, so your match still waits behind it.",
+    planNoFix: "A new plan didn't fix it: the download fills any line. Pause it, or turn on traffic priority.",
+    hangUp: { adult: "Hanging up isn't a fix. Keep the call on and free up the line.", teen: "Quitting the match isn't a fix. Keep playing and free up the line." },
+    notFixed: "That didn't fix it. The game download is still filling the line.",
+    framesDropped: "Frames dropped: the stream and the upload are splitting too little upload.",
+    fixed: (why: string) => `Fixed on the same plan. ${why}`,
+    fastStart: {
+      adult: "Your call is frozen on Fiber, at 1 Gbps. Fix it without changing plans: one try.",
+      teen: "Your match lags on Fiber, at 1 Gbps. Fix it without changing plans: one try.",
+    },
+    fastNoProof: "This round no longer counts as proof, but keep going.",
+  },
+
+  /** What "Show me" says while it points at the next thing. */
+  hints: {
+    device: (thing: string) => `Tap the glowing ${thing} to start or stop it.`,
+    lane: "Tap a lane, or pick a plan above, to change the plan.",
+    fix: "Pause the game download, or turn on traffic priority at the bottom of the stage.",
+    fixFrames: "Turn on traffic priority, or pick a plan with more upload.",
+    explore: "Start a few things at once and watch the delay meter.",
+  },
+
   /** The one setting on the router: traffic priority. */
   router: {
     heading: "On your router",
@@ -145,45 +198,45 @@ export const COPY = {
       laneDownload: "download",
       laneUpload: "upload",
       liveStarved: (planUp: string, others: string, got: string) =>
-        `A 1080p stream needs about 6 Mbps of upload, every second. Right now it's sharing a ${planUp} upload with the ${others}. Each one gets an equal share, so the stream gets ${got} and drops frames. Viewers see it freeze. Pause the video upload, turn on your router's traffic priority, or pick a plan with more upload.`,
+        `Going live in 1080p needs about 6 Mbps of upload, every second. It's sharing ${planUp} with the ${others}, so it gets ${got} and drops frames. Pause the upload, turn on traffic priority, or get more upload.`,
       lag: {
         teen: (hog: string, lane: string, base: number, now: number) =>
-          `Your speed didn't drop. Your delay did. The ${hog} is filling your whole ${lane} lane, so every packet waits in line behind it, including the tiny ones your match sends. Delay jumped from about ${base} to ${now} thousandths of a second, and that's lag. ${FASTER_PLAN}`,
+          `Your delay jumped, not your speed. The ${hog} fills the whole ${lane} lane, so your match's packets wait behind it: ${base} ms became ${now} ms. ${FASTER_PLAN}`,
         adult: (hog: string, lane: string, base: number, now: number) =>
-          `The speed didn't drop. The delay did. The ${hog} is filling the whole ${lane} lane, so every packet waits in line behind it, including the tiny ones the match sends. Delay jumped from about ${base} to ${now} thousandths of a second, and that's lag. ${FASTER_PLAN}`,
+          `The delay jumped, not the speed. The ${hog} fills the whole ${lane} lane, so the match's packets wait behind it: ${base} ms became ${now} ms. ${FASTER_PLAN}`,
       } satisfies Record<Audience, (hog: string, lane: string, base: number, now: number) => string>,
       callLate: (hog: string, lane: string, base: number, now: number) =>
-        `Your call still gets the speed it needs. What it lost is timing. The ${hog} is filling the whole ${lane} lane, so the call's packets wait in line behind it and some arrive too late to use. Faces freeze and voices cut out. Delay went from about ${base} to ${now} thousandths of a second. ${FASTER_PLAN}`,
+        `The call has its speed but lost its timing. The ${hog} fills the ${lane} lane, so the call's packets wait and arrive late: ${base} ms became ${now} ms. ${FASTER_PLAN}`,
       /** The same freeze, when the queue is in the upload lane: the small number on most plans. */
       callLateUpload: (hog: string, cap: string) =>
-        `Your call still gets the speed it needs. What it lost is timing. The ${hog} is filling the whole upload lane, and upload is the small number on this plan: ${cap}. The call's packets wait in line behind it, so faces freeze and voices cut out. Pause the upload, turn on your router's traffic priority, or pick a plan with much more upload.`,
+        `The call has its speed but lost its timing. The ${hog} fills the upload lane, only ${cap} on this plan, so the call's packets wait. Pause the upload, turn on traffic priority, or get much more upload.`,
       callStarved:
         "The video call needs about 3 Mbps each way. It's being squeezed, so faces freeze and voices cut out.",
       showCrowded: (hog: string, got: string) =>
-        `The 4K show needs about 15 Mbps, steady. A ${hog} opens several connections at once and each one takes a share of the line, so the show is left with about ${got}. The picture drops to a lower quality or stops to buffer. Pause the download, or turn on your router's traffic priority. More download speed also fixes this one, because speed is what the show is short of.`,
+        `A 4K show needs about 15 Mbps, steady. The ${hog} opens many connections and each takes a share, so the show gets about ${got} and buffers. Pause the download or turn on traffic priority. A faster plan helps too.`,
       showStarved:
         "The 4K show needs about 15 Mbps, steady. It isn't getting it, so the picture drops to a lower quality or stops to buffer.",
       waiting: (things: string, cap: string, lane: string, hog: string) =>
         `The ${things} use the whole ${cap} ${lane}, and traffic priority sends them first. The ${hog} waits until one of them stops. On this plan, ${lane} is the number that's too small.`,
       post: {
         teen: (plan: string, time: string) =>
-          `Posting is an upload: the video leaves your phone and goes up to the app's servers. On ${plan}, a one-minute video of about 50 MB goes up in ${time}. Upload speed is the number most plans keep small.`,
+          `Posting is an upload: the video goes from your phone to the app's servers. On ${plan}, a one-minute video (about 50 MB) goes up in ${time}. Most plans keep upload small.`,
         adult: (plan: string, time: string) =>
-          `Posting is an upload: the video leaves the phone and goes up to the app's servers. On ${plan}, a one-minute video of about 50 MB goes up in ${time}. Upload speed is the number most plans keep small.`,
+          `Posting is an upload: the video goes from the phone to the app's servers. On ${plan}, a one-minute video (about 50 MB) goes up in ${time}. Most plans keep upload small.`,
       } satisfies Record<Audience, (plan: string, time: string) => string>,
       sent: (plan: string, time: string) =>
         `Sent. On ${plan}, the one-minute video went up in ${time}. That's too quick to slow anything else down.`,
       game: (speed: string, mb: number, time: string) =>
-        `Plans are sold in megabits per second (Mbps). Files are measured in bytes, and one byte is eight bits. So ${speed} moves about ${mb} megabytes a second, and the 100 GB game finishes in ${time}. Real downloads run a little slower than the plan says.`,
+        `Plans are sold in megabits (Mbps); files in bytes, and a byte is 8 bits. So ${speed} moves about ${mb} megabytes a second, and the 100 GB game takes ${time} on a quiet line.`,
       /** Added for adults, who decide when the download runs. */
-      gameWhen: "While it runs, it takes all the download it can get. Start it when nobody needs the line, like overnight.",
+      gameWhen: "Run it overnight, when nobody needs the line.",
       match:
         "An online match barely uses any speed, under 1 Mbps. What it needs is low delay, so every move reaches the server fast.",
       live: "Going live is a steady upload. The stream has to leave your house as fast as it's being recorded, every second, or viewers see it stall.",
       call: "A video call needs about 3 Mbps each way, and low delay so faces and voices arrive on time. Right now it has both.",
       show: "A 4K show needs about 15 Mbps of download, steady. It loads a few seconds ahead, so a little delay doesn't hurt it.",
       priorityOn:
-        "Traffic priority is on. Many routers call it QoS or Smart Queue. The router sends calls, matches and streams first. Big transfers take what's left and finish a little later.",
+        "Traffic priority is on (often called QoS or Smart Queue). The router sends calls, matches and streams first. Big transfers take what's left and finish a little later.",
       priorityOff:
         "Traffic priority is off. Everything shares the line as it comes, and a big transfer fills whatever it's given.",
     },
@@ -192,14 +245,14 @@ export const COPY = {
   // Each task ticks only when the lab has seen the result, not when a button is pressed.
   tasks: {
     teen: {
-      times: "Time the 100 GB game on all three plans",
-      creator: "Go live and post a video at the same time, with no dropped frames",
-      lag: "Make the online match lag, try it on Fiber, then fix it without changing plans",
+      times: "Time the game on a quiet line, every plan",
+      creator: "Drop frames going live, then stop the drops",
+      lag: "Lag on Fiber? Fix it without changing plans",
     },
     adult: {
-      times: "Time the game download on all three plans",
-      faster: "Freeze your call with the game download, then try it on Fiber",
-      call: "Make your work call freeze, then fix it without changing plans",
+      times: "Time the game on a quiet line, every plan",
+      faster: "Freeze your call, then try it on Fiber",
+      call: "Unfreeze your call without changing plans",
     },
   },
 
@@ -208,12 +261,19 @@ export const COPY = {
     /** "about 2 hours 13 min on Basic" */
     timePart: (time: string, plan: string) => `${time} on ${plan}`,
     times: {
-      teen: (parts: string) => `You timed the 100 GB game on all three plans: ${parts}.`,
+      teen: (parts: string) => `You timed the 100 GB game on a quiet line on all three plans: ${parts}.`,
       adult: (parts: string) =>
-        `You timed the 100 GB game download on all three plans: ${parts}. Overnight, any of them is done by morning.`,
+        `You timed the 100 GB game download on a quiet line on all three plans: ${parts}. Overnight, any of them is done by morning.`,
     } satisfies Record<Audience, (parts: string) => string>,
     creator: (plan: string, up: string) =>
-      `You went live and posted a video at the same time on ${plan}, with ${up} of upload, and the stream didn't drop a frame.`,
+      `Your stream dropped frames while you posted. Then you went live and posted at once on ${plan} (${up} of upload) without a dropped frame.`,
+    /** "I know this. Prove it": one try at the fix, which ticks all three. */
+    fast: {
+      times: "You proved it straight away: you knew a big download takes whatever line it gets, on any plan.",
+      faster: "You proved it straight away: you saw your call frozen on Fiber at 1 Gbps, so speed wasn't the problem.",
+      creator: "You proved it straight away: you knew everything at home shares one line, so one big transfer squeezes the rest.",
+      fix: (what: string, how: string) => `You proved it straight away: first try, you fixed the ${what} on Fiber by ${how}.`,
+    },
     faster: (speed: string, ms: number) =>
       `You froze your work call with the game download, and it stayed frozen on Fiber at ${speed}, with the delay at ${ms} ms.`,
     call: (plan: string, how: string) => `You unfroze your work call on ${plan} by ${how}, without paying for a faster plan.`,
@@ -241,9 +301,9 @@ export const COPY = {
     ],
     answer: "none",
     explain: {
-      teen: "The download fills whatever line it gets, even 1 Gbps, so your match's packets still wait behind it. Pausing the download or turning on traffic priority is what fixes lag.",
+      teen: "The download fills whatever line it gets, even 1 Gbps, so your match's packets still wait. Pausing it or turning on traffic priority fixes lag.",
       adult:
-        "The download fills whatever line it gets, even 1 Gbps, so the call's packets still wait behind it. Pausing the download or turning on traffic priority is what unfreezes the call, and neither costs a thing.",
+        "The download fills whatever line it gets, even 1 Gbps, so the call's packets still wait. Pausing it or turning on traffic priority fixes the call, for free.",
     } satisfies Record<Audience, string>,
   },
 
@@ -251,6 +311,10 @@ export const COPY = {
     download: "Download",
     upload: "Upload",
     inUse: (used: string, cap: string) => `${used} of ${cap} in use`,
+    /** On a phone: "98 / 100 Mbps". */
+    inUseShort: (used: string, cap: string) => `${used} / ${cap}`,
+    downShort: "Down",
+    upShort: "Up",
     ping: (ms: number) => `Delay (ping): about ${ms} ms`,
     // Short, so the delay line stays on one line on a phone.
     waiting: "Packets are waiting",
@@ -266,6 +330,8 @@ export const COPY = {
     download: (speed: string) => `Download ${speed}`,
     upload: (speed: string) => `Upload ${speed}`,
     nextPlan: (plan: string) => `Tap for ${plan}`,
+    tapLane: "Tap a lane to change the plan",
+    off: "off",
     delay: (ms: number) => `Delay ${ms} ms`,
     waiting: "Packets waiting",
   },

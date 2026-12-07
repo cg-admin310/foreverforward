@@ -15,6 +15,7 @@ import type { LearnerPrefs, SponsorView } from "@/lib/network/types";
 import { Markdown } from "@/components/network/markdown";
 import { requestLesson } from "@/components/network/lesson-engine-client";
 import { SceneHost } from "@/components/network/scenes";
+import { ScenePresentContext } from "@/components/network/scenes/shared";
 import { PALETTES, brandFor, type ScenePalette } from "@/components/network/scenes/theme";
 import type { PresentationData } from "@/lib/network/learning-rules";
 import { cn } from "@/lib/utils";
@@ -272,14 +273,17 @@ function PresentStep({
           )}
           <div className="mt-8">
             {/* No onEvent: scene tasks earn the presenter nothing. */}
-            <SceneHost
-              scene={step.scene}
-              config={step.sceneConfig}
-              brand={brandFor(sponsor)}
-              palette={palette}
-              stepKey={step.key}
-              orgId={orgId}
-            />
+            {/* Bigger text, buttons and 3D labels, for the back of the room. */}
+            <ScenePresentContext.Provider value>
+              <SceneHost
+                scene={step.scene}
+                config={step.sceneConfig}
+                brand={brandFor(sponsor)}
+                palette={palette}
+                stepKey={step.key}
+                orgId={orgId}
+              />
+            </ScenePresentContext.Provider>
           </div>
         </article>
       );

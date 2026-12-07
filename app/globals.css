@@ -1136,3 +1136,15 @@
   .ff-lamp-glow { animation: none; opacity: 0.5; }
   .ff-lamp-bar { animation: none; transform: none; width: 100% !important; opacity: 0.4; }
 }
+
+/* A lab's on-stage verdict slides up into view. */
+@keyframes stage-notice {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

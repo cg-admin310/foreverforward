@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Bluetooth, Lightbulb, Unplug, Wifi } from "lucide-react";
+import { Bluetooth, Unplug, Wifi } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,6 +11,7 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
 } from "../shared";
 import type { SceneProps } from "../theme";
@@ -32,6 +33,8 @@ export interface BenchViewProps {
    * try with that device, or the Hint button.
    */
   hint: boolean;
+  /** The prove-it round: no ports light up and no "fits" labels show. */
+  proving: boolean;
   flash: string | null;
   hoveredPort: string | null;
   palette: SceneProps["palette"];
@@ -51,20 +54,37 @@ function listOf(items: string[]): string {
 const WIRELESS_NAME = { bluetooth: "Bluetooth", wifi: "Wi-Fi" } as const;
 const PREDICT_OPTIONS = [...COPY.predict.options];
 
+/** Wrong tries with one device before the ports it fits light up by themselves. */
+const LIGHT_AFTER = 3;
+
 export default function PlugInBenchScene({ brand, palette, config, onEvent }: SceneProps) {
   const set: BenchSet = config?.set === "creator" ? "creator" : "desk";
   const { title, intro, devices } = SETS[set];
   const { view, setView, support } = useSceneView();
   const [connections, setConnections] = useState<Record<string, Connection>>({});
   const [selected, setSelected] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  // Reference text for the panel: what the picked device or a tapped port is.
+  const [message, setMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<SceneNotice | null>(null);
+  const said = useRef(0);
   const [flash, setFlash] = useState<string | null>(null);
   const [hoveredPort, setHoveredPort] = useState<string | null>(null);
   // Each finished task, with its proof line in the values the learner had then.
   const [done, setDone] = useState<Record<string, string>>({});
   const [guess, setGuess] = useState<string | null>(null);
-  // Devices that have earned the hint (a wrong try, or the Hint button).
+  // Devices whose ports are lit: three wrong tries with it, or "Show me".
   const [hinted, setHinted] = useState<Record<string, boolean>>({});
+  // Wrong-shaped tries, per device and in all.
+  const [wrongs, setWrongs] = useState<Record<string, number>>({});
+  const [wrongTotal, setWrongTotal] = useState(0);
+  // "I know this. Prove it": the whole set, no ports lit, no fit labels.
+  const [proving, setProving] = useState(false);
+  const [proved, setProved] = useState(false);
+
+  const say = (tone: SceneNotice["tone"], text: string) => {
+    said.current += 1;
+    setNotice({ id: said.current, tone, text });
+  };
 
   // The three gear that want the two USB-A ports: one of them has to go without a cable.
   const usbDevices = devices.filter((d) => d.fits.includes("usba"));
@@ -72,7 +92,8 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
 
   const mark = (id: string, proof: string) => {
     if (done[id] !== undefined) return;
-    setDone((d) => ({ ...d, [id]: proof }));
+    const line = proving ? COPY.proofs.proved(proof) + (id === "all" ? COPY.proofs.tries(wrongTotal) : "") : proof;
+    setDone((d) => ({ ...d, [id]: line }));
     onEvent?.({ type: "task", id });
   };
 
@@ -110,6 +131,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
           listOf(away.map((d) => COPY.proofs.over(calledOf(d), WIRELESS_NAME[next[d.id] as "bluetooth" | "wifi"])))
         )
       );
+      setProving(false);
     }
   };
 
@@ -122,12 +144,7 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
       return;
     }
     setSelected(id);
-    const c = connections[id];
-    if (c) {
-      setMessage({ tone: "ok", text: d.why });
-      return;
-    }
-    setMessage({ tone: "ok", text: COPY.panel.deviceIntro(d.role, d.why, d.deviceEnd ?? null) });
+    setMessage(connections[id] ? d.why : COPY.panel.deviceIntro(d.role, d.why, d.deviceEnd ?? null));
   };
 
   const onPort = (id: string) => {
@@ -135,49 +152,74 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     if (!selected) {
       const holder = devices.find((d) => connections[d.id] === id);
       const info = PORT_INFO[port.type];
-      setMessage({
-        tone: "ok",
-        text: COPY.panel.portInfo(info.name, info.shape, info.does, holder ? calledOf(holder) : null),
-      });
+      const text = COPY.panel.portInfo(info.name, info.shape, info.does, holder ? calledOf(holder) : null);
+      setMessage(text);
+      say("info", text);
       return;
     }
     const device = devices.find((d) => d.id === selected)!;
     if (connections[device.id] === id) return;
+    if (!device.fits.includes(port.type)) {
+      // Say how the plug and the port differ, not which port is right. Only
+      // after the third wrong try with this device do its ports light up.
+      setFlash(id);
+      const n = (wrongs[device.id] ?? 0) + 1;
+      setWrongs((w) => ({ ...w, [device.id]: n }));
+      setWrongTotal((t) => t + 1);
+      const plug = PORT_INFO[device.fits[0]].shape;
+      const text = COPY.notices.shape(calledOf(device), plug, PORT_INFO[port.type].name, PORT_INFO[port.type].shape);
+      const light = !proving && n >= LIGHT_AFTER && !hinted[device.id];
+      if (light) setHinted((h) => ({ ...h, [device.id]: true }));
+      say("wrong", light ? text + COPY.notices.lit : text);
+      return;
+    }
     const result = tryPlug(device, port, connections, devices);
     if (!result.ok) {
-      // The reason says what's wrong with this port; from here on, the ports
-      // that would work are lit for this device.
       setFlash(id);
-      setHinted((h) => ({ ...h, [device.id]: true }));
-      setMessage({ tone: "bad", text: result.reason });
+      say("wrong", result.reason);
       return;
     }
     setFlash(null);
     connect(device.id, port.id);
-    setMessage({
-      tone: "ok",
-      text: device.direct
+    setMessage(null);
+    say(
+      "ok",
+      device.direct
         ? COPY.panel.pluggedDirect(calledOf(device), PORT_INFO[port.type].does)
-        : COPY.panel.cabled(device.label, PORT_INFO[port.type].name, PORT_INFO[port.type].does),
-    });
+        : COPY.panel.cabled(device.label, PORT_INFO[port.type].name, PORT_INFO[port.type].does)
+    );
   };
 
   const goWireless = () => {
     const device = devices.find((d) => d.id === selected);
     if (!device?.wireless) return;
     connect(device.id, device.wireless);
-    setMessage({ tone: "ok", text: device.wirelessNote ?? "" });
+    setMessage(null);
+    say("ok", device.wirelessNote ?? "");
   };
 
-  const showHint = () => {
-    const device = devices.find((d) => d.id === selected);
-    if (!device) return;
+  // "Show me": light the ports the picked device fits, or pick the next device to connect.
+  const showMe = () => {
+    const device = devices.find((d) => d.id === selected) ?? devices.find((d) => !connections[d.id]);
+    if (!device) return say("info", COPY.prompt.done);
+    if (device.id !== selected) {
+      setSelected(device.id);
+      setMessage(COPY.panel.deviceIntro(device.role, device.why, device.deviceEnd ?? null));
+      return say("info", COPY.notices.pick(calledOf(device)));
+    }
     setHinted((h) => ({ ...h, [device.id]: true }));
     setFlash(null);
-    setMessage({
-      tone: "ok",
-      text: openPortsFor(device, connections).length ? COPY.panel.hintLit : COPY.panel.hintNone(!!device.wireless),
-    });
+    say("info", openPortsFor(device, connections).length ? COPY.panel.hintLit : COPY.panel.hintNone(!!device.wireless));
+  };
+
+  const startProve = () => {
+    setProving(true);
+    setProved(true);
+    setSelected(null);
+    setMessage(null);
+    setFlash(null);
+    setWrongTotal(0);
+    say("info", COPY.notices.prove(devices.length));
   };
 
   const unplug = (id: string) => {
@@ -191,61 +233,57 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
   };
 
   const selectedDevice = devices.find((d) => d.id === selected) ?? null;
-  const hint = !!selectedDevice && !!hinted[selectedDevice.id];
+  const hint = !proving && !!selectedDevice && !!hinted[selectedDevice.id];
   const count = Object.keys(connections).length;
 
-  // The guess shows until the USB-A ports have run out and all three are in;
-  // then it shows whether they called it. Skipped guesses aren't offered late.
+  // The guess shows once two USB-A gear are plugged in (the ports are about
+  // to run out), and stays to say whether they called it. If the squeeze was
+  // solved before the guess, the card gives the answer instead.
   const revealed = done["usb-short"] !== undefined;
   const answer = revealed ? COPY.predict.answer : null;
+  const usbIn = usbDevices.filter((d) => connections[d.id] && !isWireless(connections[d.id])).length;
+  const predict =
+    !proved && (usbIn >= 2 || revealed) ? (
+      <PredictCard
+        palette={palette}
+        question={COPY.predict.question(usbNames)}
+        options={PREDICT_OPTIONS}
+        picked={guess}
+        onPick={setGuess}
+        answer={answer}
+        explain={COPY.predict.explain[set]}
+        missed={revealed && !guess}
+      />
+    ) : null;
 
   const panel = (
     <>
-      {(!revealed || guess) && (
-        <PredictCard
-          palette={palette}
-          question={COPY.predict.question(usbNames)}
-          options={PREDICT_OPTIONS}
-          picked={guess}
-          onPick={setGuess}
-          answer={answer}
-          explain={COPY.predict.explain[set]}
-        />
-      )}
       <PanelText palette={palette} title={selectedDevice ? selectedDevice.label : title}>
-        {message ? (
-          <p style={{ color: message.tone === "bad" ? palette.danger : palette.muted }}>{message.text}</p>
-        ) : (
-          <p>{intro}</p>
-        )}
+        <p>{message ?? intro}</p>
       </PanelText>
-      {selectedDevice && (!hint || selectedDevice.wireless || connections[selectedDevice.id]) ? (
-        <div className="flex flex-wrap gap-2">
-          {!hint && (
-            <SceneButton palette={palette} onClick={showHint}>
-              <Lightbulb className="h-4 w-4" aria-hidden />
-              {COPY.panel.hint}
-            </SceneButton>
-          )}
-          {selectedDevice?.wireless && !connections[selectedDevice.id] && (
-            <SceneButton palette={palette} onClick={goWireless}>
-              {selectedDevice.wireless === "bluetooth" ? <Bluetooth className="h-4 w-4" aria-hidden /> : <Wifi className="h-4 w-4" aria-hidden />}
-              {selectedDevice.wireless === "bluetooth" ? COPY.panel.pair : COPY.panel.joinWifi}
-            </SceneButton>
-          )}
-          {selectedDevice && connections[selectedDevice.id] && (
-            <SceneButton palette={palette} onClick={() => unplug(selectedDevice.id)}>
-              <Unplug className="h-4 w-4" aria-hidden />
-              {COPY.panel.disconnect}
-            </SceneButton>
-          )}
-        </div>
-      ) : null}
       <p className="text-sm" style={{ color: palette.muted }}>
         {COPY.panel.count(count, devices.length)}
       </p>
     </>
   );
+
+  // What the picked device can do besides a port: go wireless, or come out.
+  const deviceButtons = selectedDevice ? (
+    <>
+      {selectedDevice.wireless && !connections[selectedDevice.id] && (
+        <SceneButton palette={palette} onClick={goWireless}>
+          {selectedDevice.wireless === "bluetooth" ? <Bluetooth className="h-4 w-4" aria-hidden /> : <Wifi className="h-4 w-4" aria-hidden />}
+          {selectedDevice.wireless === "bluetooth" ? COPY.panel.pair : COPY.panel.joinWifi}
+        </SceneButton>
+      )}
+      {connections[selectedDevice.id] && (
+        <SceneButton palette={palette} onClick={() => unplug(selectedDevice.id)}>
+          <Unplug className="h-4 w-4" aria-hidden />
+          {COPY.panel.disconnect}
+        </SceneButton>
+      )}
+    </>
+  ) : null;
 
   const task = (id: string, label: string, extra?: string | null): SceneTask => ({
     id,
@@ -270,12 +308,26 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
       ? { headline: SHARE.live, detail: SHARE.liveDetail(cabledCount, wirelessCount) }
       : { headline: SHARE.all(devices.length), detail: SHARE.detail(cabledCount, wirelessCount) };
 
+  const allIn = count === devices.length;
+  const prompt = proving
+    ? COPY.prompt.prove(devices.length)
+    : allIn && !selectedDevice
+      ? COPY.prompt.done
+      : !selectedDevice
+        ? COPY.prompt.start
+        : connections[selectedDevice.id]
+          ? COPY.prompt.connected
+          : selectedDevice.wireless
+            ? COPY.prompt.portOrAir(calledOf(selectedDevice))
+            : COPY.prompt.port(calledOf(selectedDevice));
+
   const viewProps: BenchViewProps = {
     set,
     devices,
     connections,
     selected,
     hint,
+    proving,
     flash,
     hoveredPort,
     palette,
@@ -290,6 +342,33 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
     },
   };
 
+  // On the stage in 3D: the port map as one row (it scrolls sideways on a
+  // phone), then what the picked device can do. The Diagram has its own map.
+  const in3D = view === "3d" && support.ready;
+  const actions =
+    in3D || deviceButtons ? (
+      <>
+        {in3D && (
+          <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+            <PortMap
+              palette={palette}
+              devices={devices}
+              connections={connections}
+              flash={flash}
+              hovered={hoveredPort}
+              armed={!!selected}
+              fits={hint ? selectedDevice?.fits ?? null : null}
+              selectedId={selected}
+              onPort={onPort}
+              onHover={setHoveredPort}
+              compact
+            />
+          </div>
+        )}
+        {deviceButtons}
+      </>
+    ) : null;
+
   return (
     <SceneFrame
       brand={brand}
@@ -298,42 +377,20 @@ export default function PlugInBenchScene({ brand, palette, config, onEvent }: Sc
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
+      why={COPY.why}
+      prompt={prompt}
+      predict={predict}
+      notice={notice}
+      actions={actions}
+      hint={proving ? null : { onShow: showMe }}
+      takeaway={COPY.takeaway}
+      proveIt={{ onStart: startProve }}
       panel={panel}
       tasks={tasks}
       share={share}
       height={view === "diagram" ? "auto" : undefined}
     >
-      {!support.ready ? (
-        <SceneLoading />
-      ) : view === "3d" ? (
-        <>
-          <Bench3D {...viewProps} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2 sm:p-3">
-            {/* data-stage-hud: the stage keeps labels (and its framing) clear of this panel. */}
-            <div
-              data-stage-hud
-              className="pointer-events-auto inline-block rounded-xl border px-2.5 py-2 backdrop-blur-md"
-              style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}
-            >
-              <PortMap
-                palette={palette}
-                devices={devices}
-                connections={connections}
-                flash={flash}
-                hovered={hoveredPort}
-                armed={!!selected}
-                fits={hint ? selectedDevice?.fits ?? null : null}
-                selectedId={selected}
-                onPort={onPort}
-                onHover={setHoveredPort}
-                compact
-              />
-            </div>
-          </div>
-        </>
-      ) : (
-        <BenchFlat {...viewProps} />
-      )}
+      {!support.ready ? <SceneLoading /> : view === "3d" ? <Bench3D {...viewProps} /> : <BenchFlat {...viewProps} />}
     </SceneFrame>
   );
 }

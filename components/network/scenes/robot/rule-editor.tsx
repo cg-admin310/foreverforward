@@ -29,7 +29,10 @@ export function RuleEditor({
     color: palette.text,
     borderColor: palette.line,
   };
-  const selectClass = "w-full min-w-0 rounded-md border px-2 py-1.5 text-sm disabled:opacity-60";
+  const selectClass = "w-full min-w-0 rounded-md border px-2 py-1.5 text-sm disabled:opacity-60 [@media(pointer:coarse)]:min-h-11";
+  // 44px on a touchscreen: these sit close together.
+  const iconClass =
+    "inline-flex items-center justify-center rounded p-1 disabled:opacity-30 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11";
 
   const setRule = (i: number, patch: Partial<Rule>) =>
     onChange({ ...program, rules: program.rules.map((r, k) => (k === i ? { ...r, ...patch } : r)) });
@@ -60,6 +63,7 @@ export function RuleEditor({
           <li key={i} className="rounded-lg border p-2" style={rowStyle(firing === i)}>
             <div className="mb-1.5 flex items-center gap-1">
               <span className="text-xs font-semibold" style={{ color: firing === i ? palette.signal : palette.muted }}>
+                {firing === i && <span aria-hidden>▶ </span>}
                 {COPY.editor.rule(i + 1)}
                 {firing === i ? COPY.editor.runningNow : ""}
               </span>
@@ -69,20 +73,20 @@ export function RuleEditor({
                   onClick={() => moveUp(i)}
                   disabled={disabled || i === 0}
                   aria-label={COPY.editor.moveUp(i + 1)}
-                  className="rounded p-1 disabled:opacity-30"
+                  className={iconClass}
                   style={{ color: palette.muted }}
                 >
-                  <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+                  <ArrowUp className="h-4 w-4" aria-hidden />
                 </button>
                 <button
                   type="button"
                   onClick={() => remove(i)}
                   disabled={disabled}
                   aria-label={COPY.editor.remove(i + 1)}
-                  className="rounded p-1 disabled:opacity-30"
+                  className={iconClass}
                   style={{ color: palette.muted }}
                 >
-                  <X className="h-3.5 w-3.5" aria-hidden />
+                  <X className="h-4 w-4" aria-hidden />
                 </button>
               </span>
             </div>
@@ -92,6 +96,7 @@ export function RuleEditor({
               </label>
               <select
                 id={`rule-${i}-when`}
+                aria-describedby={r.when ? `rule-${i}-help` : undefined}
                 value={r.when ?? ""}
                 disabled={disabled}
                 onChange={(e) => setRule(i, { when: (e.target.value || null) as ConditionId | null })}
@@ -107,6 +112,11 @@ export function RuleEditor({
                   </option>
                 ))}
               </select>
+              {r.when && (
+                <p id={`rule-${i}-help`} className="col-start-2 text-xs leading-snug" style={{ color: palette.muted }}>
+                  {COPY.conditions[r.when].help}
+                </p>
+              )}
               <label htmlFor={`rule-${i}-then`} style={{ color: palette.text }}>
                 {COPY.editor.then}
               </label>
@@ -138,6 +148,7 @@ export function RuleEditor({
         <li className="rounded-lg border p-2" style={rowStyle(firing === -1)}>
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 text-sm">
             <label htmlFor="rule-otherwise" style={{ color: firing === -1 ? palette.signal : palette.text }}>
+              {firing === -1 && <span aria-hidden>▶ </span>}
               {COPY.editor.otherwise}
             </label>
             <select
@@ -161,7 +172,7 @@ export function RuleEditor({
         type="button"
         onClick={add}
         disabled={disabled || program.rules.length >= MAX_RULES}
-        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-1.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-1.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:min-h-11"
         style={{ borderColor: palette.line, color: palette.text }}
       >
         <Plus className="h-4 w-4" aria-hidden />

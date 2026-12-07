@@ -46,7 +46,7 @@ interface Line {
 }
 
 export function BenchFlat(props: BenchViewProps) {
-  const { set, devices, connections, selected, hint, flash, hoveredPort, palette, onDevice, onPort, onHoverPort } = props;
+  const { set, devices, connections, selected, hint, proving, flash, hoveredPort, palette, onDevice, onPort, onHoverPort } = props;
   const wrap = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const selectedDevice = devices.find((d) => d.id === selected) ?? null;
@@ -135,7 +135,7 @@ export function BenchFlat(props: BenchViewProps) {
   }, [devices, connections, palette.signal]);
 
   const card = (d: Device) => (
-    <GearCard key={d.id} device={d} connection={connections[d.id]} selected={selected === d.id} palette={palette} onClick={() => onDevice(d.id)} />
+    <GearCard key={d.id} device={d} connection={connections[d.id]} selected={selected === d.id} showWays={!proving} palette={palette} onClick={() => onDevice(d.id)} />
   );
 
   return (
@@ -196,12 +196,15 @@ function GearCard({
   device,
   connection,
   selected,
+  showWays,
   palette,
   onClick,
 }: {
   device: Device;
   connection: string | undefined;
   selected: boolean;
+  /** How it can connect ("USB-A or Bluetooth"). Off in the prove-it round. */
+  showWays: boolean;
   palette: Palette;
   onClick: () => void;
 }) {
@@ -224,9 +227,11 @@ function GearCard({
         style={vars}
       >
         <span className="font-semibold leading-tight">{device.label}</span>
-        <span className="text-xs leading-tight" style={{ color: palette.muted }}>
-          {waysOf(device).join(" or ")}
-        </span>
+        {showWays && (
+          <span className="text-xs leading-tight" style={{ color: palette.muted }}>
+            {waysOf(device).join(" or ")}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1 text-xs font-semibold leading-tight" style={{ color: how ? palette.ok : selected ? palette.signal : palette.muted }}>
           {connection === "bluetooth" && <Bluetooth className="h-3.5 w-3.5" aria-hidden />}
           {connection === "wifi" && <Wifi className="h-3.5 w-3.5" aria-hidden />}
@@ -338,8 +343,8 @@ function PortButton({
   const edge = bad ? palette.danger : hot || fits ? palette.signal : holder ? palette.ok : palette.line;
   const vars: Vars = {
     top,
-    left: side === "left" ? -24 : undefined,
-    right: side === "right" ? -24 : undefined,
+    left: side === "left" ? -30 : undefined,
+    right: side === "right" ? -30 : undefined,
     "--ring": palette.signal,
     borderColor: edge,
     background: hot ? palette.raised : palette.bg,
@@ -356,12 +361,11 @@ function PortButton({
       onFocus={() => onHoverPort(port.id)}
       onBlur={() => onHoverPort(null)}
       aria-label={`${COPY.ports.aria(PORT_INFO[port.type].name, side, holder ? calledOf(holder) : null)}${fits ? `, ${COPY.ports.fits}` : ""}`}
-      title={PORT_INFO[port.type].name}
-      className="absolute flex h-11 w-12 -translate-y-1/2 flex-col items-center justify-center rounded-lg border-2 transition-[opacity,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)] motion-reduce:transition-none"
+      className="absolute flex h-12 w-[60px] -translate-y-1/2 flex-col items-center justify-center rounded-lg border-2 transition-[opacity,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)] motion-reduce:transition-none"
       style={vars}
     >
-      <PortGlyph type={port.type} color={color} size={30} />
-      <span className="text-[9px] font-semibold leading-none" style={{ color: palette.text }}>
+      <PortGlyph type={port.type} color={color} size={28} />
+      <span className="text-[12px] font-semibold leading-none" style={{ color: palette.text }}>
         {PORT_INFO[port.type].short}
       </span>
     </button>
@@ -407,24 +411,26 @@ function LaptopScreenPanel({
         style={wallpaper(brand, palette)}
       >
         <span className="text-2xl font-bold leading-none tabular-nums text-white">{COPY.screens.count(count, devices.length)}</span>
-        <span className="text-[10px] leading-none" style={{ color: "rgba(255,255,255,0.72)" }}>
+        <span className="text-[12px] leading-none" style={{ color: "rgba(255,255,255,0.8)" }}>
           {all ? COPY.screens.allConnected : COPY.screens.connected}
         </span>
-        <span className="mt-1.5 flex flex-wrap justify-center gap-0.5 rounded-md p-0.5" style={{ background: "rgba(0,0,0,0.45)" }}>
-          {devices.map((d) => {
-            const on = !!connections[d.id];
-            return (
-              <span
-                key={d.id}
-                className="rounded px-1 py-px text-[7.5px] font-semibold leading-tight"
-                style={{ background: on ? palette.ok : "rgba(255,255,255,0.08)", color: on ? "#0B0D12" : "rgba(255,255,255,0.5)" }}
-              >
-                {d.gives}
-              </span>
-            );
-          })}
-        </span>
       </div>
+      {/* What the laptop has gained, under the screen at a readable size, with a tick (not just a color) for each. */}
+      <ul className="flex flex-wrap justify-center gap-1 px-1 py-1.5" style={{ background: "#0A0A0B" }} aria-hidden>
+        {devices.map((d) => {
+          const on = !!connections[d.id];
+          return (
+            <li
+              key={d.id}
+              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[12px] font-semibold leading-tight"
+              style={{ background: on ? palette.ok : "rgba(255,255,255,0.08)", color: on ? "#0B0D12" : "rgba(255,255,255,0.6)" }}
+            >
+              {on && <Check className="h-3 w-3" aria-hidden />}
+              {d.gives}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -453,7 +459,7 @@ function MonitorPanel({
     summary = S.noSignal;
     body = (
       <div className="flex h-full items-center justify-center" style={{ background: "#050506" }}>
-        <span className="rounded px-2 py-1 text-[10px] font-semibold" style={{ background: "#16171A", color: "#8C9099" }}>
+        <span className="rounded px-2 py-1 text-[12px] font-semibold" style={{ background: "#16171A", color: "#8C9099" }}>
           {S.noSignal}
         </span>
       </div>
@@ -463,57 +469,37 @@ function MonitorPanel({
     body = (
       <div className="h-full p-[6%]" style={wallpaper(brand, palette, 0.15)}>
         <div className="flex h-full flex-col overflow-hidden rounded" style={{ background: "rgba(10,12,16,0.9)" }}>
-          <div className="flex items-center gap-[3px] border-b px-1 py-[3px]" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
+          <div className="flex items-center gap-[3px] border-b px-1.5 py-1" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
             {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
               <span key={c} className="h-1 w-1 rounded-full" style={{ background: c }} />
             ))}
-            <span className="ml-1 text-[7px] font-semibold leading-none" style={{ color: "rgba(255,255,255,0.85)" }}>
+            <span className="ml-1 text-[12px] font-semibold leading-none" style={{ color: "rgba(255,255,255,0.85)" }}>
               {set === "creator" ? S.streamPreview : S.weeklyPlan}
             </span>
           </div>
           {set === "creator" ? (
-            <div className="flex min-h-0 flex-1 gap-1 p-1">
-              <div className="relative flex flex-[0.62] items-center justify-center overflow-hidden rounded-sm" style={{ background: connections.webcam ? "#1C2333" : "#0E0F12" }}>
+            <div className="flex min-h-0 flex-1 p-1">
+              <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-sm" style={{ background: connections.webcam ? "#1C2333" : "#0E0F12" }}>
                 {connections.webcam ? (
-                  <span className="absolute bottom-0 left-1/2 h-[70%] w-[46%] -translate-x-1/2" aria-hidden>
+                  <span className="absolute bottom-0 left-1/2 h-[70%] w-[30%] -translate-x-1/2" aria-hidden>
                     <span className="absolute left-1/2 top-0 h-[42%] w-[46%] -translate-x-1/2 rounded-full" style={{ background: "rgba(255,255,255,0.22)" }} />
                     <span className="absolute bottom-0 left-0 h-[50%] w-full rounded-t-full" style={{ background: "rgba(255,255,255,0.22)" }} />
                   </span>
                 ) : (
-                  <span className="text-[7px]" style={{ color: "rgba(255,255,255,0.4)" }}>
+                  <span className="text-[12px]" style={{ color: "rgba(255,255,255,0.55)" }}>
                     {S.noCamera}
                   </span>
                 )}
-                <span className="absolute left-0.5 top-0.5 rounded-sm px-0.5 text-[6px] font-bold leading-tight text-white" style={{ background: live ? "#E5243B" : "rgba(255,255,255,0.12)" }}>
+                <span className="absolute left-1 top-1 rounded-sm px-1 text-[12px] font-bold leading-tight text-white" style={{ background: live ? "#E5243B" : "rgba(255,255,255,0.16)" }}>
                   {live ? S.live : S.offline}
                 </span>
               </div>
-              <ul className="flex flex-[0.38] flex-col justify-center gap-[2px]">
-                {(
-                  [
-                    [S.camera, !!connections.webcam, false],
-                    [S.mic, !!connections.mic, false],
-                    [onWifi ? S.wifiRisk : S.wired, wired, onWifi],
-                    [S.sound, !!connections.headset, false],
-                    [S.controller, !!connections.controller, false],
-                  ] as const
-                ).map(([label, ok, warn]) => (
-                  <li
-                    key={label}
-                    className="flex items-center gap-[3px] text-[6px] leading-none"
-                    style={{ color: warn ? WARN : ok ? "#FFFFFF" : "rgba(255,255,255,0.5)" }}
-                  >
-                    <span className="h-1 w-1 shrink-0 rounded-full" style={{ background: warn ? WARN : ok ? palette.ok : "rgba(255,255,255,0.14)" }} />
-                    {label}
-                  </li>
-                ))}
-              </ul>
             </div>
           ) : (
             <div className="grid min-h-0 flex-1 grid-cols-5 gap-[3px] p-1">
               {S.days.map((day, i) => (
                 <div key={day} className="flex flex-col gap-[2px]">
-                  <span className="text-[6px] leading-none" style={{ color: "rgba(255,255,255,0.6)" }}>
+                  <span className="text-[12px] leading-none" style={{ color: "rgba(255,255,255,0.7)" }}>
                     {day}
                   </span>
                   {[0, 1, 2].map((r) => (
@@ -537,10 +523,31 @@ function MonitorPanel({
       {/* Stand */}
       <div className="mx-auto h-2 w-3 rounded-b-sm" style={{ background: "#3A3D42" }} aria-hidden />
       <div className="mx-auto h-1 w-14 rounded-sm" style={{ background: "#3A3D42" }} aria-hidden />
-      <div className="mt-0.5 flex items-center justify-center gap-1 text-[10px]" style={{ color: on ? palette.ok : palette.muted }}>
+      <div className="mt-0.5 flex items-center justify-center gap-1 text-[12px]" style={{ color: on ? palette.ok : palette.muted }}>
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: on ? "#FFFFFF" : "#F5A524" }} aria-hidden />
         {S.monitor}
       </div>
+      {/* The stream's checklist, under the monitor at a readable size: a tick, a warning sign or a dash, not just a color. */}
+      {set === "creator" && on && (
+        <ul className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[12px] leading-tight" aria-hidden>
+          {(
+            [
+              [S.camera, !!connections.webcam, false],
+              [S.mic, !!connections.mic, false],
+              [onWifi ? S.wifiRisk : S.wired, wired, onWifi],
+              [S.sound, !!connections.headset, false],
+              [S.controller, !!connections.controller, false],
+            ] as const
+          ).map(([label, ok, warn]) => (
+            <li key={label} className="flex items-center gap-1" style={{ color: warn ? WARN : ok ? palette.text : palette.muted }}>
+              <span className="w-3 shrink-0 text-center font-bold" style={{ color: warn ? WARN : ok ? palette.ok : palette.muted }}>
+                {warn ? "!" : ok ? "✓" : "–"}
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

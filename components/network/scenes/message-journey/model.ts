@@ -135,7 +135,7 @@ export function packetPoints3D(nodes: NodeMap, path: JourneyNodeId[], i: number)
 export function packetPointsFlat(nodes: NodeMap, path: JourneyNodeId[], i: number): number[][] {
   const points = path.map((id) => nodes.get(id)!.flat as number[]);
   const site = nodes.get("site")!.flat;
-  const x = site[0] + 82 + DOCK_SLOT[i] * 26;
+  const x = site[0] + 84 + DOCK_SLOT[i] * 31;
   const y = site[1] + 8;
   points[points.length - 1] = [x, y - 30];
   points.push([x, y]);

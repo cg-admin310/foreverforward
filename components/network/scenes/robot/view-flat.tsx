@@ -59,14 +59,14 @@ export function Readout({
   const rule = sim.rule >= 0 ? program.rules[sim.rule] : null;
   const cond = rule ? CONDITIONS.find((c) => c.id === rule.when) : null;
   return (
-    <div className={compact ? "space-y-2 text-xs" : "space-y-3 text-sm"}>
+    <div className={compact ? "space-y-2 text-sm" : "space-y-3 text-sm"}>
       <div>
         <p className="mb-1 font-semibold" style={{ color: palette.text }}>
           {COPY.readout.sense}
         </p>
         {interactive && (
           <p className="mb-1.5 text-xs" style={{ color: palette.muted }}>
-            {COPY.sensors.hintDiagram}
+            {compact ? COPY.sensors.list : COPY.sensors.hintDiagram}
           </p>
         )}
         <ul className={interactive ? "space-y-1" : "space-y-0.5"}>
@@ -100,7 +100,7 @@ export function Readout({
                     onBlur={() => onHover(id, false)}
                     onMouseEnter={() => onHover(id, true)}
                     onMouseLeave={() => onHover(id, false)}
-                    className="flex w-full items-baseline justify-between gap-2 rounded-md border px-2 py-1.5 text-left"
+                    className="flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left [@media(pointer:coarse)]:min-h-11"
                     style={{ borderColor: lit ? palette.signal : palette.line, background: open ? palette.raised : "transparent" }}
                   >
                     {row}
@@ -157,7 +157,10 @@ export function SensorCard({
 }) {
   const copy = COPY.sensors[sensor];
   const now = readingOf(sensor, readings);
-  const iconButton = "rounded p-1.5";
+  // Over the stage the card stays short: how the sensor works opens on request.
+  const [more, setMore] = useState(!overlay);
+  const iconButton =
+    "inline-flex items-center justify-center rounded p-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11";
   return (
     <div
       className={`rounded-xl border p-3 ${overlay ? "pointer-events-auto backdrop-blur-md" : ""}`}
@@ -181,27 +184,40 @@ export function SensorCard({
         </span>
       </div>
       <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm">
-        <span className="text-xs font-semibold" style={{ color: palette.muted }}>
+        <span className="font-semibold" style={{ color: palette.muted }}>
           {COPY.sensors.now}
         </span>
         <span className="font-semibold tabular-nums" style={{ color: now.on ? palette.signal : palette.text }}>
           {now.text}
         </span>
       </p>
-      <dl aria-live="polite" className="mt-1.5 space-y-1.5 text-[13px] leading-snug">
+      <dl aria-live="polite" className="mt-1.5 space-y-1.5 text-sm leading-snug">
         <div>
-          <dt className="text-xs font-semibold" style={{ color: palette.muted }}>
-            {COPY.sensors.measures}
-          </dt>
-          <dd style={{ color: palette.text }}>{copy.measures}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold" style={{ color: palette.muted }}>
+          <dt className="font-semibold" style={{ color: palette.muted }}>
             {COPY.sensors.idea}
           </dt>
           <dd style={{ color: palette.text }}>{copy.idea}</dd>
         </div>
+        {more && (
+          <div>
+            <dt className="font-semibold" style={{ color: palette.muted }}>
+              {COPY.sensors.measures}
+            </dt>
+            <dd style={{ color: palette.text }}>{copy.measures}</dd>
+          </div>
+        )}
       </dl>
+      {overlay && (
+        <button
+          type="button"
+          aria-expanded={more}
+          onClick={() => setMore((m) => !m)}
+          className="mt-1 inline-flex items-center text-sm font-semibold underline underline-offset-2 [@media(pointer:coarse)]:min-h-11"
+          style={{ color: palette.signal }}
+        >
+          {more ? COPY.sensors.less : COPY.sensors.more}
+        </button>
+      )}
     </div>
   );
 }

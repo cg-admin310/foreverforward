@@ -3,6 +3,9 @@
 // and does (names, jobs, clues, spec lines) is content and lives in model.ts.
 
 export const COPY = {
+  why: "Know why a device is slow before you pay to replace it.",
+  takeaway: "Check your phone's storage and close what you don't use.",
+
   toolbar: {
     explode: "Pull it apart",
     close: "Put it back",
@@ -14,10 +17,14 @@ export const COPY = {
    * pulled apart. A find is ticked only by tapping the part that answers it.
    */
   tasks: {
-    ram: "Too many tabs open and it crawls: tap the part that's struggling",
+    ram: "What fills up with every open tab? Tap it.",
     storage: "Find where your photos live when it's off",
     cpu: "Find the brain",
     power: "Find what powers it",
+  },
+  /** The phone's wording where it differs. */
+  phoneTasks: {
+    ram: "What fills up with every open app? Tap it.",
   },
 
   /** What the learner did, for the "What you just proved" card. */
@@ -32,6 +39,14 @@ export const COPY = {
     ram: (called: string, tries: string) =>
       `You found the ${called}, the part that runs out when too much is open${tries}.`,
     power: (called: string, noun: string, tries: string) => `You found the ${called}, the ${noun}'s power core${tries}.`,
+    /** Added when "Show me" or the automatic hint lit the answer. */
+    hinted: " The hint lit it up.",
+    prove: {
+      cpu: (called: string, tries: string) => `You proved it straight away: you found the ${called} with no names showing${tries}.`,
+      storage: (called: string, tries: string) => `You proved it straight away: you found the ${called}, where files live, with no names showing${tries}.`,
+      ram: (called: string, tries: string) => `You proved it straight away: you found the ${called}, what fills up with every open app${tries}.`,
+      power: (called: string, tries: string) => `You proved it straight away: you found the ${called} with no names showing${tries}.`,
+    },
   },
 
   /** The guess before the last find: what runs out when too much is open. */
@@ -66,13 +81,18 @@ export const COPY = {
   quest: {
     label: "Up next: ",
     closed: "There are three things to find inside. Pull it apart to start looking.",
-    /** A wrong tap: name the part kindly. Its description follows in the panel. */
-    miss: (called: string) => `Not this one. This is the ${called}. Here's what it does.`,
+    /** A wrong tap, on the stage: what the part is, in one sentence. */
+    miss: (what: string) => `That's ${what}.`,
+    /** After three wrong tries the answer glows. */
+    autoHint: "Three tries. The part you want is glowing now.",
+    showMe: "The part you want is glowing. Tap it.",
+    openFirst: "Press Pull it apart first, then tap a part.",
+    guessFirst: "Make your guess above first, then tap the part.",
     right: {
-      ram: (noun: string) => `That's the one. Every open tab sits in memory. When it fills up, the ${noun} slows to a crawl.`,
-      storage: (noun: string) => `That's it. Storage keeps your photos and files while the ${noun} is off.`,
-      cpu: (noun: string) => `That's the brain. The processor carries out every step of every app the ${noun} runs.`,
-      power: (noun: string) => `That's the battery: the ${noun}'s power core. Every other part runs on what it stores.`,
+      ram: (noun: string) => `Every open tab sits in memory. When it fills up, the ${noun} slows to a crawl.`,
+      storage: (noun: string) => `Storage keeps your photos and files while the ${noun} is off.`,
+      cpu: (noun: string) => `The processor carries out every step of every app the ${noun} runs.`,
+      power: (noun: string) => `The battery is the ${noun}'s power core: every other part runs on what it stores.`,
     },
     allFound: "You found all three. Every part is named now, so tap any of them to see its job.",
   },
@@ -88,6 +108,22 @@ export const COPY = {
     title: "What's the spec sheet saying?",
     hint: "Tap a number to pull out the part it describes.",
   },
+
+  /** The prove-it round. */
+  prove: {
+    start: "No names, no hints. Tap each part as it's asked.",
+  },
+
+  /** What to do next, above the stage. */
+  prompt: {
+    open: "Pull it apart to start looking.",
+    guess: "Guess first, then tap the part.",
+    done: "All found. Tap any part to see its job.",
+  },
+
+  /** "Part 3, not yet identified": what a screen reader hears before a part is named. */
+  unknown: (n: number) => `Part ${n}, not yet identified`,
+  unknownShort: (n: number) => `Part ${n}`,
 
   hint: {
     explore: "Tap a part. Drag to turn it.",
@@ -105,6 +141,7 @@ export const COPY = {
       "When the clock starts, the parts scatter across the bench. Tap a part, then tap the outline where it goes. Every round lays the bench out differently and leaves a different part already in.",
     readyOrder: (noun: string) =>
       `Order matters: a part can't go in until the thing it sits on is there. Real ${noun}s differ in the details, but that rule always holds. The right outline too early costs nothing; the wrong outline costs time.`,
+    start: "Start the clock",
     runningTitle: "Rebuild it",
     count: (n: number, total: number) => `${n} of ${total} parts back in.`,
     leftIn: (called: string) => `This round, the ${called} was left in.`,
@@ -146,6 +183,9 @@ export const COPY = {
     ram: ["4GB DDR4", "SO-DIMM"],
     ssd: ["NVMe SSD", "256 GB  M.2 2280"],
     battery: ["Li-ion battery", "11.4 V  60 Wh"],
+    phoneRam: ["LPDDR5", "8 GB"],
+    phoneNand: ["NAND", "256 GB"],
+    phoneBattery: ["Li-ion polymer", "3.88 V  13 Wh"],
   },
 
   diagram: {
@@ -162,6 +202,34 @@ export const COPY = {
     holding: (name: string) => `Holding: ${name}`,
   },
 } as const;
+
+/**
+ * What a part is, in a phrase, for a wrong tap's verdict ("That's the fan,
+ * which blows heat out of the case.").
+ */
+export const WHAT: Record<string, string> = {
+  "laptop:screen": "the screen, which shows the picture",
+  "laptop:keyboard": "the keyboard deck, which reads your key presses",
+  "laptop:cooler": "the heat pipe, which carries heat away from the processor",
+  "laptop:fan": "the fan, which blows heat out of the case",
+  "laptop:cpu": "the processor, which runs every app step by step",
+  "laptop:ram": "the memory, which holds what you have open right now",
+  "laptop:ssd": "the storage, which keeps your files while it's off",
+  "laptop:wifi": "the Wi-Fi card, which talks to your router",
+  "laptop:board": "the motherboard, which connects every part",
+  "laptop:ports": "the ports, where cables plug in",
+  "laptop:battery": "the battery, which powers it away from the charger",
+  "laptop:bottom": "the bottom cover, which holds and protects the rest",
+  "phone:screen": "the screen, which shows the picture and feels your touch",
+  "phone:soc": "the processor, which runs every app",
+  "phone:memory": "the memory, which holds the apps you have open",
+  "phone:storage": "the storage chip, which keeps your photos while it's off",
+  "phone:cameras": "the cameras, which turn light into pictures",
+  "phone:board": "the logic board, which connects every part",
+  "phone:battery": "the battery, which powers the phone",
+  "phone:antennas": "the antennas, which pick up cell and Wi-Fi signals",
+  "phone:back": "the back and frame, which hold and protect the rest",
+};
 
 /** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
 export const SHARE = {

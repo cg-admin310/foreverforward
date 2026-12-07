@@ -2,10 +2,16 @@
 
 // The city as a flat map: the same grid, route, robot and tiles as the 3D
 // view. The map is one stop for the keyboard: arrow keys move a tile cursor
-// and read out what's there. A live line narrates every step of a run.
+// and read out what's there. A live line narrates every step of a run. The
+// route carries a number on every tile a move ends on, so the tiles can be
+// counted at a glance.
+//
+// Text is sized for a 375px phone, where the map scales to about 0.9: nothing
+// is set under 14 units.
 
+import { useState } from "react";
 import type { CodeViewProps } from "./index";
-import { SIZE, cellName, doorSide, terrainAt, tileKind, DX, DY, type Cell } from "./model";
+import { SIZE, cellName, doorSide, moveMarks, terrainAt, tileKind, DX, DY, type Cell } from "./model";
 import { COPY } from "./copy";
 
 const TILE = 56;
@@ -22,6 +28,8 @@ export function tileText(props: Pick<CodeViewProps, "mission">, c: Cell): string
 
 export function CodeStepsFlat(props: CodeViewProps) {
   const { mission, trace, cursor, frame, path, failed, inspect, narration, palette, onInspect } = props;
+  const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
+  const marks = moveMarks(path);
   const st = frame.state;
   const lit = cursor === null ? 0 : Math.min(cursor, path.length - 1);
   const points = (cells: Cell[]) => cells.map((c) => center(c).join(",")).join(" ");
@@ -40,7 +48,8 @@ export function CodeStepsFlat(props: CodeViewProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3 p-3 sm:p-4" style={{ background: palette.bg }}>
+    // Room at the bottom for the bar of buttons the frame lays over the stage.
+    <div className="flex flex-col items-center gap-3 p-3 pb-28 sm:p-4 sm:pb-28" style={{ background: palette.bg }}>
       <p
         aria-live="polite"
         className="w-full max-w-[440px] rounded-lg border px-3 py-2 text-sm font-semibold"
@@ -68,11 +77,11 @@ export function CodeStepsFlat(props: CodeViewProps) {
 
         {/* Column letters and row numbers */}
         {Array.from({ length: SIZE }, (_, i) => (
-          <g key={`l${i}`} fill={palette.muted} fontSize="12" fontWeight="600" textAnchor="middle" aria-hidden>
-            <text x={PAD + i * TILE + TILE / 2} y={PAD - 7}>
+          <g key={`l${i}`} fill={palette.muted} fontSize="14" fontWeight="700" textAnchor="middle" aria-hidden>
+            <text x={PAD + i * TILE + TILE / 2} y={PAD - 6}>
               {"ABCDEF"[i]}
             </text>
-            <text x={PAD / 2} y={PAD + i * TILE + TILE / 2 + 4}>
+            <text x={PAD / 2} y={PAD + i * TILE + TILE / 2 + 5}>
               {i + 1}
             </text>
           </g>
@@ -112,7 +121,18 @@ export function CodeStepsFlat(props: CodeViewProps) {
             <g key={`d${i}`} aria-hidden>
               <rect x={cx + dx - w / 2} y={cy + dy - h / 2} width={w} height={h} rx={2} fill={done ? palette.ok : palette.signal} />
               {done && <rect x={cx - 8} y={cy - 8} width={16} height={16} rx={2} fill={CARDBOARD} />}
-              <text x={cx} y={cy + (done ? 22 : 5)} fontSize="11" fontWeight="700" textAnchor="middle" fill={done ? palette.ok : palette.signal}>
+              <text
+                x={cx}
+                y={cy + (done ? 24 : -14)}
+                fontSize="14"
+                fontWeight="700"
+                textAnchor="middle"
+                fill={done ? palette.ok : palette.signal}
+                stroke={palette.panel}
+                strokeWidth={3}
+                paintOrder="stroke"
+              >
+                {done ? "✓ " : ""}
                 {COPY.diagram.door(mission.doors.length > 1 ? i + 1 : null)}
               </text>
             </g>
@@ -129,6 +149,22 @@ export function CodeStepsFlat(props: CodeViewProps) {
         {/* The route the program will take, and the part already driven */}
         {path.length > 1 && <polyline points={points(path)} fill="none" stroke={palette.signal} strokeOpacity={0.35} strokeWidth={3} strokeDasharray="4 6" strokeLinecap="round" strokeLinejoin="round" />}
         {lit > 0 && <polyline points={points(path.slice(0, lit + 1))} fill="none" stroke={palette.signal} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />}
+
+        {/* A number on every tile a move ends on: count the tiles without counting squares */}
+        {marks.map((m) => {
+          const [cx, cy] = center(m.cell);
+          const x = cx + (m.offset % 2 ? 13 : m.offset ? -13 : 0);
+          const y = cy + 16;
+          const driven = cursor !== null && m.frame <= lit;
+          return (
+            <g key={`m${m.n}`} aria-hidden>
+              <circle cx={x} cy={y} r={10} fill={driven ? palette.signal : palette.bg} stroke={palette.signal} strokeWidth={1.5} />
+              <text x={x} y={y + 5} fontSize="14" fontWeight="800" textAnchor="middle" fill={driven ? palette.bg : palette.text}>
+                {m.n}
+              </text>
+            </g>
+          );
+        })}
 
         {/* Where it crashed */}
         {crash && (
@@ -147,7 +183,7 @@ export function CodeStepsFlat(props: CodeViewProps) {
           <g aria-hidden>
             <rect x={rx + 8} y={ry - 22} width={14} height={14} rx={2} fill={CARDBOARD} stroke={palette.bg} />
             {st.carrying > 1 && (
-              <text x={rx + 15} y={ry - 11} fontSize="10" fontWeight="800" textAnchor="middle" fill={palette.bg}>
+              <text x={rx + 15} y={ry - 10} fontSize="14" fontWeight="800" textAnchor="middle" fill={palette.bg}>
                 {st.carrying}
               </text>
             )}
@@ -171,8 +207,8 @@ export function CodeStepsFlat(props: CodeViewProps) {
         )}
       </svg>
 
-      <p id="code-steps-grid-help" className="w-full max-w-[440px] text-xs" style={{ color: palette.muted }}>
-        {COPY.diagram.gridHelp}
+      <p id="code-steps-grid-help" className="w-full max-w-[440px] text-[13px]" style={{ color: palette.muted }}>
+        {touch ? COPY.diagram.gridHelpTouch : COPY.diagram.gridHelp}
       </p>
       <p aria-live="polite" className="w-full max-w-[440px] text-sm" style={{ color: palette.text }}>
         {inspect ? tileText(props, inspect) : ""}
