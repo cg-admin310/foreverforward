@@ -16,6 +16,7 @@ import type { SigCourse } from "./network-content/signature";
 import { ALL_FIGURES, CAREER_ROLES, TECH_PLUS } from "./network-content/career-facts";
 import { isKnownStandard } from "../lib/network/standards";
 import { getAllProgramSlugs } from "../lib/data/programs";
+import { getAllUmbrellaSlugs } from "../lib/data/umbrellas";
 
 const problems: string[] = [];
 const warnings: string[] = [];
@@ -153,7 +154,8 @@ for (const v of VARIANTS) {
  * Courses
  * ------------------------------------------------------------------------ */
 
-const programSlugs = new Set(getAllProgramSlugs());
+// Program pages and the umbrella pages over them (Career Forward, Future Tech, ...).
+const programSlugs = new Set([...getAllProgramSlugs(), ...getAllUmbrellaSlugs()]);
 
 const BANNED: [RegExp, string][] = [
   [/approved by|certified by|accredited/i, "standards wording must be \"aligned to\""],

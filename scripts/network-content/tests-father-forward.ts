@@ -417,7 +417,7 @@ export const FF_FINAL: SeedQuestion[] = [
     ],
     correct_index: 0,
     explanation:
-      "Forever Forward's 12-week IT program runs evenings and Saturdays, built around work and kids, and asking early lets him match it to his custody weekends. Quitting before he has an offer puts his family's income at risk for no reason.",
+      "Training built around work and kids, held evenings or Saturdays, lets him keep his income, and asking about the schedule early lets him match it to his custody weekends. Quitting before he has an offer puts his family's income at risk for no reason.",
   },
   {
     key: "q4",
@@ -661,7 +661,7 @@ export const FF_FINAL: SeedQuestion[] = [
     key: "q20",
     objective: "path.2",
     prompt:
-      "Kevin wants to start the free 12-week IT program next month. Which plan best covers what the switch will really cost him?",
+      "Kevin wants to start a free IT training class next month. Which plan best covers what the switch will really cost him?",
     options: [
       "Nothing to plan, since the program itself is free",
       "Quit his job now so he has more time to study",

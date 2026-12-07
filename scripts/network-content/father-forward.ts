@@ -5,10 +5,10 @@
 // Facts about TJ used here are only what the Forever Forward site states:
 // a Black father, born in Compton, who built data centers for a living and
 // founded Forever Forward in 2023, starting with fathers.
-// Program facts come only from lib/data/programs.ts (IT & Cybersecurity
-// Foundations: 12 weeks, evenings and Saturdays, hybrid, free for qualifying
-// participants, CompTIA Tech+ certification prep, a data center field trip in
-// week 6; Networking Live: a half day, free for qualifying participants).
+// Program facts come only from lib/data/programs.ts. Since 2026-12-07 the
+// course points learners to Career Forward (events, workshops, field trips)
+// as the next step, not the IT & Cybersecurity Foundations program: courses
+// live in the Learning Network and are taught as classes.
 // Pay, outlook and Tech+ facts come only from career-facts.ts, always shown
 // with publisher and year, as medians, never as a promise.
 // Lines marked STORY are where one of TJ's real stories would land harder.
@@ -31,8 +31,8 @@ export const FATHER_FORWARD: SigCourse = {
   plan_title: "My Path Forward Plan",
   cover_image_url: "/images/authentic/fathers/father-teaching-daughter.jpg",
   game_mode: false,
-  next_step_label: "See the free IT program",
-  next_step_url: "/programs/it-foundations",
+  next_step_label: "See Career Forward events",
+  next_step_url: "/programs/career-forward",
   pretest: FF_PRETEST,
   posttest: FF_POSTTEST,
   final: FF_FINAL,
@@ -75,7 +75,7 @@ export const FATHER_FORWARD: SigCourse = {
         "By course end: passed the final exam; certificate issued",
         "By course end: a written career, family and money plan (journal)",
         "By course end: confidence and satisfaction (end-of-course survey)",
-        "30 to 90 days: enrolled in further training, for example the 12-week IT program",
+        "30 to 90 days: enrolled in further training, for example a Tech+ class or a Learning Network trade course",
         "30 to 90 days: earned an industry credential (CompTIA Tech+, A+)",
         "30 to 90 days: employed in an IT role, or promoted",
         "30 to 90 days: brought another father into the program",
@@ -203,7 +203,7 @@ export const FATHER_FORWARD: SigCourse = {
           "Most IT work is helping people and keeping things running. The first rung is help desk, and many employers ask for a certification or some college instead of a four-year degree.",
           "Every pay figure in this course is a median from the US Bureau of Labor Statistics. Half the people in the job make more and half make less. It's not a promise.",
           "Computer support jobs are projected to go down 3% from 2025 to 2035. The routine work is shrinking. The hard calls aren't, and the plan is to climb past the first rung.",
-          "Forever Forward's 12-week IT program runs evenings and Saturdays and is free for the people in it. Enrollment opens when a class is funded.",
+          "This course is taught as a class, one chapter per session, and it's free for the people in it. Career Forward's workshops and field trips are free too.",
           "Nobody does this alone. Before you leave today, you'll have one man who checks on you every week.",
         ],
         discussion: [
@@ -355,9 +355,9 @@ A grown man brings things a 22-year-old is still learning: showing up on time, t
 
 What people in this spot usually do: keep the current job while they train, put a little aside first, and don't quit until there's an offer in hand. Then they weigh the first job against where the ladder goes, not against this month's overtime.
 
-**"Child care. My shifts."** Forever Forward's 12-week IT program runs evenings and Saturdays, built around work and kids, with in-person labs and online parts. It's free for the people in it; we open enrollment when a class is funded, starting with fathers. Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
+**"Child care. My shifts."** This course meets six times, and the organization running your class sets the time, so ask for one that fits your shifts. It's free for the people in it. Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
 
-**"I'll feel like a fraud."** Most people who start the program walk in not knowing what an IP address is. Nobody in that room was born knowing this. You'll learn it the way you learned everything else you're good at.`,
+**"I'll feel like a fraud."** Most people who start this course walk in not knowing what an IP address is. Nobody in that room was born knowing this. You'll learn it the way you learned everything else you're good at.`,
         },
         {
           key: "start-reflect",
@@ -620,7 +620,7 @@ A cracked screen or a battery that won't hold a charge is hardware. Something ge
 
 And the updates you keep pushing to "remind me later"? They close the weak spots crooks use. Somebody in the house has to make sure they get installed. That's probably you, and soon it can be you and your kid together.
 
-> **Where this goes:** Help desk, the first rung. "Hardware or software?" is the first question on almost every call. Forever Forward's 12-week IT program, free for the people in it, starts at zero and spends its second week on computer hardware and the troubleshooting method techs actually use.`,
+> **Where this goes:** Help desk, the first rung. "Hardware or software?" is the first question on almost every call. Get the method in this chapter down and you have the habit the whole job runs on.`,
           },
           reflect: {
             title: "Who makes the call",
@@ -1244,7 +1244,7 @@ That's the thinking behind a data center: a spare for everything that matters. P
 
 It's a good way to run a household. A little money set aside. A spare key with someone you trust. The important papers in two places. Your kids won't thank you for the emergency that never happened, but they'll grow up in a house that held steady.
 
-> **Where this goes:** Data center technician, on the climb from help desk toward systems work. Technicians install servers in the racks, run and label cable, swap failed parts and keep watch around the clock. Forever Forward's 12-week IT program takes you inside a working data center in week six.`,
+> **Where this goes:** Data center technician, on the climb from help desk toward systems work. Technicians install servers in the racks, run and label cable, swap failed parts and keep watch around the clock. Classes Forever Forward leads include a visit to a real data center, and Proving Ground lets you practice the job first.`,
           },
           reflect: {
             title: "The bad day",
@@ -1669,7 +1669,7 @@ It's the same at a help desk. A user says "the system is broken." You find out w
 
 Now look around your house. The doorbell, the cameras, the TV, the smart plugs: each one is a small computer running somebody's steps, on the same Wi-Fi as your bank app. Each needs a password you chose and its updates. That's in this week's mission.
 
-> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support work with experience and certifications. The climb starts at the first rung, and Forever Forward's 12-week IT program gets you ready for it and introduces you to employers.`,
+> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support work with experience and certifications. The climb starts at the first rung, and Career Forward puts you in the room with people who hire for it.`,
         },
         {
           key: "lead-mission",
@@ -1701,7 +1701,7 @@ Now look around your house. The doorbell, the cameras, the TV, the smart plugs: 
       objectives: [
         {
           key: "path.1",
-          text: "Lay out the road from here to a first IT job in order: the free program, Tech+, then A+ or Network+, and the rung each one leads to.",
+          text: "Lay out the road from here to a first IT job in order: this course, Tech+, then A+ or Network+, and the rung each one leads to.",
           standards: ["cacte:3.0", "cluster:DT-ITSS"],
         },
         {
@@ -1812,7 +1812,7 @@ Now look around your house. The doorbell, the cameras, the TV, the smart plugs: 
           },
         ],
         talkingPoints: [
-          "The road in order: the free IT program, Tech+, then A+ or Network+. Help desk first, then network, then systems.",
+          "The road in order: this course, Tech+, then A+ or Network+. Help desk first, then network, then systems. Career Forward puts you in the room with people who hire along the way.",
           "Tech+ is up to 70 questions in 60 minutes. It's a first certification, not the last one.",
           "Free isn't the same as costing nothing. Count the time, getting there, child care and a possible pay dip.",
           "A step you'll actually take in 30 days beats a big plan you never start. Put a date on it.",
@@ -1883,7 +1883,7 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
           title: "The steps, in order",
           body: `If you're seriously thinking about IT, here's the road. You don't have to walk all of it this month. You just have to know where it goes.
 
-1. **Look at the free IT program.** Forever Forward's IT & Cybersecurity Foundations runs 12 weeks, evenings and Saturdays, with in-person labs and online parts. It's free for the people in it (we open enrollment when a class is funded, starting with fathers) and includes CompTIA Tech+ certification prep. Read the program page on the Forever Forward site, including the week-by-week plan.
+1. **Get in the room where the work is.** Forever Forward's Career Forward events are free: wire a live network at Networking Live, step inside a real data center, and meet people who hire for this work. Find the next one on the Forever Forward site, and bring your partner.
 2. **Look at what Tech+ covers.** Six areas: IT concepts and terminology, infrastructure, applications and software, software development, data and databases, and security. This course touched every one. Circle the ones that felt hardest.
 3. **Know the test.** Tech+ is up to 70 questions in 60 minutes, with a passing score of 650 on a scale of 100 to 900 (CompTIA, checked November 2026). For the price, check CompTIA's store. Students can often get a discount, and many training programs cover the voucher, so ask.
 4. **Know what comes after.** Tech+ is a first certification. Most help-desk job posts ask for CompTIA A+, and network roles often ask for Network+.
@@ -1896,9 +1896,9 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
           title: "What a switch really costs",
           body: `Free doesn't mean it costs nothing. Here's the honest bill.
 
-**Time.** Twelve weeks of evenings and Saturdays, plus study time between sessions. That's time away from overtime, side work and your kids. Say it out loud at home before you start, so nobody's surprised.
+**Time.** Studying for a certification takes hours every week, on top of work. That's time away from overtime, side work and your kids. Say it out loud at home before you start, so nobody's surprised.
 
-**Money.** No tuition. But count the rest: getting there, child care on Saturdays, the exam voucher if it isn't covered, and a possible pay dip if your first IT job pays less than you make now.
+**Money.** No tuition. But count the rest: getting to class and events, child care, the exam voucher if it isn't covered, and a possible pay dip if your first IT job pays less than you make now.
 
 **What it could lead to.** The first rung's national median is $61,860 a year (US Bureau of Labor Statistics, May 2025). A median isn't a promise, and first-year pay is often below it. The bigger number is where the ladder goes.
 
