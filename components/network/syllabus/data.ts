@@ -416,6 +416,31 @@ export const FIRST_SESSION_CHECKLIST = [
   "Print the worksheets, one per learner for each chapter.",
   "Decide whether to show the class leaderboard.",
   "Read the sensitive-topic notes for every chapter.",
+  "Teaching learners under 18? Every facilitator in the room has cleared Live Scan and finished mandated-reporter training.",
+];
+
+/** A room check to run the day before the first session, and again if the room changes. */
+export const ROOM_TECH_CHECK = [
+  "Sign in on every device the class will use, as a test learner, and open chapter 1.",
+  "Open one interactive on each device. If it says 3D isn't available, switch it to Diagram view: every task works there.",
+  "Run a speed test with every device on the Wi-Fi at once. Write down the result.",
+  "Check that the network doesn't block the Learning Network site. School and library filters sometimes do.",
+  "Plug in the projector or TV and open Present mode. Read the smallest text from the back row.",
+  "Count chargers and outlets. Bring a power strip.",
+  "Print one set of worksheets and the answer key, in case the Wi-Fi goes down.",
+];
+
+/** What to do when something goes wrong in the room. Kept short enough to read mid-session. */
+export const TROUBLESHOOTING: { problem: string; fix: string }[] = [
+  { problem: "Someone can't sign in", fix: "Check they're using the email you added them with. \"Forgot password\" on the sign-in page sends them a new link." },
+  { problem: "A learner isn't in the class", fix: "Add them by email in Manage, or from the waiting list. They see the course the next time they sign in." },
+  { problem: "A teen is stuck at the parent OK", fix: "The parent or guardian approves from the email we sent, or resend it from Manage, then Members. A signed paper slip works too: choose Record consent there." },
+  { problem: "An interactive won't load or is blank", fix: "Switch it to Diagram view. If that fails too, reload the page; progress is saved." },
+  { problem: "The 3D is slow or the device gets hot", fix: "Use Diagram view on that device. Same tasks, same credit." },
+  { problem: "The Wi-Fi goes down", fix: "Switch to the paper worksheets and the discussion questions. Online steps can be finished later." },
+  { problem: "Not enough devices", fix: "Pair learners, one device per two, and swap who drives at each task. Or use paper for that chapter." },
+  { problem: "A test score didn't save", fix: "Check the learner was signed in. If they took the pre-test on paper, enter their answers in the class's Learners tab." },
+  { problem: "Something upsetting comes up", fix: "Follow the chapter's sensitive-topic note. If a minor may be at risk of harm, you are a mandated reporter: report it the same day." },
 ];
 
 /** Turns a course title into a file name. */

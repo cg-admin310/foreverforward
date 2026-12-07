@@ -67,7 +67,7 @@ export interface SigGuide {
   worksheet?: {
     title: string;
     intro?: string;
-    prompts: { kind: "write" | "check" | "draw" | "match"; text: string; lines?: number; items?: string[] }[];
+    prompts: { kind: "write" | "check" | "draw" | "match"; text: string; lines?: number; items?: string[]; answer?: string }[];
   };
 }
 

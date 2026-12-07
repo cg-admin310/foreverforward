@@ -333,6 +333,8 @@ export interface GuideWorksheetPrompt {
   text: string;
   lines?: number;
   items?: string[];
+  /** Facilitator answer key: printed only on the answer-key copy, never on the learner's page. */
+  answer?: string;
 }
 
 export interface GuideWorksheet {

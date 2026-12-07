@@ -1120,3 +1120,124 @@ export async function getClassDashboard(orgId: string, classId: string): Promise
     },
   };
 }
+
+/* --------------------------------------------------------------------------
+ * Paper pre-tests
+ *
+ * A learner who took the pre-test on paper (no screen on day one) still
+ * counts in outcomes: the facilitator enters the letter they circled for each
+ * question and the server grades it. The answer key never leaves the server.
+ * Only the pre-test can be entered this way; the final stays online.
+ * ------------------------------------------------------------------------ */
+
+export interface PaperPretestForm {
+  learners: { enrollmentId: string; name: string }[];
+  questions: { id: string; prompt: string; options: string[] }[];
+}
+
+async function pretestQuestions(db: AdminClient, courseId: string) {
+  const { data } = await db
+    .from("net_questions")
+    .select("id, prompt, options, correct_index, objective_key")
+    .eq("course_id", courseId)
+    .eq("kind", "pretest")
+    .order("position");
+  return ((data ?? []) as { id: string; prompt: string; options: string[]; correct_index: number; objective_key: string | null }[]).filter(
+    (q) => Array.isArray(q.options) && q.options.length > 1
+  );
+}
+
+/** The class's pre-test questions (no key) and the learners who haven't taken it yet. */
+export async function getPaperPretest(orgId: string, classId: string): Promise<ActionResult<PaperPretestForm>> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const questions = await pretestQuestions(ctx.db, ctx.offering.course_id);
+  if (!questions.length) return { success: false, error: "This course has no pre-test." };
+  const { data: enrollments } = await ctx.db.from("net_enrollments").select("id, member_id").eq("cohort_id", ctx.cohort.id);
+  const list = (enrollments ?? []) as { id: string; member_id: string }[];
+  const { data: taken } = await ctx.db
+    .from("net_attempts")
+    .select("enrollment_id")
+    .eq("kind", "pretest")
+    .in("enrollment_id", list.length ? list.map((e) => e.id) : ["00000000-0000-0000-0000-000000000000"]);
+  const done = new Set(((taken ?? []) as { enrollment_id: string }[]).map((t) => t.enrollment_id));
+  const names = await nameMap(ctx.db, list.map((e) => e.member_id));
+  return {
+    success: true,
+    data: {
+      learners: list
+        .filter((e) => !done.has(e.id))
+        .map((e) => ({ enrollmentId: e.id, name: names.get(e.member_id) ?? "Learner" }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      questions: questions.map((q) => ({ id: q.id, prompt: q.prompt, options: q.options })),
+    },
+  };
+}
+
+/**
+ * Saves a pre-test taken on paper. `answers` maps each question id to the
+ * option picked (0 = A), or null when the learner left it blank (scored wrong).
+ */
+export async function recordPaperPretest(
+  orgId: string,
+  classId: string,
+  enrollmentId: string,
+  answers: Record<string, number | null>
+): Promise<ActionResult<{ score: number; total: number }>> {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  if (typeof enrollmentId !== "string" || !enrollmentId || !answers || typeof answers !== "object") {
+    return { success: false, error: "Pick a learner." };
+  }
+  const { data: enrollment } = await ctx.db
+    .from("net_enrollments")
+    .select("id, member_id")
+    .eq("id", enrollmentId)
+    .eq("cohort_id", ctx.cohort.id)
+    .maybeSingle();
+  if (!enrollment) return { success: false, error: "That learner isn't in this class." };
+  const { data: earlier } = await ctx.db.from("net_attempts").select("id").eq("enrollment_id", enrollmentId).eq("kind", "pretest").limit(1);
+  if ((earlier ?? []).length) return { success: false, error: "They already have a pre-test score. It can only be taken once." };
+
+  const questions = await pretestQuestions(ctx.db, ctx.offering.course_id);
+  if (!questions.length) return { success: false, error: "This course has no pre-test." };
+  const kept: Record<string, number> = {};
+  const objectives: Record<string, { score: number; total: number }> = {};
+  let score = 0;
+  for (const q of questions) {
+    if (!(q.id in answers)) return { success: false, error: "Enter an answer for every question, or mark it blank." };
+    const a = answers[q.id];
+    if (a !== null && (!Number.isInteger(a) || a < 0 || a >= q.options.length)) {
+      return { success: false, error: "One of those answers isn't an option." };
+    }
+    const right = a === q.correct_index;
+    if (a !== null) kept[q.id] = a;
+    if (right) score += 1;
+    const key = (q.objective_key ?? "").trim();
+    if (key) {
+      const row = objectives[key] ?? { score: 0, total: 0 };
+      row.total += 1;
+      if (right) row.score += 1;
+      objectives[key] = row;
+    }
+  }
+  const row = {
+    enrollment_id: enrollmentId,
+    member_id: (enrollment as { member_id: string }).member_id,
+    kind: "pretest",
+    lesson_id: null,
+    score,
+    total: questions.length,
+    passed: true,
+    answers: kept,
+  };
+  const { error } = await ctx.db
+    .from("net_attempts")
+    .insert({ ...row, objective_scores: Object.keys(objectives).length ? objectives : null });
+  if (error) {
+    const { error: plain } = await ctx.db.from("net_attempts").insert(row);
+    if (plain) return { success: false, error: "That didn't save. Check your connection and try again." };
+  }
+  revalidateClass(ctx.access.org.slug);
+  return { success: true, data: { score, total: questions.length } };
+}

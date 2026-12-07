@@ -42,6 +42,11 @@ const LOOK_FIRST: { title: string; body: string; href: string; pdf?: boolean }[]
     href: "/network/join-the-network/sample-agreement",
   },
   {
+    title: "Safety and data, on one page",
+    body: "Background checks, parent consent, private journals, how long data is kept and headset safety. Prints on one sheet.",
+    href: "/network/join-the-network/safety",
+  },
+  {
     title: "Course syllabi",
     body: "Every chapter's objectives, session lengths, the tests and the standards each course lines up with.",
     href: "/network#courses",

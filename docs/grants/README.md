@@ -14,6 +14,7 @@ reports so they can be checked.
 | [partner-agreement-template.md](partner-agreement-template.md) | Agreement between Forever Forward and an organization that runs a course |
 | [data-sharing-template.md](data-sharing-template.md) | Who can see which learner data, for grant reports and school partners |
 | [employer-advisory-review.md](employer-advisory-review.md) | Form for local employers to review the course (CTE funders expect this) |
+| [pilot-kit.md](pilot-kit.md) | Plan, consent form, run sheet and data checklist for the first class at a site |
 | [pilot-report-template.md](pilot-report-template.md) | Report to write after the first class of each course |
 
 ## Where the facts live
