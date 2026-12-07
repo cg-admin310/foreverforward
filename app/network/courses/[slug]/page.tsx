@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Check, Clock, Download, Mail, Users } from "lucide-react";
+import { ArrowUpRight, Check, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
 import { SITE_URL } from "@/lib/site";
 import {
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!loaded) return { title: "Course not found", robots: { index: false } };
   const { course } = loaded.syllabus;
   // Written out in full: the Learning Network's own title suffix would make it too long.
-  const title = `${course.title}: free course | Forever Forward`;
+  const title = `${course.title}: a Learning Network course | Forever Forward`;
   // Tagline, then the summary, cut at a word so search results show it whole.
   const full = [course.tagline, course.summary].filter(Boolean).join(" ").trim() ||
     `What ${course.title} teaches, how it's taught, and how it's measured.`;
@@ -152,7 +152,7 @@ export default async function SyllabusPage({ params }: Props) {
   ].filter((x): x is { big: string; small: string } => !!x);
   const forTeens = !careers;
   const learnerNote = forTeens
-    ? "Ages 13 to 18, taught as a class. Under 18? A parent or guardian says yes by email before you start."
+    ? "Free for teens 13 to 18, taught as a class. Under 18? A parent or guardian says yes before the first class."
     : "Free for the people in the class. Taught by a trained instructor, at a partner organization or by Forever Forward.";
 
   const chapterOf = new Map<string, number>();
@@ -165,7 +165,7 @@ export default async function SyllabusPage({ params }: Props) {
     measures.length ? { id: "measure", label: "How it's measured" } : null,
     sy.standards.length ? { id: "aligned", label: "Standards" } : null,
     { id: "leads", label: "Where it leads" },
-    extras.sample ? { id: "sample", label: "Try one" } : null,
+    extras.sample ? { id: "sample", label: "Proving Ground" } : null,
     { id: "bring", label: "For organizations" },
   ].filter((x): x is { id: string; label: string } => !!x);
 
@@ -203,7 +203,7 @@ export default async function SyllabusPage({ params }: Props) {
           <div className="mt-10 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
             <div>
               <p className="text-sm font-semibold" style={{ color: look.signal }}>
-                Free course syllabus
+                Learning Network course · Taught as a class
               </p>
               <h1 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl lg:text-7xl`}>
                 {course.title}
@@ -228,7 +228,7 @@ export default async function SyllabusPage({ params }: Props) {
                   className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
                   style={{ color: look.onStage }}
                 >
-                  Run it with your group
+                  Teach it at your organization
                 </a>
               </div>
               <p className="mt-3 max-w-xl text-sm leading-relaxed print:hidden" style={{ color: look.mutedOnStage }}>
@@ -326,20 +326,12 @@ export default async function SyllabusPage({ params }: Props) {
                         <span className="sr-only">Chapter {i + 1}: </span>
                         {ch.title}
                       </h3>
-                      {ch.contactMinutes || ch.ledMinutes ? (
-                        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
-                          {ch.contactMinutes ? (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Clock className="h-3.5 w-3.5" aria-hidden /> {ch.contactMinutes} min on your own
-                            </span>
-                          ) : null}
-                          {ch.ledMinutes ? (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Users className="h-3.5 w-3.5" aria-hidden /> {ch.ledMinutes} min as a class
-                            </span>
-                          ) : null}
-                        </p>
-                      ) : null}
+                      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5" aria-hidden /> Session {i + 1}
+                          {ch.ledMinutes ? `, ${ch.ledMinutes} min` : ""}
+                        </span>
+                      </p>
                     </div>
                   </div>
                   {ch.summary && <p className="mt-4 text-[15px] leading-relaxed text-[#33405F]">{ch.summary}</p>}
@@ -545,12 +537,31 @@ export default async function SyllabusPage({ params }: Props) {
         {/* Sample interactive */}
         {extras.sample && (
           <section aria-labelledby="sample" className="print:hidden">
-            <SectionTitle id="sample" sub="Most chapters have hands-on labs like this one: guess first, then try it, and finish the checklist. It opens as a diagram; switch to 3D to walk around it.">
-              Try one
+            <SectionTitle
+              id="sample"
+              sub="Every chapter has Proving Ground job simulators like this one: guess what will happen, do the job, and see proof it worked. Try one now. It opens as a diagram; switch to 3D to walk around it."
+            >
+              Proving Ground
             </SectionTitle>
             <div className="mt-8">
               <SampleScene scene={extras.sample.scene} label={extras.sample.label} theme={look.theme} config={extras.sample.config} />
             </div>
+            <Link
+              href="/proving-ground"
+              className="mt-6 flex flex-col gap-3 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 hover:border-[#0F1E45]/40 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span>
+                <span className="block font-semibold text-[#0F1E45]">In class, on a headset too</span>
+                <span className="mt-1 block text-[15px] leading-relaxed text-[#33405F]">
+                  Where the organization has headsets, members also do the job in a virtual data center on Meta Quest 3: rack
+                  a server, cable the network, swap a failed drive. The instructor starts each job and confirms the result.
+                </span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#0F1E45]">
+                How it works
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </span>
+            </Link>
           </section>
         )}
 

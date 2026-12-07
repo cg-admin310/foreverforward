@@ -82,7 +82,7 @@ function Flyer(d: PartnerKitInput) {
               <Text style={s.courseLine}>
                 {c.tagline}
                 {c.forTeens ? " For ages 13 to 18." : ""}
-                {c.hours ? ` About ${c.hours} hours, at your own pace or with a group.` : ""}
+                {c.hours ? ` About ${c.hours} hours, taught as a class.` : ""}
               </Text>
             </View>
           ))}
@@ -132,7 +132,7 @@ function ParentLetter(d: PartnerKitInput) {
         <Text style={s.item}>• Learn to spot scams and fake messages, and lock down their accounts.</Text>
         <Text style={s.item}>• See how AI and chatbots work, and when not to trust them.</Text>
         <Text style={s.item}>• Build things: wire a robot, plan a 3D print, write their first program.</Text>
-        {youth?.hours ? <Text style={s.p}>It takes about {youth.hours} hours, at their own pace or in our group sessions.</Text> : null}
+        {youth?.hours ? <Text style={s.p}>It runs about {youth.hours} hours, taught as a class by a trained instructor.</Text> : null}
         <Text style={s.h}>How we keep it safe</Text>
         <Text style={s.item}>• Your teen can&apos;t get in until you say yes. When they sign up, you get an email with a link to agree or decline.</Text>
         <Text style={s.item}>• Other members only ever see their first name and last initial.</Text>

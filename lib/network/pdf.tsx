@@ -478,8 +478,8 @@ function SyllabusDoc({ d, f }: { d: SyllabusPdfInput; f: FontSet }) {
   const led = aboutHours(course.ledMinutes);
   const footer = `${course.title} syllabus${course.version ? `, version ${course.version}` : ""}. ${d.pageUrl}`;
   const facts = [
-    selfPaced ? { big: selfPaced.charAt(0).toUpperCase() + selfPaced.slice(1), small: "at your own pace" } : null,
-    sessions ? { big: `${sessions} sessions`, small: led ? `if led, ${led} in all` : "if led by a facilitator" } : null,
+    sessions ? { big: `${sessions} sessions`, small: led ? `with an instructor, ${led} in all` : "with an instructor" } : null,
+    selfPaced ? { big: selfPaced.charAt(0).toUpperCase() + selfPaced.slice(1), small: "of online steps and job simulators" } : null,
     { big: "Free", small: "for every partner organization" },
   ].filter((x): x is { big: string; small: string } => !!x);
   const measures = measurement(sy);
@@ -542,15 +542,15 @@ function SyllabusDoc({ d, f }: { d: SyllabusPdfInput; f: FontSet }) {
         <Text style={s.kicker}>{course.title.toUpperCase()}</Text>
         <Text style={s.h1}>How it&apos;s taught</Text>
         <Text style={s.p}>
-          Learners can take every chapter on their own, at their own pace, or as a class with a facilitator. The steps are the
-          same either way.
+          Every chapter is taught as a class session by a trained instructor, from a partner organization or from Forever
+          Forward. Learners do the chapter&apos;s online steps and Proving Ground job simulators in and around the session.
         </Text>
         <Table
           f={f}
           cols={[
             { label: "Chapter", flex: 2.2 },
-            { label: "Self-paced", flex: 0.8 },
-            { label: "Led", flex: 0.7 },
+            { label: "Online steps", flex: 0.8 },
+            { label: "Session", flex: 0.7 },
             { label: "Steps", flex: 3.3 },
           ]}
           rows={sy.chapters.map((ch, i) => [
@@ -776,7 +776,7 @@ function GuideChapter({ f, ch, n, look, courseTitle }: { f: FontSet; ch: Syllabu
       <Text style={s.kicker}>{`${courseTitle.toUpperCase()}  /  CHAPTER ${n}`}</Text>
       <Text style={s.h1}>{ch.title}</Text>
       <Text style={s.p}>
-        {[ch.contactMinutes ? `${ch.contactMinutes} minutes self-paced` : null, ch.ledMinutes ? `${ch.ledMinutes} minute session when led` : null]
+        {[ch.ledMinutes ? `${ch.ledMinutes} minute class session` : null, ch.contactMinutes ? `${ch.contactMinutes} minutes of online steps` : null]
           .filter(Boolean)
           .join(". ") || "Time not set yet."}
       </Text>
@@ -877,8 +877,8 @@ function GuideDoc({ d, f }: { d: GuidePdfInput; f: FontSet }) {
           <CoverBand f={f} look={look} kicker="Facilitator guide" title={sy.course.title} tagline={sy.course.tagline} height={360} />
           <View style={{ paddingHorizontal: MARGIN, paddingTop: 30 }}>
             <Text style={s.p}>
-              {sy.chapters.length} chapters. {aboutHours(sy.course.selfPacedMinutes) ? `Self-paced: ${aboutHours(sy.course.selfPacedMinutes)}. ` : ""}
-              {sessionCount(sy) ? `Led: ${sessionCount(sy)} sessions${aboutHours(sy.course.ledMinutes) ? `, ${aboutHours(sy.course.ledMinutes)} in all` : ""}.` : ""}
+              {sy.chapters.length} chapters. {aboutHours(sy.course.selfPacedMinutes) ? `Online steps: ${aboutHours(sy.course.selfPacedMinutes)}. ` : ""}
+              {sessionCount(sy) ? `Class: ${sessionCount(sy)} sessions${aboutHours(sy.course.ledMinutes) ? `, ${aboutHours(sy.course.ledMinutes)} in all` : ""}.` : ""}
             </Text>
             <Text style={s.small}>For facilitators only. Answer keys are never included.</Text>
           </View>
@@ -910,8 +910,8 @@ function GuideDoc({ d, f }: { d: GuidePdfInput; f: FontSet }) {
             f={f}
             cols={[
               { label: "Chapter", flex: 3 },
-              { label: "Self-paced", flex: 1 },
-              { label: "Led", flex: 1 },
+              { label: "Online steps", flex: 1 },
+              { label: "Session", flex: 1 },
             ]}
             rows={sy.chapters.map((ch, i) => [
               `${i + 1}. ${ch.title}`,
