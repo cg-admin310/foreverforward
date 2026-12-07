@@ -542,7 +542,7 @@ function CareerPathways() {
                 </p>
                 <p className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[var(--ff-secondary)]">
                   <BadgeCheck className="h-4 w-4" />
-                  It prepares you to sit for the CompTIA Tech+ exam, and you build a portfolio of your work.
+                  It introduces all six CompTIA Tech+ exam areas: the first step toward the certificate.
                 </p>
               </div>
             </Reveal>

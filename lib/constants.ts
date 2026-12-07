@@ -165,7 +165,7 @@ export const CAREER_PATHWAYS = [
     name: "IT & Cybersecurity",
     status: "open" as const,
     detail:
-      "Preparation for the CompTIA Tech+ exam, plus networks, data centers and security basics. The first step toward help desk, network and systems work.",
+      "Learning Network courses that introduce all six CompTIA Tech+ exam areas, plus networks, data centers and security basics. The first step toward help desk, network and systems work.",
   },
   {
     id: "auto",

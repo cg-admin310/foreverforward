@@ -231,14 +231,14 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Beyond Help Desk",
         topics: [
           "The road: help desk to network engineer to systems engineer",
-          "What comes after Tech+ (A+, Network+, and up)",
+          "What comes after CompTIA Tech+ (A+, Network+, and up)",
           "Specializing: security, cloud, or infrastructure",
           "Leadership thread: thinking two moves ahead",
         ],
       },
       {
         week: 9,
-        title: "Tech+ Exam Prep I",
+        title: "CompTIA Tech+ Exam Prep I",
         topics: [
           "CompTIA Tech+ deep prep and practice exams",
           "Knock out the topics that scare you",
@@ -250,7 +250,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         week: 10,
-        title: "Tech+ Prep II & Portfolio",
+        title: "CompTIA Tech+ Prep II & Portfolio",
         topics: [
           "Practice exams until they stop being scary",
           "Portfolio: document what you can actually do",
@@ -966,7 +966,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     deliverables: [
       {
         icon: "certificate",
-        title: "Tech+ Exam Prep",
+        title: "CompTIA Tech+ Exam Prep",
         description:
           "In IT & Cybersecurity Foundations, the same preparation to sit for the CompTIA Tech+ exam as everyone else in the course.",
       },

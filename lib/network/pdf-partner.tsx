@@ -2,6 +2,7 @@
 // with its sign-up link, and a letter for parents and guardians about Tech
 // Ready Youth and how consent works. Server-only; the route checks access.
 
+import { SELF_SIGNUP_OPEN } from "@/lib/signup";
 import path from "path";
 import React from "react";
 import { Document, Font, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
@@ -92,7 +93,7 @@ function Flyer(d: PartnerKitInput) {
             <Text style={s.item}>• Finish with a certificate anyone can check online.</Text>
           </View>
           <View style={s.cta}>
-            <Text style={s.ctaLabel}>Sign up at</Text>
+            <Text style={s.ctaLabel}>{SELF_SIGNUP_OPEN ? "Sign up at" : "Get on the list for the next class at"}</Text>
             <Text style={s.url}>{d.joinUrl.replace(/^https?:\/\//, "")}</Text>
             {d.contactEmail && <Text style={[s.ctaLabel, { marginTop: 6 }]}>Questions? {d.contactEmail}</Text>}
           </View>
@@ -134,15 +135,16 @@ function ParentLetter(d: PartnerKitInput) {
         <Text style={s.item}>• Build things: wire a robot, plan a 3D print, write their first program.</Text>
         {youth?.hours ? <Text style={s.p}>It runs about {youth.hours} hours, taught as a class by a trained instructor.</Text> : null}
         <Text style={s.h}>How we keep it safe</Text>
-        <Text style={s.item}>• Your teen can&apos;t get in until you say yes. When they sign up, you get an email with a link to agree or decline.</Text>
+        <Text style={s.item}>• Your teen can&apos;t get in until you say yes. When they first sign in, you get an email with a link to agree or decline.</Text>
         <Text style={s.item}>• Other members only ever see their first name and last initial.</Text>
-        <Text style={s.item}>• Their journal answers are private. Not even our staff can read them.</Text>
+        <Text style={s.item}>• Their journal answers are private: class leaders and other members can&apos;t see them.</Text>
         <Text style={s.item}>• Our member wall is moderated, and anything can be reported.</Text>
         <Text style={s.item}>• We don&apos;t ask teens for demographics, and nothing needs money or a social media account.</Text>
         <Text style={s.h}>How to sign up</Text>
         <Text style={s.p}>
-          Your teen signs up at {d.joinUrl.replace(/^https?:\/\//, "")} with their own email and your name and email. Watch
-          for our email and choose yes or no. You can also tell us yes on paper and we&apos;ll record it.
+          Your teen&apos;s class leader adds them to the class with their email, or you can put their name on the list at{" "}
+          {d.joinUrl.replace(/^https?:\/\//, "")}. When your teen first signs in, they give your name and email, and we
+          email you to choose yes or no. You can also tell us yes on paper and we&apos;ll record it.
         </Text>
         <Text style={s.sign}>Thank you,</Text>
         <Text>{d.orgName}</Text>

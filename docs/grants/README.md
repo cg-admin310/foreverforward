@@ -33,7 +33,7 @@ reports so they can be checked.
 | --- | --- |
 | "aligned to" the California ICT standards / CompTIA Tech+ areas | "approved by", "certified by", "accredited" |
 | "introduces all six CompTIA Tech+ exam areas" | "prepares you to pass Tech+" |
-| "about N hours self-paced; N sessions instructor-led" | a single hours number for both |
+| "N class sessions, about N hours of class time" (time on online steps reported separately) | "self-paced", or one hours number that adds class time and online time together |
 | "skill gain from pre-test to post-test on the same objectives" | "learning gain" without saying how it was measured |
 | "free for the people in it; enrollment opens when a class is funded" (instructor-led programs) | "free for everyone", "free for people who qualify" (no criteria are published) |
 

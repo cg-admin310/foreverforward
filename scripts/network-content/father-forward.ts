@@ -48,18 +48,18 @@ export const FATHER_FORWARD: SigCourse = {
   alignment: {
     credential: {
       name: "CompTIA Tech+",
-      note: "Introduces all six Tech+ exam areas. It is not exam preparation on its own.",
+      note: "Introduces all six CompTIA Tech+ exam areas. It is not exam preparation on its own.",
     },
     frameworks: ["techplus", "cacte", "cluster"],
     logicModel: {
       inputs: [
-        "The course: 6 chapters, about 4.5 hours self-paced, or 6 weekly sessions led by a facilitator",
+        "The course: 6 chapters, taught in 6 weekly class sessions (about 7.5 hours of class time)",
         "A trained facilitator (Forever Forward's free facilitator course)",
         "A partner organization's space, devices and outreach",
         "Forever Forward's learning network (free)",
       ],
       activities: [
-        "Self-paced learning, or weekly sessions led by a trained facilitator",
+        "Weekly class sessions led by a trained facilitator or a Forever Forward instructor",
         "Interactive 3D labs: take a laptop apart, map a home network, sort phishing messages, query a table, debug plain-English steps",
         "Weekly missions at home with family: back up photos, lock down accounts, check the internet bill",
         "Brotherhood circles: group discussion and a weekly check-in partner",
@@ -75,7 +75,7 @@ export const FATHER_FORWARD: SigCourse = {
         "By course end: passed the final exam; certificate issued",
         "By course end: a written career, family and money plan (journal)",
         "By course end: confidence and satisfaction (end-of-course survey)",
-        "30 to 90 days: enrolled in further training, for example a Tech+ class or a Learning Network trade course",
+        "30 to 90 days: enrolled in further training, for example a CompTIA Tech+ prep course or a Learning Network trade course",
         "30 to 90 days: earned an industry credential (CompTIA Tech+, A+)",
         "30 to 90 days: employed in an IT role, or promoted",
         "30 to 90 days: brought another father into the program",

@@ -82,11 +82,12 @@ const COVER: Record<string, { src: string; alt: string }> = {
   },
 };
 
-// CompTIA's wordmark (public/images/partners/comptia-logo.svg, from Wikimedia
-// Commons). Shown next to "aligned to the exam objectives"; the standards note
-// still says the course isn't CompTIA-authorized training. Replace with the
-// file from CompTIA's partner portal if Forever Forward joins the program.
-const COMPTIA_LOGO = "/images/partners/comptia-logo.svg";
+// CompTIA's logo is for certified people and CompTIA partners only, so the
+// course names CompTIA in text, in CompTIA's own "aligned with" wording. If
+// Forever Forward joins CompTIA's Academy Partner Program, use the partner logo
+// from CompTIA's portal under its guidelines.
+const COMPTIA_TRADEMARK =
+  "CompTIA and CompTIA Tech+ are trademarks of CompTIA, Inc. Forever Forward is not affiliated with or endorsed by CompTIA.";
 
 function SectionTitle({ id, children, sub }: { id: string; children: React.ReactNode; sub?: React.ReactNode }) {
   return (
@@ -242,15 +243,11 @@ export default async function SyllabusPage({ params }: Props) {
                   <Image src={cover.src} alt={cover.alt} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />
                 </div>
                 {comptia && (
-                  <div className="absolute -bottom-5 left-5 flex items-center gap-3.5 rounded-2xl bg-white ff-light px-4 py-3 shadow-[0_12px_32px_rgba(7,15,38,0.35)] sm:left-auto sm:right-6">
-                    <Image src={COMPTIA_LOGO} alt="CompTIA" width={198} height={42} unoptimized className="h-6 w-auto" />
-                    <span aria-hidden className="h-9 w-px bg-[#D5DBEA]" />
-                    <div className="leading-tight">
-                      <p className="text-xs font-semibold text-[#4A5677]">Aligned to the exam objectives</p>
-                      <p className="font-bold text-[#0F1E45]">
-                        Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> {comptiaExam}</span> : null}
-                      </p>
-                    </div>
+                  <div className="absolute -bottom-5 left-5 rounded-2xl bg-white ff-light px-4 py-3 leading-tight shadow-[0_12px_32px_rgba(7,15,38,0.35)] sm:left-auto sm:right-6">
+                    <p className="text-xs font-semibold text-[#4A5677]">Aligned with the objectives validated by</p>
+                    <p className="font-bold text-[#0F1E45]">
+                      CompTIA Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> ({comptiaExam})</span> : null}
+                    </p>
                   </div>
                 )}
               </figure>
@@ -401,9 +398,6 @@ export default async function SyllabusPage({ params }: Props) {
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
               {sy.standards.map((fw) => (
                 <article key={fw.id} className="flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
-                  {fw === comptia && (
-                    <Image src={COMPTIA_LOGO} alt="" width={198} height={42} unoptimized className="mb-4 h-7 w-auto self-start" />
-                  )}
                   <h3 className="text-lg font-bold leading-snug text-[#0F1E45]">{fw.name}</h3>
                   <p className="mt-1 text-sm text-[#4A5677]">
                     {[fw.publisher, fw.checked ? `checked ${checkedDate(fw.checked)}` : null].filter(Boolean).join(", ")}
@@ -411,7 +405,7 @@ export default async function SyllabusPage({ params }: Props) {
                   <p className={`${display} mt-5 text-4xl font-extrabold leading-none`} style={{ color: look.stage }}>
                     {fw.rows.length}
                   </p>
-                  <p className="text-sm text-[#4A5677]">{fw.rows.length === 1 ? "standard covered" : "standards covered"}</p>
+                  <p className="text-sm text-[#4A5677]">{fw.rows.length === 1 ? "standard introduced" : "standards introduced"}</p>
                   {fw.note && <p className="mt-4 text-sm leading-relaxed text-[#33405F]">{fw.note}</p>}
                   <div className="mt-auto pt-5">
                     {fw.rows.length > 0 && (
@@ -455,6 +449,7 @@ export default async function SyllabusPage({ params }: Props) {
                 REVIEWER_PENDING
               )}
             </p>
+            {comptia && <p className="mt-2 text-xs text-[#4A5677]">{COMPTIA_TRADEMARK}</p>}
           </section>
         )}
 

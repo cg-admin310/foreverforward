@@ -20,7 +20,7 @@ and what we will change.
 
 ## 3. Delivery
 
-- Format (self-paced, instructor-led, blended), number of sessions, average
+- Who led it (a partner facilitator or a Forever Forward instructor), number of sessions, average
   attended hours, time on task.
 - Facilitator(s) and whether they completed the facilitator course.
 - Devices and space.

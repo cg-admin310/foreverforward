@@ -118,7 +118,7 @@ export const TECH_PLUS = {
     "Security",
   ],
   cost: "Check CompTIA's store for the current voucher price. Students can often get a discount with verification, and many training programs cover the voucher.",
-  next: "Most help-desk job posts ask for CompTIA A+, and network roles often ask for Network+. Tech+ is a first step that shows you know the basics.",
+  next: "Most help-desk job posts ask for CompTIA A+, and network roles often ask for Network+. CompTIA Tech+ is a first step that shows you know the basics.",
   source: "https://www.comptia.org/en-us/certifications/tech/",
   checked: CHECKED,
 };

@@ -117,7 +117,7 @@ const GIVING_AREAS: {
     icon: "briefcase",
     label: "Adults",
     who: "Mothers, fathers, anyone ready",
-    blurb: "Career Forward: free IT training that prepares adults to sit for the CompTIA Tech+ exam, and the Father Forward track for dads, with the skilled trades coming next.",
+    blurb: "Career Forward events and field trips for adults, and The Father Forward Project, a course taught as a class that introduces IT careers, with the skilled trades coming next.",
     includes: "Career Forward · IT training · Father Forward",
   },
   {

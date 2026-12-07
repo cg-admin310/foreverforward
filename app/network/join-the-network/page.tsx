@@ -22,6 +22,36 @@ const INCLUDED = [
 
 const linkClass = "font-semibold text-[#0F1E45] underline underline-offset-4";
 
+/** What an organization can read before it applies. */
+const LOOK_FIRST: { title: string; body: string; href: string; pdf?: boolean }[] = [
+  {
+    title: "Facilitator guide, chapter 1: The Father Forward Project",
+    body: "The 60- and 90-minute session plans, talking points, debriefs and care notes your facilitator gets.",
+    href: "/api/network/sample-guide/father-forward-project",
+    pdf: true,
+  },
+  {
+    title: "Facilitator guide, chapter 1: Tech Ready Youth",
+    body: "The same for the teen course, with its lab debriefs and the notes for working with young people.",
+    href: "/api/network/sample-guide/tech-ready-youth",
+    pdf: true,
+  },
+  {
+    title: "Sample partner agreement",
+    body: "What each side provides, how the courses can be used, learner data and how a partnership ends.",
+    href: "/network/join-the-network/sample-agreement",
+  },
+  {
+    title: "Course syllabi",
+    body: "Every chapter's objectives, session lengths, the tests and the standards each course lines up with.",
+    href: "/network#courses",
+  },
+];
+
+/** What drives the price, without a price: there are none in public. */
+const QUOTE_BUILT =
+  "A quote depends on who leads the classes (your trained staff, or a Forever Forward instructor at your site), how many classes and learners you plan for, the schedule, and whether you want headsets for Proving Ground. Tell us those in your request and we build your quote from them. A sponsor can cover it, and your learners never pay.";
+
 /** The two ways an organization can bring a course to its group. Both are quoted privately. */
 const TWO_WAYS: { title: string; body: string; link: { label: string; href: string } }[] = [
   {
@@ -130,6 +160,29 @@ export default async function JoinTheNetworkPage({ searchParams }: { searchParam
           </section>
 
           <section>
+            <h2 className="text-2xl font-bold tracking-tight">Look before you apply</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {LOOK_FIRST.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    {...(l.pdf ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="flex h-full min-h-11 flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-4 hover:border-[#0F1E45]/40"
+                  >
+                    <span className="font-semibold text-[#0F1E45]">{l.title}</span>
+                    <span className="mt-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{l.body}</span>
+                    {l.pdf && <span className="sr-only"> (PDF, opens in a new tab)</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-6 text-lg font-semibold">How your quote is built</h3>
+            <p className="mt-2 text-[16px] leading-relaxed text-[#1B2D5C]">
+              {QUOTE_BUILT}
+            </p>
+          </section>
+
+          <section>
             <h2 className="text-2xl font-bold tracking-tight">What partners get</h2>
             <ul className="mt-4 space-y-2.5 text-[16px] leading-relaxed text-[#1B2D5C]">
               {INCLUDED.map((line) => (
@@ -164,7 +217,11 @@ export default async function JoinTheNetworkPage({ searchParams }: { searchParam
               ))}
             </dl>
             <p className="mt-3 text-sm text-[var(--ff-muted)]">
-              Once you&apos;re approved, we&apos;ll send the full partner agreement for both organizations to sign.
+              Once you&apos;re approved, we&apos;ll send the full partner agreement for both organizations to sign.{" "}
+              <Link href="/network/join-the-network/sample-agreement" className={linkClass}>
+                Read the sample agreement
+              </Link>
+              .
             </p>
           </section>
 

@@ -70,12 +70,12 @@ export const TECH_READY_YOUTH: SigCourse = {
   alignment: {
     credential: {
       name: "CompTIA Tech+",
-      note: "Introduces all six Tech+ exam areas. It is not exam preparation on its own.",
+      note: "Introduces all six CompTIA Tech+ exam areas. It is not exam preparation on its own.",
     },
     frameworks: ["techplus", "cacte", "iste", "csta", "cluster"],
     logicModel: {
       inputs: [
-        "The course: 7 chapters, about 6.5 hours self-paced, 7 sessions instructor-led",
+        "The course: 7 chapters, taught in 7 class sessions (about 9.5 hours of class time)",
         "A trained facilitator or mentor",
         "A partner: a school, youth organization or after-school program",
         "Guardian consent and youth safety settings",

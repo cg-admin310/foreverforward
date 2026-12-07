@@ -2,9 +2,9 @@
 // letter for parents and guardians. Only the organization's admins and
 // instructors (and Forever Forward staff) can download them.
 
+import { startPath } from "@/lib/signup";
 import { getOrgBySlug, getViewer } from "@/lib/network/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { orgPath } from "@/lib/network/constants";
 import { loadStartChecklist } from "@/lib/network/partner-start";
 import { renderParentLetter, renderPartnerFlyer } from "@/lib/network/pdf-partner";
 
@@ -47,7 +47,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ org: str
 
   const input = {
     orgName: org.name,
-    joinUrl: new URL(orgPath(slug, "join"), req.url).toString(),
+    // While self sign-up is closed this is the "Get on the list" page for the next class.
+    joinUrl: new URL(startPath(slug), req.url).toString(),
     contactEmail: org.contact_email,
     courses: courses.length ? courses : [{ title: "Free technology courses", tagline: "", forTeens: false, hours: null }],
     servesMinors: org.serves_minors,
