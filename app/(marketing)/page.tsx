@@ -26,11 +26,11 @@ const IN_ACTION = [
     id: "headset",
     Icon: Server,
     kicker: "In class, on a headset",
-    title: "Headset practice",
+    title: "Proving Ground",
     body: "A virtual data center on Meta Quest 3 headsets. Learners rack and cable servers, swap parts and fix problems, while their instructor starts each job and confirms the result from the class page.",
     chips: ["Power up the rack", "Cable the network", "Hardware swap"],
-    href: "/headset-practice",
-    cta: "How headset practice works",
+    href: "/proving-ground",
+    cta: "How Proving Ground works",
   },
   {
     id: "lab",
@@ -124,7 +124,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* See it in action: headset practice, a 3D lab, lessons your way */}
+      {/* See it in action: Proving Ground, a 3D lab, lessons your way */}
       <section aria-labelledby="in-action" className="relative overflow-hidden bg-[#0A1533] ff-dark py-16 sm:py-24">
         <div
           aria-hidden

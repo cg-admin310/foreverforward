@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // "Headset practice" was renamed Proving Ground.
+      {
+        source: "/headset-practice",
+        destination: "/proving-ground",
+        permanent: true,
+      },
       // IT services were removed from the public site — send old URLs to the mission.
       {
         source: "/services",

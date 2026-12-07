@@ -1,10 +1,13 @@
 "use client";
 
 /**
- * Enroll — the front door to every program.
- * Open to the whole community: adults (mothers, fathers, anyone), everyone
- * curious about future tech, and kids and teens. Three steps (choose a program,
- * your details, all set) feeding the createEnrollmentRequest server action.
+ * Enroll — two doors, kept apart the way the site is:
+ * - Programs: the in-person side (Stories from My Future, Future Tech, Career
+ *   Forward workshops). Sign up for the next one.
+ * - Courses: Learning Network courses are taught as classes. Join an open class
+ *   (at Forever Forward or a partner organization), or get on the list for the
+ *   next one.
+ * Three steps (choose, your details, all set) feed createEnrollmentRequest.
  *
  * - `initialProgram` (from `?program=<slug>`) preselects a program and starts on
  *   the details step; `umbrella` (from `?program=<umbrella>`) filters the cards.
@@ -16,6 +19,8 @@
  */
 
 import { useRef, useState } from "react";
+import { OpenClassesList } from "@/components/network/open-classes-list";
+import type { OpenClass } from "@/lib/network/open-classes";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -498,14 +503,21 @@ function FormSection({
   );
 }
 
+export type EnrollTrack = "program" | "course";
+
 export function EnrollContent({
   initialProgram,
   umbrella,
+  initialTrack,
+  openClasses = [],
 }: {
   initialProgram?: string;
   umbrella?: EnrollUmbrellaFilter;
+  initialTrack?: EnrollTrack;
+  openClasses?: OpenClass[];
 }) {
   const preselected = initialProgram ? getEnrollableProgram(initialProgram) : undefined;
+  const [track, setTrack] = useState<EnrollTrack>(preselected?.track ?? initialTrack ?? "program");
 
   const [step, setStep] = useState<FormStep>(preselected ? "details" : "program");
   const [formData, setFormData] = useState<FormData>({
@@ -539,10 +551,15 @@ export function EnrollContent({
   const selectedProgram = getEnrollableProgram(formData.program);
   const layout = selectedProgram ? getFormLayout(selectedProgram) : null;
 
-  const visiblePrograms =
-    umbrella && !showAllPrograms
-      ? enrollablePrograms.filter((p) => umbrella.slugs.includes(p.slug))
-      : enrollablePrograms;
+  const offered = enrollablePrograms.filter((p) => !p.hidden && p.track === track);
+  const umbrellaPicks = umbrella && !showAllPrograms ? offered.filter((p) => umbrella.slugs.includes(p.slug)) : [];
+  const visiblePrograms = umbrellaPicks.length ? umbrellaPicks : offered;
+
+  const chooseTrack = (next: EnrollTrack) => {
+    setTrack(next);
+    setFormData((prev) => ({ ...prev, program: "" }));
+    setProgramError(null);
+  };
 
   const updateField = (field: FieldKey, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -786,26 +803,27 @@ export function EnrollContent({
           >
             <div className="flex justify-center">
               <Eyebrow>
-                Program enrollment
+                Get Involved · Enroll
                 <span className="inline-block h-px w-8 bg-current opacity-60" />
               </Eyebrow>
             </div>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.05] tracking-tight">
               Pick a program.{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
-                We&apos;ll call you.
+                Or join a class.
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
-              Free training and hands-on tech for the whole community: mothers,
-              fathers, anyone ready for a new career, and kids and teens ready to
-              build. Pick a program, tell us about you, and we take it from there.
+              Programs are the in-person side of Forever Forward: Stories from My
+              Future, Future Tech sessions and labs, and Career Forward workshops.
+              Courses live in the Learning Network and are taught as classes, at
+              Forever Forward or at a partner organization near you.
             </p>
             <div className="mt-7 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm text-white/70">
               {[
-                "Free for the people in our programs",
+                "Free for the people in them",
                 "Adults, youth, and families welcome",
-                "Real humans review every application",
+                "A real person follows up with you",
               ].map((chip) => (
                 <span key={chip} className="inline-flex items-center gap-2">
                   <span className="h-1 w-1 rounded-full bg-[#F2A93B]" aria-hidden />
@@ -813,12 +831,36 @@ export function EnrollContent({
                 </span>
               ))}
             </div>
-            <p className="mt-6 text-sm text-white/70">
-              Looking for a free online course?{" "}
-              <Link href="/network" className="font-semibold text-[#FFC85C] underline-offset-2 hover:underline">
-                See the free courses in the Learning Network, for ages 13 and up.
-              </Link>
-            </p>
+            <div
+              role="group"
+              aria-label="What are you signing up for?"
+              className="mx-auto mt-9 grid max-w-2xl gap-3 sm:grid-cols-2"
+            >
+              {([
+                { id: "program", title: "A program", text: "Sign up for the next Stories from My Future, Future Tech or Career Forward." },
+                { id: "course", title: "A course", text: "Find an open class in the Learning Network, or get on the list." },
+              ] as const).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={track === t.id}
+                  onClick={() => {
+                    chooseTrack(t.id);
+                    if (step !== "program") goToStep("program");
+                    document.getElementById("enroll-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className={cn(
+                    "rounded-2xl border-2 p-5 text-left transition-all",
+                    track === t.id
+                      ? "border-[#F2A93B] bg-[#F2A93B]/15"
+                      : "border-white/15 bg-white/[0.04] hover:border-[#F2A93B]/50"
+                  )}
+                >
+                  <span className="block text-lg font-semibold text-white">{t.title}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-white/70">{t.text}</span>
+                </button>
+              ))}
+            </div>
           </motion.div>
         </div>
 
@@ -878,8 +920,8 @@ export function EnrollContent({
       </section>
 
       {/* Form Content */}
-      <section className="py-16 lg:py-24 bg-[#F5F7FC] ff-light">
-        <div className="max-w-2xl mx-auto px-5 sm:px-6 lg:px-8">
+      <section id="enroll-form" className="scroll-mt-20 py-16 lg:py-24 bg-[#F5F7FC] ff-light">
+        <div className={cn("mx-auto px-5 sm:px-6 lg:px-8", track === "course" && step === "program" ? "max-w-4xl" : "max-w-2xl")}>
           <AnimatePresence mode="wait">
             {/* Step 1: Program Selection */}
             {step === "program" && (
@@ -899,25 +941,40 @@ export function EnrollContent({
                     tabIndex={-1}
                     className="mt-4 font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight"
                   >
-                    Choose your door.
+                    {track === "course" ? "Find your class." : "Pick your program."}
                   </h2>
                   <p className="mt-3 text-[var(--ff-muted)] max-w-xl mx-auto">
-                    Career training for adults, hands-on future tech for
-                    everyone, and programs built for kids and teens. Pick the one
-                    that fits. You can&apos;t get this wrong.
+                    {track === "course"
+                      ? "Every Learning Network course is taught as a class. Join one that's open now, at Forever Forward or a partner organization, or tell us what you want and we'll call when a class opens near you."
+                      : "Hands-on programs for kids, teens, adults and the whole family. Pick the one that fits and we'll save you a spot at the next one. You can't get this wrong."}
                   </p>
                 </div>
+
+                {track === "course" && (
+                  <div className="mt-12">
+                    <h3 className="text-xl font-semibold text-[#0F1E45]">Classes open to join</h3>
+                    <div className="mt-4">
+                      <OpenClassesList classes={openClasses} waitlistHref="#course-interest" />
+                    </div>
+                    <div id="course-interest" className="scroll-mt-24 mt-14 border-t border-[#CBD2E3] pt-10">
+                      <h3 className="text-xl font-semibold text-[#0F1E45]">Nothing that fits? Get on the list.</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">
+                        Pick a course, and a real person will call you when a class opens near you.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <fieldset
                   className="mt-12"
                   aria-describedby={programError ? "program-error" : undefined}
                 >
                   <legend className="text-sm font-semibold text-[#0F1E45]">
-                    Choose one program
+                    {track === "course" ? "Choose a course" : "Choose one program"}
                     <span className="ml-1.5 text-xs font-normal text-[var(--ff-muted)]">(required)</span>
                   </legend>
 
-                  {umbrella && (
+                  {umbrella && umbrellaPicks.length > 0 && (
                     <p className="mt-2 text-sm text-[var(--ff-muted)]">
                       {showAllPrograms ? (
                         "Showing every program."
@@ -1030,22 +1087,23 @@ export function EnrollContent({
                 </div>
 
                 <p className="text-center text-sm text-[var(--ff-subtle)] mt-6">
-                  Looking for Making Moments community events?{" "}
+                  Looking for Making Moments, like Crown Work or Movies on the Menu?{" "}
                   <Link
                     href="/events"
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    View upcoming events
+                    See upcoming events
                   </Link>
                 </p>
                 <p className="text-center text-sm text-[var(--ff-subtle)] mt-2">
-                  Rather learn at your own pace?{" "}
-                  <Link
-                    href="/network"
+                  {track === "course" ? "Looking for a program instead?" : "Looking for a course instead?"}{" "}
+                  <button
+                    type="button"
+                    onClick={() => chooseTrack(track === "course" ? "program" : "course")}
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    See the free courses in the Learning Network (ages 13 and up)
-                  </Link>
+                    {track === "course" ? "See the programs" : "Find a class in the Learning Network"}
+                  </button>
                 </p>
               </motion.div>
             )}
@@ -1206,14 +1264,21 @@ export function EnrollContent({
                   </p>
                 )}
                 <p className="mt-3 text-sm text-[var(--ff-subtle)] max-w-lg mx-auto">
-                  Can&apos;t wait to start?{" "}
+                  While you wait, see{" "}
                   <Link
-                    href="/network"
+                    href="/events"
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    See the free courses
+                    what&apos;s coming up
                   </Link>{" "}
-                  in the Learning Network (ages 13 and up) and get on the list for the next class.
+                  or browse the{" "}
+                  <Link
+                    href="/network#classes"
+                    className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
+                  >
+                    open classes in the Learning Network
+                  </Link>
+                  .
                 </p>
 
                 <div className="mt-8 bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3] text-left max-w-md mx-auto">

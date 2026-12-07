@@ -571,7 +571,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "What age is this for?",
-        a: "Ages 16 and up, after school and Saturdays, so it fits around school. Ages 13 to 15 can get on the list for the next class of Tech Ready Youth, our free online course.",
+        a: "Ages 16 and up, after school and Saturdays, so it fits around school. Ages 13 to 15 can join a Tech Ready Youth class in the Learning Network.",
       },
     ],
     eventsEyebrow: "The Experiences",
@@ -911,8 +911,8 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         a: "Yes. People with records are welcome in all our adult programs, and we don't ask about it. Some steps outside our classes can have their own rules: a data center may check ID for a visit, and some employers run background checks, so the course helps you ask early and directly.",
       },
       {
-        q: "Can I start before a cohort begins?",
-        a: "Yes. The Father Forward Project is a free course in our Learning Network. Get on the list for the next class, and take it on your own time or with one of our instructors: the same course, with more time together and a visit to a real data center.",
+        q: "Is there a class I can join now?",
+        a: "Check the Learning Network. The Father Forward Project is taught as a class, by Forever Forward or a partner organization, and open classes are listed there. Classes Forever Forward leads include a visit to a real data center.",
       },
       {
         q: "Can my kids be part of it?",
@@ -1114,7 +1114,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         phase: "Go Deeper",
         title: "Your Next Step",
         topics: [
-          "Free courses in the Learning Network",
+          "Learning Network courses, taught as a class",
           "Career Forward training for adults",
           "Future Tech Lab for young people",
         ],

@@ -41,7 +41,7 @@ export default async function OrgHomePage({
   const inProgress = mine.filter((c) => c.enrollment!.status !== "completed");
   const open = (catalog.data ?? []).filter((c) => !c.enrollment);
   const upcoming = events.data ?? [];
-  // Classes with headsets: a shortcut to Headset practice (agreement, headset, results).
+  // Classes with headsets: a shortcut to Proving Ground (agreement, headset, results).
   let practiceFor: string | null = null;
   for (const c of inProgress) {
     if (await practiceApplies(createAdminClient(), org, c.enrollment!.id)) {
@@ -81,7 +81,7 @@ export default async function OrgHomePage({
           <Panel className="flex items-start gap-3 border-[#0F1E45] bg-[#0F1E45] p-5 text-white">
             <Headset className="mt-0.5 h-6 w-6 shrink-0 text-[#F2A93B]" aria-hidden />
             <div>
-              <h2 className="font-semibold">Headset practice</h2>
+              <h2 className="font-semibold">Proving Ground</h2>
               <p className="mt-1 text-sm text-white/80">
                 Rack, cable and fix servers in a virtual data center, in class. Sign the headset agreement first.
               </p>
@@ -89,7 +89,7 @@ export default async function OrgHomePage({
                 href={orgPath(slug, `learn/${practiceFor}/practice`)}
                 className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-[#F2A93B] px-4 text-sm font-semibold text-[#0F1E45] hover:bg-[#FFC85C]"
               >
-                Open Headset practice
+                Open Proving Ground
               </Link>
             </div>
           </Panel>

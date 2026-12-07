@@ -14,12 +14,13 @@ import { CONTACT_INFO, MISSION, SOCIAL_LINKS } from "@/lib/constants";
 // The same groups as the main menu, shortest path first.
 const LINK_GROUPS = [
   {
-    title: "Learn for free",
+    title: "Programs and courses",
     links: [
       { label: "Programs", href: "/programs" },
+      { label: "Upcoming events", href: "/events" },
       { label: "Enroll", href: "/get-involved/enroll" },
-      { label: "Learning Network courses", href: "/network" },
-      { label: "Headset practice", href: "/headset-practice" },
+      { label: "Learning Network: find a class", href: "/network#classes" },
+      { label: "Proving Ground", href: "/proving-ground" },
       { label: "Marigold: IEP help", href: "/programs/marigold" },
     ],
   },
@@ -27,7 +28,7 @@ const LINK_GROUPS = [
     title: "For organizations",
     links: [
       { label: "Tech help", href: "/programs/tech-for-organizations" },
-      { label: "Courses for your members", href: "/network/join-the-network" },
+      { label: "Become a network partner", href: "/network/join-the-network" },
       { label: "Partner with us", href: "/get-involved/partner" },
       { label: "Our work", href: "/our-work" },
     ],

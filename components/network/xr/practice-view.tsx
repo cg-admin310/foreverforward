@@ -39,7 +39,7 @@ export function PracticeView({ orgId, practice: p, memberName }: { orgId: string
     <div className="space-y-8">
       <header className="border-b border-[#D5DBEA] pb-6">
         <p className="text-sm text-[var(--ff-subtle)]">{p.className}</p>
-        <h1 className="mt-1 text-4xl font-bold tracking-tight text-[#0F1E45] sm:text-5xl">Headset practice</h1>
+        <h1 className="mt-1 text-4xl font-bold tracking-tight text-[#0F1E45] sm:text-5xl">Proving Ground</h1>
         <p className="mt-3 max-w-2xl text-[15px] text-[var(--ff-muted)]">
           Hands-on time in a virtual data center, on a Quest headset in class. You rack and cable servers, swap parts and fix
           problems the way an IT tech does. Your instructor starts each job on your headset and confirms how it went.

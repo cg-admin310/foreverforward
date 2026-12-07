@@ -250,7 +250,7 @@ export default function ForFundersPage() {
           <p className="mt-4 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
             In classes whose organization has headsets switched on, learners also practice IT jobs in a virtual data
             center on Meta Quest 3 headsets, and the instructor confirms each result:{" "}
-            <Link href="/headset-practice" className={LINK}>headset practice</Link>.
+            <Link href="/proving-ground" className={LINK}>Proving Ground</Link>.
           </p>
         </div>
       </section>

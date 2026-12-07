@@ -644,7 +644,7 @@ export function SignaturePlayer({
               >
                 <Headset className="h-4 w-4" aria-hidden />
                 <span className="sm:hidden">Headset</span>
-                <span className="hidden sm:inline">Headset practice</span>
+                <span className="hidden sm:inline">Proving Ground</span>
               </Link>
             )}
             <button
@@ -743,7 +743,7 @@ export function SignaturePlayer({
         </div>
         {headsetCard && practiceHref && (
           <aside
-            aria-label="Headset practice"
+            aria-label="Proving Ground"
             className="mx-auto mt-8 flex max-w-[700px] flex-col gap-4 rounded-2xl border border-[var(--stage-line)] bg-[var(--stage-panel)] px-5 py-5 sm:flex-row sm:items-center sm:px-6"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--stage-raised)] text-[var(--stage-signal)]" aria-hidden>
@@ -759,7 +759,7 @@ export function SignaturePlayer({
               href={practiceHref}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--stage-line)] px-4 py-2.5 text-sm font-semibold hover:bg-white/5"
             >
-              Headset practice
+              Proving Ground
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </aside>

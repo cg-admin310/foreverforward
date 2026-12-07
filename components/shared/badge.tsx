@@ -55,7 +55,7 @@ const audienceLabels: Record<string, string> = {
   fathers: "Fathers",
   adults: "Adults",
   everyone: "All Ages",
-  youth: "Youth (16+)",
+  youth: "Teens",
   families: "Families",
   kids: "Kids",
   students: "Students",
@@ -92,7 +92,7 @@ export function AudienceBadge({
 }) {
   const labels: Record<typeof audience, string> = {
     fathers: "Fathers",
-    youth: "Youth (16+)",
+    youth: "Teens",
     families: "Families",
     kids: "Kids",
     students: "Students",

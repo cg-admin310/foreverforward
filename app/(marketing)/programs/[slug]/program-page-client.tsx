@@ -24,7 +24,7 @@ import {
 import { CAREER_PATHWAYS } from "@/lib/constants";
 import { LABS } from "@/lib/data/labs";
 import { TryItLab } from "@/components/site/try-it-lab";
-import { HeadsetPracticeNote } from "@/components/site/headset-practice-note";
+import { ProvingGroundNote } from "@/components/site/proving-ground-note";
 import { HowToJoin } from "@/components/site/how-to-join";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import {
@@ -914,7 +914,7 @@ export function ProgramPageClient({ program }: ProgramPageClientProps) {
       <ProgramEvents program={program} />
       {program.slug === "it-foundations" && <CareerPathways />}
       {LABS[program.slug] && <TryItLab lab={LABS[program.slug]} />}
-      {program.slug === "it-foundations" && LABS[program.slug] && <HeadsetPracticeNote />}
+      {program.slug === "it-foundations" && LABS[program.slug] && <ProvingGroundNote />}
       <Curriculum program={program} />
       <Deliverables program={program} />
       <HowToJoin slug={program.slug} name={program.name} />

@@ -128,7 +128,7 @@ export function JoinNetworkForm({ initialLead }: { initialLead?: LeadPreference 
                 onChange={(e) => setWantsHeadsets(e.target.checked)}
               />
               <span>
-                <span className="font-semibold">Headset practice</span>{" "}
+                <span className="font-semibold">Proving Ground</span>{" "}
                 <span className="text-[var(--ff-muted)]">A virtual data center on Quest headsets, run by the instructor</span>
               </span>
             </label>

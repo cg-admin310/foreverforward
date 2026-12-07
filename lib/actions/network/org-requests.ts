@@ -67,7 +67,7 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
     const extra = [
       lead ? `Who leads: ${LEAD_LABEL[lead]}.` : "",
       courses.length ? `Courses: ${courses.map((c) => REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c).join(", ")}.` : "",
-      wantsHeadsets ? "Interested in headset practice." : "",
+      wantsHeadsets ? "Interested in Proving Ground." : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -92,7 +92,7 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
             courses.length
               ? `<p>Courses: ${escapeHtml(courses.map((c) => REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c).join(", "))}</p>`
               : ""
-          }${wantsHeadsets ? "<p>Interested in headset practice.</p>" : ""}${about ? `<p>${escapeHtml(about)}</p>` : ""}`,
+          }${wantsHeadsets ? "<p>Interested in Proving Ground.</p>" : ""}${about ? `<p>${escapeHtml(about)}</p>` : ""}`,
           ctaText: "Review requests",
           ctaUrl: `${origin}/learning-network/requests`,
         }),

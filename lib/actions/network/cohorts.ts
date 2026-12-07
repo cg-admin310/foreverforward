@@ -231,6 +231,22 @@ export async function countClasses(orgId: string): Promise<ActionResult<Record<s
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * Saves the "listed" switch on its own, so a class still saves on a database
+ * that doesn't have the column yet (migration 026). Returns an error message
+ * only when the switch was turned on and couldn't be saved.
+ */
+async function saveListed(db: AdminClient, orgId: string, classId: string, listed: boolean | undefined): Promise<string | null> {
+  if (listed === undefined) return null;
+  const { error } = await db.from("net_cohorts").update({ listed }).eq("id", classId).eq("org_id", orgId);
+  if (!error) return null;
+  const missingColumn = error.code === "42703" || error.code === "PGRST204" || /listed/i.test(error.message);
+  if (missingColumn && !listed) return null;
+  return missingColumn
+    ? "The class saved, but listing classes publicly isn't switched on yet. Ask Forever Forward to finish the setup."
+    : error.message;
+}
+
 async function uniqueCodeWrite(
   write: (code: string) => Promise<{ error: { code?: string; message: string } | null }>
 ): Promise<{ code?: string; error?: string }> {
@@ -290,7 +306,10 @@ export async function saveClass(orgId: string, input: ClassInput): Promise<Actio
       .eq("id", ctx.cohort.id)
       .eq("org_id", orgId);
     if (error) return { success: false, error: error.message };
+    const listedError = await saveListed(ctx.db, orgId, ctx.cohort.id, input.listed);
     revalidateClass(ctx.access.org.slug);
+    revalidatePath("/network");
+    if (listedError) return { success: false, error: listedError };
     return { success: true, data: { id: ctx.cohort.id, joinCode: ctx.cohort.join_code } };
   }
 
@@ -327,7 +346,10 @@ export async function saveClass(orgId: string, input: ClassInput): Promise<Actio
     return { error };
   });
   if (made.error || !createdId) return { success: false, error: made.error ?? "Could not create the class." };
+  const listedError = await saveListed(db, orgId, createdId, input.listed);
   revalidateClass(access.org.slug);
+  revalidatePath("/network");
+  if (listedError) return { success: false, error: listedError };
   return { success: true, data: { id: createdId, joinCode: made.code ?? null } };
 }
 

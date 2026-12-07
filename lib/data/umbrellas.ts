@@ -4,7 +4,7 @@
 // An umbrella page introduces the umbrella and links out to each program.
 
 /**
- * A free online course from the Learning Network that goes with a program or
+ * A Learning Network course that goes with a program or
  * umbrella. Links to the course's public syllabus page.
  */
 export interface OnlineCourseLink {
@@ -33,36 +33,32 @@ export interface OnlineCourseLink {
 }
 
 // ---------------------------------------------------------------------------
-// Free online courses (Learning Network signature courses with a public
+// Learning Network courses (signature courses with a public
 // syllabus). Facts come from scripts/network-content/*.ts.
 // ---------------------------------------------------------------------------
 
 export const FATHER_FORWARD_PROJECT: OnlineCourseLink = {
   name: "The Father Forward Project",
-  kind: "Free Online Course",
-  tagline: "A free online course. Get on the list for the next class.",
+  kind: "Learning Network Course",
+  tagline: "The training lives in the Learning Network.",
   blurb:
-    "Learn the technology running your house and your job by doing it: fix a business's outage, run a data center through a power cut, sort real messages from scams. See what IT work asks and pays, and build a plan for your career, your family, and your money. Six chapters, about four and a half hours. Take it at your own pace, or with a Forever Forward instructor: the same course, with more time together and a visit to a real data center.",
+    "Learn the technology running your house and your job by doing it: fix a business's outage, run a data center through a power cut, sort real messages from scams. See what IT work asks and pays, and build a plan for your career, your family, and your money. Six class sessions, taught by a trained instructor at a partner organization or by Forever Forward, with Proving Ground job simulators built in.",
   who: "Fathers and other adults",
-  nameNote:
-    "Father Forward is the in-person track; The Father Forward Project is its free online course, open to any adult.",
   href: "/network/courses/father-forward-project",
-  linkLabel: "See the syllabus",
+  linkLabel: "See the course and find a class",
   icon: "book",
 };
 
 export const TECH_READY_YOUTH_ONLINE: OnlineCourseLink = {
-  name: "Tech Ready Youth online",
-  kind: "Free Online Course · Ages 13 to 18",
-  tagline: "Free, ages 13 to 18. Get on the list for the next class.",
+  name: "Tech Ready Youth",
+  kind: "Learning Network Course · Ages 13 to 18",
+  tagline: "Free for teens 13 to 18, taught as a class.",
   blurb:
-    "Take a laptop apart, connect a ship to the internet from space, train an AI, program a robot and print in 3D, all in hands-on 3D labs. Earn a level every chapter, add a part to your own machine, and clear five timed challenges to make it glow. Seven chapters, about six and a half hours, with a certificate when you finish. Take it at your own pace, or with a Forever Forward instructor: the same course, with more time together and a visit to a real data center.",
+    "Take a laptop apart, connect a ship to the internet from space, train an AI, program a robot and print in 3D, all in hands-on job simulators. Earn a level every chapter, add a part to your own machine, and clear five timed challenges to make it glow. Seven class sessions, taught by a trained instructor at a partner organization or by Forever Forward, with a certificate when you finish.",
   who: "Teens 13 to 18",
-  fineprint: "Under 18? A parent or guardian gives the OK by email before you start.",
-  nameNote:
-    "Tech-Ready Youth is our set of in-person youth programs; Tech Ready Youth online is the free course that shares its name.",
+  fineprint: "Under 18? A parent or guardian gives the OK before the first class.",
   href: "/network/courses/tech-ready-youth",
-  linkLabel: "See what's inside",
+  linkLabel: "See the course and find a class",
   icon: "satellite",
   image: "/images/programs/try-satellite.jpg",
   imageAlt: "Teenagers and an adult holding a star chart, gathered on a rooftop at dusk around a laptop and a small satellite dish on a tripod",
@@ -117,38 +113,26 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     kicker: "For Adults",
     pillar: "Training & Careers",
     audience: "adults",
-    tagline: "Real training. Real skills. Built around your life.",
+    tagline: "Get in the room where the jobs are.",
     heroImage: "/images/community/career-forward.jpg",
     heroDescription:
-      "Hands-on training in IT, with HVAC, auto, and the trades coming next. For mothers, fathers, and anyone ready for more. Prepare for a recognized exam, build real skills with your own hands, and meet people who hire for this work. Free for the people in it, when a cohort opens.",
+      "Career events, workshops and field trips for mothers, fathers and anyone ready for more. Wire a live network with your own hands, step inside the places that hire, and meet the people who do the work. The courses themselves live in the Learning Network. Free for the people in them.",
     outcomes: [
-      "Preparation for a recognized credential (CompTIA Tech+)",
-      "Hands-on skills you can use the next day",
+      "Workshops where you build something real",
+      "Field trips inside real tech workplaces",
       "Time with employers and apprenticeship programs",
       "A crew and mentors who keep showing up",
     ],
     overview: [
-      "Career Forward is built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Not a pamphlet. Not a someday. Real skills, a recognized exam to aim for, and people in your corner.",
-      "Start with IT & Cybersecurity Foundations, which prepares you to sit for the CompTIA Tech+ exam. Come to Networking Live and wire a real network with your own hands. Fathers can join the Father Forward track for the brotherhood and leadership that come with it. HVAC, auto, and the skilled trades are next. Every program is free for the people in it. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens. Every schedule is built around work and family.",
+      "Career Forward is built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Not a pamphlet. Not a someday. A room full of people doing the work, and a way in.",
+      "Come to Networking Live and wire a real network with your own hands, then tour the Cosm dome. Spend a day on The Security Path. When you're ready to train, the courses are in the Learning Network: The Father Forward Project today, with HVAC, auto and the skilled trades on the way, each taught as a class with Proving Ground job simulators built in. Everything is free for the people in it, and every schedule is built around work and family.",
       "For a company, this is a way to meet motivated people training for real work, from the neighborhoods you want to reach. Sponsor a cohort, send a speaker, host a visit, or talk with us about hiring people who finish.",
     ],
     programsEyebrow: "The Programs",
-    programsTitle: "Pick your way forward.",
+    programsTitle: "Workshops and field trips.",
     programsIntro:
-      "Each is a real program with its own focus and its own outcome. Click any one to see exactly what you walk away with.",
+      "Each one gets you out of the house and into the work. Click any one to see exactly what you walk away with. Training courses live in the Learning Network.",
     programs: [
-      {
-        slug: "it-foundations",
-        name: "IT & Cybersecurity Foundations",
-        tagline: "Start from zero. Build toward a career.",
-        kind: "Exam Prep Course · 12 Weeks",
-        who: "Adults new to tech",
-        blurb:
-          "Prepare to sit for the CompTIA Tech+ exam, stand inside a real data center, and see the road from help desk to network engineer.",
-        image: "/images/future/program-it-pathway.jpg",
-        imageAlt: "A man working on a laptop at a library table, with a notebook beside him and other people studying behind",
-        icon: "certificate",
-      },
       {
         slug: "networking-live",
         name: "Networking Live",
@@ -160,18 +144,6 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         image: "/images/programs/ff-event-networking.jpg",
         imageAlt: "Close-up of hands crimping a connector onto a blue network cable at a workbench, with a spool of cable and a cable tester",
         icon: "network",
-      },
-      {
-        slug: "father-forward",
-        name: "Father Forward",
-        tagline: "Career. Leadership. Brotherhood.",
-        kind: "Fathers Track",
-        who: "Fathers",
-        blurb:
-          "The same training, plus a brotherhood of dads, mentorship, and a leadership thread on money, goals, and showing up for your kids.",
-        image: "/images/programs/ff-graduation.jpg",
-        imageAlt: "An instructor pointing to a network diagram on a projector screen while a room of adults, one with a toddler on her lap, watches from folding chairs",
-        icon: "crew",
       },
       {
         slug: "security-path",
@@ -252,7 +224,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     tagline: "The future, in their hands.",
     heroImage: "/images/future/pillar-future-tech.jpg",
     heroDescription:
-      "How we spark the next generation, with a door for each age. Future Tech Lab (16 and up) puts real technology in their hands and takes them inside a real tech company. Stories from My Future (6 to 12) turns their imagination into a story and a 3D-printed hero they take home. Tech Ready Youth online (13 to 18) is a free course in our Learning Network.",
+      "How we spark the next generation, with a door for each age. Future Tech Lab (16 and up) puts real technology in their hands and takes them inside a real tech company. Stories from My Future (6 to 12) turns their imagination into a story and a 3D-printed hero they take home. Tech Ready Youth (13 to 18) is our course in the Learning Network, taught as a class.",
     outcomes: [
       "Projects they built themselves",
       "A look inside a real tech company",
@@ -260,13 +232,13 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
       "The confidence to create",
     ],
     overview: [
-      "The first time a kid sees the future up close, everything changes. Tech-Ready Youth is how we make that moment happen, through two in-person programs and a free online course, all built around curiosity, creativity, and encouragement.",
-      "In Future Tech Lab, for ages 16 and up, young people build robots, direct AI, print their own designs, and step inside a real tech company to meet the people who do this for a living. In Stories from My Future, for ages 6 to 12, kids invent a hero, write a full story with an AI partner, and watch it become a figure they can hold. Teens 13 to 18 can start Tech Ready Youth online, free, on their own time.",
+      "The first time a kid sees the future up close, everything changes. Tech-Ready Youth is how we make that moment happen, through two in-person programs and a Learning Network course, all built around curiosity, creativity, and encouragement.",
+      "In Future Tech Lab, for ages 16 and up, young people build robots, direct AI, print their own designs, and step inside a real tech company to meet the people who do this for a living. In Stories from My Future, for ages 6 to 12, kids invent a hero, write a full story with an AI partner, and watch it become a figure they can hold. Teens 13 to 18 can join a Tech Ready Youth class in the Learning Network.",
     ],
     programsEyebrow: "The Programs",
     programsTitle: "Three doors into what's next.",
     programsIntro:
-      "Each door has its own ages. Stories from My Future: 6 to 12. Tech Ready Youth online: 13 to 18. Future Tech Lab: 16 and up.",
+      "Each door has its own ages. Stories from My Future: 6 to 12. Tech Ready Youth: 13 to 18. Future Tech Lab: 16 and up.",
     programs: [
       {
         slug: "future-tech-lab",

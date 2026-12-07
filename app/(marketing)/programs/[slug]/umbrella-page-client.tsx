@@ -14,7 +14,7 @@ import { ArrowRight, BadgeCheck, ChevronRight } from "lucide-react";
 import { CAREER_PATHWAYS, FUTURE_TECH } from "@/lib/constants";
 import { LABS } from "@/lib/data/labs";
 import { TryItLab } from "@/components/site/try-it-lab";
-import { HeadsetPracticeNote } from "@/components/site/headset-practice-note";
+import { ProvingGroundNote } from "@/components/site/proving-ground-note";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import {
   EASE,
@@ -530,7 +530,7 @@ export function UmbrellaPageClient({ umbrella }: { umbrella: UmbrellaDetail }) {
       {umbrella.slug === "future-tech" && <TechGrid />}
       <Programs umbrella={umbrella} />
       {LABS[umbrella.slug] && <TryItLab lab={LABS[umbrella.slug]} />}
-      {umbrella.slug === "career-forward" && <HeadsetPracticeNote />}
+      {umbrella.slug === "career-forward" && <ProvingGroundNote />}
       {umbrella.slug === "career-forward" && <CareerPathways />}
       {umbrella.sponsorCta && <SponsorCta umbrella={umbrella} />}
       <UmbrellaCTA umbrella={umbrella} />

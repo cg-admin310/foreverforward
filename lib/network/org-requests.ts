@@ -12,7 +12,7 @@ export interface OrgRequestInput {
   lead?: LeadPreference;
   /** Course slugs they're interested in (see REQUEST_COURSES). */
   courses?: string[];
-  /** Interested in headset practice (Quest headsets in class). */
+  /** Interested in Proving Ground (Quest headsets in class). */
   wantsHeadsets?: boolean;
   agreed: boolean;
   /** A hidden field people never see; only bots fill it in. */

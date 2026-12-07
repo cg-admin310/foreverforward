@@ -344,7 +344,7 @@ function DeviceCard({
               The headset isn&apos;t answering. If it stays silent for {Math.round(XR_LIMITS.lost / 60)} minutes the job ends by itself.
             </p>
           )}
-          {d.left && <p className="mt-2 text-sm text-[var(--ff-muted)]">Headset practice was closed on the headset. Waiting a few seconds for its result.</p>}
+          {d.left && <p className="mt-2 text-sm text-[var(--ff-muted)]">Proving Ground was closed on the headset. Waiting a few seconds for its result.</p>}
           {t.control !== "stop" && (
             <div className="mt-3 flex flex-wrap gap-2">
               {t.control === "pause" ? (
@@ -387,7 +387,7 @@ function DeviceCard({
       ) : (
         <p className="mt-3 text-sm text-[var(--ff-muted)]">
           {d.left
-            ? "Headset practice was closed on this headset. Open it again to start a job."
+            ? "Proving Ground was closed on this headset. Open it again to start a job."
             : `Not seen for ${ago(d.unseenSeconds)}. Check it's on, the simulator is open and it has Wi-Fi.`}
         </p>
       )}
@@ -485,7 +485,7 @@ function AssignPanel({
       )}
       {notSigned.length > 0 && (
         <p className="mt-3 text-xs text-[var(--ff-subtle)]">
-          Not signed yet: {notSigned.map((l) => l.label).join(", ")}. They sign it in their course: Headset practice, at the top.
+          Not signed yet: {notSigned.map((l) => l.label).join(", ")}. They sign it in their course: Proving Ground, at the top.
         </p>
       )}
       <p className="mt-3 text-xs text-[var(--ff-subtle)]">

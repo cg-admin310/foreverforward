@@ -35,6 +35,17 @@ export type EnrollableProgram = {
    * interest, and we call with the next class dates and place.
    */
   classInterest?: boolean;
+  /**
+   * Which side of the Enroll page it's on. "program": the in-person programs
+   * (events, workshops, labs). "course": a Learning Network course, joined
+   * through an open class or this waitlist.
+   */
+  track: "program" | "course";
+  /**
+   * Not offered in the chooser any more (its training moved into a Learning
+   * Network course), but an old `?program=` link still opens its form.
+   */
+  hidden?: boolean;
 };
 
 export const enrollablePrograms: EnrollableProgram[] = [
@@ -49,6 +60,8 @@ export const enrollablePrograms: EnrollableProgram[] = [
     icon: "certificate",
     programType: "father_forward",
     formKind: "adult",
+    track: "course",
+    hidden: true,
   },
   {
     slug: "networking-live",
@@ -61,6 +74,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     icon: "network",
     programType: "father_forward",
     formKind: "short",
+    track: "program",
   },
   {
     slug: "security-path",
@@ -73,6 +87,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     icon: "bolt",
     programType: "father_forward",
     formKind: "adult",
+    track: "program",
   },
   {
     slug: "father-forward",
@@ -85,20 +100,23 @@ export const enrollablePrograms: EnrollableProgram[] = [
     icon: "crew",
     programType: "father_forward",
     formKind: "adult",
+    track: "course",
+    hidden: true,
   },
   {
     slug: "father-forward-project-class",
-    name: "The Father Forward Project, with an instructor",
-    umbrella: "Career Forward",
+    name: "The Father Forward Project",
+    umbrella: "Learning Network",
     audience: "adults",
     blurb:
-      "Join an instructor-led class of our free online course for adults. Tell us you're interested and we'll call you with the next class dates and place.",
-    duration: "Next class",
-    format: "With an instructor",
+      "The tech running your house and your job, what IT work asks and pays, and a plan for what's next. Tell us you're interested and we'll call you when a class opens near you.",
+    duration: "6 sessions",
+    format: "Taught as a class",
     icon: "book",
     programType: "father_forward",
     formKind: "short",
     classInterest: true,
+    track: "course",
   },
   {
     slug: "future-tech-sessions",
@@ -111,11 +129,12 @@ export const enrollablePrograms: EnrollableProgram[] = [
     icon: "rocket",
     programType: "father_forward",
     formKind: "short",
+    track: "program",
   },
   {
     slug: "future-tech-lab",
     name: "Future Tech Lab",
-    umbrella: "Tech-Ready Youth",
+    umbrella: "Future Tech",
     audience: "youth",
     blurb: "Robots, AI, 3D printing, and a field trip inside a real tech company. Ages 16 and up.",
     duration: "8 weeks",
@@ -125,29 +144,46 @@ export const enrollablePrograms: EnrollableProgram[] = [
     formKind: "youth",
     participantNoun: "teen",
     ages: "16 and up",
+    track: "program",
   },
   {
     slug: "tech-ready-youth-class",
-    name: "Tech Ready Youth, with an instructor",
-    umbrella: "Tech-Ready Youth",
+    name: "Tech Ready Youth",
+    umbrella: "Learning Network",
     audience: "youth",
     blurb:
-      "Join an instructor-led class of our free online course for ages 13 to 18. Tell us you're interested and we'll call you with the next class dates and place.",
-    duration: "Next class",
-    format: "With an instructor",
+      "Take a laptop apart, program a robot, print in 3D and more, ages 13 to 18. Tell us you're interested and we'll call you when a class opens near you.",
+    duration: "7 sessions",
+    format: "Taught as a class",
     icon: "satellite",
     programType: "tech_ready_youth",
     formKind: "youth",
     participantNoun: "teen",
     ages: "13 to 18",
     classInterest: true,
+    track: "course",
+  },
+  {
+    slug: "trade-courses",
+    name: "Trade courses (coming soon)",
+    umbrella: "Learning Network",
+    audience: "adults",
+    blurb:
+      "HVAC, auto and EV, electrical and security careers are in the works. Tell us which one you want and you'll hear first when its first class opens.",
+    duration: "Coming soon",
+    format: "Taught as a class",
+    icon: "briefcase",
+    programType: "father_forward",
+    formKind: "short",
+    classInterest: true,
+    track: "course",
   },
   {
     slug: "stories-from-my-future",
     name: "Stories from My Future",
-    umbrella: "Tech-Ready Youth",
+    umbrella: "For Kids",
     audience: "kids",
-    blurb: "Kids ages 6 to 12 write a story with an AI partner and 3D-print their own hero.",
+    blurb: "Save a spot at the next one: kids 6 to 12 write a story with an AI partner and 3D-print their own hero.",
     duration: "Workshop",
     format: "In-person",
     icon: "spark",
@@ -155,6 +191,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     formKind: "youth",
     participantNoun: "child",
     ages: "6 to 12",
+    track: "program",
   },
 ];
 

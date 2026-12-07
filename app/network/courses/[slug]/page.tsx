@@ -14,8 +14,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Clock, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
-import { SELF_SIGNUP_OPEN, START_LABEL, startPath } from "@/lib/signup";
-import { orgPath } from "@/lib/network/constants";
 import { SITE_URL } from "@/lib/site";
 import {
   aboutHours,
@@ -101,17 +99,19 @@ function SectionTitle({ id, children, sub }: { id: string; children: React.React
   );
 }
 
-// Learners start on Forever Forward's own Learning Network site (the host
-// org): its join page while sign-up is open (age check, parent consent), or
-// the "Get on the list" page for the next class while it's closed.
-function StartFree({ look, courseSlug }: { look: StageLook; courseSlug: string }) {
+// Courses are taught as classes, so the way in is the open-class list on the
+// network home. Joining a class (at Forever Forward or a partner) runs the age
+// check and, for under-18s, the parent-consent email.
+const FIND_A_CLASS = "/network#classes";
+
+function StartFree({ look }: { look: StageLook }) {
   return (
     <Link
-      href={SELF_SIGNUP_OPEN ? startPath("forever-forward") : `${startPath("forever-forward")}?course=${encodeURIComponent(courseSlug)}`}
+      href={FIND_A_CLASS}
       className="inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90"
       style={{ background: look.signal, color: look.stage }}
     >
-      {START_LABEL}
+      Find a class
       <ArrowUpRight className="h-5 w-5" aria-hidden />
     </Link>
   );
@@ -133,7 +133,6 @@ export default async function SyllabusPage({ params }: Props) {
   const { course } = sy;
   const look = extras.look;
   const sessions = sessionCount(sy);
-  const selfPaced = aboutHours(course.selfPacedMinutes);
   const led = aboutHours(course.ledMinutes);
   const measures = measurement(sy);
   const careers = leadsToCareers(look);
@@ -146,18 +145,15 @@ export default async function SyllabusPage({ params }: Props) {
       )
     ).values(),
   ];
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const facts = [
-    selfPaced && { big: cap(selfPaced), small: "at your own pace" },
-    sessions > 0 && { big: `${sessions} sessions`, small: led ? `with a facilitator, ${led} in all` : "with a facilitator" },
+    sessions > 0 && { big: `${sessions} sessions`, small: led ? `with an instructor, ${led} in all` : "with an instructor" },
+    { big: "Proving Ground", small: "job simulators built in" },
     { big: "Free", small: "for every learner" },
   ].filter((x): x is { big: string; small: string } => !!x);
   const forTeens = !careers;
   const learnerNote = forTeens
-    ? "Ages 13 to 18. Under 18? A parent or guardian says yes by email before you start."
-    : selfPaced
-      ? `Free. ${cap(selfPaced)} at your own pace.`
-      : "Free, at your own pace.";
+    ? "Ages 13 to 18, taught as a class. Under 18? A parent or guardian says yes by email before you start."
+    : "Free for the people in the class. Taught by a trained instructor, at a partner organization or by Forever Forward.";
 
   const chapterOf = new Map<string, number>();
   sy.chapters.forEach((ch, i) => ch.objectives.forEach((o) => chapterOf.set(o.key, i + 1)));
@@ -226,7 +222,7 @@ export default async function SyllabusPage({ params }: Props) {
                 </p>
               )}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
-                <StartFree look={look} courseSlug={course.slug} />
+                <StartFree look={look} />
                 <a
                   href="#bring"
                   className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
@@ -299,8 +295,8 @@ export default async function SyllabusPage({ params }: Props) {
             id="chapters"
             sub={
               course.tier === "signature"
-                ? "Take it on your own, at your own pace, or as a class with an instructor. It's the same course either way: a class led by Forever Forward adds more time together and a visit to a real data center."
-                : "Take each chapter on your own, at your own pace, or as a class with a facilitator. The steps are the same either way."
+                ? "Taught as a class, one chapter per session, by an instructor from a partner organization or from Forever Forward. Classes led by Forever Forward add a visit to a real data center."
+                : "Taught as a class, one chapter per session, with a trained facilitator."
             }
           >
             {sy.chapters.length} chapters
@@ -592,21 +588,21 @@ export default async function SyllabusPage({ params }: Props) {
         {/* Closing: for learners and for organizations, side by side */}
         <section aria-labelledby="bring" className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-3xl p-7 sm:p-10 print:hidden" style={{ background: look.stage, color: look.onStage }}>
-            <h2 className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>Take it yourself</h2>
+            <h2 className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>Join a class</h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
               {learnerNote}
             </p>
             <div className="mt-7">
-              <StartFree look={look} courseSlug={course.slug} />
+              <StartFree look={look} />
             </div>
           </div>
           <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">
             <h2 id="bring" className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
-              Run it with your group
+              Teach it at your organization
             </h2>
             <ul className="mt-5 space-y-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
               {[
-                "Lead it yourself after a short facilitator course, or have one of our instructors teach it at your site.",
+                "Join the Learning Network: we train your instructor, or one of ours teaches it at your site.",
                 "We'll send you a quote, and a sponsor can cover it. Your learners never pay.",
                 "A facilitator guide and printable worksheets come with it.",
                 "Your members sign up on your organization's own page, and you see their progress and outcomes in your reports.",

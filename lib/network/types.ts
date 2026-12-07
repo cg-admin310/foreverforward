@@ -398,6 +398,8 @@ export interface NetCohort {
   join_code: string | null;
   show_leaderboard: boolean;
   status: CohortStatus;
+  /** Shown in the public "Find a class" list (migration 026). Missing before it's applied. */
+  listed?: boolean;
   /** The course version this class started on. */
   course_version: string | null;
   created_at: string;
