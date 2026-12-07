@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { signOutAndForget } from "@/lib/network/sign-out";
 import { joinOrg, registerForOrg } from "@/lib/actions/network/membership";
+import { SELF_SIGNUP_OPEN } from "@/lib/signup";
 import { orgPath } from "@/lib/network/constants";
 import { siteUrl } from "@/lib/site";
 import { Button, Field, Notice, inputClass } from "@/components/network/ui";
@@ -208,13 +209,15 @@ export function AuthCard({
               Sign in
             </Link>
           </>
-        ) : (
+        ) : SELF_SIGNUP_OPEN ? (
           <>
             New here?{" "}
             <Link href={orgPath(org.slug, "join")} className="font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline">
               Create an account
             </Link>
           </>
+        ) : (
+          <>New here? Ask your instructor or Forever Forward staff to add you.</>
         )}
       </p>
     </form>

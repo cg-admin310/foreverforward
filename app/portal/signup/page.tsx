@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { SignupForm } from "./signup-form";
+import { SELF_SIGNUP_OPEN } from "@/lib/signup";
 
 export const metadata: Metadata = {
   title: "Create an account",
@@ -8,5 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function MemberSignupPage() {
+  // Sign-up is closed: people are added by staff and sign in from the login page.
+  if (!SELF_SIGNUP_OPEN) redirect("/portal/login");
   return <SignupForm />;
 }

@@ -7,6 +7,7 @@ import { getAuthUser } from "@/lib/auth";
 import { authorizeOrg, getOrgBySlug, NOT_ALLOWED } from "@/lib/network/access";
 import { findOrCreateMemberAccount } from "@/lib/network/accounts";
 import { orgPath } from "@/lib/network/constants";
+import { SELF_SIGNUP_OPEN, SIGNUP_CLOSED_MESSAGE } from "@/lib/signup";
 import {
   ageOn,
   ADULT_AGE,
@@ -46,6 +47,7 @@ export async function registerForOrg(
     password: string;
   } & JoinDetails
 ): Promise<ActionResult<{ status: OrgMemberStatus; guardian: "emailed" | "not_emailed" | null }>> {
+  if (!SELF_SIGNUP_OPEN) return { success: false, error: SIGNUP_CLOSED_MESSAGE };
   const org = await getOrgBySlug(input.orgSlug);
   if (!org || org.status !== "active") {
     return { success: false, error: "This organization isn't accepting sign-ups right now." };
@@ -112,6 +114,7 @@ export async function joinOrg(
   orgSlug: string,
   details: JoinDetails = {}
 ): Promise<ActionResult<{ status: OrgMemberStatus | "needs_details"; needs?: "birth_date" | "guardian"; message?: string }>> {
+  if (!SELF_SIGNUP_OPEN) return { success: false, error: SIGNUP_CLOSED_MESSAGE };
   const user = await getAuthUser();
   if (!user) return { success: false, error: "Sign in first." };
   const org = await getOrgBySlug(orgSlug);

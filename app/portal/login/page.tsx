@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Mail, Lock, LogIn, AlertCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { SELF_SIGNUP_OPEN } from "@/lib/signup";
 
 function LoginInner() {
   const router = useRouter();
@@ -84,10 +85,16 @@ function LoginInner() {
             </button>
           </form>
           <p className="mt-6 text-center text-white/50 text-sm">
-            New here?{" "}
-            <Link href="/portal/signup" className="text-[var(--ff-accent)] hover:underline">
-              Create an account
-            </Link>
+            {SELF_SIGNUP_OPEN ? (
+              <>
+                New here?{" "}
+                <Link href="/portal/signup" className="text-[var(--ff-accent)] hover:underline">
+                  Create an account
+                </Link>
+              </>
+            ) : (
+              "New here? Ask Forever Forward staff for an account."
+            )}
           </p>
         </div>
         <p className="text-center mt-6">

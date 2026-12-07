@@ -3,6 +3,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { claimMembershipsForMember } from "@/lib/actions/program-access";
 import type { MemberKind } from "@/types/database";
+import { SELF_SIGNUP_OPEN, SIGNUP_CLOSED_MESSAGE } from "@/lib/signup";
 
 type ActionResult<T = void> = { success: boolean; data?: T; error?: string };
 
@@ -22,6 +23,7 @@ export async function signUpMember(input: {
   confirmedAdult?: boolean;
 }): Promise<ActionResult<{ userId: string }>> {
   try {
+    if (!SELF_SIGNUP_OPEN) return { success: false, error: SIGNUP_CLOSED_MESSAGE };
     if (!input.confirmedAdult || input.kind === "youth") {
       return { success: false, error: "This sign-up is for adults 18 and older." };
     }

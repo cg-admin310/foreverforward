@@ -5,6 +5,8 @@ import { orgPath } from "@/lib/network/constants";
 import { AuthFrame } from "@/components/network/auth-frame";
 import { AuthCard, JoinAsExisting } from "@/components/network/auth-card";
 import { Notice } from "@/components/network/ui";
+import { SELF_SIGNUP_OPEN, SIGNUP_CLOSED_MESSAGE } from "@/lib/signup";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Join" };
 
@@ -29,9 +31,21 @@ export default async function JoinPage({
     <AuthFrame
       org={org}
       title={`Join ${org.name}`}
-      lead={viewer ? undefined : "Create your account to get your courses, the member wall, and the calendar."}
+      lead={viewer || !SELF_SIGNUP_OPEN ? undefined : "Create your account to get your courses, the member wall, and the calendar."}
     >
-      {org.status !== "active" ? (
+      {!SELF_SIGNUP_OPEN ? (
+        <div className="space-y-3">
+          <Notice>{SIGNUP_CLOSED_MESSAGE}</Notice>
+          {!viewer && (
+            <p className="text-center text-sm text-[var(--ff-muted)]">
+              Already have an account?{" "}
+              <Link href={orgPath(org.slug, "sign-in")} className="font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline">
+                Sign in
+              </Link>
+            </p>
+          )}
+        </div>
+      ) : org.status !== "active" ? (
         <Notice tone="warn">{org.name} isn&apos;t accepting new members right now.</Notice>
       ) : viewer ? (
         <JoinAsExisting org={{ slug: org.slug, name: org.name }} name={viewer.member.full_name || viewer.member.email} />
