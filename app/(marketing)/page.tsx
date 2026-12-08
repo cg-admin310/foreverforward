@@ -37,9 +37,9 @@ const IN_ACTION = [
     Icon: Rotate3d,
     kicker: "In your browser, right now",
     title: "A 3D lab you can try",
-    body: "Run a data center for a shift and keep everything running. It opens right in your browser, free, with no sign-up.",
+    body: "Try a Proving Ground job simulator from The Father Forward Project. It opens right in your browser, free, with no sign-up.",
     chips: ["Diagram view", "Show in 3D"],
-    href: "/programs/career-forward#try-it",
+    href: "/network/courses/father-forward-project#sample",
     cta: "Try the lab",
   },
   {

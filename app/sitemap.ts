@@ -43,14 +43,10 @@ const staticRoutes = [
 // Program slugs: umbrellas, their sub-programs, and the Marigold/CommonGround
 // tool pages. Each one resolves under app/(marketing)/programs.
 const programSlugs = [
-  "career-forward",
   "future-tech",
   "tech-ready-youth",
   "tech-for-organizations",
-  "father-forward",
   "future-tech-sessions",
-  "it-foundations",
-  "networking-live",
   "future-tech-lab",
   "stories-from-my-future",
   "marigold",

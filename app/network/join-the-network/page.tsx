@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata("/network/join-the-network");
 const INCLUDED = [
   "Training for whoever leads your classes: a short facilitator course, then session plans for every chapter",
   "The Father Forward Project and Tech Ready Youth, with Proving Ground job simulators, free for your learners",
-  "First access to the trade courses as they open: HVAC, auto and EV, electrical, security careers",
+  "First access to the courses as they open: On Post for security careers, HVAC, auto and EV, and electrical",
   "Your own branded Learning Network site: courses, a member wall and a calendar",
   "Classes with join codes, attendance and a dashboard that shows who's stuck",
   "A waiting list: people say they're interested in your next class, and you add them when it's set",

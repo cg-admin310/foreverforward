@@ -84,10 +84,10 @@ export const BLOCK: BlockPlace[] = [
     name: "Train for a better-paying tech job",
     label: "Train",
     who: "Moms, dads and anyone ready for a career that pays.",
-    line: "The Father Forward Project teaches the tech running your house and your job, and what IT work asks and pays, as a class built around your shift and your kids. Career Forward adds the field trips and the people who hire. HVAC, auto and the trades are next.",
+    line: "The Father Forward Project teaches the tech running your house and your job, and what IT work asks and pays, as a class built around your shift and your kids. On Post for security careers, HVAC, auto and the trades are next.",
     links: [
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project" },
-      { href: "/programs/career-forward", label: "Career Forward events" },
+      { href: "/network#coming-soon", label: "Courses coming next" },
     ],
     building: "A four-story training center with hanging gardens",
     pin: { x: 0.314, y: 0.19 },

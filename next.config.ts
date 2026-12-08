@@ -55,6 +55,33 @@ const nextConfig: NextConfig = {
         destination: "/programs",
         permanent: true,
       },
+      // December 2026: Career Forward retired. Its workshops ended (Networking
+      // Live) or became Learning Network courses coming soon (security, trades).
+      {
+        source: "/programs/career-forward",
+        destination: "/network#coming-soon",
+        permanent: true,
+      },
+      {
+        source: "/programs/networking-live",
+        destination: "/network#coming-soon",
+        permanent: true,
+      },
+      {
+        source: "/programs/security-path",
+        destination: "/network#coming-soon",
+        permanent: true,
+      },
+      {
+        source: "/programs/it-foundations",
+        destination: "/network/courses/father-forward-project",
+        permanent: true,
+      },
+      {
+        source: "/programs/father-forward",
+        destination: "/network/courses/father-forward-project",
+        permanent: true,
+      },
       // Blog retired July 2026 — Making Moments carries the community story now.
       {
         source: "/blog",

@@ -10,7 +10,7 @@ export type ProgramAudience = "adults" | "everyone" | "fathers" | "youth" | "fam
 
 /**
  * A single event or experience inside a program. Programs are umbrellas: a slate
- * of these events is what makes up Career Forward, Future Tech, or Tech-Ready Youth. One event
+ * of these events is what makes up Future Tech or Tech-Ready Youth. One event
  * can be flagged `flagship` to render larger with imagery.
  */
 export interface ProgramEvent {
@@ -109,7 +109,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     heroDescription:
       "Twelve weeks of hands-on IT training built around work and family. It prepares you to sit for the CompTIA Tech+ exam. You stand inside a working data center, build a portfolio, and get people in your corner. Free for the people in it. Enrollment opens when a cohort is funded. IT is the first track. HVAC, auto, and the trades are next.",
     overview: [
-      "IT & Cybersecurity Foundations is the main program inside Career Forward, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. The course prepares you to sit for the CompTIA Tech+ exam. You learn how networks run, stand inside a working data center, and see the road from help desk to network and systems engineer laid out in front of you.",
+      "IT & Cybersecurity Foundations is the main program inside the Learning Network, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. The course prepares you to sit for the CompTIA Tech+ exam. You learn how networks run, stand inside a working data center, and see the road from help desk to network and systems engineer laid out in front of you.",
       "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, an AI mentor we're building. It's free for the people in it. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
       "For a company, this is more than goodwill. It's a way to meet motivated people training in IT, from the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or talk with us about hiring people who finish.",
     ],
@@ -305,218 +305,6 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Job-Ready Portfolio",
         description:
           "Resume, interview reps, and time with employers and apprenticeship programs.",
-      },
-    ],
-  },
-
-  "networking-live": {
-    slug: "networking-live",
-    name: "Networking Live",
-    tagline: "Build It. Then Watch It Work.",
-    audience: "adults",
-    duration: "Half-day",
-    format: "Hands-On + Field Trip",
-    icon: "network",
-    heroImage: "/images/programs/ff-event-networking.jpg",
-    heroDescription:
-      "A hands-on day where adults learn how networks really work, build a live demo rig that sends video over ethernet until every screen lights up in sync, then head to Cosm in Inglewood to see that exact skill powering one of the wildest LED screens on earth.",
-    overview: [
-      "Networking Live turns a lunch into a launchpad. Over a meal, you learn the real fundamentals: what an IP address is, what a router actually does, and how data moves across ethernet and fiber. No jargon, no lecture. Just the stuff that runs the modern world, explained like you belong in the room, because you do.",
-      "Then it gets physical. With mentors from the field, each person builds and tests a working network, wiring up a live demo rig that pushes video over ethernet across displays until they all move as one. From there, we roll to Cosm in Inglewood for a behind-the-scenes look at how a massive LED dome is run, and everyone sees the exact skill they just learned powering it. Suddenly a tech career isn't a far-off idea. It's a room they're standing in.",
-    ],
-    atAGlance: {
-      duration: "Half-day experience",
-      format: "Hands-on + field trip",
-      schedule: "Scheduled cohorts, evenings & weekends",
-      cost: "Free when a cohort opens",
-    },
-    sponsorCta: true,
-    forYou: [
-      "You learn best by doing, with your hands on the actual gear.",
-      "You've always wondered how the internet and those giant screens really work.",
-      "You want a real taste of a tech career before committing to a full course.",
-      "You'd show up curious and leave with a skill and a story.",
-    ],
-    faqs: [
-      {
-        q: "Do I need any tech background?",
-        a: "Not a bit. If you can follow along and use your hands, you'll leave having built a working network. We teach it plain, no jargon.",
-      },
-      {
-        q: "Is it really free, including the Cosm trip?",
-        a: "Yes. Lunch, materials, the build, and the field trip are covered for everyone in the group. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens.",
-      },
-      {
-        q: "What if I've never touched networking gear?",
-        a: "Perfect, that's the whole point. Mentors walk you through every step, and you test your own work before you leave.",
-      },
-      {
-        q: "Where can this lead?",
-        a: "Straight into IT & Cybersecurity Foundations if you catch the bug, plus a first look at the jobs and the people who do this for a living.",
-      },
-    ],
-    curriculumEyebrow: "How the Day Flows",
-    curriculumTitle: "One day, start to finish,",
-    curriculum: [
-      {
-        phase: "Learn",
-        title: "How Networks Really Work",
-        topics: [
-          "What an IP address is and what a router actually does",
-          "Ethernet vs. fiber, and how data really moves",
-          "Lunch, fellowship, and zero jargon",
-        ],
-      },
-      {
-        phase: "Build",
-        title: "Wire Up a Live Rig",
-        topics: [
-          "Build and test your own network cable",
-          "Send video over ethernet across synced displays",
-          "Break it, fix it, and prove it works",
-        ],
-        image: "/images/programs/ff-event-networking.jpg",
-        imageAlt:
-          "Close-up of hands crimping a connector onto a blue network cable at a workbench, with a spool of cable and a cable tester",
-      },
-      {
-        phase: "See It Live",
-        title: "Inside the Cosm Dome",
-        topics: [
-          "Behind-the-scenes tour at Cosm in Inglewood",
-          "See the skill you just learned running a giant LED screen",
-          "Meet people who do this for a living",
-        ],
-      },
-    ],
-    deliverables: [
-      {
-        icon: "network",
-        title: "A Network You Built",
-        description:
-          "You wired it, tested it, and watched it carry live video. That's a real skill, in your hands.",
-      },
-      {
-        icon: "compass",
-        title: "A Look Inside Cosm",
-        description:
-          "A behind-the-scenes tour of one of the most advanced screens on earth, and how it's run.",
-      },
-      {
-        icon: "briefcase",
-        title: "A Career Connection",
-        description:
-          "A clear line from what you built to the jobs that pay for it, plus the people who hire for them.",
-      },
-      {
-        icon: "crew",
-        title: "A Crew",
-        description:
-          "A day with mentors and other people who show up, and keep showing up.",
-      },
-    ],
-  },
-
-  "security-path": {
-    slug: "security-path",
-    name: "The Security Path",
-    tagline: "Safety First. Know the Steps.",
-    audience: "adults",
-    duration: "One-day",
-    format: "Firearm Safety Day",
-    icon: "bolt",
-    heroImage: "/images/programs/ff-event-security.jpg",
-    heroDescription:
-      "One day of firearm safety with a licensed partner, Swift Security Solutions. You learn safe handling first. Then we walk you through the steps California requires for security work: a BSIS guard card, and a separate firearm permit for armed work.",
-    overview: [
-      "The Security Path is a one-day introduction for adults curious about security work. It's run with Swift Security Solutions, a licensed partner, and it starts where any professional starts: safety. The four safety rules, safe handling, and range commands come first, with dry practice before anything else.",
-      "Then we talk straight about the work. In California, a security guard needs a guard card from the Bureau of Security and Investigative Services (BSIS). Armed work needs a separate firearm permit on top of that. We walk you through what each step involves and where to start. This day is not a guard card or a firearm permit. It shows you the road so you can decide if it's yours.",
-    ],
-    atAGlance: {
-      duration: "One day",
-      format: "Firearm safety + career information",
-      schedule: "Scheduled cohorts",
-      cost: "Free when a cohort opens",
-    },
-    sponsorCta: true,
-    forYou: [
-      "You're drawn to work with discipline, structure, and a clear path.",
-      "You've thought about security work but never knew where to start.",
-      "You want a respectful, safety-first introduction, not a stunt.",
-      "You want the real steps laid out before you spend time or money on them.",
-    ],
-    beforeYouSignUp:
-      "If you're on parole or probation, or you have a conviction that limits owning or handling a firearm, check with your officer and with us before you sign up. A California guard card also requires a state background check.",
-    faqs: [
-      {
-        q: "Do I need any experience with firearms?",
-        a: "No. The day starts with safety: the four rules, safe handling, and respect, before anything else. Our licensed partner leads every part of it.",
-      },
-      {
-        q: "Will this get me a security job?",
-        a: "Not on its own. In California, security work needs a BSIS guard card, and armed work also needs a separate firearm permit. This day introduces those steps and the training each one asks for, so you know what comes next. It doesn't issue either one.",
-      },
-      {
-        q: "Is it free?",
-        a: "Yes, and safety gear is included. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens.",
-      },
-      {
-        q: "Is there anything I should check before I sign up?",
-        a: "Yes. If you're on parole or probation, or you have a conviction that limits owning or handling a firearm, check with your officer and with us before you sign up. And if security work is your goal, a California guard card requires a state background check.",
-      },
-    ],
-    curriculumEyebrow: "How the Day Flows",
-    curriculumTitle: "One day, start to finish,",
-    curriculum: [
-      {
-        phase: "Safety First",
-        title: "Ground Rules & Respect",
-        topics: [
-          "Sign in, gear up, and set expectations",
-          "The four firearm-safety rules with a licensed instructor",
-          "Safe handling and range commands, dry practice first",
-        ],
-      },
-      {
-        phase: "The Fundamentals",
-        title: "Do It Right",
-        topics: [
-          "Firearm parts, stance, and safe handling",
-          "Supervised, one-on-one coaching",
-          "Confidence built the right way",
-        ],
-        image: "/images/programs/ff-event-security.jpg",
-        imageAlt:
-          "An instructor at a whiteboard talking to a room of adults seated at tables, with ear protection set out in front of them",
-      },
-      {
-        phase: "What Comes Next",
-        title: "The Steps California Requires",
-        topics: [
-          "What a BSIS guard card is, and the training it takes",
-          "Why armed work needs a separate firearm permit",
-          "Questions, food, and where to start if you want to go further",
-        ],
-      },
-    ],
-    deliverables: [
-      {
-        icon: "bolt",
-        title: "Firearm Safety Basics",
-        description:
-          "A day of hands-on safety with a licensed partner: the four rules, safe handling, and range commands.",
-      },
-      {
-        icon: "route",
-        title: "The Steps, Laid Out",
-        description:
-          "What California requires for security work, a BSIS guard card plus a separate firearm permit for armed work, and where to start.",
-      },
-      {
-        icon: "crew",
-        title: "A Crew",
-        description:
-          "A day of discipline, respect, and fellowship with people asking the same questions.",
       },
     ],
   },
@@ -861,7 +649,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
   },
 
   // ---------------------------------------------------------------------------
-  // Father Forward — the fathers track inside Career Forward.
+  // Father Forward — retired page (redirects to The Father Forward Project course).
   // ---------------------------------------------------------------------------
   "father-forward": {
     slug: "father-forward",
@@ -873,10 +661,10 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     icon: "crew",
     heroImage: "/images/programs/ff-graduation.jpg",
     heroDescription:
-      "The fathers track inside Career Forward. The same Career Forward training, plus a brotherhood of dads, mentors who have walked the road, and a leadership thread on money, goals, and showing up for your kids. Free for the fathers in it. Enrollment opens when a cohort is funded.",
+      "The fathers track inside the Learning Network. The same Learning Network training, plus a brotherhood of dads, mentors who have walked the road, and a leadership thread on money, goals, and showing up for your kids. Free for the fathers in it. Enrollment opens when a cohort is funded.",
     overview: [
-      "Father Forward is where it all started, and it's still close to our heart. The idea is simple: when a father moves forward, his whole family moves with him. So fathers in Career Forward can join a track built just for them.",
-      "You take the same training everyone does, starting with IT & Cybersecurity Foundations, plus hands-on days like Networking Live. Around it, you get a crew of dads who keep each other accountable, mentors who answer the phone, and monthly sessions on money, goals, communication, and leading at home. Your kids get a front-row seat when you finish.",
+      "Father Forward is where it all started, and it's still close to our heart. The idea is simple: when a father moves forward, his whole family moves with him. So fathers in the Learning Network can join a track built just for them.",
+      "You take the same training everyone does, starting with IT & Cybersecurity Foundations. Around it, you get a crew of dads who keep each other accountable, mentors who answer the phone, and monthly sessions on money, goals, communication, and leading at home. Your kids get a front-row seat when you finish.",
       "For a company, this is a way to meet motivated fathers who are training for something bigger than themselves. Sponsor the cohort, send a speaker, or talk with us about hiring people who finish.",
     ],
     atAGlance: {
@@ -895,7 +683,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     ],
     faqs: [
       {
-        q: "Is this a separate program from Career Forward?",
+        q: "Is this a separate program from the Learning Network?",
         a: "It's a track inside it. You take the same training, and you also get the brotherhood, mentorship, and leadership sessions built for fathers.",
       },
       {
@@ -928,7 +716,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         topics: [
           "Meet your cohort and your mentor",
           "Build a personal plan for career, family, and money",
-          "Choose your Career Forward training program",
+          "Choose your Learning Network course",
         ],
         image: "/images/programs/ff-orientation.jpg",
         imageAlt: "Adults taking notes at tables in an evening class while an instructor draws a diagram on a whiteboard",
@@ -1115,7 +903,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Your Next Step",
         topics: [
           "Learning Network courses, taught as a class",
-          "Career Forward training for adults",
+          "On Post and the trade courses, coming soon",
           "Future Tech Lab for young people",
         ],
       },

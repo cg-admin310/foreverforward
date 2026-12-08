@@ -1,4 +1,4 @@
-// Umbrella programs. Career Forward, Future Tech, and Tech-Ready Youth are not
+// Umbrella programs. Future Tech and Tech-Ready Youth are not
 // single classes; each is an umbrella over several distinct programs (which live
 // in lib/data/programs.ts as ProgramDetail entries and get their own pages).
 // An umbrella page introduces the umbrella and links out to each program.
@@ -107,61 +107,6 @@ export interface UmbrellaDetail {
 }
 
 export const UMBRELLAS: Record<string, UmbrellaDetail> = {
-  "career-forward": {
-    slug: "career-forward",
-    name: "Career Forward",
-    kicker: "For Adults",
-    pillar: "Training & Careers",
-    audience: "adults",
-    tagline: "Get in the room where the jobs are.",
-    heroImage: "/images/community/career-forward.jpg",
-    heroDescription:
-      "Career events, workshops and field trips for mothers, fathers and anyone ready for more. Wire a live network with your own hands, step inside the places that hire, and meet the people who do the work. The courses themselves live in the Learning Network. Free for the people in them.",
-    outcomes: [
-      "Workshops where you build something real",
-      "Field trips inside real tech workplaces",
-      "Time with employers and apprenticeship programs",
-      "A crew and mentors who keep showing up",
-    ],
-    overview: [
-      "Career Forward is built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Not a pamphlet. Not a someday. A room full of people doing the work, and a way in.",
-      "Come to Networking Live and wire a real network with your own hands, then tour the Cosm dome. Spend a day on The Security Path. When you're ready to train, the courses are in the Learning Network: The Father Forward Project today, with HVAC, auto and the skilled trades on the way, each taught as a class with Proving Ground job simulators built in. Everything is free for the people in it, and every schedule is built around work and family.",
-      "For a company, this is a way to meet motivated people training for real work, from the neighborhoods you want to reach. Sponsor a cohort, send a speaker, host a visit, or talk with us about hiring people who finish.",
-    ],
-    programsEyebrow: "The Programs",
-    programsTitle: "Workshops and field trips.",
-    programsIntro:
-      "Each one gets you out of the house and into the work. Click any one to see exactly what you walk away with. Training courses live in the Learning Network.",
-    programs: [
-      {
-        slug: "networking-live",
-        name: "Networking Live",
-        tagline: "Build it. Then watch it work.",
-        kind: "Hands-On + Field Trip",
-        who: "Adults curious about how the internet works",
-        blurb:
-          "Learn networking over lunch, build a live demo rig that sends video over ethernet, then tour the Cosm LED dome in Inglewood.",
-        image: "/images/programs/ff-event-networking.jpg",
-        imageAlt: "Close-up of hands crimping a connector onto a blue network cable at a workbench, with a spool of cable and a cable tester",
-        icon: "network",
-      },
-      {
-        slug: "security-path",
-        name: "The Security Path",
-        tagline: "Safety first. Know the steps.",
-        kind: "Firearm Safety · One Day",
-        who: "Adults curious about security work",
-        blurb:
-          "One day of firearm safety with a licensed partner, plus the steps California requires for security work.",
-        image: "/images/programs/ff-event-security.jpg",
-        imageAlt: "An instructor at a whiteboard talking to a room of adults seated at tables, with ear protection set out in front of them",
-        icon: "bolt",
-      },
-    ],
-    onlineCourse: FATHER_FORWARD_PROJECT,
-    sponsorCta: true,
-  },
-
   "future-tech": {
     slug: "future-tech",
     name: "Future Tech",

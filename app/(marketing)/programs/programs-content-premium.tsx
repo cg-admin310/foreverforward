@@ -9,7 +9,7 @@
  * Network (/network), and this page sends people there in one clear band.
  *
  * Order: Making Moments (with Crown Work as the showcase), Stories from My
- * Future, Future Tech (the one dark section), Career Forward, For parents,
+ * Future, Future Tech (the one dark section), For parents,
  * then the Learning Network bridge and the way in for organizations.
  */
 
@@ -20,7 +20,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, ArrowDown, ArrowUpRight, Sprout, Check } from "lucide-react";
 import { FUTURE_TECH, EVENT_SERIES, PILLARS } from "@/lib/constants";
 import { UMBRELLAS, type UmbrellaProgramCard } from "@/lib/data/umbrellas";
-import { LEARNING_NETWORK, NETWORK_COURSES, PROVING_GROUND } from "@/lib/data/learning-network";
+import { COMING_COURSES, LEARNING_NETWORK, NETWORK_COURSES, PROVING_GROUND } from "@/lib/data/learning-network";
 import {
   EASE,
   Eyebrow,
@@ -147,7 +147,6 @@ const JUMPS = [
   { href: "#making-moments", icon: "spark", kicker: "For everybody", name: "Making Moments", who: "Movie nights, hair days, outings, takeovers" },
   { href: "#stories-from-my-future", icon: "book", kicker: "Ages 6 to 12", name: "Stories from My Future", who: "Write a story. 3D-print the hero." },
   { href: "#future-tech", icon: "rocket", kicker: "Every age", name: "Future Tech", who: "AI, robots, 3D printing and space, up close" },
-  { href: "#career-forward", icon: "briefcase", kicker: "For adults", name: "Career Forward", who: "Career events, workshops and field trips" },
   { href: "#for-parents", icon: "crew", kicker: "For parents", name: "Marigold + CommonGround", who: "IEP help and calmer co-parenting" },
 ] as const;
 
@@ -175,7 +174,7 @@ function ProgramsHero() {
 
         <motion.nav
           aria-label="Jump to a program"
-          className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
@@ -492,75 +491,7 @@ function FutureTechSection() {
 }
 
 /* ----------------------------------------------------------------------------
- * 5. Career Forward: events, workshops and field trips
- * ------------------------------------------------------------------------- */
-
-function CareerForwardSection() {
-  const career = UMBRELLAS["career-forward"];
-  const pillar = PILLARS.find((p) => p.id === "careers")!;
-  return (
-    <section id="career-forward" className="relative scroll-mt-20 bg-white ff-light py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <ProgramHeader
-          number="04"
-          kicker="Career Forward"
-          title="Get in the room"
-          highlight="where the jobs are."
-          intro="Career Forward is the out-of-the-classroom side of a career: workshops where you build something real, field trips inside the places that hire, and time with the people who do the work. Built around work and family, never the other way around."
-          who={pillar.who}
-        />
-
-        <div className="mt-12 grid gap-5 lg:grid-cols-12">
-          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
-            {career.programs.map((card, i) => (
-              <ProgramCard key={card.slug} card={card} index={i} />
-            ))}
-          </div>
-
-          {/* The training itself is a course, so it points to the network */}
-          <Reveal delay={0.1} className="lg:col-span-4">
-            <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/35 bg-[#FEF4E2] ff-light p-7">
-              <IconChip icon="book" />
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ff-secondary)]">
-                Ready to train?
-              </p>
-              <h3 className="mt-2 text-xl font-semibold leading-snug text-[#0F1E45]">
-                The courses live in the Learning Network.
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--ff-muted)]">
-                Father Forward teaches the tech running your house and your job, what IT work asks and pays, and how to
-                plan your next move. HVAC, auto and the skilled trades are next. Every course is taught as a class, with
-                Proving Ground job simulators built in.
-              </p>
-              <Link
-                href={LEARNING_NETWORK.href}
-                className="group mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[#0F1E45] hover:text-[var(--ff-secondary)]"
-              >
-                See the courses
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-
-        <Reveal>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <PrimaryButton href="/programs/career-forward">Explore Career Forward</PrimaryButton>
-            <Link
-              href="/get-involved/sponsor"
-              className="text-sm font-semibold text-[var(--ff-secondary)] underline decoration-[#F2A93B]/50 underline-offset-4 hover:decoration-[#F2A93B]"
-            >
-              Host a workplace visit or send a speaker
-            </Link>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 6. For parents: Marigold (built by FF) + CommonGround (partner)
+ * 5. For parents: Marigold (built by FF) + CommonGround (partner)
  * ------------------------------------------------------------------------- */
 
 const PARENT_TOOLS = [
@@ -591,7 +522,7 @@ function ForParentsSection() {
     <section id="for-parents" className="relative scroll-mt-20 bg-[#ECEFF7] ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <ProgramHeader
-          number="05"
+          number="04"
           kicker="For parents"
           title="Help for the hard parts"
           highlight="of raising kids."
@@ -725,6 +656,16 @@ function LearningNetworkBridge() {
         </div>
 
         <Reveal>
+          <p className="mt-8 max-w-3xl text-sm leading-relaxed text-white/65">
+            <span className="font-semibold text-white">Coming soon to the network:</span>{" "}
+            {COMING_COURSES.map((c) => c.name).join(", ")}. Each one gets its own Proving Ground simulators.{" "}
+            <Link href="/network#coming-soon" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+              See what&rsquo;s coming
+            </Link>
+          </p>
+        </Reveal>
+
+        <Reveal>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <PrimaryButton href={LEARNING_NETWORK.href}>Visit the Learning Network</PrimaryButton>
             <SecondaryButton href={LEARNING_NETWORK.partnerHref} light>
@@ -838,7 +779,6 @@ export function ProgramsContentPremium() {
       <MakingMomentsSection />
       <StoriesSection />
       <FutureTechSection />
-      <CareerForwardSection />
       <ForParentsSection />
       <LearningNetworkBridge />
       <ForOrganizationsSection />

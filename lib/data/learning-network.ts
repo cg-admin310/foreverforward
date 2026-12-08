@@ -74,12 +74,18 @@ export const NETWORK_COURSES = [
   },
 ] as const;
 
-/** Trade and career courses in the works. Shown as "coming soon" only. */
+/**
+ * Trade and career courses in the works. Shown as "coming soon" only: nobody
+ * can register until a course has class dates, so never add a sign-up here.
+ */
 export const COMING_COURSES = [
+  {
+    name: "On Post: Security Careers",
+    detail: "Security officer training: what the job asks, California's guard card, and the steps to every next level of the work.",
+  },
   { name: "HVAC & Building Systems", detail: "Heating, cooling and the systems that keep every building running." },
   { name: "Auto & EV Mechanics", detail: "Diagnostics, repair and the electric-vehicle skills shops are hiring for." },
   { name: "Electrical & Skilled Trades", detail: "Apprenticeship-ready basics for the trades that keep a city standing." },
-  { name: "Security Careers", detail: "The training and steps California requires to work as a security officer." },
 ] as const;
 
 /** Who leads a class. Both are quoted privately; learners never pay. */

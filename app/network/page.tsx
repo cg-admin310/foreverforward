@@ -214,11 +214,11 @@ export default async function NetworkHomePage() {
               ))}
             </ul>
 
-            <div className="mt-14">
+            <div id="coming-soon" className="mt-14 scroll-mt-6">
               <h3 className="text-2xl font-bold tracking-tight">Coming to the network</h3>
               <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#33405F]">
-                Trade and career courses, built the same way, with their own Proving Ground simulators. Partner organizations
-                get them first.
+                Trade and career courses, built the same way, with their own Proving Ground simulators. Registration opens
+                once each course has class dates. Partner organizations get them first.
               </p>
               <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {COMING_COURSES.map((c) => (

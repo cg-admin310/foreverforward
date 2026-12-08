@@ -321,7 +321,7 @@ export default function AssessPage() {
     // Only active programs map to enrollable pages. Making Moments lives at
     // /events now; from_script_to_screen and lula are retired.
     const slugMap: Partial<Record<ProgramType, string>> = {
-      father_forward: "career-forward",
+      father_forward: "father-forward-project-class",
       tech_ready_youth: "tech-ready-youth",
       stories_from_my_future: "stories-from-my-future",
     };

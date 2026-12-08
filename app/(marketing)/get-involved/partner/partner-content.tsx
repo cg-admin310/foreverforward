@@ -41,7 +41,7 @@ const PARTNER_TYPES: {
     icon: "briefcase",
     title: "Employers & Trade Programs",
     who: "Companies, unions, trade schools",
-    text: "Hire Career Forward graduates, host apprenticeships in IT and the skilled trades, or open your facility for a visit so learners see the work up close.",
+    text: "Hire people who finish our courses, host apprenticeships in IT and the skilled trades, or open your facility for a visit so learners see the work up close.",
   },
   {
     icon: "spark",

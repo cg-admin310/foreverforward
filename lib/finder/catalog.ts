@@ -16,9 +16,7 @@ export interface FinderEntry {
 
 const WORDS: Record<string, string[]> = {
   "it-foundations": ["job", "career", "i.t.", "it job", "it career", "cyber", "cybersecurity", "comptia", "certification", "help desk", "better-paying", "paying job", "training"],
-  "networking-live": ["network", "internet", "wifi", "router", "cable", "hands-on", "build"],
   "father-forward": ["dad", "father", "fathers", "brotherhood", "men"],
-  "security-path": ["security guard", "guard card", "security work", "bsis", "firearm"],
   "future-tech-sessions": ["ai", "robot", "drone", "3d", "printer", "satellite", "elder", "grandma", "senior", "curious", "learn", "neighborhood"],
   "future-tech-lab": ["teen", "16", "17", "18", "robot", "3d", "printing", "satellite", "gaming", "hands-on", "after school"],
   "stories-from-my-future": ["story", "stories", "storytelling", "heroes", "draw", "imagine", "creative"],

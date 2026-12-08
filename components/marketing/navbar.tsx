@@ -43,7 +43,6 @@ const navLinks: NavLink[] = [
       { href: "/events", label: "Making Moments", description: "Movie nights, Crown Work hair days, outings and takeovers" },
       { href: "/programs/stories-from-my-future", label: "Stories from My Future", description: "Kids 6 to 12 write a story and 3D-print the hero" },
       { href: "/programs/future-tech", label: "Future Tech", description: "AI, robots, 3D printing and space, hands-on, every age" },
-      { href: "/programs/career-forward", label: "Career Forward", description: "Career events, workshops and field trips for adults" },
       { href: "/programs/marigold", label: "Marigold", description: "Free help reading your child's IEP" },
       { href: "/programs/commonground", label: "CommonGround", description: "A calmer co-parenting app" },
     ],

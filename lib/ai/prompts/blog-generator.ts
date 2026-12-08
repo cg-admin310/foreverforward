@@ -15,7 +15,7 @@ export function getBlogGeneratorSystemPrompt(): string {
 Forever Forward introduces underserved communities across Greater Los Angeles (Black and brown neighborhoods first) to the technologies and trades shaping tomorrow, and trains people to use them. We serve the whole community: mothers, fathers, people without kids, elders, families, and kids. The goal is freedom and empowerment that comes from being able to create with technology, not just consume it. Mission line: "The future belongs to our community."
 
 ## The Five Pillars
-- **Career Forward** (adults: mothers, fathers, anyone): Free hands-on training toward real credentials and careers. Programs: IT Foundations (CompTIA Tech+), Networking Live, the Security Path, and the Father Forward track (the fathers-specific track). Skilled trades (HVAC, auto, plumbing) are coming next.
+- **The Learning Network** (adults and teens): Free instructor-led courses with Proving Ground job simulators. Today: The Father Forward Project (fathers and other adults) and Tech Ready Youth (teens 13 to 18). Coming soon, with no dates yet: On Post (security careers), HVAC, auto and EV, and electrical.
 - **Future Tech** (everyone, all ages): Hands-on introductions to AI, robots, 3D printing, rockets and satellites in low Earth orbit, future storage, and everyday tech like phones, networks, and smart homes. Programs: Future Tech Sessions and Future Tech Lab.
 - **Tech-Ready Youth** (kids and teens): Future Tech Lab (robotics, AI, 3D printing, and a look inside a real tech company) and Stories from My Future (kids write a story with an AI partner and 3D-print their hero).
 - **Tech for Organizations** (nonprofits, churches, schools, community groups): A nonprofit partnership that helps organizations get IT that works, put AI to work, build custom solutions, modernize systems, train their teams, and build community tech projects together.
@@ -94,9 +94,9 @@ Write an engaging, valuable article that serves the reader while naturally promo
 
 export function getCategoryGuidelines(category: string): string {
   const guidelines: Record<string, string> = {
-    fatherhood: `Focus on practical fatherhood advice, work-life balance, being present, and how fathers can be positive influences. Naturally connect to the Father Forward track inside Career Forward and to Making Moments events.`,
+    fatherhood: `Focus on practical fatherhood advice, work-life balance, being present, and how fathers can be positive influences. Naturally connect to The Father Forward Project course and to Making Moments events.`,
 
-    "tech-careers": `Cover tech and skilled-trades career paths, certifications (especially CompTIA Tech+), skill development, and career change strategies for mothers, fathers, and any adult. Connect to Career Forward and, for younger readers, Tech-Ready Youth.`,
+    "tech-careers": `Cover tech and skilled-trades career paths, certifications (especially CompTIA Tech+), skill development, and career change strategies for mothers, fathers, and any adult. Connect to The Father Forward Project in the Learning Network and, for younger readers, Tech Ready Youth.`,
 
     family: `Write about family bonding, creating memories, and strengthening relationships. Reference Making Moments events like Movies on the Menu and Family Takeovers.`,
 
@@ -106,7 +106,7 @@ export function getCategoryGuidelines(category: string): string {
 
     "future-tech": `Explain AI, robots, 3D printing, rockets and satellites, future storage, and everyday tech in plain language for every age. Connect to Future Tech sessions and labs.`,
 
-    "ai-innovation": `Explore AI applications, emerging tech, and digital innovation in accessible ways, with practical ways readers can use AI to create, not just consume. Connect to Future Tech and Career Forward.`,
+    "ai-innovation": `Explore AI applications, emerging tech, and digital innovation in accessible ways, with practical ways readers can use AI to create, not just consume. Connect to Future Tech and the Learning Network.`,
   };
 
   return guidelines[category] || "Write valuable content relevant to Forever Forward's mission.";

@@ -21,7 +21,6 @@ import {
   Check,
   ChevronRight,
 } from "lucide-react";
-import { CAREER_PATHWAYS } from "@/lib/constants";
 import { LABS } from "@/lib/data/labs";
 import { TryItLab } from "@/components/site/try-it-lab";
 import { ProvingGroundNote } from "@/components/site/proving-ground-note";
@@ -52,9 +51,9 @@ const AUDIENCE_LABELS: Record<ProgramAudience, string> = {
 
 /** Fallback pillar label when a program has no umbrella mapping. */
 const PILLAR_LABELS: Record<ProgramAudience, string> = {
-  adults: "Career Forward",
+  adults: "Learning Network",
   everyone: "Future Tech",
-  fathers: "Career Forward",
+  fathers: "Learning Network",
   youth: "Tech-Ready Youth",
   kids: "Tech-Ready Youth",
   students: "Tech-Ready Youth",
@@ -63,10 +62,6 @@ const PILLAR_LABELS: Record<ProgramAudience, string> = {
 
 /** Which umbrella each program's breadcrumb and back link point to. */
 const PROGRAM_UMBRELLA: Record<string, keyof typeof UMBRELLAS> = {
-  "it-foundations": "career-forward",
-  "networking-live": "career-forward",
-  "security-path": "career-forward",
-  "father-forward": "career-forward",
   "future-tech-sessions": "future-tech",
   "future-tech-lab": "tech-ready-youth",
   "stories-from-my-future": "tech-ready-youth",
@@ -509,88 +504,6 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
- * 6. The track — IT Foundations only (IT now, trades next)
- * ------------------------------------------------------------------------- */
-
-function CareerPathways() {
-  const openTrack = CAREER_PATHWAYS.find((p) => p.status === "open");
-  const comingTracks = CAREER_PATHWAYS.filter((p) => p.status === "coming");
-
-  return (
-    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
-      <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="The track"
-          title="Right now, this one's about IT."
-          highlight="The trades are next."
-        />
-
-        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
-          {openTrack && (
-            <Reveal className="h-full">
-              <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
-                  <BadgeCheck className="h-3.5 w-3.5" />
-                  First track
-                </span>
-                <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] sm:text-3xl">
-                  {openTrack.name}
-                </h3>
-                <p className="mt-3 max-w-md text-base leading-relaxed text-[var(--ff-muted)]">
-                  {openTrack.detail}
-                </p>
-                <p className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[var(--ff-secondary)]">
-                  <BadgeCheck className="h-4 w-4" />
-                  It introduces all six CompTIA Tech+ exam areas: the first step toward the certificate.
-                </p>
-              </div>
-            </Reveal>
-          )}
-
-          <Reveal delay={0.1} className="h-full">
-            <div className="flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-9">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ff-subtle)]">
-                Expanding soon
-              </p>
-              <ul className="mt-4 space-y-3">
-                {comingTracks.map((track) => (
-                  <li key={track.id} className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-[#0F1E45] sm:text-base">
-                      {track.name}
-                    </span>
-                    <span className="shrink-0 rounded-full border border-[#D5DBEA] bg-[#ECEFF7] ff-light px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
-                      Coming soon
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-auto pt-6">
-                <div className="border-t border-[#D5DBEA] pt-6">
-                  <h3 className="text-lg font-semibold text-[#0F1E45]">Know a trade? Help us build it.</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">
-                    If you work in HVAC, auto, plumbing, or another trade and want to teach the
-                    next generation, we want to hear from you.
-                  </p>
-                  <Link
-                    href="/contact"
-                    className="group mt-4 inline-flex items-center gap-2 font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-secondary)]"
-                  >
-                    Reach out to us
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
  * 7. Curriculum — the journey, plotted (the dark accent)
  * ------------------------------------------------------------------------- */
 
@@ -912,7 +825,6 @@ export function ProgramPageClient({ program }: ProgramPageClientProps) {
       {program.onlineCourse && <OnlineCourseBlock course={program.onlineCourse} />}
       {program.forYou && <WhoItsFor program={program} />}
       <ProgramEvents program={program} />
-      {program.slug === "it-foundations" && <CareerPathways />}
       {LABS[program.slug] && <TryItLab lab={LABS[program.slug]} />}
       {program.slug === "it-foundations" && LABS[program.slug] && <ProvingGroundNote />}
       <Curriculum program={program} />

@@ -36,7 +36,7 @@ export function getDocumentGeneratorSystemPrompt(): string {
 
 ## Our Unique Value Proposition
 1. **Mission-Aligned**: We're a nonprofit serving nonprofits - we understand budget constraints and mission focus
-2. **Workforce Development**: Our work connects to Career Forward, our free tech and trades training for adults in our community
+2. **Workforce Development**: Our work connects to the Learning Network, our free instructor-led courses for adults and teens in our community, with security and trade courses coming soon
 3. **Community Impact**: Every partnership supports free tech training, future tech for kids and youth, and community programs in Black and brown neighborhoods
 4. **Enterprise Quality**: Dell, SonicWall, Ubiquiti, Microsoft 365 stack
 

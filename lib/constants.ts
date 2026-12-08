@@ -36,22 +36,9 @@ export const MISSION = {
   mantra: "Progress over perfection.",
 } as const;
 
-// The five pillars everything on the site rolls up to. Programs are the
+// The pillars everything on the site rolls up to. Programs are the
 // in-person, get-together side; every course lives in the Learning Network.
 export const PILLARS = [
-  {
-    id: "careers",
-    kicker: "For Adults",
-    name: "Career Forward",
-    headline: "Get in the room where the jobs are.",
-    who: "Mothers, fathers, and anyone ready for a better-paying career.",
-    description:
-      "Career events, workshops and field trips that put you face to face with the work: wire a live network and tour the Cosm dome, step inside a real data center, and meet the people who hire. The training itself happens in the Learning Network.",
-    outcomes: ["Field trips inside real tech workplaces", "Hands-on workshops, not lectures", "Introductions to people who hire"],
-    icon: "briefcase",
-    image: "/images/community/career-forward.jpg",
-    href: "/programs/career-forward",
-  },
   {
     id: "future-tech",
     kicker: "For Everyone",
@@ -155,35 +142,6 @@ export const EVENT_SERIES = [
       "A barber and a stylist show dads, granddads and uncles how to wash, keep up and style their kids' hair. Free line-ups and ponytails for the kids, and games for everybody.",
     href: "/events/crown-work",
     image: "/images/events/crown-work-hero.jpg",
-  },
-] as const;
-
-// Career tracks the Learning Network's courses lead toward. IT is open; the trades are next.
-export const CAREER_PATHWAYS = [
-  {
-    id: "it",
-    name: "IT & Cybersecurity",
-    status: "open" as const,
-    detail:
-      "Learning Network courses that introduce all six CompTIA Tech+ exam areas, plus networks, data centers and security basics. The first step toward help desk, network and systems work.",
-  },
-  {
-    id: "auto",
-    name: "Auto & EV Mechanics",
-    status: "coming" as const,
-    detail: "Diagnostics, repair, and the electric-vehicle skills every shop is racing to hire for.",
-  },
-  {
-    id: "hvac",
-    name: "HVAC & Building Systems",
-    status: "coming" as const,
-    detail: "Install and service the heating and cooling that keeps every building running.",
-  },
-  {
-    id: "trades",
-    name: "Plumbing & Skilled Trades",
-    status: "coming" as const,
-    detail: "Apprenticeship-ready fundamentals in the trades that keep every city standing.",
   },
 ] as const;
 
@@ -291,15 +249,15 @@ export const ORG_SERVICES = [
 
 export const PROGRAMS = [
   {
-    slug: "career-forward",
-    name: "Career Forward",
-    tagline: "Get in the room where the jobs are.",
+    slug: "father-forward-project-class",
+    name: "The Father Forward Project",
+    tagline: "The tech in your house and your job, and a plan for what's next.",
     audience: "adults" as const,
-    duration: "Ongoing",
-    format: "Events, workshops & field trips",
+    duration: "6 class sessions",
+    format: "Learning Network course",
     description:
-      "Career events, workshops and field trips for mothers, fathers and anyone ready for a better career: build a live network, step inside a real data center, and meet the people who hire. The courses live in the Learning Network.",
-    icon: "briefcase",
+      "An instructor-led course for fathers and other adults: the tech running your house and your job, what IT work asks and pays, and a plan for your career, your family and your money. Free for the people in it.",
+    icon: "certificate",
   },
   {
     slug: "future-tech",
@@ -367,8 +325,8 @@ export const DONATION_FUNDS = [
   },
   {
     id: "father-forward",
-    label: "Career Forward",
-    blurb: "Put an adult through free training toward a CompTIA Tech+ or a trade, and a career that changes what their family can do.",
+    label: "The Father Forward Project",
+    blurb: "Put an adult through The Father Forward Project, and help build the trade courses coming next to the Learning Network.",
   },
   {
     id: "tech-ready-youth",

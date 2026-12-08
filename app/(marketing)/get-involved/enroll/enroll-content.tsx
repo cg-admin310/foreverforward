@@ -11,7 +11,7 @@
  *
  * - `initialProgram` (from `?program=<slug>`) preselects a program and starts on
  *   the details step; `umbrella` (from `?program=<umbrella>`) filters the cards.
- * - Drop-ins (Future Tech Sessions, Networking Live) get a short form; cohort
+ * - Drop-ins (Future Tech Sessions) get a short form; cohort
  *   programs get the full one; youth programs are filled in by a parent or
  *   guardian.
  * - Errors are inline (aria-invalid + aria-describedby), focus moves to the
@@ -815,7 +815,7 @@ export function EnrollContent({
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
               Programs are the in-person side of Forever Forward: Stories from My
-              Future, Future Tech sessions and labs, and Career Forward workshops.
+              Future, and Future Tech sessions and labs.
               Courses live in the Learning Network and are taught as classes, at
               Forever Forward or at a partner organization near you.
             </p>
@@ -837,7 +837,7 @@ export function EnrollContent({
               className="mx-auto mt-9 grid max-w-2xl gap-3 sm:grid-cols-2"
             >
               {([
-                { id: "program", title: "A program", text: "Sign up for the next Stories from My Future, Future Tech or Career Forward." },
+                { id: "program", title: "A program", text: "Sign up for the next Stories from My Future or Future Tech." },
                 { id: "course", title: "A course", text: "Find an open class in the Learning Network, or get on the list." },
               ] as const).map((t) => (
                 <button

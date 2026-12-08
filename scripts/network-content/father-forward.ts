@@ -5,10 +5,10 @@
 // Facts about TJ used here are only what the Forever Forward site states:
 // a Black father, born in Compton, who built data centers for a living and
 // founded Forever Forward in 2023, starting with fathers.
-// Program facts come only from lib/data/programs.ts. Since 2026-12-07 the
-// course points learners to Career Forward (events, workshops, field trips)
-// as the next step, not the IT & Cybersecurity Foundations program: courses
-// live in the Learning Network and are taught as classes.
+// Program facts come only from lib/data/programs.ts. Courses live in the
+// Learning Network and are taught as classes. Since 2026-12-07 the course's
+// next step is the courses coming next to the network (Career Forward was
+// retired).
 // Pay, outlook and Tech+ facts come only from career-facts.ts, always shown
 // with publisher and year, as medians, never as a promise.
 // Lines marked STORY are where one of TJ's real stories would land harder.
@@ -31,8 +31,8 @@ export const FATHER_FORWARD: SigCourse = {
   plan_title: "My Path Forward Plan",
   cover_image_url: "/images/authentic/fathers/father-teaching-daughter.jpg",
   game_mode: false,
-  next_step_label: "See Career Forward events",
-  next_step_url: "/programs/career-forward",
+  next_step_label: "See the courses coming next",
+  next_step_url: "/network#coming-soon",
   pretest: FF_PRETEST,
   posttest: FF_POSTTEST,
   final: FF_FINAL,
@@ -203,7 +203,7 @@ export const FATHER_FORWARD: SigCourse = {
           "Most IT work is helping people and keeping things running. The first rung is help desk, and many employers ask for a certification or some college instead of a four-year degree.",
           "Every pay figure in this course is a median from the US Bureau of Labor Statistics. Half the people in the job make more and half make less. It's not a promise.",
           "Computer support jobs are projected to go down 3% from 2025 to 2035. The routine work is shrinking. The hard calls aren't, and the plan is to climb past the first rung.",
-          "This course is taught as a class, one chapter per session, and it's free for the people in it. Career Forward's workshops and field trips are free too.",
+          "This course is taught as a class, one chapter per session, and it's free for the people in it. More are coming to the Learning Network, including On Post for security careers and the trades.",
           "Nobody does this alone. Before you leave today, you'll have one man who checks on you every week.",
         ],
         discussion: [
@@ -935,9 +935,7 @@ At home the move is the same. When the Wi-Fi drops, don't guess. Start at the de
 
 If the other devices still work, the problem is at the dark one. If nothing works and the modem's lights look wrong, it's the modem or the line. Say each step out loud so the kids learn the order too.
 
-> **Where this goes:** Network technician, the second rung. The national median pay for computer network support specialists is $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.
-
-Want your hands on it first? Forever Forward's Networking Live is a hands-on half day, free for the people in it. You build and test your own network cable, wire up a rig that sends video over ethernet, then see that same skill running the giant LED screen at Cosm in Inglewood.`,
+> **Where this goes:** Network technician, the second rung. The national median pay for computer network support specialists is $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.`,
           },
           reflect: {
             title: "Under pressure",
@@ -1699,7 +1697,7 @@ It's the same at a help desk. A user says "the system is broken." You find out w
 
 Now look around your house. The doorbell, the cameras, the TV, the smart plugs: each one is a small computer running somebody's steps, on the same Wi-Fi as your bank app. Each needs a password you chose and its updates. That's in this week's mission.
 
-> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). Many get there from support work, with experience and certifications. Career Forward puts you in the room with people who hire for it.`,
+> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). Many get there from support work, with experience and certifications.`,
         },
         {
           key: "lead-mission",
@@ -1842,7 +1840,7 @@ Now look around your house. The doorbell, the cameras, the TV, the smart plugs: 
           },
         ],
         talkingPoints: [
-          "The road in order: this course, Tech+, then A+ or Network+. Help desk first, then network, then systems. Career Forward puts you in the room with people who hire along the way.",
+          "The road in order: this course, Tech+, then A+ or Network+. Help desk first, then network, then systems.",
           "Tech+ is up to 70 questions in 60 minutes. It's a first certification, not the last one.",
           "Free isn't the same as costing nothing. Count the time, getting there, child care and a possible pay dip.",
           "A step you'll actually take in 30 days beats a big plan you never start. Put a date on it.",
@@ -1878,7 +1876,7 @@ Now look around your house. The doorbell, the cameras, the TV, the smart plugs: 
             {
               kind: "check",
               text: "Check each step you've already taken.",
-              items: ["Looked at the Career Forward events coming up", "Looked over the six Tech+ areas", "Talked to my partner about my next step", "Picked a date"],
+              items: ["Talked to someone who works in IT", "Looked over the six Tech+ areas", "Talked to my partner about my next step", "Picked a date"],
               answer: "Personal, no wrong answer, and nobody is graded on it. Any empty box is a ready-made next step. 'Picked a date' matters most, so help him put one on paper.",
             },
             {
@@ -1915,7 +1913,7 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
           title: "The steps, in order",
           body: `If you're seriously thinking about IT, here's the road. You don't have to walk all of it this month. You just have to know where it goes.
 
-1. **Get in the room where the work is.** Forever Forward's Career Forward events are free: wire a live network at Networking Live, step inside a real data center, and meet people who hire for this work. Find the next one on the Forever Forward site, and bring your partner.
+1. **Talk to someone who does the work.** Ask your class leader to connect you with someone in IT, or ask around at work or church. Ask what their first job was and what they'd do first if they were starting today. Bring your partner.
 2. **Look at what Tech+ covers.** Six areas: IT concepts and terminology, infrastructure, applications and software, software development, data and databases, and security. This course touched every one. Circle the ones that felt hardest.
 3. **Know the test.** Tech+ is up to 70 questions in 60 minutes, with a passing score of 650 on a scale of 100 to 900 (CompTIA, checked November 2026). For the price, check CompTIA's store. Students can often get a discount, and many training programs cover the voucher, so ask.
 4. **Know what comes after.** Tech+ is a first certification. Most help-desk job posts ask for CompTIA A+, and network roles often ask for Network+.

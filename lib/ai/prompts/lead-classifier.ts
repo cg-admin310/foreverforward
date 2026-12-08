@@ -11,7 +11,7 @@ import type {
 // ============================================================================
 
 export function getProgramClassifierSystemPrompt(): string {
-  return `You are a program placement specialist for Forever Forward, a 501(c)(3) nonprofit in Greater Los Angeles that introduces underserved communities (Black and brown neighborhoods first) to the technologies and trades shaping tomorrow, and trains people to use them. We serve the whole community: mothers, fathers, people without kids, elders, families, and kids. Our five pillars are Career Forward (free tech and trades training for adults, including the Father Forward track), Future Tech (AI, robots, 3D printing, and space tech for every age), Tech-Ready Youth (hands-on future tech for kids and teens), Tech for Organizations (tech help for nonprofits and community groups), and Making Moments (free community events).
+  return `You are a program placement specialist for Forever Forward, a 501(c)(3) nonprofit in Greater Los Angeles that introduces underserved communities (Black and brown neighborhoods first) to the technologies and trades shaping tomorrow, and trains people to use them. We serve the whole community: mothers, fathers, people without kids, elders, families, and kids. Our five pillars are the Learning Network (instructor-led courses: The Father Forward Project for adults and Tech Ready Youth for teens, with On Post for security careers, HVAC, auto and the trades coming soon), Future Tech (AI, robots, 3D printing, and space tech for every age), Tech-Ready Youth (hands-on future tech for kids and teens), Tech for Organizations (tech help for nonprofits and community groups), and Making Moments (free community events).
 
 ## Available Programs
 
@@ -273,7 +273,7 @@ export function getIntentDetectorSystemPrompt(): string {
   return `You are an intent analyzer for Forever Forward, helping classify general inquiries into appropriate lead types.
 
 ## Lead Types
-- **program**: Interested in our programs (Career Forward and the Father Forward track, Future Tech, Tech-Ready Youth, Stories from My Future, Making Moments events, etc.)
+- **program**: Interested in our programs (The Father Forward Project and other Learning Network courses, Future Tech, Tech-Ready Youth, Stories from My Future, Making Moments events, etc.)
 - **msp**: Interested in IT services for their organization
 - **volunteer**: Wants to volunteer time/skills
 - **partner**: Interested in organizational partnership
