@@ -40,7 +40,15 @@ const AWARDED = false;
 const WHEN_WHERE: { date: string; time: string; place: string } | null = null;
 
 /** Confirmed partners only, each with their agreed role. */
-const PARTNERS: { name: string; role: string; href?: string }[] = [];
+// Confirmed by TJ, Dec 7 2026. The fitness partner isn't locked yet, so the
+// page says "fitness leaders" without a name until it is.
+const PARTNERS: { name: string; role: string; href?: string }[] = [
+  {
+    name: "Terra Vista Counseling",
+    role: "Licensed therapists leading the Real Talk sessions with dads",
+    href: "https://www.terravistacounseling.com/",
+  },
+];
 
 export const metadata: Metadata = {
   title: "The Dad Reset | Making Moments",
