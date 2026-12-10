@@ -658,8 +658,9 @@ function LearningNetworkBridge() {
         <Reveal>
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-white/65">
             <span className="font-semibold text-white">Coming soon to the network:</span>{" "}
-            {COMING_COURSES.map((c) => c.name).join(", ")}. Each one gets its own Proving Ground simulators.{" "}
-            <Link href="/network#coming-soon" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+            Courses on money, family, health and work, some you can do on your own, and{" "}
+            {COMING_COURSES.map((c) => c.name).join(", ")}, each with its own Proving Ground simulators.{" "}
+            <Link href="/network#catalog" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
               See what&rsquo;s coming
             </Link>
           </p>

@@ -13,7 +13,15 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { siteOrigin } from "@/lib/network/safety";
 import { slugify } from "@/lib/network/constants";
 import type { ActionResult, NetOrgRequest } from "@/lib/network/types";
-import { LEAD_LABEL, REQUEST_COURSES, type LeadPreference, type OrgRequestInput } from "@/lib/network/org-requests";
+import {
+  LEAD_LABEL,
+  REQUEST_COURSES,
+  requestCourseTitle,
+  type LeadPreference,
+  type MoreCoursesInput,
+  type OrgRequestInput,
+} from "@/lib/network/org-requests";
+import { authorizeOrg } from "@/lib/network/access";
 import { isMissing } from "@/lib/network/missing";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -66,7 +74,7 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
     // Migration 028 isn't applied yet: keep the choices in the note instead.
     const extra = [
       lead ? `Who leads: ${LEAD_LABEL[lead]}.` : "",
-      courses.length ? `Courses: ${courses.map((c) => REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c).join(", ")}.` : "",
+      courses.length ? `Courses: ${courses.map(requestCourseTitle).join(", ")}.` : "",
       wantsHeadsets ? "Interested in Proving Ground." : "",
     ]
       .filter(Boolean)
@@ -90,7 +98,7 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
             audience ? `<p>Who they serve: ${escapeHtml(audience)}</p>` : ""
           }${lead ? `<p>Who leads: ${escapeHtml(LEAD_LABEL[lead])}</p>` : ""}${
             courses.length
-              ? `<p>Courses: ${escapeHtml(courses.map((c) => REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c).join(", "))}</p>`
+              ? `<p>Courses: ${escapeHtml(courses.map(requestCourseTitle).join(", "))}</p>`
               : ""
           }${wantsHeadsets ? "<p>Interested in Proving Ground.</p>" : ""}${about ? `<p>${escapeHtml(about)}</p>` : ""}`,
           ctaText: "Review requests",
@@ -121,6 +129,54 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
     // The request is saved either way.
   }
   revalidatePath("/learning-network/requests");
+  return { success: true };
+}
+
+/**
+ * A partner already in the network asks for more courses, or for a Forever
+ * Forward instructor to lead one. Admins of the organization only. It goes to
+ * Forever Forward by email (there's no table for it yet), so if the email
+ * can't be sent the partner is told to write to us directly.
+ */
+export async function requestMoreCourses(input: MoreCoursesInput): Promise<ActionResult> {
+  const access = await authorizeOrg(input.orgId, "admin");
+  if (!access) return NOT_ALLOWED;
+  const known = new Set(REQUEST_COURSES.map((c) => c.slug));
+  const courses = [...new Set((input.courses ?? []).filter((c) => known.has(c)))];
+  const lead: LeadPreference | null =
+    input.lead && (Object.keys(LEAD_LABEL) as LeadPreference[]).includes(input.lead) ? input.lead : null;
+  const note = (input.note ?? "").trim().slice(0, 1500);
+  if (courses.length === 0 && lead !== "forever_forward") {
+    return { success: false, error: "Pick at least one course, or ask for a Forever Forward instructor." };
+  }
+
+  const db = createAdminClient();
+  const { data: host } = await db.from("net_orgs").select("contact_email").eq("is_host", true).maybeSingle();
+  const to = (host?.contact_email as string | null | undefined) ?? CONTACT_INFO.email;
+  const who = access.viewer.member.full_name || access.viewer.member.email;
+  const replyTo = access.viewer.member.email;
+  const orgName = access.org.name;
+  const lines = [
+    courses.length ? `Courses: ${courses.map(requestCourseTitle).join(", ")}` : "",
+    lead ? `Who leads: ${LEAD_LABEL[lead]}` : "",
+    note,
+  ].filter(Boolean);
+
+  const sent = await sendEmail({
+    to,
+    subject: `${orgName} asks for more courses`,
+    html: generateEmailTemplate({
+      heading: `${orgName} asks for more courses`,
+      body: `<p>${escapeHtml(who)} (${escapeHtml(replyTo)}), an admin at ${escapeHtml(orgName)}, sent this from their Manage area.</p>${lines
+        .map((l) => `<p>${escapeHtml(l)}</p>`)
+        .join("")}`,
+    }),
+    text: `${who} (${replyTo}), an admin at ${orgName}, asks for more courses.\n\n${lines.join("\n\n")}`,
+    replyTo,
+  }).catch(() => ({ success: false }));
+  if (!sent.success) {
+    return { success: false, error: `That didn't send. Email us at ${CONTACT_INFO.email} and we'll take it from there.` };
+  }
   return { success: true };
 }
 

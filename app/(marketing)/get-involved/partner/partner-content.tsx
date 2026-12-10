@@ -69,7 +69,7 @@ const OFFERS: {
   {
     icon: "book",
     title: "Bring our courses to your members",
-    text: "Your members take the Learning Network's courses as a class, on your organization's own page. Your staff can lead it, or one of our instructors can teach it at your site. We'll send you a quote, a sponsor can cover it, and learners never pay.",
+    text: "Your members take the Learning Network's courses on your organization's own page: programs taught as a class, and self-paced courses as they open. Your staff can lead the classes, or one of our instructors can teach them at your site. We'll send you a quote, a sponsor can cover it, and learners never pay.",
     takes: "A lead contact, someone to lead the class (a short online training, about 50 minutes), a room, and devices or printed worksheets.",
     cta: { label: "Bring the courses to your organization", href: "/network/join-the-network" },
   },

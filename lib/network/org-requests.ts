@@ -1,6 +1,8 @@
 // Shapes and copy for organizations asking to join the network. Kept out of
 // the server action file, which may only export async functions.
 
+import { CATALOG_COURSES } from "@/lib/data/learning-network";
+
 export interface OrgRequestInput {
   orgName: string;
   contactName: string;
@@ -42,11 +44,30 @@ export const LEAD_LABEL: Record<LeadPreference, string> = {
   not_sure: "Not sure yet",
 };
 
-/** The courses an organization can ask for, by course slug. */
-export const REQUEST_COURSES: { slug: string; title: string; who: string }[] = [
-  { slug: "father-forward-project", title: "The Father Forward Project", who: "For fathers and father figures" },
-  { slug: "tech-ready-youth", title: "Tech Ready Youth", who: "For ages 13 to 18" },
+/**
+ * The courses an organization can ask for, by course slug: the two open now,
+ * then the catalog in the works (lib/data/learning-network). Asking for a
+ * course in the works tells us what to build and open first.
+ */
+export type RequestCourseStatus = "open" | "led" | "self";
+export const REQUEST_COURSES: { slug: string; title: string; who: string; status: RequestCourseStatus }[] = [
+  { slug: "father-forward-project", title: "The Father Forward Project", who: "For fathers and father figures", status: "open" },
+  { slug: "tech-ready-youth", title: "Tech Ready Youth", who: "For ages 13 to 18", status: "open" },
+  ...CATALOG_COURSES.map((c) => ({ slug: c.slug, title: c.name, who: c.who, status: c.format })),
 ];
+
+/** A course's name for emails and the review screen. */
+export function requestCourseTitle(slug: string): string {
+  return REQUEST_COURSES.find((c) => c.slug === slug)?.title ?? slug;
+}
+
+/** An organization already in the network asking for more courses, or for an instructor. */
+export interface MoreCoursesInput {
+  orgId: string;
+  courses: string[];
+  lead?: LeadPreference;
+  note?: string;
+}
 
 /** The partner terms in plain words, shown before someone asks to join. */
 export const PARTNER_TERMS: { title: string; body: string }[] = [

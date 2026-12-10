@@ -53,7 +53,7 @@ const navLinks: NavLink[] = [
   },
   {
     label: "Learning Network",
-    intro: "Every Forever Forward course, taught as a class by a trained instructor.",
+    intro: "Every Forever Forward course: programs taught as a class, with short self-paced courses on the way.",
     dropdown: [
       { href: "/network#classes", label: "Find a class", description: "Open classes at Forever Forward and partner sites" },
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project", description: "For fathers and other adults" },

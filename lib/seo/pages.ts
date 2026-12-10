@@ -130,17 +130,17 @@ export const PAGES: Record<string, PageSeo> = {
     image: "/images/events/crown-work-share.jpg",
   },
   "/network": {
-    title: "Forever Forward Learning Network: tech courses, taught as a class",
+    title: "Forever Forward Learning Network: courses that leave you with it done",
     absolute: true,
     description:
-      "Every Forever Forward course, taught as a class by a trained instructor, with job simulators built in. Find an open class, or bring the courses to your organization.",
+      "Every Forever Forward course in one place: tech programs taught as a class with job simulators built in, and courses on money, family, health and work on the way. Find an open class, or bring the courses to your organization.",
     image: share("network"),
   },
   "/network/join-the-network": {
     title: "Bring our courses to your organization | Forever Forward",
     absolute: true,
     description:
-      "Run Forever Forward's tech courses with your members, or have our instructors lead them. Facilitator guide, worksheets and funder reports. Learners never pay.",
+      "Get trained to lead Forever Forward's courses, or have our instructors lead them, and hand self-paced courses to your members as they open. Facilitator guides, worksheets and funder reports. Learners never pay.",
     image: share("network"),
   },
   "/contact": {

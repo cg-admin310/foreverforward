@@ -8,7 +8,7 @@ import { decideOrgRequest } from "@/lib/actions/network/org-requests";
 import { attempt } from "@/lib/network/report-error";
 import { orgPath, slugify } from "@/lib/network/constants";
 import type { NetOrgRequest } from "@/lib/network/types";
-import { LEAD_LABEL, REQUEST_COURSES } from "@/lib/network/org-requests";
+import { LEAD_LABEL, requestCourseTitle } from "@/lib/network/org-requests";
 import { Button, EmptyState, Notice, PageHeader, Panel, Pill, inputClass } from "@/components/network/ui";
 
 function formatDate(iso: string): string {
@@ -100,7 +100,7 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
                 <div className="flex flex-wrap gap-1.5">
                   {r.lead_preference && <Pill tone="accent">{LEAD_LABEL[r.lead_preference]}</Pill>}
                   {(r.courses ?? []).map((c) => (
-                    <Pill key={c}>{REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c}</Pill>
+                    <Pill key={c}>{requestCourseTitle(c)}</Pill>
                   ))}
                   {r.wants_headsets && <Pill>Proving Ground</Pill>}
                 </div>

@@ -945,7 +945,7 @@ export function EnrollContent({
                   </h2>
                   <p className="mt-3 text-[var(--ff-muted)] max-w-xl mx-auto">
                     {track === "course"
-                      ? "Every Learning Network course is taught as a class. Join one that's open now, at Forever Forward or a partner organization, or tell us what you want and we'll call when a class opens near you."
+                      ? "Learning Network programs are taught as a class. Join one that's open now, at Forever Forward or a partner organization, or tell us what you want and we'll call when a class opens near you."
                       : "Hands-on programs for kids, teens, adults and the whole family. Pick the one that fits and we'll save you a spot at the next one. You can't get this wrong."}
                   </p>
                 </div>

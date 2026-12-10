@@ -1,9 +1,11 @@
 // The Learning Network's front door. A visitor should see in one screen what
-// it is (every Forever Forward course, taught as a class), then find an open
-// class, see the courses and Proving Ground, and the way in for organizations.
+// it is (every Forever Forward course: programs taught as a class, and short
+// courses you can do on your own), then find an open class, see the courses and
+// the catalog in the works, Proving Ground, and the way in for organizations.
 //
-// Courses here are always instructor-led: a trained instructor at a partner
-// organization, or a Forever Forward instructor. Partner organizations get
+// The courses open today are instructor-led: a trained instructor at a
+// partner organization, or a Forever Forward instructor. The catalog below them
+// is in the works and never offers a sign-up. Partner organizations get
 // their courses from us, so only Forever Forward's courses are listed; open
 // classes at partner sites are listed under "Find a class".
 
@@ -17,6 +19,7 @@ import { orgPath } from "@/lib/network/constants";
 import { ffDisplay } from "@/lib/network/fonts";
 import { FourWays } from "@/components/network/four-ways";
 import { CourseCard } from "@/components/network/course-card";
+import { CourseCatalog } from "@/components/network/course-catalog";
 import { OpenClassesList } from "@/components/network/open-classes-list";
 import { LENS_NAMES, NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
 import { publicSyllabusSlugsForOfferings } from "@/components/network/syllabus/data";
@@ -81,7 +84,8 @@ const HOW_IT_WORKS = [
 
 const PARTNER_GETS = [
   "Training for your staff to lead Father Forward and Tech Ready Youth",
-  "First access to the trade courses as they open",
+  "First access to every new course as it opens: money, family, health and work",
+  "Self-paced courses to hand your members, with helper notes for your staff",
   "Your own branded member site, with classes, attendance and a dashboard",
   "Facilitator guides, session plans and printable worksheets",
   "Reports for your funders: hours, skill gain and completions",
@@ -115,12 +119,13 @@ export default async function NetworkHomePage() {
             <div>
               <p className="text-[15px] font-semibold text-[#FFC85C]">{LEARNING_NETWORK.name}</p>
               <h1 className={`${display} mt-3 text-[44px] font-extrabold leading-[1] tracking-tight sm:text-[64px]`}>
-                Real tech skills. Taught as a class.
+                Learn it together. Leave with it done.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
-                Every course Forever Forward makes lives here. Each one is taught in person by a trained instructor, at a
-                partner organization near you or by Forever Forward, with job simulators built in. Free for the people in
-                the class.
+                Every course Forever Forward makes lives here. The big ones are taught in person by a trained instructor,
+                at a partner organization near you or by Forever Forward. The short ones you&apos;ll be able to do on your
+                own, the night you need them. Either way you walk out with something real: a plan, a form filed, a skill
+                you can show. Free for learners.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
@@ -196,10 +201,10 @@ export default async function NetworkHomePage() {
         <section id="courses" className="scroll-mt-6 border-t border-[#D5DBEA] bg-[#ECEFF7] ff-light">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>The courses</h2>
+              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Open now</h2>
               <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
-                Two courses today, with the trades on the way. Each has job simulators, a check at the start and the end so
-                you can see how far you&apos;ve come, and a plan you keep.
+                Taught as a class, and open to join today. Each has job simulators, a check at the start and the end so you can
+                see how far you&apos;ve come, and a plan you keep.
               </p>
             </div>
             <ul className="mt-10 grid gap-6 sm:grid-cols-2">
@@ -214,13 +219,51 @@ export default async function NetworkHomePage() {
               ))}
             </ul>
 
-            <div id="coming-soon" className="mt-14 scroll-mt-6">
-              <h3 className="text-2xl font-bold tracking-tight">Coming to the network</h3>
-              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#33405F]">
-                Trade and career courses, built the same way, with their own Proving Ground simulators. Registration opens
-                once each course has class dates. Partner organizations get them first.
+            <div id="catalog" className="mt-20 scroll-mt-6">
+              <p className="text-[15px] font-semibold text-[#2B4C9B]">In the works</p>
+              <h3 className={`${display} mt-2 text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl`}>
+                More courses for the week you&apos;re actually having.
+              </h3>
+              <div className="mt-5 grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+                <p className="max-w-2xl text-[17px] leading-relaxed text-[#33405F]">
+                  The paycheck, the lease, the credit report, the school meeting, the doctor&apos;s visit, the job after
+                  you come home. Each course is built around one decision you&apos;re facing, and you leave with it done,
+                  not just understood.
+                </p>
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4">
+                    <dt className="font-bold text-[#0F1E45]">Taught as a class</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-[#33405F]">
+                      Programs like Father Forward. A trained instructor, a group that has your back, experts in the room.
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4">
+                    <dt className="font-bold text-[#0F1E45]">Do it on your own</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-[#33405F]">
+                      An hour or less, with your own papers in hand, the night you need it. Stuck? A trained helper at a partner site can help.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <div className="mt-10">
+                <CourseCatalog />
+              </div>
+              <p className="mt-8 max-w-2xl text-[15px] leading-relaxed text-[#33405F]">
+                Registration opens once a course has class dates. Partner organizations get each one first.{" "}
+                <Link href={LEARNING_NETWORK.partnerHref} className="font-semibold text-[#0F1E45] underline underline-offset-4">
+                  Bring them to your organization
+                </Link>
+                .
               </p>
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            </div>
+
+            <div id="coming-soon" className="mt-16 scroll-mt-6 rounded-2xl border border-dashed border-[#C2CADD] p-6">
+              <h3 className="text-xl font-bold tracking-tight">Career tracks with their own simulators</h3>
+              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#33405F]">
+                Trade and career courses, each with its own Proving Ground simulators. They open where a training or
+                employer partner is in place.
+              </p>
+              <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {COMING_COURSES.map((c) => (
                   <li key={c.name} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5">
                     <span className="rounded-full bg-[#FEF4E2] ff-light px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8A5A0F]">

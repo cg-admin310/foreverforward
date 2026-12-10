@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const NEXT_STOPS = [
   { href: "/programs", title: "Programs", text: "Free tech training, future tech and youth programs" },
-  { href: "/network", title: "Learning Network", text: "Every course we make, taught as a class" },
+  { href: "/network", title: "Learning Network", text: "Every course we make, in one place" },
   { href: "/events", title: "Events", text: "Making Moments: free nights out for families" },
   { href: "/contact", title: "Contact us", text: "Tell us what you were looking for" },
 ];

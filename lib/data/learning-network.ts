@@ -6,9 +6,10 @@
 // The split the site follows:
 // - Programs are the in-person, get-together side: events, outings, workshops,
 //   field trips and family tools.
-// - The Learning Network is where every course lives. Courses are always taught
-//   as a class, by a trained instructor from a partner organization or by
-//   Forever Forward. Partner organizations get their courses from us; their own
+// - The Learning Network is where every course lives. Programs are taught as a
+//   class, by a trained instructor from a partner organization or by Forever
+//   Forward. Short courses in the catalog are self-paced, most with a class
+//   version (see CATALOG_COURSES). Partner organizations get their courses from us; their own
 //   member sites are not listed as separate course catalogs on public pages.
 
 export const LEARNING_NETWORK = {
@@ -17,10 +18,10 @@ export const LEARNING_NETWORK = {
   href: "/network",
   partnerHref: "/network/join-the-network",
   /** One line for menus and cards. */
-  line: "Every Forever Forward course, taught as a class by a trained instructor.",
+  line: "Every Forever Forward course: programs taught as a class, with short self-paced courses on the way.",
   /** A sentence or two for bridges on other pages. */
   pitch:
-    "Courses don't live on the Programs page. They live in the Learning Network: Father Forward and Tech Ready Youth today, with trade courses on the way. Every one is taught as a class, by a trained instructor at a partner organization or by Forever Forward.",
+    "Courses don't live on the Programs page. They live in the Learning Network: Father Forward and Tech Ready Youth today, taught as a class by a trained instructor at a partner organization or by Forever Forward, with courses on money, family, health and work on the way, some of them self-paced.",
 } as const;
 
 /**
@@ -99,3 +100,298 @@ export const WHO_LEADS = [
     body: "One of our instructors teaches the class at your site. More hands-on time, and it includes a visit to a real data center.",
   },
 ] as const;
+
+/**
+ * The wider catalog: the courses being built for the network after Father
+ * Forward and Tech Ready Youth. None has class dates yet, so the site shows
+ * them as "In the works" and never offers a sign-up. Source of truth: the
+ * Learning Network catalog blueprints (00 Catalog overview, "Instructor-led or
+ * self-paced"). Keep the two in step.
+ *
+ * - "led": an instructor-led program, like Father Forward. Partners get their
+ *   staff trained to lead it. No self-paced version.
+ * - "self": self-paced. A learner does it alone, with no class version.
+ *   Partners hand it to their members, and their staff get helper notes for
+ *   anyone who gets stuck.
+ */
+export type CatalogFormat = "led" | "self";
+export type CatalogSubject = "money" | "family" | "health" | "work";
+
+export const CATALOG_SUBJECTS: { id: CatalogSubject; label: string }[] = [
+  { id: "money", label: "Money" },
+  { id: "family", label: "Family and youth" },
+  { id: "health", label: "Health" },
+  { id: "work", label: "Work and business" },
+];
+
+export type CatalogCourse = {
+  name: string;
+  /** Stable id, used in partner requests. Never change one once it is live. */
+  slug: string;
+  subject: CatalogSubject;
+  /** How it's taught. One or the other, never both. */
+  format: CatalogFormat;
+  who: string;
+  length: string;
+  /** What you walk out with. */
+  promise: string;
+  /** One line on why it's taught this way. */
+  why: string;
+};
+
+export const CATALOG_COURSES: CatalogCourse[] = [
+  // Money
+  {
+    name: "Pull Your Report",
+    slug: "pull-your-report",
+    subject: "money",
+    format: "self",
+    who: "Any adult",
+    length: "About an hour",
+    promise: "Your reports from all three credit bureaus pulled and read line by line, and a dispute sent for anything wrong. In one sitting.",
+    why: "One private job, done with your own reports, the night you sit down to it.",
+  },
+  {
+    name: "Before You Sign",
+    slug: "before-you-sign",
+    subject: "money",
+    format: "self",
+    who: "Anyone about to sign a lease or a car deal",
+    length: "About 45 minutes",
+    promise: "The lease or car deal in front of you read line by line, and you know what to cross out, what to ask for, and who to call.",
+    why: "The paper usually can't wait for the next class.",
+  },
+  {
+    name: "Student Debt, Sorted",
+    slug: "student-debt-sorted",
+    subject: "money",
+    format: "self",
+    who: "Adults with student loans, including anyone in default",
+    length: "About an hour",
+    promise: "Every loan you owe listed in one place, and the repayment option that fits your pay, chosen or started.",
+    why: "Private, and done on the official site.",
+  },
+  {
+    name: "First Paycheck",
+    slug: "first-paycheck",
+    subject: "money",
+    format: "self",
+    who: "Teens 14 to 18 with a first job, or about to start one",
+    length: "About 45 minutes",
+    promise: "Your first pay stub read, your pay checked, and your money given a place to go before it's gone.",
+    why: "Done with your own pay stub, the week it comes.",
+  },
+  {
+    name: "Claim What's Yours",
+    slug: "claim-whats-yours",
+    subject: "money",
+    format: "self",
+    who: "Working adults and families",
+    length: "About an hour, January to April",
+    promise: "Your papers ready and a free tax appointment booked, so you file free with every credit you qualify for.",
+    why: "A checklist and a booking. Volunteers at a free tax site do the return.",
+  },
+  {
+    name: "Money Forward",
+    slug: "money-forward",
+    subject: "money",
+    format: "led",
+    who: "Working adults, especially anyone living paycheck to paycheck",
+    length: "6 class sessions",
+    promise: "Bills covered, a cushion started, and a plan that shrinks your debt, built to hold up even in a short month.",
+    why: "Money is easier to face, and to stick with, in a group.",
+  },
+  {
+    name: "Credit Comeback",
+    slug: "credit-comeback",
+    subject: "money",
+    format: "led",
+    who: "Adults with thin or damaged credit",
+    length: "6 class sessions",
+    promise: "Your reports cleaned up with letters you wrote, the credit-building tool that fits your life, and a 12-month plan on one page.",
+    why: "Dispute letters and a 12-month plan go better with help.",
+  },
+  {
+    name: "Keys",
+    slug: "keys",
+    subject: "money",
+    format: "led",
+    who: "Adults who want to own a home in the next one to three years",
+    length: "6 class sessions",
+    promise: "A mortgage-ready checklist with your own numbers, the help programs you qualify for, and a first meeting booked with a HUD-approved housing counselor.",
+    why: "A housing counselor joins the last session.",
+  },
+  {
+    name: "Built to Last",
+    slug: "built-to-last",
+    subject: "money",
+    format: "led",
+    who: "Adults and elders",
+    length: "6 class sessions",
+    promise: "Beneficiaries named, retirement money found and its fees checked, family papers in one folder, and a written plan for the family home or land.",
+    why: "Family conversations, large print, and time to ask.",
+  },
+  {
+    name: "Money Moves",
+    slug: "money-moves",
+    subject: "money",
+    format: "led",
+    who: "Teens 13 to 18",
+    length: "6 class sessions",
+    promise: "Your own account, money moving into savings on its own, and a written plan for after high school.",
+    why: "Taught through youth programs and schools.",
+  },
+  // Family and youth
+  {
+    name: "Mother Forward",
+    slug: "mother-forward",
+    subject: "family",
+    format: "led",
+    who: "Mothers and other women raising children",
+    length: "6 class sessions, with child care in the room",
+    promise: "Child care help applied for, your rights at work in writing, hands-on practice with the tools IT jobs run on, and a dated first step back to work.",
+    why: "The companion to Father Forward, taught the same way.",
+  },
+  {
+    name: "In Your Corner",
+    slug: "in-your-corner",
+    subject: "family",
+    format: "led",
+    who: "Parents and caregivers of children in kindergarten to grade 12",
+    length: "5 class sessions, in English and Spanish",
+    promise: "Where your child stands in grades, attendance and tests, alerts that text you when something slips, and a plan for your next school meeting.",
+    why: "You practise the school meeting out loud before the real one.",
+  },
+  {
+    name: "Launch Year",
+    slug: "launch-year",
+    subject: "family",
+    format: "led",
+    who: "Teens 15 to 18 and their families",
+    length: "6 class sessions",
+    promise: "Your first choice for the year after high school, applications done or dated, aid booked, and a backup plan your family has seen.",
+    why: "Teens and families working to real deadlines together.",
+  },
+  {
+    name: "Count the Real Cost",
+    slug: "count-the-real-cost",
+    subject: "family",
+    format: "led",
+    who: "High school seniors and their families",
+    length: "Two class sessions: File It, then Compare It",
+    promise: "Your college aid form filed, and your offers compared by what you'd really pay.",
+    why: "The aid form and the offers go better with help in the room.",
+  },
+  {
+    name: "Money Sprouts",
+    slug: "money-sprouts",
+    subject: "family",
+    format: "led",
+    who: "Children 8 to 12, with a parent or caregiver",
+    length: "6 family sessions",
+    promise: "A goal picked, saved for week by week on a chart at home, and reached, with your grown-up beside you.",
+    why: "Kids and their adults learn it side by side.",
+  },
+  {
+    name: "Hang Up, Look Up",
+    slug: "hang-up-look-up",
+    subject: "family",
+    format: "led",
+    who: "Older adults, and families who come together",
+    length: "Two 75-minute sessions, in English and Spanish",
+    promise: "A plan for the next scam call, two-step sign-in on your email with a spare key kept safe, and a credit freeze if you want one.",
+    why: "Locking accounts goes better with a helper beside you.",
+  },
+  {
+    name: "Code Starters",
+    slug: "code-starters",
+    subject: "family",
+    format: "led",
+    who: "Children 8 to 12, with an adult welcome",
+    length: "5 sessions, or a one-day camp",
+    promise: "Program a robot, fix your own bugs, and build a small game. The first step toward Tech Ready Youth.",
+    why: "Kids, robots and a mentor in the room.",
+  },
+  // Health
+  {
+    name: "Know Your Numbers",
+    slug: "know-your-numbers",
+    subject: "health",
+    format: "led",
+    who: "Adults",
+    length: "6 class sessions, with a clinical partner",
+    promise: "Your blood pressure known, your blood sugar checked or the test asked for, and your next visit booked with your questions written down.",
+    why: "Blood pressure is taken in the room, with a clinical partner.",
+  },
+  {
+    name: "Heavy Days",
+    slug: "heavy-days",
+    subject: "health",
+    format: "led",
+    who: "Adults, with a teen version for ages 13 to 17",
+    length: "6 class sessions",
+    promise: "A written plan for hard days, the numbers for help saved in your phone, and a real route to a counselor if you need more.",
+    why: "A licensed partner is on call for every class.",
+  },
+  // Work and business
+  {
+    name: "Own It",
+    slug: "own-it",
+    subject: "work",
+    format: "led",
+    who: "Adults with a side hustle, a skill or an idea. Teens take the Young Founders track",
+    length: "6 class sessions",
+    promise: "An offer with a price that pays you, a list of your first customers, and your first permit filed or started.",
+    why: "Your group pressure-tests your price. Teens end with a pitch day.",
+  },
+  {
+    name: "Fresh Start",
+    slug: "fresh-start",
+    subject: "work",
+    format: "led",
+    who: "Adults home from jail or prison, and their families",
+    length: "6 class sessions",
+    promise: "Health coverage and food help applied for, your ID and papers in hand or ordered, record clearing started, and employers who hire people with records.",
+    why: "A benefits helper and a legal partner join the class.",
+  },
+  {
+    name: "First Ticket",
+    slug: "first-ticket",
+    subject: "work",
+    format: "led",
+    who: "Graduates of Father Forward, Mother Forward or Fresh Start",
+    length: "6 class sessions, with a training partner",
+    promise: "Take a help desk call, write the ticket and trace the problem, with a dated study plan for your first IT certification.",
+    why: "Runs with a training partner or employer, and headset practice.",
+  },
+  {
+    name: "Get Hired",
+    slug: "get-hired",
+    subject: "work",
+    format: "led",
+    who: "Anyone finishing a career course",
+    length: "3 class sessions",
+    promise: "A resume a hiring manager marked up, an interview practised out loud, a job scam you can spot, and your first 90 days planned.",
+    why: "You can't practise an interview alone.",
+  },
+  {
+    name: "Try the Job",
+    slug: "try-the-job",
+    subject: "work",
+    format: "self",
+    who: "Adults, and older teens for care and the trades",
+    length: "About 45 minutes each",
+    promise: "A look inside care work, green jobs, the trades and security: one path picked, a training program and its next start date.",
+    why: "Short, so you can try more than one.",
+  },
+  {
+    name: "Use It, Check It",
+    slug: "use-it-check-it",
+    subject: "work",
+    format: "self",
+    who: "Adults",
+    length: "Two parts, about an hour each",
+    promise: "One real task at work or at home done with an AI tool, and every answer checked before it counts.",
+    why: "Your own task, on your own device and time.",
+  },
+];

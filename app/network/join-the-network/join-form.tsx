@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { submitOrgRequest } from "@/lib/actions/network/org-requests";
 import { attempt } from "@/lib/network/report-error";
 import { Button, Field, Notice, Panel, inputClass } from "@/components/network/ui";
-import { LEAD_OPTIONS, REQUEST_COURSES, type LeadPreference } from "@/lib/network/org-requests";
+import { LEAD_OPTIONS, type LeadPreference } from "@/lib/network/org-requests";
+import { RequestCoursePicker } from "@/components/network/request-course-picker";
 import { cn } from "@/lib/utils";
 
-export function JoinNetworkForm({ initialLead }: { initialLead?: LeadPreference }) {
+export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPreference; course?: string }) {
   const [lead, setLead] = useState<LeadPreference | "">(initialLead ?? "");
-  const [courses, setCourses] = useState<string[]>([]);
+  const [courses, setCourses] = useState<string[]>(course ? [course] : []);
+  // "Ask for this course" on a catalog card adds it, without clearing what's typed.
+  useEffect(() => {
+    if (course) setCourses((list) => (list.includes(course) ? list : [...list, course]));
+  }, [course]);
   const [wantsHeadsets, setWantsHeadsets] = useState(false);
   const [form, setForm] = useState({
     orgName: "",
@@ -76,6 +81,7 @@ export function JoinNetworkForm({ initialLead }: { initialLead?: LeadPreference 
         {error && <Notice>{error}</Notice>}
         <fieldset>
           <legend className="text-sm font-semibold">Who should lead your classes?</legend>
+          <p className="text-xs text-[var(--ff-muted)]">For courses taught as a class. Self-paced courses need no instructor.</p>
           <div className="mt-2 grid gap-2">
             {LEAD_OPTIONS.map((o) => (
               <label
@@ -104,22 +110,7 @@ export function JoinNetworkForm({ initialLead }: { initialLead?: LeadPreference 
         <fieldset>
           <legend className="text-sm font-semibold">Which courses?</legend>
           <div className="mt-2 grid gap-2">
-            {REQUEST_COURSES.map((c) => (
-              <label key={c.slug} className="flex cursor-pointer items-start gap-3 text-[15px]">
-                <input
-                  type="checkbox"
-                  className="mt-1 h-4 w-4 shrink-0"
-                  checked={courses.includes(c.slug)}
-                  onChange={(e) =>
-                    setCourses((list) => (e.target.checked ? [...list, c.slug] : list.filter((x) => x !== c.slug)))
-                  }
-                />
-                <span>
-                  <span className="font-semibold">{c.title}</span>{" "}
-                  <span className="text-[var(--ff-muted)]">{c.who}</span>
-                </span>
-              </label>
-            ))}
+            <RequestCoursePicker value={courses} onChange={setCourses} />
             <label className="flex cursor-pointer items-start gap-3 text-[15px]">
               <input
                 type="checkbox"
