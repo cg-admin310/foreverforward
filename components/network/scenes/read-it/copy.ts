@@ -12,6 +12,7 @@ export const COPY = {
   actions: {
     startOver: "Start over",
     sign: (heading: string) => `I'd sign ${heading}`,
+    signThis: "I'd sign this one",
     next: "Next line",
   },
   verdict: {
@@ -32,8 +33,15 @@ export const COPY = {
     found: "Found",
     right: "Checked",
     missed: "Missed first",
+    fixed: "Fixed",
   },
+  /** Under a draft: the signature line, and what it says once chosen. */
+  signature: "Signature",
+  signed: "You'd sign this one",
+  signedStamp: "Signed",
+  /** Beside a section's label as it sticks: where you are in the document. */
+  part: (n: number, total: number) => `${n} of ${total}`,
   toolbar: (found: number, total: number, wrong: number) =>
-    `Problems found: ${found} of ${total}${wrong ? ` · Wrong calls: ${wrong}` : ""}`,
+    `Found: ${found} of ${total}${wrong ? ` · Wrong calls: ${wrong}` : ""}`,
   provedPrefix: "You proved it straight away:",
 };

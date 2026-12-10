@@ -26,7 +26,7 @@ const SHARED_HIT: Record<string, string> = {
   "data-center": "every element, rack and cooling unit uses the same Hit box",
 };
 /** Labs that are a document to read, with no 3D view by design (SceneFrame's flatOnly). */
-const FLAT_ONLY = new Set(["read-it"]);
+const FLAT_ONLY = new Set(["read-it", "real-or-not", "say-it", "side-by-side", "fast-forward", "the-month"]);
 const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 const problems: string[] = [];
@@ -76,7 +76,9 @@ for (const scene of scenes) {
   // A scene may route every tap through one shared hit-box component.
   const shared = SHARED_HIT[scene];
   if (FLAT_ONLY.has(scene)) {
-    expect(handlers === 0 && /flatOnly/.test(index), `${scene}: is flat-only, so it passes flatOnly and has no 3D parts`);
+    // Flat-only labs may split the Diagram into helper files; none may draw 3D.
+    const threeLib = /from\s+["']@react-three\/|from\s+["']three["']/.test(threeD);
+    expect(!threeLib && /flatOnly/.test(index), `${scene}: is flat-only, so it passes flatOnly and has no 3D parts`);
   } else {
     expect(handlers >= 2 || !!shared, `${scene}: the 3D view has ${handlers} tap or drag handler(s) (want 2 or more)`);
   }
@@ -86,7 +88,9 @@ for (const scene of scenes) {
   }
 
   const flat = read(join(dir, "view-flat.tsx"));
-  const keyboard = /<button\b|onKeyDown\s*[=:]|role="button"|role="application"|tabIndex|<select\b|<input\b/.test(flat);
+  // A flat-only lab may keep its controls in the frame's action bar (index.tsx).
+  const controls = FLAT_ONLY.has(scene) ? flat + index : flat;
+  const keyboard = /<button\b|<SceneButton\b|onKeyDown\s*[=:]|role="button"|role="application"|tabIndex|<select\b|<input\b/.test(controls);
   expect(keyboard, `${scene}: the Diagram view has no keyboard controls`);
 }
 

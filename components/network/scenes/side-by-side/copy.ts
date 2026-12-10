@@ -1,0 +1,77 @@
+// Words for "Side by Side" that aren't part of a setting's offers.
+
+export const COPY = {
+  label: "Side by Side",
+  prompts: {
+    open: "Tap a line in an offer's small print.",
+    catch: "Tap the line that hides the real cost, or say there's no catch.",
+    commit: "Is that the catch? Say so below.",
+    oneMore: "There's another catch in this offer. Find it.",
+    work: "Work out the real number. Read the math on the paper, then pick A, B or C.",
+    next: "On to the next offer.",
+    why: "Good pick. Now say why.",
+    proof: "Prove it: get every catch, number and pick right the first time.",
+    done: "Done. Now do the same with your own offers.",
+    again: "All worked out. Start over for a clean run to tick the rest.",
+  },
+  actions: {
+    isCatch: "That's the catch",
+    noCatch: "No catch here",
+    next: "Next offer",
+    startOver: "Start over",
+    /** A work-it-out button: the letter and where that math lands. The full working is on the paper. */
+    work: (letter: string, result: string) => `${letter}: ${result}`,
+    workLabel: (letter: string, how: string) => `${letter}: ${how}`,
+  },
+  verdict: {
+    hasCatch: "There is one.",
+    rightAgain: "This time, yes. It still counts as a miss.",
+    proofMiss: (n: number) => `${n} wrong ${n === 1 ? "try" : "tries"} this time. Start over to try a clean run.`,
+  },
+  card: {
+    leads: "They lead with",
+    small: "The small print",
+    focus: (name: string) => `Look at ${name}`,
+    catchFound: "Catch",
+    noCatch: "No catch",
+    real: "Worked out",
+    pickedFor: "Your pick",
+    workTitle: "Work it out",
+    workNote: (label: string) => `${label}: which math is right?`,
+    sample: "Sample",
+    quote: "Quote",
+    form: "Loan Estimate",
+    terms: "Terms",
+    missedFirst: "missed first",
+  },
+  strip: {
+    title: "Compare",
+    jump: (name: string, value: string) => `Go to ${name}. ${value}`,
+  },
+  table: {
+    title: "The real numbers",
+    offer: "Offer",
+    notYet: "Not worked out yet",
+    lower: "Lower is better.",
+    higher: "Higher is better.",
+    tied: "tied",
+    tiedLine: (names: string) => `A tie: ${names}. Look at the other columns.`,
+  },
+  panel: {
+    whoTitle: "Who it's for",
+    leads: "They lead with",
+    found: "What you found",
+    real: "The real number",
+    callTitle: "Your call",
+    workTitle: "The math, in full",
+    yoursTitle: "Before you sign, ask",
+  },
+  status: {
+    pending: "To do",
+    done: "Done",
+    missed: "Missed first",
+  },
+  toolbar: (worked: number, total: number, wrong: number) =>
+    `Worked out: ${worked} of ${total}${wrong ? ` · Wrong tries: ${wrong}` : ""}`,
+  provedPrefix: "You proved it straight away:",
+};

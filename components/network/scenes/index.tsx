@@ -39,7 +39,12 @@ export const SCENES: Record<string, { label: string; loader: Loader; Component: 
   "data-center": entry("Inside a data center", () => import("./data-center")),
   "code-steps": entry("Put the steps in order", () => import("./code-steps")),
   "data-table": entry("Ask the table", () => import("./data-table")),
+  "fast-forward": entry("Fast Forward", () => import("./fast-forward")),
   "read-it": entry("Read It", () => import("./read-it")),
+  "real-or-not": entry("Real or Not", () => import("./real-or-not")),
+  "say-it": entry("Say It", () => import("./say-it")),
+  "side-by-side": entry("Side by Side", () => import("./side-by-side")),
+  "the-month": entry("The Month", () => import("./the-month")),
 };
 
 /**

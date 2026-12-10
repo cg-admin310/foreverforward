@@ -238,12 +238,21 @@ function Reader({ setting, brand, palette, onEvent }: SceneProps & { setting: Re
   if (open) {
     actions = (
       <>
-        {!openCalled &&
-          setting.reasons.map((r) => (
-            <SceneButton key={r.id} palette={palette} onClick={() => onCall(r.id)}>
-              {r.label}
-            </SceneButton>
-          ))}
+        {/* Compact on a phone: two columns, still 44px tall, so six reasons don't bury the document. */}
+        {!openCalled && (
+          <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:justify-center sm:gap-2">
+            {setting.reasons.map((r) => (
+              <SceneButton
+                key={r.id}
+                palette={palette}
+                className="min-h-11 justify-center px-2 text-center leading-tight max-sm:text-[13px] sm:px-3"
+                onClick={() => onCall(r.id)}
+              >
+                {r.label}
+              </SceneButton>
+            ))}
+          </div>
+        )}
         {canSign && openSection && (
           <SceneButton palette={palette} tone="primary" onClick={() => onPick(openSection.id)}>
             <PenLine className="h-4 w-4" aria-hidden />
@@ -276,7 +285,18 @@ function Reader({ setting, brand, palette, onEvent }: SceneProps & { setting: Re
 
   const tasks: SceneTask[] = setting.tasks.map((t) => ({ id: t.id, label: t.label, done: !!done[t.id], proof: proofs[t.id] }));
 
-  const viewProps: ReadViewProps = { setting, palette, openId, called, missed, picked, hinted, onOpen };
+  const viewProps: ReadViewProps = {
+    setting,
+    palette,
+    openId,
+    called,
+    missed,
+    picked,
+    hinted,
+    onOpen,
+    onPick: pickTask ? onPick : undefined,
+    room: !!actions,
+  };
 
   return (
     <SceneFrame
@@ -300,9 +320,8 @@ function Reader({ setting, brand, palette, onEvent }: SceneProps & { setting: Re
       proveIt={{ onStart: proveIt }}
       height="auto"
     >
+      {/* With room at the bottom for the action bar, so it never covers the last line. */}
       <ReadFlat {...viewProps} />
-      {/* Room for the action bar, so it never covers the last line. */}
-      {actions && <div className="h-28" aria-hidden style={{ background: palette.bg }} />}
     </SceneFrame>
   );
 }
