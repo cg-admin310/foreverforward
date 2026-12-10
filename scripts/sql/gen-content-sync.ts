@@ -15,7 +15,7 @@ import { TEEN_VARIANTS } from "../network-content/lessons-teen";
 import type { SigChapter, SigCourse, SigItem } from "../network-content/signature";
 
 const TAG = "$" + "t" + "$";
-const DO = "$" + "$";
+const DO = "$" + "sync" + "$";
 const HOST = "forever-forward";
 
 const text = (s: string | null | undefined) => {
