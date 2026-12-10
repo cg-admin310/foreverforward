@@ -32,6 +32,11 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
     { label: "Run the floor", config: {} },
     { label: "Shift challenge", config: { challenge: true } },
   ],
+  "read-it": [
+    { label: "Credit report (Pull Your Report)", config: { setting: "credit-report" } },
+    { label: "Three problems (Credit Comeback)", config: { setting: "credit-report-full" } },
+    { label: "Three AI drafts (Pull Your Report)", config: { setting: "ai-letters" } },
+  ],
   "spot-the-fake": [
     { label: "Sort the inbox (teens)", config: {} },
     { label: "Sort the inbox (adults)", config: { audience: "adult" } },

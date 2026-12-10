@@ -264,6 +264,7 @@ export function SceneFrame({
   view,
   onViewChange,
   canUse3D,
+  flatOnly = false,
   toolbar,
   panel,
   tasks,
@@ -287,6 +288,8 @@ export function SceneFrame({
   view: SceneView;
   onViewChange: (v: SceneView) => void;
   canUse3D: boolean;
+  /** A lab with no 3D view at all (a document to read): no view switch, and no "3D isn't available" line. */
+  flatOnly?: boolean;
   toolbar?: React.ReactNode;
   panel: React.ReactNode;
   tasks?: SceneTask[];
@@ -467,7 +470,7 @@ export function SceneFrame({
   return (
     <section
       ref={section}
-      className={cn("overflow-hidden rounded-2xl border", present && "text-[1.15rem]")}
+      className={cn("overflow-clip rounded-2xl border", present && "text-[1.15rem]")}
       style={{ borderColor: palette.line, background: palette.panel, color: palette.text }}
       aria-label={title}
     >
@@ -542,7 +545,7 @@ export function SceneFrame({
               );
             })}
           </div>
-        ) : (
+        ) : flatOnly ? null : (
           <p className="text-sm" style={{ color: palette.muted }}>
             Diagram view. 3D isn&apos;t available on this device.
           </p>

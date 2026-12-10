@@ -193,6 +193,7 @@ const SCENE_LABELS: Record<string, string> = {
   "teach-the-machine": "Teach the machine",
   "next-word": "What comes next",
   "spot-the-fake": "Spot the fake",
+  "read-it": "Read It",
   robot: "Sense, think, act",
   "printer-3d": "Layer by layer",
   "exploded-computer": "Inside a computer",

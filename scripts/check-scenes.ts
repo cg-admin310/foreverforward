@@ -25,6 +25,8 @@ const ROOT = resolve(process.cwd(), "components/network/scenes");
 const SHARED_HIT: Record<string, string> = {
   "data-center": "every element, rack and cooling unit uses the same Hit box",
 };
+/** Labs that are a document to read, with no 3D view by design (SceneFrame's flatOnly). */
+const FLAT_ONLY = new Set(["read-it"]);
 const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 const problems: string[] = [];
@@ -45,7 +47,8 @@ const syllabus = read(resolve(process.cwd(), "lib/network/syllabus.ts"));
 
 for (const scene of scenes) {
   const dir = join(ROOT, scene);
-  for (const part of ["index.tsx", "view-3d.tsx", "view-flat.tsx", "model.ts"]) {
+  const parts = FLAT_ONLY.has(scene) ? ["index.tsx", "view-flat.tsx", "model.ts"] : ["index.tsx", "view-3d.tsx", "view-flat.tsx", "model.ts"];
+  for (const part of parts) {
     expect(existsSync(join(dir, part)), `${scene}: has ${part}`);
   }
   if (!existsSync(join(dir, "copy.ts"))) warnings.push(`${scene}: words still live in the code, not in copy.ts (needed before translation)`);
@@ -72,7 +75,11 @@ for (const scene of scenes) {
   const handlers = (threeD.match(/\bon(Click|PointerDown|PointerUp)\s*[=:]/g) ?? []).length;
   // A scene may route every tap through one shared hit-box component.
   const shared = SHARED_HIT[scene];
-  expect(handlers >= 2 || !!shared, `${scene}: the 3D view has ${handlers} tap or drag handler(s) (want 2 or more)`);
+  if (FLAT_ONLY.has(scene)) {
+    expect(handlers === 0 && /flatOnly/.test(index), `${scene}: is flat-only, so it passes flatOnly and has no 3D parts`);
+  } else {
+    expect(handlers >= 2 || !!shared, `${scene}: the 3D view has ${handlers} tap or drag handler(s) (want 2 or more)`);
+  }
   if (/document\.body\.style\.cursor\s*=/.test(threeD)) {
     const resets = /style\.cursor\s*=[^;\n]*(""|'')/.test(threeD) || /setCursor\(\s*(""|''|false)\s*\)/.test(threeD);
     expect(resets, `${scene}: changes the cursor but never resets it`);

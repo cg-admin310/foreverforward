@@ -39,6 +39,7 @@ export const SCENES: Record<string, { label: string; loader: Loader; Component: 
   "data-center": entry("Inside a data center", () => import("./data-center")),
   "code-steps": entry("Put the steps in order", () => import("./code-steps")),
   "data-table": entry("Ask the table", () => import("./data-table")),
+  "read-it": entry("Read It", () => import("./read-it")),
 };
 
 /**
