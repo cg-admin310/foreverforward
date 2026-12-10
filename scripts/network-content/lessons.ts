@@ -1251,7 +1251,7 @@ Your thumb is already moving. How do you tell a real message from a trap, and wh
 
 ## How most break-ins really happen
 
-Most break-ins are simple. Someone guesses or steals a password, or tricks a person into handing it over. Four habits block most of them.
+Most break-ins are simple. Someone guesses or steals a password, or tricks a person into handing it over. Four habits block most of them: a long, different password for every account, spotting fake messages, two-step sign-in, and updates.
 
 ## Why every account needs its own long password
 
@@ -1269,7 +1269,7 @@ A **password manager** is an app that creates passwords, stores them locked up, 
 2. A link you did not ask for. The text wants you to tap one.
 3. A sender that is a little off. It came from a number you do not know. In email, look for addresses like "amaz0n-support."
 4. A request for money, gift cards, or codes. The page behind a link like this often asks for one.
-5. So do not tap. Open the store's app yourself and check the order. A real problem will still be there.
+So do not tap. Open the store's app yourself and check the order. A real problem will still be there.
 
 ## What a second step adds
 

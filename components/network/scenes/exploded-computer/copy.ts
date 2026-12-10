@@ -186,6 +186,74 @@ export const COPY = {
     phoneRam: ["LPDDR5", "8 GB"],
     phoneNand: ["NAND", "256 GB"],
     phoneBattery: ["Li-ion polymer", "3.88 V  13 Wh"],
+    // The gaming PC's labels match its spec sheet: two 16 GB sticks make 32 GB.
+    desktopRam: ["16GB DDR5", "DIMM"],
+    desktopSsd: ["NVMe SSD", "1 TB  M.2 2280"],
+    desktopGpu: ["Graphics card", "12 GB VRAM"],
+    desktopPsu: ["750 W power supply", "Do not open"],
+  },
+
+  /**
+   * The gaming PC (Press Start, chapter "rig"): its own finds, each a gaming
+   * problem to pin on a part, and its own guess (RAM or VRAM, the mix-up the
+   * course warns about). Words not listed here are shared with the laptop.
+   */
+  desktop: {
+    why: "Know which part causes the lag before you spend money fixing it.",
+    takeaway: "Press Ctrl + Shift + Esc, open Performance, click GPU and find its dedicated memory.",
+    tasks: {
+      storage: "Long loading screens? Tap the part to blame.",
+      heat: "Worse the longer you play? Tap what fixes it.",
+      gpu: "Choppy or stuttering picture? Tap the part to blame.",
+    },
+    proofs: {
+      storage: (called: string, tries: string) => `You found the ${called}, where the game loads from${tries}.`,
+      heat: (called: string, tries: string) => `You picked the ${called}: a slowdown that builds up is heat, and airflow fixes it${tries}.`,
+      gpu: (called: string, tries: string) => `You found the ${called}, which draws every frame and keeps its textures in VRAM${tries}.`,
+      prove: {
+        storage: (called: string, tries: string) => `You proved it straight away: you found the ${called}, where games load from, with no names showing${tries}.`,
+        heat: (called: string, tries: string) => `You proved it straight away: you picked the ${called} to fix a slowdown from heat, with no names showing${tries}.`,
+        gpu: (called: string, tries: string) => `You proved it straight away: you found the ${called}, which draws every frame, with no names showing${tries}.`,
+      },
+    },
+    right: {
+      storage: "Loading screens wait on storage. A game on an SSD loads far faster than one on an old spinning drive.",
+      heat: "It started fast, so the parts are strong enough. Heat built up. Clean the dust and keep air moving: in at the front, out the back.",
+      gpu: "The graphics card draws every frame, and its VRAM holds the textures. Turn the graphics or texture settings down a step and it keeps up.",
+    },
+    /** A wrong tap on a find that the course warns about: the coaching line instead of the plain one. */
+    miss: {
+      "storage:ram": "That's the RAM. It holds what's loaded now and forgets it at power off, so the game has to load from somewhere else.",
+      "heat:gpu": "That's the graphics card. It was smooth at first, so it's fast enough. A slowdown that builds up is heat.",
+      "heat:cpu": "That's the processor. It was fast at first, so it's strong enough. A slowdown that builds up is heat.",
+      "heat:psu": "That's the power supply. A bigger one won't cool anything or add speed.",
+      "gpu:cpu": "That's the processor. It runs the game's rules. The part that draws the picture is usually the one to blame for a choppy picture.",
+      "gpu:ram": "That's the RAM, the whole computer's workspace. VRAM lives on another part.",
+      "gpu:psu": "That's the power supply. A bigger one feeds the parts but doesn't add speed.",
+    } as Partial<Record<string, string>>,
+    predict: {
+      question: "A big, detailed area loads and the game stutters. The rig has plenty of RAM. What's running out?",
+      options: [
+        { id: "ram", label: "RAM" },
+        { id: "vram", label: "VRAM on the graphics card" },
+        { id: "storage", label: "Space on the SSD" },
+      ],
+      answer: "vram",
+      explain:
+        "Textures live in VRAM, the graphics card's own memory. More regular RAM doesn't help once VRAM is full. Turn texture quality down a step.",
+    },
+    failed: (n: number, total: number) =>
+      `The clock ran out with ${n} of ${total} parts back in. Next round, start with the motherboard, then what plugs into it: the processor before its cooler, and the SSD before the graphics card.`,
+    diagram: {
+      closed: "The gaming PC seen through its glass side, the layer nearest you first. Every part is a button.",
+      open: "The gaming PC pulled apart, the layer nearest the glass first. Every part is a button.",
+      rebuild: "Where the parts of the gaming PC go, the layer nearest the glass first. Empty slots are buttons.",
+    },
+    /** Words on the stage when the case fans or the cooler are picked. */
+    air: {
+      in: "Cool air in",
+      out: "Hot air out",
+    },
   },
 
   diagram: {
@@ -229,6 +297,16 @@ export const WHAT: Record<string, string> = {
   "phone:battery": "the battery, which powers the phone",
   "phone:antennas": "the antennas, which pick up cell and Wi-Fi signals",
   "phone:back": "the back and frame, which hold and protect the rest",
+  "desktop:intake": "the intake fans, which pull cool air in",
+  "desktop:exhaust": "the exhaust fan, which pushes hot air out",
+  "desktop:cooler": "the liquid cooler, which carries heat from the processor to the radiator",
+  "desktop:gpu": "the graphics card, which draws every frame",
+  "desktop:ram": "the RAM, which holds what's loaded right now",
+  "desktop:ssd": "the SSD, which keeps the game installed",
+  "desktop:cpu": "the processor, which runs the game's rules",
+  "desktop:board": "the motherboard, which connects every part",
+  "desktop:psu": "the power supply, which feeds every part steady power",
+  "desktop:case": "the case, which holds every part and guides the air",
 };
 
 /** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
@@ -236,4 +314,6 @@ export const SHARE = {
   headline: "Found what's inside a computer",
   /** The 60-second teaser's card. */
   teaser: "Found the power core",
+  /** The gaming PC's card (Press Start). */
+  desktop: "Found where the lag lives",
 };

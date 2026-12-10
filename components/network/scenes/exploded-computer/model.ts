@@ -1,9 +1,10 @@
-// What's inside a laptop and a phone, as data: every part's job in plain
+// What's inside a laptop, a phone and a gaming PC, as data: every part's job in plain
 // words, where it sits when the device is closed up, where it floats when it's
 // pulled apart, and what has to be in place before it can go back in.
 //
-// Positions are in scene units (about 10 cm each for the laptop; the phone is
-// drawn at twice life size so its tiny chips can be picked out). y is up, +z
+// Positions are in scene units (about 10 cm each for the laptop, 15 cm for the
+// gaming PC; the phone is drawn at twice life size so its tiny chips can be
+// picked out). y is up, +z
 // faces the member. `home` is the part's place inside the device; `out` is its
 // place in the exploded view, which is also its slot in the rebuild challenge.
 //
@@ -21,9 +22,9 @@
 // board in some and on the motherboard in others), the copy says so or stays
 // general.
 
-export type Device = "laptop" | "phone";
+export type Device = "laptop" | "phone" | "desktop";
 export type V3 = [number, number, number];
-export type Role = "cpu" | "ram" | "storage";
+export type Role = "cpu" | "ram" | "storage" | "gpu" | "cooling" | "power";
 
 /** A clickable box for the part, in the part's own coordinates. */
 export interface Hit {
@@ -44,7 +45,18 @@ export interface Part {
   role?: Role;
   home: V3;
   out: V3;
+  /**
+   * A point the part passes through between `home` and `out`, for a part that
+   * would otherwise slide through a wall of the case (the gaming PC's fans,
+   * radiator and power supply leave by the open side first).
+   */
+  via?: V3;
   hits: Hit[];
+  /**
+   * Tap boxes once the device is pulled apart and settled, for a part that
+   * opens into its own layers there (the gaming PC's graphics card).
+   */
+  apartHits?: Hit[];
   /** Row in the flat diagram, 0 = top of the device. */
   layer: number;
   /** Parts that must already be back in before this one fits. */
@@ -448,6 +460,227 @@ const PHONE_PARTS: Part[] = [
   },
 ];
 
+/* ----------------------------------------------------------------------------
+ * Gaming PC: a mid-tower standing up, its glass side facing +z
+ *
+ * About 45 cm front to back, 50 cm tall and 22 cm wide (1 unit = 15 cm). The
+ * front of the case is +x, the back (ports, exhaust) is -x, and the
+ * motherboard hangs on the far wall (-z), so the glass side shows everything
+ * the way a real build is photographed. The stage looks at it from the
+ * front-right, so the front fans and the glass both face the camera.
+ *
+ * Pulled apart, parts come out through the open side toward the camera, which
+ * on screen moves them down and to the left: the farther out, the farther they
+ * shift, so the chips land in front of the board they plug into and the
+ * graphics card sits below and to the right of it, in front of the empty
+ * case, where it opens into its layers (backplate up, shroud and fans down;
+ * `apartHits`). The radiator rises just above the case, the fans leave by the
+ * front and back, and the power supply sits out to the left. The layout is
+ * kept compact top to bottom so the stage can keep its bottom 15% (the button
+ * bar) clear without shrinking the parts.
+ * Fans, radiator and power supply leave by the open side first (`via`) so they
+ * don't slide through a panel. Checked from the default camera: no part hides
+ * another (only the chips float over the board). If you move one, check the
+ * neighbours from that camera.
+ *
+ * Facts are general and true for most current gaming PCs. Where boards differ
+ * (where the M.2 slot sits; whether the graphics card covers it), the copy
+ * says "on this board".
+ * ------------------------------------------------------------------------- */
+
+const DESKTOP_PARTS: Part[] = [
+  {
+    id: "intake",
+    name: "Intake fans",
+    called: "intake fans",
+    what: "Three fans behind the mesh front, pulling cool air into the case.",
+    job: "Bring in fresh air so every part has cool air to dump its heat into.",
+    like: "Opening a window on a hot day.",
+    fails: "Dust on the fans and the front filter chokes the airflow. Parts run hotter and slow down the longer you play.",
+    role: "cooling",
+    home: [1.375, 1.55, 0],
+    via: [1.375, 1.55, 1.3],
+    out: [2.5, 1.55, 0.4],
+    hits: [{ size: [0.17, 2.4, 0.8] }],
+    layer: 0,
+    needs: [],
+    fits: "These mounts behind the front mesh are for the intake fans.",
+    clue: "Three mounts at the front",
+  },
+  {
+    id: "exhaust",
+    name: "Exhaust fan",
+    called: "exhaust fan",
+    what: "One fan high on the back wall, pushing hot air out of the case.",
+    job: "Pushes the heated air out, so cool air from the front can take its place.",
+    like: "A kitchen fan over the stove.",
+    fails: "If it stops, hot air piles up inside the case and everything runs hotter.",
+    role: "cooling",
+    home: [-1.375, 2.35, 0.15],
+    via: [-1.375, 2.35, 1.3],
+    out: [-2.5, 2.4, 0.4],
+    hits: [{ size: [0.17, 0.8, 0.8] }],
+    layer: 0,
+    needs: [],
+    fits: "This mount high on the back wall is for the exhaust fan.",
+    clue: "One mount at the back, up high",
+  },
+  {
+    id: "cooler",
+    name: "Liquid cooler",
+    called: "liquid cooler",
+    what: "An all-in-one liquid cooler: a pump block on the processor, two tubes, and a radiator with three fans along the top of the case.",
+    job: "The pump moves liquid from the processor to the radiator, where the fans blow the heat out of the case.",
+    like: "The radiator in a car.",
+    fails: "With dust in the radiator, heat can't get out. The processor gets too hot and slows itself down. That's called throttling, and it feels like lag.",
+    role: "cooling",
+    home: [-0.6, 2.25, -0.3],
+    via: [-0.6, 2.25, 1.1],
+    out: [-0.6, 3.4, 1.1],
+    hits: [
+      { size: [0.42, 0.42, 0.28] },
+      { size: [2.68, 0.37, 0.8], at: [0.56, 0.785, 0.55] },
+    ],
+    layer: 0,
+    needs: ["cpu"],
+    orderNote: "The pump block presses onto the processor, with thermal paste between them, so the processor goes in first.",
+    fits: "This spot is for the liquid cooler: a pump over the processor and a radiator along the top.",
+    clue: "Over the processor, up to the top",
+  },
+  {
+    id: "gpu",
+    name: "Graphics card (GPU)",
+    called: "graphics card",
+    what: "A card with its own processor, the GPU, made of thousands of small cores. It has its own fast memory, called VRAM, and fans to cool it.",
+    job: "Draws every frame you see. Its VRAM holds the textures it draws with.",
+    like: "An artist painting a new picture many times a second.",
+    fails: "Too slow and the picture gets choppy. Too little VRAM and it stutters when big, detailed areas load.",
+    role: "gpu",
+    home: [-0.4, 1.355, -0.015],
+    out: [0.8, 1.2, 1.9],
+    hits: [{ size: [2.04, 0.45, 0.83] }],
+    // Opened up: the backplate lifts and the shroud drops by 0.22 each.
+    apartHits: [{ size: [2.04, 0.89, 0.83] }],
+    layer: 1,
+    needs: ["board", "ssd"],
+    orderNote: "The graphics card plugs into the motherboard and, on this board, covers the SSD's slot, so the motherboard and the SSD go in first.",
+    fits: "This long slot is for the graphics card. Its metal bracket lines up with the openings in the back of the case.",
+    clue: "Long slot, middle of the board",
+  },
+  {
+    id: "ram",
+    name: "Memory (RAM)",
+    called: "RAM",
+    what: "Two sticks of fast memory chips that click into slots beside the processor.",
+    job: "Holds the level, the sounds and the textures that are loaded right now. It forgets everything when the power goes off.",
+    like: "Your desk: what's within reach right now.",
+    fails: "With too little, the game and the apps open behind it fight for room, and it stutters. That's separate from the graphics card's own memory, VRAM.",
+    role: "ram",
+    home: [0.0135, 2.25, -0.34],
+    out: [0.35, 2.3, 1.6],
+    hits: [{ size: [0.18, 0.89, 0.27] }],
+    layer: 1,
+    needs: ["board"],
+    orderNote: "The RAM clicks into slots on the motherboard, so the motherboard goes in first.",
+    fits: "These are memory slots. A notch in each one lines up only with a RAM stick.",
+    clue: "Long slots beside the socket",
+  },
+  {
+    id: "ssd",
+    name: "Storage (SSD)",
+    called: "SSD",
+    what: "An M.2 solid-state drive: flash chips on a stick about the size of a stick of gum, screwed flat onto the motherboard.",
+    job: "Keeps the game installed, with your saves, even when the power is off, and loads it fast.",
+    like: "A bookshelf: everything you own, a few steps from your desk.",
+    fails: "A slow drive means long loading screens. A full one leaves no room for the next game or its updates.",
+    role: "storage",
+    home: [-0.685, 1.3, -0.46],
+    out: [-0.95, 1.45, 1.6],
+    hits: [{ size: [0.53, 0.15, 0.025] }],
+    layer: 1,
+    needs: ["board"],
+    orderNote: "The SSD screws into a slot on the motherboard, so the motherboard goes in first.",
+    fits: "This short M.2 slot, low on the board, is for a storage drive.",
+    clue: "Short slot, low on the board",
+  },
+  {
+    id: "cpu",
+    name: "Processor (CPU)",
+    called: "processor",
+    what: "A square chip in a socket on the motherboard, with a handful of powerful cores.",
+    job: "Runs the game's rules: physics, the other players, what happens next.",
+    like: "The referee who knows every rule.",
+    fails: "A slow one holds back busy moments, with lots of players or effects at once, even with a strong graphics card.",
+    role: "cpu",
+    home: [-0.6, 2.25, -0.455],
+    out: [-0.75, 2.35, 1.65],
+    hits: [{ size: [0.27, 0.3, 0.03] }],
+    layer: 2,
+    needs: ["board"],
+    orderNote: "The processor sits in a socket on the motherboard, so the motherboard goes in first.",
+    fits: "This square socket on the motherboard is for the processor.",
+    clue: "Square socket near the top",
+  },
+  {
+    id: "board",
+    name: "Motherboard",
+    called: "motherboard",
+    what: "The big circuit board on the back wall of the case. Every other part plugs into it or connects to it by a cable.",
+    job: "Connects every part so they can talk, and delivers power to each one.",
+    like: "The roads and power lines of a city.",
+    fails: "If it fails, nothing works. Its slots and socket also decide which parts you can upgrade to later.",
+    home: [-0.565, 1.965, -0.4825],
+    out: [-0.565, 1.965, 0.9],
+    hits: [{ size: [1.63, 2.03, 0.04] }],
+    layer: 3,
+    needs: [],
+    fits: "This is the motherboard's spot on the back wall. Its screw posts line up with the board's holes.",
+    clue: "Big flat area on the back wall",
+  },
+  {
+    id: "psu",
+    name: "Power supply (PSU)",
+    called: "power supply",
+    what: "A sealed metal box at the bottom of the case, with cables to every part. Never open one: it can hold a charge after it's unplugged.",
+    job: "Turns wall power into the steady power each part needs.",
+    like: "The fuel line in a car: it feeds the engine, but it doesn't make it faster.",
+    fails: "Too small for the parts, and the rig shuts off mid-game under load. A bigger one doesn't add speed.",
+    role: "power",
+    home: [-0.96, 0.385, 0],
+    via: [-0.96, 0.385, 1.3],
+    out: [-2.5, 0.385, 0.95],
+    hits: [{ size: [0.92, 0.57, 1.0] }],
+    layer: 3,
+    needs: [],
+    fits: "This space at the bottom of the case is for the power supply.",
+    clue: "Box-shaped space at the bottom",
+  },
+  {
+    id: "case",
+    name: "Case",
+    called: "case",
+    what: "A steel box with a glass side, a mesh front for air, and mounts for every part.",
+    job: "Holds every part in place and gives the air a path: in at the front, out at the back and top.",
+    like: "The frame and body of a car.",
+    fails: "A clogged front filter, or a case pushed against a wall, starves the parts of cool air.",
+    home: [0, 0, 0],
+    out: [0, 0, 0],
+    // The shell's panels only, so a tap through the glass reaches the parts inside.
+    hits: [
+      { size: [3.0, 0.04, 1.44], at: [0, 3.28, 0] },
+      { size: [3.0, 0.1, 1.44], at: [0, 0.05, 0] },
+      { size: [0.04, 3.24, 1.44], at: [1.48, 1.68, 0] },
+      { size: [0.04, 3.24, 1.44], at: [-1.48, 1.68, 0] },
+      { size: [3.0, 3.24, 0.04], at: [0, 1.68, -0.7] },
+    ],
+    layer: 4,
+    needs: [],
+    fits: "This is the case everything else is built into.",
+    clue: "The base",
+    base: true,
+  },
+];
+
 export const SETS: Record<Device, DeviceSet> = {
   laptop: {
     device: "laptop",
@@ -480,6 +713,22 @@ export const SETS: Record<Device, DeviceSet> = {
       { text: "5G", part: "antennas", means: "The newest kind of cell network the phone can use. It needs antennas and a modem built for it." },
     ],
     parts: PHONE_PARTS,
+  },
+  desktop: {
+    device: "desktop",
+    title: "Inside a gaming PC",
+    noun: "gaming PC",
+    intro: "A gaming PC is a team: one part runs the game, one draws it, two hold and keep it, and the rest feed and cool them. Pull it apart and tap any part.",
+    layers: ["Cooling", "In the slots", "On the board", "In the case", "Case"],
+    specLine: [
+      { text: "8-core CPU", part: "cpu", means: "Eight cores, so the processor can work on about eight jobs at once. Plenty for games, with chat and music running too." },
+      { text: "12 GB VRAM", part: "gpu", means: "12 gigabytes of memory on the graphics card itself, for textures. Enough for high texture settings in most current games." },
+      { text: "32 GB RAM", part: "ram", means: "32 gigabytes, as two 16 GB sticks. Room for the game plus a browser and chat open behind it." },
+      { text: "1 TB SSD", part: "ssd", means: "1 terabyte, about 1,000 gigabytes. Some big games take over 100 GB each, so it fills faster than you'd think." },
+      { text: "360 mm cooler", part: "cooler", means: "The radiator is 360 millimeters long, room for three 120 mm fans. A bigger radiator can carry more heat out." },
+      { text: "750 W PSU", part: "psu", means: "Watts: the most power it can deliver. It needs room to spare over what the parts draw at full load, or the rig can shut off mid-game." },
+    ],
+    parts: DESKTOP_PARTS,
   },
 };
 
@@ -546,7 +795,7 @@ export interface RebuildRound {
  * still starts from the bottom.
  */
 export function rebuildRound(set: DeviceSet, round: number): RebuildRound {
-  const rand = seeded(1013 + round * 7919 + (set.device === "phone" ? 31 : 0));
+  const rand = seeded(1013 + round * 7919 + (set.device === "phone" ? 31 : set.device === "desktop" ? 57 : 0));
   const bases = set.parts.filter((p) => p.base).map((p) => p.id);
   const pool = loose(set).filter((p) => p.needs.length === 0 && p.id !== "board");
   const leftIn = pool[Math.floor(rand() * pool.length)]?.id ?? "";

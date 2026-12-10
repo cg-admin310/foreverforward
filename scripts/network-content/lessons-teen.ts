@@ -309,7 +309,7 @@ Real downloads run a little slower than the plan's number, so allow some extra t
 
 ## Why a fast plan can still lag
 
-Everything in a home shares one connection. A live stream or a video call needs a steady amount every second. A 1080p live stream needs about 6 Mbps of upload. A big download or upload is different. It takes all it can get until it finishes.
+Everything in a home shares one connection. A live stream or a video call needs a steady amount every second. A 1080p live stream sends about 6 Mbps, so it needs about 8 Mbps of upload to stay steady. A big download or upload is different. It takes all it can get until it finishes.
 
 When a big transfer fills the line, every other message waits behind it. Your speed looks fine, but your latency jumps. That wait is **lag**.
 
@@ -573,7 +573,7 @@ Your thumb is already moving. How do you tell a real message from a trap, and wh
 
 ## How most break-ins really happen
 
-Most break-ins are simple. Someone guesses or steals a password, or tricks a person into handing it over. Four habits block most of them.
+Most break-ins are simple. Someone guesses or steals a password, or tricks a person into handing it over. Four habits block most of them: a long, different password for every account, spotting fake messages, two-step sign-in, and updates.
 
 ## Why every account needs its own long password
 
@@ -591,7 +591,7 @@ A **password manager** is an app that creates passwords, stores them locked up, 
 2. A link you did not ask for. The text wants you to tap one.
 3. A sender that is a little off. It came from a number you do not know. In email, look for addresses like "amaz0n-support."
 4. A request for money, gift cards, or codes. The page behind a link like this often asks for one.
-5. So do not tap. Open the game's own app yourself and check your account. A real problem will still be there.
+So do not tap. Open the game's own app yourself and check your account. A real problem will still be there.
 
 ## What a second step adds
 

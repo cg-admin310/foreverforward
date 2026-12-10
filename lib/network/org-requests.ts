@@ -55,7 +55,7 @@ export type RequestCourseStatus = "open" | "led" | "self";
 export const REQUEST_COURSES: { slug: string; title: string; who: string; status: RequestCourseStatus }[] = [
   { slug: "father-forward-project", title: "The Father Forward Project", who: "For fathers and father figures", status: "open" },
   { slug: "tech-ready-youth", title: "Tech Ready Youth", who: "For ages 13 to 18", status: "open" },
-  ...CATALOG_COURSES.map((c) => ({ slug: c.slug, title: c.name, who: c.who, status: c.format })),
+  ...CATALOG_COURSES.filter((c) => !c.ffOnly).map((c) => ({ slug: c.slug, title: c.name, who: c.who, status: c.format })),
 ];
 
 /** Fired on window by "Add to my request" links; the request form adds the course (detail: slug). */

@@ -46,6 +46,8 @@ import { FUTURE_LESSONS } from "./network-content/lessons-future";
 import { TEEN_VARIANTS } from "./network-content/lessons-teen";
 import { FATHER_FORWARD } from "./network-content/father-forward";
 import { TECH_READY_YOUTH } from "./network-content/tech-ready-youth";
+import { PRESS_START } from "./network-content/press-start";
+import { ESPORTS_LESSONS } from "./network-content/lessons-esports";
 import { FACILITATOR_COURSE } from "./network-content/facilitator-course";
 import type { SigChapter, SigCourse, SigItem } from "./network-content/signature";
 import { SAMPLE_SPONSORS, SAMPLE_SPONSOR_SLOTS } from "./network-content/sponsors";
@@ -78,8 +80,8 @@ const supabase = createClient(
 /** Shared password for the --demo test logins. Local testing only. */
 const DEMO_PASSWORD = "demo-password-123";
 
-const COURSES: SigCourse[] = [FATHER_FORWARD, TECH_READY_YOUTH, FACILITATOR_COURSE];
-const ALL_LESSONS = [...LESSONS, ...FUTURE_LESSONS];
+const COURSES: SigCourse[] = [FATHER_FORWARD, TECH_READY_YOUTH, FACILITATOR_COURSE, PRESS_START];
+const ALL_LESSONS = [...LESSONS, ...FUTURE_LESSONS, ...ESPORTS_LESSONS];
 
 const args = process.argv.slice(2);
 const DEMO = args.includes("--demo");
@@ -487,7 +489,7 @@ async function ensureCourse(hostId: string, course: SigCourse, lessonIds: Map<st
   if (!id) {
     const { data, error } = await supabase
       .from("net_courses")
-      .insert({ ...settings, org_id: hostId, slug: course.slug, pass_threshold: 70, is_shared: true, status: "published" })
+      .insert({ ...settings, org_id: hostId, slug: course.slug, pass_threshold: 70, is_shared: true, status: course.draft ? "draft" : "published" })
       .select("id")
       .single();
     if (error || !data) fail(`create course ${course.slug}`, error);

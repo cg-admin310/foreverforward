@@ -32,8 +32,13 @@ const FORMAT_BADGE: Record<CatalogFormat, { label: string; className: string }> 
   self: { label: "Self-paced", className: "bg-[#FEF4E2] text-[#8A5A0F] ff-light" },
 };
 
-function count(format: FormatFilter, subject: CatalogSubject | "all") {
-  return CATALOG_COURSES.filter(
+/** Partners don't see courses Forever Forward leads on its own for now. */
+function pool(audience: "learner" | "partner") {
+  return audience === "partner" ? CATALOG_COURSES.filter((c) => !c.ffOnly) : CATALOG_COURSES;
+}
+
+function count(audience: "learner" | "partner", format: FormatFilter, subject: CatalogSubject | "all") {
+  return pool(audience).filter(
     (c) => (format === "all" || c.format === format) && (subject === "all" || c.subject === subject),
   ).length;
 }
@@ -51,10 +56,10 @@ export function CourseCatalog({
 
   const shown = useMemo(
     () =>
-      CATALOG_COURSES.filter(
+      pool(audience).filter(
         (c) => (format === "all" || c.format === format) && (subject === "all" || c.subject === subject),
       ),
-    [format, subject],
+    [audience, format, subject],
   );
 
   const chip = (active: boolean) =>
@@ -70,7 +75,7 @@ export function CourseCatalog({
         {FORMAT_TABS.map((t) => (
           <button key={t.id} type="button" aria-pressed={format === t.id} onClick={() => setFormat(t.id)} className={chip(format === t.id)}>
             {t.label}
-            <span className={`text-sm font-bold ${format === t.id ? "text-[#FFC85C]" : "text-[#6B7896]"}`}>{count(t.id, subject)}</span>
+            <span className={`text-sm font-bold ${format === t.id ? "text-[#FFC85C]" : "text-[#6B7896]"}`}>{count(audience, t.id, subject)}</span>
           </button>
         ))}
       </div>

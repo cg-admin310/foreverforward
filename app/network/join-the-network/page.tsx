@@ -131,7 +131,7 @@ export default async function JoinTheNetworkPage({
   const { lead, course } = await searchParams;
   const initialLead = LEADS.find((l) => l === lead);
   const initialCourse = REQUEST_COURSES.find((c) => c.slug === course)?.slug;
-  const catalogCount = CATALOG_COURSES.length + 2;
+  const catalogCount = CATALOG_COURSES.filter((c) => !c.ffOnly).length + 2;
 
   return (
     <div className={`${ffDisplay.variable} min-h-screen bg-[#F5F7FC] ff-light`}>

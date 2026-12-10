@@ -137,6 +137,11 @@ export type CatalogCourse = {
   promise: string;
   /** One line on why it's taught this way. */
   why: string;
+  /**
+   * Forever Forward leads it before partners can (TJ's call for Press Start,
+   * 2026-12-10). Left out of the partner catalog and the request form.
+   */
+  ffOnly?: boolean;
 };
 
 export const CATALOG_COURSES: CatalogCourse[] = [
@@ -312,6 +317,18 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     promise: "Program a robot, fix your own bugs, and build a small game. The first step toward Tech Ready Youth.",
     why: "Kids, robots and a mentor in the room.",
   },
+  {
+    name: "Press Start",
+    slug: "press-start",
+    subject: "family",
+    format: "led",
+    who: "Teens 13 to 18",
+    length: "8 class sessions and a build lab, then Game Day",
+    promise:
+      "A gaming PC you built, a LAN you cabled, a stream you set up, and a real esports tournament you ran for your community.",
+    why: "Real parts, a real network and a crew, ending with Game Day.",
+    ffOnly: true,
+  },
   // Health
   {
     name: "Know Your Numbers",
@@ -448,6 +465,7 @@ export const FIRST_NOTICE_OPTIONS: { id: string; label: string }[] = [
   { id: "tech-ready-youth", label: "Tech Ready Youth" },
   { id: "money-moves", label: "Money Moves" },
   { id: "mother-forward", label: "Mother Forward" },
+  { id: "press-start", label: "Press Start (esports)" },
   { id: "self-paced", label: "Self-paced courses" },
 ];
 
@@ -455,7 +473,7 @@ export const FIRST_NOTICE_OPTIONS: { id: string; label: string }[] = [
 export const SELF_PACED_PICKS = ["pull-your-report", "before-you-sign", "first-paycheck", "claim-whats-yours"] as const;
 
 /** The courses named in "More on the way" on /network. The rest are on /network/courses. */
-export const MORE_ON_THE_WAY = ["mother-forward", "credit-comeback", "keys", "launch-year", "code-starters", "know-your-numbers"] as const;
+export const MORE_ON_THE_WAY = ["press-start", "mother-forward", "credit-comeback", "keys", "launch-year", "code-starters"] as const;
 
 /**
  * Proving Ground on the public pages: stills captured from the real labs, plus

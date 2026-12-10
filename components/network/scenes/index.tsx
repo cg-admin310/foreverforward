@@ -45,6 +45,8 @@ export const SCENES: Record<string, { label: string; loader: Loader; Component: 
   "say-it": entry("Say It", () => import("./say-it")),
   "side-by-side": entry("Side by Side", () => import("./side-by-side")),
   "the-month": entry("The Month", () => import("./the-month")),
+  "subnet-it": entry("Subnet It", () => import("./subnet-it")),
+  "go-live": entry("Go Live", () => import("./go-live")),
 };
 
 /**

@@ -50,20 +50,42 @@ export interface ChallengeState {
 }
 
 /**
- * A find: a part's role, or "power" (the battery). Each is also a task id.
- * The full lab asks three, in this order, ending on the one people mix up
- * (memory, not storage, is what runs out with too much open); the 60-second
- * teaser that opens Tech Ready Youth (`config.teaser`) pops it open and asks two.
+ * A find: a part's role, "power" (the battery or power supply) or "heat" (any
+ * cooling part). Each is also a task id. The full lab asks three, in this
+ * order, ending on the one people mix up (memory, not storage, is what runs
+ * out with too much open); the 60-second teaser that opens Tech Ready Youth
+ * (`config.teaser`) pops it open and asks two. The gaming PC (Press Start)
+ * asks three gaming problems instead, ending on the graphics card, whose guess
+ * is the RAM-or-VRAM mix-up.
  */
-type Quest = Role | "power";
+type Quest = "cpu" | "ram" | "storage" | "gpu" | "power" | "heat";
 const QUESTS: Quest[] = ["cpu", "storage", "ram"];
 const TEASER_QUESTS: Quest[] = ["power", "cpu"];
+const DESKTOP_QUESTS: Quest[] = ["storage", "heat", "gpu"];
 const answers = (quest: Quest, part: { id: string; role?: Role }) =>
-  quest === "power" ? part.id === "battery" : part.role === quest;
+  quest === "power" ? part.id === "battery" || part.role === "power" : quest === "heat" ? part.role === "cooling" : part.role === quest;
 /** Wrong taps on one find before the answer starts glowing by itself. */
 const AUTO_HINT_AFTER = 3;
 
 const PREDICT_OPTIONS = [...COPY.predict.options];
+const DESKTOP_PREDICT_OPTIONS = [...COPY.desktop.predict.options];
+
+/** The proof line for a find, in the words of the device it was found in. */
+function proofOf(device: Device, quest: Quest, called: string, noun: string, tries: string, proving: boolean): string {
+  if (device === "desktop" && (quest === "storage" || quest === "heat" || quest === "gpu")) {
+    return proving ? COPY.desktop.proofs.prove[quest](called, tries) : COPY.desktop.proofs[quest](called, tries);
+  }
+  if (quest === "heat" || quest === "gpu") return "";
+  if (proving) return COPY.proofs.prove[quest](called, tries);
+  return quest === "ram" ? COPY.proofs.ram(called, tries) : COPY.proofs[quest](called, noun, tries);
+}
+
+/** What the stage says when a find is answered. */
+function rightOf(device: Device, quest: Quest, noun: string): string {
+  if (device === "desktop" && (quest === "storage" || quest === "heat" || quest === "gpu")) return COPY.desktop.right[quest];
+  if (quest === "heat" || quest === "gpu") return "";
+  return COPY.quest.right[quest](noun);
+}
 
 export interface ComputerViewProps {
   set: DeviceSet;
@@ -88,11 +110,15 @@ export interface ComputerViewProps {
 }
 
 export default function ExplodedComputerScene({ config, brand, palette, onEvent }: SceneProps) {
-  const device: Device = config?.device === "phone" ? "phone" : "laptop";
+  const device: Device = config?.device === "phone" ? "phone" : config?.device === "desktop" ? "desktop" : "laptop";
+  const desktop = device === "desktop";
   const challenge = config?.challenge === true;
   // A short first taste: pop it open, find two parts, no spec sheet.
   const teaser = !challenge && config?.teaser === true;
-  const quests = teaser ? TEASER_QUESTS : QUESTS;
+  const quests = teaser ? TEASER_QUESTS : desktop ? DESKTOP_QUESTS : QUESTS;
+  // The find the guess comes before: memory on a laptop or phone, the graphics card on a gaming PC.
+  const guessQuest: Quest = desktop ? "gpu" : "ram";
+  const predictOptions = desktop ? DESKTOP_PREDICT_OPTIONS : PREDICT_OPTIONS;
   const set = SETS[device];
   const { view, setView, support } = useSceneView();
 
@@ -168,10 +194,11 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const answerOf = (q: Quest) => set.parts.find((p) => answers(q, p))?.id ?? null;
 
   // The full lab's guess, asked just before the memory find: what runs out
-  // with too much open. The teaser and the prove-it round skip it.
+  // with too much open (on a gaming PC, before the graphics card: RAM or
+  // VRAM). The teaser and the prove-it round skip it.
   const predicting = !challenge && !teaser && !proved;
-  const ramFound = done.ram !== undefined;
-  const askGuess = predicting && exploded && (openQuest === "ram" || ramFound);
+  const guessFound = done[guessQuest] !== undefined;
+  const askGuess = predicting && exploded && (openQuest === guessQuest || guessFound);
 
   const resetFind = () => {
     setTried([]);
@@ -206,15 +233,12 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     if (quest) {
       if (answers(quest, part)) {
         const tries = COPY.proofs.tries(tried.length);
-        const proof = proving
-          ? COPY.proofs.prove[quest](part.called, tries)
-          : (quest === "ram" ? COPY.proofs.ram(part.called, tries) : COPY.proofs[quest](part.called, set.noun, tries)) +
-            (hinted ? COPY.proofs.hinted : "");
+        const proof = proofOf(device, quest, part.called, set.noun, tries, proving) + (!proving && hinted ? COPY.proofs.hinted : "");
         mark(quest, proof);
         reveal(id);
         resetFind();
         setSelected(id);
-        say("ok", COPY.quest.right[quest](set.noun));
+        say("ok", rightOf(device, quest, set.noun));
         if (proving && quests.every((q) => q === quest || doneRef.current[q] !== undefined)) setProving(false);
         return;
       }
@@ -229,7 +253,9 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       setTried((t) => (t.includes(id) ? t : [...t, id]));
       const n = wrongs + 1;
       setWrongs(n);
-      const miss = COPY.quest.miss(WHAT[`${device}:${id}`] ?? `the ${part.called}`);
+      // On a gaming PC, the mix-ups the course warns about get the coaching line.
+      const coach = desktop ? COPY.desktop.miss[`${quest}:${id}`] : undefined;
+      const miss = coach ?? COPY.quest.miss(WHAT[`${device}:${id}`] ?? `the ${part.called}`);
       if (!proving && n >= AUTO_HINT_AFTER && !glow) {
         setGlow(answerOf(quest));
         setHinted(true);
@@ -326,7 +352,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const showMe = () => {
     if (challenge) return;
     if (!exploded) return say("info", COPY.quest.openFirst);
-    if (openQuest === "ram" && askGuess && !guess) return say("info", COPY.quest.guessFirst);
+    if (openQuest === guessQuest && askGuess && !guess) return say("info", COPY.quest.guessFirst);
     if (openQuest) {
       setGlow(answerOf(openQuest));
       setHinted(true);
@@ -379,7 +405,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
           </PanelText>
         }
         wonBody={<p>{COPY.challenge.won(set.noun, total - (leftInPart ? 1 : 0))}</p>}
-        failedBody={<p>{COPY.challenge.failed(inCount, total)}</p>}
+        failedBody={<p>{desktop ? COPY.desktop.failed(inCount, total) : COPY.challenge.failed(inCount, total)}</p>}
         onHint={() => setHintOn(true)}
       />
     );
@@ -416,21 +442,25 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     );
   }
 
-  const answer = ramFound ? COPY.predict.answer : null;
+  const answer = guessFound ? (desktop ? COPY.desktop.predict.answer : COPY.predict.answer) : null;
   const predict = askGuess ? (
     <PredictCard
       palette={palette}
-      question={COPY.predict.question[device]}
-      options={PREDICT_OPTIONS}
+      question={device === "desktop" ? COPY.desktop.predict.question : COPY.predict.question[device]}
+      options={predictOptions}
       picked={guess}
       onPick={setGuess}
       answer={answer}
-      explain={COPY.predict.explain[device]}
-      missed={ramFound && !guess}
+      explain={device === "desktop" ? COPY.desktop.predict.explain : COPY.predict.explain[device]}
+      missed={guessFound && !guess}
     />
   ) : null;
 
-  const taskLabel = (q: Quest) => (q === "ram" && device === "phone" ? COPY.phoneTasks.ram : COPY.tasks[q]);
+  const taskLabel = (q: Quest): string => {
+    if (desktop && (q === "storage" || q === "heat" || q === "gpu")) return COPY.desktop.tasks[q];
+    if (q === "heat" || q === "gpu") return q;
+    return q === "ram" && device === "phone" ? COPY.phoneTasks.ram : COPY.tasks[q];
+  };
 
   const questLine = challenge ? null : !openQuest ? (
     <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
@@ -488,12 +518,12 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     done: done[id] !== undefined,
     proof: done[id] === undefined ? undefined : [done[id], extra].filter(Boolean).join(" "),
   });
-  const predictLine = predictionProof(PREDICT_OPTIONS, guess, answer);
+  const predictLine = predictionProof(predictOptions, guess, answer);
   const tasks: SceneTask[] = challenge
     ? []
     : [
         ...(teaser ? [task("explode", COPY.teaser.explode)] : []),
-        ...quests.map((q) => task(q, taskLabel(q), q === "ram" && predicting ? predictLine : null)),
+        ...quests.map((q) => task(q, taskLabel(q), q === guessQuest && predicting ? predictLine : null)),
       ];
 
   // The step's main button sits on the stage: pull it apart (or put it back),
@@ -545,7 +575,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
             : COPY.hint.explore
           : specItem
             ? COPY.hint.spec(specItem.text, partById(set, specItem.part)?.name ?? "")
-            : openQuest === "ram" && askGuess && !guess
+            : openQuest === guessQuest && askGuess && !guess
               ? COPY.prompt.guess
               : openQuest
                 ? taskLabel(openQuest)
@@ -559,13 +589,13 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
-      why={challenge ? undefined : COPY.why}
+      why={challenge ? undefined : desktop ? COPY.desktop.why : COPY.why}
       prompt={prompt}
       predict={predict}
       notice={notice}
       actions={actions}
       hint={challenge || proving ? null : { onShow: showMe }}
-      takeaway={COPY.takeaway}
+      takeaway={desktop ? COPY.desktop.takeaway : COPY.takeaway}
       proveIt={challenge ? null : { onStart: startProve }}
       panel={
         <>
@@ -575,7 +605,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
         </>
       }
       tasks={tasks}
-      share={{ headline: teaser ? SHARE.teaser : SHARE.headline }}
+      share={{ headline: teaser ? SHARE.teaser : desktop ? SHARE.desktop : SHARE.headline }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (

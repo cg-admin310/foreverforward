@@ -18,6 +18,7 @@ import { join, resolve } from "path";
 import { FATHER_FORWARD } from "./network-content/father-forward";
 import { TECH_READY_YOUTH } from "./network-content/tech-ready-youth";
 import { FACILITATOR_COURSE } from "./network-content/facilitator-course";
+import { PRESS_START } from "./network-content/press-start";
 
 const ROOT = resolve(process.cwd(), "components/network/scenes");
 
@@ -94,7 +95,7 @@ for (const scene of scenes) {
   expect(keyboard, `${scene}: the Diagram view has no keyboard controls`);
 }
 
-for (const course of [FATHER_FORWARD, TECH_READY_YOUTH, FACILITATOR_COURSE]) {
+for (const course of [FATHER_FORWARD, TECH_READY_YOUTH, FACILITATOR_COURSE, PRESS_START]) {
   for (const ch of course.chapters) {
     for (const item of ch.items) {
       if (item.kind === "interactive") {

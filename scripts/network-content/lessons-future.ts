@@ -192,7 +192,7 @@ Real downloads run a little slower than the plan's number, so allow some extra t
 
 ## Why a fast plan can still lag
 
-Everything in a home shares one connection. A live stream or a video call needs a steady amount every second. A 1080p live stream needs about 6 Mbps of upload. A big download or upload is different. It takes all it can get until it finishes.
+Everything in a home shares one connection. A live stream or a video call needs a steady amount every second. A 1080p live stream sends about 6 Mbps, so it needs about 8 Mbps of upload to stay steady. A big download or upload is different. It takes all it can get until it finishes.
 
 When a big transfer fills the line, every other message waits behind it. Your speed looks fine, but your latency jumps. That wait is **lag**.
 

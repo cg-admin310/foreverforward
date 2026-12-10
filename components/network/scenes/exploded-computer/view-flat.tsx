@@ -106,6 +106,16 @@ const SWATCH: Record<string, { fill: string; ink: string }> = {
   "phone:battery": { fill: "#2A2D33", ink: "#EDEFF2" },
   "phone:antennas": { fill: "#B08D57", ink: "#1B1C1F" },
   "phone:back": { fill: "#2A303A", ink: "#EDEFF2" },
+  "desktop:intake": { fill: "#2A2C30", ink: "#EDEFF2" },
+  "desktop:exhaust": { fill: "#2A2C30", ink: "#EDEFF2" },
+  "desktop:cooler": { fill: "#3A3D44", ink: "#EDEFF2" },
+  "desktop:gpu": { fill: "#25282D", ink: "#EDEFF2" },
+  "desktop:ram": { fill: "#D9DCE1", ink: "#1B1C1F" },
+  "desktop:ssd": { fill: "#1A1C22", ink: "#EDEFF2" },
+  "desktop:cpu": { fill: "#B8BDC4", ink: "#1B1C1F" },
+  "desktop:board": { fill: "#1B1E23", ink: "#EDEFF2" },
+  "desktop:psu": { fill: "#16171A", ink: "#EDEFF2" },
+  "desktop:case": { fill: "#202227", ink: "#EDEFF2" },
 };
 
 function swatchOf(set: DeviceSet, p: Part, palette: ComputerViewProps["palette"]) {
@@ -202,13 +212,18 @@ function StackFlat({ set, exploded, selected, highlight, named, challenge, palet
   const interactive = !challenge;
   const open = exploded && interactive;
   const ease = reducedMotion ? undefined : "top 350ms cubic-bezier(0.65, 0, 0.35, 1), height 350ms";
+  const desktop = set.device === "desktop";
   const caption = challenge
     ? challenge.phase === "won"
       ? COPY.diagram.won(set.noun)
       : COPY.diagram.ready(set.noun)
     : open
-      ? COPY.diagram.open(set.noun)
-      : COPY.diagram.closed(set.noun);
+      ? desktop
+        ? COPY.desktop.diagram.open
+        : COPY.diagram.open(set.noun)
+      : desktop
+        ? COPY.desktop.diagram.closed
+        : COPY.diagram.closed(set.noun);
   return (
     <div className="p-4" style={{ background: palette.bg }}>
       <p className="mx-auto mb-4 max-w-[640px] text-sm" style={{ color: palette.muted }}>
@@ -336,7 +351,7 @@ function RebuildFlat({ set, challenge, palette, brand, onPart, onSlot }: Compute
       </div>
       <div>
         <p className="mx-auto mb-3 max-w-[640px] text-sm" style={{ color: palette.muted }}>
-          {COPY.diagram.rebuild(set.noun)}
+          {set.device === "desktop" ? COPY.desktop.diagram.rebuild : COPY.diagram.rebuild(set.noun)}
         </p>
         <Drawing
           set={set}

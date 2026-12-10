@@ -199,6 +199,8 @@ const SCENE_LABELS: Record<string, string> = {
   "say-it": "Say It",
   "side-by-side": "Side by Side",
   "the-month": "The Month",
+  "subnet-it": "Subnet It",
+  "go-live": "Go Live",
   robot: "Sense, think, act",
   "printer-3d": "Layer by layer",
   "exploded-computer": "Inside a computer",

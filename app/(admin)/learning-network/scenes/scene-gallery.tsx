@@ -12,6 +12,8 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
     { label: "Laptop", config: { device: "laptop" } },
     { label: "Rebuild challenge", config: { device: "laptop", challenge: true } },
     { label: "60-second teaser (Tech Ready Youth)", config: { device: "laptop", teaser: true } },
+    { label: "Gaming PC (Press Start)", config: { device: "desktop" } },
+    { label: "Gaming PC rebuild", config: { device: "desktop", challenge: true } },
   ],
   "plug-in-bench": [
     { label: "Desk (Father Forward)", config: {} },
@@ -31,6 +33,14 @@ const PRESETS: Record<string, { label: string; config: Record<string, unknown> }
   "data-center": [
     { label: "Run the floor", config: {} },
     { label: "Shift challenge", config: { challenge: true } },
+  ],
+  "go-live": [
+    { label: "Go live (Press Start)", config: {} },
+    { label: "Three venues challenge", config: { challenge: true } },
+  ],
+  "subnet-it": [
+    { label: "LAN party (Press Start)", config: {} },
+    { label: "Fix-the-LAN challenge", config: { challenge: true } },
   ],
   "the-month": [
     { label: "A set paycheck (Money Forward)", config: { setting: "money-forward-month" } },

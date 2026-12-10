@@ -1,7 +1,8 @@
 "use client";
 
-// The device in 3D, built to real proportions: a 14" laptop (1 unit = 10 cm)
-// or a phone at twice life size. Every part sits where it really does, and
+// The device in 3D, built to real proportions: a 14" laptop (1 unit = 10 cm),
+// a phone at twice life size, or a gaming PC tower (1 unit = 15 cm, its parts
+// in desktop-3d.tsx). Every part sits where it really does, and
 // "Pull it apart" lifts them out in tiers, the way an exploded diagram is
 // drawn. The laptop's tiers step back as they rise, so no layer hides the one
 // below from the stage's camera (see model.ts). In the rebuild challenge the
@@ -21,6 +22,22 @@ import type { SceneBrand, ScenePalette } from "../theme";
 import { loose, type Device, type Hit, type Part, type V3 } from "./model";
 import type { ComputerViewProps } from "./index";
 import { COPY } from "./copy";
+import { CHIP, COPPER, GOLD, PCB, PCB_DARK, useSticker } from "./look";
+import {
+  AIR_LABELS,
+  Airflow,
+  DESKTOP_FLOOR,
+  DESKTOP_INSET,
+  DESKTOP_RIGHT,
+  DESKTOP_TAP,
+  DESKTOP_TOWARD,
+  DESKTOP_TRAY,
+  DESKTOP_VIEW,
+  DeskMat,
+  DesktopLights,
+  DesktopPart,
+  DesktopTrayMat,
+} from "./desktop-3d";
 
 const DURATION = 0.85;
 const ZERO: V3 = [0, 0, 0];
@@ -28,11 +45,6 @@ const LID_TILT = -0.28;
 /** Smallest tap target on a phone part, in scene units (the phone is drawn at twice life size). */
 const PHONE_TAP = 0.46;
 
-const PCB = "#1D4A3A";
-const PCB_DARK = "#16392D";
-const COPPER = { color: "#C7834A", metalness: 0.9, roughness: 0.3 } as const;
-const GOLD = { color: "#D4AF37", metalness: 0.95, roughness: 0.25 } as const;
-const CHIP = { color: "#141518", metalness: 0.2, roughness: 0.5 } as const;
 /** The base's shell: brushed aluminium, rough enough that it doesn't mirror the overhead light. */
 const SHELL = { color: "#A2A7AD", metalness: 0.8, roughness: 0.5 } as const;
 /** How far up the base's side walls reach from the part's origin: to the underside of the keyboard deck. */
@@ -73,6 +85,7 @@ interface Target {
 
 /** Where each loose part lies on the tray, shrunk to fit its cell. */
 function trayLayout(parts: Part[], device: Device): Record<string, Target> {
+  if (device === "desktop") return desktopTray(parts);
   const laptop = device === "laptop";
   const cols = laptop ? 6 : 4;
   const pitch = laptop ? 1.45 : 1.25;
@@ -94,18 +107,48 @@ function trayLayout(parts: Part[], device: Device): Record<string, Target> {
   return out;
 }
 
+/**
+ * The gaming PC's tray: rows across the screen (the camera looks from the
+ * front-right), each part standing up at the size that fits its cell.
+ */
+function desktopTray(parts: Part[]): Record<string, Target> {
+  const t = DESKTOP_TRAY;
+  const out: Record<string, Target> = {};
+  parts.forEach((p, i) => {
+    const row = Math.floor(i / t.cols);
+    const col = i % t.cols;
+    const inRow = Math.min(t.cols, parts.length - row * t.cols);
+    const e = extents(p.hits);
+    const s = Math.min(1, (t.pitch * 0.8) / Math.max(e.w, e.d, e.y1 - e.y0));
+    const u = (col - (inRow - 1) / 2) * t.pitch;
+    const v = row * t.row;
+    out[p.id] = {
+      pos: [
+        t.center[0] + DESKTOP_RIGHT[0] * u + DESKTOP_TOWARD[0] * v - e.cx * s,
+        -e.y0 * s + 0.01,
+        t.center[2] + DESKTOP_RIGHT[2] * u + DESKTOP_TOWARD[2] * v - e.cz * s,
+      ],
+      scale: s,
+    };
+  });
+  return out;
+}
+
 /* ----------------------------------------------------------------------------
  * Motion: every part eases to its target, or jumps there when motion is reduced
  * ------------------------------------------------------------------------- */
 
 function Rig({
   to,
+  via,
   scale,
   delay,
   reducedMotion,
   children,
 }: {
   to: V3;
+  /** A point to pass through on the way (see Part.via). */
+  via?: V3;
   scale: number;
   delay: number;
   reducedMotion: boolean;
@@ -116,8 +159,19 @@ function Rig({
   // its way somewhere asks for the next frame itself.
   const invalidate = useThree((s) => s.invalidate);
   const [initial] = useState(() => ({ pos: to, scale }));
-  const anim = useRef<{ from: THREE.Vector3; to: THREE.Vector3; s0: number; s1: number; t: number; wait: number } | null>(null);
+  const anim = useRef<{
+    from: THREE.Vector3;
+    via: THREE.Vector3 | null;
+    /** Share of the eased path spent reaching `via`. */
+    split: number;
+    to: THREE.Vector3;
+    s0: number;
+    s1: number;
+    t: number;
+    wait: number;
+  } | null>(null);
   const [x, y, z] = to;
+  const [vx, vy, vz] = via ?? [NaN, NaN, NaN];
 
   useEffect(() => {
     const g = ref.current;
@@ -130,9 +184,13 @@ function Rig({
       return;
     }
     if (g.position.distanceToSquared(end) < 1e-6 && Math.abs(g.scale.x - scale) < 1e-4) return;
-    anim.current = { from: g.position.clone(), to: end, s0: g.scale.x, s1: scale, t: 0, wait: delay };
+    const from = g.position.clone();
+    const mid = Number.isNaN(vx) ? null : new THREE.Vector3(vx, vy, vz);
+    const a = mid ? from.distanceTo(mid) : 0;
+    const b = mid ? mid.distanceTo(end) : 0;
+    anim.current = { from, via: mid, split: mid && a + b > 0 ? a / (a + b) : 0, to: end, s0: g.scale.x, s1: scale, t: 0, wait: delay };
     invalidate();
-  }, [x, y, z, scale, delay, reducedMotion, invalidate]);
+  }, [x, y, z, vx, vy, vz, scale, delay, reducedMotion, invalidate]);
 
   useFrame((state, dt) => {
     const a = anim.current;
@@ -147,7 +205,9 @@ function Rig({
     }
     a.t = Math.min(1, a.t + step / DURATION);
     const e = a.t < 0.5 ? 4 * a.t * a.t * a.t : 1 - Math.pow(-2 * a.t + 2, 3) / 2;
-    g.position.lerpVectors(a.from, a.to, e);
+    if (a.via && a.split > 0 && e < a.split) g.position.lerpVectors(a.from, a.via, e / a.split);
+    else if (a.via && a.split > 0) g.position.lerpVectors(a.via, a.to, a.split < 1 ? (e - a.split) / (1 - a.split) : 1);
+    else g.position.lerpVectors(a.from, a.to, e);
     g.scale.setScalar(a.s0 + (a.s1 - a.s0) * e);
     if (a.t >= 1) anim.current = null;
   });
@@ -184,6 +244,22 @@ const LEADERS: Record<Device, Record<string, { a: V3; d: V3 }>> = {
     ports: { a: [-0.07, 0, 0.1], d: [-0.6, 0.1, 0] },
     battery: { a: [1.2, 0.04, 0], d: [0.85, 0.16, 0.35] },
     bottom: { a: [-1.2, 0.01, 1.1], d: [-0.7, 0.25, 0.5] },
+  },
+  // The gaming PC is seen from the front-right, so "left on screen" is toward
+  // -x and +z, and "right" toward +x and -z. Left: the exhaust fan, the
+  // processor, the SSD and the power supply. Right: the radiator, the board,
+  // the RAM, the graphics card, the intake fans and the case.
+  desktop: {
+    intake: { a: [0.09, 1.2, 0], d: [0.35, 0.35, -0.25] },
+    exhaust: { a: [-0.09, 0.4, 0], d: [-0.9, -0.1, 0.65] },
+    cooler: { a: [1.9, 0.97, 0.55], d: [0.5, 0.3, -0.36] },
+    gpu: { a: [1.02, 0, 0.42], d: [0.55, -0.1, -0.4] },
+    ram: { a: [0.09, 0.3, 0.13], d: [0.7, 0, -0.55] },
+    ssd: { a: [-0.26, 0, 0.01], d: [-0.7, -0.1, 0.5] },
+    cpu: { a: [-0.14, 0, 0.02], d: [-0.85, 0.05, 0.6] },
+    board: { a: [0.8, 0.9, 0.02], d: [0.45, 0.35, -0.3] },
+    psu: { a: [-0.46, -0.1, 0.5], d: [-0.4, -0.3, 0.3] },
+    case: { a: [1.5, 3.3, 0.72], d: [0.5, 0.35, -0.35] },
   },
   phone: {
     screen: { a: [1.5, 0.02, 0], d: [0.6, 0.25, 0] },
@@ -290,6 +366,7 @@ export default function Computer3D({
 }: ComputerViewProps) {
   const device = set.device;
   const laptop = device === "laptop";
+  const desktop = device === "desktop";
   const narrow = useNarrow();
   // The bench is laid out in this round's order (parts already in aren't on it).
   const benchKey = challenge?.bench.join("|") ?? "";
@@ -348,20 +425,38 @@ export default function Computer3D({
   const slotUnder = (e: ThreeEvent<MouseEvent>, fallback: string) =>
     pending && e.intersections.some((hit) => hit.object.userData?.slot === pending) ? pending : fallback;
 
-  const targetOf = (p: Part, i: number): Target & { delay: number } => {
+  // `via` whenever a part leaves its place inside or comes back to it (the
+  // gaming PC's fans, radiator and power supply leave by the open side).
+  const targetOf = (p: Part, i: number): Target & { delay: number; via?: V3 } => {
     if (challenge) {
       if (phase === "ready" || phase === "won" || p.base) {
-        return { pos: p.home, scale: 1, delay: phase === "won" ? (maxLayer - p.layer) * 0.08 : 0 };
+        return { pos: p.home, scale: 1, delay: phase === "won" ? (maxLayer - p.layer) * 0.08 : 0, via: phase === "won" ? p.via : undefined };
       }
       if (placed.includes(p.id) || !tray[p.id]) return { pos: p.out, scale: 1, delay: 0 };
-      return { ...tray[p.id], delay: i * 0.03 };
+      return { ...tray[p.id], delay: i * 0.03, via: p.via };
     }
     return exploded
-      ? { pos: p.out, scale: 1, delay: p.layer * 0.06 }
-      : { pos: p.home, scale: 1, delay: (maxLayer - p.layer) * 0.06 };
+      ? { pos: p.out, scale: 1, delay: p.layer * 0.06, via: p.via }
+      : { pos: p.home, scale: 1, delay: (maxLayer - p.layer) * 0.06, via: p.via };
   };
+  // The gaming PC's glass side is on only while it's closed up: it comes off
+  // at once, and goes back on once the parts have landed.
+  const glassWanted = !exploded && (!challenge || phase === "ready" || phase === "won");
+  const [glass, setGlass] = useState(glassWanted);
+  useEffect(() => {
+    const t = setTimeout(() => setGlass(glassWanted), glassWanted && !reducedMotion ? DURATION * 1000 + 300 : 0);
+    return () => clearTimeout(t);
+  }, [glassWanted, reducedMotion]);
 
-  const view = laptop
+  // The gaming PC keeps the bottom of the stage clear of parts, above the button bar.
+  const insetBottom = desktop ? (exploded || challenge ? DESKTOP_INSET.apart : DESKTOP_INSET.closed) : 0;
+  const insets = useMemo(() => (insetBottom ? { bottom: insetBottom } : undefined), [insetBottom]);
+
+  const view = desktop
+    ? challenge
+      ? DESKTOP_VIEW.challenge
+      : DESKTOP_VIEW.explore
+    : laptop
     ? challenge
       ? { camera: [0, 8.2, 10.6] as V3, target: [0, 1.0, 0.9] as V3 }
       : { camera: [0, 6.2, 7.6] as V3, target: [0, 1.15, -0.3] as V3 }
@@ -400,6 +495,22 @@ export default function Computer3D({
       ),
     });
   });
+  // On the gaming PC, picking a fan, the cooler or the case shows the air moving through it.
+  const airflow = desktop && !challenge && !!selected && ["intake", "exhaust", "cooler", "case"].includes(selected);
+  if (airflow) {
+    for (const l of AIR_LABELS) {
+      labels.push({
+        id: l.id,
+        position: l.at,
+        priority: 1,
+        content: (
+          <Pill3D color={palette.signal} border={palette.signal}>
+            {l.text}
+          </Pill3D>
+        ),
+      });
+    }
+  }
   if (slotHover) {
     const p = set.parts.find((x) => x.id === slotHover);
     if (p) {
@@ -422,23 +533,34 @@ export default function Computer3D({
       camera={view.camera}
       target={view.target}
       fov={38}
-      minDistance={laptop ? 4 : 3}
-      maxDistance={laptop ? 18 : 14}
+      minDistance={desktop ? 5 : laptop ? 4 : 3}
+      maxDistance={desktop ? 24 : laptop ? 18 : 14}
       onMiss={onMiss}
       labels={labels}
-      // Only the laptop's fan turns on its own; parts in motion ask for frames themselves.
-      animating={laptop && !reducedMotion}
-      shadow={{ y: 0, size: laptop ? 16 : 12, opacity: 0.45 }}
+      // Only the laptop's and the gaming PC's fans turn on their own; parts in motion ask for frames themselves.
+      animating={(laptop || desktop) && !reducedMotion}
+      insets={insets}
+      // The gaming PC's soft shadow sits on its desk mat's cloth.
+      shadow={desktop ? { y: DESKTOP_FLOOR + 0.002, size: 18, opacity: 0.55 } : { y: 0, size: laptop ? 16 : 12, opacity: 0.45 }}
     >
       <StageFloor radius={14} color={palette.panel} y={0} />
-      {/* Anti-static work mat under the device */}
-      <WorkMat size={laptop ? [6.4, 4.2] : [4.6, 2.6]} position={[0, 0, laptop ? -0.4 : 0]} palette={palette} />
-      {challenge && (
+      {/* The gaming PC stands on a desk mat under its own studio lights; the others on an anti-static work mat */}
+      {desktop ? (
+        <>
+          <DesktopLights palette={palette} />
+          <DeskMat brand={brand} />
+        </>
+      ) : (
+        <WorkMat size={laptop ? [6.4, 4.2] : [4.6, 2.6]} position={[0, 0, laptop ? -0.4 : 0]} palette={palette} />
+      )}
+      {challenge && desktop && <DesktopTrayMat palette={palette} />}
+      {challenge && !desktop && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, laptop ? 3.15 : 2.4]}>
           <planeGeometry args={laptop ? [9.2, 2.7] : [5.4, 2.3]} />
           <meshStandardMaterial color={palette.raised} roughness={0.9} transparent opacity={0.7} />
         </mesh>
       )}
+      {airflow && <Airflow color={palette.signal} />}
 
       {set.parts.map((p, i) => {
         const t = targetOf(p, i);
@@ -463,6 +585,8 @@ export default function Computer3D({
             reducedMotion={reducedMotion}
             palette={palette}
             brand={brand}
+            glass={glass}
+            apart={leaders}
             onClick={(e) => {
               // A part already back in can sit in front of the outline the held part belongs in.
               if (running && pending && placed.includes(p.id) && slotUnder(e, "") === pending) onSlot(pending);
@@ -503,18 +627,24 @@ function PartNode({
   reducedMotion,
   palette,
   brand,
+  glass,
+  apart,
   onClick,
   onHover,
 }: {
   part: Part;
   device: Device;
-  target: Target & { delay: number };
+  target: Target & { delay: number; via?: V3 };
   state: NodeState;
   hovered: boolean;
   interactive: boolean;
   reducedMotion: boolean;
   palette: ScenePalette;
   brand: SceneBrand;
+  /** The gaming PC's glass side is on. */
+  glass: boolean;
+  /** Pulled apart and settled: a part that opens into its layers (the graphics card) does, and its tap area grows to match. */
+  apart: boolean;
   onClick: (e: ThreeEvent<MouseEvent>) => void;
   onHover: (on: boolean) => void;
 }) {
@@ -523,14 +653,16 @@ function PartNode({
   const color = lit ?? (hovered ? palette.text : null);
   const fill = lit ? (hovered ? 0.2 : 0.14) : 0.07;
   return (
-    <Rig to={target.pos} scale={target.scale} delay={target.delay} reducedMotion={reducedMotion}>
+    <Rig to={target.pos} via={target.via} scale={target.scale} delay={target.delay} reducedMotion={reducedMotion}>
       <group rotation={[tiltOf(device, part.id), 0, 0]}>
         {device === "laptop" ? (
           <LaptopPart id={part.id} palette={palette} brand={brand} reducedMotion={reducedMotion} />
+        ) : device === "desktop" ? (
+          <DesktopPart id={part.id} brand={brand} palette={palette} reducedMotion={reducedMotion} glass={glass} apart={apart} />
         ) : (
           <PhonePart id={part.id} palette={palette} brand={brand} />
         )}
-        {part.hits.map((h, i) => {
+        {(apart && part.apartHits ? part.apartHits : part.hits).map((h, i) => {
           const handlers = interactive
             ? {
                 onClick: (e: ThreeEvent<MouseEvent>) => {
@@ -547,8 +679,14 @@ function PartNode({
             : {};
           // A phone's chips are a few millimeters across, so each gets an
           // invisible fingertip-size target around it (about 44 px on a phone).
+          // The gaming PC's chips, sticks and fans stand upright, so theirs grows
+          // every way (not the case's thin panels, which would cover what's inside).
           const pick: V3 | null =
-            device === "phone" ? [Math.max(h.size[0] + 0.06, PHONE_TAP), h.size[1] + 0.06, Math.max(h.size[2] + 0.06, PHONE_TAP)] : null;
+            device === "phone"
+              ? [Math.max(h.size[0] + 0.06, PHONE_TAP), h.size[1] + 0.06, Math.max(h.size[2] + 0.06, PHONE_TAP)]
+              : device === "desktop" && !part.base && Math.min(h.size[0], h.size[1]) < DESKTOP_TAP
+                ? [Math.max(h.size[0] + 0.06, DESKTOP_TAP), Math.max(h.size[1] + 0.06, DESKTOP_TAP), Math.max(h.size[2] + 0.06, DESKTOP_TAP * 0.6)]
+                : null;
           return (
             <group key={i} position={h.at ?? ZERO}>
               <mesh {...(pick ? {} : handlers)}>
@@ -776,40 +914,6 @@ function useDesktop(brand: SceneBrand, palette: ScenePalette) {
     t.anisotropy = 4;
     return t;
   }, [brand.primary, brand.accent, palette.bg]);
-  useEffect(() => () => tex.dispose(), [tex]);
-  return tex;
-}
-
-/** A small printed sticker (an SSD or RAM label), drawn once per text. */
-function useSticker(lines: readonly string[], w: number, h: number, base = "#E6E4DE", ink = "#1B1C1F", barcode = true) {
-  const key = lines.join("\n");
-  const tex = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = base;
-      ctx.fillRect(0, 0, w, h);
-      const rows = key.split("\n");
-      ctx.fillStyle = ink;
-      ctx.textBaseline = "middle";
-      rows.forEach((text, i) => {
-        ctx.font = `${i === 0 ? 700 : 500} ${Math.round((h / (rows.length + 0.6)) * (i === 0 ? 0.62 : 0.5))}px system-ui, sans-serif`;
-        ctx.fillText(text, h * 0.18, (h / rows.length) * (i + 0.5));
-      });
-      // A barcode down the right side, the way real labels have one (chip markings have none).
-      for (let x = w - h * 0.9, i = 0; barcode && x < w - h * 0.12; i++) {
-        const bw = 1 + ((i * 7) % 3);
-        ctx.fillRect(x, h * 0.18, bw, h * 0.64);
-        x += bw + 1 + ((i * 5) % 2);
-      }
-    }
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-  }, [key, w, h, base, ink, barcode]);
   useEffect(() => () => tex.dispose(), [tex]);
   return tex;
 }

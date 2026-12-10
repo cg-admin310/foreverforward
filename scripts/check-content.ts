@@ -13,6 +13,8 @@ import { FUTURE_LESSONS } from "./network-content/lessons-future";
 import { TEEN_LESSON_BODIES, TEEN_VARIANTS } from "./network-content/lessons-teen";
 import { FATHER_FORWARD } from "./network-content/father-forward";
 import { TECH_READY_YOUTH } from "./network-content/tech-ready-youth";
+import { PRESS_START } from "./network-content/press-start";
+import { ESPORTS_LESSONS } from "./network-content/lessons-esports";
 import type { SigCourse } from "./network-content/signature";
 import { ALL_FIGURES, CAREER_ROLES, TECH_PLUS } from "./network-content/career-facts";
 import { isKnownStandard } from "../lib/network/standards";
@@ -121,7 +123,7 @@ function checkQuestions(where: string, questions: KeyedQuestion[], opts: { count
  * Lessons
  * ------------------------------------------------------------------------ */
 
-const ALL_LESSONS: (SeedLesson & { glossary?: { term: string; meaning: string }[] })[] = [...LESSONS, ...FUTURE_LESSONS];
+const ALL_LESSONS: (SeedLesson & { glossary?: { term: string; meaning: string }[] })[] = [...LESSONS, ...FUTURE_LESSONS, ...ESPORTS_LESSONS];
 const lessonKeys = new Set<string>();
 
 /** The rules every lesson body is written to, whoever it is written for. Returns its word count. */
@@ -371,6 +373,7 @@ function checkCourse(course: SigCourse, maxParagraph: number) {
 
 const ff = checkCourse(FATHER_FORWARD, 60);
 const tr = checkCourse(TECH_READY_YOUTH, 50);
+const ps = checkCourse(PRESS_START, 50);
 
 /* --------------------------------------------------------------------------
  * Figures
@@ -389,9 +392,10 @@ expect(CAREER_ROLES.length === 3, "career-facts: expected three ladder rungs");
  * ------------------------------------------------------------------------ */
 
 console.log("Forever Forward content check\n");
-console.log(`  ${ALL_LESSONS.length} lessons, ${Object.keys(TEEN_LESSON_BODIES).length} teen versions, ${ff.chapters + tr.chapters} chapters, ${ff.objectives + tr.objectives} objectives`);
+console.log(`  ${ALL_LESSONS.length} lessons, ${Object.keys(TEEN_LESSON_BODIES).length} teen versions, ${ff.chapters + tr.chapters + ps.chapters} chapters, ${ff.objectives + tr.objectives + ps.objectives} objectives`);
 console.log(`  Father Forward: about ${(ff.minutes / 60).toFixed(1)} hours of online steps`);
-console.log(`  Tech Ready Youth: about ${(tr.minutes / 60).toFixed(1)} hours of online steps\n`);
+console.log(`  Tech Ready Youth: about ${(tr.minutes / 60).toFixed(1)} hours of online steps`);
+console.log(`  Press Start: about ${(ps.minutes / 60).toFixed(1)} hours of online steps\n`);
 if (warnings.length) {
   console.log(`${warnings.length} things to look at (not failures):`);
   for (const w of warnings) console.log(`  · ${w}`);

@@ -174,6 +174,12 @@ export interface SigCourse {
   handsOnCheck?: { title: string; intro: string; tasks: { key: string; text: string }[] };
   /** Let anyone read the syllabus without signing in. Left as it is in the database when not set. */
   publicSyllabus?: boolean;
+  /**
+   * Seed it as a draft course: it isn't listed in the network's course
+   * directory until staff publish it. Only applies when the seed first
+   * creates the course; after that, staff decide in the app.
+   */
+  draft?: boolean;
 }
 
 /** One lesson's loop: the course talks, you see it, you learn it, it comes back to you. */
