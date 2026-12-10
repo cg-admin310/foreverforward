@@ -78,6 +78,29 @@ export function isStandard(style: string, lens: string): boolean {
   return style === DEFAULT_STYLE && lens === DEFAULT_LENS;
 }
 
+/**
+ * Lesson versions written for teenagers are kept under their own lens, the
+ * lens id with this on the end ("general~teen"), so a teen version and the one
+ * adults read are never served to each other. A lens id a member can pick or
+ * type never contains "~".
+ */
+export const TEEN_LENS_SUFFIX = "~teen";
+
+export function teenLens(lens: string): string {
+  return `${lens}${TEEN_LENS_SUFFIX}`;
+}
+
+/** Where the hand-written teen version of a lesson is kept: the plain style, the everyday lens. */
+export const TEEN_STANDARD_LENS = teenLens(DEFAULT_LENS);
+export const TEEN_STANDARD_LABEL = "Everyday life (teens)";
+
+/**
+ * Signature courses written for teenagers. Present mode shows the teen version
+ * of each lesson for these, because the room is teens even though the person
+ * presenting is an adult.
+ */
+export const TEEN_COURSE_SLUGS: readonly string[] = ["tech-ready-youth"];
+
 /** A member-typed lens ("I fix HVAC systems") becomes a stable cache key. */
 export function customLensId(text: string): string {
   return `my-${slugify(text).slice(0, 40)}`;

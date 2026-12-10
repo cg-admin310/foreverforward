@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpenText, Box, CalendarDays, Clock, Route, Target, Users } from "lucide-react";
 import { enroll, joinClassByCode, type OfferingDetail } from "@/lib/actions/network/learning";
+import type { LearnerRecord } from "@/lib/actions/network/progress";
+import { MyProgress } from "@/components/network/progress/my-progress";
 import { orgPath } from "@/lib/network/constants";
 import { hoursText, type OpenClass } from "@/lib/network/learning-rules";
 import { attempt } from "@/lib/network/report-error";
@@ -22,12 +24,15 @@ export function SignatureCoursePage({
   orgId,
   orgName,
   madeBy,
+  progress = null,
 }: {
   course: OfferingDetail;
   slug: string;
   orgId: string;
   orgName: string;
   madeBy: string | null;
+  /** What the member has done so far, once they have started. */
+  progress?: LearnerRecord | null;
 }) {
   const stage = course.stageTheme ?? "ember";
   const p = PALETTES[stage];
@@ -177,10 +182,25 @@ export function SignatureCoursePage({
                   {course.myClass.scheduleNote ? ` ${course.myClass.scheduleNote}` : ""}
                 </p>
               )}
+              {course.headsetJobs !== null && (
+                <p className="mt-2 text-[15px] text-[var(--stage-muted)]">
+                  Headset practice:{" "}
+                  <span className="font-semibold text-[var(--stage-text)]">
+                    {course.headsetJobs} {course.headsetJobs === 1 ? "job" : "jobs"} confirmed by your instructor
+                  </span>
+                  {course.headsetJobs > 0 ? ". They count toward the labs they match." : "."}
+                </p>
+              )}
             </div>
           </div>
         </div>
       </section>
+
+      {progress && e && (
+        <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+          <MyProgress data={progress} tone="stage" learnHref={orgPath(slug, `learn/${e.id}`)} />
+        </div>
+      )}
 
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
         <h2 className="font-[family-name:var(--font-ff-display)] text-4xl font-extrabold tracking-tight sm:text-5xl">The path</h2>

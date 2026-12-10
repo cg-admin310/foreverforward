@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { requireOrgTeacher } from "@/lib/network/access";
 import { getClassDashboard } from "@/lib/actions/network/cohorts";
+import { getHandsOnCheck } from "@/lib/actions/network/hands-on";
+import { listNextStepRequests } from "@/lib/actions/network/interest";
+import { getClassProgress } from "@/lib/actions/network/progress";
 import { orgPath } from "@/lib/network/constants";
 import { ClassDashboardView, type ClassTab } from "@/components/network/cohorts/class-dashboard";
 import { classDates } from "@/components/network/cohorts/format";
@@ -38,6 +41,13 @@ export default async function ClassPage({
     );
   }
   const data = res.data;
+  // The course's hands-on check (none: no panel) and who asked for the next step.
+  // And the class's numbers together, for the Overview.
+  const [handsOn, nextSteps, progress] = await Promise.all([
+    getHandsOnCheck(access.org.id, classId),
+    listNextStepRequests(access.org.id, classId),
+    getClassProgress(access.org.id, classId),
+  ]);
   // The Headsets tab exists only while the org has XR practice switched on.
   const xr = xrEnabled(access.org);
   const tabs = xr ? TABS : TABS.filter((t) => t !== "headsets");
@@ -55,7 +65,16 @@ export default async function ClassPage({
           </LinkButton>
         }
       />
-      <ClassDashboardView key={data.cohort.id} orgId={access.org.id} data={data} initialTab={tab} xrEnabled={xr} />
+      <ClassDashboardView
+        key={data.cohort.id}
+        orgId={access.org.id}
+        data={data}
+        initialTab={tab}
+        xrEnabled={xr}
+        handsOn={handsOn.data ?? null}
+        nextSteps={nextSteps.data ?? []}
+        progress={progress.data ?? null}
+      />
     </>
   );
 }

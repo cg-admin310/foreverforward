@@ -294,7 +294,7 @@ function PresentStep({
         </article>
       );
     case "lesson":
-      return <PresentLesson orgId={orgId} lessonId={step.lessonId} title={step.title} summary={step.summary} />;
+      return <PresentLesson orgId={orgId} lessonId={step.lessonId} itemId={step.itemId} title={step.title} summary={step.summary} />;
     case "interactive":
       return (
         <article>
@@ -367,15 +367,20 @@ function PresentStep({
   }
 }
 
-/** The lesson as written, in large type. Everyone's own copy can still be read their way on their device. */
+/**
+ * The lesson as written, in large type. Everyone's own copy can still be read their way on their device.
+ * The server is told which course step this is, so a course for teens shows the room the teen version.
+ */
 function PresentLesson({
   orgId,
   lessonId,
+  itemId,
   title,
   summary,
 }: {
   orgId: string;
   lessonId: string;
+  itemId: string;
   title: string;
   summary: string | null;
 }) {
@@ -385,7 +390,7 @@ function PresentLesson({
   useEffect(() => {
     const controller = new AbortController();
     void requestLesson(
-      { orgId, lessonId, prefs: PLAIN, mode: "full" },
+      { orgId, lessonId, prefs: PLAIN, mode: "full", courseItemId: itemId },
       (soFar) => setText(soFar),
       controller.signal
     ).then((result) => {
@@ -398,7 +403,7 @@ function PresentLesson({
       }
     });
     return () => controller.abort();
-  }, [orgId, lessonId]);
+  }, [orgId, lessonId, itemId]);
 
   return (
     <article className="rounded-3xl bg-[#F5F7FC] ff-light px-8 py-10 text-[#0F1E45] [--md-box:#FFFFFF] [--md-line:#D5DBEA] [--md-muted:#5B6785] [--md-soft:#F0F3FA] [--md-strong:#0F1E45] [--md-text:#1B2D5C] sm:px-14 sm:py-14">

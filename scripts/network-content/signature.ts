@@ -11,7 +11,20 @@ import type { SeedQuestion } from "./lessons";
 export type SigItem =
   | { key: string; kind: "segment"; role: "open" | "return"; title: string; body: string; imageUrl?: string }
   | { key: string; kind: "lesson"; lessonKey: string }
-  | { key: string; kind: "interactive"; title: string; body: string; scene: string; config?: Record<string, unknown> }
+  | {
+      key: string;
+      kind: "interactive";
+      title: string;
+      body: string;
+      scene: string;
+      config?: Record<string, unknown>;
+      /**
+       * Proving Grounds headset jobs (XR_SCENARIOS module names in
+       * lib/network/xr.ts) that can stand in for this lab in a class with
+       * headsets: a confirmed job for the learner counts this step as done.
+       */
+      headsetModules?: string[];
+    }
   | {
       key: string;
       kind: "reflection";
@@ -24,7 +37,21 @@ export type SigItem =
        */
       quick?: string[];
     }
-  | { key: string; kind: "action"; title: string; body: string; checklist: string[] }
+  | {
+      key: string;
+      kind: "action";
+      title: string;
+      body: string;
+      checklist: string[];
+      /**
+       * One short question the learner answers to show they did it (for
+       * example "What did your phone say your storage was?"). A mission is
+       * done with at least one item ticked or this answered.
+       */
+      proofPrompt?: string;
+      /** A mission meant to be done with your child or another family member. */
+      together?: boolean;
+    }
   | { key: string; kind: "sponsor"; slot: number };
 
 /**
@@ -59,6 +86,8 @@ export interface SigGuide {
   discussion?: string[];
   /** What to ask after a step, and what a good answer sounds like. */
   debriefs?: { stepKey: string; ask: string[]; lookFor: string }[];
+  /** For each lab: the usual wrong moves, and what to say when you see one. */
+  labCoaching?: { stepKey: string; commonMistakes: { mistake: string; say: string }[] }[];
   /** Topics to handle with care in this chapter. */
   sensitive?: string[];
   followUp?: string;
@@ -137,6 +166,12 @@ export interface SigCourse {
   version?: string;
   /** Newest first. */
   changelog?: SigChangelogEntry[];
+  /**
+   * A short live check in the last session: the instructor watches each
+   * learner do these tasks and marks them passed or not yet. Recorded in
+   * outcomes and shown on the certificate when passed.
+   */
+  handsOnCheck?: { title: string; intro: string; tasks: { key: string; text: string }[] };
   /** Let anyone read the syllabus without signing in. Left as it is in the database when not set. */
   publicSyllabus?: boolean;
 }

@@ -175,6 +175,9 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
       {sy.chapters.map((ch, i) => {
         const g: ChapterGuide = ch.guide ?? {};
         const debriefs = (g.debriefs ?? []).map((d) => ({ d, name: stepName(ch, d.stepKey) ?? d.stepKey }));
+        const coaching = (g.labCoaching ?? [])
+          .filter((c) => c.commonMistakes?.length)
+          .map((c) => ({ c, name: stepName(ch, c.stepKey) ?? c.stepKey }));
         const moreNotes = [g.notes, ch.facilitatorNotes].filter((x): x is string => !!x && !!x.trim());
         return (
           <section
@@ -258,6 +261,31 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
                         <span className="font-semibold text-[#0F1E45]">A good answer sounds like: </span>
                         {d.lookFor}
                       </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {coaching.length > 0 && (
+              <div>
+                <h3 className="font-semibold">Lab coaching</h3>
+                <div className="mt-3 space-y-3">
+                  {coaching.map(({ c, name }, n) => (
+                    <div key={n} className="rounded-xl border border-[#E4E8F2] p-4">
+                      <p className="font-semibold">{name}</p>
+                      <p className="mt-2 text-sm font-semibold text-[var(--ff-subtle)]">Common wrong moves</p>
+                      <ul className="mt-1.5 space-y-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
+                        {c.commonMistakes.map((m, k) => (
+                          <li key={k}>
+                            <p>{m.mistake}</p>
+                            <p className="text-[#26345F]">
+                              <span className="font-semibold text-[#0F1E45]">What to say: </span>
+                              {m.say}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   ))}
                 </div>

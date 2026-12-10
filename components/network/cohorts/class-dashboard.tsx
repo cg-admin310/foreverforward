@@ -28,6 +28,12 @@ import { LearnersTab } from "@/components/network/cohorts/learners-tab";
 import { SessionsTab } from "@/components/network/cohorts/sessions-tab";
 import { AddLearners } from "@/components/network/cohorts/add-learners";
 import { HeadsetsTab } from "@/components/network/cohorts/headsets-tab";
+import { HandsOnCheckPanel } from "@/components/network/cohorts/hands-on-check";
+import { NextStepList } from "@/components/network/interest/next-step-list";
+import { ClassRollupPanel } from "@/components/network/progress/class-rollup";
+import type { HandsOnData } from "@/lib/actions/network/hands-on";
+import type { ClassProgress } from "@/lib/actions/network/progress";
+import type { NextStepRow } from "@/lib/network/interest";
 
 export type ClassTab = "overview" | "learners" | "sessions" | "add" | "download" | "headsets";
 
@@ -47,12 +53,21 @@ export function ClassDashboardView({
   data,
   initialTab,
   xrEnabled = false,
+  handsOn = null,
+  nextSteps = [],
+  progress = null,
 }: {
   orgId: string;
   data: ClassDashboard;
   initialTab: ClassTab;
   /** The org has XR practice switched on: show the Headsets tab. */
   xrEnabled?: boolean;
+  /** The course's hands-on check for this class. Null: the course has none, so no panel. */
+  handsOn?: HandsOnData | null;
+  /** Learners in this class who asked for the course's next step. */
+  nextSteps?: NextStepRow[];
+  /** The class's numbers together, for the Overview. Null: they couldn't be loaded. */
+  progress?: ClassProgress | null;
 }) {
   const [tab, setTabState] = useState<MainTab>(mainOf(initialTab));
   const [tool, setTool] = useState<"add" | "download" | null>(
@@ -104,7 +119,7 @@ export function ClassDashboardView({
       />
 
       <TabPanel idBase="class" id={tab}>
-        {tab === "overview" && <Overview orgId={orgId} data={data} onTab={setTab} />}
+        {tab === "overview" && <Overview orgId={orgId} data={data} onTab={setTab} nextSteps={nextSteps} progress={progress} />}
         {tab === "learners" && (
           <div className="space-y-5">
             <div className="flex flex-wrap gap-2">
@@ -140,6 +155,7 @@ export function ClassDashboardView({
               xrEnabled={xrEnabled}
               onGiveHeadset={giveHeadset}
             />
+            {handsOn && <HandsOnCheckPanel orgId={orgId} classId={data.cohort.id} data={handsOn} />}
           </div>
         )}
         {tab === "sessions" && <SessionsTab orgId={orgId} data={data} />}
@@ -178,7 +194,19 @@ function currentSessionChapter(data: ClassDashboard): string | null {
   return (current ?? withChapters[withChapters.length - 1]).moduleIds[0];
 }
 
-function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard; onTab: (t: ClassTab) => void }) {
+function Overview({
+  orgId,
+  data,
+  onTab,
+  nextSteps,
+  progress,
+}: {
+  orgId: string;
+  data: ClassDashboard;
+  onTab: (t: ClassTab) => void;
+  nextSteps: NextStepRow[];
+  progress: ClassProgress | null;
+}) {
   const router = useRouter();
   const c = data.cohort;
   const [editing, setEditing] = useState(false);
@@ -269,6 +297,7 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
       {confirmDialog}
       <div className="space-y-6">
         {error && <Notice>{error}</Notice>}
+        {progress && <ClassRollupPanel classId={c.id} progress={progress} canDownloadCsv={data.viewerIsAdmin} />}
         <Panel className="p-5">
           {editing ? (
             <ClassForm
@@ -393,6 +422,17 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
             </div>
           )}
           {c.status === "closed" && <p className="mt-3 text-sm text-[var(--ff-accent)]">This class is closed, so the code won&apos;t let anyone in.</p>}
+        </Panel>
+
+        <Panel className="p-5">
+          <h2 className="flex items-center gap-2 font-semibold">
+            Asked for the next step
+            {nextSteps.some((r) => !r.followedUp) && (
+              <Pill tone="accent">{nextSteps.filter((r) => !r.followedUp).length}</Pill>
+            )}
+          </h2>
+          <p className="mb-3 mt-1 text-sm text-[var(--ff-muted)]">Learners who finished and want to keep going.</p>
+          <NextStepList orgId={orgId} rows={nextSteps} classId={data.cohort.id} />
         </Panel>
 
         <Panel className="space-y-4 p-5">
@@ -521,6 +561,28 @@ function DownloadTab({ data }: { data: ClassDashboard }) {
         <Download className="h-4 w-4" aria-hidden />
         Download CSV
       </a>
+      <div className="border-t border-[var(--ff-line-soft)] pt-4">
+        <h3 className="font-semibold">To share with a funder or partner</h3>
+        <p className="mt-1 text-sm text-[var(--ff-muted)]">
+          The class summary is one page with no names: completion, test gain, attendance, labs, the hands-on check and
+          headset jobs, week by week.
+          {data.viewerIsAdmin
+            ? " The learner file has one row per learner, without emails or birth dates; anyone under 18 is named by first name and last initial."
+            : " An admin can also download a file with one row per learner."}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href={`/api/network/class-progress/${data.cohort.id}?format=pdf`} download className={buttonClass("outline", "sm")}>
+            <Download className="h-4 w-4" aria-hidden />
+            Class summary (PDF)
+          </a>
+          {data.viewerIsAdmin && (
+            <a href={`/api/network/class-progress/${data.cohort.id}?format=csv`} download className={buttonClass("outline", "sm")}>
+              <Download className="h-4 w-4" aria-hidden />
+              Learner file to share (CSV)
+            </a>
+          )}
+        </div>
+      </div>
     </Panel>
   );
 }

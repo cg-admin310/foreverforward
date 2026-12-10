@@ -23,7 +23,14 @@ export function prefsKey(p: Pick<LearnerPrefs, "style" | "lens">): string {
 }
 
 export async function requestLesson(
-  input: { orgId: string; lessonId: string; prefs: LearnerPrefs; mode: "sample" | "full" },
+  input: {
+    orgId: string;
+    lessonId: string;
+    prefs: LearnerPrefs;
+    mode: "sample" | "full";
+    /** Present mode only: the course step on screen, so a teen course shows the teen version to the room. */
+    courseItemId?: string;
+  },
   onText: (textSoFar: string) => void,
   signal?: AbortSignal
 ): Promise<EngineResult> {
@@ -39,6 +46,7 @@ export async function requestLesson(
         lens: input.prefs.lens,
         lensLabel: input.prefs.lensLabel,
         mode: input.mode,
+        ...(input.courseItemId ? { courseItemId: input.courseItemId } : {}),
       }),
     });
     if (!res.ok || !res.body) {

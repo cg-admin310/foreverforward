@@ -52,11 +52,19 @@
 //   zip codes with fewer than 5 people are grouped as "Other zip codes".
 // - Before dates were kept: finishes and steps from before November 2026 have
 //   no date. They are counted here and left out of time-based figures.
+// - Practice and proof (net_outcome_practice, migration 030), over the same
+//   learners: headset jobs they finished that an instructor confirmed; how
+//   many passed every task of their course's hands-on check (of those whose
+//   course has one); labs finished and labs skipped (a skipped lab finished
+//   later counts as finished; labs done before skips were recorded count as
+//   finished); and how many asked for the course's next step. Not limited by
+//   the dates beyond who is in the report.
 
 import { SURVEY_QUESTIONS } from "@/lib/network/learning-rules";
 import type { AdminClient } from "@/lib/supabase/admin";
 import { csvDocument, fetchAll, fetchIn, isoDay, type CsvCell } from "@/lib/network/reporting";
 import { DEMOGRAPHIC_QUESTIONS, demoLabel } from "@/lib/network/demographics";
+import { weekSeries, type WeekPoint } from "@/lib/network/progress-shared";
 
 /* --------------------------------------------------------------------------
  * Filters
@@ -256,6 +264,29 @@ export interface OutcomesReport {
     questions: { key: string; label: string; items: CountItem[] }[];
   } | null;
   undated: { completions: number; steps: number };
+  /** Null until migration 030 is applied. */
+  practice: {
+    headsetJobs: number;
+    headsetLearners: number;
+    handsOnOffered: number;
+    handsOnPassed: number;
+    labsTotal: number;
+    labsFinished: number;
+    labsSkipped: number;
+    nextStepAsked: number;
+  } | null;
+  /** Attendance rate and the week-by-week line. Null when they couldn't be worked out. */
+  trend: OutcomesTrend | null;
+}
+
+export interface OutcomesTrend {
+  /** Marks taken at sessions held within the dates, and how many were present or late. */
+  attendanceMarks: number;
+  attendancePresent: number;
+  /** 0 to 100, or null with no marks. */
+  attendanceRate: number | null;
+  /** UTC weeks starting Monday. Null when the report covers too many learners to draw it. */
+  weeks: WeekPoint[] | null;
 }
 
 const num = (v: unknown): number => {
@@ -367,6 +398,22 @@ export async function computeOutcomes(db: AdminClient, filters: OutcomeFilters):
 
   const surveyRaw = Array.isArray(raw.survey) ? (raw.survey as Raw[]) : [];
 
+  // Practice and proof (030). Missing function: leave the section out.
+  const practiceRes = await db.rpc("net_outcome_practice", rpcArgs(f));
+  const pr = !practiceRes.error && practiceRes.data && typeof practiceRes.data === "object" ? (practiceRes.data as Raw) : null;
+  const practice = pr
+    ? {
+        headsetJobs: num(pr.headsetJobs),
+        headsetLearners: num(pr.headsetLearners),
+        handsOnOffered: num(pr.handsOnOffered),
+        handsOnPassed: num(pr.handsOnPassed),
+        labsTotal: num(pr.labsTotal),
+        labsFinished: num(pr.labsFinished),
+        labsSkipped: num(pr.labsSkipped),
+        nextStepAsked: num(pr.nextStepAsked),
+      }
+    : null;
+
   return {
     filters: f,
     generatedAt: new Date().toISOString(),
@@ -411,6 +458,85 @@ export async function computeOutcomes(db: AdminClient, filters: OutcomeFilters):
     ageBands,
     demographics,
     undated: { completions: num(l.completedNoDate), steps: num(l.undatedSteps) },
+    practice,
+    trend: await outcomesTrend(db, f).catch(() => null),
+  };
+}
+
+/** Above this many learners the week-by-week line is left out (too many rows to read for one page). */
+const TREND_WEEKS_MAX_LEARNERS = 400;
+/** Above this many learners the attendance rate is left out too. */
+const TREND_MAX_LEARNERS = 5000;
+
+/**
+ * Attendance rate, and sessions held against learners active week by week,
+ * for the same learners and dates as the rest of the report. Read from the
+ * tables the report already uses (no extra SQL function), so it works on any
+ * database the report works on.
+ */
+export async function outcomesTrend(db: AdminClient, filters: OutcomeFilters): Promise<OutcomesTrend | null> {
+  const f = cleanFilters(filters);
+  const learners = await outcomeLearnerRows(db, f, { comments: false });
+  const ids = learners.map((r) => r.enrollment_id);
+  if (ids.length === 0 || ids.length > TREND_MAX_LEARNERS) return null;
+
+  const fromIso = f.from ? `${f.from}T00:00:00.000Z` : null;
+  const toEndIso = f.to ? new Date(Date.parse(`${f.to}T00:00:00Z`) + 86_400_000).toISOString() : null;
+  const inRange = (iso: string | null | undefined): iso is string =>
+    !!iso && (!fromIso || iso >= fromIso) && (!toEndIso || iso < toEndIso);
+
+  const marks = await fetchIn<{ event_id: string; enrollment_id: string; status: string }>(ids, (chunk, from, to) =>
+    db.from("net_attendance").select("event_id, enrollment_id, status").in("enrollment_id", chunk).order("id").range(from, to)
+  );
+  const events = await fetchIn<{ id: string; starts_at: string }>(
+    marks.map((m) => m.event_id),
+    (chunk, from, to) => db.from("net_events").select("id, starts_at").in("id", chunk).order("id").range(from, to)
+  );
+  const startOf = new Map(events.filter((e) => inRange(e.starts_at)).map((e) => [e.id, e.starts_at]));
+  const attended = (m: { status: string }) => m.status === "present" || m.status === "late";
+  // Held: a session within the dates where anyone was marked present or late.
+  const held = new Set(marks.filter((m) => startOf.has(m.event_id) && attended(m)).map((m) => m.event_id));
+  const heldMarks = marks.filter((m) => held.has(m.event_id));
+  const present = heldMarks.filter(attended).length;
+
+  let weeks: WeekPoint[] | null = null;
+  if (ids.length <= TREND_WEEKS_MAX_LEARNERS) {
+    const [steps, tests] = await Promise.all([
+      fetchIn<{ enrollment_id: string; completed_at: string | null }>(ids, (chunk, from, to) =>
+        db
+          .from("net_item_completions")
+          .select("enrollment_id, completed_at")
+          .in("enrollment_id", chunk)
+          .not("completed_at", "is", null)
+          .order("id")
+          .range(from, to)
+      ),
+      fetchIn<{ enrollment_id: string; created_at: string }>(ids, (chunk, from, to) =>
+        db.from("net_attempts").select("enrollment_id, created_at").in("enrollment_id", chunk).order("id").range(from, to)
+      ),
+    ]);
+    const active: { who: string; at: string }[] = [];
+    const stepTimes: string[] = [];
+    for (const c of steps) {
+      if (!inRange(c.completed_at)) continue;
+      active.push({ who: c.enrollment_id, at: c.completed_at });
+      stepTimes.push(c.completed_at);
+    }
+    for (const a of tests) if (inRange(a.created_at)) active.push({ who: a.enrollment_id, at: a.created_at });
+    for (const m of heldMarks) if (attended(m)) active.push({ who: m.enrollment_id, at: startOf.get(m.event_id) as string });
+    weeks = weekSeries(
+      "UTC",
+      [...held].map((id) => startOf.get(id) as string),
+      active,
+      stepTimes
+    );
+  }
+
+  return {
+    attendanceMarks: heldMarks.length,
+    attendancePresent: present,
+    attendanceRate: share(present, heldMarks.length),
+    weeks,
   };
 }
 
@@ -871,6 +997,14 @@ export const OUTCOME_DEFINITIONS: { term: string; body: string }[] = [
     body: "Time marked present or late at class sessions within the dates. Sessions held counts sessions where anyone was marked present.",
   },
   {
+    term: "Attendance rate",
+    body: "Marks of present or late, out of every attendance mark taken at sessions held within the dates.",
+  },
+  {
+    term: "Week by week",
+    body: "Learners active each week (a step finished, a test taken or a session attended), and whether a session was held that week. Weeks start on Monday, UTC.",
+  },
+  {
     term: "Time on task",
     body: "Self-paced time on steps (up to 30 minutes each) and tests (up to an hour each) within the dates. Kept separate from attended hours.",
   },
@@ -892,6 +1026,10 @@ export const OUTCOME_DEFINITIONS: { term: string; body: string }[] = [
   {
     term: "Who was served",
     body: "Age when they signed up, from birth dates on file. Optional answers from adults, only where the organization asks. Groups under 5 show as \"fewer than 5\", and sometimes one more group is hidden so a small one can't be worked out.",
+  },
+  {
+    term: "Practice and proof",
+    body: "Headset jobs learners finished that an instructor confirmed. Hands-on check: learners who passed every task, of those whose course has one. Labs finished and skipped across everyone's labs (a lab skipped and finished later counts as finished). Asked for the next step: learners who pressed that button at the end of the course.",
   },
   {
     term: "Before dates were kept",

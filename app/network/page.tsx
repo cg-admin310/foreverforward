@@ -37,7 +37,7 @@ const SIGNATURE: DirectoryCourse[] = [
     audience: "Teens 13-18",
     delivery: "self_paced",
     priceCents: 0,
-    estMinutes: 390,
+    estMinutes: 490,
   },
   {
     offeringId: "sig-father-forward-project",
@@ -52,7 +52,7 @@ const SIGNATURE: DirectoryCourse[] = [
     audience: "Fathers and other adults",
     delivery: "self_paced",
     priceCents: 0,
-    estMinutes: 265,
+    estMinutes: 420,
   },
 ];
 const SIGNATURE_SYLLABI = new Set(["tech-ready-youth", "father-forward-project"]);

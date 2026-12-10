@@ -13,6 +13,7 @@ import {
   type OutcomeFilters,
   type OutcomesReport,
 } from "@/lib/network/outcomes-core";
+import { WeekChart } from "@/components/network/progress/week-chart";
 import { cn } from "@/lib/utils";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -281,12 +282,67 @@ export function OutcomesReportView({
                 { label: "Attended hours (classes)", value: hrs(r.hours.attendedHours) },
                 { label: "Sessions held", value: count(r.hours.sessionsHeld) },
                 { label: "Learners who attended a session", value: count(r.hours.learnersAttended) },
+                ...(r.trend
+                  ? [
+                      {
+                        label: "Attendance rate",
+                        value: r.trend.attendanceMarks
+                          ? `${pct(r.trend.attendanceRate)} (${count(r.trend.attendancePresent)} of ${count(r.trend.attendanceMarks)} marks)`
+                          : "–",
+                      },
+                    ]
+                  : []),
                 { label: "Time on task (self-paced hours)", value: hrs(r.hours.taskHours) },
               ]}
             />
           </Panel>
         </Section>
       </div>
+
+      {r.trend?.weeks && r.trend.weeks.length > 0 && (
+        <Section
+          id="weeks"
+          title="Week by week"
+          blurb="Learners active each week, and the weeks a class session was held. The latest weeks in the dates you picked."
+        >
+          <Panel className="p-4">
+            <WeekChart weeks={r.trend.weeks} />
+          </Panel>
+        </Section>
+      )}
+
+      {r.practice && (
+        <Section
+          id="practice"
+          title="Practice and proof"
+          blurb="What learners did beyond finishing steps: labs, headset jobs, the hands-on check, and who wants to keep going."
+        >
+          <Panel className="p-4">
+            <Lines
+              rows={[
+                {
+                  label: "Labs finished",
+                  value: r.practice.labsTotal ? `${count(r.practice.labsFinished)} of ${count(r.practice.labsTotal)}` : "–",
+                },
+                { label: "Labs skipped", value: count(r.practice.labsSkipped) },
+                {
+                  label: "Headset jobs confirmed",
+                  value: `${count(r.practice.headsetJobs)} (${count(r.practice.headsetLearners)} ${
+                    r.practice.headsetLearners === 1 ? "learner" : "learners"
+                  })`,
+                },
+                {
+                  label: "Hands-on check passed",
+                  value: r.practice.handsOnOffered
+                    ? `${count(r.practice.handsOnPassed)} of ${count(r.practice.handsOnOffered)}`
+                    : "–",
+                },
+                { label: "Asked for the next step", value: count(r.practice.nextStepAsked) },
+              ]}
+            />
+          </Panel>
+        </Section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section id="survey" title="Survey" blurb="End-of-course ratings, 1 to 5.">

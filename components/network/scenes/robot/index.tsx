@@ -342,7 +342,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
           <button
             type="button"
             onClick={() => setShowHint(true)}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-2"
+            className="inline-flex min-h-[36px] items-center gap-1.5 py-1.5 text-sm font-semibold underline underline-offset-2"
             style={{ color: palette.signal }}
           >
             <Lightbulb className="h-4 w-4" aria-hidden />

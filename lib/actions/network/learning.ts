@@ -10,6 +10,8 @@ import { DEFAULT_LENS, DEFAULT_STYLE, lensLabel, orgPath } from "@/lib/network/c
 import { ageOn, ADULT_AGE } from "@/lib/network/safety";
 import { lockedChapterIds, normalizeJoinCode } from "@/lib/network/cohorts";
 import { frameworkLabel } from "@/lib/network/standards";
+import { headsetJobCounts, headsetModulesOf, labCountsFinished, type LabResult } from "@/lib/network/evidence";
+import { xrEnabled } from "@/lib/network/xr";
 import {
   DEFAULT_TIMEZONE,
   FACILITATOR_COURSE_SLUG,
@@ -181,6 +183,8 @@ export interface OfferingDetail extends CatalogCourse {
   objectiveCount: number;
   /** The course slug for its public syllabus page, when the syllabus is public. */
   syllabusSlug: string | null;
+  /** Headset jobs the learner finished and an instructor confirmed, in a class with headset practice. Null otherwise. */
+  headsetJobs: number | null;
 }
 
 /** First word of a name, or null. */
@@ -258,6 +262,11 @@ export async function getOfferingDetail(
       : Promise.resolve({ data: null }),
   ]);
   const myCohortId = ((mine.data ?? null) as NetEnrollment | null)?.cohort_id ?? null;
+  // Headset practice counts toward the course: show how many jobs were confirmed.
+  const headsetJobs =
+    course.enrollment && myCohortId && xrEnabled(access.org)
+      ? (await headsetJobCounts(db, [course.enrollment.id])).get(course.enrollment.id) ?? 0
+      : null;
   let myClass: OfferingDetail["myClass"] = null;
   if (myCohortId) {
     const { data: cohort } = await db
@@ -312,6 +321,7 @@ export async function getOfferingDetail(
       selfPacedMinutes: selfPacedMinutesOf(moduleRows, c?.est_minutes ?? null),
       objectiveCount: moduleRows.reduce((n, m) => n + objectivesOf(m).length, 0),
       syllabusSlug: c?.public_syllabus ? c.slug : null,
+      headsetJobs,
     },
   };
 }
@@ -639,6 +649,12 @@ export type PlayerStep =
       checklist: string[];
       checked: number[];
       accepted: boolean;
+      /** A short question the learner answers to show they did it (null: none). Ticking one item also counts. */
+      proofPrompt: string | null;
+      /** Their answer to proofPrompt so far. Their instructor can see it. */
+      answer: string;
+      /** A mission meant to be done with a child or another family member. */
+      together: boolean;
     })
   | (StepBase & {
       type: "interactive";
@@ -704,6 +720,8 @@ export interface PlayerData {
   game: (GameState & { leaderboard: LeaderRow[] | null }) | null;
   /** Courses with a career ladder: each rung lights as its chapter is finished. */
   ladder: LadderRung[] | null;
+  /** They already pressed "I want the next step" for this enrollment. */
+  nextStepAsked: boolean;
 }
 
 interface ResponseRow {
@@ -1582,6 +1600,7 @@ async function buildSteps(
       }
       case "action": {
         const r = loaded.responses.get(item.id);
+        const mission = missionConfig(item.scene_config);
         itemSteps.push({
           ...base,
           type: "action",
@@ -1590,6 +1609,9 @@ async function buildSteps(
           checklist: item.checklist,
           checked: r?.checked ?? [],
           accepted: r?.accepted ?? false,
+          proofPrompt: mission.proofPrompt,
+          answer: r?.body ?? "",
+          together: mission.together,
         });
         break;
       }
@@ -1806,14 +1828,53 @@ export async function getPlayer(orgId: string, enrollmentId: string): Promise<Ac
       certificateCode: (cert?.code as string | undefined) ?? null,
       game: c.game_mode ? { ...(await gameState(db, loaded)), leaderboard: await leaderboardFor(db, loaded) } : null,
       ladder: ladderFor(loaded),
+      nextStepAsked: await nextStepAskedFor(db, enrollmentId),
     },
   };
+}
+
+/** Whether this enrollment already asked for the next step (net_interest, kind next_step, migration 030). */
+async function nextStepAskedFor(db: AdminClient, enrollmentId: string): Promise<boolean> {
+  const { data, error } = await db
+    .from("net_interest")
+    .select("id")
+    .eq("enrollment_id", enrollmentId)
+    .eq("kind", "next_step")
+    .limit(1);
+  return !error && !!data?.length;
 }
 
 /**
  * Marks a step finished. `seconds` is the time the member spent on it with
  * the tab in view (capped at 30 minutes).
  */
+/**
+ * How a lab was done (net_item_completions.lab_result, migration 030).
+ * "skipped" only marks a lab with nothing recorded yet; anything else
+ * replaces a skip (a skipped lab finished later counts as finished), and
+ * nothing replaces "finished". Before migration 030 this does nothing.
+ */
+async function recordLabResult(db: AdminClient, enrollmentId: string, itemId: string, result: LabResult): Promise<void> {
+  const base = () => db.from("net_item_completions").update({ lab_result: result }).eq("enrollment_id", enrollmentId).eq("item_id", itemId);
+  const { error } =
+    result === "skipped"
+      ? await base().is("lab_result", null)
+      : result === "finished"
+        ? await base().or("lab_result.is.null,lab_result.eq.skipped")
+        : await base().or("lab_result.is.null,lab_result.eq.skipped");
+  if (error && !isMissing(error)) console.warn(`[learning] lab result not saved: ${error.message}`);
+}
+
+/** A mission's proof question and "do it together" tag (its scene_config). */
+function missionConfig(config: unknown): { proofPrompt: string | null; together: boolean } {
+  const c = (config ?? {}) as { proofPrompt?: unknown; together?: unknown };
+  const prompt = typeof c.proofPrompt === "string" ? c.proofPrompt.trim() : "";
+  return { proofPrompt: prompt || null, together: c.together === true };
+}
+
+/** A proof answer this long or longer counts (a word, a number, a name). */
+const PROOF_MIN_CHARS = 2;
+
 export async function completeItem(
   orgId: string,
   enrollmentId: string,
@@ -1839,6 +1900,7 @@ export async function completeItem(
   const result = await writeProgress(db, loaded, { itemId, seconds });
   if (!result) return NOT_SAVED;
   const skipped = item.kind === "interactive" && opts?.finished === false;
+  if (item.kind === "interactive") await recordLabResult(db, loaded.enrollment.id, itemId, skipped ? "skipped" : "finished");
   const gain = await award(db, loaded, [
     skipped ? null : { reason: `step:${itemId}`, points: XP[item.kind as keyof typeof XP] ?? 0 },
     chapterGrant(loaded, itemId),
@@ -1997,6 +2059,22 @@ export async function saveResponse(
   const finishing = !!input.complete || !!input.accept;
   if (finishing && item.kind === "reflection" && body.trim().length < 2) {
     return { success: false, error: "Write a few words first. Only you will see them." };
+  }
+  // A mission is done with proof: at least one item ticked, or its question
+  // answered. Checked here, not only on the page.
+  if (finishing && item.kind === "action" && !(existing?.accepted ?? false)) {
+    const { proofPrompt } = missionConfig(item.scene_config);
+    const answered = !!proofPrompt && body.trim().length >= PROOF_MIN_CHARS;
+    // A mission with nothing to tick and no question has nothing to prove.
+    const nothingToProve = item.checklist.length === 0 && !proofPrompt;
+    if (checked.length === 0 && !answered && !nothingToProve) {
+      return {
+        success: false,
+        error: proofPrompt
+          ? "Tick at least one thing you did, or answer the question, to finish this mission."
+          : "Tick at least one thing you did to finish this mission.",
+      };
+    }
   }
   const now = new Date().toISOString();
   const { error } = await db.from("net_responses").upsert(
@@ -2379,6 +2457,10 @@ export interface LearnerStepsChapter {
     done: boolean;
     /** Passed by an instructor rather than finished by the learner. */
     passed: boolean;
+    /** Labs: how it was done (null: before this was recorded, counted as finished). */
+    labResult?: LabResult | null;
+    /** Missions: what they ticked, and their answer to the mission's question. */
+    mission?: { ticked: number; of: number; proofPrompt: string | null; answer: string } | null;
   }[];
 }
 
@@ -2406,11 +2488,17 @@ export async function getLearnerSteps(
   const ctx = await classEnrollment(orgId, classId, enrollmentId);
   if (!ctx) return NOT_ALLOWED;
   const { db, loaded } = ctx;
-  const [{ data: passedRows }, { data: member }] = await Promise.all([
+  const [{ data: passedRows }, { data: member }, labRows] = await Promise.all([
     db.from("net_item_completions").select("item_id").eq("enrollment_id", enrollmentId).not("passed_by", "is", null),
     db.from("members").select("full_name").eq("id", loaded.enrollment.member_id).maybeSingle(),
+    db
+      .from("net_item_completions")
+      .select("item_id, lab_result")
+      .eq("enrollment_id", enrollmentId)
+      .then((r) => (r.error ? [] : ((r.data ?? []) as { item_id: string; lab_result: LabResult | null }[]))),
   ]);
   const passed = new Set((passedRows ?? []).map((r) => r.item_id as string));
+  const labResultOf = new Map(labRows.map((r) => [r.item_id, r.lab_result]));
   const done = new Set(loaded.enrollment.completed_item_ids);
   const items = loaded.items.filter(counts);
   const chapters: LearnerStepsChapter[] = loaded.modules.map((m) => ({ id: m.id, title: m.title, steps: [] }));
@@ -2423,6 +2511,17 @@ export async function getLearnerSteps(
       kind: i.kind,
       done: done.has(i.id),
       passed: passed.has(i.id),
+      labResult: i.kind === "interactive" && done.has(i.id) ? labResultOf.get(i.id) ?? null : undefined,
+      // Missions only: never reflections, which stay private to the learner.
+      mission:
+        i.kind === "action"
+          ? {
+              ticked: loaded.responses.get(i.id)?.checked.length ?? 0,
+              of: i.checklist.length,
+              proofPrompt: missionConfig(i.scene_config).proofPrompt,
+              answer: missionConfig(i.scene_config).proofPrompt ? loaded.responses.get(i.id)?.body ?? "" : "",
+            }
+          : null,
     });
   }
   if (loose.steps.length) chapters.push(loose);
@@ -2455,10 +2554,18 @@ export async function setLearnerStep(
   if (!item || !counts(item)) return { success: false, error: "That step isn't in this course." };
 
   if (done) {
-    if (loaded.enrollment.completed_item_ids.includes(itemId)) return { success: true, data: { percent: progressOf(loaded).percent } };
+    if (loaded.enrollment.completed_item_ids.includes(itemId)) {
+      // A lab they skipped: passing it counts it as finished from now on.
+      if (item.kind === "interactive") {
+        await db.from("net_item_completions").update({ passed_by: me }).eq("enrollment_id", enrollmentId).eq("item_id", itemId).eq("lab_result", "skipped");
+        await recordLabResult(db, enrollmentId, itemId, "passed");
+      }
+      return { success: true, data: { percent: progressOf(loaded).percent } };
+    }
     const result = await writeProgress(db, loaded, { itemId, seconds: null });
     if (!result) return NOT_SAVED;
     await db.from("net_item_completions").update({ passed_by: me }).eq("enrollment_id", enrollmentId).eq("item_id", itemId);
+    if (item.kind === "interactive") await recordLabResult(db, enrollmentId, itemId, "passed");
     revalidatePath(orgPath(ctx.access.org.slug), "layout");
     return { success: true, data: { percent: result.percent } };
   }
@@ -2478,4 +2585,68 @@ export async function setLearnerStep(
   if (!result) return NOT_SAVED;
   revalidatePath(orgPath(ctx.access.org.slug), "layout");
   return { success: true, data: { percent: result.percent } };
+}
+
+/* --------------------------------------------------------------------------
+ * Headset jobs count toward the course
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A headset job an instructor confirmed, and the learner finished: every lab
+ * in the class's course that names the job's module (scene_config
+ * .headsetModules, from the seed's `headsetModules`) counts as finished for
+ * that learner, earning what a finished lab earns. Labs already finished are
+ * left as they are; a skipped lab becomes finished. Only that learner's
+ * enrollment in this class is touched.
+ *
+ * Called by confirmTurn (lib/actions/network/xr.ts) once the job is
+ * confirmed. Checks everything again itself: the caller runs the class, the
+ * org has headset practice switched on, and the job is confirmed, finished,
+ * in this class and for that learner. Returns how many labs it counted.
+ */
+export async function creditHeadsetJob(orgId: string, classId: string, turnId: string): Promise<ActionResult<{ labs: number }>> {
+  const ctx = await classAccess(orgId, classId);
+  if (!ctx || !xrEnabled(ctx.access.org) || typeof turnId !== "string" || !turnId) return NOT_ALLOWED;
+  const { db } = ctx;
+  const { data: turn } = await db
+    .from("net_xr_turns")
+    .select("id, cohort_id, enrollment_id, module, status, done")
+    .eq("id", turnId)
+    .eq("cohort_id", classId)
+    .maybeSingle();
+  if (!turn || turn.status !== "confirmed" || turn.done !== true) return { success: true, data: { labs: 0 } };
+  const loadedCtx = await classEnrollment(orgId, classId, turn.enrollment_id as string);
+  if (!loadedCtx) return { success: true, data: { labs: 0 } };
+  const { loaded } = loadedCtx;
+  const jobModule = String(turn.module ?? "");
+  const labs = loaded.items.filter((i) => i.kind === "interactive" && headsetModulesOf(i.scene_config).includes(jobModule));
+  if (!labs.length) return { success: true, data: { labs: 0 } };
+
+  const { data: rows, error: rowsError } = await db
+    .from("net_item_completions")
+    .select("item_id, lab_result")
+    .eq("enrollment_id", loaded.enrollment.id)
+    .in(
+      "item_id",
+      labs.map((l) => l.id)
+    );
+  const resultOf = new Map(
+    (rowsError ? [] : ((rows ?? []) as { item_id: string; lab_result: string | null }[])).map((r) => [r.item_id, r.lab_result])
+  );
+
+  let counted = 0;
+  for (const lab of labs) {
+    const done = loaded.enrollment.completed_item_ids.includes(lab.id);
+    // Already finished (or done before skips were recorded): nothing to do.
+    if (done && labCountsFinished(resultOf.get(lab.id) ?? null)) continue;
+    if (!done) {
+      const written = await writeProgress(db, loaded, { itemId: lab.id, seconds: null });
+      if (!written) continue;
+    }
+    await recordLabResult(db, loaded.enrollment.id, lab.id, "headset");
+    await award(db, loaded, [{ reason: `step:${lab.id}`, points: XP.interactive }, chapterGrant(loaded, lab.id)]);
+    counted += 1;
+  }
+  if (counted > 0) revalidatePath(orgPath(ctx.access.org.slug), "layout");
+  return { success: true, data: { labs: counted } };
 }

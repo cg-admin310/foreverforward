@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, Target, Users } from "lucide-react";
 import { requireOrgMember } from "@/lib/network/access";
 import { getOfferingDetail, getPresentation } from "@/lib/actions/network/learning";
+import { getMyProgress } from "@/lib/actions/network/progress";
+import { MyProgress } from "@/components/network/progress/my-progress";
 import { formatPrice, orgPath } from "@/lib/network/constants";
 import { ClassCodeField, ClassOptions, SignatureCoursePage } from "@/components/network/signature/course-page";
 import { hoursText } from "@/lib/network/learning-rules";
@@ -64,10 +66,20 @@ export default async function OfferingPage({
     );
   }
   const c = res.data;
+  // Once they have started: what they have done so far, on this page.
+  const mine =
+    c.enrollment && c.enrollment.access === "active" ? (await getMyProgress(access.org.id, c.enrollment.id)).data ?? null : null;
   if (c.tier === "signature") {
     return (
       <div className={signatureFontVars}>
-        <SignatureCoursePage course={c} slug={slug} orgId={access.org.id} orgName={access.org.name} madeBy={c.providedBy} />
+        <SignatureCoursePage
+          course={c}
+          slug={slug}
+          orgId={access.org.id}
+          orgName={access.org.name}
+          madeBy={c.providedBy}
+          progress={mine}
+        />
       </div>
     );
   }
@@ -131,6 +143,12 @@ export default async function OfferingPage({
             {c.hasFinal && <OutlineRow kind="test" title={`Final exam (pass with ${c.passThreshold}%)`} />}
             {c.hasPosttest && <OutlineRow kind="test" title="See how far you've come" />}
           </ol>
+
+          {mine && e && (
+            <div className="mt-10">
+              <MyProgress data={mine} tone="light" learnHref={orgPath(slug, `learn/${e.id}`)} />
+            </div>
+          )}
         </div>
 
         <aside>

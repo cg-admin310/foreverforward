@@ -10,11 +10,14 @@
  */
 import { LESSONS, VARIANTS, type SeedLesson, type SeedQuestion } from "./network-content/lessons";
 import { FUTURE_LESSONS } from "./network-content/lessons-future";
+import { TEEN_LESSON_BODIES, TEEN_VARIANTS } from "./network-content/lessons-teen";
 import { FATHER_FORWARD } from "./network-content/father-forward";
 import { TECH_READY_YOUTH } from "./network-content/tech-ready-youth";
 import type { SigCourse } from "./network-content/signature";
 import { ALL_FIGURES, CAREER_ROLES, TECH_PLUS } from "./network-content/career-facts";
 import { isKnownStandard } from "../lib/network/standards";
+import { DEFAULT_STYLE, TEEN_STANDARD_LENS } from "../lib/network/constants";
+import { XR_MODULES } from "../lib/network/xr";
 import { getAllProgramSlugs } from "../lib/data/programs";
 
 const problems: string[] = [];
@@ -120,11 +123,8 @@ function checkQuestions(where: string, questions: KeyedQuestion[], opts: { count
 const ALL_LESSONS: (SeedLesson & { glossary?: { term: string; meaning: string }[] })[] = [...LESSONS, ...FUTURE_LESSONS];
 const lessonKeys = new Set<string>();
 
-for (const lesson of ALL_LESSONS) {
-  const where = `Lesson "${lesson.title}"`;
-  expect(!lessonKeys.has(lesson.key), `${where}: key "${lesson.key}" is used twice`);
-  lessonKeys.add(lesson.key);
-  const body = lesson.body;
+/** The rules every lesson body is written to, whoever it is written for. Returns its word count. */
+function checkLessonBody(where: string, body: string): number {
   const count = words(prose(body)).length;
   expect(count >= 350 && count <= 700, `${where}: ${count} words (want 350–700)`);
   expect(/^##\s+Try it\b/m.test(body), `${where}: no "## Try it" section`);
@@ -137,6 +137,14 @@ for (const lesson of ALL_LESSONS) {
     const n = words(p).length;
     expect(n <= 60, `${where}: a paragraph runs ${n} words (max 60): "${p.slice(0, 60)}…"`);
   }
+  return count;
+}
+
+for (const lesson of ALL_LESSONS) {
+  const where = `Lesson "${lesson.title}"`;
+  expect(!lessonKeys.has(lesson.key), `${where}: key "${lesson.key}" is used twice`);
+  lessonKeys.add(lesson.key);
+  const count = checkLessonBody(where, lesson.body);
   expect(lesson.key_points.length >= 4 && lesson.key_points.length <= 7, `${where}: ${lesson.key_points.length} key points (want 4–7)`);
   expect((lesson.glossary?.length ?? 0) >= 4, `${where}: glossary has ${lesson.glossary?.length ?? 0} terms (want 4 or more)`);
   const minutes = Math.round(count / 150 + 4);
@@ -147,6 +155,86 @@ for (const lesson of ALL_LESSONS) {
 for (const v of VARIANTS) {
   expect(lessonKeys.has(v.lessonKey), `Authored version ${v.style}/${v.lens}: points at unknown lesson "${v.lessonKey}"`);
   expect(/^##\s+Try it\b/m.test(v.body) && /^##\s+Remember this\b/m.test(v.body), `Authored version ${v.style}/${v.lens}: missing Try it or Remember this`);
+}
+
+/* --------------------------------------------------------------------------
+ * Teen versions (lessons-teen.ts): what a learner under 18 reads by default.
+ * Each one has to keep the original's shape and teach the same things,
+ * because the lesson quiz is shared with adults.
+ * ------------------------------------------------------------------------ */
+
+const TEEN_STOP = new Set(
+  "about above after again against along already another around because before being below between cannot could different does during every everything first found other others should since their there these thing things those through under until using usually where which while whose would called means often instead rather together without".split(" ")
+);
+
+/** Words, numbers and short all-capital names (CPU, DNS) in a passage, lower-cased. */
+function termsIn(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of text.matchAll(/[A-Za-z0-9][A-Za-z0-9,./+-]*[A-Za-z0-9]|[A-Za-z0-9]/g)) {
+    const raw = m[0];
+    const isNumber = /\d/.test(raw);
+    const isAcronym = /^[A-Z][A-Z0-9-]{1,}$/.test(raw);
+    if (isNumber || isAcronym || raw.length >= 6) out.add(raw.toLowerCase());
+  }
+  return out;
+}
+
+/** Fenced blocks (code, flow pictures) and table rows: these have to match the original exactly. */
+const fenced = (md: string) => md.match(/```[\s\S]*?```/g) ?? [];
+const tableRows = (md: string) => md.split("\n").filter((l) => /^\s*\|/.test(l));
+const headings = (md: string) => md.split("\n").filter((l) => /^##\s/.test(l));
+const boldTerms = (md: string) => new Set([...md.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1].toLowerCase()));
+
+const teenLessonKeys = new Set<string>();
+for (const ch of TECH_READY_YOUTH.chapters) {
+  for (const item of ch.items) if (item.kind === "lesson") teenLessonKeys.add(item.lessonKey);
+}
+for (const key of teenLessonKeys) {
+  expect(!!TEEN_LESSON_BODIES[key], `Teen versions: Tech Ready Youth uses lesson "${key}", which has no teen version in lessons-teen.ts`);
+}
+expect(TEEN_VARIANTS.length === Object.keys(TEEN_LESSON_BODIES).length, "Teen versions: the seed rows don't match the written versions");
+for (const v of TEEN_VARIANTS) {
+  expect(v.style === DEFAULT_STYLE && v.lens === TEEN_STANDARD_LENS, `Teen version "${v.lessonKey}": should be seeded as ${DEFAULT_STYLE}/${TEEN_STANDARD_LENS}`);
+}
+
+for (const [key, body] of Object.entries(TEEN_LESSON_BODIES)) {
+  const where = `Teen version "${key}"`;
+  const lesson = ALL_LESSONS.find((l) => l.key === key);
+  expect(!!lesson, `${where}: there is no lesson with that key`);
+  if (!lesson) continue;
+  warn(teenLessonKeys.has(key), `${where}: no step in Tech Ready Youth uses this lesson`);
+
+  // The same rules as any lesson: length, sections, reading level, paragraph length.
+  const count = checkLessonBody(where, body);
+  const original = words(prose(lesson.body)).length;
+  expect(Math.abs(count - original) <= original * 0.2, `${where}: ${count} words against the original's ${original} (keep within 20%)`);
+
+  // The same shape: sections, tables and code exactly as the original has them.
+  expect(headings(body).length === headings(lesson.body).length, `${where}: ${headings(body).length} sections, the original has ${headings(lesson.body).length}`);
+  expect(JSON.stringify(fenced(body)) === JSON.stringify(fenced(lesson.body)), `${where}: a code or picture block differs from the original`);
+  expect(tableRows(body).length === tableRows(lesson.body).length, `${where}: its tables have a different number of rows from the original`);
+  for (const link of lesson.body.match(/\]\([^)]+\)/g) ?? []) expect(body.includes(link), `${where}: the original's link ${link.slice(2, -1)} is missing`);
+  expect((body.match(/\]\([^)]+\)/g) ?? []).length === (lesson.body.match(/\]\([^)]+\)/g) ?? []).length, `${where}: has a link the original doesn't`);
+
+  // The same key terms: every bold term, every glossary term the original uses,
+  // and every number, short name and long word that a key point shares with the original text.
+  const teenBold = boldTerms(body);
+  for (const term of boldTerms(lesson.body)) expect(teenBold.has(term), `${where}: the key term "${term}" is no longer bold`);
+  const lower = body.toLowerCase();
+  for (const g of lesson.glossary ?? []) {
+    if (lesson.body.toLowerCase().includes(g.term.toLowerCase())) expect(lower.includes(g.term.toLowerCase()), `${where}: never uses the glossary term "${g.term}"`);
+  }
+  const originalTerms = termsIn(prose(lesson.body) + " " + tableRows(lesson.body).join(" "));
+  const teenTerms = termsIn(prose(body) + " " + tableRows(body).join(" "));
+  for (const [i, point] of lesson.key_points.entries()) {
+    const missing = [...termsIn(point)].filter((t) => !TEEN_STOP.has(t) && originalTerms.has(t) && !teenTerms.has(t));
+    expect(missing.length === 0, `${where}: key point ${i + 1} relies on ${missing.map((t) => `"${t}"`).join(", ")}, which the teen version never says`);
+  }
+
+  // Voice: nothing shouted, nothing cute.
+  const bangs = (text: string) => (prose(text).match(/!/g) ?? []).length;
+  expect(bangs(body) <= bangs(lesson.body), `${where}: has an exclamation mark the original doesn't`);
+  expect(!/\boops\b/i.test(body), `${where}: says "oops"`);
 }
 
 /* --------------------------------------------------------------------------
@@ -175,6 +263,7 @@ function courseText(course: SigCourse): { where: string; text: string }[] {
       if (item.kind === "reflection") out.push({ where: `${ch.key}/${item.key}`, text: item.prompt });
       // Each checklist item is its own line for the learner, so check each on its own.
       if (item.kind === "action") out.push({ where: `${ch.key}/${item.key} checklist`, text: item.checklist.join("\n\n") });
+      if (item.kind === "action" && item.proofPrompt) out.push({ where: `${ch.key}/${item.key} proof question`, text: item.proofPrompt });
     }
   }
   return out;
@@ -217,15 +306,33 @@ function checkCourse(course: SigCourse, maxParagraph: number) {
       for (const row of [...(g.plan60 ?? []), ...(g.plan90 ?? [])]) {
         for (const k of row.stepKeys ?? []) expect(allKeys.has(k), `${where}: plan row "${row.label}" names unknown step "${k}"`);
       }
+      for (const c of g.labCoaching ?? []) {
+        expect(allKeys.has(c.stepKey), `${where}: lab coaching names "${c.stepKey}", which isn't a step in this chapter`);
+        expect(c.commonMistakes.length > 0, `${where}: lab coaching for "${c.stepKey}" has no wrong moves`);
+      }
     }
     for (const item of ch.items) {
       expect(!stepKeys.has(item.key), `${name}: step key "${item.key}" is used twice`);
       stepKeys.add(item.key);
       if (item.kind === "lesson") expect(lessonKeys.has(item.lessonKey), `${where}: step "${item.key}" uses unknown lesson "${item.lessonKey}"`);
+      if (item.kind === "interactive") {
+        for (const m of item.headsetModules ?? []) {
+          expect(XR_MODULES.has(m), `${where}: lab "${item.key}" names unknown headset job "${m}" (see XR_SCENARIOS in lib/network/xr.ts)`);
+        }
+      }
+      if (item.kind === "action" && item.proofPrompt !== undefined) {
+        expect(item.proofPrompt.trim().length > 0, `${where}: mission "${item.key}" has an empty proof question`);
+      }
     }
   }
   expect(course.est_minutes === total, `${name}: est_minutes is ${course.est_minutes} but the chapters add up to ${total}`);
   expect(!!course.version, `${name}: no version`);
+  if (course.handsOnCheck) {
+    const keys = course.handsOnCheck.tasks.map((t) => t.key);
+    expect(keys.length > 0, `${name}: the hands-on check has no tasks`);
+    expect(new Set(keys).size === keys.length, `${name}: a hands-on task key is used twice`);
+    expect(keys.every((k) => /^[A-Za-z0-9][\w.-]*$/.test(k)), `${name}: hands-on task keys should be letters, numbers, dots, dashes or underscores`);
+  }
   for (const code of course.alignment?.frameworks ?? []) expect(/^[a-z]+$/.test(code), `${name}: framework id "${code}" looks wrong`);
 
   // Tests
@@ -280,7 +387,7 @@ expect(CAREER_ROLES.length === 3, "career-facts: expected three ladder rungs");
  * ------------------------------------------------------------------------ */
 
 console.log("Forever Forward content check\n");
-console.log(`  ${ALL_LESSONS.length} lessons, ${ff.chapters + tr.chapters} chapters, ${ff.objectives + tr.objectives} objectives`);
+console.log(`  ${ALL_LESSONS.length} lessons, ${Object.keys(TEEN_LESSON_BODIES).length} teen versions, ${ff.chapters + tr.chapters} chapters, ${ff.objectives + tr.objectives} objectives`);
 console.log(`  Father Forward: about ${(ff.minutes / 60).toFixed(1)} hours self-paced`);
 console.log(`  Tech Ready Youth: about ${(tr.minutes / 60).toFixed(1)} hours self-paced\n`);
 if (warnings.length) {

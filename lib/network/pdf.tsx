@@ -267,6 +267,25 @@ export interface CertificateInput {
   alignmentNote?: string | null;
   /** net_courses.stage_theme; ember when not set. */
   stageTheme?: string | null;
+  /** Interactive labs finished, of the course's labs. Left off when the course has none. */
+  labs?: { finished: number; total: number } | null;
+  /** Headset jobs the learner finished and an instructor confirmed. Left off at 0. */
+  headsetJobs?: number;
+  /** The hands-on check, when passed: the first name of the instructor who confirmed it. */
+  handsOnBy?: string | null;
+  /** Set when the hands-on check was passed. */
+  handsOnPassed?: boolean;
+}
+
+/** The lines that say what the learner actually did. */
+export function evidenceLines(d: Pick<CertificateInput, "labs" | "headsetJobs" | "handsOnBy" | "handsOnPassed">): string[] {
+  const lines: string[] = [];
+  if (d.labs && d.labs.total > 0) lines.push(`Interactive labs finished: ${d.labs.finished} of ${d.labs.total}`);
+  if (d.headsetJobs && d.headsetJobs > 0) {
+    lines.push(`Headset practice: ${d.headsetJobs} ${d.headsetJobs === 1 ? "job" : "jobs"} confirmed by an instructor`);
+  }
+  if (d.handsOnPassed) lines.push(`Hands-on check: passed${d.handsOnBy ? `, confirmed by ${d.handsOnBy}` : ""}`);
+  return lines;
 }
 
 function hoursLine(hours: number | null | undefined): string | null {
@@ -279,6 +298,7 @@ function CertificateDoc({ d, f }: { d: CertificateInput; f: FontSet }) {
   const look = stageLook(d.stageTheme);
   const hours = hoursLine(d.contactHours);
   const note = (d.alignmentNote ?? "").trim();
+  const evidence = evidenceLines(d);
   const label: Style = { fontSize: 7.5, color: C.muted, marginBottom: 3, fontWeight: 600, letterSpacing: 0.3 };
   return (
     <Document title={`${d.courseTitle} certificate`} author="Forever Forward">
@@ -290,7 +310,7 @@ function CertificateDoc({ d, f }: { d: CertificateInput; f: FontSet }) {
         <View style={{ flex: 1, paddingVertical: 50, paddingHorizontal: 58, justifyContent: "space-between" }}>
           <View>
             <View style={{ height: 3, width: 64, backgroundColor: look.theme === "orbit" ? "#1FA9C4" : C.gold, marginBottom: 20 }} />
-            <Text style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>Certificate of completion</Text>
+            <Text style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>Certificate of Completion</Text>
             <Text style={{ fontFamily: f.display, fontWeight: 800, fontSize: 38, lineHeight: 1.05 }}>{d.courseTitle}</Text>
             <Text style={{ fontFamily: f.display, fontWeight: 700, fontSize: 40, marginTop: 28, lineHeight: 1.05 }}>{d.memberName}</Text>
             <Text style={{ fontSize: 12.5, color: C.muted, marginTop: 10, lineHeight: 1.5 }}>
@@ -301,6 +321,15 @@ function CertificateDoc({ d, f }: { d: CertificateInput; f: FontSet }) {
               <View style={{ marginTop: 12 }}>
                 {hours ? <Text style={{ fontSize: 11, fontWeight: 600 }}>{hours}</Text> : null}
                 {note ? <Text style={{ fontSize: 9.5, color: C.muted, marginTop: 3, lineHeight: 1.45 }}>{note}</Text> : null}
+              </View>
+            ) : null}
+            {evidence.length ? (
+              <View style={{ marginTop: 10 }}>
+                {evidence.map((line) => (
+                  <Text key={line} style={{ fontSize: 10, marginTop: 2, lineHeight: 1.4 }}>
+                    {line}
+                  </Text>
+                ))}
               </View>
             ) : null}
           </View>
@@ -770,6 +799,13 @@ function GuideChapter({ f, ch, n, look, courseTitle }: { f: FontSet; ch: Syllabu
     { label: "How", flex: 3 },
   ];
   const debriefs = (g.debriefs ?? []).map((d) => ({ d, step: ch.steps.find((st) => st.key === d.stepKey) }));
+  const coaching = (g.labCoaching ?? [])
+    .filter((c) => c.commonMistakes?.length)
+    .flatMap((c) => {
+      const step = ch.steps.find((st) => st.key === c.stepKey);
+      const name = step ? stepChip(step) ?? step.title : c.stepKey;
+      return c.commonMistakes.map((m, i) => [i === 0 ? name : "", m.mistake, m.say]);
+    });
   return (
     <Page size="LETTER" style={s.page} wrap>
       <TopLine look={look} />
@@ -834,6 +870,20 @@ function GuideChapter({ f, ch, n, look, courseTitle }: { f: FontSet; ch: Syllabu
               d.ask.map((a) => `• ${a}`).join("\n"),
               d.lookFor,
             ])}
+          />
+        </View>
+      ) : null}
+      {coaching.length ? (
+        <View>
+          <Text style={s.h2} minPresenceAhead={60}>Lab coaching: common wrong moves</Text>
+          <Table
+            f={f}
+            cols={[
+              { label: "Lab", flex: 1.2 },
+              { label: "Common wrong move", flex: 2.6 },
+              { label: "What to say", flex: 2.6 },
+            ]}
+            rows={coaching}
           />
         </View>
       ) : null}

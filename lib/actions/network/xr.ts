@@ -17,6 +17,7 @@
 import { revalidatePath } from "next/cache";
 import { authorizeOrg, authorizeStaff, NOT_ALLOWED } from "@/lib/network/access";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { creditHeadsetJob } from "@/lib/actions/network/learning";
 import {
   XR_AGREEMENT_VERSION,
   XR_LIMITS,
@@ -480,6 +481,16 @@ export async function confirmTurn(orgId: string, classId: string, turnId: string
     .eq("status", "awaiting_confirmation")
     .select("id");
   if (!data || data.length === 0) return fail("That result has already been handled.");
+  // A finished job counts toward the course: the labs that name its module
+  // are marked finished for that learner (learning.ts, creditHeadsetJob).
+  // Best effort: the confirmation stands even if this doesn't save.
+  if (t.done === true) {
+    try {
+      await creditHeadsetJob(orgId, classId, t.id);
+    } catch (error) {
+      console.warn(`[xr] confirmed job ${t.id} not counted toward the course: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
   return ok();
 }
 

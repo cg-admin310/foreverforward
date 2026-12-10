@@ -6,10 +6,11 @@ import Link from "next/link";
 import { CalendarClock, ChevronRight, Users } from "lucide-react";
 import { requireOrgTeacher } from "@/lib/network/access";
 import { listMyClasses, type MyClass } from "@/lib/actions/network/classes";
-import { listInterest } from "@/lib/actions/network/interest";
+import { listInterest, listNextStepRequests } from "@/lib/actions/network/interest";
 import { orgPath } from "@/lib/network/constants";
 import { CopyField } from "@/components/network/copy-field";
 import { WaitingList } from "@/components/network/interest/waiting-list";
+import { NextStepList } from "@/components/network/interest/next-step-list";
 import { CLASS_STATUS_LABEL, classDates } from "@/components/network/cohorts/format";
 import { EmptyState, LinkButton, Notice, PageHeader, Panel, Pill } from "@/components/network/ui";
 
@@ -19,7 +20,13 @@ export default async function ManageClassesPage({ params }: { params: Promise<{ 
   const { org: slug } = await params;
   const access = await requireOrgTeacher(slug);
   const { org } = access;
-  const [mine, interest] = await Promise.all([listMyClasses(org.id), listInterest(org.id)]);
+  const [mine, interest, nextSteps] = await Promise.all([
+    listMyClasses(org.id),
+    listInterest(org.id),
+    // The whole org's next-step requests are for its admins; instructors see their class's on the class page.
+    access.isAdmin ? listNextStepRequests(org.id) : Promise.resolve(null),
+  ]);
+  const asked = nextSteps?.data ?? [];
   const classes = mine.data?.classes ?? [];
   const courses = mine.data?.courses ?? [];
   const waiting = (interest.data ?? []).filter((r) => r.status === "waiting");
@@ -63,6 +70,19 @@ export default async function ManageClassesPage({ params }: { params: Promise<{ 
             </p>
             <WaitingList orgId={org.id} rows={interest.data ?? []} classes={classes} />
           </section>
+
+          {access.isAdmin && (
+            <section aria-labelledby="next-step">
+              <h2 id="next-step" className="flex items-center gap-2 text-lg font-bold tracking-tight text-[#0F1E45]">
+                Asked for the next step
+                {asked.some((r) => !r.followedUp) && <Pill tone="accent">{asked.filter((r) => !r.followedUp).length}</Pill>}
+              </h2>
+              <p className="mb-3 mt-1 text-sm text-[var(--ff-muted)]">
+                Learners who finished a course and pressed “I want the next step”. Get in touch, then mark them followed up.
+              </p>
+              <NextStepList orgId={org.id} rows={asked} showClass />
+            </section>
+          )}
 
           {closed.length > 0 && (
             <details className="group">

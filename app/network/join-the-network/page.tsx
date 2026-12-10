@@ -45,8 +45,8 @@ const GOOD_TO_KNOW: { title: string; body: React.ReactNode }[] = [
     title: "How long the courses run",
     body: (
       <>
-        The Father Forward Project is 6 chapters: about 4.5 hours on your own, or 6 sessions as a class. Tech Ready Youth is 7
-        chapters: about 6.5 hours on your own, or 7 sessions as a class.
+        The Father Forward Project is 6 chapters: about 7 hours on your own, or 6 sessions as a class. Tech Ready Youth is 7
+        chapters: about 8 hours on your own, or 7 sessions as a class.
       </>
     ),
   },

@@ -222,7 +222,7 @@ export function HeadsetsTab({
       body: signed.size === 0 ? "Learners sign the headset agreement first, in their course." : "To learners who signed the agreement.",
     },
     { title: "Start a job", body: "Pick the job on the headset's card. Watch, pause or stop it here." },
-    { title: "Confirm results", body: "Check who played, then Confirm. It counts on their course page." },
+    { title: "Confirm results", body: "Check who played, then Confirm. A finished job counts the matching labs in their course as finished." },
   ];
   const stepNow = toConfirm.length > 0 ? 2 : devices.length > 0 ? 1 : 0;
 

@@ -423,17 +423,20 @@ export function InteractiveStep({
       </LabMemoryContext.Provider>
 
       {/* Continue never waits on the lab, or on the scene loading at all. Until
-          the checklist is done it reads "Skip for now", and a skipped lab
-          earns no points (finishing it later still does). */}
+          the checklist is done it reads "Skip for now". A skipped lab is
+          recorded as skipped (not finished): it earns no points and isn't
+          counted as finished on the certificate, until it's finished later. */}
       <div className="mx-auto max-w-[700px]">
         <ContinueRow
           label={finished ? continueLabel : "Skip for now"}
           hint={
-            finished || !sceneEvent
+            finished
               ? undefined
-              : challenge
-                ? "Clear the challenge to earn its points."
-                : "Finish the checklist to earn this lab's points."
+              : !sceneEvent
+                ? "You can skip it and come back. Your certificate counts the labs you finish."
+                : challenge
+                  ? "Clear the challenge to earn its points."
+                  : "Finish the checklist to earn this lab's points."
           }
           busy={busy}
           onClick={async () => {
@@ -855,13 +858,17 @@ export function MissionStep({
   enrollmentId: string;
   /** Time on this step so far, sent when the mission is accepted. */
   elapsed?: Elapsed;
-  onSaved: (patch: { checked?: number[]; accepted?: boolean; percent?: number; done?: boolean }) => void;
+  onSaved: (patch: { checked?: number[]; accepted?: boolean; answer?: string; percent?: number; done?: boolean }) => void;
   onNext: () => void;
   /** Opens this chapter's discussion thread in the org's community. Resolves false if it couldn't. */
   onDiscuss?: () => Promise<boolean>;
 }) {
   const [discussing, setDiscussing] = useState(false);
   const [checked, setChecked] = useState<number[]>(step.checked);
+  /** The answer to the mission's question, when it has one. */
+  const [answer, setAnswer] = useState(step.answer);
+  const [savedAnswer, setSavedAnswer] = useState(step.answer);
+  const [answerSaving, setAnswerSaving] = useState(false);
   /** The box being saved. One at a time, so a failed save can be put back exactly. */
   const [savingBox, setSavingBox] = useState<number | null>(null);
   const [accepted, setAccepted] = useState(step.accepted);
@@ -902,20 +909,53 @@ export function MissionStep({
     }
   };
 
+  // Proof that it happened: one thing ticked, or the question answered. The
+  // server checks the same rule.
+  const answered = !!step.proofPrompt && answer.trim().length >= 2;
+  const nothingToProve = step.checklist.length === 0 && !step.proofPrompt;
+  const canAccept = checked.length > 0 || answered || nothingToProve;
+
+  const saveAnswer = async () => {
+    if (!step.proofPrompt || answer === savedAnswer) return;
+    setAnswerSaving(true);
+    setError(null);
+    try {
+      const res = await attempt(() => saveResponse(orgId, enrollmentId, step.itemId, { body: answer }));
+      if (res.success) {
+        setSavedAnswer(answer);
+        onSaved({ answer });
+        return;
+      }
+      setError("Your answer didn't save. Check your connection and try again.");
+      logFailure("Mission answer didn't save", res.error);
+    } finally {
+      setAnswerSaving(false);
+    }
+  };
+
   const accept = async () => {
+    if (!canAccept) return;
     setBusy(true);
     setError(null);
     try {
       const seconds = elapsed?.();
-      const res = await attempt(() => saveResponse(orgId, enrollmentId, step.itemId, { checked, accept: true, seconds }));
+      const res = await attempt(() =>
+        saveResponse(orgId, enrollmentId, step.itemId, {
+          checked,
+          accept: true,
+          seconds,
+          ...(step.proofPrompt ? { body: answer } : {}),
+        })
+      );
       if (!res.success || !res.data) {
         setError(res.error ?? SAVE_FAILED);
         logFailure("Mission wasn't accepted", res.error);
         return;
       }
       setAccepted(true);
+      if (step.proofPrompt) setSavedAnswer(answer);
       report(res.data.gain);
-      onSaved({ accepted: true, percent: res.data.percent, done: true });
+      onSaved({ accepted: true, percent: res.data.percent, done: true, ...(step.proofPrompt ? { answer } : {}) });
     } finally {
       setBusy(false);
     }
@@ -944,6 +984,11 @@ export function MissionStep({
         <p className="flex items-center gap-2 text-sm font-semibold text-[var(--stage-signal)]">
           <Target className="h-4 w-4" aria-hidden />
           Your mission
+          {step.together && (
+            <span className="ml-1 rounded-full border border-[var(--stage-signal)] px-2 py-0.5 text-xs font-semibold">
+              Do it together
+            </span>
+          )}
         </p>
         <h2 className="mt-2 font-[family-name:var(--font-ff-display)] text-4xl font-extrabold leading-[1] tracking-tight text-[var(--stage-text)] sm:text-5xl">
           {step.title}
@@ -993,6 +1038,25 @@ export function MissionStep({
                 </ul>
               </div>
             ))}
+        {step.proofPrompt && (
+          <div className="mt-6">
+            <label htmlFor={`proof-${step.itemId}`} className="block text-[16px] font-semibold text-[var(--stage-text)]">
+              {step.proofPrompt}
+            </label>
+            <input
+              id={`proof-${step.itemId}`}
+              type="text"
+              value={answer}
+              maxLength={500}
+              onChange={(e) => setAnswer(e.target.value)}
+              onBlur={() => void saveAnswer()}
+              className="mt-2 w-full rounded-xl border border-[var(--stage-line)] bg-[var(--stage-bg)] px-4 py-3 text-[16px] text-[var(--stage-text)] focus-visible:outline-2 focus-visible:outline-[var(--stage-signal)]"
+            />
+            <p className="mt-1.5 text-sm text-[var(--stage-muted)]">
+              {answerSaving ? "Saving..." : "A few words is enough. Your instructor can see this answer."}
+            </p>
+          </div>
+        )}
         {accepted && (
           <p className="mt-6 text-[15px] text-[var(--stage-muted)]" role="status">
             Mission accepted. Check things off here or in your journal whenever you get to them.
@@ -1013,11 +1077,18 @@ export function MissionStep({
       {accepted ? (
         <ContinueRow onClick={onNext} />
       ) : (
-        <div className="mt-10 flex justify-end">
-          <StageButton busy={busy} onClick={accept}>
+        <div className="mt-10 flex flex-col items-end gap-2">
+          <StageButton busy={busy} disabled={!canAccept} onClick={accept}>
             Accept the mission
             <ArrowRight className="h-4 w-4" aria-hidden />
           </StageButton>
+          {!canAccept && (
+            <p className="text-right text-sm text-[var(--stage-muted)]">
+              {step.proofPrompt
+                ? "Tick one thing you did, or answer the question, to accept it."
+                : "Tick one thing you did to accept it."}
+            </p>
+          )}
         </div>
       )}
     </article>

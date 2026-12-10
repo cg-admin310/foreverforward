@@ -5,6 +5,7 @@
 import { authorizeOrg, getViewer } from "@/lib/network/access";
 import { classAccess } from "@/lib/network/class-access";
 import { renderCertificate } from "@/lib/network/pdf";
+import { learnerEvidence } from "@/lib/network/evidence";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(req: Request, { params }: { params: Promise<{ enrollmentId: string }> }) {
@@ -15,7 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ enrollme
   const db = createAdminClient();
   const { data: enrollment } = await db
     .from("net_enrollments")
-    .select("id, member_id, org_id, offering_id, cohort_id")
+    .select("id, member_id, org_id, offering_id, cohort_id, completed_item_ids")
     .eq("id", enrollmentId)
     .maybeSingle();
   if (!enrollment) return new Response("Not found.", { status: 404 });
@@ -36,6 +37,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ enrollme
   const { data: course } = offering
     ? await db.from("net_courses").select("org_id, slug, stage_theme").eq("id", offering.course_id).maybeSingle()
     : { data: null };
+  // What they actually did: labs finished, headset jobs confirmed, the hands-on check.
+  const evidence = offering
+    ? await learnerEvidence(
+        db,
+        enrollment.id as string,
+        offering.course_id as string,
+        Array.isArray(enrollment.completed_item_ids) ? (enrollment.completed_item_ids as string[]) : []
+      )
+    : null;
   let madeBy: string | null = null;
   if (course && course.org_id !== enrollment.org_id) {
     const { data: owner } = await db.from("net_orgs").select("name").eq("id", course.org_id).maybeSingle();
@@ -54,6 +64,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ enrollme
     contactHours: cert.contact_hours == null ? null : Number(cert.contact_hours) || null,
     alignmentNote: (cert.alignment_note as string | null | undefined) ?? null,
     stageTheme: (course?.stage_theme as string | null | undefined) ?? null,
+    labs: evidence ? { finished: evidence.labsFinished, total: evidence.labsTotal } : null,
+    headsetJobs: evidence?.headsetJobs ?? 0,
+    handsOnPassed: !!evidence?.handsOn?.allPassed,
+    handsOnBy: evidence?.handsOn?.confirmedBy ?? null,
   });
   return new Response(new Uint8Array(pdf), {
     headers: {

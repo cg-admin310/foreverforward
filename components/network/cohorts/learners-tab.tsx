@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Award, UserPlus } from "lucide-react";
 import { removeFromClass } from "@/lib/actions/network/cohorts";
 import { attempt } from "@/lib/network/report-error";
+import { orgPath } from "@/lib/network/constants";
 import { WAITING_LABEL, type ChapterState, type ClassDashboard, type LearnerRow } from "@/lib/network/cohorts";
 import { Button, EmptyState, Notice, Pill, buttonClass, formatDay, useConfirm } from "@/components/network/ui";
 import { LearnerAccess } from "@/components/network/cohorts/learner-access";
@@ -133,8 +135,8 @@ export function LearnersTab({
       </div>
       <p className="text-sm text-[var(--ff-subtle)]">
         Stuck means a week with no activity while open work is waiting, or two tries at the final without a pass.
-        Learners who can&apos;t sign in yet show why instead. Journals and reflections stay private and aren&apos;t
-        shown here.
+        Learners who can&apos;t sign in yet show why instead. Record opens one learner&apos;s whole progress on a page
+        you can print or save as a PDF. Journals and reflections stay private and aren&apos;t shown here.
       </p>
 
       {rows.length === 0 ? (
@@ -249,6 +251,15 @@ export function LearnersTab({
                         Certificate<span className="sr-only"> for {l.name}</span>
                       </a>
                     )}{" "}
+                    <Link
+                      href={orgPath(
+                        data.orgSlug,
+                        `manage/courses/${data.course.id}/classes/${data.cohort.id}/learners/${l.enrollmentId}`
+                      )}
+                      className={buttonClass("outline", "sm")}
+                    >
+                      Record<span className="sr-only"> for {l.name}</span>
+                    </Link>{" "}
                     <Button variant="outline" size="sm" onClick={() => setStepsFor(l.enrollmentId)}>
                       Steps
                     </Button>{" "}

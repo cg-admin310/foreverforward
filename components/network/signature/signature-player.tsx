@@ -11,6 +11,7 @@ import {
   type PlayerStep,
   type TestScore,
 } from "@/lib/actions/network/learning";
+import { askForNextStep } from "@/lib/actions/network/interest";
 import { orgPath } from "@/lib/network/constants";
 import { SAVE_FAILED, attempt, reportError } from "@/lib/network/report-error";
 import type { LearnerPrefs } from "@/lib/network/types";
@@ -282,7 +283,8 @@ export function SignaturePlayer({
 
   // After the lesson that follows a lab a headset can practice (the data
   // center), a class with headsets sees where to try it. Optional: it doesn't
-  // hold anyone up or count toward the course.
+  // hold anyone up. A finished job an instructor confirms counts the matching
+  // labs as finished (creditHeadsetJob in learning.ts).
   const headsetCard = (() => {
     if (!practiceHref || finished || !step || step.type !== "segment" || step.role !== "return") return false;
     const j = labIndexFor(index);
@@ -396,15 +398,20 @@ export function SignaturePlayer({
             <BookOpenText className="h-4 w-4" aria-hidden />
             Open {planTitle}
           </Link>
-          {data.course.nextStep && !data.course.facilitatorCourse && (
-            <a href={data.course.nextStep.url} className="inline-flex items-center gap-2 rounded-lg border border-[var(--stage-line)] px-5 py-3 font-semibold">
-              {data.course.nextStep.label}
-            </a>
-          )}
           <StageButton variant="quiet" onClick={() => go(0)}>
             Review the course
           </StageButton>
         </div>
+        {data.course.nextStep && !data.course.facilitatorCourse && (
+          <NextStepCard
+            orgId={data.orgId}
+            enrollmentId={data.enrollmentId}
+            orgName={data.orgName}
+            nextStep={data.course.nextStep}
+            asked={data.nextStepAsked}
+            canAsk={data.status === "completed" || percent === 100}
+          />
+        )}
         <div className="mx-auto mt-12 max-w-xl">
           <SurveyCard data={data} tone="stage" />
         </div>
@@ -526,11 +533,12 @@ export function SignaturePlayer({
                   }
                 : undefined
             }
-            onSaved={({ checked, accepted, percent: p, done }) => {
+            onSaved={({ checked, accepted, answer, percent: p, done }) => {
               if (p !== undefined) setPercent(p);
               patch(step.key, {
                 ...(checked ? { checked } : {}),
                 ...(accepted ? { accepted } : {}),
+                ...(answer !== undefined ? { answer } : {}),
                 ...(done ? { done: true } : {}),
               } as Partial<PlayerStep>);
             }}
@@ -911,6 +919,73 @@ function ChapterBar({ data, steps, index }: { data: PlayerData; steps: PlayerSte
           ? `Chapter ${currentNumber} of ${data.modules.length}: ${data.modules[currentNumber - 1].title}`
           : `${data.modules.length} chapters`}
       </p>
+    </div>
+  );
+}
+
+/**
+ * The course's next step, at the end: "I want the next step" tells the
+ * organization (it shows for its admins and the class's instructor, and their
+ * contact email hears about it), and the next step's own page is one click on.
+ */
+function NextStepCard({
+  orgId,
+  enrollmentId,
+  orgName,
+  nextStep,
+  asked: askedBefore,
+  canAsk,
+}: {
+  orgId: string;
+  enrollmentId: string;
+  orgName: string;
+  nextStep: { label: string; url: string };
+  asked: boolean;
+  /** Only a finished course can ask (the server checks too). */
+  canAsk: boolean;
+}) {
+  const [asked, setAsked] = useState(askedBefore);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ask = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await attempt(() => askForNextStep(orgId, enrollmentId));
+    setBusy(false);
+    if (!res.success) {
+      setError(res.error ?? SAVE_FAILED);
+      return;
+    }
+    setAsked(true);
+  };
+  return (
+    <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-[var(--stage-line)] p-6 text-left">
+      <p className="text-sm font-semibold text-[var(--stage-signal)]">Your next step</p>
+      <p className="mt-1 text-xl font-bold">{nextStep.label}</p>
+      {asked ? (
+        <p className="mt-3 text-[16px] leading-relaxed text-[var(--stage-muted)]" role="status">
+          Got it. {orgName || "Your organization"} knows you want the next step and will be in touch.
+        </p>
+      ) : (
+        <p className="mt-3 text-[16px] leading-relaxed text-[var(--stage-muted)]">
+          Press the button and {orgName || "your organization"} will reach out to help you take it.
+        </p>
+      )}
+      <div className="mt-5 flex flex-wrap gap-3">
+        {!asked && canAsk && (
+          <StageButton busy={busy} onClick={ask}>
+            I want the next step
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </StageButton>
+        )}
+        <a
+          href={nextStep.url}
+          className="inline-flex items-center gap-2 rounded-lg border border-[var(--stage-line)] px-5 py-3 font-semibold"
+        >
+          {asked || !canAsk ? nextStep.label : "Read about it first"}
+        </a>
+      </div>
+      {error && <p className="mt-3 text-sm text-[var(--stage-text)]" role="alert">{error}</p>}
     </div>
   );
 }

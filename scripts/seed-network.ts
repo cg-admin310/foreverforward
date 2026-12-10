@@ -43,6 +43,7 @@ import { config } from "dotenv";
 import { resolve } from "path";
 import { LESSONS, VARIANTS, type SeedQuestion } from "./network-content/lessons";
 import { FUTURE_LESSONS } from "./network-content/lessons-future";
+import { TEEN_VARIANTS } from "./network-content/lessons-teen";
 import { FATHER_FORWARD } from "./network-content/father-forward";
 import { TECH_READY_YOUTH } from "./network-content/tech-ready-youth";
 import { FACILITATOR_COURSE } from "./network-content/facilitator-course";
@@ -289,8 +290,15 @@ async function ensureLessons(hostId: string): Promise<Map<string, string>> {
   return idByKey;
 }
 
+/**
+ * Hand-written lesson versions: the sample style and lens versions, and the
+ * teen version of every lesson Tech Ready Youth uses (plain style, lens
+ * "general~teen"), which a learner under 18 reads by default. Each is matched
+ * on (lesson, style, lens, shared) and updated in place, so running the seed
+ * again never adds a second copy. A version staff blocked stays blocked.
+ */
 async function ensureVariants(lessonIds: Map<string, string>) {
-  for (const v of VARIANTS) {
+  for (const v of [...VARIANTS, ...TEEN_VARIANTS]) {
     const lessonId = lessonIds.get(v.lessonKey);
     if (!lessonId) throw new Error(`variant points at unknown lesson "${v.lessonKey}"`);
     const { data: existing } = await supabase
@@ -362,12 +370,24 @@ function itemRow(item: SigItem, lessonIds: Map<string, string>): Record<string, 
       if (!lessonId) throw new Error(`step ${item.key} points at unknown lesson "${item.lessonKey}"`);
       return { ...base, kind: "lesson", lesson_id: lessonId };
     }
-    case "interactive":
-      return { ...base, kind: "interactive", title: item.title, body: item.body, scene: item.scene, scene_config: item.config ?? {} };
+    case "interactive": {
+      // Headset jobs that can stand in for this lab ride along in its config
+      // (read by the headset crediting in learning.ts). Without them the
+      // config is stored exactly as before.
+      const modules = (item.headsetModules ?? []).filter((m) => typeof m === "string" && m.trim().length > 0);
+      const sceneConfig = modules.length ? { ...(item.config ?? {}), headsetModules: modules } : item.config ?? {};
+      return { ...base, kind: "interactive", title: item.title, body: item.body, scene: item.scene, scene_config: sceneConfig };
+    }
     case "reflection":
       return { ...base, kind: "reflection", title: item.title, body: item.prompt, scene_config: item.quick ? { quick: item.quick } : {} };
-    case "action":
-      return { ...base, kind: "action", title: item.title, body: item.body, checklist: item.checklist };
+    case "action": {
+      // The proof question and the "do it together" tag live in the step's
+      // config. A mission without them stores an empty config, as before.
+      const config: Record<string, unknown> = {};
+      if (item.proofPrompt?.trim()) config.proofPrompt = item.proofPrompt.trim();
+      if (item.together) config.together = true;
+      return { ...base, kind: "action", title: item.title, body: item.body, checklist: item.checklist, scene_config: config };
+    }
     case "sponsor":
       return { ...base, kind: "sponsor", sponsor_slot: item.slot };
   }
@@ -395,6 +415,13 @@ function chapterExtras(course: SigCourse, chapter: SigChapter): Record<string, u
   const glossary = cleanGlossary(chapter.glossary);
   const guide: Record<string, unknown> = { ...(chapter.guide ?? {}) };
   if (glossary.length) guide.glossary = glossary;
+  // Lab coaching is kept in the guide as written; only warn about a lab key
+  // that isn't one of this chapter's steps.
+  for (const c of chapter.guide?.labCoaching ?? []) {
+    if (!chapter.items.some((i) => i.key === c.stepKey)) {
+      console.warn(`  ${course.slug}: lab coaching points at unknown step "${c.stepKey}"`);
+    }
+  }
   const minutes = (n: number | undefined) => (typeof n === "number" && n > 0 ? Math.round(n) : null);
   return {
     objectives,
@@ -402,6 +429,27 @@ function chapterExtras(course: SigCourse, chapter: SigChapter): Record<string, u
     led_minutes: minutes(chapter.ledMinutes),
     guide: Object.keys(guide).length ? guide : null,
   };
+}
+
+/** The course's hands-on check, trimmed, with unique task keys. Null when it has no tasks. */
+function cleanHandsOnCheck(course: SigCourse): { title: string; intro: string; tasks: { key: string; text: string }[] } | null {
+  const c = course.handsOnCheck;
+  if (!c) return null;
+  const seen = new Set<string>();
+  const tasks: { key: string; text: string }[] = [];
+  for (const t of c.tasks ?? []) {
+    const key = (t.key ?? "").trim();
+    const text = (t.text ?? "").trim();
+    if (!key || !text) continue;
+    if (seen.has(key)) {
+      console.warn(`  ${course.slug}: hands-on task key "${key}" is used twice; the second is left out`);
+      continue;
+    }
+    seen.add(key);
+    tasks.push({ key, text });
+  }
+  if (!tasks.length) return null;
+  return { title: (c.title ?? "").trim() || "Hands-on check", intro: (c.intro ?? "").trim(), tasks };
 }
 
 async function ensureCourse(hostId: string, course: SigCourse, lessonIds: Map<string, string>): Promise<string> {
@@ -521,6 +569,17 @@ async function ensureCourse(hostId: string, course: SigCourse, lessonIds: Map<st
     count("course test sets", true);
   } else {
     count("course test sets", false);
+  }
+
+  // The hands-on check (migration 030). Only content that has one writes it,
+  // so courses without it seed exactly as before, and so does a database
+  // that doesn't have the column yet (it says so and carries on).
+  if (course.handsOnCheck && (isNew || SYNC)) {
+    const check = cleanHandsOnCheck(course);
+    if (check) {
+      const { error } = await supabase.from("net_courses").update({ hands_on_check: check }).eq("id", id);
+      if (error) console.warn(`  ${course.slug}: hands-on check not saved (apply migration 030): ${error.message}`);
+    }
   }
 
   // Forever Forward's courses are free everywhere they're offered.

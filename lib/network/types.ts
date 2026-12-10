@@ -96,6 +96,8 @@ export interface NetCourse {
   changelog?: CourseChangelogEntry[];
   /** Ask "Was this step clear?" after each step (022). */
   collect_step_feedback?: boolean;
+  /** The live hands-on check an instructor marks in the last session (030). Null when the course has none. */
+  hands_on_check?: HandsOnCheck | null;
   created_at: string;
   updated_at: string;
 }
@@ -328,6 +330,19 @@ export interface GuideDebrief {
   lookFor: string;
 }
 
+/** For one lab: the usual wrong moves, and what to say when you see one. */
+export interface GuideLabCoaching {
+  stepKey: string;
+  commonMistakes: { mistake: string; say: string }[];
+}
+
+/** net_courses.hands_on_check (030). */
+export interface HandsOnCheck {
+  title: string;
+  intro: string;
+  tasks: { key: string; text: string }[];
+}
+
 export interface GuideWorksheetPrompt {
   kind: "write" | "check" | "draw" | "match";
   text: string;
@@ -351,6 +366,8 @@ export interface ChapterGuide {
   talkingPoints?: string[];
   discussion?: string[];
   debriefs?: GuideDebrief[];
+  /** Per lab: common wrong moves and what to say. */
+  labCoaching?: GuideLabCoaching[];
   /** Topics to handle with care. */
   sensitive?: string[];
   followUp?: string;

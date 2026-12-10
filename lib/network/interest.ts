@@ -53,6 +53,20 @@ export interface InterestRow {
   createdAt: string;
 }
 
+/** A learner who finished a course and pressed "I want the next step". */
+export interface NextStepRow {
+  id: string;
+  courseTitle: string;
+  classId: string | null;
+  className: string | null;
+  fullName: string;
+  email: string;
+  /** The course's next step, as it read when they asked. */
+  nextStep: string | null;
+  followedUp: boolean;
+  createdAt: string;
+}
+
 /** "Starts Jan 12, 2027" or "Date to be announced". */
 export function startsLabel(startsOn: string | null): string {
   if (!startsOn) return "Date to be announced";

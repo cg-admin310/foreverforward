@@ -417,7 +417,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
               type="button"
               aria-pressed={on}
               onClick={() => onSpec(s.text, s.part)}
-              className="rounded-md border px-2 py-1 text-xs font-semibold tabular-nums"
+              className="min-h-[36px] rounded-md border px-2.5 py-1.5 text-xs font-semibold tabular-nums"
               style={
                 on
                   ? { background: palette.signal, borderColor: palette.signal, color: palette.bg }

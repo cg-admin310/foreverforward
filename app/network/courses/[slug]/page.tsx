@@ -85,7 +85,7 @@ const COVER: Record<string, { src: string; alt: string }> = {
 };
 
 // CompTIA's wordmark (public/images/partners/comptia-logo.svg, from Wikimedia
-// Commons). Shown next to "aligned to the exam objectives"; the standards note
+// Commons). Shown next to "introduces the exam areas of"; the standards note
 // still says the course isn't CompTIA-authorized training. Replace with the
 // file from CompTIA's partner portal if Forever Forward joins the program.
 const COMPTIA_LOGO = "/images/partners/comptia-logo.svg";
@@ -250,7 +250,7 @@ export default async function SyllabusPage({ params }: Props) {
                     <Image src={COMPTIA_LOGO} alt="CompTIA" width={198} height={42} unoptimized className="h-6 w-auto" />
                     <span aria-hidden className="h-9 w-px bg-[#D5DBEA]" />
                     <div className="leading-tight">
-                      <p className="text-xs font-semibold text-[#4A5677]">Aligned to the exam objectives</p>
+                      <p className="text-xs font-semibold text-[#4A5677]">Introduces the exam areas of</p>
                       <p className="font-bold text-[#0F1E45]">
                         Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> {comptiaExam}</span> : null}
                       </p>
@@ -299,7 +299,7 @@ export default async function SyllabusPage({ params }: Props) {
             id="chapters"
             sub={
               course.tier === "signature"
-                ? "Take it on your own, at your own pace, or as a class with an instructor. It's the same course either way: a class led by Forever Forward adds more time together and a visit to a real data center."
+                ? "Take it on your own, at your own pace, or as a class with an instructor. It's the same course either way: a class led by Forever Forward adds more time together and, when one is arranged for the class, a visit to a real data center."
                 : "Take each chapter on your own, at your own pace, or as a class with a facilitator. The steps are the same either way."
             }
           >
@@ -549,7 +549,7 @@ export default async function SyllabusPage({ params }: Props) {
         {/* Sample interactive */}
         {extras.sample && (
           <section aria-labelledby="sample" className="print:hidden">
-            <SectionTitle id="sample" sub="Most chapters have hands-on labs like this one: guess first, then try it, and finish the checklist. It opens as a diagram; switch to 3D to walk around it.">
+            <SectionTitle id="sample" sub="Most chapters have interactive labs like this one: guess first, then try it, and finish the checklist. It opens as a diagram; switch to 3D to walk around it.">
               Try one
             </SectionTitle>
             <div className="mt-8">

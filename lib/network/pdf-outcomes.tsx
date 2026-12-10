@@ -131,6 +131,8 @@ function OutcomesDoc({ heading, filterLines, report: r }: OutcomesSummaryInput) 
   const shown = objectives.slice(0, MAX_OBJECTIVES);
   const multiCourse = new Set(shown.map((o) => o.courseId)).size > 1;
   const covered = r.demographics?.questions.find((q) => q.key === "covered");
+  const weeks = r.trend?.weeks ?? [];
+  const weekTop = Math.max(1, ...weeks.map((w) => w.learnersActive));
 
   return (
     <Document title={`Outcomes summary: ${heading}`} author="Forever Forward">
@@ -163,6 +165,12 @@ function OutcomesDoc({ heading, filterLines, report: r }: OutcomesSummaryInput) 
               <Text style={s.h2}>Hours</Text>
               <Line label="Attended hours (classes)" value={hours(r.hours.attendedHours)} />
               <Line label="Sessions held" value={count(r.hours.sessionsHeld)} />
+              {r.trend ? (
+                <Line
+                  label="Attendance rate"
+                  value={r.trend.attendanceMarks ? `${pct(r.trend.attendanceRate)} of ${count(r.trend.attendanceMarks)} marks` : "–"}
+                />
+              ) : null}
               <Line label="Learners who attended" value={count(r.hours.learnersAttended)} />
               <Line label="Time on task (self-paced hours)" value={hours(r.hours.taskHours)} />
 
@@ -173,6 +181,23 @@ function OutcomesDoc({ heading, filterLines, report: r }: OutcomesSummaryInput) 
                 label="Average tries"
                 value={r.finalExam.avgAttempts === null ? "–" : (Math.round(r.finalExam.avgAttempts * 10) / 10).toString()}
               />
+
+              {r.practice ? (
+                <View>
+                  <Text style={s.h2}>Practice and proof</Text>
+                  <Line
+                    label="Labs finished"
+                    value={r.practice.labsTotal ? `${count(r.practice.labsFinished)} of ${count(r.practice.labsTotal)}` : "–"}
+                  />
+                  <Line label="Labs skipped" value={count(r.practice.labsSkipped)} />
+                  <Line label="Headset jobs confirmed" value={count(r.practice.headsetJobs)} />
+                  <Line
+                    label="Hands-on check passed"
+                    value={r.practice.handsOnOffered ? `${count(r.practice.handsOnPassed)} of ${count(r.practice.handsOnOffered)}` : "–"}
+                  />
+                  <Line label="Asked for the next step" value={count(r.practice.nextStepAsked)} />
+                </View>
+              ) : null}
             </View>
             <View style={s.col}>
               <Text style={s.h2}>Follow-ups</Text>
@@ -242,6 +267,33 @@ function OutcomesDoc({ heading, filterLines, report: r }: OutcomesSummaryInput) 
               )}
             </View>
           )}
+          {weeks.length > 1 ? (
+            <View wrap={false}>
+              <Text style={s.h2}>Week by week: learners active</Text>
+              <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 3, height: 40 }}>
+                {weeks.map((w) => (
+                  <View key={w.week} style={{ flex: 1, alignItems: "center" }}>
+                    <Text style={{ fontSize: 6, color: C.muted }}>{w.learnersActive}</Text>
+                    <View
+                      style={{
+                        width: "70%",
+                        height: Math.max(1, Math.round((w.learnersActive / weekTop) * 28)),
+                        backgroundColor: w.sessionsHeld > 0 ? C.stage : "#9AA6C4",
+                      }}
+                    />
+                  </View>
+                ))}
+              </View>
+              <View style={{ flexDirection: "row", gap: 3, borderTopWidth: 0.5, borderTopColor: C.line, paddingTop: 1.5 }}>
+                {weeks.map((w) => (
+                  <Text key={w.week} style={{ flex: 1, fontSize: 5.5, color: C.faint, textAlign: "center" }}>
+                    {w.week.slice(5).replace("-", "/")}
+                  </Text>
+                ))}
+              </View>
+              <Text style={s.note}>Weeks start on Monday (UTC). Dark bars: a class session was held that week.</Text>
+            </View>
+          ) : null}
           {(r.undated.completions > 0 || r.undated.steps > 0) && (
             <Text style={s.note}>
               Before dates were kept: {count(r.undated.completions)} finishes and {count(r.undated.steps)} steps, not in

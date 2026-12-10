@@ -17,6 +17,11 @@
 // Game facts (points, levels, machine parts, the 90-second challenge bonus)
 // come from lib/network/game.ts.
 //
+// Pay figures come only from career-facts.ts (BLS, with the release named),
+// as in The Father Forward Project. Real-device steps name generic operating
+// systems only (Windows, Mac, iPhone, Android, Chromebook); menu names shift
+// between versions, so each step says to search Settings when a menu moves.
+//
 // Outside tools named in the course were checked on 2026-11-30: free, run in
 // a web browser, nothing to buy. Scratch (Scratch Foundation, a nonprofit),
 // MakeCode Arcade (Microsoft, no sign-in needed), Tinkercad (Autodesk, needs
@@ -26,7 +31,16 @@
 // Chapter and step keys are database ids: never rename or delete one.
 
 import { TRY_FINAL, TRY_POSTTEST, TRY_PRETEST } from "./tests-tech-ready-youth";
-import { loop, type SigCourse } from "./signature";
+import { loop, type SigCourse, type SigItem } from "./signature";
+
+/**
+ * Marks a loop's lab as one a Proving Grounds headset job can stand in for
+ * (module names from XR_SCENARIOS in lib/network/xr.ts). Only for real
+ * matches: the headset job practices the same skill with your hands.
+ */
+function headset(items: SigItem[], modules: string[]): SigItem[] {
+  return items.map((i) => (i.kind === "interactive" ? { ...i, headsetModules: modules } : i));
+}
 
 /** Safeguarding lines every chapter's guide starts from. */
 const CARE = {
@@ -46,24 +60,29 @@ export const TECH_READY_YOUTH: SigCourse = {
   title: "Tech Ready Youth",
   tagline: "The future, in their hands.",
   summary:
-    "Take the technology you use every day apart, see where it's heading, and find out what you could build with it.",
+    "Take apart the technology you use every day in interactive labs, try it on a real device, see where it's heading, and find out what you could build with it.",
   audience: "Teens 13-18",
-  est_minutes: 390,
+  est_minutes: 490,
   stage_theme: "orbit",
   plan_title: "My Future File",
   cover_image_url: "/images/programs/try-satellite.jpg",
   game_mode: true,
-  next_step_label: "Explore Future Tech Lab",
-  next_step_url: "/programs/future-tech-lab",
+  next_step_label: "Find a free Future Tech Session",
+  next_step_url: "/programs/future-tech-sessions",
   pretest: TRY_PRETEST,
   posttest: TRY_POSTTEST,
   final: TRY_FINAL,
-  version: "2.0",
+  version: "2.1",
   changelog: [
+    {
+      version: "2.1",
+      date: "2026-12-09",
+      note: "Honesty and real practice. The labs are now described as what they are: interactive simulations. New real-device steps: read your own specs, storage and memory use in Settings and check for updates (chapter 2), find your IP address and run a speed test (chapter 3), and build a small program with a loop and an if in MakeCode Arcade or Scratch, on that free outside site (chapter 6). Every mission asks for one short answer as proof, and one mission per chapter from 2 to 6 is done with a parent, guardian or family member. Ages 16 to 18 get real pay figures (BLS, May 2025) and the routes in: school CTE, community college certificates, CompTIA Tech+ then A+, apprenticeships and Future Tech Lab. The next step now always exists: free tools, school clubs and Future Tech Sessions, with Future Tech Lab named where it fits rather than in every chapter. Session times now include the pre-test and give the final sitting 25 to 30 minutes, and the chapter 3 short plan is realistic. Self-paced time rises to about 8 hours. Every lab has coaching notes for common wrong moves, every debrief says what a good answer sounds like, an optional data center visit plan was added, and a five-task hands-on check runs in the last session. The post-test now asks about the same skill as the pre-test for each objective, weak wrong answers were replaced, and the final questions served in the last sitting now include phishing, two-step sign-in, filter and sort, robot rules and upload. The catch-the-chatbot challenge no longer needs outside trivia.",
+    },
     {
       version: "2.0",
       date: "2026-12-03",
-      note: "Seven chapters for ages 13 to 18: hands-on 3D labs (each with a prediction, a checklist of results and a card to show someone), five timed chapter challenges with a new puzzle every round, lessons you can test out of, a machine that gains a part every chapter and launches when you finish, a level every chapter, and a real next step at every age. Objectives are aligned to standards. Every chapter has a facilitator guide with 60- and 90-minute plans and a printable worksheet. A baseline run at the start; one sitting at the end holds the post-test and the final exam.",
+      note: "Seven chapters for ages 13 to 18: interactive 3D labs (each with a prediction, a checklist of results and a card to show someone), five timed chapter challenges with a new puzzle every round, lessons you can test out of, a machine that gains a part every chapter and launches when you finish, a level every chapter, and a real next step at every age. Objectives are aligned to standards. Every chapter has a facilitator guide with 60- and 90-minute plans and a printable worksheet. A baseline run at the start; one sitting at the end holds the post-test and the final exam.",
     },
   ],
   publicSyllabus: true,
@@ -75,26 +94,40 @@ export const TECH_READY_YOUTH: SigCourse = {
     frameworks: ["techplus", "cacte", "iste", "csta", "cluster"],
     logicModel: {
       inputs: [
-        "The course: 7 chapters, about 6.5 hours self-paced, 7 sessions instructor-led",
+        "The course: 7 chapters, about 8 hours self-paced, 7 sessions instructor-led",
         "A trained facilitator or mentor",
         "A partner: a school, youth organization or after-school program",
         "Guardian consent and youth safety settings",
       ],
       activities: [
-        "Gamified chapters with 3D labs and timed challenges",
-        "Missions at home: map your Wi-Fi, lock your accounts, test a chatbot",
+        "Gamified chapters with interactive 3D simulations and timed challenges",
+        "Real-device practice in session: specs and storage in Settings, an IP address and a speed test, and a small program in MakeCode Arcade or Scratch",
+        "Missions at home, each finished with a ticked item or a one-line answer; one per chapter (2 to 6) done with a parent, guardian or family member",
+        "A five-task hands-on check in the last session, watched by the instructor",
         "Group discussion and a safe, moderated member wall",
         "Free tools to keep building after the course",
       ],
-      outputs: ["Number enrolled, by class and age band", "Hours attended", "Number who completed", "Challenges completed"],
+      outputs: ["Number enrolled, by class and age band", "Hours attended", "Number who completed", "Challenges completed", "Hands-on check tasks passed"],
       outcomes: [
         "Skill gain on the course objectives, pre-test to post-test",
         "Passed the final exam; certificate issued",
         "My Future File: what they want to build next",
-        "Joined a next step: Future Tech Lab (16+), a school CTE class or a coding club",
+        "Joined a next step: a school CTE class or club, a Future Tech Session, Future Tech Lab (16+) or a community college class",
         "Took a technology class or built a project",
       ],
     },
+  },
+  handsOnCheck: {
+    title: "Show me",
+    intro:
+      "In the last session, watch each teen do these five things, one at a time, on a lab or a real device. Mark each one passed or not yet. Not yet is fine: show them once and let them try again before the session ends. Never record what's on a teen's screen.",
+    tasks: [
+      { key: "try-check-1", text: "Trace a break: in the outage challenge or the network map, start at a dark device and point to the broken link, saying why." },
+      { key: "try-check-2", text: "Sort the inbox in the fake-message lab with no misses, and name the tell on one fake (the sender, the link, or the ask)." },
+      { key: "try-check-3", text: "On a spec label or a device's About screen, point to the memory (RAM) and the storage, and say what each one does." },
+      { key: "try-check-4", text: "Run the MakeCode Arcade or Scratch program they built: show the loop and the if, and what happens when the if is true." },
+      { key: "try-check-5", text: "On the session's Wi-Fi, find their device's IP address in its network settings and say whether it's a private address from the router." },
+    ],
   },
   chapters: [
     /* ------------------------------------------------------------------ */
@@ -116,7 +149,8 @@ export const TECH_READY_YOUTH: SigCourse = {
           standards: ["cacte:3.0", "csta:HS-SOC-CE"],
         },
       ],
-      contactMinutes: 10,
+      // The 12-question baseline run (pre-test) takes about 10 of these minutes.
+      contactMinutes: 20,
       ledMinutes: 60,
       guide: {
         materials: [
@@ -233,6 +267,25 @@ export const TECH_READY_YOUTH: SigCourse = {
             lookFor: "They name the battery as the part that powers it and the processor as the part that thinks, and say each one's job in their own words.",
           },
         ],
+        labCoaching: [
+          {
+            stepKey: "future-teaser",
+            commonMistakes: [
+              {
+                mistake: "Tapping parts at random until one ticks, without reading what the panel says about each one.",
+                say: "Every wrong tap tells you what that part is. Read it, then ask: does this one power it, or think?",
+              },
+              {
+                mistake: "Calling the fan or cooler the brain because it sits on top.",
+                say: "The cooler sits on the processor because thinking makes heat. The brain is the chip underneath.",
+              },
+              {
+                mistake: "Rushing it because it's only sixty seconds, then not being able to say what either part does.",
+                say: "Finding it is half. Tell your partner in one sentence what the battery and the processor each do.",
+              },
+            ],
+          },
+        ],
         sensitive: [
           CARE.private,
           CARE.disclosure,
@@ -300,6 +353,7 @@ First, a baseline run: a few questions to mark where you start. It isn't graded,
           kind: "segment",
           role: "open",
           title: "Somebody is going to build it",
+          // STORY: what TJ was into at 13 to 15, and the first time tech felt like something he could build, not just use.
           body: `Ten years from now, you'll use things that don't exist yet. An app nobody has written. A machine nobody has designed. Internet in places that can't get it today.
 
 People are building that right now. Engineers launch satellites so a farm miles from town can make a video call. Teams train AI on millions of examples. Designers print a part in the morning and test it by lunch.
@@ -327,7 +381,7 @@ At school, ask about computer science or CTE (career technical education) classe
 
 **At any age**, Forever Forward's free [Future Tech Sessions](/programs/future-tech-sessions) are 90-minute hands-on sessions at community sites around Los Angeles. Come with an adult.
 
-**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) is eight weeks of robots, AI, 3D printing and satellites, after school and on Saturdays.
+**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) is eight weeks of robots, AI, 3D printing and satellites, after school and on Saturdays. It runs when a class is funded, so it isn't always open. The free tools, school clubs and Future Tech Sessions are always there.
 
 > [!CAREFUL]
 > Some tools ask you to make an account to save your work. Check with a parent or guardian first, and don't use your full name as a username.
@@ -362,10 +416,12 @@ Chapter 7 turns all of this into one plan. Yours.`,
           standards: ["techplus:1.4", "techplus:2.5", "cacte:A6.0"],
         },
       ],
-      contactMinutes: 65,
+      // Includes about 15 minutes on a real device (machine-real).
+      contactMinutes: 80,
       ledMinutes: 90,
       guide: {
         materials: [
+          "For the real-device block: one computer per two teens (Windows, Mac or Chromebook), or one on the projector for a facilitator demo, plus teens' own phones if they have them and want to use them. Nobody signs in to anything.",
           "Projector with two real laptop listings, one cheap and one expensive, that look alike",
           "Devices for the labs (one per pair is enough)",
           "A bag of cables: USB-C, USB-A, HDMI, a network (ethernet) cable, a headphone cable",
@@ -386,16 +442,22 @@ Chapter 7 turns all of this into one plan. Yours.`,
             how: "Pairs: one drives, one narrates which part does what. Swap halfway.",
           },
           {
-            minutes: 10,
+            minutes: 5,
             label: "Read the box",
-            stepKeys: ["computer-lesson", "computer-back"],
-            how: "Go through the spec-sheet list in the return together, then check the board: whose guess was right?",
+            stepKeys: ["computer-back"],
+            how: "Go through the spec-sheet list in the return together, then check the board: whose guess was right? In this plan the lesson is done at home.",
           },
           {
             minutes: 10,
+            label: "Your real machine",
+            stepKeys: ["machine-real"],
+            how: "Demo on the projector with a Windows laptop or Chromebook: Settings, then About, and read the processor and memory out loud. Then storage, and how much is free. Open the task manager, open ten tabs and let the room watch memory climb. Check for updates, but don't install. Teens with a phone follow along on its About and Storage screens.",
+          },
+          {
+            minutes: 5,
             label: "Hardware or software?",
             stepKeys: ["hwsw-open", "hwsw-back"],
-            how: "Collect real problems from the room (frozen app, drifting controller, cracked screen) and sort them into two columns on the board. The lesson can be done at home.",
+            how: "Collect three real problems from the room (frozen app, drifting controller, cracked screen) and sort them into two columns on the board. The lesson can be done at home.",
           },
           {
             minutes: 10,
@@ -413,18 +475,18 @@ Chapter 7 turns all of this into one plan. Yours.`,
             minutes: 5,
             label: "Close",
             stepKeys: ["machine-mission"],
-            how: "Read the mission out loud and point out the school-laptop rule: look, don't change settings.",
+            how: "Read the mission out loud. It's done with someone at home, on their device, and they do the tapping. No one at home? A friend or your own device works.",
           },
         ],
         plan90: [
           {
-            minutes: 10,
+            minutes: 5,
             label: "Guess the price gap",
             stepKeys: ["computer-open"],
             how: "Two listings on screen. Pairs guess what the extra money buys; write every guess on the board.",
           },
           {
-            minutes: 15,
+            minutes: 10,
             label: "Teardown lab",
             stepKeys: ["computer-see"],
             how: "Pairs, one driving and one narrating. If you brought a retired desktop, open it now and point out the processor, memory sticks and drive.",
@@ -434,6 +496,12 @@ Chapter 7 turns all of this into one plan. Yours.`,
             label: "Read the box",
             stepKeys: ["computer-lesson", "computer-back"],
             how: "Everyone does the lesson, then you go back to the board guesses together. Ask: which part would you upgrade for gaming? For school?",
+          },
+          {
+            minutes: 15,
+            label: "Your real machine",
+            stepKeys: ["machine-real"],
+            how: "One computer per two teens. Each pair finds the processor, memory and storage in Settings, then how much storage is free. On a laptop or Chromebook they open the task manager, open ten tabs and watch memory climb. Then they check for updates without installing. Phones follow the About and Storage steps. Go round: each pair tells you one number and which part it belongs to.",
           },
           {
             minutes: 15,
@@ -454,10 +522,10 @@ Chapter 7 turns all of this into one plan. Yours.`,
             how: "Race in pairs, then a second round for anyone who wants to beat 90 seconds. Post clear times, first names only.",
           },
           {
-            minutes: 10,
+            minutes: 5,
             label: "Journal and mission",
             stepKeys: ["computer-reflect", "hwsw-reflect", "setup-reflect", "machine-mission"],
-            how: "Everyone taps the two quick reflections, then writes the 'rewrite the rules' entry. Read the mission out loud: the first two items are for tonight.",
+            how: "Everyone taps the two quick reflections; the 'rewrite the rules' entry is for home. Read the mission out loud: it's done with someone at home, on their device.",
           },
         ],
         talkingPoints: [
@@ -489,6 +557,81 @@ Chapter 7 turns all of this into one plan. Yours.`,
             stepKey: "machine-challenge",
             ask: ["Which part slowed you down?", "What did the fastest pair do differently?"],
             lookFor: "They place parts by what each one does, not by trial and error, and can say where the memory and storage go.",
+          },
+          {
+            stepKey: "machine-real",
+            ask: ["What did your device say for memory and for storage?", "What was using the most memory, and what happened when you opened more tabs?"],
+            lookFor: "They read the two numbers off a real screen and say which is which: the smaller GB number is memory (what's open), the bigger one is storage (what's saved). Memory use climbed as tabs opened, while storage didn't change.",
+          },
+        ],
+        labCoaching: [
+          {
+            stepKey: "computer-see",
+            commonMistakes: [
+              {
+                mistake: "Tapping the SSD for the 'too many tabs' find, because both say GB.",
+                say: "Storage is where things stay when it's off. Tabs are open right now. Which part holds what's open?",
+              },
+              {
+                mistake: "Tapping a number on the spec sheet and expecting it to count as a find.",
+                say: "The spec sheet shows you where the part is. To tick the find, tap the part itself in the laptop.",
+              },
+              {
+                mistake: "Picking 'Storage space' or 'Processor speed' in the prediction.",
+                say: "A bigger SSD holds more files, but it doesn't make room for more tabs. Keep going and see which part struggles.",
+              },
+            ],
+          },
+          {
+            stepKey: "setup-see",
+            commonMistakes: [
+              {
+                mistake: "Trying to force the webcam or USB mic into a port that's the wrong shape.",
+                say: "Match the shape of the plug to the shape of the port. The lab lights up the ports that piece fits.",
+              },
+              {
+                mistake: "Getting stuck when both USB-A ports are full.",
+                say: "Something has to give up its port. Which of these can connect without a cable?",
+              },
+              {
+                mistake: "Leaving the internet on Wi-Fi with the network port empty, so stream-ready never ticks.",
+                say: "It works, but a dip drops frames. The cable is steadier, and the port is sitting right there.",
+              },
+            ],
+          },
+          {
+            stepKey: "machine-challenge",
+            commonMistakes: [
+              {
+                mistake: "Dropping the keyboard deck or screen in first and losing time to 'right spot, but not yet'.",
+                say: "Build from the bottom up: the board first, then what plugs into it, the cover pieces last.",
+              },
+              {
+                mistake: "Putting the SSD in the short Wi-Fi card slot.",
+                say: "The slots are keyed differently. Read the note on the outline before you drop the part.",
+              },
+              {
+                mistake: "Tapping an outline before picking up a part.",
+                say: "Pick the part on the bench first, then tap where it goes.",
+              },
+            ],
+          },
+          {
+            stepKey: "machine-real",
+            commonMistakes: [
+              {
+                mistake: "Reading the storage size as memory, because both are in GB.",
+                say: "Memory is usually the smaller number, like 8 or 16 GB. Storage is the bigger one, like 256 GB.",
+              },
+              {
+                mistake: "Starting an update or deleting files on a school or family device.",
+                say: "Today we only look. On a device that isn't yours, the owner decides what changes.",
+              },
+              {
+                mistake: "Giving up when a phone doesn't show RAM.",
+                say: "Lots of phones don't show it. Model and storage count. A laptop or Chromebook shows memory use in its task manager.",
+              },
+            ],
           },
         ],
         sensitive: [
@@ -524,7 +667,7 @@ Chapter 7 turns all of this into one plan. Yours.`,
         },
       },
       items: [
-        ...loop("computer", {
+        ...headset(loop("computer", {
           open: {
             title: "What you're really paying for",
             body: `One day you'll spend your own money on a device, or talk someone into buying one: a phone, a school laptop, a console, maybe a gaming PC.
@@ -553,7 +696,9 @@ So open one up.`,
 
 That's why this chapter adds a chassis and a processor to your machine: a body, and something to think with.
 
-> **Where this goes:** Computer hardware and repair. Ask whether your school has a computer repair or IT class. At 16 and up, Forever Forward's Future Tech Lab has you tear down a PC and rebuild it with your own hands.`,
+Next, read the real thing: the step after this one has you find these numbers on a device you can hold.
+
+> **Where this goes:** Computer hardware and repair. Ask whether your school has a computer repair or IT class, or a computer club. Free Future Tech Sessions also put real gear on the table for you to try.`,
           },
           reflect: {
             title: "Your upgrade",
@@ -565,7 +710,27 @@ That's why this chapter adds a chassis and a processor to your machine: a body, 
               "None yet. It does what I need.",
             ],
           },
-        }),
+        }), ["lab_hw_swap"]),
+        {
+          key: "machine-real",
+          kind: "action",
+          title: "Read your own machine",
+          body: `Now do it on a real device: a laptop, a Chromebook, a phone, whatever you can use. You're only looking, so nothing changes. On a school or family device, look but don't change anything.
+
+Menu names shift a little between versions. If one isn't where it says, search Settings for the word in quotes.
+
+- **Processor and memory ("About").** Windows: Settings, System, About. Mac: Apple menu, About This Mac. Chromebook: search for the Diagnostics app. iPhone: Settings, General, About. Android: Settings, About phone. Phones often show the model and storage, not memory.
+- **Storage ("Storage").** Windows: Settings, System, Storage. Mac: System Settings, General, Storage. iPhone: Settings, General, iPhone Storage. Android: Settings, Storage. Chromebook: Settings, search "storage".
+- **What's using memory.** Windows: press Ctrl + Shift + Esc for Task Manager. Mac: open Activity Monitor and pick Memory. Chromebook: press Search + Esc. Phones mostly hide this, so skip it there.
+- **Updates ("update").** Windows: Settings, Windows Update. Mac: System Settings, General, Software Update. iPhone: Settings, General, Software Update. Android: Settings, then search "update". Chromebook: Settings, About ChromeOS.`,
+          checklist: [
+            "Find the processor and memory (RAM) on your device's About screen. On a phone that only shows the model and storage, that counts.",
+            "Find how much storage your device has and how much is free, and what's taking up the most.",
+            "On a laptop or Chromebook, open the task manager and find what's using the most memory. Open a few tabs and watch the number climb.",
+            "Check whether an update is waiting. Don't install it on a school or family device without asking.",
+          ],
+          proofPrompt: "What did your device say its storage was, and how much was free? (For example: 128 GB, 40 GB free.)",
+        },
         ...loop("hwsw", {
           open: {
             title: "The machine and what runs on it",
@@ -624,7 +789,7 @@ Build a setup you could actually go live from.`,
 
 People who run esports events and studios think the same way. When gear stops working, they check the power, then the connection, then restart or pair again, before calling anything broken.
 
-> **Where this goes:** IT support. Every school, office and studio needs people who can walk up to gear and get it working. At 16 and up, Future Tech Lab ends with a gaming tournament where you configure the rigs and run the network.`,
+> **Where this goes:** IT support. Every school, office and studio needs people who can walk up to gear and get it working. Start by being the person at home who can set up the new controller or fix the printer.`,
           },
           reflect: {
             title: "Your dream setup",
@@ -648,15 +813,17 @@ People who run esports events and studios think the same way. When gear stops wo
         {
           key: "machine-mission",
           kind: "action",
-          title: "Know your machine",
-          body: "Get to know the devices you already have. Tonight, do the first two: about fifteen minutes, and you're only looking. Save the rest for later in the week. If the device belongs to someone else in your house, ask first.",
+          title: "Know your machine, together",
+          body: "Teach it to someone. Tonight, do the first two with a parent, guardian or other family member: about fifteen minutes. It's their device, so they do the tapping. No one home to do it with? A friend works, or your own device while you explain it out loud.",
           checklist: [
-            "Find how much storage your phone or laptop has and how much is left. If the settings also show memory (RAM), note that too.",
-            "Look up which operating system it runs and whether an update is waiting. On a school laptop, look but don't change any settings.",
-            "Find the three biggest things taking up your storage. Decide whether each one belongs on the device, in the cloud or in the trash.",
+            "Sit with someone at home and find their phone's storage together: how much is used, how much is free and what's taking the most.",
+            "Explain memory and storage to them in your own words, using their phone or laptop as the example.",
+            "Check together whether an update is waiting on their device. If they want it, they install it.",
+            "Find the three biggest things on your own device's storage. Decide whether each belongs on the device, in the cloud or in the trash.",
             "The next time something freezes or acts up, call it first: hardware or software? Try a restart before anything else.",
-            "Explain the difference between memory and storage to someone at home, in your own words.",
           ],
+          proofPrompt: "Who did you check a device with (a parent, a cousin, a friend: no names needed), and what was taking up the most storage?",
+          together: true,
         },
       ],
     },
@@ -686,10 +853,13 @@ People who run esports events and studios think the same way. When gear stops wo
           standards: ["techplus:6.4", "cacte:B8.0", "csta:HS-SYS-SE"],
         },
       ],
-      contactMinutes: 85,
+      // Four labs at about 10 minutes each, the challenge, four lessons, and
+      // about 15 minutes on a real device (signal-real).
+      contactMinutes: 105,
       ledMinutes: 90,
       guide: {
         materials: [
+          "For the real-device block: one computer per two teens (Windows, Mac or Chromebook) on the session's Wi-Fi, or one on the projector for a facilitator demo, plus teens' own phones if they want to use them. Check beforehand that the venue network doesn't block speed test sites.",
           "Projector for the network map",
           "Devices for the labs (one per pair)",
           "A phone stopwatch for the half-second demo",
@@ -701,51 +871,51 @@ People who run esports events and studios think the same way. When gear stops wo
             minutes: 10,
             label: "Network map",
             stepKeys: ["home-open", "home-see", "home-back"],
-            how: "Map on the projector. The room shouts out what each box does before anyone taps it. Then cut a link and ask what goes dark.",
-          },
-          {
-            minutes: 10,
-            label: "Speed lab",
-            stepKeys: ["speed-see", "speed-back"],
-            how: "Ask who's had a stream freeze or a match lag. Pairs recreate it in the lab and find the fix.",
-          },
-          {
-            minutes: 10,
-            label: "Follow a request",
-            stepKeys: ["finds-see", "finds-back"],
-            how: "Run the café part on the projector. Ask: what can the stranger see, and what can't they?",
-          },
-          {
-            minutes: 10,
-            label: "Space",
-            stepKeys: ["space-see", "space-back"],
-            how: "Send both signals. Then the stopwatch demo: someone says 'go', and you answer after half a second. That's high orbit on every reply.",
+            how: "Every pair does this one on their own device. The room calls out what each box does before anyone taps it, then pairs cut links and predict what goes dark.",
           },
           {
             minutes: 10,
             label: "Outage challenge",
             stepKeys: ["signal-challenge"],
-            how: "Race in pairs. The winning pair explains how they traced it.",
+            how: "Pairs, on their own device, straight after the map while tracing is fresh. The winning pair explains how they traced it.",
           },
           {
             minutes: 10,
+            label: "Speed lab",
+            stepKeys: ["speed-see", "speed-back"],
+            how: "Pairs, on their own device. Ask who's had a stream freeze or a match lag, then have them recreate it and fix the lag without changing plans.",
+          },
+          {
+            minutes: 10,
+            label: "The real network",
+            stepKeys: ["signal-real"],
+            how: "Demo on the projector, on the venue's Wi-Fi: find the laptop's IP address in its network settings, then run a speed test and read download, upload and ping out loud. Teens with a phone find their own IP address on the same network. Never ask about anyone's home plan.",
+          },
+          {
+            minutes: 8,
+            label: "Follow a request (demo)",
+            stepKeys: ["finds-see", "finds-back"],
+            how: "You run the café part on the projector; the room predicts before each send. Ask: what can the stranger see, and what can't they? Teens do this lab themselves at home.",
+          },
+          {
+            minutes: 7,
+            label: "Space (demo)",
+            stepKeys: ["space-see", "space-back"],
+            how: "Send both signals on the projector, then the stopwatch demo: someone says 'go', and you answer after half a second. That's high orbit on every reply. Teens do this lab themselves at home.",
+          },
+          {
+            minutes: 5,
             label: "Close",
             stepKeys: ["signal-mission"],
-            how: "Read the mission and stress the router rule: suggest a password change, don't make one. The lessons can be done at home.",
+            how: "Read the mission: it's done with the adult who runs the Wi-Fi. Stress the router rule: suggest a password change, don't make one. The lessons, the request lab and the space lab are for home.",
           },
         ],
         plan90: [
           {
-            minutes: 10,
+            minutes: 15,
             label: "Network map",
-            stepKeys: ["home-open", "home-see"],
-            how: "Map on the projector. The room shouts out what each box does, then pairs cut links and predict what goes dark.",
-          },
-          {
-            minutes: 10,
-            label: "Trace it back",
-            stepKeys: ["home-lesson", "home-back"],
-            how: "Lesson, then the technician rule on the board: start at what's broken, trace toward the internet.",
+            stepKeys: ["home-open", "home-see", "home-lesson", "home-back"],
+            how: "Pairs cut links and predict what goes dark, then the lesson, then the technician rule on the board: start at what's broken, trace toward the internet.",
           },
           {
             minutes: 15,
@@ -755,15 +925,21 @@ People who run esports events and studios think the same way. When gear stops wo
           },
           {
             minutes: 15,
+            label: "The real network",
+            stepKeys: ["signal-real"],
+            how: "One computer per two teens, on the venue's Wi-Fi. Each pair finds the IP address in network settings and says whether it's private, runs a speed test, and compares download with upload. Pairs who finish ping the router's address. Phones can do the first two. Then compare: is upload enough for a 1080p stream? Never ask about anyone's home plan.",
+          },
+          {
+            minutes: 15,
             label: "Follow a request",
             stepKeys: ["finds-open", "finds-see", "finds-lesson", "finds-back"],
             how: "After the lab, role-play the café: one teen is the fake hotspot, one is the real one, the room decides how to tell them apart.",
           },
           {
-            minutes: 15,
+            minutes: 10,
             label: "Space",
-            stepKeys: ["space-open", "space-see", "space-lesson", "space-back"],
-            how: "Send both signals, then the stopwatch half-second demo. Ask where low orbit would help most near where they live.",
+            stepKeys: ["space-open", "space-see", "space-back"],
+            how: "Pairs send both signals, then the stopwatch half-second demo. Ask where low orbit would help most near where they live. The space lesson is for home.",
           },
           {
             minutes: 10,
@@ -772,10 +948,10 @@ People who run esports events and studios think the same way. When gear stops wo
             how: "Race in pairs, then a second round to beat 90 seconds.",
           },
           {
-            minutes: 15,
+            minutes: 10,
             label: "Journal and mission",
             stepKeys: ["home-reflect", "speed-reflect", "finds-reflect", "space-reflect", "signal-mission"],
-            how: "Everyone taps the three quick reflections, then writes the satellite entry. Read the mission and the router rule out loud: the first two items are for tonight.",
+            how: "Everyone taps the three quick reflections; the satellite entry is for home. Read the mission and the router rule out loud: it's done with the adult who runs the Wi-Fi.",
           },
         ],
         talkingPoints: [
@@ -818,6 +994,111 @@ People who run esports events and studios think the same way. When gear stops wo
             ask: ["Where did you start looking?", "What told you which link was broken?"],
             lookFor: "They started at a dark device and traced toward the internet instead of guessing, using which devices still worked as clues.",
           },
+          {
+            stepKey: "signal-real",
+            ask: ["Where did you find your IP address, and what did it start with?", "Which was bigger on the speed test, download or upload? What would that mean for a live stream?"],
+            lookFor: "They found it in network settings and can say an address starting 192.168 or 10 is a private one the router handed out. Download was bigger, often much bigger, so upload is the number that limits a stream.",
+          },
+        ],
+        labCoaching: [
+          {
+            stepKey: "home-see",
+            commonMistakes: [
+              {
+                mistake: "Predicting that cutting the router leaves the Wi-Fi devices online.",
+                say: "Wi-Fi is only the last hop. Where does the Wi-Fi get its internet from?",
+              },
+              {
+                mistake: "Cutting links at random without saying what should go dark first.",
+                say: "Say what you think will go dark, then cut it. Being wrong out loud is how this sticks.",
+              },
+              {
+                mistake: "Not tapping a dark device, so 'trace it back' never ticks.",
+                say: "Tap the dark device. Its path lights up, and the break is on that path.",
+              },
+            ],
+          },
+          {
+            stepKey: "speed-see",
+            commonMistakes: [
+              {
+                mistake: "Switching to Fiber to fix the match lag and calling it done.",
+                say: "Did the lag go away on Fiber? A big download fills whatever line you give it. Fix it without changing plans.",
+              },
+              {
+                mistake: "Thinking 'go live and post' fails because download is too slow.",
+                say: "Both of those send video out. Which number is that, download or upload?",
+              },
+              {
+                mistake: "Expecting the 100 GB game to take 100 GB divided by the plan's number.",
+                say: "Plans are in bits, files in bytes. Divide the plan by eight first.",
+              },
+            ],
+          },
+          {
+            stepKey: "finds-see",
+            commonMistakes: [
+              {
+                mistake: "Predicting that nobody can see where you went with the tunnel on.",
+                say: "The tunnel moves your trust. Who runs the other end of it?",
+              },
+              {
+                mistake: "Deciding the café Wi-Fi can read the password.",
+                say: "Tap the café Wi-Fi stop and read what it knows. The padlock scrambles what's inside, not where it's going.",
+              },
+              {
+                mistake: "Thinking the padlock means the site is real.",
+                say: "The padlock protects the trip, not the destination. A fake site can have one too.",
+              },
+            ],
+          },
+          {
+            stepKey: "space-see",
+            commonMistakes: [
+              {
+                mistake: "Putting the farm's video call on high orbit because one satellite covers more.",
+                say: "Read the delay. Every reply is half a second late. Would you want that on a call?",
+              },
+              {
+                mistake: "Leaving the farm at 3 satellites and not seeing why the call drops.",
+                say: "Look at the timeline. How long is the gap between satellites? Add more until there's no gap.",
+              },
+              {
+                mistake: "Sending the ship straight down with no ground station nearby.",
+                say: "The signal gets up, then has nowhere to go. How else could it travel across the ocean?",
+              },
+            ],
+          },
+          {
+            stepKey: "signal-challenge",
+            commonMistakes: [
+              {
+                mistake: "Tapping healthy cables near the internet first, losing 10 seconds each.",
+                say: "Start at a dark device and walk toward the internet. The break is just past the last box that still works.",
+              },
+              {
+                mistake: "Missing that only one device is dark.",
+                say: "If one device is dark and its neighbors work, the break is that device's own cable.",
+              },
+            ],
+          },
+          {
+            stepKey: "signal-real",
+            commonMistakes: [
+              {
+                mistake: "Looking for the IP address while on mobile data.",
+                say: "Join the Wi-Fi first. On mobile data the phone company sets the address, and it won't look like 192.168.",
+              },
+              {
+                mistake: "Reading the download number as the whole story.",
+                say: "Read all three. Upload is what you send, and ping is the delay. Which one does a match care about?",
+              },
+              {
+                mistake: "Typing ping and the word 'router'.",
+                say: "Ping needs an address. Use the router or gateway address shown next to your IP.",
+              },
+            ],
+          },
         ],
         sensitive: [
           CARE.private,
@@ -852,7 +1133,7 @@ People who run esports events and studios think the same way. When gear stops wo
         },
       },
       items: [
-        ...loop("home", {
+        ...headset(loop("home", {
           open: {
             title: "Everything, everywhere, connected",
             body: `There are more devices online than people on Earth: phones, consoles, doorbells, traffic lights, the card reader at the corner store. Every one needs a path to the internet.
@@ -876,9 +1157,11 @@ Start with the one where you live.`,
 
 It's also why your streaming setup put the internet on a cable: a cable doesn't fight walls and distance the way Wi-Fi does.
 
+For the same reason, a router up high and near the middle of the home reaches more rooms than one stuck in a corner or on the floor.
+
 Network technicians don't guess. They start at what's broken and trace it back toward the internet, one link at a time. Every school, store and hospital needs people who can do that.
 
-> **Where this goes:** Network technician. Start with this chapter's mission at home. At 16 and up, Future Tech Lab covers networking fundamentals hands-on, then has you run the network for a gaming tournament.`,
+> **Where this goes:** Network technician. Start with this chapter's mission at home, then ask whoever runs your school's network what a normal day looks like.`,
           },
           reflect: {
             title: "Your network",
@@ -890,7 +1173,7 @@ Network technicians don't guess. They start at what's broken and trace it back t
               "No idea yet. I'll test it on the mission.",
             ],
           },
-        }),
+        }), ["lab_cabling", "lab_patching"]),
         ...loop("speed", {
           open: {
             title: "Why it lags",
@@ -913,7 +1196,7 @@ Network technicians don't guess. They start at what's broken and trace it back t
 - **Your stream freezes when you post?** Upload, and you're splitting it. Post after you're done.
 - **Your match lags while someone downloads?** Delay from a full line. A faster plan won't fix it. Pause the download.
 
-> **Where this goes:** Network engineering. Engineers work out what a stream, a call and a download each need, and design networks so nothing gets squeezed. At 16 and up, Future Tech Lab's capstone tournament runs on a network you set up, so you see it under real load.`,
+> **Where this goes:** Network engineering. Engineers work out what a stream, a call and a download each need, and design networks so nothing gets squeezed. A LAN party or a school esports night is the same problem in one room.`,
           },
           reflect: {
             title: "Which slow was it?",
@@ -951,6 +1234,8 @@ The real dangers are a fake hotspot with a name that looks right and a fake site
 - **Open the real app or type the address yourself.** Don't sign in through a link.
 - **Treat a VPN as one more layer, not a shield.** Whoever runs it can still see where you go, and it won't stop a fake site.
 
+The same rules hold for your school account on library Wi-Fi or your game account at a tournament.
+
 > **Where this goes:** Cybersecurity. Security teams decide what gets through, what stays private and what gets blocked. Ask whether your school has a cyber club or a computer science class.`,
           },
           reflect: {
@@ -964,6 +1249,25 @@ The real dangers are a fake hotspot with a name that looks right and a fake site
             ],
           },
         }),
+        {
+          key: "signal-real",
+          kind: "action",
+          title: "Find your address, test your speed",
+          body: `Now look at a real network. Do this on Wi-Fi, at a session, at school or at home. Menu names shift a little between versions, so if one isn't there, search Settings for "IP address".
+
+- **Your IP address.** Windows: Settings, Network & internet, then your Wi-Fi's properties. Mac: System Settings, Wi-Fi, Details next to your network. iPhone: Settings, Wi-Fi, then the (i) next to your network. Android: Settings, Network & internet, then your network. Chromebook: Settings, Network, then your network.
+- **A speed test.** In a browser, search "internet speed test" and run one. It shows download, upload and ping. On a school network, it may be blocked; that's fine.
+- **Optional: ping your router.** Your network details also show a router or gateway address. On Windows, open Command Prompt and type ping and that address. On a Mac, open Terminal and do the same, then press Control + C to stop. Each reply shows a time in milliseconds.
+
+An address starting with 192.168 or 10 is a private one your router handed out. The rest of the internet sees the router's public address instead.`,
+          checklist: [
+            "Find your device's IP address in its Wi-Fi settings. Does it start with 192.168 or 10? That's the private address your router gave it.",
+            "Run a speed test and read all three numbers: download, upload and ping.",
+            "Compare download with upload. Which is bigger, and is the upload enough for a 1080p live stream (about 6 Mbps)?",
+            "Optional, on a laptop: ping your router's address and read the time on each reply.",
+          ],
+          proofPrompt: "On your speed test, which was bigger, download or upload, and about how many times bigger? (No need to share your plan.)",
+        },
         ...loop("space", {
           open: {
             title: "The internet goes to space",
@@ -989,7 +1293,7 @@ Low orbit is fast, but each satellite circles Earth in about 95 minutes and is o
 
 Internet from space still costs more than cable in most places. But it reaches places cables never will, and every satellite needs people to design it, launch it, track it and keep it talking to the ground.
 
-> **Where this goes:** Space and satellite tech. Try this now: [NASA's Spot the Station](https://www.nasa.gov/spot-the-station/) tells you when the space station passes over your city. At 16 and up, Future Tech Lab has you track live satellites in low Earth orbit.`,
+> **Where this goes:** Space and satellite tech. Try this now: [NASA's Spot the Station](https://www.nasa.gov/spot-the-station/) tells you when the space station passes over your city. Free Future Tech Sessions include one where you track live satellites crossing your own sky.`,
           },
           reflect: {
             title: "Your satellite",
@@ -1007,15 +1311,17 @@ Internet from space still costs more than cable in most places. But it reaches p
         {
           key: "signal-mission",
           kind: "action",
-          title: "Map your home network",
-          body: "Look at the real thing. Tonight, do the first two: about fifteen minutes. Save the rest for later in the week. You're only looking, not changing anything.",
+          title: "Map your home network, together",
+          body: "Map it with the adult who runs the Wi-Fi where you live. Tonight, do the first two together: about fifteen minutes. You're only looking, not changing anything. No home internet? Map the network at school or a library with a teacher or librarian instead.",
           checklist: [
-            "Find the modem and router where you live. Are they one box or two?",
+            "With the adult who runs the Wi-Fi, find the modem and router. Are they one box or two?",
+            "Walk the path together: internet, modem, router, device. You explain each box; they check it against what they know.",
             "Figure out which devices are on Wi-Fi and which are plugged in with a cable.",
             "Find the spot with the worst signal and test your guess about why.",
-            "Explain the path to someone at home: internet, modem, router, device.",
-            "Ask whoever runs the Wi-Fi whether the password is still the one on the sticker. If it is, suggest changing it together. Don't change router settings yourself.",
+            "Ask them whether the Wi-Fi password is still the one on the sticker. If it is, suggest changing it together. Don't change router settings yourself.",
           ],
+          proofPrompt: "Were the modem and router one box or two, and where was the worst signal?",
+          together: true,
         },
         { key: "signal-sponsor", kind: "sponsor", slot: 1 },
       ],
@@ -1164,6 +1470,63 @@ Internet from space still costs more than cable in most places. But it reaches p
             lookFor: "They go to the real app or site themselves instead of tapping the link, and check with a friend another way before sending anything.",
           },
         ],
+        labCoaching: [
+          {
+            stepKey: "datacenter-see",
+            commonMistakes: [
+              {
+                mistake: "Predicting the generator keeps the servers up in the first seconds.",
+                say: "The generator takes 10 to 15 seconds to get going. What's already connected and has no gap?",
+              },
+              {
+                mistake: "Moving the load before the generator is confirmed ready.",
+                say: "Check the generator first. Moving every server onto a machine that isn't running steady drops them all.",
+              },
+              {
+                mistake: "Moving work onto the row that's heating up.",
+                say: "Which row is hot? Move work away from it, or bring the spare cooling online.",
+              },
+              {
+                mistake: "Opening racks at random to find the failed drive.",
+                say: "Look for the amber light first. Technicians find the right drive before they touch anything.",
+              },
+            ],
+          },
+          {
+            stepKey: "accounts-see",
+            commonMistakes: [
+              {
+                mistake: "Predicting that any message that rushes you is fake.",
+                say: "Real alerts can be urgent too. Rush is one clue of three: who sent it, where the link goes, what it asks for.",
+              },
+              {
+                mistake: "Sorting by the display name without opening the sender.",
+                say: "A name can say anything. Check the sender, then read the link's real site, the part just before the first single slash.",
+              },
+              {
+                mistake: "Keeping the calm, friendly message from a friend asking for a code.",
+                say: "No rush and no threat, and it's still fake. What is it asking you for?",
+              },
+              {
+                mistake: "Flagging the real school or sign-in alert as fake to be safe.",
+                say: "Careful is good. When you're not sure, open the app or site yourself instead of the link.",
+              },
+            ],
+          },
+          {
+            stepKey: "vault-challenge",
+            commonMistakes: [
+              {
+                mistake: "Racing and sorting before reading, then losing 10 seconds a miss.",
+                say: "The fakes win when you rush. Check the sender first: it's the fastest way through.",
+              },
+              {
+                mistake: "Using the hint early and losing the speed bonus.",
+                say: "Try the sender and the link yourself first. The hint does the same check you can do.",
+              },
+            ],
+          },
+        ],
         sensitive: [
           CARE.private,
           CARE.disclosure,
@@ -1174,6 +1537,8 @@ Internet from space still costs more than cable in most places. But it reaches p
           "Never ask anyone to open their real accounts, show a password or show a message in session. Demonstrate settings on your own screen or with the lab.",
           "Many teens' accounts are managed by a parent or guardian. The mission says to do account changes together where that applies.",
         ],
+        notes:
+          "Optional data center visit. This happens only when Forever Forward or your partner has arranged one; nothing in the course depends on it. Before: get written guardian permission for the trip and the ride, ask the site for its rules (including its minimum age, ID, photos and what to wear) and send them home, and staff the trip by your organization's ratio policy. On the floor, look for five things from the lab: (1) where utility power comes in, and the generator that takes over; (2) the UPS batteries that carry the load first; (3) the cooling, the aisles and the noise; (4) racks and cabling: the switch at the top, the servers, two power strips, labels; (5) the people, and what each one does. Questions teens can ask the host: How did you get this job, and what did you train in? What happens here when the power goes out? What's the hardest problem you've fixed here? What would you tell someone my age who wants to work here? Debrief, 10 minutes, on the way back or at the next session: which of the five did you see, what matched the lab, what surprised you, and which job would you want? When no visit is arranged: in a class with headsets, run the Proving Grounds data center jobs (power up the rack, replace a failed drive) as the stand-in; otherwise run the data-center lab on the projector and pause at each incident to ask what a real technician would check.",
         followUp:
           "Open next session by asking who turned on two-step sign-in (no details needed, just hands). Then: 'Your feed already knows a lot about you. How did it learn?'",
         worksheet: {
@@ -1198,7 +1563,7 @@ Internet from space still costs more than cable in most places. But it reaches p
         },
       },
       items: [
-        ...loop("datacenter", {
+        ...headset(loop("datacenter", {
           open: {
             title: "The building behind the app",
             body: `Every time you stream a show, post a video or load into a match, a building somewhere does the work. You'll probably never see it.
@@ -1229,7 +1594,7 @@ It's also a field where your generation's questions matter: how to run all this 
             title: "Your town, your questions",
             prompt: "A company wants to build a data center near where you live. What would you ask them first, and what answer would win you over?",
           },
-        }),
+        }), ["lab_power", "lab_storage", "drive_swap"]),
         ...loop("cloud", {
           open: {
             title: "Where your stuff really is",
@@ -1284,7 +1649,7 @@ A few habits stop almost all of it. Start by learning to spot the fakes. Here's 
 - **Never share a code.** Not with a company, not with a friend. If a friend asks for one, it might not be your friend typing. Check with them another way, like a call or in person.
 - **Go to the app yourself.** Don't tap the link. Open the app or type the site in.
 - **Turn on two-step sign-in for your email first,** then for the accounts you'd hate to lose.
-- **Use a different password for every account,** and let a password manager remember them.
+- **Use a different password for every account,** and let a password manager remember them. If a game you quit years ago gets hacked, a reused password opens your school email too.
 
 If something does go wrong, or anyone online ever pressures or threatens you, don't pay and don't handle it alone. Tell a trusted adult. That's not getting in trouble. That's getting backup.
 
@@ -1312,15 +1677,18 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
         {
           key: "vault-mission",
           kind: "action",
-          title: "Lock your vault",
-          body: "Lock down what's yours. Tonight, do the first two: about fifteen minutes, and you only do them once. Save the rest for later in the week. If a parent or guardian manages your phone or accounts, do these together.",
+          title: "Lock your vault, and a family member's",
+          body: "Lock down what's yours, then help someone at home do the same. Tonight, do the first two: about fifteen minutes, and you only do them once. Save the rest for later in the week. If a parent or guardian manages your phone or accounts, do these together.",
           checklist: [
             "Turn on two-step sign-in for your main email. Later, do the same for the one account you'd hate to lose most.",
+            "Show a parent, guardian or family member the three tells of a fake message: who really sent it, where the link really goes, and what it asks for. Then offer to help them turn on two-step sign-in for their email. They type their own password and codes.",
             "Find one account where you reused a password and give it a new, long one. The password manager built into your phone or browser can remember it, if your family is fine with that.",
             "Check what your phone backs up to the cloud and make sure the things you made are included. You don't need to buy more space to do this.",
             "Save a second copy of one thing you made, like a video, a beat or a drawing, somewhere other than the app you made it in.",
             "Make a deal with a friend: neither of you will ever ask the other for a code. If a message asks, you'll check by phone or in person first.",
           ],
+          proofPrompt: "Which of the three tells did the person at home find most useful, or which account did you protect first? (No account names or passwords.)",
+          together: true,
         },
         { key: "vault-sponsor", kind: "sponsor", slot: 2 },
       ],
@@ -1486,6 +1854,88 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
             lookFor: "Names, dates, numbers and quotes are where it slips, and the fix is opening a trusted source, not asking the chatbot if it's sure.",
           },
         ],
+        labCoaching: [
+          {
+            stepKey: "ai-learns-see",
+            commonMistakes: [
+              {
+                mistake: "Placing their own shoe with the wrong label inside the other group's zone.",
+                say: "A wrong label teaches it the wrong thing. Undo it, and give it an example you'd stand behind.",
+              },
+              {
+                mistake: "Adding more of the same kind of shoe and stalling below 90%.",
+                say: "Look at the test shoes marked in red. What kind are most of them? Show it one of those.",
+              },
+              {
+                mistake: "Predicting the lopsided model will miss running shoes or high-tops.",
+                say: "It only saw high-tops for basketball. What rule did it learn about ankles? Which basketball shoes break that rule?",
+              },
+              {
+                mistake: "Expecting it to say 'I don't know' to a hiking boot or a flip-flop.",
+                say: "It still answers, and it can sound sure. It only knows the examples it was shown.",
+              },
+            ],
+          },
+          {
+            stepKey: "data-see",
+            commonMistakes: [
+              {
+                mistake: "Ticking every column under Show.",
+                say: "Ask only for what you need. Which columns does the card actually ask about?",
+              },
+              {
+                mistake: "Getting the right rows in the wrong order.",
+                say: "Filter gets the rows. Sort puts them in order. Which way does the card want them?",
+              },
+              {
+                mistake: "Predicting a second condition brings back more rows.",
+                say: "AND means both have to be true. Can a second rule ever bring a row back?",
+              },
+              {
+                mistake: "Giving every player's family every row on the privacy card.",
+                say: "Who needs what? A family needs its own kid's row, not the whole team's.",
+              },
+            ],
+          },
+          {
+            stepKey: "chatbots-see",
+            commonMistakes: [
+              {
+                mistake: "Leaving creativity high on the first task, so the answer keeps changing.",
+                say: "Slide creativity all the way down first. Low makes it consistent, not correct.",
+              },
+              {
+                mistake: "Marking 'Sydney' true because it sounds right.",
+                say: "Likely isn't the same as true. Would you bet on it without checking a source?",
+              },
+              {
+                mistake: "Predicting more creativity means it picks the top word more often.",
+                say: "Creativity flattens the bars. What happens to the top word's share?",
+              },
+            ],
+          },
+          {
+            stepKey: "mind-challenge",
+            commonMistakes: [
+              {
+                mistake: "Marking a true answer wrong because it sounds backwards, like a faster plan not fixing lag.",
+                say: "Sounding odd doesn't make it wrong. Did a lab in this course show you the answer?",
+              },
+              {
+                mistake: "Trusting 'I looked it up' when the card says the chatbot has no search tool.",
+                say: "Read the line under the question. With no search tool, saying it checked is just more likely words.",
+              },
+              {
+                mistake: "Skipping the source card under a question.",
+                say: "Some questions come with a source. Compare the answer with it word for word.",
+              },
+              {
+                mistake: "Checking marks before deciding on all six, and losing time on each wrong check.",
+                say: "Decide on every answer first. A check with any mark off counts as a wrong move.",
+              },
+            ],
+          },
+        ],
         sensitive: [
           CARE.private,
           CARE.disclosure,
@@ -1632,6 +2082,7 @@ Some can search the web and show sources, but they can still misread a page or a
 So use it like someone who knows how it works:
 
 - **Check anything you'll repeat as fact.** Names, dates, numbers and quotes are where it slips. If it shows a source, open it and make sure it says what the chatbot claims.
+- **Ask for exactly what you need.** "Help with history" gets mush. "Quiz me with five questions on the causes of World War I for Friday's test" gets something you can use.
 - **Check the rules first.** Many chatbots require you to be 13 or older and need a parent's or guardian's OK under 18. Use one your school or family allows.
 - **Keep private stuff out.** No passwords, no address, nothing about your friends.
 
@@ -1676,7 +2127,7 @@ So use it like someone who knows how it works:
 
 You now know that AI learns from data, predicts the next word and can be confidently wrong. That's exactly what lets you check it, fix it and build with it.
 
-> **Where this goes:** Almost any field. People in health care, art, the trades and engineering already use AI tools. At 16 and up, Future Tech Lab has you build a project with AI as your assistant and see where AI shows up in real jobs.`,
+> **Where this goes:** Almost any field. People in health care, art, the trades and engineering already use AI tools. Next time you use one on a project, notice which part you still had to do yourself. That part is the job.`,
         },
         {
           key: "aiwork-reflect",
@@ -1703,8 +2154,10 @@ You now know that AI learns from data, predicts the next word and can be confide
             "Using a chatbot you're allowed to use, ask three questions you already know the answers to, about a game, a sport or a subject you know well. Count how many it gets fully right.",
             "Ask it the same thing twice: once with a lazy prompt, once with a specific one that gives background. Compare the answers.",
             "No chatbot? Train Teachable Machine on two objects instead, then find what fools it.",
-            "Show someone at home one thing they use every day that runs on AI, like face unlock, autocorrect or recommendations.",
+            "With a parent, guardian or family member, train Teachable Machine on two objects together, then take turns trying to fool it. Or show them one thing they use every day that runs on AI, like face unlock or autocorrect.",
           ],
+          proofPrompt: "What fooled Teachable Machine, or how many of your three chatbot questions came back fully right?",
+          together: true,
         },
         { key: "mind-sponsor", kind: "sponsor", slot: 3 },
       ],
@@ -1730,12 +2183,14 @@ You now know that AI learns from data, predicts the next word and can be confide
           standards: ["csta:HS-ALG-PS", "cacte:C9.0", "iste:1.4"],
         },
       ],
-      contactMinutes: 80,
+      // Includes about 25 minutes building a real program in MakeCode Arcade or Scratch (code-real).
+      contactMinutes: 105,
       ledMinutes: 90,
       guide: {
         materials: [
           "Projector",
           "Devices for the labs (one per pair)",
+          "For the coding block: one computer per one or two teens with a browser open to MakeCode Arcade (arcade.makecode.com) or Scratch (scratch.mit.edu). No sign-in. Check beforehand that the venue network doesn't block them, and have the steps on the projector.",
           "Bread, a closed jar and a plastic knife for the sandwich demo, or just the instructions on paper",
           "Something with a microcontroller inside, like an old remote or a toy. Don't open anything with a built-in rechargeable battery.",
           "If you have a 3D printer: start a small print at the beginning so it's done by the end. Small prints can take an hour or more.",
@@ -1750,15 +2205,15 @@ You now know that AI learns from data, predicts the next word and can be confide
           },
           {
             minutes: 10,
-            label: "Put the steps in order",
+            label: "Program the delivery robot",
             stepKeys: ["code-see", "code-back"],
-            how: "Pairs: one orders the steps, the other predicts the result before it runs. Swap after each bug.",
+            how: "Pairs: one lays the cards, the other predicts where the robot ends up before each run. Swap after each bug.",
           },
           {
-            minutes: 5,
-            label: "Spot the tiny computers",
-            stepKeys: ["newtech-open"],
-            how: "Hold up the remote or toy. Where's the sensor? What does it decide? The lesson can be done at home.",
+            minutes: 15,
+            label: "Write real code",
+            stepKeys: ["code-real"],
+            how: "Guided build in MakeCode Arcade, on the projector, one step at a time; pairs follow on a computer. Stop at a sprite that moves with the arrow keys and a forever loop with one if. No computers? Build it on the projector with the room calling out each block, and the step goes home.",
           },
           {
             minutes: 10,
@@ -1767,10 +2222,10 @@ You now know that AI learns from data, predicts the next word and can be confide
             how: "Same pairs: one writes rules, one predicts. Celebrate the bugs; finding them is the point.",
           },
           {
-            minutes: 10,
-            label: "Print it",
+            minutes: 5,
+            label: "Print it (demo)",
             stepKeys: ["printing-see", "printing-back"],
-            how: "Run the arch on screen and ask why it sagged before anyone reads the answer.",
+            how: "Run the arch on the projector and ask why it sagged before anyone reads the answer. Teens do this lab themselves at home.",
           },
           {
             minutes: 10,
@@ -1779,30 +2234,36 @@ You now know that AI learns from data, predicts the next word and can be confide
             how: "Race in pairs. Post clear times, first names only.",
           },
           {
-            minutes: 10,
+            minutes: 5,
             label: "Close",
             stepKeys: ["maker-mission"],
-            how: "Read the mission. Point out that nothing needs buying, and accounts are a parent-or-guardian call.",
+            how: "Read the mission: it starts with showing your program to someone at home. Nothing needs buying, and accounts are a parent-or-guardian call. The lessons and the tiny-computers segment are for home.",
           },
         ],
         plan90: [
           {
-            minutes: 10,
+            minutes: 5,
             label: "The sandwich test",
             stepKeys: ["code-open"],
-            how: "The room writes sandwich steps on the board; a volunteer follows them exactly. Count the bugs.",
+            how: "The room calls out sandwich steps; a volunteer follows them exactly. Count the bugs.",
           },
           {
             minutes: 15,
-            label: "Put the steps in order",
+            label: "Program the delivery robot",
             stepKeys: ["code-see", "code-lesson", "code-back"],
-            how: "Pairs: one orders, one predicts. After the lesson, find the four building blocks in the sandwich steps.",
+            how: "Pairs: one lays the cards, one predicts. After the lesson, find the four building blocks in the sandwich steps, and the 'over 10' bug.",
           },
           {
-            minutes: 10,
+            minutes: 20,
+            label: "Write real code",
+            stepKeys: ["code-real"],
+            how: "One computer per one or two teens. Everyone builds the arrow-key sprite with a forever loop and an if, in MakeCode Arcade or Scratch, following the steps on screen. Walk the room. At 15 minutes, everyone breaks one thing on purpose and fixes it. Two pairs show their program and say what the if checks.",
+          },
+          {
+            minutes: 5,
             label: "Spot the tiny computers",
-            stepKeys: ["newtech-open", "newtech-lesson", "newtech-back"],
-            how: "Pass the remote or toy around: where's the sensor, what does it decide, what does it do? Then the lesson.",
+            stepKeys: ["newtech-open"],
+            how: "Pass the remote or toy around: where's the sensor, what does it decide, what does it do? The lesson is for home.",
           },
           {
             minutes: 15,
@@ -1811,10 +2272,10 @@ You now know that AI learns from data, predicts the next word and can be confide
             how: "Pairs, one writing rules and one predicting. Stop the room on the first robot that sits frozen at a wall: what step is missing?",
           },
           {
-            minutes: 15,
+            minutes: 10,
             label: "Print it",
-            stepKeys: ["printing-open", "printing-see", "printing-lesson", "printing-back"],
-            how: "Pairs pick settings for a phone stand that has to hold a phone, then defend their choices. Check the real printer if you started one.",
+            stepKeys: ["printing-open", "printing-see", "printing-back"],
+            how: "Pairs print the arch, predicting first, then pick settings for a phone stand that has to hold a phone. Check the real printer if you started one. The lesson is for home.",
           },
           {
             minutes: 10,
@@ -1823,10 +2284,10 @@ You now know that AI learns from data, predicts the next word and can be confide
             how: "Race in pairs, then a round to beat 90 seconds.",
           },
           {
-            minutes: 15,
+            minutes: 10,
             label: "Journal and mission",
             stepKeys: ["newtech-reflect", "code-reflect", "robots-reflect", "printing-reflect", "maker-mission"],
-            how: "Everyone taps the three quick reflections, then writes about their first print. Read the mission and name the free tools: the first two items are for tonight.",
+            how: "Everyone taps the three quick reflections; the first-print entry is for home. Read the mission: it starts with showing your program to someone at home.",
           },
         ],
         talkingPoints: [
@@ -1863,6 +2324,110 @@ You now know that AI learns from data, predicts the next word and can be confide
             stepKey: "maker-challenge",
             ask: ["Which rule got you to the light?", "What did you change after the first try?"],
             lookFor: "They describe the sense-decide-act rules they wrote and one bug they found and fixed.",
+          },
+          {
+            stepKey: "code-real",
+            ask: ["What does your if check, and what happens when it's true?", "What didn't work the first time, and how did you find it?"],
+            lookFor: "They point to the loop (forever) and the if inside it, say the condition in plain words ('if it's at the edge, it talks'), and describe one bug they found by running it and comparing with what they meant.",
+          },
+        ],
+        labCoaching: [
+          {
+            stepKey: "code-see",
+            commonMistakes: [
+              {
+                mistake: "Counting the tiles wrong, so the robot drops the package where there's no door.",
+                say: "Tap the robot to run one card at a time and count the tiles as it moves.",
+              },
+              {
+                mistake: "Delivering to all three doors without the Repeat card, so the task doesn't tick.",
+                say: "It works. Now put the steps you do at each door inside Repeat, so you write them once.",
+              },
+              {
+                mistake: "Steering round the cones by hand instead of using the If card.",
+                say: "That works because you already knew. Use the If card so the robot checks the road itself.",
+              },
+              {
+                mistake: "Changing the card where it crashed in 'Find the bug'.",
+                say: "The step where it crashes isn't always the wrong one. Look at the card just before.",
+              },
+            ],
+          },
+          {
+            stepKey: "robots-see",
+            commonMistakes: [
+              {
+                mistake: "Predicting the robot stops at the wall on its own.",
+                say: "It only does what the rules say. Is there a rule that reads the distance sensor?",
+              },
+              {
+                mistake: "Filling in a rule's When but not its Do, so the robot skips it.",
+                say: "A half-filled rule is skipped. Pick both.",
+              },
+              {
+                mistake: "Using the bump switch to stop before the wall.",
+                say: "By the time it's pressed, the robot has already hit. Which sensor sees ahead?",
+              },
+              {
+                mistake: "Losing the line with no rule that reads a line sensor.",
+                say: "Turn toward whichever line sensor sees the line.",
+              },
+            ],
+          },
+          {
+            stepKey: "printing-see",
+            commonMistakes: [
+              {
+                mistake: "Guessing the arch prints clean or that the printer skips the gap.",
+                say: "A printer can't lay plastic on air. Look at the red part in the slicer: what's under it?",
+              },
+              {
+                mistake: "Raising infill to fix the sagging arch.",
+                say: "Infill fills the inside. The arch needs something under the overhang. Which setting adds that?",
+              },
+              {
+                mistake: "Expecting 'stronger' to be free.",
+                say: "Read the proof: how much longer did it take, and how much more plastic did it use?",
+              },
+            ],
+          },
+          {
+            stepKey: "maker-challenge",
+            commonMistakes: [
+              {
+                mistake: "Setting the close-ahead rule to Stop or Back up, so the robot never gets round the block.",
+                say: "Make it turn left or turn right instead, then let Otherwise drive forward.",
+              },
+              {
+                mistake: "Reaching the light without any light rule firing.",
+                say: "It got there without looking, so it doesn't count. Add rules that turn toward the brighter side.",
+              },
+              {
+                mistake: "Leaving Otherwise on something other than Drive forward, so the robot spins in place.",
+                say: "Spinning won't find it. What should it do when no rule fires?",
+              },
+            ],
+          },
+          {
+            stepKey: "code-real",
+            commonMistakes: [
+              {
+                mistake: "Putting the if outside the forever loop, so it checks only once at the start.",
+                say: "The if has to keep checking. Put it inside forever, like the robot's sense-decide-act loop.",
+              },
+              {
+                mistake: "In MakeCode, the sprite never speaks because the number in the if is too small.",
+                say: "The x is measured at the middle of the sprite. Try a bigger number, run it, compare.",
+              },
+              {
+                mistake: "In Scratch, the arrow keys do nothing because the green flag wasn't clicked.",
+                say: "Nothing runs until its start block fires. Click the green flag first.",
+              },
+              {
+                mistake: "Making an account to save without asking.",
+                say: "You don't need one today. In Scratch, File, then Save to your computer. Accounts are a call for home.",
+              },
+            ],
           },
         ],
         sensitive: [
@@ -1910,7 +2475,7 @@ Computers are that friend, every time. They don't guess what you meant. They do 
           },
           see: {
             title: "Put the steps in order",
-            body: "Put plain-English steps in order, run them and watch what happens. When the result is wrong, find the step that caused it and fix it.",
+            body: "Program a delivery robot with cards: move, turn, pick up, drop off, repeat and if. Run it and watch where it goes. When it goes wrong, find the card that caused it and fix it.",
             scene: "code-steps",
             config: {},
           },
@@ -1919,9 +2484,11 @@ Computers are that friend, every time. They don't guess what you meant. They do 
             title: "What you said, not what you meant",
             body: `You just debugged a program: you ran the steps, saw a result you didn't expect and traced it back to the step that caused it. That's the core of programming in any language, and it's what programmers spend their days on.
 
+One small word can be the bug. A game that gives a bonus when the score is "over 10" leaves out the player with exactly 10. If you meant "10 or more," the step has to say so, because the computer won't guess.
+
 AI can write code now, too. But somebody still has to say exactly what's wanted, read what comes back and test it. That takes everything you just practiced.
 
-> **Where this goes:** Software developer. Try this now: build a game in [MakeCode Arcade](https://arcade.makecode.com) or [Scratch](https://scratch.mit.edu), both free in your browser, then try the Python sandbox in the lesson. Ask your school about computer science classes.`,
+> **Where this goes:** Software developer. Next step: write a real program in a free tool. Ask your school about computer science classes and coding clubs.`,
           },
           reflect: {
             title: "Your first program",
@@ -1934,6 +2501,40 @@ AI can write code now, too. But somebody still has to say exactly what's wanted,
             ],
           },
         }),
+        {
+          key: "code-real",
+          kind: "action",
+          title: "Write a real program",
+          body: `Now write real code. This part happens on a free outside site, MakeCode Arcade or Scratch, not in this course, so nothing you build there is saved here. Neither needs an account to start. If a site asks you to sign up, check with a parent or guardian first.
+
+Your goal: a character that moves with the arrow keys and says something when it reaches the edge. That takes a loop and an if, the same ideas as your robot cards.
+
+**In [MakeCode Arcade](https://arcade.makecode.com):**
+
+1. Click New Project and give it a name.
+2. From Sprites, drag "set mySprite to sprite of kind Player" into "on start". Click the gray square and draw your character.
+3. From Controller, drag "move mySprite with buttons" under it. Click the game screen and press the arrow keys to test.
+4. From Game, drag out a "forever" loop. From Logic, put an "if then" inside it.
+5. From Logic, put a "0 < 0" comparison into the if. Drop the "mySprite x" block from Sprites into the left side, and type 20 on the right.
+6. From Sprites, put a "say" block inside the if and type what it should say.
+7. Move to the left edge. If it never speaks, try a bigger number. That's debugging.
+
+**Or in [Scratch](https://scratch.mit.edu) (choose Create):**
+
+1. Keep the cat, or pick a new sprite.
+2. From Events, drag out "when green flag clicked". From Control, add "forever" under it.
+3. Inside forever, add "if then" with "key right arrow pressed?" from Sensing, and "change x by 10" from Motion inside it. Do the same for the left arrow with -10.
+4. Add one more "if then" inside forever, with "touching edge?" from Sensing and "say I'm at the edge for 1 seconds" from Looks inside it.
+5. Click the green flag and test. To keep it without an account, choose File, then Save to your computer.`,
+          checklist: [
+            "Open MakeCode Arcade or Scratch in a browser and start a new project.",
+            "Make a character move with the arrow keys.",
+            "Add a loop with an if inside it, so your character says something when it reaches the edge.",
+            "Find one thing that doesn't do what you meant, change it, and run it again.",
+            "Show it to someone, or save it to your device.",
+          ],
+          proofPrompt: "In one sentence: what does your if check, and what happens when it's true?",
+        },
         ...loop("newtech", {
           open: {
             title: "Things you could build",
@@ -1988,7 +2589,7 @@ Every robot, from a warehouse arm to a Mars rover, runs a bigger version of sens
 
 Robots are changing a lot of jobs. The people who design, program, test and fix them help decide what robots are used for, and when a person stays in charge.
 
-> **Where this goes:** Robotics. Ask whether your school has a robotics team or club. At 16 and up, Future Tech Lab has you assemble and program a robot with your team, then watch its first run on its own.`,
+> **Where this goes:** Robotics. Ask whether your school has a robotics team or club. Free Future Tech Sessions put real robots on the table to try.`,
           },
           reflect: {
             title: "Hand it off",
@@ -2022,9 +2623,9 @@ The best part is the rhythm: design it, print it, find what's wrong, fix it, pri
 
 How strong does it need to be? How fast do I need it? What shape will print without sagging? Designers and engineers ask those questions all day, and every one of them learned that a printer can't lay plastic on thin air.
 
-Printing is only half of it. The object has to be designed first. Free 3D design tools like Tinkercad run in a web browser, and a keychain is a fine first design. Some schools and public libraries have a printer you can ask about.
+Printing is only half of it. The object has to be designed first. Free 3D design tools like Tinkercad run in a web browser, and a keychain is a fine first design.
 
-> **Where this goes:** Product design and engineering. At 16 and up, Future Tech Lab has you design in CAD and print on real machines: fail fast, print again.`,
+> **Where this goes:** Product design and engineering. Some schools and public libraries have a 3D printer or a maker space you can ask about.`,
           },
           reflect: {
             title: "Your first print",
@@ -2042,15 +2643,17 @@ Printing is only half of it. The object has to be designed first. Free 3D design
         {
           key: "maker-mission",
           kind: "action",
-          title: "Go find the makers' tools",
-          body: "Go looking. Tonight, do the first two: about fifteen minutes together. Save the rest for later in the week. You don't need to buy a single part.",
+          title: "Show what you made",
+          body: "Share what you built. Tonight, do the first two with a parent, guardian or family member: about fifteen minutes together. Save the rest for later in the week. You don't need to buy a single part. No one home to do it with? A friend works too.",
           checklist: [
+            "Show someone at home the program you built. Let them play it, ask them for one change, and make it together.",
             "Pick one gadget at home, like a microwave, a remote or a game controller, and write down its loop: what does it sense, what does it decide, what does it do?",
             "Write exact steps for one thing you do every day. Have someone follow them word for word, then fix the step where it goes wrong.",
             "Write the rules for a robot that could do one chore you can't stand. Then find one thing your rules would get wrong.",
             "Find out whether your school or local library has a 3D printer, a maker space or a robotics team, and what it takes to join.",
-            "Make something small in a free browser tool: a game in MakeCode Arcade (no account needed) or a keychain in Tinkercad. If a tool asks you to sign up, check with a parent or guardian first.",
           ],
+          proofPrompt: "What change did the person at home ask for, and did you get it working?",
+          together: true,
         },
         { key: "maker-sponsor", kind: "sponsor", slot: 4 },
       ],
@@ -2075,7 +2678,8 @@ Printing is only half of it. The object has to be designed first. Free 3D design
           standards: ["csta:HS-SOC-CE", "cacte:3.0"],
         },
       ],
-      contactMinutes: 15,
+      // Reading and two reflections (about 20 minutes) plus the 20-question last sitting (about 25).
+      contactMinutes: 45,
       ledMinutes: 60,
       guide: {
         materials: [
@@ -2095,25 +2699,24 @@ Printing is only half of it. The object has to be designed first. Free 3D design
           {
             minutes: 10,
             label: "Path stations",
-            stepKeys: ["file-paths"],
-            how: "Five signs around the room. Everyone walks to the chapter where time went fastest. Each group reads its path and first step aloud.",
+            stepKeys: ["file-paths", "file-routes"],
+            how: "Five signs around the room. Everyone walks to the chapter where time went fastest, and each group reads its path and first step aloud. Then point the 16-and-up teens to the pay and routes page; read the 'what varies' line to the room.",
           },
           {
             minutes: 10,
-            label: "Future File",
-            stepKeys: ["file-fit", "file-next"],
-            how: "Quiet writing. Read the 'Learn to code' versus 'a game my little brother can play' example first.",
+            label: "Future File and plan",
+            stepKeys: ["file-fit", "file-next", "file-mission"],
+            how: "Read the 'Learn to code' versus 'a game my little brother can play' example, then quiet writing. Pairs swap one-sentence plans and check: what, for whom, which tool, when.",
           },
           {
-            minutes: 10,
-            label: "Plan in one sentence",
-            stepKeys: ["file-mission"],
-            how: "Pairs swap one-sentence plans and check them: what, for whom, which tool, when. Fix anything missing.",
+            minutes: 5,
+            label: "Hands-on check",
+            how: "While others write, call teens up one at a time for the hands-on check. Finish anyone you miss during the final.",
           },
           {
-            minutes: 20,
-            label: "Post-test and final",
-            how: "Everyone takes the post-test, then the final. Remind them the post-test is the 'after' photo for the check-in from day one.",
+            minutes: 25,
+            label: "The last sitting",
+            how: "Everyone takes the last sitting: 20 questions, the post-test and the final in one. Remind them the first part is the 'after' photo for the baseline run on day one, and that they can retake it.",
           },
           {
             minutes: 5,
@@ -2124,39 +2727,39 @@ Printing is only half of it. The object has to be designed first. Free 3D design
         ],
         plan90: [
           {
-            minutes: 10,
+            minutes: 5,
             label: "Look back",
             stepKeys: ["file-open"],
             how: "Finished machine on screen. Each teen names the lab they'd show a friend and why.",
           },
           {
-            minutes: 15,
+            minutes: 10,
             label: "Path stations",
             stepKeys: ["file-paths"],
-            how: "Five signs around the room; everyone goes to the chapter where time flew. Each group reads its path and first step aloud, then 16+ and under-16 name a step each.",
-          },
-          {
-            minutes: 15,
-            label: "Tool tryout",
-            stepKeys: ["file-paths"],
-            how: "Each station opens its free tool with no accounts: MakeCode Arcade for the maker, Teachable Machine for the mind, and so on. Ten minutes of building, five of showing.",
-          },
-          {
-            minutes: 15,
-            label: "Future File",
-            stepKeys: ["file-fit", "file-next"],
-            how: "Quiet writing, after the 'Learn to code' example. Offer to read anyone's plan privately.",
+            how: "Five signs around the room; everyone goes to the chapter where time flew. Each group reads its path and first step aloud.",
           },
           {
             minutes: 10,
-            label: "Plan in one sentence",
-            stepKeys: ["file-mission"],
-            how: "Pairs swap one-sentence plans and check: what, for whom, which tool, when.",
+            label: "Pay and routes, 16 and up",
+            stepKeys: ["file-routes"],
+            how: "Read it together. Ask: what's a median, and why is first-year pay often lower? Which route could you start at school this year? Under-16s pick the route they'd want later.",
           },
           {
-            minutes: 20,
-            label: "Post-test and final",
-            how: "Post-test first, then the final. Early finishers help set up the celebration.",
+            minutes: 15,
+            label: "Hands-on check and tool tryout",
+            stepKeys: ["file-paths"],
+            how: "Stations open their free tools with no accounts (MakeCode Arcade for the maker, Teachable Machine for the mind). While they build, call teens up one at a time for the hands-on check.",
+          },
+          {
+            minutes: 15,
+            label: "Future File and plan",
+            stepKeys: ["file-fit", "file-next", "file-mission"],
+            how: "Quiet writing, after the 'Learn to code' example. Pairs swap one-sentence plans and check: what, for whom, which tool, when. Offer to read anyone's plan privately.",
+          },
+          {
+            minutes: 30,
+            label: "The last sitting",
+            how: "Everyone takes the last sitting: 20 questions, the post-test and the final in one. Early finishers help set up the celebration.",
           },
           {
             minutes: 5,
@@ -2177,7 +2780,18 @@ Printing is only half of it. The object has to be designed first. Free 3D design
           "What would get in the way of your plan, and how would you get around it?",
           "Who could you tell about your plan so it's harder to drop?",
         ],
-        debriefs: [],
+        debriefs: [
+          {
+            stepKey: "file-mission",
+            ask: ["Read me your plan in one sentence.", "What's the first ten minutes going to look like?"],
+            lookFor: "The sentence names what they'll build, who it's for, which free tool and when, and the first ten minutes is a real action (open MakeCode Arcade and draw the character), not 'start learning'.",
+          },
+          {
+            stepKey: "file-routes",
+            ask: ["What does a median tell you, and what doesn't it?", "Which route could you start while you're still in school?"],
+            lookFor: "Half earn more and half less, and first-year pay is often lower and varies by place. They name a route they can start now (a CTE class, a club, a community college class if their school allows it) rather than only a job title.",
+          },
+        ],
         sensitive: [
           CARE.private,
           CARE.disclosure,
@@ -2215,7 +2829,9 @@ Printing is only half of it. The object has to be designed first. Free 3D design
           kind: "segment",
           role: "open",
           title: "What you want to build next",
-          body: `You've taken a laptop apart, built a streaming setup, traced a broken network, sent a signal through space and walked into a data center. You've taught a machine, sorted a table, debugged a program, wired a robot and printed something layer by layer.
+          body: `In the labs, you took a laptop apart, built a streaming setup, traced a broken network, sent a signal through space and ran a data center shift. You taught a machine, sorted a table, wired a robot and printed something layer by layer.
+
+On real devices, you read your own specs, found your IP address and wrote a real program.
 
 Some of it you'll forget. Some of it you didn't want to stop doing. Pay attention to that. It's the best clue you have about what to do next.
 
@@ -2236,9 +2852,34 @@ Look back at the wish you wrote in chapter 1, too. You know a lot more now about
 
 **At any age**, Forever Forward's free [Future Tech Sessions](/programs/future-tech-sessions) are 90-minute hands-on sessions around Los Angeles. Bring an adult.
 
-**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up.
+**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course on real gear: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up.
 
-It's eight weeks, after school and on Saturdays, and free for the teens in it: we open enrollment when a class is funded.`,
+It's eight weeks, after school and on Saturdays, and free for the teens in it. We open enrollment when a class is funded, so it isn't always running. Everything else on this page is there any week.`,
+        },
+        {
+          key: "file-routes",
+          kind: "segment",
+          role: "open",
+          title: "16 to 18: what it pays and how people get in",
+          body: `If you're 16 or older, it's fair to ask what tech work pays and how people get in. Here are real numbers, and what they don't tell you.
+
+**Pay.** These are national medians: half the people in the job earn more, half earn less. First-year pay is often lower, and pay changes a lot by city and employer.
+
+- **Help desk** (computer user support specialists): $61,860 a year (US Bureau of Labor Statistics, May 2025). Many employers ask for some college or a certification rather than a four-year degree.
+- **Network technician** (computer network support specialists): $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.
+- **Systems and network administrator:** $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support with experience and certifications.
+
+The same source projects the number of computer support jobs to go down 3% from 2025 to 2035. Jobs still open up when people move on, but fewer new ones means the people who can handle hard problems, and keep learning, have the edge.
+
+**Routes in:**
+
+- **At school:** a CTE class in IT, networking or computer science, if your school has one. Ask your counselor whether any count for college credit.
+- **Community college:** many offer short IT certificates, and some let high school students take classes early. What's offered, and what it costs, depends on the college.
+- **Certifications:** CompTIA Tech+ covers the basics this course introduces, and it's a first step. Most help-desk job posts ask for CompTIA A+, and network roles often ask for Network+. Check CompTIA for the current price; students can often get a discount.
+- **Apprenticeships:** some employers and programs train you on the job while paying you. Age and schooling rules differ, so check each one.
+- **Future Tech Lab** at 16 and up, when a class is running.
+
+**What varies:** pay by place and employer, which classes your school and local college offer, what they cost, and who each program takes. Treat this as a map, not a promise.`,
         },
         {
           key: "file-fit",
@@ -2261,29 +2902,31 @@ It's eight weeks, after school and on Saturdays, and free for the teens in it: w
             "Write your plan in one sentence: what you'll build, who it's for, which free tool you'll use and when you'll start.",
             "Open that tool and spend ten minutes on it. If it asks you to make an account, check with a parent or guardian first.",
             "Ask a teacher or counselor which computer science, CTE or tech classes and clubs your school offers next term.",
-            "If you're 16 or older, or will be soon, look at Future Tech Lab with a parent or guardian.",
+            "If you're 16 or older, or will be soon, look at one route with a parent or guardian: a CTE class, a community college class or Future Tech Lab.",
+            "Find the next free Future Tech Session near you, or a club at school, and write down when it meets.",
             "Tell one person your plan. Saying it out loud makes it harder to drop.",
           ],
+          proofPrompt: "Write your plan in one sentence: what you'll build, who it's for, which free tool, and when you'll start.",
         },
         {
           key: "file-close",
           kind: "segment",
           role: "return",
           title: "What you can do now",
-          body: `Look at what you can do now that you couldn't when you started:
+          body: `Look at what you've practiced that you hadn't when you started:
 
-- **Read a spec sheet** and tell memory from storage.
-- **Call a problem** hardware or software, and try the free fix first.
-- **Set up gear** with the right connection for each piece.
-- **Trace a network** from a dark device back to the internet.
-- **Name the slow:** download, upload or lag, and fix it.
-- **Stay safe on shared Wi-Fi,** and know what the padlock does and doesn't mean.
-- **Keep what you make,** with a copy you control.
-- **Spot a fake** and lock your accounts.
-- **Explain how AI learns,** what it can learn about you, and when not to trust a chatbot.
-- **Debug a program,** write a robot's rules and plan a print.
+- **Read your own device's specs** in Settings, and tell memory from storage.
+- **Match gear to the right connection,** wired or wireless.
+- **Trace a dark device** back to the broken link.
+- **Tell download, upload and lag apart,** and fix lag without paying for a faster plan.
+- **Find your IP address** and read a speed test.
+- **Spot a fake message** by its sender, its link and what it asks for.
+- **Get the rows you need** from a table with filter and sort.
+- **Catch a chatbot** sounding sure and being wrong.
+- **Build a small program** with a loop and an if, and fix a bug.
+- **Write a robot's rules** and pick print settings, in a simulation.
 
-Nobody taught most adults this. Somebody taught you.
+Some of that was in a simulation and some on a real device. The real devices are where it sticks, so keep going. Nobody taught most adults this. Somebody taught you.
 
 What you do with it is up to you. Start with the plan you just wrote.`,
         },

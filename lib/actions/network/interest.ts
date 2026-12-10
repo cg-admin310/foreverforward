@@ -4,6 +4,10 @@
 // they're interested in a course's next class (its date may still be "to be
 // announced"); the organization's admins and instructors see the list in
 // Manage > Classes and add people to a class, which sends the usual invite.
+//
+// The same table keeps "I want the next step" from learners who finished a
+// course (net_interest.kind = 'next_step', migration 030): the org's admins
+// see them in Manage > Classes, and the class's instructor on the class page.
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
@@ -15,9 +19,17 @@ import { siteOrigin } from "@/lib/network/safety";
 import { generateEmailTemplate, sendEmail } from "@/lib/resend";
 import { CONTACT_INFO } from "@/lib/constants";
 import { addToClass } from "@/lib/actions/network/cohorts";
+import { classAccess } from "@/lib/network/class-access";
 import type { AddRowResult } from "@/lib/network/cohorts";
 import type { ActionResult } from "@/lib/network/types";
-import type { InterestCourse, InterestInput, InterestRow, InterestStatus, UpcomingClass } from "@/lib/network/interest";
+import type {
+  InterestCourse,
+  InterestInput,
+  InterestRow,
+  InterestStatus,
+  NextStepRow,
+  UpcomingClass,
+} from "@/lib/network/interest";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const clean = (s: string | undefined | null, max: number) => (s ?? "").trim().replace(/\s+/g, " ").slice(0, max);
@@ -232,7 +244,7 @@ export async function listInterest(orgId: string): Promise<ActionResult<Interest
     .limit(300);
   if (isMissing(error)) return { success: true, data: [] };
   if (error) return { success: false, error: "Couldn't load the waiting list." };
-  const rows = (data ?? []) as {
+  const rows = ((data ?? []) as { kind?: string | null }[]).filter((r) => (r.kind ?? "class") === "class") as {
     id: string;
     offering_id: string;
     cohort_id: string | null;
@@ -344,6 +356,208 @@ export async function removeInterest(orgId: string, interestId: string): Promise
     .eq("org_id", orgId);
   if (error) return { success: false, error: "That didn't save. Try again." };
   revalidatePath(orgPath(access.org.slug, "manage/classes"));
+  return { success: true };
+}
+
+/* --------------------------------------------------------------------------
+ * "I want the next step" (learners who finished a course)
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A learner who finished a course asks for its next step. Recorded once per
+ * enrollment; the org's contact email hears about it, the same way as the
+ * waiting list. Only for the member's own finished enrollment in a course
+ * that has a next step.
+ */
+export async function askForNextStep(orgId: string, enrollmentId: string): Promise<ActionResult> {
+  const access = await authorizeOrg(orgId, "member");
+  if (!access) return NOT_ALLOWED;
+  if (typeof enrollmentId !== "string" || !UUID.test(enrollmentId)) return NOT_ALLOWED;
+  const db = createAdminClient();
+  const me = access.viewer.member;
+  const { data: e } = await db
+    .from("net_enrollments")
+    .select("id, offering_id, cohort_id, status")
+    .eq("id", enrollmentId)
+    .eq("org_id", orgId)
+    .eq("member_id", me.id)
+    .maybeSingle();
+  if (!e) return NOT_ALLOWED;
+  if (e.status !== "completed") return { success: false, error: "Finish the course first, then ask for the next step." };
+  const { data: offering } = await db.from("net_offerings").select("course_id").eq("id", e.offering_id).maybeSingle();
+  const { data: course } = offering
+    ? await db.from("net_courses").select("title, next_step_label, next_step_url").eq("id", offering.course_id).maybeSingle()
+    : { data: null };
+  if (!course?.next_step_label || !course?.next_step_url) return { success: false, error: "This course has no next step yet." };
+
+  const { data: already, error: readError } = await db
+    .from("net_interest")
+    .select("id")
+    .eq("enrollment_id", e.id)
+    .eq("kind", "next_step")
+    .limit(1);
+  if (isMissing(readError)) return { success: false, error: "This isn't switched on yet. Ask your instructor about the next step." };
+  if (already?.length) return { success: true };
+
+  const fullName = clean(me.full_name, 120) || "A learner";
+  const email = clean(me.email, 200).toLowerCase();
+  const { error } = await db.from("net_interest").insert({
+    org_id: orgId,
+    offering_id: e.offering_id,
+    cohort_id: e.cohort_id ?? null,
+    enrollment_id: e.id,
+    member_id: me.id,
+    kind: "next_step",
+    full_name: fullName,
+    email,
+    note: clean(course.next_step_label as string, 200),
+  });
+  // A second tab got there first (one per enrollment).
+  if (error && !/duplicate|unique/i.test(error.message)) return { success: false, error: "That didn't send. Try again in a minute." };
+  if (error) return { success: true };
+
+  const org = access.org;
+  const courseTitle = (course.title as string | undefined) ?? "a course";
+  const origin = await siteOrigin();
+  // Tell the organization. Best effort: the request is saved either way.
+  try {
+    const to = (org.contact_email as string | null | undefined) ?? null;
+    if (to && EMAIL.test(to)) {
+      await sendEmail({
+        to,
+        subject: `Asked for the next step: ${courseTitle}`,
+        html: generateEmailTemplate({
+          heading: "A learner wants the next step",
+          body: `<p>${escapeHtml(fullName)}${email ? ` (${escapeHtml(email)})` : ""} finished ${escapeHtml(
+            courseTitle
+          )} and asked for the next step: ${escapeHtml(course.next_step_label as string)}.</p>`,
+          ctaText: "See who asked",
+          ctaUrl: `${origin}${orgPath(org.slug, "manage/classes")}`,
+        }),
+        text: `${fullName}${email ? ` (${email})` : ""} finished ${courseTitle} and asked for the next step: ${course.next_step_label}. See who asked: ${origin}${orgPath(org.slug, "manage/classes")}`,
+        ...(email && EMAIL.test(email) ? { replyTo: email } : {}),
+      });
+    }
+  } catch {
+    // Email is optional here.
+  }
+  revalidatePath(orgPath(org.slug, "manage/classes"));
+  return { success: true };
+}
+
+/**
+ * Learners who asked for the next step. With `classId`: that class only, for
+ * anyone who runs it (its instructor, the offering's instructor, org admins).
+ * Without: the whole org, for org admins.
+ */
+export async function listNextStepRequests(orgId: string, classId?: string): Promise<ActionResult<NextStepRow[]>> {
+  let db: AdminClient;
+  if (classId) {
+    const ctx = await classAccess(orgId, classId);
+    if (!ctx) return NOT_ALLOWED;
+    db = ctx.db;
+  } else {
+    const access = await authorizeOrg(orgId, "admin");
+    if (!access) return NOT_ALLOWED;
+    db = createAdminClient();
+  }
+  let query = db
+    .from("net_interest")
+    .select("id, offering_id, cohort_id, full_name, email, note, status, created_at, handled_at")
+    .eq("org_id", orgId)
+    .eq("kind", "next_step")
+    .neq("status", "removed")
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (classId) query = query.eq("cohort_id", classId);
+  const { data, error } = await query;
+  if (isMissing(error)) return { success: true, data: [] };
+  if (error) return { success: false, error: "Couldn't load who asked for the next step." };
+  const rows = (data ?? []) as {
+    id: string;
+    offering_id: string;
+    cohort_id: string | null;
+    full_name: string;
+    email: string;
+    note: string | null;
+    status: InterestStatus;
+    created_at: string;
+    handled_at: string | null;
+  }[];
+  const offeringIds = [...new Set(rows.map((r) => r.offering_id))];
+  const classIds = [...new Set(rows.map((r) => r.cohort_id).filter((x): x is string => !!x))];
+  const [{ data: offs }, { data: classes }] = await Promise.all([
+    offeringIds.length
+      ? db.from("net_offerings").select("id, course_id").in("id", offeringIds)
+      : Promise.resolve({ data: [] as { id: string; course_id: string }[] }),
+    classIds.length
+      ? db.from("net_cohorts").select("id, name").in("id", classIds)
+      : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+  ]);
+  const courseIds = [...new Set(((offs ?? []) as { course_id: string }[]).map((o) => o.course_id))];
+  const { data: courses } = courseIds.length
+    ? await db.from("net_courses").select("id, title").in("id", courseIds)
+    : { data: [] as { id: string; title: string }[] };
+  const titleByCourse = new Map(((courses ?? []) as { id: string; title: string }[]).map((c) => [c.id, c.title]));
+  const titleByOffering = new Map(
+    ((offs ?? []) as { id: string; course_id: string }[]).map((o) => [o.id, titleByCourse.get(o.course_id) ?? "Course"])
+  );
+  const className = new Map(((classes ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]));
+  return {
+    success: true,
+    data: rows.map((r) => ({
+      id: r.id,
+      courseTitle: titleByOffering.get(r.offering_id) ?? "Course",
+      classId: r.cohort_id,
+      className: r.cohort_id ? className.get(r.cohort_id) ?? null : null,
+      fullName: r.full_name,
+      email: r.email,
+      nextStep: r.note,
+      followedUp: r.status === "added",
+      createdAt: r.created_at,
+    })),
+  };
+}
+
+/** Marks a next-step request as followed up (or not). The class's instructor or an org admin. */
+export async function setNextStepFollowedUp(
+  orgId: string,
+  requestId: string,
+  followedUp: boolean,
+  classId?: string
+): Promise<ActionResult> {
+  if (typeof requestId !== "string" || !UUID.test(requestId)) return NOT_ALLOWED;
+  let db: AdminClient;
+  let me: string;
+  let slug: string;
+  if (classId) {
+    const ctx = await classAccess(orgId, classId);
+    if (!ctx) return NOT_ALLOWED;
+    db = ctx.db;
+    me = ctx.me;
+    slug = ctx.access.org.slug;
+  } else {
+    const access = await authorizeOrg(orgId, "admin");
+    if (!access) return NOT_ALLOWED;
+    db = createAdminClient();
+    me = access.viewer.member.id;
+    slug = access.org.slug;
+  }
+  let query = db
+    .from("net_interest")
+    .update({
+      status: followedUp ? "added" : "waiting",
+      handled_by: followedUp ? me : null,
+      handled_at: followedUp ? new Date().toISOString() : null,
+    })
+    .eq("id", requestId)
+    .eq("org_id", orgId)
+    .eq("kind", "next_step");
+  if (classId) query = query.eq("cohort_id", classId);
+  const { data, error } = await query.select("id");
+  if (error) return { success: false, error: "That didn't save. Try again." };
+  if (!data?.length) return { success: false, error: "That request isn't there anymore." };
+  revalidatePath(orgPath(slug, "manage/classes"));
   return { success: true };
 }
 

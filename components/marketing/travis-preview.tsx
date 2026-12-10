@@ -62,11 +62,6 @@ const DEMO_CONVERSATIONS: Record<string, Message[]> = {
       message: "That honesty takes courage. Here's what I see: You've passed every lab exercise, you've helped three other participants debug their projects, and you've never missed a session. That's not luck. That's you.",
       delay: 5000,
     },
-    {
-      role: "travis",
-      message: "Fun fact: 92% of Father Forward graduates get placed within 90 days. And guess what? They all felt exactly like you do right now. You're right on track. 🎯",
-      delay: 8500,
-    },
   ],
   resource_finder: [
     {

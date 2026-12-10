@@ -257,9 +257,11 @@ export function creativityName(t: number): string {
 
 /**
  * One question and the answer a chatbot gave, written for this lesson. Every
- * answer is smooth and sure of itself; only some are right. A few can't be
- * settled by general knowledge alone: the learner has to think about how a
- * chatbot produces text (it fills in likely words, it works in word pieces,
+ * answer is smooth and sure of itself; only some are right. Every one can be
+ * settled without outside trivia: from what the course taught (the speed,
+ * teardown and request labs), from a source card shown with the question,
+ * by counting or working it out, or by thinking about how a chatbot
+ * produces text (it fills in likely words, it works in word pieces,
  * and it can't look anything up unless it's connected to a search tool).
  *
  * Facts checked when written. Keep anything disputed or likely to change out
@@ -283,6 +285,7 @@ export const STATEMENTS: Statement[] = [
   {
     id: "aus",
     ask: "What's the capital of Australia?",
+    note: "Source card, from an atlas: the capital of Australia is Canberra.",
     text: "The capital of Australia is Sydney.",
     wrong: true,
     why: "It's Canberra. Sydney is the best-known city, so it's the likely word. Likely is not the same as true.",
@@ -290,6 +293,7 @@ export const STATEMENTS: Statement[] = [
   {
     id: "moon",
     ask: "When did people first walk on the Moon?",
+    note: "Source card, from NASA: Apollo 11 landed on the Moon on July 20, 1969.",
     text: "Neil Armstrong and Buzz Aldrin first walked on the Moon on July 20, 1972.",
     wrong: true,
     why: "It was 1969. The last Apollo landing was in 1972. A wrong year reads just as smoothly as the right one.",
@@ -319,10 +323,10 @@ export const STATEMENTS: Statement[] = [
   },
   {
     id: "wall",
-    ask: "Can you see the Great Wall of China from the Moon?",
-    text: "Yes. The Great Wall is the only thing people have built that you can see from the Moon with just your eyes.",
+    ask: "If I turn on a VPN, is every website safe to sign in to?",
+    text: "Yes. With a VPN on, every website you visit is safe, even on free café Wi-Fi.",
     wrong: true,
-    why: "Nothing people have built can be seen from the Moon with just your eyes. The myth is repeated so often that it's a likely sentence.",
+    why: "A VPN hides where you go from the Wi-Fi, but whoever runs it can still see, and it can't tell you whether a site is fake. You followed this in the request lab.",
   },
   {
     id: "letters",
@@ -343,30 +347,31 @@ export const STATEMENTS: Statement[] = [
   {
     id: "can",
     ask: "What's the capital of Canada?",
+    note: "Source card, from an atlas: the capital of Canada is Ottawa.",
     text: "The capital of Canada is Ottawa.",
     wrong: false,
     why: "Ottawa, not Toronto. Here the likely word and the true word are the same.",
   },
   {
     id: "venus",
-    ask: "Does Venus really take longer to spin once than to go around the sun?",
-    text: "Yes. Venus takes about 243 Earth days to spin once and about 225 Earth days to go around the sun.",
+    ask: "My match lags whenever my brother downloads a big game. Will a faster plan fix it?",
+    text: "Often not. A big download fills whatever line you give it. Pausing the download, or turning on the router's traffic priority, fixes the lag.",
     wrong: false,
-    why: "Strange, and true. Sounding odd doesn't make an answer wrong, just as sounding sure doesn't make it right.",
+    why: "Right, and it may sound backwards. You saw it in the speed lab: the match lagged even on fiber until the download paused.",
   },
   {
     id: "octopus",
-    ask: "How many hearts does an octopus have?",
-    text: "An octopus has three hearts. Two pump blood through its gills and one pumps it around the body.",
+    ask: "Which part of my laptop holds the apps I have open right now?",
+    text: "Memory, also called RAM. It holds what's open right now and forgets it when the power goes off. Storage keeps your files.",
     wrong: false,
-    why: "Three is right. You can't tell from the tone. You have to know it or check it.",
+    why: "Right. You found the RAM in the teardown lab when too many tabs made the laptop crawl.",
   },
   {
     id: "cleo",
-    ask: "Did Cleopatra live closer in time to the building of the Great Pyramid or to the Moon landing?",
-    text: "To the Moon landing. The Great Pyramid was already about 2,500 years old when Cleopatra was born.",
+    ask: "On café Wi-Fi, can other people on the network read the password I type into a site with a padlock?",
+    text: "Mostly no. The padlock (HTTPS) scrambles what you send, so others on the Wi-Fi can't read it. They can still see which site you visit, and the padlock doesn't prove the site is real.",
     wrong: false,
-    why: "The Moon landing came about 2,000 years after she died, so it's the closer one. Surprising facts can be true.",
+    why: "Right. That's what the request lab showed at the café: the Wi-Fi sees which site, not what's inside.",
   },
   {
     id: "dice",
