@@ -12,7 +12,7 @@
 // tapped: the names are the answers.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Edges, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, StageFloor, type SceneLabel } from "../stage-3d";
@@ -25,6 +25,8 @@ import { COPY } from "./copy";
 const DURATION = 0.85;
 const ZERO: V3 = [0, 0, 0];
 const LID_TILT = -0.28;
+/** Smallest tap target on a phone part, in scene units (the phone is drawn at twice life size). */
+const PHONE_TAP = 0.46;
 
 const PCB = "#1D4A3A";
 const PCB_DARK = "#16392D";
@@ -110,6 +112,9 @@ function Rig({
   children: React.ReactNode;
 }) {
   const ref = useRef<THREE.Group>(null);
+  // The stage draws on demand when nothing moves on its own, so a part on
+  // its way somewhere asks for the next frame itself.
+  const invalidate = useThree((s) => s.invalidate);
   const [initial] = useState(() => ({ pos: to, scale }));
   const anim = useRef<{ from: THREE.Vector3; to: THREE.Vector3; s0: number; s1: number; t: number; wait: number } | null>(null);
   const [x, y, z] = to;
@@ -126,17 +131,21 @@ function Rig({
     }
     if (g.position.distanceToSquared(end) < 1e-6 && Math.abs(g.scale.x - scale) < 1e-4) return;
     anim.current = { from: g.position.clone(), to: end, s0: g.scale.x, s1: scale, t: 0, wait: delay };
-  }, [x, y, z, scale, delay, reducedMotion]);
+    invalidate();
+  }, [x, y, z, scale, delay, reducedMotion, invalidate]);
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const a = anim.current;
     const g = ref.current;
     if (!a || !g) return;
+    state.invalidate();
+    // A frame after a long pause (the first on-demand frame) shouldn't jump the part.
+    const step = Math.min(dt, 1 / 30);
     if (a.wait > 0) {
-      a.wait -= dt;
+      a.wait -= step;
       return;
     }
-    a.t = Math.min(1, a.t + dt / DURATION);
+    a.t = Math.min(1, a.t + step / DURATION);
     const e = a.t < 0.5 ? 4 * a.t * a.t * a.t : 1 - Math.pow(-2 * a.t + 2, 3) / 2;
     g.position.lerpVectors(a.from, a.to, e);
     g.scale.setScalar(a.s0 + (a.s1 - a.s0) * e);
@@ -189,10 +198,29 @@ const LEADERS: Record<Device, Record<string, { a: V3; d: V3 }>> = {
   },
 };
 
-function leaderOf(device: Device, p: Part): { from: V3; to: V3 } {
+/**
+ * On a phone-width stage (about 375 px) the long sideways leaders would put
+ * names past the edge of the stage, where they'd be pushed back on top of the
+ * parts. There, the leaders keep their direction but reach a third as far
+ * sideways and a little higher, so names sit just off each part's edge.
+ */
+function leaderOf(device: Device, p: Part, narrow = false): { from: V3; to: V3 } {
   const l = LEADERS[device][p.id] ?? { a: [0, 0.05, 0] as V3, d: [0, 0.4, 0] as V3 };
   const from: V3 = [p.out[0] + l.a[0], p.out[1] + l.a[1], p.out[2] + l.a[2]];
-  return { from, to: [from[0] + l.d[0], from[1] + l.d[1], from[2] + l.d[2]] };
+  const d: V3 = narrow ? [l.d[0] * 0.35, l.d[1] + 0.12, l.d[2] * 0.6] : l.d;
+  return { from, to: [from[0] + d[0], from[1] + d[1], from[2] + d[2]] };
+}
+
+/** True on a phone-width screen, where leader lines are kept short. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
 }
 
 /** Just above a part wherever it is now (closed, on the tray, or pulled apart). */
@@ -208,12 +236,12 @@ function labelSpot(device: Device, p: Part, t: Target): V3 {
 }
 
 /** Thin lines from each part to its name, built once per device. */
-function Leaders({ device, parts, color }: { device: Device; parts: Part[]; color: string }) {
+function Leaders({ device, parts, color, narrow }: { device: Device; parts: Part[]; color: string; narrow: boolean }) {
   const { lines, dots } = useMemo(() => {
     const seg: number[] = [];
     const pts: number[] = [];
     for (const p of parts) {
-      const { from, to } = leaderOf(device, p);
+      const { from, to } = leaderOf(device, p, narrow);
       seg.push(...from, ...to);
       pts.push(...from);
     }
@@ -222,7 +250,7 @@ function Leaders({ device, parts, color }: { device: Device; parts: Part[]; colo
     const dots = new THREE.BufferGeometry();
     dots.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
     return { lines, dots };
-  }, [device, parts]);
+  }, [device, parts, narrow]);
   useEffect(
     () => () => {
       lines.dispose();
@@ -262,6 +290,7 @@ export default function Computer3D({
 }: ComputerViewProps) {
   const device = set.device;
   const laptop = device === "laptop";
+  const narrow = useNarrow();
   // The bench is laid out in this round's order (parts already in aren't on it).
   const benchKey = challenge?.bench.join("|") ?? "";
   const tray = useMemo(() => {
@@ -348,9 +377,11 @@ export default function Computer3D({
     if (leaders) {
       labels.push({
         id: `lead-${p.id}`,
-        position: leaderOf(device, p).to,
+        position: leaderOf(device, p, narrow).to,
+        // When names crowd a small stage, the one in hand stays.
+        priority: on ? 2 : 0,
         content: (
-          <Pill3D color={on ? palette.text : palette.muted} border={tone} size={on ? 12 : 11}>
+          <Pill3D color={on ? palette.text : palette.muted} border={tone}>
             {p.name}
           </Pill3D>
         ),
@@ -361,8 +392,9 @@ export default function Computer3D({
     labels.push({
       id: `name-${p.id}`,
       position: labelSpot(device, p, targetOf(p, i)),
+      priority: 2,
       content: (
-        <Pill3D color={palette.text} border={tone ?? palette.line} size={12}>
+        <Pill3D color={palette.text} border={tone ?? palette.line}>
           {p.name}
         </Pill3D>
       ),
@@ -375,7 +407,7 @@ export default function Computer3D({
         id: `slot-${p.id}`,
         position: labelSpot(device, p, { pos: p.out, scale: 1 }),
         content: (
-          <Pill3D color={pending ? palette.signal : palette.muted} border={pending ? palette.signal : palette.line} size={11}>
+          <Pill3D color={pending ? palette.signal : palette.muted} border={pending ? palette.signal : palette.line}>
             {p.clue}
           </Pill3D>
         ),
@@ -394,6 +426,8 @@ export default function Computer3D({
       maxDistance={laptop ? 18 : 14}
       onMiss={onMiss}
       labels={labels}
+      // Only the laptop's fan turns on its own; parts in motion ask for frames themselves.
+      animating={laptop && !reducedMotion}
       shadow={{ y: 0, size: laptop ? 16 : 12, opacity: 0.45 }}
     >
       <StageFloor radius={14} color={palette.panel} y={0} />
@@ -439,7 +473,7 @@ export default function Computer3D({
         );
       })}
 
-      {leaders && <Leaders device={device} parts={namedParts} color={palette.muted} />}
+      {leaders && <Leaders device={device} parts={namedParts} color={palette.muted} narrow={narrow} />}
 
       {open.map((p) => (
         <SlotGhost
@@ -496,34 +530,41 @@ function PartNode({
         ) : (
           <PhonePart id={part.id} palette={palette} brand={brand} />
         )}
-        {part.hits.map((h, i) => (
-          <mesh
-            key={i}
-            position={h.at ?? ZERO}
-            onClick={
-              interactive
-                ? (e: ThreeEvent<MouseEvent>) => {
-                    if (e.delta > 6) return;
-                    e.stopPropagation();
-                    onClick(e);
-                  }
-                : undefined
-            }
-            onPointerOver={
-              interactive
-                ? (e: ThreeEvent<PointerEvent>) => {
-                    e.stopPropagation();
-                    onHover(true);
-                  }
-                : undefined
-            }
-            onPointerOut={interactive ? () => onHover(false) : undefined}
-          >
-            <boxGeometry args={[h.size[0] + 0.06, h.size[1] + 0.06, h.size[2] + 0.06]} />
-            <meshBasicMaterial color={color ?? "#FFFFFF"} transparent opacity={color ? fill : 0} depthWrite={false} />
-            {color && <Edges color={color} />}
-          </mesh>
-        ))}
+        {part.hits.map((h, i) => {
+          const handlers = interactive
+            ? {
+                onClick: (e: ThreeEvent<MouseEvent>) => {
+                  if (e.delta > 6) return;
+                  e.stopPropagation();
+                  onClick(e);
+                },
+                onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+                  e.stopPropagation();
+                  onHover(true);
+                },
+                onPointerOut: () => onHover(false),
+              }
+            : {};
+          // A phone's chips are a few millimeters across, so each gets an
+          // invisible fingertip-size target around it (about 44 px on a phone).
+          const pick: V3 | null =
+            device === "phone" ? [Math.max(h.size[0] + 0.06, PHONE_TAP), h.size[1] + 0.06, Math.max(h.size[2] + 0.06, PHONE_TAP)] : null;
+          return (
+            <group key={i} position={h.at ?? ZERO}>
+              <mesh {...(pick ? {} : handlers)}>
+                <boxGeometry args={[h.size[0] + 0.06, h.size[1] + 0.06, h.size[2] + 0.06]} />
+                <meshBasicMaterial color={color ?? "#FFFFFF"} transparent opacity={color ? fill : 0} depthWrite={false} />
+                {color && <Edges color={color} />}
+              </mesh>
+              {pick && (
+                <mesh {...handlers}>
+                  <boxGeometry args={pick} />
+                  <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+                </mesh>
+              )}
+            </group>
+          );
+        })}
       </group>
     </Rig>
   );
@@ -740,7 +781,7 @@ function useDesktop(brand: SceneBrand, palette: ScenePalette) {
 }
 
 /** A small printed sticker (an SSD or RAM label), drawn once per text. */
-function useSticker(lines: readonly string[], w: number, h: number, base = "#E6E4DE", ink = "#1B1C1F") {
+function useSticker(lines: readonly string[], w: number, h: number, base = "#E6E4DE", ink = "#1B1C1F", barcode = true) {
   const key = lines.join("\n");
   const tex = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -757,8 +798,8 @@ function useSticker(lines: readonly string[], w: number, h: number, base = "#E6E
         ctx.font = `${i === 0 ? 700 : 500} ${Math.round((h / (rows.length + 0.6)) * (i === 0 ? 0.62 : 0.5))}px system-ui, sans-serif`;
         ctx.fillText(text, h * 0.18, (h / rows.length) * (i + 0.5));
       });
-      // A barcode down the right side, the way real labels have one.
-      for (let x = w - h * 0.9, i = 0; x < w - h * 0.12; i++) {
+      // A barcode down the right side, the way real labels have one (chip markings have none).
+      for (let x = w - h * 0.9, i = 0; barcode && x < w - h * 0.12; i++) {
         const bw = 1 + ((i * 7) % 3);
         ctx.fillRect(x, h * 0.18, bw, h * 0.64);
         x += bw + 1 + ((i * 5) % 2);
@@ -768,7 +809,7 @@ function useSticker(lines: readonly string[], w: number, h: number, base = "#E6E
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
     return t;
-  }, [key, w, h, base, ink]);
+  }, [key, w, h, base, ink, barcode]);
   useEffect(() => () => tex.dispose(), [tex]);
   return tex;
 }
@@ -1299,105 +1340,87 @@ function Fan({ reducedMotion }: { reducedMotion: boolean }) {
  * Phone parts (lying face up, twice life size)
  * ------------------------------------------------------------------------- */
 
+/** A flat rounded rectangle, w by d, rounded r at the corners: the outline of a phone. */
+function roundedRect(w: number, d: number, r: number, hole?: { w: number; d: number; r: number }) {
+  const shape = (sw: number, sd: number, sr: number, path: THREE.Shape | THREE.Path) => {
+    const x = -sw / 2;
+    const y = -sd / 2;
+    path.moveTo(x + sr, y);
+    path.lineTo(x + sw - sr, y);
+    path.quadraticCurveTo(x + sw, y, x + sw, y + sr);
+    path.lineTo(x + sw, y + sd - sr);
+    path.quadraticCurveTo(x + sw, y + sd, x + sw - sr, y + sd);
+    path.lineTo(x + sr, y + sd);
+    path.quadraticCurveTo(x, y + sd, x, y + sd - sr);
+    path.lineTo(x, y + sr);
+    path.quadraticCurveTo(x, y, x + sr, y);
+    return path;
+  };
+  const outer = shape(w, d, r, new THREE.Shape()) as THREE.Shape;
+  if (hole) outer.holes.push(shape(hole.w, hole.d, hole.r, new THREE.Path()));
+  return outer;
+}
+
+/** A rounded slab h thick, centered on its origin, lying flat (its outline in x and z). */
+function useSlab(w: number, d: number, r: number, h: number, hole?: { w: number; d: number; r: number }, bevel = 0.006) {
+  const hw = hole?.w ?? 0;
+  const hd = hole?.d ?? 0;
+  const hr = hole?.r ?? 0;
+  const geo = useMemo(() => {
+    // The bevel grows the outline by its size (and shrinks a hole), so draw the outline that much smaller.
+    const b2 = bevel * 2;
+    const g = new THREE.ExtrudeGeometry(roundedRect(w - b2, d - b2, Math.max(0.001, r - bevel), hole ? { w: hw + b2, d: hd + b2, r: hr + bevel } : undefined), {
+      depth: Math.max(0.001, h - bevel * 2),
+      bevelEnabled: bevel > 0,
+      bevelSize: bevel,
+      bevelThickness: bevel,
+      bevelSegments: 2,
+      curveSegments: 10,
+    });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, -h / 2 + bevel, 0);
+    return g;
+    // The hole is read from its numbers, so a new object with the same size doesn't rebuild it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w, d, r, h, hw, hd, hr, bevel]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return geo;
+}
+
+/** Tiny capacitors and resistors around a chip: a scatter of beige and dark specks. */
+function Passives({ spots }: { spots: [number, number][] }) {
+  return (
+    <>
+      {spots.map(([x, z], i) => (
+        <mesh key={i} position={[x, 0.004, z]}>
+          <boxGeometry args={[0.022, 0.012, 0.012]} />
+          <meshStandardMaterial color={i % 3 === 0 ? "#2A2C30" : "#B79A6A"} metalness={0.3} roughness={0.5} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+const PHONE_GLASS = { color: "#0B0C0E", metalness: 0.1, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 } as const;
+const PHONE_FRAME = { color: "#AEB3BA", metalness: 0.92, roughness: 0.32 } as const;
+const PHONE_BACK = { color: "#1C2128", metalness: 0.25, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.15 } as const;
+
 function PhonePart({ id, palette, brand }: { id: string; palette: ScenePalette; brand: SceneBrand }) {
   switch (id) {
     case "screen":
       return <PhoneScreen palette={palette} brand={brand} />;
     case "soc":
-      return (
-        <group>
-          <mesh position={[0, -0.006, 0]}>
-            <boxGeometry args={[0.3, 0.01, 0.3]} />
-            <meshStandardMaterial color="#20402F" roughness={0.6} />
-          </mesh>
-          <mesh position={[0, 0.006, 0]}>
-            <boxGeometry args={[0.26, 0.014, 0.26]} />
-            <meshStandardMaterial color="#2E3138" metalness={0.5} roughness={0.35} />
-          </mesh>
-        </group>
-      );
+      return <PhoneSoc />;
     case "memory":
-      return (
-        <mesh>
-          <boxGeometry args={[0.26, 0.02, 0.22]} />
-          <meshStandardMaterial {...CHIP} />
-        </mesh>
-      );
+      return <PhoneChip lines={COPY.stickers.phoneRam} w={0.26} d={0.22} />;
     case "storage":
-      return (
-        <group>
-          <mesh>
-            <boxGeometry args={[0.24, 0.02, 0.3]} />
-            <meshStandardMaterial {...CHIP} />
-          </mesh>
-          <mesh position={[0, 0.0105, 0.08]} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[0.018, 12]} />
-            <meshBasicMaterial color="#5A5E66" />
-          </mesh>
-        </group>
-      );
+      return <PhoneChip lines={COPY.stickers.phoneNand} w={0.24} d={0.3} />;
     case "cameras":
-      return (
-        <group>
-          <mesh position={[0, -0.03, 0]}>
-            <boxGeometry args={[0.26, 0.04, 0.56]} />
-            <meshStandardMaterial {...M.darkMetal} />
-          </mesh>
-          {[-0.14, 0.14].map((z) => (
-            <group key={z} position={[0, 0, z]}>
-              <mesh>
-                <cylinderGeometry args={[0.1, 0.1, 0.08, 28]} />
-                <meshStandardMaterial {...M.darkMetal} />
-              </mesh>
-              <mesh position={[0, 0.041, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[0.04, 0.085, 28]} />
-                <meshStandardMaterial {...M.steel} />
-              </mesh>
-              <mesh position={[0, 0.041, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <circleGeometry args={[0.04, 24]} />
-                <meshPhysicalMaterial color="#10141C" roughness={0.05} metalness={0.2} clearcoat={1} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      );
+      return <PhoneCameras />;
     case "board":
-      return (
-        <group>
-          <mesh>
-            <boxGeometry args={[0.9, 0.025, 1.2]} />
-            <meshStandardMaterial color={PCB_DARK} roughness={0.55} />
-          </mesh>
-          {[
-            [0.33, 0.5, 0.1, 0.08],
-            [0.33, -0.5, 0.08, 0.1],
-            [-0.3, -0.55, 0.1, 0.06],
-            [0.0, 0.5, 0.08, 0.08],
-            [0.4, 0.0, 0.06, 0.18],
-          ].map(([x, z, w, d]) => (
-            <mesh key={`${x}${z}`} position={[x, 0.018, z]}>
-              <boxGeometry args={[w, 0.012, d]} />
-              <meshStandardMaterial {...CHIP} />
-            </mesh>
-          ))}
-        </group>
-      );
+      return <PhoneBoard />;
     case "battery":
-      return (
-        <group>
-          <RoundedBox args={[1.5, 0.07, 1.2]} radius={0.02} smoothness={2}>
-            <meshStandardMaterial color="#2A2D33" roughness={0.5} metalness={0.25} />
-          </RoundedBox>
-          <mesh position={[0.1, 0.036, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.9, 0.5]} />
-            <meshStandardMaterial color="#3D4A57" roughness={0.6} />
-          </mesh>
-          <mesh position={[-0.8, 0.02, 0]}>
-            <boxGeometry args={[0.14, 0.008, 0.16]} />
-            <meshStandardMaterial {...GOLD} />
-          </mesh>
-        </group>
-      );
+      return <PhoneBattery />;
     case "antennas":
       return (
         <group>
@@ -1406,10 +1429,18 @@ function PhonePart({ id, palette, brand }: { id: string; palette: ScenePalette; 
               <RoundedBox args={[0.08, 0.08, 1.24]} radius={0.015} smoothness={2}>
                 <meshStandardMaterial color="#B08D57" metalness={0.85} roughness={0.3} />
               </RoundedBox>
+              {/* The plastic breaks that split the metal band into separate antennas */}
               {[-0.3, 0.3].map((z) => (
                 <mesh key={z} position={[0, 0, z]}>
                   <boxGeometry args={[0.085, 0.085, 0.04]} />
                   <meshStandardMaterial {...M.blackPlastic} />
+                </mesh>
+              ))}
+              {/* Spring contacts that press onto the board */}
+              {[-0.5, 0, 0.5].map((z) => (
+                <mesh key={z} position={[-Math.sign(x) * 0.05, 0.02, z]}>
+                  <boxGeometry args={[0.03, 0.012, 0.05]} />
+                  <meshStandardMaterial {...GOLD} />
                 </mesh>
               ))}
             </group>
@@ -1417,44 +1448,269 @@ function PhonePart({ id, palette, brand }: { id: string; palette: ScenePalette; 
         </group>
       );
     case "back":
-      return (
-        <group>
-          <RoundedBox args={[3.0, 0.03, 1.46]} radius={0.012} smoothness={2} position={[0, -0.01, 0]}>
-            <meshPhysicalMaterial color="#1C2128" metalness={0.2} roughness={0.15} clearcoat={1} />
-          </RoundedBox>
-          {[-1.485, 1.485].map((x) => (
-            <mesh key={x} position={[x, 0.07, 0]}>
-              <boxGeometry args={[0.03, 0.16, 1.46]} />
-              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.5} />
-            </mesh>
-          ))}
-          {[-0.715, 0.715].map((z) => (
-            <mesh key={z} position={[0, 0.07, z]}>
-              <boxGeometry args={[3.0, 0.16, 0.03]} />
-              <meshStandardMaterial color="#A9AEB5" metalness={0.9} roughness={0.5} />
-            </mesh>
-          ))}
-        </group>
-      );
+      return <PhoneBack />;
     default:
       return null;
   }
 }
 
-function PhoneScreen({ palette, brand }: { palette: ScenePalette; brand: SceneBrand }) {
-  const tex = useWallpaper(brand, palette, 640, 300);
+/** The system on a chip: a polished lid on a green substrate, ringed with passives. */
+function PhoneSoc() {
   return (
     <group>
-      <RoundedBox args={[3.0, 0.05, 1.46]} radius={0.02} smoothness={2}>
-        <meshPhysicalMaterial color="#0B0C0E" metalness={0.1} roughness={0.1} clearcoat={1} />
+      <mesh position={[0, -0.006, 0]}>
+        <boxGeometry args={[0.3, 0.01, 0.3]} />
+        <meshStandardMaterial color="#20402F" roughness={0.6} />
+      </mesh>
+      <RoundedBox args={[0.24, 0.016, 0.24]} radius={0.006} smoothness={2} position={[0, 0.006, 0]}>
+        <meshStandardMaterial color="#9AA0A8" metalness={0.92} roughness={0.18} />
       </RoundedBox>
+      {/* The pin-1 dot */}
+      <mesh position={[-0.09, 0.0145, -0.09]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.012, 12]} />
+        <meshBasicMaterial color="#5A5E66" />
+      </mesh>
+      <Passives
+        spots={[
+          [-0.135, -0.08],
+          [-0.135, 0],
+          [-0.135, 0.08],
+          [0.135, -0.08],
+          [0.135, 0],
+          [0.135, 0.08],
+        ]}
+      />
+    </group>
+  );
+}
+
+/** A memory or storage chip: black epoxy with its marking printed on top. */
+function PhoneChip({ lines, w, d }: { lines: readonly string[]; w: number; d: number }) {
+  const mark = useSticker(lines, 192, 128, "#17181C", "#8C929C", false);
+  return (
+    <group>
+      <RoundedBox args={[w, 0.02, d]} radius={0.004} smoothness={2}>
+        <meshStandardMaterial {...CHIP} />
+      </RoundedBox>
+      <mesh position={[0, 0.0105, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[w * 0.8, d * 0.6]} />
+        <meshStandardMaterial map={mark} roughness={0.6} />
+      </mesh>
+      <mesh position={[-w / 2 + 0.03, 0.0106, -d / 2 + 0.03]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.012, 12]} />
+        <meshBasicMaterial color="#5A5E66" />
+      </mesh>
+    </group>
+  );
+}
+
+/** Two camera modules and a flash in one bracket, with the flex cable that plugs them into the board. */
+function PhoneCameras() {
+  return (
+    <group>
+      <RoundedBox args={[0.28, 0.04, 0.58]} radius={0.012} smoothness={2} position={[0, -0.03, 0]}>
+        <meshStandardMaterial {...M.darkMetal} />
+      </RoundedBox>
+      {[-0.14, 0.14].map((z) => (
+        <group key={z} position={[0, 0, z]}>
+          <mesh>
+            <cylinderGeometry args={[0.1, 0.1, 0.08, 28]} />
+            <meshStandardMaterial {...M.darkMetal} />
+          </mesh>
+          <mesh position={[0, 0.041, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.04, 0.085, 28]} />
+            <meshStandardMaterial {...M.steel} />
+          </mesh>
+          <mesh position={[0, 0.041, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.04, 24]} />
+            <meshPhysicalMaterial color="#10141C" roughness={0.05} metalness={0.2} clearcoat={1} />
+          </mesh>
+          {/* The lens's blue-violet coating catching the light */}
+          <mesh position={[0.012, 0.0415, -0.012]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.012, 12]} />
+            <meshBasicMaterial color="#4B4F9A" transparent opacity={0.7} />
+          </mesh>
+        </group>
+      ))}
+      {/* The flash */}
+      <mesh position={[0.1, -0.005, 0]}>
+        <cylinderGeometry args={[0.028, 0.028, 0.03, 16]} />
+        <meshStandardMaterial color="#E9DFB8" emissive="#3A3420" roughness={0.4} />
+      </mesh>
+      {/* Flex cable to the board */}
+      <mesh position={[0.2, -0.045, -0.05]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.16, 0.08]} />
+        <meshStandardMaterial color="#C98A2E" roughness={0.5} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+/** The logic board: shielded chips, connectors and test pads around the spots the main chips sit on. */
+function PhoneBoard() {
+  return (
+    <group>
+      <RoundedBox args={[0.9, 0.025, 1.2]} radius={0.01} smoothness={2}>
+        <meshStandardMaterial color={PCB_DARK} roughness={0.55} />
+      </RoundedBox>
+      {/* A steel shield can over the radio chips, clear of the processor, memory and storage pads */}
+      <RoundedBox args={[0.3, 0.02, 0.24]} radius={0.004} smoothness={2} position={[0.28, 0.022, -0.44]}>
+        <meshStandardMaterial {...M.steel} />
+      </RoundedBox>
+      {[
+        [0.33, 0.5, 0.1, 0.08],
+        [-0.3, -0.55, 0.1, 0.06],
+        [0.0, 0.5, 0.08, 0.08],
+        [0.4, 0.0, 0.06, 0.18],
+      ].map(([x, z, w, d]) => (
+        <mesh key={`${x}${z}`} position={[x, 0.018, z]}>
+          <boxGeometry args={[w, 0.012, d]} />
+          <meshStandardMaterial {...CHIP} />
+        </mesh>
+      ))}
+      {/* Connectors for the screen and the battery */}
+      <mesh position={[0.4, 0.022, 0.32]}>
+        <boxGeometry args={[0.07, 0.02, 0.18]} />
+        <meshStandardMaterial {...M.blackPlastic} />
+      </mesh>
+      <mesh position={[0.42, 0.02, -0.16]}>
+        <boxGeometry args={[0.05, 0.016, 0.12]} />
+        <meshStandardMaterial {...GOLD} />
+      </mesh>
+      {/* Gold test pads */}
+      {[-0.05, 0.02, 0.09].map((z) => (
+        <mesh key={z} position={[-0.38, 0.0135, z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.014, 12]} />
+          <meshStandardMaterial {...GOLD} />
+        </mesh>
+      ))}
+      <Passives
+        spots={[
+          [0.05, -0.05],
+          [0.1, 0.42],
+          [-0.12, 0.45],
+          [0.3, 0.18],
+          [-0.42, -0.3],
+          [0.06, -0.52],
+        ]}
+      />
+    </group>
+  );
+}
+
+/** A flat pouch battery: foil under a printed wrap, white pull tabs, and the flex lead to the board. */
+function PhoneBattery() {
+  const label = useSticker(COPY.stickers.phoneBattery, 320, 96);
+  return (
+    <group>
+      <RoundedBox args={[1.5, 0.07, 1.2]} radius={0.025} smoothness={3}>
+        <meshStandardMaterial color="#2A2D33" roughness={0.45} metalness={0.3} />
+      </RoundedBox>
+      <mesh position={[0.1, 0.0355, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.9, 0.27]} />
+        <meshStandardMaterial map={label} roughness={0.65} />
+      </mesh>
+      {/* Stretch-release pull tabs at the far end */}
+      {[-0.32, 0.32].map((z) => (
+        <mesh key={z} position={[0.78, 0.0, z]}>
+          <boxGeometry args={[0.1, 0.012, 0.12]} />
+          <meshStandardMaterial color="#E8E6E0" roughness={0.8} />
+        </mesh>
+      ))}
+      <mesh position={[-0.8, 0.02, 0.08]}>
+        <boxGeometry args={[0.14, 0.008, 0.16]} />
+        <meshStandardMaterial {...GOLD} />
+      </mesh>
+      <mesh position={[-0.71, 0.02, 0.08]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.08, 0.1]} />
+        <meshStandardMaterial color="#C98A2E" roughness={0.5} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Glass back in a rounded metal frame, with the camera window, buttons, SIM tray, speaker holes and USB-C port. */
+function PhoneBack() {
+  const glass = useSlab(3.0, 1.46, 0.16, 0.03);
+  const frame = useSlab(3.0, 1.46, 0.16, 0.16, { w: 2.93, d: 1.39, r: 0.13 }, 0.01);
+  const pane = useSlab(0.42, 0.72, 0.09, 0.012, undefined, 0.003);
+  return (
+    <group>
+      <mesh geometry={glass} position={[0, -0.01, 0]}>
+        <meshPhysicalMaterial {...PHONE_BACK} />
+      </mesh>
+      <mesh geometry={frame} position={[0, 0.07, 0]}>
+        <meshStandardMaterial {...PHONE_FRAME} />
+      </mesh>
+      {/* The camera window, seen from inside, under where the cameras sit */}
+      <mesh geometry={pane} position={[-1.03, 0.008, 0.3]}>
+        <meshPhysicalMaterial color="#0E1116" metalness={0.3} roughness={0.12} clearcoat={1} />
+      </mesh>
+      {[0.16, 0.44].map((z) => (
+        <mesh key={z} position={[-1.03, 0.0145, z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.07, 0.095, 28]} />
+          <meshStandardMaterial {...M.steel} />
+        </mesh>
+      ))}
+      {/* Volume buttons on one long side, the power button on the other */}
+      {[-0.95, -0.6].map((x) => (
+        <RoundedBox key={x} args={[0.24, 0.07, 0.03]} radius={0.012} smoothness={2} position={[x, 0.08, 0.742]}>
+          <meshStandardMaterial {...PHONE_FRAME} />
+        </RoundedBox>
+      ))}
+      <RoundedBox args={[0.36, 0.07, 0.03]} radius={0.012} smoothness={2} position={[-0.7, 0.08, -0.742]}>
+        <meshStandardMaterial {...PHONE_FRAME} />
+      </RoundedBox>
+      {/* SIM tray: its outline and the pin hole that pops it out */}
+      <mesh position={[0.35, 0.08, -0.732]}>
+        <boxGeometry args={[0.5, 0.06, 0.006]} />
+        <meshStandardMaterial color="#8E939A" metalness={0.9} roughness={0.4} />
+      </mesh>
+      <mesh position={[0.66, 0.08, -0.735]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.01, 0.01, 0.01, 10]} />
+        <meshBasicMaterial color="#111214" />
+      </mesh>
+      {/* USB-C port and speaker holes at the bottom end */}
+      <RoundedBox args={[0.02, 0.05, 0.2]} radius={0.009} smoothness={2} position={[1.5, 0.08, 0]}>
+        <meshStandardMaterial color="#111214" roughness={0.6} />
+      </RoundedBox>
+      {[-1, 1].flatMap((side) =>
+        [0.18, 0.23, 0.28, 0.33].map((z) => (
+          <mesh key={`${side}${z}`} position={[1.5, 0.08, side * z]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.02, 8]} />
+            <meshBasicMaterial color="#111214" />
+          </mesh>
+        ))
+      )}
+    </group>
+  );
+}
+
+function PhoneScreen({ palette, brand }: { palette: ScenePalette; brand: SceneBrand }) {
+  const tex = useWallpaper(brand, palette, 640, 300);
+  const glass = useSlab(3.0, 1.46, 0.16, 0.05);
+  const pill = useSlab(0.09, 0.3, 0.044, 0.004, undefined, 0);
+  return (
+    <group>
+      <mesh geometry={glass}>
+        <meshPhysicalMaterial {...PHONE_GLASS} />
+      </mesh>
+      {/* The display, inset in its thin black border */}
       <mesh position={[0, 0.0255, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[2.86, 1.34]} />
+        <planeGeometry args={[2.82, 1.3]} />
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      <mesh position={[-1.3, 0.026, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.035, 16]} />
+      {/* The front camera's pill-shaped cutout at the top, and the earpiece slit above it */}
+      <mesh geometry={pill} position={[-1.27, 0.027, 0]}>
         <meshBasicMaterial color="#000000" />
+      </mesh>
+      <mesh position={[-1.27, 0.0275, 0.08]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.03, 16]} />
+        <meshPhysicalMaterial color="#141A26" roughness={0.05} clearcoat={1} />
+      </mesh>
+      <mesh position={[-1.44, 0.0258, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.012, 0.22]} />
+        <meshBasicMaterial color="#1E2026" />
       </mesh>
     </group>
   );

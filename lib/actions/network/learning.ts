@@ -1833,7 +1833,7 @@ export async function getPlayer(orgId: string, enrollmentId: string): Promise<Ac
   };
 }
 
-/** Whether this enrollment already asked for the next step (net_interest, kind next_step, migration 030). */
+/** Whether this enrollment already asked for the next step (net_interest, kind next_step, migration 031). */
 async function nextStepAskedFor(db: AdminClient, enrollmentId: string): Promise<boolean> {
   const { data, error } = await db
     .from("net_interest")
@@ -1849,10 +1849,10 @@ async function nextStepAskedFor(db: AdminClient, enrollmentId: string): Promise<
  * the tab in view (capped at 30 minutes).
  */
 /**
- * How a lab was done (net_item_completions.lab_result, migration 030).
+ * How a lab was done (net_item_completions.lab_result, migration 031).
  * "skipped" only marks a lab with nothing recorded yet; anything else
  * replaces a skip (a skipped lab finished later counts as finished), and
- * nothing replaces "finished". Before migration 030 this does nothing.
+ * nothing replaces "finished". Before migration 031 this does nothing.
  */
 async function recordLabResult(db: AdminClient, enrollmentId: string, itemId: string, result: LabResult): Promise<void> {
   const base = () => db.from("net_item_completions").update({ lab_result: result }).eq("enrollment_id", enrollmentId).eq("item_id", itemId);

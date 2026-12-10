@@ -34,7 +34,7 @@ import { TRY_FINAL, TRY_POSTTEST, TRY_PRETEST } from "./tests-tech-ready-youth";
 import { loop, type SigCourse, type SigItem } from "./signature";
 
 /**
- * Marks a loop's lab as one a Proving Grounds headset job can stand in for
+ * Marks a loop's lab as one a Proving Ground headset job can stand in for
  * (module names from XR_SCENARIOS in lib/network/xr.ts). Only for real
  * matches: the headset job practices the same skill with your hands.
  */
@@ -77,7 +77,7 @@ export const TECH_READY_YOUTH: SigCourse = {
     {
       version: "2.1",
       date: "2026-12-09",
-      note: "Honesty and real practice. The labs are now described as what they are: interactive simulations. New real-device steps: read your own specs, storage and memory use in Settings and check for updates (chapter 2), find your IP address and run a speed test (chapter 3), and build a small program with a loop and an if in MakeCode Arcade or Scratch, on that free outside site (chapter 6). Every mission asks for one short answer as proof, and one mission per chapter from 2 to 6 is done with a parent, guardian or family member. Ages 16 to 18 get real pay figures (BLS, May 2025) and the routes in: school CTE, community college certificates, CompTIA Tech+ then A+, apprenticeships and Future Tech Lab. The next step now always exists: free tools, school clubs and Future Tech Sessions, with Future Tech Lab named where it fits rather than in every chapter. Session times now include the pre-test and give the final sitting 25 to 30 minutes, and the chapter 3 short plan is realistic. Self-paced time rises to about 8 hours. Every lab has coaching notes for common wrong moves, every debrief says what a good answer sounds like, an optional data center visit plan was added, and a five-task hands-on check runs in the last session. The post-test now asks about the same skill as the pre-test for each objective, weak wrong answers were replaced, and the final questions served in the last sitting now include phishing, two-step sign-in, filter and sort, robot rules and upload. The catch-the-chatbot challenge no longer needs outside trivia.",
+      note: "Honesty and real practice. The labs are now described as what they are: interactive simulations. New real-device steps: read your own specs, storage and memory use in Settings and check for updates (chapter 2), find your IP address and run a speed test (chapter 3), and build a small program with a loop and an if in MakeCode Arcade or Scratch, on that free outside site (chapter 6). Every mission asks for one short answer as proof, and one mission per chapter from 2 to 6 is done with a parent, guardian or family member. Ages 16 to 18 get real pay figures (BLS, May 2025) and the routes in: school CTE, community college certificates, CompTIA Tech+ then A+, apprenticeships and Future Tech Lab. The next step now always exists: free tools, school clubs and Future Tech Sessions, with Future Tech Lab named where it fits rather than in every chapter. Session times now include the pre-test and give the final sitting 25 to 30 minutes, and the chapter 3 short plan is realistic. The online steps now add up to about 8 hours, beside 9.5 hours of class time. Every lab has coaching notes for common wrong moves, every debrief says what a good answer sounds like, an optional data center visit plan was added, and a five-task hands-on check runs in the last session. The tests rebuilt on 2026-12-07 (plausible wrong answers, CompTIA Tech+ terms) stay; on top of them, the post-test now asks about the same skill as the pre-test for every objective, and the 20 questions of the last sitting now include phishing, two-step sign-in, filter and sort, robot rules, honest use of AI and reading a speed test. The catch-the-chatbot challenge no longer needs outside trivia.",
     },
     {
       version: "2.0",
@@ -89,12 +89,12 @@ export const TECH_READY_YOUTH: SigCourse = {
   alignment: {
     credential: {
       name: "CompTIA Tech+",
-      note: "Introduces all six Tech+ exam areas. It is not exam preparation on its own.",
+      note: "Introduces all six CompTIA Tech+ exam areas. It is not exam preparation on its own.",
     },
     frameworks: ["techplus", "cacte", "iste", "csta", "cluster"],
     logicModel: {
       inputs: [
-        "The course: 7 chapters, about 8 hours self-paced, 7 sessions instructor-led",
+        "The course: 7 chapters, taught in 7 class sessions (about 9.5 hours of class time)",
         "A trained facilitator or mentor",
         "A partner: a school, youth organization or after-school program",
         "Guardian consent and youth safety settings",
@@ -263,8 +263,8 @@ export const TECH_READY_YOUTH: SigCourse = {
         debriefs: [
           {
             stepKey: "future-teaser",
-            ask: ["Which two parts did you find?", "What does each one do for the laptop?"],
-            lookFor: "They name the battery as the part that powers it and the processor as the part that thinks, and say each one's job in their own words.",
+            ask: ["What did you find inside, and which part surprised you?", "Which part do you think matters most for games?"],
+            lookFor: "They can point to the processor, memory and storage, even without the right names yet. Chapter 2 teaches the names.",
           },
         ],
         labCoaching: [
@@ -301,7 +301,7 @@ export const TECH_READY_YOUTH: SigCourse = {
           title: "The future is being built right now",
           intro: "No screen needed. Work alone or with a partner.",
           prompts: [
-            { kind: "write", text: "Name one thing you wish existed. An app, a machine, a fix for something that bugs you.", lines: 3 },
+            { kind: "write", text: "Name one thing you wish existed. An app, a machine, a fix for something that bugs you.", lines: 3, answer: "Personal, no wrong answer. Look for something specific and who it would help. Don't worry about how yet. Just what." },
             {
               kind: "match",
               text: "Match each technology to a problem it could help solve.",
@@ -311,14 +311,16 @@ export const TECH_READY_YOUTH: SigCourse = {
                 "A robot: moving heavy shelves in a warehouse",
                 "3D printing: a replacement knob for a broken dresser",
               ],
+              answer: "Satellite internet → a farm miles from any cable; AI → sorting thousands of photos; a robot → moving heavy shelves in a warehouse; 3D printing → a replacement knob for a broken dresser.",
             },
-            { kind: "draw", text: "Draw the machine you're building in this course. Label the power core you earn in this chapter." },
+            { kind: "draw", text: "Draw the machine you're building in this course. Label the power core you earn in this chapter.", answer: "Look for a machine of their own design with the power core drawn and labeled. Any style counts." },
             {
               kind: "check",
               text: "Check every step you could take this month at your age.",
               items: ["Make a game in a free browser tool", "Ask my school about computer science or CTE classes", "Join a robotics team or coding club", "Go to a free Future Tech Session with an adult", "Future Tech Lab (16 and up)"],
+              answer: "Anyone can check the first four: a browser game, asking school about computer science or CTE classes, a robotics team or coding club, and a Future Tech Session with an adult. Future Tech Lab only fits at 16 or older.",
             },
-            { kind: "write", text: "Which chapter are you most curious about: the machine, the signal, the vault, the mind or the maker? Why?", lines: 3 },
+            { kind: "write", text: "Which chapter are you most curious about: the machine, the signal, the vault, the mind or the maker? Why?", lines: 3, answer: "Personal, no wrong answer. Look for one chapter named and a real reason, like something they use every day or want to build." },
           ],
         },
       },
@@ -603,8 +605,8 @@ Chapter 7 turns all of this into one plan. Yours.`,
             stepKey: "machine-challenge",
             commonMistakes: [
               {
-                mistake: "Dropping the keyboard deck or screen in first and losing time to 'right spot, but not yet'.",
-                say: "Build from the bottom up: the board first, then what plugs into it, the cover pieces last.",
+                mistake: "Dropping parts on the wrong outline, which costs 10 seconds each time.",
+                say: "Read the note on the outline first. Build from the bottom up: the board, then what plugs into it, the cover pieces last.",
               },
               {
                 mistake: "Putting the SSD in the short Wi-Fi card slot.",
@@ -653,16 +655,18 @@ Chapter 7 turns all of this into one plan. Yours.`,
               kind: "match",
               text: "Match each part to its job.",
               items: ["Processor: does the thinking", "Memory: holds what's open right now", "Storage: keeps your stuff when the power is off"],
+              answer: "Already paired: Processor → does the thinking; Memory → holds what's open right now; Storage → keeps your stuff when the power is off. Have them say each one back in their own words.",
             },
-            { kind: "write", text: "A laptop says 8 GB and 256 GB. Which number is memory and which is storage? How can you tell?", lines: 3 },
+            { kind: "write", text: "A laptop says 8 GB and 256 GB. Which number is memory and which is storage? How can you tell?", lines: 3, answer: "8 GB is memory and 256 GB is storage. Storage is usually many times bigger, because it holds all your games, videos and photos. Memory only holds what's open right now." },
             {
               kind: "check",
               text: "Check the problems that are usually software (free to fix).",
               items: ["An app freezes", "A cracked screen", "A phone acts strange after an update", "A controller drifts", "A game crashes in one level"],
+              answer: "Check: an app freezes, a phone acts strange after an update, a game crashes in one level — software, fixed by restarting, updating or reinstalling. Not: a cracked screen or a drifting controller — those are hardware.",
             },
-            { kind: "write", text: "Your phone says 'Storage full.' What actually fixes it, and what won't?", lines: 3 },
-            { kind: "draw", text: "Draw a streaming setup. Draw a solid line for each cable and a dashed line for each wireless link." },
-            { kind: "write", text: "Why does a mic stay wired while a controller can go Bluetooth?", lines: 3 },
+            { kind: "write", text: "Your phone says 'Storage full.' What actually fixes it, and what won't?", lines: 3, answer: "Fixes it: clearing out old videos and big files, or moving them to the cloud. Won't fix it: a faster processor or more memory. 'Storage full' has nothing to do with memory." },
+            { kind: "draw", text: "Draw a streaming setup. Draw a solid line for each cable and a dashed line for each wireless link.", answer: "Look for: the mic and the internet on solid lines (cables) and the controller on a dashed line (Bluetooth). Other gear can go either way if they can explain the choice." },
+            { kind: "write", text: "Why does a mic stay wired while a controller can go Bluetooth?", lines: 3, answer: "A mic that drops out ruins the stream, so it stays on a cable. A controller can handle a tiny delay, and going Bluetooth frees up a port." },
           ],
         },
       },
@@ -738,9 +742,9 @@ Menu names shift a little between versions. If one isn't where it says, search S
 
 The same console runs a racing game, a horror game or a music app. The machine didn't change. The instructions did. When a patch drops overnight and a glitch disappears, nobody touched your console. Somebody changed the instructions.
 
-That split tells you what kind of problem you have when something breaks, and whether it costs anything to fix.
+That split tells you what kind of problem you have when something breaks, and whether it costs anything to fix. It's also where your opportunity is.
 
-It's also where your opportunity is. You can't build a phone factory in your bedroom, but you can make a game or an app with free tools, right in a browser.
+You can't build a phone factory in your bedroom, but you can make a game or an app with free tools, right in a browser.
 
 Here's how the two halves fit together, and why your phone keeps asking to update.`,
           },
@@ -770,9 +774,9 @@ Every app, game, beat maker and video editor you've used is software, and people
 
 It's also where things break at the worst time. The earbuds won't connect right before practice. The printer does nothing the night a paper is due. The monitor says "no signal."
 
-All of those come down to one idea: every device needs the right connection.
+All of those come down to one idea: every device needs the right connection. Some plug into a port. Some connect over Bluetooth once they're paired.
 
-Some plug into a port. Some connect over Bluetooth once they're paired. Your internet can come over Wi-Fi or over a network cable straight to the router, and the cable is steadier when you're live. Chapter 3 shows why.
+Your internet can come over Wi-Fi or over a network cable straight to the router, and the cable is steadier when you're live. Chapter 3 shows why.
 
 Build a setup you could actually go live from.`,
           },
@@ -1013,8 +1017,8 @@ People who run esports events and studios think the same way. When gear stops wo
                 say: "Say what you think will go dark, then cut it. Being wrong out loud is how this sticks.",
               },
               {
-                mistake: "Not tapping a dark device, so 'trace it back' never ticks.",
-                say: "Tap the dark device. Its path lights up, and the break is on that path.",
+                mistake: "In 'Find a hidden broken cable', tapping cable after cable before tapping a dark device.",
+                say: "Tap a dark device first. Its path lights up, and the break is on that path.",
               },
             ],
           },
@@ -1115,20 +1119,22 @@ People who run esports events and studios think the same way. When gear stops wo
           title: "The signal",
           intro: "No screen needed. Think about the network where you live or at school.",
           prompts: [
-            { kind: "draw", text: "Draw the path from the internet to your phone: street, modem, router, Wi-Fi or cable, device. Label each box." },
-            { kind: "write", text: "Every device lost internet except the ones on mobile data. The router's lights are off. What do you check first?", lines: 3 },
+            { kind: "draw", text: "Draw the path from the internet to your phone: street, modem, router, Wi-Fi or cable, device. Label each box.", answer: "Look for: street (the line) → modem → router → Wi-Fi or cable → device, with each box labeled. Modem and router in one box still counts." },
+            { kind: "write", text: "Every device lost internet except the ones on mobile data. The router's lights are off. What do you check first?", lines: 3, answer: "Check the router's power first: is it plugged in and switched on? Then restart it. Phones on mobile data still work because they don't go through the router." },
             {
               kind: "match",
               text: "Match each problem to the kind of slow.",
               items: ["A 100 GB game takes all night: download", "Your stream freezes while someone else posts a video: upload", "Your match lags during a big download: lag (delay)"],
+              answer: "Already paired: big game taking all night → download; stream freezing while someone posts → upload; match lagging during a download → lag (delay). The lag fix is pausing the download, not a faster plan.",
             },
-            { kind: "write", text: "Why does a game on high orbit satellite internet feel delayed, even when movies stream fine?", lines: 3 },
+            { kind: "write", text: "Why does a game on high orbit satellite internet feel delayed, even when movies stream fine?", lines: 3, answer: "High orbit is so far away that every reply comes back about half a second late. A movie barely notices that delay, but a game needs fast back-and-forth, so every move feels late." },
             {
               kind: "check",
               text: "You're on free café Wi-Fi. Check the safe moves.",
               items: ["Ask staff for the real network name", "Join the network with the strongest signal", "Type the site address yourself", "Trust any site with a padlock to be the real one"],
+              answer: "Check: ask staff for the real network name, and type the site address yourself. Not: the strongest signal — it could be a fake hotspot. Not: the padlock — it means the connection is private, not that the site is real.",
             },
-            { kind: "write", text: "What does a VPN hide, and from whom? Who can still see where you go?", lines: 3 },
+            { kind: "write", text: "What does a VPN hide, and from whom? Who can still see where you go?", lines: 3, answer: "It hides which sites you visit from the network you're on, like the café Wi-Fi. The VPN company can still see where you go, and a VPN won't stop a fake site." },
           ],
         },
       },
@@ -1500,8 +1506,8 @@ Internet from space still costs more than cable in most places. But it reaches p
                 say: "Real alerts can be urgent too. Rush is one clue of three: who sent it, where the link goes, what it asks for.",
               },
               {
-                mistake: "Sorting by the display name without opening the sender.",
-                say: "A name can say anything. Check the sender, then read the link's real site, the part just before the first single slash.",
+                mistake: "Calling a message real because it came from a friend's real account.",
+                say: "Accounts get taken over. Read the link's real site, the part just before the first single slash, and what it asks for.",
               },
               {
                 mistake: "Keeping the calm, friendly message from a friend asking for a code.",
@@ -1538,27 +1544,29 @@ Internet from space still costs more than cable in most places. But it reaches p
           "Many teens' accounts are managed by a parent or guardian. The mission says to do account changes together where that applies.",
         ],
         notes:
-          "Optional data center visit. This happens only when Forever Forward or your partner has arranged one; nothing in the course depends on it. Before: get written guardian permission for the trip and the ride, ask the site for its rules (including its minimum age, ID, photos and what to wear) and send them home, and staff the trip by your organization's ratio policy. On the floor, look for five things from the lab: (1) where utility power comes in, and the generator that takes over; (2) the UPS batteries that carry the load first; (3) the cooling, the aisles and the noise; (4) racks and cabling: the switch at the top, the servers, two power strips, labels; (5) the people, and what each one does. Questions teens can ask the host: How did you get this job, and what did you train in? What happens here when the power goes out? What's the hardest problem you've fixed here? What would you tell someone my age who wants to work here? Debrief, 10 minutes, on the way back or at the next session: which of the five did you see, what matched the lab, what surprised you, and which job would you want? When no visit is arranged: in a class with headsets, run the Proving Grounds data center jobs (power up the rack, replace a failed drive) as the stand-in; otherwise run the data-center lab on the projector and pause at each incident to ask what a real technician would check.",
+          "Optional data center visit. This happens only when Forever Forward or your partner has arranged one; nothing in the course depends on it. Before: get written guardian permission for the trip and the ride, ask the site for its rules (including its minimum age, ID, photos and what to wear) and send them home, and staff the trip by your organization's ratio policy. On the floor, look for five things from the lab: (1) where utility power comes in, and the generator that takes over; (2) the UPS batteries that carry the load first; (3) the cooling, the aisles and the noise; (4) racks and cabling: the switch at the top, the servers, two power strips, labels; (5) the people, and what each one does. Questions teens can ask the host: How did you get this job, and what did you train in? What happens here when the power goes out? What's the hardest problem you've fixed here? What would you tell someone my age who wants to work here? Debrief, 10 minutes, on the way back or at the next session: which of the five did you see, what matched the lab, what surprised you, and which job would you want? When no visit is arranged: in a class with headsets, run the Proving Ground data center jobs (power up the rack, replace a failed drive) as the stand-in; otherwise run the data-center lab on the projector and pause at each incident to ask what a real technician would check.",
         followUp:
           "Open next session by asking who turned on two-step sign-in (no details needed, just hands). Then: 'Your feed already knows a lot about you. How did it learn?'",
         worksheet: {
           title: "The vault",
           intro: "No screen needed. Don't write any real passwords or account names on this page.",
           prompts: [
-            { kind: "write", text: "In your own words, what is 'the cloud' really?", lines: 2 },
-            { kind: "write", text: "Name one thing you made that only lives in one app. Where could you keep a second copy?", lines: 3 },
+            { kind: "write", text: "In your own words, what is 'the cloud' really?", lines: 2, answer: "Look for: somebody else's computers, in data centers, holding your stuff until you ask for it back over the internet." },
+            { kind: "write", text: "Name one thing you made that only lives in one app. Where could you keep a second copy?", lines: 3, answer: "Personal, no wrong answer. Look for a real thing they made and a second place they control, like another device, a drive or a different cloud folder, not just the same app." },
             {
               kind: "match",
               text: "Match each data center problem to what handles it.",
               items: ["Power cut: batteries, then generators", "Heat from servers: cooling, all day and night", "A fire in one building: a backup copy in another data center"],
+              answer: "Already paired: power cut → batteries, then generators; heat → cooling all day and night; fire in one building → a backup copy in another data center. Ask why batteries alone aren't enough: they last only minutes.",
             },
             {
               kind: "check",
               text: "Check the signs a message might be phishing.",
               items: ["It says you must act in the next hour", "It has a link you didn't expect", "It asks for a code or money", "It comes from an app you opened yourself"],
+              answer: "Check the first three: a one-hour deadline, a link you didn't expect, asking for a code or money. Not: a message in an app you opened yourself — you went there on your own.",
             },
-            { kind: "write", text: "A friend's account asks for the code you just got. What do you do?", lines: 3 },
-            { kind: "draw", text: "Draw your vault: one lock for each habit that protects your accounts. Label them." },
+            { kind: "write", text: "A friend's account asks for the code you just got. What do you do?", lines: 3, answer: "Don't send it. It might not be your friend typing. Check with them another way, like a call or in person. If anyone pressures or threatens you, tell a trusted adult." },
+            { kind: "draw", text: "Draw your vault: one lock for each habit that protects your accounts. Label them.", answer: "Look for a lock for each habit: never share a code, open the app yourself instead of tapping links, two-step sign-in (email first), and a different password for every account, kept in a password manager." },
           ],
         },
       },
@@ -1885,7 +1893,7 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
               },
               {
                 mistake: "Getting the right rows in the wrong order.",
-                say: "Filter gets the rows. Sort puts them in order. Which way does the card want them?",
+                say: "Where picks the rows. Sort puts them in order. Which way does the card want them?",
               },
               {
                 mistake: "Predicting a second condition brings back more rows.",
@@ -1909,8 +1917,8 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
                 say: "Likely isn't the same as true. Would you bet on it without checking a source?",
               },
               {
-                mistake: "Predicting more creativity means it picks the top word more often.",
-                say: "Creativity flattens the bars. What happens to the top word's share?",
+                mistake: "Predicting that sliding creativity all the way down makes it pick the top word less often.",
+                say: "Low creativity sharpens the bars. What happens to the top word's share?",
               },
             ],
           },
@@ -1953,28 +1961,32 @@ If something does go wrong, or anyone online ever pressures or threatens you, do
           title: "The mind",
           intro: "No screen needed. Don't write anything private about yourself or anyone else.",
           prompts: [
-            { kind: "write", text: "An AI that sorts recycling was trained only on clean plastic bottles. What happens when it sees a crushed can? Why?", lines: 3 },
+            { kind: "write", text: "An AI that sorts recycling was trained only on clean plastic bottles. What happens when it sees a crushed can? Why?", lines: 3, answer: "It will probably get it wrong, and sound sure doing it, because it never saw a can. AI learns only from its examples, so gaps in the training data show up in what it does." },
             {
               kind: "write",
               text: "A table has columns for Name, Grade, Paid (yes or no) and Age. Which two steps find the oldest student who hasn't paid?",
               lines: 3,
+              answer: "Filter Paid to 'no,' then sort by Age, largest first. The oldest student who hasn't paid is on top. Neither step changes the data.",
             },
             {
               kind: "check",
               text: "Who should see a table of your school grades? Check each person who needs it.",
               items: ["Your teacher", "You", "Every student in your class", "Your parent or guardian", "Anyone with the link"],
+              answer: "Check: your teacher, you, and your parent or guardian. Not: every student in your class or anyone with the link. Permissions give each person only what they need.",
             },
             {
               kind: "check",
               text: "Check what you should do before repeating a chatbot's answer as fact.",
               items: ["Open the source and check it says that", "Ask the chatbot if it's sure", "Check names, dates, numbers and quotes", "Follow your school's AI rules"],
+              answer: "Check: open the source, check names, dates, numbers and quotes, and follow your school's AI rules. Not: asking the chatbot if it's sure — it sounds just as sure when it's wrong.",
             },
             {
               kind: "match",
               text: "Honest or not? Match each to H (honest) or N (not honest).",
               items: ["AI quizzed me before a test: H", "AI wrote my essay and I turned it in as mine: N", "I used AI ideas and noted that it helped: H"],
+              answer: "Already paired: AI quizzing me → honest; turning in an AI-written essay as mine → not honest; using AI ideas and noting it helped → honest. The line is being honest about what you made and what the tool made.",
             },
-            { kind: "write", text: "Pick a job you might want. Name one part AI could help with and one part that still needs a person.", lines: 3 },
+            { kind: "write", text: "Pick a job you might want. Name one part AI could help with and one part that still needs a person.", lines: 3, answer: "Personal, no wrong answer. Look for one task AI could speed up (first drafts, sorting data, simple code) and one that still needs a person (deciding what to build, checking it's right, fixing the machines)." },
           ],
         },
       },
@@ -2337,7 +2349,7 @@ You now know that AI learns from data, predicts the next word and can be confide
             commonMistakes: [
               {
                 mistake: "Counting the tiles wrong, so the robot drops the package where there's no door.",
-                say: "Tap the robot to run one card at a time and count the tiles as it moves.",
+                say: "Press Step to run one card at a time and count the tiles as it moves.",
               },
               {
                 mistake: "Delivering to all three doors without the Repeat card, so the task doesn't tick.",
@@ -2446,20 +2458,22 @@ You now know that AI learns from data, predicts the next word and can be confide
           title: "The maker",
           intro: "No screen needed. Steps, rules and sketches only.",
           prompts: [
-            { kind: "write", text: "Write exact steps for brushing your teeth, so a robot could follow them word for word.", lines: 5 },
-            { kind: "write", text: "These steps never stop: 'Start at song 1. Play the song. Go to the next song. Repeat.' What's the bug, and how do you fix it?", lines: 3 },
+            { kind: "write", text: "Write exact steps for brushing your teeth, so a robot could follow them word for word.", lines: 5, answer: "Look for small, exact steps in order that leave nothing to guess (pick up the brush, take the cap off, how much toothpaste, how long, rinse). 'Brush your teeth' on its own is a bug." },
+            { kind: "write", text: "These steps never stop: 'Start at song 1. Play the song. Go to the next song. Repeat.' What's the bug, and how do you fix it?", lines: 3, answer: "The bug: no step says when to stop, so it repeats forever. The fix: add a stop rule, like 'If that was the last song, stop.'" },
             {
               kind: "match",
               text: "Match each building block to its everyday version.",
               items: ["Variable: the score on a scoreboard", "If/else: if it rains, take the bus; else walk", "Loop: check every seat on the bus", "Function: 'make a sandwich'"],
+              answer: "Already paired: Variable → the score on a scoreboard; If/else → bus if it rains, else walk; Loop → check every seat; Function → 'make a sandwich.' Ask for one more everyday example of each.",
             },
-            { kind: "write", text: "A night-light turns on when the room gets dark. What does it sense, what does it decide, and what does it do?", lines: 3 },
+            { kind: "write", text: "A night-light turns on when the room gets dark. What does it sense, what does it decide, and what does it do?", lines: 3, answer: "Sense: how dark the room is, with a light sensor. Decide: is it dark enough? Act: turn the light on. That's the sense, decide, act loop." },
             {
               kind: "check",
               text: "Your phone stand has a ledge sticking straight out and it keeps sagging. Check the fixes that work.",
               items: ["Add supports under the ledge", "Turn the model to a better angle", "Lower the infill", "Print it again with the same settings"],
+              answer: "Check: add supports under the ledge, and turn the model to a better angle. Not: lower infill — that only changes the inside. Not: the same settings again — a printer can't print on air.",
             },
-            { kind: "draw", text: "Sketch one thing you'd design and print. Label who it's for." },
+            { kind: "draw", text: "Sketch one thing you'd design and print. Label who it's for.", answer: "Personal, no wrong answer. Look for an object someone could actually print and a label saying who it's for." },
           ],
         },
       },
@@ -2619,9 +2633,9 @@ The best part is the rhythm: design it, print it, find what's wrong, fix it, pri
           lesson: "3d-printing",
           back: {
             title: "Design, print, fix, repeat",
-            body: `Each trade you just made was a design decision: speed for smoothness, plastic for strength.
+            body: `Each trade you just made was a design decision: speed for smoothness, plastic for strength. How strong does it need to be? How fast do I need it? What shape will print without sagging?
 
-How strong does it need to be? How fast do I need it? What shape will print without sagging? Designers and engineers ask those questions all day, and every one of them learned that a printer can't lay plastic on thin air.
+Designers and engineers ask those questions all day, and every one of them learned that a printer can't lay plastic on thin air.
 
 Printing is only half of it. The object has to be designed first. Free 3D design tools like Tinkercad run in a web browser, and a keychain is a fine first design.
 
@@ -2807,19 +2821,21 @@ Printing is only half of it. The object has to be designed first. Free 3D design
           title: "Your Future File",
           intro: "No screen needed. This is yours. Nobody grades it.",
           prompts: [
-            { kind: "write", text: "Which lab or challenge made you lose track of time? What pulled you in?", lines: 3 },
+            { kind: "write", text: "Which lab or challenge made you lose track of time? What pulled you in?", lines: 3, answer: "Personal, no wrong answer. Look for a named lab or challenge and a real reason it pulled them in. That reason points to a path." },
             {
               kind: "match",
               text: "Match each chapter to the path it leads to.",
               items: ["The machine: hardware and IT support", "The signal: networking", "The vault: cybersecurity and cloud", "The mind: AI and data", "The maker: software, robotics and design"],
+              answer: "Already paired: machine → hardware and IT support; signal → networking; vault → cybersecurity and cloud; mind → AI and data; maker → software, robotics and design. Ask which path matches the lab they named above.",
             },
-            { kind: "write", text: "Your plan in one sentence: what you'll build, who it's for, which free tool, and when you'll start.", lines: 3 },
+            { kind: "write", text: "Your plan in one sentence: what you'll build, who it's for, which free tool, and when you'll start.", lines: 3, answer: "Personal, no wrong answer. Look for all four parts: what they'll build, who it's for, which free tool, and a real day they'll start." },
             {
               kind: "check",
               text: "Check the steps you'll take this month.",
               items: ["Open a free tool and build for 20 minutes", "Ask a teacher or counselor about tech classes and clubs", "Go to a free Future Tech Session with an adult", "Look at Future Tech Lab (16 and up) with a parent or guardian", "Tell one person my plan"],
+              answer: "Personal, no wrong answer. Any box is a good step; look for at least one with a real day attached. Future Tech Lab is 16 and up, but anyone can look at it with a parent or guardian.",
             },
-            { kind: "draw", text: "Draw your finished machine with all seven parts. Circle the one you're proudest of." },
+            { kind: "draw", text: "Draw your finished machine with all seven parts. Circle the one you're proudest of.", answer: "Look for the full machine: power core, chassis and processor, signal dish, vault, AI mind, maker arm and launch thrusters, with one part circled." },
           ],
         },
       },
@@ -2852,9 +2868,9 @@ Look back at the wish you wrote in chapter 1, too. You know a lot more now about
 
 **At any age**, Forever Forward's free [Future Tech Sessions](/programs/future-tech-sessions) are 90-minute hands-on sessions around Los Angeles. Bring an adult.
 
-**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course on real gear: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up.
+**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up.
 
-It's eight weeks, after school and on Saturdays, and free for the teens in it. We open enrollment when a class is funded, so it isn't always running. Everything else on this page is there any week.`,
+It's eight weeks, after school and on Saturdays, and free for the teens in it: we open enrollment when a class is funded, so it isn't always running. Everything else on this page is there any week.`,
         },
         {
           key: "file-routes",

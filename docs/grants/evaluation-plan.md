@@ -9,7 +9,7 @@ when. Numbers in a grant report must come from the reports named here.
 | --- | --- | --- | --- | --- |
 | Enrollment | Learners enrolled, by class, date range, and (for adults who chose to answer) demographics | Outcomes report (CSV or PDF) | Monthly | Org admin |
 | Instruction delivered | Sessions held and attended hours per learner | Attendance log, outcomes report | Each session | Facilitator |
-| Time on task (self-paced) | Minutes spent on steps, capped at 30 per step | Outcomes report | Monthly | System |
+| Time on task (online steps) | Minutes spent on steps, capped at 30 per step | Outcomes report | Monthly | System |
 | Skill gain | Score on the post-test minus score on the pre-test, per learner and per objective. Pre and post are different questions on the same objectives; each is taken once. | Outcomes report, "Skill gain" section | At course end | System |
 | Mastery | Final exam passed (70% or higher); objectives missed on failed attempts | Outcomes report | At course end | System |
 | Completion | Every chapter, lesson and test finished | Outcomes report | Monthly | System |
@@ -37,8 +37,8 @@ when. Numbers in a grant report must come from the reports named here.
   course can be recorded as a "training milestone". Confirm with the local
   workforce board how they want it documented before enrolling WIOA
   participants.
-- **Hours.** Report attended hours (instructor-led) and time on task
-  (self-paced) separately. Don't add them together.
+- **Hours.** Report attended class hours and time on task (online steps)
+  separately. Don't add them together.
 - **Small numbers.** Any group of fewer than 5 learners is hidden in
   demographic breakdowns.
 - **Minors.** No demographics, employment or free-text answers are collected

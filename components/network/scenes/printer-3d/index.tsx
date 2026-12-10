@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, FastForward, Layers, Printer, RotateCcw, X } from "lucide-react";
+import { Box, Check, FastForward, Layers, Printer, RotateCcw, Timer, X } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,12 +11,13 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
 } from "../shared";
 import { ChallengeHud, ChallengePanel, useChallenge, type Challenge } from "../challenge";
 import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
-import { COPY } from "./copy";
+import { COPY, TAKEAWAY, WHY } from "./copy";
 import {
   ARCH_FAIL_Z,
   DEFAULT_SETTINGS,
@@ -34,6 +35,7 @@ import {
   formatMeters,
   formatTime,
   initialsOf,
+  jobById,
   layerCount,
   makeObjects,
   meetsGoal,
@@ -43,6 +45,7 @@ import {
   usesSupports,
   willSag,
   type Band,
+  type Infill,
   type ObjectId,
   type PartId,
   type PrintObject,
@@ -71,8 +74,10 @@ export interface PrinterViewProps {
   path: Toolpath;
   /** How much of that path is drawn, 0 to 1. */
   pathFrac: number;
-  /** Bands finished, with a fraction for the one in progress. */
+  /** Bands finished, with a fraction for the one in progress. Pushed as each band starts (in 3D). */
   progress: number;
+  /** The same, ahead of `progress`: updated every frame, for the frame loop and the progress bar. */
+  live: React.RefObject<number>;
   status: PrintStatus;
   sag: boolean;
   failAt: number;
@@ -113,6 +118,18 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   // The strength this job needs, by name (the lowest infill that gives it).
   const needStrength = STRENGTH[INFILLS.find((v) => STRENGTH[v].score >= goal.minStrength) ?? 100];
   const { view, setView, support } = useSceneView();
+  // The loop reads the view it's drawing for through a ref: it outlives the render that started it.
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  // On a phone the stage is small: its overlays start folded.
+  const [phone] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches);
+  const [topOpen, setTopOpen] = useState<boolean | null>(null);
+  const showTop = topOpen ?? !phone;
+
+  // "I know this. Prove it": one rush job, no clock: strength, finish and time together.
+  const [proving, setProving] = useState(false);
 
   const [objectId, setObjectId] = useState<ObjectId>(() =>
     allowed.includes(config?.start as ObjectId) ? (config?.start as ObjectId) : allowed[0]
@@ -139,10 +156,35 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
 
   // Challenge: what was wrong with the last settings sent, and the round a hint was taken in.
   const [note, setNote] = useState<string | null>(null);
+  /** The verdict on the stage. */
+  const [notice, setNoticeState] = useState<SceneNotice | null>(null);
+  const noticeId = useRef(0);
+  const say = (tone: SceneNotice["tone"], text: string) => setNoticeState({ id: ++noticeId.current, tone, text });
+  /** The last finished print outside the challenge, to compare the next one against. */
+  const [lastPrint, setLastPrint] = useState<{
+    object: ObjectId;
+    infill: Infill;
+    layerHeight: Settings["layerHeight"];
+    supports: boolean;
+    seconds: number;
+    grams: number;
+  } | null>(null);
+  /** The setting "Show me" points at, outside the challenge. */
+  const [pointAt, setPointAt] = useState<{ what: Exclude<Change, null>; value: number | boolean } | null>(null);
   const [hintRound, setHintRound] = useState(-1);
   const phase = challenge.phase;
 
-  const activeId: ObjectId = challengeMode ? goal.object : objectId;
+  const hasArch = !challengeMode && allowed.includes("arch");
+  // The prove-it job: the arch's sturdy job when the arch is on offer (it covers every task), else a gear or what there is.
+  const proveGoal = useMemo(
+    () =>
+      jobById(
+        objects,
+        allowed.includes("arch") ? "archSturdy" : allowed.includes("gear") ? "gearRush" : allowed.includes("stand") ? "stand" : "keychain"
+      ),
+    [objects, allowed]
+  );
+  const activeId: ObjectId = challengeMode ? goal.object : proving ? proveGoal.object : objectId;
   const obj = objects[activeId];
   const bands = useMemo(() => sliceBands(obj, settings), [obj, settings]);
   const B = bands.length;
@@ -167,36 +209,55 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
 
   // The arch's slice and print wait for a guess, so the slicer's red overhang
   // and the sagging print are something to check the guess against.
-  const hasArch = !challengeMode && allowed.includes("arch");
-  const archWaits = hasArch && activeId === "arch" && !guess && !archPrinted;
+  const archWaits = hasArch && !proving && activeId === "arch" && !guess && !archPrinted;
 
   /** What a finished print proves: tasks tick here, on the result, never on a setting. */
   const printProofs = () => {
-    if (challengeMode) return;
+    if (challengeMode || proving) return;
     const time = formatTime(est.seconds);
     const plastic = formatGrams(est.grams);
     let ticked = mark("print", COPY.proofs.print(obj.short, layers, time, plastic));
-    if (STRENGTH[settings.infill].score > STRENGTH[DEFAULT_SETTINGS.infill].score) {
-      const base = estimate(obj, { ...settings, infill: DEFAULT_SETTINGS.infill });
-      const was = formatTime(base.seconds);
-      const wasPlastic = formatGrams(base.grams);
-      const p = COPY.proofs;
-      const cost =
-        time !== was && plastic !== wasPlastic
-          ? p.costBoth(time, was, plastic, wasPlastic)
-          : plastic !== wasPlastic
-            ? p.costPlastic(plastic, wasPlastic)
-            : time !== was
-              ? p.costTime(time, was)
-              : p.costNone;
-      ticked = mark("stronger", p.stronger(obj.short, settings.infill, STRENGTH[settings.infill].mid, cost)) || ticked;
+    let verdict: { tone: SceneNotice["tone"]; text: string } = { tone: "ok", text: COPY.notice.printed(obj.short, time, plastic) };
+    // Stronger is a comparison: the same object printed before, only the infill raised.
+    const prev = lastPrint && lastPrint.object === obj.id ? lastPrint : null;
+    if (prev && done.stronger === undefined) {
+      if (settings.infill > prev.infill) {
+        if (prev.layerHeight === settings.layerHeight && prev.supports === settings.supports) {
+          ticked =
+            mark(
+              "stronger",
+              COPY.proofs.strongerVs(
+                obj.short,
+                prev.infill,
+                STRENGTH[prev.infill].mid,
+                settings.infill,
+                STRENGTH[settings.infill].mid,
+                formatTime(prev.seconds),
+                time,
+                formatGrams(prev.grams),
+                plastic
+              )
+            ) || ticked;
+        } else verdict = { tone: "wrong", text: COPY.notice.fairTest };
+      } else if (settings.infill < prev.infill) {
+        verdict = { tone: "wrong", text: COPY.notice.notStronger };
+      }
     }
+    setLastPrint({
+      object: obj.id,
+      infill: settings.infill,
+      layerHeight: settings.layerHeight,
+      supports: settings.supports,
+      seconds: est.seconds,
+      grams: est.grams,
+    });
     if (hasArch && obj.id === "arch") {
       // The first arch print is the prediction's answer: the prediction card sounds that one.
       const firstArch = !archPrinted;
       setArchPrinted(true);
       if (sag) {
         setSawSag(true);
+        verdict = { tone: "wrong", text: COPY.notice.sagged };
         // A sagging arch after that is a wrong move.
         if (!firstArch && !ticked) cue("wrong");
       } else if (settings.supports) {
@@ -215,6 +276,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
               : { headline: COPY.share.archClean, detail: COPY.share.archCleanDetail(supportTime, supportPlastic) }
           );
         }
+        verdict = { tone: "ok", text: COPY.notice.clean };
         ticked = archTicked || ticked;
         // A clean arch, with nothing new to tick, still sounds right.
         if (!ticked) cue("right");
@@ -229,6 +291,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
         }
       }
     }
+    say(verdict.tone, verdict.text);
   };
 
   /* -- Printing ------------------------------------------------------------ */
@@ -268,12 +331,15 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     setProgress(next);
   };
 
-  // The sped-up print: a few bands a second, repainted about 30 times a second.
+  // The sped-up print: a few bands a second. Every frame goes to the ref, which
+  // the 3D view and the progress bar read on their own; React hears about it
+  // as each band starts (and, for the diagram, about 30 times a second).
   useEffect(() => {
     if (status !== "running") return;
     let raf = 0;
     let last = performance.now();
     let painted = 0;
+    let band = Math.floor(progressRef.current);
     const rate = B / printSeconds(B);
     const step = (now: number) => {
       // The first frame's timestamp can be earlier than `last`, so never step backwards.
@@ -284,7 +350,9 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
         onPrintFinished();
         return;
       }
-      if (now - painted > 33) {
+      const nowBand = Math.floor(progressRef.current);
+      if (nowBand !== band || (viewRef.current === "diagram" && now - painted > 33)) {
+        band = nowBand;
         painted = now;
         setProgress(progressRef.current);
       }
@@ -321,11 +389,14 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     setSettings(next);
     setLastChange(what);
     setNote(null);
+    setPointAt(null);
     resetPrint();
   };
 
   const chooseObject = (id: ObjectId) => {
     setObjectId(id);
+    setProving(false);
+    setPointAt(null);
     setLayer(null);
     setNote(null);
     setLastChange(null);
@@ -352,13 +423,58 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     if (!r.held) problems.push(C.sags);
     if (!r.fast) problems.push(C.tooSlow(formatTime(r.estimate.seconds), formatTime(goal.limitSeconds)));
     setNote(problems.join(" "));
+    say("wrong", problems.join(" "));
     challenge.wrong();
+  };
+
+  /** The prove-it job, sent: every need met ticks all three, each with what was shown. */
+  const submitProve = () => {
+    const r = meetsGoal(obj, settings, proveGoal);
+    if (!(r.strong && r.smooth && r.held && r.fast)) {
+      const C = COPY.challenge;
+      const need = STRENGTH[INFILLS.find((v) => STRENGTH[v].score >= proveGoal.minStrength) ?? 100];
+      const problems: string[] = [];
+      if (!r.strong) problems.push(C.tooWeak(settings.infill, STRENGTH[settings.infill].mid, need.mid));
+      if (!r.smooth) problems.push(C.tooRough(settings.layerHeight, proveGoal.maxLayer));
+      if (!r.held) problems.push(C.sags);
+      if (!r.fast) problems.push(C.tooSlow(formatTime(r.estimate.seconds), formatTime(proveGoal.limitSeconds)));
+      setNote(problems.join(" "));
+      say("wrong", problems.join(" "));
+      cue("wrong");
+      return;
+    }
+    setNote(null);
+    const time = formatTime(r.estimate.seconds);
+    const limit = formatTime(proveGoal.limitSeconds);
+    mark("print", COPY.proofs.provePrint(obj.short, time, limit));
+    mark("stronger", COPY.proofs.proveStronger(settings.infill, STRENGTH[settings.infill].mid, settings.layerHeight));
+    if (hasArch) mark("arch", COPY.proofs.proveArch);
+    else mark("faster", COPY.proofs.proveFaster(time, limit));
+    say("ok", COPY.notice.proved);
+    startPrint();
+  };
+
+  const startProving = () => {
+    setProving(true);
+    setSettings(DEFAULT_SETTINGS);
+    setLastChange(null);
+    setLayer(null);
+    setNote(null);
+    setPart(null);
+    setPointAt(null);
+    resetPrint();
+    setStage("sliced");
+    say("info", COPY.challenge.jobs[proveGoal.id].ask(formatTime(proveGoal.limitSeconds)));
   };
 
   const goStage = (next: Stage) => {
     if (next === "printer") {
       if (challengeMode && phase !== "won") {
         submit();
+        return;
+      }
+      if (proving && status === "idle") {
+        submitProve();
         return;
       }
       startPrint();
@@ -398,7 +514,8 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
         : goal.noSag && !settings.supports
           ? "supports"
           : null;
-  const glowing = (what: Exclude<Change, null>, value: number | boolean) => hintTarget === what && goal.best[what] === value;
+  const glowing = (what: Exclude<Change, null>, value: number | boolean) =>
+    (hintTarget === what && goal.best[what] === value) || (pointAt?.what === what && pointAt.value === value);
 
   /* -- Panel --------------------------------------------------------------- */
 
@@ -407,6 +524,19 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
   const strength = STRENGTH[settings.infill];
   const quality = QUALITY[lh];
   const check = challengeMode ? meetsGoal(obj, settings, goal) : null;
+  const proveCheck = proving ? meetsGoal(obj, settings, proveGoal) : null;
+  const takeHint = () => {
+    setHintRound(challenge.round);
+    const t =
+      settings.layerHeight !== goal.best.layerHeight
+        ? COPY.challenge.hintLayer(goal.best.layerHeight)
+        : settings.infill !== goal.best.infill
+          ? COPY.challenge.hintInfill(goal.best.infill)
+          : goal.noSag && !settings.supports
+            ? COPY.challenge.hintSupports
+            : COPY.challenge.hintReady;
+    say("info", t);
+  };
 
   let title: string;
   let body: React.ReactNode;
@@ -474,19 +604,21 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           : null;
 
   const archAnswer = archPrinted ? COPY.predict.answer : null;
+  // The guess before the arch is sliced or printed. A learner who proved it first never sees the arch's lesson here.
+  const predict = hasArch && !proving && activeId === "arch" && (!archPrinted || guess) && (
+    <PredictCard
+      palette={palette}
+      question={COPY.predict.question}
+      options={COPY.predict.options}
+      picked={guess}
+      onPick={setGuess}
+      answer={archAnswer}
+      explain={COPY.predict.explain}
+      missed={archPrinted && !guess}
+    />
+  );
   const panel = (
     <>
-      {hasArch && activeId === "arch" && (!archPrinted || guess) && (
-        <PredictCard
-          palette={palette}
-          question={COPY.predict.question}
-          options={COPY.predict.options}
-          picked={guess}
-          onPick={setGuess}
-          answer={archAnswer}
-          explain={COPY.predict.explain}
-        />
-      )}
       {challengeMode ? (
         <ChallengePanel
           palette={palette}
@@ -526,12 +658,6 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
                           : COPY.challenge.hintReady}
                   </p>
                 )}
-                <div className="pt-1">
-                  <SceneButton palette={palette} tone="primary" onClick={submit}>
-                    <Printer className="h-4 w-4" aria-hidden />
-                    {COPY.challenge.printIt}
-                  </SceneButton>
-                </div>
               </PanelText>
             )
           }
@@ -556,8 +682,34 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
             </>
           }
           hintLabel={COPY.challenge.hint}
-          onHint={() => setHintRound(challenge.round)}
+          onHint={takeHint}
         />
+      ) : proving ? (
+        <PanelText palette={palette} title={COPY.challenge.jobs[proveGoal.id].title}>
+          <p>{COPY.challenge.jobs[proveGoal.id].ask(formatTime(proveGoal.limitSeconds))}</p>
+          {proveCheck && (
+            <ul className="space-y-1">
+              {proveGoal.minStrength > STRENGTH[10].score && (
+                <GoalRow
+                  palette={palette}
+                  ok={proveCheck.strong}
+                  text={COPY.challenge.goalStrong(
+                    STRENGTH[INFILLS.find((v) => STRENGTH[v].score >= proveGoal.minStrength) ?? 100].label,
+                    strength.mid
+                  )}
+                />
+              )}
+              {proveGoal.maxLayer < 0.3 && <GoalRow palette={palette} ok={proveCheck.smooth} text={COPY.challenge.goalFinish(proveGoal.maxLayer, lh)} />}
+              {proveGoal.noSag && <GoalRow palette={palette} ok={proveCheck.held} text={COPY.challenge.goalHeld(settings.supports)} />}
+              <GoalRow
+                palette={palette}
+                ok={proveCheck.fast}
+                text={COPY.challenge.goalFast(formatTime(proveGoal.limitSeconds), formatTime(proveCheck.estimate.seconds))}
+              />
+            </ul>
+          )}
+          {note && <p style={{ color: palette.danger }}>{note}</p>}
+        </PanelText>
       ) : (
         <PanelText palette={palette} title={title}>
           {body}
@@ -574,7 +726,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
               disabled={settingsLocked}
               onClick={() => changeSettings({ layerHeight: v }, "layerHeight")}
             >
-              {COPY.units.mm(v)}
+              {COPY.settings.layerChoice(QUALITY[v].label, v)}
             </Choice>
           ))}
         </SettingRow>
@@ -588,7 +740,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
               disabled={settingsLocked}
               onClick={() => changeSettings({ infill: v }, "infill")}
             >
-              {COPY.units.percent(v)}
+              {COPY.settings.infillChoice(STRENGTH[v].label, v)}
             </Choice>
           ))}
         </SettingRow>
@@ -602,7 +754,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
               disabled={settingsLocked}
               onClick={() => changeSettings({ supports: v }, "supports")}
             >
-              {v ? COPY.settings.on : COPY.settings.off}
+              {COPY.settings.supportsChoice(v)}
             </Choice>
           ))}
         </SettingRow>
@@ -640,7 +792,12 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           {changeNote}
         </p>
       )}
-      <p className="text-xs" style={{ color: palette.muted }}>
+      {lastPrint && lastPrint.object === obj.id && !challengeMode && !proving && (
+        <p className="text-sm" style={{ color: palette.muted }}>
+          {COPY.stats.lastPrint(lastPrint.infill, formatTime(lastPrint.seconds))}
+        </p>
+      )}
+      <p className="text-sm" style={{ color: palette.muted }}>
         {COPY.stats.note}
       </p>
     </>
@@ -664,61 +821,166 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           : task("faster", COPY.tasks.faster),
       ];
 
-  const printLocked = challengeMode && phase !== "running" && phase !== "won";
-  const toolbar = (
-    <>
-      {!challengeMode &&
-        allowed.length > 1 &&
-        allowed.map((id) => (
-          <SceneButton key={id} palette={palette} active={id === activeId} aria-pressed={id === activeId} onClick={() => chooseObject(id)}>
-            {objects[id].name}
-          </SceneButton>
-        ))}
-      <span className="ml-auto flex flex-wrap items-center gap-2">
-        <SceneButton palette={palette} active={stage === "model"} aria-pressed={stage === "model"} onClick={() => goStage("model")}>
-          {COPY.toolbar.model}
-        </SceneButton>
-        <SceneButton
-          palette={palette}
-          active={stage === "sliced"}
-          aria-pressed={stage === "sliced"}
-          disabled={archWaits}
-          title={archWaits ? COPY.predict.first : undefined}
-          onClick={() => goStage("sliced")}
-        >
-          <Layers className="h-4 w-4" aria-hidden />
-          {COPY.toolbar.slice}
-        </SceneButton>
-        {stage !== "printer" || status === "idle" ? (
-          <SceneButton
-            palette={palette}
-            tone="primary"
-            disabled={printLocked || archWaits}
-            title={archWaits ? COPY.predict.first : undefined}
-            onClick={() => goStage("printer")}
-          >
-            <Printer className="h-4 w-4" aria-hidden />
-            {stage === "printer" ? COPY.toolbar.startPrinting : COPY.toolbar.print}
-          </SceneButton>
-        ) : status === "running" ? (
-          <SceneButton palette={palette} onClick={skipAhead}>
-            <FastForward className="h-4 w-4" aria-hidden />
-            {COPY.toolbar.skip}
-          </SceneButton>
-        ) : (
-          <SceneButton palette={palette} disabled={challengeMode && phase !== "won"} onClick={startPrint}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            {COPY.toolbar.again}
+  // The toolbar picks what to print; the stage's own bar holds the three steps, in order.
+  const toolbar =
+    !challengeMode && allowed.length > 1 ? (
+      <div role="group" aria-label={COPY.toolbar.pick} className="flex flex-wrap gap-2">
+        {allowed.map((id) => {
+          const on = !proving && id === activeId;
+          return (
+            <SceneButton key={id} palette={palette} active={on} aria-pressed={on} onClick={() => chooseObject(id)}>
+              {objects[id].name}
+            </SceneButton>
+          );
+        })}
+        {proving && (
+          <SceneButton palette={palette} active aria-pressed>
+            {COPY.challenge.jobs[proveGoal.id].title}
           </SceneButton>
         )}
-      </span>
-    </>
+      </div>
+    ) : undefined;
+
+  const sliceFirst = !challengeMode && stage === "model";
+  const printButton = (() => {
+    if (challengeMode && phase !== "running" && phase !== "won") {
+      return (
+        <SceneButton palette={palette} tone="primary" onClick={startRound}>
+          <Timer className="h-4 w-4" aria-hidden />
+          {phase === "ready" ? COPY.toolbar.startClock : COPY.toolbar.newRound}
+        </SceneButton>
+      );
+    }
+    if (stage !== "printer" || status === "idle") {
+      const locked = archWaits ? COPY.predict.first : sliceFirst ? COPY.toolbar.sliceFirst : null;
+      return (
+        <SceneButton palette={palette} tone="primary" disabled={!!locked} lockedReason={locked} onClick={() => goStage("printer")}>
+          <Printer className="h-4 w-4" aria-hidden />
+          <span aria-hidden>{COPY.toolbar.step(3)}</span>
+          {challengeMode || proving ? COPY.challenge.printIt : stage === "printer" ? COPY.toolbar.startPrinting : COPY.toolbar.print}
+        </SceneButton>
+      );
+    }
+    if (status === "running") {
+      return (
+        <SceneButton palette={palette} onClick={skipAhead}>
+          <FastForward className="h-4 w-4" aria-hidden />
+          {COPY.toolbar.skip}
+        </SceneButton>
+      );
+    }
+    return challengeMode && phase === "won" ? (
+      <SceneButton palette={palette} tone="primary" onClick={startRound}>
+        <RotateCcw className="h-4 w-4" aria-hidden />
+        {COPY.toolbar.newRound}
+      </SceneButton>
+    ) : (
+      <SceneButton palette={palette} onClick={startPrint}>
+        <RotateCcw className="h-4 w-4" aria-hidden />
+        {COPY.toolbar.again}
+      </SceneButton>
+    );
+  })();
+  const actions = (
+    <div role="group" aria-label={COPY.toolbar.steps} className="flex flex-wrap items-center justify-center gap-2">
+      <SceneButton palette={palette} active={stage === "model"} aria-pressed={stage === "model"} onClick={() => goStage("model")}>
+        <Box className="h-4 w-4" aria-hidden />
+        <span aria-hidden>{COPY.toolbar.step(1)}</span>
+        {COPY.toolbar.model}
+      </SceneButton>
+      <SceneButton
+        palette={palette}
+        active={stage === "sliced"}
+        aria-pressed={stage === "sliced"}
+        disabled={archWaits}
+        lockedReason={archWaits ? COPY.predict.first : null}
+        onClick={() => goStage("sliced")}
+      >
+        <Layers className="h-4 w-4" aria-hidden />
+        <span aria-hidden>{COPY.toolbar.step(2)}</span>
+        {COPY.toolbar.slice}
+      </SceneButton>
+      {printButton}
+    </div>
   );
+
+  // The next thing to do, in one line.
+  const P = COPY.prompt;
+  const prompt = challengeMode
+    ? phase === "running"
+      ? P.challengeRun
+      : P.challengeReady
+    : proving
+      ? P.proving
+      : archWaits
+        ? P.guess
+        : stage === "model"
+          ? P.slice
+          : status === "running"
+            ? P.printing
+            : done.print === undefined
+              ? P.settings
+              : done.stronger === undefined
+                ? P.stronger
+                : hasArch && done.arch === undefined
+                  ? activeId !== "arch"
+                    ? P.pickArch
+                    : archPrinted && sag
+                      ? P.archFix
+                      : P.archPrint
+                  : !hasArch && done.faster === undefined
+                    ? P.faster
+                    : P.allDone;
+
+  /** "Show me", outside the challenge: the next step, pointed at, with the setting it needs glowing. */
+  const showMe = () => {
+    if (proving) {
+      const t: Exclude<Change, null> | null =
+        settings.layerHeight !== proveGoal.best.layerHeight
+          ? "layerHeight"
+          : settings.infill !== proveGoal.best.infill
+            ? "infill"
+            : proveGoal.noSag && !settings.supports
+              ? "supports"
+              : null;
+      if (t) setPointAt({ what: t, value: proveGoal.best[t] });
+      say(
+        "info",
+        t === "layerHeight"
+          ? COPY.challenge.hintLayer(proveGoal.best.layerHeight)
+          : t === "infill"
+            ? COPY.challenge.hintInfill(proveGoal.best.infill)
+            : t === "supports"
+              ? COPY.challenge.hintSupports
+              : COPY.challenge.hintReady
+      );
+      return;
+    }
+    if (archWaits) return say("info", P.guess);
+    if (stage === "model") return say("info", P.slice);
+    if (done.print === undefined) return say("info", P.settings);
+    if (done.stronger === undefined) {
+      const up = INFILLS.find((v) => v > settings.infill) ?? 100;
+      setPointAt({ what: "infill", value: up });
+      return say("info", COPY.notice.hintStronger(up));
+    }
+    if (hasArch && done.arch === undefined) {
+      if (activeId !== "arch") return say("info", P.pickArch);
+      setPointAt({ what: "supports", value: true });
+      return say("info", COPY.notice.hintSupports);
+    }
+    if (!hasArch && done.faster === undefined) {
+      setPointAt({ what: "layerHeight", value: 0.3 });
+      return say("info", COPY.notice.hintFaster);
+    }
+    say("info", P.allDone);
+  };
 
   // While a round runs, the clock sits top-right on the stage: the diagram makes room for it.
   const hudRoom = challengeMode && phase === "running";
 
   const viewProps: PrinterViewProps = {
+    live: progressRef,
     object: obj,
     settings,
     stage,
@@ -745,6 +1007,11 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
     look,
   };
 
+  // Over the stage: one small card top-left (the layer slider, or the print's progress and the
+  // tapped part), kept clear of the clock and the camera buttons on the right.
+  const cardBox = `pointer-events-none absolute left-2 top-2 sm:left-3 sm:top-3 ${hudRoom ? "right-40" : "right-14 sm:right-16"}`;
+  const cardStyle = { borderColor: palette.line, background: "rgba(0,0,0,0.6)" };
+
   return (
     <SceneFrame
       brand={brand}
@@ -757,6 +1024,14 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
       panel={panel}
       tasks={tasks}
       share={share}
+      why={challengeMode ? undefined : WHY}
+      prompt={prompt}
+      predict={predict || undefined}
+      notice={notice}
+      actions={actions}
+      hint={challengeMode ? null : { onShow: showMe }}
+      takeaway={challengeMode ? undefined : TAKEAWAY}
+      proveIt={challengeMode || proving ? null : { onStart: startProving }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (
@@ -765,43 +1040,46 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
         <>
           <Printer3D {...viewProps} />
           {stage === "sliced" && (
-            <>
-              <div data-stage-hud className="pointer-events-none absolute left-2 top-2 w-[min(200px,calc(50%-12px))] sm:left-3 sm:top-3">
-                <div className="rounded-xl border p-2 backdrop-blur-md" style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}>
-                  <p className="mb-1 text-xs font-semibold" style={{ color: palette.text }}>
-                    {COPY.view.layerFromAbove(selLayer + 1)}
-                  </p>
-                  <TopView {...viewProps} compact />
-                </div>
-              </div>
-              <div data-stage-hud className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
-                <div className="rounded-xl border px-3 py-2 backdrop-blur-md" style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}>
-                  <LayerSlider {...viewProps} />
-                </div>
-              </div>
-            </>
-          )}
-          {stage === "printer" && (
-            <>
-              {/* What the tapped part does, or a nudge to tap one */}
-              <div data-stage-hud className="pointer-events-none absolute left-2 top-2 w-[min(290px,calc(100%-16px))] sm:left-3 sm:top-3">
-                {part ? (
-                  <PartCard part={part} palette={palette} look={look} overlay onClose={() => setPart(null)} />
-                ) : (
-                  <p
-                    className="inline-block rounded-lg px-2.5 py-1.5 text-xs font-semibold"
-                    style={{ background: "rgba(0,0,0,0.55)", color: palette.muted }}
-                  >
-                    {COPY.parts.hint}
-                  </p>
+            <div data-stage-hud className={cardBox}>
+              <div className="pointer-events-auto w-full rounded-xl border p-2.5 backdrop-blur-md sm:max-w-[240px]" style={cardStyle}>
+                <LayerSlider {...viewProps} />
+                <button
+                  type="button"
+                  aria-expanded={showTop}
+                  onClick={() => setTopOpen(!showTop)}
+                  className="mt-1 inline-flex items-center text-sm font-semibold underline underline-offset-2 [@media(pointer:coarse)]:min-h-11"
+                  style={{ color: palette.signal }}
+                >
+                  {showTop ? COPY.view.hideTop : COPY.view.showTop}
+                </button>
+                {showTop && (
+                  <div className="mt-1">
+                    <p className="mb-1 text-sm font-semibold" style={{ color: palette.text }}>
+                      {COPY.view.layerFromAbove(selLayer + 1)}
+                    </p>
+                    <TopView {...viewProps} compact />
+                  </div>
                 )}
               </div>
-              <div data-stage-hud className="pointer-events-none absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
-                <div className="rounded-xl border px-3 py-2 backdrop-blur-md" style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)" }}>
+            </div>
+          )}
+          {stage === "printer" && (
+            <div data-stage-hud className={cardBox}>
+              <div className="w-full space-y-2 sm:max-w-[290px]">
+                <div className="rounded-xl border px-3 py-2 backdrop-blur-md" style={cardStyle}>
                   <PrintBar {...viewProps} />
                 </div>
+                {part ? (
+                  <PartCard key={part} part={part} palette={palette} look={look} overlay collapsed={phone} onClose={() => setPart(null)} />
+                ) : (
+                  !phone && (
+                    <p className="inline-block rounded-lg px-2.5 py-1.5 text-sm font-semibold" style={{ background: "rgba(0,0,0,0.55)", color: palette.muted }}>
+                      {COPY.parts.hint}
+                    </p>
+                  )
+                )}
               </div>
-            </>
+            </div>
           )}
         </>
       ) : (
@@ -809,7 +1087,7 @@ export default function Printer3DScene({ config, brand, palette, onEvent }: Scen
           <PrinterFlat {...viewProps} />
         </div>
       )}
-      <ChallengeHud palette={palette} challenge={challenge} />
+      <ChallengeHud palette={palette} challenge={challenge} onHint={takeHint} hintLabel={COPY.challenge.hint} />
     </SceneFrame>
   );
 }
@@ -848,7 +1126,6 @@ function Choice({
       aria-pressed={on}
       disabled={disabled}
       onClick={onClick}
-      className="px-2.5 py-1"
       // Only a glowing choice brings its own style: an empty one would replace the button's.
       {...(glow && !on
         ? { style: { borderColor: palette.signal, color: palette.text, boxShadow: `0 0 0 1px ${palette.signal}, 0 0 14px ${palette.signal}` } }

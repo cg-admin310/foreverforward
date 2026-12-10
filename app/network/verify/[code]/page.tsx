@@ -34,7 +34,7 @@ function evidenceRows(e: LearnerEvidence | null): { label: string; value: string
   if (e.labsTotal > 0) rows.push({ label: "Interactive labs finished", value: `${e.labsFinished} of ${e.labsTotal}` });
   if (e.headsetJobs > 0) {
     rows.push({
-      label: "Headset practice",
+      label: "Proving Ground headset practice",
       value: `${e.headsetJobs} ${e.headsetJobs === 1 ? "job" : "jobs"} confirmed by an instructor`,
     });
   }

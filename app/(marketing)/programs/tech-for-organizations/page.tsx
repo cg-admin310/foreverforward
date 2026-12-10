@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata("/programs/tech-for-organizations
 const FAQS: OrgFaq[] = [
   {
     q: "What does it cost?",
-    a: "Our online courses are free for your learners. Running a course yourself is the lower-cost option; having one of our instructors lead it at your site is more interactive and includes the data center visit. We'll send you a quote for either, and a sponsor can cover it. Future Tech Sessions are free for the people who come. For websites, member systems and custom tools, we scope the work with you on the first call.",
+    a: "Our Learning Network courses are free for your learners. Running a course yourself is the lower-cost option; having one of our instructors lead it at your site is more interactive and includes the data center visit. We'll send you a quote for either, and a sponsor can cover it. Future Tech Sessions are free for the people who come. For websites, member systems and custom tools, we scope the work with you on the first call.",
   },
   {
     q: "We're not a tech organization. Is that a problem?",

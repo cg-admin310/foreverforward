@@ -4,9 +4,12 @@ import { EyeOff, FileSignature, Glasses, Play, ClipboardCheck, UserRound } from 
 import { CtaBand, Eyebrow, PrimaryButton, SecondaryButton } from "@/components/marketing/blocks";
 import { pageMetadata } from "@/lib/seo/pages";
 
-export const metadata: Metadata = pageMetadata("/headset-practice");
+export const metadata: Metadata = pageMetadata("/proving-ground");
 
-// Headset practice: the virtual data center on Meta Quest 3 headsets. No
+// Proving Ground (formerly "Headset practice"): job simulators for tech and
+// the trades. This page covers the virtual data center on Meta Quest 3
+// headsets; the course labs and the coming trade simulators are listed on
+// /network#proving-ground (lib/data/learning-network.ts). No
 // footage exists yet, so the page is drawn in type and icons. Keep every
 // claim here to what the simulator actually does.
 
@@ -76,18 +79,20 @@ export default function HeadsetPracticePage() {
         />
         <div className="relative mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-8">
           <div>
-            <Eyebrow light>Learning Network · In class</Eyebrow>
+            <Eyebrow light>Proving Ground · Job simulators</Eyebrow>
             <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
-              Headset practice: IT work in a <span className="text-[#FFC85C]">virtual data center.</span>
+              Practice the job <span className="text-[#FFC85C]">before you get the job.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-              On Meta Quest 3 headsets, in mixed reality, right in the classroom. Learners rack and cable servers, swap
-              parts and fix problems. Their instructor starts each job and confirms the result from the class page.
+              Proving Ground is our line of job simulators for tech and the trades. First up: a virtual data center on
+              Meta Quest 3 headsets, in mixed reality, right in the classroom. Learners rack and cable servers, swap parts
+              and fix problems. Their instructor starts each job and confirms the result from the class page. HVAC,
+              electrical and auto simulators are next.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <PrimaryButton href={ASK_TO_JOIN}>Bring it to your organization</PrimaryButton>
-              <SecondaryButton href="/network" light>
-                See the free courses
+              <SecondaryButton href="/network#classes" light>
+                Find a class
               </SecondaryButton>
             </div>
           </div>
@@ -187,7 +192,7 @@ export default function HeadsetPracticePage() {
           <div>
             <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Where it&apos;s available</h2>
             <p className="mt-6 text-lg leading-relaxed text-white/80">
-              Headset practice is part of classes in the Learning Network whose organization has headsets switched on.
+              Proving Ground is part of classes in the Learning Network whose organization has headsets switched on.
             </p>
             <p className="mt-4 leading-relaxed text-white/70">
               Run a class at your organization? Ask to join the Learning Network and tell us whether Forever Forward
@@ -205,10 +210,10 @@ export default function HeadsetPracticePage() {
 
       <CtaBand
         eyebrow="For organizations"
-        title="Bring headset practice to your class."
+        title="Bring Proving Ground to your class."
         body="Ask to join the Learning Network. Forever Forward can lead the class, or you can lead your own."
         primary={{ href: ASK_TO_JOIN, label: "Ask to join" }}
-        secondary={{ href: "/network", label: "See the free courses" }}
+        secondary={{ href: "/network#proving-ground", label: "See every simulator" }}
       />
     </>
   );

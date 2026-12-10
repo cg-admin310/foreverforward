@@ -184,7 +184,7 @@ export function SignatureCoursePage({
               )}
               {course.headsetJobs !== null && (
                 <p className="mt-2 text-[15px] text-[var(--stage-muted)]">
-                  Headset practice:{" "}
+                  Proving Ground:{" "}
                   <span className="font-semibold text-[var(--stage-text)]">
                     {course.headsetJobs} {course.headsetJobs === 1 ? "job" : "jobs"} confirmed by your instructor
                   </span>

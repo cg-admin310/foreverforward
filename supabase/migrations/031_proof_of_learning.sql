@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 030: a certificate that proves something
+-- Migration 031: a certificate that proves something
 -- Description:
 --   - net_courses.hands_on_check: the course's live hands-on check (title,
 --     intro, tasks), from the seed content. NULL when the course has none.
@@ -28,7 +28,7 @@
 -- already unique, printed on the certificate and not guessable, so no new
 -- column is needed.
 --
--- Additive and re-runnable. Apply AFTER 029, by pasting into the Supabase SQL
+-- Additive and re-runnable. Apply AFTER 030, by pasting into the Supabase SQL
 -- editor, and BEFORE deploying the code that uses it (the code keeps working
 -- without it, with the new parts switched off). Like every net_* table, RLS
 -- lets staff only; the app uses the service role on the server.

@@ -19,6 +19,7 @@ import { isKnownStandard } from "../lib/network/standards";
 import { DEFAULT_STYLE, TEEN_STANDARD_LENS } from "../lib/network/constants";
 import { XR_MODULES } from "../lib/network/xr";
 import { getAllProgramSlugs } from "../lib/data/programs";
+import { getAllUmbrellaSlugs } from "../lib/data/umbrellas";
 
 const problems: string[] = [];
 const warnings: string[] = [];
@@ -241,7 +242,8 @@ for (const [key, body] of Object.entries(TEEN_LESSON_BODIES)) {
  * Courses
  * ------------------------------------------------------------------------ */
 
-const programSlugs = new Set(getAllProgramSlugs());
+// Program pages and the umbrella pages over them (Career Forward, Future Tech, ...).
+const programSlugs = new Set([...getAllProgramSlugs(), ...getAllUmbrellaSlugs()]);
 
 const BANNED: [RegExp, string][] = [
   [/approved by|certified by|accredited/i, "standards wording must be \"aligned to\""],
@@ -388,8 +390,8 @@ expect(CAREER_ROLES.length === 3, "career-facts: expected three ladder rungs");
 
 console.log("Forever Forward content check\n");
 console.log(`  ${ALL_LESSONS.length} lessons, ${Object.keys(TEEN_LESSON_BODIES).length} teen versions, ${ff.chapters + tr.chapters} chapters, ${ff.objectives + tr.objectives} objectives`);
-console.log(`  Father Forward: about ${(ff.minutes / 60).toFixed(1)} hours self-paced`);
-console.log(`  Tech Ready Youth: about ${(tr.minutes / 60).toFixed(1)} hours self-paced\n`);
+console.log(`  Father Forward: about ${(ff.minutes / 60).toFixed(1)} hours of online steps`);
+console.log(`  Tech Ready Youth: about ${(tr.minutes / 60).toFixed(1)} hours of online steps\n`);
 if (warnings.length) {
   console.log(`${warnings.length} things to look at (not failures):`);
   for (const w of warnings) console.log(`  · ${w}`);

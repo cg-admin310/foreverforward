@@ -12,6 +12,7 @@ import { Button, EmptyState, Notice, Pill, buttonClass, formatDay, useConfirm } 
 import { LearnerAccess } from "@/components/network/cohorts/learner-access";
 import { useXrState } from "@/components/network/cohorts/use-xr-state";
 import { LearnerSteps } from "@/components/network/cohorts/learner-steps";
+import { PaperPretest } from "@/components/network/cohorts/paper-pretest";
 import { cn } from "@/lib/utils";
 
 const STATE_LABEL: Record<ChapterState, string> = {
@@ -70,6 +71,7 @@ export function LearnersTab({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [stepsFor, setStepsFor] = useState<string | null>(null);
+  const [paperOpen, setPaperOpen] = useState(false);
 
   const stuck = data.learners.filter((l) => l.stuck);
   const rows = onlyStuck ? stuck : data.learners;
@@ -111,6 +113,9 @@ export function LearnersTab({
       {stepsFor && (
         <LearnerSteps orgId={orgId} classId={data.cohort.id} enrollmentId={stepsFor} onClose={() => setStepsFor(null)} />
       )}
+      {paperOpen && (
+        <PaperPretest orgId={orgId} classId={data.cohort.id} courseId={course.id} onClose={() => setPaperOpen(false)} />
+      )}
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--ff-muted)]">
@@ -134,9 +139,23 @@ export function LearnersTab({
         </label>
       </div>
       <p className="text-sm text-[var(--ff-subtle)]">
-        Stuck means a week with no activity while open work is waiting, or two tries at the final without a pass.
+        Stuck means no activity for a week while in progress, or two tries at the final without a pass. Journals and
+        reflections stay private and aren&apos;t shown here.
         Learners who can&apos;t sign in yet show why instead. Record opens one learner&apos;s whole progress on a page
-        you can print or save as a PDF. Journals and reflections stay private and aren&apos;t shown here.
+        you can print or save as a PDF.
+        {course.hasPretest && data.learners.some((l) => l.pretest === null) && (
+          <>
+            {" "}
+            Some took the pre-test on paper?{" "}
+            <button
+              type="button"
+              onClick={() => setPaperOpen(true)}
+              className="font-semibold text-[#0F1E45] underline underline-offset-4 [@media(pointer:coarse)]:min-h-11"
+            >
+              Enter paper pre-tests
+            </button>
+          </>
+        )}
       </p>
 
       {rows.length === 0 ? (

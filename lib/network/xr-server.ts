@@ -56,9 +56,9 @@ export interface XrDeviceRow {
   assigned_enrollment_id: string | null;
   assigned_at: string | null;
   assigned_by: string | null;
-  /** 029: the headset this one took over when it was paired again. */
+  /** 030: the headset this one took over when it was paired again. */
   replaced_device_id?: string | null;
-  /** 029: when, and from which class, it was last handed back. */
+  /** 030: when, and from which class, it was last handed back. */
   returned_at?: string | null;
   returned_cohort_id?: string | null;
   created_at: string;
@@ -94,7 +94,7 @@ export interface XrTurnRow {
   ended_at: string | null;
   confirmed_by: string | null;
   confirmed_at: string | null;
-  /** 029: the headset the job started on, when that headset was paired again. */
+  /** 030: the headset the job started on, when that headset was paired again. */
   previous_device_id?: string | null;
   result_late?: "reconnected" | "after_end" | null;
   watched_by?: string | null;
@@ -550,7 +550,7 @@ export async function loadXrState(db: AdminClient, scope: XrStateScope): Promise
   };
 }
 
-/** Per-learner counts for one class, in full (net_xr_class_summary, migration 029). */
+/** Per-learner counts for one class, in full (net_xr_class_summary, migration 030). */
 export async function loadClassSummary(db: AdminClient, cohortId: string): Promise<XrLearnerSummary[]> {
   const { data, error } = await db.rpc("net_xr_class_summary", { p_cohort: cohortId });
   if (error || !Array.isArray(data)) return [];

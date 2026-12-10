@@ -7,7 +7,7 @@
 // from a keyboard or a screen reader, beside either view.
 
 import { useId } from "react";
-import { Plus, X } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import type { ScenePalette } from "../theme";
 import {
   COLUMNS,
@@ -52,7 +52,7 @@ export function QueryBuilder({
     colorScheme: "dark",
   };
   const selectClass =
-    "min-w-0 rounded-md border px-2 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50";
+    "min-w-0 rounded-md border px-2 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:min-h-11";
 
   const toggleColumn = (col: ColumnId) => {
     const on = query.show.includes(col);
@@ -100,7 +100,7 @@ export function QueryBuilder({
                 aria-pressed={on}
                 disabled={disabled || (on && query.show.length === 1)}
                 onClick={() => toggleColumn(c.id)}
-                className="rounded-full border px-2.5 py-1 text-[13px] font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-60 [@media(pointer:coarse)]:min-h-11"
                 style={{
                   borderColor: on ? palette.signal : palette.line,
                   background: on ? palette.signal : "transparent",
@@ -108,6 +108,8 @@ export function QueryBuilder({
                   outlineColor: palette.signal,
                 }}
               >
+                {/* A tick as well as the fill, so the state never rests on color alone */}
+                {on && <Check className="h-3.5 w-3.5" aria-hidden />}
                 {COPY.columns[c.id]}
               </button>
             );
@@ -167,8 +169,8 @@ export function QueryBuilder({
                     aria-label={B.removeCondition(i + 1)}
                     disabled={disabled}
                     onClick={() => removeCondition(i)}
-                    className="shrink-0 rounded-md p-1.5 focus-visible:outline focus-visible:outline-2 disabled:opacity-50"
-                    style={{ color: palette.muted, outlineColor: palette.signal }}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border focus-visible:outline focus-visible:outline-2 disabled:opacity-50 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+                    style={{ color: palette.text, borderColor: palette.line, outlineColor: palette.signal }}
                   >
                     <X className="h-4 w-4" aria-hidden />
                   </button>
@@ -197,14 +199,14 @@ export function QueryBuilder({
               type="button"
               onClick={addCondition}
               disabled={disabled || secondHeld}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-dashed px-2.5 py-1.5 text-[13px] font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
               style={{ borderColor: palette.line, color: palette.text, outlineColor: palette.signal }}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden />
               {B.addCondition}
             </button>
             {secondHeld && !disabled && (
-              <p className="text-sm" style={{ color: palette.muted }}>
+              <p className="text-sm font-semibold" style={{ color: palette.signal }}>
                 {B.predictFirst}
               </p>
             )}
@@ -249,10 +251,10 @@ export function QueryBuilder({
         <p className="text-[15px] font-semibold leading-snug" style={{ color: palette.text }}>
           {B.sentence(query)}
         </p>
-        <p className="text-[11px] font-semibold" style={{ color: palette.muted }}>
+        <p className="text-xs font-semibold" style={{ color: palette.muted }}>
           {B.inSql}
         </p>
-        <code className="block break-words font-mono text-[12px] leading-relaxed" style={{ color: palette.signal }}>
+        <code className="block break-words font-mono text-[13px] leading-relaxed" style={{ color: palette.signal }}>
           {sqlOf(query)}
         </code>
       </div>

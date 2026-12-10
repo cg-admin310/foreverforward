@@ -75,10 +75,28 @@ export function useChallenge(onEvent?: (event: SceneEvent) => void, opts?: { lim
     eventRef.current = onEvent;
   }, [onEvent]);
 
+  // The clock stops while the page is hidden (a call came in, the app was switched),
+  // and picks up where it left off.
+  useEffect(() => {
+    if (phase !== "running") return;
+    let hiddenAt = 0;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") hiddenAt = wallClock();
+      else if (hiddenAt) {
+        const away = wallClock() - hiddenAt;
+        hiddenAt = 0;
+        setStartedAt((t) => t + away);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [phase]);
+
   // The clock, and the limit: checked on every tick so a slow round ends on its own.
   useEffect(() => {
     if (phase !== "running") return;
     const tick = setInterval(() => {
+      if (document.visibilityState === "hidden") return;
       const secs = Math.floor((wallClock() - startedAt) / 1000);
       setElapsed(secs);
       if (secs + penalty >= limit) {
@@ -162,11 +180,22 @@ const clock = (s: number) => {
  * left for the bonus (or why it's gone), and a flash of each penalty. Place it
  * inside the stage (it positions itself top-right).
  */
-export function ChallengeHud({ palette, challenge }: { palette: ScenePalette; challenge: Challenge }) {
+export function ChallengeHud({
+  palette,
+  challenge,
+  onHint,
+  hintLabel = "Hint",
+}: {
+  palette: ScenePalette;
+  challenge: Challenge;
+  /** Show the hint right by the clock, so it's in reach on a phone. Costs the bonus, like the panel's. */
+  onHint?: () => void;
+  hintLabel?: string;
+}) {
   const { phase, total, elapsed, lastWrongAt, hinted, clearedOnce, par, limit } = challenge;
   if (phase !== "running") return null;
-  // The penalty shows for a second or two after each wrong move.
-  const flash = lastWrongAt >= 0 && elapsed - lastWrongAt <= 1;
+  // The penalty stays up long enough to read after each wrong move.
+  const flash = lastWrongAt >= 0 && elapsed - lastWrongAt <= 2;
   const bonusLeft = par - total;
   const nearLimit = limit - total <= 30;
   return (
@@ -194,11 +223,25 @@ export function ChallengeHud({ palette, challenge }: { palette: ScenePalette; ch
                 : `Bonus gone. Time's up at ${clock(limit)}`}
         </p>
         {flash && (
-          <p className="mt-1 text-xs font-bold" style={{ color: palette.danger }}>
-            +{WRONG_COST}s
+          <p className="mt-1 text-sm font-bold" style={{ color: palette.danger }}>
+            Wrong move: +{WRONG_COST}s
           </p>
         )}
       </div>
+      {onHint && (
+        <button
+          type="button"
+          onClick={() => {
+            challenge.hint();
+            onHint();
+          }}
+          className="pointer-events-auto mt-1.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md [@media(pointer:coarse)]:min-h-11"
+          style={{ borderColor: palette.line, background: "rgba(0,0,0,0.6)", color: palette.text }}
+        >
+          <Lightbulb className="h-3.5 w-3.5" aria-hidden />
+          {hinted ? hintLabel : `${hintLabel} (no bonus)`}
+        </button>
+      )}
     </div>
   );
 }

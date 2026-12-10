@@ -7,6 +7,13 @@
 // on the screen to sort, tap a row to see what a row is, tap the cabinet to
 // open it. The question itself is built in the side panel.
 //
+// Tapping a header sorts; a label under the screen says so (there's no hover
+// on a phone). On a phone held upright the Diagram opens first, because the
+// wall screen's rows are too small to read there.
+//
+// The stage draws only while something is settling (rows gliding, the drawer
+// sliding), then stops: nothing here moves on its own.
+//
 // The screen's frame (title, query, headers, stripes) is one canvas, redrawn
 // only when the question changes or the pointer moves onto something new. The
 // twelve rows are printed onto a second canvas (again when the shown columns
@@ -160,7 +167,7 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
       ctx.fillRect(cx - 20, 222, cw, 104);
     }
     ctx.fillStyle = on ? palette.signal : palette.text;
-    ctx.font = font(800, 42);
+    ctx.font = font(800, 46);
     const label = COPY.columns[c.id];
     ctx.fillText(label, cx, 272);
     const lw = ctx.measureText(label).width;
@@ -181,8 +188,8 @@ function drawScreen(canvas: HTMLCanvasElement, s: ScreenState): Hit[] {
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.fillStyle = palette.muted;
-    ctx.font = font(600, 26);
-    ctx.fillText(COPY.types[c.type], cx, 310);
+    ctx.font = font(600, 30);
+    ctx.fillText(COPY.types[c.type], cx, 312);
     hits.push({ id: `col:${c.id}`, x: cx - 20, y: 222, w: cw, h: 104 });
   }
 
@@ -218,7 +225,7 @@ function drawRows(palette: ScenePalette, show: ColumnId[]): HTMLCanvasElement {
       if (!show.includes(c.id)) continue;
       const [cx] = COL_X[c.id];
       ctx.fillStyle = c.id === "paid" && !r.paid ? palette.muted : palette.text;
-      ctx.font = font(c.id === "name" ? 700 : 500, 44);
+      ctx.font = font(c.id === "name" ? 700 : 600, 50);
       ctx.fillText(cellText(r, c.id), cx, y);
     }
   });
@@ -236,13 +243,21 @@ export default function Table3D(props: TableViewProps) {
   const [cabinetHot, setCabinetHot] = useState(false);
   // Never leave the pointer cursor behind when the view goes away.
   useEffect(() => () => setCursor(false), []);
+  // Draw while rows glide and the drawer slides, then rest.
+  const changeKey = `${props.sql}|${cabinetOpen}|${hover}|${row}|${cabinetHot}|${locked}`;
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const settling = settledKey !== changeKey;
+  useEffect(() => {
+    const t = window.setTimeout(() => setSettledKey(changeKey), 1400);
+    return () => window.clearTimeout(t);
+  }, [changeKey]);
 
   const labels: SceneLabel[] = [
     {
       id: "cabinet",
       position: [CABINET[0], 2.1, CABINET[2]],
       content: (
-        <Pill3D color={cabinetOpen || cabinetHot ? palette.text : palette.muted} border={cabinetOpen || cabinetHot ? palette.signal : undefined} size={12}>
+        <Pill3D color={palette.text} border={cabinetOpen || cabinetHot ? palette.signal : undefined}>
           {cabinetOpen ? COPY.stage.cabinetOpen : COPY.stage.cabinet}
         </Pill3D>
       ),
@@ -254,11 +269,21 @@ export default function Table3D(props: TableViewProps) {
     labels.push({
       id: `head-${col}`,
       position: px(cx - 20 + cw / 2, 206),
+      priority: 2,
       content: (
-        <Pill3D color={palette.text} border={palette.signal} size={12}>
+        <Pill3D color={palette.text} border={palette.signal}>
           {COPY.stage.sortBy(COPY.columns[col])}
         </Pill3D>
       ),
+    });
+  }
+  if (!locked) {
+    // Always there, under the screen: how to sort, for a finger as well as a mouse.
+    labels.push({
+      id: "tap-to-sort",
+      position: px(CW / 2, CH + 40),
+      priority: 1,
+      content: <Pill3D color={palette.muted}>{COPY.stage.tapToSort}</Pill3D>,
     });
   }
   const slot = row ? visible.findIndex((r) => r.id === row) : -1;
@@ -268,7 +293,7 @@ export default function Table3D(props: TableViewProps) {
       id: `row-${row}`,
       position: [p[0] + 0.15, slotY(slot), p[2]],
       content: (
-        <Pill3D color={palette.text} border={palette.signal} size={12}>
+        <Pill3D color={palette.text} border={palette.signal}>
           {COPY.stage.oneRow}
         </Pill3D>
       ),
@@ -288,6 +313,7 @@ export default function Table3D(props: TableViewProps) {
       labels={labels}
       onMiss={() => setRow(null)}
       shadow={{ y: 0, size: 14, opacity: 0.5 }}
+      animating={settling}
     >
       <StageFloor radius={11} color={palette.panel} y={-0.002} />
       <PlankFloor size={[15, 12]} position={[0, 0.002, 2.6]} />

@@ -258,6 +258,63 @@ function disposeShoe(b: Built) {
   for (const g of [b.sole, b.outsole, b.upper, b.stripe, b.laces, b.eyelets]) g?.dispose();
 }
 
+/*
+ * Shoe shapes are shared. Both numbers are rounded to 5% steps (a difference
+ * nobody can see), and every shoe of the same kind and step uses one set of
+ * geometry: the ghost preview, a shoe on the table and its twin. A shape is
+ * disposed a moment after the last shoe using it goes, unless another picks
+ * it up first (the ghost sweeping back over a spot).
+ */
+const STEPS = 20;
+const quantize = (v: number) => Math.round(clamp01(v) * STEPS) / STEPS;
+
+interface CacheEntry {
+  built: Built;
+  users: number;
+  pending: ReturnType<typeof setTimeout> | null;
+}
+const shapes = new Map<string, CacheEntry>();
+
+function release(key: string, entry: CacheEntry) {
+  entry.pending = null;
+  if (entry.users > 0) return;
+  disposeShoe(entry.built);
+  if (shapes.get(key) === entry) shapes.delete(key);
+}
+
+function shapeFor(key: string, type: ShoeType, ankle: number, weight: number): CacheEntry {
+  const hit = shapes.get(key);
+  if (hit) return hit;
+  const entry: CacheEntry = { built: buildShoe(type, ankle, weight), users: 0, pending: null };
+  shapes.set(key, entry);
+  // A render that never reaches the screen leaves no holder; clear it up.
+  entry.pending = setTimeout(() => release(key, entry), 2000);
+  return entry;
+}
+
+function holdShape(key: string, entry: CacheEntry): () => void {
+  entry.users += 1;
+  if (entry.pending) {
+    clearTimeout(entry.pending);
+    entry.pending = null;
+  }
+  return () => {
+    entry.users -= 1;
+    if (entry.users > 0) return;
+    entry.pending = setTimeout(() => release(key, entry), 1500);
+  };
+}
+
+/** The shared shape for a shoe of this kind and these two numbers. */
+function useShoeShape(type: ShoeType, ankle: number, weight: number): Built {
+  const a = quantize(ankle);
+  const w = quantize(weight);
+  const key = `${type}|${a}|${w}`;
+  const entry = useMemo(() => shapeFor(key, type, a, w), [key, type, a, w]);
+  useEffect(() => holdShape(key, entry), [key, entry]);
+  return entry.built;
+}
+
 /** The small "breathable mesh" print for the runner's upper, drawn once. */
 export function useMeshTexture(): THREE.CanvasTexture {
   const tex = useMemo(() => {
@@ -313,8 +370,7 @@ export function ShoeModel({
   mesh?: THREE.Texture;
   ghost?: boolean;
 }) {
-  const built = useMemo(() => buildShoe(type, ankle, weight), [type, ankle, weight]);
-  useEffect(() => () => disposeShoe(built), [built]);
+  const built = useShoeShape(type, ankle, weight);
   // The upper is the label color, deepened a little so the stripe and collar stand out.
   const upperColor = useMemo(
     () => `#${new THREE.Color(color).lerp(new THREE.Color(type === "run" ? "#2B2E35" : "#1E2026"), type === "run" ? 0.4 : 0.22).getHexString()}`,
@@ -383,6 +439,197 @@ export function ShoeModel({
           </mesh>
         </group>
       )}
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * The two strangers: shoes the machine was never shown anything like
+ * ------------------------------------------------------------------------- */
+
+const LEATHER = "#7A5232";
+const LEATHER_DARK = "#5C3B22";
+const LUG = "#1E1F22";
+const WELT = "#B48A5A";
+
+/**
+ * A hiking boot: a deep-lugged rubber sole on a stitched welt, a leather
+ * upper that climbs well above the ankle, a darker toe cap and heel counter,
+ * speed hooks up the laces and a pull loop at the back.
+ */
+function buildBoot() {
+  const pr = profile("hoop", 1, 1);
+  const width = 0.28;
+  const upperW = width * 0.9;
+  const parts = {
+    sole: soleGeometry(pr, width),
+    welt: outsoleGeometry(pr, width + 0.012),
+    upper: upperGeometry(pr, upperW),
+    laces: laceGeometry(pr, upperW, 6),
+    hooks: eyeletGeometry(pr, upperW, 6),
+    lugs: (() => {
+      // Square lugs along both edges and across the middle of the tread.
+      const out: THREE.BufferGeometry[] = [];
+      for (let i = 0; i < 9; i++) {
+        const x = HEEL + 0.05 + i * 0.065;
+        for (const z of [-1, 0, 1]) {
+          if (z === 0 && i % 2) continue;
+          const g = new THREE.BoxGeometry(0.04, 0.026, 0.05);
+          g.translate(x, pr.bottom(x) - 0.004, z * (width / 2 - 0.03) * taper(x));
+          out.push(g);
+        }
+      }
+      const merged = mergeGeometries(out);
+      out.forEach((g) => g.dispose());
+      return merged;
+    })(),
+    /** A scuff cap over the toe: the front of the upper, a little proud of it. */
+    cap: (() => {
+      const pts: [number, number][] = [];
+      for (const x of xsBetween(0.12, pr.xToe, 10)) pts.push([x, pr.top(x) - 0.01]);
+      for (const x of xsBetween(pr.xToe, 0.12, 10)) pts.push([x, pr.top(x) + Math.max(0.012, Math.min(0.07, pr.height(x) - UPPER_BEVEL))]);
+      return extrudeSide(pts, upperW + 0.012, UPPER_BEVEL_T, UPPER_BEVEL, 1);
+    })(),
+    /** A heel counter wrapped round the back. */
+    counter: (() => {
+      const pts: [number, number][] = [];
+      for (const x of xsBetween(pr.xHeel, pr.xHeel + 0.11, 8)) pts.push([x, pr.top(x) - 0.01]);
+      for (const x of xsBetween(pr.xHeel + 0.11, pr.xHeel, 8)) pts.push([x, pr.top(x) + 0.09]);
+      return extrudeSide(pts, upperW + 0.012, UPPER_BEVEL_T, UPPER_BEVEL, 1);
+    })(),
+  };
+  const ox = (pr.xAnkle + pr.xHeel) / 2 + 0.008;
+  return {
+    parts,
+    opening: {
+      x: ox,
+      y: pr.roof(ox) + 0.002,
+      tilt: Math.atan2(pr.roof(pr.xAnkle) - pr.roof(pr.xHeel + 0.02), pr.xAnkle - pr.xHeel - 0.02),
+      len: (pr.xAnkle - pr.xHeel) * 0.86,
+      wid: upperW * 0.58,
+    },
+    loop: { x: pr.xHeel + 0.01, y: pr.roof(pr.xHeel + 0.01) },
+  };
+}
+
+export function BootModel() {
+  const b = useMemo(() => buildBoot(), []);
+  useEffect(() => () => Object.values(b.parts).forEach((g) => g.dispose()), [b]);
+  const { opening: o, loop } = b;
+  return (
+    <group position={[0, SOLE_BEVEL + 0.02, 0]}>
+      <mesh geometry={b.parts.lugs}>
+        <meshStandardMaterial color={LUG} roughness={0.95} />
+      </mesh>
+      <mesh geometry={b.parts.sole}>
+        <meshStandardMaterial color={LUG} roughness={0.9} />
+      </mesh>
+      <mesh geometry={b.parts.welt} position={[0, 0.045, 0]}>
+        <meshStandardMaterial color={WELT} roughness={0.75} />
+      </mesh>
+      <mesh geometry={b.parts.upper}>
+        <meshStandardMaterial color={LEATHER} roughness={0.78} />
+      </mesh>
+      <mesh geometry={b.parts.cap}>
+        <meshStandardMaterial color={LEATHER_DARK} roughness={0.7} />
+      </mesh>
+      <mesh geometry={b.parts.counter}>
+        <meshStandardMaterial color={LEATHER_DARK} roughness={0.7} />
+      </mesh>
+      <mesh geometry={b.parts.laces}>
+        <meshStandardMaterial color="#B23A2A" roughness={0.7} />
+      </mesh>
+      <mesh geometry={b.parts.hooks}>
+        <meshStandardMaterial {...M.darkMetal} />
+      </mesh>
+      <group position={[o.x, o.y, 0]} rotation={[0, 0, o.tilt]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[o.len / 2, o.wid / 2, 1]}>
+          <circleGeometry args={[1, 28]} />
+          <meshStandardMaterial color="#121316" roughness={0.95} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} scale={[o.len / 2 + 0.01, o.wid / 2 + 0.01, 0.14]}>
+          <torusGeometry args={[1, 0.16, 8, 32]} />
+          <meshStandardMaterial color="#3B2A1D" roughness={0.85} />
+        </mesh>
+      </group>
+      {/* Pull loop at the back of the collar */}
+      <mesh position={[loop.x - 0.012, loop.y + 0.01, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <torusGeometry args={[0.028, 0.007, 6, 16, Math.PI]} />
+        <meshStandardMaterial color="#B23A2A" roughness={0.7} />
+      </mesh>
+    </group>
+  );
+}
+
+const FOAM = "#F2C14E";
+const FOAM_BASE = "#2F6FD6";
+const STRAP = "#1F3E73";
+
+/**
+ * A flip-flop: a foot-shaped foam sole in two layers, a toe post, and a
+ * Y strap that rises over the foot to both sides.
+ */
+function buildFlipFlop() {
+  const outline = (inset: number) => {
+    const shape = new THREE.Shape();
+    const xs = xsBetween(HEEL + 0.01, TOE - 0.01, 32);
+    const half = (x: number) => Math.max(0.01, 0.125 * taper(x) - inset);
+    shape.moveTo(xs[0], 0);
+    xs.forEach((x) => shape.lineTo(x, half(x)));
+    shape.quadraticCurveTo(TOE + 0.012, 0, xs[xs.length - 1], -half(xs[xs.length - 1]));
+    [...xs].reverse().forEach((x) => shape.lineTo(x, -half(x)));
+    shape.quadraticCurveTo(HEEL - 0.012, 0, xs[0], half(xs[0]));
+    return shape;
+  };
+  const slab = (inset: number, depth: number, y: number) => {
+    const g = new THREE.ExtrudeGeometry(outline(inset), { depth, steps: 1, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 6 });
+    // The shape is drawn in x/z (top view): lay it flat.
+    g.rotateX(Math.PI / 2);
+    g.translate(0, y + depth, 0);
+    return g;
+  };
+  const post = new THREE.Vector3(0.17, 0.035, 0);
+  const strap = (side: number) =>
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([post, new THREE.Vector3(0.11, 0.075, side * 0.05), new THREE.Vector3(0.02, 0.06, side * 0.1), new THREE.Vector3(-0.03, 0.032, side * 0.115)]),
+      24,
+      0.011,
+      8,
+      false
+    );
+  return {
+    base: slab(0, 0.018, 0),
+    bed: slab(0.008, 0.012, 0.018),
+    left: strap(-1),
+    right: strap(1),
+    post: (() => {
+      const g = new THREE.CylinderGeometry(0.008, 0.01, 0.04, 10);
+      g.translate(post.x, 0.03 + 0.02, 0);
+      return g;
+    })(),
+  };
+}
+
+export function FlipFlopModel() {
+  const f = useMemo(() => buildFlipFlop(), []);
+  useEffect(() => () => Object.values(f).forEach((g) => g.dispose()), [f]);
+  return (
+    <group>
+      <mesh geometry={f.base}>
+        <meshStandardMaterial color={FOAM_BASE} roughness={0.8} />
+      </mesh>
+      <mesh geometry={f.bed}>
+        <meshStandardMaterial color={FOAM} roughness={0.7} />
+      </mesh>
+      <mesh geometry={f.left}>
+        <meshStandardMaterial color={STRAP} roughness={0.55} />
+      </mesh>
+      <mesh geometry={f.right}>
+        <meshStandardMaterial color={STRAP} roughness={0.55} />
+      </mesh>
+      <mesh geometry={f.post}>
+        <meshStandardMaterial color={STRAP} roughness={0.55} />
+      </mesh>
     </group>
   );
 }

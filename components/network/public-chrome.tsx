@@ -5,7 +5,6 @@
  */
 
 import Image from "next/image";
-import { START_LABEL, startPath } from "@/lib/signup";
 import Link from "next/link";
 import { LEARNING_LENSES, LEARNING_STYLES, orgPath } from "@/lib/network/constants";
 
@@ -32,9 +31,12 @@ export function NetworkHeader() {
           <span className="hidden border-l border-white/20 pl-3 text-sm font-semibold text-[#B8C2DC] sm:inline">Learning Network</span>
         </Link>
         <nav aria-label="Learning Network" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold">
-          <a href="#courses" className="hidden rounded-lg px-3 py-2 text-[#D6DCEC] hover:text-white sm:inline-flex">
+          <Link href="/network#courses" className="hidden rounded-lg px-3 py-2 text-[#D6DCEC] hover:text-white md:inline-flex">
             Courses
-          </a>
+          </Link>
+          <Link href="/proving-ground" className="hidden rounded-lg px-3 py-2 text-[#D6DCEC] hover:text-white lg:inline-flex">
+            Proving Ground
+          </Link>
           <Link href="/network/join-the-network" className="hidden rounded-lg px-3 py-2 text-[#D6DCEC] hover:text-white md:inline-flex">
             For organizations
           </Link>
@@ -42,10 +44,10 @@ export function NetworkHeader() {
             Sign in
           </Link>
           <Link
-            href={startPath("forever-forward")}
+            href="/network#classes"
             className="inline-flex min-h-10 items-center rounded-lg bg-[#F2A93B] px-4 text-[#0F1E45] hover:bg-[#FFC85C]"
           >
-            {START_LABEL}
+            Find a class
           </Link>
         </nav>
       </div>
@@ -57,11 +59,16 @@ export function NetworkFooter() {
   return (
     <footer className="bg-[#0A1533] ff-dark">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#9AA6C4] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>The Forever Forward Learning Network, from Forever Forward, a 501(c)(3) nonprofit in Los Angeles.</p>
+        <p>The Forever Forward Learning Network: every Forever Forward course, taught as a class. From Forever Forward, a 501(c)(3) nonprofit in Los Angeles.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           <li>
             <Link href="/" className="hover:text-white">
               4everforward.net
+            </Link>
+          </li>
+          <li>
+            <Link href="/programs" className="hover:text-white">
+              Programs and events
             </Link>
           </li>
           <li>

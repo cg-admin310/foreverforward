@@ -15,21 +15,13 @@ import {
   Award,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PROGRAMS } from "@/lib/constants";
 import { timing } from "@/lib/animations";
-
-// Short "who it's for / what you get" lines for the Programs dropdown. Falls
-// back to the program tagline for anything not listed here.
-const PROGRAM_MENU_DESCRIPTIONS: Record<string, string> = {
-  "career-forward": "IT career training for adults, with trades coming next",
-  "future-tech": "AI, robots, and space tech for all ages",
-  "tech-ready-youth": "Robots, AI, and 3D printing for ages 6 to 18",
-  "tech-for-organizations": "IT and AI help for nonprofits",
-};
 
 type NavLink = {
   label: string;
   href?: string;
+  /** One line at the top of the dropdown that says what this menu is. */
+  intro?: string;
   dropdown?: { href: string; label: string; description: string }[];
   /** Links in the dropdown's bottom row. The first is the "see everything" link. */
   footerLinks?: { href: string; label: string }[];
@@ -40,68 +32,46 @@ type NavLink = {
 // The sign-in page for learners in a Learning Network class.
 const SIGN_IN_HREF = "/network/forever-forward/sign-in";
 
-// Five top-level choices, each a clear group. Everything the site offers is
-// reachable from one of them, the Sign in link or the Get involved button.
+// Five top-level choices, each a clear group. Programs are the in-person,
+// get-together side; every course lives in the Learning Network, so the two
+// menus never share an item.
 const navLinks: NavLink[] = [
   {
     label: "Programs",
+    intro: "Events, workshops, field trips and family tools. In person, and free for the people in them.",
     dropdown: [
-      // Stories from My Future lives under the Tech-Ready Youth umbrella, and
-      // Tech for Organizations under "For organizations", so neither repeats here.
-      ...PROGRAMS.filter((p) => p.slug !== "stories-from-my-future" && p.slug !== "tech-for-organizations").map((p) => ({
-        href: `/programs/${p.slug}`,
-        label: p.name,
-        description: PROGRAM_MENU_DESCRIPTIONS[p.slug] ?? p.tagline,
-      })),
-      {
-        href: "/programs/marigold",
-        label: "Marigold",
-        description: "Free IEP help for parents",
-      },
-      {
-        href: "/programs/commonground",
-        label: "CommonGround",
-        description: "A calmer co-parenting app",
-      },
+      { href: "/events", label: "Making Moments", description: "Movie nights, Crown Work hair days, outings and takeovers" },
+      { href: "/programs/stories-from-my-future", label: "Stories from My Future", description: "Kids 6 to 12 write a story and 3D-print the hero" },
+      { href: "/programs/future-tech", label: "Future Tech", description: "AI, robots, 3D printing and space, hands-on, every age" },
+      { href: "/programs/marigold", label: "Marigold", description: "Free help reading your child's IEP" },
+      { href: "/programs/commonground", label: "CommonGround", description: "A calmer co-parenting app" },
     ],
     footerLinks: [
-      { href: "/programs", label: "View all programs" },
+      { href: "/programs", label: "See all programs" },
       { href: "/get-involved/enroll", label: "Enroll" },
     ],
   },
   {
     label: "Learning Network",
+    intro: "Every Forever Forward course, taught as a class by a trained instructor.",
     dropdown: [
-      {
-        href: "/network",
-        label: "Free online courses",
-        description: "See the courses and get on the list for the next class",
-      },
-      {
-        href: "/headset-practice",
-        label: "Headset practice",
-        description: "IT jobs in a virtual data center, in class",
-      },
+      { href: "/network#classes", label: "Find a class", description: "Open classes at Forever Forward and partner sites" },
+      { href: "/network/courses/father-forward-project", label: "The Father Forward Project", description: "For fathers and other adults" },
+      { href: "/network/courses/tech-ready-youth", label: "Tech Ready Youth", description: "For teens 13 to 18" },
+      { href: "/proving-ground", label: "Proving Ground", description: "Job simulators for tech and the trades" },
+    ],
+    footerLinks: [
+      { href: "/network", label: "All courses" },
+      { href: "/network/join-the-network", label: "Become a partner" },
     ],
   },
   {
     label: "For organizations",
+    intro: "For nonprofits, churches, schools, community groups and small businesses.",
     dropdown: [
-      {
-        href: "/programs/tech-for-organizations",
-        label: "Tech help",
-        description: "IT and AI help for nonprofits",
-      },
-      {
-        href: "/network/join-the-network",
-        label: "Courses for your members",
-        description: "Bring the Learning Network to your organization",
-      },
-      {
-        href: "/get-involved/partner",
-        label: "Partner with us",
-        description: "Work with Forever Forward",
-      },
+      { href: "/network/join-the-network", label: "Teach our courses", description: "Join the Learning Network and get your team trained" },
+      { href: "/programs/tech-for-organizations", label: "Tech help", description: "IT and AI help, built with your team" },
+      { href: "/get-involved/partner", label: "Partner with us", description: "Host a program, a session or an event" },
     ],
   },
   { href: "/events", label: "Events" },
@@ -566,7 +536,7 @@ export function Navbar() {
                             animate="visible"
                             exit="exit"
                             className={cn(
-                              "absolute top-full mt-2 w-80",
+                              "absolute top-full mt-2 w-[22rem]",
                               link.alignRight ? "right-0 origin-top-right" : "left-0 origin-top"
                             )}
                           >
@@ -575,6 +545,7 @@ export function Navbar() {
                               {/* Gradient accent at top */}
                               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]" />
 
+                              {link.intro && <p className="px-6 pt-5 pb-1 text-xs leading-relaxed text-[var(--ff-muted)]">{link.intro}</p>}
                               <ul className="p-3">
                                 {link.dropdown.map((item, i) => (
                                   <motion.li
@@ -897,6 +868,7 @@ export function Navbar() {
                               transition={{ duration: 0.25 }}
                               className="overflow-hidden"
                             >
+                              {link.intro && <p className="pb-2 pl-4 text-sm text-white/55">{link.intro}</p>}
                               <ul className="pl-4 pb-4 space-y-1 border-l-2 border-[#F2A93B]/30">
                                 {link.dropdown.map((item, i) => (
                                   <motion.li

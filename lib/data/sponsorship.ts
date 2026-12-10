@@ -157,7 +157,6 @@ export const SPONSOR_TIMEFRAMES: { id: string; label: string }[] = [
 /** What a link can preselect: `?interest=<option id>` or `?program=<program slug>`. */
 export const PROGRAM_TO_OPTION: Record<string, string> = {
   "father-forward": "father-cohort",
-  "career-forward": "father-cohort",
   "it-foundations": "it-seat",
   "tech-ready-youth": "youth-cohort",
   "future-tech": "future-tech-session",

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Shrink, Expand } from "lucide-react";
+import { Play, Shrink, Expand } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,6 +11,7 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
 } from "../shared";
 import { ChallengeHud, ChallengePanel, useChallenge, type ChallengePhase } from "../challenge";
@@ -28,7 +29,7 @@ import {
   type Role,
 } from "./model";
 import { ComputerFlat } from "./view-flat";
-import { COPY, SHARE } from "./copy";
+import { COPY, SHARE, WHAT } from "./copy";
 
 const Computer3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -59,6 +60,8 @@ const QUESTS: Quest[] = ["cpu", "storage", "ram"];
 const TEASER_QUESTS: Quest[] = ["power", "cpu"];
 const answers = (quest: Quest, part: { id: string; role?: Role }) =>
   quest === "power" ? part.id === "battery" : part.role === quest;
+/** Wrong taps on one find before the answer starts glowing by itself. */
+const AUTO_HINT_AFTER = 3;
 
 const PREDICT_OPTIONS = [...COPY.predict.options];
 
@@ -68,11 +71,11 @@ export interface ComputerViewProps {
   selected: string | null;
   highlight: string | null;
   /**
-   * The parts whose names the 3D view may show, or null for all of them.
-   * While the finds are open, a part is only named once it's been tapped (or
-   * pulled out from the spec sheet), so the answers aren't printed on screen.
-   * The Diagram view always names every part: it's the keyboard and
-   * screen-reader version, and its buttons need their names.
+   * The parts whose names may show, or null for all of them. While the finds
+   * are open, a part is only named once it's been tapped (or pulled out from
+   * the spec sheet), so the answers aren't printed on screen. Both views
+   * follow it; the Diagram still gives every unnamed part an accessible name
+   * ("Part 3, not yet identified").
    */
   named: string[] | null;
   challenge: ChallengeState | null;
@@ -83,10 +86,6 @@ export interface ComputerViewProps {
   onSlot: (id: string) => void;
   onMiss: () => void;
 }
-
-type Note = { tone: "ok" | "bad"; text: string };
-/** How the last tap answered the find that was open: the part tapped, and whether it was the one. */
-type Verdict = { part: string; quest: Quest; right: boolean };
 
 export default function ExplodedComputerScene({ config, brand, palette, onEvent }: SceneProps) {
   const device: Device = config?.device === "phone" ? "phone" : "laptop";
@@ -104,9 +103,25 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const [done, setDone] = useState<Record<string, string>>({});
   // Other parts tried for the find that's open, for the proof ("after checking 2 other parts").
   const [tried, setTried] = useState<string[]>([]);
+  // Every wrong tap on the open find, repeats included: three turns the hint on.
+  const [wrongs, setWrongs] = useState(0);
+  // The answer glowing after "Show me" or three wrong taps, and whether this find used it.
+  const [glow, setGlow] = useState<string | null>(null);
+  const [hinted, setHinted] = useState(false);
+  // The last wrong tap, so a second tap on it puts it down instead of counting again.
+  const [lastWrong, setLastWrong] = useState<string | null>(null);
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [notice, setNotice] = useState<SceneNotice | null>(null);
+  const said = useRef(0);
+  // "I know this. Prove it": the finds back to back, no names, no hints.
+  const [proving, setProving] = useState(false);
+  const [proved, setProved] = useState(false);
+
+  const say = useCallback((tone: SceneNotice["tone"], text: string) => {
+    said.current += 1;
+    setNotice({ id: said.current, tone, text });
+  }, []);
 
   // Challenge: the shared clock and rules, and this lab's own puzzle.
   const game = useChallenge(onEvent);
@@ -116,7 +131,6 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const [placed, setPlaced] = useState<string[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
-  const [note, setNote] = useState<Note | null>(null);
   const [hintOn, setHintOn] = useState(false);
 
   useEffect(() => {
@@ -141,7 +155,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const toggleExplode = () => {
     const next = !exploded;
     setExploded(next);
-    setVerdict(null);
+    setLastWrong(null);
     // Only the teaser lists popping it open; the full lab starts at the finds.
     if (next && teaser) mark("explode", COPY.proofs.explode(set.noun, set.parts.length));
   };
@@ -149,16 +163,32 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
   const reveal = (id: string) => setRevealed((r) => (r[id] ? r : { ...r, [id]: true }));
 
   const running = challenge && phase === "running";
+  // The find that's open: a tap on a pulled-apart part answers it.
+  const openQuest = quests.find((q) => done[q] === undefined) ?? null;
+  const answerOf = (q: Quest) => set.parts.find((p) => answers(q, p))?.id ?? null;
+
+  // The full lab's guess, asked just before the memory find: what runs out
+  // with too much open. The teaser and the prove-it round skip it.
+  const predicting = !challenge && !teaser && !proved;
+  const ramFound = done.ram !== undefined;
+  const askGuess = predicting && exploded && (openQuest === "ram" || ramFound);
+
+  const resetFind = () => {
+    setTried([]);
+    setWrongs(0);
+    setGlow(null);
+    setHinted(false);
+    setLastWrong(null);
+  };
 
   const onPart = (id: string) => {
     if (running) {
       if (placed.includes(id)) {
         const p = partById(set, id);
-        setNote(p ? { tone: "ok", text: COPY.challenge.alreadyIn(p.called) } : null);
+        if (p) say("info", COPY.challenge.alreadyIn(p.called));
         return;
       }
       setPending(pending === id ? null : id);
-      setNote(null);
       return;
     }
     // Before the clock starts (and after a win) the device is shown, not
@@ -168,39 +198,49 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     const part = partById(set, id);
     if (!part) return;
     setSpec(null);
-    reveal(id);
+    if (!proving) reveal(id);
     // Once it's pulled apart, the finds are asked one at a time, and a tap is
     // an answer to the one that's open. Only the right part ticks it; any
-    // other part is named kindly and shows what it does.
-    const quest = exploded ? quests.find((q) => doneRef.current[q] === undefined) ?? null : null;
+    // other part gets a verdict on the stage saying what it is.
+    const quest = exploded ? openQuest : null;
     if (quest) {
       if (answers(quest, part)) {
         const tries = COPY.proofs.tries(tried.length);
-        mark(
-          quest,
-          quest === "ram"
-            ? COPY.proofs.ram(part.called, tries)
-            : COPY.proofs[quest](part.called, set.noun, tries)
-        );
-        setTried([]);
+        const proof = proving
+          ? COPY.proofs.prove[quest](part.called, tries)
+          : (quest === "ram" ? COPY.proofs.ram(part.called, tries) : COPY.proofs[quest](part.called, set.noun, tries)) +
+            (hinted ? COPY.proofs.hinted : "");
+        mark(quest, proof);
+        reveal(id);
+        resetFind();
         setSelected(id);
-        setVerdict({ part: id, quest, right: true });
+        say("ok", COPY.quest.right[quest](set.noun));
+        if (proving && quests.every((q) => q === quest || doneRef.current[q] !== undefined)) setProving(false);
         return;
       }
       // A second tap on the part just tried puts it down.
-      if (selected === id && verdict?.part === id) {
+      if (lastWrong === id && selected === id) {
         setSelected(null);
-        setVerdict(null);
+        setLastWrong(null);
         return;
       }
-      setSelected(id);
-      setVerdict({ part: id, quest, right: false });
+      setSelected(proving ? null : id);
+      setLastWrong(id);
       setTried((t) => (t.includes(id) ? t : [...t, id]));
+      const n = wrongs + 1;
+      setWrongs(n);
+      const miss = COPY.quest.miss(WHAT[`${device}:${id}`] ?? `the ${part.called}`);
+      if (!proving && n >= AUTO_HINT_AFTER && !glow) {
+        setGlow(answerOf(quest));
+        setHinted(true);
+        say("wrong", `${miss} ${COPY.quest.autoHint}`);
+      } else {
+        say("wrong", miss);
+      }
       cue("wrong");
       return;
     }
     setSelected(selected === id ? null : id);
-    setVerdict(null);
   };
 
   // A number on the spec sheet: pull the device apart if it's closed, so the
@@ -210,7 +250,6 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     if (spec === text) {
       setSpec(null);
       setSelected(null);
-      setVerdict(null);
       return;
     }
     if (!exploded) {
@@ -219,7 +258,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     }
     setSpec(text);
     setSelected(partId);
-    setVerdict(null);
+    setLastWrong(null);
     reveal(partId);
   };
 
@@ -228,13 +267,13 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     const slot = partById(set, slotId);
     if (!slot) return;
     if (!pending) {
-      setNote({ tone: "ok", text: COPY.challenge.slotFirst(slot.clue.toLowerCase()) });
+      say("info", COPY.challenge.slotFirst(slot.clue.toLowerCase()));
       return;
     }
     const result = tryPlace(set, pending, slotId, placed);
     if (!result.ok) {
       setFlash(slotId);
-      setNote({ tone: "bad", text: result.reason });
+      say("wrong", result.reason);
       // The wrong outline costs time. The right outline too early doesn't:
       // it's the right spot, and the note says what has to go in first.
       if (result.kind === "slot") game.wrong();
@@ -246,12 +285,12 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     setPending(null);
     setFlash(null);
     if (loose(set).every((p) => nextPlaced.includes(p.id))) {
-      setNote(null);
+      setNotice(null);
       game.win();
       return;
     }
     cue("right");
-    setNote(part ? { tone: "ok", text: COPY.challenge.placed(part.called, part.job) } : null);
+    if (part) say("ok", COPY.challenge.placed(part.called, part.job));
   };
 
   // A new round: the shared clock starts, and the bench is laid out fresh.
@@ -259,7 +298,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     setPlaced(rebuildRound(set, game.round + 1).start);
     setPending(null);
     setFlash(null);
-    setNote(null);
+    setNotice(null);
     setSelected(null);
     setHintOn(false);
     game.start();
@@ -271,12 +310,36 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     if (running) return;
     setSelected(null);
     setSpec(null);
-    setVerdict(null);
+    setLastWrong(null);
+  };
+
+  const startProve = () => {
+    setProving(true);
+    setProved(true);
+    setExploded(true);
+    setSelected(null);
+    setSpec(null);
+    resetFind();
+    say("info", COPY.prove.start);
+  };
+
+  const showMe = () => {
+    if (challenge) return;
+    if (!exploded) return say("info", COPY.quest.openFirst);
+    if (openQuest === "ram" && askGuess && !guess) return say("info", COPY.quest.guessFirst);
+    if (openQuest) {
+      setGlow(answerOf(openQuest));
+      setHinted(true);
+      setSelected(null);
+      setSpec(null);
+      return say("info", COPY.quest.showMe);
+    }
+    say("info", COPY.prompt.done);
   };
 
   const selectedPart = selected ? partById(set, selected) : null;
   const specItem = spec ? set.specLine.find((s) => s.text === spec) ?? null : null;
-  const highlight = specItem?.part ?? null;
+  const highlight = specItem?.part ?? (openQuest ? glow : null);
   const pendingPart = pending ? partById(set, pending) : null;
   const total = loose(set).length;
   const inCount = loose(set).filter((p) => placed.includes(p.id)).length;
@@ -308,7 +371,6 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
             <p style={{ color: palette.text }}>
               {pendingPart ? COPY.challenge.holding(pendingPart.called) : COPY.challenge.pickFirst}
             </p>
-            {note && <p style={{ color: note.tone === "bad" ? palette.danger : palette.muted }}>{note.text}</p>}
             {hintPart && (
               <p style={{ color: palette.signal }}>
                 {pending ? COPY.challenge.hintSlot(hintPart.called) : COPY.challenge.hintPick(hintPart.called)}
@@ -321,15 +383,9 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
         onHint={() => setHintOn(true)}
       />
     );
-  } else if (selectedPart) {
-    const answer = verdict && verdict.part === selectedPart.id ? verdict : null;
+  } else if (selectedPart && !proving) {
     panel = (
       <PanelText palette={palette} title={selectedPart.name}>
-        {answer && (
-          <p className="font-semibold" style={{ color: answer.right ? palette.ok : palette.text }}>
-            {answer.right ? COPY.quest.right[answer.quest](set.noun) : COPY.quest.miss(selectedPart.called)}
-          </p>
-        )}
         <p>{selectedPart.what}</p>
         <p>
           <span className="font-semibold" style={{ color: palette.text }}>
@@ -360,52 +416,38 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     );
   }
 
-  // The find that's open, shown under the panel so it's clear what a tap answers.
-  const openQuest = quests.find((q) => done[q] === undefined) ?? null;
-
-  // The full lab's guess, before the last find: what runs out with too much
-  // open. It shows until the RAM is found, then says whether they called it.
-  // A guess that wasn't made isn't offered late. The teaser skips it.
-  const predicting = !challenge && !teaser;
-  const ramFound = done.ram !== undefined;
   const answer = ramFound ? COPY.predict.answer : null;
-  const predict =
-    predicting && (!ramFound || guess) ? (
-      <PredictCard
-        palette={palette}
-        question={COPY.predict.question[device]}
-        options={PREDICT_OPTIONS}
-        picked={guess}
-        onPick={setGuess}
-        answer={answer}
-        explain={COPY.predict.explain[device]}
-      />
-    ) : null;
-  const questLine = challenge ? null : openQuest ? (
-    <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
-      {exploded ? (
-        <>
-          <span className="font-semibold" style={{ color: palette.signal }}>
-            {COPY.quest.label}
-          </span>
-          <span style={{ color: palette.text }}>{COPY.tasks[openQuest]}</span>
-        </>
-      ) : (
-        teaser ? COPY.teaser.closed : COPY.quest.closed
-      )}
-    </p>
-  ) : (
+  const predict = askGuess ? (
+    <PredictCard
+      palette={palette}
+      question={COPY.predict.question[device]}
+      options={PREDICT_OPTIONS}
+      picked={guess}
+      onPick={setGuess}
+      answer={answer}
+      explain={COPY.predict.explain[device]}
+      missed={ramFound && !guess}
+    />
+  ) : null;
+
+  const taskLabel = (q: Quest) => (q === "ram" && device === "phone" ? COPY.phoneTasks.ram : COPY.tasks[q]);
+
+  const questLine = challenge ? null : !openQuest ? (
     <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
       {teaser ? COPY.teaser.allFound : COPY.quest.allFound}
     </p>
-  );
+  ) : !exploded ? (
+    <p className="text-sm leading-relaxed" style={{ color: palette.muted }}>
+      {teaser ? COPY.teaser.closed : COPY.quest.closed}
+    </p>
+  ) : null;
 
-  const specPanel = !challenge && !teaser ? (
+  const specPanel = !challenge && !teaser && !proving ? (
     <div className="rounded-xl border p-3" style={{ borderColor: palette.line }}>
       <p className="text-sm font-semibold" style={{ color: palette.text }}>
         {COPY.spec.title}
       </p>
-      <p className="mt-0.5 text-xs" style={{ color: palette.muted }}>
+      <p className="mt-0.5 text-[13px]" style={{ color: palette.muted }}>
         {COPY.spec.hint}
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -417,11 +459,11 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
               type="button"
               aria-pressed={on}
               onClick={() => onSpec(s.text, s.part)}
-              className="min-h-[36px] rounded-md border px-2.5 py-1.5 text-xs font-semibold tabular-nums"
+              className="min-h-9 rounded-md border px-2.5 py-1 text-[13px] font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 [@media(pointer:coarse)]:min-h-11"
               style={
                 on
-                  ? { background: palette.signal, borderColor: palette.signal, color: palette.bg }
-                  : { borderColor: palette.line, color: palette.text }
+                  ? { background: palette.signal, borderColor: palette.signal, color: palette.bg, outlineColor: palette.signal }
+                  : { borderColor: palette.line, color: palette.text, outlineColor: palette.signal }
               }
             >
               {s.text}
@@ -451,27 +493,31 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     ? []
     : [
         ...(teaser ? [task("explode", COPY.teaser.explode)] : []),
-        ...quests.map((q) => task(q, COPY.tasks[q], q === "ram" && predicting ? predictLine : null)),
+        ...quests.map((q) => task(q, taskLabel(q), q === "ram" && predicting ? predictLine : null)),
       ];
 
-  const toolbar = !challenge ? (
-    <>
-      <SceneButton palette={palette} active={exploded} aria-pressed={exploded} onClick={toggleExplode}>
-        {exploded ? <Shrink className="h-4 w-4" aria-hidden /> : <Expand className="h-4 w-4" aria-hidden />}
-        {exploded ? COPY.toolbar.close : teaser ? COPY.teaser.explode : COPY.toolbar.explode}
+  // The step's main button sits on the stage: pull it apart (or put it back),
+  // or in the challenge, start a round.
+  const actions = challenge ? (
+    phase !== "running" ? (
+      <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
+        <Play className="h-4 w-4" aria-hidden />
+        {COPY.challenge.start}
       </SceneButton>
-      <span className="ml-auto hidden text-xs sm:inline" style={{ color: palette.muted }}>
-        {COPY.toolbar.hint}
-      </span>
-    </>
-  ) : undefined;
+    ) : null
+  ) : (
+    <SceneButton palette={palette} tone={exploded ? "default" : "primary"} active={false} aria-pressed={exploded} onClick={toggleExplode} disabled={proving && exploded}>
+      {exploded ? <Shrink className="h-4 w-4" aria-hidden /> : <Expand className="h-4 w-4" aria-hidden />}
+      {exploded ? COPY.toolbar.close : teaser ? COPY.teaser.explode : COPY.toolbar.explode}
+    </SceneButton>
+  );
 
   const viewProps: ComputerViewProps = {
     set,
     exploded,
     selected: running ? null : selected,
     highlight: running ? null : highlight,
-    named: challenge || !openQuest ? null : Object.keys(revealed),
+    named: challenge || !openQuest ? null : proving ? [] : Object.keys(revealed),
     challenge: challenge ? { phase, placed, pending, flash, bench: round.bench, hint: hintTarget } : null,
     palette,
     brand,
@@ -481,7 +527,7 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
     onMiss,
   };
 
-  const hint = running
+  const prompt = running
     ? pendingPart
       ? COPY.hint.holding(pendingPart.called)
       : COPY.hint.bench
@@ -491,13 +537,19 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
         : phase === "failed"
           ? COPY.hint.failed
           : COPY.hint.ready
-      : specItem
-        ? COPY.hint.spec(specItem.text, partById(set, specItem.part)?.name ?? "")
-        : selectedPart
-          ? selectedPart.name
-          : exploded && openQuest
-            ? COPY.tasks[openQuest]
-            : COPY.hint.explore;
+      : proving
+        ? COPY.prove.start
+        : !exploded
+          ? openQuest
+            ? COPY.prompt.open
+            : COPY.hint.explore
+          : specItem
+            ? COPY.hint.spec(specItem.text, partById(set, specItem.part)?.name ?? "")
+            : openQuest === "ram" && askGuess && !guess
+              ? COPY.prompt.guess
+              : openQuest
+                ? taskLabel(openQuest)
+                : COPY.prompt.done;
 
   return (
     <SceneFrame
@@ -507,10 +559,16 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
-      toolbar={toolbar}
+      why={challenge ? undefined : COPY.why}
+      prompt={prompt}
+      predict={predict}
+      notice={notice}
+      actions={actions}
+      hint={challenge || proving ? null : { onShow: showMe }}
+      takeaway={COPY.takeaway}
+      proveIt={challenge ? null : { onStart: startProve }}
       panel={
         <>
-          {predict}
           {panel}
           {questLine}
           {specPanel}
@@ -525,22 +583,12 @@ export default function ExplodedComputerScene({ config, brand, palette, onEvent 
       ) : view === "3d" ? (
         <>
           <Computer3D {...viewProps} />
-          {challenge && <ChallengeHud palette={palette} challenge={game} />}
-          <div className="pointer-events-none absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3">
-            {/* data-stage-hud: the stage keeps labels (and its framing) clear of this chip. */}
-            <span
-              data-stage-hud
-              className="inline-block rounded-lg border px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md"
-              style={{ borderColor: palette.line, background: "rgba(0,0,0,0.55)", color: palette.text }}
-            >
-              {hint}
-            </span>
-          </div>
+          {challenge && <ChallengeHud palette={palette} challenge={game} onHint={() => setHintOn(true)} />}
         </>
       ) : (
         <>
           <ComputerFlat {...viewProps} />
-          {challenge && <ChallengeHud palette={palette} challenge={game} />}
+          {challenge && <ChallengeHud palette={palette} challenge={game} onHint={() => setHintOn(true)} />}
         </>
       )}
     </SceneFrame>

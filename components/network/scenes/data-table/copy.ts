@@ -99,7 +99,33 @@ function sentence(q: Query): string {
 
 const sortPhrase = (s: Sort) => `sort by ${COLUMN_NAMES[s.col]}, ${ORDER_WORDS[s.col][s.dir]}`;
 
+/** A condition in short words, for a hint: "Paid is no", "Age at least 14". */
+export function conditionPhrase(c: Condition): string {
+  return `${COLUMN_NAMES[c.col]} ${OP_WORDS[c.op]} ${valueLabel(c.col, c.value)}`;
+}
+
+/** Column names for a hint: "Name and Age". */
+export function columnList(cols: ColumnId[]): string {
+  return list(cols.map((c) => COLUMN_NAMES[c]));
+}
+
 export const COPY = {
+  why: "Get an answer out of a spreadsheet instead of scrolling through it.",
+  takeaway: "Sort or filter one real list you already have.",
+
+  /** The next thing to do, in one short line above the stage. */
+  prompts: {
+    pickCard: "Pick a question card.",
+    build: "Build the question that answers the card, then check it.",
+    privacy: "Choose what each person should see, then check.",
+    oldWay: "Read the old notes, then close the drawer.",
+    done: "Card done. Pick another card.",
+    proveCard: "Answer this card. No help this time.",
+    provePrivacy: "One more: who should see the Paid column?",
+    challenge: "Start the clock when you're ready.",
+    challengeRun: "Build the question for the card, then check it.",
+  },
+
   title: {
     explore: "Ask the table",
     challenge: "Answer the table",
@@ -149,7 +175,7 @@ export const COPY = {
     sortOption: (col: ColumnId, dir: SortDir) => `${COLUMN_NAMES[col]}, ${ORDER_WORDS[col][dir]}`,
     everyRow: "Every row",
     firstN: (n: number) => (n === 1 ? "Just the first one" : `The first ${n}`),
-    predictFirst: "To add a second condition, make your prediction first.",
+    predictFirst: "Make your guess first: will a second rule show more rows, or fewer?",
     inWords: "In plain English",
     inSql: "As a database query",
     sentence,
@@ -163,7 +189,7 @@ export const COPY = {
 
   tasks: {
     one: "Answer a card with a one-condition question",
-    two: "Answer a card with two conditions and a sort",
+    two: 'Answer "14 or older still owe": two conditions and a sort',
     privacy: "Get who sees the Paid column right",
   },
 
@@ -177,11 +203,14 @@ export const COPY = {
       `You set the Paid column so the coach sees every row, a family sees only their own, and nobody else sees it, ${
         checks === 1 ? "right on your first check" : `after ${checks} checks`
       }.`,
+    proved: (line: string) => `You proved it straight away: ${line.charAt(0).toLowerCase()}${line.slice(1)}`,
+    provedOne: (built: string, card: string) =>
+      `You built "${built.replace(/\.$/, "")}" with no help, and its conditions answered "${card}" exactly.`,
   },
 
   /** The guess before a second condition goes on. */
   predict: {
-    question: "Once your question has one condition, add a second. Will the table show more rows, or fewer?",
+    question: 'A condition is a rule every row must pass, like "age at least 14". Add a second rule: will the table show more rows, or fewer?',
     options: [
       { id: "more", label: "More rows" },
       { id: "fewer", label: "Fewer rows" },
@@ -194,10 +223,10 @@ export const COPY = {
 
   panel: {
     introTitle: "Ask the table your own question",
-    intro: "Each row is one player. Each column is one fact about every player, with a type: text, number, date or yes/no. A new question shows just the names: tick more columns under Show, add conditions and a sort, and the table answers as you go.",
+    intro: "Each row is one player; each column is one fact, with a type: text, number, date or yes/no. Pick a question card, then build the question: columns to show, conditions, a sort. The table answers as you go.",
     introTypes: "The comparisons depend on the column's type: a number can be at least or at most, a date before or after. That's why the Age column can't hold the word \"twelve\".",
     cardsHeading: "Question cards",
-    cardsHelp: "Pick a card, build the question that answers it, then check it.",
+    cardsHelp: "Pick a card. The question builder opens with it.",
     back: "All question cards",
     cardKicker: "Question card",
     check: "Check my question",
@@ -277,6 +306,10 @@ export const COPY = {
       everyone: "Nobody else sees it. Money and children's details are never public.",
     } satisfies Record<RoleId, string>,
     check: "Check my choices",
+    changeFirst: "Change a wrong choice first",
+    wait: (s: number) => `Read the notes: ${s}s`,
+    wrongWhy: (role: string, why: string) => `${role}: ${why}`,
+    hint: "Ask who needs the money details to do their job, and whose business it is.",
     allRight: "That's how permissions work: rules for who can see or change what. Keep a backup somewhere else too, so a lost laptop isn't the end of the roster.",
     someWrong: (n: number) => `${n} ${plural(n, "choice isn't", "choices aren't")} right yet. Read the notes and try again.`,
     group: (role: string) => `What should ${role.toLowerCase()} see?`,
@@ -304,6 +337,7 @@ export const COPY = {
   stage: {
     label: (n: number, sql: string) => `A community center sign-up desk with a wall screen showing a table of ${n} rows for the query ${sql}, and a filing cabinet to the side.`,
     sortBy: (col: string) => `Sort by ${col}`,
+    tapToSort: "Tap a column name to sort",
     oneRow: "One row, one player",
     cabinet: "The old way",
     cabinetOpen: "Tap to close",
@@ -313,6 +347,17 @@ export const COPY = {
     sortButton: (col: string, type: string, state: string) => `${col}, ${type}. ${state}`,
     notSorted: "Not sorted. Press to sort.",
     sortedState: (words: string) => `Sorted ${words}. Press to reverse.`,
+  },
+
+  hints: {
+    pickCard: "Start with the glowing card. Its builder opens below it.",
+    show: (cols: string) => `Under Show, tick ${cols}, and only those.`,
+    where: (words: string) => `The card needs a condition: ${words}.`,
+    whereOff: "One of your conditions isn't in the card. Remove it.",
+    sort: (words: string) => `Set Sort to ${words}.`,
+    sortOff: "The card doesn't ask for an order. Set Sort to No sort.",
+    limit: (words: string) => `Set Keep to ${words}.`,
+    ready: "Every part matches the card. Check it.",
   },
 
   challenge: {

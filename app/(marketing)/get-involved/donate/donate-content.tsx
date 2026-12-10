@@ -7,7 +7,7 @@
  * ?fund= deep links, and Stripe redirect handling all preserved exactly.
  * Gifts are directed to one of three areas (Adults / Youth / Families &
  * Community) or where it's needed most. Each area maps to an existing tracked
- * fund id (father-forward is labeled Career Forward) so Stripe attribution is
+ * fund id (father-forward is labeled The Father Forward Project) so Stripe attribution is
  * unchanged.
  */
 
@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * IMPACT_GOALS labels live in lib/constants.ts. The adult training goal is
- * displayed community-wide here (Career Forward serves all adults).
+ * displayed community-wide here (the course serves all adults).
  */
 const GOAL_LABELS: Record<string, string> = {
   "Fathers to Train": "Adults to Train",
@@ -117,8 +117,8 @@ const GIVING_AREAS: {
     icon: "briefcase",
     label: "Adults",
     who: "Mothers, fathers, anyone ready",
-    blurb: "Career Forward: free IT training that prepares adults to sit for the CompTIA Tech+ exam, and the Father Forward track for dads, with the skilled trades coming next.",
-    includes: "Career Forward · IT training · Father Forward",
+    blurb: "The Father Forward Project, a course taught as a class that introduces IT careers, and the security and trade courses coming next to the Learning Network.",
+    includes: "Father Forward · IT careers · Trade courses to come",
   },
   {
     id: "youth",
@@ -151,7 +151,7 @@ const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "briefcase",
     title: "Free programs",
-    text: "Career Forward training, Tech-Ready Youth, and Stories from My Future, free for the people in them.",
+    text: "Learning Network courses, Tech-Ready Youth, and Stories from My Future, free for the people in them.",
   },
   {
     icon: "spark",
@@ -173,7 +173,7 @@ const PROOF: { icon: FFIconName; title: string; text: string }[] = [
 const MAJOR_GIFTS: { title: string; text: string; href?: string; cta?: string }[] = [
   {
     title: "Sponsor a cohort or a learner",
-    text: "Back a Career Forward cohort, one learner's seat, or a season of youth builds. Tell us what you'd like to support and we'll send our sponsorship packet.",
+    text: "Back a Father Forward class, one learner's seat, or a season of youth builds. Tell us what you'd like to support and we'll send our sponsorship packet.",
     href: "/get-involved/sponsor",
     cta: "Request our sponsorship packet",
   },

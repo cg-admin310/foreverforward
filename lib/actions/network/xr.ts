@@ -122,7 +122,7 @@ async function notReady(ctx: XrClassContext, learner: ClassLearner): Promise<str
  * Pairs the headset showing `code` with the org. With `replaces` (an offline
  * headset of the org) it takes that one's place: its name, the class and
  * learner it's with, and its jobs, a running one included, move over in one
- * step (net_xr_take_over, migration 029).
+ * step (net_xr_take_over, migration 030).
  */
 async function pairWithCode(
   db: XrClassContext["db"],
@@ -187,7 +187,7 @@ async function pairWithCode(
     await removeView(db, old.id);
     const { error } = await db.rpc("net_xr_take_over", { p_old: old.id, p_new: d.id });
     if (error) {
-      // Before migration 029: the old way (its job ends, the new one starts unassigned).
+      // Before migration 030: the old way (its job ends, the new one starts unassigned).
       await forgetDevice(db, old.id);
       return ok({ deviceId: d.id, name });
     }

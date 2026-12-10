@@ -67,7 +67,7 @@ export default function PrivacyPage() {
                 We collect information you voluntarily provide when you:
               </p>
               <ul className={list}>
-                <li>Register for our programs (Career Forward, Future Tech, etc.)</li>
+                <li>Register for our programs and courses (Future Tech, the Learning Network, etc.)</li>
                 <li>Join the Learning Network or take one of our free courses</li>
                 <li>Take our program-fit assessment</li>
                 <li>Make a donation</li>

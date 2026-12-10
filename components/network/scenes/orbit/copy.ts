@@ -4,6 +4,8 @@
 
 import type { Customer, Relay, Route } from "./model";
 
+export type Reason = "delay" | "reach" | "cost";
+
 /** "8 minutes", "36 seconds", "95 minutes" (an hour or more rounds to 5 minutes). Sentences add "about". */
 const span = (min: number) => {
   if (min >= 1) {
@@ -17,11 +19,13 @@ const span = (min: number) => {
 export const orbitCopy = {
   title: "Internet from orbit",
   stage: "Earth with low and high orbit satellites, three customers and a ground station",
+  why: "Why some internet lags, and who each kind is right for.",
+  takeaway: "Look up which kind of internet your home has.",
   span,
 
   toolbar: {
     label: "Customers",
-    scale: "Not to scale: high orbit is about 65 times farther up",
+    scale: "Not to scale: high orbit is 65 times farther up",
   },
 
   orbits: {
@@ -49,67 +53,157 @@ export const orbitCopy = {
       title: "A farm far from town",
       need: "The cable stops 60 km down the road. Every Sunday the family video-calls Grandma, and they need it to feel like talking face to face.",
       site: "Farm",
+      who: "farm family",
     },
     ship: {
       name: "Ship",
       title: "A ship mid-ocean",
       need: "No towers, no cables, nothing but water for days. The crew want to video-call their families from the deck.",
       site: "Ship",
+      who: "ship",
     },
     tv: {
       name: "TV channel",
       title: "A TV channel",
       need: "One show has to reach millions of homes across a whole continent, all day, every day. Each home has a small dish bolted to the wall.",
       site: "TV channel",
+      who: "TV channel",
     },
   } satisfies Record<Customer, unknown>,
 
   plan: {
-    orbit: "Which orbit will you use?",
+    orbit: "Which orbit?",
     choose: (name: string, km: string) => `${name}, ${km} km`,
     ring: {
       title: "How many satellites in the ring?",
-      body: (pass: string) =>
-        `Each one is over the farm for about ${pass}, then it sets. Every satellite costs a lot to build and launch, so use as few as keep the call up.`,
+      body: (pass: string, lap: string) =>
+        `A lap takes about ${lap}. Each satellite is over the farm for about ${pass} of it. Each one costs millions, so use the fewest that keep the call up.`,
       value: (n: number) => `${n} satellite${n === 1 ? "" : "s"}`,
-      fewer: "One fewer",
-      more: "One more",
+      fewer: "One fewer satellite",
+      more: "One more satellite",
       slider: "Satellites in the ring",
     },
     relay: {
       title: "How does the signal reach land?",
+      short: "Reach land how?",
       options: {
         down: "Straight down to a ground station",
         laser: "Satellite to satellite by laser",
       } satisfies Record<Relay, string>,
+      shortOptions: {
+        down: "Straight down",
+        laser: "Laser to the next satellite",
+      } satisfies Record<Relay, string>,
     },
+    reason: {
+      title: "Why does this orbit fit them?",
+      short: "Why this orbit?",
+    },
+    pickOrbit: "Pick an orbit:",
     go: "Connect them",
     testing: "Connecting…",
-    predictFirst: "Make your prediction above first.",
-    again: "Change the plan and connect again.",
+    locked: {
+      orbit: "Pick an orbit first",
+      relay: "Choose how it reaches land",
+      reason: "Pick a reason first",
+      guess: "Make your guess first",
+      ringGuess: "Guess the ring size first",
+    },
   },
 
-  /** What happened, by verdict. Numbers come in formatted. */
+  /** Why an orbit fits a customer. The learner commits to one before connecting. */
+  reasons: {
+    delay: "Short delay",
+    reach: "Covers a lot from one spot",
+    cost: "Costs the least",
+  } satisfies Record<Reason, string>,
+
+  /** What happened, by verdict, in plain words. */
   results: {
     served: "Served well",
+    worksWrongWhy: "It works. Your reason doesn't.",
+    extraTitle: "It works, with satellites to spare",
     notYet: "Not a good fit",
-    callOk: (n: number, every: string, overlap: string) =>
-      `With ${n} satellites, a new one rises about every ${every}, about ${overlap} before the last one sets. The dish hands the call over and nobody notices.`,
-    callGaps: (n: number, every: string, gap: string, pct: string) =>
-      `With ${n} in the ring, a new one rises only about every ${every}. The call drops for about ${gap} each time, so it's up ${pct}% of the time.`,
-    callDelay: (km: string, ms: string) => `Each way the signal goes up ${km} km and back down: at least ${ms} thousandths of a second.`,
-    ringNote:
-      "Earth also turns under the ring, so the farm drifts out from under it within about an hour. Real networks fly dozens of rings. That's how they get to thousands of satellites.",
-    lag: (km: string, ms: string, reply: string, limit: string) =>
-      `It reaches them, but each way the signal climbs ${km} km and falls back: at least ${ms} thousandths of a second, past the ${limit} where a call starts to feel broken. Every reply arrives at least ${reply} thousandths of a second late, so people keep talking over each other.`,
-    stranded: (shore: string, across: string) =>
-      `The signal gets up, then has nowhere to go. The nearest ground station is ${shore} km away, and one low satellite only serves a patch about ${across} km across, so no single satellite can see both.`,
-    laser: (shore: string, ms: string) =>
-      `The satellite over the ship passes the signal to the next one by laser, and on until one is over the ground station ${shore} km away. Lasers in space move at the speed of light, so the trip still takes only about ${ms} thousandths of a second.`,
-    tvOk: (pct: string, ms: string) =>
-      `One satellite sees ${pct}% of Earth and stays over the same spot, so every home dish points at it once and never moves. The picture arrives at least ${ms} thousandths of a second late, and nobody watching can tell.`,
-    tvLow: (pct: string, pass: string) =>
-      `One low satellite serves only ${pct}% of Earth and crosses the sky in about ${pass}. Covering a continent all day would take many rings of them, and every home's dish would have to follow satellites across the sky.`,
+    callDelay: (km: string) => `Up ${km} km and back down takes a few thousandths of a second. Nobody notices.`,
+    callOk: (n: number) => `With ${n} satellites, the next one rises before the last one sets. The dish hands the call over and nobody notices.`,
+    callGaps: (n: number, gap: string, pct: string) =>
+      `With ${n} satellites there's a gap. The call drops for about ${gap} each time, so it's up ${pct}% of the time.`,
+    extra: (needed: number) => `${needed} would do. Every extra satellite costs millions to build and launch.`,
+    lag: (km: string) =>
+      `Up ${km} km and back takes about a quarter of a second each way. Every reply arrives about half a second late, so people talk over each other.`,
+    stranded: "The signal gets up, then has nowhere to go. No ground station is close enough for that one satellite to see.",
+    laser: (ms: string) => `Each satellite passes the signal to the next by laser until one is over a ground station. The trip still takes only ${ms}.`,
+    tvOk: "One satellite sees about a third of Earth and never moves, so every home dish points at it once. The picture is a quarter second late, and nobody watching can tell.",
+    tvLow: (pass: string) => `One low satellite covers a small patch and crosses the sky in about ${pass}. Every home's dish would have to chase satellites all day.`,
+  },
+
+  /** One plain sentence on the stage after each test. */
+  notices: {
+    ok: {
+      farm: (n: number) => `Low orbit keeps the delay tiny, and ${n} satellites leave no gaps.`,
+      ship: "Low orbit keeps the delay short, and lasers carry the signal to a ground station.",
+      tv: "One high satellite covers a third of Earth and never moves.",
+    } as Record<Customer, string | ((n: number) => string)>,
+    lag: "High orbit is so far up that every reply arrives about half a second late.",
+    gaps: (n: number, gap: string) => `With ${n} satellites, the farm waits about ${gap} for the next one to rise.`,
+    extra: (needed: number) => `The call works, but ${needed} satellites would do, and each one costs millions.`,
+    stranded: "That satellite can't see a ground station, so the signal has nowhere to go.",
+    tvLow: "A low satellite covers a small patch and is gone in minutes.",
+    /** Right orbit, wrong reason. */
+    why: {
+      lowReach: "It works, but one low satellite covers only a small patch: low orbit wins on short delay.",
+      lowCost: "It works, but low orbit needs many satellites, so it costs more: it wins on short delay.",
+      highDelay: "It works, but high orbit adds a quarter second: it wins because one satellite covers a third of Earth.",
+      highCost: "It works, but a high satellite is big and costly to launch: it wins because one covers a third of Earth.",
+    },
+  },
+
+  /** "Show me": a nudge toward the next decision. */
+  hints: {
+    guess: "Make your guess first: it unlocks Connect.",
+    call: "A call needs quick replies. The closer the satellite, the shorter the trip. The low satellites are glowing.",
+    tv: "A TV show has to reach a whole continent at once. The high satellite is glowing: one sees a third of Earth.",
+    relay: "No ground station is near the ship. Can the satellites pass the signal along to one?",
+    reason: "Ask what this customer needs most: quick replies, wide reach, or the lowest price.",
+    ring: (pass: string, lap: string) => `Each satellite covers about ${pass} of a ${lap} lap. How many fill the whole lap?`,
+    go: "Your plan is set. Press Connect.",
+    next: (name: string) => `Next up: the ${name}.`,
+    prove: "For each one ask: does it need quick replies, or to reach many homes at once?",
+  },
+
+  prompts: {
+    orbit: (site: string) => `Pick an orbit for the ${site}: tap a satellite.`,
+    relay: "Choose how the ship's signal reaches land.",
+    guess: "Make your guess, then connect.",
+    ringGuess: "Guess how many satellites the ring needs.",
+    reason: "Why does this orbit fit? Pick a reason.",
+    go: "Press Connect.",
+    busy: "Watch the signal.",
+    next: "Done. Pick the next customer.",
+    prove: "Pick an orbit and a reason for each, then check.",
+  },
+
+  /** The "I know this. Prove it" round: all three at once, no guidance. */
+  prove: {
+    title: "All three, no hints",
+    body: "Pick an orbit and a reason for each customer.",
+    check: "Check all three",
+    locked: "Pick both for all three",
+    leave: "Back to the lab",
+    right: "Right",
+    wrong: "Not quite",
+    orbitWrong: {
+      farm: "High orbit makes every reply about half a second late.",
+      ship: "High orbit makes every reply about half a second late.",
+      tv: "One low satellite covers a small patch and is gone in minutes.",
+    } satisfies Record<Customer, string>,
+    proofs: {
+      farm: "You proved it straight away: the farm's call needs low orbit, for its short delay.",
+      ship: "You proved it straight away: the ship needs low orbit for a short delay, with lasers to reach land.",
+      tv: "You proved it straight away: the TV channel needs one high satellite, because it covers a third of Earth.",
+    } satisfies Record<Customer, string>,
+    allRight: "All three right: calls need low orbit's short delay, and TV needs high orbit's reach.",
+    retried: (n: number) => ` (Took ${n} checks.)`,
   },
 
   /** The farm's ring test, played out over time. */
@@ -136,13 +230,14 @@ export const orbitCopy = {
   },
 
   table: {
-    caption: (limit: string) => `Calls feel natural under about ${limit} thousandths of a second each way.`,
+    toggle: "Compare the two orbits",
+    caption: (limit: string) => `Calls feel natural under ${limit} ms (thousandths of a second) each way.`,
     orbit: "Orbit",
     each: "Each way",
     sees: "One sees",
     ms: (ms: string) => `${ms} ms`,
     pct: (pct: string) => `${pct}%`,
-    unknown: "?",
+    unknown: "Not tested",
   },
 
   tasks: {
@@ -151,17 +246,18 @@ export const orbitCopy = {
     tv: "Send one TV show to a whole continent",
   } satisfies Record<Customer, string>,
 
-  /** What the learner did, for the "What you just proved" card. Numbers come in formatted. */
+  /** What the learner did, for the "What you just proved" card. */
   proofs: {
-    farm: (n: number, ms: string, highMs: string, pass: string, needed: number) =>
-      `You served the farm through low orbit, ${ms} thousandths of a second each way instead of ${highMs}, with a ring of ${n} satellites. Each is overhead for only about ${pass}, and ${needed} is the fewest that keeps a new one rising before the last one sets.`,
-    ship: (shore: string, across: string, ms: string) =>
-      `You got the ship online ${shore} km from the nearest ground station by passing its signal satellite to satellite by laser. One low satellite only serves a patch ${across} km across, and the whole trip still took about ${ms} thousandths of a second.`,
-    tv: (km: string, pct: string) =>
-      `You put the TV channel on one high-orbit satellite, ${km} km up. It sees ${pct}% of Earth and stays over the same spot, so every home dish points once and never moves.`,
+    farm: (n: number, tries: string) =>
+      `You served the farm through low orbit, a few thousandths of a second each way instead of a quarter second, with ${n} satellites: the fewest with no gaps. ${tries}`,
+    ship: (shore: string, tries: string) =>
+      `You got the ship online by passing its signal satellite to satellite by laser to a ground station ${shore} km away, keeping low orbit's short delay. ${tries}`,
+    tv: (tries: string) =>
+      `You put the TV channel on one high-orbit satellite: it sees about a third of Earth and never moves, so every dish points once. ${tries}`,
+    tries: (n: number) => (n <= 1 ? "First test." : `It took ${n} tests.`),
   },
 
-  /** Asked before the first connection; answered once a call has gone through either orbit. */
+  /** Asked before the farm's first connection; answered once a call has gone through either orbit. */
   predict: {
     question: "The farm family video-calls Grandma. Which orbit makes it feel like talking face to face?",
     options: (lowKm: string, highKm: string) => [
@@ -170,8 +266,16 @@ export const orbitCopy = {
       { id: "same", label: "No difference: radio moves at light speed" },
     ],
     answer: "low",
-    explain: (lowMs: string, highMs: string, limit: string) =>
-      `Light is fast, but not instant. Up to high orbit and back down takes at least ${highMs} thousandths of a second, past the ${limit} where a call starts to talk over itself. Low orbit takes ${lowMs}.`,
+    explain:
+      "Light is fast, but not instant. High orbit and back takes about a quarter of a second, enough to make people talk over each other. Low orbit takes a few thousandths.",
+  },
+
+  /** Asked once the farm's plan is low orbit, before its ring is tested. */
+  ring: {
+    question: "How many satellites does the farm's ring need so the call never drops?",
+    option: (n: number) => `${n} satellites`,
+    explain: (pass: string, lap: string, needed: number) =>
+      `Each satellite covers about ${pass} of a ${lap} lap. It takes ${needed} to fill the lap with no gaps.`,
   },
 
   /** Labels drawn on the 3D scene. */
@@ -180,6 +284,8 @@ export const orbitCopy = {
     high: "High orbit",
     squeezed: "Distances squeezed to fit",
     tapToChoose: "Tap to use this orbit",
+    low: "Low orbit",
+    tapLow: "Tap a small satellite to use it",
     chosen: "Chosen",
     tapToPick: "Tap to serve them",
     served: "Served",
@@ -192,12 +298,24 @@ export const orbitCopy = {
     sees: (pct: string) => `Sees ${pct}% of Earth`,
   },
 
+  /** Plain words for a delay ("a few thousandths of a second"). */
+  plainMs: (ms: number): string => {
+    const words = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+    if (ms < 10) return "a few thousandths of a second";
+    if (ms < 15) return "about a hundredth of a second";
+    if (ms < 95) return `about ${words[Math.round(ms / 10)]} hundredths of a second`;
+    if (ms >= 200 && ms < 300) return "about a quarter of a second";
+    if (ms >= 400 && ms < 600) return "about half a second";
+    return `about ${(ms / 1000).toFixed(1)} seconds`;
+  },
+
   /** The flat cross-section. */
   diagram: {
     label: (customer: string) => `Cross-section of Earth with both orbits. Serving: ${customer}.`,
     low: (km: string) => `Low orbit, ${km} km up`,
     high: (km: string) => `High orbit, ${km} km up`,
     radio: "Radio, up and down",
+    served: "Served",
     laser: "Laser link",
     reach: "One satellite's reach",
     buttons: {

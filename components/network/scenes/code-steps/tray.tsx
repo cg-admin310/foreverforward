@@ -2,12 +2,15 @@
 
 // The card tray: the program as a list of instruction cards. Plain DOM, the
 // same in the 3D view and the diagram, so every edit works by keyboard:
-// change a card with its menu, reorder with the arrows (or drag), remove it,
-// and add new ones from the row of buttons underneath.
+// change a card with its menu, reorder with the arrows (or drag, with a
+// mouse), remove it, and add new ones from the row of buttons underneath.
+// Run and Step live on the stage, next to the robot.
+//
+// On a touch screen, drag-and-drop doesn't work (iOS has no HTML5 drag for
+// touch), so the move and remove buttons grow to a full 44px instead.
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, GripVertical, Play, Plus, Square, StepForward, X } from "lucide-react";
-import { SceneButton } from "../shared";
+import { ArrowDown, ArrowUp, GripVertical, Plus, X } from "lucide-react";
 import type { ScenePalette } from "../theme";
 import { BASIC_KINDS, CARD_KINDS, MAX_CARDS, MAX_INSIDE, edit, sameAt, type At, type BasicKind, type Card, type CardKind } from "./model";
 import { COPY } from "./copy";
@@ -26,14 +29,16 @@ export interface TrayProps {
   lockedText?: string;
   /** The card a hint points at: it glows while the program is still as it was handed over. */
   hintAt?: { card: number; inner: number | null } | null;
-  /** Run and Step wait for something first (a prediction); editing doesn't. */
-  runBlocked?: boolean;
-  playing: boolean;
   onChange: (next: Card[]) => void;
-  onRun: () => void;
-  onStep: () => void;
-  onStop: () => void;
 }
+
+/** A touch screen: no drag, bigger buttons. */
+function isCoarse(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+}
+
+/** 44px on touch. */
+const TOUCH = "[@media(pointer:coarse)]:min-h-11";
 
 export function CardTray({
   program,
@@ -43,50 +48,27 @@ export function CardTray({
   locked,
   lockedText,
   hintAt = null,
-  runBlocked = false,
-  playing,
   onChange,
-  onRun,
-  onStep,
-  onStop,
 }: TrayProps) {
   const [dragFrom, setDragFrom] = useState<number | null>(null);
-  const canRun = program.length > 0 && !locked && !runBlocked;
+  // Drag to reorder is for a mouse; touch uses the arrow buttons.
+  const [coarse] = useState(isCoarse);
+  const canDrag = !locked && !coarse;
 
   return (
-    <div className="flex h-full flex-col gap-3 p-3 sm:p-4">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-base font-bold" style={{ color: palette.text }}>
           {T.heading}
         </p>
-        <span className="text-xs tabular-nums" style={{ color: palette.muted }}>
+        <span className="text-[13px] tabular-nums" style={{ color: palette.muted }}>
           {COPY.toolbar.cards(program.length)}
         </span>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <SceneButton palette={palette} tone="primary" onClick={onRun} disabled={!canRun || playing}>
-          <Play className="h-4 w-4" aria-hidden />
-          {T.run}
-        </SceneButton>
-        <SceneButton palette={palette} onClick={onStep} disabled={!canRun}>
-          <StepForward className="h-4 w-4" aria-hidden />
-          {T.step}
-        </SceneButton>
-        <SceneButton palette={palette} onClick={onStop} disabled={!playing}>
-          <Square className="h-3.5 w-3.5" aria-hidden />
-          {T.stop}
-        </SceneButton>
       </div>
 
       {locked && (
         <p className="text-sm" style={{ color: palette.muted }}>
           {lockedText ?? T.locked}
-        </p>
-      )}
-      {!locked && runBlocked && (
-        <p className="text-sm" style={{ color: palette.muted }}>
-          {T.predictFirst}
         </p>
       )}
 
@@ -105,7 +87,7 @@ export function CardTray({
             return (
               <li
                 key={c.id}
-                draggable={!locked}
+                draggable={canDrag}
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = "move";
                   e.dataTransfer.setData("text/plain", String(i));
@@ -136,11 +118,18 @@ export function CardTray({
                 }}
               >
                 <div className="flex items-center gap-1 py-1 pl-1 pr-1">
-                  <span className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center" title={T.drag} aria-hidden style={{ color: palette.muted }}>
-                    <GripVertical className="h-4 w-4" />
-                  </span>
-                  <span className="w-5 shrink-0 text-xs font-semibold tabular-nums" style={{ color: palette.muted }} aria-hidden>
-                    {n}
+                  {canDrag && (
+                    <span className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center" title={T.drag} aria-hidden style={{ color: palette.muted }}>
+                      <GripVertical className="h-4 w-4" />
+                    </span>
+                  )}
+                  {/* The card running now shows a play mark, not only a glow. */}
+                  <span
+                    className="w-5 shrink-0 pl-1 text-[13px] font-semibold tabular-nums"
+                    style={{ color: active && !failedInside ? palette.signal : palette.muted }}
+                    aria-hidden
+                  >
+                    {active && !failedInside ? "▶" : n}
                   </span>
                   <CardMenu
                     label={T.cardLabel(n)}
@@ -152,7 +141,7 @@ export function CardTray({
                   />
                   {active && !failedInside && <span className="sr-only">{T.now}</span>}
                   <IconButton palette={palette} label={T.moveUp(n)} disabled={locked || i === 0} onClick={() => onChange(edit.move(program, i, i - 1))}>
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    <ArrowUp className="h-4 w-4" aria-hidden />
                   </IconButton>
                   <IconButton
                     palette={palette}
@@ -160,16 +149,16 @@ export function CardTray({
                     disabled={locked || i === program.length - 1}
                     onClick={() => onChange(edit.move(program, i, i + 1))}
                   >
-                    <ArrowDown className="h-3.5 w-3.5" />
+                    <ArrowDown className="h-4 w-4" aria-hidden />
                   </IconButton>
                   <IconButton palette={palette} label={T.remove(n)} disabled={locked} onClick={() => onChange(edit.remove(program, i))}>
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-4 w-4" aria-hidden />
                   </IconButton>
                 </div>
 
                 {c.kind === "repeat" && (
                   <div className="mb-1.5 ml-8 mr-1.5 space-y-1 border-l-2 pl-2" style={{ borderColor: active ? palette.signal : palette.line }}>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: palette.muted }}>
+                    <p className="text-[12px] font-semibold uppercase tracking-wide" style={{ color: palette.muted }}>
                       {T.inside}
                     </p>
                     {c.body.map((b, j) => {
@@ -196,7 +185,7 @@ export function CardTray({
                           />
                           {bad && <span className="sr-only">{T.wrong}</span>}
                           <IconButton palette={palette} label={T.innerUp(n, k)} disabled={locked || j === 0} onClick={() => onChange(edit.moveInner(program, i, j, j - 1))}>
-                            <ArrowUp className="h-3.5 w-3.5" />
+                            <ArrowUp className="h-4 w-4" aria-hidden />
                           </IconButton>
                           <IconButton
                             palette={palette}
@@ -204,10 +193,10 @@ export function CardTray({
                             disabled={locked || j === c.body.length - 1}
                             onClick={() => onChange(edit.moveInner(program, i, j, j + 1))}
                           >
-                            <ArrowDown className="h-3.5 w-3.5" />
+                            <ArrowDown className="h-4 w-4" aria-hidden />
                           </IconButton>
                           <IconButton palette={palette} label={T.innerRemove(n, k)} disabled={locked} onClick={() => onChange(edit.removeInner(program, i, j))}>
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-4 w-4" aria-hidden />
                           </IconButton>
                         </div>
                       );
@@ -217,7 +206,7 @@ export function CardTray({
                         type="button"
                         disabled={locked}
                         onClick={() => onChange(edit.addInner(program, i))}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs font-semibold underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 disabled:opacity-40"
+                        className={`inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 disabled:opacity-40 ${TOUCH}`}
                         style={{ color: palette.signal, outlineColor: palette.signal }}
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden />
@@ -228,7 +217,8 @@ export function CardTray({
                 )}
 
                 {(failed || (failedInside && c.kind !== "repeat")) && (
-                  <p className="px-2 pb-1.5 text-xs font-semibold" style={{ color: palette.danger }}>
+                  <p className="flex items-center gap-1 px-2 pb-1.5 text-[13px] font-semibold" style={{ color: palette.danger }}>
+                    <X className="h-3.5 w-3.5" aria-hidden />
                     {T.wrong}
                   </p>
                 )}
@@ -254,7 +244,7 @@ export function CardTray({
                 type="button"
                 disabled={locked}
                 onClick={() => onChange(edit.add(program, k))}
-                className={`flex min-h-9 items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-[13px] font-semibold leading-tight transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`flex min-h-9 items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-[13px] font-semibold leading-tight transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40 ${TOUCH} ${
                   k === "ifBlocked" ? "col-span-2" : ""
                 }`}
                 style={{ borderColor: palette.line, color: palette.text, outlineColor: palette.signal }}
@@ -292,7 +282,7 @@ function CardMenu({
 }) {
   return (
     <span
-      className="relative min-w-0 flex-1 rounded-md px-1.5 py-1 focus-within:outline focus-within:outline-2"
+      className={`relative flex min-w-0 flex-1 items-center rounded-md px-1.5 py-1 focus-within:outline focus-within:outline-2 ${TOUCH}`}
       style={{ outlineColor: palette.signal }}
     >
       <span className="block text-sm font-semibold leading-snug" style={{ color: palette.text }} aria-hidden>
@@ -336,7 +326,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex h-8 w-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-30"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-30 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
       style={{ color: palette.muted, outlineColor: palette.signal }}
     >
       {children}

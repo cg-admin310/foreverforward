@@ -10,7 +10,7 @@
 // under it, a power strip with both cords run to it, a few finished prints,
 // a bin of failed ones, a mug and a window onto the night.
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -192,19 +192,40 @@ function Instances({
  * The set
  * ------------------------------------------------------------------------- */
 
+/**
+ * A phone or a low-memory device gets the room without its small props (the
+ * tools on the pegboard, the finished prints, the bin, the mug, the power
+ * strip): the bench, the walls, the lamp and the spools still set the scene,
+ * for about half the draws.
+ */
+function useLiteRoom(): boolean {
+  const [lite] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    const phone = window.matchMedia("(pointer: coarse)").matches && Math.min(window.innerWidth, window.innerHeight) < 600;
+    return phone || memory <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4;
+  });
+  return lite;
+}
+
 export const MakerCorner = memo(function MakerCorner() {
+  const lite = useLiteRoom();
   return (
     <group userData={{ noFit: true }}>
       <Room />
       <Workbench />
-      <BackWall />
+      <BackWall lite={lite} />
       <LeftWall />
       <DeskLamp />
       <SpoolRiser />
-      <PowerStrip />
-      <FinishedPrints />
-      <FailBin />
-      <Mug />
+      {!lite && (
+        <>
+          <PowerStrip />
+          <FinishedPrints />
+          <FailBin />
+          <Mug />
+        </>
+      )}
     </group>
   );
 });
@@ -253,7 +274,7 @@ function Workbench() {
 }
 
 /** The wall behind the bench, with a pegboard of the tools a printer needs. */
-function BackWall() {
+function BackWall({ lite }: { lite: boolean }) {
   const peg = usePegboard();
   const board = useMemo(() => {
     const t = peg.clone();
@@ -272,6 +293,8 @@ function BackWall() {
           <meshStandardMaterial map={board} roughness={0.85} metalness={0} />
         </mesh>
 
+        {!lite && (
+          <>
         {/* Print scraper: a wide steel blade on a rubber grip */}
         <group position={[-11.0, 0, 0.62]}>
           <mesh position={[0, 9.9, 0]}>
@@ -337,6 +360,9 @@ function BackWall() {
           <boxGeometry args={[6.0, 0.5, 0.04]} />
           <meshStandardMaterial {...M.aluminum} />
         </mesh>
+
+          </>
+        )}
 
         {/* A wall outlet behind the power strip */}
         <mesh position={[3.4, 2.4, 0.04]}>

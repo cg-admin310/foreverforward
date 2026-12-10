@@ -188,7 +188,7 @@ export const WHO_WE_ARE: string[] = [
   "A 501(c)(3) nonprofit in South Los Angeles, founded in 2023.",
   "We teach technology to fathers, teens and kids, and train adults for IT careers.",
   "Our programs are free for the people in them. Sponsors are the reason.",
-  "Two free online courses with hands-on 3D labs, one of them for teens 13 to 18.",
+  "Two courses taught as classes, with Proving Ground job simulators, one of them for teens 13 to 18.",
   "We build with local organizations, from arts academies to education nonprofits.",
 ];
 

@@ -28,7 +28,7 @@ export const ROLE_COPY: Record<string, RoleCopy> = {
         { title: "Your child's seat, or a neighbor's", body: "Sponsor your own child's seat, or a seat for a kid down the street whose family can't. We place it where you ask." },
         { title: "The tax question, plainly", body: TAX_OWN },
         { title: "Who works with the kids", body: LIVE_SCAN },
-        { title: "Free online, any time", body: "Your child can also take Tech Ready Youth free online, at their own pace. The class adds an instructor, other teens and the data center visit.", href: "/network/courses/tech-ready-youth", link: "See the course" },
+        { title: "A real class, with job simulators", body: "Tech Ready Youth is taught as a class by a trained instructor, with Proving Ground job simulators built in. Classes Forever Forward leads add a visit to a real data center.", href: "/network/courses/tech-ready-youth", link: "See the course" },
       ],
     },
   },

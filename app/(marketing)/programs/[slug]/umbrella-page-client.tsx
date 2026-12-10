@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Forever Forward — Umbrella page (Career Forward, Future Tech, Tech-Ready Youth).
+ * Forever Forward — Umbrella page (Future Tech, Tech-Ready Youth).
  * An umbrella introduces the family of programs beneath it, then links out to
  * each one. Light-first: a dark image hero as the accent, then warm, utility-
  * forward sections that answer who it's for, what you get, and what to do next.
@@ -10,11 +10,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, ChevronRight } from "lucide-react";
-import { CAREER_PATHWAYS, FUTURE_TECH } from "@/lib/constants";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { FUTURE_TECH } from "@/lib/constants";
 import { LABS } from "@/lib/data/labs";
 import { TryItLab } from "@/components/site/try-it-lab";
-import { HeadsetPracticeNote } from "@/components/site/headset-practice-note";
 import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
 import {
   EASE,
@@ -359,105 +358,6 @@ function Programs({ umbrella }: { umbrella: UmbrellaDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
- * 4.5 Career Forward only — the tracks (IT open now, trades next)
- * ------------------------------------------------------------------------- */
-
-function CareerPathways() {
-  const openTrack = CAREER_PATHWAYS.find((p) => p.status === "open");
-  const comingTracks = CAREER_PATHWAYS.filter((p) => p.status === "coming");
-
-  return (
-    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
-      <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="The tracks"
-          title="IT is open now."
-          highlight="The trades are next."
-          intro="Start with IT, our first track, and get first in line for the trade tracks we're building next."
-        />
-
-        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
-          {openTrack && (
-            <Reveal className="h-full">
-              <div className="flex h-full flex-col rounded-3xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-7 sm:p-9">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F2A93B] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
-                  <BadgeCheck className="h-3.5 w-3.5" />
-                  First track
-                </span>
-                <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] sm:text-3xl">
-                  {openTrack.name}
-                </h3>
-                <p className="mt-3 max-w-md text-base leading-relaxed text-[var(--ff-muted)]">
-                  {openTrack.detail}
-                </p>
-                <div className="mt-auto pt-8">
-                  <Link
-                    href="/programs/it-foundations"
-                    className="group inline-flex items-center gap-2 font-semibold text-[#0F1E45] transition-colors hover:text-[var(--ff-accent)]"
-                  >
-                    See IT &amp; Cybersecurity Foundations
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
-          )}
-
-          <Reveal delay={0.1} className="h-full">
-            <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light">
-              <div className="relative aspect-[16/9] overflow-hidden">
-                <Image
-                  src="/images/community/trades.jpg"
-                  alt="A woman servicing an HVAC unit while a man wires an electrical panel"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 560px"
-                  className="object-cover"
-                />
-                <span className="absolute left-4 top-4 rounded-full bg-white/90 ff-light px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
-                  Coming next
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col p-6 sm:p-8">
-                <ul className="space-y-5">
-                  {comingTracks.map((track) => (
-                    <li key={track.id}>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-semibold text-[#0F1E45]">{track.name}</span>
-                        <span className="shrink-0 rounded-full border border-[#D5DBEA] bg-[#ECEFF7] ff-light px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
-                          Coming soon
-                        </span>
-                      </div>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--ff-muted)]">{track.detail}</p>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto pt-8">
-                  <div className="border-t border-[#D5DBEA] pt-6">
-                    <p className="font-semibold text-[#0F1E45]">Know a trade? Help us build it.</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ff-muted)]">
-                      If you work in HVAC, auto, plumbing, or another trade and want to teach the
-                      next generation, we want to hear from you.
-                    </p>
-                    <Link
-                      href="/contact"
-                      className="group mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[var(--ff-secondary)] transition-colors hover:text-[var(--ff-secondary)]"
-                    >
-                      Reach out to us
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
  * 5. Sponsor CTA
  * ------------------------------------------------------------------------- */
 
@@ -530,8 +430,6 @@ export function UmbrellaPageClient({ umbrella }: { umbrella: UmbrellaDetail }) {
       {umbrella.slug === "future-tech" && <TechGrid />}
       <Programs umbrella={umbrella} />
       {LABS[umbrella.slug] && <TryItLab lab={LABS[umbrella.slug]} />}
-      {umbrella.slug === "career-forward" && <HeadsetPracticeNote />}
-      {umbrella.slug === "career-forward" && <CareerPathways />}
       {umbrella.sponsorCta && <SponsorCta umbrella={umbrella} />}
       <UmbrellaCTA umbrella={umbrella} />
     </>

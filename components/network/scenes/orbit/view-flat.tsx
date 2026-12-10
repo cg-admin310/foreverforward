@@ -7,7 +7,7 @@
 // Every target is at least 44 pixels across. Each satellite's reach is drawn
 // as a glowing stretch of ground under it.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CUSTOMERS,
   FLAT,
@@ -21,7 +21,9 @@ import {
   flatPoint,
   ringAngle,
   routeFlat,
+  runProgress,
   servingSat,
+  type OrbitRun,
   type Customer,
   type Target,
 } from "./model";
@@ -34,6 +36,11 @@ const FOIL = "#D6A03C";
 const CELL = "#1F3A6E";
 const FRAME = "#AEB6C4";
 const FONT = "var(--font-public-sans), system-ui, sans-serif";
+/**
+ * Text size in drawing units. The drawing is 360 wide and fills about 350px
+ * on a 375px phone, so 13 here stays above 12px there.
+ */
+const TEXT = 13.8;
 /** Where the low-orbit satellites sit when no plan needs them anywhere in particular. */
 const IDLE_SATS = [-38, -21, -4, 13, 30];
 
@@ -50,7 +57,8 @@ export function OrbitFlat({
   customer,
   plan,
   shown,
-  t,
+  t: settled,
+  run,
   busy,
   served,
   seen,
@@ -65,6 +73,20 @@ export function OrbitFlat({
 }: OrbitViewProps) {
   // Which target the keyboard is on, for the focus ring.
   const [focus, setFocus] = useState<Target | null>(null);
+  // A playing test's progress, from this drawing's own frame loop (so only the drawing redraws).
+  const [live, setLive] = useState<{ run: OrbitRun | null; p: number }>({ run: null, p: 0 });
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0;
+    const loop = () => {
+      const p = runProgress(run);
+      setLive({ run, p });
+      if (p < 1) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [run]);
+  const t = run ? (live.run === run ? live.p : 0) : settled;
 
   const finished = shown !== null && t >= 1;
   const high = plan.orbit === "high";
@@ -148,8 +170,12 @@ export function OrbitFlat({
     ) : null;
 
   const text = (x: number, y: number, body: string, color: string, anchor: "start" | "middle" | "end" = "middle", weight = 600) => (
-    <text x={x} y={y} fontSize={10.5} fontWeight={weight} fill={color} textAnchor={anchor}>
-      {body}
+    <text x={x} y={y} fontSize={TEXT} fontWeight={weight} fill={color} textAnchor={anchor}>
+      {body.split("\n").map((line, i) => (
+        <tspan key={i} x={x} dy={i === 0 ? 0 : TEXT + 1}>
+          {line}
+        </tspan>
+      ))}
     </text>
   );
 
@@ -169,7 +195,7 @@ export function OrbitFlat({
     return (
       <g
         key={c}
-        {...button(c, copy.diagram.buttons.customer(copy.customers[c].name, c === customer), () => onCustomer(c))}
+        {...button(c, copy.diagram.buttons.customer(copy.customers[c].name, c === customer) + (served[c] ? ` ${copy.diagram.served}.` : ""), () => onCustomer(c))}
         aria-pressed={c === customer}
         aria-disabled={busy && c !== customer}
         transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${FLAT_AT[c]})`}
@@ -238,7 +264,7 @@ export function OrbitFlat({
   return (
     <div className="p-3 sm:p-4" style={{ background: palette.bg }}>
       <svg
-        viewBox="0 0 360 300"
+        viewBox="0 0 360 326"
         className="mx-auto block h-auto w-full max-w-[520px]"
         role="group"
         aria-label={copy.diagram.label(copy.customers[customer].name)}
@@ -264,16 +290,18 @@ export function OrbitFlat({
 
         {/* Each orbit's name and height, with its delay once the learner has seen it. */}
         {text(180, 13, copy.diagram.high(ORBITS.high.altitudeKm.toLocaleString("en-US")), palette.text)}
-        {seen.high && text(180, 26, copy.labels.each(ORBITS.high.shortMs), palette.signal, "middle", 700)}
-        {text(8, 128, copy.diagram.low(ORBITS.low.altitudeKm.toLocaleString("en-US")), palette.text, "start")}
-        {seen.low && text(8, 141, copy.labels.each(ORBITS.low.shortMs), palette.signal, "start", 700)}
+        {seen.high && text(180, 28, copy.labels.each(ORBITS.high.shortMs), palette.signal, "middle", 700)}
+        {text(6, 124, copy.diagram.low(ORBITS.low.altitudeKm.toLocaleString("en-US")), palette.text, "start")}
+        {seen.low && text(6, 139, copy.labels.each(ORBITS.low.shortMs), palette.signal, "start", 700)}
 
         {/* The signal: the farm's live link, or a test travelling its path. */}
         {farmLink && <polyline points={poly(farmLink)} fill="none" stroke={palette.signal} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />}
         {drawn && drawn.length > 1 && (
           <polyline points={poly(drawn)} fill="none" stroke={palette.signal} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         )}
-        {laser && laser.length > 1 && <polyline points={poly(laser)} fill="none" stroke={palette.ok} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />}
+        {laser && laser.length > 1 && (
+          <polyline points={poly(laser)} fill="none" stroke={palette.ok} strokeWidth={2.5} strokeDasharray="5 3" strokeLinejoin="round" strokeLinecap="round" />
+        )}
 
         {/* Low orbit: one button for every low satellite drawn. */}
         <g {...button("low", copy.diagram.buttons.low, () => onOrbit("low"))} aria-pressed={plan.orbit === "low"}>
@@ -340,28 +368,31 @@ export function OrbitFlat({
         {CUSTOMERS.map((c) => {
           const [x] = flatPoint(FLAT_AT[c], FLAT.earth);
           const color = c === customer ? palette.signal : served[c] ? palette.ok : palette.text;
-          return <g key={c}>{text(x, labelY(c), copy.customers[c].site, color, "middle", c === customer ? 700 : 600)}</g>;
+          const name = served[c] ? `✓ ${copy.customers[c].site}` : copy.customers[c].site;
+          return <g key={c}>{text(x, labelY(c), name, color, "middle", c === customer ? 700 : 600)}</g>;
         })}
-        {text(station[0], labelY("station"), copy.labels.station, palette.muted, "middle", 500)}
+        {/* Two lines, so it keeps clear of the TV channel's name at this size. */}
+        {text(station[0] - 6, labelY("station"), copy.labels.station.replace(" ", "\n"), palette.muted, "middle", 500)}
 
         {/* What happened, in words on the drawing too. */}
-        {ringTesting && text(8, 158, serving === null ? copy.labels.dropped : copy.labels.up, serving === null ? palette.danger : palette.ok, "start", 700)}
-        {shown?.verdict === "ship-stranded" && finished && text(shipSat[0] - 10, shipSat[1] - 34, copy.labels.noStation, palette.danger, "middle", 700)}
+        {ringTesting && text(6, 158, serving === null ? `✗ ${copy.labels.dropped}` : `✓ ${copy.labels.up}`, serving === null ? palette.danger : palette.ok, "start", 700)}
+        {shown?.verdict === "ship-stranded" && finished && text(354, shipSat[1] - 52, `✗ ${copy.labels.noStation.replace(" in", "\nin")}`, palette.danger, "end", 700)}
 
         {head && <circle cx={head[0]} cy={head[1]} r={5} fill={palette.text} stroke={palette.signal} strokeWidth={2} pointerEvents="none" />}
 
         {/* What the line colors mean. */}
-        <g fontSize={9.5} fill={palette.muted}>
-          <path d="M 8 289 H 22" stroke={palette.signal} strokeWidth={2.5} strokeLinecap="round" />
-          <text x={26} y={292}>
+        {/* Two rows, so the words stay readable on a phone. */}
+        <g fontSize={TEXT} fill={palette.muted}>
+          <path d="M 8 294 H 24" stroke={palette.signal} strokeWidth={2.5} strokeLinecap="round" />
+          <text x={29} y={298}>
             {copy.diagram.radio}
           </text>
-          <path d="M 124 289 H 138" stroke={palette.ok} strokeWidth={2.5} strokeLinecap="round" />
-          <text x={142} y={292}>
+          <path d="M 190 294 H 206" stroke={palette.ok} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="5 3" />
+          <text x={211} y={298}>
             {copy.diagram.laser}
           </text>
-          <path d="M 206 289 H 220" stroke={palette.signal} strokeOpacity={0.5} strokeWidth={5} strokeLinecap="round" />
-          <text x={224} y={292}>
+          <path d="M 8 315 H 24" stroke={palette.signal} strokeOpacity={0.5} strokeWidth={6} strokeLinecap="round" />
+          <text x={29} y={319}>
             {copy.diagram.reach}
           </text>
         </g>

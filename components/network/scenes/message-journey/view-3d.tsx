@@ -9,14 +9,14 @@
 // floor marks each one: faint at rest, bright under the pointer, solid when
 // its card is open.
 
-import { useEffect, useMemo } from "react";
-import type { ThreeEvent } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Line, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel } from "../stage-3d";
 import { CABLE, CableTube, HomeRouter, Person, PlankFloor, ServerTower, glow, type V3 } from "../kit";
 import type { ScenePalette } from "../theme";
-import type { JourneyViewProps } from "./index";
+import type { JourneyViewProps, Run } from "./index";
 import { journeyCopy as copy, stopName } from "./copy";
 import { DnsServer, InternetRouter, SiteRack, VpnServer } from "./gear";
 import { Cafe, LivingRoom, MediaConsole, PhoneOnStand, useRoomParts, type RoomParts } from "./rooms";
@@ -88,7 +88,7 @@ function setCursor(on: boolean) {
   document.body.style.cursor = on ? "pointer" : "";
 }
 
-export default function Journey3D({ place, tunnel, phase, t, selected, hovered, palette, brand, reducedMotion, onSelect, onHover }: JourneyViewProps) {
+export default function Journey3D({ place, tunnel, phase, run, selected, hovered, pointAt, palette, brand, reducedMotion, onSelect, onHover }: JourneyViewProps) {
   const nodes = useMemo(() => nodesFor(place, tunnel), [place, tunnel]);
   const at = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
   const parts = useRoomParts();
@@ -102,8 +102,10 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
     [at, tunnel]
   );
   const sending = phase === "sending" || phase === "arrived";
-  const tt = phase === "arrived" ? 1 : t;
   const cafe = place === "cafe";
+  // Which packets have reached the site this run: three updates per request, not one a frame.
+  const [docked, setDocked] = useState<{ run: Run | null; ids: number[] }>({ run: null, ids: [] });
+  const landed = phase === "arrived" ? roads.map((_, i) => i) : docked.run === run ? docked.ids : [];
 
   useEffect(
     () => () => {
@@ -136,19 +138,23 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
   }, [tunnel, at]);
   useEffect(() => () => tunnelGeo?.dispose(), [tunnelGeo]);
 
+  const small = { fontSize: "max(12px, var(--pill-min, 12px))", textShadow: "0 1px 3px rgba(0,0,0,0.95)" };
   const labels: SceneLabel[] = nodes.map((n) => {
     const spy = n.id === "spy";
-    const lit = selected === n.id || hovered === n.id;
+    const lit = selected === n.id || hovered === n.id || pointAt === n.id;
+    // The stop the next step needs (or the one under the pointer) says it can be tapped.
+    const cue = (pointAt === n.id || hovered === n.id) && selected !== n.id;
     return {
       id: `node-${n.id}`,
       position: [n.pos[0], LABEL_Y[n.id], n.pos[2]],
+      priority: cue || selected === n.id ? 6 : spy || n.id === "wifi" || n.id === "phone" || n.id === "site" ? 3 : 1,
       content: (
         <span className="block text-center">
           <Pill3D color={spy ? palette.danger : palette.text} border={lit ? (spy ? palette.danger : palette.signal) : undefined}>
             {stopName(n.id, place, SITE)}
           </Pill3D>
           {n.tag && (
-            <span className="mt-0.5 block whitespace-nowrap text-[10px] leading-tight" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.95)" }}>
+            <span className="mt-0.5 block whitespace-nowrap font-semibold leading-tight" style={small}>
               <span className="block" style={{ color: palette.muted }}>
                 {copy.tags[n.tag.kind]}
               </span>
@@ -157,9 +163,11 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
               </span>
             </span>
           )}
-          {hovered === n.id && selected !== n.id && (
-            <span className="mt-0.5 block whitespace-nowrap text-[10px] font-semibold" style={{ color: palette.text, textShadow: "0 1px 3px rgba(0,0,0,0.95)" }}>
-              {copy.labels.tapToSee}
+          {cue && (
+            <span className="mt-0.5 block">
+              <Pill3D color={palette.signal} border={palette.signal} size={12}>
+                {copy.labels.tapToSee}
+              </Pill3D>
             </span>
           )}
         </span>
@@ -171,38 +179,34 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
       id: "zone-here",
       position: [-6.1, 0.05, 2.0 + (cafe ? 2.2 : 0)],
       content: (
-        <span className="whitespace-nowrap text-[11px] font-semibold" style={{ color: palette.muted }}>
+        <Pill3D color={palette.muted} size={12}>
           {cafe ? copy.labels.zone.cafe : copy.labels.zone.home}
-        </span>
+        </Pill3D>
       ),
     },
     {
       id: "zone-net",
       position: [1.2, 0.05, 3.6],
       content: (
-        <span className="whitespace-nowrap text-[11px] font-semibold" style={{ color: palette.muted }}>
+        <Pill3D color={palette.muted} size={12}>
           {copy.labels.zone.internet}
-        </span>
+        </Pill3D>
       ),
     }
   );
 
-  // Where each packet is right now. One that hasn't left yet isn't drawn.
-  const packets: { i: number; u: number; at: V3; road: number[][] }[] = [];
-  if (sending) {
-    roads.forEach((road, i) => {
-      const u = packetProgress(tt, i);
-      if (u > 0) packets.push({ i, u, at: along(road, u) as V3, road });
-    });
-  }
-  for (const p of packets) {
+  // Each packet's number shows once it has arrived, in the row beside the site, so the order (1, 3, 2) can be read.
+  for (const i of landed) {
+    const road = roads[i];
+    if (!road) continue;
+    const end = road[road.length - 1];
     labels.push({
-      id: `packet-${p.i}`,
-      // The packet's number rides on the envelope itself.
-      position: p.at,
+      id: `packet-${i}`,
+      priority: 5,
+      position: [end[0], end[1] + 0.45, end[2]],
       content: (
-        <Pill3D color={palette.text} size={10}>
-          {copy.labels.packet(p.i + 1, roads.length)}
+        <Pill3D color={palette.text} border={palette.signal} size={13}>
+          {copy.labels.packet(i + 1, roads.length)}
         </Pill3D>
       ),
     });
@@ -211,19 +215,23 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
     const spy = at.get("spy")!.pos;
     labels.push({
       id: "spy-view",
+      priority: 7,
       position: [spy[0] + 2.6, 1.0, spy[2] + 0.6],
       content: (
         <span
-          className="block w-44 whitespace-normal rounded-lg px-2.5 py-1.5 text-[11px] leading-snug"
-          style={{ background: "rgba(0,0,0,0.78)", color: palette.text, border: `1px solid ${tunnel ? palette.line : palette.danger}` }}
+          className="block w-[min(13.5rem,58vw)] whitespace-normal rounded-lg px-2.5 py-1.5 leading-snug"
+          style={{
+            background: "rgba(0,0,0,0.8)",
+            color: palette.text,
+            border: `1px solid ${tunnel ? palette.line : palette.danger}`,
+            fontSize: "max(13px, var(--pill-min, 12px))",
+          }}
         >
           {tunnel ? copy.watcher.on : copy.watcher.off(SITE)}
         </span>
       ),
     });
   }
-
-  const lookupAt = phase === "lookup" ? (along(lookupRoad, t) as V3) : null;
 
   return (
     <div className="relative h-full w-full">
@@ -235,6 +243,8 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
         minDistance={7}
         maxDistance={26}
         labels={labels}
+        // Only the lookup and the packets move; the rest of the time the stage draws on change.
+        animating={!!run && !reducedMotion}
         shadow={{ y: 0, size: 24, opacity: 0.5 }}
         onMiss={() => onSelect(null)}
       >
@@ -259,7 +269,7 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
             cafe={cafe}
             tone={n.id === "spy" ? palette.danger : palette.signal}
             idle={palette.muted}
-            hot={hovered === n.id}
+            hot={hovered === n.id || pointAt === n.id}
             open={selected === n.id}
             onSelect={onSelect}
             onHover={onHover}
@@ -268,38 +278,153 @@ export default function Journey3D({ place, tunnel, phase, t, selected, hovered, 
           </Stop>
         ))}
 
-        {lookupAt && (
-          <>
-            <mesh geometry={parts.ball} position={lookupAt} scale={0.3}>
-              <meshBasicMaterial color={glow(palette.signal, 2)} toneMapped={false} />
-            </mesh>
-            {TRAIL.map((back, k) => (
-              <mesh key={k} geometry={parts.ball} material={trailMat} position={along(lookupRoad, Math.max(0, t - back * 0.6)) as V3} scale={TRAIL_SIZE[k] * 1.2} />
-            ))}
-          </>
-        )}
+        {phase === "lookup" && run && <LookupBall road={lookupRoad} run={run} parts={parts} color={palette.signal} trail={trailMat} />}
 
-        {packets.map((p) => (
-          <group key={p.i}>
-            <group position={p.at}>
-              <Envelope sealed={tunnel} stripe={tunnel ? palette.signal : brand.primary} wrap={palette.signal} parts={parts} />
-            </group>
-            {/* A short trail of fading dots while it's moving */}
-            {p.u < 1 &&
-              TRAIL.map((back, k) => (
-                <mesh key={k} geometry={parts.ball} material={trailMat} position={along(p.road, Math.max(0, p.u - back)) as V3} scale={TRAIL_SIZE[k]} />
-              ))}
-          </group>
-        ))}
+        {sending && (
+          <PacketFlight
+            roads={roads}
+            run={phase === "sending" ? run : null}
+            tunnel={tunnel}
+            stripe={tunnel ? palette.signal : brand.primary}
+            wrap={palette.signal}
+            parts={parts}
+            trail={trailMat}
+            onDock={(i) =>
+              setDocked((d) => (d.run !== run ? { run, ids: [i] } : d.ids.includes(i) ? d : { run, ids: [...d.ids, i] }))
+            }
+          />
+        )}
       </Stage3D>
 
-      {/* On small screens the side panel is below the scene, so the open card also shows here. Tap it to close. */}
+      {/* On small screens the side panel is below the scene, so the open card also shows here, at the top (the stage's buttons are along the bottom). Tap it to close. */}
       {selected && (
-        <div aria-hidden data-stage-hud className="absolute inset-x-2 bottom-2 cursor-pointer lg:hidden" onClick={() => onSelect(null)}>
+        <div aria-hidden data-stage-hud className="absolute left-2 right-14 top-2 cursor-pointer lg:hidden" onClick={() => onSelect(null)}>
           <StopCard id={selected} place={place} tunnel={tunnel} palette={palette} compact />
         </div>
       )}
     </div>
+  );
+}
+
+/** How far a run has played, 0 to 1, on the frame clock. */
+const progressOf = (run: Run) => Math.min(1, Math.max(0, (performance.now() - run.start) / run.duration));
+
+/** The address lookup: a glowing ball and its trail, moved every frame with refs. */
+function LookupBall({ road, run, parts, color, trail }: { road: number[][]; run: Run; parts: RoomParts; color: string; trail: THREE.Material }) {
+  const ball = useRef<THREE.Mesh>(null);
+  const dots = useRef<(THREE.Mesh | null)[]>([]);
+  useFrame(() => {
+    const t = progressOf(run);
+    const p = along(road, t);
+    ball.current?.position.set(p[0], p[1], p[2]);
+    TRAIL.forEach((back, k) => {
+      const q = along(road, Math.max(0, t - back * 0.6));
+      dots.current[k]?.position.set(q[0], q[1], q[2]);
+    });
+  });
+  const start = road[0] as V3;
+  return (
+    <>
+      <mesh ref={ball} geometry={parts.ball} position={start} scale={0.3}>
+        <meshBasicMaterial color={glow(color, 2)} toneMapped={false} />
+      </mesh>
+      {TRAIL.map((_, k) => (
+        <mesh key={k} ref={(m) => void (dots.current[k] = m)} geometry={parts.ball} material={trail} position={start} scale={TRAIL_SIZE[k] * 1.2} />
+      ))}
+    </>
+  );
+}
+
+/**
+ * The packets on their way: each envelope and its trail moved every frame
+ * with refs. It tells the scene once when each one reaches the site.
+ * Without a run (arrived, or reduced motion) they sit in their row.
+ */
+function PacketFlight({
+  roads,
+  run,
+  tunnel,
+  stripe,
+  wrap,
+  parts,
+  trail,
+  onDock,
+}: {
+  roads: number[][][];
+  run: Run | null;
+  tunnel: boolean;
+  stripe: string;
+  wrap: string;
+  parts: RoomParts;
+  trail: THREE.Material;
+  onDock: (i: number) => void;
+}) {
+  const env = useRef<(THREE.Group | null)[]>([]);
+  const dots = useRef<(THREE.Mesh | null)[][]>([]);
+  const told = useRef<Set<number>>(new Set());
+  const invalidate = useThree((s) => s.invalidate);
+  // A new run starts the count again. No run (it's over): every packet sits in its place in the row.
+  useEffect(() => {
+    told.current = new Set();
+    if (run) return;
+    roads.forEach((road, i) => {
+      const end = road[road.length - 1];
+      env.current[i]?.position.set(end[0], end[1], end[2]);
+      if (env.current[i]) env.current[i]!.visible = true;
+      dots.current[i]?.forEach((m) => m && (m.visible = false));
+    });
+    invalidate();
+  }, [run, roads, invalidate]);
+  useFrame(() => {
+    if (!run) return;
+    const tt = progressOf(run);
+    roads.forEach((road, i) => {
+      const u = packetProgress(tt, i);
+      const g = env.current[i];
+      if (g) {
+        g.visible = u > 0;
+        const p = along(road, u);
+        g.position.set(p[0], p[1], p[2]);
+      }
+      TRAIL.forEach((back, k) => {
+        const m = dots.current[i]?.[k];
+        if (!m) return;
+        m.visible = u > 0 && u < 1;
+        const q = along(road, Math.max(0, u - back));
+        m.position.set(q[0], q[1], q[2]);
+      });
+      if (u >= 1 && !told.current.has(i)) {
+        told.current.add(i);
+        onDock(i);
+      }
+    });
+  });
+  return (
+    <>
+      {roads.map((road, i) => {
+        const end = road[road.length - 1] as V3;
+        return (
+          <group key={i}>
+            <group ref={(g) => void (env.current[i] = g)} position={end} visible={!run}>
+              <Envelope sealed={tunnel} stripe={stripe} wrap={wrap} parts={parts} />
+            </group>
+            {TRAIL.map((_, k) => (
+              <mesh
+                key={k}
+                ref={(m) => {
+                  (dots.current[i] ??= [])[k] = m;
+                }}
+                geometry={parts.ball}
+                material={trail}
+                position={end}
+                scale={TRAIL_SIZE[k]}
+                visible={false}
+              />
+            ))}
+          </group>
+        );
+      })}
+    </>
   );
 }
 

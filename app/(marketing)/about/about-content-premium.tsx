@@ -172,7 +172,7 @@ const STORY = [
   {
     when: "Today",
     title: "Now it's the whole community.",
-    text: "Mothers, fathers, people without kids, elders, families, kids, and the organizations that serve them. Father Forward is still here, as a dedicated track inside Career Forward.",
+    text: "Mothers, fathers, people without kids, elders, families, kids, and the organizations that serve them. Father Forward is still here, as The Father Forward Project course in the Learning Network.",
   },
 ] as const;
 
@@ -366,9 +366,9 @@ const HOW_WE_WORK = [
   {
     icon: "certificate",
     verb: "Train",
-    text: "Hands-on training toward real credentials like the CompTIA Tech+, with the skilled trades coming next.",
-    href: "/programs/career-forward",
-    cta: "Career Forward",
+    text: "Instructor-led courses in the Learning Network, with Proving Ground job simulators, and security and the skilled trades coming next.",
+    href: "/network",
+    cta: "The Learning Network",
   },
   {
     icon: "network",
@@ -502,8 +502,8 @@ const AUDIENCES = [
     title: "Individuals",
     who: "Mothers, fathers, people without kids, and elders.",
     text: "Free training toward real credentials and better-paying careers, plus plain-language introductions to the tech shaping tomorrow.",
-    href: "/programs/career-forward",
-    cta: "Start with Career Forward",
+    href: "/network/courses/father-forward-project",
+    cta: "Start with The Father Forward Project",
   },
   {
     icon: "crew",

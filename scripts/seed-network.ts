@@ -571,14 +571,14 @@ async function ensureCourse(hostId: string, course: SigCourse, lessonIds: Map<st
     count("course test sets", false);
   }
 
-  // The hands-on check (migration 030). Only content that has one writes it,
+  // The hands-on check (migration 031). Only content that has one writes it,
   // so courses without it seed exactly as before, and so does a database
   // that doesn't have the column yet (it says so and carries on).
   if (course.handsOnCheck && (isNew || SYNC)) {
     const check = cleanHandsOnCheck(course);
     if (check) {
       const { error } = await supabase.from("net_courses").update({ hands_on_check: check }).eq("id", id);
-      if (error) console.warn(`  ${course.slug}: hands-on check not saved (apply migration 030): ${error.message}`);
+      if (error) console.warn(`  ${course.slug}: hands-on check not saved (apply migration 031): ${error.message}`);
     }
   }
 

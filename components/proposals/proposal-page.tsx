@@ -79,7 +79,7 @@ export function ProposalPage({ proposal: p, url, preview }: { proposal: Proposal
     return [
       `Forever Forward, a 501(c)(3) nonprofit in South Los Angeles, asks ${p.company} to be its 3D printing partner.`,
       `The ask: ${t.printers(p.printer.modelName)} and ${t.filament.charAt(0).toLowerCase()}${t.filament.slice(1)}.`,
-      `In return: ${p.company}'s printer and name in every 3D-printing lab in its free online courses, a sponsor page with a short video, photos for ${p.company}'s channels, and a report after each group of 10 kids and their parents.`,
+      `In return: ${p.company}'s printer and name in every 3D-printing lab in its Learning Network courses, a sponsor page with a short video, photos for ${p.company}'s channels, and a report after each group of 10 kids and their parents.`,
       `${STATUS_LINE}`,
       `The page: ${url}`,
     ].join(" ");

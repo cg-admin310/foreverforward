@@ -1,24 +1,42 @@
 "use client";
 
-import { useMemo, useState } from "react";
+// "Spot the fake": an inbox of texts, DMs and emails, some real and some
+// scams. The learner opens each one, checks who really sent it and where any
+// link goes, and sorts it. Outside a timed run a message can't be sorted until
+// its sender or link has been checked, and a wrong sort says what gave it away
+// and lets the learner sort it again (it counts as a miss). The last checklist
+// item needs a clean pass: every message right the first time. "Start over"
+// deals the inbox in a new order. "Prove it" is that clean pass, cold.
+
+import { useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { AtSign, Link2, RotateCcw, ShieldCheck, Trash2, Zap } from "lucide-react";
+import { ArrowRight, AtSign, Link2, Play, RotateCcw, ShieldCheck, Trash2, Zap } from "lucide-react";
 import {
   PanelText,
   PredictCard,
   SceneButton,
   SceneFrame,
   SceneLoading,
+  SceneViewDefault,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
 } from "../shared";
 import { ChallengeHud, ChallengePanel, LIMIT_SECONDS, useChallenge } from "../challenge";
 import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
-import { FakeFlat } from "./view-flat";
-import { habits, messagesFor, pressureResult, roundInbox, scoreOf, type Audience, type Message, type Verdict } from "./model";
+import { FakeFlat, MessageList, Reader } from "./view-flat";
+import { dealInbox, habits, messagesFor, roundInbox, scoreOf, type Audience, type Message, type Verdict } from "./model";
 import { COPY, SHARE } from "./copy";
+
+const NARROW = "(max-width: 639px)";
+function subscribeNarrow(callback: () => void) {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+const isNarrow = () => window.matchMedia(NARROW).matches;
 
 const Fake3D = dynamic(() => import("./view-3d"), { ssr: false, loading: () => <SceneLoading /> });
 
@@ -35,7 +53,7 @@ export interface FakeViewProps {
   sortHeld: boolean;
   /** True on a timed challenge run, where the pressure check isn't offered. */
   challenge: boolean;
-  /** Messages sorted wrong first on a challenge run (they stay in the inbox until sorted right). */
+  /** Messages sorted wrong the first time (they stay in the inbox until sorted right). */
   missed: Record<string, boolean>;
   /** The challenge clock is on the stage (top-right), so the views leave room for it. */
   clockShown: boolean;
@@ -66,13 +84,27 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   // and order of messages from the round number.
   const game = useChallenge(onEvent, { limit });
   const phase = game.phase;
+  // Outside a challenge, each "Start over" deals the same messages in a new order.
+  const [deal, setDeal] = useState(0);
   const full = messagesFor(audience);
   const all = useMemo(
-    () => (challenge ? roundInbox(full, Math.max(1, game.round)) : full),
-    [challenge, full, game.round]
+    () => (challenge ? roundInbox(full, Math.max(1, game.round)) : dealInbox(full, deal)),
+    [challenge, full, game.round, deal]
   );
   const byId = useMemo(() => new Map(all.map((m) => [m.id, m])), [all]);
-  const { view, setView, support } = useSceneView();
+  const scene = useSceneView();
+  const { support } = scene;
+  // The phone's screen in 3D is too small to read on a phone held upright, so
+  // a narrow screen opens on the Diagram (a real list and reader) until the
+  // learner picks a view. 3D is one tap away.
+  const requested = useContext(SceneViewDefault);
+  const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
+  const [picked, setPicked] = useState(false);
+  const view = !picked && narrow && requested !== "3d" ? "diagram" : scene.view;
+  const setView = (v: typeof view) => {
+    setPicked(true);
+    scene.setView(v);
+  };
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [sorted, setSorted] = useState<Record<string, Verdict>>({});
@@ -85,17 +117,24 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
   const [guess, setGuess] = useState<string | null>(null);
   // True once a real message that sounds urgent has been sorted and its answer seen.
   const [urgentSeen, setUrgentSeen] = useState(false);
-
-  // Challenge: messages sorted wrong first (they stay until sorted right), the
-  // last wrong call, and the messages a hint pointed at.
+  // Messages sorted wrong the first time (they stay until sorted right), and the messages a hint pointed at.
   const [missed, setMissed] = useState<Record<string, boolean>>({});
-  const [wrongNote, setWrongNote] = useState<{ id: string; verdict: Verdict } | null>(null);
   const [hinted, setHinted] = useState<Record<string, boolean>>({});
+  const [notice, setNotice] = useState<SceneNotice | null>(null);
+  const noticeId = useRef(0);
+  const say = (tone: SceneNotice["tone"], text: string) => {
+    noticeId.current += 1;
+    setNotice({ id: noticeId.current, tone, text });
+  };
+  // "Prove it": a fresh deal, sorted cold. A clean pass ticks all three.
+  const [proving, setProving] = useState(false);
 
   const messages = all;
   const locked = challenge && phase !== "running";
-  // Sorting is the reveal for the prediction, so outside a challenge it waits for a guess.
-  const sortHeld = !challenge && !guess;
+  // Sorting is the reveal for the prediction, so outside a challenge (and "Prove it") it waits for a guess.
+  const sortHeld = !challenge && !proving && !guess;
+  /** Outside a timed run, a message is sorted only after its sender or link has been checked. */
+  const needsCheck = (id: string) => !challenge && !senderShown[id] && !linkShown[id];
 
   // The "Try this" tasks belong to the open inbox. A challenge run has its own
   // reward, so it never sends task events.
@@ -122,37 +161,80 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     setLinkShown((s) => ({ ...s, [id]: true }));
   };
 
-  // Not offered on a challenge run: there the member reads the message cold.
+  // Not offered on a challenge run or "Prove it": there the member reads the message cold.
   const onPressure = (id: string) => {
-    if (locked || challenge) return;
+    if (locked || challenge || proving) return;
     setPressureShown((s) => ({ ...s, [id]: true }));
   };
 
   const onSort = (id: string, verdict: Verdict) => {
     if (locked || sortHeld || sorted[id]) return;
+    if (needsCheck(id)) {
+      say("info", COPY.actions.checkFirst);
+      return;
+    }
     const m = byId.get(id)!;
     const right = (verdict === "fake") === m.fake;
     if (challenge) {
       // A wrong call costs time, and the message stays to be sorted right.
       if (!right) {
         setMissed((x) => ({ ...x, [id]: true }));
-        setWrongNote({ id, verdict });
+        say("wrong", COPY.challenge.wrong(m.from, verdict));
         game.wrong();
         return;
       }
       const next = { ...sorted, [id]: verdict };
       setSorted(next);
-      setWrongNote(null);
+      say("ok", COPY.verdict.right(m.fake));
       if (all.every((x) => next[x.id])) game.win();
       else cue("right");
       return;
     }
+    // A wrong sort: say what gave it away, and let them sort it again. It counts as a miss.
+    if (!right) {
+      setMissed((x) => ({ ...x, [id]: true }));
+      if (!m.fake && m.pressure.length > 0) setUrgentSeen(true);
+      say("wrong", COPY.verdict.wrong(m.fake, m.clues[0] ?? m.why));
+      cue("wrong");
+      return;
+    }
+    const firstTry = !missed[id];
     const next = { ...sorted, [id]: verdict };
     setSorted(next);
+    say("ok", firstTry ? `${COPY.verdict.right(m.fake)} ${m.why}` : COPY.verdict.later(m.fake));
     const allSorted = all.every((x) => next[x.id]);
+    const clean = all.every((x) => !missed[x.id]);
     let ticked = false;
-    // A fake caught after checking where it came from or where its link goes.
-    if (m.fake && right && (senderShown[id] || (m.link && linkShown[id]))) {
+
+    if (proving) {
+      if (!allSorted) {
+        cue("right");
+        return;
+      }
+      if (!clean) {
+        const n = all.filter((x) => missed[x.id]).length;
+        say("wrong", COPY.proofDone.miss(n));
+        cue("wrong");
+        return;
+      }
+      // The whole inbox, right the first time, with no help: all three tick, each with what really happened.
+      const P = COPY.proofs;
+      const fake = all.find((x) => x.fake && senderShown[x.id]) ?? all.find((x) => x.fake && x.link && linkShown[x.id]);
+      const urgent = all.find((x) => !x.fake && x.pressure.length > 0);
+      if (fake) {
+        const line = senderShown[fake.id] ? P.sender(fake.from, fake.address) : P.link(fake.from, fake.link!.goesTo);
+        ticked = mark("checked-fake", P.proved(line)) || ticked;
+      }
+      if (urgent) ticked = mark("urgent-real", P.proved(P.urgentReal(urgent.from, urgent.pressure[0]))) || ticked;
+      const s = scoreOf(all, next);
+      ticked = mark("fakes", P.proved(P.fakes(all.length, s.fakes, all.length - s.fakes))) || ticked;
+      setProving(false);
+      if (!ticked) cue("right");
+      return;
+    }
+
+    // A fake caught first time, after checking where it came from or where its link goes.
+    if (m.fake && firstTry && (senderShown[id] || (m.link && linkShown[id]))) {
       ticked =
         mark("checked-fake", senderShown[id] ? COPY.proofs.sender(m.from, m.address) : COPY.proofs.link(m.from, m.link!.goesTo)) ||
         ticked;
@@ -160,18 +242,16 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     // A real message that pushes you to act fast: the answer to the prediction.
     if (!m.fake && m.pressure.length > 0) {
       setUrgentSeen(true);
-      if (right) {
+      if (firstTry) {
         const said = predictionProof(COPY.predict.options, guess, COPY.predict.answer);
         ticked = mark("urgent-real", [COPY.proofs.urgentReal(m.from, m.pressure[0]), said].filter(Boolean).join(" ")) || ticked;
       }
     }
-    if (allSorted) {
+    if (allSorted && clean) {
       const s = scoreOf(all, next);
-      if (s.correct === all.length) ticked = mark("fakes", COPY.proofs.fakes(all.length, s.fakes, all.length - s.fakes)) || ticked;
+      ticked = mark("fakes", COPY.proofs.fakes(all.length, s.fakes, all.length - s.fakes)) || ticked;
     }
-    // A checklist tick plays its own sound.
-    if (!right) cue("wrong");
-    else if (!ticked) cue("right");
+    if (!ticked) cue("right");
   };
 
   const onNext = () => {
@@ -188,8 +268,19 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     setLinkShown({});
     setPressureShown({});
     setMissed({});
-    setWrongNote(null);
     setHinted({});
+  };
+
+  /** Start over: a new deal, so a clean pass is a real read of every message. */
+  const startOver = () => {
+    clearInbox();
+    setDeal((d) => d + 1);
+  };
+
+  const proveIt = () => {
+    startOver();
+    setProving(true);
+    say("info", COPY.prompts.proof);
   };
 
   // A new round: a fresh inbox (its own mix and order) and the shared clock.
@@ -198,7 +289,7 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     game.start();
   };
 
-  // The hint: open the message in hand (or the next one to sort), run both
+  // The challenge hint: open the message in hand (or the next one to sort), run both
   // checks on it, and name its tell.
   const onHint = () => {
     const target = (openId && !sorted[openId] ? openId : null) ?? messages.find((m) => !sorted[m.id])?.id ?? null;
@@ -208,283 +299,72 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     setSenderShown((x) => ({ ...x, [target]: true }));
     if (m?.link) setLinkShown((x) => ({ ...x, [target]: true }));
     setHinted((x) => ({ ...x, [target]: true }));
+    if (m?.clues[0]) say("info", COPY.challenge.tell(m.clues[0]));
   };
 
   const score = scoreOf(all, sorted);
   const left = all.length - score.sorted;
   const open = openId ? byId.get(openId) ?? null : null;
+  const firstTryRight = all.filter((m) => sorted[m.id] && !missed[m.id]).length;
 
-  // What the open message's side panel says: before sorting, how to check it;
-  // after, what gave it away and what to do.
-  const messagePanel = (m: Message) => {
-    const v = sorted[m.id];
-    if (!v) {
-      const link = m.link && linkShown[m.id] ? m.link : null;
-      return (
-        <>
-          <PanelText palette={palette} title="Real or fake?">
-            <p>
-              {challenge
-                ? "Check who really sent it and where any link really goes, then sort it."
-                : "Before you decide, check three things: who really sent it, where any link really goes, and whether it's trying to rush you. No single clue settles it."}
-            </p>
-          </PanelText>
-          {view === "3d" && (
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap gap-2">
-                <SceneButton palette={palette} onClick={() => onSender(m.id)} disabled={locked || senderShown[m.id]}>
-                  <AtSign className="h-4 w-4" aria-hidden />
-                  Check the sender
-                </SceneButton>
-                {m.link && (
-                  <SceneButton palette={palette} onClick={() => onLink(m.id)} disabled={locked || linkShown[m.id]}>
-                    <Link2 className="h-4 w-4" aria-hidden />
-                    Preview the link
-                  </SceneButton>
-                )}
-                {!challenge && (
-                  <SceneButton palette={palette} onClick={() => onPressure(m.id)} disabled={locked || pressureShown[m.id]}>
-                    <Zap className="h-4 w-4" aria-hidden />
-                    Spot the pressure
-                  </SceneButton>
-                )}
-              </div>
-              {/* What the checks turned up, as ordinary text: on a small screen the phone in the scene is too small to read. */}
-              {(senderShown[m.id] || link) && (
-                <dl className="space-y-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: palette.line }}>
-                  {senderShown[m.id] && (
-                    <div>
-                      <dt style={{ color: palette.muted }}>Real sender</dt>
-                      <dd className="break-words font-mono" style={{ color: palette.text }}>
-                        {m.address}
-                      </dd>
-                    </div>
-                  )}
-                  {link && (
-                    <div>
-                      <dt style={{ color: palette.muted }}>Link really goes to</dt>
-                      <dd className="break-all font-mono" style={{ color: palette.text }}>
-                        {link.goesTo}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              )}
-              {!challenge && pressureShown[m.id] && (
-                <div className="space-y-1 text-sm" style={{ color: palette.muted }}>
-                  {m.pressure.length > 0 && (
-                    <p style={{ color: palette.text }}>
-                      <span className="font-semibold">Pressure words: </span>
-                      {m.pressure.map((p) => `"${p}"`).join(", ")}
-                    </p>
-                  )}
-                  <p>{pressureResult(m)}</p>
-                </div>
-              )}
-              <div className="flex flex-wrap gap-2 pt-1">
-                <SceneButton palette={palette} onClick={() => onSort(m.id, "real")} disabled={locked || sortHeld}>
-                  <ShieldCheck className="h-4 w-4" aria-hidden />
-                  Real
-                </SceneButton>
-                <SceneButton palette={palette} onClick={() => onSort(m.id, "fake")} disabled={locked || sortHeld}>
-                  <Trash2 className="h-4 w-4" aria-hidden />
-                  Fake
-                </SceneButton>
-              </div>
-              {sortHeld && (
-                <p className="text-sm" style={{ color: palette.muted }}>
-                  {COPY.predictFirst}
-                </p>
-              )}
-            </div>
-          )}
-        </>
-      );
+  // Practice "Show me": the next step on the message in hand, never the answer.
+  const showMe = () => {
+    const H = COPY.hints;
+    if (!open || sorted[open.id]) {
+      const next = messages.find((m) => !sorted[m.id]);
+      if (next) setOpenId(next.id);
+      say("info", H.open);
+      return;
     }
-    const right = (v === "fake") === m.fake && !missed[m.id];
-    return (
-      <>
-        <PanelText palette={palette} title={`${right ? "Good call" : "Not quite"}: it's ${m.fake ? "fake" : "real"}`}>
-          <p style={{ color: palette.text }}>{m.why}</p>
-          <ul className="list-disc space-y-1 pl-5">
-            {m.clues.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-          <p>
-            <span className="font-semibold" style={{ color: palette.text }}>
-              Sender:{" "}
-            </span>
-            <span className="block break-words font-mono text-sm" style={{ color: palette.text }}>
-              {m.address}
-            </span>
-            {m.addressNote}
-          </p>
-          {m.link && (
-            <p>
-              <span className="font-semibold" style={{ color: palette.text }}>
-                Link really goes to:{" "}
-              </span>
-              <span className="block break-all font-mono text-sm" style={{ color: palette.text }}>
-                {m.link.goesTo}
-              </span>
-              {m.link.note}
-            </p>
-          )}
-          {m.pressureNote && (
-            <p>
-              <span className="font-semibold" style={{ color: palette.text }}>
-                Pressure:{" "}
-              </span>
-              {m.pressureNote}
-            </p>
-          )}
-          <p className="rounded-lg border px-3 py-2" style={{ borderColor: palette.ok, color: palette.text }}>
-            <span className="font-semibold">Safe move: </span>
-            {m.safeMove}
-          </p>
-        </PanelText>
-        {!locked && (
-          <div>
-            <SceneButton palette={palette} tone="primary" onClick={onNext}>
-              {left > 0 ? "Next message" : "See how you did"}
-            </SceneButton>
-          </div>
-        )}
-      </>
-    );
+    if (!senderShown[open.id]) say("info", H.sender);
+    else if (open.link && !linkShown[open.id]) say("info", H.link);
+    else say("info", H.decide);
   };
 
-  const summary = (
-    <PanelText palette={palette} title={`You got ${score.correct} of ${all.length} right`}>
-      <p>
-        You caught {score.caught} of {score.fakes} fakes.
-      </p>
-      <p className="font-semibold" style={{ color: palette.text }}>
-        Your habits
-      </p>
+  // What the open message's side panel says. In 3D the message itself is here
+  // too, as text (the phone in the scene is the picture of it); after sorting,
+  // what gave it away and what to do.
+  const explain = (m: Message) => (
+    <PanelText palette={palette} title={COPY.verdict.why(m.fake)}>
+      <p style={{ color: palette.text }}>{m.why}</p>
       <ul className="list-disc space-y-1 pl-5">
-        {habits(all, sorted, senderShown, linkShown).map((h) => (
-          <li key={h}>{h}</li>
+        {m.clues.map((c) => (
+          <li key={c}>{c}</li>
         ))}
       </ul>
       <p>
-        Two more habits protect you even when a fake gets through: a different strong password for every account (a
-        password manager makes that easy), and two-step verification, so a stolen password alone isn&apos;t enough.
+        <span className="font-semibold" style={{ color: palette.text }}>
+          Sender:{" "}
+        </span>
+        <span className="block break-words font-mono text-sm" style={{ color: palette.text }}>
+          {m.address}
+        </span>
+        {m.addressNote}
       </p>
-      {!challenge && !done.fakes && <p style={{ color: palette.text }}>{COPY.again}</p>}
-    </PanelText>
-  );
-
-  let panel: React.ReactNode;
-  if (open) {
-    panel = messagePanel(open);
-  } else if (left === 0 && !challenge) {
-    panel = summary;
-  } else {
-    panel = (
-      <PanelText palette={palette} title="Your inbox">
+      {m.link && (
         <p>
-          {audience === "adult" ? "Texts, app messages and emails." : "Texts, DMs and emails."} Some are real and some
-          are scams. Open each one, look for clues, and sort it into real or fake.
+          <span className="font-semibold" style={{ color: palette.text }}>
+            Link really goes to:{" "}
+          </span>
+          <span className="block break-all font-mono text-sm" style={{ color: palette.text }}>
+            {m.link.goesTo}
+          </span>
+          {m.link.note}
         </p>
-        <p>
-          {view === "3d"
-            ? "Tap a message on the phone to open it. Tap the sender to see the real address, and tap or hover the link to see where it goes."
-            : "Open a message, check the sender and the link, then decide."}
-        </p>
-      </PanelText>
-    );
-  }
-
-  if (challenge) {
-    const C = COPY.challenge;
-    const wrongMsg = wrongNote ? byId.get(wrongNote.id) : null;
-    // The tell on the open message, once a hint pointed at it.
-    const tell = open && hinted[open.id] && !sorted[open.id] ? open.clues[0] : null;
-    panel = (
-      <ChallengePanel
-        palette={palette}
-        challenge={{ ...game, start: startChallenge }}
-        title={C.title}
-        rules={
-          <>
-            <p>{C.rules(all.length)}</p>
-            <p>{C.rulesHow}</p>
-          </>
-        }
-        running={
-          <>
-            <p className="text-sm" style={{ color: palette.muted }}>
-              {C.left(left, all.length)}
-            </p>
-            {wrongMsg && wrongNote && !sorted[wrongMsg.id] && (
-              <p className="text-sm" style={{ color: palette.danger }}>
-                {C.wrong(wrongMsg.from, wrongNote.verdict)}
-              </p>
-            )}
-            {tell && (
-              <p className="text-sm" style={{ color: palette.signal }}>
-                {C.tell(tell)}
-              </p>
-            )}
-            {panel}
-          </>
-        }
-        wonBody={
-          <>
-            <p>{C.won(all.length, score.fakes, all.length - score.fakes)}</p>
-            <p>{C.wonSlow}</p>
-          </>
-        }
-        failedBody={<p>{C.failed(score.sorted, all.length)}</p>}
-        hintLabel={C.hint}
-        onHint={onHint}
-      />
-    );
-  }
-
-  // Outside the challenge the guess sits at the top of the panel, and stays
-  // there with the answer once a real message that sounds urgent is sorted.
-  const sidePanel = challenge ? (
-    panel
-  ) : (
-    <>
-      <PredictCard
-        palette={palette}
-        question={COPY.predict.question}
-        options={COPY.predict.options}
-        picked={guess}
-        onPick={setGuess}
-        answer={urgentSeen ? COPY.predict.answer : null}
-        explain={COPY.predict.explain}
-      />
-      {panel}
-    </>
-  );
-
-  const task = (id: string, label: string): SceneTask => ({ id, label, done: !!done[id], proof: proofs[id] });
-  const tasks: SceneTask[] = challenge
-    ? []
-    : [
-        task("checked-fake", COPY.tasks.checkedFake),
-        task("urgent-real", COPY.tasks.urgentReal),
-        task("fakes", COPY.tasks.fakes),
-      ];
-
-  const toolbar = (
-    <>
-      <span className="text-sm" style={{ color: palette.muted }}>
-        {score.sorted} of {all.length} sorted
-        {score.sorted > 0 && !challenge ? `, ${score.correct} right` : ""}
-      </span>
-      {!challenge && score.sorted > 0 && (
-        <SceneButton palette={palette} className="ml-auto" onClick={clearInbox}>
-          <RotateCcw className="h-4 w-4" aria-hidden />
-          Start over
-        </SceneButton>
       )}
-    </>
+      {m.pressureNote && (
+        <p>
+          <span className="font-semibold" style={{ color: palette.text }}>
+            Pressure:{" "}
+          </span>
+          {m.pressureNote}
+        </p>
+      )}
+      <p className="rounded-lg border px-3 py-2" style={{ borderColor: palette.ok, color: palette.text }}>
+        <span className="font-semibold">Safe move: </span>
+        {m.safeMove}
+      </p>
+    </PanelText>
   );
 
   const viewProps: FakeViewProps = {
@@ -510,26 +390,270 @@ function Inbox({ audience, config, brand, palette, onEvent }: SceneProps & { aud
     onNext,
   };
 
+  const messagePanel = (m: Message) => {
+    const v = sorted[m.id];
+    if (view === "3d") {
+      // The readable copy of what's on the phone, with its checks.
+      return (
+        <>
+          <div className="rounded-xl border p-3" style={{ borderColor: palette.line }}>
+            <Reader {...viewProps} message={m} />
+          </div>
+          {v && explain(m)}
+          {!v && challenge && hinted[m.id] && m.clues[0] && (
+            <p className="text-sm" style={{ color: palette.signal }}>
+              {COPY.challenge.tell(m.clues[0])}
+            </p>
+          )}
+        </>
+      );
+    }
+    if (v) return explain(m);
+    return (
+      <PanelText palette={palette} title="Real or fake?">
+        <p>
+          {challenge
+            ? "Check who really sent it and where any link really goes, then sort it."
+            : "Before you decide, check three things: who really sent it, where any link really goes, and whether it's trying to rush you. No single clue settles it."}
+        </p>
+        {challenge && hinted[m.id] && m.clues[0] && <p style={{ color: palette.signal }}>{COPY.challenge.tell(m.clues[0])}</p>}
+      </PanelText>
+    );
+  };
+
+  const summary = (
+    <PanelText palette={palette} title={`${COPY.verdict.firstTry(firstTryRight, all.length)}`}>
+      <p>
+        You caught {score.caught} of {score.fakes} fakes.
+      </p>
+      <p className="font-semibold" style={{ color: palette.text }}>
+        Your habits
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        {habits(all, sorted, senderShown, linkShown).map((h) => (
+          <li key={h}>{h}</li>
+        ))}
+        {all
+          .filter((m) => missed[m.id])
+          .map((m) => (
+            <li key={`miss-${m.id}`}>{m.lesson}</li>
+          ))}
+      </ul>
+      <p>
+        Two more habits protect you even when a fake gets through: a different strong password for every account (a
+        password manager makes that easy), and two-step sign-in, so a stolen password alone isn&apos;t enough.
+      </p>
+      {!challenge && !done.fakes && <p style={{ color: palette.text }}>{COPY.again}</p>}
+    </PanelText>
+  );
+
+  const inboxIntro = (
+    <PanelText palette={palette} title={COPY.intro.title}>
+      <p>
+        {audience === "adult" ? COPY.intro.adult : COPY.intro.teen} {COPY.intro.body}
+      </p>
+      <p>{COPY.intro.how}</p>
+    </PanelText>
+  );
+
+  let panel: React.ReactNode;
+  if (open) {
+    panel = messagePanel(open);
+  } else if (left === 0 && !challenge) {
+    panel = summary;
+  } else {
+    panel = (
+      <>
+        {inboxIntro}
+        {/* In 3D the phone is a picture: here is the inbox as buttons, beside it on a wide screen. */}
+        {view === "3d" && !locked && (
+          <div className="rounded-xl border p-2" style={{ borderColor: palette.line }}>
+            <MessageList {...viewProps} />
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if (challenge) {
+    const C = COPY.challenge;
+    panel = (
+      <ChallengePanel
+        palette={palette}
+        challenge={{ ...game, start: startChallenge }}
+        title={C.title}
+        rules={
+          <>
+            <p>{C.rules(all.length)}</p>
+            <p>{C.rulesHow}</p>
+          </>
+        }
+        running={
+          <>
+            <p className="text-sm" style={{ color: palette.muted }}>
+              {C.left(left, all.length)}
+            </p>
+            {panel}
+          </>
+        }
+        wonBody={
+          <>
+            <p>{C.won(all.length, score.fakes, all.length - score.fakes)}</p>
+            <p>{C.wonSlow}</p>
+          </>
+        }
+        failedBody={<p>{C.failed(score.sorted, all.length)}</p>}
+        hintLabel={C.hint}
+        onHint={onHint}
+      />
+    );
+  }
+
+  const predict = challenge ? undefined : (
+    <PredictCard
+      palette={palette}
+      question={COPY.predict.question}
+      options={COPY.predict.options}
+      picked={guess}
+      onPick={setGuess}
+      answer={urgentSeen ? COPY.predict.answer : null}
+      explain={COPY.predict.explain}
+      missed={urgentSeen && !guess}
+    />
+  );
+
+  const task = (id: string, label: string): SceneTask => ({ id, label, done: !!done[id], proof: proofs[id] });
+  const tasks: SceneTask[] = challenge
+    ? []
+    : [
+        task("checked-fake", COPY.tasks.checkedFake),
+        task("urgent-real", COPY.tasks.urgentReal),
+        task("fakes", COPY.tasks.fakes),
+      ];
+
+  /* The step's buttons, on the stage, and the line above it ---------------- */
+
+  const A = COPY.actions;
+  let actions: React.ReactNode = null;
+  let prompt: string | null = null;
+  if (challenge && phase !== "running") {
+    prompt = COPY.prompts.challenge;
+    actions = (
+      <SceneButton palette={palette} tone="primary" onClick={startChallenge}>
+        {phase === "ready" ? <Play className="h-4 w-4" aria-hidden /> : <RotateCcw className="h-4 w-4" aria-hidden />}
+        {phase === "ready" ? "Start the clock" : "New round"}
+      </SceneButton>
+    );
+  } else if (open && !sorted[open.id]) {
+    const check = needsCheck(open.id);
+    const lockText = sortHeld ? A.guessFirst : check ? A.checkFirst : null;
+    prompt = proving ? COPY.prompts.proof : sortHeld ? COPY.prompts.guess : check ? COPY.prompts.check : COPY.prompts.sort;
+    actions = (
+      <>
+        {!senderShown[open.id] && (
+          <SceneButton palette={palette} onClick={() => onSender(open.id)}>
+            <AtSign className="h-4 w-4" aria-hidden />
+            {A.sender}
+          </SceneButton>
+        )}
+        {open.link && !linkShown[open.id] && (
+          <SceneButton palette={palette} onClick={() => onLink(open.id)}>
+            <Link2 className="h-4 w-4" aria-hidden />
+            {A.link}
+          </SceneButton>
+        )}
+        {!challenge && !proving && !pressureShown[open.id] && (
+          <SceneButton palette={palette} onClick={() => onPressure(open.id)}>
+            <Zap className="h-4 w-4" aria-hidden />
+            {A.pressure}
+          </SceneButton>
+        )}
+        <SceneButton palette={palette} onClick={() => onSort(open.id, "real")} disabled={!!lockText} lockedReason={lockText}>
+          <ShieldCheck className="h-4 w-4" aria-hidden />
+          {A.real}
+        </SceneButton>
+        <SceneButton palette={palette} onClick={() => onSort(open.id, "fake")} disabled={!!lockText} lockedReason={lockText}>
+          <Trash2 className="h-4 w-4" aria-hidden />
+          {A.fake}
+        </SceneButton>
+      </>
+    );
+  } else if (left > 0) {
+    prompt = proving ? COPY.prompts.proof : COPY.prompts.open;
+    actions = (
+      <SceneButton palette={palette} tone="primary" onClick={onNext}>
+        <ArrowRight className="h-4 w-4" aria-hidden />
+        {open ? A.next : A.openNext}
+      </SceneButton>
+    );
+  } else if (!challenge) {
+    prompt = done.fakes ? COPY.prompts.allDone : COPY.prompts.again;
+    actions = (
+      <>
+        {open && (
+          <SceneButton palette={palette} onClick={() => setOpenId(null)}>
+            {A.results}
+          </SceneButton>
+        )}
+        <SceneButton palette={palette} tone={done.fakes ? "default" : "primary"} onClick={startOver}>
+          <RotateCcw className="h-4 w-4" aria-hidden />
+          {A.startOver}
+        </SceneButton>
+      </>
+    );
+  }
+
+  const toolbar = (
+    <>
+      <span className="text-sm" style={{ color: palette.muted }}>
+        {score.sorted} of {all.length} sorted
+        {score.sorted > 0 && !challenge ? `, ${firstTryRight} right the first time` : ""}
+      </span>
+      {!challenge && score.sorted > 0 && (
+        <SceneButton palette={palette} className="ml-auto" onClick={startOver}>
+          <RotateCcw className="h-4 w-4" aria-hidden />
+          {A.startOver}
+        </SceneButton>
+      )}
+    </>
+  );
+
   return (
     <SceneFrame
       brand={brand}
       palette={palette}
-      title="Spot the fake"
+      title={COPY.title}
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
       toolbar={toolbar}
-      panel={sidePanel}
+      panel={panel}
       tasks={tasks}
       share={{ headline: SHARE.headline }}
+      why={COPY.why}
+      prompt={prompt}
+      predict={predict}
+      notice={notice}
+      actions={actions}
+      hint={challenge ? null : { onShow: showMe }}
+      takeaway={COPY.takeaway}
+      proveIt={challenge ? null : { onStart: proveIt }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (
         <SceneLoading />
       ) : (
         <>
-          {view === "3d" ? <Fake3D {...viewProps} /> : <FakeFlat {...viewProps} />}
-          {challenge && <ChallengeHud palette={palette} challenge={game} />}
+          {view === "3d" ? (
+            <Fake3D {...viewProps} />
+          ) : (
+            <>
+              <FakeFlat {...viewProps} />
+              {/* Room for the action bar, so it never covers the message. */}
+              {actions && <div className="h-24" aria-hidden style={{ background: palette.bg }} />}
+            </>
+          )}
+          {challenge && <ChallengeHud palette={palette} challenge={game} onHint={onHint} hintLabel={COPY.challenge.hint} />}
         </>
       )}
     </SceneFrame>

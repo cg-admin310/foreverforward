@@ -36,46 +36,34 @@ export const MISSION = {
   mantra: "Progress over perfection.",
 } as const;
 
-// The five pillars everything on the site rolls up to.
+// The pillars everything on the site rolls up to. Programs are the
+// in-person, get-together side; every course lives in the Learning Network.
 export const PILLARS = [
-  {
-    id: "careers",
-    kicker: "For Adults",
-    name: "Career Forward",
-    headline: "Real training. Real skills. Built around your life.",
-    who: "Mothers, fathers, and anyone ready for a better-paying career.",
-    description:
-      "Free, hands-on training in the tech and trades that pay well and can't be outsourced. Prepare for the CompTIA Tech+ exam, build a real network with your own hands, and meet people who hire for this work, with HVAC, auto and the skilled trades coming next. Built around work and family, never the other way around.",
-    outcomes: ["Preparation for a recognized credential (CompTIA Tech+)", "Hands-on skills you can use Monday", "Introductions to employers"],
-    icon: "briefcase",
-    image: "/images/community/career-forward.jpg",
-    href: "/programs/career-forward",
-  },
   {
     id: "future-tech",
     kicker: "For Everyone",
     name: "Future Tech",
-    headline: "See tomorrow's tech. Then learn to use it.",
+    headline: "See tomorrow's tech. Then get your hands on it.",
     who: "Every age, every background. No experience required.",
     description:
-      "AI, robots, 3D printing, rockets in low Earth orbit, the storage that will hold tomorrow's data. We bring the future into the neighborhood, show exactly how it works, and teach you to use it, so the next wave of technology lands with our community in the room.",
+      "AI, robots, 3D printing, satellites and the storage that will hold tomorrow's data, brought to churches, community centers and schools. Hands-on sessions for every age and an eight-week lab for young people, so the next wave of technology lands with our community in the room.",
     outcomes: ["Hands-on demos, not lectures", "Plain-language explanations", "A clear next step to go deeper"],
     icon: "rocket",
     image: "/images/community/future-tech.jpg",
     href: "/programs/future-tech",
   },
   {
-    id: "youth",
-    kicker: "For Kids & Youth",
-    name: "Tech-Ready Youth",
-    headline: "The first time a kid sees the future, everything changes.",
-    who: "Kids and teens who are curious about how things work.",
+    id: "learning",
+    kicker: "Courses",
+    name: "Learning Network",
+    headline: "Every course we make, taught as a class.",
+    who: "Teens 13 to 18, adults, and the organizations that serve them.",
     description:
-      "Robots they program, AI they direct, designs they 3D-print, stories they write and hold in their hands. Young people stop watching the future happen and start building it.",
-    outcomes: ["Projects they built themselves", "A look inside a real tech company", "Confidence to create"],
-    icon: "robot",
-    image: "/images/future/pillar-future-tech.jpg",
-    href: "/programs/tech-ready-youth",
+      "Father Forward and Tech Ready Youth, with HVAC, auto and the trades on the way. Every course is led by a trained instructor, at a partner organization or by Forever Forward, with Proving Ground job simulators built in.",
+    outcomes: ["Instructor-led classes", "Job simulators in every course", "Partner organizations trained to teach"],
+    icon: "book",
+    image: "/images/future/program-it-pathway.jpg",
+    href: "/network",
   },
   {
     id: "orgs",
@@ -97,7 +85,7 @@ export const PILLARS = [
     headline: "Joy is a strategy.",
     who: "Families, couples, grown folks, and the whole neighborhood.",
     description:
-      "Movie nights with dinner on us, grown-folks outings, and takeovers of the fun spots. Strong communities are built in moments, so we make them on purpose, all year long.",
+      "Dinner-and-a-movie nights, hair days for dads and their kids, grown-folks outings and takeovers of the fun spots. Strong communities are built in moments, so we make them on purpose, all year long.",
     outcomes: ["Free community events", "New people in your corner", "Memories that last"],
     icon: "spark",
     image: "/images/future/pillar-moments.jpg",
@@ -154,35 +142,6 @@ export const EVENT_SERIES = [
       "A barber and a stylist show dads, granddads and uncles how to wash, keep up and style their kids' hair. Free line-ups and ponytails for the kids, and games for everybody.",
     href: "/events/crown-work",
     image: "/images/events/crown-work-hero.jpg",
-  },
-] as const;
-
-// Career tracks inside Career Forward. IT is live; the trades are next.
-export const CAREER_PATHWAYS = [
-  {
-    id: "it",
-    name: "IT & Cybersecurity",
-    status: "open" as const,
-    detail:
-      "Preparation for the CompTIA Tech+ exam, plus networks, data centers and security basics. The first step toward help desk, network and systems work.",
-  },
-  {
-    id: "auto",
-    name: "Auto & EV Mechanics",
-    status: "coming" as const,
-    detail: "Diagnostics, repair, and the electric-vehicle skills every shop is racing to hire for.",
-  },
-  {
-    id: "hvac",
-    name: "HVAC & Building Systems",
-    status: "coming" as const,
-    detail: "Install and service the heating and cooling that keeps every building running.",
-  },
-  {
-    id: "trades",
-    name: "Plumbing & Skilled Trades",
-    status: "coming" as const,
-    detail: "Apprenticeship-ready fundamentals in the trades that keep every city standing.",
   },
 ] as const;
 
@@ -290,15 +249,15 @@ export const ORG_SERVICES = [
 
 export const PROGRAMS = [
   {
-    slug: "career-forward",
-    name: "Career Forward",
-    tagline: "Real training. Real skills. Built around your life.",
+    slug: "father-forward-project-class",
+    name: "The Father Forward Project",
+    tagline: "The tech in your house and your job, and a plan for what's next.",
     audience: "adults" as const,
-    duration: "Ongoing",
-    format: "Courses & Training",
+    duration: "6 class sessions",
+    format: "Learning Network course",
     description:
-      "Free training in tech and the trades for mothers, fathers, and anyone ready for a better career: a CompTIA Tech+ prep course, hands-on networking, and the Father Forward track. HVAC, auto, and the trades are coming next.",
-    icon: "briefcase",
+      "An instructor-led course for fathers and other adults: the tech running your house and your job, what IT work asks and pays, and a plan for your career, your family and your money. Free for the people in it.",
+    icon: "certificate",
   },
   {
     slug: "future-tech",
@@ -319,7 +278,7 @@ export const PROGRAMS = [
     duration: "Ongoing",
     format: "In person and online",
     description:
-      "Three ways in, by age. Stories from My Future (6 to 12) turns a kid's imagination into a story and a 3D-printed hero. Tech Ready Youth online (13 to 18) is a free course in our Learning Network. Future Tech Lab (16 and up) puts robotics, AI and 3D printing in their hands.",
+      "Three ways in, by age. Stories from My Future (6 to 12) turns a kid's imagination into a story and a 3D-printed hero. Tech Ready Youth (13 to 18) is our instructor-led course in the Learning Network. Future Tech Lab (16 and up) puts robotics, AI and 3D printing in their hands.",
     icon: "robot",
   },
   {
@@ -366,8 +325,8 @@ export const DONATION_FUNDS = [
   },
   {
     id: "father-forward",
-    label: "Career Forward",
-    blurb: "Put an adult through free training toward a CompTIA Tech+ or a trade, and a career that changes what their family can do.",
+    label: "The Father Forward Project",
+    blurb: "Put an adult through The Father Forward Project, and help build the trade courses coming next to the Learning Network.",
   },
   {
     id: "tech-ready-youth",
@@ -382,7 +341,7 @@ export const DONATION_FUNDS = [
   {
     id: "making-moments",
     label: "Making Moments",
-    blurb: "Movie nights, community outings, and family takeovers, free for the neighborhood.",
+    blurb: "Movie nights, hair days for dads and kids, community outings, and family takeovers, free for the neighborhood.",
   },
 ] as const;
 

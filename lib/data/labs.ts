@@ -20,28 +20,12 @@ const FFP = { slug: "father-forward-project", name: "The Father Forward Project"
 const TRY = { slug: "tech-ready-youth", name: "Tech Ready Youth" };
 
 export const LABS: Record<string, ProgramLab> = {
-  "career-forward": {
-    scene: "data-center",
-    theme: "ember",
-    label: "Run a data center for a shift",
-    blurb: "Data centers are where a lot of IT careers start. Take a shift on the floor and keep everything running.",
-    config: {},
-    course: FFP,
-  },
   "it-foundations": {
     scene: "exploded-computer",
     theme: "ember",
     label: "Take apart a laptop",
     blurb: "The first week of IT training starts here. Pull a laptop apart, find the part that thinks, the part that remembers and the part that keeps your files, and learn what to check when it slows down.",
     config: { device: "laptop" },
-    course: FFP,
-  },
-  "networking-live": {
-    scene: "network-map",
-    theme: "ember",
-    label: "Find what's down on a network",
-    blurb: "Cut a cable and see what goes dark, then trace a dead device back to the break. It's how a network tech thinks through every outage, at home or at work.",
-    config: { layouts: ["home", "business"], start: "home" },
     course: FFP,
   },
   "father-forward": {

@@ -85,16 +85,48 @@ export default async function StartHerePage({ params }: { params: Promise<{ org:
           <h2 className="text-lg font-bold tracking-tight">To bring people in</h2>
           <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">
             A one-page flyer, and a letter for parents and guardians that explains the youth course
-            and how consent works.
+            and how consent works. Each comes in English and Spanish.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <LinkButton href={`/api/network/partner-kit/${org.slug}/flyer`} variant="outline" size="sm">
+            <LinkButton
+              href={`/api/network/partner-kit/${org.slug}/flyer`}
+              variant="outline"
+              size="sm"
+              className="[@media(pointer:coarse)]:min-h-11"
+            >
               <Download className="h-4 w-4" aria-hidden />
               Flyer (PDF)
             </LinkButton>
-            <LinkButton href={`/api/network/partner-kit/${org.slug}/parent-letter`} variant="outline" size="sm">
+            <LinkButton
+              href={`/api/network/partner-kit/${org.slug}/flyer?lang=es`}
+              variant="outline"
+              size="sm"
+              className="[@media(pointer:coarse)]:min-h-11"
+              hrefLang="es"
+              aria-label="Flyer en español (PDF)"
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              <span lang="es">En español</span>
+            </LinkButton>
+            <LinkButton
+              href={`/api/network/partner-kit/${org.slug}/parent-letter`}
+              variant="outline"
+              size="sm"
+              className="[@media(pointer:coarse)]:min-h-11"
+            >
               <Download className="h-4 w-4" aria-hidden />
               Parent letter (PDF)
+            </LinkButton>
+            <LinkButton
+              href={`/api/network/partner-kit/${org.slug}/parent-letter?lang=es`}
+              variant="outline"
+              size="sm"
+              className="[@media(pointer:coarse)]:min-h-11"
+              hrefLang="es"
+              aria-label="Carta para padres en español (PDF)"
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              <span lang="es">En español</span>
             </LinkButton>
           </div>
         </Panel>

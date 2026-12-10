@@ -12,7 +12,7 @@
 // read (they are proof the mission was done, and the learner is told their
 // instructor can see them), by asking only for the course's mission steps.
 //
-// Everything works before migrations 027 and 030 are applied: the parts they
+// Everything works before migrations 027 and 031 are applied: the parts they
 // add read as "nothing recorded yet".
 
 import type { AdminClient } from "@/lib/supabase/admin";

@@ -5,10 +5,10 @@
 // Facts about TJ used here are only what the Forever Forward site states:
 // a Black father, born in Compton, who built data centers for a living and
 // founded Forever Forward in 2023, starting with fathers.
-// Program facts come only from lib/data/programs.ts (IT & Cybersecurity
-// Foundations: 12 weeks, evenings and Saturdays, hybrid, free for qualifying
-// participants, CompTIA Tech+ certification prep, a data center field trip in
-// week 6; Networking Live: a half day, free for qualifying participants).
+// Program facts come only from lib/data/programs.ts. Courses live in the
+// Learning Network and are taught as classes. Since 2026-12-07 the course's
+// next step is the courses coming next to the network (Career Forward was
+// retired).
 // Pay, outlook and Tech+ facts come only from career-facts.ts, always shown
 // with publisher and year, as medians, never as a promise.
 // Lines marked STORY are where one of TJ's real stories would land harder.
@@ -22,7 +22,7 @@
 import { FF_FINAL, FF_POSTTEST, FF_PRETEST } from "./tests-father-forward";
 import { loop, type SigCourse, type SigItem } from "./signature";
 
-/** Marks one lab made by loop() as one a Proving Grounds headset job can stand in for. */
+/** Marks one lab made by loop() as one a Proving Ground headset job can stand in for. */
 function withHeadset(items: SigItem[], stepKey: string, headsetModules: string[]): SigItem[] {
   return items.map((i) => (i.key === stepKey && i.kind === "interactive" ? { ...i, headsetModules } : i));
 }
@@ -39,8 +39,8 @@ export const FATHER_FORWARD: SigCourse = {
   plan_title: "My Path Forward Plan",
   cover_image_url: "/images/authentic/fathers/father-teaching-daughter.jpg",
   game_mode: false,
-  next_step_label: "See the free IT program",
-  next_step_url: "/programs/it-foundations",
+  next_step_label: "See the courses coming next",
+  next_step_url: "/network#coming-soon",
   pretest: FF_PRETEST,
   posttest: FF_POSTTEST,
   final: FF_FINAL,
@@ -49,31 +49,31 @@ export const FATHER_FORWARD: SigCourse = {
     {
       version: "2.1",
       date: "2026-12-09",
-      note: "Practice on real devices, not only in the browser labs: find your own specs, see what's using memory and check for updates (chapter 2); find your IP address and run ping (chapter 3); check that your phone backup really ran and turn on two-step sign-in for email (chapter 4). A help-desk call role-play and a ticket to write (chapter 1), three real job posts to read (chapter 6), and an optional guest from IT in the last session. Chapters 2 to 5 have a mission to do with your child or another family member, and every mission asks one short question to show it was done. Lab descriptions now match the labs (the code lab programs a delivery robot with cards). The post-test now asks about the same skill as the pre-test for each objective, and the last sitting now includes phishing, two-step sign-in, upload speed and checking code an AI wrote. A short live skills check for the last session. Session plans give the final its own time, and the self-paced estimate now counts the labs (about 7 hours).",
+      note: "Practice on real devices, not only in the browser labs: find your own specs, see what's using memory and check for updates (chapter 2); find your IP address and run ping (chapter 3); check that your phone backup really ran and turn on two-step sign-in for email (chapter 4). A help-desk call role-play and a ticket to write (chapter 1), three real job posts to read (chapter 6), and an optional guest from IT in the last session. Chapters 2 to 5 have a mission to do with your child or another family member, and every mission asks one short question to show it was done. Lab descriptions now match the labs (the code lab programs a delivery robot with cards). The post-test now asks about the same skill as the pre-test for each objective, and the last sitting covers phishing, two-step sign-in on email, upload speed and finding a bug in a set of steps. A short live skills check for the last session. Session plans give the final its own time, and the time estimate for the online steps now counts the labs and the real-device practice (about 7 hours).",
     },
     {
       version: "2.0",
       date: "2026-12-03",
-      note: "Six chapters in TJ's voice, from where you stand to your path forward: interactive 3D labs in the browser (most with a prediction, each with a checklist of results and a card of what you proved), real pay and job-outlook figures with their sources, straight talk on the fears of switching careers, a money thread through four chapters, a weekly check-in partner, and missions that start with two things to do that night. Objectives are aligned to CompTIA Tech+ and California CTE standards. Every chapter has a facilitator guide with 60- and 90-minute plans and a printable worksheet. A pre-test at the start; one sitting at the end holds the post-test and the final exam.",
+      note: "Six chapters in TJ's voice, from where you stand to your path forward: hands-on 3D labs (each with a prediction, a checklist of results and a card of what you proved), real pay and job-outlook figures with their sources, straight talk on the fears of switching careers, a money thread through four chapters, a weekly check-in partner, and missions that start with two things to do that night. Objectives are aligned to CompTIA Tech+ and California CTE standards. Every chapter has a facilitator guide with 60- and 90-minute plans and a printable worksheet. A pre-test at the start; one sitting at the end holds the post-test and the final exam.",
     },
   ],
   publicSyllabus: true,
   alignment: {
     credential: {
       name: "CompTIA Tech+",
-      note: "Introduces all six Tech+ exam areas. It is not exam preparation on its own.",
+      note: "Introduces all six CompTIA Tech+ exam areas. It is not exam preparation on its own.",
     },
     frameworks: ["techplus", "cacte", "cluster"],
     logicModel: {
       inputs: [
-        "The course: 6 chapters, about 7 hours self-paced with every lab, or 6 weekly sessions led by a facilitator",
+        "The course: 6 chapters, taught in 6 weekly class sessions (about 7.5 hours of class time)",
         "A trained facilitator (Forever Forward's free facilitator course)",
         "A partner organization's space, devices and outreach",
         "Forever Forward's learning network (free)",
       ],
       activities: [
-        "Self-paced learning, or weekly sessions led by a trained facilitator",
-        "Interactive browser labs (simulations): take apart a 3D laptop, trace a break in a network, sort phishing messages, query a table, program and debug a delivery robot with cards",
+        "Weekly class sessions led by a trained facilitator or a Forever Forward instructor",
+        "Interactive 3D labs: take a laptop apart, map a home network, sort phishing messages, query a table, program and debug a delivery robot with cards",
         "Practice on real devices in class: read your own specs, see what's using memory, find your IP address, run ping, check a phone backup, turn on two-step sign-in",
         "Help-desk practice: a call role-play and a written ticket; reading real IT job posts; an optional guest who works in IT",
         "Weekly missions at home with family: back up photos, lock down accounts, check the internet bill",
@@ -91,7 +91,7 @@ export const FATHER_FORWARD: SigCourse = {
         "By course end: passed the final exam; certificate issued",
         "By course end: a written career, family and money plan (journal)",
         "By course end: confidence and satisfaction (end-of-course survey)",
-        "30 to 90 days: enrolled in further training, for example the 12-week IT program",
+        "30 to 90 days: enrolled in further training, for example a CompTIA Tech+ prep course or a Learning Network trade course",
         "30 to 90 days: earned an industry credential (CompTIA Tech+, A+)",
         "30 to 90 days: employed in an IT role, or promoted",
         "30 to 90 days: brought another father into the program",
@@ -253,7 +253,7 @@ export const FATHER_FORWARD: SigCourse = {
           "Most IT work is helping people and keeping things running. The first rung is help desk, and many employers ask for a certification or some college instead of a four-year degree.",
           "Every pay figure in this course is a median from the US Bureau of Labor Statistics. Half the people in the job make more and half make less. It's not a promise.",
           "Computer support jobs are projected to go down 3% from 2025 to 2035. The routine work is shrinking. The hard calls aren't, and the plan is to climb past the first rung.",
-          "Forever Forward's 12-week IT program runs evenings and Saturdays and is free for the people in it. Enrollment opens when a class is funded.",
+          "This course is taught as a class, one chapter per session, and it's free for the people in it. More are coming to the Learning Network, including On Post for security careers and the trades.",
           "Nobody does this alone. Before you leave today, you'll have one man who checks on you every week.",
         ],
         discussion: [
@@ -266,9 +266,8 @@ export const FATHER_FORWARD: SigCourse = {
         debriefs: [
           {
             stepKey: "start-try",
-            ask: ["Where did you start looking, and why there?", "How did you know which cable was the one that broke?"],
-            lookFor:
-              "He started at what went dark and worked back toward the internet one link at a time, instead of guessing. Everything past the broken cable went dark, and that pointed him to it.",
+            ask: ["Which cable was broken, and how did you find it?", "Where did you start looking, and why there?"],
+            lookFor: "He started at a dark device and worked back toward the internet. Checking boxes at random is the habit to unlearn.",
           },
           {
             stepKey: "start-ticket",
@@ -326,20 +325,23 @@ export const FATHER_FORWARD: SigCourse = {
                 "Runs servers, accounts and backups",
                 "First call when something breaks",
               ],
+              answer: "Help desk → first call when something breaks; Network technician → keeps routers, switches and Wi-Fi working; Systems and network administrator → runs servers, accounts and backups.",
             },
-            { kind: "write", text: "In your own words, what does 'median' mean, and why isn't it a promise of what you'll earn?", lines: 3 },
+            { kind: "write", text: "In your own words, what does 'median' mean, and why isn't it a promise of what you'll earn?", lines: 3, answer: "Look for: the middle figure, where half the people in the job earn more and half earn less. It counts people with twenty years in, so first-year pay is often below it. It's not a promise." },
             {
               kind: "write",
               text: "Computer support jobs are projected to go down 3% from 2025 to 2035 (US Bureau of Labor Statistics). What will you do about that in your own plan?",
               lines: 3,
+              answer: "Look for one or both moves from the chapter: be the person who handles the hard calls the tools can't, like the angry caller or the new problem, and plan to climb past help desk instead of staying on the first rung.",
             },
             {
               kind: "check",
               text: "Which of these could get in the way of a switch for you? Check all that fit, then write one step for each one you checked.",
               items: ["Time", "Child care or custody schedule", "A pay dip", "No degree", "A record", "Feeling like I don't belong"],
+              answer: "Personal, no wrong answer. Look for one practical step for each box checked, like keeping the current job while training, asking for a class time that fits his shifts, or asking employers early and directly about a record.",
             },
-            { kind: "write", text: "Your why: a year from now, what do you want to be different, and why?", lines: 4 },
-            { kind: "write", text: "Your partner: his name, the day you'll check in, and when you'll ask him.", lines: 2 },
+            { kind: "write", text: "Your why: a year from now, what do you want to be different, and why?", lines: 4, answer: "Personal, no wrong answer, and he never has to read it aloud. Look for something specific (not just 'more money') and a reason that's his own. He'll come back to it in the last chapter." },
+            { kind: "write", text: "Your partner: his name, the day you'll check in, and when you'll ask him.", lines: 2, answer: "Personal. Look for a real name, a real day and time for the check-in, and when he'll ask. 'I'll figure it out' means help him pick someone before he leaves." },
           ],
         },
       },
@@ -356,7 +358,7 @@ Here's why. A lot of us are carrying more than anyone sees. Bills. Kids. A job t
 
 This course is for the man weighing a move into IT, and for the man who just wants to understand the technology his family runs on. Both belong here.
 
-Six chapters. Each one starts with your life, moves into the tech through labs you work on screen and practice on your own phone or computer, and comes back to you. A weekly mission takes it home. And you won't do it alone: before this chapter ends, you'll pick one man to check in with every week.
+Six chapters. Each one starts with your life, moves into the tech with your hands on it, and comes back to you. A weekly mission takes it home. And you won't do it alone: before this chapter ends, you'll pick one man to check in with every week.
 
 You don't need to be a tech person. You need to be the person your family counts on. You already are.
 
@@ -458,11 +460,9 @@ A grown man brings things a 22-year-old is still learning: showing up on time, t
 
 What people in this spot usually do: keep the current job while they train, put a little aside first, and don't quit until there's an offer in hand. Then they weigh the first job against where the ladder goes, not against this month's overtime.
 
-**"Child care. My shifts."** Forever Forward's 12-week IT program runs evenings and Saturdays, built around work and kids, with in-person labs and online parts. It's free for the people in it; we open enrollment when a class is funded, starting with fathers.
+**"Child care. My shifts."** This course meets six times, and the organization running your class sets the time, so ask for one that fits your shifts. It's free for the people in it. Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
 
-Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
-
-**"I'll feel like a fraud."** Most people who start the program walk in not knowing what an IP address is. Nobody in that room was born knowing this. You'll learn it the way you learned everything else you're good at.`,
+**"I'll feel like a fraud."** Most people who start this course walk in not knowing what an IP address is. Nobody in that room was born knowing this. You'll learn it the way you learned everything else you're good at.`,
         },
         {
           key: "start-reflect",
@@ -475,7 +475,7 @@ Some help desks run nights and weekends. That can clash with a custody schedule,
           key: "start-partner",
           kind: "action",
           title: "Pick your partner",
-          body: "Men don't usually ask each other for this. Ask anyway. Pick one man, a friend, a brother, a cousin or a coworker, to check in with once a week while you take this course.\n\nHe doesn't have to take it with you. He just asks every week whether you did what you said, and you ask him the same. Do the first two today.",
+          body: "Men don't usually ask each other for this. Ask anyway. Pick one man (a friend, a brother, a cousin or a coworker) to check in with once a week during this course. He doesn't have to take it. Each week he asks whether you did what you said, and you ask him the same. Do the first two today.",
           checklist: [
             "Ask him. Tell him it's five minutes a week for as long as the course takes.",
             "Swap numbers, or start a text thread just for this.",
@@ -690,20 +690,23 @@ Some help desks run nights and weekends. That can clash with a custody schedule,
                 "Does the thinking",
                 "Holds what's open right now",
               ],
+              answer: "Processor (CPU) → does the thinking; Memory (RAM) → holds what's open right now; Storage (SSD or hard drive) → keeps files when the power is off.",
             },
             {
               kind: "write",
               text: "A laptop says '8 GB RAM, 256 GB SSD.' Which number is memory and which is storage? Which would matter more for a kid who keeps a lot of tabs open?",
               lines: 3,
+              answer: "8 GB RAM is memory; 256 GB SSD is storage. They're two different parts. For a kid who keeps a lot of tabs open, memory matters more.",
             },
             {
               kind: "check",
               text: "Hardware or software? Write H or S next to each one.",
               items: ["Cracked screen", "App freezes after an update", "Battery won't hold a charge", "Laptop slow for no clear reason", "Key missing from the keyboard"],
+              answer: "H: cracked screen, battery won't hold a charge, key missing. S: app freezes after an update, laptop slow for no clear reason. Software problems usually have free fixes; hardware needs a repair.",
             },
-            { kind: "write", text: "Name the free fixes to try first for a software problem, in order.", lines: 2 },
-            { kind: "write", text: "List the charges that repeat on your statement each month. Circle one nobody in the house uses.", lines: 5 },
-            { kind: "draw", text: "Sketch the inside of a computer and label the three main parts." },
+            { kind: "write", text: "Name the free fixes to try first for a software problem, in order.", lines: 2, answer: "Restart it, then update it, then reinstall the app. All three cost nothing. Clearing out a full storage drive is free too." },
+            { kind: "write", text: "List the charges that repeat on your statement each month. Circle one nobody in the house uses.", lines: 5, answer: "Personal, no wrong answer. Look for repeating charges like streaming, cloud storage, apps, games, or a free trial that turned into a bill, with one circled. No account numbers on the page." },
+            { kind: "draw", text: "Sketch the inside of a computer and label the three main parts.", answer: "Look for three parts drawn and labeled: the processor (does the thinking), the memory or RAM (holds what's open) and the storage drive (keeps files when it's off). Neatness doesn't matter." },
           ],
         },
       },
@@ -762,7 +765,7 @@ A cracked screen or a battery that won't hold a charge is hardware. Something ge
 
 And the updates you keep pushing to "remind me later"? They close the weak spots crooks use. Somebody in the house has to make sure they get installed. That's probably you, and soon it can be you and your kid together.
 
-> **Where this goes:** Help desk, the first rung. "Hardware or software?" is the first question on almost every call, and the answer goes on the ticket.`,
+> **Where this goes:** Help desk, the first rung. "Hardware or software?" is the first question on almost every call, and the answer goes on the ticket. Get the method in this chapter down and you have the habit the whole job runs on.`,
           },
           reflect: {
             title: "Who makes the call",
@@ -1096,7 +1099,7 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
           title: "Stay connected",
           intro: "For rooms without enough screens. Use your own house for the answers.",
           prompts: [
-            { kind: "write", text: "Write the path into your house in order, from the line outside to your phone.", lines: 2 },
+            { kind: "write", text: "Write the path into your house in order, from the line outside to your phone.", lines: 2, answer: "Look for: the line outside → modem → router → Wi-Fi or a cable → phone. In some houses the modem and router are one box; that still counts." },
             {
               kind: "match",
               text: "Draw a line from each problem to the first thing to check.",
@@ -1108,15 +1111,17 @@ Nobody's asking your family to live without anything. Just pay on purpose.`,
                 "Do the modem's lights look normal?",
                 "Is it plugged in and switched on?",
               ],
+              answer: "Monitor stays dark → Is it plugged in and switched on?; Wireless headset won't connect → Is it paired?; Whole house lost internet → Do the modem's lights look normal?",
             },
             {
               kind: "check",
               text: "Your call freezes while a game downloads. Check everything you'd try before paying for a bigger plan.",
               items: ["Pause the download or set it for overnight", "Move closer to the router or plug in a cable", "Run a speed test when the house is quiet", "Buy a new laptop"],
+              answer: "Check the first three: pause the download, move closer or plug in a cable, and run a speed test when the house is quiet. Not: 'Buy a new laptop' — the download is filling the line; try the free fixes first.",
             },
-            { kind: "write", text: "What does the padlock (https) in the address bar protect, and what doesn't it protect?", lines: 3 },
-            { kind: "draw", text: "Draw your home network: the line, the modem, the router, and every device you can name." },
-            { kind: "write", text: "One thing you'll tell your kids about free Wi-Fi, written the way you'd say it.", lines: 2 },
+            { kind: "write", text: "What does the padlock (https) in the address bar protect, and what doesn't it protect?", lines: 3, answer: "Look for: it scrambles what you send, so others on the Wi-Fi mostly can't read it. It doesn't prove the site is the real one, and the network can still see which sites you visit." },
+            { kind: "draw", text: "Draw your home network: the line, the modem, the router, and every device you can name.", answer: "Look for: line → modem → router → each device, labeled, with Wi-Fi or cable shown. The modem and router may be one box. Every device he can name counts; there's no wrong house." },
+            { kind: "write", text: "One thing you'll tell your kids about free Wi-Fi, written the way you'd say it.", lines: 2, answer: "Personal wording; any voice works. Look for at least one point from the chapter: ask staff for the network's real name, use the real app, and save banking for home. A padlock doesn't mean the site is real." },
           ],
         },
       },
@@ -1181,9 +1186,7 @@ At home the move is the same. When the Wi-Fi drops, don't guess. Start at the de
 
 If the other devices still work, the problem is at the dark one. If nothing works and the modem's lights look wrong, it's the modem or the line. Say each step out loud so the kids learn the order too.
 
-> **Where this goes:** Network technician, the second rung. The national median pay for computer network support specialists is $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.
-
-Want your hands on it first? Forever Forward's Networking Live is a hands-on half day, free for the people in it. You build and test your own network cable, wire up a rig that sends video over ethernet, then see that same skill running the giant LED screen at Cosm in Inglewood.`,
+> **Where this goes:** Network technician, the second rung. The national median pay for computer network support specialists is $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.`,
           },
           reflect: {
             title: "Under pressure",
@@ -1551,16 +1554,17 @@ Finding the address works on a phone. Running ping needs a Windows or Mac comput
         followUp:
           "Open next week with partner check-ins, then ask who turned on two-step sign-in with a family member and whose family photos are now really in two places. Say the small wins out loud. If a data center visit is planned, remind everyone of the site's rules and the meeting time.",
         notes:
-          "Optional: a data center visit. It happens only when Forever Forward or your partner organization has arranged one with a site. If nothing is arranged, don't mention a visit as if it's coming. The stand-in when there's no visit: in a class with headsets, run the Proving Grounds data center jobs (power up the rack, replace a failed drive); otherwise, run the data center lab on the projector with a pause before each incident.\n\nBefore the visit: confirm the date, the time, the head count and who your host is. Ask the site for its rules and pass them on a week ahead: what ID to bring, what to wear on your feet, and whether phones and photos are allowed. Don't guess at a site's rules. Sort out rides and child care early, since those are what keep men home.\n\nOn the floor, look for five things that match the lab: 1) where the power comes in from the utility, and the generators; 2) the UPS batteries; 3) the cooling, and the cold and hot aisles; 4) the racks and the cabling, and the status lights on the servers; 5) the people, and what each one's job is.\n\nFour questions for the host: What does a normal shift look like here? What jobs work in this building, and how did the people in them get started? What happens here when the power goes out? What would you tell a man starting at help desk who wants to work in a place like this?\n\nAfterward, a 10-minute debrief: Which of the five did you see? What matched the lab, and what surprised you? Which job in that building could you see yourself doing, and what's one step toward it?",
+          "A data center visit. Classes Forever Forward leads include one. In a class your organization leads, it happens only when Forever Forward or your organization has arranged one with a site. If nothing is arranged, don't mention a visit as if it's coming. The stand-in when there's no visit: in a class with headsets, run the Proving Ground data center jobs (power up the rack, replace a failed drive); otherwise, run the data center lab on the projector with a pause before each incident.\n\nBefore the visit: confirm the date, the time, the head count and who your host is. Ask the site for its rules and pass them on a week ahead: what ID to bring, what to wear on your feet, and whether phones and photos are allowed. Don't guess at a site's rules. Sort out rides and child care early, since those are what keep men home.\n\nOn the floor, look for five things that match the lab: 1) where the power comes in from the utility, and the generators; 2) the UPS batteries; 3) the cooling, and the cold and hot aisles; 4) the racks and the cabling, and the status lights on the servers; 5) the people, and what each one's job is.\n\nFour questions for the host: What does a normal shift look like here? What jobs work in this building, and how did the people in them get started? What happens here when the power goes out? What would you tell a man starting at help desk who wants to work in a place like this?\n\nAfterward, a 10-minute debrief: Which of the five did you see? What matched the lab, and what surprised you? Which job in that building could you see yourself doing, and what's one step toward it?",
         worksheet: {
           title: "Protect the house",
           intro: "For rooms without enough screens. Never write a real password or account number on this page.",
           prompts: [
-            { kind: "write", text: "Name three things your family would lose for good if your phone went in a lake tonight.", lines: 3 },
+            { kind: "write", text: "Name three things your family would lose for good if your phone went in a lake tonight.", lines: 3, answer: "Personal, no wrong answer. Look for specific things, like photos that aren't backed up anywhere or papers he couldn't replace quickly. Whatever he names is what this week's mission fixes." },
             {
               kind: "check",
               text: "Which of these are in two places today? Check the ones that are.",
               items: ["Family photos", "Birth certificates", "Tax returns", "The lease or mortgage papers", "Insurance cards"],
+              answer: "Personal, no wrong answer. The goal is all five: originals in one safe spot at home, plus a clear photo or scan in a protected cloud folder. Each unchecked box is a step for the mission.",
             },
             {
               kind: "match",
@@ -1573,8 +1577,9 @@ Finding the address works on a phone. Running ping needs a Windows or Mac comput
                 "Carry the load the instant the power fails",
                 "Take over for the long haul",
               ],
+              answer: "UPS batteries → carry the load the instant the power fails; Generators → take over for the long haul; A second building → keeps a copy if the first building is lost.",
             },
-            { kind: "write", text: "A table has the columns Name, Age and Paid. How would you find who still owes, oldest first?", lines: 2 },
+            { kind: "write", text: "A table has the columns Name, Age and Paid. How would you find who still owes, oldest first?", lines: 2, answer: "Filter the Paid column to 'no' so only the people who still owe are left, then sort by Age, largest first. Neither step changes the data." },
             {
               kind: "check",
               text: "Which signs say a message is probably a scam? Check all that fit.",
@@ -1585,8 +1590,9 @@ Finding the address works on a phone. Running ping needs a Windows or Mac comput
                 "It asks you to pay a fee to start a job",
                 "It came from your bank's app, which you opened yourself",
               ],
+              answer: "Check the first four: act now, an unexpected link, asking for a sign-in code, a fee to start a job. Not: the message in your bank's app — you opened that app yourself.",
             },
-            { kind: "write", text: "Write your family's rule about sign-in codes the way you'll say it at the table.", lines: 2 },
+            { kind: "write", text: "Write your family's rule about sign-in codes the way you'll say it at the table.", lines: 2, answer: "Personal wording. Look for: nobody shares a sign-in code with anyone who calls or texts for it — not the bank, the phone company or family — and we check with each other before acting on an urgent message." },
           ],
         },
       },
@@ -1619,7 +1625,7 @@ That's the thinking behind a data center: a spare for everything that matters. P
 
 It's a good way to run a household. A little money set aside. A spare key with someone you trust. The important papers in two places. Your kids won't thank you for the emergency that never happened, but they'll grow up in a house that held steady.
 
-> **Where this goes:** Data center technician, on the climb from help desk toward systems work. Technicians install servers in the racks, run and label cable, swap failed parts and keep watch around the clock. Forever Forward's 12-week IT program takes you inside a working data center in week six.`,
+> **Where this goes:** Data center technician, on the climb from help desk toward systems work. Technicians install servers in the racks, run and label cable, swap failed parts and keep watch around the clock. Classes Forever Forward leads include a visit to a real data center, and Proving Ground lets you practice the job first.`,
           },
           reflect: {
             title: "The bad day",
@@ -1994,24 +2000,28 @@ Then teach it to your kids and your parents. Show them a real fake and let them 
               kind: "write",
               text: "A hiring tool learned from a company's old hiring decisions. What question would you ask about it, and why?",
               lines: 3,
+              answer: "Look for: 'What was it trained on?' Old hiring decisions can hold unfair patterns, and the tool learns and repeats them, so the people left out before can get worse results.",
             },
             {
               kind: "check",
               text: "Which of these would you check somewhere you trust before acting on a chatbot's answer? Check all that fit.",
               items: ["A dose of medicine", "A late fee in your lease", "Another word for 'reliable'", "A court case it named", "What you owe in taxes"],
+              answer: "Check four: the medicine dose, the lease late fee, the court case and the taxes — health, money and the law get checked first. Not: another word for 'reliable' — that's low stakes and easy to judge yourself.",
             },
-            { kind: "write", text: "List three things that never go into a chatbot.", lines: 3 },
+            { kind: "write", text: "List three things that never go into a chatbot.", lines: 3, answer: "Look for: passwords, Social Security numbers, and other people's private business. Any private detail counts, like an account number or a sign-in code." },
             {
               kind: "match",
               text: "Draw a line from each building block of code to its everyday version.",
               items: ["Variable", "If/else", "Loop", "Function", "Check every seat on the bus", "Make a sandwich", "The score on a scoreboard", "If it rains, take the bus"],
+              answer: "Variable → the score on a scoreboard; If/else → if it rains, take the bus; Loop → check every seat on the bus; Function → make a sandwich.",
             },
             {
               kind: "write",
               text: "Write exact steps for brushing your teeth. Then circle any step someone could follow the wrong way.",
               lines: 5,
+              answer: "Look for small, exact steps in order (pick up the brush, take the cap off, how much toothpaste, how long, rinse). Circled steps should be vague ones like 'brush your teeth' or 'use some toothpaste.'",
             },
-            { kind: "draw", text: "Draw a map of your home and mark every smart device on your Wi-Fi." },
+            { kind: "draw", text: "Draw a map of your home and mark every smart device on your Wi-Fi.", answer: "Personal; there's no wrong home. Look for smart devices marked, like the doorbell, cameras, TV, speakers and smart plugs. Each one needs a password he chose and updates turned on." },
           ],
         },
       },
@@ -2126,7 +2136,7 @@ Now look around your house. The doorbell, the cameras, the TV, the smart plugs: 
 
 So each one needs three things. Change the password it came with to one you chose. Turn on automatic updates in its app. And if your router offers a guest network, put the smart devices on it, apart from your computers and phones. That's in this week's mission.
 
-> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support work with experience and certifications.`,
+> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). Many get there from support work, with experience and certifications.`,
         },
         {
           key: "lead-mission",
@@ -2159,7 +2169,7 @@ So each one needs three things. Change the password it came with to one you chos
       objectives: [
         {
           key: "path.1",
-          text: "Lay out the road from here to a first IT job in order: the free program, Tech+, then A+ or Network+, and the rung each one leads to.",
+          text: "Lay out the road from here to a first IT job in order: this course, Tech+, then A+ or Network+, and the rung each one leads to.",
           standards: ["cacte:3.0", "cluster:DT-ITSS"],
         },
         {
@@ -2180,7 +2190,7 @@ So each one needs three things. Change the password it came with to one you chos
           "A TV or projector",
           "Each man's 'Your why' answer from chapter 1, on his phone or on paper",
           "The printed worksheet (the plan page), one per person",
-          "A printout of the IT program's at-a-glance details from the Forever Forward site",
+          "A printout of the courses coming next to the Learning Network, from the Forever Forward site",
           "Index cards for the 'next man' names",
           "The three job posts each man found (on his phone or printed), and highlighters or pens to circle with",
           "For the skills check: the network lab and the fake-message lab open on a device, a printed spec line ('8-core CPU, 8 GB RAM, 256 GB SSD'), each man's own phone, and one short help-desk call to read aloud (use a caller card from chapter 1)",
@@ -2195,7 +2205,7 @@ So each one needs three things. Change the password it came with to one you chos
             minutes: 8,
             label: "The steps, in order",
             stepKeys: ["path-open", "path-steps"],
-            how: "Put the steps on screen and read each one. Take questions about the program schedule or Tech+. Don't answer what you don't know: write it down and find out by next week.",
+            how: "Put the steps on screen and read each one. Take questions about Tech+ or the courses coming next. Don't answer what you don't know: write it down and find out by next week.",
           },
           {
             minutes: 5,
@@ -2232,13 +2242,13 @@ So each one needs three things. Change the password it came with to one you chos
             minutes: 10,
             label: "The steps, in order",
             stepKeys: ["path-open", "path-steps"],
-            how: "Walk the steps on screen, then hand out the program's at-a-glance printout and read the schedule together. Collect questions you can't answer and follow up.",
+            how: "Walk the steps on screen, then hand out the printout of the courses coming next and read it together. Collect questions you can't answer and follow up.",
           },
           {
             minutes: 7,
             label: "What it really costs",
             stepKeys: ["path-cost"],
-            how: "Pairs, as in the 60-minute plan, then a few minutes of open floor on the practical answers: Saturday child care, getting there, keeping the current job while training.",
+            how: "Pairs, as in the 60-minute plan, then a few minutes of open floor on the practical answers: child care, getting there, keeping the current job while training.",
           },
           {
             minutes: 15,
@@ -2271,7 +2281,7 @@ So each one needs three things. Change the password it came with to one you chos
           },
         ],
         talkingPoints: [
-          "The road in order: the free IT program, Tech+, then A+ or Network+. Help desk first, then network, then systems.",
+          "The road in order: this course, Tech+, then A+ or Network+. Help desk first, then network, then systems.",
           "Tech+ is up to 70 questions in 60 minutes. It's a first certification, not the last one.",
           "Free isn't the same as costing nothing. Count the time, getting there, child care and a possible pay dip.",
           "A step you'll actually take in 30 days beats a big plan you never start. Put a date on it.",
@@ -2315,19 +2325,21 @@ So each one needs three things. Change the password it came with to one you chos
             {
               kind: "check",
               text: "Check each step you've already taken.",
-              items: ["Read the IT program page and its schedule", "Looked over the six Tech+ areas", "Talked to my partner about my next step", "Picked a date"],
+              items: ["Talked to someone who works in IT", "Looked over the six Tech+ areas", "Talked to my partner about my next step", "Picked a date"],
+              answer: "Personal, no wrong answer, and nobody is graded on it. Any empty box is a ready-made next step. 'Picked a date' matters most, so help him put one on paper.",
             },
             {
               kind: "match",
               text: "Draw a line from each certification to where it usually fits.",
               items: ["Tech+", "A+", "Network+", "What most help-desk job posts ask for", "What network roles often ask for", "A first certification that shows you know the basics"],
+              answer: "Tech+ → a first certification that shows you know the basics; A+ → what most help-desk job posts ask for; Network+ → what network roles often ask for.",
             },
-            { kind: "write", text: "Your why, rewritten from chapter 1, in one sentence.", lines: 2 },
-            { kind: "write", text: "Career: my next step, and the date I'll take it.", lines: 2 },
-            { kind: "write", text: "Family: one thing I'll do differently, starting this week.", lines: 2 },
-            { kind: "write", text: "Money: my move in the next 30 days.", lines: 2 },
-            { kind: "write", text: "What a switch would cost me in time and in money, and one way I'll handle each.", lines: 4 },
-            { kind: "write", text: "The father I'll bring in, and the day I'll tell him.", lines: 1 },
+            { kind: "write", text: "Your why, rewritten from chapter 1, in one sentence.", lines: 2, answer: "Personal, no wrong answer. Look for one sentence that's sharper and more specific than his chapter 1 answer: what he wants different, and why it matters to him." },
+            { kind: "write", text: "Career: my next step, and the date I'll take it.", lines: 2, answer: "Personal, no wrong answer. Look for one real step and an actual date on the calendar, not 'someday.' Help anyone stuck turn it into a date." },
+            { kind: "write", text: "Family: one thing I'll do differently, starting this week.", lines: 2, answer: "Personal, no wrong answer. Look for something he could check off, that starts this week, and that fits his real schedule." },
+            { kind: "write", text: "Money: my move in the next 30 days.", lines: 2, answer: "Personal, no wrong answer, and nobody shares numbers. Look for one small, specific move with a date inside the next 30 days. Small is fine." },
+            { kind: "write", text: "What a switch would cost me in time and in money, and one way I'll handle each.", lines: 4, answer: "Personal, no wrong answer. Look for time (study hours every week) and money (getting there, child care, the exam voucher if it isn't covered, a possible pay dip), each with one realistic way to handle it." },
+            { kind: "write", text: "The father I'll bring in, and the day I'll tell him.", lines: 1, answer: "Personal. Look for a real name and a real day, not 'somebody at work.'" },
           ],
         },
       },
@@ -2350,7 +2362,7 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
           title: "The steps, in order",
           body: `If you're seriously thinking about IT, here's the road. You don't have to walk all of it this month. You just have to know where it goes.
 
-1. **Look at the free IT program.** Forever Forward's IT & Cybersecurity Foundations runs 12 weeks, evenings and Saturdays, with in-person labs and online parts. It's free for the people in it (we open enrollment when a class is funded, starting with fathers) and includes CompTIA Tech+ certification prep. Read the program page on the Forever Forward site, including the week-by-week plan.
+1. **Talk to someone who does the work.** Ask your class leader to connect you with someone in IT, or ask around at work or church. Ask what their first job was and what they'd do first if they were starting today. Bring your partner.
 2. **Look at what Tech+ covers.** Six areas: IT concepts and terminology, infrastructure, applications and software, software development, data and databases, and security. This course touched every one. Circle the ones that felt hardest.
 3. **Know the test.** Tech+ is up to 70 questions in 60 minutes, with a passing score of 650 on a scale of 100 to 900 (CompTIA, checked November 2026). For the price, check CompTIA's store. Students can often get a discount, and many training programs cover the voucher, so ask.
 4. **Know what comes after.** Tech+ is a first certification. Most help-desk job posts ask for CompTIA A+, and network roles often ask for Network+.
@@ -2363,9 +2375,9 @@ First, the steps in front of you, laid out plainly. Then what a switch really co
           title: "What a switch really costs",
           body: `Free doesn't mean it costs nothing. Here's the honest bill.
 
-**Time.** Twelve weeks of evenings and Saturdays, plus study time between sessions. That's time away from overtime, side work and your kids. Say it out loud at home before you start, so nobody's surprised.
+**Time.** Studying for a certification takes hours every week, on top of work. That's time away from overtime, side work and your kids. Say it out loud at home before you start, so nobody's surprised.
 
-**Money.** No tuition. But count the rest: getting there, child care on Saturdays, the exam voucher if it isn't covered, and a possible pay dip if your first IT job pays less than you make now.
+**Money.** No tuition. But count the rest: getting to class and events, child care, the exam voucher if it isn't covered, and a possible pay dip if your first IT job pays less than you make now.
 
 **What it could lead to.** The first rung's national median is $61,860 a year (US Bureau of Labor Statistics, May 2025). A median isn't a promise, and first-year pay is often below it. The bigger number is where the ladder goes.
 
@@ -2402,7 +2414,7 @@ Read each post slowly. You'll find you already know more of it than you'd guess.
           kind: "reflection",
           title: "Career",
           prompt:
-            "What's the next step toward the work you want, and the date you'll take it? Pick from the steps above or name your own. Example: 'Sunday night, read the IT program page and its week-by-week plan, and decide by the 15th whether to apply.'",
+            "What's the next step toward the work you want, and the date you'll take it? Pick from the steps above or name your own. Example: 'Sunday night, look over the six Tech+ areas and the courses coming next, and decide by the 15th which one I'll ask about.'",
         },
         {
           key: "path-family",

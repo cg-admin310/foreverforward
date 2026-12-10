@@ -2,15 +2,17 @@
 // letter for parents and guardians. Only the organization's admins and
 // instructors (and Forever Forward staff) can download them.
 
+import { startPath } from "@/lib/signup";
 import { getOrgBySlug, getViewer } from "@/lib/network/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { orgPath } from "@/lib/network/constants";
 import { loadStartChecklist } from "@/lib/network/partner-start";
-import { renderParentLetter, renderPartnerFlyer } from "@/lib/network/pdf-partner";
+import { renderParentLetter, renderPartnerFlyer, type PartnerKitLang } from "@/lib/network/pdf-partner";
 
 export async function GET(req: Request, { params }: { params: Promise<{ org: string; doc: string }> }) {
   const { org: slug, doc } = await params;
   if (doc !== "flyer" && doc !== "parent-letter") return new Response("Not found.", { status: 404 });
+  // ?lang=es gives the Spanish version; anything else is English.
+  const lang: PartnerKitLang = new URL(req.url).searchParams.get("lang") === "es" ? "es" : "en";
 
   const viewer = await getViewer();
   if (!viewer) return new Response("Sign in first.", { status: 401 });
@@ -47,16 +49,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ org: str
 
   const input = {
     orgName: org.name,
-    joinUrl: new URL(orgPath(slug, "join"), req.url).toString(),
+    // While self sign-up is closed this is the "Get on the list" page for the next class.
+    joinUrl: new URL(startPath(slug), req.url).toString(),
     contactEmail: org.contact_email,
-    courses: courses.length ? courses : [{ title: "Free technology courses", tagline: "", forTeens: false, hours: null }],
+    courses: courses.length
+      ? courses
+      : [{ title: lang === "es" ? "Cursos gratis de tecnología" : "Free technology courses", tagline: "", forTeens: false, hours: null }],
     servesMinors: org.serves_minors,
   };
-  const pdf = doc === "flyer" ? await renderPartnerFlyer(input) : await renderParentLetter(input);
+  const pdf = doc === "flyer" ? await renderPartnerFlyer(input, lang) : await renderParentLetter(input, lang);
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${slug}-${doc}.pdf"`,
+      "Content-Disposition": `attachment; filename="${slug}-${doc}${lang === "es" ? "-es" : ""}.pdf"`,
       "Cache-Control": "private, no-store",
     },
   });

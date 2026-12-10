@@ -346,6 +346,7 @@ function Overview({
                 <Fact label="Chapters open">{c.pacing === "by_session" ? "As sessions happen" : "All at once"}</Fact>
                 {c.schedule_note && <Fact label="Schedule">{c.schedule_note}</Fact>}
                 {data.course.gameMode && <Fact label="Leaderboard">{c.show_leaderboard ? "On" : "Off"}</Fact>}
+                <Fact label="Find a class">{c.listed ? "Listed publicly" : "Not listed"}</Fact>
                 <Fact label="Learners">{data.learners.length}</Fact>
               </dl>
               {data.course.version && c.course_version && data.course.version !== c.course_version && (

@@ -227,7 +227,7 @@ export default function ForFundersPage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <SectionTitle
             id="curriculum"
-            intro="Each course has a public syllabus with objectives, hours (self-paced and instructor-led), a facilitator guide and learner worksheets. Objectives are aligned to the CompTIA Tech+ exam objectives and California's career technical education standards; a credentialed reviewer is checking the alignment."
+            intro="Each course has a public syllabus with objectives, class sessions and hours, a facilitator guide and learner worksheets. Objectives are aligned to the CompTIA Tech+ exam objectives and California's career technical education standards; a credentialed reviewer is checking the alignment."
           >
             Curriculum and standards
           </SectionTitle>
@@ -243,14 +243,17 @@ export default function ForFundersPage() {
             ))}
           </ul>
           <p className="mt-8 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
-            The courses introduce the CompTIA Tech+ exam areas. They aren&apos;t exam preparation on their own; our
-            in-person IT program prepares adults to sit for the exam. Any organization can run the courses free with
-            its own members: <Link href="/network/join-the-network" className={LINK}>courses for organizations</Link>.
+            The courses introduce all six CompTIA Tech+ exam areas. They aren&apos;t exam preparation on their own:
+            a learner who wants the certificate needs a separate CompTIA Tech+ prep course after this one. Any
+            organization can join the Learning Network and run the courses with its own members, and learners never
+            pay: <Link href="/network/join-the-network" className={LINK}>courses for organizations</Link>. CompTIA and
+            CompTIA Tech+ are trademarks of CompTIA, Inc.; Forever Forward is not affiliated with or endorsed by
+            CompTIA.
           </p>
           <p className="mt-4 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
             In classes whose organization has headsets switched on, learners also practice IT jobs in a virtual data
             center on Meta Quest 3 headsets, and the instructor confirms each result:{" "}
-            <Link href="/headset-practice" className={LINK}>headset practice</Link>.
+            <Link href="/proving-ground" className={LINK}>Proving Ground</Link>.
           </p>
         </div>
       </section>

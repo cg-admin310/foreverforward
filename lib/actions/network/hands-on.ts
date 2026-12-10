@@ -8,7 +8,7 @@
 //
 // Who: the people who run the class (lib/network/class-access.ts: its
 // instructor, the offering's instructor, org admins). Marks are kept in
-// net_hands_on_checks (migration 030), one row per learner per task.
+// net_hands_on_checks (migration 031), one row per learner per task.
 
 import { revalidatePath } from "next/cache";
 import { NOT_ALLOWED } from "@/lib/network/access";
@@ -37,7 +37,7 @@ export interface HandsOnLearner {
 export interface HandsOnData {
   check: HandsOnCheck;
   learners: HandsOnLearner[];
-  /** False until migration 030 is applied: marks can't be saved yet. */
+  /** False until migration 031 is applied: marks can't be saved yet. */
   ready: boolean;
 }
 
@@ -53,7 +53,7 @@ export async function getHandsOnCheck(orgId: string, classId: string): Promise<A
     .select("hands_on_check")
     .eq("id", ctx.offering.course_id)
     .maybeSingle();
-  if (courseError) return { success: true, data: null }; // no column before migration 030
+  if (courseError) return { success: true, data: null }; // no column before migration 031
   const check = handsOnCheckOf((course as { hands_on_check?: unknown } | null)?.hands_on_check);
   if (!check) return { success: true, data: null };
 
@@ -134,7 +134,7 @@ export async function setHandsOnTask(
     },
     { onConflict: "enrollment_id,task_key" }
   );
-  if (isMissing(error)) return { success: false, error: "The hands-on check isn't set up in the database yet. Apply migration 030 first." };
+  if (isMissing(error)) return { success: false, error: "The hands-on check isn't set up in the database yet. Apply migration 031 first." };
   if (error) return { success: false, error: "That didn't save. Check your connection and try again." };
   const { data: me } = await db.from("members").select("full_name").eq("id", ctx.me).maybeSingle();
   revalidatePath(orgPath(ctx.access.org.slug, `manage/courses/${ctx.offering.course_id}/classes/${classId}`));

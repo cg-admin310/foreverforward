@@ -19,7 +19,7 @@ export type SigItem =
       scene: string;
       config?: Record<string, unknown>;
       /**
-       * Proving Grounds headset jobs (XR_SCENARIOS module names in
+       * Proving Ground headset jobs (XR_SCENARIOS module names in
        * lib/network/xr.ts) that can stand in for this lab in a class with
        * headsets: a confirmed job for the learner counts this step as done.
        */
@@ -96,7 +96,7 @@ export interface SigGuide {
   worksheet?: {
     title: string;
     intro?: string;
-    prompts: { kind: "write" | "check" | "draw" | "match"; text: string; lines?: number; items?: string[] }[];
+    prompts: { kind: "write" | "check" | "draw" | "match"; text: string; lines?: number; items?: string[]; answer?: string }[];
   };
 }
 

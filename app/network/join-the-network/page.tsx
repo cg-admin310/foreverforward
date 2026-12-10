@@ -9,28 +9,64 @@ import { pageMetadata } from "@/lib/seo/pages";
 export const metadata: Metadata = pageMetadata("/network/join-the-network");
 
 const INCLUDED = [
+  "Training for whoever leads your classes: a short facilitator course, then session plans for every chapter",
+  "The Father Forward Project and Tech Ready Youth, with Proving Ground job simulators, free for your learners",
+  "First access to the courses as they open: On Post for security careers, HVAC, auto and EV, and electrical",
   "Your own branded Learning Network site: courses, a member wall and a calendar",
-  "The Father Forward Project and Tech Ready Youth, free for your members",
-  "A facilitator guide with 60 and 90-minute session plans, and printable worksheets",
-  "A short training course for whoever leads your classes",
   "Classes with join codes, attendance and a dashboard that shows who's stuck",
   "A waiting list: people say they're interested in your next class, and you add them when it's set",
-  "Headset practice, on request: a virtual data center on Quest headsets that the instructor runs from the class page",
+  "The choice to list a class in the Learning Network's \"Find a class\", so neighbors can find it",
+  "Proving Ground headsets, on request: a virtual data center on Quest headsets that the instructor runs from the class page",
   "Reports for funders: hours, skill gain from pre-test to post-test, completions, certificates",
 ];
 
 const linkClass = "font-semibold text-[#0F1E45] underline underline-offset-4";
 
+/** What an organization can read before it applies. */
+const LOOK_FIRST: { title: string; body: string; href: string; pdf?: boolean }[] = [
+  {
+    title: "Facilitator guide, chapter 1: The Father Forward Project",
+    body: "The 60- and 90-minute session plans, talking points, debriefs and care notes your facilitator gets.",
+    href: "/api/network/sample-guide/father-forward-project",
+    pdf: true,
+  },
+  {
+    title: "Facilitator guide, chapter 1: Tech Ready Youth",
+    body: "The same for the teen course, with its lab debriefs and the notes for working with young people.",
+    href: "/api/network/sample-guide/tech-ready-youth",
+    pdf: true,
+  },
+  {
+    title: "Sample partner agreement",
+    body: "What each side provides, how the courses can be used, learner data and how a partnership ends.",
+    href: "/network/join-the-network/sample-agreement",
+  },
+  {
+    title: "Safety and data, on one page",
+    body: "Background checks, parent consent, private journals, how long data is kept and headset safety. Prints on one sheet.",
+    href: "/network/join-the-network/safety",
+  },
+  {
+    title: "Course syllabi",
+    body: "Every chapter's objectives, session lengths, the tests and the standards each course lines up with.",
+    href: "/network#courses",
+  },
+];
+
+/** What drives the price, without a price: there are none in public. */
+const QUOTE_BUILT =
+  "A quote depends on who leads the classes (your trained staff, or a Forever Forward instructor at your site), how many classes and learners you plan for, the schedule, and whether you want headsets for Proving Ground. Tell us those in your request and we build your quote from them. A sponsor can cover it, and your learners never pay.";
+
 /** The two ways an organization can bring a course to its group. Both are quoted privately. */
 const TWO_WAYS: { title: string; body: string; link: { label: string; href: string } }[] = [
   {
-    title: "Lead it yourself",
-    body: "Your staff lead the class after the short facilitator course, with ready-made session plans and worksheets. This is the lower-cost option.",
+    title: "We train your instructor",
+    body: "Someone on your team takes our short facilitator course, then leads each session from a ready-made plan with worksheets. This is the lower-cost option.",
     link: { label: "Ask to lead your own class", href: "?lead=own#ask-to-join" },
   },
   {
-    title: "Have us lead it",
-    body: "A Forever Forward instructor teaches the class at your site. It's more hands-on, and it includes the data center visit.",
+    title: "We send an instructor",
+    body: "A Forever Forward instructor teaches the class at your site. More hands-on time, and it includes a visit to a real data center.",
     link: { label: "Ask for a Forever Forward instructor", href: "?lead=forever_forward#ask-to-join" },
   },
 ];
@@ -45,8 +81,8 @@ const GOOD_TO_KNOW: { title: string; body: React.ReactNode }[] = [
     title: "How long the courses run",
     body: (
       <>
-        The Father Forward Project is 6 chapters: about 7 hours on your own, or 6 sessions as a class. Tech Ready Youth is 7
-        chapters: about 8 hours on your own, or 7 sessions as a class.
+        The Father Forward Project runs as 6 class sessions. Tech Ready Youth runs as 7. Each session is 60 or 90 minutes,
+        following the facilitator guide.
       </>
     ),
   },
@@ -90,11 +126,12 @@ export default async function JoinTheNetworkPage({ searchParams }: { searchParam
             <span className="text-[var(--ff-accent)]">Forever</span>Forward Learning Network
           </Link>
           <h1 className="mt-12 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
-            Bring these courses to your organization.
+            Join the Learning Network. Teach what we teach.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Run Forever Forward&apos;s technology courses with your own members, on your own branded Learning Network site. Your
-            learners never pay. You bring the people and the room. We bring the courses, the training and the reports.
+            Partner organizations get trained to lead Father Forward and Tech Ready Youth, and get the trade courses as they
+            open. You bring the people and the room. We bring the courses, the instructor training and the reports. Your
+            learners never pay.
           </p>
           <div className="mt-7 flex flex-wrap gap-3 text-sm">
             <Link href="/network/courses/father-forward-project" className="rounded-full border border-white/30 px-4 py-2 hover:bg-white/10">
@@ -110,7 +147,7 @@ export default async function JoinTheNetworkPage({ searchParams }: { searchParam
       <main className="mx-auto grid max-w-5xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_420px]">
         <div className="space-y-10">
           <section>
-            <h2 className="text-2xl font-bold tracking-tight">Two ways to bring a course to your group</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Every class has an instructor. Two ways to get one.</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {TWO_WAYS.map((w) => (
                 <div key={w.title} className="flex flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-5">
@@ -128,7 +165,30 @@ export default async function JoinTheNetworkPage({ searchParams }: { searchParam
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold tracking-tight">What you get</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Look before you apply</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {LOOK_FIRST.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    {...(l.pdf ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="flex h-full min-h-11 flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-4 hover:border-[#0F1E45]/40"
+                  >
+                    <span className="font-semibold text-[#0F1E45]">{l.title}</span>
+                    <span className="mt-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{l.body}</span>
+                    {l.pdf && <span className="sr-only"> (PDF, opens in a new tab)</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-6 text-lg font-semibold">How your quote is built</h3>
+            <p className="mt-2 text-[16px] leading-relaxed text-[#1B2D5C]">
+              {QUOTE_BUILT}
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold tracking-tight">What partners get</h2>
             <ul className="mt-4 space-y-2.5 text-[16px] leading-relaxed text-[#1B2D5C]">
               {INCLUDED.map((line) => (
                 <li key={line} className="flex gap-3">
@@ -162,7 +222,11 @@ export default async function JoinTheNetworkPage({ searchParams }: { searchParam
               ))}
             </dl>
             <p className="mt-3 text-sm text-[var(--ff-muted)]">
-              Once you&apos;re approved, we&apos;ll send the full partner agreement for both organizations to sign.
+              Once you&apos;re approved, we&apos;ll send the full partner agreement for both organizations to sign.{" "}
+              <Link href="/network/join-the-network/sample-agreement" className={linkClass}>
+                Read the sample agreement
+              </Link>
+              .
             </p>
           </section>
 

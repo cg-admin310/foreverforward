@@ -6,14 +6,14 @@
 // Server only, and not a server action module: these take the service-role
 // client and check nothing. Callers check who is asking first.
 //
-// Everything here works before migration 030 is applied: the parts it adds
+// Everything here works before migration 031 is applied: the parts it adds
 // read as "nothing recorded yet".
 
 import type { AdminClient } from "@/lib/supabase/admin";
 import { isMissing } from "@/lib/network/missing";
 import type { HandsOnCheck } from "@/lib/network/types";
 
-/** net_item_completions.lab_result (030). NULL: recorded before skips were kept. */
+/** net_item_completions.lab_result (031). NULL: recorded before skips were kept. */
 export type LabResult = "finished" | "skipped" | "headset" | "passed";
 
 /** A lab counts as finished unless it was skipped (and not finished since). */
@@ -103,7 +103,7 @@ export async function handsOnMarks(
       .select("enrollment_id, task_key, passed, checked_by, checked_at")
       .in("enrollment_id", chunk)
       .limit(5000);
-    if (error) return out; // migration 030 not applied
+    if (error) return out; // migration 031 not applied
     for (const r of (data ?? []) as {
       enrollment_id: string;
       task_key: string;

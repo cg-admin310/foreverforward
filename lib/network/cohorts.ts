@@ -384,6 +384,8 @@ export interface ClassInput {
   pacing: CohortPacing;
   showLeaderboard: boolean;
   status: CohortStatus;
+  /** Show the class in the public "Find a class" list. */
+  listed?: boolean;
 }
 
 export type AddOutcome = "added" | "moved" | "invited" | "link" | "waiting" | "already" | "skipped";

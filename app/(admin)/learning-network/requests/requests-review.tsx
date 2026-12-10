@@ -102,7 +102,7 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
                   {(r.courses ?? []).map((c) => (
                     <Pill key={c}>{REQUEST_COURSES.find((x) => x.slug === c)?.title ?? c}</Pill>
                   ))}
-                  {r.wants_headsets && <Pill>Headset practice</Pill>}
+                  {r.wants_headsets && <Pill>Proving Ground</Pill>}
                 </div>
               )}
               {r.about && <p className="whitespace-pre-line text-[15px] text-[#1B2D5C]">{r.about}</p>}

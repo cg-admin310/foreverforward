@@ -9,7 +9,7 @@
  *
  * The full cycle writes to the database in .env.local (one headset row and a
  * few job rows, removed at the end), so it only runs against a TEST project
- * with migrations up to 029 applied:
+ * with migrations up to 030 applied:
  * it refuses unless XR_SMOKE_TEST_DB=1 is set, and the class's org must have
  * XR practice switched on. Never point it at the live site's database.
  * Exits 1 if anything fails.

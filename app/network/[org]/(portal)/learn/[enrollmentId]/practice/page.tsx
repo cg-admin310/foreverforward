@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PracticeView } from "@/components/network/xr/practice-view";
 import { EmptyState, LinkButton } from "@/components/network/ui";
 
-export const metadata: Metadata = { title: "Headset practice" };
+export const metadata: Metadata = { title: "Proving Ground" };
 
 /**
  * The learner's hands-on part of the course in a class with headsets: sign
@@ -25,7 +25,7 @@ export default async function PracticePage({ params }: { params: Promise<{ org: 
     return (
       <div className="mx-auto max-w-xl">
         <EmptyState
-          title="Headset practice isn't part of this class"
+          title="Proving Ground isn't part of this class"
           body="It's part of classes that use the headsets. Ask your instructor if you think you should see it."
           action={<LinkButton href={back} variant="outline">Back to the course</LinkButton>}
         />

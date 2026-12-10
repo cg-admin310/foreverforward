@@ -315,7 +315,7 @@ export function ProgressRecordView({
         )}
 
         {r.headset.jobs.length > 0 && (
-          <Section tone={tone} title="Headset practice">
+          <Section tone={tone} title="Proving Ground headset practice">
             {(
               <>
                 <p className="mb-2 text-sm font-semibold">

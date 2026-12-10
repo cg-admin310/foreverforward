@@ -446,6 +446,24 @@ export function pathOf(trace: Trace): Cell[] {
   return trace.frames.map((f) => ({ x: f.state.x, y: f.state.y }));
 }
 
+/** One number per move: the tile it ends on, and which move it was. A tile passed twice gets both, side by side. */
+export function moveMarks(path: Cell[]): { cell: Cell; n: number; frame: number; offset: number }[] {
+  const out: { cell: Cell; n: number; frame: number; offset: number }[] = [];
+  const seen = new Map<string, number>();
+  let n = 0;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1];
+    const b = path[i];
+    if (a.x === b.x && a.y === b.y) continue;
+    n += 1;
+    const key = `${b.x},${b.y}`;
+    const k = seen.get(key) ?? 0;
+    seen.set(key, k + 1);
+    out.push({ cell: b, n, frame: i, offset: k });
+  }
+  return out;
+}
+
 /** Does this program finish the mission, including the card it has to use? */
 export function missionMet(m: Mission, program: Card[], trace: Trace): boolean {
   if (trace.outcome !== "delivered") return false;

@@ -8,10 +8,11 @@
 // reaches the cables first, then the boxes. Selecting a box traces its path
 // from the internet.
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { SceneBrand, ScenePalette } from "../theme";
 import { COPY } from "./copy";
 import { nodeName, type MapGraph, type MapLink, type MapNode } from "./model";
+import { LINE_H, TAP_W, flatLayout } from "./flat-layout";
 
 export interface MapViewProps {
   graph: MapGraph;
@@ -40,37 +41,7 @@ export interface MapViewProps {
   onLink: (id: string) => void;
 }
 
-const DW = 96;
-const LINE_H = 11;
 const FONT = "var(--font-public-sans), system-ui, sans-serif";
-
-/** Splits a label into lines of about `max` characters, at spaces. Never cuts a word. */
-function wrap(text: string, max: number): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (next.length > max && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = next;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-function boxFor(node: MapNode) {
-  const device = node.kind === "device";
-  const w = device ? DW : node.kind === "switch" || node.kind === "ap" ? 104 : 132;
-  const fontSize = device ? 9.5 : 11;
-  // About how many characters fit after the status dot.
-  const chars = Math.max(8, Math.floor((w - 26) / (fontSize * 0.56)));
-  const lines = wrap(node.label, chars);
-  const h = Math.max(30, lines.length * LINE_H + 9);
-  return { w, h, fontSize, lines };
-}
 
 /** What the link's button says it does, and its state, for screen readers. */
 function linkAria(l: MapLink, a: MapNode, b: MapNode, isCut: boolean, fixed: boolean, challenge: boolean) {
@@ -107,8 +78,8 @@ export function NetworkMapFlat({
   const [hover, setHover] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
-  const boxes = new Map(graph.nodes.map((n) => [n.id, boxFor(n)]));
-  const [vw, vh] = graph.flatSize;
+  const layout = useMemo(() => flatLayout(graph, COPY.graph.wiredZone, COPY.graph.wifiZone), [graph]);
+  const { w: vw, h: vh, boxes, routes } = layout;
 
   // The traced path stops being lit at the first link drawn as cut.
   const traced = new Set<string>();
@@ -120,33 +91,32 @@ export function NetworkMapFlat({
   }
   const onPath = new Set(trace?.nodes ?? []);
 
-  const geometry = graph.links.map((l) => {
-    const a = byId.get(l.from)!;
-    const b = byId.get(l.to)!;
-    const ha = boxes.get(a.id)!.h;
-    const hb = boxes.get(b.id)!.h;
-    const ya = a.flat[1] + ha / 2;
-    const yb = b.flat[1] - hb / 2;
-    // Devices hang off a spine to the left of their column.
-    const spine = b.flat[0] - DW / 2 - 6;
-    const d =
-      b.kind === "device"
-        ? `M ${a.flat[0]} ${ya} L ${a.flat[0]} ${ya + 10} L ${spine} ${ya + 10} L ${spine} ${b.flat[1]} L ${b.flat[0] - DW / 2} ${b.flat[1]}`
-        : `M ${a.flat[0]} ${ya} C ${a.flat[0]} ${ya + 18}, ${b.flat[0]} ${yb - 18}, ${b.flat[0]} ${yb}`;
-    return { l, a, b, d };
-  });
+  const geometry = graph.links
+    .filter((l) => routes.has(l.id) && byId.has(l.from) && byId.has(l.to))
+    .map((l) => ({ l, a: byId.get(l.from)!, b: byId.get(l.to)!, ...routes.get(l.id)! }));
 
   return (
-    <div className={clockShown ? "p-3 pt-24 sm:p-4 sm:pt-24" : "p-3 sm:p-4"} style={{ background: palette.bg }}>
-      <p className="mx-auto mb-2 max-w-[520px] text-xs" style={{ color: palette.muted }}>
+    // Room at the bottom for the stage's buttons and verdicts, which sit over it.
+    <div className={clockShown ? "p-3 pb-28 pt-24 sm:p-4 sm:pb-28 sm:pt-24" : "p-3 pb-28 sm:p-4 sm:pb-28"} style={{ background: palette.bg }}>
+      {/* Keyboard help where there's a keyboard, touch help on a touch screen. */}
+      <p className="mx-auto mb-2 max-w-[480px] text-[13px] leading-snug [@media(pointer:coarse)]:hidden" style={{ color: palette.muted }}>
         {challenge ? COPY.diagram.challengeHint : COPY.diagram.cablesHint}
+      </p>
+      <p className="mx-auto mb-2 hidden max-w-[480px] text-[13px] leading-snug [@media(pointer:coarse)]:block" style={{ color: palette.muted }}>
+        {COPY.diagram.touchHint}
       </p>
       <svg
         viewBox={`0 0 ${vw} ${vh}`}
-        className="mx-auto block h-auto w-full max-w-[520px]"
+        className="mx-auto block h-auto w-full max-w-[480px]"
         role="group"
         aria-label={COPY.diagram.aria(graph.title)}
       >
+        {/* Column headings at home: which devices are wired and which use Wi-Fi */}
+        {layout.headings.map((hd) => (
+          <text key={hd.text} x={hd.x} y={hd.y} fontSize={13} fontWeight={700} fill={palette.muted} style={{ fontFamily: FONT }} aria-hidden>
+            {hd.text}
+          </text>
+        ))}
         {/* Cables, as drawn */}
         <g aria-hidden>
           {geometry.map(({ l, d }) => {
@@ -167,6 +137,7 @@ export function NetworkMapFlat({
                 stroke={stroke}
                 strokeWidth={lit ? 4 : fixed || l.fiber ? 3 : 2}
                 strokeDasharray={l.wireless || isCut ? "5 5" : undefined}
+                strokeLinejoin="round"
                 opacity={live || isCut || reveal || lit ? 1 : 0.6}
               />
             );
@@ -174,22 +145,41 @@ export function NetworkMapFlat({
           {/* The cable under the pointer or focus, highlighted */}
           {geometry
             .filter(({ l }) => hover === `l:${l.id}` || focus === `l:${l.id}`)
-            .map(({ l, d }) => (
-              <path key={l.id} d={d} fill="none" stroke={palette.text} strokeWidth={6} opacity={0.35} strokeLinecap="round" />
+            .map(({ l, tap }) => (
+              <path key={l.id} d={tap} fill="none" stroke={palette.text} strokeWidth={7} opacity={0.35} strokeLinecap="round" strokeLinejoin="round" />
+            ))}
+          {/* A cut or broken cable is marked with a cross, not just red */}
+          {geometry
+            .filter(({ l }) => cut.has(l.id) || revealLink === l.id)
+            .map(({ l, mark }) => (
+              <g key={l.id} transform={`translate(${mark[0]} ${mark[1]})`}>
+                <circle r={7} fill={palette.bg} stroke={palette.danger} strokeWidth={1.5} />
+                <path d="M -3.2 -3.2 L 3.2 3.2 M 3.2 -3.2 L -3.2 3.2" stroke={palette.danger} strokeWidth={2} strokeLinecap="round" />
+              </g>
+            ))}
+          {/* The cable just repaired, ticked */}
+          {geometry
+            .filter(({ l }) => fixedLink === l.id)
+            .map(({ l, mark }) => (
+              <g key={l.id} transform={`translate(${mark[0]} ${mark[1]})`}>
+                <circle r={7} fill={palette.bg} stroke={palette.ok} strokeWidth={1.5} />
+                <path d="M -3.4 0.2 L -1 2.8 L 3.6 -2.6" fill="none" stroke={palette.ok} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              </g>
             ))}
         </g>
 
-        {/* Cables as buttons. Drawn under the boxes, so a tap near a box still picks the box. */}
-        {geometry.map(({ l, a, b, d }) => {
+        {/* Cables as buttons: each one's tap strip covers only the part of the line it owns. Drawn under the boxes, so a tap near a box still picks the box. */}
+        {geometry.map(({ l, a, b, tap }) => {
           const isCut = cut.has(l.id);
           const fixed = fixedLink === l.id;
           return (
             <path
               key={l.id}
-              d={d}
+              d={tap}
               fill="none"
               stroke="transparent"
-              strokeWidth={14}
+              strokeWidth={TAP_W}
+              strokeLinejoin="round"
               role="button"
               tabIndex={0}
               aria-label={linkAria(l, a, b, isCut, fixed, challenge)}
@@ -212,15 +202,16 @@ export function NetworkMapFlat({
         })}
         {/* Boxes */}
         {graph.nodes.map((n) => {
-          const { w, h, fontSize, lines } = boxes.get(n.id)!;
+          const bx = boxes.get(n.id);
+          if (!bx) return null;
+          const { x, y: top, w, h, lines, font } = bx;
+          const cy = top + h / 2;
           const live = online.has(n.id) && !challengeReady;
           const isSel = selected === n.id;
           const hint = hintNode === n.id;
           const lit = onPath.has(n.id) && !isSel;
           const active = hover === `n:${n.id}` || focus === `n:${n.id}`;
-          const x = n.flat[0] - w / 2;
-          const top = n.flat[1] - h / 2;
-          const firstY = n.flat[1] - ((lines.length - 1) * LINE_H) / 2 + fontSize * 0.36;
+          const firstY = cy - ((lines.length - 1) * LINE_H) / 2 + font * 0.36;
           return (
             <g
               key={n.id}
@@ -242,30 +233,41 @@ export function NetworkMapFlat({
               onMouseLeave={() => setHover((v) => (v === `n:${n.id}` ? null : v))}
             >
               {active && (
-                <rect x={x - 3.5} y={top - 3.5} width={w + 7} height={h + 7} rx={n.kind === "internet" ? 18 : 10} fill="none" stroke={palette.text} strokeWidth={1.5} opacity={0.8} />
+                <rect x={x - 3.5} y={top - 3.5} width={w + 7} height={h + 7} rx={n.kind === "internet" ? 22 : 10} fill="none" stroke={palette.text} strokeWidth={2} opacity={0.85} />
               )}
               <rect
                 x={x}
                 y={top}
                 width={w}
                 height={h}
-                rx={n.kind === "internet" ? 15 : 7}
+                rx={n.kind === "internet" ? 19 : 7}
                 fill={live ? palette.raised : palette.panel}
                 stroke={isSel || hint || lit ? palette.signal : live ? (n.kind === "device" ? palette.line : brand.primary) : palette.danger}
-                strokeWidth={isSel || hint ? 2.5 : lit ? 2 : 1.25}
-                opacity={live ? 1 : 0.75}
+                strokeWidth={isSel || hint ? 3 : lit ? 2 : 1.25}
+                strokeDasharray={!live && !isSel && !hint && !lit ? "4 3" : undefined}
+                opacity={live ? 1 : 0.85}
               />
-              <circle cx={x + 11} cy={n.flat[1]} r={3.5} fill={live ? palette.ok : palette.danger} />
+              {/* Online: a filled dot. Offline: a cross. The shape says it, not just the color. */}
+              {live ? (
+                <circle cx={x + 13} cy={cy} r={4.5} fill={palette.ok} />
+              ) : (
+                <path
+                  d={`M ${x + 9} ${cy - 4} L ${x + 17} ${cy + 4} M ${x + 17} ${cy - 4} L ${x + 9} ${cy + 4}`}
+                  stroke={palette.danger}
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                />
+              )}
               <text
-                x={x + 20}
+                x={x + 24}
                 y={firstY}
-                fontSize={fontSize}
+                fontSize={font}
                 fontWeight={n.kind === "device" ? 500 : 700}
                 fill={live ? palette.text : palette.muted}
                 style={{ fontFamily: FONT }}
               >
                 {lines.map((line, i) => (
-                  <tspan key={i} x={x + 20} dy={i === 0 ? 0 : LINE_H}>
+                  <tspan key={i} x={x + 24} dy={i === 0 ? 0 : LINE_H}>
                     {line}
                   </tspan>
                 ))}
@@ -273,7 +275,6 @@ export function NetworkMapFlat({
             </g>
           );
         })}
-
       </svg>
     </div>
   );

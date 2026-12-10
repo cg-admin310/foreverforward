@@ -6,10 +6,12 @@
 // off, focus is always visible, and each one opens the same "What this stop
 // knows" card as a tap does in 3D.
 
-import type { JourneyViewProps } from "./index";
+import { useEffect, useState } from "react";
+import type { JourneyViewProps, Run } from "./index";
 import { journeyCopy as copy, stopName } from "./copy";
 import { StopCard } from "./stop-card";
 import {
+  DOCK_SLOT,
   FLAT_SIZE,
   LINKS,
   SITE,
@@ -21,6 +23,12 @@ import {
   packetProgress,
   type JourneyNodeId,
 } from "./model";
+
+/** The order the packets arrive in, read from their places in the row: "1, 3, 2". */
+const ARRIVAL = DOCK_SLOT.map((slot, i) => ({ slot, n: i + 1 }))
+  .sort((a, b) => a.slot - b.slot)
+  .map((p) => p.n)
+  .join(", ");
 
 /** The order Tab moves through the stops: the way a request travels. */
 const TAB_ORDER: JourneyNodeId[] = ["phone", "wifi", "spy", "isp", "dns", "r1", "r2", "vpn", "site"];
@@ -40,7 +48,28 @@ const WIDTH: Record<JourneyNodeId, number> = {
 
 const poly = (points: number[][]) => points.map((p) => p.join(",")).join(" ");
 
-export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palette, brand, onSelect, onHover }: JourneyViewProps) {
+/**
+ * How far the current run has played, 0 to 1, ticking every frame while it
+ * plays. Only this small drawing re-renders; the lab itself doesn't.
+ */
+function useRunProgress(run: Run | null): number {
+  const [state, setState] = useState<{ run: Run | null; t: number }>({ run: null, t: 0 });
+  useEffect(() => {
+    if (!run) return;
+    let id = 0;
+    const tick = () => {
+      const t = Math.min(1, Math.max(0, (performance.now() - run.start) / run.duration));
+      setState({ run, t });
+      if (t < 1) id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [run]);
+  return run && state.run === run ? state.t : 0;
+}
+
+export function JourneyFlat({ place, tunnel, phase, run, selected, hovered, pointAt, palette, brand, onSelect, onHover }: JourneyViewProps) {
+  const t = useRunProgress(run);
   const nodes = nodesFor(place, tunnel);
   const at = new Map(nodes.map((n) => [n.id, n]));
   const ordered = TAB_ORDER.flatMap((id) => {
@@ -54,7 +83,8 @@ export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palett
   const { w: W, h: H } = FLAT_SIZE;
 
   return (
-    <div className="p-3 sm:p-4" style={{ background: palette.bg }}>
+    // Room at the bottom for the stage's buttons and verdicts, which sit over it.
+    <div className="p-3 pb-28 sm:p-4 sm:pb-28" style={{ background: palette.bg }}>
       <div
         role="group"
         aria-label={copy.diagram.label}
@@ -112,16 +142,16 @@ export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palett
                       return <circle key={k} cx={tx} cy={ty} r={4 - k * 1.5} fill={palette.signal} fillOpacity={0.45 - k * 0.2} />;
                     })}
                   <rect
-                    x={x - 11}
-                    y={y - 9}
-                    width={22}
-                    height={18}
+                    x={x - 13}
+                    y={y - 11}
+                    width={26}
+                    height={22}
                     rx={4}
                     fill={tunnel ? palette.panel : brand.accent}
                     stroke={tunnel ? palette.signal : palette.bg}
                     strokeWidth={tunnel ? 2 : 1}
                   />
-                  <text x={x} y={y + 4} textAnchor="middle" fontSize={10.5} fontWeight={700} fill={tunnel ? palette.signal : palette.bg}>
+                  <text x={x} y={y + 5} textAnchor="middle" fontSize={14} fontWeight={700} fill={tunnel ? palette.signal : palette.bg}>
                     {i + 1}
                   </text>
                 </g>
@@ -132,7 +162,8 @@ export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palett
         {ordered.map((n) => {
           const spy = n.id === "spy";
           const open = selected === n.id;
-          const lit = open || hovered === n.id;
+          const pointed = pointAt === n.id && !open;
+          const lit = open || hovered === n.id || pointed;
           const edge = spy ? palette.danger : lit ? palette.signal : n.id === "site" || n.id === "dns" ? brand.primary : palette.line;
           return (
             <button
@@ -151,14 +182,14 @@ export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palett
                 width: `${WIDTH[n.id]}%`,
                 transform: "translate(-50%, -50%)",
                 background: open ? palette.panel : palette.raised,
-                border: `${lit ? 2 : 1}px solid ${edge}`,
+                border: `${lit ? 2 : 1}px ${pointed ? "dashed" : "solid"} ${edge}`,
                 outlineColor: palette.text,
                 color: palette.text,
               }}
             >
-              <span className="block text-[12px] font-semibold leading-tight [overflow-wrap:anywhere]">{stopName(n.id, place, SITE)}</span>
+              <span className="block text-[13px] font-semibold leading-tight [overflow-wrap:anywhere]">{stopName(n.id, place, SITE)}</span>
               {n.tag && (
-                <span className="mt-0.5 block text-[10px] leading-tight">
+                <span className="mt-0.5 block text-xs leading-tight">
                   <span className="block" style={{ color: palette.muted }}>
                     {copy.tags[n.tag.kind]}
                   </span>
@@ -168,8 +199,13 @@ export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palett
                 </span>
               )}
               {spy && (
-                <span className="mt-0.5 block text-[10.5px] leading-snug" style={{ color: palette.muted }}>
+                <span className="mt-0.5 block text-xs leading-snug" style={{ color: palette.muted }}>
                   {tunnel ? copy.diagram.watcher.on : copy.diagram.watcher.off(SITE)}
+                </span>
+              )}
+              {pointed && (
+                <span className="mt-0.5 block text-xs font-semibold" style={{ color: palette.signal }}>
+                  {copy.labels.tapToSee}
                 </span>
               )}
               <span className="sr-only"> {copy.diagram.show}</span>
@@ -179,13 +215,18 @@ export function JourneyFlat({ place, tunnel, phase, t, selected, hovered, palett
       </div>
 
       {/* On small screens the side panel is below the diagram, so the open card also rides along the bottom of the screen. */}
+      {phase === "arrived" && (
+        <p className="sr-only" aria-live="polite">
+          {copy.diagram.arrived(ARRIVAL)}
+        </p>
+      )}
       {selected && (
-        <div aria-hidden className="sticky bottom-2 z-10 mx-auto mt-2 max-w-[520px] cursor-pointer lg:hidden" onClick={() => onSelect(null)}>
+        <div aria-hidden className="sticky bottom-24 z-10 mx-auto mt-2 max-w-[520px] cursor-pointer lg:hidden" onClick={() => onSelect(null)}>
           <StopCard id={selected} place={place} tunnel={tunnel} palette={palette} compact />
         </div>
       )}
 
-      <p className="mx-auto mt-2 max-w-[520px] text-center text-xs" style={{ color: palette.muted }}>
+      <p className="mx-auto mt-2 max-w-[520px] text-center text-[13px]" style={{ color: palette.muted }}>
         {copy.diagram.caption}
       </p>
     </div>

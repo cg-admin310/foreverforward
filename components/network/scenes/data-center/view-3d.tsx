@@ -9,8 +9,10 @@
 // the meet-me room where the providers' fiber comes in, a security entrance,
 // your phone, and a second data center far away.
 //
-// Everything answers on hover with a rim and its name. Tap a rack and its
-// door swings open on the servers inside. Send a photo and its path lights up
+// The power yard, the cooling units and the meet-me room always wear their
+// names (a phone has no hover); everything else answers on hover, and on tap,
+// with a rim and its name. Tap a rack and its door swings open on the servers
+// inside; during a failed drive the camera moves in and each server is numbered. Send a photo and its path lights up
 // node by node: provider fiber, the core in the meet-me room, a rack, and the
 // copy at the second site.
 //
@@ -21,7 +23,7 @@
 // incident is can glow (a hint).
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Edges, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Pill3D, Stage3D, type SceneLabel, StageFloor } from "../stage-3d";
@@ -420,16 +422,123 @@ export default function DataCenter3D({
   const tapped = parseRack(selected) ? selected : null;
   const openRack = tapped ?? (photo === "store" ? PHOTO_RACK : null);
 
+  const ST = COPY.diagramStatus;
+  const top = (id: string, lift = 0.3): V3 => {
+    const h = HITS.find((b) => b.id === id)!;
+    return [h.pos[0], h.pos[1] + h.size[1] / 2 + lift, h.pos[2]];
+  };
+  const ring = (id: string) => (sel(id) ? accent : hovered === id ? palette.text : hints.includes(id) ? palette.signal : undefined);
+  // A failed drive, rack open: number the servers so the stage's Server buttons match what's on screen.
+  const pickServers = !!fault && !rebuilding && !!tapped;
+  const openAt = parseRack(tapped);
+
   const labels: SceneLabel[] = [
     {
       id: "phone",
       position: [PHONE[0], 0.08, PHONE[2] + 0.6],
       content: (
-        <Pill3D color={palette.text} border={hovered === "phone" ? palette.text : undefined}>
+        <Pill3D color={palette.text} border={ring("phone")}>
           {COPY.names.phone}
         </Pill3D>
       ),
     },
+    // The power yard and the cooling units always wear their names and state, in words.
+    {
+      id: "utility",
+      position: top("utility", 0.2),
+      priority: power === "normal" ? 1 : 3,
+      content: (
+        <Pill3D color={gridUp ? palette.text : palette.danger} border={ring("utility") ?? (gridUp ? undefined : palette.danger)}>
+          {COPY.names.utility}
+          {gridUp ? "" : `: ${ST.out.toLowerCase()}`}
+        </Pill3D>
+      ),
+    },
+    {
+      id: "switchgear",
+      position: top("switchgear"),
+      priority: power === "normal" ? 1 : 4,
+      content: (
+        <Pill3D color={palette.text} border={ring("switchgear")}>
+          {COPY.names.switchgear}
+        </Pill3D>
+      ),
+    },
+    {
+      id: "generator",
+      position: top("generator"),
+      priority: power === "normal" ? 1 : 4,
+      content: (
+        <Pill3D
+          color={generator === "loaded" ? palette.ok : generator === "standby" ? palette.text : palette.signal}
+          border={ring("generator")}
+        >
+          {COPY.names.generator}
+          {generator === "standby"
+            ? ""
+            : `: ${(generator === "loaded" ? ST.loaded : generator === "running" ? ST.ready : ST.starting).toLowerCase()}`}
+        </Pill3D>
+      ),
+    },
+    ...([1, 2] as Unit[]).map((u) => ({
+      id: `unit-${u}`,
+      position: [UNIT_POS[u][0], 2.55, UNIT_POS[u][2]] as V3,
+      priority: failedUnit ? 4 : 1,
+      content: (
+        <Pill3D color={unitOn(u) ? palette.text : palette.danger} border={ring(`cooling-${u}`) ?? (unitOn(u) ? undefined : palette.danger)}>
+          {COPY.names.coolingShort(u)}
+          {failedUnit ? `: ${(unitOn(u) ? ST.running : ST.stopped).toLowerCase()}` : ""}
+        </Pill3D>
+      ),
+    })),
+    {
+      id: "unit-spare",
+      position: [SPARE_POS[0], 2.55, SPARE_POS[2]] as V3,
+      priority: failedUnit ? 4 : 1,
+      content: (
+        <Pill3D color={spareOn ? palette.ok : palette.text} border={ring(`cooling-${SPARE}`)}>
+          {COPY.names.spareShort}
+          {failedUnit ? `: ${(spareOn ? ST.running : ST.standby).toLowerCase()}` : ""}
+        </Pill3D>
+      ),
+    },
+    {
+      id: "mmr",
+      position: top("mmr"),
+      priority: lit.mmr ? 3 : 0,
+      content: (
+        <Pill3D color={lit.mmr ? palette.signal : palette.text} border={ring("mmr")}>
+          {COPY.names.mmr}
+        </Pill3D>
+      ),
+    },
+    ...(batteryLeft === null
+      ? [
+          {
+            id: "ups",
+            position: top("ups"),
+            priority: 1,
+            content: (
+              <Pill3D color={dark ? palette.danger : palette.text} border={ring("ups")}>
+                {COPY.names.ups}
+                {dark ? `: ${ST.empty.toLowerCase()}` : ""}
+              </Pill3D>
+            ),
+          },
+        ]
+      : []),
+    ...(pickServers && openAt
+      ? [0, 1, 2, 3].map((k) => ({
+          id: `server-${k}`,
+          position: [
+            RACK_X[openAt.index] + 0.62,
+            SERVER_Y[k] * S + 0.04,
+            ROW_Z[openAt.row] + (openAt.row === "a" ? -0.5 : 0.5),
+          ] as V3,
+          priority: 8,
+          content: <Pill3D color={palette.text}>{COPY.gear.server(k + 1)}</Pill3D>,
+        }))
+      : []),
     {
       id: "backup",
       position: [BACKUP[0], 1.75, BACKUP[2]],
@@ -443,38 +552,22 @@ export default function DataCenter3D({
       ? (["a", "b"] as Row[]).map((r) => ({
           id: `temp-${r}`,
           position: [-4.75, 2.1, ROW_Z[r]] as V3,
+          priority: 5,
           content: (
             <Pill3D color={temps[r] >= 80 ? palette.danger : palette.text} border={temps[r] >= 80 ? palette.danger : undefined}>
-              {rowName(r)} {temps[r]}°F
+              {rowName(r)} {temps[r]}°F{temps[r] >= 80 ? ", too warm" : ""}
             </Pill3D>
           ),
         }))
-      : []),
-    ...(failedUnit
-      ? [
-          ...([1, 2] as Unit[]).map((u) => ({
-            id: `unit-${u}`,
-            position: [UNIT_POS[u][0], 2.55, UNIT_POS[u][2]] as V3,
-            content: (
-              <Pill3D color={unitOn(u) ? palette.muted : palette.danger} border={unitOn(u) ? undefined : palette.danger}>
-                {COPY.names.coolingShort(u)}
-              </Pill3D>
-            ),
-          })),
-          {
-            id: "unit-spare",
-            position: [SPARE_POS[0], 2.55, SPARE_POS[2]] as V3,
-            content: <Pill3D color={spareOn ? palette.ok : palette.muted}>{COPY.names.spareShort}</Pill3D>,
-          },
-        ]
       : []),
     ...(batteryLeft !== null
       ? [
           {
             id: "battery",
             position: [UPS[0], 1.75, UPS[2]] as V3,
+            priority: 6,
             content: (
-              <Pill3D color={batteryLeft < 60 ? palette.danger : palette.signal} border={batteryLeft < 60 ? palette.danger : palette.signal} size={13}>
+              <Pill3D color={batteryLeft < 60 ? palette.danger : palette.signal} border={batteryLeft < 60 ? palette.danger : palette.signal} size={14}>
                 {COPY.names.battery(minutes(batteryLeft))}
               </Pill3D>
             ),
@@ -482,19 +575,25 @@ export default function DataCenter3D({
         ]
       : []),
   ];
-  // The hovered thing's name, unless it already wears a label.
-  const hoverBox = hovered && hovered !== "phone" && hovered !== "backup" ? HITS.find((h) => h.id === hovered) : null;
-  if (hoverBox) {
+  // The hovered thing's name, and the tapped one's (a phone has no hover), unless it already wears a label.
+  const named = new Set(["phone", "backup", "utility", "switchgear", "generator", "mmr", "cooling-1", "cooling-2", `cooling-${SPARE}`, ...(batteryLeft === null ? ["ups"] : [])]);
+  const pinned = [selected, hovered].filter((id, i, all): id is string => !!id && !named.has(id) && all.indexOf(id) === i);
+  pinned.forEach((id) => {
+    const box = HITS.find((h) => h.id === id);
+    if (!box) return;
     labels.push({
-      id: "hover",
-      position: [hoverBox.pos[0], hoverBox.pos[1] + hoverBox.size[1] / 2 + 0.3, hoverBox.pos[2]],
+      id: `name-${id}`,
+      position: [box.pos[0], box.pos[1] + box.size[1] / 2 + 0.3, box.pos[2]],
+      priority: 7,
       content: (
-        <Pill3D color={palette.text} border={sel(hoverBox.id) ? accent : palette.line} size={12}>
-          {nameOf(hoverBox.id)}
+        <Pill3D color={palette.text} border={sel(id) ? accent : palette.line}>
+          {nameOf(id)}
         </Pill3D>
       ),
     });
-  }
+  });
+  // During a failed drive, an opened rack pulls the camera in close enough to read its servers.
+  const rackFocus = pickServers && openAt ? { target: [RACK_X[openAt.index], 1.0, ROW_Z[openAt.row]] as V3, distance: 6.4 } : null;
 
   return (
     <Stage3D
@@ -508,7 +607,11 @@ export default function DataCenter3D({
       labels={labels}
       onMiss={() => onSelect(null)}
       shadow={{ y: 0, size: 30, opacity: 0.4 }}
+      focus={rackFocus}
+      // Air, packets and lights move on their own; with reduced motion nothing does, so draw on demand.
+      animating={!reducedMotion}
     >
+      {reducedMotion && <Redraw signature={JSON.stringify([selected, photo, power, gridUp, generator, charge, failedUnit, spareOn, temps, idleRow, downRow, fault, rebuilding, hints])} />}
       {/* Ground and the raised floor of the hall */}
       <group position={[-1.5, 0, -2.5]}>
         <StageFloor radius={20} color={palette.panel} y={-0.002} />
@@ -700,6 +803,21 @@ function Hit({
       {color && <Edges color={color} />}
     </mesh>
   );
+}
+
+/**
+ * With reduced motion the stage draws on demand: ask for a frame whenever the
+ * floor's state changes, so lines, lights and doors (set in useFrame) catch up.
+ */
+function Redraw({ signature }: { signature: string }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    invalidate();
+    // Doors and lights settle over a frame or two.
+    const t = window.setTimeout(() => invalidate(), 60);
+    return () => window.clearTimeout(t);
+  }, [signature, invalidate]);
+  return null;
 }
 
 /** A lit outline around a node the photo has passed through. */

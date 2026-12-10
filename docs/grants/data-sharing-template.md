@@ -29,7 +29,7 @@
 
 ## Retention and deletion
 
-- Learner data is kept while the account is active and for [3] years after the
+- Learner data is kept while the account is active and for 3 years after the
   last activity, then deleted, unless a grant's record-keeping rules require
   longer (state the rule and period here: [ ]).
 - A learner (or a guardian, for a minor) can ask for their data to be deleted

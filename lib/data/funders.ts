@@ -164,8 +164,8 @@ export const STORY_TAKEAWAY =
 
 export const WHO_WE_SERVE = [
   { group: "Adults changing careers", detail: "Mothers, fathers and anyone ready for an IT career, many without a four-year degree." },
-  { group: "Fathers", detail: "The Father Forward track and a free online course built for working dads." },
-  { group: "Teens 13 to 18", detail: "A free online course with hands-on 3D labs, with a parent or guardian's consent." },
+  { group: "Fathers", detail: "The Father Forward Project, a course built for working dads and taught as a class." },
+  { group: "Teens 13 to 18", detail: "Tech Ready Youth, a course with hands-on job simulators, with a parent or guardian's consent." },
   { group: "Kids 6 to 12", detail: "Stories from My Future: kids write a story with an AI partner and 3D-print their hero, with a mentor." },
   { group: "Families and neighbors", detail: "Future Tech Sessions for every age, and free community events." },
   { group: "Organizations and small businesses", detail: "Hands-on AI and tech help, and courses they can run with their own members, free for every learner." },

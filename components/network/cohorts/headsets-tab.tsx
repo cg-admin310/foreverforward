@@ -230,7 +230,7 @@ export function HeadsetsTab({
     <div className="space-y-6">
       {confirmDialog}
 
-      {/* Proving Grounds: which class this is, today's session, and what to do next */}
+      {/* Proving Ground: which class this is, today's session, and what to do next */}
       <div
         className="relative overflow-hidden rounded-2xl px-5 py-5 text-white sm:px-6"
         style={{ background: `radial-gradient(900px 260px at 90% -60%, rgba(242,169,59,.22), transparent 60%), ${NAVY}` }}
@@ -238,7 +238,7 @@ export function HeadsetsTab({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: GOLD }}>
-              Proving Grounds · Instructor view
+              Proving Ground · Instructor view
             </p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-[28px]">{data.cohort.name}</h2>
             <p className="mt-1 text-sm text-white/75">
@@ -605,7 +605,7 @@ function DeviceCard({
             )}
             {d.left && (
               <p className="rounded-lg bg-[#FBF0D6] px-3 py-2 text-sm text-[#6B4F0A]">
-                Headset practice was closed on the headset. Waiting a few seconds for its result.
+                Proving Ground was closed on the headset. Waiting a few seconds for its result.
               </p>
             )}
             {t.control === "stop" ? (
@@ -663,7 +663,7 @@ function DeviceCard({
           <div className="mt-auto space-y-2">
             <p className="text-sm text-[var(--ff-muted)]">
               {d.left
-                ? "Headset practice was closed on this headset. Open it again to start a job."
+                ? "Proving Ground was closed on this headset. Open it again to start a job."
                 : `Not seen for ${ago(d.unseenSeconds)}. Check it's on, the simulator is open and it has Wi-Fi.`}
             </p>
             {pairing ? (
@@ -918,7 +918,7 @@ function RosterPanel({
     <Panel className="p-5">
       <SectionHead title="Class roster" count={learners.length}>
         Who has signed the agreement, who has a headset, and each person&apos;s confirmed jobs in this class.
-        {notSigned > 0 && " Learners sign in their course: Headset practice, at the top."}
+        {notSigned > 0 && " Learners sign in their course: Proving Ground, at the top."}
       </SectionHead>
       <ul className="mt-3 divide-y divide-[var(--ff-line-soft)]">
         {learners.map((l) => {

@@ -77,9 +77,9 @@ const quickLinks = [
     color: "gold",
   },
   {
-    title: "Free online courses",
-    description: "See the free courses on the Learning Network",
-    href: "/network",
+    title: "Find a Class",
+    description: "Open classes in the Learning Network",
+    href: "/network#classes",
     icon: Laptop,
     color: "olive",
   },

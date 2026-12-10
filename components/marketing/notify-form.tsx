@@ -66,7 +66,7 @@ export function NotifyForm({
           aria-invalid={state === "error"}
           aria-describedby={message ? errorId : undefined}
           className={cn(
-            "min-h-11 flex-1 rounded-xl border px-4 text-base",
+            "min-h-11 min-w-0 flex-1 rounded-xl border px-4 text-base",
             light
               ? "border-white/40 bg-white/5 text-white placeholder:text-white/60"
               : "border-[#0F1E45]/40 bg-white ff-light text-[#0F1E45] placeholder:text-[var(--ff-subtle)]"

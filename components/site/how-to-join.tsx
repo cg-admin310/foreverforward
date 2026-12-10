@@ -12,8 +12,6 @@ type Kind = "cohort" | "session" | "youth" | "kids";
 const KIND: Record<string, Kind> = {
   "it-foundations": "cohort",
   "father-forward": "cohort",
-  "security-path": "cohort",
-  "networking-live": "session",
   "future-tech-sessions": "session",
   "future-tech-lab": "youth",
   "stories-from-my-future": "kids",

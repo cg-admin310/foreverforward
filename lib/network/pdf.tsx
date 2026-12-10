@@ -17,6 +17,8 @@ import type { Syllabus, SyllabusChapter } from "@/lib/network/syllabus";
 import type { ChapterGuide, GuidePlanRow, GuideWorksheet, GuideWorksheetPrompt } from "@/lib/network/types";
 import {
   FIRST_SESSION_CHECKLIST,
+  ROOM_TECH_CHECK,
+  TROUBLESHOOTING,
   aboutHours,
   checkedDate,
   groupTesting,
@@ -282,7 +284,7 @@ export function evidenceLines(d: Pick<CertificateInput, "labs" | "headsetJobs" |
   const lines: string[] = [];
   if (d.labs && d.labs.total > 0) lines.push(`Interactive labs finished: ${d.labs.finished} of ${d.labs.total}`);
   if (d.headsetJobs && d.headsetJobs > 0) {
-    lines.push(`Headset practice: ${d.headsetJobs} ${d.headsetJobs === 1 ? "job" : "jobs"} confirmed by an instructor`);
+    lines.push(`Proving Ground headset practice: ${d.headsetJobs} ${d.headsetJobs === 1 ? "job" : "jobs"} confirmed by an instructor`);
   }
   if (d.handsOnPassed) lines.push(`Hands-on check: passed${d.handsOnBy ? `, confirmed by ${d.handsOnBy}` : ""}`);
   return lines;
@@ -507,8 +509,8 @@ function SyllabusDoc({ d, f }: { d: SyllabusPdfInput; f: FontSet }) {
   const led = aboutHours(course.ledMinutes);
   const footer = `${course.title} syllabus${course.version ? `, version ${course.version}` : ""}. ${d.pageUrl}`;
   const facts = [
-    selfPaced ? { big: selfPaced.charAt(0).toUpperCase() + selfPaced.slice(1), small: "at your own pace" } : null,
-    sessions ? { big: `${sessions} sessions`, small: led ? `if led, ${led} in all` : "if led by a facilitator" } : null,
+    sessions ? { big: `${sessions} sessions`, small: led ? `with an instructor, ${led} in all` : "with an instructor" } : null,
+    selfPaced ? { big: selfPaced.charAt(0).toUpperCase() + selfPaced.slice(1), small: "of online steps and job simulators" } : null,
     { big: "Free", small: "for every partner organization" },
   ].filter((x): x is { big: string; small: string } => !!x);
   const measures = measurement(sy);
@@ -571,15 +573,15 @@ function SyllabusDoc({ d, f }: { d: SyllabusPdfInput; f: FontSet }) {
         <Text style={s.kicker}>{course.title.toUpperCase()}</Text>
         <Text style={s.h1}>How it&apos;s taught</Text>
         <Text style={s.p}>
-          Learners can take every chapter on their own, at their own pace, or as a class with a facilitator. The steps are the
-          same either way.
+          Every chapter is taught as a class session by a trained instructor, from a partner organization or from Forever
+          Forward. Learners do the chapter&apos;s online steps and Proving Ground job simulators in and around the session.
         </Text>
         <Table
           f={f}
           cols={[
             { label: "Chapter", flex: 2.2 },
-            { label: "Self-paced", flex: 0.8 },
-            { label: "Led", flex: 0.7 },
+            { label: "Online steps", flex: 0.8 },
+            { label: "Session", flex: 0.7 },
             { label: "Steps", flex: 3.3 },
           ]}
           rows={sy.chapters.map((ch, i) => [
@@ -812,7 +814,7 @@ function GuideChapter({ f, ch, n, look, courseTitle }: { f: FontSet; ch: Syllabu
       <Text style={s.kicker}>{`${courseTitle.toUpperCase()}  /  CHAPTER ${n}`}</Text>
       <Text style={s.h1}>{ch.title}</Text>
       <Text style={s.p}>
-        {[ch.contactMinutes ? `${ch.contactMinutes} minutes self-paced` : null, ch.ledMinutes ? `${ch.ledMinutes} minute session when led` : null]
+        {[ch.ledMinutes ? `${ch.ledMinutes} minute class session` : null, ch.contactMinutes ? `${ch.contactMinutes} minutes of online steps` : null]
           .filter(Boolean)
           .join(". ") || "Time not set yet."}
       </Text>
@@ -927,10 +929,12 @@ function GuideDoc({ d, f }: { d: GuidePdfInput; f: FontSet }) {
           <CoverBand f={f} look={look} kicker="Facilitator guide" title={sy.course.title} tagline={sy.course.tagline} height={360} />
           <View style={{ paddingHorizontal: MARGIN, paddingTop: 30 }}>
             <Text style={s.p}>
-              {sy.chapters.length} chapters. {aboutHours(sy.course.selfPacedMinutes) ? `Self-paced: ${aboutHours(sy.course.selfPacedMinutes)}. ` : ""}
-              {sessionCount(sy) ? `Led: ${sessionCount(sy)} sessions${aboutHours(sy.course.ledMinutes) ? `, ${aboutHours(sy.course.ledMinutes)} in all` : ""}.` : ""}
+              {sy.chapters.length} chapters. {aboutHours(sy.course.selfPacedMinutes) ? `Online steps: ${aboutHours(sy.course.selfPacedMinutes)}. ` : ""}
+              {sessionCount(sy) ? `Class: ${sessionCount(sy)} sessions${aboutHours(sy.course.ledMinutes) ? `, ${aboutHours(sy.course.ledMinutes)} in all` : ""}.` : ""}
             </Text>
-            <Text style={s.small}>For facilitators only. Answer keys are never included.</Text>
+            <Text style={s.small}>
+              For facilitators only. Test answer keys are never included; the worksheet answer key is a separate download.
+            </Text>
           </View>
           <Footer f={f} left={footer} />
         </Page>
@@ -955,13 +959,30 @@ function GuideDoc({ d, f }: { d: GuidePdfInput; f: FontSet }) {
               <Text style={{ flex: 1, fontSize: 10.5 }}>{item}</Text>
             </View>
           ))}
+          <Text style={s.h2}>Room tech check</Text>
+          <Text style={s.small}>The day before your first session, and again if the room changes.</Text>
+          {ROOM_TECH_CHECK.map((item) => (
+            <View key={item} style={{ flexDirection: "row", marginBottom: 6 }} wrap={false}>
+              <View style={{ width: 11, height: 11, borderWidth: 1, borderColor: C.ink, marginRight: 9, marginTop: 1.5 }} />
+              <Text style={{ flex: 1, fontSize: 10.5 }}>{item}</Text>
+            </View>
+          ))}
+          <Text style={s.h2}>When something goes wrong</Text>
+          <Table
+            f={f}
+            cols={[
+              { label: "If", flex: 2 },
+              { label: "Do this", flex: 4 },
+            ]}
+            rows={TROUBLESHOOTING.map((t) => [t.problem, t.fix])}
+          />
           <Text style={s.h2}>Chapters</Text>
           <Table
             f={f}
             cols={[
               { label: "Chapter", flex: 3 },
-              { label: "Self-paced", flex: 1 },
-              { label: "Led", flex: 1 },
+              { label: "Online steps", flex: 1 },
+              { label: "Session", flex: 1 },
             ]}
             rows={sy.chapters.map((ch, i) => [
               `${i + 1}. ${ch.title}`,
@@ -991,6 +1012,8 @@ export interface WorksheetPdfInput {
   syllabus: Syllabus;
   /** Only this chapter, when set. */
   chapterId?: string | null;
+  /** The facilitator's answer key instead of the learner pages. */
+  answerKey?: boolean;
 }
 
 /** Match items written "left | right" (or "left = right"); otherwise the list is split in half. */
@@ -1108,6 +1131,39 @@ function WorksheetPage({ f, ws, ch, n, courseTitle }: { f: FontSet; ws: GuideWor
   );
 }
 
+/** The facilitator's copy: every prompt with what a good answer looks like. */
+function AnswerKeyPage({ f, ws, ch, n, courseTitle }: { f: FontSet; ws: GuideWorksheet; ch: SyllabusChapter; n: number; courseTitle: string }) {
+  return (
+    <Page size="LETTER" style={{ backgroundColor: C.white, fontFamily: f.body, color: C.ink, paddingTop: 44, paddingBottom: 56, paddingHorizontal: 60 }} wrap>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: C.ink, paddingBottom: 6 }}>
+        <Text style={{ fontSize: 8.5, fontWeight: 600 }}>{courseTitle}: answer key, for facilitators</Text>
+        <Text style={{ fontSize: 8.5 }}>
+          Chapter {n}: {ch.title}
+        </Text>
+      </View>
+      <Text style={{ fontFamily: f.display, fontWeight: 800, fontSize: 24, lineHeight: 1.05, marginTop: 22, marginBottom: 14 }}>{ws.title}</Text>
+      {ws.prompts.map((p, i) => (
+        <View key={i} style={{ marginBottom: 14 }} wrap={false}>
+          <Text style={{ fontSize: 10.5, fontWeight: 600, lineHeight: 1.45 }}>
+            {i + 1}. {p.text}
+          </Text>
+          <Text style={{ fontSize: 10.5, lineHeight: 1.5, marginTop: 3, paddingLeft: 14, color: C.ink }}>
+            {/* The PDF fonts have no arrow glyph: "A → B" prints as "A: B". */}
+            {p.answer ? p.answer.replace(/\s*→\s*/g, ": ") : "Open answer: any honest, specific response counts."}
+          </Text>
+        </View>
+      ))}
+      <View
+        fixed
+        style={{ position: "absolute", bottom: 26, left: 60, right: 60, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: C.muted }}
+      >
+        <Text>Facilitators only. Don&apos;t hand this page out.</Text>
+        <Text render={({ pageNumber, totalPages }) => `${pageNumber} of ${totalPages}`} />
+      </View>
+    </Page>
+  );
+}
+
 function WorksheetsDoc({ d, f }: { d: WorksheetPdfInput; f: FontSet }) {
   const sy = d.syllabus;
   const pages = sy.chapters
@@ -1115,9 +1171,15 @@ function WorksheetsDoc({ d, f }: { d: WorksheetPdfInput; f: FontSet }) {
     .filter(({ ch }) => !d.chapterId || ch.id === d.chapterId)
     .filter((x): x is { ch: SyllabusChapter; n: number; ws: GuideWorksheet } => !!x.ws && Array.isArray(x.ws.prompts));
   return (
-    <Document title={`${sy.course.title} worksheets`} author="Forever Forward">
+    <Document title={`${sy.course.title} worksheets${d.answerKey ? " answer key" : ""}`} author="Forever Forward">
       {pages.length ? (
-        pages.map(({ ch, n, ws }) => <WorksheetPage key={ch.id} f={f} ws={ws} ch={ch} n={n} courseTitle={sy.course.title} />)
+        pages.map(({ ch, n, ws }) =>
+          d.answerKey ? (
+            <AnswerKeyPage key={ch.id} f={f} ws={ws} ch={ch} n={n} courseTitle={sy.course.title} />
+          ) : (
+            <WorksheetPage key={ch.id} f={f} ws={ws} ch={ch} n={n} courseTitle={sy.course.title} />
+          )
+        )
       ) : (
         <Page size="LETTER" style={{ fontFamily: f.body, padding: 60 }}>
           <Text style={{ fontFamily: f.display, fontWeight: 800, fontSize: 24 }}>{sy.course.title}</Text>
@@ -1132,4 +1194,59 @@ function WorksheetsDoc({ d, f }: { d: WorksheetPdfInput; f: FontSet }) {
 
 export function renderWorksheets(d: WorksheetPdfInput): Promise<Buffer> {
   return render((f) => <WorksheetsDoc d={d} f={f} />);
+}
+
+export interface PretestPdfInput {
+  courseTitle: string;
+  questions: { prompt: string; options: string[] }[];
+}
+
+/** The pre-test on paper, for rooms without screens on day one. No answers. */
+function PretestDoc({ d, f }: { d: PretestPdfInput; f: FontSet }) {
+  const letter = (i: number) => String.fromCharCode(65 + i);
+  return (
+    <Document title={`${d.courseTitle} pre-test`} author="Forever Forward">
+      <Page size="LETTER" style={{ backgroundColor: C.white, fontFamily: f.body, color: C.ink, paddingTop: 44, paddingBottom: 56, paddingHorizontal: 60 }} wrap>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: C.ink, paddingBottom: 6 }}>
+          <Text style={{ fontSize: 8.5, fontWeight: 600 }}>{d.courseTitle}</Text>
+          <Text style={{ fontSize: 8.5 }}>Pre-test</Text>
+        </View>
+        <View style={{ flexDirection: "row", marginTop: 18 }}>
+          <Text style={{ fontSize: 10, width: 40 }}>Name</Text>
+          <View style={{ flex: 2, borderBottomWidth: 0.75, borderBottomColor: C.ink, marginRight: 24 }} />
+          <Text style={{ fontSize: 10, width: 32 }}>Date</Text>
+          <View style={{ flex: 1, borderBottomWidth: 0.75, borderBottomColor: C.ink }} />
+        </View>
+        <Text style={{ fontFamily: f.display, fontWeight: 800, fontSize: 26, lineHeight: 1.05, marginTop: 22, marginBottom: 6 }}>Where you&apos;re starting</Text>
+        <Text style={{ fontSize: 10.5, lineHeight: 1.55, marginBottom: 16, maxWidth: 440 }}>
+          This isn&apos;t graded. It shows what you already know, so you can see how far you come. Circle one letter for each question.
+          If you don&apos;t know, take your best guess.
+        </Text>
+        {d.questions.map((q, i) => (
+          <View key={i} style={{ marginBottom: 14 }} wrap={false}>
+            <Text style={{ fontSize: 10.5, fontWeight: 600, lineHeight: 1.45, marginBottom: 5 }}>
+              {i + 1}. {q.prompt}
+            </Text>
+            {q.options.map((o, oi) => (
+              <View key={oi} style={{ flexDirection: "row", marginBottom: 3, paddingLeft: 14 }}>
+                <Text style={{ width: 20, fontSize: 10.5, fontWeight: 600 }}>{letter(oi)}</Text>
+                <Text style={{ flex: 1, fontSize: 10.5, lineHeight: 1.4 }}>{o}</Text>
+              </View>
+            ))}
+          </View>
+        ))}
+        <View
+          fixed
+          style={{ position: "absolute", bottom: 26, left: 60, right: 60, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: C.muted }}
+        >
+          <Text>Forever Forward Learning Network</Text>
+          <Text render={({ pageNumber, totalPages }) => `${pageNumber} of ${totalPages}`} />
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+export function renderPretest(d: PretestPdfInput): Promise<Buffer> {
+  return render((f) => <PretestDoc d={d} f={f} />);
 }

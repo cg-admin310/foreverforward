@@ -12,7 +12,7 @@
 // bed, the spool and the control screen can each be tapped to find out what
 // they do.
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Line, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
@@ -490,6 +490,7 @@ export default function Printer3D(props: PrinterViewProps) {
         if (part) onPart(part);
       }}
       shadow={{ y: 0, size: 16, opacity: 0.5 }}
+      animating={selfMoving(props)}
     >
       <MakerCorner />
       <PrinterRig {...props} fit={fit} />
@@ -579,11 +580,40 @@ function EnclosedPrinter(
         if (part) onPart(part);
       }}
       shadow={{ y: 0, size: 18, opacity: 0.5 }}
+      animating={selfMoving(props)}
     >
       <MakerCorner />
       <EnclosedRig {...props} />
     </Stage3D>
   );
+}
+
+/**
+ * Whether anything moves on its own: the model turning on its stand, or a
+ * print. Otherwise the stage draws on demand, and the few things that ease
+ * into place (the head parking, the slices pulling apart, the door) ask for
+ * frames until they get there.
+ */
+function selfMoving({ stage, status, reducedMotion }: PrinterViewProps): boolean {
+  return (stage === "model" && !reducedMotion) || (stage === "printer" && status === "running");
+}
+
+/**
+ * Where the nozzle is right now, during a print. The scene re-renders only
+ * when a new band starts; in between, the frame loop reads the live progress
+ * and walks the nozzle along this band's path. If the live progress has
+ * already moved on to a band the render hasn't caught up with, the head waits
+ * at the end of this one.
+ */
+function liveTarget(props: PrinterViewProps, fallback: { x: number; z: number; bed: number }) {
+  const { stage, status, bands, path, progress, live } = props;
+  if (stage !== "printer" || status !== "running") return fallback;
+  const band = Math.floor(progress);
+  const cur = bands[Math.max(0, Math.min(bands.length - 1, band))];
+  if (!cur) return fallback;
+  const p = live.current ?? progress;
+  const { at } = pathProgress(path, Math.floor(p) === band ? p - band : 1);
+  return { x: at[0], z: cur.z1, bed: at[1] * U };
 }
 
 /** Where the nozzle and bed should be, in part millimeters (bed in scene units). */
@@ -667,9 +697,11 @@ function PreviewStand({
   const solidH = object.size.h * scale;
   const beamH = (sliced ? railH : solidH) + 0.5;
 
-  useFrame(({ clock }, dt) => {
+  useFrame(({ clock, invalidate }, dt) => {
     const target = sliced ? 1 : 0;
     spread.current = reducedMotion ? target : THREE.MathUtils.damp(spread.current, target, 6, dt);
+    // The stage may be drawing on demand: keep frames coming until the slices have settled.
+    if (Math.abs(spread.current - target) > 0.002) invalidate();
     groups.current.forEach((g, i) => {
       if (g && bands[i]) g.position.y = bands[i].z0 + i * gapMm * spread.current;
     });
@@ -680,6 +712,7 @@ function PreviewStand({
       else {
         const home = Math.round(g.rotation.y / (Math.PI * 2)) * Math.PI * 2;
         g.rotation.y = reducedMotion ? home : THREE.MathUtils.damp(g.rotation.y, home, 6, dt);
+        if (Math.abs(g.rotation.y - home) > 0.002) invalidate();
       }
     }
     const sc = scan.current;
@@ -954,7 +987,7 @@ function PartHit({
 const NO_BANDS: Band[] = [];
 
 function PrinterRig(props: PrinterViewProps & { fit: PreviewFit }) {
-  const { object, stage, bands, layers, layer, status, progress, path, pathFrac, sag, failAt, palette, brand, reducedMotion, part, hoverPart, onPart, onHoverPart } = props;
+  const { object, stage, bands, layers, layer, status, progress, path, sag, failAt, palette, brand, reducedMotion, part, hoverPart, onPart, onHoverPart } = props;
   const printing = stage === "printer";
   // The preview builds its own slices: the print's are only made once there's a print.
   const geos = useBandGeometry(printing ? bands : NO_BANDS, sag);
@@ -962,7 +995,8 @@ function PrinterRig(props: PrinterViewProps & { fit: PreviewFit }) {
   const sheet = useSheetColor(palette);
   const teeth = useStripes("#26262A", "#0E0E10", "u", 70);
   const thread = useStripes("#E6E9EC", "#8A9097", "v", 110, 0.05);
-  const target = printerTargets(props);
+  // Where the head goes when it isn't printing; during a print the frame loop follows the live progress.
+  const parked = printerTargets(props);
   const running = printing && status === "running";
   const finished = printing && status === "done";
   const shown = finished ? bands.length : running ? Math.floor(progress) : 0;
@@ -995,7 +1029,8 @@ function PrinterRig(props: PrinterViewProps & { fit: PreviewFit }) {
     [tubes]
   );
 
-  useFrame((_, dt) => {
+  useFrame(({ invalidate }, dt) => {
+    const target = liveTarget(props, parked);
     if (!running) settled.current = false;
     else if (!settled.current && gantry.current && carriage.current && bed.current) {
       const off =
@@ -1012,6 +1047,14 @@ function PrinterRig(props: PrinterViewProps & { fit: PreviewFit }) {
     if (gantry.current) gantry.current.position.y = ease(gantry.current.position.y, BED_TOP + target.z * U);
     if (carriage.current) carriage.current.position.x = ease(carriage.current.position.x, target.x * U);
     if (spool.current && running && !reducedMotion) spool.current.rotation.x -= dt * 0.5;
+    // Drawing on demand between prints: keep frames coming until the head and bed have parked.
+    if (
+      !running &&
+      ((bed.current && Math.abs(bed.current.position.z - target.bed) > 0.002) ||
+        (gantry.current && Math.abs(gantry.current.position.y - (BED_TOP + target.z * U)) > 0.002) ||
+        (carriage.current && Math.abs(carriage.current.position.x - target.x * U) > 0.002))
+    )
+      invalidate();
 
     // The feed tube and the wire loom follow the head. Re-bend them only when it has moved.
     const hx = carriage.current ? carriage.current.position.x : 0;
@@ -1068,7 +1111,9 @@ function PrinterRig(props: PrinterViewProps & { fit: PreviewFit }) {
               </group>
             ) : null
           )}
-          {running && cur && <PrintingLines path={path} frac={pathFrac} y={cur.z1} color={brand.primary} />}
+          {running && cur && (
+            <PrintingLines path={path} live={props.live} band={Math.floor(progress)} y={cur.z1} color={brand.primary} />
+          )}
           {failAt >= 0 && shown > failAt + 1 && <Strings color={palette.danger} />}
         </group>
       </group>
@@ -1109,8 +1154,21 @@ function PrinterRig(props: PrinterViewProps & { fit: PreviewFit }) {
   );
 }
 
-/** The layer being drawn: its path, revealed as the nozzle goes. */
-function PrintingLines({ path, frac, y, color }: { path: Toolpath; frac: number; y: number; color: string }) {
+/** The layer being drawn: its path, revealed as the nozzle goes, read from the live progress every frame. */
+function PrintingLines({
+  path,
+  live,
+  band,
+  y,
+  color,
+}: {
+  path: Toolpath;
+  live: PrinterViewProps["live"];
+  /** The band this path belongs to. */
+  band: number;
+  y: number;
+  color: string;
+}) {
   const geo = useMemo(() => {
     const pos: number[] = [];
     for (const [x1, y1, x2, y2] of path.order) pos.push(x1, y, -y1, x2, y, -y2);
@@ -1119,10 +1177,11 @@ function PrintingLines({ path, frac, y, color }: { path: Toolpath; frac: number;
     return g;
   }, [path, y]);
   useEffect(() => () => geo.dispose(), [geo]);
-  const count = pathProgress(path, frac).done * 2;
   const line = useRef<THREE.LineSegments>(null);
   useFrame(() => {
-    line.current?.geometry.setDrawRange(0, count);
+    const p = live.current ?? band;
+    const frac = Math.floor(p) === band ? p - band : 1;
+    line.current?.geometry.setDrawRange(0, pathProgress(path, frac).done * 2);
   });
   return (
     <lineSegments ref={line} geometry={geo}>
@@ -1131,7 +1190,7 @@ function PrintingLines({ path, frac, y, color }: { path: Toolpath; frac: number;
   );
 }
 
-/** Strands of plastic hanging under the arch where it sagged. */
+/** Strands of plastic hanging under the arch where it sagged: one instanced draw for all twelve. */
 function Strings({ color }: { color: string }) {
   const strands = useMemo(
     () =>
@@ -1144,15 +1203,25 @@ function Strings({ color }: { color: string }) {
       ),
     []
   );
+  const geometry = useMemo(() => new THREE.CylinderGeometry(0.45, 0.2, 1, 6), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const place = new THREE.Matrix4();
+    strands.forEach((st, i) => {
+      // A unit-tall strand, stretched to its length and hung from the underside.
+      place.makeScale(1, st.len, 1).setPosition(st.x, st.top - st.len / 2, -st.y);
+      m.setMatrixAt(i, place);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+  }, [strands]);
   return (
-    <>
-      {strands.map((s) => (
-        <mesh key={`${s.x}${s.y}`} position={[s.x, s.top - s.len / 2, -s.y]}>
-          <cylinderGeometry args={[0.45, 0.2, s.len, 6]} />
-          <meshStandardMaterial color={color} roughness={0.6} />
-        </mesh>
-      ))}
-    </>
+    <instancedMesh ref={mesh} args={[geometry, undefined, strands.length]}>
+      <meshStandardMaterial color={color} roughness={0.6} />
+    </instancedMesh>
   );
 }
 
@@ -1855,7 +1924,7 @@ function useWordmark(text: string | null, color: string, ink: string, height = 1
 const GLASS = { color: "#D6E6EE", transparent: true, opacity: 0.13, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide } as const;
 
 function EnclosedRig(props: PrinterViewProps & { fit: PreviewFit }) {
-  const { object, stage, bands, layers, layer, status, progress, path, pathFrac, sag, failAt, palette, brand, reducedMotion, part, hoverPart, onPart, onHoverPart, look } = props;
+  const { object, stage, bands, layers, layer, status, progress, path, sag, failAt, palette, brand, reducedMotion, part, hoverPart, onPart, onHoverPart, look } = props;
   const printing = stage === "printer";
   const geos = useBandGeometry(printing ? bands : NO_BANDS, sag);
   const [c0, c1] = useShades(brand.primary);
@@ -1903,11 +1972,12 @@ function EnclosedRig(props: PrinterViewProps & { fit: PreviewFit }) {
     [tubes]
   );
 
-  const lift = enclosedLift(target.z);
-  const headX = THREE.MathUtils.clamp(target.x * U, -2.4, 2.4);
-  const headZ = THREE.MathUtils.clamp(-target.bed, -2.2, 2.2);
-
-  useFrame((_, dt) => {
+  useFrame(({ invalidate }, dt) => {
+    // During a print the head follows the live progress; otherwise it eases to where it parks.
+    const now = liveTarget(props, target);
+    const lift = enclosedLift(now.z);
+    const headX = THREE.MathUtils.clamp(now.x * U, -2.4, 2.4);
+    const headZ = THREE.MathUtils.clamp(-now.bed, -2.2, 2.2);
     if (!running) settled.current = false;
     else if (!settled.current && bed.current && head.current && beam.current) {
       const off = Math.abs(bed.current.position.y - lift) + Math.abs(head.current.position.x - headX) + Math.abs(beam.current.position.z - headZ);
@@ -1926,6 +1996,16 @@ function EnclosedRig(props: PrinterViewProps & { fit: PreviewFit }) {
     if (running && !reducedMotion) {
       const s = spools.current[feeding];
       if (s) s.rotation.x -= dt * 0.6;
+    }
+    // Drawing on demand between prints: keep frames coming until everything has eased into place.
+    if (!running) {
+      const off =
+        (bed.current ? Math.abs(bed.current.position.y - lift) : 0) +
+        (beam.current ? Math.abs(beam.current.position.z - headZ) : 0) +
+        (head.current ? Math.abs(head.current.position.x - headX) : 0) +
+        (door.current ? Math.abs(door.current.rotation.y - (open ? -1.75 : 0)) : 0) +
+        (lid.current ? Math.abs(lid.current.rotation.x - (open ? -1.05 : 0)) : 0);
+      if (off > 0.003) invalidate();
     }
     // The feed tube: from the unit, through the top, down into the head. Re-bent only when the head moves.
     const hx = head.current ? head.current.position.x : headX;
@@ -2067,7 +2147,7 @@ function EnclosedRig(props: PrinterViewProps & { fit: PreviewFit }) {
               </group>
             ) : null
           )}
-          {running && cur && <PrintingLines path={path} frac={pathFrac} y={cur.z1} color={feedColor} />}
+          {running && cur && <PrintingLines path={path} live={props.live} band={curIndex} y={cur.z1} color={feedColor} />}
           {failAt >= 0 && shown > failAt + 1 && <Strings color={palette.danger} />}
         </group>
       </group>

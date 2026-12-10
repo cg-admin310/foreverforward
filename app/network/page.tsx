@@ -1,44 +1,36 @@
 // The Learning Network's front door. A visitor should see in one screen what
-// it is (free tech courses), who it's for, and how to start; then a working
-// sample of the lesson engine, the courses, and the way in for organizations.
+// it is (every Forever Forward course, taught as a class), then find an open
+// class, see the courses and Proving Ground, and the way in for organizations.
+//
+// Courses here are always instructor-led: a trained instructor at a partner
+// organization, or a Forever Forward instructor. Partner organizations get
+// their courses from us, so only Forever Forward's courses are listed; open
+// classes at partner sites are listed under "Find a class".
 
 import type { Metadata } from "next";
-import { SELF_SIGNUP_OPEN, START_LABEL, startPath } from "@/lib/signup";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { getNetworkDirectory, type DirectoryCourse } from "@/lib/actions/network/orgs";
+import { getOpenClasses } from "@/lib/network/open-classes";
 import { orgPath } from "@/lib/network/constants";
 import { ffDisplay } from "@/lib/network/fonts";
 import { FourWays } from "@/components/network/four-ways";
 import { CourseCard } from "@/components/network/course-card";
+import { OpenClassesList } from "@/components/network/open-classes-list";
 import { LENS_NAMES, NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
 import { publicSyllabusSlugsForOfferings } from "@/components/network/syllabus/data";
+import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
+import { COMING_COURSES, LEARNING_NETWORK, PROVING_GROUND, WHO_LEADS } from "@/lib/data/learning-network";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata("/network");
 
 const display = "font-[family-name:var(--font-ff-display)]";
-const START = startPath("forever-forward");
 
 /** Shown if the course list can't be loaded, so the page never comes up empty. */
 const SIGNATURE: DirectoryCourse[] = [
-  {
-    offeringId: "sig-tech-ready-youth",
-    courseSlug: "tech-ready-youth",
-    cover: null,
-    isHost: true,
-    orgSlug: "forever-forward",
-    orgName: "Forever Forward",
-    title: "Tech Ready Youth",
-    summary:
-      "Take the technology you use every day apart, see where it's heading, and find out what you could build with it.",
-    audience: "Teens 13-18",
-    delivery: "self_paced",
-    priceCents: 0,
-    estMinutes: 490,
-  },
   {
     offeringId: "sig-father-forward-project",
     courseSlug: "father-forward-project",
@@ -50,17 +42,57 @@ const SIGNATURE: DirectoryCourse[] = [
     summary:
       "Learn the technology running your house and your job, see what IT work really asks and pays, and build a plan for your career, your family and your money.",
     audience: "Fathers and other adults",
-    delivery: "self_paced",
+    delivery: "instructor_led",
     priceCents: 0,
-    estMinutes: 420,
+    estMinutes: 265,
+  },
+  {
+    offeringId: "sig-tech-ready-youth",
+    courseSlug: "tech-ready-youth",
+    cover: null,
+    isHost: true,
+    orgSlug: "forever-forward",
+    orgName: "Forever Forward",
+    title: "Tech Ready Youth",
+    summary:
+      "Take the technology you use every day apart, see where it's heading, and find out what you could build with it.",
+    audience: "Teens 13-18",
+    delivery: "instructor_led",
+    priceCents: 0,
+    estMinutes: 390,
   },
 ];
 const SIGNATURE_SYLLABI = new Set(["tech-ready-youth", "father-forward-project"]);
 
+const HOW_IT_WORKS = [
+  {
+    title: "Find a class",
+    body: "Pick a subject and see the classes open to join, at Forever Forward or at a partner organization near you.",
+  },
+  {
+    title: "Show up and build",
+    body: "Meet your class and your instructor. Every session has hands-on time in Proving Ground, the job simulators built into every course.",
+  },
+  {
+    title: "Leave with proof",
+    body: "A check at the start and the end shows how far you've come. Finish and you keep your plan and a certificate.",
+  },
+];
+
+const PARTNER_GETS = [
+  "Training for your staff to lead Father Forward and Tech Ready Youth",
+  "First access to the trade courses as they open",
+  "Your own branded member site, with classes, attendance and a dashboard",
+  "Facilitator guides, session plans and printable worksheets",
+  "Reports for your funders: hours, skill gain and completions",
+];
+
 export default async function NetworkHomePage() {
-  const directory = await getNetworkDirectory();
-  const loaded = directory.courses.length > 0;
-  const courses = loaded ? directory.courses : SIGNATURE;
+  const [directory, openClasses] = await Promise.all([getNetworkDirectory(), getOpenClasses()]);
+  // Only Forever Forward's own courses are listed: partners teach our courses.
+  const hostCourses = directory.courses.filter((c) => c.isHost);
+  const loaded = hostCourses.length > 0;
+  const courses = (loaded ? hostCourses : SIGNATURE).map((c) => ({ ...c, delivery: "instructor_led" }));
   const syllabi = loaded ? await publicSyllabusSlugsForOfferings(courses.map((c) => c.offeringId)) : new Map<string, string>();
   const syllabusFor = (c: DirectoryCourse) =>
     syllabi.get(c.offeringId) ?? (!loaded && SIGNATURE_SYLLABI.has(c.courseSlug) ? c.courseSlug : undefined);
@@ -74,46 +106,50 @@ export default async function NetworkHomePage() {
 
       <main id="main">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[#0F1E45] ff-dark text-white ff-dark">
+        <section className="relative overflow-hidden bg-[#0F1E45] ff-dark text-white">
           <div
             aria-hidden
             className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.22),transparent_65%)]"
           />
           <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-24 lg:pt-16">
             <div>
-              <p className="text-[15px] font-semibold text-[#FFC85C]">Free online tech courses</p>
+              <p className="text-[15px] font-semibold text-[#FFC85C]">{LEARNING_NETWORK.name}</p>
               <h1 className={`${display} mt-3 text-[44px] font-extrabold leading-[1] tracking-tight sm:text-[64px]`}>
-                Learn tech the way you already think.
+                Real tech skills. Taught as a class.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
-                Hands-on courses from Forever Forward for teens and adults. Every lesson can be explained as plain steps, a
-                story or a diagram, and told through a world you already know, like sports, nursing or trucking.
+                Every course Forever Forward makes lives here. Each one is taught in person by a trained instructor, at a
+                partner organization near you or by Forever Forward, with job simulators built in. Free for the people in
+                the class.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link
-                  href={START}
+                <a
+                  href="#classes"
                   className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]"
                 >
-                  {START_LABEL}
+                  Find an open class
+                </a>
+                <Link
+                  href={LEARNING_NETWORK.partnerHref}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/30 px-6 text-lg font-semibold text-white hover:bg-white/10"
+                >
+                  Teach it at your organization
                   <ArrowUpRight className="h-5 w-5" aria-hidden />
                 </Link>
-                <a
-                  href="#courses"
-                  className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-6 text-lg font-semibold text-white hover:bg-white/10"
-                >
-                  See the courses
-                </a>
               </div>
               <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#B8C2DC]">
-                Free for everyone. Ages 13 and up; if you&apos;re under 18, a parent or guardian says yes by email before you
-                start.
+                Ages 13 and up; if you&apos;re under 18, a parent or guardian says yes first. Already in a class?{" "}
+                <Link href={orgPath("forever-forward", "sign-in")} className="font-semibold text-white underline underline-offset-4">
+                  Sign in
+                </Link>
+                .
               </p>
             </div>
             <div className="relative">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl ring-1 ring-white/10">
                 <Image
-                  src="/images/future/program-it-pathway.jpg"
-                  alt="A man working through a lesson on his laptop at a library table"
+                  src="/images/programs/ff-orientation.jpg"
+                  alt="A facilitator sketching a diagram on a whiteboard for a room of adult learners"
                   fill
                   priority
                   sizes="(min-width: 1024px) 45vw, 100vw"
@@ -121,8 +157,139 @@ export default async function NetworkHomePage() {
                 />
               </div>
               <p className="absolute -bottom-5 left-5 right-5 rounded-xl bg-[#F5F7FC] ff-light px-4 py-3 text-[15px] font-semibold text-[#0F1E45] shadow-lg sm:left-auto sm:max-w-xs">
-                Learn from home, a library or a class at your organization.
+                A real room, a real instructor, and a class that has your back.
               </p>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="mx-auto max-w-6xl px-5 pb-4 pt-20 sm:px-6">
+          <h2 className={`${display} text-4xl font-extrabold leading-[1] tracking-tight sm:text-5xl`}>How it works</h2>
+          <ol className="mt-8 grid gap-5 md:grid-cols-3">
+            {HOW_IT_WORKS.map((s, i) => (
+              <li key={s.title} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-6">
+                <span className={`${display} text-4xl font-extrabold text-[#F2A93B]`} aria-hidden>
+                  {i + 1}
+                </span>
+                <h3 className="mt-2 text-xl font-bold">{s.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#33405F]">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Open classes */}
+        <section id="classes" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-16 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Find a class</h2>
+            <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
+              Classes open to join right now, from Forever Forward and from organizations in the network. Pick a subject.
+            </p>
+          </div>
+          <div className="mt-8">
+            <OpenClassesList classes={openClasses} />
+          </div>
+        </section>
+
+        {/* Courses */}
+        <section id="courses" className="scroll-mt-6 border-t border-[#D5DBEA] bg-[#ECEFF7] ff-light">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>The courses</h2>
+              <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
+                Two courses today, with the trades on the way. Each has job simulators, a check at the start and the end so
+                you can see how far you&apos;ve come, and a plan you keep.
+              </p>
+            </div>
+            <ul className="mt-10 grid gap-6 sm:grid-cols-2">
+              {courses.map((c) => (
+                <CourseCard
+                  key={c.offeringId}
+                  c={c}
+                  syllabus={syllabusFor(c)}
+                  startHref="#classes"
+                  startLabel="Find a class"
+                />
+              ))}
+            </ul>
+
+            <div id="coming-soon" className="mt-14 scroll-mt-6">
+              <h3 className="text-2xl font-bold tracking-tight">Coming to the network</h3>
+              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#33405F]">
+                Trade and career courses, built the same way, with their own Proving Ground simulators. Registration opens
+                once each course has class dates. Partner organizations get them first.
+              </p>
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {COMING_COURSES.map((c) => (
+                  <li key={c.name} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5">
+                    <span className="rounded-full bg-[#FEF4E2] ff-light px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8A5A0F]">
+                      Coming soon
+                    </span>
+                    <p className="mt-3 font-bold text-[#0F1E45]">{c.name}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#33405F]">{c.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Proving Ground */}
+        <section id="proving-ground" className="relative scroll-mt-6 overflow-hidden bg-[#0A1533] ff-dark text-white">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -left-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.16),transparent_65%)]"
+          />
+          <div className="relative mx-auto max-w-6xl px-5 py-20 sm:px-6">
+            <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
+              <div>
+                <p className="text-[15px] font-semibold text-[#FFC85C]">Inside every course</p>
+                <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
+                  {PROVING_GROUND.name}
+                </h2>
+                <p className={`${display} mt-3 text-2xl font-extrabold text-[#FFC85C] sm:text-3xl`}>{PROVING_GROUND.tagline}</p>
+              </div>
+              <p className="text-[17px] leading-relaxed text-[#D6DCEC]">{PROVING_GROUND.description}</p>
+            </div>
+
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {PROVING_GROUND.live.map((sim) => (
+                <li key={sim.name} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#F2A93B]/40 bg-white/5 text-[#FFC85C]">
+                    <FFIcon name={isFFIconName(sim.icon) ? sim.icon : "spark"} className="h-6 w-6" />
+                  </span>
+                  <p className="mt-4 font-bold">{sim.name}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#B8C2DC]">{sim.detail}</p>
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              href={PROVING_GROUND.href}
+              className="group mt-8 flex flex-col gap-4 rounded-2xl border border-[#F2A93B]/40 bg-[#F2A93B]/[0.08] p-5 transition-colors hover:bg-[#F2A93B]/[0.14] sm:flex-row sm:items-center sm:justify-between sm:p-6"
+            >
+              <div>
+                <p className="text-sm font-semibold text-[#FFC85C]">In class: the headset data center</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-[#D6DCEC]">
+                  On Meta Quest 3 headsets, run by the instructor: {PROVING_GROUND.headsetJobs.join(", ").toLowerCase()} and more.
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-white">
+                How it works
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </span>
+            </Link>
+
+            <div className="mt-4 rounded-2xl border border-dashed border-white/20 p-5 sm:p-6">
+              <p className="text-sm font-semibold text-[#FFC85C]">On the bench next: simulators for the trades</p>
+              <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-[15px] text-[#D6DCEC]">
+                {PROVING_GROUND.coming.map((sim) => (
+                  <li key={sim.name}>
+                    <span className="font-semibold text-white">{sim.name}:</span> {sim.detail}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
@@ -134,8 +301,8 @@ export default async function NetworkHomePage() {
               One idea, four ways.
             </h2>
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-[#33405F]">
-              Stuck on a lesson? Ask for it another way. It teaches the same thing every time, in the shape that makes sense to
-              you. Try it here.
+              Stuck on a lesson? Ask for it another way: plain steps, a story or a diagram, told through a world you already
+              know. Same lesson, in the shape that makes sense to you. Try it here.
             </p>
             <p className="mt-6 text-sm font-semibold text-[#0F1E45]">Worlds you can learn through</p>
             <ul className="mt-3 flex flex-wrap gap-2">
@@ -149,67 +316,54 @@ export default async function NetworkHomePage() {
           <FourWays />
         </section>
 
-        {/* Courses */}
-        <section id="courses" className="scroll-mt-6 border-t border-[#D5DBEA] bg-[#ECEFF7] ff-light">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>The courses</h2>
-              <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
-                Each one has hands-on 3D labs where you guess first and then try it, a check at the start and the end so you
-                can see how far you&apos;ve come, and a plan you keep. Take it at your own pace, or with an instructor and a
-                class.
-              </p>
-            </div>
-            <ul className={`mt-10 grid gap-6 sm:grid-cols-2 ${courses.length > 2 ? "lg:grid-cols-3" : ""}`}>
-              {courses.map((c) => (
-                <CourseCard key={c.offeringId} c={c} syllabus={syllabusFor(c)} startHref={startPath(c.orgSlug, c.offeringId)}
-                  startLabel={SELF_SIGNUP_OPEN ? undefined : "Get on the list"} showOrg={!c.isHost} />
-              ))}
-            </ul>
-          </div>
-        </section>
-
         {/* Organizations */}
-        <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-              <Image
-                src="/images/programs/ff-orientation.jpg"
-                alt="A facilitator sketching a diagram on a whiteboard for a room of adult learners"
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
+        <section id="partners" className="scroll-mt-6 border-t border-[#D5DBEA] bg-white ff-light">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:items-start">
             <div>
-              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
-                Run it as a class with your people.
+              <p className="text-[15px] font-semibold text-[#2B4C9B]">For churches, schools, job centers and community groups</p>
+              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
+                Join the network. Teach what we teach.
               </h2>
               <p className="mt-5 text-[17px] leading-relaxed text-[#33405F]">
-                If you run a church, school, job center or community group, you can teach these courses on your own branded
-                member site; the courses keep Forever Forward&apos;s name, and certificates name your organization. Lead the
-                class yourself, or have one of our instructors teach it at your site. We&apos;ll send you a quote, a sponsor can
-                cover it, and your learners never pay.
+                Become a Learning Network partner and your people get our courses, led at your site. We train whoever will
+                lead the class, you bring the room and the people, and you can list your classes in &quot;Find a class&quot; so
+                your neighbors can join. We&apos;ll send you a quote, a sponsor can cover it, and learners never pay.
               </p>
               <ul className="mt-6 space-y-3 text-[16px] text-[#1B2D5C]">
-                {[
-                  "Your own member site with your logo and colors",
-                  "A facilitator guide, session plans and printable worksheets",
-                  "Reports for your funders: hours, skills gained and completions",
-                ].map((line) => (
+                {PARTNER_GETS.map((line) => (
                   <li key={line} className="flex gap-3">
-                    <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#F2A93B]" />
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#2B4C9B]" aria-hidden />
                     {line}
                   </li>
                 ))}
               </ul>
               <Link
-                href="/network/join-the-network"
-                className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 font-bold text-white ff-dark hover:bg-[#1B2D5C]"
+                href={LEARNING_NETWORK.partnerHref}
+                className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 font-bold text-white hover:bg-[#1B2D5C]"
               >
-                Bring it to your organization
+                Become a partner
                 <ArrowUpRight className="h-5 w-5" aria-hidden />
               </Link>
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold tracking-tight">Who leads the class</h3>
+              <div className="mt-4 grid gap-4">
+                {WHO_LEADS.map((w) => (
+                  <div key={w.title} className="rounded-2xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-6">
+                    <p className="text-lg font-bold">{w.title}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-[#33405F]">{w.body}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl">
+                <Image
+                  src="/images/future/program-it-pathway.jpg"
+                  alt="A man working through a lesson on his laptop at a library table"
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
             </div>
           </div>
         </section>

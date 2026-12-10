@@ -12,10 +12,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Check, Clock, Download, Mail, Users } from "lucide-react";
+import { ArrowUpRight, Check, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
-import { SELF_SIGNUP_OPEN, START_LABEL, startPath } from "@/lib/signup";
-import { orgPath } from "@/lib/network/constants";
 import { SITE_URL } from "@/lib/site";
 import {
   aboutHours,
@@ -41,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!loaded) return { title: "Course not found", robots: { index: false } };
   const { course } = loaded.syllabus;
   // Written out in full: the Learning Network's own title suffix would make it too long.
-  const title = `${course.title}: free course | Forever Forward`;
+  const title = `${course.title}: a Learning Network course | Forever Forward`;
   // Tagline, then the summary, cut at a word so search results show it whole.
   const full = [course.tagline, course.summary].filter(Boolean).join(" ").trim() ||
     `What ${course.title} teaches, how it's taught, and how it's measured.`;
@@ -84,11 +82,12 @@ const COVER: Record<string, { src: string; alt: string }> = {
   },
 };
 
-// CompTIA's wordmark (public/images/partners/comptia-logo.svg, from Wikimedia
-// Commons). Shown next to "introduces the exam areas of"; the standards note
-// still says the course isn't CompTIA-authorized training. Replace with the
-// file from CompTIA's partner portal if Forever Forward joins the program.
-const COMPTIA_LOGO = "/images/partners/comptia-logo.svg";
+// CompTIA's logo is for certified people and CompTIA partners only, so the
+// course names CompTIA in text, in CompTIA's own "aligned with" wording. If
+// Forever Forward joins CompTIA's Academy Partner Program, use the partner logo
+// from CompTIA's portal under its guidelines.
+const COMPTIA_TRADEMARK =
+  "CompTIA and CompTIA Tech+ are trademarks of CompTIA, Inc. Forever Forward is not affiliated with or endorsed by CompTIA.";
 
 function SectionTitle({ id, children, sub }: { id: string; children: React.ReactNode; sub?: React.ReactNode }) {
   return (
@@ -101,17 +100,19 @@ function SectionTitle({ id, children, sub }: { id: string; children: React.React
   );
 }
 
-// Learners start on Forever Forward's own Learning Network site (the host
-// org): its join page while sign-up is open (age check, parent consent), or
-// the "Get on the list" page for the next class while it's closed.
-function StartFree({ look, courseSlug }: { look: StageLook; courseSlug: string }) {
+// Courses are taught as classes, so the way in is the open-class list on the
+// network home. Joining a class (at Forever Forward or a partner) runs the age
+// check and, for under-18s, the parent-consent email.
+const FIND_A_CLASS = "/network#classes";
+
+function StartFree({ look }: { look: StageLook }) {
   return (
     <Link
-      href={SELF_SIGNUP_OPEN ? startPath("forever-forward") : `${startPath("forever-forward")}?course=${encodeURIComponent(courseSlug)}`}
+      href={FIND_A_CLASS}
       className="inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90"
       style={{ background: look.signal, color: look.stage }}
     >
-      {START_LABEL}
+      Find a class
       <ArrowUpRight className="h-5 w-5" aria-hidden />
     </Link>
   );
@@ -133,7 +134,6 @@ export default async function SyllabusPage({ params }: Props) {
   const { course } = sy;
   const look = extras.look;
   const sessions = sessionCount(sy);
-  const selfPaced = aboutHours(course.selfPacedMinutes);
   const led = aboutHours(course.ledMinutes);
   const measures = measurement(sy);
   const careers = leadsToCareers(look);
@@ -146,18 +146,15 @@ export default async function SyllabusPage({ params }: Props) {
       )
     ).values(),
   ];
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const facts = [
-    selfPaced && { big: cap(selfPaced), small: "at your own pace" },
-    sessions > 0 && { big: `${sessions} sessions`, small: led ? `with a facilitator, ${led} in all` : "with a facilitator" },
+    sessions > 0 && { big: `${sessions} sessions`, small: led ? `with an instructor, ${led} in all` : "with an instructor" },
+    { big: "Proving Ground", small: "job simulators built in" },
     { big: "Free", small: "for every learner" },
   ].filter((x): x is { big: string; small: string } => !!x);
   const forTeens = !careers;
   const learnerNote = forTeens
-    ? "Ages 13 to 18. Under 18? A parent or guardian says yes by email before you start."
-    : selfPaced
-      ? `Free. ${cap(selfPaced)} at your own pace.`
-      : "Free, at your own pace.";
+    ? "Free for teens 13 to 18, taught as a class. Under 18? A parent or guardian says yes before the first class."
+    : "Free for the people in the class. Taught by a trained instructor, at a partner organization or by Forever Forward.";
 
   const chapterOf = new Map<string, number>();
   sy.chapters.forEach((ch, i) => ch.objectives.forEach((o) => chapterOf.set(o.key, i + 1)));
@@ -169,7 +166,7 @@ export default async function SyllabusPage({ params }: Props) {
     measures.length ? { id: "measure", label: "How it's measured" } : null,
     sy.standards.length ? { id: "aligned", label: "Standards" } : null,
     { id: "leads", label: "Where it leads" },
-    extras.sample ? { id: "sample", label: "Try one" } : null,
+    extras.sample ? { id: "sample", label: "Proving Ground" } : null,
     { id: "bring", label: "For organizations" },
   ].filter((x): x is { id: string; label: string } => !!x);
 
@@ -207,7 +204,7 @@ export default async function SyllabusPage({ params }: Props) {
           <div className="mt-10 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
             <div>
               <p className="text-sm font-semibold" style={{ color: look.signal }}>
-                Free course syllabus
+                Learning Network course · Taught as a class
               </p>
               <h1 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl lg:text-7xl`}>
                 {course.title}
@@ -226,13 +223,13 @@ export default async function SyllabusPage({ params }: Props) {
                 </p>
               )}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
-                <StartFree look={look} courseSlug={course.slug} />
+                <StartFree look={look} />
                 <a
                   href="#bring"
                   className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
                   style={{ color: look.onStage }}
                 >
-                  Run it with your group
+                  Teach it at your organization
                 </a>
               </div>
               <p className="mt-3 max-w-xl text-sm leading-relaxed print:hidden" style={{ color: look.mutedOnStage }}>
@@ -246,15 +243,11 @@ export default async function SyllabusPage({ params }: Props) {
                   <Image src={cover.src} alt={cover.alt} fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />
                 </div>
                 {comptia && (
-                  <div className="absolute -bottom-5 left-5 flex items-center gap-3.5 rounded-2xl bg-white ff-light px-4 py-3 shadow-[0_12px_32px_rgba(7,15,38,0.35)] sm:left-auto sm:right-6">
-                    <Image src={COMPTIA_LOGO} alt="CompTIA" width={198} height={42} unoptimized className="h-6 w-auto" />
-                    <span aria-hidden className="h-9 w-px bg-[#D5DBEA]" />
-                    <div className="leading-tight">
-                      <p className="text-xs font-semibold text-[#4A5677]">Introduces the exam areas of</p>
-                      <p className="font-bold text-[#0F1E45]">
-                        Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> {comptiaExam}</span> : null}
-                      </p>
-                    </div>
+                  <div className="absolute -bottom-5 left-5 rounded-2xl bg-white ff-light px-4 py-3 leading-tight shadow-[0_12px_32px_rgba(7,15,38,0.35)] sm:left-auto sm:right-6">
+                    <p className="text-xs font-semibold text-[#4A5677]">Aligned with the objectives validated by</p>
+                    <p className="font-bold text-[#0F1E45]">
+                      CompTIA Tech+{comptiaExam ? <span className="font-semibold text-[#4A5677]"> ({comptiaExam})</span> : null}
+                    </p>
                   </div>
                 )}
               </figure>
@@ -299,8 +292,8 @@ export default async function SyllabusPage({ params }: Props) {
             id="chapters"
             sub={
               course.tier === "signature"
-                ? "Take it on your own, at your own pace, or as a class with an instructor. It's the same course either way: a class led by Forever Forward adds more time together and, when one is arranged for the class, a visit to a real data center."
-                : "Take each chapter on your own, at your own pace, or as a class with a facilitator. The steps are the same either way."
+                ? "Taught as a class, one chapter per session, by an instructor from a partner organization or from Forever Forward. Classes led by Forever Forward add a visit to a real data center."
+                : "Taught as a class, one chapter per session, with a trained facilitator."
             }
           >
             {sy.chapters.length} chapters
@@ -330,20 +323,12 @@ export default async function SyllabusPage({ params }: Props) {
                         <span className="sr-only">Chapter {i + 1}: </span>
                         {ch.title}
                       </h3>
-                      {ch.contactMinutes || ch.ledMinutes ? (
-                        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
-                          {ch.contactMinutes ? (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Clock className="h-3.5 w-3.5" aria-hidden /> {ch.contactMinutes} min on your own
-                            </span>
-                          ) : null}
-                          {ch.ledMinutes ? (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Users className="h-3.5 w-3.5" aria-hidden /> {ch.ledMinutes} min as a class
-                            </span>
-                          ) : null}
-                        </p>
-                      ) : null}
+                      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5" aria-hidden /> Session {i + 1}
+                          {ch.ledMinutes ? `, ${ch.ledMinutes} min` : ""}
+                        </span>
+                      </p>
                     </div>
                   </div>
                   {ch.summary && <p className="mt-4 text-[15px] leading-relaxed text-[#33405F]">{ch.summary}</p>}
@@ -413,9 +398,6 @@ export default async function SyllabusPage({ params }: Props) {
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
               {sy.standards.map((fw) => (
                 <article key={fw.id} className="flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
-                  {fw === comptia && (
-                    <Image src={COMPTIA_LOGO} alt="" width={198} height={42} unoptimized className="mb-4 h-7 w-auto self-start" />
-                  )}
                   <h3 className="text-lg font-bold leading-snug text-[#0F1E45]">{fw.name}</h3>
                   <p className="mt-1 text-sm text-[#4A5677]">
                     {[fw.publisher, fw.checked ? `checked ${checkedDate(fw.checked)}` : null].filter(Boolean).join(", ")}
@@ -423,7 +405,7 @@ export default async function SyllabusPage({ params }: Props) {
                   <p className={`${display} mt-5 text-4xl font-extrabold leading-none`} style={{ color: look.stage }}>
                     {fw.rows.length}
                   </p>
-                  <p className="text-sm text-[#4A5677]">{fw.rows.length === 1 ? "standard covered" : "standards covered"}</p>
+                  <p className="text-sm text-[#4A5677]">{fw.rows.length === 1 ? "standard introduced" : "standards introduced"}</p>
                   {fw.note && <p className="mt-4 text-sm leading-relaxed text-[#33405F]">{fw.note}</p>}
                   <div className="mt-auto pt-5">
                     {fw.rows.length > 0 && (
@@ -467,6 +449,7 @@ export default async function SyllabusPage({ params }: Props) {
                 REVIEWER_PENDING
               )}
             </p>
+            {comptia && <p className="mt-2 text-xs text-[#4A5677]">{COMPTIA_TRADEMARK}</p>}
           </section>
         )}
 
@@ -549,12 +532,31 @@ export default async function SyllabusPage({ params }: Props) {
         {/* Sample interactive */}
         {extras.sample && (
           <section aria-labelledby="sample" className="print:hidden">
-            <SectionTitle id="sample" sub="Most chapters have interactive labs like this one: guess first, then try it, and finish the checklist. It opens as a diagram; switch to 3D to walk around it.">
-              Try one
+            <SectionTitle
+              id="sample"
+              sub="Every chapter has Proving Ground job simulators like this one: guess what will happen, do the job, and see proof it worked. Try one now. It opens as a diagram; switch to 3D to walk around it."
+            >
+              Proving Ground
             </SectionTitle>
             <div className="mt-8">
               <SampleScene scene={extras.sample.scene} label={extras.sample.label} theme={look.theme} config={extras.sample.config} />
             </div>
+            <Link
+              href="/proving-ground"
+              className="mt-6 flex flex-col gap-3 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 hover:border-[#0F1E45]/40 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span>
+                <span className="block font-semibold text-[#0F1E45]">In class, on a headset too</span>
+                <span className="mt-1 block text-[15px] leading-relaxed text-[#33405F]">
+                  Where the organization has headsets, members also do the job in a virtual data center on Meta Quest 3: rack
+                  a server, cable the network, swap a failed drive. The instructor starts each job and confirms the result.
+                </span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#0F1E45]">
+                How it works
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </span>
+            </Link>
           </section>
         )}
 
@@ -592,21 +594,21 @@ export default async function SyllabusPage({ params }: Props) {
         {/* Closing: for learners and for organizations, side by side */}
         <section aria-labelledby="bring" className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-3xl p-7 sm:p-10 print:hidden" style={{ background: look.stage, color: look.onStage }}>
-            <h2 className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>Take it yourself</h2>
+            <h2 className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>Join a class</h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
               {learnerNote}
             </p>
             <div className="mt-7">
-              <StartFree look={look} courseSlug={course.slug} />
+              <StartFree look={look} />
             </div>
           </div>
           <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">
             <h2 id="bring" className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
-              Run it with your group
+              Teach it at your organization
             </h2>
             <ul className="mt-5 space-y-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
               {[
-                "Lead it yourself after a short facilitator course, or have one of our instructors teach it at your site.",
+                "Join the Learning Network: we train your instructor, or one of ours teaches it at your site.",
                 "We'll send you a quote, and a sponsor can cover it. Your learners never pay.",
                 "A facilitator guide and printable worksheets come with it.",
                 "Your members sign up on your organization's own page, and you see their progress and outcomes in your reports.",

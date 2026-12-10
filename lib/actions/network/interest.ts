@@ -6,7 +6,7 @@
 // Manage > Classes and add people to a class, which sends the usual invite.
 //
 // The same table keeps "I want the next step" from learners who finished a
-// course (net_interest.kind = 'next_step', migration 030): the org's admins
+// course (net_interest.kind = 'next_step', migration 031): the org's admins
 // see them in Manage > Classes, and the class's instructor on the class page.
 
 import { revalidatePath } from "next/cache";

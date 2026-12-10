@@ -5,6 +5,7 @@
 // path. Same data and actions as the 3D view, and fully usable with a
 // keyboard: the layer slider, and the four printer parts as buttons.
 
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { COPY } from "./copy";
 import { SAG_MM, archUnderside, pathProgress, type Band, type Box, type PartId, type Pt, type Seg } from "./model";
@@ -17,6 +18,16 @@ const BRASS = "#C9A246";
 const segPath = (segs: Seg[]) => segs.map(([a, b, c, d]) => `M${a.toFixed(2)} ${(-b).toFixed(2)}L${c.toFixed(2)} ${(-d).toFixed(2)}`).join("");
 const loopPath = (loops: Pt[][]) =>
   loops.map((l) => `M${l.map(([x, y]) => `${x.toFixed(2)} ${(-y).toFixed(2)}`).join("L")}Z`).join("");
+
+/**
+ * A font size, in viewBox units, that still comes out at 12px or more when the
+ * drawing is shown on a 375px-wide phone (about 340px of drawing, and never
+ * taller than its max height).
+ */
+function minFont(want: number, width: number, height: number, maxHeight: number): number {
+  const pxPerUnit = Math.min(340 / width, maxHeight / height);
+  return Math.max(want, 12 / pxPerUnit);
+}
 
 /** One layer seen from above: outline walls, infill lines and support columns. */
 export function TopView({
@@ -370,7 +381,7 @@ export function PrinterFront({
       <g {...button("screen")}>
         <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={2} fill={palette.raised} stroke={palette.line} strokeWidth={0.5} />
         <rect x={box.x + 2.5} y={box.y + 3} width={16} height={14} rx={0.8} fill={palette.bg} stroke={palette.line} strokeWidth={0.3} />
-        <text x={box.x + 10.5} y={box.y + 10.6} textAnchor="middle" fontSize={5} fontWeight={700} fill={palette.signal}>
+        <text x={box.x + 10.5} y={box.y + 10.6} textAnchor="middle" fontSize={minFont(5, width, height, 380)} fontWeight={700} fill={palette.signal}>
           {COPY.units.percent(Math.round(frac * 100))}
         </text>
         <rect x={box.x + 4.5} y={box.y + 13} width={12} height={1.4} rx={0.7} fill={palette.line} />
@@ -394,7 +405,7 @@ export function PrinterFront({
             x={0}
             y={yOf(archUnderside(0) - SAG_MM - 9.4)}
             textAnchor="middle"
-            fontSize={4.4}
+            fontSize={minFont(4.4, width, height, 380)}
             fontWeight={700}
             fill={palette.danger}
             stroke={palette.bg}
@@ -415,6 +426,7 @@ export function PartCard({
   palette,
   look,
   overlay = false,
+  collapsed = false,
   onClose,
 }: {
   part: PartId;
@@ -423,9 +435,12 @@ export function PartCard({
   look?: PrinterLook;
   /** Over the 3D canvas: darker, and it has to ask for pointer events back. */
   overlay?: boolean;
+  /** Start with only the name showing (on a phone, over the stage), with the words a tap away. */
+  collapsed?: boolean;
   onClose: () => void;
 }) {
   const copy = partCopy(part, look);
+  const [open, setOpen] = useState(!collapsed);
   return (
     <div
       role="status"
@@ -434,7 +449,7 @@ export function PartCard({
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold" style={{ color: palette.muted }}>
+          <p className="text-sm font-semibold" style={{ color: palette.muted }}>
             {COPY.parts.heading}
           </p>
           <p className="text-base font-bold leading-snug" style={{ color: palette.text }}>
@@ -445,15 +460,28 @@ export function PartCard({
           type="button"
           onClick={onClose}
           aria-label={COPY.parts.close}
-          className="-mr-1 -mt-1 rounded p-1.5"
+          className="-mr-1 -mt-1 inline-flex items-center justify-center rounded p-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           style={{ color: palette.muted }}
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
-      <p className="mt-1 text-sm leading-snug" style={{ color: palette.text }}>
-        {copy.text}
-      </p>
+      {open && (
+        <p className="mt-1 text-sm leading-snug" style={{ color: palette.text }}>
+          {copy.text}
+        </p>
+      )}
+      {collapsed && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="mt-1 inline-flex items-center text-sm font-semibold underline underline-offset-2 [@media(pointer:coarse)]:min-h-11"
+          style={{ color: palette.signal }}
+        >
+          {open ? COPY.view.partLess : COPY.view.partMore}
+        </button>
+      )}
     </div>
   );
 }
@@ -475,7 +503,7 @@ export function LayerSlider({ layers, layer, settings, palette, onLayer }: Print
         step={1}
         value={layer}
         onChange={(e) => onLayer(Number(e.target.value))}
-        className="mt-1 block w-full"
+        className="mt-1 block w-full [@media(pointer:coarse)]:h-11"
         style={{ accentColor: palette.signal }}
         aria-valuetext={COPY.view.sliderValue(layer + 1, layers, z)}
       />
@@ -483,8 +511,21 @@ export function LayerSlider({ layers, layer, settings, palette, onLayer }: Print
   );
 }
 
-export function PrintBar({ bands, layers, progress, status, speedUp, palette, brand }: PrinterViewProps) {
+export function PrintBar({ bands, layers, progress, status, speedUp, palette, brand, live }: PrinterViewProps) {
   const frac = bands.length ? progress / bands.length : 0;
+  // The scene re-renders only as each band starts; in between, the bar fills from the live progress.
+  const fill = useRef<HTMLSpanElement>(null);
+  const count = bands.length;
+  useEffect(() => {
+    if (status !== "running" || !count) return;
+    let raf = 0;
+    const tick = () => {
+      if (fill.current) fill.current.style.width = `${Math.min(100, (live.current / count) * 100)}%`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [status, count, live]);
   const layerNow = status === "done" ? layers : Math.min(layers, Math.floor(frac * layers) + (status === "running" ? 1 : 0));
   return (
     <div>
@@ -493,7 +534,7 @@ export function PrintBar({ bands, layers, progress, status, speedUp, palette, br
           {status === "done" ? COPY.view.printFinished : status === "running" ? COPY.view.layer(layerNow, layers) : COPY.view.readyToPrint}
         </span>
         {status === "running" && (
-          <span className="text-xs" style={{ color: palette.muted }}>
+          <span className="text-sm" style={{ color: palette.muted }}>
             {COPY.view.speedUp(Math.round(speedUp / 10) * 10 || Math.round(speedUp))}
           </span>
         )}
@@ -507,7 +548,7 @@ export function PrintBar({ bands, layers, progress, status, speedUp, palette, br
         aria-valuenow={Math.round(frac * 100)}
         aria-label={COPY.view.progress}
       >
-        <span className="block h-full rounded-full" style={{ width: `${frac * 100}%`, background: brand.primary }} />
+        <span ref={fill} className="block h-full rounded-full" style={{ width: `${frac * 100}%`, background: brand.primary }} />
       </div>
     </div>
   );
@@ -521,7 +562,7 @@ function Legend({ sag, supports, palette }: { sag: boolean; supports: boolean; p
     ...(sag ? ([[COPY.view.legend.overhang, palette.danger, 6]] as [string, string, number][]) : []),
   ];
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: palette.muted }}>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm" style={{ color: palette.muted }}>
       {items.map(([label, color, weight]) => (
         <li key={label} className="inline-flex items-center gap-1.5">
           <span className="inline-block w-4 rounded-full" style={{ height: weight, background: color }} aria-hidden />
@@ -748,14 +789,14 @@ export function PrinterFrontEnclosed({
       {look.wordmark && (
         <g>
           <rect x={-halfW + 6} y={floor + 5} width={2.2} height={6} fill={brand.primary} />
-          <text x={-halfW + 11} y={floor + 10.2} fontSize={6} fontWeight={700} fill={palette.text}>
+          <text x={-halfW + 11} y={floor + 10.2} fontSize={minFont(6, halfW * 2 + 12, height, 400)} fontWeight={700} fill={palette.text}>
             {look.wordmark}
           </text>
         </g>
       )}
       <g {...button("screen")}>
         <rect x={halfW - 30} y={floor + 3} width={24} height={10} rx={1} fill={palette.bg} stroke={palette.line} strokeWidth={0.3} />
-        <text x={halfW - 18} y={floor + 9.6} textAnchor="middle" fontSize={5} fontWeight={700} fill={palette.signal}>
+        <text x={halfW - 18} y={floor + 9.6} textAnchor="middle" fontSize={minFont(5, halfW * 2 + 12, height, 400)} fontWeight={700} fill={palette.signal}>
           {COPY.units.percent(Math.round(frac * 100))}
         </text>
         <rect x={halfW - 32} y={floor + 1} width={28} height={14} rx={2} {...ringProps("screen")} />
@@ -766,7 +807,7 @@ export function PrinterFrontEnclosed({
           x={0}
           y={yOf(archUnderside(0) - SAG_MM - 9.4)}
           textAnchor="middle"
-          fontSize={4.4}
+          fontSize={minFont(4.4, halfW * 2 + 12, height, 400)}
           fontWeight={700}
           fill={palette.danger}
           stroke={palette.bg}

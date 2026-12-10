@@ -219,7 +219,7 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
       <p className="text-sm text-[var(--ff-subtle)]">
         As Forever Forward staff you can open and manage every organization&apos;s site. Pausing an organization keeps
         all of its members, posts, and progress, and closes the site until you resume it. Turning headsets on
-        adds Headset practice to the organization&apos;s classes; turn it on once their instructors are trained and have
+        adds Proving Ground to the organization&apos;s classes; turn it on once their instructors are trained and have
         Quest headsets.
       </p>
     </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Lightbulb, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Play, RotateCcw, Timer } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,13 +11,14 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
   frameClock,
 } from "../shared";
 import { ChallengeHud, ChallengePanel, useChallenge } from "../challenge";
 import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
-import { COPY, SHARE } from "./copy";
+import { COPY, SHARE, TAKEAWAY, WHY } from "./copy";
 import { RobotFlat, Readout, SensorCard } from "./view-flat";
 import { RuleEditor } from "./rule-editor";
 import {
@@ -39,6 +40,7 @@ import {
   type Mission,
   type MissionId,
   type Movable,
+  type Outcome,
   type Program,
   type SensorId,
   type SensorKind,
@@ -53,6 +55,12 @@ export type HoverId = SensorId | Movable;
 
 export interface RobotViewProps {
   sim: SimState;
+  /**
+   * The run as it happens, ahead of `sim`: the loop writes every step here and
+   * only pushes `sim` a few times a second, so the 3D view moves the robot in
+   * its own frame loop instead of re-rendering the scene every frame.
+   */
+  live: React.RefObject<SimState>;
   mission: Mission;
   program: Program;
   /** Where the lamp and the block are. */
@@ -77,6 +85,18 @@ export interface RobotViewProps {
 }
 
 const PRACTICE: MissionId[] = ["wall", "line", "light"];
+/** The checklist item each practice mission ticks. */
+const TASK_OF: Record<string, string> = { wall: "stop", line: "line", light: "light" };
+/** How often a run pushes its state to React: the 3D view moves the robot itself in between. */
+const PUSH_MS_3D = 100;
+const PUSH_MS_DIAGRAM = 33;
+
+/** A run's verdict in one or two plain sentences: what happened, and (when it went wrong) why. */
+function verdict(o: Outcome): string {
+  const parts = o.detail.split(/(?<=\.)\s+(?=[A-Z])/);
+  const line = o.ok ? parts[0] : parts[parts.length - 1];
+  return line ? `${o.title}. ${line}` : `${o.title}.`;
+}
 const START_PROGRAM: Program = { rules: [], otherwise: "forward" };
 /**
  * The challenge clock runs longer than the shared three minutes: every round
@@ -99,16 +119,28 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
   const drawn = useMemo(() => challengeRound(challenge.round), [challenge.round]);
 
   const [missionId, setMissionId] = useState<MissionId>(first);
-  const mission = challengeMode ? drawn.mission : MISSIONS[missionId];
+  // "I know this. Prove it": straight to the hardest layout, the challenge's first, with no clock.
+  const [proving, setProving] = useState(false);
+  const prove = useMemo(() => challengeRound(1), []);
+  const mission = challengeMode ? drawn.mission : proving ? prove.mission : MISSIONS[missionId];
   const [programOf, setProgramOf] = useState<{ round: number; program: Program }>({ round: 0, program: START_PROGRAM });
   const program = programOf.round === round ? programOf.program : START_PROGRAM;
   const setProgram = (next: Program) => setProgramOf({ round, program: next });
   // In the challenge the learner can't move things: each round has its own layout.
   const [practiceWorld, setWorld] = useState<World>(DEFAULT_WORLD);
-  const world = challengeMode ? drawn.world : practiceWorld;
+  const world = challengeMode ? drawn.world : proving ? prove.world : practiceWorld;
   const [simOf, setSimOf] = useState<{ round: number; sim: SimState } | null>(null);
   const sim = simOf && simOf.round === round ? simOf.sim : startState(mission, world);
-  const setSim = (next: SimState) => setSimOf({ round, sim: next });
+  const live = useRef<SimState>(sim);
+  const setSim = (next: SimState) => {
+    live.current = next;
+    setSimOf({ round, sim: next });
+  };
+  // The loop reads the view it's drawing for through a ref: it outlives the render that started it.
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
   const [running, setRunning] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [done, setDone] = useState<Record<string, boolean>>({});
@@ -118,12 +150,15 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   // The first run on "Stop before the wall" waits for a guess. Nothing else does.
-  const needGuess = !challengeMode && missionId === "wall" && guess === null;
+  const needGuess = !challengeMode && !proving && missionId === "wall" && guess === null;
   const [used, setUsed] = useState<SensorKind[]>([]);
   const [sensor, setSensor] = useState<SensorId | null>(null);
   const [hover, setHover] = useState<HoverId | null>(null);
-  /** Why the lamp or the block wouldn't move, after someone tried. */
-  const [notice, setNotice] = useState<string | null>(null);
+  /** The verdict on the stage: how the last run went and why, or why something can't be done yet. */
+  const [notice, setNoticeState] = useState<SceneNotice | null>(null);
+  const noticeId = useRef(0);
+  const say = (tone: SceneNotice["tone"], text: string) => setNoticeState({ id: ++noticeId.current, tone, text });
+  const setNotice = (none: null) => setNoticeState(none);
   const frame = useRef<number | null>(null);
   // Mirrors of `done` and `used` for the animation loop, which outlives the render that started it.
   const doneRef = useRef<Set<string>>(new Set());
@@ -160,22 +195,43 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
   const finish = (end: SimState, m: Mission, prog: Program, layout: World) => {
     for (const k of end.fired) usedRef.current.add(k);
     setUsed([...usedRef.current]);
+    const o = end.outcome;
     if (challengeMode) {
       // Solving it reports the time (the shared clock, across every run of this round);
       // any other ending (a touch, getting stuck, the battery, or reaching it blind) is a wrong move.
       const c = challengeRef.current;
       if (c.phase !== "running") return;
-      if (end.outcome?.ok) c.win();
-      else c.wrong();
+      if (o?.ok) {
+        c.win();
+        say("ok", verdict(o));
+      } else {
+        c.wrong();
+        if (o) say("wrong", `${verdict(o)} ${COPY.notice.wrongMove}`);
+      }
       return;
     }
     const seconds = (end.ticks / HZ).toFixed(1);
+    if (m.id === "challenge") {
+      // Proving it: the hardest layout, cleared, is all three missions' ideas at once.
+      if (o?.ok) {
+        const a = mark("stop", COPY.prove.stop(seconds));
+        const b = mark("line", COPY.prove.line);
+        const c = mark("light", COPY.prove.light(seconds));
+        say("ok", `${verdict(o)} ${COPY.notice.proved}`);
+        if (!a && !b && !c) cue("right");
+      } else {
+        cue("wrong");
+        if (o) say("wrong", verdict(o));
+      }
+      return;
+    }
     // The prediction: a run that drove into the wall with no distance rule firing is the answer, seen.
     // The prediction card plays its own tone for that, so this run makes no other sound.
     const reveal = m.id === "wall" && end.touched === "wall" && !end.fired.includes("distance");
     if (reveal) setRevealed(true);
-    if (!end.outcome?.ok) {
+    if (!o?.ok) {
       if (!reveal || revealed) cue("wrong");
+      if (o) say("wrong", verdict(o));
       return;
     }
     let ticked = false;
@@ -191,6 +247,8 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     // Only a run that steered by the light counts: one that bumbled into it doesn't (and gets no tone).
     const blind = m.id === "light" && !end.fired.includes("light");
     if (m.id === "light" && !blind) ticked = mark("light", COPY.proofs.light(seconds, layout.light !== DEFAULT_WORLD.light));
+    if (blind) say("wrong", COPY.notice.blind);
+    else say("ok", verdict(o));
     // A good run that didn't tick anything new still sounds right.
     if (!ticked && !blind) cue("right");
   };
@@ -216,6 +274,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     setSim(s);
     setRunning(true);
     let last = frameClock();
+    let pushed = last;
     let acc = 0;
     const tick = (now: number) => {
       // The challenge clock ran out mid-run: the robot stops where it is.
@@ -231,7 +290,13 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
         s = step(s, prog, m, layout);
         acc -= DT;
       }
-      setSimOf({ round: runRound, sim: s });
+      // Every step goes to the ref, which the 3D view reads in its own frame loop. React hears
+      // about it a few times a second (the readout and the labels), and at the end.
+      live.current = s;
+      if (s.outcome || now - pushed >= (viewRef.current === "diagram" ? PUSH_MS_DIAGRAM : PUSH_MS_3D)) {
+        pushed = now;
+        setSimOf({ round: runRound, sim: s });
+      }
       if (s.outcome) {
         frame.current = null;
         setRunning(false);
@@ -246,9 +311,9 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
   /** Back to the start: the robot at its mark, and the lamp and the block where they began. */
   const reset = () => {
     stopLoop();
-    // A challenge round keeps its layout until the next round.
-    const home = challengeMode ? world : DEFAULT_WORLD;
-    if (!challengeMode) setWorld(home);
+    // A challenge round (and the prove-it layout) keeps its layout.
+    const home = challengeMode || proving ? world : DEFAULT_WORLD;
+    if (!challengeMode && !proving) setWorld(home);
     setSim(startState(mission, home));
     setNotice(null);
   };
@@ -256,9 +321,21 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
   const pickMission = (id: MissionId) => {
     stopLoop();
     setMissionId(id);
+    setProving(false);
     setShowHint(false);
     setNotice(null);
-    setSim(startState(MISSIONS[id], world));
+    setSim(startState(MISSIONS[id], practiceWorld));
+  };
+
+  /** "I know this. Prove it": the hardest layout, an empty program, no guidance. */
+  const startProving = () => {
+    stopLoop();
+    setProving(true);
+    setShowHint(false);
+    setSensor(null);
+    setProgram(START_PROGRAM);
+    setSim(startState(prove.mission, prove.world));
+    say("info", prove.mission.goal);
   };
 
   const editProgram = (next: Program) => {
@@ -268,7 +345,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
 
   /* -- Moving the lamp and the block ----------------------------------------- */
 
-  const canMove = !challengeMode && !running;
+  const canMove = !challengeMode && !proving && !running;
 
   const onMove = (what: Movable, x: number, y: number) => {
     if (!canMove) return false;
@@ -281,7 +358,8 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     return true;
   };
 
-  const onLocked = () => setNotice(challengeMode ? COPY.layout.lockedChallenge : COPY.layout.lockedRunning);
+  const onLocked = () =>
+    say("info", challengeMode ? COPY.layout.lockedChallenge : proving ? COPY.layout.lockedProve : COPY.layout.lockedRunning);
 
   /* -- Sensor cards ------------------------------------------------------------ */
 
@@ -320,36 +398,32 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     }
     return M[missing ?? "none"];
   })();
+  const missingSensor: SensorId | null =
+    missing === "close" || missing === "closeTurn" ? "distance" : missing === "lightLeft" || missing === "lightRight" ? "light" : null;
+  /** The challenge's hint (the clock has already taken the bonus): which rule is missing, and its sensor's card. */
   const takeHint = () => {
     setHintRound(challenge.round);
-    if (missing === "close" || missing === "closeTurn") setSensor("distance");
-    else if (missing === "lightLeft" || missing === "lightRight") setSensor("light");
+    if (missingSensor) setSensor(missingSensor);
+    say("info", missingText);
+  };
+  /** "Show me", outside the challenge: the mission's hint on the stage, and the sensor it needs, opened. */
+  const showMe = () => {
+    if (proving) {
+      if (missingSensor) setSensor(missingSensor);
+      say("info", missingText);
+      return;
+    }
+    setShowHint(true);
+    setSensor(mission.id === "wall" ? "distance" : mission.id === "line" ? "lineLeft" : "light");
+    say("info", mission.hint);
   };
 
   // What the run did, or the goal before a run.
   const runPanel = (
     <PanelText palette={palette} title={outcome ? outcome.title : running ? COPY.panel.running : mission.title}>
-      <p style={outcome ? { color: outcome.ok ? palette.ok : palette.danger } : undefined}>
-        {outcome ? outcome.detail : mission.goal}
-      </p>
+      <p style={outcome ? { color: outcome.ok ? palette.ok : palette.text } : undefined}>{outcome ? outcome.detail : mission.goal}</p>
       {challengeMode && outcome && !outcome.ok && <p>{COPY.challenge.wrongRun}</p>}
-      {challengeMode ? (
-        hinting && <p style={{ color: palette.signal }}>{missingText}</p>
-      ) : showHint ? (
-        <p>{mission.hint}</p>
-      ) : (
-        !running && (
-          <button
-            type="button"
-            onClick={() => setShowHint(true)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 py-1.5 text-sm font-semibold underline underline-offset-2"
-            style={{ color: palette.signal }}
-          >
-            <Lightbulb className="h-4 w-4" aria-hidden />
-            {COPY.panel.showHint}
-          </button>
-        )
-      )}
+      {challengeMode ? hinting && <p style={{ color: palette.signal }}>{missingText}</p> : showHint && !proving && <p>{mission.hint}</p>}
     </PanelText>
   );
 
@@ -391,6 +465,7 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
 
   const viewProps: RobotViewProps = {
     sim,
+    live,
     mission,
     program,
     world,
@@ -407,18 +482,20 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     onLocked,
   };
 
-  // The live readout sits at the top of the side panel, which on a narrow
-  // screen is the first thing under the stage: nothing is drawn over the mat.
-  // The diagram has its own readout beside it, with a button for each sensor.
+  // The live readout sits in the side panel, just under the rules, which on a
+  // narrow screen is right under the stage: nothing is drawn over the mat.
+  // Each sensor in it is a button (a bigger target than the sensor on a small
+  // robot), and opens the same card as tapping the sensor. The diagram has its
+  // own readout beside it.
   const readout = support.ready && view === "3d" && (
-    // It changes thirty times a second, so it's kept out of the panel's live region.
+    // It changes several times a second, so it's kept out of the panel's live region.
     <div aria-live="off" className="rounded-xl border px-3 py-2.5" style={{ borderColor: palette.line, background: palette.bg }}>
-      <Readout {...viewProps} compact />
+      <Readout {...viewProps} compact interactive />
     </div>
   );
 
   const P = COPY.predict;
-  const showPredict = !challengeMode && (missionId === "wall" || revealed);
+  const showPredict = !challengeMode && !proving && (missionId === "wall" || revealed);
   const predict = showPredict && (
     <PredictCard
       palette={palette}
@@ -431,11 +508,9 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
     />
   );
 
+  // The rules come first: on a phone they sit right under the stage, with Run on the stage itself.
   const panel = (
     <>
-      {predict}
-      {readout}
-      {status}
       <RuleEditor
         program={program}
         firing={running || sim.ticks > 0 ? sim.rule : null}
@@ -443,6 +518,8 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
         palette={palette}
         onChange={editProgram}
       />
+      {readout}
+      {status}
       {!challengeMode && used.length > 0 && (
         <p className="text-sm" style={{ color: palette.muted }}>
           {COPY.panel.used(used.map((k) => COPY.kinds[k]).join(", "))}
@@ -468,29 +545,83 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       ];
 
   const canRun = !challengeMode || challenge.phase === "running";
-  const toolbar = (
+  const toolbar = !challengeMode && (
     <>
-      {!challengeMode &&
-        PRACTICE.map((id) => (
-          <SceneButton key={id} palette={palette} active={id === missionId} aria-pressed={id === missionId} onClick={() => pickMission(id)}>
+      {PRACTICE.map((id) => {
+        const on = !proving && id === missionId;
+        return (
+          <SceneButton key={id} palette={palette} active={on} aria-pressed={on} onClick={() => pickMission(id)}>
+            {done[TASK_OF[id]] && <span aria-hidden>✓</span>}
             {MISSIONS[id].title}
+            {done[TASK_OF[id]] && <span className="sr-only"> (done)</span>}
           </SceneButton>
-        ))}
-      <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
-        {needGuess && (
-          <span className="text-sm" style={{ color: palette.muted }}>
-            {COPY.toolbar.predictFirst}
-          </span>
-        )}
-        <SceneButton palette={palette} onClick={reset} disabled={!running && sim.ticks === 0 && (challengeMode || world === DEFAULT_WORLD)}>
-          <RotateCcw className="h-4 w-4" aria-hidden />
-          {COPY.toolbar.reset}
+        );
+      })}
+      {proving && (
+        <SceneButton palette={palette} active aria-pressed>
+          {COPY.toolbar.prove}
         </SceneButton>
-        <SceneButton palette={palette} tone="primary" onClick={run} disabled={running || !canRun || needGuess}>
-          <Play className="h-4 w-4" aria-hidden />
-          {running ? COPY.toolbar.running : sim.outcome ? COPY.toolbar.runAgain : COPY.toolbar.run}
+      )}
+    </>
+  );
+
+  // After a mission's task ticks: the next one still to do, one tap away.
+  const missionDone = !challengeMode && !proving && !!done[TASK_OF[missionId]];
+  const nextMission = PRACTICE.find((id) => id !== missionId && !done[TASK_OF[id]]) ?? null;
+  const offerNext = missionDone && !running && nextMission !== null;
+  const hasRules = program.rules.some((r) => r.when && r.then);
+  const P2 = COPY.prompt;
+  const prompt = challengeMode
+    ? challenge.phase === "running"
+      ? P2.challengeRun
+      : P2.challengeReady
+    : proving
+      ? P2.proving
+      : needGuess
+        ? P2.guess
+        : missionDone
+          ? nextMission
+            ? P2.next
+            : P2.allDone
+          : sim.outcome && !sim.outcome.ok
+            ? hasRules
+              ? P2.tryAgain
+              : P2.addRule
+            : !hasRules && missionId !== "wall"
+              ? P2.addRule
+              : P2.run;
+
+  const actions = (
+    <>
+      {offerNext && nextMission && (
+        <SceneButton palette={palette} tone="primary" onClick={() => pickMission(nextMission)}>
+          <ArrowRight className="h-4 w-4" aria-hidden />
+          {COPY.toolbar.next(MISSIONS[nextMission].title)}
         </SceneButton>
-      </span>
+      )}
+      {challengeMode && challenge.phase !== "running" ? (
+        <SceneButton palette={palette} tone="primary" onClick={challenge.start}>
+          <Timer className="h-4 w-4" aria-hidden />
+          {challenge.phase === "ready" ? COPY.toolbar.startClock : COPY.toolbar.newRound}
+        </SceneButton>
+      ) : (
+        <>
+          <SceneButton palette={palette} onClick={reset} disabled={!running && sim.ticks === 0 && (challengeMode || proving || world === DEFAULT_WORLD)}>
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            {COPY.toolbar.reset}
+          </SceneButton>
+          <SceneButton
+            palette={palette}
+            tone={offerNext ? "default" : "primary"}
+            onClick={run}
+            disabled={running || !canRun || needGuess}
+            lockedReason={needGuess ? COPY.toolbar.predictFirst : !canRun ? COPY.toolbar.startFirst : null}
+          >
+            <Play className="h-4 w-4" aria-hidden />
+            {running ? COPY.toolbar.running : sim.outcome ? COPY.toolbar.runAgain : COPY.toolbar.run}
+          </SceneButton>
+        </>
+      )}
     </>
   );
 
@@ -513,10 +644,18 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       view={view}
       onViewChange={setView}
       canUse3D={support.webgl}
-      toolbar={toolbar}
+      toolbar={toolbar || undefined}
       panel={panel}
       tasks={tasks}
       share={{ headline: SHARE.headline }}
+      why={challengeMode ? undefined : WHY}
+      prompt={prompt}
+      predict={predict || undefined}
+      notice={notice}
+      actions={actions}
+      hint={challengeMode ? null : { onShow: showMe }}
+      takeaway={challengeMode ? undefined : TAKEAWAY}
+      proveIt={challengeMode || proving ? null : { onStart: startProving }}
       height={view === "diagram" ? "auto" : undefined}
     >
       {!support.ready ? (
@@ -524,27 +663,28 @@ export default function RobotScene({ config, brand, palette, onEvent }: ScenePro
       ) : view === "3d" ? (
         <>
           <Robot3D {...viewProps} />
-          <ChallengeHud palette={palette} challenge={challenge} />
+          <ChallengeHud palette={palette} challenge={challenge} onHint={takeHint} hintLabel={COPY.challenge.hint} />
           {/* The open sensor's card, or a nudge about what can be tapped and dragged. Marked as an
               on-stage panel, so the stage frames the mat above this strip instead of under it. */}
-          <div data-stage-hud className="pointer-events-none absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
-            {sensorCard ? (
-              <div className="max-w-[460px]">{sensorCard}</div>
-            ) : (
-              <p
-                role={notice ? "status" : undefined}
-                className="inline-block max-w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold"
-                style={{ background: "rgba(0,0,0,0.55)", color: notice ? palette.text : palette.muted }}
-              >
-                {notice ?? `${COPY.sensors.hint3d}${canMove ? ` ${COPY.layout.hint3d}` : ""}`}
-              </p>
-            )}
-          </div>
+          {(sensorCard || !running) && (
+            <div data-stage-hud className="pointer-events-none absolute left-2 right-14 top-2 sm:left-3 sm:right-16 sm:top-3">
+              {sensorCard ? (
+                <div className={`max-w-[420px] ${challengeMode && challenge.phase === "running" ? "pr-24" : ""}`}>{sensorCard}</div>
+              ) : (
+                <p
+                  className={`inline-block max-w-full rounded-lg px-2.5 py-1.5 text-sm font-semibold ${challengeMode && challenge.phase === "running" ? "mr-24" : ""}`}
+                  style={{ background: "rgba(0,0,0,0.55)", color: palette.muted }}
+                >
+                  {`${COPY.sensors.hint3d}${canMove ? ` ${COPY.layout.hint3d}` : ""}`}
+                </p>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <>
-          <RobotFlat {...viewProps} notice={notice} card={sensorCard || null} hudSpace={challengeMode && challenge.phase === "running"} />
-          <ChallengeHud palette={palette} challenge={challenge} />
+          <RobotFlat {...viewProps} notice={null} card={sensorCard || null} hudSpace={challengeMode && challenge.phase === "running"} />
+          <ChallengeHud palette={palette} challenge={challenge} onHint={takeHint} hintLabel={COPY.challenge.hint} />
         </>
       )}
     </SceneFrame>

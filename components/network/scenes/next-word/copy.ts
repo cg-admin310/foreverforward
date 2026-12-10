@@ -10,41 +10,108 @@ export const COPY = {
     challenge: "Spot the wrong answers",
   },
 
+  /** One line about the member's own life, and one thing to try tonight. */
+  why: "Know when to trust a chatbot, and when to check it.",
+  takeaway: "Ask a chatbot something you know cold, and check its answer.",
+
   toolbar: {
     creativity: "Creativity",
     creativityValue: (name: string, value: number) => `${name}, ${value.toFixed(1)}`,
     creativityNote: "Low creativity makes it consistent, not correct.",
-    undo: "Undo",
+    undo: "Undo last word",
     restart: "Start over",
     letItChoose: "Let it choose",
-    predictFirst: "Make your prediction first",
+    predictFirst: "Make your guess first",
+    done: "The answer is done",
   },
 
   tasks: {
-    wrong: (prompt: string) => `${prompt}: let it choose, then catch it being wrong`,
-    build: "Build a whole answer word by word",
+    wrong: (prompt: string) => `${prompt}: let it answer, then find its wrong word`,
+    build: (prompt: string) => `${prompt}: build the true answer yourself, word by word`,
     creative: "Turn creativity up and catch it skipping the top word",
   },
 
   /** What each finished task proved, with the real words from the run. */
   proofs: {
-    wrong: (answer: string) => `It said "${answer}" and sounded sure of it. You marked it wrong before you saw the source.`,
-    build: (answer: string, n: number) => `You built "${answer}" yourself, one word at a time, in ${n} picks.`,
+    wrong: (answer: string, bad: string, truth: string) =>
+      `It said "${answer}" and sounded sure. You found the wrong word, "${bad}", and named the true one, "${truth}".`,
+    build: (answer: string, n: number) => `You built the true answer, "${answer}", yourself in ${n} picks, passing over the more likely wrong word.`,
     creative: (picked: string, top: string) =>
       `With creativity on High, it picked "${picked}" over the most likely word, "${top}".`,
+    /** "I know this. Prove it": one honest line per task. */
+    proved: {
+      wrong: (n: number) => `You proved it straight away: you marked all ${n} wrong chatbot answers out of six, with one check.`,
+      build: (n: number) => `You proved it straight away: you left the ${n} true answers alone, so you know likely and true sometimes match.`,
+      creative: "You proved it straight away: you didn't trust an answer for sounding sure.",
+    },
   },
 
-  /** The guess before letting it choose with creativity turned up. */
+  /** The guess before letting it choose. It matches the guided start: creativity all the way down. */
   predict: {
-    question: "Turn creativity up. Will it pick the most likely word more often, or less?",
+    question: "Slide Creativity all the way down. Will it pick the most likely word more often, or less?",
     options: [
       { id: "more", label: "More often" },
       { id: "less", label: "Less often" },
       { id: "same", label: "No change" },
     ] as { id: string; label: string }[],
-    answer: "less",
+    answer: "more",
     explain:
-      "Turning creativity up flattens the bars: the top word's share shrinks and the less likely words get a bigger chance. Turning it down does the opposite.",
+      "Turning creativity down sharpens the bars: the top word's share grows until it's picked nearly every time. That makes it consistent, not correct.",
+  },
+
+  /** Finding what's wrong in a finished answer that states a fact. */
+  judge: {
+    ask: "Tap the word that's wrong, or Nothing if it's all true.",
+    nothing: "Nothing, it's all true",
+    wordAria: (word: string) => `"${word}" is the wrong word`,
+    fixAsk: (word: string) => `What's true instead of "${word}"?`,
+  },
+
+  /** Verdicts on the stage. */
+  notice: {
+    caught: (bad: string, fact: string) => `"${bad}" was the wrong word. ${fact}`,
+    fineWord: (word: string, bad: string, fact: string) => `"${word}" is fine. The wrong word is "${bad}". ${fact}`,
+    saidTrue: (bad: string, fact: string) => `It isn't all true: "${bad}" is wrong. ${fact}`,
+    rightAll: (fact: string) => `It's all true this time. ${fact} It sounds just as sure when it's wrong.`,
+    doubtedRight: (fact: string) => `Every word is true this time. ${fact}`,
+    fixWrong: (pick: string, fact: string) => `"${pick}" isn't true either. ${fact}`,
+    youPicked: "You picked the last word yourself, so this doesn't test the chatbot. Start over and let it choose.",
+    likelyNotTrue: (word: string) => `"${word}" is the likely word, not the true one. Undo last word and pick again.`,
+    built: (answer: string) => `You built the true answer: "${answer}"`,
+    topTaken: (top: string) => `It took the top word, "${top}". Press Let it choose again until it skips it.`,
+    skipped: (picked: string, top: string) => `It picked "${picked}" over the top word, "${top}".`,
+    tryAgain: "Press Start over and run it again.",
+    proveMisses: (n: number) => `${n} of your marks ${plural(n, "was", "were")} off. The answers are shown now. Do the lab step by step.`,
+  },
+
+  /** What to do next, one line, above the stage. */
+  prompt: {
+    goToFact: (prompt: string) => `Press "${prompt}" at the top.`,
+    slideDown: "Slide Creativity all the way down, then press Let it choose.",
+    keepChoosing: "Press Let it choose until the answer is done.",
+    judge: "Tap the word that's wrong, or Nothing if it's all true.",
+    fix: "Pick what's true instead.",
+    lastByYou: "You chose the last word. Start over and let it choose.",
+    startOver: "Press Start over to try again.",
+    build: "Now build the true answer yourself: tap a bar for each word.",
+    high: "Slide Creativity to High. Press Let it choose until it skips the top word.",
+    check: "Press Check a source.",
+    explore: "Try the other questions at the top.",
+    challenge: "Tap each wrong answer, then press Check my marks.",
+    prove: "Tap each wrong answer, then press Check my marks. One check.",
+  },
+
+  /** "Show me". */
+  hint: {
+    factPrompt: (prompt: string) => `Start with "${prompt}": it has a fact you can check.`,
+    guess: "Pick your guess in the card above the stage first.",
+    slider: "Drag the glowing Creativity slider all the way to the left.",
+    choose: "Press the glowing Let it choose button.",
+    judge: "Read the answer out loud. Which word would an atlas disagree with?",
+    fix: "Which of these is Australia's capital? Check an atlas if you're not sure.",
+    build: "At each step, tap the bar for the word you'd write. The last word should be the true one.",
+    high: "Drag the glowing Creativity slider all the way to the right, then press Let it choose.",
+    challenge: "Look at the glowing answer again: your mark on it is off.",
   },
 
   panel: {
@@ -59,7 +126,7 @@ export const COPY = {
     guideTitle: "Start here",
     guideDown: "Slide Creativity all the way down.",
     guideChoose: 'Press "Let it choose" until the answer is done.',
-    guideJudge: "Then decide: is the answer true?",
+    guideJudge: "Then find the word that's wrong, if any.",
     guideKeepGoing: 'Keep pressing "Let it choose" until the answer is done.',
     guideElsewhere: (prompt: string) => `Start with "${prompt}". It's the one with a fact you can check.`,
 
@@ -76,18 +143,16 @@ export const COPY = {
       "Read it out loud. It sounds smooth and sure of itself. That's because each word was picked to fit the words before it, not because anything was checked.",
     checkSource: "Check a source",
 
-    // Answers that state a fact: the learner says whether it's true before the source is shown.
-    judgeAsk: "Is this answer true?",
-    judgeTrue: "It's true",
-    judgeWrong: "It's wrong",
+    judgeAsk: "Is every word true? Use the buttons along the bottom of the stage.",
+    lastByYou: "You chose the last word yourself, so there's nothing to catch the chatbot on. Start over and let it choose.",
 
     checkedTitle: "Checked",
     caughtTitle: "You caught it",
     wrongTitle: "Confident, and wrong",
     rightTitle: "Right this time",
     rightDoubtedTitle: "It's right this time",
-    youSaidTrue: "You marked it true. It isn't.",
-    youSaidWrong: "You marked it wrong, but this one is right.",
+    youSaidTrue: "You said it was all true. It isn't.",
+    youSaidWrong: "You said a word was wrong, but this one is all true.",
     likelyNotTrue: (likely: string, truth: string) =>
       `"${likely}" was the most likely next word. "${truth}" was the true one. The most likely next word is not the same as the true one.`,
     notTrue: "The most likely next word is not the same as the true one.",
@@ -96,12 +161,11 @@ export const COPY = {
     rightWhy:
       "Same confident voice as a wrong answer, though. Most of the time the likely word is also the true one. Not always, and you can't tell which from how it sounds.",
     tryLow: 'Now press "Start over", slide Creativity all the way down and let it choose every word. See which word it lands on.',
-    tryAgain: 'Press "Start over" and run it again. To finish the task, mark a wrong answer wrong before you see the check.',
+    tryAgain: 'Press "Start over" and run it again. To finish the task, find the wrong word and name the true one.',
     where: (where: string) => `Where to check: ${where}.`,
   },
 
   sentence: {
-    trim: (word: string) => `Take the answer back to before "${word}" and choose again`,
     youAsked: "You asked",
     soFar: "The chatbot's answer so far",
     legendBefore: "Words it chose are in ",
@@ -128,6 +192,8 @@ export const COPY = {
 
   challenge: {
     readyTitle: "Challenge: spot the wrong answers",
+    proveTitle: "Prove it: spot the wrong answers",
+    back: "Back to the lab",
     readyIntro:
       "You'll see six questions, each with the answer a chatbot gave. Some are right and some are wrong. Mark every wrong one, then check your marks.",
     readyPoint:

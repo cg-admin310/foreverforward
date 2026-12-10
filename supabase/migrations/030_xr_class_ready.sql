@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 029: headsets ready for a real class
+-- Migration 030: headsets ready for a real class
 -- Description:
 --   - A headset that restarts shows a new pairing code. Pairing it "as the
 --     headset it replaces" now carries everything over in one step

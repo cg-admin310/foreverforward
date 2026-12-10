@@ -8,6 +8,27 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 export const COPY = {
   title: "Inside a data center",
+  why: "This is where your photos live, and where a lot of IT careers start.",
+  takeaway: "Check that your photos have a second copy somewhere.",
+
+  /** The next thing to do, in one short line above the stage. */
+  prompts: {
+    guess: "Make your guess, then start the shift.",
+    start: "Start the shift. Send a photo first if you want a tour.",
+    genStart: "Tap the generator. Confirm it once it reads 60 Hz.",
+    genSwitch: "Tap the switchgear and move the load.",
+    waitUtility: "Wait for the utility to come back.",
+    switchBack: "Tap the switchgear and switch back to utility power.",
+    findUnit: (row: string) => `${row} is heating up. Find the cooling unit that stopped.`,
+    fixCooling: (cool: string) => `Bring the spare online, or move the work onto ${lower(cool)}.`,
+    findRack: "Find the rack with the amber light on top, and tap it.",
+    pickServer: "Pick the server with the amber light.",
+    rebuilding: "The new drive is rebuilding.",
+    next: "Done. Start the next incident.",
+    retry: "Try that incident again.",
+    again: "Shift over. Run it again if you like.",
+    challenge: "Start the clock when you're ready.",
+  },
 
   toolbar: {
     sendPhoto: "Send a photo",
@@ -20,8 +41,8 @@ export const COPY = {
     },
     retry: "Try that incident again",
     again: "Run the shift again",
-    predictFirst: "Make your prediction first",
-    hint: "Tap anything to see its job",
+    predictFirst: "Make your guess first",
+    proveStart: "Practice night shift: three incidents, back to back.",
   },
 
   tasks: {
@@ -34,12 +55,13 @@ export const COPY = {
   proofs: {
     power: (left: string) =>
       `You moved the load onto the generator with ${left} left on the batteries, then switched back to utility power when it returned. Not one server went dark.`,
-    coolingSpare: (unit: number, row: string, peak: number) =>
-      `When cooling unit ${unit} failed, you brought the spare cooling unit online. ${row}'s inlet air peaked at ${peak}°F, under the 90°F servers are built for.`,
-    coolingMove: (unit: number, hot: string, cool: string, peak: number) =>
-      `When cooling unit ${unit} failed, you moved the work from ${lower(hot)} onto ${lower(cool)}. ${hot}'s inlet air peaked at ${peak}°F, under the 90°F servers are built for.`,
-    drive: (rack: string, server: number) =>
-      `You found the amber fault light on ${lower(rack)}, swapped the failed drive in server ${server}, and it rebuilt from the copies. The data on it was never at risk: a copy was already in a second building.`,
+    coolingSpare: (unit: number, row: string, peak: number, looks: number) =>
+      `You found that cooling unit ${unit} had stopped${looks ? ` (after checking the wrong unit ${looks === 1 ? "once" : `${looks} times`})` : " on your first look"}, then brought the spare online. ${row}'s inlet air peaked at ${peak}°F, under the 90°F servers are built for.`,
+    coolingMove: (unit: number, hot: string, cool: string, peak: number, looks: number) =>
+      `You found that cooling unit ${unit} had stopped${looks ? ` (after checking the wrong unit ${looks === 1 ? "once" : `${looks} times`})` : " on your first look"}, then moved the work from ${lower(hot)} onto ${lower(cool)}. ${hot}'s inlet air peaked at ${peak}°F.`,
+    drive: (rack: string, server: number, wrong: number) =>
+      `You found the amber light on ${lower(rack)} and swapped the drive in server ${server}${wrong ? `, after ${wrong} wrong pull${wrong === 1 ? "" : "s"}` : " on your first pull"}. It rebuilt from the copies.`,
+    proved: (line: string) => `You proved it straight away: ${lower(line)}`,
   },
 
   /** Asked before the first power cut. */
@@ -100,7 +122,9 @@ export const COPY = {
     title: (row: string) => `${row} is heating up`,
     happened: (row: string) =>
       `An alarm: the air going into the servers in ${lower(row)} is getting warmer. Servers are happiest under about 80°F and are built to take up to about 90°F. Past that, they slow down and shut themselves off.`,
-    ask: "Find out why, then fix it: bring the spare cooling unit online, or move the work onto the row that's still cool. Idle servers make far less heat.",
+    ask: "First find out why: which cooling unit feeds that row's cold aisle? Then bring the spare online, or move the work onto the cool row. Idle servers make far less heat.",
+    found: (unit: number, row: string) =>
+      `Found it: cooling unit ${unit}'s fan has stopped, and it feeds ${lower(row)}. Now fix it: the spare, or move the work.`,
     doneTitle: "Cool again",
     doneSpare: (unit: number, row: string, peak: number) =>
       `The spare took over from cooling unit ${unit}. ${row} peaked at ${peak}°F and is cooling back down, so a facilities technician can fix the failed unit without a rush.`,
@@ -117,7 +141,7 @@ export const COPY = {
     title: "A drive has failed",
     happened:
       "One of the drives in a server stopped working. This building puts a status light on top of every rack, so trouble shows from across the floor: look for the amber one.",
-    ask: "Find the rack, open it, and swap the failed drive. Drives slide out of the front of a server while it keeps running.",
+    ask: "Find the rack, open it, and pull the drive from the server with the amber light. Drives slide out while the server keeps running. Check twice, pull once.",
     rebuildingTitle: "Rebuilding",
     rebuilding:
       "The new drive is being filled in from the copies on the server's other drives. In a real building that takes hours; here it's sped up.",
@@ -134,6 +158,23 @@ export const COPY = {
     genStarting: "Starting. It needs about fifteen seconds to reach full speed.",
     genRunning: "Running at 60 Hz and 480 volts, steady. Ready to take the load.",
     genConfirm: "Confirm it's ready",
+    genShort: {
+      starting: (hz: number) => `Generator: starting, ${hz} Hz`,
+      running: "Generator: steady at 60 Hz",
+      confirmed: "Generator: confirmed ready",
+      loaded: "Generator: carrying the load",
+    },
+    swgShort: {
+      ups: "Switchgear: on batteries",
+      waiting: "Switchgear: on generator, utility still out",
+      ready: "Switchgear: utility is back",
+    },
+    unitShort: (unit: number, ok: boolean) => `Cooling ${unit}: ${ok ? "running" : "stopped"}`,
+    spareShort: "Spare cooling: standby",
+    findFirst: "Find the stopped unit first",
+    pullFrom: "Pull the drive from:",
+    server: (n: number) => `Server ${n}`,
+    putBack: (s: number) => `Putting the good drive back: ${s}s`,
     genConfirmed: "Confirmed: running steady and ready for the load.",
     genLoaded: "Carrying the whole building.",
     swgOnUps: "The building is on the batteries. The generator breaker is open, waiting for you.",
@@ -165,7 +206,14 @@ export const COPY = {
     confirmFirst: "Check the generator first: confirm it's running steady before you move the load onto it.",
     utilityOut: "The utility is still out. Switching back now would put the building on a dead feed.",
     hotRow: (row: string) => `${row} is the row that's heating up. Moving more work onto it makes it hotter.`,
-    healthy: (rack: string) => `Every drive in ${lower(rack)} is healthy. Look for the amber light.`,
+    genStarting: (hz: number) =>
+      `It's at ${hz} Hz and still speeding up. Confirm only once it reads a steady 60 Hz.`,
+    wrongUnit: (unit: number, row: string, hot: string) =>
+      `Cooling unit ${unit} is running fine; it feeds ${lower(row)}. ${hot} is the hot one: check the unit beside its cold aisle.`,
+    healthyRack: (rack: string) =>
+      `Every drive in ${lower(rack)} was healthy, so you pulled a good one. That server's data is at risk until it rebuilds. Check twice, pull once.`,
+    healthyServer: (server: number) =>
+      `Server ${server}'s lights were green, so you pulled a good drive. Its data is at risk until it rebuilds. Check twice, pull once: find the amber light.`,
   },
 
   /** Where to look: shown after a while in practice, or when asked for in a challenge. */
@@ -173,9 +221,14 @@ export const COPY = {
     powerGen: "Start at the generator (it glows): confirm it's running, then move the load at the switchgear.",
     powerSwitch: "Now the switchgear (it glows): move the load to the generator.",
     powerBack: "At the switchgear (it glows): switch back once the utility is back.",
-    cooling: (unit: number, hot: string, cool: string) =>
-      `Cooling unit ${unit} has stopped, so ${lower(hot)} is heating up. Bring the spare between the rows online, or move the work onto ${lower(cool)}.`,
-    drive: (rack: string) => `The amber light is on ${lower(rack)} (it glows).`,
+    coolingFind: (unit: number, hot: string) =>
+      `${hot} is heating up, and cooling unit ${unit} is the one beside its cold aisle (it glows). Tap it.`,
+    coolingFix: (cool: string) =>
+      `Tap the spare between the rows (it glows) and bring it online, or move the work onto ${lower(cool)}.`,
+    drive: (rack: string) => `The amber light is on ${lower(rack)} (it glows). Tap it to open it.`,
+    server: (server: number) => `The amber light is on server ${server}. Pull that one.`,
+    guess: "Pick a guess above first: what keeps the servers up in the first seconds?",
+    start: "Press Start the shift at the bottom of the stage.",
   },
 
   challenge: {
@@ -183,7 +236,7 @@ export const COPY = {
     rules:
       "Three incidents, in a new order every round: a power cut, a failed cooling unit and a failed drive, each somewhere new. Handle each one before the batteries run down or the air reaches 90°F.",
     rulesWrong:
-      "A fix on the wrong rack, the wrong row or at the wrong moment is a wrong move. So is letting servers go dark: that incident starts over.",
+      "Checking the wrong cooling unit, pulling a good drive, or acting at the wrong moment is a wrong move. So is letting servers go dark: that incident starts over.",
     progress: (n: number, of: number) => `Incident ${n} of ${of}`,
     won: (left: string, peak: number, rack: string) =>
       `You moved the power with ${left} of battery left, kept the hot row to ${peak}°F, and swapped the drive on ${lower(rack)}.`,
@@ -263,16 +316,18 @@ export const COPY = {
     stopped: "Stopped",
     internetIn: "Internet comes in",
     farAway: "Far away",
-    photoHere: "Your photo is here",
+    photoHere: "Copy here",
   },
 
   diagram: {
     label: "Floor plan of a data center",
-    legend: "Blue arrows are cold air, red arrows are hot air. An amber dot is a fault light.",
+    legend: "Blue arrows are cold air, red arrows are hot air. A rack with \"!\" has an amber fault light.",
     selected: (name: string) => `Selected: ${name}.`,
     everyBox: "Every box is a button, and every rack opens.",
     rackAria: (row: string, n: number, temp: number | null, open: boolean, fault: boolean) =>
       `${row}, rack ${n}${temp === null ? "" : `, ${temp} degrees`}${fault ? ", amber fault light on" : ""}${open ? ", open" : ""}`,
+    rackShort: (row: string, n: number) => `${row.slice(-1)}${n}`,
+    powerYard: "Power yard",
     rackHeading: (which: string) => `Inside ${lower(which)}`,
     switchUnit: "Switch",
     serverUnit: (n: number) => `Server ${n}`,

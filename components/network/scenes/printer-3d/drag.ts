@@ -5,11 +5,13 @@
 // Spread the returned handlers on the mesh to drag. Pressing it captures the
 // pointer and pauses the stage's orbit controls; the drag ends on the window,
 // so letting go outside the canvas (or a cancelled touch) still hands the
-// camera back. Movement under a few pixels isn't reported, so a tap stays a
+// camera back. While it lasts, the stage's drag lock holds the page still, so
+// a finger drag moves the thing instead of scrolling. Movement under a few pixels isn't reported, so a tap stays a
 // tap: handle taps with the mesh's own onClick and `e.delta`.
 
 import { useEffect, useRef } from "react";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
+import { useStageDragLock } from "../stage-3d";
 
 /** How far, in pixels, a pointer can wander and still be a tap. */
 const TAP_SLOP = 5;
@@ -39,9 +41,12 @@ export function useStageDrag(options: DragOptions) {
   const camera = useRef<{ enabled: boolean } | null>(null);
   const state = useRef<{ drag: ActiveDrag | null }>({ drag: null });
   const latest = useRef(options);
+  const pageLock = useStageDragLock();
+  const lockRef = useRef(pageLock);
 
   useEffect(() => {
     latest.current = options;
+    lockRef.current = pageLock;
   });
 
   useEffect(() => {
@@ -64,6 +69,8 @@ export function useStageDrag(options: DragOptions) {
     (e.target as Element).setPointerCapture(e.pointerId);
     const lock = camera.current;
     if (lock) lock.enabled = false;
+    const hold = lockRef.current;
+    hold(true);
 
     const finish = (quiet: boolean) => {
       const drag = held.drag;
@@ -73,6 +80,7 @@ export function useStageDrag(options: DragOptions) {
       window.removeEventListener("pointercancel", release);
       window.removeEventListener("blur", release);
       if (lock) lock.enabled = true;
+      hold(false);
       if (!quiet) latest.current.onEnd?.(drag.moved);
     };
     const release = () => finish(false);

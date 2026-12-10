@@ -52,7 +52,7 @@
 //   zip codes with fewer than 5 people are grouped as "Other zip codes".
 // - Before dates were kept: finishes and steps from before November 2026 have
 //   no date. They are counted here and left out of time-based figures.
-// - Practice and proof (net_outcome_practice, migration 030), over the same
+// - Practice and proof (net_outcome_practice, migration 031), over the same
 //   learners: headset jobs they finished that an instructor confirmed; how
 //   many passed every task of their course's hands-on check (of those whose
 //   course has one); labs finished and labs skipped (a skipped lab finished
@@ -264,7 +264,7 @@ export interface OutcomesReport {
     questions: { key: string; label: string; items: CountItem[] }[];
   } | null;
   undated: { completions: number; steps: number };
-  /** Null until migration 030 is applied. */
+  /** Null until migration 031 is applied. */
   practice: {
     headsetJobs: number;
     headsetLearners: number;
@@ -398,7 +398,7 @@ export async function computeOutcomes(db: AdminClient, filters: OutcomeFilters):
 
   const surveyRaw = Array.isArray(raw.survey) ? (raw.survey as Raw[]) : [];
 
-  // Practice and proof (030). Missing function: leave the section out.
+  // Practice and proof (031). Missing function: leave the section out.
   const practiceRes = await db.rpc("net_outcome_practice", rpcArgs(f));
   const pr = !practiceRes.error && practiceRes.data && typeof practiceRes.data === "object" ? (practiceRes.data as Raw) : null;
   const practice = pr

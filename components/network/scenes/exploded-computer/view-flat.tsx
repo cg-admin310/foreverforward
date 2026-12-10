@@ -18,7 +18,7 @@ import { COPY } from "./copy";
  * ------------------------------------------------------------------------- */
 
 /** Every row is at least a fingertip tall. */
-const ROW = 52;
+const ROW = 56;
 const GAP_CLOSED = 4;
 const GAP_OPEN = 30;
 /** Narrowest a part can be drawn, as a share of the device's width. */
@@ -148,7 +148,7 @@ function Drawing({
     <div className="mx-auto flex max-w-[640px] gap-3">
       <div className="hidden w-20 shrink-0 flex-col sm:flex" style={{ gap }} aria-hidden>
         {set.layers.map((name) => (
-          <span key={name} className="flex items-center text-xs leading-tight" style={{ height: ROW, color: palette.muted }}>
+          <span key={name} className="flex items-center text-[12px] leading-tight" style={{ height: ROW, color: palette.muted }}>
             {name}
           </span>
         ))}
@@ -197,7 +197,7 @@ function Drawing({
   );
 }
 
-function StackFlat({ set, exploded, selected, highlight, challenge, palette, brand, reducedMotion, onPart }: ComputerViewProps) {
+function StackFlat({ set, exploded, selected, highlight, named, challenge, palette, brand, reducedMotion, onPart }: ComputerViewProps) {
   // In the challenge, before the clock and after a win, the device is on show only.
   const interactive = !challenge;
   const open = exploded && interactive;
@@ -225,18 +225,28 @@ function StackFlat({ set, exploded, selected, highlight, challenge, palette, bra
           const on = selected === p.id;
           const lit = highlight === p.id;
           const edge = on ? brand.primary : lit ? palette.signal : palette.line;
+          // While the finds are open, a part has no name on screen until it's been tapped.
+          const known = !named || named.includes(p.id);
+          const n = set.parts.indexOf(p) + 1;
           const vars: Vars = {
             ...style,
             transition: ease,
             background: sw.fill,
             color: sw.ink,
+            // The hint's glow also gets a dashed ring, so it doesn't rely on color alone.
+            outline: lit && !on ? `2px dashed ${palette.signal}` : undefined,
+            outlineOffset: lit && !on ? 3 : undefined,
             "--edge": edge,
             "--ring": palette.signal,
             borderWidth: on || lit ? 2 : 1,
             boxShadow: on || lit ? `0 0 0 3px ${edge}40, inset 0 1px 0 rgba(255,255,255,0.12)` : "inset 0 1px 0 rgba(255,255,255,0.12)",
           };
-          const name = (
-            <span className="line-clamp-3 px-1.5 text-center text-[11px] font-semibold leading-tight sm:text-xs">{p.name}</span>
+          const name = known ? (
+            <span className="line-clamp-3 px-1.5 text-center text-[12px] font-semibold leading-tight sm:text-[13px]">{p.name}</span>
+          ) : (
+            <span className="px-1.5 text-center text-[13px] font-semibold leading-tight opacity-80" aria-hidden>
+              {COPY.unknownShort(n)} ?
+            </span>
           );
           if (!interactive) {
             return (
@@ -251,9 +261,9 @@ function StackFlat({ set, exploded, selected, highlight, challenge, palette, bra
               type="button"
               onClick={() => onPart(p.id)}
               aria-pressed={on}
-              aria-label={p.name}
-              title={p.name}
-              className="flex items-center justify-center rounded-md border border-[color:var(--edge)] hover:border-[color:var(--ring)] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)]"
+              aria-label={known ? p.name : COPY.unknown(n)}
+              // A slim part still gets a fingertip-wide tap area.
+              className="relative flex items-center justify-center rounded-md border border-[color:var(--edge)] before:absolute before:inset-y-0 before:-inset-x-1 before:content-[''] hover:border-[color:var(--ring)] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)]"
               style={vars}
             >
               {name}
@@ -347,7 +357,7 @@ function RebuildFlat({ set, challenge, palette, brand, onPart, onSlot }: Compute
                   style={{ ...style, background: sw.fill, color: sw.ink, borderColor: p.base ? palette.line : brand.primary }}
                 >
                   {!p.base && <Check className="h-3.5 w-3.5 shrink-0" style={{ color: palette.ok }} aria-hidden />}
-                  <span className="line-clamp-3 text-center text-[11px] font-semibold leading-tight sm:text-xs">{p.name}</span>
+                  <span className="line-clamp-3 text-center text-[12px] font-semibold leading-tight sm:text-[13px]">{p.name}</span>
                 </div>
               );
             }
@@ -367,7 +377,7 @@ function RebuildFlat({ set, challenge, palette, brand, onPart, onSlot }: Compute
                 disabled={!live}
                 onClick={() => onSlot(p.id)}
                 aria-label={COPY.diagram.emptySlot(p.clue)}
-                className="flex items-center justify-center rounded-md border-2 border-dashed border-[color:var(--edge)] px-1.5 text-center text-[11px] leading-tight hover:border-[color:var(--ring)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)] sm:text-xs"
+                className="flex items-center justify-center rounded-md border-2 border-dashed border-[color:var(--edge)] px-1.5 text-center text-[12px] leading-tight hover:border-[color:var(--ring)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ring)] sm:text-[13px]"
                 style={vars}
               >
                 <span className="line-clamp-3">{p.clue}</span>

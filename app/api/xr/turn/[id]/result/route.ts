@@ -14,7 +14,7 @@ const MAX_BODY = 64 * 1024;
  *    401 bad_token, 404 unknown_turn
  * The result waits for the instructor to confirm it.
  * A headset reports on its own jobs. That includes jobs of the headset it
- * replaced when it was paired again (they move with it, migration 029), and,
+ * replaced when it was paired again (they move with it, migration 030), and,
  * for a result still in its outbox, a job whose headset was removed, as long
  * as the job belongs to this headset's org. Such late results are marked so
  * the instructor can check them.

@@ -56,7 +56,7 @@ export function HandsOnCheckPanel({ orgId, classId, data }: { orgId: string; cla
       </p>
       {!data.ready && (
         <div className="mt-3">
-          <Notice tone="warn">Marks can&apos;t be saved until migration 030 is applied.</Notice>
+          <Notice tone="warn">Marks can&apos;t be saved until migration 031 is applied.</Notice>
         </div>
       )}
       {error && (

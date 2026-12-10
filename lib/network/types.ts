@@ -96,7 +96,7 @@ export interface NetCourse {
   changelog?: CourseChangelogEntry[];
   /** Ask "Was this step clear?" after each step (022). */
   collect_step_feedback?: boolean;
-  /** The live hands-on check an instructor marks in the last session (030). Null when the course has none. */
+  /** The live hands-on check an instructor marks in the last session (031). Null when the course has none. */
   hands_on_check?: HandsOnCheck | null;
   created_at: string;
   updated_at: string;
@@ -336,7 +336,7 @@ export interface GuideLabCoaching {
   commonMistakes: { mistake: string; say: string }[];
 }
 
-/** net_courses.hands_on_check (030). */
+/** net_courses.hands_on_check (031). */
 export interface HandsOnCheck {
   title: string;
   intro: string;
@@ -348,6 +348,8 @@ export interface GuideWorksheetPrompt {
   text: string;
   lines?: number;
   items?: string[];
+  /** Facilitator answer key: printed only on the answer-key copy, never on the learner's page. */
+  answer?: string;
 }
 
 export interface GuideWorksheet {
@@ -415,6 +417,8 @@ export interface NetCohort {
   join_code: string | null;
   show_leaderboard: boolean;
   status: CohortStatus;
+  /** Shown in the public "Find a class" list (migration 026). Missing before it's applied. */
+  listed?: boolean;
   /** The course version this class started on. */
   course_version: string | null;
   created_at: string;

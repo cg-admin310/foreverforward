@@ -775,6 +775,11 @@ const JOB_ORDER = (() => {
   return order;
 })();
 
+/** One job by name, for "I know this. Prove it". */
+export function jobById(objects: Record<ObjectId, PrintObject>, id: JobId): ChallengeGoal {
+  return jobGoal(objects, JOBS.find((j) => j.id === id) ?? JOBS[0]);
+}
+
 /** The print job for a challenge round (1, 2, 3...; 0 shows the first). */
 export function challengeGoal(objects: Record<ObjectId, PrintObject>, round: number): ChallengeGoal {
   return jobGoal(objects, JOB_ORDER[Math.max(0, round - 1) % JOB_ORDER.length]);

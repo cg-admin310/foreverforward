@@ -1,4 +1,4 @@
-// Every word a learner reads in "Sense, think, act", in one place and grouped
+// Every word a learner reads in "Sense, decide, act", in one place and grouped
 // by where it shows up, so the scene can be translated without touching its
 // logic. Plain strings where nothing changes; small functions where a number
 // or a name is dropped into the sentence. Wording is for ages 13 and up.
@@ -19,7 +19,7 @@ export const QUOTED = {
 
 export const COPY = {
   scene: {
-    title: "Sense, think, act",
+    title: "Sense, decide, act",
   },
 
   /**
@@ -31,36 +31,43 @@ export const COPY = {
       label: "Something is close ahead",
       mid: "something is close ahead",
       read: `the distance sensor read under ${QUOTED.closeCm} cm`,
+      help: `The distance sensor, on the nose, sees something nearer than ${QUOTED.closeCm} cm.`,
     },
     lineLeft: {
-      label: "Left line sensor sees the line",
-      mid: "left line sensor sees the line",
+      label: "Left eye sees the line",
+      mid: "the left eye sees the line",
       read: "the left line sensor was over the line",
+      help: "The left eye is a line sensor under the front, looking down at the mat.",
     },
     lineRight: {
-      label: "Right line sensor sees the line",
-      mid: "right line sensor sees the line",
+      label: "Right eye sees the line",
+      mid: "the right eye sees the line",
       read: "the right line sensor was over the line",
+      help: "The right eye is a line sensor under the front, looking down at the mat.",
     },
     light: {
-      label: "Light sensor sees the light",
-      mid: "light sensor sees the light",
+      label: "Light is straight ahead",
+      mid: "the light is straight ahead",
       read: `the light sensor read ${QUOTED.lightSees} or more`,
+      help: `The light sensor, on the mast, reads ${QUOTED.lightSees} or more out of 100.`,
     },
     lightLeft: {
       label: "Light is brighter on the left",
-      mid: "light is brighter on the left",
+      mid: "the light is brighter on the left",
       read: "the light sensor read brighter on the left",
+      help: "The light sensor can tell the lamp is off to the left.",
     },
     lightRight: {
       label: "Light is brighter on the right",
-      mid: "light is brighter on the right",
+      mid: "the light is brighter on the right",
       read: "the light sensor read brighter on the right",
+      help: "The light sensor can tell the lamp is off to the right.",
     },
     bump: {
-      label: "Bump switch is pressed",
-      mid: "bump switch is pressed",
+      label: "Bumper is pressed",
+      mid: "the bumper is pressed",
       read: "the bump switch was pressed",
+      help: "The bump switch behind the bumper: it has already touched something.",
     },
   },
 
@@ -90,17 +97,17 @@ export const COPY = {
     line: {
       title: "Follow the line",
       goal: "Follow the dark line all the way to its end.",
-      hint: "The two line sensors sit either side of the line. When the left one sees it, the line is drifting left, so turn left. Same on the right.",
+      hint: "The two eyes sit either side of the line. When the left eye sees it, the line is drifting left, so turn left. Same on the right.",
     },
     light: {
       title: "Find the light",
       goal: "Drive to the glowing lamp.",
-      hint: `The light sensor reads highest when the robot faces the lamp. At ${QUOTED.lightSees} or more, it counts as seeing the light. If it sees the light, drive at it. If not, turn until it does.`,
+      hint: "When the light is straight ahead, drive forward. When it's brighter on the left, turn left; on the right, turn right.",
     },
     challenge: {
       title: "Reach the light, touch nothing",
       goal: "Get to the light without touching a wall or the block. A rule that reads the light sensor has to fire on the way.",
-      hint: "The block hides the light from the start, so spinning in place won't find it. Explore: drive forward, and turn away when something is close. When the light is brighter on one side, turn that way.",
+      hint: "The block hides the light at first. Drive forward, turn away when something is close, and turn toward whichever side the light is brighter on.",
     },
   },
 
@@ -205,16 +212,42 @@ export const COPY = {
     run: "Run",
     running: "Running",
     runAgain: "Run again",
-    predictFirst: "Make your prediction first, then run it.",
+    predictFirst: "Make your guess first",
+    startFirst: "Start the clock first",
+    startClock: "Start the clock",
+    newRound: "New round",
+    next: (title: string) => `Next mission: ${title}`,
+    prove: "Prove it: reach the light",
+  },
+
+  /** The next thing to do, in one short line over the stage. */
+  prompt: {
+    guess: "Make your guess, then press Run.",
+    addRule: "Add a rule: pick what it senses and what it does.",
+    run: "Press Run and watch it sense, decide and act.",
+    tryAgain: "Change a rule, then run it again.",
+    next: "Done. Try the next mission.",
+    allDone: "All three missions done.",
+    proving: "Write rules that reach the light without touching anything, then press Run.",
+    challengeReady: "Press Start the clock.",
+    challengeRun: "Add rules, then press Run.",
+  },
+
+  /** The verdict on the stage after a run. */
+  notice: {
+    blind: "It got there, but no light rule fired, so it wasn't steering by the light. Add a rule that uses the light sensor.",
+    proved: "That's the hardest one: it found a hidden light on its own.",
+    wrongMove: "That counts as a wrong move: +10 s.",
   },
 
   panel: {
     running: "Running",
     showHint: "Show a hint",
+    rulesFirst: "Your rules",
     used: (kinds: string) => `Sensors your rules have used so far: ${kinds}.`,
     loopTitle: "The loop",
     loopBody: (timesASecond: number) =>
-      `About ${timesASecond} times a second, the robot reads every sensor (sense), checks your rules from the top until one is true (think), and drives its motors (act). Then it does it all again.`,
+      `About ${timesASecond} times a second, the robot reads every sensor (sense), checks your rules from the top until one is true (decide), and drives its motors (act). Then again.`,
     loopWhere:
       "Robot vacuums, warehouse robots and cars that park themselves run the same loop, with more sensors and much more complicated thinking in the middle.",
   },
@@ -222,7 +255,7 @@ export const COPY = {
   challenge: {
     blockHides: "The block hides the light from where the robot starts.",
     howItWorks:
-      "Run as many times as you like: the clock keeps counting between runs. A run that touches something, gets stuck or runs out of battery is a wrong move.",
+      "Run as many times as you like; the clock keeps going. A run that touches something, gets stuck or runs out of battery is a wrong move.",
     fresh: "Every round starts with an empty program and a new layout.",
     wrongRun: "That run counts as a wrong move.",
     hint: "Which rule is missing?",
@@ -248,6 +281,15 @@ export const COPY = {
     stop: "Make it stop before the wall",
     line: "Follow the line to the end",
     light: "Find the light by steering with the light sensor",
+  },
+
+  /** "I know this. Prove it": the hardest check, straight away. */
+  prove: {
+    stop: (seconds: string) =>
+      `You proved it straight away: your rules drove the robot ${seconds} seconds across the mat without touching a wall or the block.`,
+    line: "You proved it straight away: your rules read the sensors and turned the robot on their own, the same loop that follows a line.",
+    light: (seconds: string) =>
+      `You proved it straight away: a rule reading the light sensor steered the robot to a light the block hid, in ${seconds} seconds.`,
   },
 
   /**
@@ -305,7 +347,7 @@ export const COPY = {
       `${level} of 100${seesIt ? ", sees it" : side === "left" ? ", brighter left" : side === "right" ? ", brighter right" : ""}`,
     pressed: "pressed",
     notPressed: "not pressed",
-    think: "Think, then act",
+    think: "Decide, then act",
     waiting: "Waiting for you to press Run.",
     ruleFired: (n: number, condition: string, action: string) => `Rule ${n} is true (${condition}), so: ${action}.`,
     noRule: (action: string) => `No rule is true, so it does the default: ${action}.`,
@@ -320,27 +362,30 @@ export const COPY = {
     close: "Close",
     previous: "Previous sensor",
     next: "Next sensor",
-    hint3d: "Tap a sensor on the robot to see what it reads.",
+    hint3d: "Tap a sensor on the robot, or in the list under the stage, to see what it reads.",
+    more: "How it works",
+    less: "Less",
     hintDiagram: "Pick a sensor in the list to see what it reads.",
+    list: "Tap a sensor to see what it reads",
     distance: {
       name: "Distance sensor",
-      measures: `It sends out a chirp too high to hear from one round opening and listens for the echo with the other. The longer the echo takes, the farther away the thing ahead is. It sees up to 1 meter. Under ${QUOTED.closeCm} cm counts as close.`,
+      measures: `It chirps too high to hear and times the echo. A longer echo means the thing ahead is farther away. It sees up to 1 meter. Under ${QUOTED.closeCm} cm counts as close.`,
       idea: "When something is close ahead, stop.",
     },
     lineLeft: {
-      name: "Left line sensor",
+      name: "Left eye (line sensor)",
       measures: "It shines a tiny light at the floor and measures how much bounces back. The pale mat bounces back a lot. The black tape hardly any.",
-      idea: "When the left line sensor sees the line, turn left.",
+      idea: "When the left eye sees the line, turn left.",
     },
     lineRight: {
-      name: "Right line sensor",
+      name: "Right eye (line sensor)",
       measures: "It shines a tiny light at the floor and measures how much bounces back. The pale mat bounces back a lot. The black tape hardly any.",
-      idea: "When the right line sensor sees the line, turn right.",
+      idea: "When the right eye sees the line, turn right.",
     },
     light: {
       name: "Light sensor",
-      measures: `It measures how bright it is ahead, from 0 to 100. The hood shades it from the sides, so the number drops as the robot turns away from the lamp. At ${QUOTED.lightSees} or more, it counts as seeing the light. From ${QUOTED.lightSide} to ${QUOTED.lightSees - 1}, it can tell which side is brighter. The block hides the lamp from it.`,
-      idea: "When the light sensor sees the light, drive forward. When the light is brighter on the left, turn left.",
+      measures: `How bright it is ahead, from 0 to 100. A hood shades the sides, so it drops as the robot turns away. ${QUOTED.lightSees} or more means the light is straight ahead. From ${QUOTED.lightSide}, it can tell which side is brighter. The block hides the lamp.`,
+      idea: "When the light is straight ahead, drive forward. When it's brighter on the left, turn left.",
     },
     bump: {
       name: "Bump switch",
@@ -362,6 +407,7 @@ export const COPY = {
     blocked: (name: string) => `${name} can't go any further that way.`,
     lockedRunning: "Wait for the run to end, then you can move things.",
     lockedChallenge: "In the challenge, the lamp and the block stay where they are. Each new round moves them.",
+    lockedProve: "Here the lamp and the block stay put: this is the hardest layout. Pick a mission to move things again.",
   },
 
   view: {
@@ -378,6 +424,9 @@ export const COPY = {
 };
 
 /** The result card a learner can show someone once the checklist is done (scenes/share-card.ts). */
+export const WHY = "Sense, decide, act: how every smart device works.";
+export const TAKEAWAY = "Spot one device at home that senses, decides and acts.";
+
 export const SHARE = {
   headline: "My robot found the light",
 };

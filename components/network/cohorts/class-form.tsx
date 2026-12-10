@@ -39,6 +39,7 @@ export function ClassForm({
   const [pacing, setPacing] = useState<CohortPacing>(cohort?.pacing ?? "open");
   const [leaderboard, setLeaderboard] = useState(cohort ? cohort.show_leaderboard !== false : true);
   const [status, setStatus] = useState<CohortStatus>(cohort?.status ?? "planned");
+  const [listed, setListed] = useState(cohort?.listed === true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +63,7 @@ export function ClassForm({
         pacing,
         showLeaderboard: leaderboard,
         status,
+        listed,
       })
     );
     setBusy(false);
@@ -157,6 +159,22 @@ export function ClassForm({
           </span>
         </label>
       )}
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#C2CADD] bg-white/60 p-3.5 text-sm">
+        <input
+          type="checkbox"
+          checked={listed}
+          onChange={(e) => setListed(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-[var(--org-ink)]"
+        />
+        <span>
+          <span className="block font-medium">List this class in &ldquo;Find a class&rdquo; on the Learning Network</span>
+          <span className="block text-[var(--ff-muted)]">
+            Anyone can see it and ask to join through your member site. The list shows the course, your organization&rsquo;s
+            name, the dates and the schedule note, so leave room numbers or addresses out of the note if they shouldn&rsquo;t be
+            public. It comes off the list when the class ends or closes.
+          </span>
+        </span>
+      </label>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={onCancel}>
           Cancel

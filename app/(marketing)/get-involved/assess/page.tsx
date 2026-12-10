@@ -321,7 +321,7 @@ export default function AssessPage() {
     // Only active programs map to enrollable pages. Making Moments lives at
     // /events now; from_script_to_screen and lula are retired.
     const slugMap: Partial<Record<ProgramType, string>> = {
-      father_forward: "career-forward",
+      father_forward: "father-forward-project-class",
       tech_ready_youth: "tech-ready-youth",
       stories_from_my_future: "stories-from-my-future",
     };
@@ -1247,10 +1247,10 @@ export default function AssessPage() {
 
                       <div className="mt-4 p-4 bg-[#FEF4E2] ff-light border border-[#F2A93B]/30 rounded-lg">
                         <p className="text-sm text-[var(--ff-muted)]">
-                          <strong className="text-[#0F1E45]">Looking for a free online course?</strong>{" "}
-                          The Learning Network has free courses for ages 13 and up.{" "}
-                          <Link href="/network" className="font-semibold text-[var(--ff-accent)] hover:underline">
-                            Get on the list for the next class
+                          <strong className="text-[#0F1E45]">Looking for a course?</strong>{" "}
+                          Learning Network courses are taught as classes, at Forever Forward or a partner organization.{" "}
+                          <Link href="/network#classes" className="font-semibold text-[var(--ff-accent)] hover:underline">
+                            Find an open class
                           </Link>
                         </p>
                       </div>

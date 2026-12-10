@@ -15,6 +15,8 @@ import type { SyllabusChapter } from "@/lib/network/syllabus";
 import type { ChapterGuide, GuidePlanRow } from "@/lib/network/types";
 import {
   FIRST_SESSION_CHECKLIST,
+  ROOM_TECH_CHECK,
+  TROUBLESHOOTING,
   aboutHours,
   canReadGuide,
   groupTesting,
@@ -119,6 +121,22 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
               <FileText className="h-4 w-4" aria-hidden />
               Download worksheets (PDF)
             </a>
+            <a
+              href={`${worksheetHref}?key=1`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold hover:opacity-90"
+              style={{ borderColor: look.mutedOnStage, color: look.onStage }}
+            >
+              <FileText className="h-4 w-4" aria-hidden />
+              Worksheet answer key
+            </a>
+            <a
+              href={`/api/network/pretest/${course.id}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold hover:opacity-90"
+              style={{ borderColor: look.mutedOnStage, color: look.onStage }}
+            >
+              <FileText className="h-4 w-4" aria-hidden />
+              Pre-test on paper
+            </a>
           </div>
         </div>
         <div className="h-1" style={{ background: look.signal }} aria-hidden />
@@ -148,7 +166,30 @@ export default async function GuidePage({ params }: { params: Promise<{ org: str
               </li>
             ))}
           </ul>
+          <h2 className={`${display} mt-8 text-3xl font-extrabold`}>Room tech check</h2>
+          <ul className="mt-4 space-y-2.5">
+            {ROOM_TECH_CHECK.map((item) => (
+              <li key={item} className="flex gap-3 text-[15px] leading-relaxed">
+                <span className="mt-1 h-4 w-4 shrink-0 rounded border-2 border-[#0F1E45]" aria-hidden />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
+      </section>
+
+      <section aria-labelledby="trouble">
+        <h2 id="trouble" className={`${display} text-3xl font-extrabold`}>
+          When something goes wrong
+        </h2>
+        <dl className="mt-4 grid gap-x-8 divide-y divide-[#D5DBEA] border-y border-[#D5DBEA] md:grid-cols-2 md:divide-y-0">
+          {TROUBLESHOOTING.map((t) => (
+            <div key={t.problem} className="py-3 md:border-b md:border-[#D5DBEA]">
+              <dt className="font-semibold">{t.problem}</dt>
+              <dd className="mt-0.5 text-[15px] leading-relaxed text-[#26345F]">{t.fix}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {sy.chapters.length > 1 && (

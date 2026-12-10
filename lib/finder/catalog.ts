@@ -16,14 +16,12 @@ export interface FinderEntry {
 
 const WORDS: Record<string, string[]> = {
   "it-foundations": ["job", "career", "i.t.", "it job", "it career", "cyber", "cybersecurity", "comptia", "certification", "help desk", "better-paying", "paying job", "training"],
-  "networking-live": ["network", "internet", "wifi", "router", "cable", "hands-on", "build"],
   "father-forward": ["dad", "father", "fathers", "brotherhood", "men"],
-  "security-path": ["security guard", "guard card", "security work", "bsis", "firearm"],
   "future-tech-sessions": ["ai", "robot", "drone", "3d", "printer", "satellite", "elder", "grandma", "senior", "curious", "learn", "neighborhood"],
   "future-tech-lab": ["teen", "16", "17", "18", "robot", "3d", "printing", "satellite", "gaming", "hands-on", "after school"],
   "stories-from-my-future": ["story", "stories", "storytelling", "heroes", "draw", "imagine", "creative"],
-  "father-forward-project": ["online", "free course", "dad", "father", "at my own pace", "start today", "home"],
-  "tech-ready-youth-online": ["online", "teen", "13", "14", "15", "middle school", "high school", "free course", "video games", "games"],
+  "father-forward-project": ["course", "class", "free course", "dad", "father", "it", "computer", "career"],
+  "tech-ready-youth-online": ["course", "class", "teen", "13", "14", "15", "middle school", "high school", "free course", "video games", "games"],
   marigold: ["iep", "special education", "school plan", "504", "disability", "speech", "therapy", "my child"],
   commonground: ["co-parent", "coparent", "custody", "ex", "parenting plan", "schedule with my ex"],
   "tech-for-organizations": ["nonprofit", "church", "business", "organization", "website", "ai for my", "staff", "systems", "small business", "school"],

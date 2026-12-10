@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, Play, RotateCcw, Square, StepForward } from "lucide-react";
 import {
   PanelText,
   PredictCard,
@@ -11,6 +11,7 @@ import {
   SceneLoading,
   predictionProof,
   useSceneView,
+  type SceneNotice,
   type SceneTask,
 } from "../shared";
 import { ChallengeHud, ChallengePanel, useChallenge } from "../challenge";
@@ -80,6 +81,9 @@ interface RoundState {
 }
 
 const PREDICT_OPTIONS = [...COPY.predict.options];
+
+/** The card that's wrong in the "Find the bug" program (its Turn left), for "Show me". */
+const BUG_STARTER_WRONG = { card: 4, inner: null };
 
 function startingPrograms(): Record<MissionId, Card[]> {
   return { sequence: [], loop: [], decision: [], bug: MISSION_BY_ID.bug.starter };
@@ -177,6 +181,12 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   // The guess before running the bugged program as written, and whether a run has shown the answer.
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  // "I know this. Prove it": fix the bugged program by reading it; the first run counts.
+  const [proving, setProving] = useState(false);
+  const [notice, setNotice] = useState<SceneNotice | null>(null);
+  const say = (tone: SceneNotice["tone"], text: string) => setNotice((n) => ({ id: (n ? Number(n.id) : 0) + 1, tone, text }));
+  // "Show me" on the bugged program: the wrong card glows until the program is edited.
+  const [practiceHint, setPracticeHint] = useState(false);
 
   // Challenge: the shared clock and rules. Each round draws three bugs from
   // its number; what the learner does belongs to that round, so a new round
@@ -218,10 +228,15 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   const failAt: At | null = failed && trace.failAt !== null ? trace.frames[trace.failAt].at : null;
   const locked = challengeMode && (challenge.phase !== "running" || ch.fixed);
   // The bugged program waits for a guess before its first run. Editing doesn't.
-  const needGuess = !challengeMode && mission.id === "bug" && guess === null;
+  const needGuess = !challengeMode && !proving && mission.id === "bug" && guess === null;
   // The hint names the wrong card, and it glows in the tray until the program is edited.
   const hintOn = challengeMode && !!bug && hintKey === runKey && challenge.phase === "running" && !ch.fixed;
-  const hintAt = hintOn && bug && sameCards(program, bug.program) ? bug.wrong : null;
+  const hintAt =
+    hintOn && bug && sameCards(program, bug.program)
+      ? bug.wrong
+      : !challengeMode && practiceHint && mission.id === "bug" && sameCards(program, mission.starter)
+        ? BUG_STARTER_WRONG
+        : null;
 
   /** Ticks a task. True if it wasn't done before (the checklist then plays its own tone). */
   const mark = (id: string, proof: string) => {
@@ -232,6 +247,13 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     return true;
   };
 
+  /** Why a run that didn't deliver went wrong, in a sentence or two, for the stage. */
+  const failedLine = () => {
+    const f = trace.failAt !== null ? trace.frames[trace.failAt] : null;
+    const what = narrate(trace, trace.frames.length - 1);
+    return COPY.notice.failed(what, COPY.failWhy[f?.fail ?? (trace.outcome === "delivered" ? "crash" : trace.outcome)]);
+  };
+
   /** A run has reached its last card: score it. */
   const finish = () => {
     const ok = trace.outcome === "delivered";
@@ -239,11 +261,13 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
       if (challenge.phase !== "running" || !bug || ch.fixed) return;
       // A run that doesn't deliver is a wrong move.
       if (!ok) {
+        say("wrong", `${failedLine()} ${COPY.notice.challengeWrong}`);
         challenge.wrong();
         return;
       }
       const fixes = [...ch.fixes, challengeFix(ch.index + 1, program, bug.program, trace)];
       setRoundOf({ ...ch, fixed: true, fixes });
+      say("ok", COPY.challenge.fixed);
       if (ch.index + 1 >= queue.length) challenge.win();
       else cue("right");
       return;
@@ -253,13 +277,40 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     // The bugged program, run as written, is the answer to the prediction (the prediction card sounds it).
     const asWritten = mission.id === "bug" && sameCards(program, mission.starter);
     if (asWritten) setRevealed(true);
+    const door = cellName(mission.doors[0].x, mission.doors[0].y);
+    // "Prove it": one run. It delivers and every item ticks, or it's back to the steps.
+    if (proving) {
+      setProving(false);
+      if (!met) {
+        cue("wrong");
+        say("wrong", `${ok ? COPY.panel.deliveredBut : failedLine()} ${COPY.proved.failed}`);
+        return;
+      }
+      const P = COPY.proved;
+      const fixed = P.debug(fixProof(program, mission.starter, trace, door));
+      if (bugOnly) {
+        mark("bug-fail", P.bugFail);
+        mark("debug", fixed);
+        mark("bug-if", uses(program, "ifBlocked") ? COPY.proofs.bugIf(ifTurnedAt(trace)) : P.bugIfNot);
+      } else {
+        mark("sequence", P.sequence);
+        mark("loop-or-if", P.loopOrIf);
+        mark("debug", fixed);
+      }
+      say("ok", COPY.wins.bug);
+      return;
+    }
     if (!ok) {
+      say("wrong", failedLine());
       const ticked = bugOnly && mission.id === "bug" && mark("bug-fail", wrongProof(trace));
       if (!ticked && !(asWritten && !revealed)) cue("wrong");
       return;
     }
-    if (!met) return;
-    const door = cellName(mission.doors[0].x, mission.doors[0].y);
+    if (!met) {
+      say("info", mission.needs === "repeat" ? COPY.panel.needsRepeat : COPY.panel.needsIf);
+      return;
+    }
+    say("ok", COPY.wins[mission.id]);
     let ticked = false;
     if (mission.id === "bug") {
       ticked = mark("debug", fixProof(program, mission.starter, trace, door));
@@ -324,10 +375,22 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     stopRun();
     setInspect(null);
     setMissionId(id);
+    setProving(false);
+    setPracticeHint(false);
+  };
+
+  // The fast path: the bugged program straight away, fixed by reading it.
+  const startProve = () => {
+    stopRun();
+    setInspect(null);
+    setMissionId("bug");
+    setPrograms((p) => ({ ...p, bug: cloneProgram(MISSION_BY_ID.bug.starter) }));
+    setProving(true);
   };
 
   const resetMission = () => {
     stopRun();
+    setPracticeHint(false);
     setPrograms((p) => ({ ...p, [missionId]: cloneProgram(MISSION_BY_ID[missionId].starter) }));
   };
 
@@ -472,6 +535,19 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     </div>
   );
 
+  const tray = (
+    <CardTray
+      program={program}
+      palette={palette}
+      activeAt={activeAt}
+      failAt={failAt}
+      locked={locked}
+      lockedText={challengeMode && ch.fixed && challenge.phase === "running" ? COPY.tray.lockedFixed : undefined}
+      hintAt={hintAt}
+      onChange={setProgram}
+    />
+  );
+
   let panel: React.ReactNode;
   if (challengeMode) {
     const C = COPY.challenge;
@@ -488,14 +564,8 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
         }
         running={
           <>
+            {tray}
             {story}
-            {ch.fixed && (
-              <div>
-                <SceneButton palette={palette} tone="primary" onClick={nextBug}>
-                  {C.nextBug(ch.index + 2, queue.length)}
-                </SceneButton>
-              </div>
-            )}
             {hintOn && bug && (
               <p className="text-sm" style={{ color: palette.signal }}>
                 {C.hintCard(bug.wrong.card + 1, bug.wrong.inner === null ? null : bug.wrong.inner + 1)}
@@ -527,33 +597,14 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
     );
   } else {
     const allDone = MISSIONS.every((m) => missionDone[m.id]);
-    const ask = COPY.predict;
     panel = (
       <>
-        {mission.id === "bug" && (
-          <PredictCard
-            palette={palette}
-            question={ask.question}
-            options={PREDICT_OPTIONS}
-            picked={guess}
-            onPick={setGuess}
-            answer={revealed ? ask.answer : null}
-            explain={ask.explain}
-          />
-        )}
+        {tray}
         {story}
-        {finished && met && (
-          <div>
-            {allDone ? (
-              <p className="text-sm" style={{ color: palette.muted }}>
-                {P.allDone}
-              </p>
-            ) : (
-              <SceneButton palette={palette} tone="primary" onClick={nextMission}>
-                {P.next}
-              </SceneButton>
-            )}
-          </div>
+        {finished && met && allDone && (
+          <p className="text-sm" style={{ color: palette.muted }}>
+            {P.allDone}
+          </p>
         )}
         {words}
         {codeBlock}
@@ -627,23 +678,89 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
   // While a round runs, the clock sits top-right on the stage: what the lab draws there makes room.
   const hudRoom = challengeMode && challenge.phase === "running";
 
-  const tray = (
-    <CardTray
-      program={program}
-      palette={palette}
-      activeAt={activeAt}
-      failAt={failAt}
-      locked={locked}
-      lockedText={challengeMode && ch.fixed && challenge.phase === "running" ? COPY.tray.lockedFixed : undefined}
-      hintAt={hintAt}
-      runBlocked={needGuess}
-      playing={playing}
-      onChange={setProgram}
-      onRun={run}
-      onStep={step}
-      onStop={stopRun}
-    />
+  // Run and Step, on the stage next to the robot, with why they can't be pressed yet.
+  const runLock = !program.length
+    ? COPY.tray.addFirst
+    : needGuess
+      ? COPY.tray.predictFirst
+      : challengeMode && challenge.phase !== "running"
+        ? COPY.tray.clockFirst
+        : challengeMode && ch.fixed
+          ? COPY.tray.fixedFirst
+          : null;
+  const allMissionsDone = MISSIONS.every((m) => missionDone[m.id]);
+  const actions = (
+    <>
+      {playing ? (
+        <SceneButton palette={palette} onClick={stopRun}>
+          <Square className="h-3.5 w-3.5" aria-hidden />
+          {COPY.tray.stop}
+        </SceneButton>
+      ) : (
+        <SceneButton palette={palette} tone="primary" onClick={run} disabled={!!runLock} lockedReason={runLock}>
+          <Play className="h-4 w-4" aria-hidden />
+          {COPY.tray.run}
+        </SceneButton>
+      )}
+      <SceneButton palette={palette} onClick={step} disabled={!!runLock} lockedReason={runLock}>
+        <StepForward className="h-4 w-4" aria-hidden />
+        {COPY.tray.step}
+      </SceneButton>
+      {!challengeMode && finished && met && !allMissionsDone && !bugOnly && (
+        <SceneButton palette={palette} tone="primary" onClick={nextMission}>
+          {P.next}
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </SceneButton>
+      )}
+      {challengeMode && ch.fixed && challenge.phase === "running" && queue[ch.index + 1] && (
+        <SceneButton palette={palette} tone="primary" onClick={nextBug}>
+          {COPY.challenge.nextBug(ch.index + 2, queue.length)}
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </SceneButton>
+      )}
+    </>
   );
+
+  // The next thing to do, in one line, above the stage.
+  const R = COPY.prompt;
+  const prompt = challengeMode
+    ? challenge.phase === "ready"
+      ? R.challengeReady
+      : challenge.phase === "running"
+        ? ch.fixed
+          ? R.challengeFixed
+          : R.challenge
+        : undefined
+    : proving
+      ? R.prove
+      : !program.length
+        ? R.empty
+        : needGuess
+          ? R.guess
+          : finished && met
+            ? allMissionsDone || bugOnly
+              ? R.allDone
+              : R.next
+            : COPY.missions[mission.id].prompt;
+
+  // "Show me": the mission's hint on the stage; on the bugged program, the wrong card glows too.
+  const showHint = () => {
+    if (mission.id === "bug") setPracticeHint(true);
+    say("info", COPY.missions[mission.id].hint);
+  };
+
+  const predict =
+    !challengeMode && !proving && mission.id === "bug" ? (
+      <PredictCard
+        palette={palette}
+        question={COPY.predict.question}
+        options={PREDICT_OPTIONS}
+        picked={guess}
+        onPick={setGuess}
+        answer={revealed ? COPY.predict.answer : null}
+        explain={COPY.predict.explain}
+      />
+    ) : null;
 
   return (
     <SceneFrame
@@ -657,42 +774,45 @@ export default function CodeStepsScene({ config, brand, palette, onEvent }: Scen
       panel={panel}
       tasks={tasks}
       share={{ headline: SHARE.headline }}
-      height="auto"
+      why={COPY.why}
+      takeaway={COPY.takeaway}
+      prompt={prompt}
+      predict={predict}
+      notice={notice}
+      actions={actions}
+      hint={challengeMode ? null : { onShow: showHint }}
+      proveIt={challengeMode ? null : { onStart: startProve }}
+      height={view === "diagram" ? "auto" : undefined}
     >
-      <div className="flex flex-col md:flex-row">
-        <div
-          className="order-2 border-t md:order-1 md:max-h-[clamp(340px,58vh,640px)] md:w-[280px] md:shrink-0 md:overflow-y-auto md:border-r md:border-t-0"
-          style={{ borderColor: palette.line, background: palette.panel }}
-        >
-          {tray}
+      {!support.ready ? (
+        <SceneLoading />
+      ) : view === "3d" ? (
+        <>
+          <CodeSteps3D {...viewProps} />
+          <div
+            data-stage-hud
+            className={`pointer-events-none absolute inset-x-2 top-2 flex sm:inset-x-3 sm:top-3 ${hudRoom ? "pr-40 sm:pr-44" : ""}`}
+            aria-hidden
+          >
+            <p
+              className="rounded-lg border px-3 py-1.5 text-sm font-semibold backdrop-blur-md"
+              style={{ borderColor: failed ? palette.danger : palette.line, background: "rgba(0,0,0,0.55)", color: failed ? palette.danger : palette.text }}
+            >
+              {failed && "✕ "}
+              {narration}
+            </p>
+          </div>
+        </>
+      ) : (
+        <div className={hudRoom ? "pt-20" : undefined} style={{ background: palette.bg }}>
+          <CodeStepsFlat {...viewProps} />
         </div>
-        <div className="relative order-1 min-w-0 flex-1 md:order-2">
-          {!support.ready ? (
-            <SceneLoading />
-          ) : view === "3d" ? (
-            <div className="relative h-[clamp(340px,58vh,640px)]">
-              <CodeSteps3D {...viewProps} />
-              <div
-                data-stage-hud
-                className={`pointer-events-none absolute inset-x-2 top-2 flex sm:inset-x-3 sm:top-3 ${hudRoom ? "pr-40 sm:pr-44" : ""}`}
-                aria-hidden
-              >
-                <p
-                  className="rounded-lg border px-3 py-1.5 text-sm font-semibold backdrop-blur-md"
-                  style={{ borderColor: failed ? palette.danger : palette.line, background: "rgba(0,0,0,0.55)", color: failed ? palette.danger : palette.text }}
-                >
-                  {narration}
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className={hudRoom ? "pt-20" : undefined} style={{ background: palette.bg }}>
-              <CodeStepsFlat {...viewProps} />
-            </div>
-          )}
-        </div>
-      </div>
-      <ChallengeHud palette={palette} challenge={challenge} />
+      )}
+      <ChallengeHud
+        palette={palette}
+        challenge={challenge}
+        onHint={ch.fixed ? undefined : () => setHintKey(runKey)}
+      />
     </SceneFrame>
   );
 }

@@ -220,10 +220,13 @@ function setCursor(on: boolean) {
   document.body.style.cursor = on ? "pointer" : "";
 }
 
-export default function Speed3D({ plan, active, result, audience, palette, brand, reducedMotion, onToggle, onCyclePlan }: SpeedViewProps) {
+export default function Speed3D({ plan, active, result, audience, palette, brand, reducedMotion, onToggle, onCyclePlan, pointAt }: SpeedViewProps) {
   const lanes = useMemo(() => laneColors(palette), [palette]);
   const [hoverDevice, setHoverDevice] = useState<ActivityId | null>(null);
   const [hoverLane, setHoverLane] = useState<Lane | null>(null);
+  // The device last tapped: its card (what it needs) stays up, so a phone, with no hover, sees it too.
+  const [picked, setPicked] = useState<ActivityId | null>(null);
+  const carded = hoverDevice ?? picked;
   const full = result.full;
   const next = nextPlan(plan.id);
   const spots = SPOTS[audience];
@@ -241,15 +244,17 @@ export default function Speed3D({ plan, active, result, audience, palette, brand
     return {
       id: `lane-${dir}`,
       position: [POST_X, y, LANE_Z[dir] + (dir === "up" ? 0.15 : 0)],
-      priority: rank(hoverLane === dir ? 4 : 1),
+      priority: rank(hoverLane === dir || pointAt === "lane" ? 5 : 3),
       content: (
         <span className="flex flex-col items-center gap-0.5">
-          <Pill3D color={lanes[dir]} border={hoverLane === dir ? lanes[dir] : undefined} size={10}>
+          <Pill3D color={lanes[dir]} border={hoverLane === dir || pointAt === "lane" ? palette.signal : undefined} size={12}>
+            {dir === "down" ? "↓ " : "↑ "}
             {dir === "down" ? COPY.scene3d.download(mbps(cap)) : COPY.scene3d.upload(mbps(cap))}
           </Pill3D>
-          {hoverLane === dir && (
-            <Pill3D color={palette.text} size={10}>
-              {COPY.scene3d.nextPlan(next.name)}
+          {/* Always said, so a phone (no hover) knows the lanes are buttons. */}
+          {dir === "up" && (
+            <Pill3D color={palette.text} border={pointAt === "lane" ? palette.signal : undefined} size={12}>
+              {hoverLane ? COPY.scene3d.nextPlan(next.name) : COPY.scene3d.tapLane}
             </Pill3D>
           )}
         </span>
@@ -272,7 +277,7 @@ export default function Speed3D({ plan, active, result, audience, palette, brand
         <span className="flex flex-col items-center gap-0.5">
           <Pill3D color={palette.text}>{COPY.scene3d.router}</Pill3D>
           {result.priority && (
-            <Pill3D color={palette.ok} border={palette.ok} size={10}>
+            <Pill3D color={palette.ok} border={palette.ok} size={12}>
               {COPY.scene3d.priority}
             </Pill3D>
           )}
@@ -293,28 +298,32 @@ export default function Speed3D({ plan, active, result, audience, palette, brand
     },
     laneLabel("down"),
     laneLabel("up"),
-    // On a narrow stage, a device that's off has no label unless it's hovered.
-    ...ACTIVITIES.filter((a) => !narrow || active.includes(a.id) || hoverDevice === a.id).map((a): SceneLabel => {
+    // Every device carries its name, so a phone knows what to tap. When they
+    // crowd a narrow stage, the ones that are off give way first.
+    ...ACTIVITIES.map((a): SceneLabel => {
       const o = result.outcomes[a.id];
       const on = active.includes(a.id);
       const color = !o ? palette.muted : o.ok ? a.color : palette.danger;
+      const pointed = pointAt === a.id;
       return {
         id: `act-${a.id}`,
         position: labelAt(spots[a.id]),
-        priority: rank(hoverDevice === a.id ? 4 : 2),
+        priority: rank(carded === a.id || pointed ? 6 : on ? 2 : 0),
         content:
-          hoverDevice === a.id ? (
+          carded === a.id ? (
             <DeviceCard activity={a} on={on} status={o?.status ?? COPY.status.off} ok={o?.ok ?? true} color={color} palette={palette} />
           ) : (
             <span className="block text-center">
-              <Pill3D color={o ? a.color : palette.muted} border={o ? a.color : undefined}>
+              <Pill3D color={o ? a.color : palette.muted} border={pointed ? palette.signal : o ? a.color : undefined}>
                 {a.short}
+                {!o && <span className="font-normal opacity-80">{` · ${COPY.scene3d.off}`}</span>}
               </Pill3D>
               {o && (
                 <span
-                  className="mt-0.5 block whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold"
-                  style={{ background: "rgba(0,0,0,0.66)", color: o.ok ? palette.ok : palette.danger }}
+                  className="mt-0.5 block whitespace-nowrap rounded px-1.5 py-0.5 font-semibold"
+                  style={{ background: "rgba(0,0,0,0.72)", color: o.ok ? palette.ok : palette.danger, fontSize: "max(12px, var(--pill-min, 12px))" }}
                 >
+                  {o.ok ? "✓ " : "✕ "}
                   {o.status}
                 </span>
               )}
@@ -334,6 +343,9 @@ export default function Speed3D({ plan, active, result, audience, palette, brand
       minDistance={4.5}
       maxDistance={22}
       labels={labels}
+      // Traffic flows as light; with reduced motion nothing moves, so the stage draws only on change.
+      animating={!reducedMotion}
+      onMiss={() => setPicked(null)}
       shadow={{ y: 0, size: 8.4, opacity: 0.45 }}
     >
       <StageFloor radius={12} color={palette.panel} y={GROUND - 0.01} />
@@ -347,7 +359,7 @@ export default function Speed3D({ plan, active, result, audience, palette, brand
           used={dir === "down" ? result.usedDown : result.usedUp}
           full={full[dir]}
           color={lanes[dir]}
-          hovered={hoverLane === dir}
+          hovered={hoverLane === dir || pointAt === "lane"}
           active={active}
           result={result}
           reducedMotion={reducedMotion}
@@ -383,10 +395,13 @@ export default function Speed3D({ plan, active, result, audience, palette, brand
             on={active.includes(a.id)}
             ok={o?.ok ?? true}
             rate={(o?.down ?? 0) + (o?.up ?? 0)}
-            hovered={hoverDevice === a.id}
+            hovered={hoverDevice === a.id || pointAt === a.id}
             palette={palette}
             reducedMotion={reducedMotion}
-            onToggle={() => onToggle(a.id)}
+            onToggle={() => {
+              setPicked(a.id);
+              onToggle(a.id);
+            }}
             onHover={(on) => {
               setHoverDevice((h) => (on ? a.id : h === a.id ? null : h));
               setCursor(on);
@@ -416,22 +431,23 @@ function DeviceCard({
 }) {
   return (
     <span
-      className="block w-[184px] rounded-lg px-2.5 py-2 text-left leading-snug"
-      style={{ background: "rgba(0,0,0,0.8)", border: `1px solid ${color}` }}
+      className="block w-[208px] whitespace-normal rounded-lg px-2.5 py-2 text-left text-[12px] leading-snug"
+      style={{ background: "rgba(0,0,0,0.82)", border: `1px solid ${color}` }}
     >
-      <span className="block text-[12px] font-semibold" style={{ color: on ? activity.color : palette.text }}>
+      <span className="block text-[13px] font-semibold" style={{ color: on ? activity.color : palette.text }}>
         {activity.short}
       </span>
-      <span className="block text-[10.5px] font-semibold" style={{ color: !on ? palette.muted : ok ? palette.ok : palette.danger }}>
+      <span className="block font-semibold" style={{ color: !on ? palette.muted : ok ? palette.ok : palette.danger }}>
+        {on ? (ok ? "✓ " : "✕ ") : ""}
         {status}
       </span>
-      <span className="mt-1 block text-[10.5px]" style={{ color: palette.text }}>
+      <span className="mt-1 block" style={{ color: palette.text }}>
         {needsText(activity)}
       </span>
-      <span className="block text-[10.5px]" style={{ color: palette.muted }}>
+      <span className="block" style={{ color: palette.muted }}>
         {pingText(activity)}
       </span>
-      <span className="mt-1 block text-[10px]" style={{ color: palette.muted }}>
+      <span className="mt-1 block" style={{ color: palette.muted }}>
         {on ? COPY.needs.tapStop : COPY.needs.tapStart}
       </span>
     </span>

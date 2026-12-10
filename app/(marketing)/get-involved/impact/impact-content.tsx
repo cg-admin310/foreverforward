@@ -171,7 +171,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     percent: allocation.programs_percent,
                     amount: allocation.programs_amount,
                     color: "bg-[#2B4C9B]",
-                    description: "Direct support for Career Forward, Future Tech, Tech-Ready Youth, and all learning programs",
+                    description: "Direct support for the Learning Network, Future Tech, Tech-Ready Youth, and all learning programs",
                   },
                   {
                     name: "Operations",

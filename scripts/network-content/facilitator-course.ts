@@ -254,7 +254,7 @@ Say this out loud in your first session. People write more when they know.`,
 
 The week before:
 
-- Create the class and share its join code, or add the list of learners all at once.
+- Create the class, then add your learners: paste their names and emails under **Add learners**, and each gets an email invitation. People on your waiting list show under **Classes**; use **Add to a class**. A join code only works for someone who already has an account.
 - Check the room's Wi-Fi and open one 3D lab on the screen you'll project to.
 - Print the chapter worksheet for anyone without a device.
 - Read the sensitive notes for chapter 1.
@@ -433,7 +433,7 @@ That's why attendance and the pre-test matter. Without them, the learning is rea
           body: "Get everything ready before your first session.",
           checklist: [
             "Open the facilitator guide for your course and read chapter 1's plan",
-            "Create your class with dates and share the join code",
+            "Create your class with dates and add your learners (paste names and emails, or add them from the waiting list)",
             "Plan your sessions in the class's Sessions tab",
             "Print the chapter 1 worksheet",
             "Find out who your safeguarding lead is",

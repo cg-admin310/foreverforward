@@ -730,8 +730,10 @@ export function CableTube({
 /** Small lights travelling along a path, for live traffic. */
 export function Packets({ curve, color, count, speed = 0.32, seed = 0, size = 0.065 }: { curve: THREE.Curve<THREE.Vector3>; color: string; count: number; speed?: number; seed?: number; size?: number }) {
   const refs = useRef<(THREE.Mesh | null)[]>([]);
+  // With less motion asked for, the packets sit still, spaced along the line.
+  const still = useMemo(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   useFrame(({ clock }) => {
-    const t = clock.getElapsedTime() * speed + seed;
+    const t = (still ? 0 : clock.getElapsedTime() * speed) + seed;
     refs.current.forEach((m, i) => {
       if (m) m.position.copy(curve.getPointAt((t + i / count) % 1));
     });

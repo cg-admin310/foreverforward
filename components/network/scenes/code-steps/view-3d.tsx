@@ -3,8 +3,12 @@
 // Put the steps in order, in 3D: a small city printed on a board on a
 // wooden table, with a six-wheeled delivery robot. The route the program
 // will take is drawn faintly on the streets before it runs and lights up in
-// the signal color as the robot drives it. Tap a tile to see what's there;
-// tap the robot to run one card.
+// the signal color as the robot drives it, with a number on every tile a move
+// ends on, so the tiles can be counted from any angle. Tap a tile to see
+// what's there; Step (on the stage) runs one card.
+//
+// Nothing moves on its own, so the stage draws on demand: the robot asks for
+// frames only while it's driving, turning or shaking.
 //
 // Everything repeated (building bodies, window bands, roofs, trees, route
 // segments) is one instanced mesh each. The street print is drawn once per
@@ -17,8 +21,13 @@ import * as THREE from "three";
 import { Pill3D, Stage3D, StageFloor, type SceneLabel } from "../stage-3d";
 import { M, glow, seedOf } from "../kit";
 import type { ScenePalette } from "../theme";
-import { DX, DY, SIZE, cellName, doorSide, terrainAt, tileKind, type Cell, type Dir, type Mission } from "./model";
+import { DX, DY, SIZE, cellName, doorSide, moveMarks, terrainAt, tileKind, type Cell, type Dir, type Mission } from "./model";
 import { COPY } from "./copy";
+
+/** Tells three.js a canvas texture was redrawn (kept out of render code for the React compiler). */
+function markDirty(t: THREE.Texture) {
+  t.needsUpdate = true;
+}
 import type { CodeViewProps } from "./index";
 
 /** The board's top surface. The table top is y = 0. */
@@ -219,9 +228,11 @@ function layout(m: Mission) {
  * ------------------------------------------------------------------------- */
 
 export default function CodeSteps3D(props: CodeViewProps) {
-  const { mission, trace, cursor, frame, failed, inspect, palette, brand, locked, onInspect } = props;
+  const { mission, trace, cursor, frame, failed, inspect, palette, brand, onInspect } = props;
   const [hover, setHover] = useState<Cell | null>(null);
   const [robotHot, setRobotHot] = useState(false);
+  // Hover labels are for a mouse; a tap on a tile pins its label instead.
+  const [coarse] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
   // Never leave the pointer cursor behind when the view goes away.
   useEffect(() => () => setCursor(false), []);
 
@@ -244,15 +255,15 @@ export default function CodeSteps3D(props: CodeViewProps) {
   } else if (cursor !== null && cursor > 0 && frame.kind) {
     robotText = COPY.short[frame.kind];
     robotColor = palette.signal;
-  } else if (robotHot && !locked) {
-    robotText = COPY.stage.tapToStep;
   }
   if (robotText) {
     labels.push({
       id: `robot-${robotText}`,
+      priority: 5,
       position: [rx, TOP + 0.85, rz],
       content: (
-        <Pill3D color={robotColor} border={robotColor === palette.text ? undefined : robotColor} size={12}>
+        <Pill3D color={robotColor} border={robotColor === palette.text ? undefined : robotColor}>
+          {failed ? "✕ " : ""}
           {robotText}
         </Pill3D>
       ),
@@ -260,7 +271,7 @@ export default function CodeSteps3D(props: CodeViewProps) {
   }
   for (const [id, c] of [
     ["inspect", inspect],
-    ["hover", hover && (!inspect || hover.x !== inspect.x || hover.y !== inspect.y) ? hover : null],
+    ["hover", !coarse && hover && (!inspect || hover.x !== inspect.x || hover.y !== inspect.y) ? hover : null],
   ] as const) {
     if (!c) continue;
     const [x, z] = world(c);
@@ -268,7 +279,7 @@ export default function CodeSteps3D(props: CodeViewProps) {
       id: `${id}-${c.x}-${c.y}`,
       position: [x, TOP + heightAt(c) + 0.3, z],
       content: (
-        <Pill3D color={id === "inspect" ? palette.text : palette.muted} border={id === "inspect" ? palette.signal : undefined} size={12}>
+        <Pill3D color={id === "inspect" ? palette.text : palette.muted} border={id === "inspect" ? palette.signal : undefined}>
           {tileLabel(c)}
         </Pill3D>
       ),
@@ -288,6 +299,7 @@ export default function CodeSteps3D(props: CodeViewProps) {
       labels={labels}
       onMiss={() => onInspect(null)}
       shadow={{ y: TOP, size: 8, opacity: 0.6 }}
+      animating={false}
     >
       <StageFloor radius={12} color={palette.panel} y={-0.9} />
       {/* The table the city sits on */}
@@ -310,7 +322,8 @@ export default function CodeSteps3D(props: CodeViewProps) {
       <Doors mission={mission} delivered={st.delivered} palette={palette} accent={brand.primary} />
       <Parcels at={mission.depot} count={st.depotLeft} />
       <Route {...props} />
-      <TileHits hover={hover} inspect={inspect} palette={palette} onHover={setHover} onPick={onInspect} />
+      <RouteNumbers path={props.path} cursor={cursor} palette={palette} />
+      <TileHits hover={coarse ? null : hover} inspect={inspect} palette={palette} onHover={setHover} onPick={onInspect} />
       <Robot key={`robot-${mission.id}`} {...props} hot={robotHot} onHot={setRobotHot} />
     </Stage3D>
   );
@@ -670,6 +683,62 @@ function Route({ path, cursor, palette }: CodeViewProps) {
 }
 
 /* ----------------------------------------------------------------------------
+ * The move numbers: printed on a clear sheet over the streets, redrawn when
+ * the route or the run's progress changes
+ * ------------------------------------------------------------------------- */
+
+const NUM_PX = 128;
+
+function RouteNumbers({ path, cursor, palette }: { path: Cell[]; cursor: number | null; palette: ScenePalette }) {
+  const canvas = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = SIZE * NUM_PX;
+    c.height = SIZE * NUM_PX;
+    return c;
+  }, []);
+  const texture = useMemo(() => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [canvas]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const marks = useMemo(() => moveMarks(path), [path]);
+  const lit = cursor === null ? 0 : Math.min(cursor, path.length - 1);
+  const drawn = marks.filter((m) => cursor !== null && m.frame <= lit).length;
+  useLayoutEffect(() => {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "800 46px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+    marks.forEach((m, i) => {
+      // Toward the front of the tile, clear of the robot standing in the middle; a second visit sits beside the first.
+      const x = (m.cell.x + 0.5) * NUM_PX + (m.offset % 2 ? 30 : m.offset ? -30 : 0);
+      const y = (m.cell.y + 0.5) * NUM_PX + 32;
+      const driven = i < drawn;
+      ctx.beginPath();
+      ctx.arc(x, y, 27, 0, Math.PI * 2);
+      ctx.fillStyle = driven ? palette.signal : "rgba(12,14,18,0.86)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = palette.signal;
+      ctx.stroke();
+      ctx.fillStyle = driven ? palette.bg : "#FFFFFF";
+      ctx.fillText(String(m.n), x, y + 2);
+    });
+    markDirty(texture);
+  }, [marks, drawn, canvas, texture, palette.signal, palette.bg]);
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, TOP + 0.022, 0]} raycast={() => null} renderOrder={2}>
+      <planeGeometry args={[SIZE, SIZE]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/* ----------------------------------------------------------------------------
  * Tiles you can point at
  * ------------------------------------------------------------------------- */
 
@@ -764,7 +833,7 @@ function Robot({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const g = ref.current;
     if (!g) return;
     const [x, z] = world(st);
@@ -780,6 +849,8 @@ function Robot({
       g.position.z += (z - g.position.z) * k;
       const turn = ((yaw - g.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       g.rotation.y += turn * k;
+      // Keep drawing until it has arrived.
+      if (Math.abs(x - g.position.x) + Math.abs(z - g.position.z) > 1e-3 || Math.abs(turn) > 1e-3) state.invalidate();
     }
     // One shake per failure shown.
     const s = shake.current;
@@ -789,6 +860,7 @@ function Robot({
     }
     if (body.current) {
       if (s.t > 0) {
+        state.invalidate();
         s.t = Math.max(0, s.t - dt);
         body.current.position.x = Math.sin(s.t * 48) * 0.05 * (s.t / 0.7);
       } else body.current.position.x = 0;

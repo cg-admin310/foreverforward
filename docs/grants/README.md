@@ -14,6 +14,7 @@ reports so they can be checked.
 | [partner-agreement-template.md](partner-agreement-template.md) | Agreement between Forever Forward and an organization that runs a course |
 | [data-sharing-template.md](data-sharing-template.md) | Who can see which learner data, for grant reports and school partners |
 | [employer-advisory-review.md](employer-advisory-review.md) | Form for local employers to review the course (CTE funders expect this) |
+| [pilot-kit.md](pilot-kit.md) | Plan, consent form, run sheet and data checklist for the first class at a site |
 | [pilot-report-template.md](pilot-report-template.md) | Report to write after the first class of each course |
 
 ## Where the facts live
@@ -33,7 +34,7 @@ reports so they can be checked.
 | --- | --- |
 | "aligned to" the California ICT standards / CompTIA Tech+ areas | "approved by", "certified by", "accredited" |
 | "introduces all six CompTIA Tech+ exam areas" | "prepares you to pass Tech+" |
-| "about N hours self-paced; N sessions instructor-led" | a single hours number for both |
+| "N class sessions, about N hours of class time" (time on online steps reported separately) | "self-paced", or one hours number that adds class time and online time together |
 | "skill gain from pre-test to post-test on the same objectives" | "learning gain" without saying how it was measured |
 | "free for the people in it; enrollment opens when a class is funded" (instructor-led programs) | "free for everyone", "free for people who qualify" (no criteria are published) |
 

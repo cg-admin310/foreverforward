@@ -3,6 +3,9 @@
 // logic. Plain strings where nothing changes; small functions where a number
 // or a name is dropped into the sentence. Wording is for ages 13 and up.
 
+export const WHY = "Every print is a trade-off between strength, finish and time.";
+export const TAKEAWAY = "Pick one thing you'd print and say which setting matters most for it.";
+
 export const COPY = {
   scene: {
     title: "Layer by layer",
@@ -65,14 +68,55 @@ export const COPY = {
     startPrinting: "Start printing",
     skip: "Skip ahead",
     again: "Print again",
+    sliceFirst: "Slice it first",
+    startClock: "Start the clock",
+    newRound: "New round",
+    /** The three steps, numbered, so they read as a sequence. */
+    step: (n: number) => `${n}.`,
+    steps: "Model, slice, print",
+    pick: "What to print",
+  },
+
+  /** The next thing to do, in one short line over the stage. */
+  prompt: {
+    guess: "Make your guess about the arch first.",
+    slice: "Press Slice it to cut it into layers.",
+    settings: "Pick your settings, then press Print.",
+    printing: "Watch it build, or skip ahead.",
+    stronger: "Now raise the strength and print it again, to compare.",
+    pickArch: "Now pick the Little arch.",
+    archFix: "Turn supports on and print the arch again.",
+    archPrint: "Print the arch and see if your guess holds.",
+    faster: "Now make it print faster than the everyday settings.",
+    allDone: "All done. Pick another object to try.",
+    challengeReady: "Press Start the clock.",
+    challengeRun: "Pick settings that meet every need, then press Print it.",
+    proving: "Pick settings that meet every need, then press Print it.",
+  },
+
+  /** Verdicts on the stage. */
+  notice: {
+    printed: (short: string, time: string, plastic: string) => `Your ${short} is done: about ${time} on a real printer, ${plastic} of plastic.`,
+    fairTest: "To compare strength, change only the infill: the layer height or supports changed too.",
+    notStronger: "That's not stronger than your last print of it. Raise the infill to compare.",
+    sagged: "The arch sagged: the top of the opening had nothing under it while it printed.",
+    clean: "Clean: the supports held up the opening while it cooled.",
+    proved: "That's the hardest check: strength, finish and time, all at once.",
+    hintStronger: (infill: number) => `Pick ${infill}% infill (it's glowing), keep the rest the same, and print again.`,
+    hintSupports: "Turn supports on (it's glowing), then print the arch again.",
+    hintFaster: "Pick 0.3 mm layers (it's glowing): fewer layers, so a faster print.",
   },
 
   settings: {
-    layerHeight: "Layer height",
-    infill: "Infill",
-    supports: "Supports",
+    layerHeight: "Layer height: finish and time",
+    infill: "Infill: strength and time",
+    supports: "Supports: hold up overhangs",
     on: "On",
     off: "Off",
+    /** Each choice says what it means, not just its number. */
+    layerChoice: (label: string, mm: number) => `${label}, ${mm} mm layers`,
+    infillChoice: (label: string, percent: number) => `${label}, ${percent}% filled`,
+    supportsChoice: (on: boolean) => (on ? "On, with supports" : "Off, no supports"),
     locked: "The settings stay as they were for the print that won. A new round starts fresh.",
   },
 
@@ -84,6 +128,7 @@ export const COPY = {
     about: (value: string) => `about ${value}`,
     filament: (length: string) => `(${length} of filament)`,
     note: "Estimates are rounded, for PLA plastic on a typical home printer.",
+    lastPrint: (infill: number, time: string) => `Your last print: ${infill}% infill, about ${time}.`,
   },
 
   panel: {
@@ -190,7 +235,7 @@ export const COPY = {
   // Each task ticks on a finished print, never on a setting alone.
   tasks: {
     print: "Slice something into layers and print it",
-    stronger: "Print something stronger, and see what it costs",
+    stronger: "Print it, raise the strength, print again: compare",
     arch: "Print the arch without it sagging",
     /** Only when the arch isn't on offer. */
     faster: "Print something faster than the everyday settings",
@@ -207,6 +252,18 @@ export const COPY = {
     costPlastic: (plastic: string, wasPlastic: string) => `It used ${plastic} of plastic instead of ${wasPlastic}.`,
     costTime: (time: string, was: string) => `It took about ${time} instead of ${was}.`,
     costNone: "On something this small, the extra strength cost almost nothing.",
+    /** A real comparison: the same object, printed twice, only the infill raised. */
+    strongerVs: (short: string, was: number, wasMid: string, now: number, nowMid: string, wasTime: string, time: string, wasPlastic: string, plastic: string) =>
+      time !== wasTime
+        ? `You printed the ${short} at ${was}% (${wasMid}), then ${now}% (${nowMid}): about ${time} instead of ${wasTime}, and ${plastic} of plastic instead of ${wasPlastic}.`
+        : `You printed the ${short} at ${was}% (${wasMid}), then ${now}% (${nowMid}): still about ${time}, but ${plastic} of plastic instead of ${wasPlastic}.`,
+    provePrint: (short: string, time: string, limit: string) =>
+      `You proved it straight away: you set up the ${short} for a rush job and printed it in about ${time}, inside the ${limit} deadline.`,
+    proveStronger: (infill: number, mid: string, mm: number) =>
+      `You proved it straight away: you gave it ${infill}% infill (${mid}) and paid for the time with ${mm} mm layers.`,
+    proveArch: "You proved it straight away: you turned supports on so the arch's opening couldn't sag, and still made the deadline.",
+    proveFaster: (time: string, limit: string) =>
+      `You proved it straight away: you traded finish for time and printed it in about ${time}, inside ${limit}.`,
     faster: (short: string, time: string, was: string, mm: number, infill: number) =>
       `You printed the ${short} in about ${time} instead of ${was}, with ${mm} mm layers and ${infill}% infill.`,
     archSagged: (mm: number, time: string, plastic: string) =>
@@ -238,8 +295,8 @@ export const COPY = {
     answer: "sag",
     explain:
       "Soft plastic needs something under it. Past about 45 degrees, each new line hangs mostly over air and droops before it cools. Supports hold it up while it prints, and you snap them off after.",
-    /** Shown under the toolbar's Slice and Print while the arch waits for a guess. */
-    first: "Make your guess first, then slice and print the arch.",
+    /** Shown on Slice and Print while the arch waits for a guess. */
+    first: "Make your guess first",
   },
 
   /** The four parts of the printer you can tap, and what each one does. */
@@ -301,6 +358,10 @@ export const COPY = {
   },
 
   view: {
+    showTop: "See this layer from above",
+    hideTop: "Hide the view from above",
+    partMore: "What it does",
+    partLess: "Less",
     layer: (n: number, total: number) => `Layer ${n} of ${total}`,
     layerFromAbove: (n: number) => `Layer ${n}, from above`,
     layerBeingDrawn: (n: number) => `Layer ${n}, from above, as the nozzle draws it`,
