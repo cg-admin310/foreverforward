@@ -21,6 +21,7 @@ import {
 import type { AttendanceStatus } from "@/lib/network/types";
 import { Button, EmptyState, Field, Notice, Panel, inputClass, useConfirm } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
+import { PassSteps } from "@/components/network/cohorts/pass-steps";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -249,6 +250,11 @@ function SessionForm({
       setError("Enter the minutes as a number, or leave it blank.");
       return;
     }
+    const chapterLength = moduleIds.reduce((t, id) => t + (data.chapters.find((c) => c.id === id)?.ledMinutes ?? 0), 0);
+    if (!endsAt && minutes === null && chapterLength <= 0) {
+      setError("Add an end time or the minutes to credit, so attending counts toward their hours.");
+      return;
+    }
     setBusy(true);
     const res = await attempt(() =>
       saveSession(orgId, data.cohort.id, {
@@ -297,7 +303,7 @@ function SessionForm({
             <input className={inputClass} type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
           </Field>
         </div>
-        <Field label="Minutes to credit (optional)" hint="What attending counts for. Blank uses the session's length.">
+        <Field label="Minutes to credit (optional)" hint="What attending counts for. Blank uses the end time, or the chapters' suggested length. Changing it updates marks already taken.">
           <input className={inputClass} inputMode="numeric" value={credit} onChange={(e) => setCredit(e.target.value)} />
         </Field>
       </div>
@@ -502,6 +508,8 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
   }, [orgId, sessionId]);
 
   const full = sheet?.session.contactMinutes ?? null;
+  // "Everyone present" fills in only learners with no mark yet, so late and absent marks stay.
+  const unmarked = sheet?.learners.filter((l) => l.status === null) ?? [];
 
   const save = async (marks: { enrollmentId: string; status: AttendanceStatus; minutes?: number | null }[], key: string) => {
     if (!sheet) return;
@@ -552,14 +560,16 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
               Tap once per learner. Present counts {full ? `${full} minutes` : "the session"}; for late, set the minutes they
               were there.
             </p>
-            <Button
-              size="sm"
-              variant="outline"
-              busy={saving === "all"}
-              onClick={() => save(sheet.learners.map((l) => ({ enrollmentId: l.enrollmentId, status: "present" })), "all")}
-            >
-              Everyone present
-            </Button>
+            {unmarked.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                busy={saving === "all"}
+                onClick={() => save(unmarked.map((l) => ({ enrollmentId: l.enrollmentId, status: "present" })), "all")}
+              >
+                {unmarked.length === sheet.learners.length ? "Everyone present" : `Mark the other ${unmarked.length} present`}
+              </Button>
+            )}
           </div>
           <ul className="divide-y divide-[var(--ff-line-soft)] overflow-hidden rounded-lg border border-[var(--ff-line)] bg-white ff-light">
             {sheet.learners.map((l) => (
@@ -599,6 +609,12 @@ function AttendancePanel({ orgId, sessionId, onChanged }: { orgId: string; sessi
               </li>
             ))}
           </ul>
+          <PassSteps
+            orgId={orgId}
+            sessionId={sessionId}
+            came={sheet.learners.filter((l) => l.status === "present" || l.status === "late").length}
+            onDone={onChanged}
+          />
         </>
       )}
     </div>

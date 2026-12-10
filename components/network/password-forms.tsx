@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { joinOrg } from "@/lib/actions/network/membership";
 import { orgPath } from "@/lib/network/constants";
+import { FinishJoining } from "@/components/network/auth-card";
 import { Button, Field, Notice, inputClass } from "@/components/network/ui";
 
 /** Ask for a reset link. Always says the same thing, so it never reveals whether an email has an account. */
@@ -71,6 +72,9 @@ export function ResetPasswordForm({ orgSlug }: { orgSlug: string }) {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // After the password is saved: what joining the org still needs, or why it couldn't.
+  const [details, setDetails] = useState<string | null>(null);
+  const [joinError, setJoinError] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -125,9 +129,33 @@ export function ResetPasswordForm({ orgSlug }: { orgSlug: string }) {
       return;
     }
     const res = await joinOrg(orgSlug);
-    const status = res.success ? res.data?.status : null;
-    window.location.assign(orgPath(orgSlug, status === "active" ? "home" : status === "needs_details" ? "join" : "waiting"));
+    if (!res.success || !res.data) {
+      // The password is saved either way; say why they can't get in here yet.
+      setBusy(false);
+      setJoinError(res.error ?? "Your password is saved, but we couldn't add you here. Try signing in again.");
+      return;
+    }
+    if (res.data.status === "needs_details") {
+      setBusy(false);
+      setDetails(res.data.message ?? "A few details first.");
+      return;
+    }
+    const waiting = res.data.guardian === "not_emailed" ? "waiting?guardian=not_emailed" : "waiting";
+    window.location.assign(orgPath(orgSlug, res.data.status === "active" ? "home" : waiting));
   };
+
+  if (details) return <FinishJoining orgSlug={orgSlug} message={details} />;
+  if (joinError) {
+    return (
+      <div className="space-y-4">
+        <Notice tone="good">Your password is saved.</Notice>
+        <Notice tone="warn">{joinError}</Notice>
+        <Link href={orgPath(orgSlug, "sign-in")} className="block text-center text-sm font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline">
+          Back to sign in
+        </Link>
+      </div>
+    );
+  }
 
   if (state === "checking") return <p className="text-[15px] text-[var(--ff-muted)]">Checking your link…</p>;
   if (state === "invalid") {

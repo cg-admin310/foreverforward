@@ -8,7 +8,8 @@
  *                                                      # + a full pair / job / result cycle in that class
  *
  * The full cycle writes to the database in .env.local (one headset row and a
- * few job rows, removed at the end), so it only runs against a TEST project:
+ * few job rows, removed at the end), so it only runs against a TEST project
+ * with migrations up to 029 applied:
  * it refuses unless XR_SMOKE_TEST_DB=1 is set, and the class's org must have
  * XR practice switched on. Never point it at the live site's database.
  * Exits 1 if anything fails.
@@ -212,9 +213,29 @@ async function cycle(device: { deviceId: string }, classId: string) {
 
     const bye = await call("POST", "/api/xr/bye", { token });
     check(bye.status === 200 && bye.data.ok === true, "bye is accepted");
-    await db.from("net_xr_devices").update({ session_ended_at: new Date().toISOString() }).eq("id", device.deviceId);
-    const ended = await call("GET", "/api/xr/turn", { token });
-    check(ended.status === 410 && ended.data.error === "session_ended", "after End session the headset is told 410 session_ended");
+    // Org headsets stay paired between classes: the site never answers 410 session_ended.
+    const back = await call("GET", "/api/xr/turn", { token });
+    check(back.status === 200 && back.data.turn === null, "after bye the headset can poll again (never 410)");
+
+    // A result still in the outbox for a job whose headset was removed (device_id cleared) is accepted, and marked late.
+    const orphanId = "t-smoke-" + randomBytes(4).toString("hex");
+    turnIds.push(orphanId);
+    await db.from("net_xr_turns").insert({
+      id: orphanId,
+      device_id: null,
+      org_id: cohort.org_id,
+      cohort_id: classId,
+      enrollment_id: enrollment.id,
+      first_name: "Thomas",
+      module: "lab_power",
+      status: "interrupted",
+      end_reason: "The headset was removed.",
+      ended_at: new Date().toISOString(),
+    });
+    const late = await call("POST", `/api/xr/turn/${orphanId}/result`, { token, json: result });
+    check(late.status === 202, `a late result for the org's own job is accepted (got ${late.status})`);
+    const { data: lateRow } = await db.from("net_xr_turns").select("status, result_late").eq("id", orphanId).maybeSingle();
+    check(lateRow?.status === "awaiting_confirmation" && lateRow.result_late === "reconnected", "the late result is marked for the instructor");
   } finally {
     if (turnIds.length) await db.from("net_xr_turns").delete().in("id", [...turnIds, turnIds[0] + "b"]);
     await db.storage.from("xr-view").remove([`${device.deviceId}.jpg`]);

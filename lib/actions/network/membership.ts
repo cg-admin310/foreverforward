@@ -107,14 +107,28 @@ export async function registerForOrg(
 }
 
 /**
- * Adds the signed-in person to the org (used right after sign-in, and by the
- * "Join" button for people who already have a network account).
+ * Adds the signed-in person to the org (used right after sign-in, after
+ * setting a password from an invite, and by the "Join" button for people who
+ * already have a network account).
+ *
+ * Anyone who already belongs gets their standing back, whatever the sign-up
+ * setting. While self sign-up is closed, only people an instructor or admin
+ * put in one of this org's courses (an enrollment here) can join; everyone
+ * else is told accounts are by invitation. Joiners go through the same age
+ * and guardian rules as signing up fresh.
  */
 export async function joinOrg(
   orgSlug: string,
   details: JoinDetails = {}
-): Promise<ActionResult<{ status: OrgMemberStatus | "needs_details"; needs?: "birth_date" | "guardian"; message?: string }>> {
-  if (!SELF_SIGNUP_OPEN) return { success: false, error: SIGNUP_CLOSED_MESSAGE };
+): Promise<
+  ActionResult<{
+    status: OrgMemberStatus | "needs_details";
+    needs?: "birth_date" | "guardian";
+    message?: string;
+    /** For a teen just added: whether the consent email reached their parent or guardian. */
+    guardian?: "emailed" | "not_emailed";
+  }>
+> {
   const user = await getAuthUser();
   if (!user) return { success: false, error: "Sign in first." };
   const org = await getOrgBySlug(orgSlug);
@@ -125,6 +139,30 @@ export async function joinOrg(
   // Staff are super-admins everywhere; they don't need a membership row.
   const { data: staff } = await db.from("users").select("id, is_active").eq("id", user.id).maybeSingle();
   if (staff && staff.is_active !== false) return { success: true, data: { status: "active" } };
+
+  // Already a member (admin, instructor or learner, at any standing).
+  const { data: existing } = await db
+    .from("net_org_members")
+    .select("status")
+    .eq("org_id", org.id)
+    .eq("member_id", user.id)
+    .maybeSingle();
+  if (existing) return { success: true, data: { status: existing.status as OrgMemberStatus } };
+
+  if (!SELF_SIGNUP_OPEN) {
+    // Put in a class or course here by an instructor or admin: that's the invitation.
+    const { data: invited } = await db
+      .from("net_enrollments")
+      .select("id")
+      .eq("org_id", org.id)
+      .eq("member_id", user.id)
+      .limit(1);
+    if (!invited || invited.length === 0) return { success: false, error: SIGNUP_CLOSED_MESSAGE };
+  }
+
+  if (org.status !== "active") {
+    return { success: false, error: "This organization isn't accepting new members right now." };
+  }
 
   const { data: member } = await db
     .from("members")
@@ -139,18 +177,6 @@ export async function joinOrg(
       kind: "other",
     });
     if (error) return { success: false, error: error.message };
-  }
-
-  const { data: existing } = await db
-    .from("net_org_members")
-    .select("status")
-    .eq("org_id", org.id)
-    .eq("member_id", user.id)
-    .maybeSingle();
-  if (existing) return { success: true, data: { status: existing.status as OrgMemberStatus } };
-
-  if (org.status !== "active") {
-    return { success: false, error: "This organization isn't accepting new members right now." };
   }
 
   // The same age and guardian rules as signing up fresh, for people who
@@ -172,22 +198,28 @@ export async function joinOrg(
     .update({ date_of_birth: age.birthDate, guardian_name: age.guardian?.name ?? onFile.guardian_name, guardian_email: age.guardian?.email ?? onFile.guardian_email })
     .eq("id", user.id);
 
-  const status: OrgMemberStatus = age.minor || org.join_mode === "approval" ? "pending" : "active";
+  // Teens wait for a guardian's consent. Adults follow the org's join setting,
+  // except while sign-up is closed: then they're here because whoever runs
+  // their class added them, and that counts as the org saying yes (the same
+  // as adding an adult who already has an account).
+  const status: OrgMemberStatus = age.minor || (SELF_SIGNUP_OPEN && org.join_mode === "approval") ? "pending" : "active";
   const { error } = await db
     .from("net_org_members")
     .insert({ org_id: org.id, member_id: user.id, role: "member", status });
   if (error) return { success: false, error: error.message };
+  let guardian: "emailed" | "not_emailed" | undefined;
   if (age.minor && age.guardian) {
-    await requestGuardianConsent(db, {
+    const r = await requestGuardianConsent(db, {
       orgId: org.id,
       orgName: org.name,
       memberId: user.id,
-      memberName: (member?.full_name as string | null) || "Your teen",
+      memberName: (member?.full_name as string | null) || (user.user_metadata?.full_name as string | undefined) || "Your teen",
       guardianName: age.guardian.name,
       guardianEmail: age.guardian.email,
     });
+    guardian = r.emailed ? "emailed" : "not_emailed";
   }
-  return { success: true, data: { status } };
+  return { success: true, data: { status, guardian } };
 }
 
 /* --------------------------------------------------------------------------

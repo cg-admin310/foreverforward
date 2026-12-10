@@ -3,11 +3,14 @@
 -- Description: Lets a class's instructor pair Quest headsets running the
 --   Forever Forward data-center simulator, start a job for a learner on the
 --   roster, pause/stop/watch it, and confirm the result.
+--   (Since 027, headsets belong to the organization: paired once on the org's
+--   Headsets page, then given to a learner in a class. cohort_id means "the
+--   class it's with", and session_ended_at is no longer set. See 027 and 029.)
 --     - net_orgs.xr_enabled: staff switch per organization (off by default).
 --       While off, the class page has no Headsets tab and pairing is refused.
---     - net_xr_devices: one row per headset per class session. The headset
---       gets a pairing code, the instructor types it on the class page, and
---       the headset is given a token. Only a SHA-256 hash of the token is kept
+--     - net_xr_devices: one row per paired headset. The headset gets a
+--       pairing code, an admin or instructor types it on the site, and the
+--       headset is given a token. Only a SHA-256 hash of the token is kept
 --       (the token itself waits in token_pickup until the headset first uses it).
 --     - net_xr_turns: one row per job a learner does on a headset. The
 --       headset only ever sees the learner's first name; its result waits
@@ -28,7 +31,7 @@ ALTER TABLE net_orgs ADD COLUMN IF NOT EXISTS xr_enabled BOOLEAN NOT NULL DEFAUL
 
 -- ---------------------------------------------------------------------------
 -- Headsets. A row starts as an unpaired code (pair/start) and becomes a paired
--- headset when an instructor types the code on a class page.
+-- headset when someone types the code on the org's Headsets page.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS net_xr_devices (
   id TEXT PRIMARY KEY,                                   -- random, made by /api/xr/pair/start
@@ -45,7 +48,7 @@ CREATE TABLE IF NOT EXISTS net_xr_devices (
   paired_at TIMESTAMPTZ,
   last_seen_at TIMESTAMPTZ,
   left_at TIMESTAMPTZ,                                   -- the app said bye (closing)
-  session_ended_at TIMESTAMPTZ,                          -- the instructor ended the class session
+  session_ended_at TIMESTAMPTZ,                          -- unused since 027 (headsets stay paired between classes)
   view_at TIMESTAMPTZ,                                   -- when the latest lab picture arrived
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

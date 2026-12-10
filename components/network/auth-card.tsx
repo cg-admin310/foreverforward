@@ -61,6 +61,63 @@ function AgeFields({
   );
 }
 
+/** Where someone goes once they've joined (or asked to): home, or the waiting page. */
+function landAfterJoin(orgSlug: string, status: string, guardian?: string | null) {
+  // "not_emailed": the guardian email didn't go out, so the waiting page says so instead of "we emailed".
+  const waiting = guardian === "not_emailed" ? "waiting?guardian=not_emailed" : "waiting";
+  window.location.assign(orgPath(orgSlug, status === "active" ? "home" : waiting));
+}
+
+/**
+ * The last step of joining for someone already signed in (after sign-in, or
+ * after setting a password from an invite): their date of birth and, for
+ * teens, a parent or guardian to ask.
+ */
+export function FinishJoining({ orgSlug, orgName, message }: { orgSlug: string; orgName?: string; message: string }) {
+  const [asking, setAsking] = useState(message);
+  const [birthDate, setBirthDate] = useState("");
+  const [guardianName, setGuardianName] = useState("");
+  const [guardianEmail, setGuardianEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const res = await joinOrg(orgSlug, { birthDate, guardianName, guardianEmail });
+    if (!res.success || !res.data) {
+      setError(res.error ?? "We couldn't add you. Try again.");
+      setBusy(false);
+      return;
+    }
+    if (res.data.status === "needs_details") {
+      setAsking(res.data.message ?? "A few details first.");
+      setBusy(false);
+      return;
+    }
+    landAfterJoin(orgSlug, res.data.status, res.data.guardian);
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-[15px] text-[#26345F]">One more step to get in{orgName ? ` to ${orgName}` : ""}.</p>
+      <Notice tone={error ? "bad" : "warn"}>{error ?? asking}</Notice>
+      <AgeFields
+        birthDate={birthDate}
+        setBirthDate={setBirthDate}
+        guardianName={guardianName}
+        setGuardianName={setGuardianName}
+        guardianEmail={guardianEmail}
+        setGuardianEmail={setGuardianEmail}
+      />
+      <Button type="submit" size="lg" busy={busy} className="w-full">
+        Continue
+      </Button>
+    </form>
+  );
+}
+
 /** Branded registration or sign-in for one org. */
 export function AuthCard({
   mode,
@@ -77,14 +134,12 @@ export function AuthCard({
   const [guardianEmail, setGuardianEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Signed in, but joining needs a birth date or a guardian first.
+  const [details, setDetails] = useState<string | null>(null);
 
   // The session just changed, so load the next page fresh instead of
   // reusing anything the router cached while signed out.
-  const land = (status: string, guardian?: string | null) => {
-    // "not_emailed": the guardian email didn't go out, so the waiting page says so instead of "we emailed".
-    const waiting = guardian === "not_emailed" ? "waiting?guardian=not_emailed" : "waiting";
-    window.location.assign(orgPath(org.slug, status === "active" ? "home" : waiting));
-  };
+  const land = (status: string, guardian?: string | null) => landAfterJoin(org.slug, status, guardian);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,13 +175,16 @@ export function AuthCard({
       setBusy(false);
       return;
     }
-    // A few details are still needed to join this org; the join page asks for them.
+    // A few details are still needed to join this org: ask for them right here.
     if (res.data.status === "needs_details") {
-      window.location.assign(orgPath(org.slug, "join"));
+      setDetails(res.data.message ?? "A few details first.");
+      setBusy(false);
       return;
     }
-    land(res.data.status);
+    land(res.data.status, res.data.guardian);
   };
+
+  if (details) return <FinishJoining orgSlug={org.slug} orgName={org.name} message={details} />;
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -247,7 +305,7 @@ export function JoinAsExisting({ org, name }: { org: { slug: string; name: strin
       setBusy(false);
       return;
     }
-    window.location.assign(orgPath(org.slug, res.data.status === "active" ? "home" : "waiting"));
+    landAfterJoin(org.slug, res.data.status, res.data.guardian);
   };
 
   const switchAccount = async () => {

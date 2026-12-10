@@ -111,13 +111,17 @@ export async function requestGuardianConsent(
   );
   const link = `${await siteOrigin()}/network/guardian/${token}`;
   const first = input.memberName.split(/\s+/)[0] || "Your teen";
+  const { data: xrOrg } = await db.from("net_orgs").select("xr_enabled").eq("id", input.orgId).maybeSingle();
+  const headsets = xrOrg?.xr_enabled
+    ? `<p>${escapeHtml(input.orgName)} also runs headset practice: a virtual data center on a VR headset, played in a clear space the instructor sets up. ${escapeHtml(first)} signs a short safety agreement before using one, and your OK here covers headset practice too. While they play, the instructor can watch the virtual lab on screen, as ${escapeHtml(first)} sees it. Their room and camera are never sent, and nothing is recorded.</p>\n`
+    : "";
   const html = generateEmailTemplate({
     heading: `${first} would like to join ${input.orgName}`,
     body: `<p>Hi ${escapeHtml(input.guardianName)},</p>
 <p>${escapeHtml(first)} signed up for ${escapeHtml(input.orgName)}'s member site on the Forever Forward Learning Network and listed you as their parent or guardian. Because they're under 18, they can't get in until you agree.</p>
 <p>Members take free courses on technology and life skills, see the group's calendar, and post on a members-only wall that the group's leaders can moderate. Other members see only their first name and last initial, on the wall, leaderboards and certificates.</p>
 <p>Their journal stays private to them; the group's leaders see course progress and quiz answers so they can help. Some lessons can be reworded by AI to match how they learn.</p>
-<p>If this wasn't expected, you can say no on the same page, and their request won't go through. Saying yes means you agree to our <a href="${siteUrl("/terms")}">Terms of Use</a> and <a href="${siteUrl("/privacy")}">Privacy Policy</a> for them.</p>
+${headsets}<p>If this wasn't expected, you can say no on the same page, and their request won't go through. Saying yes means you agree to our <a href="${siteUrl("/terms")}">Terms of Use</a> and <a href="${siteUrl("/privacy")}">Privacy Policy</a> for them.</p>
 <p style="color:#5B6785;font-size:13px">You're getting this because someone listed this address as a parent or guardian.</p>`,
     ctaText: "Review and decide",
     ctaUrl: link,

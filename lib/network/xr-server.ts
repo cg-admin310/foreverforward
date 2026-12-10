@@ -11,6 +11,7 @@ import { createHash, randomBytes, randomInt, randomUUID } from "crypto";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg } from "@/lib/network/access";
 import { classAccess } from "@/lib/network/class-access";
+import { ADULT_AGE, ageOn } from "@/lib/network/safety";
 import type { NetCohort } from "@/lib/network/types";
 import {
   XR_CODE_ALPHABET,
@@ -21,6 +22,7 @@ import {
   themeFor,
   xrEnabled,
   type XrControl,
+  type XrLearnerSummary,
   type XrOrgDevice,
   type XrState,
   type XrTheme,
@@ -54,6 +56,11 @@ export interface XrDeviceRow {
   assigned_enrollment_id: string | null;
   assigned_at: string | null;
   assigned_by: string | null;
+  /** 029: the headset this one took over when it was paired again. */
+  replaced_device_id?: string | null;
+  /** 029: when, and from which class, it was last handed back. */
+  returned_at?: string | null;
+  returned_cohort_id?: string | null;
   created_at: string;
 }
 
@@ -87,6 +94,10 @@ export interface XrTurnRow {
   ended_at: string | null;
   confirmed_by: string | null;
   confirmed_at: string | null;
+  /** 029: the headset the job started on, when that headset was paired again. */
+  previous_device_id?: string | null;
+  result_late?: "reconnected" | "after_end" | null;
+  watched_by?: string | null;
 }
 
 /* --------------------------------------------------------------------------
@@ -231,18 +242,72 @@ export async function sweep(
     : { data: [] as XrDeviceRow[] };
   const byId = new Map(((data ?? []) as XrDeviceRow[]).map((d) => [d.id, d]));
 
-  for (const t of turns) {
-    const ending = endingFor(t, t.device_id ? byId.get(t.device_id) : undefined);
-    if (ending) {
-      await endTurn(db, t, ending.status, ending.reason);
-      continue;
-    }
-    if (t.watch && secondsSince(t.watch_until) > 0) {
-      await stopWatching(db, t, "Watching ended after 10 minutes.");
-    } else if (t.watch && secondsSince(t.view_fetched_at) > XR_LIMITS.watchIdle) {
-      await stopWatching(db, t, "Watching ended: the page stopped showing it.");
-    }
+  for (const t of turns) await settleTurn(db, t, t.device_id ? byId.get(t.device_id) : undefined);
+}
+
+/**
+ * Ends one running turn if it isn't really running any more, or ends its
+ * watching when that ran out. `d` is the headset it runs on (undefined: gone).
+ */
+export async function settleTurn(db: AdminClient, t: XrTurnRow, d: XrDeviceRow | undefined): Promise<void> {
+  let ending = endingFor(t, d);
+  if (ending && !d) {
+    // The headset may just have been paired again: the job moved with it (net_xr_take_over).
+    const { data: now } = await db.from("net_xr_turns").select("device_id").eq("id", t.id).maybeSingle();
+    if (now && now.device_id && now.device_id !== t.device_id) ending = null;
+    if (!ending) return;
   }
+  if (ending) {
+    await endTurn(db, t, ending.status, ending.reason);
+    return;
+  }
+  if (t.watch && secondsSince(t.watch_until) > 0) {
+    await stopWatching(db, t, "Watching ended after 10 minutes.");
+  } else if (t.watch && secondsSince(t.view_fetched_at) > XR_LIMITS.watchIdle) {
+    await stopWatching(db, t, "Watching ended: the page stopped showing it.");
+  }
+}
+
+/**
+ * Takes a headset back from whoever has it: their running job (if any) is
+ * interrupted. It stays paired to the org, and remembers where it came back
+ * from so Give out in that class offers it first.
+ */
+export async function releaseDevice(db: AdminClient, d: XrDeviceRow, reason: string): Promise<void> {
+  const t = await runningTurn(db, d.id);
+  if (t) await endTurn(db, t, "interrupted", reason);
+  await db
+    .from("net_xr_devices")
+    .update({
+      assigned_enrollment_id: null,
+      assigned_at: null,
+      assigned_by: null,
+      cohort_id: null,
+      returned_at: nowIso(),
+      returned_cohort_id: d.cohort_id,
+    })
+    .eq("id", d.id);
+}
+
+/**
+ * Hands back headsets left with a learner that have had nothing running and
+ * haven't been seen for XR_LIMITS.idleRelease (a class forgot to). Run when
+ * the org's headsets are read; the sweep has already ended lost jobs.
+ */
+export async function releaseIdle(db: AdminClient, devices: XrDeviceRow[], running: Set<string>): Promise<boolean> {
+  let any = false;
+  for (const d of devices) {
+    if (!d.assigned_enrollment_id || running.has(d.id)) continue;
+    if (secondsSince(d.last_seen_at ?? d.paired_at) <= XR_LIMITS.idleRelease) continue;
+    if (secondsSince(d.assigned_at) <= XR_LIMITS.idleRelease) continue;
+    await releaseDevice(db, d, "The headset went back to the organization after a long time unused.");
+    d.assigned_enrollment_id = null;
+    d.returned_cohort_id = d.cohort_id;
+    d.cohort_id = null;
+    d.returned_at = nowIso();
+    any = true;
+  }
+  return any;
 }
 
 /** Removes a headset: its running job (if any) is interrupted and its token stops working. */
@@ -274,10 +339,12 @@ export async function headsetFor(db: AdminClient, request: Request): Promise<XrD
   const row = data as XrDeviceRow & { net_orgs: { xr_enabled: boolean; status: string } | null };
   if (secondsSince(row.token_expires_at) > 0) return null;
   if (!row.net_orgs?.xr_enabled || row.net_orgs.status !== "active") return null;
-  const seen = { last_seen_at: nowIso(), left_at: null, token_pickup: null };
-  await db.from("net_xr_devices").update(seen).eq("id", row.id);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { net_orgs, ...device } = row;
+  // Headsets poll every 3 s: write "seen" only when it's worth it.
+  if (!row.left_at && !row.token_pickup && secondsSince(row.last_seen_at) <= XR_LIMITS.seenEvery) return device;
+  const seen = { last_seen_at: nowIso(), left_at: null, token_pickup: null };
+  await db.from("net_xr_devices").update(seen).eq("id", row.id);
   return { ...device, ...seen };
 }
 
@@ -306,6 +373,8 @@ export interface XrClassContext {
   orgId: string;
   me: string;
   theme: XrTheme;
+  /** The org takes learners under 18 (a learner with no birth date on file then counts as one). */
+  servesMinors: boolean;
 }
 
 /**
@@ -316,13 +385,22 @@ export async function xrClassContext(orgId: unknown, classId: unknown): Promise<
   const ctx = await classAccess(orgId, classId);
   if (!ctx || !xrEnabled(ctx.access.org)) return null;
   const { data: course } = await ctx.db.from("net_courses").select("game_mode").eq("id", ctx.offering.course_id).maybeSingle();
-  return { db: ctx.db, cohort: ctx.cohort, orgId: ctx.cohort.org_id, me: ctx.me, theme: themeFor(!!course?.game_mode) };
+  return {
+    db: ctx.db,
+    cohort: ctx.cohort,
+    orgId: ctx.cohort.org_id,
+    me: ctx.me,
+    theme: themeFor(!!course?.game_mode),
+    servesMinors: !!ctx.access.org.serves_minors,
+  };
 }
 
 export interface XrOrgContext {
   db: AdminClient;
   orgId: string;
   me: string;
+  /** Org admins (and staff) may also remove (un-pair) a headset. */
+  isAdmin: boolean;
 }
 
 /** The org's headsets: its admins and instructors, while XR practice is on. */
@@ -330,33 +408,119 @@ export async function xrOrgContext(orgId: unknown): Promise<XrOrgContext | null>
   if (typeof orgId !== "string" || !orgId) return null;
   const access = await authorizeOrg(orgId, "teacher");
   if (!access || !xrEnabled(access.org)) return null;
-  return { db: createAdminClient(), orgId, me: access.viewer.member.id };
+  return { db: createAdminClient(), orgId, me: access.viewer.member.id, isAdmin: !!access.isAdmin };
+}
+
+/* --------------------------------------------------------------------------
+ * Minors: a learner under 18 needs their parent or guardian's yes for the org
+ * (net_guardian_consents, lib/network/safety.ts) before a headset is theirs.
+ * ------------------------------------------------------------------------ */
+
+/** Whether someone counts as under 18: by birth date, or (none on file) when the org takes teens. */
+export function isMinor(dateOfBirth: string | null | undefined, servesMinors: boolean): boolean {
+  if (dateOfBirth) {
+    const age = ageOn(dateOfBirth);
+    return age === null || age < ADULT_AGE;
+  }
+  return servesMinors;
+}
+
+/** Of these members, the minors whose guardian hasn't said yes for this org. */
+export async function guardianMissing(
+  db: AdminClient,
+  orgId: string,
+  servesMinors: boolean,
+  members: { id: string; date_of_birth: string | null }[]
+): Promise<Set<string>> {
+  const minors = members.filter((m) => isMinor(m.date_of_birth, servesMinors)).map((m) => m.id);
+  if (minors.length === 0) return new Set();
+  const { data } = await db
+    .from("net_guardian_consents")
+    .select("member_id")
+    .eq("org_id", orgId)
+    .eq("status", "confirmed")
+    .in("member_id", minors);
+  const ok = new Set((data ?? []).map((c) => c.member_id as string));
+  return new Set(minors.filter((id) => !ok.has(id)));
 }
 
 /* --------------------------------------------------------------------------
  * What the pages show
  * ------------------------------------------------------------------------ */
 
+// session_ended_at is no longer set by anything (org headsets stay paired); an old row with it is left out.
 const pairedOnly = (d: XrDeviceRow) => !!d.token_hash && !d.session_ended_at;
 
-/** Everything the class's Headsets tab shows. */
-export async function loadXrState(db: AdminClient, cohortId: string, orgId: string): Promise<XrState> {
-  await sweep(db, { cohortId });
-  const [{ data: deviceRows }, { data: turnRows }, { data: enrollments }] = await Promise.all([
-    db.from("net_xr_devices").select("*").eq("org_id", orgId).order("paired_at", { ascending: true }),
-    db.from("net_xr_turns").select("*").eq("cohort_id", cohortId).order("started_at", { ascending: false }).limit(200),
-    db.from("net_enrollments").select("id").eq("cohort_id", cohortId),
-  ]);
-  const enrollmentIds = (enrollments ?? []).map((e) => e.id as string);
-  const { data: agreements } = enrollmentIds.length
-    ? await db.from("net_xr_agreements").select("enrollment_id").eq("version", XR_AGREEMENT_VERSION).in("enrollment_id", enrollmentIds)
-    : { data: [] as { enrollment_id: string }[] };
+/** Recent jobs that have ended, shown under Earlier jobs. Running jobs and results to confirm are always all shown. */
+const EARLIER_JOBS = 50;
 
-  const devices = ((deviceRows ?? []) as XrDeviceRow[]).filter(pairedOnly);
-  const turns = (turnRows ?? []) as XrTurnRow[];
+export interface XrStateScope {
+  cohortId: string;
+  orgId: string;
+  /** The instructor asking, for "Watched by". */
+  me: string;
+  servesMinors: boolean;
+}
+
+/** Everything the class's Headsets tab shows. */
+export async function loadXrState(db: AdminClient, scope: XrStateScope): Promise<XrState> {
+  const { cohortId, orgId } = scope;
+  await sweep(db, { cohortId });
+  const [{ data: deviceRows }, { data: activeRows }, { data: endedRows }, { data: enrollments }, { data: orgRunning }, summary] =
+    await Promise.all([
+      db.from("net_xr_devices").select("*").eq("org_id", orgId).order("paired_at", { ascending: true }),
+      db
+        .from("net_xr_turns")
+        .select("*")
+        .eq("cohort_id", cohortId)
+        .in("status", ["in_progress", "awaiting_confirmation"])
+        .order("started_at", { ascending: false }),
+      db
+        .from("net_xr_turns")
+        .select("*")
+        .eq("cohort_id", cohortId)
+        .not("status", "in", "(in_progress,awaiting_confirmation)")
+        .order("started_at", { ascending: false })
+        .limit(EARLIER_JOBS),
+      db.from("net_enrollments").select("id, member_id").eq("cohort_id", cohortId),
+      db.from("net_xr_turns").select("device_id").eq("org_id", orgId).eq("status", "in_progress"),
+      loadClassSummary(db, cohortId),
+    ]);
+  const enrollmentRows = (enrollments ?? []) as { id: string; member_id: string }[];
+  const enrollmentIds = enrollmentRows.map((e) => e.id);
+  const memberIds = enrollmentRows.map((e) => e.member_id);
+  const [{ data: agreements }, { data: members }] = await Promise.all([
+    enrollmentIds.length
+      ? db.from("net_xr_agreements").select("enrollment_id").eq("version", XR_AGREEMENT_VERSION).in("enrollment_id", enrollmentIds)
+      : Promise.resolve({ data: [] as { enrollment_id: string }[] }),
+    memberIds.length
+      ? db.from("members").select("id, date_of_birth").in("id", memberIds)
+      : Promise.resolve({ data: [] as { id: string; date_of_birth: string | null }[] }),
+  ]);
+  const missing = await guardianMissing(db, orgId, scope.servesMinors, (members ?? []) as { id: string; date_of_birth: string | null }[]);
+
+  const all = ((deviceRows ?? []) as XrDeviceRow[]).filter(pairedOnly);
+  const runningSet = new Set((orgRunning ?? []).map((r) => r.device_id as string).filter(Boolean));
+  await releaseIdle(db, all, runningSet);
+  const turns = [...((activeRows ?? []) as XrTurnRow[]), ...((endedRows ?? []) as XrTurnRow[])];
   const runningOn = new Map(turns.filter((t) => t.status === "in_progress" && t.device_id).map((t) => [t.device_id!, t.id]));
+
+  // Other classes' names, for "with another class".
+  const otherClassIds = [...new Set(all.filter((d) => d.assigned_enrollment_id && d.cohort_id && d.cohort_id !== cohortId).map((d) => d.cohort_id!))];
+  const watcherIds = [...new Set(turns.filter((t) => t.watch && t.watched_by).map((t) => t.watched_by!))];
+  const [{ data: otherClasses }, { data: watchers }] = await Promise.all([
+    otherClassIds.length
+      ? db.from("net_cohorts").select("id, name").in("id", otherClassIds)
+      : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    watcherIds.length
+      ? db.from("members").select("id, full_name").in("id", watcherIds)
+      : Promise.resolve({ data: [] as { id: string; full_name: string | null }[] }),
+  ]);
+  const classNameBy = new Map((otherClasses ?? []).map((c) => [c.id as string, c.name as string]));
+  const watcherName = new Map((watchers ?? []).map((m) => [m.id as string, firstNameOf(m.full_name as string | null)]));
+
   return {
-    devices: devices
+    devices: all
       .filter((d) => d.cohort_id === cohortId && d.assigned_enrollment_id)
       .map((d) => ({
         id: d.id,
@@ -367,26 +531,66 @@ export async function loadXrState(db: AdminClient, cohortId: string, orgId: stri
         currentTurnId: runningOn.get(d.id) ?? null,
         assignedEnrollmentId: d.assigned_enrollment_id,
       })),
-    free: devices
+    free: all
       .filter((d) => !d.assigned_enrollment_id)
-      .map((d) => ({ id: d.id, name: d.name ?? "Headset", online: isOnline(d) })),
-    turns: turns.map(turnView),
+      .map((d) => ({
+        id: d.id,
+        name: d.name ?? "Headset",
+        online: isOnline(d),
+        returnedAt: d.returned_at ?? null,
+        returnedHere: !!d.returned_cohort_id && d.returned_cohort_id === cohortId,
+      })),
+    elsewhere: all
+      .filter((d) => d.assigned_enrollment_id && d.cohort_id && d.cohort_id !== cohortId)
+      .map((d) => ({ id: d.id, name: d.name ?? "Headset", className: classNameBy.get(d.cohort_id!) ?? "Another class" })),
+    turns: turns.map((t) => turnView(t, { me: scope.me, watcherName })),
     signed: (agreements ?? []).map((a) => a.enrollment_id as string),
+    needsGuardian: enrollmentRows.filter((e) => missing.has(e.member_id)).map((e) => e.id),
+    summary,
   };
+}
+
+/** Per-learner counts for one class, in full (net_xr_class_summary, migration 029). */
+export async function loadClassSummary(db: AdminClient, cohortId: string): Promise<XrLearnerSummary[]> {
+  const { data, error } = await db.rpc("net_xr_class_summary", { p_cohort: cohortId });
+  if (error || !Array.isArray(data)) return [];
+  return (
+    data as {
+      enrollment_id: string;
+      jobs: number | string;
+      finished: number | string;
+      waiting: number | string;
+      last_done: boolean | null;
+      last_errors: string[] | null;
+      last_hints: number | null;
+      last_seconds: number | null;
+      last_at: string | null;
+    }[]
+  ).map((r) => ({
+    enrollmentId: r.enrollment_id,
+    jobs: Number(r.jobs) || 0,
+    finished: Number(r.finished) || 0,
+    waiting: Number(r.waiting) || 0,
+    last: r.last_at
+      ? { done: !!r.last_done, errors: r.last_errors ?? [], hintsUsed: r.last_hints ?? 0, seconds: r.last_seconds ?? 0, at: r.last_at }
+      : null,
+  }));
 }
 
 /** Every headset of the org, for its Headsets page. */
 export async function loadOrgDevices(db: AdminClient, orgId: string): Promise<XrOrgDevice[]> {
   await sweep(db, { orgId });
-  const { data: rows } = await db.from("net_xr_devices").select("*").eq("org_id", orgId).order("paired_at", { ascending: true });
-  const devices = ((rows ?? []) as XrDeviceRow[]).filter(pairedOnly);
-  const enrollmentIds = devices.map((d) => d.assigned_enrollment_id).filter((id): id is string => !!id);
-  const [{ data: running }, { data: enrollments }] = await Promise.all([
+  const [{ data: rows }, { data: running }] = await Promise.all([
+    db.from("net_xr_devices").select("*").eq("org_id", orgId).order("paired_at", { ascending: true }),
     db.from("net_xr_turns").select("device_id").eq("org_id", orgId).eq("status", "in_progress"),
-    enrollmentIds.length
-      ? db.from("net_enrollments").select("id, member_id, cohort_id").in("id", enrollmentIds)
-      : Promise.resolve({ data: [] as { id: string; member_id: string; cohort_id: string | null }[] }),
   ]);
+  const devices = ((rows ?? []) as XrDeviceRow[]).filter(pairedOnly);
+  const runningOn = new Set((running ?? []).map((r) => r.device_id as string).filter(Boolean));
+  await releaseIdle(db, devices, runningOn);
+  const enrollmentIds = devices.map((d) => d.assigned_enrollment_id).filter((id): id is string => !!id);
+  const { data: enrollments } = enrollmentIds.length
+    ? await db.from("net_enrollments").select("id, member_id, cohort_id").in("id", enrollmentIds)
+    : { data: [] as { id: string; member_id: string; cohort_id: string | null }[] };
   const memberIds = (enrollments ?? []).map((e) => e.member_id);
   const cohortIds = (enrollments ?? []).map((e) => e.cohort_id).filter((id): id is string => !!id);
   const [{ data: members }, { data: cohorts }] = await Promise.all([
@@ -397,7 +601,6 @@ export async function loadOrgDevices(db: AdminClient, orgId: string): Promise<Xr
       ? db.from("net_cohorts").select("id, name, net_offerings(course_id)").in("id", cohortIds)
       : Promise.resolve({ data: [] as { id: string; name: string; net_offerings: unknown }[] }),
   ]);
-  const runningOn = new Set((running ?? []).map((r) => r.device_id as string));
   const enrollmentBy = new Map((enrollments ?? []).map((e) => [e.id, e]));
   const nameBy = new Map((members ?? []).map((m) => [m.id, m.full_name]));
   const classBy = new Map(
@@ -433,7 +636,11 @@ function unseen(d: XrDeviceRow): number {
   return Math.round(Math.min(secondsSince(d.last_seen_at ?? d.paired_at), 999999));
 }
 
-export function turnView(t: XrTurnRow): XrTurnView {
+export function turnView(
+  t: XrTurnRow,
+  who: { me?: string; watcherName?: Map<string, string> } = {}
+): XrTurnView {
+  const watchedBy = t.watch && t.watched_by ? (who.watcherName?.get(t.watched_by) ?? null) : null;
   return {
     id: t.id,
     deviceId: t.device_id,
@@ -446,10 +653,14 @@ export function turnView(t: XrTurnRow): XrTurnView {
     watch: t.watch,
     watchSecondsLeft: t.watch ? Math.max(0, Math.round(-secondsSince(t.watch_until))) : 0,
     watchEndReason: t.watch_end_reason,
+    watchedBy,
+    // An older watch with nobody recorded counts as the viewer's own.
+    watchedByMe: t.watch && (!t.watched_by || t.watched_by === who.me),
     endReason: t.end_reason,
     result: t.result_at
       ? { done: !!t.done, errors: t.errors ?? [], hintsUsed: t.hints_used ?? 0, seconds: t.seconds ?? 0 }
       : null,
+    late: t.result_late ?? null,
     playedSeconds: playedSeconds(t),
     startedAt: t.started_at,
     endedAt: t.ended_at,

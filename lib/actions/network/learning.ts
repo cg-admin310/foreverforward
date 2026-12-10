@@ -79,6 +79,8 @@ export interface CatalogCourse {
   tagline: string | null;
   stepCount: number;
   enrollment: Pick<NetEnrollment, "id" | "percent" | "status" | "access"> | null;
+  /** The learner has a completion certificate for this course (download it from /api/network/certificate/<enrollmentId>). */
+  hasCertificate: boolean;
 }
 
 async function catalogFor(
@@ -117,6 +119,11 @@ async function catalogFor(
     })[]).map((e) => [e.offering_id, e])
   );
   const orgName = new Map(((orgs ?? []) as { id: string; name: string }[]).map((o) => [o.id, o.name]));
+  const enrollmentIds = [...mine.values()].map((e) => e.id);
+  const { data: certs } = enrollmentIds.length
+    ? await db.from("net_certificates").select("enrollment_id").in("enrollment_id", enrollmentIds)
+    : { data: [] };
+  const certified = new Set(((certs ?? []) as { enrollment_id: string }[]).map((c) => c.enrollment_id));
 
   return offs
     .filter((o) => courseById.has(o.course_id))
@@ -141,6 +148,7 @@ async function catalogFor(
         tagline: c.tagline ?? null,
         stepCount: steps.get(c.id) ?? 0,
         enrollment: e ? { id: e.id, percent: e.percent, status: e.status, access: e.access } : null,
+        hasCertificate: !!e && certified.has(e.id),
       };
     });
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, CalendarDays, Clock, Users } from "lucide-react";
+import { Award, BookOpen, CalendarDays, Clock, Users } from "lucide-react";
 import { requireOrgMember } from "@/lib/network/access";
 import { getCatalog, type CatalogCourse } from "@/lib/actions/network/learning";
 import { formatPrice, orgPath } from "@/lib/network/constants";
@@ -53,6 +53,14 @@ function CourseRow({ slug, course }: { slug: string; course: CatalogCourse }) {
                 <ProgressBar percent={e.percent} />
                 <span className="text-xs tabular-nums text-[var(--ff-subtle)]">{e.percent}%</span>
               </div>
+            )}
+            {course.hasCertificate && (
+              <a
+                href={`/api/network/certificate/${e.id}`}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--org-accent,#F2A93B)] px-4 py-2.5 text-sm font-semibold text-[var(--org-on-accent,#0F1E45)] hover:brightness-95"
+              >
+                <Award className="h-4 w-4" aria-hidden /> Your certificate
+              </a>
             )}
             <LinkButton href={orgPath(slug, `learn/${e.id}`)} variant={e.status === "completed" ? "outline" : "accent"}>
               {e.status === "completed" ? "Review" : e.percent > 0 ? "Continue" : "Start"}

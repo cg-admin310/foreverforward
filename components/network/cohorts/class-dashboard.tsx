@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Download, MonitorPlay, Pencil, Printer, RefreshCw, UserPlus } from "lucide-react";
+import Link from "next/link";
+import { BarChart3, BookOpen, Check, Copy, Download, MonitorPlay, Pencil, Printer, RefreshCw, UserPlus } from "lucide-react";
 import { closeClass, regenerateJoinCode } from "@/lib/actions/network/cohorts";
 import { attempt } from "@/lib/network/report-error";
 import { orgPath } from "@/lib/network/constants";
-import { TIMEZONES, formatSessionTime, type ClassDashboard } from "@/lib/network/cohorts";
+import { TIMEZONES, formatSessionTime, zonedParts, type ClassDashboard } from "@/lib/network/cohorts";
 import { CopyField } from "@/components/network/copy-field";
 import {
   Button,
@@ -131,11 +132,7 @@ export function ClassDashboardView({
                 <AddLearners orgId={orgId} classId={data.cohort.id} closed={data.cohort.status === "closed"} />
               </Panel>
             )}
-            {tool === "download" && (
-              <Panel className="p-4 sm:p-5">
-                <DownloadTab data={data} />
-              </Panel>
-            )}
+            {tool === "download" && <DownloadTab data={data} />}
             <LearnersTab
               orgId={orgId}
               data={data}
@@ -165,6 +162,22 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
+/**
+ * The first chapter of today's session, or of the next one coming up, or of
+ * the last one if they're all past. Null when no session covers a chapter.
+ */
+function currentSessionChapter(data: ClassDashboard): string | null {
+  const known = new Set(data.chapters.map((ch) => ch.id));
+  const withChapters = data.sessions
+    .map((s) => ({ ...s, moduleIds: s.moduleIds.filter((id) => known.has(id)) }))
+    .filter((s) => s.moduleIds.length > 0)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  if (withChapters.length === 0) return null;
+  const today = zonedParts(new Date().toISOString(), data.cohort.timezone).date;
+  const current = withChapters.find((s) => zonedParts(s.startsAt, data.cohort.timezone).date >= today);
+  return (current ?? withChapters[withChapters.length - 1]).moduleIds[0];
+}
+
 function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard; onTab: (t: ClassTab) => void }) {
   const router = useRouter();
   const c = data.cohort;
@@ -192,9 +205,13 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
   const zone = TIMEZONES.find((z) => z.id === c.timezone)?.label ?? c.timezone;
   const chapterTitle = new Map(data.chapters.map((ch, i) => [ch.id, `${i + 1}. ${ch.title}`]));
   const joinPath = joinCode ? orgPath(data.orgSlug, `class/${encodeURIComponent(joinCode)}`) : null;
+  // Present mode opens at the chapter of today's session (or the next one), unless another is picked.
+  const [sessionChapter] = useState(() => currentSessionChapter(data));
+  const [presentChapter, setPresentChapter] = useState(sessionChapter ?? "");
+  const chapterQuery = presentChapter ? `&chapter=${encodeURIComponent(presentChapter)}` : "";
   const presentPath = data.myEnrollmentId
-    ? orgPath(data.orgSlug, `learn/${data.myEnrollmentId}?present=1`)
-    : orgPath(data.orgSlug, `courses/${data.offeringId}?present=1`);
+    ? orgPath(data.orgSlug, `learn/${data.myEnrollmentId}?present=1${chapterQuery}`)
+    : orgPath(data.orgSlug, `courses/${data.offeringId}?present=1${chapterQuery}`);
 
   const copyCode = async () => {
     if (!joinCode) return;
@@ -392,10 +409,49 @@ function Overview({ orgId, data, onTab }: { orgId: string; data: ClassDashboard;
           <p className="mt-1 text-sm text-[var(--ff-muted)]">
             Present mode shows the current step full screen in large type, without anyone&apos;s name, for a projector.
           </p>
+          {data.chapters.length > 0 && (
+            <div className="mt-3">
+              <Field label="Start at">
+                <select className={inputClass} value={presentChapter} onChange={(e) => setPresentChapter(e.target.value)}>
+                  <option value="">The beginning</option>
+                  {data.chapters.map((ch, i) => (
+                    <option key={ch.id} value={ch.id}>
+                      {i + 1}. {ch.title}
+                      {ch.id === sessionChapter ? " (this session)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          )}
           <LinkButton href={presentPath} variant="primary" size="sm" className="mt-3">
             <MonitorPlay className="h-4 w-4" aria-hidden />
             Open in present mode
           </LinkButton>
+          <div className="mt-4 space-y-2 border-t border-[var(--ff-line-soft)] pt-4 text-sm">
+            <p>
+              <Link
+                href={orgPath(data.orgSlug, `manage/courses/${data.course.id}/guide`)}
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden />
+                Facilitator guide
+              </Link>
+              <span className="block text-[var(--ff-muted)]">How to run each chapter with a group.</span>
+            </p>
+            {data.viewerIsAdmin && (
+              <p>
+                <Link
+                  href={`${orgPath(data.orgSlug, "manage/outcomes")}?class=${encodeURIComponent(c.id)}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[var(--org-ink)] underline-offset-2 hover:underline"
+                >
+                  <BarChart3 className="h-4 w-4" aria-hidden />
+                  Class outcomes
+                </Link>
+                <span className="block text-[var(--ff-muted)]">What this class learned, for reports.</span>
+              </p>
+            )}
+          </div>
         </Panel>
       </div>
 

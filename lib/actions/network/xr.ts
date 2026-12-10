@@ -9,8 +9,10 @@
 //
 // Who can do what: org headsets, the org's admins and instructors; a class's
 // headsets and jobs, the people who run that class (lib/network/class-access.ts);
-// the agreement, the learner themself. All of it only while the org has XR
-// practice switched on. The headset only ever gets a learner's first name.
+// the agreement, the learner themself. Removing (un-pairing) a headset is for
+// org admins only. All of it only while the org has XR practice switched on.
+// The headset only ever gets a learner's first name. A learner under 18 also
+// needs their parent or guardian's yes for the org before a headset is theirs.
 
 import { revalidatePath } from "next/cache";
 import { authorizeOrg, authorizeStaff, NOT_ALLOWED } from "@/lib/network/access";
@@ -24,8 +26,8 @@ import {
   xrEnabled,
 } from "@/lib/network/xr";
 import {
-  endTurn,
   forgetDevice,
+  guardianMissing,
   hashToken,
   isOnline,
   isoIn,
@@ -33,6 +35,8 @@ import {
   newTurnId,
   nowIso,
   pauseSoFar,
+  releaseDevice,
+  removeView,
   runningTurn,
   stopWatching,
   sweep,
@@ -65,8 +69,15 @@ async function classTurn(ctx: XrClassContext, turnId: unknown): Promise<XrTurnRo
   return (data as XrTurnRow | null) ?? null;
 }
 
+interface ClassLearner {
+  id: string;
+  memberId: string;
+  firstName: string;
+  dateOfBirth: string | null;
+}
+
 /** A learner in this class: their enrollment and the first name the headset may show. */
-async function classLearner(ctx: XrClassContext, enrollmentId: unknown): Promise<{ id: string; firstName: string } | null> {
+async function classLearner(ctx: XrClassContext, enrollmentId: unknown): Promise<ClassLearner | null> {
   if (typeof enrollmentId !== "string" || !enrollmentId) return null;
   const { data } = await ctx.db
     .from("net_enrollments")
@@ -75,8 +86,13 @@ async function classLearner(ctx: XrClassContext, enrollmentId: unknown): Promise
     .eq("cohort_id", ctx.cohort.id)
     .maybeSingle();
   if (!data) return null;
-  const { data: member } = await ctx.db.from("members").select("full_name").eq("id", data.member_id).maybeSingle();
-  return { id: data.id, firstName: firstNameOf(member?.full_name) };
+  const { data: member } = await ctx.db.from("members").select("full_name, date_of_birth").eq("id", data.member_id).maybeSingle();
+  return {
+    id: data.id,
+    memberId: data.member_id,
+    firstName: firstNameOf(member?.full_name),
+    dateOfBirth: (member?.date_of_birth as string | null | undefined) ?? null,
+  };
 }
 
 async function hasSigned(db: XrClassContext["db"], enrollmentId: string): Promise<boolean> {
@@ -89,34 +105,34 @@ async function hasSigned(db: XrClassContext["db"], enrollmentId: string): Promis
   return !!data;
 }
 
-/** Takes a headset back from whoever has it: their running job (if any) is interrupted. */
-async function release(db: XrClassContext["db"], d: XrDeviceRow, reason: string): Promise<void> {
-  const t = await runningTurn(db, d.id);
-  if (t) await endTurn(db, t, "interrupted", reason);
-  await db
-    .from("net_xr_devices")
-    .update({ assigned_enrollment_id: null, assigned_at: null, assigned_by: null, cohort_id: null })
-    .eq("id", d.id);
+/** Why this learner can't have a headset now (signed agreement; a guardian's yes for minors), or null. */
+async function notReady(ctx: XrClassContext, learner: ClassLearner): Promise<string | null> {
+  if (!(await hasSigned(ctx.db, learner.id))) {
+    return `${learner.firstName} hasn't signed the headset agreement yet. They sign it on their course page, under Data center practice.`;
+  }
+  const missing = await guardianMissing(ctx.db, ctx.orgId, ctx.servesMinors, [{ id: learner.memberId, date_of_birth: learner.dateOfBirth }]);
+  if (missing.size > 0) {
+    return `${learner.firstName} is under 18 and needs a parent or guardian's OK first. An admin can see where that stands on the Members page.`;
+  }
+  return null;
 }
 
-/* --------------------------------------------------------------------------
- * The org's headsets (admins and instructors)
- * ------------------------------------------------------------------------ */
-
 /**
- * Pairs the headset showing `code` with the organization. `replaces` is an
- * offline headset of the org that this one takes over (keeps its name).
+ * Pairs the headset showing `code` with the org. With `replaces` (an offline
+ * headset of the org) it takes that one's place: its name, the class and
+ * learner it's with, and its jobs, a running one included, move over in one
+ * step (net_xr_take_over, migration 029).
  */
-export async function pairHeadset(
+async function pairWithCode(
+  db: XrClassContext["db"],
   orgId: string,
+  me: string,
   code: string,
-  replaces?: string | null
+  old: XrDeviceRow | null
 ): Promise<ActionResult<{ deviceId: string; name: string }>> {
-  const ctx = await xrOrgContext(orgId);
-  if (!ctx) return NOT_ALLOWED;
-  const { db } = ctx;
   const clean = String(code ?? "").replace(/[\s-]/g, "").toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(clean)) return fail("Type the 6 letters and numbers the headset shows.");
+  if (old && isOnline(old)) return fail("That headset is still connected. Pick one that's offline to replace.");
 
   const { data } = await db
     .from("net_xr_devices")
@@ -128,16 +144,9 @@ export async function pairHeadset(
   const d = data as XrDeviceRow | null;
   if (!d) return fail("No headset is showing that code. Check it, or press Pair again on the headset for a new one.");
 
-  let name: string | null = null;
-  if (replaces) {
-    const old = await orgDevice(db, ctx.orgId, replaces);
-    if (!old) return fail("That headset isn't on the list any more.");
-    if (isOnline(old)) return fail("That headset is still connected. Pick one that's offline to replace.");
-    name = old.name;
-    await forgetDevice(db, old.id);
-  }
+  let name = old?.name ?? null;
   if (!name) {
-    const { data: names } = await db.from("net_xr_devices").select("name").eq("org_id", ctx.orgId);
+    const { data: names } = await db.from("net_xr_devices").select("name").eq("org_id", orgId);
     let n = 1;
     for (const row of names ?? []) {
       const m = /^Headset (\d+)$/.exec(row.name ?? "");
@@ -153,13 +162,13 @@ export async function pairHeadset(
     .update({
       code: null,
       code_expires_at: null,
-      org_id: ctx.orgId,
+      org_id: orgId,
       cohort_id: null,
       name,
       token_hash: hashToken(token),
       token_pickup: token,
       token_expires_at: isoIn(XR_LIMITS.token),
-      paired_by: ctx.me,
+      paired_by: me,
       paired_at: at,
       last_seen_at: at,
       left_at: null,
@@ -172,7 +181,41 @@ export async function pairHeadset(
     .is("token_hash", null)
     .select("id");
   if (!paired || paired.length === 0) return fail("That code was just used. Press Pair again on the headset for a new one.");
+
+  if (old) {
+    await removeView(db, old.id);
+    const { error } = await db.rpc("net_xr_take_over", { p_old: old.id, p_new: d.id });
+    if (error) {
+      // Before migration 029: the old way (its job ends, the new one starts unassigned).
+      await forgetDevice(db, old.id);
+      return ok({ deviceId: d.id, name });
+    }
+  }
   return ok({ deviceId: d.id, name });
+}
+
+/* --------------------------------------------------------------------------
+ * The org's headsets (admins and instructors)
+ * ------------------------------------------------------------------------ */
+
+/**
+ * Pairs the headset showing `code` with the organization. `replaces` is an
+ * offline headset of the org that this one takes over: its name, who has it
+ * and a running job carry over.
+ */
+export async function pairHeadset(
+  orgId: string,
+  code: string,
+  replaces?: string | null
+): Promise<ActionResult<{ deviceId: string; name: string }>> {
+  const ctx = await xrOrgContext(orgId);
+  if (!ctx) return NOT_ALLOWED;
+  let old: XrDeviceRow | null = null;
+  if (replaces) {
+    old = await orgDevice(ctx.db, ctx.orgId, replaces);
+    if (!old) return fail("That headset isn't on the list any more.");
+  }
+  return pairWithCode(ctx.db, ctx.orgId, ctx.me, code, old);
 }
 
 export async function renameHeadset(orgId: string, deviceId: string, name: string): Promise<ActionResult> {
@@ -186,13 +229,23 @@ export async function renameHeadset(orgId: string, deviceId: string, name: strin
   return ok();
 }
 
-/** Removes a headset from the org. Its running job is interrupted; it will show a new pairing code. */
+/** Removes (un-pairs) a headset. Org admins only. Its running job is interrupted; it will show a new pairing code. */
 export async function forgetHeadset(orgId: string, deviceId: string): Promise<ActionResult> {
   const ctx = await xrOrgContext(orgId);
-  if (!ctx) return NOT_ALLOWED;
+  if (!ctx || !ctx.isAdmin) return NOT_ALLOWED;
   const d = await orgDevice(ctx.db, ctx.orgId, deviceId);
   if (!d) return ok(); // already gone
   await forgetDevice(ctx.db, d.id);
+  return ok();
+}
+
+/** Takes a headset back from whichever class has it, without un-pairing it. Its running job ends. */
+export async function takeBackHeadset(orgId: string, deviceId: string): Promise<ActionResult> {
+  const ctx = await xrOrgContext(orgId);
+  if (!ctx) return NOT_ALLOWED;
+  const d = await orgDevice(ctx.db, ctx.orgId, deviceId);
+  if (!d || !d.assigned_enrollment_id) return ok(); // already back
+  await releaseDevice(ctx.db, d, "The headset was taken back on the Headsets page.");
   return ok();
 }
 
@@ -200,7 +253,7 @@ export async function forgetHeadset(orgId: string, deviceId: string): Promise<Ac
  * Headsets in a class (the people who run the class)
  * ------------------------------------------------------------------------ */
 
-/** Gives an org headset to a learner in this class. They must have signed the headset agreement. */
+/** Gives an org headset to a learner in this class. They must have signed the headset agreement (and, under 18, have a guardian's OK). */
 export async function assignHeadset(orgId: string, classId: string, deviceId: string, enrollmentId: string): Promise<ActionResult> {
   const ctx = await xrClassContext(orgId, classId);
   if (!ctx) return NOT_ALLOWED;
@@ -210,10 +263,13 @@ export async function assignHeadset(orgId: string, classId: string, deviceId: st
   if (await runningTurn(ctx.db, d.id)) return fail("That headset is running a job. Stop it first.");
   const learner = await classLearner(ctx, enrollmentId);
   if (!learner) return fail("That learner isn't in this class.");
-  if (!(await hasSigned(ctx.db, learner.id))) {
-    return fail(`${learner.firstName} hasn't signed the headset agreement yet. They sign it on their course page, under Data center practice.`);
-  }
+  const why = await notReady(ctx, learner);
+  if (why) return fail(why);
+  return giveTo(ctx, d, learner);
+}
 
+/** Puts a headset with a learner (one update: the database allows one headset per learner). */
+async function giveTo(ctx: XrClassContext, d: XrDeviceRow, learner: ClassLearner): Promise<ActionResult> {
   const { data: holding } = await ctx.db
     .from("net_xr_devices")
     .select("id, name")
@@ -222,15 +278,55 @@ export async function assignHeadset(orgId: string, classId: string, deviceId: st
     .maybeSingle();
   if (holding) return fail(`${learner.firstName} already has ${holding.name ?? "a headset"}. Hand that one back first.`);
 
-  const { error } = await ctx.db
+  let q = ctx.db
     .from("net_xr_devices")
     .update({ assigned_enrollment_id: learner.id, assigned_at: nowIso(), assigned_by: ctx.me, cohort_id: ctx.cohort.id })
     .eq("id", d.id);
+  // Only if nobody else changed who has it in the meantime.
+  q = d.assigned_enrollment_id ? q.eq("assigned_enrollment_id", d.assigned_enrollment_id) : q.is("assigned_enrollment_id", null);
+  const { data, error } = await q.select("id");
   if (error) {
     if (error.code === "23505") return fail(`${learner.firstName} already has a headset. Hand that one back first.`);
-    return fail("Couldn't assign the headset. Try again.");
+    return fail("Couldn't give out the headset. Try again.");
   }
+  if (!data || data.length === 0) return fail("Someone else just changed who has that headset. Check the list and try again.");
   return ok();
+}
+
+/**
+ * Next learner: hands this class's headset from its current learner straight
+ * to another signed learner, in one step. Refused while a job is running.
+ */
+export async function nextLearner(orgId: string, classId: string, deviceId: string, enrollmentId: string): Promise<ActionResult> {
+  const ctx = await xrClassContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const d = await orgDevice(ctx.db, ctx.orgId, deviceId);
+  if (!d || d.cohort_id !== ctx.cohort.id || !d.assigned_enrollment_id) return fail("That headset isn't with this class any more.");
+  if (await runningTurn(ctx.db, d.id)) return fail("A job is still running on that headset. Stop it or wait for its result first.");
+  if (d.assigned_enrollment_id === enrollmentId) return ok();
+  const learner = await classLearner(ctx, enrollmentId);
+  if (!learner) return fail("That learner isn't in this class.");
+  const why = await notReady(ctx, learner);
+  if (why) return fail(why);
+  return giveTo(ctx, d, learner);
+}
+
+/**
+ * A headset in this class restarted and shows a new pairing code: pair the
+ * new code as this headset, without leaving the class. Same as pairing it
+ * "as the headset it replaces" on the org's Headsets page.
+ */
+export async function pairAgainInClass(
+  orgId: string,
+  classId: string,
+  deviceId: string,
+  code: string
+): Promise<ActionResult<{ deviceId: string; name: string }>> {
+  const ctx = await xrClassContext(orgId, classId);
+  if (!ctx) return NOT_ALLOWED;
+  const old = await orgDevice(ctx.db, ctx.orgId, deviceId);
+  if (!old || old.cohort_id !== ctx.cohort.id) return fail("That headset isn't with this class any more.");
+  return pairWithCode(ctx.db, ctx.orgId, ctx.me, code, old);
 }
 
 /** Takes a headset back from a learner in this class. It stays paired to the org. */
@@ -239,7 +335,7 @@ export async function handBackHeadset(orgId: string, classId: string, deviceId: 
   if (!ctx) return NOT_ALLOWED;
   const d = await orgDevice(ctx.db, ctx.orgId, deviceId);
   if (!d || d.cohort_id !== ctx.cohort.id) return ok(); // already back
-  await release(ctx.db, d, "The headset was handed back.");
+  await releaseDevice(ctx.db, d, "The headset was handed back.");
   return ok();
 }
 
@@ -248,7 +344,7 @@ export async function endXrSession(orgId: string, classId: string): Promise<Acti
   const ctx = await xrClassContext(orgId, classId);
   if (!ctx) return NOT_ALLOWED;
   const { data } = await ctx.db.from("net_xr_devices").select("*").eq("cohort_id", ctx.cohort.id);
-  for (const d of (data ?? []) as XrDeviceRow[]) await release(ctx.db, d, "The class session ended.");
+  for (const d of (data ?? []) as XrDeviceRow[]) await releaseDevice(ctx.db, d, "The class session ended.");
   return ok();
 }
 
@@ -276,6 +372,8 @@ export async function startTurn(
   if (!isOnline(d)) return fail("That headset isn't responding. Check it's on, awake and on the Wi-Fi.");
   const learner = await classLearner(ctx, d.assigned_enrollment_id);
   if (!learner) return fail("That learner isn't in this class any more. Hand the headset back.");
+  const why = await notReady(ctx, learner);
+  if (why) return fail(why);
 
   const id = newTurnId();
   const { error } = await db.from("net_xr_turns").insert({
@@ -327,7 +425,11 @@ export async function setTurnControl(orgId: string, classId: string, turnId: str
   return ok();
 }
 
-/** Watch (or keep watching, 10 more minutes) a running job's lab view; one headset at a time. */
+/**
+ * Watch (or keep watching, 10 more minutes) a running job's lab view. One
+ * headset at a time per instructor: another instructor's watching is left
+ * alone (the tab shows "Watched by <first name>").
+ */
 export async function setTurnWatch(orgId: string, classId: string, turnId: string, watch: boolean): Promise<ActionResult> {
   const ctx = await xrClassContext(orgId, classId);
   if (!ctx) return NOT_ALLOWED;
@@ -345,10 +447,14 @@ export async function setTurnWatch(orgId: string, classId: string, turnId: strin
     .eq("status", "in_progress")
     .eq("watch", true)
     .neq("id", t.id);
-  for (const o of (others ?? []) as XrTurnRow[]) await stopWatching(ctx.db, o, "You started watching another headset.");
+  for (const o of (others ?? []) as XrTurnRow[]) {
+    if (!o.watched_by || o.watched_by === ctx.me) await stopWatching(ctx.db, o, "You started watching another headset.");
+  }
+  // Someone else already watching keeps their name on it; both see the same picture.
+  const watchedBy = t.watch && t.watched_by ? t.watched_by : ctx.me;
   await ctx.db
     .from("net_xr_turns")
-    .update({ watch: true, watch_until: isoIn(XR_LIMITS.watch), view_fetched_at: nowIso(), watch_end_reason: null })
+    .update({ watch: true, watch_until: isoIn(XR_LIMITS.watch), view_fetched_at: nowIso(), watch_end_reason: null, watched_by: watchedBy })
     .eq("id", t.id)
     .eq("status", "in_progress");
   return ok();

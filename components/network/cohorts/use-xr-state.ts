@@ -2,7 +2,8 @@
 
 // The class's headset state from /api/network/xr/state: headsets out with
 // learners, free headsets, jobs, and who signed the headset agreement. Used by
-// the Headsets tab (every 2 s) and the Learners tab (now and then).
+// the Headsets tab (every 4 s, 2 s while a job runs) and the Learners tab (now
+// and then). Changing pollMs takes effect at once.
 
 import { useCallback, useEffect, useState } from "react";
 import type { XrState } from "@/lib/network/xr";

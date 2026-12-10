@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus } from "lucide-react";
+import { Award, UserPlus } from "lucide-react";
 import { removeFromClass } from "@/lib/actions/network/cohorts";
 import { attempt } from "@/lib/network/report-error";
-import type { ChapterState, ClassDashboard, LearnerRow } from "@/lib/network/cohorts";
-import { Button, EmptyState, Notice, Pill, formatDay, useConfirm } from "@/components/network/ui";
+import { WAITING_LABEL, type ChapterState, type ClassDashboard, type LearnerRow } from "@/lib/network/cohorts";
+import { Button, EmptyState, Notice, Pill, buttonClass, formatDay, useConfirm } from "@/components/network/ui";
+import { LearnerAccess } from "@/components/network/cohorts/learner-access";
 import { useXrState } from "@/components/network/cohorts/use-xr-state";
 import { LearnerSteps } from "@/components/network/cohorts/learner-steps";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,7 @@ export function LearnersTab({
   const [confirm, confirmDialog] = useConfirm();
   const xr = useXrState(orgId, data.cohort.id, { pollMs: XR_POLL_MS, enabled: xrEnabled });
   const signed = new Set(xr.state?.signed ?? []);
+  const needsGuardian = new Set(xr.state?.needsGuardian ?? []);
   const headsetOf = new Map((xr.state?.devices ?? []).map((d) => [d.assignedEnrollmentId, d.name]));
   const [onlyStuck, setOnlyStuck] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -130,8 +132,9 @@ export function LearnersTab({
         </label>
       </div>
       <p className="text-sm text-[var(--ff-subtle)]">
-        Stuck means no activity for a week while in progress, or two tries at the final without a pass. Journals and
-        reflections stay private and aren&apos;t shown here.
+        Stuck means a week with no activity while open work is waiting, or two tries at the final without a pass.
+        Learners who can&apos;t sign in yet show why instead. Journals and reflections stay private and aren&apos;t
+        shown here.
       </p>
 
       {rows.length === 0 ? (
@@ -177,10 +180,15 @@ export function LearnersTab({
                           Stuck: {l.stuckReason}
                         </Pill>
                       )}
-                      {!l.memberActive && <Pill tone="warn">Hasn&apos;t joined yet</Pill>}
+                      {!l.memberActive && (
+                        <Pill tone={l.waiting === "off" || l.waiting === "guardian_declined" ? "bad" : "warn"}>
+                          {l.waiting ? WAITING_LABEL[l.waiting] : "Hasn't joined yet"}
+                        </Pill>
+                      )}
                       {l.access === "awaiting_payment" && <Pill tone="warn">Waiting for payment</Pill>}
                       {l.status === "completed" && <Pill tone="good">Finished</Pill>}
                     </div>
+                    {!l.memberActive && <LearnerAccess orgId={orgId} classId={data.cohort.id} learner={l} />}
                   </td>
                   <td className="px-2 py-3">
                     <span className="flex gap-1">
@@ -223,6 +231,7 @@ export function LearnersTab({
                       <HeadsetCell
                         loading={!xr.state}
                         signed={signed.has(l.enrollmentId)}
+                        needsGuardian={needsGuardian.has(l.enrollmentId)}
                         headset={headsetOf.get(l.enrollmentId) ?? null}
                         name={l.name}
                         onGive={onGiveHeadset ? () => onGiveHeadset(l.enrollmentId) : undefined}
@@ -230,6 +239,16 @@ export function LearnersTab({
                     </td>
                   )}
                   <td className="whitespace-nowrap px-3 py-2 text-right">
+                    {l.status === "completed" && (
+                      <a
+                        href={`/api/network/certificate/${l.enrollmentId}`}
+                        download
+                        className={buttonClass("ghost", "sm")}
+                      >
+                        <Award className="h-4 w-4" aria-hidden />
+                        Certificate<span className="sr-only"> for {l.name}</span>
+                      </a>
+                    )}{" "}
                     <Button variant="outline" size="sm" onClick={() => setStepsFor(l.enrollmentId)}>
                       Steps
                     </Button>{" "}
@@ -251,12 +270,15 @@ export function LearnersTab({
 function HeadsetCell({
   loading,
   signed,
+  needsGuardian,
   headset,
   name,
   onGive,
 }: {
   loading: boolean;
   signed: boolean;
+  /** Under 18 without a guardian's OK yet: no headset until they say yes. */
+  needsGuardian: boolean;
   headset: string | null;
   name: string;
   onGive?: () => void;
@@ -267,6 +289,8 @@ function HeadsetCell({
       {signed ? <Pill tone="good">Signed</Pill> : <Pill>Not signed</Pill>}
       {headset ? (
         <span className="whitespace-nowrap text-[var(--ff-muted)]">Has {headset}</span>
+      ) : signed && needsGuardian ? (
+        <span className="whitespace-nowrap text-xs text-[#6B4F0A]">Needs a guardian&apos;s OK</span>
       ) : (
         signed &&
         onGive && (

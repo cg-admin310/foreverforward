@@ -1,7 +1,9 @@
-// The member's own completion certificate, as a PDF. Only the member who
-// earned it can download it; anyone can check it at /network/verify/<code>.
+// A completion certificate, as a PDF. The member who earned it can download
+// it, and so can that class's instructors and the org's admins (to print them
+// for a graduation night). Anyone can check it at /network/verify/<code>.
 
-import { getViewer } from "@/lib/network/access";
+import { authorizeOrg, getViewer } from "@/lib/network/access";
+import { classAccess } from "@/lib/network/class-access";
 import { renderCertificate } from "@/lib/network/pdf";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -13,13 +15,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ enrollme
   const db = createAdminClient();
   const { data: enrollment } = await db
     .from("net_enrollments")
-    .select("id, member_id, org_id, offering_id")
+    .select("id, member_id, org_id, offering_id, cohort_id")
     .eq("id", enrollmentId)
     .maybeSingle();
-  if (!enrollment || enrollment.member_id !== viewer.member.id) return new Response("Not found.", { status: 404 });
+  if (!enrollment) return new Response("Not found.", { status: 404 });
+  if (enrollment.member_id !== viewer.member.id) {
+    // Someone else's: only their class's instructor, or an admin of their org.
+    const teaches = enrollment.cohort_id ? !!(await classAccess(enrollment.org_id, enrollment.cohort_id)) : false;
+    const admin = teaches ? null : await authorizeOrg(enrollment.org_id as string, "admin");
+    if (!teaches && !admin) return new Response("Not found.", { status: 404 });
+  }
 
   const { data: cert } = await db.from("net_certificates").select("*").eq("enrollment_id", enrollmentId).maybeSingle();
-  if (!cert) return new Response("Finish the course to get your certificate.", { status: 404 });
+  if (!cert) {
+    const mine = enrollment.member_id === viewer.member.id;
+    return new Response(mine ? "Finish the course to get your certificate." : "No certificate yet: they haven't finished the course.", { status: 404 });
+  }
 
   const { data: offering } = await db.from("net_offerings").select("course_id").eq("id", enrollment.offering_id).maybeSingle();
   const { data: course } = offering

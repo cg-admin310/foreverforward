@@ -8,12 +8,18 @@ import { GuardianDecision } from "@/components/network/guardian-decision";
 import { Notice } from "@/components/network/ui";
 import { CONTACT_INFO } from "@/lib/constants";
 import { siteUrl } from "@/lib/site";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "A request from your teen", robots: { index: false } };
 
 export default async function GuardianPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const req = await getGuardianRequest(token);
+  // Whether the org runs headset practice, so the guardian knows it's part of what they agree to.
+  const { data: xrOrg } = req
+    ? await createAdminClient().from("net_orgs").select("xr_enabled").eq("slug", req.orgSlug).maybeSingle()
+    : { data: null };
+  const headsets = !!xrOrg?.xr_enabled;
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 py-16">
       <p className="mb-6 text-sm font-semibold text-[var(--ff-muted)]">Forever Forward Learning Network</p>
@@ -45,6 +51,14 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
                 can help. {req.memberFirstName}&apos;s journal is private to them. Lessons can be reworded by AI to match how{" "}
                 {req.memberFirstName} learns; the facts and the lesson stay the same.
               </p>
+              {headsets && (
+                <p>
+                  {req.orgName} also runs headset practice: a virtual data center on a VR headset, played in a clear space the
+                  instructor sets up. {req.memberFirstName} signs a short safety agreement before using one, and your OK here
+                  covers headset practice too. While they play, the instructor can watch the virtual lab on screen, as{" "}
+                  {req.memberFirstName} sees it. Their room and camera are never sent, and nothing is recorded.
+                </p>
+              )}
               <p>
                 You can change your mind later by contacting {req.orgName}, and you can ask us to delete{" "}
                 {req.memberFirstName}&apos;s account at any time by emailing{" "}

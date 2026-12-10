@@ -226,7 +226,13 @@ export const TECH_READY_YOUTH: SigCourse = {
           "Do you want the leaderboard on or off for this class? What would make it fair?",
           "If you could get good at one thing from this list (games, robots, AI, networks, design), which would you pick?",
         ],
-        debriefs: [],
+        debriefs: [
+          {
+            stepKey: "future-teaser",
+            ask: ["Which two parts did you find?", "What does each one do for the laptop?"],
+            lookFor: "They name the battery as the part that powers it and the processor as the part that thinks, and say each one's job in their own words.",
+          },
+        ],
         sensitive: [
           CARE.private,
           CARE.disclosure,
@@ -567,7 +573,9 @@ That's why this chapter adds a chassis and a processor to your machine: a body, 
 
 The same console runs a racing game, a horror game or a music app. The machine didn't change. The instructions did. When a patch drops overnight and a glitch disappears, nobody touched your console. Somebody changed the instructions.
 
-That split tells you what kind of problem you have when something breaks, and whether it costs anything to fix. It's also where your opportunity is. You can't build a phone factory in your bedroom, but you can make a game or an app with free tools, right in a browser.
+That split tells you what kind of problem you have when something breaks, and whether it costs anything to fix.
+
+It's also where your opportunity is. You can't build a phone factory in your bedroom, but you can make a game or an app with free tools, right in a browser.
 
 Here's how the two halves fit together, and why your phone keeps asking to update.`,
           },
@@ -597,7 +605,9 @@ Every app, game, beat maker and video editor you've used is software, and people
 
 It's also where things break at the worst time. The earbuds won't connect right before practice. The printer does nothing the night a paper is due. The monitor says "no signal."
 
-All of those come down to one idea: every device needs the right connection. Some plug into a port. Some connect over Bluetooth once they're paired. Your internet can come over Wi-Fi or over a network cable straight to the router, and the cable is steadier when you're live. Chapter 3 shows why.
+All of those come down to one idea: every device needs the right connection.
+
+Some plug into a port. Some connect over Bluetooth once they're paired. Your internet can come over Wi-Fi or over a network cable straight to the router, and the cable is steadier when you're live. Chapter 3 shows why.
 
 Build a setup you could actually go live from.`,
           },
@@ -847,7 +857,9 @@ People who run esports events and studios think the same way. When gear stops wo
             title: "Everything, everywhere, connected",
             body: `There are more devices online than people on Earth: phones, consoles, doorbells, traffic lights, the card reader at the corner store. Every one needs a path to the internet.
 
-You use that path all day, and most people treat it like weather: it works or it doesn't, and nobody knows why. It isn't weather. It's a few boxes, some cables and some radio waves, following rules you can learn in an afternoon. The people who know those rules build the networks for schools, hospitals, stadiums and whole cities.
+You use that path all day, and most people treat it like weather: it works or it doesn't, and nobody knows why.
+
+It isn't weather. It's a few boxes, some cables and some radio waves, following rules you can learn in an afternoon. The people who know those rules build the networks for schools, hospitals, stadiums and whole cities.
 
 Start with the one where you live.`,
           },
@@ -860,7 +872,9 @@ Start with the one where you live.`,
           lesson: "home-gets-online",
           back: {
             title: "Every building runs on this",
-            body: `The modem brings the internet in, the router shares it, and every device needs a path back to both. Break one link and everything behind it goes dark, even when the devices are fine. It's also why your streaming setup put the internet on a cable: a cable doesn't fight walls and distance the way Wi-Fi does.
+            body: `The modem brings the internet in, the router shares it, and every device needs a path back to both. Break one link and everything behind it goes dark, even when the devices are fine.
+
+It's also why your streaming setup put the internet on a cable: a cable doesn't fight walls and distance the way Wi-Fi does.
 
 Network technicians don't guess. They start at what's broken and trace it back toward the internet, one link at a time. Every school, store and hospital needs people who can do that.
 
@@ -969,7 +983,9 @@ This part of the network is still being built. Send a signal through it.`,
           lesson: "satellites-space-internet",
           back: {
             title: "The sky is part of the network now",
-            body: `Up there, height decides everything. Through high orbit, every reply comes back about half a second late: fine for a movie, painful on a call. Low orbit is fast, but each satellite circles Earth in about 95 minutes and is overhead for only a few of them, so it takes thousands, handing your connection from one to the next. Too few, and the call drops.
+            body: `Up there, height decides everything. Through high orbit, every reply comes back about half a second late: fine for a movie, painful on a call.
+
+Low orbit is fast, but each satellite circles Earth in about 95 minutes and is overhead for only a few of them, so it takes thousands, handing your connection from one to the next. Too few, and the call drops.
 
 Internet from space still costs more than cable in most places. But it reaches places cables never will, and every satellite needs people to design it, launch it, track it and keep it talking to the ground.
 
@@ -1570,7 +1586,9 @@ None of it sits in a pile. It's in tables, rows and columns, so a program can fi
           lesson: "data-and-databases",
           back: {
             title: "Who gets to see it",
-            body: `Apps run questions like yours every second. Now turn that around. An app that keeps a table about you can ask questions about you: what time you're usually online, which videos you replay. That's how a feed learns, and why data about you is worth something. Ask two questions about any app:
+            body: `Apps run questions like yours every second. Now turn that around. An app that keeps a table about you can ask questions about you: what time you're usually online, which videos you replay.
+
+That's how a feed learns, and why data about you is worth something. Ask two questions about any app:
 
 - **What does it keep?** Look in its settings and its privacy page. Many apps let you see or download what they hold.
 - **Who can see it?** In a good database, permissions give each person only what they need. A coach sees the whole roster. A parent sees their own kid.
@@ -1595,7 +1613,9 @@ None of it sits in a pile. It's in tables, rows and columns, so a program can fi
 
 Chatbots are harder to read. Right or completely wrong, they sound exactly the same.
 
-You might already use one to explain something a teacher went over too fast, get ideas for a project or figure out why some code won't run. Using them well is a real skill, and using a tool is different from being used by it. If you don't know how it comes up with answers, you can't tell when to trust it. So build a sentence the way it does.`,
+You might already use one to explain something a teacher went over too fast, get ideas for a project or figure out why some code won't run.
+
+Using them well is a real skill, and using a tool is different from being used by it. If you don't know how it comes up with answers, you can't tell when to trust it. So build a sentence the way it does.`,
           },
           see: {
             title: "Build a sentence like a chatbot",
@@ -1605,7 +1625,9 @@ You might already use one to explain something a teacher went over too fast, get
           lesson: "how-chatbots-answer",
           back: {
             title: "Sounding right isn't being right",
-            body: `A chatbot picks a likely next word, then another, then another. Most of the time likely words are true words. When they aren't, it doesn't notice, and it says the wrong thing as calmly as the right thing. Some can search the web and show sources, but they can still misread a page or answer without searching.
+            body: `A chatbot picks a likely next word, then another, then another. Most of the time likely words are true words. When they aren't, it doesn't notice, and it says the wrong thing as calmly as the right thing.
+
+Some can search the web and show sources, but they can still misread a page or answer without searching.
 
 So use it like someone who knows how it works:
 
@@ -1924,7 +1946,9 @@ They all run on steps like the ones you just debugged. Here's what's inside.`,
           lesson: "new-tech-around-you",
           back: {
             title: "Tech that leaves the screen",
-            body: `Now you can name what's around you. Sneakers on your feet through the camera is AR, and a headset that drops you into a game is VR. The chip in the remote, the microwave and the drum pad is a microcontroller, running one loop over and over: read a sensor, decide, act.
+            body: `Now you can name what's around you. Sneakers on your feet through the camera is AR, and a headset that drops you into a game is VR.
+
+The chip in the remote, the microwave and the drum pad is a microcontroller, running one loop over and over: read a sensor, decide, act.
 
 That loop runs through the rest of this chapter. Next: give that tiny computer a body.
 
@@ -1958,7 +1982,9 @@ The hard part isn't the metal. It's the rules. A robot does exactly what you tel
           lesson: "robots-sense-move",
           back: {
             title: "It does what you say, not what you mean",
-            body: `Nobody gets a robot right on the first try. Robotics engineers spend most of their time doing what you just did: watching rules fail and fixing them. Every robot, from a warehouse arm to a Mars rover, runs a bigger version of sense, decide, act. Your machine's maker arm works the same way.
+            body: `Nobody gets a robot right on the first try. Robotics engineers spend most of their time doing what you just did: watching rules fail and fixing them.
+
+Every robot, from a warehouse arm to a Mars rover, runs a bigger version of sense, decide, act. Your machine's maker arm works the same way.
 
 Robots are changing a lot of jobs. The people who design, program, test and fix them help decide what robots are used for, and when a person stays in charge.
 
@@ -1992,7 +2018,9 @@ The best part is the rhythm: design it, print it, find what's wrong, fix it, pri
           lesson: "3d-printing",
           back: {
             title: "Design, print, fix, repeat",
-            body: `Each trade you just made was a design decision: speed for smoothness, plastic for strength. How strong does it need to be? How fast do I need it? What shape will print without sagging? Designers and engineers ask those questions all day, and every one of them learned that a printer can't lay plastic on thin air.
+            body: `Each trade you just made was a design decision: speed for smoothness, plastic for strength.
+
+How strong does it need to be? How fast do I need it? What shape will print without sagging? Designers and engineers ask those questions all day, and every one of them learned that a printer can't lay plastic on thin air.
 
 Printing is only half of it. The object has to be designed first. Free 3D design tools like Tinkercad run in a web browser, and a keychain is a fine first design. Some schools and public libraries have a printer you can ask about.
 
@@ -2208,7 +2236,9 @@ Look back at the wish you wrote in chapter 1, too. You know a lot more now about
 
 **At any age**, Forever Forward's free [Future Tech Sessions](/programs/future-tech-sessions) are 90-minute hands-on sessions around Los Angeles. Bring an adult.
 
-**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up. It's eight weeks, after school and on Saturdays, and free for the teens in it: we open enrollment when a class is funded.`,
+**At 16 and up**, [Future Tech Lab](/programs/future-tech-lab) puts this whole course in your hands: tear down a PC, build robots, direct AI, print your designs, track satellites, go inside a real tech company and run a gaming tournament on rigs you set up.
+
+It's eight weeks, after school and on Saturdays, and free for the teens in it: we open enrollment when a class is funded.`,
         },
         {
           key: "file-fit",

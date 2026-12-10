@@ -21,6 +21,10 @@ export const XR_LIMITS = {
   byeGrace: 10,
   /** After Stop: time for the result before the job ends without one. */
   stopGrace: 20,
+  /** "Seen" is written at most this often (headsets poll every 3 s). */
+  seenEvery: 5,
+  /** A headset left with a learner, nothing running and not seen this long goes back to the org. */
+  idleRelease: 8 * 60 * 60,
   /** Each Watch, or Keep watching. */
   watch: 10 * 60,
   /** Watching ends when the page stops asking for pictures this long (tab closed or hidden). */
@@ -161,6 +165,29 @@ export interface XrFreeDevice {
   id: string;
   name: string;
   online: boolean;
+  /** When it was last handed back, and whether that was in this class (Give out picks it first). */
+  returnedAt: string | null;
+  returnedHere: boolean;
+}
+
+/** An org headset that's with a learner in another class. */
+export interface XrElsewhereDevice {
+  id: string;
+  name: string;
+  className: string;
+}
+
+/** A learner's headset practice in this class, counted in full (net_xr_class_summary). */
+export interface XrLearnerSummary {
+  enrollmentId: string;
+  /** Confirmed jobs. */
+  jobs: number;
+  /** Confirmed jobs they finished. */
+  finished: number;
+  /** Results waiting for the instructor. */
+  waiting: number;
+  /** Their latest result (confirmed or waiting). */
+  last: (XrResultBody & { at: string }) | null;
 }
 
 /** A headset on the org's Headsets page. */
@@ -187,8 +214,13 @@ export interface XrTurnView {
   watch: boolean;
   watchSecondsLeft: number;
   watchEndReason: string | null;
+  /** First name of the instructor who pressed Watch, and whether that's the viewer. */
+  watchedBy: string | null;
+  watchedByMe: boolean;
   endReason: string | null;
   result: XrResultBody | null;
+  /** The result came after the headset was paired again, or after the job had ended. */
+  late: "reconnected" | "after_end" | null;
   playedSeconds: number;
   startedAt: string;
   endedAt: string | null;
@@ -199,9 +231,16 @@ export interface XrState {
   devices: XrDeviceView[];
   /** The org's headsets nobody has right now. */
   free: XrFreeDevice[];
+  /** Running jobs and results to confirm, then the most recent others. */
   turns: XrTurnView[];
   /** Enrollments in this class that have signed the current headset agreement. */
   signed: string[];
+  /** Learners under 18 whose parent or guardian hasn't said yes for this org: no headset until they do. */
+  needsGuardian: string[];
+  /** Headsets that are with learners in other classes. */
+  elsewhere: XrElsewhereDevice[];
+  /** Per learner, counted in full. */
+  summary: XrLearnerSummary[];
 }
 
 /* --------------------------------------------------------------------------

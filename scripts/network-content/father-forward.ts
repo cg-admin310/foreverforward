@@ -215,6 +215,12 @@ export const FATHER_FORWARD: SigCourse = {
         ],
         debriefs: [
           {
+            stepKey: "start-try",
+            ask: ["Where did you start looking, and why there?", "How did you know which cable was the one that broke?"],
+            lookFor:
+              "He started at what went dark and worked back toward the internet one link at a time, instead of guessing. Everything past the broken cable went dark, and that pointed him to it.",
+          },
+          {
             stepKey: "start-partner",
             ask: ["Who did you pick, and why him?", "What day and time did you set?"],
             lookFor: "A real name and a real day. 'I'll figure it out' means help him pick someone before he leaves the room.",
@@ -355,7 +361,9 @@ A grown man brings things a 22-year-old is still learning: showing up on time, t
 
 What people in this spot usually do: keep the current job while they train, put a little aside first, and don't quit until there's an offer in hand. Then they weigh the first job against where the ladder goes, not against this month's overtime.
 
-**"Child care. My shifts."** Forever Forward's 12-week IT program runs evenings and Saturdays, built around work and kids, with in-person labs and online parts. It's free for the people in it; we open enrollment when a class is funded, starting with fathers. Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
+**"Child care. My shifts."** Forever Forward's 12-week IT program runs evenings and Saturdays, built around work and kids, with in-person labs and online parts. It's free for the people in it; we open enrollment when a class is funded, starting with fathers.
+
+Some help desks run nights and weekends. That can clash with a custody schedule, or fit one. Ask before you apply.
 
 **"I'll feel like a fraud."** Most people who start the program walk in not knowing what an IP address is. Nobody in that room was born knowing this. You'll learn it the way you learned everything else you're good at.`,
         },
@@ -370,7 +378,7 @@ What people in this spot usually do: keep the current job while they train, put 
           key: "start-partner",
           kind: "action",
           title: "Pick your partner",
-          body: "Men don't usually ask each other for this. Ask anyway. Pick one man, a friend, a brother, a cousin or a coworker, to check in with once a week while you take this course. He doesn't have to take it with you. He just asks every week whether you did what you said, and you ask him the same. Do the first two today.",
+          body: "Men don't usually ask each other for this. Ask anyway. Pick one man, a friend, a brother, a cousin or a coworker, to check in with once a week while you take this course.\n\nHe doesn't have to take it with you. He just asks every week whether you did what you said, and you ask him the same. Do the first two today.",
           checklist: [
             "Ask him. Tell him it's five minutes a week for as long as the course takes.",
             "Swap numbers, or start a text thread just for this.",
@@ -918,7 +926,9 @@ Look at yours first, then at a business that runs on the same path.`,
             title: "The next rung on the ladder",
             body: `What you just traced is a network technician's day: the modem, the router, the switches, the Wi-Fi and every cable in between. When a store's registers go down or an office loses email, a network tech works back link by link, the way you just did.
 
-At home the move is the same. When the Wi-Fi drops, don't guess. Start at the device that's dark and work back toward the internet: the device, the router, the modem, the line. If the other devices still work, the problem is at the dark one. If nothing works and the modem's lights look wrong, it's the modem or the line. Say each step out loud so the kids learn the order too.
+At home the move is the same. When the Wi-Fi drops, don't guess. Start at the device that's dark and work back toward the internet: the device, the router, the modem, the line.
+
+If the other devices still work, the problem is at the dark one. If nothing works and the modem's lights look wrong, it's the modem or the line. Say each step out loud so the kids learn the order too.
 
 > **Where this goes:** Network technician, the second rung. The national median pay for computer network support specialists is $76,220 a year (US Bureau of Labor Statistics, May 2025). People usually get there after time in support work.
 
@@ -989,7 +999,9 @@ So how does it find the right place, and who can see it on the way? Follow one a
             title: "Privacy is part of protecting the house",
             body: `You just watched something most adults never see. A request split into packets, took different roads and landed in the right place because of an address. DNS turned the name you typed into that address, like the contacts list on your phone.
 
-You also saw the catch: on shared Wi-Fi, other people can see which sites you visit. They mostly can't read what you send, because most sites and apps scramble it. That's what the padlock or "https" in the address means. So on free Wi-Fi, the bigger dangers are a fake hotspot and a fake site. The padlock means the connection is private, not that the site is the real one.
+You also saw the catch: on shared Wi-Fi, other people can see which sites you visit. They mostly can't read what you send, because most sites and apps scramble it. That's what the padlock or "https" in the address means.
+
+So on free Wi-Fi, the bigger dangers are a fake hotspot and a fake site. The padlock means the connection is private, not that the site is the real one.
 
 A VPN, a private tunnel, hides where you're going from whoever runs the Wi-Fi. It's one more layer, not the thing that makes banking safe.
 
@@ -1224,7 +1236,9 @@ The family version: free Wi-Fi isn't free of risk. Ask the staff for the network
             // STORY: TJ, a real moment from building data centers (walking a finished floor for the first time, or a power test that held) would land here.
             body: `This is the part of the course closest to my own work.
 
-You've heard people say a photo is "saved to the cloud." The cloud is a real building. You may have driven past one without knowing it: big and plain, few windows, a serious fence, and a lot of power running in. Inside are rows of servers, the cooling that keeps them from overheating, and the backup power that keeps them running when the grid doesn't.
+You've heard people say a photo is "saved to the cloud." The cloud is a real building. You may have driven past one without knowing it: big and plain, few windows, a serious fence, and a lot of power running in.
+
+Inside are rows of servers, the cooling that keeps them from overheating, and the backup power that keeps them running when the grid doesn't.
 
 I want you to see it because it changes how you think about your family's things. It's concrete, steel, cable, and people who show up every day to keep it running. A lot of that work is hands-on.
 
@@ -1267,7 +1281,9 @@ You just walked through the building where "the cloud" lives: somebody else's co
           },
           back: {
             title: "Two copies, two places",
-            body: `The rule I want you to keep: **anything that matters lives in at least two places.** Photos on the phone and in the cloud. Papers in a safe spot at home, and a clear photo or scan of each in a protected cloud folder, so if an original is lost you still have the numbers and details to replace it. One copy is one bad day away from gone.
+            body: `The rule I want you to keep: **anything that matters lives in at least two places.** Photos on the phone and in the cloud.
+
+Papers in a safe spot at home, and a clear photo or scan of each in a protected cloud folder, so if an original is lost you still have the numbers and details to replace it. One copy is one bad day away from gone.
 
 Three things to know before you count on it:
 
@@ -1584,7 +1600,9 @@ You already know that better than a lot of people talking about AI on the news. 
             title: "You are the training data",
             body: `The machine learned exactly what it was shown, lopsided parts included. It didn't decide to be unfair. It found the pattern in front of it and repeated it with confidence.
 
-So ask one question about any AI that makes decisions touching your family: what was it trained on? A tool that screens job applications, flags a bank charge or recognizes faces is only as good as its examples. When the examples leave people out, the people left out get worse results. Asking that question makes you useful at work, at the bank and at your kid's school.
+So ask one question about any AI that makes decisions touching your family: what was it trained on? A tool that screens job applications, flags a bank charge or recognizes faces is only as good as its examples.
+
+When the examples leave people out, the people left out get worse results. Asking that question makes you useful at work, at the bank and at your kid's school.
 
 At home, the lesson runs the other way. You are your kids' training data. Not your speeches: your patterns. If you want them to handle frustration, money and mistakes a certain way, the surest way is to let them watch you do it.`,
           },
@@ -1669,7 +1687,9 @@ It's the same at a help desk. A user says "the system is broken." You find out w
 
 Now look around your house. The doorbell, the cameras, the TV, the smart plugs: each one is a small computer running somebody's steps, on the same Wi-Fi as your bank app. Each needs a password you chose and its updates. That's in this week's mission.
 
-> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support work with experience and certifications. The climb starts at the first rung, and Forever Forward's 12-week IT program gets you ready for it and introduces you to employers.`,
+> **Where this goes:** Systems and network administrator, the third rung: the servers, accounts and networks everything else depends on. The national median pay is $99,130 a year (US Bureau of Labor Statistics, May 2025). The usual routes are a bachelor's degree, or moving up from support work with experience and certifications.
+
+The climb starts at the first rung, and Forever Forward's 12-week IT program gets you ready for it and introduces you to employers.`,
         },
         {
           key: "lead-mission",

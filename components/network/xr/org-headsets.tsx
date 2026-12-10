@@ -1,12 +1,13 @@
 "use client";
 
 // The org's Headsets page: pair Quest headsets to the organization (once),
-// rename or remove them, and see who has each one right now.
+// rename them, take one back from a class, and see who has each one right now.
+// Removing (un-pairing) a headset is for org admins.
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Headset } from "lucide-react";
-import { forgetHeadset, pairHeadset, renameHeadset } from "@/lib/actions/network/xr";
+import { forgetHeadset, pairHeadset, renameHeadset, takeBackHeadset } from "@/lib/actions/network/xr";
 import { attempt } from "@/lib/network/report-error";
 import { orgPath } from "@/lib/network/constants";
 import type { XrOrgDevice } from "@/lib/network/xr";
@@ -19,6 +20,7 @@ const POLL_MS = 4000;
 
 export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string }) {
   const [devices, setDevices] = useState<XrOrgDevice[] | null>(null);
+  const [canRemove, setCanRemove] = useState(false);
   const [offline, setOffline] = useState(false);
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -29,7 +31,9 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
     try {
       const res = await fetch(`/api/network/xr/devices?org=${encodeURIComponent(orgId)}`, { cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
-      setDevices(((await res.json()) as { devices: XrOrgDevice[] }).devices);
+      const body = (await res.json()) as { devices: XrOrgDevice[]; canRemove?: boolean };
+      setDevices(body.devices);
+      setCanRemove(!!body.canRemove);
       setOffline(false);
     } catch {
       setOffline(true);
@@ -107,6 +111,23 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
                 </p>
               </div>
               <div className="flex gap-1">
+                {d.assignedTo && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    busy={busy === `take-${d.id}`}
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: `Take ${d.name} back from ${d.assignedTo!.firstName}?`,
+                        body: `${d.running ? "Their running job ends without a result. " : ""}It stays paired and can be given out in any class.`,
+                        confirmLabel: "Take back",
+                      });
+                      if (ok) act(`take-${d.id}`, () => takeBackHeadset(orgId, d.id), `${d.name} is back with the organization.`);
+                    }}
+                  >
+                    Take back
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -124,23 +145,25 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
                 >
                   Rename
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  busy={busy === `forget-${d.id}`}
-                  onClick={async () => {
-                    const extra = d.running ? "Its running job ends without a result. " : "";
-                    const ok = await confirm({
-                      title: `Remove ${d.name}?`,
-                      body: `${extra}It will need pairing again.`,
-                      confirmLabel: "Remove",
-                      tone: "danger",
-                    });
-                    if (ok) act(`forget-${d.id}`, () => forgetHeadset(orgId, d.id), `${d.name} was removed.`);
-                  }}
-                >
-                  Remove
-                </Button>
+                {canRemove && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    busy={busy === `forget-${d.id}`}
+                    onClick={async () => {
+                      const extra = d.running ? "Its running job ends without a result. " : "";
+                      const ok = await confirm({
+                        title: `Remove ${d.name}?`,
+                        body: `${extra}It will need pairing again.`,
+                        confirmLabel: "Remove",
+                        tone: "danger",
+                      });
+                      if (ok) act(`forget-${d.id}`, () => forgetHeadset(orgId, d.id), `${d.name} was removed.`);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                )}
               </div>
             </Panel>
           ))
@@ -152,7 +175,12 @@ export function OrgHeadsets({ orgId, orgSlug }: { orgId: string; orgSlug: string
         onPair={async (code, replaces) => {
           const res = await act("pair", () => pairHeadset(orgId, code, replaces));
           if (res.success && res.data) {
-            setMessage({ tone: "good", text: `${res.data.name} is paired. Give it to a learner from their class's Headsets tab.` });
+            setMessage({
+              tone: "good",
+              text: replaces
+                ? `${res.data.name} is paired again. Anyone who had it still has it.`
+                : `${res.data.name} is paired. Give it to a learner from their class's Headsets tab.`,
+            });
           }
           return res.success;
         }}
@@ -172,7 +200,8 @@ function PairPanel({
 }) {
   const [code, setCode] = useState("");
   const [replaces, setReplaces] = useState("");
-  const replaceable = devices.filter((d) => !d.online && !d.running);
+  // Offline ones only. A running job carries on with the new pairing.
+  const replaceable = devices.filter((d) => !d.online);
   const chosen = replaceable.some((d) => d.id === replaces) ? replaces : "";
 
   return (
@@ -180,7 +209,8 @@ function PairPanel({
       <h2 className="text-lg font-semibold text-[var(--ff-ink)]">Pair a headset</h2>
       <p className="mt-1 text-sm text-[var(--ff-muted)]">
         Open the simulator on the headset: it shows a 6-letter code. Type it here. A headset stays paired to the organization, so
-        this is once per headset. If one shows a code again (after a reset), pair it as the headset it replaces to keep its name.
+        this is once per headset. If one shows a code again (after a restart), pair it as the headset it replaces: it keeps its
+        name, stays with its learner, and a running job carries on.
       </p>
       <form
         className="mt-3 space-y-2"

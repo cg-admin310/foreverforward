@@ -1,21 +1,25 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { headsetFor, noStore, runningTurn, sweep } from "@/lib/network/xr-server";
+import { headsetFor, noStore, runningTurn, settleTurn } from "@/lib/network/xr-server";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/xr/turn (headset, Bearer token), every 3 s
  * -> { turn: null } | { turn: { id, firstName, module, stage, theme, version, control, watch } }
- *    401 bad_token (pair again), 410 session_ended
- * Only the learner's first name is ever sent.
+ *    401 bad_token (pair again)
+ * Only the learner's first name is ever sent. Org headsets stay paired between
+ * classes, so the site never answers 410 session_ended (the mock's old class
+ * session); "Collect all headsets" just ends jobs and the headset gets turn: null.
+ * Nothing running on this headset (the usual case): one read, no sweep.
  */
 export async function GET(request: Request) {
   const db = createAdminClient();
   const device = await headsetFor(db, request);
   if (!device) return noStore({ error: "bad_token" }, 401);
-  if (device.session_ended_at) return noStore({ error: "session_ended" }, 410);
-
-  await sweep(db, { deviceId: device.id });
+  const running = await runningTurn(db, device.id);
+  if (!running) return noStore({ turn: null });
+  // Something is running here: end it first if it isn't really running any more.
+  await settleTurn(db, running, device);
   const t = await runningTurn(db, device.id);
   if (!t) return noStore({ turn: null });
   return noStore({

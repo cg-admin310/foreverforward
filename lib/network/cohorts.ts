@@ -446,12 +446,43 @@ export interface AttendanceSheet {
 
 export type ChapterState = "done" | "in_progress" | "not_started" | "locked";
 
+/**
+ * Why a learner can't get in yet:
+ * - invite: they haven't opened their invite and set a password
+ * - details: they've signed in but haven't finished joining (birth date, guardian)
+ * - guardian: waiting for a parent or guardian to say yes
+ * - guardian_declined: their parent or guardian said no
+ * - approval: waiting for an admin to approve them
+ * - off: an admin turned their membership off
+ */
+export type WaitingReason = "invite" | "details" | "guardian" | "guardian_declined" | "approval" | "off";
+
+export const WAITING_LABEL: Record<WaitingReason, string> = {
+  invite: "Invite not accepted yet",
+  details: "Hasn't finished joining",
+  guardian: "Needs a guardian's OK",
+  guardian_declined: "Guardian said no",
+  approval: "Waiting for approval",
+  off: "Membership turned off",
+};
+
+/** One chapter's steps, for passing in-class steps for everyone who came. */
+export interface SessionStepsChapter {
+  id: string;
+  title: string;
+  steps: { id: string; title: string; kind: string }[];
+}
+
 export interface LearnerRow {
   enrollmentId: string;
   name: string;
   email: string;
   /** Can sign in to the org yet. False while they still need to join, or wait for a guardian or approval. */
   memberActive: boolean;
+  /** Why they can't get in yet, when memberActive is false. */
+  waiting: WaitingReason | null;
+  /** They have never signed in, so a fresh invite link can be copied for them. */
+  neverSignedIn: boolean;
   access: "active" | "awaiting_payment";
   status: "in_progress" | "completed";
   percent: number;
@@ -486,6 +517,8 @@ export interface ClassDashboard {
   myEnrollmentId: string | null;
   /** The signed-in member's id. */
   viewerId: string;
+  /** An org admin (or staff): can open the org's outcomes report. */
+  viewerIsAdmin: boolean;
 }
 
 export function isPacing(v: unknown): v is CohortPacing {

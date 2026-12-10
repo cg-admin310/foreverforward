@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
 import { findOrCreateMemberAccount } from "@/lib/network/accounts";
+import { setLearnerStep } from "@/lib/actions/network/learning";
 import { orgPath } from "@/lib/network/constants";
 import { csvDocument, fetchIn, testPercent } from "@/lib/network/reporting";
 import { ADULT_AGE, MIN_AGE, ageOn, requestGuardianConsent, siteOrigin } from "@/lib/network/safety";
@@ -45,7 +46,9 @@ import {
   type LearnerRow,
   type SessionInput,
   type SessionRow,
+  type SessionStepsChapter,
   type TeacherOption,
+  type WaitingReason,
 } from "@/lib/network/cohorts";
 import type { ActionResult, AttendanceStatus, NetCohort, OrgMemberStatus } from "@/lib/network/types";
 
@@ -401,12 +404,9 @@ export async function addToClass(
   const { db, access, offering } = ctx;
   const org = access.org;
   const inviteRedirect = `${await siteOrigin()}${orgPath(org.slug, "reset-password")}`;
-  const { data: course } = await db.from("net_courses").select("org_id").eq("id", offering.course_id).maybeSingle();
-  const { data: owner } = course
-    ? await db.from("net_orgs").select("is_host").eq("id", course.org_id).maybeSingle()
-    : { data: null };
-  // Paid courses wait for payment unless an admin adds the class (or the course is Forever Forward's, always free).
-  const enrollAccess = offering.price_cents > 0 && !owner?.is_host && !access.isAdmin ? "awaiting_payment" : "active";
+  // Learners never pay at a partner's class: whoever runs the class (admin or
+  // instructor) adds them with full access, even when the course has a price.
+  const enrollAccess = "active" as const;
 
   const { data: otherClasses } = await db.from("net_cohorts").select("id, name").eq("offering_id", offering.id);
   const classNames = new Map(((otherClasses ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]));
@@ -557,7 +557,7 @@ export async function addToClass(
       if (enrollment) {
         const { error } = await db
           .from("net_enrollments")
-          .update({ cohort_id: classId })
+          .update({ cohort_id: classId, access: enrollAccess })
           .eq("id", enrollment.id)
           .is("cohort_id", null);
         if (error) {
@@ -585,7 +585,7 @@ export async function addToClass(
         results.push({
           ...base,
           outcome: outcome ?? "added",
-          note: outcome ? note : enrollAccess === "awaiting_payment" ? "Added. Waiting for payment." : "Added.",
+          note: outcome ? note : "Added.",
           inviteLink,
         });
       }
@@ -669,8 +669,12 @@ function cleanSession(
   } else if (ends) {
     contact = Math.min(MAX_SESSION_MINUTES, Math.round((ends.getTime() - starts.getTime()) / 60000));
   } else {
+    // No end time and no minutes: the chapters' suggested session length.
     const sum = moduleIds.reduce((total, id) => total + (chapters.get(id) ?? 0), 0);
     contact = sum > 0 ? Math.min(MAX_SESSION_MINUTES, sum) : null;
+  }
+  if (contact === null) {
+    return { error: "Add an end time or the minutes to credit, so attending counts toward their hours." };
   }
   return {
     row: {
@@ -688,6 +692,46 @@ function cleanSession(
   };
 }
 
+/**
+ * After a session's length changes, the minutes credited on its attendance
+ * marks follow it: present gets the new length, late keeps what was entered
+ * (cut to the new length), and a late mark that had the whole old length gets
+ * the whole new one. Returns an error message, or null.
+ */
+async function recreditSession(
+  db: AdminClient,
+  eventId: string,
+  oldFull: number | null,
+  full: number | null
+): Promise<string | null> {
+  const { data: marks, error } = await db
+    .from("net_attendance")
+    .select("enrollment_id, status, minutes")
+    .eq("event_id", eventId);
+  if (error) return error.message;
+  const list = (marks ?? []) as { enrollment_id: string; status: AttendanceStatus; minutes: number | null }[];
+  if (list.length === 0) return null;
+  const length = Math.max(0, full ?? 0);
+  const changes: { enrollment_id: string; minutes: number }[] = [];
+  for (const m of list) {
+    let minutes: number;
+    if (m.status === "absent" || m.status === "excused") minutes = 0;
+    else if (m.status === "present") minutes = length;
+    else if (m.minutes === null || (oldFull !== null && m.minutes === oldFull)) minutes = length;
+    else minutes = Math.min(m.minutes, length || MAX_SESSION_MINUTES);
+    if (minutes !== m.minutes) changes.push({ enrollment_id: m.enrollment_id, minutes });
+  }
+  for (const c of changes) {
+    const { error: e } = await db
+      .from("net_attendance")
+      .update({ minutes: c.minutes })
+      .eq("event_id", eventId)
+      .eq("enrollment_id", c.enrollment_id);
+    if (e) return e.message;
+  }
+  return null;
+}
+
 /** Adds or changes one session of a class. */
 export async function saveSession(orgId: string, classId: string, input: SessionInput): Promise<ActionResult<{ id: string }>> {
   const ctx = await classContext(orgId, classId);
@@ -696,6 +740,13 @@ export async function saveSession(orgId: string, classId: string, input: Session
   const clean = cleanSession(ctx, chapters, input);
   if ("error" in clean) return { success: false, error: clean.error };
   if (input.id) {
+    const { data: was } = await ctx.db
+      .from("net_events")
+      .select("contact_minutes")
+      .eq("id", input.id)
+      .eq("org_id", orgId)
+      .eq("cohort_id", classId)
+      .maybeSingle();
     const { data, error } = await ctx.db
       .from("net_events")
       .update(clean.row)
@@ -705,6 +756,13 @@ export async function saveSession(orgId: string, classId: string, input: Session
       .select("id");
     if (error) return { success: false, error: error.message };
     if (!data || data.length === 0) return { success: false, error: "That session is gone." };
+    const recount = await recreditSession(
+      ctx.db,
+      input.id,
+      (was?.contact_minutes as number | null | undefined) ?? null,
+      clean.row.contact_minutes
+    );
+    if (recount) return { success: false, error: `The session saved, but its attendance hours didn't update: ${recount}` };
     revalidateClass(ctx.access.org.slug);
     return { success: true, data: { id: input.id } };
   }
@@ -823,7 +881,12 @@ export async function markAttendance(
   const allowed = new Set(((inClass ?? []) as { id: string }[]).map((e) => e.id));
   if (ids.some((id) => !allowed.has(id))) return { success: false, error: "Some of those learners aren't in this class." };
 
-  const full = event.contact_minutes ?? null;
+  // Older sessions may have no minutes saved: fall back to their length.
+  const full =
+    event.contact_minutes ??
+    (event.ends_at
+      ? Math.max(0, Math.min(MAX_SESSION_MINUTES, Math.round((new Date(event.ends_at).getTime() - new Date(event.starts_at).getTime()) / 60000)))
+      : null);
   const now = new Date().toISOString();
   const latest = new Map<string, AttendanceMark>();
   for (const r of rows) latest.set(r.enrollmentId, r);
@@ -911,6 +974,46 @@ const pct = (a: { score: number; total: number } | undefined) => {
 };
 
 /**
+ * Why each learner who can't get in yet is waiting. Reads their sign-in
+ * record only for people with no membership, to tell an unopened invite from
+ * someone who signed in but hasn't finished joining.
+ */
+async function waitingReasons(
+  db: AdminClient,
+  orgId: string,
+  memberIds: string[],
+  standing: Map<string, OrgMemberStatus>
+): Promise<Map<string, { reason: WaitingReason; neverSignedIn: boolean }>> {
+  const out = new Map<string, { reason: WaitingReason; neverSignedIn: boolean }>();
+  if (memberIds.length === 0) return out;
+  const consents = await fetchIn<{ member_id: string; status: "waiting" | "confirmed" | "declined" }>(memberIds, (chunk, from, to) =>
+    db.from("net_guardian_consents").select("member_id, status").eq("org_id", orgId).in("member_id", chunk).order("member_id").range(from, to)
+  );
+  const consentOf = new Map(consents.map((c) => [c.member_id, c.status]));
+  const noMembership = memberIds.filter((id) => !standing.has(id)).slice(0, 100);
+  const signIns = new Map<string, boolean>();
+  await Promise.all(
+    noMembership.map(async (id) => {
+      const { data } = await db.auth.admin.getUserById(id);
+      signIns.set(id, !!data?.user?.last_sign_in_at);
+    })
+  );
+  for (const id of memberIds) {
+    const status = standing.get(id);
+    const consent = consentOf.get(id);
+    const neverSignedIn = !status && signIns.get(id) === false;
+    let reason: WaitingReason;
+    if (status === "disabled") reason = "off";
+    else if (status === "pending" && consent === "declined") reason = "guardian_declined";
+    else if (status === "pending" && consent && consent !== "confirmed") reason = "guardian";
+    else if (status === "pending") reason = "approval";
+    else reason = neverSignedIn ? "invite" : "details";
+    out.set(id, { reason, neverSignedIn });
+  }
+  return out;
+}
+
+/**
  * Everything the class page shows. Progress, tests, attendance and time only:
  * never journal text, reflections or demographics.
  */
@@ -989,6 +1092,12 @@ export async function getClassDashboard(orgId: string, classId: string): Promise
     ...memberships.filter((m) => m.status === "active").map((m) => m.member_id),
     ...staff.filter((s) => s.is_active !== false).map((s) => s.id),
   ]);
+  const waitingOf = await waitingReasons(
+    db,
+    orgId,
+    memberIds.filter((id) => !activeMember.has(id)),
+    new Map(memberships.map((m) => [m.member_id, m.status]))
+  );
   const doneByEnrollment = new Map<string, Set<string>>();
   const secondsByEnrollment = new Map<string, number>();
   for (const c of completions) {
@@ -1042,16 +1151,28 @@ export async function getClassDashboard(orgId: string, classId: string): Promise
     const failed = finals.filter((a) => !a.passed).length;
     const lastSeen = e.last_activity_at ?? e.created_at;
     const idleDays = Math.floor((now - new Date(lastSeen).getTime()) / 86_400_000);
+    // Work they could be doing now: an open chapter not finished, or, with
+    // every chapter open, anything left (the final, say). Finishing everything
+    // open in a by-session class isn't being stuck: the next chapter is locked.
+    const openWork =
+      chapterStates.some((st) => st === "not_started" || st === "in_progress") ||
+      (!chapterStates.includes("locked") && e.status === "in_progress");
     let stuckReason: string | null = null;
-    if (e.status === "in_progress" && e.access === "active") {
+    // Learners who can't sign in yet show why on their row instead.
+    if (e.status === "in_progress" && e.access === "active" && activeMember.has(e.member_id)) {
       if (!passed && failed >= STUCK_FAILED_FINALS) stuckReason = `${failed} tries at the final without a pass`;
-      else if (idleDays >= STUCK_DAYS) stuckReason = e.last_activity_at ? `No activity in ${idleDays} days` : `Hasn't started in ${idleDays} days`;
+      else if (idleDays >= STUCK_DAYS && openWork) {
+        stuckReason = e.last_activity_at ? `No activity in ${idleDays} days` : `Hasn't started in ${idleDays} days`;
+      }
     }
+    const waiting = activeMember.has(e.member_id) ? null : waitingOf.get(e.member_id) ?? { reason: "details" as const, neverSignedIn: false };
     return {
       enrollmentId: e.id,
       name: m?.full_name || m?.email || "Learner",
       email: m?.email ?? "",
       memberActive: activeMember.has(e.member_id),
+      waiting: waiting?.reason ?? null,
+      neverSignedIn: waiting?.neverSignedIn ?? false,
       access: e.access,
       status: e.status,
       percent: e.percent,
@@ -1095,6 +1216,229 @@ export async function getClassDashboard(orgId: string, classId: string): Promise
       canAssignInstructor: ctx.leads,
       myEnrollmentId: (mine?.id as string | undefined) ?? null,
       viewerId: ctx.me,
+      viewerIsAdmin: ctx.access.isAdmin,
     },
   };
+}
+
+/* --------------------------------------------------------------------------
+ * Helping a learner get in: a fresh invite, and the guardian's email or link.
+ * For whoever runs the learner's class, not only org admins.
+ * ------------------------------------------------------------------------ */
+
+async function classLearner(orgId: string, classId: string, enrollmentId: string) {
+  const ctx = await classContext(orgId, classId);
+  if (!ctx || typeof enrollmentId !== "string" || !enrollmentId) return null;
+  const { data: e } = await ctx.db
+    .from("net_enrollments")
+    .select("id, member_id")
+    .eq("id", enrollmentId)
+    .eq("org_id", orgId)
+    .eq("cohort_id", classId)
+    .maybeSingle();
+  if (!e) return null;
+  const memberId = e.member_id as string;
+  const [{ data: member }, { data: membership }, { data: staff }] = await Promise.all([
+    ctx.db.from("members").select("email, full_name").eq("id", memberId).maybeSingle(),
+    ctx.db.from("net_org_members").select("status").eq("org_id", orgId).eq("member_id", memberId).maybeSingle(),
+    ctx.db.from("users").select("id, is_active").eq("id", memberId).maybeSingle(),
+  ]);
+  if (!member) return null;
+  return {
+    ...ctx,
+    memberId,
+    email: (member.email as string).toLowerCase(),
+    fullName: (member.full_name as string | null) ?? "",
+    standing: (membership?.status as OrgMemberStatus | undefined) ?? null,
+    isStaff: !!staff && staff.is_active !== false,
+  };
+}
+
+/**
+ * Sends a learner who can't sign in yet a fresh link to set their password
+ * (how: "email"), or hands back a one-time link to pass on another way (how:
+ * "link"). A link to copy is only for people who have never signed in, the
+ * same link adding them to the class gives; anyone who has signed in before
+ * only ever gets theirs by email.
+ */
+export async function resendClassInvite(
+  orgId: string,
+  classId: string,
+  enrollmentId: string,
+  how: "email" | "link"
+): Promise<ActionResult<{ emailed: boolean; link?: string }>> {
+  const l = await classLearner(orgId, classId, enrollmentId);
+  if (!l) return NOT_ALLOWED;
+  if (l.isStaff || l.standing === "active") {
+    return { success: false, error: "They can already sign in. Send them the sign-in link from the Overview." };
+  }
+  if (l.standing === "disabled") {
+    return { success: false, error: "Their membership is turned off. An admin can turn it back on under Members." };
+  }
+  const { data: found } = await l.db.auth.admin.getUserById(l.memberId);
+  const user = found?.user;
+  if (!user) return { success: false, error: "We couldn't find their login. Add them to the class again." };
+  const neverSignedIn = !user.last_sign_in_at;
+  const confirmed = !!user.email_confirmed_at;
+  const redirectTo = `${await siteOrigin()}${orgPath(l.access.org.slug, "reset-password")}`;
+
+  const oneTimeLink = async (): Promise<string | null> => {
+    const type = confirmed ? "recovery" : "invite";
+    const { data, error } = await l.db.auth.admin.generateLink(
+      type === "invite"
+        ? { type, email: l.email, options: { redirectTo, data: { full_name: l.fullName, is_member: true } } }
+        : { type, email: l.email, options: { redirectTo } }
+    );
+    if (error || !data?.properties?.hashed_token) return null;
+    return `${redirectTo}?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=${type}`;
+  };
+
+  if (how === "link") {
+    if (!neverSignedIn) {
+      return { success: false, error: "They've signed in before, so their link can only go by email." };
+    }
+    const link = await oneTimeLink();
+    if (!link) return { success: false, error: "Could not make a link just now. Try again in a minute." };
+    return { success: true, data: { emailed: false, link } };
+  }
+
+  const { error } = confirmed
+    ? await l.db.auth.resetPasswordForEmail(l.email, { redirectTo })
+    : await l.db.auth.admin.inviteUserByEmail(l.email, { redirectTo, data: { full_name: l.fullName, is_member: true } });
+  if (!error) return { success: true, data: { emailed: true } };
+  if (neverSignedIn) {
+    const link = await oneTimeLink();
+    if (link) return { success: true, data: { emailed: false, link } };
+  }
+  return {
+    success: false,
+    error: /rate|too many/i.test(error.message)
+      ? "Too many emails just now. Wait a few minutes and try again."
+      : "The email didn't go out. Try again in a few minutes.",
+  };
+}
+
+async function waitingGuardian(orgId: string, classId: string, enrollmentId: string) {
+  const l = await classLearner(orgId, classId, enrollmentId);
+  if (!l) return null;
+  const { data: consent } = await l.db
+    .from("net_guardian_consents")
+    .select("guardian_name, guardian_email, token, status")
+    .eq("org_id", orgId)
+    .eq("member_id", l.memberId)
+    .maybeSingle();
+  return { l, consent: consent && consent.status === "waiting" ? consent : null };
+}
+
+/** Sends the parent or guardian's consent email again (same address, a fresh link). */
+export async function resendClassGuardianEmail(orgId: string, classId: string, enrollmentId: string): Promise<ActionResult> {
+  const found = await waitingGuardian(orgId, classId, enrollmentId);
+  if (!found) return NOT_ALLOWED;
+  const { l, consent } = found;
+  if (!consent) return { success: false, error: "There's no guardian request waiting for this learner." };
+  const r = await requestGuardianConsent(l.db, {
+    orgId,
+    orgName: l.access.org.name,
+    memberId: l.memberId,
+    memberName: l.fullName,
+    guardianName: consent.guardian_name as string,
+    guardianEmail: consent.guardian_email as string,
+  });
+  if (!r.emailed) {
+    return { success: false, error: "The email didn't go out. Check the guardian's email address with the learner, or ask an admin about a signed paper form." };
+  }
+  return { success: true };
+}
+
+/* --------------------------------------------------------------------------
+ * Passing in-class steps for everyone who came to a session.
+ * ------------------------------------------------------------------------ */
+
+/** The course's chapters and their steps, plus the chapters this session covers. */
+export async function getSessionSteps(
+  orgId: string,
+  sessionId: string
+): Promise<ActionResult<{ chapters: SessionStepsChapter[]; sessionChapterIds: string[] }>> {
+  const found = await sessionContext(orgId, sessionId);
+  if (!found) return NOT_ALLOWED;
+  const { ctx, event } = found;
+  const courseId = ctx.offering.course_id;
+  const [{ data: modules }, { data: items }] = await Promise.all([
+    ctx.db.from("net_course_modules").select("id, title, position").eq("course_id", courseId).order("position"),
+    ctx.db.from("net_course_items").select("id, module_id, kind, title, lesson_id, position").eq("course_id", courseId).order("position"),
+  ]);
+  const list = ((items ?? []) as { id: string; module_id: string | null; kind: string; title: string | null; lesson_id: string | null }[]).filter(
+    (i) => i.kind !== "sponsor" && i.module_id
+  );
+  const lessonIds = [...new Set(list.filter((i) => !i.title?.trim() && i.lesson_id).map((i) => i.lesson_id as string))];
+  const { data: lessons } = lessonIds.length
+    ? await ctx.db.from("net_lessons").select("id, title").in("id", lessonIds)
+    : { data: [] };
+  const lessonTitle = new Map(((lessons ?? []) as { id: string; title: string }[]).map((x) => [x.id, x.title]));
+  const chapters: SessionStepsChapter[] = ((modules ?? []) as { id: string; title: string }[]).map((m) => ({
+    id: m.id,
+    title: m.title,
+    steps: list
+      .filter((i) => i.module_id === m.id)
+      .map((i) => ({ id: i.id, title: i.title?.trim() || (i.lesson_id ? lessonTitle.get(i.lesson_id) : null) || "Step", kind: i.kind })),
+  }));
+  return {
+    success: true,
+    data: {
+      chapters: chapters.filter((c) => c.steps.length > 0),
+      sessionChapterIds: Array.isArray(event.module_ids) ? event.module_ids : [],
+    },
+  };
+}
+
+/**
+ * Passes the chosen steps for every learner marked present or late at this
+ * session (marked as passed by an instructor). Each pass goes through the same
+ * check and write as passing one step on a learner's Steps panel.
+ */
+export async function passStepsForAttendees(
+  orgId: string,
+  sessionId: string,
+  itemIds: string[]
+): Promise<ActionResult<{ learners: number; passed: number; failed: number }>> {
+  const found = await sessionContext(orgId, sessionId);
+  if (!found) return NOT_ALLOWED;
+  const { ctx, event } = found;
+  const ids = [...new Set(Array.isArray(itemIds) ? itemIds : [])].filter((id): id is string => typeof id === "string" && !!id);
+  if (ids.length === 0) return { success: false, error: "Pick at least one step." };
+  if (ids.length > 30) return { success: false, error: "Pick up to 30 steps at a time." };
+  const { data: items } = await ctx.db
+    .from("net_course_items")
+    .select("id, kind")
+    .eq("course_id", ctx.offering.course_id)
+    .in("id", ids);
+  const valid = ((items ?? []) as { id: string; kind: string }[]).filter((i) => i.kind !== "sponsor").map((i) => i.id);
+  if (valid.length !== ids.length) return { success: false, error: "Some of those steps aren't in this course." };
+
+  const [{ data: marks }, { data: inClass }] = await Promise.all([
+    ctx.db.from("net_attendance").select("enrollment_id, status").eq("event_id", event.id).in("status", ["present", "late"]),
+    ctx.db.from("net_enrollments").select("id").eq("cohort_id", ctx.cohort.id),
+  ]);
+  const members = new Set(((inClass ?? []) as { id: string }[]).map((e) => e.id));
+  const came = ((marks ?? []) as { enrollment_id: string }[]).map((m) => m.enrollment_id).filter((id) => members.has(id));
+  if (came.length === 0) return { success: false, error: "Nobody is marked present for this session yet. Take attendance first." };
+
+  let passed = 0;
+  let failed = 0;
+  // One learner's steps one after another (each pass recounts their progress); learners side by side.
+  await Promise.all(
+    came.map(async (enrollmentId) => {
+      for (const itemId of valid) {
+        try {
+          const r = await setLearnerStep(orgId, ctx.cohort.id, enrollmentId, itemId, true);
+          if (r.success) passed += 1;
+          else failed += 1;
+        } catch {
+          failed += 1;
+        }
+      }
+    })
+  );
+  revalidateClass(ctx.access.org.slug);
+  return { success: true, data: { learners: came.length, passed, failed } };
 }

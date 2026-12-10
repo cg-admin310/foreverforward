@@ -76,7 +76,13 @@ export function PresentMode({
   onExit: (index: number) => void;
 }) {
   const last = steps.length - 1;
-  const [index, setIndex] = useState(Math.min(Math.max(start, 0), Math.max(last, 0)));
+  // Opened from a class page with ?chapter=<id> (that session's chapter): start there.
+  // Present mode only renders in the browser (inside StagePortal), so reading the address here is safe.
+  const [index, setIndex] = useState(() => {
+    const wanted = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("chapter");
+    const at = wanted ? steps.findIndex((s) => s.moduleId === wanted) : -1;
+    return at >= 0 ? at : Math.min(Math.max(start, 0), Math.max(last, 0));
+  });
   const step = steps[index];
 
   /** Leaving fullscreen fires its own event: leave once, not twice. */
@@ -131,6 +137,10 @@ export function PresentMode({
   const chapter = step?.moduleId ? modules.find((m) => m.id === step.moduleId) ?? null : null;
   const chapterNumber = chapter ? modules.indexOf(chapter) + 1 : 0;
   const firstOfChapter = !!step?.moduleId && steps.findIndex((s) => s.moduleId === step.moduleId) === index;
+  // Chapters that have steps, for jumping straight to one (week 5, say).
+  const jumpTo = modules
+    .map((m, i) => ({ id: m.id, label: `${i + 1}: ${m.title}`, at: steps.findIndex((s) => s.moduleId === m.id) }))
+    .filter((m) => m.at >= 0);
   const sponsorOf = (slot: number | null | undefined) => (slot ? sponsors[slot] ?? null : null);
 
   return (
@@ -142,9 +152,33 @@ export function PresentMode({
       aria-label="Present mode"
     >
       <div className="flex items-center gap-3 border-b border-[var(--stage-line)] px-5 py-3 text-sm text-[var(--stage-muted)]">
-        <span className="min-w-0 flex-1 truncate">
-          {chapter ? `Chapter ${chapterNumber}: ${chapter.title}` : "Present mode"}
-        </span>
+        {jumpTo.length > 1 ? (
+          <span className="min-w-0 flex-1">
+            <label htmlFor="ff-present-chapter" className="sr-only">
+              Go to chapter
+            </label>
+            <select
+              id="ff-present-chapter"
+              value={chapter?.id ?? ""}
+              onChange={(e) => {
+                const target = jumpTo.find((m) => m.id === e.target.value);
+                if (target) setIndex(target.at);
+              }}
+              className="max-w-full truncate rounded-md border border-[var(--stage-line)] bg-[var(--stage-bg)] px-2 py-1.5 text-[var(--stage-text)]"
+            >
+              {!chapter && <option value="">Present mode</option>}
+              {jumpTo.map((m) => (
+                <option key={m.id} value={m.id}>
+                  Chapter {m.label}
+                </option>
+              ))}
+            </select>
+          </span>
+        ) : (
+          <span className="min-w-0 flex-1 truncate">
+            {chapter ? `Chapter ${chapterNumber}: ${chapter.title}` : "Present mode"}
+          </span>
+        )}
         <span className="tabular-nums">
           {steps.length ? index + 1 : 0} of {steps.length}
         </span>

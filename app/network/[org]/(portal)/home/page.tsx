@@ -122,6 +122,23 @@ export default async function OrgHomePage({
                   : "Courses will show up here once your organization adds them."}
             </p>
           )}
+          {mine.some((c) => c.hasCertificate) && (
+            <ul className="mt-3 space-y-2">
+              {mine
+                .filter((c) => c.hasCertificate)
+                .map((c) => (
+                  <li key={c.offeringId}>
+                    <a
+                      href={`/api/network/certificate/${c.enrollment!.id}`}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-[var(--ff-line)] px-3 py-2 text-sm font-medium text-[var(--ff-ink)] hover:border-[var(--ff-ink)]/40"
+                    >
+                      <span className="min-w-0 truncate">{c.title}</span>
+                      <span className="flex-none text-xs font-semibold text-[var(--ff-muted)]">Certificate (PDF)</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          )}
           <LinkButton href={orgPath(slug, "courses")} variant="outline" size="sm" className="mt-4 w-full">
             {inProgress.length > 0 ? "All courses" : "Browse courses"}
           </LinkButton>
