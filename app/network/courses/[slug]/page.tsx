@@ -39,7 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!loaded) return { title: "Course not found", robots: { index: false } };
   const { course } = loaded.syllabus;
   // Written out in full: the Learning Network's own title suffix would make it too long.
-  const title = `${course.title}: a Learning Network course | Forever Forward`;
+  const long = `${course.title}: a Learning Network course | Forever Forward`;
+  const title = long.length <= 70 ? long : `${course.title} | Forever Forward Learning Network`;
   // Tagline, then the summary, cut at a word so search results show it whole.
   const full = [course.tagline, course.summary].filter(Boolean).join(" ").trim() ||
     `What ${course.title} teaches, how it's taught, and how it's measured.`;
@@ -224,13 +225,15 @@ export default async function SyllabusPage({ params }: Props) {
               )}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
                 <StartFree look={look} />
-                <a
-                  href="#bring"
-                  className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
-                  style={{ color: look.onStage }}
-                >
-                  Teach it at your organization
-                </a>
+                {course.shared && (
+                  <a
+                    href="#bring"
+                    className="inline-flex min-h-12 items-center text-[15px] font-semibold underline underline-offset-4 hover:opacity-90"
+                    style={{ color: look.onStage }}
+                  >
+                    Teach it at your organization
+                  </a>
+                )}
               </div>
               <p className="mt-3 max-w-xl text-sm leading-relaxed print:hidden" style={{ color: look.mutedOnStage }}>
                 {learnerNote}
@@ -602,43 +605,64 @@ export default async function SyllabusPage({ params }: Props) {
               <StartFree look={look} />
             </div>
           </div>
-          <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">
-            <h2 id="bring" className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
-              Teach it at your organization
-            </h2>
-            <ul className="mt-5 space-y-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
-              {[
-                "Join the Learning Network: we train your instructor, or one of ours teaches it at your site.",
-                "We'll send you a quote, and a sponsor can cover it. Your learners never pay.",
-                "A facilitator guide and printable worksheets come with it, and we lend laptops and headsets if you need them.",
-                "Your members sign up on your organization's own page, and you see their progress and outcomes in your reports.",
-              ].map((t) => (
-                <li key={t} className="flex gap-2.5">
-                  <Check className="mt-1 h-4 w-4 shrink-0" style={{ color: look.stage }} aria-hidden />
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-7 flex flex-wrap items-center gap-3 print:hidden">
-              <Link
-                href="/network/join-the-network"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-5 font-semibold text-[#F5F7FC] hover:bg-[#1B2D5C]"
-              >
-                Bring it to your organization
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </Link>
-              {extras.ownerContactEmail && (
-                <a
-                  href={`mailto:${extras.ownerContactEmail}?subject=${encodeURIComponent(course.title)}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#C2CADD] px-5 font-semibold text-[#0F1E45] hover:border-[#0F1E45]/50"
+          {course.shared ? (
+            <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">
+              <h2 id="bring" className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
+                Teach it at your organization
+              </h2>
+              <ul className="mt-5 space-y-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
+                {[
+                  "Join the Learning Network: we train your instructor, or one of ours teaches it at your site.",
+                  "We'll send you a quote, and a sponsor can cover it. Your learners never pay.",
+                  "A facilitator guide and printable worksheets come with it, and we lend laptops and headsets if you need them.",
+                  "Your members sign up on your organization's own page, and you see their progress and outcomes in your reports.",
+                ].map((t) => (
+                  <li key={t} className="flex gap-2.5">
+                    <Check className="mt-1 h-4 w-4 shrink-0" style={{ color: look.stage }} aria-hidden />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-wrap items-center gap-3 print:hidden">
+                <Link
+                  href="/network/join-the-network"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-5 font-semibold text-[#F5F7FC] hover:bg-[#1B2D5C]"
                 >
-                  <Mail className="h-4 w-4" aria-hidden />
-                  Email {extras.ownerName}
-                </a>
-              )}
+                  Bring it to your organization
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </Link>
+                {extras.ownerContactEmail && (
+                  <a
+                    href={`mailto:${extras.ownerContactEmail}?subject=${encodeURIComponent(course.title)}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#C2CADD] px-5 font-semibold text-[#0F1E45] hover:border-[#0F1E45]/50"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden />
+                    Email {extras.ownerName}
+                  </a>
+                )}
+              </div>
+              {extras.ownerContactEmail && <p className="mt-4 hidden text-sm print:block">Questions: {extras.ownerContactEmail}</p>}
             </div>
-            {extras.ownerContactEmail && <p className="mt-4 hidden text-sm print:block">Questions: {extras.ownerContactEmail}</p>}
-          </div>
+          ) : (
+            <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">
+              <h2 id="bring" className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
+                Taught by Forever Forward
+              </h2>
+              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#1B2D5C]">
+                We teach {course.title} ourselves first. Partner organizations can bring it in later. Join the Learning
+                Network and you&apos;ll hear when it opens to partners.
+              </p>
+              <div className="mt-7 print:hidden">
+                <Link
+                  href="/network/join-the-network"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-5 font-semibold text-[#F5F7FC] hover:bg-[#1B2D5C]"
+                >
+                  See what partners get
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </div>
+            </div>
+          )}
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DBEA] pt-8 text-sm text-[#4A5677]">

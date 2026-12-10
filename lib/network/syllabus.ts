@@ -161,6 +161,8 @@ export interface SyllabusCourse {
   awardsCertificate: boolean;
   planTitle: string | null;
   publicSyllabus: boolean;
+  /** Shared with the network. Unshared: Forever Forward teaches it first, partners can't yet. */
+  shared: boolean;
   alignment: SyllabusAlignment | null;
 }
 
@@ -326,6 +328,7 @@ interface CourseRow {
   awards_certificate: boolean | null;
   plan_title: string | null;
   public_syllabus: boolean | null;
+  is_shared: boolean | null;
   alignment: unknown;
 }
 
@@ -367,7 +370,7 @@ interface TestQuestionRow {
 
 const COURSE_COLUMNS =
   "id, org_id, slug, title, tagline, summary, audience, tier, status, version, changelog, est_minutes, " +
-  "pass_threshold, awards_certificate, plan_title, public_syllabus, alignment";
+  "pass_threshold, awards_certificate, plan_title, public_syllabus, is_shared, alignment";
 
 /**
  * Finds the course. By id, or by slug: slugs are only unique inside one
@@ -583,6 +586,7 @@ export async function loadSyllabus(
       awardsCertificate: !!course.awards_certificate,
       planTitle: course.plan_title,
       publicSyllabus: !!course.public_syllabus,
+      shared: course.is_shared !== false,
       alignment,
     },
     chapters,

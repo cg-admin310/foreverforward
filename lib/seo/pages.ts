@@ -41,7 +41,7 @@ export const PAGES: Record<string, PageSeo> = {
     image: DEFAULT_IMAGE,
   },
   "/our-work": {
-    title: "Our Work: Tech for LA Nonprofits and Community Groups",
+    title: "Our Work: Tech for LA Nonprofits and Groups",
     description:
       "Websites, member systems, AI tools and courses Forever Forward built with real Los Angeles organizations, and what changed for each one of them.",
     image: share("our-work"),
