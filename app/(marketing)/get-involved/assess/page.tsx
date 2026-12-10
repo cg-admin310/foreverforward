@@ -1249,7 +1249,7 @@ export default function AssessPage() {
                         <p className="text-sm text-[var(--ff-muted)]">
                           <strong className="text-[#0F1E45]">Looking for a course?</strong>{" "}
                           Learning Network courses are taught as classes, at Forever Forward or a partner organization.{" "}
-                          <Link href="/network#classes" className="font-semibold text-[var(--ff-accent)] hover:underline">
+                          <Link href="/network#upcoming" className="font-semibold text-[var(--ff-accent)] hover:underline">
                             Find an open class
                           </Link>
                         </p>

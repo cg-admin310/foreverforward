@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { submitOrgRequest } from "@/lib/actions/network/org-requests";
 import { attempt } from "@/lib/network/report-error";
 import { Button, Field, Notice, Panel, inputClass } from "@/components/network/ui";
-import { LEAD_OPTIONS, type LeadPreference } from "@/lib/network/org-requests";
+import { ADD_COURSE_EVENT, LEAD_OPTIONS, type LeadPreference } from "@/lib/network/org-requests";
 import { RequestCoursePicker } from "@/components/network/request-course-picker";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,17 @@ export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPre
   useEffect(() => {
     if (course) setCourses((list) => (list.includes(course) ? list : [...list, course]));
   }, [course]);
+  // "Add to my request" links elsewhere on the page.
+  useEffect(() => {
+    const add = (e: Event) => {
+      const slug = (e as CustomEvent<string>).detail;
+      if (slug) setCourses((list) => (list.includes(slug) ? list : [...list, slug]));
+    };
+    window.addEventListener(ADD_COURSE_EVENT, add);
+    return () => window.removeEventListener(ADD_COURSE_EVENT, add);
+  }, []);
   const [wantsHeadsets, setWantsHeadsets] = useState(false);
+  const [wantsLaptops, setWantsLaptops] = useState(false);
   const [form, setForm] = useState({
     orgName: "",
     contactName: "",
@@ -49,6 +59,7 @@ export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPre
           lead: lead || undefined,
           courses,
           wantsHeadsets,
+          wantsLaptops,
           agreed: form.agreed,
           website: form.website,
         })
@@ -75,9 +86,8 @@ export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPre
   }
 
   return (
-    <Panel className="p-6">
-      <h2 className="text-xl font-bold tracking-tight">Ask to join</h2>
-      <form onSubmit={submit} className="mt-4 space-y-4">
+    <Panel className="p-6 sm:p-7">
+      <form onSubmit={submit} className="space-y-5">
         {error && <Notice>{error}</Notice>}
         <fieldset>
           <legend className="text-sm font-semibold">Who should lead your classes?</legend>
@@ -111,6 +121,24 @@ export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPre
           <legend className="text-sm font-semibold">Which courses?</legend>
           <div className="mt-2 grid gap-2">
             <RequestCoursePicker value={courses} onChange={setCourses} />
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="text-sm font-semibold">Gear on loan</legend>
+          <p className="text-xs text-[var(--ff-muted)]">Optional. Tell us what you&apos;d like to borrow for class.</p>
+          <div className="mt-2 grid gap-2">
+            <label className="flex cursor-pointer items-start gap-3 text-[15px]">
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4 shrink-0"
+                checked={wantsLaptops}
+                onChange={(e) => setWantsLaptops(e.target.checked)}
+              />
+              <span>
+                <span className="font-semibold">Laptops</span>{" "}
+                <span className="text-[var(--ff-muted)]">For learners without their own device</span>
+              </span>
+            </label>
             <label className="flex cursor-pointer items-start gap-3 text-[15px]">
               <input
                 type="checkbox"
@@ -119,8 +147,8 @@ export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPre
                 onChange={(e) => setWantsHeadsets(e.target.checked)}
               />
               <span>
-                <span className="font-semibold">Proving Ground</span>{" "}
-                <span className="text-[var(--ff-muted)]">A virtual data center on Quest headsets, run by the instructor</span>
+                <span className="font-semibold">Proving Ground headsets</span>{" "}
+                <span className="text-[var(--ff-muted)]">Meta Quest 3s with the virtual data center, run by the instructor</span>
               </span>
             </label>
           </div>

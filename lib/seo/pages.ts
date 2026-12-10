@@ -133,14 +133,21 @@ export const PAGES: Record<string, PageSeo> = {
     title: "Forever Forward Learning Network: courses that leave you with it done",
     absolute: true,
     description:
-      "Every Forever Forward course in one place: tech programs taught as a class with job simulators built in, and courses on money, family, health and work on the way. Find an open class, or bring the courses to your organization.",
+      "Free, hands-on courses taught by real instructors in Los Angeles: Father Forward, Tech Ready Youth and Money Moves. Join the network to hear first when enrollment opens.",
+    image: share("network"),
+  },
+  "/network/courses": {
+    title: "All courses | Forever Forward Learning Network",
+    absolute: true,
+    description:
+      "Every Forever Forward course: Father Forward and Tech Ready Youth open now, with classes and short self-paced courses on money, family, health and work on the way.",
     image: share("network"),
   },
   "/network/join-the-network": {
     title: "Bring our courses to your organization | Forever Forward",
     absolute: true,
     description:
-      "Get trained to lead Forever Forward's courses, or have our instructors lead them, and hand self-paced courses to your members as they open. Facilitator guides, worksheets and funder reports. Learners never pay.",
+      "Run your own Learning Network: we train your team to teach Forever Forward's courses, give you the materials and a branded site, and lend laptops and headsets. Learners never pay.",
     image: share("network"),
   },
   "/contact": {

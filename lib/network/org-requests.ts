@@ -16,6 +16,8 @@ export interface OrgRequestInput {
   courses?: string[];
   /** Interested in Proving Ground (Quest headsets in class). */
   wantsHeadsets?: boolean;
+  /** Wants to borrow laptops for class. Kept in the request's note (no column of its own). */
+  wantsLaptops?: boolean;
   agreed: boolean;
   /** A hidden field people never see; only bots fill it in. */
   website?: string;
@@ -55,6 +57,9 @@ export const REQUEST_COURSES: { slug: string; title: string; who: string; status
   { slug: "tech-ready-youth", title: "Tech Ready Youth", who: "For ages 13 to 18", status: "open" },
   ...CATALOG_COURSES.map((c) => ({ slug: c.slug, title: c.name, who: c.who, status: c.format })),
 ];
+
+/** Fired on window by "Add to my request" links; the request form adds the course (detail: slug). */
+export const ADD_COURSE_EVENT = "ff:add-course";
 
 /** A course's name for emails and the review screen. */
 export function requestCourseTitle(slug: string): string {

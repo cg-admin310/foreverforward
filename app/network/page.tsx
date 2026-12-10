@@ -1,105 +1,51 @@
-// The Learning Network's front door. A visitor should see in one screen what
-// it is (every Forever Forward course: programs taught as a class, and short
-// courses you can do on your own), then find an open class, see the courses and
-// the catalog in the works, Proving Ground, and the way in for organizations.
+// The Learning Network's front door, for people who want to take a Forever
+// Forward course. In order: what it is, what's coming up (open classes, then
+// the next enrollments we're marketing), joining the network to hear first
+// (with the self-paced courses members get in between), a taste of what else
+// is on the way, Proving Ground, and a short way in for organizations.
 //
-// The courses open today are instructor-led: a trained instructor at a
-// partner organization, or a Forever Forward instructor. The catalog below them
-// is in the works and never offers a sign-up. Partner organizations get
-// their courses from us, so only Forever Forward's courses are listed; open
-// classes at partner sites are listed under "Find a class".
+// Deliberately not here: the whole catalog (it's on /network/courses, and in
+// full for partners on /network/join-the-network), and the partner details.
 
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Check } from "lucide-react";
-import { getNetworkDirectory, type DirectoryCourse } from "@/lib/actions/network/orgs";
-import { getOpenClasses } from "@/lib/network/open-classes";
+import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Clock, MapPin, Sparkles, Users } from "lucide-react";
+import { getOpenClasses, type OpenClass } from "@/lib/network/open-classes";
 import { orgPath } from "@/lib/network/constants";
 import { ffDisplay } from "@/lib/network/fonts";
-import { FourWays } from "@/components/network/four-ways";
-import { CourseCard } from "@/components/network/course-card";
-import { CourseCatalog } from "@/components/network/course-catalog";
-import { OpenClassesList } from "@/components/network/open-classes-list";
-import { LENS_NAMES, NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
-import { publicSyllabusSlugsForOfferings } from "@/components/network/syllabus/data";
-import { FFIcon, isFFIconName } from "@/components/shared/ff-icons";
-import { COMING_COURSES, LEARNING_NETWORK, PROVING_GROUND, WHO_LEADS } from "@/lib/data/learning-network";
+import { FirstNoticeForm } from "@/components/network/first-notice-form";
+import { LabGallery } from "@/components/network/lab-gallery";
+import { NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
+import { SELF_SIGNUP_OPEN } from "@/lib/signup";
+import {
+  LEARNING_NETWORK,
+  MORE_ON_THE_WAY,
+  PROVING_GROUND,
+  SELF_PACED_PICKS,
+  UPCOMING_ENROLLMENTS,
+  catalogCourse,
+} from "@/lib/data/learning-network";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata("/network");
 
 const display = "font-[family-name:var(--font-ff-display)]";
+const eyebrow = "text-[13px] font-bold uppercase tracking-[0.16em]";
 
-/** Shown if the course list can't be loaded, so the page never comes up empty. */
-const SIGNATURE: DirectoryCourse[] = [
-  {
-    offeringId: "sig-father-forward-project",
-    courseSlug: "father-forward-project",
-    cover: null,
-    isHost: true,
-    orgSlug: "forever-forward",
-    orgName: "Forever Forward",
-    title: "The Father Forward Project",
-    summary:
-      "Learn the technology running your house and your job, see what IT work really asks and pays, and build a plan for your career, your family and your money.",
-    audience: "Fathers and other adults",
-    delivery: "instructor_led",
-    priceCents: 0,
-    estMinutes: 265,
-  },
-  {
-    offeringId: "sig-tech-ready-youth",
-    courseSlug: "tech-ready-youth",
-    cover: null,
-    isHost: true,
-    orgSlug: "forever-forward",
-    orgName: "Forever Forward",
-    title: "Tech Ready Youth",
-    summary:
-      "Take the technology you use every day apart, see where it's heading, and find out what you could build with it.",
-    audience: "Teens 13-18",
-    delivery: "instructor_led",
-    priceCents: 0,
-    estMinutes: 390,
-  },
-];
-const SIGNATURE_SYLLABI = new Set(["tech-ready-youth", "father-forward-project"]);
+/** "Starts Jan 10" / "Running now, through Mar 2" / "Dates coming soon". */
+function classWhen(c: Pick<OpenClass, "startsOn" | "endsOn" | "running">): string {
+  const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (c.running) return c.endsOn ? `Running now, through ${fmt(c.endsOn)}` : "Running now";
+  if (c.startsOn) return `Starts ${fmt(c.startsOn)}`;
+  return "Dates coming soon";
+}
 
-const HOW_IT_WORKS = [
-  {
-    title: "Find a class",
-    body: "Pick a subject and see the classes open to join, at Forever Forward or at a partner organization near you.",
-  },
-  {
-    title: "Show up and build",
-    body: "Meet your class and your instructor. Every session has hands-on time in Proving Ground, the job simulators built into every course.",
-  },
-  {
-    title: "Leave with proof",
-    body: "A check at the start and the end shows how far you've come. Finish and you keep your plan and a certificate.",
-  },
-];
-
-const PARTNER_GETS = [
-  "Training for your staff to lead Father Forward and Tech Ready Youth",
-  "First access to every new course as it opens: money, family, health and work",
-  "Self-paced courses to hand your members, with helper notes for your staff",
-  "Your own branded member site, with classes, attendance and a dashboard",
-  "Facilitator guides, session plans and printable worksheets",
-  "Reports for your funders: hours, skill gain and completions",
-];
-
-export default async function NetworkHomePage() {
-  const [directory, openClasses] = await Promise.all([getNetworkDirectory(), getOpenClasses()]);
-  // Only Forever Forward's own courses are listed: partners teach our courses.
-  const hostCourses = directory.courses.filter((c) => c.isHost);
-  const loaded = hostCourses.length > 0;
-  const courses = (loaded ? hostCourses : SIGNATURE).map((c) => ({ ...c, delivery: "instructor_led" }));
-  const syllabi = loaded ? await publicSyllabusSlugsForOfferings(courses.map((c) => c.offeringId)) : new Map<string, string>();
-  const syllabusFor = (c: DirectoryCourse) =>
-    syllabi.get(c.offeringId) ?? (!loaded && SIGNATURE_SYLLABI.has(c.courseSlug) ? c.courseSlug : undefined);
+export default async function NetworkHomePage({ searchParams }: { searchParams: Promise<{ interest?: string }> }) {
+  const [openClasses, { interest }] = await Promise.all([getOpenClasses(), searchParams]);
+  const selfPaced = SELF_PACED_PICKS.map(catalogCourse).filter((c) => !!c);
+  const onTheWay = MORE_ON_THE_WAY.map(catalogCourse).filter((c) => !!c);
 
   return (
     <div className={`${ffDisplay.variable} bg-[#F5F7FC] ff-light`}>
@@ -111,47 +57,40 @@ export default async function NetworkHomePage() {
       <main id="main">
         {/* Hero */}
         <section className="relative overflow-hidden bg-[#0F1E45] ff-dark text-white">
+          <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.22),transparent_65%)]" />
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.22),transparent_65%)]"
+            className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]"
           />
-          <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-24 lg:pt-16">
+          <div className="relative mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-14 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center lg:pb-28 lg:pt-20">
             <div>
-              <p className="text-[15px] font-semibold text-[#FFC85C]">{LEARNING_NETWORK.name}</p>
-              <h1 className={`${display} mt-3 text-[44px] font-extrabold leading-[1] tracking-tight sm:text-[64px]`}>
-                Learn it together. Leave with it done.
+              <p className={`${eyebrow} text-[#FFC85C]`}>{LEARNING_NETWORK.name}</p>
+              <h1 className={`${display} mt-4 text-[52px] font-extrabold leading-[0.95] tracking-tight sm:text-[76px]`}>
+                Learn it <span className="text-[#FFC85C]">together.</span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
-                Every course Forever Forward makes lives here. The big ones are taught in person by a trained instructor,
-                at a partner organization near you or by Forever Forward. The short ones you&apos;ll be able to do on your
-                own, the night you need them. Either way you walk out with something real: a plan, a form filed, a skill
-                you can show. Free for learners.
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-[#D6DCEC]">
+                Free, hands-on courses taught by real instructors in Los Angeles. Join the network and hear first when
+                enrollment opens.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href="#classes"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]"
-                >
-                  Find an open class
+                <a href="#join" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]">
+                  Join the network
                 </a>
-                <Link
-                  href={LEARNING_NETWORK.partnerHref}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/30 px-6 text-lg font-semibold text-white hover:bg-white/10"
-                >
-                  Teach it at your organization
-                  <ArrowUpRight className="h-5 w-5" aria-hidden />
-                </Link>
+                <a href="#upcoming" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/30 px-6 text-lg font-semibold text-white hover:bg-white/10">
+                  What&apos;s coming up
+                  <ArrowRight className="h-5 w-5" aria-hidden />
+                </a>
               </div>
-              <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#B8C2DC]">
-                Ages 13 and up; if you&apos;re under 18, a parent or guardian says yes first. Already in a class?{" "}
+              <p className="mt-6 text-sm text-[#B8C2DC]">
+                Already in a class?{" "}
                 <Link href={orgPath("forever-forward", "sign-in")} className="font-semibold text-white underline underline-offset-4">
                   Sign in
                 </Link>
-                .
               </p>
             </div>
-            <div className="relative">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl ring-1 ring-white/10">
+
+            <div className="relative lg:pl-6">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl ring-1 ring-white/10">
                 <Image
                   src="/images/programs/ff-orientation.jpg"
                   alt="A facilitator sketching a diagram on a whiteboard for a room of adult learners"
@@ -161,225 +100,261 @@ export default async function NetworkHomePage() {
                   className="object-cover"
                 />
               </div>
-              <p className="absolute -bottom-5 left-5 right-5 rounded-xl bg-[#F5F7FC] ff-light px-4 py-3 text-[15px] font-semibold text-[#0F1E45] shadow-lg sm:left-auto sm:max-w-xs">
-                A real room, a real instructor, and a class that has your back.
-              </p>
+              {/* A real lab, floating over the room: the class and the simulator, together. */}
+              <figure className="absolute -bottom-8 -left-2 w-[58%] overflow-hidden rounded-2xl bg-[#0A1533] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)] ring-1 ring-white/15 sm:-left-6">
+                <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                  <span className="h-2 w-2 rounded-full bg-[#F2A93B]" />
+                  <span className="ml-2 truncate text-[11px] font-semibold text-[#B8C2DC]">Proving Ground · Data center</span>
+                </div>
+                <div className="relative aspect-[3/2]">
+                  <Image src="/images/network/labs/data-center.jpg" alt="" fill sizes="300px" className="object-cover" />
+                </div>
+              </figure>
             </div>
           </div>
         </section>
 
-        {/* How it works */}
-        <section className="mx-auto max-w-6xl px-5 pb-4 pt-20 sm:px-6">
-          <h2 className={`${display} text-4xl font-extrabold leading-[1] tracking-tight sm:text-5xl`}>How it works</h2>
-          <ol className="mt-8 grid gap-5 md:grid-cols-3">
-            {HOW_IT_WORKS.map((s, i) => (
-              <li key={s.title} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-6">
-                <span className={`${display} text-4xl font-extrabold text-[#F2A93B]`} aria-hidden>
-                  {i + 1}
-                </span>
-                <h3 className="mt-2 text-xl font-bold">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#33405F]">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Open classes */}
-        <section id="classes" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-16 sm:px-6">
+        {/* Coming up */}
+        <section id="upcoming" className="relative mx-auto max-w-6xl scroll-mt-6 px-5 pb-8 pt-24 sm:px-6">
+          {/* Older links (and course text stored in the database) point at #classes. */}
+          <span id="classes" className="absolute top-0 scroll-mt-6" aria-hidden />
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Find a class</h2>
-            <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
-              Classes open to join right now, from Forever Forward and from organizations in the network. Pick a subject.
+            <div>
+              <p className={`${eyebrow} text-[#2B4C9B]`}>Enrollment</p>
+              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Coming up</h2>
+            </div>
+            <p className="max-w-sm text-[15px] leading-relaxed text-[#33405F]">
+              We open enrollment a few times a year, in person around LA. Members hear first.
             </p>
           </div>
-          <div className="mt-8">
-            <OpenClassesList classes={openClasses} />
-          </div>
-        </section>
 
-        {/* Courses */}
-        <section id="courses" className="scroll-mt-6 border-t border-[#D5DBEA] bg-[#ECEFF7] ff-light">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Open now</h2>
-              <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
-                Taught as a class, and open to join today. Each has job simulators, a check at the start and the end so you can
-                see how far you&apos;ve come, and a plan you keep.
-              </p>
-            </div>
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2">
-              {courses.map((c) => (
-                <CourseCard
-                  key={c.offeringId}
-                  c={c}
-                  syllabus={syllabusFor(c)}
-                  startHref="#classes"
-                  startLabel="Find a class"
-                />
-              ))}
-            </ul>
-
-            <div id="catalog" className="mt-20 scroll-mt-6">
-              <p className="text-[15px] font-semibold text-[#2B4C9B]">In the works</p>
-              <h3 className={`${display} mt-2 text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl`}>
-                More courses for the week you&apos;re actually having.
+          {openClasses.length > 0 && (
+            <div className="mt-10">
+              <h3 className="flex items-center gap-2 text-lg font-bold">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2E9E5B] opacity-60 motion-reduce:hidden" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#2E9E5B]" />
+                </span>
+                Open now
               </h3>
-              <div className="mt-5 grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-                <p className="max-w-2xl text-[17px] leading-relaxed text-[#33405F]">
-                  The paycheck, the lease, the credit report, the school meeting, the doctor&apos;s visit, the job after
-                  you come home. Each course is built around one decision you&apos;re facing, and you leave with it done,
-                  not just understood.
-                </p>
-                <dl className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4">
-                    <dt className="font-bold text-[#0F1E45]">Taught as a class</dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-[#33405F]">
-                      Programs like Father Forward. A trained instructor, a group that has your back, experts in the room.
-                    </dd>
-                  </div>
-                  <div className="rounded-xl border border-[#D5DBEA] bg-white ff-light p-4">
-                    <dt className="font-bold text-[#0F1E45]">Do it on your own</dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-[#33405F]">
-                      An hour or less, with your own papers in hand, the night you need it. Stuck? A trained helper at a partner site can help.
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-              <div className="mt-10">
-                <CourseCatalog />
-              </div>
-              <p className="mt-8 max-w-2xl text-[15px] leading-relaxed text-[#33405F]">
-                Registration opens once a course has class dates. Partner organizations get each one first.{" "}
-                <Link href={LEARNING_NETWORK.partnerHref} className="font-semibold text-[#0F1E45] underline underline-offset-4">
-                  Bring them to your organization
-                </Link>
-                .
-              </p>
-            </div>
-
-            <div id="coming-soon" className="mt-16 scroll-mt-6 rounded-2xl border border-dashed border-[#C2CADD] p-6">
-              <h3 className="text-xl font-bold tracking-tight">Career tracks with their own simulators</h3>
-              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#33405F]">
-                Trade and career courses, each with its own Proving Ground simulators. They open where a training or
-                employer partner is in place.
-              </p>
-              <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {COMING_COURSES.map((c) => (
-                  <li key={c.name} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5">
-                    <span className="rounded-full bg-[#FEF4E2] ff-light px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8A5A0F]">
-                      Coming soon
-                    </span>
-                    <p className="mt-3 font-bold text-[#0F1E45]">{c.name}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-[#33405F]">{c.detail}</p>
+              <ul className="mt-4 grid gap-4 md:grid-cols-2">
+                {openClasses.map((c) => (
+                  <li key={c.id} className="flex flex-col rounded-2xl border border-[#D5DBEA] bg-white ff-light p-5 sm:p-6">
+                    <p className="text-sm text-[#4A5677]">{c.audience}</p>
+                    <p className="mt-1 text-xl font-bold leading-snug">{c.courseTitle}</p>
+                    <p className="text-[15px] text-[#33405F]">{c.name}</p>
+                    <div className="mt-4 space-y-1.5 text-sm text-[#33405F]">
+                      <p className="flex gap-2">
+                        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                        {classWhen(c)}
+                        {c.scheduleNote ? ` · ${c.scheduleNote}` : ""}
+                      </p>
+                      <p className="flex gap-2">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                        {c.isHost ? "Taught by Forever Forward" : `At ${c.orgName}, a network partner`}
+                      </p>
+                    </div>
+                    <Link
+                      href={c.joinHref}
+                      className="mt-5 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg bg-[#0F1E45] ff-dark px-4 text-sm font-semibold text-white hover:bg-[#1B2D5C]"
+                    >
+                      {SELF_SIGNUP_OPEN ? "Join this class" : "Ask to join"}
+                      <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    </Link>
                   </li>
                 ))}
               </ul>
             </div>
+          )}
+
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {UPCOMING_ENROLLMENTS.map((c) => (
+              <li key={c.slug} className="group flex flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light shadow-[0_1px_0_rgba(15,30,69,0.04)] transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(15,30,69,0.35)]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#E4E9F4]">
+                  <Image
+                    src={c.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 33vw, 100vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
+                  />
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0F1E45]/90 ff-dark px-3 py-1 text-xs font-bold text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FFC85C]" />
+                    Enrollment opens soon
+                  </span>
+                  {c.isNew && (
+                    <span className="absolute right-3 top-3 rounded-full bg-[#F2A93B] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0F1E45]">
+                      New
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col p-5 lg:p-6">
+                  <h3 className={`${display} text-[22px] font-extrabold leading-tight tracking-tight lg:text-[26px]`}>{c.name}</h3>
+                  <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[#33405F]">{c.line}</p>
+                  <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="h-4 w-4" aria-hidden />
+                      {c.who}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-4 w-4" aria-hidden />
+                      {c.length}
+                    </span>
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E4E9F4] pt-5">
+                    <Link
+                      href={`/network?interest=${c.slug}#join`}
+                      scroll={false}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0F1E45] ff-dark px-4 text-sm font-semibold text-white hover:bg-[#1B2D5C]"
+                    >
+                      <Bell className="h-4 w-4" aria-hidden />
+                      Tell me first
+                      <span className="sr-only">: {c.name}</span>
+                    </Link>
+                    {c.href && (
+                      <Link href={c.href} className="text-sm font-semibold underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+                        What&apos;s in it
+                        <span className="sr-only">: {c.name}</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Join the network */}
+        <section id="join" className="scroll-mt-6 px-3 py-20 sm:px-4">
+          <div className="relative mx-auto max-w-[76rem] overflow-hidden rounded-[2rem] bg-[#0F1E45] ff-dark text-white">
+            <Image src="/images/network/kitchen-table.jpg" alt="" fill sizes="100vw" className="object-cover opacity-30" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#0F1E45] via-[#0F1E45]/90 to-[#0F1E45]/60" />
+            <div className="relative grid gap-12 px-6 py-14 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:px-14 lg:py-20">
+              <div>
+                <p className={`${eyebrow} text-[#FFC85C]`}>Membership · Free</p>
+                <h2 className={`${display} mt-3 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Join the network.</h2>
+                <ul className="mt-8 space-y-6">
+                  <li className="flex gap-4">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F2A93B] text-[#0F1E45]">
+                      <Bell className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div>
+                      <p className="text-lg font-bold">Hear first</p>
+                      <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">Enrollment dates in your inbox before we post them.</p>
+                    </div>
+                  </li>
+                  <li className="flex gap-4">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#FFC85C] ring-1 ring-white/15">
+                      <Sparkles className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div>
+                      <p className="text-lg font-bold">Self-paced, in between</p>
+                      <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">
+                        Short courses you do on your own, the night you need them. Opening to members first:
+                      </p>
+                      <ul className="mt-3 flex flex-wrap gap-2">
+                        {selfPaced.map((c) => (
+                          <li key={c.slug} className="rounded-full border border-white/20 bg-white/[0.06] px-3 py-1 text-sm font-semibold">
+                            {c.name}
+                            <span className="ml-1.5 font-normal text-[#B8C2DC]">{c.length.replace(/^About /, "").replace(/,.*/, "")}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                  <li className="flex gap-4">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#FFC85C] ring-1 ring-white/15">
+                      <CalendarDays className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div>
+                      <p className="text-lg font-bold">Classes all year</p>
+                      <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">
+                        Tech, money, family and work. Always free for learners.
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <FirstNoticeForm key={interest ?? "none"} initialInterest={interest} />
+            </div>
           </div>
+        </section>
+
+        {/* More on the way (#catalog and #coming-soon are older links' targets) */}
+        <section id="catalog" className="relative mx-auto max-w-6xl scroll-mt-6 px-5 pb-24 sm:px-6">
+          <span id="coming-soon" className="absolute top-0 scroll-mt-6" aria-hidden />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={`${eyebrow} text-[#2B4C9B]`}>In the works</p>
+              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>More on the way</h2>
+            </div>
+            <Link
+              href="/network/courses"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#0F1E45]/20 bg-white ff-light px-5 font-semibold hover:border-[#0F1E45]/50"
+            >
+              See all courses
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+          <ul className="mt-10 grid gap-px overflow-hidden rounded-3xl border border-[#D5DBEA] bg-[#D5DBEA] sm:grid-cols-2 lg:grid-cols-3">
+            {onTheWay.map((c) => (
+              <li key={c.slug} className="bg-white ff-light p-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#8A5A0F]">{c.format === "led" ? "Class" : "Self-paced"}</p>
+                <p className={`${display} mt-2 text-2xl font-extrabold tracking-tight`}>{c.name}</p>
+                <p className="mt-1 text-sm text-[#4A5677]">{c.who}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Proving Ground */}
         <section id="proving-ground" className="relative scroll-mt-6 overflow-hidden bg-[#0A1533] ff-dark text-white">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -left-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.16),transparent_65%)]"
-          />
-          <div className="relative mx-auto max-w-6xl px-5 py-20 sm:px-6">
-            <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
+          <div aria-hidden className="pointer-events-none absolute -left-32 top-0 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.14),transparent_65%)]" />
+          <div className="relative mx-auto max-w-6xl px-5 py-24 sm:px-6">
+            <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
               <div>
-                <p className="text-[15px] font-semibold text-[#FFC85C]">Inside every course</p>
-                <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
-                  {PROVING_GROUND.name}
-                </h2>
-                <p className={`${display} mt-3 text-2xl font-extrabold text-[#FFC85C] sm:text-3xl`}>{PROVING_GROUND.tagline}</p>
-              </div>
-              <p className="text-[17px] leading-relaxed text-[#D6DCEC]">{PROVING_GROUND.description}</p>
-            </div>
-
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {PROVING_GROUND.live.map((sim) => (
-                <li key={sim.name} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#F2A93B]/40 bg-white/5 text-[#FFC85C]">
-                    <FFIcon name={isFFIconName(sim.icon) ? sim.icon : "spark"} className="h-6 w-6" />
-                  </span>
-                  <p className="mt-4 font-bold">{sim.name}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#B8C2DC]">{sim.detail}</p>
-                </li>
-              ))}
-            </ul>
-
-            <Link
-              href={PROVING_GROUND.href}
-              className="group mt-8 flex flex-col gap-4 rounded-2xl border border-[#F2A93B]/40 bg-[#F2A93B]/[0.08] p-5 transition-colors hover:bg-[#F2A93B]/[0.14] sm:flex-row sm:items-center sm:justify-between sm:p-6"
-            >
-              <div>
-                <p className="text-sm font-semibold text-[#FFC85C]">In class: the headset data center</p>
-                <p className="mt-1 text-[15px] leading-relaxed text-[#D6DCEC]">
-                  On Meta Quest 3 headsets, run by the instructor: {PROVING_GROUND.headsetJobs.join(", ").toLowerCase()} and more.
+                <p className={`${eyebrow} text-[#FFC85C]`}>Inside every course</p>
+                <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-7xl`}>{PROVING_GROUND.name}</h2>
+                <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
+                  {PROVING_GROUND.tagline} Real labs where you do the work with your own hands, and mistakes are safe.
                 </p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-white">
-                How it works
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </span>
-            </Link>
-
-            <div className="mt-4 rounded-2xl border border-dashed border-white/20 p-5 sm:p-6">
-              <p className="text-sm font-semibold text-[#FFC85C]">On the bench next: simulators for the trades</p>
-              <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-[15px] text-[#D6DCEC]">
-                {PROVING_GROUND.coming.map((sim) => (
-                  <li key={sim.name}>
-                    <span className="font-semibold text-white">{sim.name}:</span> {sim.detail}
-                  </li>
-                ))}
-              </ul>
+              <Link
+                href={PROVING_GROUND.href}
+                className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl border border-white/25 px-5 font-semibold hover:bg-white/10"
+              >
+                Step inside
+                <ArrowUpRight className="h-5 w-5" aria-hidden />
+              </Link>
             </div>
-          </div>
-        </section>
-
-        {/* The lesson engine, working */}
-        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-          <div>
-            <h2 className={`${display} text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
-              One idea, four ways.
-            </h2>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-[#33405F]">
-              Stuck on a lesson? Ask for it another way: plain steps, a story or a diagram, told through a world you already
-              know. Same lesson, in the shape that makes sense to you. Try it here.
+            <LabGallery className="mt-12" />
+            <p className="mt-6 text-sm text-[#9AA6C4]">
+              Real screens from the labs, with the trades on the way. In class, the data center also runs on Meta Quest 3 headsets.
             </p>
-            <p className="mt-6 text-sm font-semibold text-[#0F1E45]">Worlds you can learn through</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {LENS_NAMES.map((name) => (
-                <li key={name} className="rounded-full border border-[#C2CADD] bg-white ff-light px-3 py-1 text-sm text-[#33405F]">
-                  {name}
-                </li>
-              ))}
-            </ul>
           </div>
-          <FourWays />
         </section>
 
         {/* Organizations */}
-        <section id="partners" className="scroll-mt-6 border-t border-[#D5DBEA] bg-white ff-light">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:items-start">
-            <div>
-              <p className="text-[15px] font-semibold text-[#2B4C9B]">For churches, schools, job centers and community groups</p>
-              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>
-                Join the network. Teach what we teach.
-              </h2>
+        <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+          <div className="grid overflow-hidden rounded-[2rem] border border-[#D5DBEA] bg-white ff-light lg:grid-cols-[1.05fr_1fr]">
+            <div className="relative min-h-64 lg:min-h-full">
+              <Image
+                src="/images/network/partner-classroom.jpg"
+                alt="A community center classroom set up for class: rows of laptops facing a screen, Quest headsets ready at the front"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="p-8 sm:p-12">
+              <p className={`${eyebrow} text-[#2B4C9B]`}>For organizations</p>
+              <h2 className={`${display} mt-2 text-4xl font-extrabold leading-[1] tracking-tight sm:text-5xl`}>Run it at your place.</h2>
               <p className="mt-5 text-[17px] leading-relaxed text-[#33405F]">
-                Become a Learning Network partner and your people get our courses, led at your site. We train whoever will
-                lead the class, you bring the room and the people, and you can list your classes in &quot;Find a class&quot; so
-                your neighbors can join. We&apos;ll send you a quote, a sponsor can cover it, and learners never pay.
+                Churches, schools and community groups: we train your team, give you the courses and your own branded site,
+                and bring laptops and headsets when you need them.
               </p>
-              <ul className="mt-6 space-y-3 text-[16px] text-[#1B2D5C]">
-                {PARTNER_GETS.map((line) => (
-                  <li key={line} className="flex gap-3">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#2B4C9B]" aria-hidden />
-                    {line}
-                  </li>
-                ))}
-              </ul>
               <Link
                 href={LEARNING_NETWORK.partnerHref}
                 className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0F1E45] ff-dark px-6 font-bold text-white hover:bg-[#1B2D5C]"
@@ -387,26 +362,6 @@ export default async function NetworkHomePage() {
                 Become a partner
                 <ArrowUpRight className="h-5 w-5" aria-hidden />
               </Link>
-            </div>
-            <div>
-              <h3 className="text-2xl font-bold tracking-tight">Who leads the class</h3>
-              <div className="mt-4 grid gap-4">
-                {WHO_LEADS.map((w) => (
-                  <div key={w.title} className="rounded-2xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-6">
-                    <p className="text-lg font-bold">{w.title}</p>
-                    <p className="mt-2 text-[15px] leading-relaxed text-[#33405F]">{w.body}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl">
-                <Image
-                  src="/images/future/program-it-pathway.jpg"
-                  alt="A man working through a lesson on his laptop at a library table"
-                  fill
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
             </div>
           </div>
         </section>

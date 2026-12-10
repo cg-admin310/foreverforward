@@ -55,14 +55,14 @@ const navLinks: NavLink[] = [
     label: "Learning Network",
     intro: "Every Forever Forward course: programs taught as a class, with short self-paced courses on the way.",
     dropdown: [
-      { href: "/network#classes", label: "Find a class", description: "Open classes at Forever Forward and partner sites" },
+      { href: "/network#upcoming", label: "Coming up", description: "The next classes we're opening enrollment for" },
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project", description: "For fathers and other adults" },
       { href: "/network/courses/tech-ready-youth", label: "Tech Ready Youth", description: "For teens 13 to 18" },
       { href: "/proving-ground", label: "Proving Ground", description: "Job simulators for tech and the trades" },
     ],
     footerLinks: [
-      { href: "/network", label: "All courses" },
-      { href: "/network/join-the-network", label: "Become a partner" },
+      { href: "/network/courses", label: "All courses" },
+      { href: "/network#join", label: "Join the network" },
     ],
   },
   {

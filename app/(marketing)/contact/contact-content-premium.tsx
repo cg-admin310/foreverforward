@@ -79,7 +79,7 @@ const quickLinks = [
   {
     title: "Find a Class",
     description: "Open classes in the Learning Network",
-    href: "/network#classes",
+    href: "/network#upcoming",
     icon: Laptop,
     color: "olive",
   },

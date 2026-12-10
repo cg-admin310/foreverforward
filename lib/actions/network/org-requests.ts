@@ -32,7 +32,8 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
   const orgName = clean(input.orgName, 120);
   const contactName = clean(input.contactName, 120);
   const contactEmail = clean(input.contactEmail, 200).toLowerCase();
-  const about = (input.about ?? "").trim().slice(0, 1500);
+  const laptopsNote = input.wantsLaptops ? "Would like to borrow laptops for class." : "";
+  const about = [(input.about ?? "").trim().slice(0, 1500), laptopsNote].filter(Boolean).join("\n\n");
   const audience = clean(input.audience, 200);
   const expected = Number.isFinite(input.expectedLearners) ? Math.max(0, Math.min(100000, Math.round(input.expectedLearners!))) : null;
 
@@ -100,7 +101,7 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
             courses.length
               ? `<p>Courses: ${escapeHtml(courses.map(requestCourseTitle).join(", "))}</p>`
               : ""
-          }${wantsHeadsets ? "<p>Interested in Proving Ground.</p>" : ""}${about ? `<p>${escapeHtml(about)}</p>` : ""}`,
+          }${wantsHeadsets ? "<p>Interested in Proving Ground headsets.</p>" : ""}${about ? `<p>${escapeHtml(about)}</p>` : ""}`,
           ctaText: "Review requests",
           ctaUrl: `${origin}/learning-network/requests`,
         }),

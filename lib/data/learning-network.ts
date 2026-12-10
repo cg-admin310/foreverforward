@@ -395,3 +395,117 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     why: "Your own task, on your own device and time.",
   },
 ];
+
+/**
+ * "Coming up" on /network: the courses Forever Forward is marketing the next
+ * enrollment for. None has dates on the site until a class is set, so each
+ * says "Enrollment opens soon" and offers first notice instead of a sign-up.
+ * Open classes (lib/network/open-classes) show above these when there are any.
+ */
+export const UPCOMING_ENROLLMENTS: {
+  slug: string;
+  name: string;
+  who: string;
+  length: string;
+  line: string;
+  image: string;
+  /** A public syllabus page, for the courses open now. */
+  href?: string;
+  isNew?: boolean;
+}[] = [
+  {
+    slug: "father-forward-project",
+    name: "The Father Forward Project",
+    who: "Fathers and other adults",
+    length: "6 class sessions",
+    line: "The tech running your house and your job, what IT work pays, and a plan for your family and your money.",
+    image: "/images/community/home-hero.jpg",
+    href: "/network/courses/father-forward-project",
+  },
+  {
+    slug: "tech-ready-youth",
+    name: "Tech Ready Youth",
+    who: "Teens 13 to 18",
+    length: "7 class sessions",
+    line: "Take a laptop apart, connect a ship from space, program a robot and print in 3D.",
+    image: "/images/programs/try-robotics.jpg",
+    href: "/network/courses/tech-ready-youth",
+  },
+  {
+    slug: "money-moves",
+    name: "Money Moves",
+    who: "Teens 13 to 18",
+    length: "6 class sessions",
+    line: "Your own account, savings that grow on their own, and a plan for after high school.",
+    image: "/images/network/money-moves.jpg",
+    isNew: true,
+  },
+];
+
+/** What someone can ask to hear first about when they join the network as a member. */
+export const FIRST_NOTICE_OPTIONS: { id: string; label: string }[] = [
+  { id: "father-forward-project", label: "Father Forward" },
+  { id: "tech-ready-youth", label: "Tech Ready Youth" },
+  { id: "money-moves", label: "Money Moves" },
+  { id: "mother-forward", label: "Mother Forward" },
+  { id: "self-paced", label: "Self-paced courses" },
+];
+
+/** The self-paced courses named on /network (a taste, not the list). */
+export const SELF_PACED_PICKS = ["pull-your-report", "before-you-sign", "first-paycheck", "claim-whats-yours"] as const;
+
+/** The courses named in "More on the way" on /network. The rest are on /network/courses. */
+export const MORE_ON_THE_WAY = ["mother-forward", "credit-comeback", "keys", "launch-year", "code-starters", "know-your-numbers"] as const;
+
+/**
+ * Proving Ground on the public pages: stills captured from the real labs, plus
+ * one trades tile marked "Coming" (a photo, since those simulators are still being built).
+ */
+export const LAB_STILLS: { src: string; name: string; subject: string; alt: string }[] = [
+  {
+    src: "/images/network/labs/data-center.jpg",
+    name: "Run a data center for a shift",
+    subject: "IT",
+    alt: "A 3D data center in the lab: server racks, cooling units, UPS batteries and a generator, wired together",
+  },
+  {
+    src: "/images/network/labs/credit-report.jpg",
+    name: "Read a credit report",
+    subject: "Money",
+    alt: "The Read It lab showing a sample credit report, with accounts to tap and check",
+  },
+  {
+    src: "/images/network/labs/orbit-globe.jpg",
+    name: "Connect customers from space",
+    subject: "Networks",
+    alt: "A 3D Earth with satellites in low and high orbit and a ground station",
+  },
+  {
+    src: "/images/future/program-trades-pathway.jpg",
+    name: "Auto and EV diagnostics",
+    subject: "Trades · Coming",
+    alt: "A trainee and a mechanic diagnosing an electric vehicle's battery with a tablet",
+  },
+  {
+    src: "/images/network/labs/network-map.jpg",
+    name: "Fix an office outage",
+    subject: "IT",
+    alt: "A 3D office floor plan with network cables running from the closet to every desk",
+  },
+  {
+    src: "/images/network/labs/printer-3d.jpg",
+    name: "Run a 3D print",
+    subject: "Make",
+    alt: "A 3D printer on a workbench building a part layer by layer",
+  },
+  {
+    src: "/images/network/labs/laptop.jpg",
+    name: "Work the repair bench",
+    subject: "Hardware",
+    alt: "A laptop in the lab showing its system details before it is taken apart",
+  },
+];
+
+export function catalogCourse(slug: string): CatalogCourse | undefined {
+  return CATALOG_COURSES.find((c) => c.slug === slug);
+}

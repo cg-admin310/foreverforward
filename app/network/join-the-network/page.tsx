@@ -1,120 +1,121 @@
+// For organizations: run your own Learning Network. A partner gets its team
+// trained to lead Forever Forward's courses (or has our instructors lead
+// them), the materials, its own branded member site, Proving Ground, and
+// laptops and headsets if it needs them. This is the one public page with the
+// whole catalog, as a compact list a partner picks from.
+//
+// Kept short on purpose: the details a partner wants before asking (terms,
+// staff time, safety) are folded into "Good to know", and the form sits at the
+// end with what happens next beside it.
+
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  BarChart3,
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  Laptop,
+  LayoutDashboard,
+  Plus,
+  Sparkles,
+} from "lucide-react";
 import { PARTNER_TERMS, REQUEST_COURSES, type LeadPreference } from "@/lib/network/org-requests";
 import { CONTACT_INFO } from "@/lib/constants";
-import { NetworkFooter } from "@/components/network/public-chrome";
-import { JoinNetworkForm } from "./join-form";
+import { ffDisplay } from "@/lib/network/fonts";
+import { NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
 import { CourseCatalog } from "@/components/network/course-catalog";
+import { LabGallery } from "@/components/network/lab-gallery";
+import { AddCourseLink } from "@/components/network/add-course-link";
 import { CATALOG_COURSES } from "@/lib/data/learning-network";
+import { JoinNetworkForm } from "./join-form";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata: Metadata = pageMetadata("/network/join-the-network");
 
-const INCLUDED = [
-  "Training for whoever leads your classes: a short facilitator course, then session plans for every chapter",
-  "The Father Forward Project and Tech Ready Youth, with Proving Ground job simulators, free for your learners",
-  "First access to every new course as it opens: money, family and youth, health, and work, plus On Post for security careers, HVAC, auto and EV, and electrical",
-  "Self-paced courses to hand your members, with helper notes so your staff can help anyone who gets stuck",
-  "Your own branded Learning Network site: courses, a member wall and a calendar",
-  "Classes with join codes, attendance and a dashboard that shows who's stuck",
-  "A waiting list: people say they're interested in your next class, and you add them when it's set",
-  "The choice to list a class in the Learning Network's \"Find a class\", so neighbors can find it",
-  "Proving Ground headsets, on request: a virtual data center on Quest headsets that the instructor runs from the class page",
-  "Reports for funders: hours, skill gain from pre-test to post-test, completions, certificates",
-];
-
-/** The catalog, split by how each course is mainly taught. */
-const LED = CATALOG_COURSES.filter((c) => c.format === "led");
-const SELF = CATALOG_COURSES.filter((c) => c.format === "self");
-
+const display = "font-[family-name:var(--font-ff-display)]";
+const eyebrow = "text-[13px] font-bold uppercase tracking-[0.16em]";
 const linkClass = "font-semibold text-[#0F1E45] underline underline-offset-4";
 
-/** What an organization can read before it applies. */
-const LOOK_FIRST: { title: string; body: string; href: string; pdf?: boolean }[] = [
+const STEPS = [
+  { title: "Pick your courses", body: "From the catalog, for the people you serve." },
+  { title: "We train your team", body: "A short facilitator course, then a plan for every session." },
+  { title: "Open your site", body: "Your own branded member site, with classes and sign-up." },
+  { title: "Teach and report", body: "Attendance, skill gain and completions for your funders." },
+];
+
+const GETS: { icon: React.ComponentType<{ className?: string }>; title: string; body: string }[] = [
+  { icon: GraduationCap, title: "Instructor training", body: "A short course for whoever leads, then they're ready." },
+  { icon: ClipboardList, title: "Ready-to-teach sessions", body: "Session plans, talking points and printable worksheets." },
+  { icon: LayoutDashboard, title: "Your branded site", body: "Members, classes, a calendar and a wall, in your colors." },
+  { icon: Sparkles, title: "Proving Ground", body: "The hands-on labs built into every course." },
+  { icon: Laptop, title: "Gear for class", body: "Laptops and Quest headsets when you need them." },
+  { icon: BarChart3, title: "Funder reports", body: "Hours, pre- to post-test gain, completions, certificates." },
+];
+
+const TWO_WAYS = [
   {
-    title: "Facilitator guide, chapter 1: The Father Forward Project",
-    body: "The 60- and 90-minute session plans, talking points, debriefs and care notes your facilitator gets.",
-    href: "/api/network/sample-guide/father-forward-project",
-    pdf: true,
+    title: "Your instructor",
+    tag: "Lower cost",
+    body: "Someone on your team takes our facilitator course and leads every session from a ready-made plan.",
+    href: "?lead=own#ask-to-join",
+    cta: "Choose this",
   },
   {
-    title: "Facilitator guide, chapter 1: Tech Ready Youth",
-    body: "The same for the teen course, with its lab debriefs and the notes for working with young people.",
-    href: "/api/network/sample-guide/tech-ready-youth",
-    pdf: true,
-  },
-  {
-    title: "Sample partner agreement",
-    body: "What each side provides, how the courses can be used, learner data and how a partnership ends.",
-    href: "/network/join-the-network/sample-agreement",
-  },
-  {
-    title: "Safety and data, on one page",
-    body: "Background checks, parent consent, private journals, how long data is kept and headset safety. Prints on one sheet.",
-    href: "/network/join-the-network/safety",
-  },
-  {
-    title: "Course syllabi",
-    body: "Every chapter's objectives, session lengths, the tests and the standards each course lines up with.",
-    href: "/network#courses",
+    title: "Our instructor",
+    tag: "Most hands-on",
+    body: "A Forever Forward instructor teaches at your site. Includes a visit to a real data center.",
+    href: "?lead=forever_forward#ask-to-join",
+    cta: "Choose this",
   },
 ];
 
-/** What drives the price, without a price: there are none in public. */
-const QUOTE_BUILT =
-  "A quote depends on which courses you want, who leads the classes (your trained staff, or a Forever Forward instructor at your site), how many classes and learners you plan for, the schedule, and whether you want headsets for Proving Ground. Tell us those in your request and we build your quote from them. A sponsor can cover it, and your learners never pay.";
-
-/** The two ways an organization can bring a course to its group. Both are quoted privately. */
-const TWO_WAYS: { title: string; body: string; link: { label: string; href: string } }[] = [
-  {
-    title: "We train your instructor",
-    body: "Someone on your team takes our short facilitator course, then leads each session from a ready-made plan with worksheets. This is the lower-cost option.",
-    link: { label: "Ask to lead your own class", href: "?lead=own#ask-to-join" },
-  },
-  {
-    title: "We send an instructor",
-    body: "A Forever Forward instructor teaches the class at your site. More hands-on time, and it includes a visit to a real data center.",
-    link: { label: "Ask for a Forever Forward instructor", href: "?lead=forever_forward#ask-to-join" },
-  },
+/** What an organization can read before it asks. */
+const LOOK_FIRST: { title: string; href: string; pdf?: boolean }[] = [
+  { title: "Facilitator guide: Father Forward, chapter 1", href: "/api/network/sample-guide/father-forward-project", pdf: true },
+  { title: "Facilitator guide: Tech Ready Youth, chapter 1", href: "/api/network/sample-guide/tech-ready-youth", pdf: true },
+  { title: "Sample partner agreement", href: "/network/join-the-network/sample-agreement" },
+  { title: "Safety and data, on one page", href: "/network/join-the-network/safety" },
 ];
 
-/** The practical questions a church, school or youth group asks before applying. */
+/** The questions a church, school or youth group asks first. Folded, so the page stays short. */
 const GOOD_TO_KNOW: { title: string; body: React.ReactNode }[] = [
   {
-    title: "Staff time",
-    body: "Your facilitator takes a short online course, about 50 minutes, first. After that, each class session follows a ready-made plan. Each new course adds its own short training. Self-paced courses need no training, just their helper notes.",
+    title: "What does it cost?",
+    body: "We send a quote built from the courses you pick, who leads, how many classes and learners, the schedule, and any gear. A sponsor can cover it. Your learners never pay.",
   },
   {
-    title: "How long the courses run",
-    body: (
-      <>
-        The Father Forward Project runs as 6 class sessions. Tech Ready Youth runs as 7. Each session is 60 or 90 minutes,
-        following the facilitator guide. Every course in the catalog above lists its own length.
-      </>
-    ),
+    title: "How much staff time?",
+    body: "Your facilitator takes a short online course first, about 50 minutes for Father Forward and Tech Ready Youth. Each new course adds its own short training. Self-paced courses need no training, just their helper notes.",
   },
   {
-    title: "Who can join",
-    body: "Father Forward and Tech Ready Youth are for ages 13 and up. Courses in the works for younger children are taken with a parent or caregiver beside them. A teen needs a parent or guardian's OK, by email or on a signed paper slip. Your \"Start here\" checklist has a ready-made parent letter with the slip on it, and you can record a paper OK yourself.",
+    title: "How long do the courses run?",
+    body: "Father Forward runs as 6 class sessions and Tech Ready Youth as 7, each 60 or 90 minutes. Every course in the catalog lists its own length.",
   },
   {
-    title: "Short on screens",
-    body: "Learners can share devices. Project the lab, pair people up and hand out the printable worksheets, which cover the same skills without a screen.",
+    title: "Who can join a class?",
+    body: "Father Forward and Tech Ready Youth are for ages 13 and up. A teen needs a parent or guardian's OK, by email or a signed paper slip; your \"Start here\" checklist has the letter. Courses for younger children are taken with a grown-up beside them.",
   },
   {
-    title: "Whose name is on it",
-    body: "The courses keep Forever Forward's name. Your members sign up on your own branded site, and certificates name your organization as the one that ran the class.",
+    title: "Whose name is on it?",
+    body: "Your members sign up on your own branded site, and certificates name your organization as the one that ran the class. The courses keep Forever Forward's name.",
   },
   {
-    title: "What you can report",
+    title: "We're short on screens.",
+    body: "Ask for laptops in your request. Learners can also share devices, and the printable worksheets cover the same skills without a screen.",
+  },
+  {
+    title: "What can we report?",
     body: (
       <>
         Hours, skill gain from pre-test to post-test, completions and certificates.{" "}
         <Link href="/for-funders#measure" className={linkClass}>
-          See what the outcomes report contains
+          See the outcomes report
         </Link>
-        . We never collect demographics from anyone under 18. Adults can choose to answer a few questions, so you can report on
-        the people you serve. Groups smaller than 5 are hidden.
+        . We never collect demographics from anyone under 18, and groups smaller than 5 are hidden.
       </>
     ),
   },
@@ -130,193 +131,287 @@ export default async function JoinTheNetworkPage({
   const { lead, course } = await searchParams;
   const initialLead = LEADS.find((l) => l === lead);
   const initialCourse = REQUEST_COURSES.find((c) => c.slug === course)?.slug;
+  const catalogCount = CATALOG_COURSES.length + 2;
+
   return (
-    <div className="min-h-screen bg-[#F0F3FA] ff-light">
-      <header className="bg-[#0F1E45] ff-dark text-white">
-        <div className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-6">
-          <Link href="/network" className="text-lg font-bold">
-            <span className="text-[var(--ff-accent)]">Forever</span>Forward Learning Network
-          </Link>
-          <h1 className="mt-12 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
-            Join the Learning Network. Teach what we teach.
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Get your staff trained to lead Father Forward and Tech Ready Youth today, and more courses
-            as they open: money, family, health and work. Programs your people lead as a class, and short self-paced courses
-            you hand to anyone who needs one tonight, with helper notes for your staff. You bring the people and the room. We bring the courses, the
-            training and the reports. Your learners never pay.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3 text-sm">
-            <Link href="/network/courses/father-forward-project" className="rounded-full border border-white/30 px-4 py-2 hover:bg-white/10">
-              See The Father Forward Project
-            </Link>
-            <Link href="/network/courses/tech-ready-youth" className="rounded-full border border-white/30 px-4 py-2 hover:bg-white/10">
-              See Tech Ready Youth
-            </Link>
-            <a href="#catalog" className="rounded-full bg-[var(--ff-accent)] px-4 py-2 font-semibold text-[#0F1E45] hover:opacity-90">
-              See the full catalog
-            </a>
-          </div>
-        </div>
-      </header>
+    <div className={`${ffDisplay.variable} min-h-screen bg-[#F5F7FC] ff-light`}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">
+        Skip to content
+      </a>
+      <NetworkHeader cta={{ href: "#ask-to-join", label: "Ask to join" }} />
 
-      <section id="catalog" className="scroll-mt-6 border-b border-[#D5DBEA] bg-white ff-light">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <p className="text-[15px] font-semibold text-[#2B4C9B]">The full catalog</p>
-          <h2 className="mt-2 max-w-3xl text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl">
-            One partnership. More to offer every season.
-          </h2>
-          <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-[#33405F]">
-            Your people don&apos;t only need tech skills. They need the tax appointment booked, the lease read before they
-            sign, the credit report fixed, the school meeting planned. As each course opens, your partnership grows with it,
-            and you choose which ones fit your people.
-          </p>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl bg-[#0F1E45] ff-dark p-6 text-white">
-              <p className="text-sm font-semibold text-[#FFC85C]">Get trained to lead</p>
-              <p className="mt-1 text-2xl font-bold">
-                Programs taught as a class
+      <main id="main">
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-[#0F1E45] ff-dark text-white">
+          <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.18),transparent_65%)]" />
+          <div className="relative mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-14 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:pb-24 lg:pt-20">
+            <div>
+              <p className={`${eyebrow} text-[#FFC85C]`}>For organizations</p>
+              <h1 className={`${display} mt-4 text-[48px] font-extrabold leading-[0.95] tracking-tight sm:text-[68px]`}>
+                Your own Learning Network.
+              </h1>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-[#D6DCEC]">
+                We train your team to teach our courses, hand you the materials and a branded site, and bring the gear. You
+                run the class. Learners never pay.
               </p>
-              <p className="mt-2 text-[15px] leading-relaxed text-white/75">
-                Like Father Forward: a short facilitator course for your instructor, then a ready-made plan for every
-                session. Or we send one of ours.
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-white/90">
-                Father Forward, Tech Ready Youth, {LED.map((c) => c.name).join(", ")}.
-              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a href="#ask-to-join" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]">
+                  Ask to join
+                </a>
+                <a href="#catalog" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/30 px-6 text-lg font-semibold text-white hover:bg-white/10">
+                  Browse the catalog
+                  <ArrowDown className="h-5 w-5" aria-hidden />
+                </a>
+              </div>
+              <p className="mt-6 text-sm text-[#B8C2DC]">For churches, schools, job centers and community groups.</p>
             </div>
-            <div className="rounded-2xl border border-[#F2A93B]/50 bg-[#FEF4E2] ff-light p-6 text-[#0F1E45]">
-              <p className="text-sm font-semibold text-[#8A5A0F]">Hand to your members</p>
-              <p className="mt-1 text-2xl font-bold">Self-paced courses</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#33405F]">
-                An hour or less, done alone with their own papers, the night they need it. No class and no instructor.
-                Your staff get short helper notes for when someone gets stuck.
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-[#1B2D5C]">{SELF.map((c) => c.name).join(", ")}.</p>
+
+            <div className="relative">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-3xl ring-1 ring-white/10">
+                <Image
+                  src="/images/network/partner-classroom.jpg"
+                  alt="A community center classroom set up for class: rows of laptops facing a screen, Quest headsets ready at the front"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              {/* What a partner's members see: their own site, our labs. */}
+              <div className="absolute -bottom-8 right-3 w-[52%] rounded-2xl bg-white ff-light p-3 text-[#0F1E45] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] sm:right-6">
+                <div className="flex items-center gap-2 px-1 pb-2">
+                  <span className="h-6 w-6 rounded-md bg-[#2B4C9B]" aria-hidden />
+                  <span className="text-xs font-bold">Your Organization</span>
+                  <span className="ml-auto rounded-full bg-[#ECEFF7] px-2 py-0.5 text-[10px] font-semibold text-[#4A5677]">Learning Network</span>
+                </div>
+                <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
+                  <Image src="/images/network/labs/network-map.jpg" alt="" fill sizes="280px" className="object-cover" />
+                </div>
+              </div>
             </div>
           </div>
-          <div className="mt-12">
-            <CourseCatalog audience="partner" />
-          </div>
-          <p className="mt-8 max-w-3xl text-[15px] leading-relaxed text-[#33405F]">
-            Father Forward and Tech Ready Youth are open now. The rest are in the works, and partners get each one first.
-            Pick the ones your people need in the request form, and choose whether your staff lead them or a Forever
-            Forward instructor does. We build your quote around them. Already a partner? Ask from Manage, then Courses,
-            on your organization&apos;s site.
-          </p>
-        </div>
-      </section>
+        </section>
 
-      <main className="mx-auto grid max-w-5xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_420px]">
-        <div className="space-y-10">
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight">For courses taught as a class, two ways to get an instructor.</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        {/* How it works */}
+        <section className="border-b border-[#D5DBEA] bg-white ff-light">
+          <ol className="mx-auto grid max-w-6xl gap-px px-5 pb-12 pt-20 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="relative py-4 pr-6">
+                <span className={`${display} text-5xl font-extrabold leading-none text-[#F2A93B]`} aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <p className="mt-3 text-lg font-bold">{s.title}</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-[#33405F]">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* What you get */}
+        <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+          <p className={`${eyebrow} text-[#2B4C9B]`}>What you get</p>
+          <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Everything to run it.</h2>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {GETS.map((g) => (
+              <li key={g.title} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-6">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#0F1E45] ff-dark text-[#FFC85C]">
+                  <g.icon className="h-6 w-6" />
+                </span>
+                <p className="mt-5 text-lg font-bold">{g.title}</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-[#33405F]">{g.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Who teaches + gear */}
+        <section className="mx-auto grid max-w-6xl gap-6 px-5 pb-24 sm:px-6 lg:grid-cols-2">
+          <div>
+            <h2 className={`${display} text-4xl font-extrabold leading-[1] tracking-tight sm:text-5xl`}>Who teaches.</h2>
+            <div className="mt-8 grid gap-4">
               {TWO_WAYS.map((w) => (
-                <div key={w.title} className="flex flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-5">
-                  <h3 className="text-lg font-semibold">{w.title}</h3>
-                  <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{w.body}</p>
-                  <Link href={w.link.href} className={`${linkClass} mt-4 text-[15px]`}>
-                    {w.link.label}
+                <div key={w.title} className="rounded-2xl border border-[#D5DBEA] bg-white ff-light p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xl font-bold">{w.title}</p>
+                    <span className="rounded-full bg-[#FEF4E2] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8A5A0F]">{w.tag}</span>
+                  </div>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#33405F]">{w.body}</p>
+                  <Link href={w.href} className={`${linkClass} mt-4 inline-block text-[15px]`}>
+                    {w.cta}
                   </Link>
                 </div>
               ))}
+              <p className="text-sm text-[#4A5677]">Self-paced courses need no instructor. Your staff get helper notes.</p>
             </div>
-            <p className="mt-4 text-[16px] leading-relaxed text-[#1B2D5C]">
-              Either way, we&apos;ll send you a quote, and a sponsor can cover it. Your learners never pay.
-            </p>
-          </section>
+          </div>
+          <div className="relative overflow-hidden rounded-3xl bg-[#0F1E45] ff-dark text-white">
+            <Image src="/images/network/gear-case.jpg" alt="An open equipment case holding Quest headsets and a laptop, ready for class" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0A1533] via-[#0A1533]/40 to-transparent" />
+            <div className="relative flex h-full min-h-[26rem] flex-col justify-end p-7 sm:p-8">
+              <h2 className={`${display} text-4xl font-extrabold leading-[1] tracking-tight`}>Short on gear?</h2>
+              <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#D6DCEC]">
+                We can bring laptops, and Meta Quest 3 headsets for the Proving Ground data center. Ask for them in your request.
+              </p>
+            </div>
+          </div>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight">Look before you apply</h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {/* Catalog */}
+        <section id="catalog" className="scroll-mt-6 border-y border-[#D5DBEA] bg-[#ECEFF7] ff-light">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className={`${eyebrow} text-[#2B4C9B]`}>{catalogCount} courses</p>
+                <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>The catalog.</h2>
+              </div>
+              <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
+                Father Forward and Tech Ready Youth are open now. The rest are in the works, and partners get each one first. Open
+                a course for details.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {[
+                { href: "/network/courses/father-forward-project", name: "The Father Forward Project", who: "Fathers and other adults · 6 sessions" },
+                { href: "/network/courses/tech-ready-youth", name: "Tech Ready Youth", who: "Teens 13 to 18 · 7 sessions" },
+              ].map((c) => (
+                <div key={c.href} className="flex items-center justify-between gap-4 rounded-2xl bg-[#0F1E45] ff-dark p-5 text-white">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFC85C]">Open now</p>
+                    <p className={`${display} mt-1 text-xl font-extrabold`}>{c.name}</p>
+                    <p className="text-sm text-[#B8C2DC]">{c.who}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-2 text-sm font-semibold">
+                    <Link href={c.href} className="underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+                      Syllabus
+                    </Link>
+                    <AddCourseLink slug={c.href.split("/").pop()!} className="inline-flex items-center gap-1 text-[#FFC85C]">
+                      <Plus className="h-4 w-4" aria-hidden />
+                      Add<span className="sr-only"> {c.name} to my request</span>
+                    </AddCourseLink>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-10">
+              <CourseCatalog audience="partner" variant="list" />
+            </div>
+          </div>
+        </section>
+
+        {/* Proving Ground */}
+        <section className="bg-[#0A1533] ff-dark text-white">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className={`${eyebrow} text-[#FFC85C]`}>Built into every course</p>
+                <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Proving Ground.</h2>
+              </div>
+              <Link href="/proving-ground" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 px-5 font-semibold hover:bg-white/10">
+                Step inside
+                <ArrowUpRight className="h-5 w-5" aria-hidden />
+              </Link>
+            </div>
+            <LabGallery className="mt-12" />
+          </div>
+        </section>
+
+        {/* Look first + good to know */}
+        <section className="mx-auto grid max-w-6xl gap-12 px-5 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <h2 className={`${display} text-4xl font-extrabold leading-[1] tracking-tight sm:text-5xl`}>Look first.</h2>
+            <ul className="mt-8 space-y-3">
               {LOOK_FIRST.map((l) => (
                 <li key={l.href}>
                   <a
                     href={l.href}
                     {...(l.pdf ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="flex h-full min-h-11 flex-col rounded-xl border border-[#D5DBEA] bg-white ff-light p-4 hover:border-[#0F1E45]/40"
+                    className="flex min-h-14 items-center gap-3 rounded-xl border border-[#D5DBEA] bg-white ff-light px-4 py-3 font-semibold hover:border-[#0F1E45]/40"
                   >
-                    <span className="font-semibold text-[#0F1E45]">{l.title}</span>
-                    <span className="mt-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{l.body}</span>
-                    {l.pdf && <span className="sr-only"> (PDF, opens in a new tab)</span>}
+                    <FileText className="h-5 w-5 shrink-0 text-[#2B4C9B]" aria-hidden />
+                    <span className="flex-1">{l.title}</span>
+                    {l.pdf && <span className="text-xs font-bold text-[#6B7896]">PDF<span className="sr-only">, opens in a new tab</span></span>}
                   </a>
                 </li>
               ))}
             </ul>
-            <h3 className="mt-6 text-lg font-semibold">How your quote is built</h3>
-            <p className="mt-2 text-[16px] leading-relaxed text-[#1B2D5C]">
-              {QUOTE_BUILT}
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight">What partners get</h2>
-            <ul className="mt-4 space-y-2.5 text-[16px] leading-relaxed text-[#1B2D5C]">
-              {INCLUDED.map((line) => (
-                <li key={line} className="flex gap-3">
-                  <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F2A93B]" />
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight">Good to know before you apply</h2>
-            <dl className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          </div>
+          <div>
+            <h2 className={`${display} text-4xl font-extrabold leading-[1] tracking-tight sm:text-5xl`}>Good to know.</h2>
+            <div className="mt-8 divide-y divide-[#D5DBEA] rounded-2xl border border-[#D5DBEA] bg-white ff-light">
               {GOOD_TO_KNOW.map((t) => (
-                <div key={t.title}>
-                  <dt className="font-semibold">{t.title}</dt>
-                  <dd className="mt-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{t.body}</dd>
-                </div>
+                <details key={t.title} className="group px-5">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                    {t.title}
+                    <Plus className="h-5 w-5 shrink-0 text-[#6B7896] transition-transform group-open:rotate-45" aria-hidden />
+                  </summary>
+                  <div className="pb-5 text-[15px] leading-relaxed text-[#33405F]">{t.body}</div>
+                </details>
               ))}
-            </dl>
-          </section>
+              <details id="terms" className="group px-5">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                  The partner terms, in plain words
+                  <Plus className="h-5 w-5 shrink-0 text-[#6B7896] transition-transform group-open:rotate-45" aria-hidden />
+                </summary>
+                <dl className="space-y-4 pb-5">
+                  {PARTNER_TERMS.map((t) => (
+                    <div key={t.title}>
+                      <dt className="font-semibold">{t.title}</dt>
+                      <dd className="mt-1 text-[15px] leading-relaxed text-[#33405F]">{t.body}</dd>
+                    </div>
+                  ))}
+                  <p className="text-sm text-[#4A5677]">
+                    Once you&apos;re approved, we send the full agreement for both organizations to sign.{" "}
+                    <Link href="/network/join-the-network/sample-agreement" className={linkClass}>
+                      Read the sample
+                    </Link>
+                    .
+                  </p>
+                </dl>
+              </details>
+            </div>
+          </div>
+        </section>
 
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight">The partner terms, in plain words</h2>
-            <dl className="mt-4 divide-y divide-[#D5DBEA] rounded-xl border border-[#D5DBEA] bg-white ff-light">
-              {PARTNER_TERMS.map((t) => (
-                <div key={t.title} className="p-5">
-                  <dt className="font-semibold">{t.title}</dt>
-                  <dd className="mt-1 text-[15px] leading-relaxed text-[var(--ff-muted)]">{t.body}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-3 text-sm text-[var(--ff-muted)]">
-              Once you&apos;re approved, we&apos;ll send the full partner agreement for both organizations to sign.{" "}
-              <Link href="/network/join-the-network/sample-agreement" className={linkClass}>
-                Read the sample agreement
-              </Link>
-              .
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight">What happens next</h2>
-            <ol className="mt-4 list-decimal space-y-2 pl-6 text-[16px] leading-relaxed text-[#1B2D5C] marker:font-semibold">
-              <li>We read your request, usually within a week, and may email you a question or two.</li>
-              <li>When you&apos;re approved, you get an email to set your password and open your organization&apos;s site.</li>
-              <li>Your Manage area has a &quot;Start here&quot; checklist that walks you to your first class.</li>
-            </ol>
-          </section>
-        </div>
-
-        <aside id="ask-to-join" className="scroll-mt-6 lg:sticky lg:top-6 lg:self-start">
-          <JoinNetworkForm key={initialLead ?? "none"} initialLead={initialLead} course={initialCourse} />
-          <p className="mt-4 text-sm leading-relaxed text-[var(--ff-muted)]">
-            Questions? Call{" "}
-            <a href={`tel:+1${CONTACT_INFO.phone.replace(/\D/g, "")}`} className={linkClass}>
-              {CONTACT_INFO.phone}
-            </a>{" "}
-            or email{" "}
-            <a href={`mailto:${CONTACT_INFO.email}`} className={`${linkClass} break-all`}>
-              {CONTACT_INFO.email}
-            </a>
-            .
-          </p>
-        </aside>
+        {/* Ask to join */}
+        <section id="ask-to-join" className="scroll-mt-4 bg-[#0F1E45] ff-dark text-white">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+            <div className="lg:sticky lg:top-8 lg:self-start">
+              <p className={`${eyebrow} text-[#FFC85C]`}>Free to ask</p>
+              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Ask to join.</h2>
+              <ol className="mt-10 space-y-6">
+                {[
+                  ["We read it", "Usually within a week. We may email a question or two."],
+                  ["You get a quote", "Built from what you ask for. A sponsor can cover it."],
+                  ["You open your site", "A \"Start here\" checklist walks you to your first class."],
+                ].map(([t, b], i) => (
+                  <li key={t} className="flex gap-4">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F2A93B]/60 font-bold text-[#FFC85C]">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <p className="font-bold">{t}</p>
+                      <p className="text-[15px] text-[#D6DCEC]">{b}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-10 text-sm leading-relaxed text-[#B8C2DC]">
+                Questions? Call{" "}
+                <a href={`tel:+1${CONTACT_INFO.phone.replace(/\D/g, "")}`} className="font-semibold text-white underline underline-offset-4">
+                  {CONTACT_INFO.phone}
+                </a>{" "}
+                or email{" "}
+                <a href={`mailto:${CONTACT_INFO.email}`} className="break-all font-semibold text-white underline underline-offset-4">
+                  {CONTACT_INFO.email}
+                </a>
+                .
+              </p>
+            </div>
+            <div className="text-[#0F1E45]">
+              <JoinNetworkForm key={initialLead ?? "none"} initialLead={initialLead} course={initialCourse} />
+            </div>
+          </div>
+        </section>
       </main>
 
       <NetworkFooter />

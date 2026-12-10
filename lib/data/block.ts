@@ -69,7 +69,7 @@ export const BLOCK: BlockPlace[] = [
     who: "Learning Network courses for 13 and up, taught by a real instructor.",
     line: "Classes near you, at Forever Forward or a partner organization, with job simulators built in: open up a computer, follow a signal to a satellite, catch a scam before it catches you, and put AI to work.",
     links: [
-      { href: "/network#classes", label: "Find a class" },
+      { href: "/network#upcoming", label: "Find a class" },
       { href: "/network", label: "See the Learning Network" },
     ],
     building: "A bungalow home with a solar roof and a garden",
@@ -87,7 +87,7 @@ export const BLOCK: BlockPlace[] = [
     line: "The Father Forward Project teaches the tech running your house and your job, and what IT work asks and pays, as a class built around your shift and your kids. On Post for security careers, HVAC, auto and the trades are next.",
     links: [
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project" },
-      { href: "/network#coming-soon", label: "Courses coming next" },
+      { href: "/network/courses#careers", label: "Courses coming next" },
     ],
     building: "A four-story training center with hanging gardens",
     pin: { x: 0.314, y: 0.19 },

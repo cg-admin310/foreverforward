@@ -103,7 +103,7 @@ function SectionTitle({ id, children, sub }: { id: string; children: React.React
 // Courses are taught as classes, so the way in is the open-class list on the
 // network home. Joining a class (at Forever Forward or a partner) runs the age
 // check and, for under-18s, the parent-consent email.
-const FIND_A_CLASS = "/network#classes";
+const FIND_A_CLASS = "/network#upcoming";
 
 function StartFree({ look }: { look: StageLook }) {
   return (

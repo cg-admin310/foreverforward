@@ -9,8 +9,8 @@
 // out with; partners also see what their organization does to offer it.
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, Users } from "lucide-react";
+import { AddCourseLink } from "@/components/network/add-course-link";
+import { ArrowRight, BookOpen, ChevronDown, Clock, Plus, Users } from "lucide-react";
 import {
   CATALOG_COURSES,
   CATALOG_SUBJECTS,
@@ -38,7 +38,14 @@ function count(format: FormatFilter, subject: CatalogSubject | "all") {
   ).length;
 }
 
-export function CourseCatalog({ audience = "learner" }: { audience?: "learner" | "partner" }) {
+export function CourseCatalog({
+  audience = "learner",
+  variant = "cards",
+}: {
+  audience?: "learner" | "partner";
+  /** "list": one compact row per course that opens for details (the partner page). */
+  variant?: "cards" | "list";
+}) {
   const [format, setFormat] = useState<FormatFilter>("all");
   const [subject, setSubject] = useState<CatalogSubject | "all">("all");
 
@@ -87,11 +94,19 @@ export function CourseCatalog({ audience = "learner" }: { audience?: "learner" |
         {shown.length} courses shown
       </p>
 
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((c) => (
-          <CatalogCard key={c.name} c={c} audience={audience} />
-        ))}
-      </ul>
+      {variant === "list" ? (
+        <ul className="mt-8 divide-y divide-[#E4E9F4] overflow-hidden rounded-2xl border border-[#D5DBEA] bg-white ff-light">
+          {shown.map((c) => (
+            <CatalogRow key={c.name} c={c} />
+          ))}
+        </ul>
+      ) : (
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((c) => (
+            <CatalogCard key={c.name} c={c} audience={audience} />
+          ))}
+        </ul>
+      )}
       {shown.length === 0 && (
         <p className="mt-8 text-[15px] text-[#33405F]">No course fits both of those yet. Try another subject.</p>
       )}
@@ -140,18 +155,61 @@ function CatalogCard({ c, audience }: { c: CatalogCourse; audience: "learner" | 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold uppercase tracking-wider text-[#8A5A0F]">In the works</p>
         {audience === "partner" && (
-          <Link
-            href={`?course=${c.slug}#ask-to-join`}
-            scroll={false}
-            onClick={() => setTimeout(() => document.getElementById("ask-to-join")?.scrollIntoView({ behavior: "smooth" }), 50)}
+          <AddCourseLink
+            slug={c.slug}
             className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#0F1E45] underline underline-offset-4"
           >
             Ask for this course
             <ArrowRight className="h-4 w-4" aria-hidden />
             <span className="sr-only">: {c.name}</span>
-          </Link>
+          </AddCourseLink>
         )}
       </div>
+    </li>
+  );
+}
+
+
+/** One course as a compact row for partners. Opens for what learners walk out with and how it's run. */
+function CatalogRow({ c }: { c: CatalogCourse }) {
+  const subject = CATALOG_SUBJECTS.find((s) => s.id === c.subject)?.label;
+  const led = c.format === "led";
+  return (
+    <li>
+      <details className="group">
+        <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-[#F5F7FC] sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">
+            <span className="block font-[family-name:var(--font-ff-display)] text-lg font-extrabold leading-tight text-[#0F1E45]">{c.name}</span>
+            <span className="text-xs font-semibold text-[#6B7896]">{subject}</span>
+          </span>
+          <span className="col-span-2 row-start-2 truncate text-sm text-[#33405F] sm:col-span-1 sm:row-start-auto">{c.who}</span>
+          <span className="hidden truncate text-sm text-[#33405F] sm:block">{c.length}</span>
+          <span className="col-start-2 row-start-1 flex items-center justify-end gap-3 sm:col-start-auto sm:row-start-auto">
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${FORMAT_BADGE[c.format].className}`}>
+              {led ? "Class" : "Self-paced"}
+            </span>
+            <ChevronDown className="h-4 w-4 text-[#6B7896] transition-transform group-open:rotate-180" aria-hidden />
+          </span>
+        </summary>
+        <div className="grid gap-4 bg-[#F5F7FC] px-5 pb-5 pt-1 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div>
+            <p className="text-[13px] font-bold uppercase tracking-wider text-[#2B4C9B]">Learners walk out with</p>
+            <p className="mt-1 max-w-2xl text-[15px] leading-relaxed text-[#1B2D5C]">{c.promise}</p>
+            <p className="mt-3 text-sm text-[#33405F]">
+              <span className="font-semibold text-[#0F1E45]">{c.length}.</span>{" "}
+              {led ? "We train your instructor to lead it." : "Hand it to your members. Your staff get helper notes."} {c.why}
+            </p>
+          </div>
+          <AddCourseLink
+            slug={c.slug}
+            className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg bg-[#0F1E45] ff-dark px-4 text-sm font-semibold text-white hover:bg-[#1B2D5C]"
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            Add to my request
+            <span className="sr-only">: {c.name}</span>
+          </AddCourseLink>
+        </div>
+      </details>
     </li>
   );
 }

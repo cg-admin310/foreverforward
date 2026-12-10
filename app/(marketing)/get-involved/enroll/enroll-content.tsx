@@ -1273,7 +1273,7 @@ export function EnrollContent({
                   </Link>{" "}
                   or browse the{" "}
                   <Link
-                    href="/network#classes"
+                    href="/network#upcoming"
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
                     open classes in the Learning Network

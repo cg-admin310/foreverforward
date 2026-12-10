@@ -91,7 +91,7 @@ export default function HeadsetPracticePage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <PrimaryButton href={ASK_TO_JOIN}>Bring it to your organization</PrimaryButton>
-              <SecondaryButton href="/network#classes" light>
+              <SecondaryButton href="/network#upcoming" light>
                 Find a class
               </SecondaryButton>
             </div>

@@ -27,6 +27,7 @@ const staticRoutes = [
   "/events/family-takeovers",
   "/events/crown-work",
   "/network",
+  "/network/courses",
   "/network/join-the-network",
   "/proving-ground",
   "/contact",

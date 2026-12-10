@@ -36,7 +36,8 @@ export type FormType =
   | "donation"
   | "newsletter"
   | "event_ticket"
-  | "sponsorship";
+  | "sponsorship"
+  | "network_member";
 
 export interface UTMParams {
   utm_source?: string;
@@ -97,6 +98,7 @@ const FORM_TO_LEAD_TYPE: Record<FormType, LeadType> = {
   newsletter: "general",
   event_ticket: "general",
   sponsorship: "donation",
+  network_member: "program",
 };
 
 // Form types that create secondary records
@@ -330,6 +332,20 @@ function prepareLeadData(
           .filter(Boolean)
           .join("\n"),
         tags: ["sponsorship", ...((formData.interests as string[]) ?? [])],
+      };
+
+    case "network_member":
+      return {
+        ...baseData,
+        notes: [
+          "Joined the Learning Network: tell them first when enrollment opens",
+          `For: ${formData.forWhom || "Not specified"}`,
+          `Interested in: ${(formData.interests as string[])?.join(", ") || "Anything"}`,
+          formData.zip ? `ZIP: ${formData.zip}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        tags: ["learning-network", ...((formData.interestIds as string[]) ?? [])],
       };
 
     case "donation":
