@@ -51,8 +51,8 @@ const GETS: { icon: React.ComponentType<{ className?: string }>; title: string; 
   { icon: GraduationCap, title: "Instructor training", body: "A short course for whoever leads, then they're ready." },
   { icon: ClipboardList, title: "Ready-to-teach sessions", body: "Session plans, talking points and printable worksheets." },
   { icon: LayoutDashboard, title: "Your branded site", body: "Members, classes, a calendar and a wall, in your colors." },
-  { icon: Sparkles, title: "Proving Ground", body: "The hands-on labs built into every course." },
-  { icon: Laptop, title: "Gear for class", body: "Laptops and Quest headsets when you need them." },
+  { icon: Sparkles, title: "Proving Ground", body: "Job simulators in every course: run a data center, fix an outage, build a PC." },
+  { icon: Laptop, title: "Gear on loan", body: "Laptops and Meta Quest 3 headsets, when you need them." },
   { icon: BarChart3, title: "Funder reports", body: "Hours, pre- to post-test gain, completions, certificates." },
 ];
 
@@ -146,13 +146,16 @@ export default async function JoinTheNetworkPage({
           <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.18),transparent_65%)]" />
           <div className="relative mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-14 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:pb-24 lg:pt-20">
             <div>
-              <p className={`${eyebrow} text-[#FFC85C]`}>For organizations</p>
-              <h1 className={`${display} mt-4 text-[48px] font-extrabold leading-[0.95] tracking-tight sm:text-[68px]`}>
-                Your own Learning Network.
+              {/* The eyebrow is part of the H1, so the heading carries the search phrase. */}
+              <h1>
+                <span className={`${eyebrow} block font-sans [font-stretch:100%] text-[#FFC85C]`}>For organizations · Become a Learning Network partner</span>
+                <span className={`${display} mt-4 block text-[48px] font-extrabold leading-[0.95] tracking-tight sm:text-[68px]`}>
+                  Your own Learning Network.
+                </span>
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-[#D6DCEC]">
-                We train your team to teach our courses, hand you the materials and a branded site, and bring the gear. You
-                run the class. Learners never pay.
+                We train your team to teach our courses and hand you every session, a site with your name on it, and
+                Proving Ground. Need gear? We lend it. You run the class, and your learners never pay.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a href="#ask-to-join" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]">
@@ -163,7 +166,7 @@ export default async function JoinTheNetworkPage({
                   <ArrowDown className="h-5 w-5" aria-hidden />
                 </a>
               </div>
-              <p className="mt-6 text-sm text-[#B8C2DC]">For churches, schools, job centers and community groups.</p>
+              <p className="mt-6 text-sm text-[#B8C2DC]">For churches, schools, job centers and community groups in LA and beyond.</p>
             </div>
 
             <div className="relative">
@@ -265,8 +268,8 @@ export default async function JoinTheNetworkPage({
                 <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>The catalog.</h2>
               </div>
               <p className="max-w-md text-[15px] leading-relaxed text-[#33405F]">
-                Father Forward and Tech Ready Youth are open now. The rest are in the works, and partners get each one first. Open
-                a course for details.
+                Father Forward and Tech Ready Youth are ready now. The rest are in the works, and partners get each one first.
+                Open a course to see what learners walk out with.
               </p>
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -276,7 +279,7 @@ export default async function JoinTheNetworkPage({
               ].map((c) => (
                 <div key={c.href} className="flex items-center justify-between gap-4 rounded-2xl bg-[#0F1E45] ff-dark p-5 text-white">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFC85C]">Open now</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFC85C]">Ready now</p>
                     <p className={`${display} mt-1 text-xl font-extrabold`}>{c.name}</p>
                     <p className="text-sm text-[#B8C2DC]">{c.who}</p>
                   </div>
@@ -305,9 +308,13 @@ export default async function JoinTheNetworkPage({
               <div>
                 <p className={`${eyebrow} text-[#FFC85C]`}>Built into every course</p>
                 <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Proving Ground.</h2>
+                <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
+                  Your members practice the job with their own hands, and their progress shows up in your reports.
+                </p>
               </div>
               <Link href="/proving-ground" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 px-5 font-semibold hover:bg-white/10">
                 Step inside
+                <span className="sr-only"> Proving Ground</span>
                 <ArrowUpRight className="h-5 w-5" aria-hidden />
               </Link>
             </div>

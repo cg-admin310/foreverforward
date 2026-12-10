@@ -64,13 +64,16 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
           />
           <div className="relative mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-14 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center lg:pb-28 lg:pt-20">
             <div>
-              <p className={`${eyebrow} text-[#FFC85C]`}>{LEARNING_NETWORK.name}</p>
-              <h1 className={`${display} mt-4 text-[52px] font-extrabold leading-[0.95] tracking-tight sm:text-[76px]`}>
-                Learn it <span className="text-[#FFC85C]">together.</span>
+              {/* The eyebrow is part of the H1, so the heading carries the search phrase. */}
+              <h1>
+                <span className={`${eyebrow} block font-sans [font-stretch:100%] text-[#FFC85C]`}>{LEARNING_NETWORK.name} · Free classes in Los Angeles</span>
+                <span className={`${display} mt-4 block text-[52px] font-extrabold leading-[0.95] tracking-tight sm:text-[76px]`}>
+                  Learn it <span className="text-[#FFC85C]">together.</span>
+                </span>
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-[#D6DCEC]">
-                Free, hands-on courses taught by real instructors in Los Angeles. Join the network and hear first when
-                enrollment opens.
+                Hands-on classes for dads, teens and families, taught in person around LA. Build a gaming PC, run a data
+                center, make a plan for your money. Free for everyone in the class.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a href="#join" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]">
@@ -122,11 +125,11 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
           <span id="classes" className="absolute top-0 scroll-mt-6" aria-hidden />
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className={`${eyebrow} text-[#2B4C9B]`}>Enrollment</p>
-              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Coming up</h2>
+              <p className={`${eyebrow} text-[#2B4C9B]`}>In person, around LA</p>
+              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl`}>Classes coming up</h2>
             </div>
             <p className="max-w-sm text-[15px] leading-relaxed text-[#33405F]">
-              We open enrollment a few times a year, in person around LA. Members hear first.
+              Enrollment opens a few times a year, as each class is funded. Members hear first, before we post the dates.
             </p>
           </div>
 
@@ -169,7 +172,7 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
             </div>
           )}
 
-          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {UPCOMING_ENROLLMENTS.map((c) => (
               <li key={c.slug} className="group flex flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light shadow-[0_1px_0_rgba(15,30,69,0.04)] transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(15,30,69,0.35)]">
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#E4E9F4]">
@@ -191,7 +194,7 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-5 lg:p-6">
-                  <h3 className={`${display} text-[22px] font-extrabold leading-tight tracking-tight lg:text-[26px]`}>{c.name}</h3>
+                  <h3 className={`${display} text-[22px] font-extrabold leading-tight tracking-tight lg:text-[24px]`}>{c.name}</h3>
                   <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[#33405F]">{c.line}</p>
                   <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
                     <span className="inline-flex items-center gap-1.5">
@@ -242,7 +245,7 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                     </span>
                     <div>
                       <p className="text-lg font-bold">Hear first</p>
-                      <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">Enrollment dates in your inbox before we post them.</p>
+                      <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">Enrollment dates in your inbox before anyone else sees them.</p>
                     </div>
                   </li>
                   <li className="flex gap-4">
@@ -252,7 +255,7 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                     <div>
                       <p className="text-lg font-bold">Self-paced, in between</p>
                       <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">
-                        Short courses you do on your own, the night you need them. Opening to members first:
+                        Short courses you finish in one sitting, the night you need them. Members get them first:
                       </p>
                       <ul className="mt-3 flex flex-wrap gap-2">
                         {selfPaced.map((c) => (
@@ -269,9 +272,9 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                       <CalendarDays className="h-5 w-5" aria-hidden />
                     </span>
                     <div>
-                      <p className="text-lg font-bold">Classes all year</p>
+                      <p className="text-lg font-bold">More than tech</p>
                       <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">
-                        Tech, money, family and work. Always free for learners.
+                        Courses on money, family, health and work are on the way, for kids from 8 up to grandparents.
                       </p>
                     </div>
                   </li>
@@ -294,7 +297,7 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
               href="/network/courses"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#0F1E45]/20 bg-white ff-light px-5 font-semibold hover:border-[#0F1E45]/50"
             >
-              See all courses
+              See the full catalog
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
@@ -318,7 +321,8 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                 <p className={`${eyebrow} text-[#FFC85C]`}>Inside every course</p>
                 <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-7xl`}>{PROVING_GROUND.name}</h2>
                 <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#D6DCEC]">
-                  {PROVING_GROUND.tagline} Real labs where you do the work with your own hands, and mistakes are safe.
+                  {PROVING_GROUND.tagline} Keep a data center up through a power cut, build a gaming PC, bring a dead
+                  office network back online. Real labs, your own hands, and mistakes are safe.
                 </p>
               </div>
               <Link
@@ -326,12 +330,14 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                 className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl border border-white/25 px-5 font-semibold hover:bg-white/10"
               >
                 Step inside
+                <span className="sr-only"> Proving Ground</span>
                 <ArrowUpRight className="h-5 w-5" aria-hidden />
               </Link>
             </div>
             <LabGallery className="mt-12" />
             <p className="mt-6 text-sm text-[#9AA6C4]">
-              Real screens from the labs, with the trades on the way. In class, the data center also runs on Meta Quest 3 headsets.
+              Real screens from the labs. In class, the data center also runs on Meta Quest 3 headsets, and simulators for the
+              trades are being built.
             </p>
           </div>
         </section>
@@ -352,8 +358,9 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
               <p className={`${eyebrow} text-[#2B4C9B]`}>For organizations</p>
               <h2 className={`${display} mt-2 text-4xl font-extrabold leading-[1] tracking-tight sm:text-5xl`}>Run it at your place.</h2>
               <p className="mt-5 text-[17px] leading-relaxed text-[#33405F]">
-                Churches, schools and community groups: we train your team, give you the courses and your own branded site,
-                and bring laptops and headsets when you need them.
+                Churches, schools and community groups can run their own branded Learning Network. We train your
+                instructors, hand you every session, bring Proving Ground, and lend laptops and headsets. We quote it
+                privately, and your learners never pay.
               </p>
               <Link
                 href={LEARNING_NETWORK.partnerHref}

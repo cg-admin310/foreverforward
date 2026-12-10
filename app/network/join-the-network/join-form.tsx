@@ -148,7 +148,7 @@ export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPre
               />
               <span>
                 <span className="font-semibold">Proving Ground headsets</span>{" "}
-                <span className="text-[var(--ff-muted)]">Meta Quest 3s with the virtual data center, run by the instructor</span>
+                <span className="text-[var(--ff-muted)]">Meta Quest 3 headsets for the virtual data center, run by your instructor</span>
               </span>
             </label>
           </div>

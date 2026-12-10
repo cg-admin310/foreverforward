@@ -9,7 +9,7 @@ import { ImpactContent } from "./impact-content";
 export const metadata: Metadata = {
   title: "Impact report",
   description:
-    "Where support for Forever Forward goes and what it does, published as the numbers come in.",
+    "Forever Forward's impact report: where donations go, what they open up for learners and families in Los Angeles, and only real, counted numbers.",
   keywords: [
     "nonprofit impact",
     "donation transparency",
@@ -59,16 +59,16 @@ export default async function ImpactDashboardPage() {
             <Eyebrow>Transparency report</Eyebrow>
           </div>
           <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#0F1E45] leading-tight tracking-tight">
-            Your impact,{" "}
+            Impact report.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
-              measured.
+              Real numbers only.
             </span>
           </h1>
           <p className="mt-6 text-lg sm:text-xl text-[var(--ff-muted)] max-w-3xl mx-auto leading-relaxed">
-            Every dollar you give moves the community forward: adults training for
-            new careers, kids building with AI and robots, and neighbors gathering
-            around the tech shaping tomorrow. We publish where your support goes,
-            with real numbers only.
+            Where support for Forever Forward goes and what it opens up: adults in
+            class for new careers, kids building with AI and robots, and neighbors
+            trying tomorrow&apos;s tech together. We publish a figure only once
+            we&apos;ve counted it. No estimates, no projections.
           </p>
         </div>
       </section>
@@ -85,8 +85,8 @@ export default async function ImpactDashboardPage() {
       {/* Join our donor community (the page's one dark accent) */}
       <CtaBand
         eyebrow="Join the community"
-        title={`Join ${tierStats.total > 0 ? tierStats.total : "our"} donors making a difference.`}
-        body="Your gift trains adults for careers in tech and the trades, puts future tech in kids' hands, and brings the whole community together."
+        title={tierStats.total > 0 ? `Join ${tierStats.total} donors building what's next.` : "Be one of our first donors."}
+        body="Any amount keeps classes free for the people in them, puts tomorrow's tech in kids' hands, and brings neighbors to the same table."
         primary={{ href: "/get-involved/donate", label: "Donate now" }}
         secondary={{ href: "/get-involved/partner", label: "Become a partner" }}
       />
@@ -100,17 +100,17 @@ export default async function ImpactDashboardPage() {
               Our transparency commitment
             </h2>
             <p className="text-[var(--ff-muted)] leading-relaxed">
-              As a 501(c)(3) nonprofit, we believe in complete financial transparency.
-              This dashboard is updated with real data from our programs as it comes in.
-              Have questions? We&apos;re always happy to provide additional details about
-              how your contributions are being used.
+              We&apos;re a 501(c)(3) nonprofit, and you should be able to see where
+              your money goes. This page updates with real data from our programs
+              as it comes in. Want more detail on how a gift was used? Ask, and
+              we&apos;ll tell you.
             </p>
             <div className="mt-6">
               <Link
                 href="/contact"
                 className="text-[var(--ff-accent)] hover:text-[var(--ff-accent)] font-semibold inline-flex items-center gap-1"
               >
-                Contact us for more details
+                Ask us about a gift
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

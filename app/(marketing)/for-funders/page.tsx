@@ -72,7 +72,7 @@ export default function ForFundersPage() {
         <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <Eyebrow light>For funders and public agencies</Eyebrow>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
-            What we do, who it&apos;s for, and how we <span className="text-[#FFC85C]">measure it.</span>
+            Fund tech skills in South LA. <span className="text-[#FFC85C]">See what they open up.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">{MISSION.statement}</p>
           <p className="mt-3 max-w-2xl leading-relaxed text-white/70">{MISSION.vision}</p>
@@ -111,7 +111,7 @@ export default function ForFundersPage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <SectionTitle
             id="why"
-            intro="Technology is changing how people work, learn and run a business. When the people of South LA learn it, use it and help shape it, what it opens up stays in the neighborhood. Each figure links to its source."
+            intro="Technology is changing how people work, learn and run a business. When the people of South LA learn it, use it and help shape it, the payoff stays in the neighborhood. Three moves, each figure linked to its source."
           >
             Why technology, and why here
           </SectionTitle>
@@ -227,7 +227,7 @@ export default function ForFundersPage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <SectionTitle
             id="curriculum"
-            intro="Each course has a public syllabus with objectives, class sessions and hours, a facilitator guide and learner worksheets. Objectives are aligned to the CompTIA Tech+ exam objectives and California's career technical education standards; a credentialed reviewer is checking the alignment."
+            intro="Each course has a public syllabus with objectives, class sessions and hours, a facilitator guide and learner worksheets. Objectives are aligned with the objectives validated by CompTIA Tech+ and with California's career technical education standards; a credentialed reviewer is checking the alignment."
           >
             Curriculum and standards
           </SectionTitle>
@@ -260,7 +260,7 @@ export default function ForFundersPage() {
 
       <section className="scroll-mt-24 bg-[#F5F7FC] ff-light py-16 sm:py-24" aria-labelledby="partners">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-          <SectionTitle id="partners" intro="Organizations we build with now. The full stories, with what changed for each, are on our work page.">
+          <SectionTitle id="partners" intro="Organizations we build with now. What we built for each, and what changed, is on our work page.">
             Partners
           </SectionTitle>
           <ul className="mt-8 flex flex-wrap gap-3">
@@ -271,7 +271,7 @@ export default function ForFundersPage() {
             ))}
           </ul>
           <div className="mt-8">
-            <SecondaryButton href="/our-work">See our work</SecondaryButton>
+            <SecondaryButton href="/our-work">See what we built with partners</SecondaryButton>
           </div>
         </div>
       </section>

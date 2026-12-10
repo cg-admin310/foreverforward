@@ -331,7 +331,7 @@ export const DONATION_FUNDS = [
   {
     id: "tech-ready-youth",
     label: "Tech-Ready Youth",
-    blurb: "Give a young person real access to robotics, AI, and 3D printing, plus a look inside a real tech company.",
+    blurb: "Give a young person real access to robotics, AI, 3D printing and satellites, with mentors beside them.",
   },
   {
     id: "stories-from-my-future",

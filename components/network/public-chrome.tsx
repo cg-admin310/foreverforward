@@ -84,7 +84,7 @@ export function NetworkFooter() {
   return (
     <footer className="bg-[#0A1533] ff-dark">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#9AA6C4] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>The Forever Forward Learning Network: every Forever Forward course, in one place. From Forever Forward, a 501(c)(3) nonprofit in Los Angeles.</p>
+        <p>The Learning Network is where every Forever Forward course lives. Forever Forward is a 501(c)(3) nonprofit in Los Angeles.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           <li>
             <Link href="/" className="hover:text-white">

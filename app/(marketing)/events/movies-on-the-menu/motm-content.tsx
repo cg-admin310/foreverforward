@@ -14,12 +14,12 @@ import {
   ArrowRight,
   Clapperboard,
   ChefHat,
-  Sparkles,
   Ticket,
   Heart,
   CalendarClock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NotifyForm } from "@/components/marketing/notify-form";
 import {
   EASE,
   Eyebrow,
@@ -91,6 +91,14 @@ function MotmHero() {
                 THE MENU
               </motion.span>
             </span>
+            <motion.span
+              className="mt-3 block text-2xl sm:text-3xl font-semibold tracking-normal leading-snug text-white"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
+            >
+              A free dinner-and-a-movie night in LA
+            </motion.span>
           </h1>
 
           <motion.p
@@ -100,8 +108,8 @@ function MotmHero() {
             transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
           >
             Dinner by chefs who love what they do. A movie under the stars. Your
-            people, front and center. Families, couples, neighbors. Always free.
-            Your only job is to show up and be present.
+            people, front and center: families, couples, neighbors. Your only
+            job is to show up and be present.
           </motion.p>
 
           <motion.div
@@ -140,7 +148,7 @@ const STRIP = [
   "Dinner Included",
   "Free, Always",
   "Chef-Made Menu",
-  "You're In the Movie",
+  "Blankets Out",
   "Bring the Whole Crew",
 ];
 
@@ -199,7 +207,7 @@ function WhyItMatters() {
         <Reveal delay={0.2}>
           <OutcomeStrip
             title="Every night comes with"
-            items={["A chef-made dinner", "A movie under the stars", "Your crew on the big screen", "Zero cost to you"]}
+            items={["A chef-made dinner", "A movie under the stars", "Your crew on the big screen", "Nothing to plan, nothing to pay"]}
             className="mt-12"
           />
         </Reveal>
@@ -214,18 +222,10 @@ function WhyItMatters() {
 
 const EXPERIENCE = [
   {
-    icon: Sparkles,
-    kicker: "The Showstopper",
-    title: "You're in the movie.",
-    text: "Before showtime, our photo booth AI drops you and your crew straight into scenes from the night's film. Then the lights dim and there you are, twenty feet tall, getting cheered by the whole park.",
-    image: "/images/motm/motm-inthemovie.jpg",
-    alt: "A father and his kids laughing as their own faces appear inside a movie scene on the giant outdoor screen",
-  },
-  {
     icon: ChefHat,
     kicker: "The Menu",
-    title: "Real chefs. Real dinner. Real love.",
-    text: "Chefs who genuinely love feeding people build a menu around the movie and plate it like your table is the premiere party. Because tonight, you are.",
+    title: "Cooked like you're family.",
+    text: "Chefs who love feeding people build a menu around the movie and plate it like your table is the premiere party. Because tonight, it is.",
     image: "/images/motm/motm-chef.jpg",
     alt: "A joyful chef flame-searing a dish at an outdoor event kitchen while kids watch in delight",
   },
@@ -344,10 +344,14 @@ function NowShowing() {
               Three kinds of nights
             </h2>
           </div>
-          <p className="text-white/50 text-sm sm:text-base max-w-xs">
-            Dates drop soon. Join the newsletter below and you&apos;ll hear it
-            first.
-          </p>
+          <div className="w-full max-w-sm">
+            <p className="text-white/70 text-sm sm:text-base">
+              Dates drop soon. Leave your email and you&apos;ll hear first.
+            </p>
+            <div className="mt-3">
+              <NotifyForm source="movies-on-the-menu" label="Your email" button="Notify me" light />
+            </div>
+          </div>
         </div>
 
         <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -427,7 +431,7 @@ function MotmCTA() {
                 Bring your crew to the next one.
               </h2>
               <p className="mt-2 text-[#0F1E45]/80 max-w-md">
-                Seats are free and they go fast. Check upcoming events and claim yours.
+                Seats are free, and registering saves yours. See what&apos;s on the calendar.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                 See upcoming events
@@ -442,7 +446,7 @@ function MotmCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                For believers
+                For sponsors
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Put a family in the front row.

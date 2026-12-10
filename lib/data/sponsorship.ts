@@ -49,7 +49,7 @@ export const SPONSOR_OPTIONS: SponsorOption[] = [
     id: "it-seat",
     group: "person",
     name: "An IT training seat",
-    blurb: "One adult through the 12-week IT and Cybersecurity Foundations program, evenings and Saturdays, preparing for CompTIA Tech+.",
+    blurb: "One adult through the 12-week IT and Cybersecurity Foundations program, evenings and Saturdays, aligned with the objectives validated by CompTIA Tech+.",
   },
   {
     id: "laptop",
@@ -68,6 +68,12 @@ export const SPONSOR_OPTIONS: SponsorOption[] = [
     group: "group",
     name: "A class of Tech Ready Youth",
     blurb: "About 15 teens, 13 to 18, through the 7-session course with an instructor, a data center visit, and the same report on what they learned.",
+  },
+  {
+    id: "press-start-class",
+    group: "group",
+    name: "A class of Press Start",
+    blurb: "Teens 13 to 18 build gaming PCs from parts sponsors fund, cable a network, set up a stream, then run Game Day, an esports tournament for their community.",
   },
   {
     id: "data-center-day",
@@ -162,4 +168,5 @@ export const PROGRAM_TO_OPTION: Record<string, string> = {
   "future-tech": "future-tech-session",
   "future-tech-sessions": "future-tech-session",
   "stories-from-my-future": "stories",
+  "press-start": "press-start-class",
 };

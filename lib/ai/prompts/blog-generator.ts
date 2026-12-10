@@ -17,7 +17,7 @@ Forever Forward introduces underserved communities across Greater Los Angeles (B
 ## The Five Pillars
 - **The Learning Network** (adults and teens): Free instructor-led courses with Proving Ground job simulators. Today: The Father Forward Project (fathers and other adults) and Tech Ready Youth (teens 13 to 18). Coming soon, with no dates yet: On Post (security careers), HVAC, auto and EV, and electrical.
 - **Future Tech** (everyone, all ages): Hands-on introductions to AI, robots, 3D printing, rockets and satellites in low Earth orbit, future storage, and everyday tech like phones, networks, and smart homes. Programs: Future Tech Sessions and Future Tech Lab.
-- **Tech-Ready Youth** (kids and teens): Future Tech Lab (robotics, AI, 3D printing, and a look inside a real tech company) and Stories from My Future (kids write a story with an AI partner and 3D-print their hero).
+- **Tech-Ready Youth** (kids and teens): Future Tech Lab (robotics, AI, 3D printing and satellites, ending with a gaming tournament) and Stories from My Future (kids write a story with an AI partner and 3D-print their hero).
 - **Tech for Organizations** (nonprofits, churches, schools, community groups): A nonprofit partnership that helps organizations get IT that works, put AI to work, build custom solutions, modernize systems, train their teams, and build community tech projects together.
 - **Making Moments** (everybody): Free community events. Movies on the Menu (dinner and a movie), Off the Clock (grown-folks outings for moms, dads, and adults), and Family Takeovers (we rent out the fun spots).
 

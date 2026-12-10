@@ -54,8 +54,22 @@ const SIGNATURE: DirectoryCourse[] = [
     priceCents: 0,
     estMinutes: 390,
   },
+  {
+    offeringId: "sig-press-start",
+    courseSlug: "press-start",
+    cover: null,
+    isHost: true,
+    orgSlug: "forever-forward",
+    orgName: "Forever Forward",
+    title: "Press Start",
+    summary: "Build a gaming rig, cable a LAN, set up a live stream and run a real esports tournament for your community.",
+    audience: "Teens 13-18",
+    delivery: "instructor_led",
+    priceCents: 0,
+    estMinutes: 390,
+  },
 ];
-const SIGNATURE_SYLLABI = new Set(["tech-ready-youth", "father-forward-project"]);
+const SIGNATURE_SYLLABI = new Set(["tech-ready-youth", "father-forward-project", "press-start"]);
 
 export default async function CoursesPage() {
   const directory = await getNetworkDirectory();
@@ -79,14 +93,18 @@ export default async function CoursesPage() {
         <section className="relative overflow-hidden bg-[#0F1E45] ff-dark text-white">
           <div aria-hidden className="pointer-events-none absolute -right-32 -top-48 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,92,0.2),transparent_65%)]" />
           <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-6 lg:pt-20">
-            <p className={`${eyebrow} text-[#FFC85C]`}>The Learning Network</p>
-            <h1 className={`${display} mt-3 text-[52px] font-extrabold leading-[0.95] tracking-tight sm:text-[72px]`}>All courses.</h1>
+            {/* The eyebrow is part of the H1, so the heading carries the search phrase. */}
+            <h1>
+              <span className={`${eyebrow} block font-sans [font-stretch:100%] text-[#FFC85C]`}>Learning Network · Courses for adults and teens in LA</span>
+              <span className={`${display} mt-3 block text-[52px] font-extrabold leading-[0.95] tracking-tight sm:text-[72px]`}>All courses.</span>
+            </h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#D6DCEC]">
-              Two open now, {total - courses.length} more on the way. Each one ends with something done, not just learned.
+              {(["One", "Two", "Three", "Four", "Five"] as const)[courses.length - 1] ?? courses.length} ready now, {total - courses.length} more in the works. Every one
+              ends with something done, not just learned.
             </p>
             <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
               {[
-                ["#open", "Open now"],
+                ["#open", "Ready now"],
                 ["#catalog", "In the works"],
                 ["#careers", "Career tracks"],
                 ["#your-way", "Learn your way"],
@@ -100,8 +118,8 @@ export default async function CoursesPage() {
         </section>
 
         <section id="open" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20 sm:px-6">
-          <p className={`${eyebrow} text-[#2B4C9B]`}>Taught as a class</p>
-          <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight`}>Open now</h2>
+          <p className={`${eyebrow} text-[#2B4C9B]`}>Taught as a class · Full syllabus online</p>
+          <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight`}>Ready now</h2>
           <ul className="mt-10 grid gap-6 sm:grid-cols-2">
             {courses.map((c) => (
               <CourseCard key={c.offeringId} c={c} syllabus={syllabusFor(c)} startHref={`/network?interest=${c.courseSlug}#join`} startLabel="Tell me first" />
@@ -117,7 +135,11 @@ export default async function CoursesPage() {
                 <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight`}>In the works</h2>
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-[#33405F]">
-                Classes with an instructor, and short self-paced courses for in between. Members hear first when each opens.
+                Classes with an instructor, and short self-paced courses for in between.{" "}
+                <Link href="/network#join" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+                  Members hear first
+                </Link>{" "}
+                when each opens.
               </p>
             </div>
             <div className="mt-10">
@@ -127,8 +149,19 @@ export default async function CoursesPage() {
         </section>
 
         <section id="careers" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20 sm:px-6">
-          <p className={`${eyebrow} text-[#2B4C9B]`}>With their own simulators</p>
-          <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight`}>Career tracks</h2>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={`${eyebrow} text-[#2B4C9B]`}>Trades and security, in the works</p>
+              <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight`}>Career tracks</h2>
+            </div>
+            <p className="max-w-sm text-[15px] leading-relaxed text-[#33405F]">
+              Each one is being built with its own{" "}
+              <Link href="/proving-ground" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+                Proving Ground job simulators
+              </Link>
+              , so you practice the work before you look for it.
+            </p>
+          </div>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {COMING_COURSES.map((c) => (
               <li key={c.name} className="rounded-2xl border border-dashed border-[#C2CADD] p-5">

@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `${entity.name}: ${entity.tagline}`;
 
   return {
-    title: `${entity.name} | Programs`,
+    title: entity.seoTitle ?? `${entity.name} | Programs`,
     description,
     openGraph: {
       title,

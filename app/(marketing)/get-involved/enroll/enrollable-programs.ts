@@ -110,7 +110,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     name: "Future Tech Lab",
     umbrella: "Future Tech",
     audience: "youth",
-    blurb: "Robots, AI, 3D printing, and a field trip inside a real tech company. Ages 16 and up.",
+    blurb: "Robots, AI, 3D printing and satellites, ending with a gaming tournament. Ages 16 and up.",
     duration: "8 weeks",
     format: "Hybrid",
     icon: "robot",

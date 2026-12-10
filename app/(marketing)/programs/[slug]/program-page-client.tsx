@@ -337,7 +337,7 @@ function WhoItsFor({ program }: { program: ProgramDetail }) {
         <SectionHeading
           eyebrow="Who it's for"
           title="This is for you if"
-          highlight="any of this sounds like you."
+          highlight="any of these ring true."
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {items.map((item, i) => (
@@ -504,7 +504,7 @@ function ProgramEvents({ program }: { program: ProgramDetail }) {
 }
 
 /* ----------------------------------------------------------------------------
- * 7. Curriculum — the journey, plotted (the dark accent)
+ * 7. Curriculum — step by step, plotted (the dark accent)
  * ------------------------------------------------------------------------- */
 
 function Curriculum({ program }: { program: ProgramDetail }) {
@@ -520,7 +520,7 @@ function Curriculum({ program }: { program: ProgramDetail }) {
       <div className="relative mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
           light
-          eyebrow={program.curriculumEyebrow ?? "The Journey"}
+          eyebrow={program.curriculumEyebrow ?? "Step by step"}
           title={
             program.curriculumTitle ??
             (isWeekBased ? "Plotted week by week," : "One step at a time,")
@@ -629,7 +629,7 @@ function Deliverables({ program }: { program: ProgramDetail }) {
   return (
     <section className="relative bg-white ff-light py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="What you walk away with" title="What you" highlight="leave with." />
+        <SectionHeading eyebrow="When it's over" title="What you" highlight="leave with." />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {program.deliverables.map((item, index) => (
             <Reveal key={item.title} delay={index * 0.06}>
@@ -756,8 +756,8 @@ function SponsorCta({ slug }: { slug: string }) {
             <div>
               <Eyebrow>For partners &amp; sponsors</Eyebrow>
               <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-[#0F1E45] sm:text-xl">
-                Put your company in the room. Sponsor this program, send a speaker, or host
-                the visit. Request our sponsorship packet to start.
+                Put your company in the room. Sponsor this program, send a speaker, or open
+                your doors for a visit. Request our sponsorship packet to start.
               </p>
             </div>
             <Link
@@ -784,7 +784,7 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
     <>
       <CtaBand
         eyebrow={`${AUDIENCE_LABELS[program.audience]} · ${program.atAGlance.cost}`}
-        title={`Ready for ${program.name}? Tell us, and we'll call you with the next start date.`}
+        title={`Ready for ${program.name}? Tell us, and we'll reach out with the next date.`}
         body="Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
         primary={{ href: `/get-involved/enroll?program=${program.slug}`, label: "I'm interested" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}

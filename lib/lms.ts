@@ -39,7 +39,7 @@ export const LMS_PROGRAMS: LmsProgram[] = [
     label: "Future Tech Lab",
     umbrella: "Tech-Ready Youth",
     audience: "For youth 16 and up",
-    description: "Robotics, AI, 3D printing, satellites, and a real tech-company visit.",
+    description: "Robotics, AI, 3D printing, satellites and a gaming tournament.",
   },
   {
     slug: "stories-from-my-future",

@@ -175,7 +175,7 @@ export const WHO_WE_SERVE = [
 export const CHANGE = [
   {
     step: "Bring it to the neighborhood",
-    detail: "Hands-on sessions, events and partner organizations put real technology in front of people who rarely get to touch it.",
+    detail: "Hands-on sessions, events and partner organizations put real technology in people's hands, in the places they already gather.",
   },
   {
     step: "Teach it in plain language",
@@ -183,7 +183,7 @@ export const CHANGE = [
   },
   {
     step: "Train toward a career",
-    detail: "Adults prepare for the CompTIA Tech+ exam and meet people who hire for IT work. Teens see a next step: a lab, a class, a club.",
+    detail: "Adults build skills aligned with the objectives validated by CompTIA Tech+ and meet people who hire for IT work. Teens see a next step: a lab, a class, a club.",
   },
   {
     step: "Help organizations run on it",

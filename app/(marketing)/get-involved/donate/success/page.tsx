@@ -75,8 +75,8 @@ export default function DonationSuccessPage() {
               transition={{ delay: 0.3 }}
               className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6"
             >
-              Thank You for Your{" "}
-              <span className="text-[var(--ff-accent)]">Generosity!</span>
+              Thank you.{" "}
+              <span className="text-[var(--ff-accent)]">It&apos;s already at work.</span>
             </motion.h1>
 
             <motion.p
@@ -85,9 +85,9 @@ export default function DonationSuccessPage() {
               transition={{ delay: 0.4 }}
               className="text-lg sm:text-xl text-white/70 max-w-2xl mx-auto"
             >
-              Your donation is making a real difference for adults in training,
-              kids building with tech, and families across Los Angeles. Together,
-              we&apos;re building brighter futures.
+              Your gift goes to adults in class for new careers, kids building
+              with tech, and families sharing a table across Los Angeles. Thank
+              you for betting on this neighborhood&apos;s future.
             </motion.p>
           </motion.div>
         </div>
@@ -108,7 +108,7 @@ export default function DonationSuccessPage() {
               What happens next
             </h2>
             <p className="text-[var(--ff-muted)]">
-              Here&apos;s what you can expect after your donation.
+              Here&apos;s what to expect from us.
             </p>
           </motion.div>
 
@@ -116,21 +116,21 @@ export default function DonationSuccessPage() {
             {[
               {
                 icon: Mail,
-                title: "Confirmation Email",
+                title: "Your receipt",
                 description:
-                  "You'll receive a tax receipt and thank you note at the email address you provided.",
+                  "A receipt for your records and your taxes is on its way to the email you gave.",
               },
               {
                 icon: Heart,
-                title: "Impact Update",
+                title: "What it made happen",
                 description:
-                  "We'll share stories of how your gift is making a difference in our community.",
+                  "We'll tell you what your gift helped open: the classes, the sessions, the nights.",
               },
               {
                 icon: Share2,
-                title: "Stay Connected",
+                title: "Stay close",
                 description:
-                  "Follow our journey and see your impact through our newsletter and social media.",
+                  "Get the newsletter (sign up at the bottom of any page) for new classes, events and stories.",
               },
             ].map((item, index) => (
               <motion.div
@@ -164,10 +164,10 @@ export default function DonationSuccessPage() {
             className="text-center mb-12"
           >
             <h2 className="text-3xl font-bold text-[#0F1E45] mb-4">
-              Continue your impact
+              Want to do more?
             </h2>
             <p className="text-[var(--ff-muted)]">
-              There are many ways to stay involved with Forever Forward.
+              Give your time, bring us to your organization, or come see the work.
             </p>
           </motion.div>
 
@@ -187,8 +187,7 @@ export default function DonationSuccessPage() {
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
-                  Share your skills and time to mentor participants in our
-                  programs.
+                  Teach a session, mentor a learner, or crew a family night.
                 </p>
               </Link>
             </motion.div>
@@ -204,12 +203,12 @@ export default function DonationSuccessPage() {
                 className="block bg-[#F5F7FC] ff-light rounded-xl p-6 border border-[#CBD2E3] hover:border-[#F2A93B] transition-all"
               >
                 <h3 className="font-semibold text-[#0F1E45] mb-2 flex items-center justify-between">
-                  Corporate partnership
+                  Partner with us
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
-                  Partner with us to create pathways to employment for our
-                  graduates.
+                  Host a session, co-run a program, or hire people who finish
+                  our courses.
                 </p>
               </Link>
             </motion.div>
@@ -230,7 +229,7 @@ export default function DonationSuccessPage() {
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
-                  Learn about the programs your donation is supporting.
+                  See the programs your gift supports.
                 </p>
               </Link>
             </motion.div>

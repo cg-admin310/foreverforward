@@ -81,6 +81,14 @@ function FtHero() {
                 TAKEOVERS
               </motion.span>
             </span>
+            <motion.span
+              className="mt-3 block text-2xl sm:text-3xl font-semibold tracking-normal leading-snug text-white"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
+            >
+              Family days out across Los Angeles
+            </motion.span>
           </h1>
 
           <motion.p
@@ -272,7 +280,7 @@ function WhyBlock() {
             eyebrow="Why this exists"
             title="People remember the day"
             highlight="everybody showed up."
-            intro="Joy is a strategy. We plan it like one, so families and neighbors get a day together that nobody had to pay for or plan."
+            intro="Kids remember who was there. A takeover gets everybody in one place, grandparents to toddlers, for a day nobody had to pay for or plan."
           />
         </Reveal>
         <Reveal delay={0.1}>
@@ -313,8 +321,8 @@ function FtCTA() {
                 Bring everybody to the next one.
               </h2>
               <p className="mt-2 text-[#0F1E45]/80 max-w-md">
-                Spots go fast when the whole park is ours. Check the calendar and
-                claim yours.
+                When the whole place is ours, there&apos;s room for everybody.
+                Check the calendar and save your family&apos;s spots.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                 See upcoming events
@@ -329,7 +337,7 @@ function FtCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                For believers
+                For sponsors
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Rent the fun spot for a neighborhood.
@@ -348,8 +356,8 @@ function FtCTA() {
         </div>
 
         <p className="mt-8 text-[var(--ff-muted)] text-sm">
-          Forever Forward is a 501(c)(3). Takeovers are free or low-cost for
-          families, always.
+          Forever Forward is a 501(c)(3). Takeovers are free for the families
+          who come.
         </p>
       </div>
     </section>

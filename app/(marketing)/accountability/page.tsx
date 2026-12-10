@@ -24,9 +24,13 @@ export default function AccountabilityPage() {
       <section className="relative py-16 lg:py-24 bg-[#0F1E45] ff-dark">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
-            Accountability
+            Accountability, safety and privacy
           </h1>
-          <p className="text-white/70">Last updated: December 1, 2026</p>
+          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-white/80">
+            Who runs Forever Forward, how we handle money, how we keep young people safe, and how we use AI. In plain
+            words, so you can check us.
+          </p>
+          <p className="mt-4 text-white/70">Last updated: December 1, 2026</p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
       </section>

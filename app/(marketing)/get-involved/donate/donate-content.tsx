@@ -108,7 +108,7 @@ const GIVING_AREAS: {
     icon: "compass",
     label: "Where It's Needed Most",
     who: "The whole community",
-    blurb: "We put it where the community needs it that week. The most flexible, highest-impact way to give.",
+    blurb: "We put it where the need is that week: a class waiting on funding, a session that needs equipment, a family night. The most flexible way to give.",
     includes: "Adults · Youth · Families & Community",
   },
   {
@@ -117,7 +117,7 @@ const GIVING_AREAS: {
     icon: "briefcase",
     label: "Adults",
     who: "Mothers, fathers, anyone ready",
-    blurb: "The Father Forward Project, a course taught as a class that introduces IT careers, and the security and trade courses coming next to the Learning Network.",
+    blurb: "The Father Forward Project, a class that walks adults into IT careers, plus the trade courses coming next to the Learning Network.",
     includes: "Father Forward · IT careers · Trade courses to come",
   },
   {
@@ -126,8 +126,8 @@ const GIVING_AREAS: {
     icon: "chip",
     label: "Youth",
     who: "Kids and teens",
-    blurb: "Tech-Ready Youth: robotics, AI, and 3D printing for kids, plus Marigold, our free tool for parents navigating IEPs.",
-    includes: "Tech-Ready Youth · Stories from My Future · Marigold",
+    blurb: "Tech Ready Youth and Press Start for teens, Stories from My Future for kids 6 to 12, and Marigold, our free tool for parents working through an IEP.",
+    includes: "Tech Ready Youth · Press Start · Stories from My Future · Marigold",
   },
   {
     id: "community",
@@ -135,7 +135,7 @@ const GIVING_AREAS: {
     icon: "crew",
     label: "Families & Community",
     who: "Everybody, all ages",
-    blurb: "Making Moments events, Future Tech Sessions for the neighborhood, and CommonGround, a co-parenting app we partner with.",
+    blurb: "Making Moments nights, Future Tech Sessions in the neighborhood, and CommonGround, a co-parenting app we partner with.",
     includes: "Making Moments · Future Tech Sessions · CommonGround",
   },
 ];
@@ -150,8 +150,8 @@ function areaForFund(fund: DonationFundId): string {
 const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "briefcase",
-    title: "Free programs",
-    text: "Learning Network courses, Tech-Ready Youth, and Stories from My Future, free for the people in them.",
+    title: "Free for the people in them",
+    text: "Father Forward, Tech Ready Youth and Stories from My Future cost nothing for the people in them. Gifts are why.",
   },
   {
     icon: "spark",
@@ -166,14 +166,14 @@ const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
     icon: "network",
     title: "Help for local organizations",
-    text: "Tech help, and courses their members take for free, for fellow nonprofits, churches, and schools, so the whole community levels up together.",
+    text: "Tech help and courses for fellow nonprofits, churches and schools, like A New Day Foundation and Jaden's Place, so the good work around us runs better too.",
   },
 ];
 
 const MAJOR_GIFTS: { title: string; text: string; href?: string; cta?: string }[] = [
   {
     title: "Sponsor a cohort or a learner",
-    text: "Back a Father Forward class, one learner's seat, or a season of youth builds. Tell us what you'd like to support and we'll send our sponsorship packet.",
+    text: "Back a Father Forward class, one learner's seat, or a class of teens. A class can carry your name, and you get a report when it ends.",
     href: "/get-involved/sponsor",
     cta: "Request our sponsorship packet",
   },
@@ -185,22 +185,25 @@ const MAJOR_GIFTS: { title: string; text: string; href?: string; cta?: string }[
   },
   {
     title: "Corporate partnership & matching",
-    text: "Match your team's giving, fund an event series, or build a multi-year commitment. We'll shape it around your goals.",
+    text: "Match your team's giving, fund an event series, or stand behind the work for a year. We'll shape it around your goals.",
   },
   {
     title: "Foundation & major gifts",
-    text: "Multi-year grants and major gifts move whole programs forward. Let's talk about the impact you want to own.",
+    text: "Multi-year grants move whole programs forward. Ask and we'll send the grant packet: logic model, evaluation plan and measures.",
+    href: "/get-involved/sponsor?for=grant#request",
+    cta: "Request the grant packet",
   },
 ];
 
-const OTHER_WAYS = [
+const OTHER_WAYS: { title: string; text: string; href?: string }[] = [
   {
     title: "Corporate matching",
-    text: "Many employers match dollar for dollar. One email to HR could double your gift.",
+    text: "Many employers match gifts. One email to HR could double yours. What their form needs is at the bottom of this page.",
   },
   {
-    title: "Monthly giving",
-    text: "Recurring gifts keep programs running all year. Cancel anytime, no hard feelings.",
+    title: "Your time",
+    text: "Teach a session, mentor a learner or crew a family night.",
+    href: "/get-involved/volunteer",
   },
   {
     title: "In-kind donations",
@@ -314,18 +317,18 @@ export function DonateContent() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <Eyebrow>Fund the mission</Eyebrow>
+            <Eyebrow>Donate</Eyebrow>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#0F1E45] leading-[1.04] tracking-tight">
-              Put your gift where{" "}
+              Invest in what{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
-                futures get built.
+                Los Angeles builds next.
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-[var(--ff-muted)] leading-relaxed max-w-xl">
-              Help an adult train for a new career. Put robotics in a kid&apos;s hands.
-              Bring the whole neighborhood together around the tech shaping
-              tomorrow. Pick the area, or let us put it where the community needs
-              it most. Gifts are tax-deductible to the extent the law allows.
+              A father in class for a new career. A teen wiring her first robot.
+              A family night where the whole block tries the tech that&apos;s
+              coming. Your gift, any size, keeps all of it free for the people
+              in it. Pick where it goes, or let us put it where the need is.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row gap-4">
@@ -388,7 +391,7 @@ export function DonateContent() {
             eyebrow="Give in a minute"
             title="Choose the area. Pick the amount."
             highlight="Done."
-            intro="Secure checkout through Stripe. One-time or monthly, your call."
+            intro="Any amount, one time or monthly. No account needed."
             align="center"
             className="mb-10"
           />
@@ -647,10 +650,10 @@ export function DonateContent() {
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Where every dollar goes"
+              eyebrow="Where your gift goes"
               title="Three areas."
               highlight="Zero mystery."
-              intro="We're a 501(c)(3) and we like receipts as much as you do. Your gift lands with adults, youth, or the whole community, or wherever the need is greatest."
+              intro="We like receipts as much as you do. Your gift lands with adults, young people or the whole community, and we track it by area."
             />
           </Reveal>
 
@@ -693,10 +696,10 @@ export function DonateContent() {
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Where it goes"
+              eyebrow="What it keeps going"
               title="What your gift"
               highlight="pays for."
-              intro="We're young, and we move. These are the things your gift keeps going."
+              intro="We're young, and we move fast. This is the work your gift keeps open to everyone."
             />
           </Reveal>
 
@@ -726,7 +729,7 @@ export function DonateContent() {
               eyebrow="Our goals"
               title="This is what we're"
               highlight="building toward."
-              intro="These are goals, not results. Every gift moves us toward them."
+              intro="These are goals, not results. We'll report real numbers as we count them."
               align="center"
             />
           </Reveal>
@@ -761,15 +764,14 @@ export function DonateContent() {
               <h2 className="mt-5 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] tracking-tight">
                 Thinking bigger?{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
-                  Let&apos;s build something.
+                  Fund a whole class.
                 </span>
               </h2>
               <p className="mt-5 text-[var(--ff-muted)] text-base sm:text-lg leading-relaxed">
-                Companies, foundations, and major donors move whole programs, not
-                just single gifts. Sponsor a training cohort, bring Future Tech
-                Sessions to a neighborhood, or back a full season of youth builds.
-                Request our sponsorship packet and we&apos;ll shape it around
-                your goals.
+                Companies, foundations and major donors open whole classes, not
+                single seats. Sponsor a cohort of fathers or teens, bring Future
+                Tech Sessions to a neighborhood, or stand behind the work for a
+                year. The packet has what each one covers and what you get back.
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
@@ -833,7 +835,7 @@ export function DonateContent() {
           >
             <Eyebrow>Other ways in</Eyebrow>
             <h2 className="mt-5 font-semibold text-[#0F1E45] text-3xl sm:text-4xl tracking-tight">
-              Cash isn&apos;t the only way to move the community forward.
+              More ways to give.
             </h2>
           </motion.div>
 
@@ -851,6 +853,15 @@ export function DonateContent() {
                 <div>
                   <h3 className="font-semibold text-[#0F1E45]">{item.title}</h3>
                   <p className="mt-1 text-[var(--ff-muted)] text-sm leading-relaxed">{item.text}</p>
+                  {item.href && (
+                    <Link
+                      href={item.href}
+                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ff-accent)] hover:underline"
+                    >
+                      Volunteer with us
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
                 </div>
               </motion.div>
             ))}
@@ -863,9 +874,9 @@ export function DonateContent() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="mt-8 text-sm text-[var(--ff-subtle)]"
           >
-            Questions about stock gifts or anything else?{" "}
+            A gift of equipment, a planned gift, or something else in mind?{" "}
             <Link href="/contact" className="text-[var(--ff-accent)] font-semibold hover:underline">
-              Ask away.
+              Ask us.
             </Link>{" "}
             We&apos;re easy to talk to.
           </motion.p>
@@ -899,9 +910,9 @@ export function DonateContent() {
                   Give monthly. Build steady.
                 </h3>
                 <p className="mt-2 text-[#0F1E45]/75 max-w-md">
-                  Monthly donors keep training cohorts funded, tech sessions
-                  running, and movie nights on the calendar all year. Cancel
-                  anytime.
+                  A monthly gift lets us plan: classes funded ahead of time,
+                  sessions booked, family nights on the calendar all year.
+                  Change or cancel anytime.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                   Start a monthly gift
@@ -927,9 +938,9 @@ export function DonateContent() {
                   Bring your company to the table.
                 </h3>
                 <p className="mt-2 text-white/60 max-w-md">
-                  Sponsor a training cohort, Future Tech Sessions, an event
-                  series, or a whole program. Request our sponsorship packet and
-                  we&apos;ll take it from there.
+                  Name a class, present a chapter of a course, send a team to
+                  mentor, or host a visit to your workplace. One request covers
+                  all of it.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#FFC85C]">
                   Request our sponsorship packet

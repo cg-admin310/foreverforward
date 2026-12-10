@@ -25,7 +25,7 @@ const LINK_GROUPS = [
   {
     title: "Organizations",
     links: [
-      { label: "Become a partner", href: "/network/join-the-network" },
+      { label: "Teach our courses", href: "/network/join-the-network" },
       { label: "Tech help", href: "/programs/tech-for-organizations" },
       { label: "Our work", href: "/our-work" },
     ],

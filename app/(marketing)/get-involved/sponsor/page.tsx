@@ -99,12 +99,13 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
         <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <Eyebrow light>Sponsor a class</Eyebrow>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
-            Put a father or a teen <span className="text-[#FFC85C]">in the room.</span>
+            Sponsor a class <span className="text-[#FFC85C]">for fathers or teens.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-            Our classes are free for the people in them. Sponsors are the reason: we open a class when it&apos;s funded,
-            starting with fathers and young people from underserved neighborhoods. Fund one learner&apos;s seat, a whole
-            class or a night for families, and see what it made happen.
+            Our classes are free for the people in them, and sponsors are the reason. A class opens when it&apos;s
+            funded, starting with fathers and young people from neighborhoods like South LA. Fund one seat, a class of
+            about 12 fathers or 15 teens, or a night for families. Put your name on it if you like, and get a report on
+            what it made happen.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
@@ -120,6 +121,19 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
               Give any amount instead
             </Link>
           </div>
+          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/70">
+            {[
+              "501(c)(3) nonprofit",
+              "A report when every class ends",
+              "Live Scan for everyone who works with teens",
+              "Credit your way, or none at all",
+            ].map((chip) => (
+              <li key={chip} className="inline-flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F2A93B]" aria-hidden />
+                {chip}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -145,8 +159,8 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
             What you can sponsor
           </h2>
           <p className="mt-3 max-w-2xl text-[var(--ff-muted)]">
-            The packet has what each one covers, what it takes to fund it, and what you get back. Rather give toward a
-            seat right now, any amount?{" "}
+            Every option below is something real you can point to: a person, a class, a night. The packet has what
+            each one covers, what it takes to fund it, and what you get back. Rather give toward a seat right now?{" "}
             <Link href="/get-involved/donate?fund=father-forward" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
               Give to adult training
             </Link>{" "}
@@ -284,8 +298,7 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
             Request the sponsorship packet
           </h2>
           <p className="mt-3 text-[var(--ff-muted)]">
-            It comes from TJ and the Forever Forward team, by email, usually within two business days. Nothing is charged
-            and nothing is committed by asking.
+            TJ and the Forever Forward team send it to you by email. Asking costs nothing and commits you to nothing.
           </p>
           <SponsorRequestForm initial={initial} initialRole={forGrant ? "foundation" : ""} />
           <p className="mt-8 text-sm text-[var(--ff-muted)]">

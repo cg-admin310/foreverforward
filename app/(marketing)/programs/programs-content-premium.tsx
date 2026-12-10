@@ -4,7 +4,7 @@
  * Forever Forward: Programs
  *
  * Programs are the in-person, get-together side of Forever Forward: nights
- * out, hair days, field trips, hands-on tech sessions, career workshops and
+ * out, hair days, field trips, hands-on tech sessions, kids' workshops and
  * tools for parents. Courses are not here: every course lives in the Learning
  * Network (/network), and this page sends people there in one clear band.
  *
@@ -163,12 +163,12 @@ function ProgramsHero() {
         >
           <Eyebrow>Programs · Greater Los Angeles</Eyebrow>
           <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-[#0F1E45] sm:text-5xl lg:text-6xl">
-            Get out. Get together. <Highlight>Get going.</Highlight>
+            Free programs for LA families. <Highlight>Get out, get together, get going.</Highlight>
           </h1>
           <p className="mt-6 text-base leading-relaxed text-[var(--ff-muted)] sm:text-lg">
-            Programs are where Forever Forward shows up in person: dinner-and-a-movie nights, hair days for dads and their
-            kids, field trips, hands-on tech sessions and career workshops. They&rsquo;re free for the people in them, and
-            they&rsquo;re how a neighborhood starts to feel like a crew.
+            This is where Forever Forward shows up in person: dinner-and-a-movie nights, hair days for dads and their
+            kids, hands-on sessions with AI and robots, and workshops where kids write a story and print its hero.
+            Everything is free for the people who come, and it&rsquo;s how a neighborhood starts to feel like a crew.
           </p>
         </motion.div>
 
@@ -261,9 +261,9 @@ function MakingMomentsSection() {
         <ProgramHeader
           number="01"
           kicker="Making Moments"
-          title="Joy is a strategy."
-          highlight="We plan it on purpose."
-          intro="Strong families are built in moments: a dinner, a movie, a first fish, a fresh line-up. Making Moments puts them on the calendar all year, free, with your people front and center."
+          title="Nights out and days off,"
+          highlight="on the calendar all year."
+          intro="A dinner under the stars, a first fish, a fresh line-up, a whole bowling alley to yourselves. Making Moments puts these on the calendar for families in LA, free, with your people front and center."
           who={moments.who}
         />
 
@@ -308,7 +308,7 @@ function MakingMomentsSection() {
                 ))}
               </ul>
               <span className="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-white transition-colors group-hover:text-[#FFC85C]">
-                Get told when Crown Work is on
+                Get the Crown Work date first
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>
             </div>
@@ -454,8 +454,8 @@ function FutureTechSection() {
         <ProgramHeader
           number="03"
           kicker="Future Tech"
-          title="See tomorrow's tech."
-          highlight="Then get your hands on it."
+          title="The future, up close."
+          highlight="Then in your hands."
           intro="We bring AI, robots, 3D printers and satellite trackers to churches, community centers and schools, show exactly how they work, and hand them over. Come to a session, or go deeper in the eight-week lab."
           who={pillar.who}
           light
@@ -709,8 +709,8 @@ function ForOrganizationsSection() {
         <Reveal>
           <SectionHeading
             eyebrow="For organizations"
-            title="Churches, schools, nonprofits and community groups:"
-            highlight="two ways in."
+            title="Churches, schools and nonprofits:"
+            highlight="two ways to work with us."
           />
         </Reveal>
         <div className="mt-10 grid gap-5 md:grid-cols-2">

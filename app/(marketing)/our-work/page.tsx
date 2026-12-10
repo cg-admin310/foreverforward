@@ -117,11 +117,11 @@ export default function OurWorkPage() {
         <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <Eyebrow light>Our work</Eyebrow>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
-            We build technology for the people <span className="text-[#FFC85C]">doing the work.</span>
+            We build tech for the LA organizations <span className="text-[#FFC85C]">doing the work.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75">
-            Websites, member systems, AI tools and courses for nonprofits and community organizations around Los
-            Angeles. Here&apos;s what we&apos;ve built, what we&apos;re building, and what changed.
+            Websites, member systems, AI tools and courses for nonprofits and community groups around Los Angeles.
+            Here&apos;s what we built, who it&apos;s for, and what changed.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <PrimaryButton href="/programs/tech-for-organizations">Get tech help for your organization</PrimaryButton>
@@ -164,7 +164,10 @@ export default function OurWorkPage() {
           <h2 id="ours-heading" className="text-3xl font-semibold tracking-tight text-[#0F1E45] sm:text-4xl">
             Tools we built for the community
           </h2>
-          <p className="mt-3 max-w-2xl text-[var(--ff-muted)]">Free to use. Built for the problems we kept seeing.</p>
+          <p className="mt-3 max-w-2xl text-[var(--ff-muted)]">
+            Built for problems we kept running into: a confusing IEP, a class with no course to teach, a call for help
+            that goes to the wrong door.
+          </p>
           <ol className="mt-10 border-b border-[#0F1E45]/12">
             {ours.map((s, i) => (
               <StoryRow key={s.slug} story={s} index={partners.length + i} />
@@ -189,13 +192,19 @@ export default function OurWorkPage() {
               Who does the work
             </h2>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#0F1E45]">
-              Thomas &ldquo;TJ&rdquo; Wilform founded Forever Forward in 2023. A father from Compton, TJ built and ran
-              data center and IT systems for a living, and now builds websites, member systems, AI tools and courses
-              for the organizations that hold our community together.
+              Our founder, Thomas &ldquo;TJ&rdquo; Wilform, built and ran data center and IT systems for a living.
+              Now he puts that know-how to work for the organizations that hold our community together.
             </p>
             <p className="mt-4 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
-              TJ also teaches: free Future Tech Sessions in the neighborhood, workshops for kids, and courses any
-              organization can run with its own members.
+              He also teaches: free Future Tech Sessions in the neighborhood, workshops for kids, and courses any
+              organization can run with its own members.{" "}
+              <Link
+                href="/about"
+                className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]"
+              >
+                Read TJ&apos;s story
+              </Link>
+              .
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <SecondaryButton href="/programs/future-tech-sessions">Future Tech Sessions</SecondaryButton>
@@ -207,8 +216,8 @@ export default function OurWorkPage() {
 
       <CtaBand
         eyebrow="Work with us"
-        title="Bring us one task you'd like to make easier."
-        body="Tell us about your organization and the thing that takes too much of your time. We'll tell you honestly whether we can help."
+        title="What's eating your week?"
+        body="Tell us about your organization and the task that takes too much of your time. We'll tell you honestly whether we can help."
         primary={{ href: "/get-involved/partner#partner-form", label: "Start the conversation" }}
         secondary={{ href: "/programs/tech-for-organizations", label: "What we help with" }}
       />

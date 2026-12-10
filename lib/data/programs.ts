@@ -31,6 +31,8 @@ export interface ProgramDetail {
   slug: string;
   name: string;
   tagline: string;
+  /** Search-result title (the site adds "| Forever Forward"), 42 characters or fewer. */
+  seoTitle?: string;
   audience: ProgramAudience;
   duration: string;
   format: string;
@@ -42,7 +44,7 @@ export interface ProgramDetail {
     duration: string;
     format: string;
     schedule: string;
-    /** The exam a program prepares you to sit for. Never a promise you'll pass it. */
+    /** The exam a program's objectives line up with. Say "aligned with", never "prepares you to pass". */
     examPrep?: string;
     ageRange?: string;
     cost: string;
@@ -107,9 +109,9 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     icon: "certificate",
     heroImage: "/images/future/program-it-pathway.jpg",
     heroDescription:
-      "Twelve weeks of hands-on IT training built around work and family. It prepares you to sit for the CompTIA Tech+ exam. You stand inside a working data center, build a portfolio, and get people in your corner. Free for the people in it. Enrollment opens when a cohort is funded. IT is the first track. HVAC, auto, and the trades are next.",
+      "Twelve weeks of hands-on IT training built around work and family, aligned with the objectives validated by CompTIA Tech+. You stand inside a working data center, build a portfolio, and get people in your corner. Free for the people in it. Enrollment opens when a cohort is funded. IT is the first track. HVAC, auto, and the trades are next.",
     overview: [
-      "IT & Cybersecurity Foundations is the main program inside the Learning Network, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. The course prepares you to sit for the CompTIA Tech+ exam. You learn how networks run, stand inside a working data center, and see the road from help desk to network and systems engineer laid out in front of you.",
+      "IT & Cybersecurity Foundations is the main program inside the Learning Network, built on one belief: the fastest way to change a household's future is to put a real career within reach of the adults in it. Right now, that career is IT. The course is aligned with the objectives validated by CompTIA Tech+. You learn how networks run, stand inside a working data center, and see the road from help desk to network and systems engineer laid out in front of you.",
       "Every week brings guest speakers who do this work today, a leadership thread on goals, money, and showing up for the people who count on you, and Travis, an AI mentor we're building. It's free for the people in it. We open enrollment when a cohort is funded, starting with fathers and young people from underserved neighborhoods. IT is only the first track. HVAC, auto and EV, and the skilled trades are coming next.",
       "For a company, this is more than goodwill. It's a way to meet motivated people training in IT, from the neighborhoods you say you want to reach. Sponsor a cohort, send a speaker, or talk with us about hiring people who finish.",
     ],
@@ -117,7 +119,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       duration: "12 weeks",
       format: "Hybrid (in-person labs + online)",
       schedule: "Evenings & Saturdays, built around work and kids",
-      examPrep: "Prepares you to sit for the CompTIA Tech+ exam",
+      examPrep: "Aligned with CompTIA Tech+ objectives",
       cost: "Free when a cohort opens",
     },
     sponsorCta: true,
@@ -146,7 +148,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "What do I actually walk away with?",
-        a: "Twelve weeks of preparation to sit for the CompTIA Tech+ exam, a portfolio of what you built, interview practice, and time with employers and apprenticeship programs in career week. Plus a crew and mentors who stay in touch after the course ends. Ask us whether the exam fee is covered for your cohort.",
+        a: "Twelve weeks of training aligned with the objectives validated by CompTIA Tech+, a portfolio of what you built, interview practice, and time with employers and apprenticeship programs in career week. Plus a crew and mentors who stay in touch after the course ends. Ask us whether the exam fee is covered for your cohort.",
       },
     ],
     curriculumEyebrow: "The Course",
@@ -284,9 +286,9 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     deliverables: [
       {
         icon: "certificate",
-        title: "CompTIA Tech+ Exam Prep",
+        title: "Aligned with CompTIA Tech+",
         description:
-          "Practice exams and a study crew that prepare you to sit for the CompTIA Tech+ exam. Ask us whether the exam fee is covered for your cohort.",
+          "Practice exams and a study crew, built around the objectives validated by CompTIA Tech+. Ask us whether the exam fee is covered for your cohort.",
       },
       {
         icon: "route",
@@ -312,22 +314,23 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
   "future-tech-lab": {
     slug: "future-tech-lab",
     name: "Future Tech Lab",
-    tagline: "Get Your Hands on the Future",
+    tagline: "A Hands-On Tech Lab for Teens 16 and Up",
+    seoTitle: "Future Tech Lab: a teen tech program in LA",
     audience: "youth",
     duration: "8 weeks",
     format: "Hybrid",
     icon: "robot",
     heroImage: "/images/future/pillar-future-tech.jpg",
     heroDescription:
-      "Eight weeks of hands-on access to the technology shaping tomorrow: robots you build, AI you direct, designs you print, satellites you track. Plus a field trip inside a real tech company to meet the people who do this for a living. It all ends with a capstone gaming tournament on machines you set up yourself.",
+      "Eight weeks in Los Angeles with the technology shaping tomorrow: build and program a robot, put AI to work, 3D-print your own designs and track satellites. Then hear from people who do this work, and finish with a gaming tournament on rigs you set up yourself.",
     overview: [
-      "Talent is everywhere. Access isn't. Future Tech Lab throws the doors wide open. Over eight weeks, young people get their hands on the tools most kids only ever see on a screen: they build and program robots, direct AI instead of scrolling past it, design and 3D-print their own creations, and track the satellites crossing their own sky.",
-      "The heart of it is exposure. We take the whole crew inside a real tech company, one of our sponsors, to see the machines up close and meet the engineers, builders, and creatives who run them. Suddenly a career in tech stops being a far-off idea. It becomes a real person, doing real work, in a room these kids are standing in.",
-      "It all builds to a capstone gaming tournament on rigs they set up themselves, with the whole community cheering them on. Free for every young person in it, and proof that this world is theirs to step into.",
+      "Most young people only ever see this technology on a screen. Here it's in their hands. They build and program robots, steer AI to do real work instead of scrolling past it, design parts and print them, and track the satellites passing over their own block.",
+      "Halfway through, the crew sits down with people who work in tech and hears how they got in, what the work is really like and what it pays. A tech career stops being a far-off idea. It becomes a real person, doing real work, telling you how they got there.",
+      "It ends with a gaming tournament on rigs they set up and networked themselves, with family and neighbors in the crowd. Free for every young person in it. We open enrollment when a cohort is funded.",
     ],
     atAGlance: {
       duration: "8 weeks",
-      format: "Hybrid (labs + a tech sponsor site visit)",
+      format: "In person, hands-on labs",
       schedule: "After school & Saturdays",
       ageRange: "16+",
       cost: "Free when a cohort opens",
@@ -354,8 +357,8 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         a: "Yes, and there's nothing to buy. We open enrollment when a cohort is funded, starting with young people from underserved neighborhoods. Join the list and we'll tell you when the next one opens.",
       },
       {
-        q: "What's the field trip?",
-        a: "A real visit inside a tech company, one of our sponsors, to see the machines and meet the people who run them. For a lot of kids, that's the moment it clicks.",
+        q: "Is there a field trip?",
+        a: "We're lining up a tech company to host a behind-the-scenes visit. When it's confirmed, you'll see it here.",
       },
       {
         q: "What age is this for?",
@@ -365,13 +368,13 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     eventsEyebrow: "The Experiences",
     eventsTitle: "Every week, a new piece of the future in their hands.",
     eventsIntro:
-      "Future Tech Lab is a program of experiences, each one built to spark curiosity and prove that this world belongs to them too. Innovation you can touch, encouragement at every step.",
+      "Six experiences, each built around something you can pick up, program or print, with a mentor beside you the whole way.",
     events: [
       {
-        name: "Inside a Tech Company",
-        kind: "Field Trip",
+        name: "Tech Careers Up Close",
+        kind: "Career Day",
         description:
-          "Go behind the scenes at a real tech sponsor, see the machines up close, and meet the engineers and creatives who do this for a living.",
+          "Sit down with people who work in tech, hear how they got in and what the job is really like, then map your own first step.",
         icon: "briefcase",
         flagship: true,
         image: "/images/programs/try-facility.jpg",
@@ -414,7 +417,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         icon: "trophy",
       },
     ],
-    curriculumEyebrow: "The 8-Week Journey",
+    curriculumEyebrow: "Eight Weeks",
     curriculumTitle: "Eight weeks of hands on the future,",
     curriculum: [
       {
@@ -459,7 +462,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         week: 5,
         title: "3D Printing & Design",
         topics: [
-          "Design in CAD, print on Bambu Lab machines",
+          "Design in CAD, print on real 3D printers",
           "Iterate: fail fast, print again",
           "Turn an idea in your head into something you can hold",
         ],
@@ -468,11 +471,11 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         week: 6,
-        title: "Inside a Tech Company",
+        title: "Tech Careers Up Close",
         topics: [
-          "Field trip behind the scenes at a tech sponsor's facility",
-          "See the real machines up close, and how they're used",
-          "Meet the engineers and creatives, and the jobs they do",
+          "Hear from people who work in tech, and how they got in",
+          "The jobs behind robots, AI, printing and networks",
+          "Map your own first step from here",
         ],
         image: "/images/programs/try-facility.jpg",
         imageAlt: "An empty classroom set up with closed laptops on the tables, a small network rack, and a network diagram on the whiteboard",
@@ -511,7 +514,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         icon: "briefcase",
         title: "A Look Inside the Industry",
         description:
-          "A field trip through a real tech company, face to face with the people who build tomorrow.",
+          "Straight talk from people who work in tech, and a plan for your own first step.",
       },
       {
         icon: "trophy",
@@ -532,16 +535,17 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     slug: "stories-from-my-future",
     name: "Stories from My Future",
     tagline: "Dream it. Write it. Hold it.",
+    seoTitle: "Kids' writing and 3D printing workshop, LA",
     audience: "kids",
     duration: "Workshop",
     format: "In-person",
     icon: "spark",
     heroImage: "/images/programs/sfmf-figure.jpg",
     heroDescription:
-      "A creative writing adventure where kids become authors. With a mentor in their corner, they dream up a hero, build a whole story with an AI writing partner, then draw their character and watch it become a 3D-printed figure to take home, along with their finished digital story.",
+      "A creative writing workshop in Los Angeles where kids 6 to 12 become authors, with a mentor beside them the whole way. They invent a hero, write the whole story with an AI writing partner, then draw their character and take it home as a 3D-printed figure.",
     overview: [
-      "Stories from My Future is a guided creative writing experience for kids. It starts with the basics: what a story even is, what makes a hero, and how a journey unfolds. A mentor is right beside them the whole way, there to encourage, spark ideas, and show them how each tool works.",
-      "From there, every kid invents their own main character and dreams up the adventure. They team up with AI writing agents to shape the full story in their own words, draw their hero by hand, and use AI to turn that drawing into a 3D-printed figure. They walk out with a story they wrote and a character they can hold.",
+      "It starts with the basics: what a story is, what makes a hero, and how an adventure unfolds. A mentor sits beside each kid the whole time, sparking ideas and showing how each tool works.",
+      "Then the screen works for them, not the other way around. Their words steer the AI, their drawing becomes the 3D model, and the printer makes it real. What they carry out the door is proof they can turn an idea into something they can hold.",
     ],
     atAGlance: {
       duration: "Guided workshop",
@@ -584,7 +588,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "What Makes a Story",
         topics: [
           "Meet your mentor and warm up your imagination",
-          "What every story needs: a hero, a want, a journey",
+          "What every story needs: a hero, a want, an adventure",
           "Read, react, and dream up ideas out loud",
         ],
         image: "/images/programs/sfmf-mentor.jpg",
@@ -603,7 +607,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         phase: "Write",
-        title: "Build the Journey",
+        title: "Build the Adventure",
         topics: [
           "Team up with an AI writing partner, in your own words",
           "Shape the story scene by scene, start to finish",
@@ -754,9 +758,9 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     deliverables: [
       {
         icon: "certificate",
-        title: "CompTIA Tech+ Exam Prep",
+        title: "Aligned with CompTIA Tech+",
         description:
-          "In IT & Cybersecurity Foundations, the same preparation to sit for the CompTIA Tech+ exam as everyone else in the course.",
+          "In IT & Cybersecurity Foundations, the same training, aligned with the objectives validated by CompTIA Tech+, as everyone else in the course.",
       },
       {
         icon: "route",
@@ -783,15 +787,16 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     slug: "future-tech-sessions",
     name: "Future Tech Sessions",
     tagline: "The Future, Explained in Your Neighborhood.",
+    seoTitle: "Free hands-on tech sessions in Los Angeles",
     audience: "everyone",
     duration: "90 minutes",
     format: "In-person, community sites",
     icon: "rocket",
     heroImage: "/images/community/future-tech-sessions.jpg",
     heroDescription:
-      "Free, hands-on introductions to the technology shaping tomorrow, held at churches, community centers, schools, and partner sites. AI, robots, 3D printing, satellites, future storage, and the phones and networks you already use. Plain language, real tools, and a clear next step.",
+      "Free, hands-on tech sessions for every age at churches, community centers, schools and libraries across Los Angeles. No experience needed. AI, robots, 3D printing, satellites, and the phone and Wi-Fi you already use, in plain language with real tools and a clear next step.",
     overview: [
-      "New technology has a way of arriving everywhere except our neighborhoods, and when it finally shows up, nobody explains it. Future Tech Sessions fix that. We bring the tools to you, set them on the table, and show you exactly how they work.",
+      "The technology changing work and home is easier to understand than it looks, once someone sets it on the table and walks you through it. That's a Future Tech Session. We bring the tools to your neighborhood and show you exactly how they work.",
       "Each session is ninety minutes and built the same way: see it, try it, use it. You'll watch a live demo, get your own hands on it, and leave with something practical you can do at home that night. No experience needed, no jargon, and no question is too basic.",
       "Organizations can host a session for their members, congregation, or staff. Tell us your audience and we'll bring the gear and the people.",
     ],
@@ -903,7 +908,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Your Next Step",
         topics: [
           "Learning Network courses, taught as a class",
-          "On Post and the trade courses, coming soon",
+          "Trade and career courses, coming soon",
           "Future Tech Lab for young people",
         ],
       },

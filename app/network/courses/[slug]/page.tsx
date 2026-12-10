@@ -153,8 +153,8 @@ export default async function SyllabusPage({ params }: Props) {
   ].filter((x): x is { big: string; small: string } => !!x);
   const forTeens = !careers;
   const learnerNote = forTeens
-    ? "Free for teens 13 to 18, taught as a class. Under 18? A parent or guardian says yes before the first class."
-    : "Free for the people in the class. Taught by a trained instructor, at a partner organization or by Forever Forward.";
+    ? "Free for teens 13 to 18, taught in person as a class. Under 18? A parent or guardian says yes before the first class."
+    : "Free for everyone in the class. Taught in person by a trained instructor, at a partner organization or by Forever Forward.";
 
   const chapterOf = new Map<string, number>();
   sy.chapters.forEach((ch, i) => ch.objectives.forEach((o) => chapterOf.set(o.key, i + 1)));
@@ -610,7 +610,7 @@ export default async function SyllabusPage({ params }: Props) {
               {[
                 "Join the Learning Network: we train your instructor, or one of ours teaches it at your site.",
                 "We'll send you a quote, and a sponsor can cover it. Your learners never pay.",
-                "A facilitator guide and printable worksheets come with it.",
+                "A facilitator guide and printable worksheets come with it, and we lend laptops and headsets if you need them.",
                 "Your members sign up on your organization's own page, and you see their progress and outcomes in your reports.",
               ].map((t) => (
                 <li key={t} className="flex gap-2.5">

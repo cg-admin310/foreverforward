@@ -34,6 +34,9 @@ import type { OnlineCourseLink, UmbrellaDetail } from "@/lib/data/umbrellas";
  * ------------------------------------------------------------------------- */
 
 function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
+  // Count the course door too, so the eyebrow matches the cards below.
+  const doors =
+    umbrella.programs.length + (umbrella.onlineCourse && umbrella.onlineCourseAsDoor && umbrella.onlineCourse.image ? 1 : 0);
   return (
     <section className="relative overflow-hidden bg-[#0A1533] ff-dark">
       <Image
@@ -82,7 +85,7 @@ function UmbrellaHero({ umbrella }: { umbrella: UmbrellaDetail }) {
           transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
         >
           <Eyebrow light>
-            {umbrella.kicker} · {umbrella.programs.length} Programs
+            {umbrella.kicker} · {doors} ways in
           </Eyebrow>
         </motion.div>
 
@@ -398,7 +401,7 @@ function UmbrellaCTA({ umbrella }: { umbrella: UmbrellaDetail }) {
       <CtaBand
         eyebrow={umbrella.kicker}
         title={`Ready for ${umbrella.name}? Pick your program.`}
-        body="Tell us you're interested and we'll contact you about the next start date. Not sure which program fits? Take the fit quiz and we'll point you to the right one."
+        body="Tell us you're interested and we'll reach out with the next date. Not sure which one fits? Take the fit quiz and we'll point you to it."
         primary={{ href: `/get-involved/enroll?program=${umbrella.slug}`, label: "I'm interested" }}
         secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
       />

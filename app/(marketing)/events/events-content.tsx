@@ -162,7 +162,7 @@ function SeriesGrid() {
                   {series.description}
                 </p>
                 <span className="mt-auto pt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
-                  See how it feels
+                  See what it&apos;s like
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
@@ -435,9 +435,9 @@ export function EventsContent({
                   The next moment is in the works
                 </h2>
                 <p className="text-lg text-[var(--ff-muted)] mb-8 max-w-lg mx-auto leading-relaxed">
-                  The next movie night, grown-folks outing, or family takeover is
-                  coming together right now. Leave your email and you&apos;ll be
-                  the first to know when the date drops.
+                  The next movie night, hair day, grown-folks outing or family
+                  takeover is coming together right now. Leave your email and
+                  you&apos;ll hear the date before anyone else.
                 </p>
 
                 <div className="mx-auto max-w-md text-left">
@@ -463,7 +463,7 @@ export function EventsContent({
           >
             <SectionHeading
               eyebrow="The series"
-              title="Three ways we"
+              title="Four ways we"
               highlight="make moments."
               className="mb-8"
             />
@@ -489,9 +489,9 @@ export function EventsContent({
           >
             <SectionHeading
               eyebrow="The series"
-              title="Three ways we"
+              title="Four ways we"
               highlight="make moments."
-              intro="Pick the one that fits your crew. Every series is free or low-cost, and every one is built around showing up together."
+              intro="Pick the one that fits your crew. Every one is built around showing up together."
               className="mb-8"
             />
             <SeriesGrid />

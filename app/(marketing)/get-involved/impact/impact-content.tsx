@@ -76,7 +76,7 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
       {!hasAnyData && (
         <section className="py-16 lg:py-20 bg-[#F5F7FC] ff-light">
           <p className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-lg text-[var(--ff-muted)]">
-            We&apos;ll publish our numbers here as they come in.
+            We only publish what we&apos;ve counted. The first figures will appear here as they come in.
           </p>
         </section>
       )}
@@ -96,9 +96,9 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               <Eyebrow>By the numbers</Eyebrow>
             </div>
             <h2 className="mt-4 text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
-              Impact You Can{" "}
+              Impact you can{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
-                Count
+                count
               </span>
             </h2>
             <p className="text-[var(--ff-muted)] max-w-2xl mx-auto">
@@ -317,8 +317,8 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               Our donor community
             </h2>
             <p className="text-[var(--ff-muted)] max-w-2xl mx-auto">
-              These are the people and organizations who put their money where
-              the mission is. We don&apos;t take a single one for granted.
+              The people and organizations betting on this neighborhood&apos;s
+              future. We don&apos;t take a single one for granted.
             </p>
           </motion.div>
 
@@ -394,8 +394,8 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                 Program outcomes
               </h2>
               <p className="text-[var(--ff-muted)] max-w-2xl mx-auto">
-                We count what matters: careers started, certifications earned,
-                kids building, and neighbors showing up for each other.
+                We count what matters: classes finished, skills gained, kids
+                building, and neighbors showing up for each other.
               </p>
             </motion.div>
 

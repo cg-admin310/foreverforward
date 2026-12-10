@@ -125,7 +125,7 @@ function Summary() {
                 </Text>
               ))}
               <Text style={s.item}>
-                Aligned to the CompTIA Tech+ exam objectives and California career technical education standards;
+                Aligned with the objectives validated by CompTIA Tech+, and with California career technical education standards;
                 credentialed review in progress.
               </Text>
             </View>

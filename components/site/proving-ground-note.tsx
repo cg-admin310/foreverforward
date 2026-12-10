@@ -25,7 +25,7 @@ export function ProvingGroundNote() {
             href="/proving-ground"
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-semibold text-[#F5F7FC] underline decoration-[#F2A93B] decoration-2 underline-offset-4"
           >
-            How it works <ArrowRight className="h-4 w-4" aria-hidden />
+            See Proving Ground <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       </div>

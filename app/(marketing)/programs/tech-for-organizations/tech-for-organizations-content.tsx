@@ -185,7 +185,7 @@ function Hero() {
         <h1 className="mt-5 max-w-4xl text-4xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
           AI and tech help for{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
-            local organizations and businesses.
+            LA organizations and small businesses.
           </span>
         </h1>
 
@@ -266,9 +266,9 @@ function Services() {
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="What we do"
-          title="Everything you need to"
-          highlight="power up."
-          intro="Start with the one that's hurting most. Most organizations end up using a few."
+          title="Six ways we help."
+          highlight="Start with one."
+          intro="Pick the one that's costing you the most time. Most organizations end up using a few."
         />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ORG_SERVICES.map((service, i) => (

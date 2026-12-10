@@ -53,7 +53,7 @@ const navLinks: NavLink[] = [
   },
   {
     label: "Learning Network",
-    intro: "Every Forever Forward course: programs taught as a class, with short self-paced courses on the way.",
+    intro: "Every Forever Forward course: classes with a real instructor, plus short self-paced courses for members.",
     dropdown: [
       { href: "/network#upcoming", label: "Coming up", description: "The next classes we're opening enrollment for" },
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project", description: "For fathers and other adults" },
@@ -79,8 +79,8 @@ const navLinks: NavLink[] = [
     label: "About",
     alignRight: true,
     dropdown: [
-      { href: "/about", label: "Our mission", description: "Who we are and why we do this" },
-      { href: "/our-work", label: "Our work", description: "What we've built with organizations" },
+      { href: "/about", label: "Our story", description: "Who we are, how we started, and why" },
+      { href: "/our-work", label: "Our work", description: "What we've built with LA organizations" },
       { href: "/accountability", label: "Accountability", description: "How we run, spend and keep people safe" },
       { href: "/contact", label: "Contact", description: "Call, email or visit" },
     ],
@@ -103,7 +103,7 @@ const getInvolvedLinks = [
     href: "/get-involved/donate",
     label: "Donate",
     icon: Heart,
-    description: "Support our mission",
+    description: "Any amount, any time",
     color: "text-rose-400",
   },
   {
@@ -124,7 +124,7 @@ const getInvolvedLinks = [
     href: "/for-funders",
     label: "For funders",
     icon: Landmark,
-    description: "Need, outcomes, accountability",
+    description: "The payoff, outcomes, accountability",
     color: "text-[var(--ff-accent)]",
   },
 ];

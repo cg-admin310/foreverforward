@@ -21,34 +21,35 @@ const DEFAULT_IMAGE = "/images/brand/ff-social-og.jpg";
 
 export const PAGES: Record<string, PageSeo> = {
   "/": {
-    title: "Forever Forward | The Future Belongs to Our Community",
+    title: "Forever Forward: Free Tech Classes & Family Nights in South LA",
     absolute: true,
     description:
-      "Free tech training, hands-on future tech, tech help for organizations and free family events, from a South Los Angeles nonprofit.",
+      "Free tech classes, job simulators, career training and family movie nights in South Los Angeles, plus hands-on AI and tech help for local organizations.",
     image: DEFAULT_IMAGE,
   },
   "/about": {
-    title: "Our mission",
+    title: "About Forever Forward, a South LA Tech Nonprofit",
+    absolute: true,
     description:
-      "Why Forever Forward exists and how we work: a South Los Angeles nonprofit putting tomorrow's technology in our community's hands.",
+      "How a dad who ran data center and IT systems started Forever Forward in 2023, and how it grew from fathers to the whole South Los Angeles community.",
     image: share("about"),
   },
   "/about/travis": {
-    title: "Travis (in development)",
+    title: "Travis: AI Help Finder for LA (In Development)",
     description:
-      "Travis is an AI resource manager Forever Forward is building. It isn't live yet. Here's what it's for and how we're building it.",
+      "Travis is an AI resource manager Forever Forward is building to match people in Los Angeles to housing, food, job and child care help. Not live yet.",
     image: DEFAULT_IMAGE,
   },
   "/our-work": {
-    title: "Our work",
+    title: "Our Work: Tech for LA Nonprofits and Community Groups",
     description:
-      "What Forever Forward has built with real organizations around Los Angeles: websites, member systems, AI tools and programs.",
+      "Websites, member systems, AI tools and courses Forever Forward built with real Los Angeles organizations, and what changed for each one of them.",
     image: share("our-work"),
   },
   "/accountability": {
-    title: "Accountability",
+    title: "Accountability, Safety and Privacy",
     description:
-      "Who runs Forever Forward, how we use money, how we keep young people safe, how we treat everyone fairly, and how we use AI.",
+      "Who runs Forever Forward, how we handle money, how we keep young people safe with Live Scan checks, how we treat everyone fairly, and how we use AI.",
     image: DEFAULT_IMAGE,
   },
   "/accessibility": {
@@ -58,132 +59,134 @@ export const PAGES: Record<string, PageSeo> = {
     image: DEFAULT_IMAGE,
   },
   "/how-we-built-this": {
-    title: "How we built this",
+    title: "How We Built This Site",
     description:
-      "What Forever Forward's website runs on, how the painted neighborhood and the pictures were made, and where the site uses AI.",
+      "What Forever Forward's website runs on, how the painted South LA neighborhood and the pictures were made, and every place the site uses AI, in plain words.",
     image: DEFAULT_IMAGE,
   },
   "/proving-ground": {
-    title: "Proving Ground: a virtual data center",
+    title: "Proving Ground: job simulators for tech | Forever Forward",
+    absolute: true,
     description:
-      "Learners practice IT jobs in a virtual data center on Meta Quest 3 headsets, in class, while their instructor starts each job and confirms the result.",
+      "Practice the job before you get the job: run a data center, fix an office outage, build a gaming PC and stream a tournament in hands-on labs in every course.",
     image: DEFAULT_IMAGE,
   },
   "/for-funders": {
-    title: "For funders",
+    title: "Fund Tech Education in South LA: For Funders",
     description:
-      "The need in South Los Angeles, our theory of change, the Learning Network and how we measure results, on one page for funders.",
+      "Why tech skills pay off in South Los Angeles, with sourced figures, our logic model, the outcomes we measure, our curriculum and who's accountable.",
     image: share("for-funders"),
   },
   "/programs": {
-    title: "Programs",
+    title: "Free family and tech programs in LA",
     description:
-      "Free IT career training, hands-on future tech, youth programs, tech help for organizations and family events. Find the one that fits.",
+      "Free, in-person programs across Los Angeles: dinner-and-a-movie nights, hair days for dads and kids, hands-on AI and robot sessions, and kids' story workshops.",
     image: share("programs"),
   },
   "/programs/tech-for-organizations": {
-    title: "Tech help for organizations and businesses",
+    title: "AI and tech help for LA organizations",
     description:
-      "Bring us the one task that eats your week. We build the fix with your team, often with AI, and stay with it until you can run it.",
+      "Bring us the one task that eats your week. We build the fix with your team, often with AI, and leave you able to run it. For LA nonprofits and churches.",
     image: share("tech-for-organizations"),
   },
   "/programs/marigold": {
-    title: "Marigold: IEP help for parents",
+    title: "Marigold: free IEP help for parents",
     description:
-      "Marigold explains your child's IEP in plain language: what services they get, how often, and what to ask at the next meeting. Free.",
+      "Upload your child's IEP and Marigold explains it in plain language: the goals, the services, who is responsible and what to ask at the next meeting. Free.",
     image: share("marigold"),
   },
   "/programs/commonground": {
-    title: "CommonGround: co-parenting, made calmer",
+    title: "CommonGround: a calmer co-parenting app",
     description:
-      "CommonGround is a co-parenting app we partner with, built to take the heat out of raising kids across two homes.",
+      "A co-parenting app we partner with: it cools tense messages, keeps pickups and costs straight, and keeps kids out of the middle. Free to start, no card needed.",
     image: share("commonground"),
   },
   "/events": {
-    title: "Making Moments: free community events",
+    title: "Free family events in Los Angeles",
     description:
-      "Free community events from Forever Forward: movie nights with dinner, grown-folks outings, family takeovers and Crown Work.",
+      "Movie nights with dinner, hair days for dads and their kids, grown-folks outings and family takeovers of LA's fun spots. See what's next and save your seat.",
     image: share("events"),
   },
   "/events/movies-on-the-menu": {
-    title: "Movies on the Menu",
+    title: "Movies on the Menu: free LA movie nights",
     description:
-      "Our flagship free night: dinner, a movie under the stars and your people. Families, couples and neighbors all welcome.",
+      "A chef-made dinner, a movie under the stars and your crew on the big screen. A free night out in Los Angeles for families, couples and neighbors. Get the date.",
     image: share("movies-on-the-menu"),
   },
   "/events/off-the-clock": {
-    title: "Off the Clock",
+    title: "Off the Clock: outings for LA grown folks",
     description:
-      "Grown-folks time on the calendar: fishing, golf and game nights for moms, dads and adults. Good company, no agenda.",
+      "Fishing trips, golf, game nights and more for moms, dads and grown folks in Los Angeles. Good company, a few new skills and no agenda. See the next outing.",
     image: share("off-the-clock"),
   },
   "/events/family-takeovers": {
-    title: "Family Takeovers",
+    title: "Family Takeovers: family days out in LA",
     description:
-      "We take over the fun spots, like trampoline parks and bowling alleys. We book it, you bring the whole crew. Free or low-cost.",
+      "We book the whole fun spot (bowling, trampoline parks, VR arcades, beach days) and you bring everybody. Free family days out across Los Angeles. See the next one.",
     image: share("family-takeovers"),
   },
   "/events/crown-work": {
-    title: "Crown Work: a hair day for dads and their kids",
+    title: "Crown Work: a hair day for dads and kids",
     description:
-      "A free hair day for dads and their kids: a barber and a stylist teach the basics, plus free line-ups and ponytails. Date coming soon.",
+      "A free hair day in LA for dads, granddads and uncles: a barber and a stylist teach the basics, and kids get line-ups and ponytails. Get the date first.",
     image: "/images/events/crown-work-share.jpg",
   },
   "/network": {
-    title: "Forever Forward Learning Network: courses that leave you with it done",
+    title: "Free classes in LA | Forever Forward Learning Network",
     absolute: true,
     description:
-      "Free, hands-on courses taught by real instructors in Los Angeles: Father Forward, Tech Ready Youth and Money Moves. Join the network to hear first when enrollment opens.",
+      "Hands-on classes for dads, teens and families in LA: Father Forward, Tech Ready Youth and Press Start esports, free for learners. Join now to hear first.",
     image: share("network"),
   },
   "/network/courses": {
-    title: "All courses | Forever Forward Learning Network",
+    title: "All courses for adults and teens in LA | Forever Forward",
     absolute: true,
     description:
-      "Every Forever Forward course: Father Forward and Tech Ready Youth open now, with classes and short self-paced courses on money, family, health and work on the way.",
+      "Every Forever Forward course: Father Forward, Tech Ready Youth and Press Start esports ready now, plus classes on money, family, health and work on the way.",
     image: share("network"),
   },
   "/network/join-the-network": {
-    title: "Bring our courses to your organization | Forever Forward",
+    title: "Become a Learning Network partner | Forever Forward",
     absolute: true,
     description:
-      "Run your own Learning Network: we train your team to teach Forever Forward's courses, give you the materials and a branded site, and lend laptops and headsets. Learners never pay.",
+      "Run your own branded Learning Network: we train your instructors, hand you every session and Proving Ground, and lend laptops and headsets. Learners never pay.",
     image: share("network"),
   },
   "/contact": {
-    title: "Contact us",
+    title: "Contact Forever Forward in South Los Angeles",
+    absolute: true,
     description:
-      "Call, email or visit Forever Forward in Los Angeles. Ask about programs, tech help for your organization, events or partnering.",
+      "Call, email or visit our South LA office on Gramercy Place. Ask about classes, events, tech help for your organization, volunteering or partnering with us.",
     image: share("contact"),
   },
   "/get-involved/donate": {
-    title: "Donate",
+    title: "Donate to free tech classes in Los Angeles",
     description:
-      "Give to Forever Forward: free IT training for adults, robotics and 3D printing for kids, and free community events in Los Angeles.",
+      "Give any amount to Forever Forward, a 501(c)(3) in Los Angeles: free tech classes for adults and teens, kids' programs and family nights. One time or monthly.",
     image: share("donate"),
   },
   "/get-involved/sponsor": {
-    title: "Sponsor a class",
+    title: "Sponsor a class for fathers or teens in LA",
     description:
-      "Sponsor a seat, a cohort, a Future Tech Session or a family night with Forever Forward in Los Angeles, meet our sponsors, and request the sponsorship packet.",
+      "Sponsor a seat, a class of fathers or teens, a Future Tech Session or a family night in Los Angeles. Name it if you like, get a report, and request the packet.",
     image: share("for-funders"),
   },
   "/get-involved/volunteer": {
-    title: "Volunteer",
+    title: "Volunteer in Los Angeles: teach, mentor, crew",
     description:
-      "Teach a session, mentor a learner, crew a community event or lend your tech and trade skills with Forever Forward in Los Angeles.",
+      "Volunteer with Forever Forward in Los Angeles: teach a session, mentor a learner, crew a family night or lend your tech and trade skills. We train you first.",
     image: share("volunteer"),
   },
   "/get-involved/partner": {
-    title: "Partner with us",
+    title: "Partner with us: host a program in LA",
     description:
-      "Bring our courses to your members, book a Future Tech session or get tech help for your organization: three ways to work with Forever Forward.",
+      "Host a Future Tech session, co-run a program or get tech help for your nonprofit, church or school in Los Angeles. To teach our courses, join our network.",
     image: share("partner"),
   },
   "/get-involved/enroll": {
-    title: "Enroll",
+    title: "Join a free tech class or program in LA",
     description:
-      "Sign up for free Forever Forward programs: IT career training for adults, Future Tech sessions for everyone, and programs for teens.",
+      "Sign up for free classes and programs in Los Angeles: Father Forward for adults, Tech Ready Youth for teens, Stories from My Future and Future Tech sessions.",
     image: share("enroll"),
   },
 };

@@ -87,6 +87,8 @@ export interface UmbrellaDetail {
   pillar: string;
   audience: "adults" | "everyone" | "youth";
   tagline: string;
+  /** Search-result title (the site adds "| Forever Forward"), 42 characters or fewer. */
+  seoTitle?: string;
   heroImage: string;
   heroDescription: string;
   /** "You walk away with..." outcomes shown under the hero. */
@@ -114,9 +116,10 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     pillar: "Introductions & Exposure",
     audience: "everyone",
     tagline: "See tomorrow's tech. Then learn to use it.",
+    seoTitle: "Future Tech: hands-on AI and robots in LA",
     heroImage: "/images/community/future-tech.jpg",
     heroDescription:
-      "AI, robots, 3D printing, rockets in low Earth orbit, and the storage that will hold tomorrow's data. We bring the future into the neighborhood, show exactly how it works, and teach you to use it. Every age, every background, no experience required.",
+      "Hands-on AI, robots, 3D printing and satellite tech for every age, brought to churches, community centers and schools across Los Angeles. We show you how it works and put it in your hands. No experience needed.",
     outcomes: [
       "Hands-on time with real future tech",
       "Plain-language explanations of how it works",
@@ -124,13 +127,13 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
       "A clear next step to go deeper",
     ],
     overview: [
-      "The next wave of technology is already here, and too often it lands everywhere except our neighborhoods. Future Tech changes that. We put the tools in your hands, in rooms you already know, with people who look like you explaining how they work.",
-      "Future Tech Sessions travel to churches, community centers, schools, and partner sites for hands-on introductions to AI, robotics, 3D printing, satellites, and more. Future Tech Lab goes deeper for young people over eight weeks. Both are built on the same idea: once you see how it works, you can use it, and once you can use it, you can create with it.",
+      "The next wave of technology is already here, and it belongs in South LA as much as anywhere. Future Tech sets the tools on the table in rooms you already know, with people who look like you explaining how they work.",
+      "Future Tech Sessions are ninety minutes, for every age, wherever your people gather. Future Tech Lab goes deeper over eight weeks for young people 16 and up. Both run on the same idea: once you see how it works, you can use it, and once you can use it, you can make something with it.",
     ],
     programsEyebrow: "The Programs",
     programsTitle: "Two ways in.",
     programsIntro:
-      "Start with a session near you, or go deeper in the lab. Click either to see what you'll get your hands on.",
+      "Start with a session near you, or go deeper in the eight-week lab. Pick one to see what you'll get your hands on.",
     programs: [
       {
         slug: "future-tech-sessions",
@@ -151,7 +154,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         kind: "Youth Lab · 8 Weeks",
         who: "Youth 16 and up",
         blurb:
-          "Robots, AI, 3D printing, and satellites in real hands, plus a field trip inside a real tech company and a capstone gaming tournament.",
+          "Robots, AI, 3D printing and satellites in real hands, ending with a gaming tournament on rigs they set up.",
         image: "/images/programs/try-facility.jpg",
         imageAlt: "An empty classroom set up with closed laptops on the tables, a small network rack, and a network diagram on the whiteboard",
         icon: "robot",
@@ -167,18 +170,19 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     pillar: "Future Builders",
     audience: "youth",
     tagline: "The future, in their hands.",
+    seoTitle: "Tech programs for LA kids and teens",
     heroImage: "/images/future/pillar-future-tech.jpg",
     heroDescription:
-      "How we spark the next generation, with a door for each age. Future Tech Lab (16 and up) puts real technology in their hands and takes them inside a real tech company. Stories from My Future (6 to 12) turns their imagination into a story and a 3D-printed hero they take home. Tech Ready Youth (13 to 18) is our course in the Learning Network, taught as a class.",
+      "Hands-on tech programs for kids and teens in Los Angeles, with a door for each age, from first-time storytellers to teens building robots. Stories from My Future (6 to 12) turns imagination into a story and a 3D-printed hero. Tech Ready Youth (13 to 18) is a class in the Learning Network. Future Tech Lab (16 and up) puts real technology in their hands, with mentors beside them.",
     outcomes: [
       "Projects they built themselves",
-      "A look inside a real tech company",
+      "Straight talk from people who work in tech",
       "A story and a 3D-printed hero to keep",
       "The confidence to create",
     ],
     overview: [
-      "The first time a kid sees the future up close, everything changes. Tech-Ready Youth is how we make that moment happen, through two in-person programs and a Learning Network course, all built around curiosity, creativity, and encouragement.",
-      "In Future Tech Lab, for ages 16 and up, young people build robots, direct AI, print their own designs, and step inside a real tech company to meet the people who do this for a living. In Stories from My Future, for ages 6 to 12, kids invent a hero, write a full story with an AI partner, and watch it become a figure they can hold. Teens 13 to 18 can join a Tech Ready Youth class in the Learning Network.",
+      "A kid who has programmed a robot, printed a part or written a story with AI sees the future differently: as something they can make, not just watch. Tech-Ready Youth puts those firsts in their hands.",
+      "Every door is hands-on and mentor-led, and nobody needs experience to start. Everyone who works with young people under 18 completes a Live Scan background check and mandated-reporter training, and a parent or guardian is part of every sign-up.",
     ],
     programsEyebrow: "The Programs",
     programsTitle: "Three doors into what's next.",
@@ -192,7 +196,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
         kind: "Intro to Tech · 8 Weeks",
         who: "Ages 16 and up",
         blurb:
-          "Robots, AI, 3D printing, and satellites in real hands, plus a field trip inside a real tech company and a capstone gaming tournament.",
+          "Robots, AI, 3D printing and satellites in real hands, ending with a gaming tournament on rigs they set up.",
         image: "/images/programs/try-facility.jpg",
         imageAlt: "An empty classroom set up with closed laptops on the tables, a small network rack, and a network diagram on the whiteboard",
         icon: "robot",

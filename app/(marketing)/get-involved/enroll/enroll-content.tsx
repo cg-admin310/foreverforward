@@ -808,16 +808,16 @@ export function EnrollContent({
               </Eyebrow>
             </div>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.05] tracking-tight">
-              Pick a program.{" "}
+              Join a free class{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
-                Or join a class.
+                or program in LA.
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
-              Programs are the in-person side of Forever Forward: Stories from My
-              Future, and Future Tech sessions and labs.
-              Courses live in the Learning Network and are taught as classes, at
-              Forever Forward or at a partner organization near you.
+              Programs are the get-together side: Stories from My Future for kids
+              and Future Tech sessions for everyone. Courses like Father Forward
+              and Tech Ready Youth are taught as classes in the Learning Network,
+              at Forever Forward or a partner near you. Pick one and save your spot.
             </p>
             <div className="mt-7 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm text-white/70">
               {[
@@ -945,7 +945,7 @@ export function EnrollContent({
                   </h2>
                   <p className="mt-3 text-[var(--ff-muted)] max-w-xl mx-auto">
                     {track === "course"
-                      ? "Learning Network programs are taught as a class. Join one that's open now, at Forever Forward or a partner organization, or tell us what you want and we'll call when a class opens near you."
+                      ? "Learning Network courses are taught as classes. Join one that's open now, at Forever Forward or a partner organization, or tell us what you want and we'll call when a class opens near you."
                       : "Hands-on programs for kids, teens, adults and the whole family. Pick the one that fits and we'll save you a spot at the next one. You can't get this wrong."}
                   </p>
                 </div>
@@ -1164,14 +1164,14 @@ export function EnrollContent({
                         : ""}
                     </p>
                     <p>
-                      Looking for something your teen can start online today?{" "}
+                      Have a teen, 13 to 18?{" "}
                       <Link
                         href="/network/courses/tech-ready-youth"
                         className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
                       >
-                        Tech Ready Youth online
-                      </Link>{" "}
-                      is free for ages 13 to 18.
+                        See what they&apos;d build in Tech Ready Youth
+                      </Link>
+                      .
                     </p>
                   </div>
                 )}

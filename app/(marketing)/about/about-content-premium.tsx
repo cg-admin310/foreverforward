@@ -11,7 +11,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Quote } from "lucide-react";
-import { MISSION, PILLARS } from "@/lib/constants";
+import { MISSION } from "@/lib/constants";
 import {
   EASE,
   Eyebrow,
@@ -44,11 +44,12 @@ function AboutHero() {
           >
             <Eyebrow>About Forever Forward · Los Angeles</Eyebrow>
             <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-[#0F1E45] sm:text-5xl lg:text-[3.6rem]">
-              We started with fathers. <Highlight>Now we open doors for everyone.</Highlight>
+              A South LA nonprofit that started with fathers. <Highlight>Now the whole block is in.</Highlight>
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--ff-muted)] sm:text-lg">
-              {MISSION.short} Mothers, fathers, people without kids, elders, families, and kids, in
-              Black and brown neighborhoods first.
+              Forever Forward was started by a dad who built and ran data center and IT systems for a living. We bring
+              the technology that&rsquo;s coming next to the places people already gather, teach it in plain language,
+              and keep showing up.
             </p>
           </motion.div>
 
@@ -69,7 +70,7 @@ function AboutHero() {
               ))}
             </ul>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:justify-end">
-              <PrimaryButton href="/programs">Find your program</PrimaryButton>
+              <PrimaryButton href="/get-involved/enroll">Join a program</PrimaryButton>
               <SecondaryButton href="#our-story">Read our story</SecondaryButton>
             </div>
           </motion.div>
@@ -172,7 +173,7 @@ const STORY = [
   {
     when: "Today",
     title: "Now it's the whole community.",
-    text: "Mothers, fathers, people without kids, elders, families, kids, and the organizations that serve them. Father Forward is still here, as The Father Forward Project course in the Learning Network.",
+    text: "Every age in the room, and the organizations that serve them. Father Forward is still here, as The Father Forward Project course in the Learning Network.",
   },
 ] as const;
 
@@ -186,7 +187,7 @@ function StorySection() {
               eyebrow="Our story"
               title="One door opened."
               highlight="Then we kept opening them."
-              intro="Forever Forward began by helping fathers into better careers. The more we did it, the clearer it got: the whole neighborhood needed the same doors opened. So the mission grew to meet everyone."
+              intro="Forever Forward began by helping fathers into better careers. The more we did it, the clearer it got: mothers, elders, young people and the groups that serve them wanted in too. So the mission grew to meet them."
             />
           </Reveal>
         </div>
@@ -251,18 +252,24 @@ function FounderSection() {
               </h2>
               <div className="mt-5 space-y-4 leading-relaxed text-[var(--ff-muted)] sm:text-lg">
                 <p>
-                  Forever Forward was founded in 2023 by Thomas &ldquo;TJ&rdquo; Wilform, a father from
-                  Compton who built data centers for a living. He knew what one close look at
-                  what&rsquo;s possible can do for a life, so he started where he stood: helping
-                  fathers into careers that change what a household can do.
+                  Thomas &ldquo;TJ&rdquo; Wilform is a father from Compton who built and ran data center
+                  and IT systems for a living. He knew what one close look at what&rsquo;s possible can
+                  do for a life, so in 2023 he started where he stood: helping fathers into careers
+                  that change what a household can do.
                 </p>
                 <p>
-                  Then he saw it everywhere he looked. It wasn&rsquo;t only fathers who needed the
-                  door opened. Mothers, elders, people without kids, young people, and the
-                  organizations that serve them were all being left out of the same future. So the
-                  mission grew to meet the whole community.
+                  He still does the work himself. He teaches Future Tech Sessions in the neighborhood,
+                  makes the courses in the Learning Network, and builds the websites, member systems
+                  and AI tools our partner organizations run on.
                 </p>
               </div>
+              <Link
+                href="/our-work"
+                className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]"
+              >
+                See what we&rsquo;ve built with LA organizations
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </Reveal>
 
             <Reveal delay={0.16}>
@@ -305,7 +312,7 @@ const BELIEFS = [
   {
     icon: "crew",
     title: "Community first.",
-    text: "Black and brown neighborhoods first. When one person levels up, they bring their family, their block, and their people with them.",
+    text: "Black and brown neighborhoods first. When one person learns something new, they bring it home to their family, their block, and their people.",
   },
   {
     icon: "compass",
@@ -352,182 +359,41 @@ function BeliefsSection() {
 }
 
 /* ----------------------------------------------------------------------------
- * 6. How we work — Introduce, Train, Equip, Gather
- * ------------------------------------------------------------------------- */
-
-const HOW_WE_WORK = [
-  {
-    icon: "rocket",
-    verb: "Introduce",
-    text: "We bring AI, robots, 3D printing, satellites, and everyday tech into the neighborhood and show exactly how it works.",
-    href: "/programs/future-tech",
-    cta: "Future Tech",
-  },
-  {
-    icon: "certificate",
-    verb: "Train",
-    text: "Instructor-led courses in the Learning Network, with Proving Ground job simulators, and security and the skilled trades coming next.",
-    href: "/network",
-    cta: "The Learning Network",
-  },
-  {
-    icon: "network",
-    verb: "Equip organizations",
-    text: "Nonprofits, churches, schools, and community groups get IT that works, AI put to work, and custom tools.",
-    href: "/programs/tech-for-organizations",
-    cta: "Tech for Organizations",
-  },
-  {
-    icon: "spark",
-    verb: "Gather",
-    text: "Movie nights, outings, and takeovers that put new people in your corner. Strong communities are built in moments.",
-    href: "/events",
-    cta: "Making Moments",
-  },
-] as const;
-
-function HowWeWorkSection() {
-  return (
-    <section className="relative overflow-hidden bg-[#ECEFF7] ff-light py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <Reveal>
-          <SectionHeading
-            eyebrow="How we work"
-            title="Four moves."
-            highlight="One direction: forward."
-            intro="Everything we do is one of these four. Most people start with one and end up in all of them."
-          />
-        </Reveal>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {HOW_WE_WORK.map((step, i) => (
-            <li key={step.verb}>
-              <Reveal delay={i * 0.07} className="h-full">
-                <Link
-                  href={step.href}
-                  className="group flex h-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 transition-all duration-300 hover:border-[#F2A93B]/60 hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <IconChip icon={step.icon} />
-                    <span className="text-outline-gold select-none text-4xl font-bold leading-none" aria-hidden>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-xl font-semibold text-[#0F1E45]">{step.verb}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ff-muted)]">{step.text}</p>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
-                    {step.cta}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 7. The five pillars — compact list
- * ------------------------------------------------------------------------- */
-
-function PillarsSection() {
-  return (
-    <section className="relative bg-white ff-light py-20 sm:py-28">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="lg:col-span-4">
-          <Reveal className="lg:sticky lg:top-28">
-            <SectionHeading
-              eyebrow="The five pillars"
-              title="Everything we do,"
-              highlight="in five places."
-              intro="Pick the one that fits you today. Each has its own programs and its own next step."
-            />
-            <div className="mt-8">
-              <SecondaryButton href="/programs">See every program</SecondaryButton>
-            </div>
-          </Reveal>
-        </div>
-
-        <ul className="space-y-3 lg:col-span-8">
-          {PILLARS.map((p, i) => (
-            <li key={p.id}>
-              <Reveal delay={i * 0.05}>
-                <Link
-                  href={p.href}
-                  className="group grid gap-5 rounded-3xl border border-[#D5DBEA] bg-[#F5F7FC] ff-light p-4 transition-all duration-300 hover:border-[#F2A93B]/60 hover:bg-white hover:shadow-[0_14px_40px_rgba(15,30,69,0.07)] sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:p-5"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl sm:aspect-[4/3]">
-                    <Image
-                      src={p.image}
-                      alt={p.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 160px"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ff-accent)]">
-                      {p.kicker}
-                    </p>
-                    <h3 className="mt-1 text-xl font-semibold text-[#0F1E45] transition-colors group-hover:text-[var(--ff-accent)]">
-                      {p.name}
-                    </h3>
-                    <p className="mt-1 font-medium text-[#0F1E45]">{p.headline}</p>
-                    <p className="mt-1 text-sm text-[var(--ff-subtle)]">
-                      <span className="font-semibold text-[var(--ff-secondary)]">Who it&rsquo;s for:</span> {p.who}
-                    </p>
-                  </div>
-                  <span className="hidden h-11 w-11 items-center justify-center rounded-full border border-[#D5DBEA] text-[#0F1E45] transition-colors group-hover:border-[#F2A93B] group-hover:bg-[#F2A93B] sm:flex">
-                    <ArrowRight className="h-5 w-5" />
-                  </span>
-                </Link>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------------------
- * 8. Who we serve
+ * 6. Who we serve
  * ------------------------------------------------------------------------- */
 
 const AUDIENCES = [
   {
     icon: "briefcase",
-    title: "Individuals",
-    who: "Mothers, fathers, people without kids, and elders.",
-    text: "Free training toward real credentials and better-paying careers, plus plain-language introductions to the tech shaping tomorrow.",
+    title: "Adults",
+    who: "Moms, dads, and anyone ready for a career that pays.",
+    text: "Free classes with a real instructor and job simulators built in, aimed at better-paying tech work.",
     href: "/network/courses/father-forward-project",
-    cta: "Start with The Father Forward Project",
+    cta: "See The Father Forward Project",
   },
   {
     icon: "crew",
     title: "Families",
     who: "Parents, grandparents, and the kids they're raising.",
-    text: "Future Tech sessions you can attend together, free tools like Marigold, and Making Moments events all year.",
+    text: "Future Tech sessions you can try together, Marigold for IEP meetings, and movie nights and outings all year.",
     href: "/events",
     cta: "See upcoming events",
   },
   {
     icon: "robot",
     title: "Youth",
-    who: "Kids and teens curious about how things work.",
+    who: "Kids 6 to 12 and teens 13 to 18 who want to know how things work.",
     text: "Robots they program, AI they direct, designs they 3D-print, and stories they write and hold in their hands.",
     href: "/programs/tech-ready-youth",
-    cta: "Explore Tech-Ready Youth",
+    cta: "Explore Tech Ready Youth",
   },
   {
     icon: "network",
     title: "Organizations",
     who: "Nonprofits, churches, schools, and community groups.",
-    text: "IT that works, AI that saves real hours, custom tools for your mission, and a partner for community tech projects.",
+    text: "IT that works, AI that saves real hours, custom tools for your mission, and courses your members can take.",
     href: "/programs/tech-for-organizations",
-    cta: "Power up your organization",
+    cta: "Get tech help",
   },
 ] as const;
 
@@ -600,13 +466,11 @@ export function AboutContentPremium() {
       <StorySection />
       <FounderSection />
       <BeliefsSection />
-      <HowWeWorkSection />
-      <PillarsSection />
       <WhoWeServeSection />
       <CtaBand
         eyebrow="Your move"
-        title="The future belongs to our community. Come build it with us."
-        body="Join a program, bring your organization, or back the work. Every door here leads forward."
+        title="Come build it with us."
+        body="Join a program, bring us your organization, or back the work. Whichever door you pick, we'll meet you there."
         primary={{ href: "/get-involved/enroll", label: "Join a program" }}
         secondary={{ href: "/get-involved/partner", label: "Partner with us" }}
       />

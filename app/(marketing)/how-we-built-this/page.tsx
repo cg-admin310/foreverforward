@@ -154,7 +154,7 @@ export default function HowWeBuiltThisPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0F1E45] via-[#0F1E45]/70 to-[#0F1E45]/30" aria-hidden />
         <div className="relative mx-auto max-w-4xl px-5 pb-16 pt-32 sm:px-6 sm:pb-20 sm:pt-40 lg:px-8">
           <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-[#F5F7FC] sm:text-6xl">
-            How we built this
+            How we built this site
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#D6DCEC]">
             A tech nonprofit should show its work. Here&apos;s what this site runs on, how the pictures were made, and

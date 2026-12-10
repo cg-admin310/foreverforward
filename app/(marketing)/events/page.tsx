@@ -92,12 +92,15 @@ export default async function EventsPage() {
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B] animate-gradient text-[13vw] sm:text-7xl lg:text-[6rem] pb-2">
               MOMENTS
             </span>
+            <span className="mt-3 block text-2xl sm:text-3xl font-semibold tracking-normal text-white">
+              Free family events in Los Angeles
+            </span>
           </h1>
 
           <p className="mt-6 max-w-xl text-lg sm:text-xl text-white/75 leading-relaxed">
-            Joy is a strategy, and we plan it like one. Movie nights with dinner
-            on us, grown-folks outings, and takeovers of the fun spots, on the
-            calendar all year long.
+            Joy is a strategy, and we plan it like one. Dinner-and-a-movie nights,
+            hair days for dads and their kids, grown-folks outings and takeovers
+            of the fun spots, on the calendar all year long.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -117,7 +120,7 @@ export default async function EventsPage() {
           </div>
 
           <p className="mt-6 text-sm text-white/50">
-            Free community events from a 501(c)(3) nonprofit.
+            From Forever Forward, a 501(c)(3) nonprofit rooted in South LA.
           </p>
         </div>
       </section>
@@ -131,7 +134,7 @@ export default async function EventsPage() {
               eyebrow="Who it's for"
               title="Bring whoever you call"
               highlight="your people."
-              intro="Making Moments is for the whole community. Strong neighborhoods are built in moments, so we make them on purpose."
+              intro="Come with the kids, your partner, a friend, or on your own. Nobody needs an invitation, and nobody stays a stranger for long."
             />
           </Reveal>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

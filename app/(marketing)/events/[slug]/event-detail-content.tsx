@@ -139,7 +139,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (totalTickets === 0) {
-      alert("Please select at least one ticket");
+      alert("Pick at least one ticket.");
       return;
     }
 
@@ -180,7 +180,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
       }
     } catch (error) {
       console.error("Registration error:", error);
-      alert(error instanceof Error ? error.message : "Failed to process registration. Please try again.");
+      alert(error instanceof Error ? error.message : "That didn't go through, and nothing was charged. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -197,10 +197,10 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
           <CheckCircle className="h-10 w-10 text-[var(--ff-secondary)]" />
         </div>
         <h3 className="text-2xl font-bold text-[#0F1E45] mb-2">
-          You&apos;re Registered!
+          You&apos;re in.
         </h3>
         <p className="text-[var(--ff-muted)] mb-6 max-w-md mx-auto">
-          We&apos;ve sent a confirmation email to <strong>{formData.email}</strong> with all the event details.
+          The details are on their way to <strong>{formData.email}</strong>. Your only job now is to show up.
         </p>
         <Button onClick={() => router.push("/events")} size="lg">
           Browse more events
@@ -509,7 +509,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
           {grandTotal === 0 && totalTickets > 0 && (
             <div className="flex items-center justify-center p-5 rounded-xl bg-[#E8EEFB] ff-light border border-[#2B4C9B] mb-6">
               <CheckCircle className="h-5 w-5 text-[var(--ff-secondary)] mr-2" />
-              <span className="font-semibold text-[var(--ff-secondary)]">Free Event - No Payment Required</span>
+              <span className="font-semibold text-[var(--ff-secondary)]">Free event. No payment needed.</span>
             </div>
           )}
 

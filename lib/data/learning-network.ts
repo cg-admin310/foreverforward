@@ -18,10 +18,10 @@ export const LEARNING_NETWORK = {
   href: "/network",
   partnerHref: "/network/join-the-network",
   /** One line for menus and cards. */
-  line: "Every Forever Forward course: programs taught as a class, with short self-paced courses on the way.",
+  line: "Every Forever Forward course in one place: classes taught in person, with short self-paced courses on the way.",
   /** A sentence or two for bridges on other pages. */
   pitch:
-    "Courses don't live on the Programs page. They live in the Learning Network: Father Forward and Tech Ready Youth today, taught as a class by a trained instructor at a partner organization or by Forever Forward, with courses on money, family, health and work on the way, some of them self-paced.",
+    "Courses don't live on the Programs page. They live in the Learning Network: Father Forward, Tech Ready Youth and Press Start, our esports course for teens, each taught as a class by a trained instructor. Courses on money, family, health and work are on the way, some of them self-paced.",
 } as const;
 
 /**
@@ -38,7 +38,7 @@ export const PROVING_GROUND = {
     "Proving Ground is where a lesson turns into a shift on the job. In every course, members guess what will happen, do the work with their own hands on screen, and see proof it worked. In class, they can put on a Meta Quest 3 headset and do the job in a virtual data center while the instructor runs it. Mistakes are safe here. That's the point.",
   /** Jobs in the headset data center (keep in step with /proving-ground). */
   headsetJobs: ["Power up the rack", "Cable the network", "Helpdesk tickets", "The drive swap", "Server out, fix it, rack it"],
-  /** Simulators members use in the courses today. */
+  /** Simulators built into the courses. `isNew`: the Press Start labs. */
   live: [
     { name: "Run a data center for a shift", detail: "Keep every server up through a power cut, and swap a failed drive without going down.", icon: "blocks" },
     { name: "Fix a business's outage", detail: "Trace a dead office network back to the break and bring it online.", icon: "network" },
@@ -46,12 +46,31 @@ export const PROVING_GROUND = {
     { name: "Program a robot", detail: "Give a robot its steps, run them, and fix what goes wrong.", icon: "robot" },
     { name: "Run a 3D print", detail: "Send a design to the printer and watch it build, layer by layer.", icon: "printer3d" },
     { name: "Connect customers from space", detail: "Link a farm, a ship and a TV station through the right satellite orbit.", icon: "satellite" },
+    {
+      name: "Build a gaming PC",
+      detail: "Pin the lag, the long loads and the slowdown on the right part, then put the rig back together.",
+      icon: "chip",
+      isNew: true,
+    },
+    {
+      name: "Run the LAN",
+      detail: "Get a late rig into the match, fix two rigs fighting over one address, and keep guests on their own network.",
+      icon: "network",
+      isNew: true,
+    },
+    {
+      name: "Go live",
+      detail: "Keep a tournament stream steady when the crowd fills the Wi-Fi and the venue line starts dropping.",
+      icon: "broadcast",
+      isNew: true,
+    },
   ],
   /** Simulators being built with the trade courses. Never described as live. */
   coming: [
-    { name: "HVAC service call", detail: "Find why a building won't cool, and fix it safely." },
-    { name: "Electrical panel", detail: "Read a panel, trace a circuit and work lockout steps." },
-    { name: "Auto and EV diagnostics", detail: "Read the codes, test the part, make the repair." },
+    { name: "Low voltage and network cabling", detail: "Run cable through a ceiling, land it on a patch panel and test every line.", clip: "/videos/proving-ground/low-voltage" },
+    { name: "HVAC service call", detail: "Find why a building won't cool, and fix it safely.", clip: "/videos/proving-ground/hvac" },
+    { name: "Electrical panel", detail: "Read a panel, trace a circuit and work lockout steps.", clip: "/videos/proving-ground/electrical" },
+    { name: "Auto and EV diagnostics", detail: "Read the codes, test the part, make the repair.", clip: "/videos/proving-ground/ev" },
   ],
 } as const;
 
@@ -138,8 +157,8 @@ export type CatalogCourse = {
   /** One line on why it's taught this way. */
   why: string;
   /**
-   * Forever Forward leads it before partners can (TJ's call for Press Start,
-   * 2026-12-10). Left out of the partner catalog and the request form.
+   * Forever Forward leads it before partners can (as with Press Start, which
+   * is now published on its own, unshared). Left out of the partner catalog and the request form.
    */
   ffOnly?: boolean;
 };
@@ -265,7 +284,7 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     who: "Parents and caregivers of children in kindergarten to grade 12",
     length: "5 class sessions, in English and Spanish",
     promise: "Where your child stands in grades, attendance and tests, alerts that text you when something slips, and a plan for your next school meeting.",
-    why: "You practise the school meeting out loud before the real one.",
+    why: "You practice the school meeting out loud before the real one.",
   },
   {
     name: "Launch Year",
@@ -316,18 +335,6 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     length: "5 sessions, or a one-day camp",
     promise: "Program a robot, fix your own bugs, and build a small game. The first step toward Tech Ready Youth.",
     why: "Kids, robots and a mentor in the room.",
-  },
-  {
-    name: "Press Start",
-    slug: "press-start",
-    subject: "family",
-    format: "led",
-    who: "Teens 13 to 18",
-    length: "8 class sessions and a build lab, then Game Day",
-    promise:
-      "A gaming PC you built, a LAN you cabled, a stream you set up, and a real esports tournament you ran for your community.",
-    why: "Real parts, a real network and a crew, ending with Game Day.",
-    ffOnly: true,
   },
   // Health
   {
@@ -388,7 +395,7 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     format: "led",
     who: "Anyone finishing a career course",
     length: "3 class sessions",
-    promise: "A resume a hiring manager marked up, an interview practised out loud, a job scam you can spot, and your first 90 days planned.",
+    promise: "A resume a hiring manager marked up, an interview practiced out loud, a job scam you can spot, and your first 90 days planned.",
     why: "You can't practise an interview alone.",
   },
   {
@@ -435,7 +442,7 @@ export const UPCOMING_ENROLLMENTS: {
     name: "The Father Forward Project",
     who: "Fathers and other adults",
     length: "6 class sessions",
-    line: "The tech running your house and your job, what IT work pays, and a plan for your family and your money.",
+    line: "Learn the tech running your home and your job, see what IT work pays, and leave with a plan for your family and your money.",
     image: "/images/community/home-hero.jpg",
     href: "/network/courses/father-forward-project",
   },
@@ -447,6 +454,16 @@ export const UPCOMING_ENROLLMENTS: {
     line: "Take a laptop apart, connect a ship from space, program a robot and print in 3D.",
     image: "/images/programs/try-robotics.jpg",
     href: "/network/courses/tech-ready-youth",
+  },
+  {
+    slug: "press-start",
+    name: "Press Start",
+    who: "Teens 13 to 18",
+    length: "8 sessions, then Game Day",
+    line: "Build a gaming PC, cable a LAN, set up a live stream, then run a real esports tournament for your community.",
+    image: "/images/network/labs/gaming-pc.jpg",
+    href: "/network/courses/press-start",
+    isNew: true,
   },
   {
     slug: "money-moves",
@@ -463,17 +480,20 @@ export const UPCOMING_ENROLLMENTS: {
 export const FIRST_NOTICE_OPTIONS: { id: string; label: string }[] = [
   { id: "father-forward-project", label: "Father Forward" },
   { id: "tech-ready-youth", label: "Tech Ready Youth" },
+  { id: "press-start", label: "Press Start (esports)" },
   { id: "money-moves", label: "Money Moves" },
   { id: "mother-forward", label: "Mother Forward" },
-  { id: "press-start", label: "Press Start (esports)" },
   { id: "self-paced", label: "Self-paced courses" },
 ];
 
 /** The self-paced courses named on /network (a taste, not the list). */
 export const SELF_PACED_PICKS = ["pull-your-report", "before-you-sign", "first-paycheck", "claim-whats-yours"] as const;
 
-/** The courses named in "More on the way" on /network. The rest are on /network/courses. */
-export const MORE_ON_THE_WAY = ["press-start", "mother-forward", "credit-comeback", "keys", "launch-year", "code-starters"] as const;
+/**
+ * The courses named in "More on the way" on /network. The rest are on
+ * /network/courses. Press Start is published and in "Coming up", so it isn't repeated here.
+ */
+export const MORE_ON_THE_WAY = ["mother-forward", "own-it", "credit-comeback", "keys", "launch-year", "code-starters"] as const;
 
 /**
  * Proving Ground on the public pages: stills captured from the real labs, plus

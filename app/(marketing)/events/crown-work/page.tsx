@@ -75,15 +75,17 @@ export default function CrownWorkPage() {
               <span className="rounded-full bg-[#0F1E45] ff-dark px-3.5 py-1.5 text-sm font-bold text-[#F5F7FC]">Date coming soon</span>
             </p>
             <CombCrown className="mt-8 w-28" />
-            <h1 className="mt-4 text-6xl font-extrabold leading-[0.95] tracking-tight text-[#0F1E45] sm:text-7xl">
-              Crown <span className="text-[#C27A12]">work.</span>
+            <h1 className="mt-4 text-[#0F1E45]">
+              <span className="block text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
+                Crown <span className="text-[#C27A12]">work.</span>
+              </span>
+              <span className="mt-5 block text-xl font-semibold sm:text-2xl">
+                A hair day in LA for dads, granddads, uncles and their kids.
+              </span>
             </h1>
-            <p className="mt-5 text-xl font-semibold text-[#0F1E45] sm:text-2xl">
-              A hair day for dads, granddads, uncles and their kids.
-            </p>
             <p className="mt-3 max-w-xl text-lg leading-relaxed text-[#4A5677]">
-              A barber and a stylist show you the basics of your kids&apos; hair, hands on. Then the kids get fresh, and
-              everybody stays and plays.
+              You already show up for them. This is one more way. A barber and a stylist show you the basics of your
+              kids&apos; hair, hands on. Then the kids get fresh, and everybody stays and plays.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a
@@ -121,7 +123,7 @@ export default function CrownWorkPage() {
             A barber and a stylist show you how.
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#4A5677]">
-            Quick, hands-on lessons. Ask anything.
+            Quick, hands-on lessons. No question is too basic, and nobody&apos;s grading you.
           </p>
           <ul className="mt-10 grid gap-5 md:grid-cols-3">
             {LEARN.map((l) => (

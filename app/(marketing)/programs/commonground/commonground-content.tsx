@@ -114,7 +114,7 @@ function CgHero() {
               animate={{ y: 0 }}
               transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
             >
-              Less conflict. More childhood.
+              Calmer co-parenting. More childhood.
             </motion.span>
           </span>
         </h1>
@@ -539,9 +539,9 @@ function GetInvolvedSection() {
         <div className="max-w-2xl">
           <Eyebrow>Get involved</Eyebrow>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
-            Be part of it.{" "}
+            Try it. Share it.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
-              Three easy ways.
+              Back the work behind it.
             </span>
           </h2>
         </div>
@@ -631,7 +631,7 @@ function CgCTA() {
           </h2>
           <p className="mt-6 text-white/65 text-base sm:text-lg leading-relaxed max-w-xl mx-auto">
             CommonGround is free to start and ready right now. Set it up today and
-            take the temperature down for good.
+            start taking the temperature down.
           </p>
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a

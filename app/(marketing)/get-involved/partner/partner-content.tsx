@@ -68,17 +68,17 @@ const OFFERS: {
 }[] = [
   {
     icon: "book",
-    title: "Bring our courses to your members",
-    text: "Your members take the Learning Network's courses on your organization's own page: programs taught as a class, and self-paced courses as they open. Your staff can lead the classes, or one of our instructors can teach them at your site. We'll send you a quote, a sponsor can cover it, and learners never pay.",
-    takes: "A lead contact, someone to lead the class (a short online training, about 50 minutes), a room, and devices or printed worksheets.",
-    cta: { label: "Bring the courses to your organization", href: "/network/join-the-network" },
+    title: "Teach our courses",
+    text: "Join the Learning Network and your members take Forever Forward's courses through your own page. Your staff lead the classes after a short training, or one of our instructors teaches at your site. We send a quote, a sponsor can cover it, and learners never pay.",
+    takes: "A lead contact, someone to lead the class (the training takes about 50 minutes, online), a room, and devices or printed worksheets.",
+    cta: { label: "Join the Learning Network", href: "/network/join-the-network" },
   },
   {
     icon: "robot",
-    title: "Book a Future Tech session",
-    text: "We bring AI, robots, drones and 3D printing to your hall, campus or center for your people to try with their own hands.",
+    title: "Host or co-run a program",
+    text: "We bring a Future Tech session to your hall, campus or center: robots, AI, 3D printing and space tech for your people to try with their own hands. Or run one of our programs with us, like a family night or a Stories from My Future workshop.",
     takes: "A room and the basics in the host checklist below.",
-    cta: { label: "Ask about a session", href: "/get-involved/partner?interest=session#partner-form" },
+    cta: { label: "Ask about hosting", href: "/get-involved/partner?interest=session#partner-form" },
   },
   {
     icon: "network",
@@ -111,9 +111,8 @@ const PARTNERS: { name: string; work: string; url?: string }[] = [
     url: "https://www.anewdayfoundation.net/",
   },
   {
-    name: "Gateway TelNet",
+    name: "An IT services partner",
     work: "Managed IT, phones, security and network cabling for businesses.",
-    url: "https://gatewaytelnet.com/",
   },
   {
     name: "Eve's Garden of Wellness",
@@ -163,13 +162,13 @@ function PartnerHero() {
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg sm:text-xl text-[var(--ff-muted)] leading-relaxed">
-            Nonprofits, churches, schools, employers, and sponsors. Get IT and AI
-            help for your organization, bring Future Tech Sessions to your people,
-            sponsor a cohort, or meet the people in our training. When your
-            organization runs better, the people you serve feel it.
+            For nonprofits, churches, schools and employers in Los Angeles. Host
+            a Future Tech session, co-run a program with us, or get the tech help
+            that frees up your week. Want to teach our courses to your own
+            members? That runs through the Learning Network.
           </p>
           <p className="mt-4 text-sm text-[var(--ff-subtle)] tracking-wide">
-            501(c)(3) nonprofit · Greater Los Angeles
+            501(c)(3) nonprofit · Live Scan for everyone who works with teens · Greater Los Angeles
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
             <a
@@ -179,8 +178,8 @@ function PartnerHero() {
               Start the conversation
               <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
             </a>
-            <SecondaryButton href="/programs/tech-for-organizations">
-              Tech for Organizations
+            <SecondaryButton href="/network/join-the-network">
+              Teach our courses
             </SecondaryButton>
           </div>
         </motion.div>
@@ -215,10 +214,11 @@ function ThreeOffers() {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal>
           <h2 id="offers" className="max-w-3xl text-3xl font-bold tracking-tight text-[#0F1E45] sm:text-5xl">
-            Three ways to work with us.
+            Three ways to partner.
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--ff-muted)]">
-            Each one says what it takes from your side, so you know before we talk.
+            Each one says what it takes from your side, so you know before we talk. Your people get to try
+            the tools that are changing work, close to home.
           </p>
         </Reveal>
         <ol className="mt-12 grid gap-5 lg:grid-cols-3">
@@ -492,9 +492,9 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
             </span>
           </h2>
           <p className="mt-4 text-[var(--ff-muted)] text-base sm:text-lg max-w-xl mx-auto">
-            Tell us what your organization does and what you need: IT help, a
-            Future Tech Session, a cohort to sponsor, roles to fill. We&apos;ll
-            bring ideas, and probably snacks.
+            Tell us what your organization does and what you need: a session
+            to host, a program to run together, IT help, roles to fill.
+            We&apos;ll bring ideas, and probably snacks.
           </p>
         </div>
 
@@ -509,10 +509,10 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
               <FFIcon name="spark" className="h-8 w-8 text-[var(--ff-accent)]" />
             </div>
             <h3 className="mt-5 text-2xl font-semibold text-[#0F1E45] tracking-tight">
-              Let&apos;s build something.
+              It&apos;s in. Thank you.
             </h3>
             <p className="mt-3 text-[var(--ff-muted)] max-w-md mx-auto">
-              We&apos;ll read your inquiry and reach out within a few business days.
+              We&apos;ll read it and reach out within a few business days.
               Real people, real replies. That&apos;s the policy.
             </p>
           </motion.div>
@@ -618,12 +618,12 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
                 </select>
                 {formData.partnershipType === "offer_courses" && (
                   <p className="mt-3 rounded-xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light px-4 py-3 text-sm leading-relaxed text-[#1B2D5C]">
-                    Course requests go through the Learning Network.{" "}
+                    Teaching our courses runs through the Learning Network.{" "}
                     <Link
                       href="/network/join-the-network"
                       className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
                     >
-                      Bring the courses to your organization
+                      Join the Learning Network
                     </Link>
                     . You can still send this form if you have questions.
                   </p>
@@ -741,25 +741,25 @@ function PartnerCTA() {
           />
           <div className="relative grid lg:grid-cols-2 gap-6">
             <Reveal>
-              <a
-                href="#partner-form"
+              <Link
+                href="/network/join-the-network"
                 className="group relative block h-full rounded-3xl overflow-hidden border border-[#F2A93B]/30 bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] p-8 sm:p-10 min-h-[15rem] hover:shadow-[0_0_80px_rgba(242,169,59,0.35)] transition-shadow"
               >
                 <p className="text-[#0F1E45]/70 text-xs font-semibold tracking-[0.3em] uppercase">
-                  For organizations
+                  For teaching organizations
                 </p>
                 <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
-                  Start the conversation.
+                  Teach our courses.
                 </h2>
                 <p className="mt-2 text-[#0F1E45]/75 max-w-md">
-                  Two minutes, one form, zero sales pitch. Tell us who you are and
-                  what you need, and we&apos;ll take it from there.
+                  We train your staff to lead the classes, send the materials, and
+                  set you up with your own course page. Learners never pay.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
-                  Go to the form
+                  Join the Learning Network
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </span>
-              </a>
+              </Link>
             </Reveal>
 
             <Reveal delay={0.08}>
@@ -768,14 +768,14 @@ function PartnerCTA() {
                 className="group relative block h-full rounded-3xl overflow-hidden border border-white/15 bg-white/[0.04] backdrop-blur p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/50 transition-colors"
               >
                 <p className="text-[#FFC85C] text-xs font-semibold tracking-[0.3em] uppercase">
-                  For believers
+                  For sponsors
                 </p>
                 <h2 className="mt-3 font-bold text-white text-2xl sm:text-3xl leading-tight max-w-md">
-                  Sponsor something real.
+                  Sponsor a class.
                 </h2>
                 <p className="mt-2 text-white/65 max-w-md">
-                  Sponsor a community movie night, a youth robotics build, or an
-                  adult&apos;s first step into a new career. Gifts are
+                  Fund a class of fathers or teens, a Future Tech session, or a
+                  family movie night, with your name on it if you like. Gifts are
                   tax-deductible.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#FFC85C]">

@@ -76,15 +76,16 @@ function VolunteerHero() {
         >
           <Eyebrow>Volunteer with us</Eyebrow>
           <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#0F1E45] leading-[1.04] tracking-tight">
-            Got skills?{" "}
+            Got a Saturday?{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] via-[#F2A93B] to-[#D98A1C]">
-              Got a Saturday?
+              Volunteer in LA.
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg sm:text-xl text-[var(--ff-muted)] leading-relaxed">
-            Teach a session. Mentor a learner, from a kid building a first robot
-            to a grandmother learning AI. Crew a community event. Lend your tech
-            or trade skills. Our community would love to meet you.
+            Teach a session. Mentor a learner, from a kid programming a first
+            robot to a grandmother trying AI for the first time. Crew a family
+            night. Lend your tech or trade skills. Whatever you know, someone
+            here leaves able to do something new because you showed up.
           </p>
           <p className="mt-4 text-sm text-[var(--ff-subtle)] tracking-wide">
             We train you · Live Scan for youth roles · 501(c)(3) nonprofit
@@ -170,7 +171,7 @@ function VolunteerRoles() {
  * ------------------------------------------------------------------------- */
 
 const TAKES: { icon: FFIconName; text: string }[] = [
-  { icon: "route", text: "A few hours a month. We schedule around your actual life." },
+  { icon: "route", text: "Event crew can give a few hours a month; mentors, a few hours a week. We schedule around your actual life." },
   { icon: "certificate", text: "We train you. A record doesn't rule you out of work with adults; anyone working with young people under 18 completes a Live Scan background check and mandated-reporter training first." },
   { icon: "crew", text: "You're never solo. There's always a crew beside you." },
 ];
@@ -183,7 +184,7 @@ function WhatItTakes() {
         <Reveal>
           <SectionHeading
             eyebrow="What it takes"
-            title="A few hours a month."
+            title="You show up."
             highlight="We handle the rest."
           />
         </Reveal>
@@ -517,8 +518,9 @@ function VolunteerCTA() {
                   Give us that Saturday.
                 </h2>
                 <p className="mt-2 text-[#0F1E45]/75 max-w-md">
-                  Two minutes to sign up. Watching someone build their first robot
-                  or land their first IT job is your return on investment.
+                  Two minutes to sign up. Then you get to watch someone build
+                  their first robot or wire their first network, and know you
+                  helped.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-2 font-semibold text-[#0F1E45]">
                   Sign up to volunteer

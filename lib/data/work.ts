@@ -154,10 +154,10 @@ export const WORK: WorkStory[] = [
       "Community organizations want to teach technology, but don't have courses, instructors' guides or a way to report results to funders.",
     did: [
       "Built a course platform any partner organization can run with its own members, under its own name.",
-      "Wrote two courses with hands-on 3D labs (take a laptop apart, fix a network outage, run a data center through a power cut, program a robot), each taught as a class by a trained instructor, and a facilitator course for the people who lead them.",
+      "Wrote two courses with hands-on 3D labs (take a laptop apart, fix a network outage, run a data center through a power cut, program a robot), each taught as a class by a trained instructor, and a facilitator course for the people who lead them. Then a third, Press Start, for teens who love games: build the PCs, cable the LAN, set up the stream and run a tournament.",
       "Added classes, attendance, parent consent for teens, facilitator guides and funder-ready outcome reports.",
     ],
-    changed: "An organization can go from first look to a running class without building anything itself.",
+    changed: "An organization can go from a first look to a running class without building a thing itself.",
     status: "live",
     tags: ["app", "AI", "programs"],
     published: true,

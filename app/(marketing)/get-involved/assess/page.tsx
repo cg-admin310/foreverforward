@@ -378,16 +378,15 @@ export default function AssessPage() {
             </span>
 
             <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
-              Find Your{" "}
+              Find your{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]">
-                Path forward
+                free program.
               </span>
             </h1>
             <p className="text-lg text-white/70 max-w-2xl mx-auto">
-              Mothers, fathers, anyone ready for a new career, and young people
-              ready to build. A few honest questions, two minutes, and we&apos;ll
-              point you to the program built for you. All you need to do is start
-              here.
+              For mothers, fathers, anyone ready for a new career, and young
+              people ready to build. Answer a few honest questions, about two
+              minutes, and we&apos;ll point you to the class or program that fits.
             </p>
           </motion.div>
         </div>
@@ -1081,10 +1080,10 @@ export default function AssessPage() {
                     <div className="text-center py-12">
                       <Loader2 className="w-12 h-12 text-[var(--ff-accent)] animate-spin mx-auto mb-4" />
                       <h3 className="text-xl font-semibold text-[#0F1E45] mb-2">
-                        Crunching Your Answers...
+                        Matching your answers...
                       </h3>
                       <p className="text-[var(--ff-subtle)]">
-                        Give us a second, we&apos;re matching you to the right door
+                        One second while we find the right door.
                       </p>
                     </div>
                   ) : error ? (
@@ -1240,8 +1239,8 @@ export default function AssessPage() {
 
                       <div className="mt-8 p-4 bg-[#E8EEFB] ff-light rounded-lg">
                         <p className="text-sm text-[var(--ff-secondary)]">
-                          <strong>Still torn?</strong> A real person will reach out within
-                          24 hours to talk it through. No pressure, no pitch.
+                          <strong>Still torn?</strong> A real person will reach out to
+                          talk it through. No pressure, no pitch.
                         </p>
                       </div>
 

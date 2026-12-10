@@ -81,6 +81,14 @@ function OtcHero() {
                 CLOCK
               </motion.span>
             </span>
+            <motion.span
+              className="mt-3 block text-2xl sm:text-3xl font-semibold tracking-normal leading-snug text-white"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
+            >
+              Outings for LA moms, dads and grown folks
+            </motion.span>
           </h1>
 
           <motion.p
@@ -89,8 +97,8 @@ function OtcHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
           >
-            Grown-folks time for moms, dads, and adults. No pressure. No agenda.
-            Just good company, doing something worth leaving the house for.
+            No pressure. No agenda. Just good company, doing something worth
+            leaving the house for.
           </motion.p>
 
           <motion.div
@@ -321,7 +329,7 @@ function OtcCTA() {
               className="group relative block h-full rounded-3xl overflow-hidden border border-[#D5DBEA] bg-white ff-light p-8 sm:p-10 min-h-[15rem] hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all"
             >
               <p className="text-[var(--ff-accent)] text-xs font-semibold tracking-[0.3em] uppercase">
-                For believers
+                For sponsors
               </p>
               <h2 className="mt-3 font-bold text-[#0F1E45] text-2xl sm:text-3xl leading-tight max-w-md">
                 Send someone on the trip.

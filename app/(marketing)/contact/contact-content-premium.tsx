@@ -71,13 +71,13 @@ const inquiryTypes = [
 const quickLinks = [
   {
     title: "Enroll in a program",
-    description: "Free training for adults, future tech for all ages",
+    description: "Classes, events and workshops, free for the people in them",
     href: "/get-involved/enroll",
     icon: GraduationCap,
     color: "gold",
   },
   {
-    title: "Find a Class",
+    title: "Find a class",
     description: "Open classes in the Learning Network",
     href: "/network#upcoming",
     icon: Laptop,
@@ -99,7 +99,7 @@ const quickLinks = [
   },
   {
     title: "Make a donation",
-    description: "Fuel careers, kids' tech, and community nights",
+    description: "Put someone in the room: a class, a lab, a movie night",
     href: "/get-involved/donate",
     icon: Heart,
     color: "gold",
@@ -186,7 +186,7 @@ export function ContactContentPremium() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE }}
             >
-              <Eyebrow>Get in touch</Eyebrow>
+              <Eyebrow>Contact Forever Forward</Eyebrow>
             </motion.div>
 
             <motion.h1
@@ -298,7 +298,7 @@ export function ContactContentPremium() {
                   <div className="w-20 h-20 rounded-full bg-[#E8EEFB] ff-light flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="h-10 w-10 text-[var(--ff-secondary)]" />
                   </div>
-                  <h3 className="text-2xl font-bold text-[#0F1E45] mb-3">We Hear You</h3>
+                  <h3 className="text-2xl font-bold text-[#0F1E45] mb-3">Got it. Thank you.</h3>
                   <p className="text-[var(--ff-muted)] leading-relaxed">
                     A real person on our team will get back to you, usually within a few business days.
                   </p>
@@ -456,7 +456,7 @@ export function ContactContentPremium() {
             >
               {/* Map */}
               <div>
-                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Visit Our Office</h3>
+                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Visit our office in South LA</h3>
                 <div className="aspect-video rounded-3xl overflow-hidden bg-[#ECEFF7] ff-light border border-[#D5DBEA] relative">
                   <iframe
                     src={MAP_EMBED_URL}
@@ -479,7 +479,7 @@ export function ContactContentPremium() {
                     <Clock className="h-6 w-6 text-[var(--ff-secondary)]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-[#0F1E45] mb-2">Office Hours</h3>
+                    <h3 className="font-bold text-[#0F1E45] mb-2">Office hours</h3>
                     <div className="text-sm text-[var(--ff-muted)] space-y-1">
                       <p>Monday - Friday: 9:00 AM - 5:00 PM PT</p>
                       <p>Saturday: By appointment only</p>
@@ -491,7 +491,7 @@ export function ContactContentPremium() {
 
               {/* Quick Links */}
               <div>
-                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Quick Links</h3>
+                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Or go straight there</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {quickLinks.map((link) => (
                     <Link
@@ -531,7 +531,7 @@ export function ContactContentPremium() {
       <CtaBand
         eyebrow="Ready when you are"
         title="You don't need it all figured out."
-        body="Mothers, fathers, elders, kids, and organizations: just show up and we'll take it from there."
+        body="Come to an event, join a class, or just call. Bring your questions; we'll take it from there."
         primary={{ href: "/get-involved/enroll", label: "Enroll in a program" }}
         secondary={{ href: "/events", label: "See upcoming events" }}
       />

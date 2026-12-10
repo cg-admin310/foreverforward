@@ -118,7 +118,7 @@ function MarigoldHero() {
               animate={{ y: 0 }}
               transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
             >
-              Their plan. Your language.
+              Your child&rsquo;s IEP, in plain language.
             </motion.span>
           </span>
         </h1>
@@ -129,10 +129,10 @@ function MarigoldHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
         >
-          Your child&rsquo;s IEP, decoded. Marigold turns a dense special-education
-          document into plain language you can actually use, then points you to
-          programs and supports that may fit your child. So you walk into every meeting
-          knowing what the plan says, and what to ask.
+          Their plan. Your language. Marigold turns a dense special-education
+          document into words you can use, then points you to programs and
+          supports that may fit your child. You walk into every meeting knowing
+          what the plan says, and what to ask.
         </motion.p>
 
         <motion.div
@@ -231,7 +231,7 @@ function ProblemSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/40 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5">
                 <p className="text-white text-lg sm:text-xl font-semibold leading-snug">
-                  Walk in knowing. You&rsquo;ve always had the power.
+                  Know what the plan says before the meeting starts.
                 </p>
               </div>
             </div>
@@ -459,7 +459,7 @@ function TechInitiativeSection() {
           >
             <Eyebrow light>Technology, put to work</Eyebrow>
             <h2 className="mt-6 font-semibold text-white text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
-              Real tools for real problems.{" "}
+              AI, pointed at a real problem.{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F2A93B] to-[#FFC85C]">
                 Marigold is the first of many.
               </span>
@@ -557,9 +557,9 @@ function GetInvolvedSection() {
         <div className="max-w-2xl">
           <Eyebrow>Get involved</Eyebrow>
           <h2 className="mt-6 font-semibold text-[#0F1E45] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] tracking-tight">
-            It takes a village.{" "}
+            Help Marigold grow.{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D98A1C] to-[#F2A93B]">
-              Here&rsquo;s how to be one.
+              Three ways to pitch in.
             </span>
           </h2>
         </div>

@@ -19,6 +19,16 @@ export const metadata: Metadata = pageMetadata("/");
 
 const FEATURED_WORK = ["a-new-day-foundation", "eves-garden-of-wellness", "carson-arts-foundation"];
 
+// The hero's "start here" doors: one click for each kind of visitor.
+const START_HERE = [
+  { label: "a parent", href: "/events" },
+  { label: "a teen", href: "/network/courses/tech-ready-youth" },
+  { label: "a dad", href: "/network/courses/father-forward-project" },
+  { label: "with an organization", href: "/get-involved/partner" },
+  { label: "a donor", href: "/get-involved/donate" },
+  { label: "a funder", href: "/for-funders" },
+] as const;
+
 // "See it in action": what the learning looks like, drawn in type and icons
 // (there's no footage yet, so no stand-in screenshots).
 const IN_ACTION = [
@@ -81,24 +91,40 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-end">
             <h1 className="text-[2.6rem] font-extrabold leading-[0.98] tracking-tight text-[#F5F7FC] sm:text-6xl lg:text-7xl">
+              <span className="mb-4 block text-base font-semibold leading-snug tracking-normal text-[#FFC85C] sm:text-lg">
+                Free tech classes, career training and family nights in South LA
+              </span>
               The future belongs to <span className="text-[#F2A93B]">our community.</span>
             </h1>
             <div>
-              <p className="text-lg leading-relaxed text-[#B8C2DC]">{MISSION.short}</p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <p className="text-lg leading-relaxed text-[#B8C2DC]">
+                Take a laptop apart in a 3D lab. Practice an IT job on a headset. Bring the kids to movie night. We bring
+                tomorrow&apos;s technology to the neighborhood and put it in your hands.
+              </p>
+              <div className="mt-6">
                 <Link
                   href="/programs"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F2A93B] px-6 font-semibold text-[#0F1E45] hover:bg-[#FFC85C]"
                 >
                   Find your program <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <Link
-                  href="/programs/tech-for-organizations"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#B8C2DC]/50 px-6 font-semibold text-[#F5F7FC] hover:border-[#F5F7FC]"
-                >
-                  Get tech help
-                </Link>
               </div>
+              {/* One click to the right door for each kind of visitor */}
+              <nav aria-label="Start here" className="mt-5">
+                <p className="text-sm font-semibold text-[#F5F7FC]">Or start here. I&apos;m&hellip;</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {START_HERE.map((s) => (
+                    <li key={s.href}>
+                      <Link
+                        href={s.href}
+                        className="inline-flex min-h-11 items-center rounded-full border border-[#B8C2DC]/50 px-4 text-sm font-semibold text-[#F5F7FC] hover:border-[#F2A93B] hover:text-[#FFC85C]"
+                      >
+                        {s.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
           </div>
           <div className="mt-10 sm:mt-12">
@@ -117,7 +143,8 @@ export default async function HomePage() {
               One block, five ways in.
             </h2>
             <p className="max-w-xl text-lg leading-relaxed text-[#4A5677]">
-              Every place on the block is something you can do with Forever Forward. Start with the one that fits you.
+              Each building is a way in: a class, a better-paying career, a first look at new tech, help for your
+              organization, or a night out with your people. Start with the one that fits you.
             </p>
           </div>
           <BlockPlaces />
@@ -287,7 +314,7 @@ export default async function HomePage() {
               </footer>
             </blockquote>
             <Link href="/about" className={`mt-5 inline-block ${LINK}`}>
-              Our story
+              How Forever Forward started
             </Link>
           </div>
         </div>
@@ -295,8 +322,8 @@ export default async function HomePage() {
 
       <CtaBand
         eyebrow="Your move"
-        title="Start something free today, or help someone else start."
-        body="Find a program for you or your kids, or see the free courses in the Learning Network. Or put your gift where the future gets built."
+        title="Pull up a chair."
+        body="Find a program for you or your kids. Or give, and put someone else in the room where the future gets built."
         primary={{ href: "/programs", label: "Find your program" }}
         secondary={{ href: "/get-involved/donate", label: "Donate" }}
       />
