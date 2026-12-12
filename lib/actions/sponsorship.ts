@@ -10,10 +10,14 @@
 import { z } from "zod";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 import { sendEmail } from "@/lib/resend";
+import { after } from "next/server";
+import { staffHtml } from "@/lib/email/layout";
+import { deliver } from "@/lib/email/notify";
+import { sponsorPacketRequested } from "@/lib/email/messages";
 import { CONTACT_INFO } from "@/lib/constants";
 import { SPONSOR_OPTIONS, SPONSOR_ROLES, SPONSOR_TIMEFRAMES } from "@/lib/data/sponsorship";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { siteUrl } from "@/lib/site";
+import { emailUrl } from "@/lib/site";
 import type { PacketRequest } from "@/lib/proposals/types";
 
 const optionIds = SPONSOR_OPTIONS.map((o) => o.id) as [string, ...string[]];
@@ -85,7 +89,7 @@ export async function requestSponsorshipPacket(
     deadline: r.deadline || undefined,
     message: r.message || undefined,
   });
-  const packetUrl = packet ? siteUrl(`/packet/${packet}`) : null;
+  const packetUrl = packet ? emailUrl(`/packet/${packet}`) : null;
   const draft = packetUrl ? draftReply(firstName, packetUrl) : null;
 
   // The lead is saved either way; the email is how someone hears about it right away.
@@ -134,10 +138,16 @@ export async function requestSponsorshipPacket(
     "",
     "Reply to this email to answer them directly. It's also saved in Leads.",
   ].join("\n");
+  // A note back to them, so they know it arrived and when the packet comes.
+  after(() =>
+    deliver(r.email, sponsorPacketRequested({ name: r.name, organization: r.organization, grant: r.interests.includes("grant") }), {
+      tag: "sponsor-packet",
+    }).then(() => undefined)
+  );
   await sendEmail({
     to: CONTACT_INFO.email,
     subject: `${r.interests.includes("grant") ? "Grant and sponsorship packet" : "Sponsorship packet"} request: ${r.name}${r.organization ? `, ${r.organization}` : ""}`,
-    html,
+    html: staffHtml("Sponsorship packet request", html),
     text,
     replyTo: r.email,
   });

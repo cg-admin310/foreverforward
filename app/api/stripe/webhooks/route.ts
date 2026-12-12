@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { constructWebhookEvent, getCheckoutSession, stripe } from "@/lib/stripe";
-import { updateDonation, createDonation } from "@/lib/actions/donations";
+import { updateDonation, createDonation, markDonationAcknowledged } from "@/lib/actions/donations";
+import { sendEventConfirmation } from "@/lib/email/events";
+import { alertStaff } from "@/lib/email/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // =============================================================================
@@ -209,6 +211,43 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
 
   await updateDonation(donationId, updateData);
   console.log(`Donation ${donationId} updated with payment success`);
+
+  // Thank the donor (the email doubles as their receipt) and tell the inbox.
+  // markDonationAcknowledged sends once per donation, so a repeated webhook is safe.
+  try {
+    const adminClient = createAdminClient();
+    const { data: before } = await adminClient
+      .from("donations")
+      .select("acknowledgment_sent, donor_first_name, donor_last_name, donor_email, amount, frequency, designation, is_anonymous")
+      .eq("id", donationId)
+      .maybeSingle();
+    if (before && !before.acknowledgment_sent) {
+      const thanked = await markDonationAcknowledged(donationId);
+      const name = `${before.donor_first_name ?? ""} ${before.donor_last_name ?? ""}`.trim() || before.donor_email;
+      const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(before.amount) || 0);
+      await alertStaff({
+        tag: "donation",
+        subject: `Gift: ${amount}${before.frequency === "monthly" ? " monthly" : ""} from ${name}`,
+        heading: `${amount} gift received`,
+        summary: `${name} gave ${amount}${before.frequency === "monthly" ? " a month" : ""}.`,
+        rows: [
+          ["Donor", name],
+          ["Email", before.donor_email ?? ""],
+          ["Amount", amount],
+          ["Type", before.frequency === "monthly" ? "Monthly" : "One-time"],
+          ["Designated to", before.designation ?? ""],
+          ["Anonymous", before.is_anonymous ? "Yes, don't list their name" : ""],
+          ["Thank-you and receipt", thanked.success ? "Sent" : "Didn't send. Send it from Donations."],
+        ],
+        adminPath: "/donations",
+        adminLabel: "Open Donations",
+        replyTo: before.donor_email ?? undefined,
+        todo: "A personal note from TJ within a few days goes a long way.",
+      });
+    }
+  } catch (err) {
+    console.error("[Webhook] Donation emails failed:", err);
+  }
 }
 
 async function handleEventTicketPayment(session: Stripe.Checkout.Session) {
@@ -316,6 +355,13 @@ async function handleEventTicketPayment(session: Stripe.Checkout.Session) {
   }
 
   console.log(`[Webhook] Event ticket payment processed: attendee=${attendeeId}, event=${eventId}, tickets=${ticketQuantity}, method=${paymentMethod}`);
+
+  // Their confirmation and a note to the inbox (sent once per attendee).
+  try {
+    await sendEventConfirmation(attendeeId);
+  } catch (err) {
+    console.error("[Webhook] Event confirmation failed:", err);
+  }
 }
 
 async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent) {

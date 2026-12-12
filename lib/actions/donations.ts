@@ -558,12 +558,15 @@ export async function markDonationAcknowledged(
       donationDate: donation.created_at,
       isRecurring: donation.frequency === "monthly",
       designation: donation.designation || undefined,
+      donationId: donation.id,
     });
 
     const emailResult = await sendEmail({
       to: donation.donor_email,
       subject: emailContent.subject,
       html: emailContent.html,
+      text: emailContent.text,
+      tags: [{ name: "kind", value: "donation-thanks" }],
     });
 
     if (!emailResult.success) {
@@ -642,6 +645,8 @@ export async function sendDonationReceipt(
       to: donation.donor_email,
       subject: emailContent.subject,
       html: emailContent.html,
+      text: emailContent.text,
+      tags: [{ name: "kind", value: "donation-receipt" }],
     });
 
     if (!emailResult.success) {

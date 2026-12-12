@@ -9,7 +9,10 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ageOn } from "@/lib/network/safety";
 import { orgPath } from "@/lib/network/constants";
-import { generateEmailTemplate, sendEmail } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
+import { renderEmail } from "@/lib/email/layout";
+import { emailUrl } from "@/lib/site";
+import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_PER_RUN = 200;
@@ -36,7 +39,6 @@ export async function GET(req: Request) {
     .limit(MAX_PER_RUN * 2);
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
-  const origin = new URL(req.url).origin;
   const sent: string[] = [];
   const skipped: { enrollment: string; why: string }[] = [];
 
@@ -59,17 +61,32 @@ export async function GET(req: Request) {
       continue;
     }
     const first = (member.full_name ?? "").split(/\s+/)[0] || "there";
-    const link = `${origin}${orgPath(org.slug, `learn/${row.id}`)}`;
+    const link = emailUrl(orgPath(org.slug, `learn/${row.id}`));
+    const percent = Math.max(0, Math.min(100, Math.round(Number(row.percent ?? 0))));
+    const email = renderEmail({
+      subject: `Pick up ${course.title} where you left off`,
+      preview: `You're ${percent}% of the way there. Your next step is waiting.`,
+      eyebrow: org.name,
+      heading: `Ready for the next step, ${first}?`,
+      blocks: [
+        {
+          kind: "p",
+          text: `You're **${percent}%** of the way through **${course.title}** with ${org.name}. Your next step is right where you left it.`,
+        },
+        { kind: "callout", text: "Even 15 minutes counts. Small steps, taken often, are how people finish." },
+      ],
+      button: { label: "Pick up where you left off", href: link },
+      after: [{ kind: "p", text: "Stuck on something? Ask in your class discussion, or reply to this email." }],
+      reason: "You're getting this because you turned on weekly reminders in your Learning Network profile.",
+      unsubscribeUrl: unsubscribeUrl(member.email, "reminders"),
+    });
     const result = await sendEmail({
       to: member.email,
-      subject: `Pick up ${course.title} where you left off`,
-      html: generateEmailTemplate({
-        heading: `Ready for the next step, ${first}?`,
-        body: `<p>You're ${row.percent ?? 0}% of the way through <strong>${course.title}</strong> with ${org.name}. Your next step is waiting where you left it.</p><p style="color:#5B6785;font-size:13px">You're getting this because you turned on weekly reminders. Turn them off on your profile any time.</p>`,
-        ctaText: "Pick up where you left off",
-        ctaUrl: link,
-      }),
-      text: `You're ${row.percent ?? 0}% through ${course.title} with ${org.name}. Pick up where you left off: ${link}`,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      headers: unsubscribeHeaders(member.email, "reminders"),
+      tags: [{ name: "kind", value: "course-reminder" }],
     });
     if (result.success) {
       sent.push(row.id as string);

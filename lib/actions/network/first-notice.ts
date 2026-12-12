@@ -8,8 +8,9 @@
 
 import { z } from "zod";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
-import { sendEmail } from "@/lib/resend";
-import { CONTACT_INFO } from "@/lib/constants";
+import { after } from "next/server";
+import { alertStaff, deliver } from "@/lib/email/notify";
+import { networkListJoined } from "@/lib/email/messages";
 import { FIRST_NOTICE_OPTIONS } from "@/lib/data/learning-network";
 
 const ids = FIRST_NOTICE_OPTIONS.map((o) => o.id) as [string, ...string[]];
@@ -28,7 +29,6 @@ const Input = z.object({
 export type FirstNoticeInput = z.input<typeof Input>;
 
 const FOR_LABEL = { me: "Me", teen: "My teen", both: "Me and my teen" } as const;
-const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export async function joinNetworkList(
   input: FirstNoticeInput
@@ -60,18 +60,31 @@ export async function joinNetworkList(
     return { success: false, error: "That didn't go through. Please try again, or email us." };
   }
 
+  // A confirmation to them and a note to the inbox, after the response.
   // Best effort: the lead is saved either way.
-  try {
-    await sendEmail({
-      to: CONTACT_INFO.email,
-      subject: `Learning Network: ${r.name} wants first notice`,
-      html: `<p><strong>${escape(r.name)}</strong> (${escape(r.email)}${r.phone ? `, ${escape(r.phone)}` : ""}) joined the Learning Network list.</p>
-<p>For: ${FOR_LABEL[r.forWhom]}${r.zip ? ` · ZIP ${escape(r.zip)}` : ""}</p>
-<p>Wants to hear about: ${labels.length ? escape(labels.join(", ")) : "anything new"}</p>`,
-      replyTo: r.email,
-    });
-  } catch {
-    // Saved in Leads regardless.
-  }
+  const leadId = saved.data?.leadId;
+  after(async () => {
+    await Promise.all([
+      deliver(r.email, networkListJoined({ name: firstName, interests: labels }), { tag: "network-list" }),
+      alertStaff({
+        tag: "network-list",
+        subject: `Learning Network list: ${r.name}`,
+        heading: "Someone wants first notice",
+        summary: `${r.name} joined the Learning Network list${labels.length ? ` for ${labels.join(", ")}` : ""}.`,
+        rows: [
+          ["Name", r.name],
+          ["Email", r.email],
+          ["Phone", r.phone ?? ""],
+          ["ZIP", r.zip ?? ""],
+          ["For", FOR_LABEL[r.forWhom]],
+          ["Wants to hear about", labels.join(", ") || "Anything new"],
+        ],
+        adminPath: leadId ? `/leads/${leadId}` : "/leads",
+        adminLabel: "Open in Leads",
+        replyTo: r.email,
+        todo: "When a class with dates is set for one of these courses, send them the invitation.",
+      }),
+    ]);
+  });
   return { success: true };
 }

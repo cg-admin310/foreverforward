@@ -15,6 +15,8 @@ import type {
   ReadinessLevel,
 } from "@/types/database";
 import { classifyLead } from "@/lib/ai/classify-lead";
+import { after } from "next/server";
+import { sendFormEmails } from "@/lib/email/forms";
 
 // ============================================================================
 // TYPES
@@ -170,6 +172,12 @@ export async function routeFormSubmission(
 
     // Step 6: Determine next steps
     const nextSteps = determineNextSteps(leadType, formType, aiClassification);
+
+    // Step 7: Thank-you to the person and an alert to the inbox, after the
+    // response so the form stays fast. Best effort: the lead is saved.
+    after(() =>
+      sendFormEmails(formType, formData, lead.id).catch((err) => console.error("Form emails failed:", err))
+    );
 
     // Revalidate relevant paths
     revalidatePath("/leads");

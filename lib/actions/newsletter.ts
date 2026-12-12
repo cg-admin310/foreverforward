@@ -1,6 +1,9 @@
 "use server";
 
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { deliver, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
+import { newsletterWelcome } from "@/lib/email/messages";
 import type { NewsletterSubscriber, NewsletterSubscriberInsert } from "@/types/database";
 
 export interface ActionResult<T = void> {
@@ -9,10 +12,21 @@ export interface ActionResult<T = void> {
   error?: string;
 }
 
+/** The welcome email, sent after the response for new and returning subscribers. */
+function welcome(email: string, source?: string) {
+  after(() =>
+    deliver(email, newsletterWelcome({ source, unsubscribeUrl: unsubscribeUrl(email, "newsletter") }), {
+      tag: "newsletter-welcome",
+      headers: unsubscribeHeaders(email, "newsletter"),
+    }).then(() => undefined)
+  );
+}
+
 export async function subscribeToNewsletter(
-  email: string,
+  rawEmail: string,
   source?: string
 ): Promise<ActionResult<NewsletterSubscriber>> {
+  const email = rawEmail.trim().toLowerCase();
   try {
     const adminClient = createAdminClient();
 
@@ -39,6 +53,7 @@ export async function subscribeToNewsletter(
         return { success: false, error: error.message };
       }
 
+      welcome(email, source);
       return { success: true, data };
     }
 
@@ -67,6 +82,7 @@ export async function subscribeToNewsletter(
       return { success: false, error: error.message };
     }
 
+    welcome(email, source);
     return { success: true, data };
   } catch (error) {
     console.error("Error in subscribeToNewsletter:", error);

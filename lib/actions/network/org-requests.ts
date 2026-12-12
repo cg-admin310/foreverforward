@@ -4,13 +4,13 @@
 // review that turns an approved request into a new organization with its
 // admin invited, through the same createOrg staff already use.
 
+import { EMAIL_SITE_URL } from "@/lib/site";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeStaff, NOT_ALLOWED } from "@/lib/network/access";
 import { createOrg } from "@/lib/actions/network/orgs";
 import { generateEmailTemplate, sendEmail } from "@/lib/resend";
 import { CONTACT_INFO } from "@/lib/constants";
-import { siteOrigin } from "@/lib/network/safety";
 import { slugify } from "@/lib/network/constants";
 import type { ActionResult, NetOrgRequest } from "@/lib/network/types";
 import {
@@ -89,7 +89,7 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
     const { data: host } = await db.from("net_orgs").select("contact_email").eq("is_host", true).maybeSingle();
     const to = host?.contact_email as string | null | undefined;
     if (to) {
-      const origin = await siteOrigin();
+      const origin = EMAIL_SITE_URL;
       await sendEmail({
         to,
         subject: `New partner request: ${orgName}`,

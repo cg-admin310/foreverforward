@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { sendEventConfirmation } from "@/lib/email/events";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { randomUUID } from "crypto";
@@ -407,6 +409,9 @@ export async function POST(request: NextRequest) {
         ticket_quantity: ticketQuantity,
         qr_code_token: qrCodeToken,
       });
+
+      // Confirmation to them and a note to the inbox, after the response.
+      after(() => sendEventConfirmation(attendee.id).catch((err) => console.error("Event email failed:", err)));
 
       return NextResponse.json({
         success: true,

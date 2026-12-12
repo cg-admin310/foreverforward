@@ -9,13 +9,13 @@
 // course (net_interest.kind = 'next_step', migration 031): the org's admins
 // see them in Manage > Classes, and the class's instructor on the class page.
 
+import { EMAIL_SITE_URL } from "@/lib/site";
 import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, getOrgBySlug, NOT_ALLOWED } from "@/lib/network/access";
 import { orgPath } from "@/lib/network/constants";
 import { isMissing } from "@/lib/network/missing";
 import { FACILITATOR_COURSE_SLUG } from "@/lib/network/learning-rules";
-import { siteOrigin } from "@/lib/network/safety";
 import { generateEmailTemplate, sendEmail } from "@/lib/resend";
 import { CONTACT_INFO } from "@/lib/constants";
 import { addToClass } from "@/lib/actions/network/cohorts";
@@ -184,7 +184,7 @@ export async function submitInterest(input: InterestInput): Promise<ActionResult
 
   const { data: course } = await db.from("net_courses").select("title").eq("id", offering.course_id).maybeSingle();
   const courseTitle = (course?.title as string | undefined) ?? "a course";
-  const origin = await siteOrigin();
+  const origin = EMAIL_SITE_URL;
 
   // Tell the organization. Best effort: the name is saved either way.
   try {
@@ -418,7 +418,7 @@ export async function askForNextStep(orgId: string, enrollmentId: string): Promi
 
   const org = access.org;
   const courseTitle = (course.title as string | undefined) ?? "a course";
-  const origin = await siteOrigin();
+  const origin = EMAIL_SITE_URL;
   // Tell the organization. Best effort: the request is saved either way.
   try {
     const to = (org.contact_email as string | null | undefined) ?? null;

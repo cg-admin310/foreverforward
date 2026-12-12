@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { generateEmailTemplate, sendEmail } from "@/lib/resend";
+import { after } from "next/server";
+import { alertStaff, deliver } from "@/lib/email/notify";
+import { programSignupReceived } from "@/lib/email/messages";
 import { getProgramBySlug } from "@/lib/data/programs";
-import { siteUrl } from "@/lib/site";
+import { emailUrl } from "@/lib/site";
 
 type ActionResult<T = void> = { success: boolean; data?: T; error?: string };
 
@@ -107,46 +109,59 @@ async function sendEnrollmentConfirmation(
     const detailName =
       typeof input.details?.programName === "string" ? input.details.programName : undefined;
     const programName = program?.name ?? detailName ?? "a Forever Forward program";
-    const programUrl = siteUrl(program ? `/programs/${program.slug}` : "/programs");
-    const greetName = (input.contactName || input.fullName || "").trim().split(/\s+/)[0];
-    const hello = greetName ? `Hi ${greetName},` : "Hi,";
+    const programUrl = emailUrl(program ? `/programs/${program.slug}` : "/programs");
+    const greetName = (input.contactName || input.fullName || "").trim();
 
-    const html = generateEmailTemplate({
-      heading: "Thanks for signing up",
-      body: `<p>${escapeHtml(hello)}</p>
-<p>Thanks for signing up. You're on the list for <strong>${escapeHtml(programName)}</strong>.</p>
-<p>What happens next: a real person from Forever Forward will contact you within a week to answer questions and set up the details.</p>
-<p style="color:#4A5677;font-size:13px">If you didn't sign up, you can ignore this email.</p>`,
-      ctaText: "See the program page",
-      ctaUrl: programUrl,
+    // The inbox hears about every website sign-up (after the response).
+    after(() =>
+      alertStaff({
+        tag: "program-signup",
+        subject: `Program sign-up: ${programName}, ${input.fullName || email}`,
+        heading: `New sign-up for ${programName}`,
+        summary: `${input.fullName || email} signed up for ${programName}${
+          input.contactName && input.contactName !== input.fullName ? ` (filled in by ${input.contactName})` : ""
+        }.`,
+        rows: [
+          ["Program", programName],
+          ["Name", input.fullName ?? ""],
+          ["Filled in by", input.contactName && input.contactName !== input.fullName ? input.contactName : ""],
+          ["Email", email],
+          ["Phone", input.phone ?? ""],
+          ...detailRows(input.details),
+        ],
+        message: input.message,
+        adminPath: "/program-requests",
+        adminLabel: "Open program requests",
+        replyTo: email,
+        todo: "The site told them a real person would reach out within a week.",
+      }).then(() => undefined)
+    );
+
+    return await deliver(email, programSignupReceived({ name: greetName, programName, programUrl }), {
+      tag: "program-signup",
     });
-
-    const sent = await sendEmail({
-      to: email,
-      subject: `You're on the list for ${programName}`,
-      html,
-      text: `${hello}
-
-Thanks for signing up. You're on the list for ${programName}.
-
-What happens next: a real person from Forever Forward will contact you within a week to answer questions and set up the details.
-
-Program page: ${programUrl}
-
-If you didn't sign up, you can ignore this email.`,
-    });
-    return sent.success;
   } catch (err) {
     console.error("Enrollment confirmation email failed:", err);
     return false;
   }
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
-  );
+/** Simple answers from the application (strings, numbers, yes/no, short lists) as rows for the inbox. */
+function detailRows(details?: Record<string, unknown>): [string, string][] {
+  if (!details) return [];
+  const label = (k: string) =>
+    k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase());
+  return Object.entries(details)
+    .filter(([k]) => k !== "programName")
+    .map(([k, v]): [string, string] => {
+      if (typeof v === "boolean") return [label(k), v ? "Yes" : "No"];
+      if (typeof v === "number") return [label(k), String(v)];
+      if (typeof v === "string") return [label(k), v.slice(0, 500)];
+      if (Array.isArray(v) && v.every((x) => typeof x === "string")) return [label(k), v.join(", ")];
+      return [label(k), ""];
+    })
+    .filter(([, v]) => v !== "")
+    .slice(0, 20);
 }
 
 /** Links any email-keyed membership rows to a member id (called at signup). */

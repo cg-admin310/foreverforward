@@ -10,7 +10,7 @@
 //   link, or an admin records a paper form), the membership waits.
 // Not legal advice: have counsel review before real minors join.
 
-import { siteUrl } from "@/lib/site";
+import { emailUrl } from "@/lib/site";
 import { randomBytes } from "crypto";
 import { headers } from "next/headers";
 import type { AdminClient } from "@/lib/supabase/admin";
@@ -109,7 +109,7 @@ export async function requestGuardianConsent(
     },
     { onConflict: "org_id,member_id" }
   );
-  const link = `${await siteOrigin()}/network/guardian/${token}`;
+  const link = emailUrl(`/network/guardian/${token}`);
   const first = input.memberName.split(/\s+/)[0] || "Your teen";
   const { data: xrOrg } = await db.from("net_orgs").select("xr_enabled").eq("id", input.orgId).maybeSingle();
   const headsets = xrOrg?.xr_enabled
@@ -121,7 +121,7 @@ export async function requestGuardianConsent(
 <p>${escapeHtml(first)} signed up for ${escapeHtml(input.orgName)}'s member site on the Forever Forward Learning Network and listed you as their parent or guardian. Because they're under 18, they can't get in until you agree.</p>
 <p>Members take free courses on technology and life skills, see the group's calendar, and post on a members-only wall that the group's leaders can moderate. Other members see only their first name and last initial, on the wall, leaderboards and certificates.</p>
 <p>Their journal stays private to them; the group's leaders see course progress and quiz answers so they can help. Some lessons can be reworded by AI to match how they learn.</p>
-${headsets}<p>If this wasn't expected, you can say no on the same page, and their request won't go through. Saying yes means you agree to our <a href="${siteUrl("/terms")}">Terms of Use</a> and <a href="${siteUrl("/privacy")}">Privacy Policy</a> for them.</p>
+${headsets}<p>If this wasn't expected, you can say no on the same page, and their request won't go through. Saying yes means you agree to our <a href="${emailUrl("/terms")}">Terms of Use</a> and <a href="${emailUrl("/privacy")}">Privacy Policy</a> for them.</p>
 <p style="color:#5B6785;font-size:13px">You're getting this because someone listed this address as a parent or guardian.</p>`,
     ctaText: "Review and decide",
     ctaUrl: link,
@@ -149,7 +149,7 @@ export async function tellMemberGuardianAgreed(input: {
   next: "start" | "org_approval";
 }): Promise<{ emailed: boolean }> {
   if (!input.memberEmail) return { emailed: false };
-  const link = `${await siteOrigin()}${orgPath(input.orgSlug, "sign-in")}`;
+  const link = emailUrl(orgPath(input.orgSlug, "sign-in"));
   const first = input.memberName.split(/\s+/)[0] || "there";
   const said = `${input.guardianName.trim() || "Your parent or guardian"} said yes.`;
   const then =

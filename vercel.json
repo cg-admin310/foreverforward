@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "learning-reminders": {
+      "schedule": "0 9 * * 1",
+      "timezone": "America/Los_Angeles",
+      "path": "/api/network/reminders",
+      "requestMethod": "GET"
+    }
+  }
+}

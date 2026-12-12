@@ -10,6 +10,10 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 import { sendEmail } from "@/lib/resend";
+import { after } from "next/server";
+import { staffHtml } from "@/lib/email/layout";
+import { deliver } from "@/lib/email/notify";
+import { packetReplyReceived, talkRequested } from "@/lib/email/messages";
 import { CONTACT_INFO } from "@/lib/constants";
 import { getPacket, getPacketAmounts, getProposal } from "@/lib/proposals/data";
 import { SPONSOR_OPTIONS } from "@/lib/data/sponsorship";
@@ -34,7 +38,7 @@ export async function proposalOpened(key: string): Promise<void> {
     await sendEmail({
       to: CONTACT_INFO.email,
       subject: `Opened: ${proposal ? `the ${proposal.company} proposal` : `${packet!.name}'s sponsorship packet`}`,
-      html: `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E45;max-width:560px"><p style="font-size:16px"><strong>${escape(who)}</strong> just spent time on ${what}.</p><p style="font-size:14px;color:#4A5677">A good moment for the next follow-up. This email comes once, on the first real open.</p></div>`,
+      html: staffHtml("Someone opened their page", `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E45;max-width:560px"><p style="font-size:16px"><strong>${escape(who)}</strong> just spent time on ${what}.</p><p style="font-size:14px;color:#4A5677">A good moment for the next follow-up. This email comes once, on the first real open.</p></div>`),
       text: `${who} just spent time on ${what}. A good moment for the next follow-up. This email comes once, on the first real open.`,
     });
   } catch {
@@ -98,16 +102,17 @@ export async function requestPartnerTalk(input: PartnerTalkRequest): Promise<{ s
     to: CONTACT_INFO.email,
     replyTo: r.email,
     subject: `${proposal.company} wants to talk: ${r.name}`,
-    html: `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E45;max-width:560px">
+    html: staffHtml("Someone wants to talk", `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E45;max-width:560px">
       <p style="font-size:16px;margin:0 0 12px"><strong>${escape(r.name)}</strong> replied to the ${escape(proposal.company)} proposal.</p>
       <table style="border-collapse:collapse;font-size:14px;width:100%">${rows
         .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#4A5677;vertical-align:top;white-space:nowrap">${k}</td><td style="padding:6px 0">${escape(v)}</td></tr>`)
         .join("")}</table>
       ${r.message ? `<p style="font-size:14px;margin:16px 0 0;white-space:pre-wrap">${escape(r.message)}</p>` : ""}
       <p style="font-size:13px;color:#4A5677;margin:20px 0 0">Reply to this email to answer them directly. It's also saved in Leads.</p>
-    </div>`,
+    </div>`),
     text: [`${r.name} replied to the ${proposal.company} proposal.`, "", ...rows.map(([k, v]) => `${k}: ${v}`), r.message ? `\n${r.message}` : ""].join("\n"),
   });
+  after(() => deliver(r.email, talkRequested({ name: r.name, organization: proposal.company }), { tag: "proposal-talk" }).then(() => undefined));
   return { success: true };
 }
 
@@ -166,14 +171,15 @@ export async function requestPacketReply(input: PacketReplyRequest): Promise<{ s
     to: CONTACT_INFO.email,
     replyTo: r.email,
     subject: `${packet.name} ${headline}: ${totalText}`,
-    html: `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E45;max-width:560px">
+    html: staffHtml("A sponsor replied", `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E45;max-width:560px">
       <p style="font-size:16px;margin:0 0 12px"><strong>${escape(packet.name)}</strong>${packet.organization ? ` (${escape(packet.organization)})` : ""} ${headline}, from their sponsorship packet page.</p>
       <p style="font-size:14px;margin:0 0 8px"><strong>Total:</strong> ${escape(totalText)}</p>
       <ul style="font-size:14px;margin:0 0 12px;padding-left:18px">${lines.map((l) => `<li>${escape(l)}</li>`).join("")}</ul>
       ${r.message ? `<p style="font-size:14px;margin:16px 0 0;white-space:pre-wrap">${escape(r.message)}</p>` : ""}
       <p style="font-size:13px;color:#4A5677;margin:20px 0 0">Reply to this email to answer them directly. It's also saved in Leads.</p>
-    </div>`,
+    </div>`),
     text: [`${packet.name} ${headline}, from their sponsorship packet page.`, `Total: ${totalText}`, ...lines, r.message ? `\n${r.message}` : ""].join("\n"),
   });
+  after(() => deliver(r.email, packetReplyReceived({ name: packet.name, intent: r.intent }), { tag: "packet-reply" }).then(() => undefined));
   return { success: true };
 }

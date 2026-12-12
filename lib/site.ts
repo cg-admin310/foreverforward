@@ -10,3 +10,16 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOS
 export function siteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
+
+/**
+ * Where links inside emails point. Always the live site, so an email sent from
+ * a laptop (where NEXT_PUBLIC_SITE_URL is localhost) or a preview build never
+ * sends people to an address they can't open. Set EMAIL_SITE_URL only to test
+ * email links against another site you control.
+ */
+export const EMAIL_SITE_URL = (process.env.EMAIL_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
+
+/** An absolute link for an email. */
+export function emailUrl(path = "/"): string {
+  return `${EMAIL_SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
