@@ -6,6 +6,12 @@
       "timezone": "America/Los_Angeles",
       "path": "/api/network/reminders",
       "requestMethod": "GET"
+    },
+    "lula-week": {
+      "schedule": "0 16 * * 0",
+      "timezone": "America/Los_Angeles",
+      "path": "/api/lula/week",
+      "requestMethod": "GET"
     }
   }
 }

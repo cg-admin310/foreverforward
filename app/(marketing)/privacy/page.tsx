@@ -269,8 +269,8 @@ export default function PrivacyPage() {
                   are sorted by an AI service so they reach the right person.
                 </li>
                 <li>
-                  <strong>Travis</strong>, our AI resource manager prototype
-                  (see below).
+                  <strong>Travis</strong>, an AI assistant for our case managers
+                  and the adults in our programs (see below).
                 </li>
               </ul>
               <p className={`${p} mt-4`}>
@@ -297,18 +297,39 @@ export default function PrivacyPage() {
                 first if you have any questions.
               </p>
 
-              <h2 className={h2}>Travis AI</h2>
+              <h2 className={h2}>Travis</h2>
               <p className={p}>
-                Travis, our AI resource manager, is in development and is not
-                available to the public. Today it is a text chat prototype our
-                team uses with people in our programs. When someone in our
-                programs uses the prototype:
+                Travis is an AI assistant that works in two places. (The
+                public help line on our{" "}
+                <Link href="/about/travis" className={link}>
+                  Travis page
+                </Link>{" "}
+                is still in development.)
               </p>
               <ul className={list}>
-                <li>Conversations are used to provide support and point them to resources</li>
                 <li>
-                  Information may be shared with case workers to ensure they
-                  receive the best support
+                  <strong>For our case managers:</strong> Travis reads the cases
+                  they already have access to (program, goals, intake answers,
+                  course progress, check-in notes and appointments) to answer
+                  their questions and draft emails, appointments and notes. A
+                  person reviews every draft before anything is sent or saved.
+                  We leave out phone numbers and email addresses.
+                </li>
+                <li>
+                  <strong>For adults in our programs:</strong> members 18 and
+                  older can ask Travis about their program, courses and events,
+                  and get help with their intake form. Staff see the intake once
+                  you send it. They don&apos;t read your chat.
+                </li>
+                <li>
+                  <strong>The exception is safety.</strong> If something you tell
+                  Travis suggests that you or someone else may be in danger, it
+                  sends our team a short note so a person can follow up.
+                </li>
+                <li>
+                  What you type, and the case details Travis needs to answer, go
+                  to our AI provider, Anthropic. You can delete your chat at any
+                  time.
                 </li>
               </ul>
 
@@ -399,7 +420,7 @@ export default function PrivacyPage() {
               <p className={p}>
                 We use cookies only to make the site work: to keep you signed
                 in to the Learning Network, to remember a class invite link you
-                opened, and to remember for a day that someone entered a birth
+                opened, to remember which school level you picked on Lula, and to remember for a day that someone entered a birth
                 date under 13. Your browser also stores a journal entry you
                 haven&apos;t sent yet, and briefly holds error reports until they can be sent. We count page
                 visits with Vercel Web Analytics, which doesn&apos;t use cookies,
@@ -427,10 +448,13 @@ export default function PrivacyPage() {
               <p className={p}>
                 Some of our programs serve minors. Learning Network members
                 must be 13 or older. Members under 18 need a parent or guardian
-                to give consent by email before they can take part. We
+                to give consent, by email or from their own account, before
+                they can take part. We
                 don&apos;t knowingly collect personal information online from
-                children under 13: if someone enters a birth date under 13, we
-                don&apos;t create the account or keep the birth date.
+                children under 13 without a parent or guardian: if someone
+                signs up and enters a birth date under 13, we don&apos;t create
+                the account or keep the birth date. Lula works differently, and
+                it&apos;s described below.
               </p>
               <p className={p}>
                 <strong>If you&apos;re under 18:</strong> you can delete
@@ -445,7 +469,47 @@ export default function PrivacyPage() {
               <p className={p}>
                 Children ages 6 to 12 take part in Stories from My Future in
                 person, through our events and with a parent&apos;s
-                involvement. They don&apos;t create accounts.
+                involvement. They don&apos;t create accounts for it.
+              </p>
+              <p className={p}>
+                <strong>Lula</strong> (4everforward.net/lula) can be played
+                without an account at any age. Points, outfits and the made-up
+                player name stay in that browser&apos;s own storage, and we
+                never receive them. An account needs a parent or guardian, who
+                makes their own first and then one for each kid, in
+                kindergarten through age 17. If the kid is under 13, the
+                account stays closed until we&apos;ve talked with the parent or
+                guardian and made sure it&apos;s them. Until then we keep only
+                what they typed in to set it up. From the parent or guardian we keep a name, an email, a
+                phone number if they give one, when they agreed, and a short
+                note on how we made sure it&apos;s them. We check their date of
+                birth and don&apos;t keep it. For the kid we keep a first name
+                or nickname, a date of birth, a grade, a sign-in name, their
+                points, outfits, course progress and games, and a list of what
+                they did on Lula, which we delete after a year. No email or phone number is
+                asked for. The parent or guardian can see that list and any
+                note an educator writes home, get it by email each week, switch
+                things off, or delete the account at any time.
+              </p>
+              <p className={p}>
+                With their parent or guardian&apos;s okay, a kid can join a
+                friend&apos;s room with a code. In a
+                room, other players see only a player name, an outfit, a drone,
+                where the player is standing and phrases picked from a set
+                list. We keep a record of who opened and joined each room, and
+                of any report a player sends us, so we can look into a safety
+                concern. There is no typed chat, and players can&apos;t upload
+                photos or video.
+              </p>
+              <p className={p}>
+                Voice in a Lula room is off until a parent or guardian switches
+                it on. The sound goes
+                between the players in the room through a relay service, so
+                players can&apos;t see each other&apos;s internet address. We
+                don&apos;t record it or listen to it. When a member sends in a
+                game they built, we keep the game and show it with their made-up
+                player name if we approve it. We also keep which educators and
+                videos a member follows or cheers.
               </p>
               <p className={p}>
                 We take additional precautions to protect children&apos;s

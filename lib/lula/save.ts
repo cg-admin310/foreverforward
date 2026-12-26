@@ -1,0 +1,116 @@
+// The shape of a player's save, and the rules for reading one we don't trust
+// (an old version, an edited one, or one sent from a browser).
+
+import { BUCKETS, NO_POINTS, type Points } from "./buckets";
+import { MAX_CHARGE, START_CHARGE } from "./charge";
+import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, START_DRONE, type DroneLook } from "./drone";
+import { JOB_IDS } from "./outpost/jobs";
+import { BOTTOMS, EXTRAS, HAIR, NAME_A, NAME_B, SHOES, SKIN, START_LOOK, TOPS, type Look } from "./catalog";
+
+export interface LulaSave {
+  points: Points;
+  best: Record<string, number>;
+  /** Projects and explores that already paid out. */
+  done: string[];
+  /** Project id -> which steps are ticked. */
+  steps: Record<string, number[]>;
+  look: Look;
+  name: [number, number];
+  drone: DroneLook;
+  /** Outpost jobs: how many times each one is finished. */
+  jobs: Record<string, number>;
+  /** Games: how many times each one was played to the end. */
+  plays: Record<string, number>;
+  /** Course id -> [before, after], out of 100. -1 means not taken. */
+  checks: Record<string, [number, number]>;
+  /** Seconds left for just-for-fun games, and the last day the free time was added. */
+  charge: number;
+  day: number;
+}
+
+export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, jobs: {}, plays: {}, checks: {}, charge: START_CHARGE, day: 0 };
+
+const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+const ID = /^[a-z0-9:-]{1,40}$/;
+const rec = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+export function cleanSave(input: unknown): LulaSave {
+  const s = rec(input);
+  const points = rec(s.points);
+  const look = rec(s.look);
+  const drone = rec(s.drone);
+  const name = Array.isArray(s.name) ? s.name : [];
+  return {
+    points: Object.fromEntries(BUCKETS.map((b) => [b.id, int(points[b.id], 1_000_000)])) as Points,
+    best: Object.fromEntries(Object.entries(rec(s.best)).filter(([k]) => ID.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 1_000_000)])),
+    done: Array.isArray(s.done) ? [...new Set(s.done.filter((d): d is string => typeof d === "string" && ID.test(d)))].slice(0, 400) : [],
+    steps: Object.fromEntries(
+      Object.entries(rec(s.steps)).filter(([k]) => ID.test(k)).slice(0, 40).map(([k, v]) => [k, Array.isArray(v) ? [...new Set(v.map((n) => int(n, 20)))].slice(0, 20) : []])
+    ),
+    look: s.look
+      ? {
+          skin: int(look.skin, SKIN.length - 1),
+          hair: int(look.hair, HAIR.length - 1),
+          top: int(look.top, TOPS.length - 1),
+          bottom: int(look.bottom, BOTTOMS.length - 1),
+          shoes: int(look.shoes, SHOES.length - 1),
+          extra: int(look.extra, EXTRAS.length - 1),
+        }
+      : START_LOOK,
+    name: [int(name[0], NAME_A.length - 1), int(name[1], NAME_B.length - 1)],
+    drone: s.drone
+      ? {
+          body: int(drone.body, DRONE_BODIES.length - 1),
+          color: int(drone.color, DRONE_COLORS.length - 1),
+          glow: int(drone.glow, DRONE_GLOWS.length - 1),
+          prop: int(drone.prop, DRONE_PROPS.length - 1),
+          topper: int(drone.topper, DRONE_TOPPERS.length - 1),
+          name: int(drone.name, DRONE_NAMES.length - 1),
+        }
+      : START_DRONE,
+    jobs: Object.fromEntries(Object.entries(rec(s.jobs)).filter(([k]) => (JOB_IDS as string[]).includes(k)).map(([k, v]) => [k, int(v, 9999)])),
+    plays: Object.fromEntries(Object.entries(rec(s.plays)).filter(([k]) => ID.test(k)).slice(0, 60).map(([k, v]) => [k, int(v, 99_999)])),
+    checks: Object.fromEntries(
+      Object.entries(rec(s.checks)).filter(([k, v]) => ID.test(k) && Array.isArray(v)).slice(0, 40).map(([k, v]) => {
+        const [a, b] = v as unknown[];
+        const score = (n: unknown) => (typeof n === "number" && n >= 0 ? int(n, 100) : -1);
+        return [k, [score(a), score(b)] as [number, number]];
+      })
+    ),
+    charge: typeof s.charge === "number" ? int(s.charge, MAX_CHARGE) : START_CHARGE,
+    day: int(s.day, 99991231),
+  };
+}
+
+/** Two copies of one player: keep the most of everything. `a` wins on looks. */
+export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
+  const best = { ...a.best };
+  for (const [k, v] of Object.entries(b.best)) best[k] = Math.max(best[k] ?? 0, v);
+  const steps = { ...b.steps };
+  for (const [k, v] of Object.entries(a.steps)) steps[k] = [...new Set([...(steps[k] ?? []), ...v])];
+  const jobs = { ...a.jobs };
+  for (const [k, v] of Object.entries(b.jobs)) jobs[k] = Math.max(jobs[k] ?? 0, v);
+  const plays = { ...a.plays };
+  for (const [k, v] of Object.entries(b.plays)) plays[k] = Math.max(plays[k] ?? 0, v);
+  const checks = { ...b.checks };
+  // The first "before" score is the honest one; the best "after" counts.
+  for (const [k, [x, y]] of Object.entries(a.checks)) checks[k] = [checks[k] && checks[k][0] >= 0 ? checks[k][0] : x, Math.max(y, checks[k]?.[1] ?? -1)];
+  const newer = a.day >= b.day ? a : b;
+  const fresh = a.look === START_LOOK && a.name[0] === 0 && a.name[1] === 0;
+  return cleanSave({
+    points: Object.fromEntries(BUCKETS.map((k) => [k.id, Math.max(a.points[k.id], b.points[k.id])])),
+    best,
+    done: [...a.done, ...b.done],
+    steps,
+    look: fresh ? b.look : a.look,
+    name: fresh ? b.name : a.name,
+    drone: a.drone === START_DRONE ? b.drone : a.drone,
+    jobs,
+    plays,
+    checks,
+    charge: a.day === b.day ? Math.max(a.charge, b.charge) : newer.charge,
+    day: newer.day,
+  });
+}
+
+export const jobsDone = (s: LulaSave) => Object.values(s.jobs).filter((n) => n > 0).length;

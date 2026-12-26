@@ -78,12 +78,21 @@ export default function TermsPage() {
 
               <h2 className={h2}>Accounts and age rules</h2>
               <ul className={list}>
-                <li>You must be 13 or older to create an account.</li>
+                <li>
+                  You must be 13 or older to create an account. For a younger
+                  kid on Lula, their parent or guardian creates it.
+                </li>
                 <li>
                   If you are under 18, you need a parent or guardian&apos;s
                   consent to join the Learning Network. Your parent or guardian
                   agrees to these terms and our privacy policy for you when
                   they say yes.
+                </li>
+                <li>
+                  On Lula, only a parent or legal guardian who is 18 or older
+                  can set up an account for a kid. You&apos;re responsible for
+                  what you switch on for them, and you can delete their
+                  account any time.
                 </li>
                 <li>
                   An organization&apos;s admin can add adults (18 and older)

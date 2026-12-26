@@ -7,6 +7,7 @@ import { getGuardianRequest } from "@/lib/actions/network/membership";
 import { GuardianDecision } from "@/components/network/guardian-decision";
 import { Notice } from "@/components/network/ui";
 import { CONTACT_INFO } from "@/lib/constants";
+import { isLulaOrg } from "@/lib/lula/school";
 import { siteUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -19,6 +20,7 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
   const { data: xrOrg } = req
     ? await createAdminClient().from("net_orgs").select("xr_enabled").eq("slug", req.orgSlug).maybeSingle()
     : { data: null };
+  const lula = !!req && isLulaOrg(req.orgSlug);
   const headsets = !!xrOrg?.xr_enabled;
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 py-16">
@@ -41,16 +43,29 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
             </h1>
             <div className="mt-4 space-y-3 text-[16px] leading-relaxed text-[#26345F]">
               <p>Hi {req.guardianName}. {req.memberFirstName} listed you as their parent or guardian. Because they&apos;re under 18, they need your OK first.</p>
-              <p>
-                On {req.orgName}&apos;s member site, members take free courses on technology and life skills, see the group&apos;s
-                calendar, and post on a members-only wall that the group&apos;s leaders can moderate and members can report.
-                Other members see only a first name and last initial, on the wall, leaderboards and certificates.
-              </p>
-              <p>
-                What {req.orgName}&apos;s leaders can see: {req.memberFirstName}&apos;s course progress and quiz answers, so they
-                can help. {req.memberFirstName}&apos;s journal is private to them. Lessons can be reworded by AI to match how{" "}
-                {req.memberFirstName} learns; the facts and the lesson stay the same.
-              </p>
+              {lula ? (
+                <>
+                  <p>
+                    Lula is the middle school side of Forever Forward. Kids can play most of it without an account. For classes with educators, saved
+                    points and playing with friends, a parent or guardian sets up their own account first. Use the email address we wrote to you at, and
+                    you&apos;ll see {req.memberFirstName} waiting there for your yes.
+                  </p>
+                  <p>Playing with friends and talking out loud stay off until you switch them on. {req.memberFirstName}&apos;s educators can see their course progress and quiz answers, so they can help.</p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    On {req.orgName}&apos;s member site, members take free courses on technology and life skills, see the group&apos;s
+                    calendar, and post on a members-only wall that the group&apos;s leaders can moderate and members can report.
+                    Other members see only a first name and last initial, on the wall, leaderboards and certificates.
+                  </p>
+                  <p>
+                    What {req.orgName}&apos;s leaders can see: {req.memberFirstName}&apos;s course progress and quiz answers, so they
+                    can help. {req.memberFirstName}&apos;s journal is private to them. Lessons can be reworded by AI to match how{" "}
+                    {req.memberFirstName} learns; the facts and the lesson stay the same.
+                  </p>
+                </>
+              )}
               {headsets && (
                 <p>
                   {req.orgName} also runs headset practice: a virtual data center on a VR headset, played in a clear space the
@@ -80,7 +95,7 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
               </p>
             </div>
             <div className="mt-7">
-              <GuardianDecision token={token} firstName={req.memberFirstName} orgName={req.orgName} />
+              <GuardianDecision token={token} firstName={req.memberFirstName} orgName={req.orgName} setUpAt={lula ? "/lula/family" : undefined} />
             </div>
           </>
         )}

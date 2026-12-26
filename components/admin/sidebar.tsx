@@ -41,6 +41,7 @@ const navigation: NavGroup[] = [
     title: "Overview",
     items: [
       { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { name: "Cases and Travis", href: "/travis", icon: Bot, roles: ["super_admin", "case_worker"] },
     ],
   },
   {
@@ -56,7 +57,6 @@ const navigation: NavGroup[] = [
     items: [
       { name: "Documents", href: "/documents", icon: FileText, hidden: true },
       { name: "Emails", href: "/emails", icon: Mail, hidden: true },
-      { name: "Travis AI", href: "/travis", icon: Bot, roles: ["super_admin", "case_worker"], hidden: true },
     ],
   },
   {

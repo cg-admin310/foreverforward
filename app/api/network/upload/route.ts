@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg } from "@/lib/network/access";
+import { canReplyIn } from "@/lib/network/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Choose a file to upload." }, { status: 400 });
   }
   const access = await authorizeOrg(orgId, "member");
-  if (!access) return Response.json({ error: "You don't have access to do that." }, { status: 403 });
+  // On Lula, kids can never put up a picture or a file.
+  if (!access || !canReplyIn(access.org.slug, access.canTeach)) return Response.json({ error: "You don't have access to do that." }, { status: 403 });
   if (file.size > MAX_BYTES) {
     return Response.json({ error: "That file is over 4 MB. Try a smaller one." }, { status: 413 });
   }

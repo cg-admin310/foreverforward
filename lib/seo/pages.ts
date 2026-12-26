@@ -152,6 +152,78 @@ export const PAGES: Record<string, PageSeo> = {
       "Run your own branded Learning Network: we train your instructors, hand you every session and Proving Ground, and lend laptops and headsets. Learners never pay.",
     image: share("network"),
   },
+  "/lula": {
+    title: "Lula: free learning games and courses for kids",
+    description:
+      "Fix a new planet in 3D, play and build games, and take short courses. Free for elementary, middle and high school. No sign-in to play, no ads.",
+    image: "/images/lula/outpost.jpg",
+  },
+  "/lula/outpost": {
+    title: "The Outpost: fix a new world in 3D",
+    description:
+      "An open 3D world for middle and high schoolers. Be the tech intern on a new planet: fix servers, solar batteries, cable, a robot arm and more, with a drone pal. Free.",
+    image: "/images/lula/outpost.jpg",
+  },
+  "/lula/arcade": {
+    title: "The Lula arcade: free games for teens",
+    description:
+      "Learning games, just-for-fun games, and games other kids made. No ads and nothing to buy. Learning earns more play time. Free in your browser.",
+    image: "/images/lula/outpost.jpg",
+  },
+  "/lula/make": {
+    title: "Game Lab: make your own game, free",
+    description:
+      "Paint levels, set the rules and play your own game in the browser. Middle schoolers can send theirs in to be reviewed for the Lula arcade. No code needed.",
+    image: "/images/lula/outpost.jpg",
+  },
+  "/lula/center": {
+    title: "The Lula Center: a 3D world to explore",
+    description:
+      "Walk around a 3D plaza with a big-screen theater, a gallery of Black inventors, a shop for new looks and a full-screen arcade. Free, in your browser.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/explore": {
+    title: "Take apart a drone, a rover and a turbine",
+    description:
+      "Spin 3D models of a drone, a Mars rover and a wind turbine, tap each part to see what it does, and answer two questions. Free science for middle school.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/projects": {
+    title: "Free projects for middle schoolers",
+    description:
+      "Eight projects with things you already have at home: paper bridges, a Wi-Fi map, a budget for a day out, an interview and more. Steps included, all free.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/tutors": {
+    title: "Lula educators: videos and tutoring",
+    description:
+      "Watch short videos from Lula's educators, see what they teach and how, and try what they post. A parent or guardian sets up every tutoring session.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/courses": {
+    title: "Free middle and high school courses",
+    description:
+      "How AI works, making a game, reading a paycheck, arguing with data. Short self-paced courses aligned to Common Core and CSTA, with a check before and after.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/little": {
+    title: "Free learning games for kindergarten to 5th grade",
+    description:
+      "Paper Hill is Lula's elementary world: six short games for reading, math, science and feelings. Read out loud, never timed, no sign-in and no ads.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/grown-ups": {
+    title: "Lula for parents and educators",
+    description:
+      "How Lula keeps kids safe: no account to play, no ads, no typed chat, and friends or voice only when you switch them on. Plus what each game practices.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/family": {
+    title: "Lula accounts for parents and guardians",
+    description:
+      "Most of Lula is open to every kid. Set up a free parent or guardian account to add your kid, choose what they can do, and see how they're doing.",
+    image: "/images/lula/center.jpg",
+  },
   "/contact": {
     title: "Contact Forever Forward in South Los Angeles",
     absolute: true,

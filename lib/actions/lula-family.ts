@@ -1,0 +1,475 @@
+"use server";
+
+// Parent and guardian accounts on Lula, and the kids attached to them.
+
+import { createHash, randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { after } from "next/server";
+import { z } from "zod";
+import { confirmParentEmail, parentChecked, permissionChanged } from "@/lib/email/lula";
+import { getAuthUser } from "@/lib/auth";
+import { alertStaff, deliver } from "@/lib/email/notify";
+import { ACADEMY } from "@/lib/lula/academy";
+import { BUCKETS, levelOf, totalPoints } from "@/lib/lula/buckets";
+import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, MAX_KIDS, SWITCHES, TALK_FIRST_UNDER, USERNAME, type Switch } from "@/lib/lula/family";
+import { getLulaReviewer } from "@/lib/lula/reviewer";
+import { cleanSave, jobsDone } from "@/lib/lula/save";
+import type { ActivityKind } from "@/lib/lula/activity";
+import { LULA_ORGS, orgOf, schoolOf, type School } from "@/lib/lula/school";
+import { getLulaPlayer } from "@/lib/lula/server";
+import { getOrgBySlug, getViewer } from "@/lib/network/access";
+import { findOrCreateMemberAccount } from "@/lib/network/accounts";
+import { ADULT_AGE, ageOn, MIN_AGE } from "@/lib/network/safety";
+import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
+
+type Result<T = null> = { success: true; data: T } | { success: false; error: string };
+const no = (error: string) => ({ success: false as const, error });
+const ok = { success: true as const, data: null };
+const AGAIN = "That didn't save. Try again.";
+const hash = (t: string) => createHash("sha256").update(t).digest("hex");
+const refresh = () => {
+  revalidatePath("/lula", "layout");
+  revalidatePath("/learning-network/lula");
+};
+
+/* What the page shows */
+
+export interface FamilyKid {
+  id: string;
+  name: string;
+  /** Null for a teen who signs in with their own email. */
+  username: string | null;
+  grade: number;
+  school: School;
+  /** Under 13, and we haven't talked with their parent yet: the account does nothing. */
+  waiting: boolean;
+  /** What they did, newest first. */
+  activity: { kind: ActivityKind; line: string; at: string }[];
+  /** Courses with educators in their class site. */
+  classes: { title: string; percent: number; done: boolean; score: number | null }[];
+  /** From their educators. */
+  notes: { from: string; body: string; at: string }[];
+  switches: Record<Switch, boolean>;
+  /** 13 to 17: friends and voice can be switched on. */
+  teen: boolean;
+  level: number;
+  points: { name: string; color: string; n: number }[];
+  jobs: number;
+  courses: { name: string; before: number; after: number }[];
+  games: { title: string; status: "review" | "approved" | "changes" }[];
+}
+export interface Family {
+  name: string;
+  email: string;
+  verified: boolean;
+  checked: boolean;
+  weekly: boolean;
+  kids: FamilyKid[];
+  /** Teens who listed this email as their parent or guardian and aren't attached yet. */
+  asking: { id: string; name: string }[];
+}
+
+const FIRST = (n: string | null) => (n ?? "").trim().split(/\s+/)[0] || "Your kid";
+
+/** The signed-in parent's own row, or null. */
+async function me() {
+  const [viewer, login] = await Promise.all([getViewer().catch(() => null), getAuthUser().catch(() => null)]);
+  // The address they sign in with, not the one on their profile: a teen gets connected by it.
+  if (!viewer?.member.is_active || !login?.email) return null;
+  const db = createAdminClient();
+  const { data: row } = await db.from("lula_parents").select("phone, token_hash, token_sent_at, verified_at, verified_email, checked_at, weekly").eq("member_id", viewer.member.id).maybeSingle();
+  if (row && row.verified_email !== login.email.toLowerCase()) row.verified_at = null;
+  return row ? { db, id: viewer.member.id, name: viewer.member.full_name ?? "", email: login.email.toLowerCase(), row } : null;
+}
+/** Consents a teen started with this parent's email. Only shown once the email is confirmed. */
+async function askingFor(db: AdminClient, email: string) {
+  // Matched exactly, in code: an email can hold characters a pattern match would read as wildcards.
+  const { data } = await db.from("net_guardian_consents").select("member_id, member:members!inner(full_name), org:net_orgs!inner(slug)").in("org.slug", LULA_ORGS).in("status", ["waiting", "confirmed"]).eq("guardian_email", email);
+  if (!data?.length) return [];
+  const { data: taken } = await db.from("lula_kids").select("kid_id").in("kid_id", data.map((d) => d.member_id));
+  const gone = new Set((taken ?? []).map((t) => t.kid_id as string));
+  return [...new Map(data.map((d) => [d.member_id, d])).values()].filter((d) => !gone.has(d.member_id)).map((d) => ({ id: d.member_id as string, name: FIRST((d.member as unknown as { full_name: string | null }).full_name) }));
+}
+
+export async function loadFamily(): Promise<Family | null> {
+  const p = await me();
+  if (!p) return null;
+  const { data: links } = await p.db.from("lula_kids").select("kid_id, username, grade, school, games, friends, voice, member:members!inner(full_name, date_of_birth)").eq("parent_id", p.id).order("created_at");
+  const ids = (links ?? []).map((l) => l.kid_id as string);
+  const [saves, games, activity, notes, classes, asking] = await Promise.all([
+    ids.length ? p.db.from("lula_progress").select("member_id, save").in("member_id", ids) : null,
+    ids.length ? p.db.from("lula_games").select("member_id, title, status").in("member_id", ids).neq("status", "removed").order("created_at", { ascending: false }).limit(60) : null,
+    // Per kid, so one busy kid can't push another off the page.
+    Promise.all(ids.map((id) => p.db.from("lula_activity").select("kind, line, at").eq("kid_id", id).order("at", { ascending: false }).limit(60))),
+    ids.length ? p.db.from("lula_notes").select("kid_id, from_name, body, created_at").in("kid_id", ids).order("created_at", { ascending: false }).limit(60) : null,
+    ids.length ? p.db.from("net_enrollments").select("member_id, percent, status, attempts:net_attempts(kind, score, total, created_at), offering:net_offerings!inner(course:net_courses!inner(title), org:net_orgs!inner(slug))").in("member_id", ids).in("offering.org.slug", LULA_ORGS).limit(200) : null,
+    p.row.verified_at ? askingFor(p.db, p.email) : [],
+  ]);
+  return {
+    name: p.name,
+    email: p.email,
+    verified: !!p.row.verified_at,
+    checked: !!p.row.checked_at,
+    asking,
+    weekly: p.row.weekly,
+    kids: (links ?? []).map((l, i) => {
+      const m = l.member as unknown as { full_name: string | null; date_of_birth: string | null };
+      const age = m.date_of_birth ? ageOn(m.date_of_birth) : null;
+      const save = cleanSave(saves?.data?.find((s) => s.member_id === l.kid_id)?.save);
+      return {
+        id: l.kid_id,
+        name: FIRST(m.full_name),
+        username: l.username,
+        grade: l.grade,
+        school: l.school,
+        waiting: !p.row.checked_at && (age === null || age < TALK_FIRST_UNDER),
+        activity: (activity[i].data ?? []) as FamilyKid["activity"],
+        notes: (notes?.data ?? []).filter((n) => n.kid_id === l.kid_id).map((n) => ({ from: n.from_name, body: n.body, at: n.created_at })),
+        classes: (classes?.data ?? []).filter((c) => c.member_id === l.kid_id).map((c) => {
+          const tests = (c.attempts as unknown as { score: number; total: number; created_at: string }[]).filter((t) => t.total > 0).sort((a, b) => b.created_at.localeCompare(a.created_at));
+          return { title: (c.offering as unknown as { course: { title: string } }).course.title, percent: Math.round(Number(c.percent ?? 0)), done: c.status === "completed", score: tests.length ? Math.round((100 * tests[0].score) / tests[0].total) : null };
+        }),
+        switches: { games: l.games, friends: l.friends, voice: l.voice },
+        teen: age !== null && age >= MIN_AGE && age < ADULT_AGE && l.school !== "elementary",
+        level: levelOf(totalPoints(save.points)).level,
+        points: BUCKETS.map((b) => ({ name: b.name, color: b.color, n: save.points[b.id] })),
+        jobs: jobsDone(save),
+        courses: ACADEMY.flatMap((c) => (save.checks[c.id] && save.checks[c.id][0] >= 0 ? [{ name: c.name, before: save.checks[c.id][0], after: save.checks[c.id][1] }] : [])),
+        games: (games?.data ?? []).filter((g) => g.member_id === l.kid_id).map((g) => ({ title: g.title, status: g.status })),
+      };
+    }),
+  };
+}
+
+/* Setting up */
+
+const NOT_ADULT = "lula_not_adult";
+const Setup = z.object({
+  name: z.string().trim().min(2, "Your name, please.").max(120),
+  phone: z.string().trim().max(40),
+  birthDate: z.string(),
+  agree: z.literal(true, "Check the box to say you're their parent or guardian."),
+  /** Hidden from people. Anything here means a bot. */
+  website: z.string(),
+  email: z.string().trim().max(200),
+  password: z.string().max(200),
+});
+
+async function sendConfirm(db: AdminClient, id: string, name: string, email: string) {
+  const token = randomBytes(24).toString("base64url");
+  await db.from("lula_parents").update({ token_hash: hash(token), token_sent_at: new Date().toISOString() }).eq("member_id", id);
+  return deliver(email, confirmParentEmail({ name, token }), { tag: "lula-confirm" });
+}
+
+/** Makes the parent's account, or adds this to the account they're signed in with. `signIn`: a new login was made. */
+export async function setUpParent(input: unknown): Promise<Result<{ emailed: boolean; signIn: boolean }>> {
+  const r = Setup.safeParse(input);
+  if (!r.success) return no(r.error.issues[0].message);
+  const a = r.data;
+  if (a.website) return no(AGAIN);
+  const jar = await cookies();
+  const age = ageOn(a.birthDate);
+  if (age === null || age > 110) return no("Enter your date of birth as a real date.");
+  // We check the date and don't keep it. Trying again with another year won't work for a day.
+  if (age < ADULT_AGE || jar.get(NOT_ADULT)) {
+    jar.set(NOT_ADULT, "1", { httpOnly: true, sameSite: "lax", secure: true, maxAge: 86_400, path: "/" });
+    return no("This account is for a parent or guardian. Ask yours to set it up. You can still play everything that's open.");
+  }
+  const db = createAdminClient();
+  const viewer = await getViewer().catch(() => null);
+  let id = viewer?.member.id;
+  let email = (viewer && (await getAuthUser())?.email?.toLowerCase()) || "";
+  if (viewer) {
+    const { data: kid } = await db.from("lula_kids").select("kid_id").eq("kid_id", viewer.member.id).maybeSingle();
+    const known = viewer.member.date_of_birth ? ageOn(viewer.member.date_of_birth) : null;
+    if (kid || (known !== null && known < ADULT_AGE)) return no("This account belongs to a kid. A parent or guardian needs to use their own.");
+  } else {
+    if (!z.email().safeParse(a.email).success || a.email.toLowerCase().endsWith(".invalid")) return no("Enter an email you can check right now.");
+    // A flood of new accounts means a script, not families.
+    const { count } = await db.from("lula_parents").select("member_id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
+    if ((count ?? 0) >= 60) return no("A lot of people are signing up right now. Try again in an hour.");
+    const made = await findOrCreateMemberAccount(db, { email: a.email, fullName: a.name, password: a.password });
+    if (!made.memberId) return no(made.error ?? AGAIN);
+    if (!made.created) return no("That email already has an account with us. Sign in first, then set this up.");
+    id = made.memberId;
+    email = a.email.toLowerCase();
+    await db.from("members").update({ kind: "guardian", phone: a.phone || null }).eq("id", id);
+  }
+  const { error } = await db.from("lula_parents").upsert({ member_id: id!, phone: a.phone }, { onConflict: "member_id", ignoreDuplicates: true });
+  if (error) return no(AGAIN);
+  const emailed = await sendConfirm(db, id!, a.name, email);
+  refresh();
+  return { success: true, data: { emailed, signIn: !viewer } };
+}
+
+export async function resendConfirm(): Promise<Result> {
+  const p = await me();
+  if (!p) return no("Sign in first.");
+  if (p.row.verified_at) return ok;
+  if (p.row.token_sent_at && Date.now() - Date.parse(p.row.token_sent_at) < 60_000) return no("We just sent one. Give it a minute, and check your spam folder.");
+  return (await sendConfirm(p.db, p.id, p.name, p.email)) ? ok : no("The email didn't go out. Try again soon, or write to hello@4everforward.net.");
+}
+
+/** Needs the link and the signed-in account it was made for, so nobody can confirm an account they didn't make. */
+export async function confirmEmail(token: string): Promise<Result> {
+  const p = await me();
+  if (!p) return no("Sign in with the parent account you made, then open the link again.");
+  if (p.row.verified_at) return ok;
+  const fresh = p.row.token_sent_at && Date.now() - Date.parse(p.row.token_sent_at) < 86_400_000;
+  if (!p.row.token_hash || typeof token !== "string" || p.row.token_hash !== hash(token) || !fresh) return no("That link is old or was replaced by a newer one. Send a new one below.");
+  const { error } = await p.db.from("lula_parents").update({ verified_at: new Date().toISOString(), verified_email: p.email, token_hash: null }).eq("member_id", p.id);
+  refresh();
+  return error ? no(AGAIN) : ok;
+}
+
+/* Kids */
+
+const Id = z.uuid();
+const Password = z.string().min(8, "Pick a password with at least 8 characters.").max(72);
+const Grade = z.number().int().min(0, "Pick their grade.").max(12);
+const Switches = z.object({ games: z.boolean(), friends: z.boolean(), voice: z.boolean() });
+const NewKid = z.object({
+  name: z.string().trim().min(2, "What should we call them?").max(40),
+  birthDate: z.string(),
+  grade: Grade,
+  username: z.string(),
+  password: Password,
+  switches: Switches,
+  agree: z.literal(true, "Check the box to give your permission."),
+});
+const allowed = (s: z.infer<typeof Switches>, teen: boolean, school: School) => ({ games: school !== "elementary" && s.games, friends: teen && s.friends, voice: teen && s.friends && s.voice });
+const saidYes = (s: Record<Switch, boolean>, first?: string) => [...(first ? [first] : []), ...SWITCHES.filter((x) => s[x.id]).map((x) => x.name)];
+
+async function verified() {
+  const p = await me();
+  return p?.row.verified_at ? p : null;
+}
+const FIRST_CONFIRM = "Confirm your email first.";
+
+/** Their class site standing: open once we've talked with the parent, waiting until then. */
+async function joinClasses(db: AdminClient, p: { name: string; email: string; row: { checked_at: string | null } }, kid: string, school: School): Promise<boolean> {
+  const org = await getOrgBySlug(orgOf(school));
+  if (!org) return false;
+  // One school at a time. Their work in the old one is kept.
+  const { data: rest } = await db.from("net_org_members").select("id, org:net_orgs!inner(slug)").eq("member_id", kid).eq("role", "member").in("org.slug", LULA_ORGS.filter((o) => o !== org.slug));
+  if (rest?.length) await db.from("net_org_members").delete().in("id", rest.map((r) => r.id));
+  const now = new Date().toISOString();
+  const { data: had } = await db.from("net_org_members").select("id, status").eq("org_id", org.id).eq("member_id", kid).maybeSingle();
+  const status = p.row.checked_at ? "active" : "pending";
+  const [a, b] = await Promise.all([
+    db.from("net_guardian_consents").upsert({ org_id: org.id, member_id: kid, guardian_name: p.name || p.email, guardian_email: p.email, token: randomBytes(24).toString("base64url"), status: "confirmed", confirmed_by: "guardian", confirmed_at: now, updated_at: now }, { onConflict: "org_id,member_id" }),
+    !had ? db.from("net_org_members").insert({ org_id: org.id, member_id: kid, role: "member", status }) : had.status === "pending" ? db.from("net_org_members").update({ status }).eq("id", had.id) : Promise.resolve({ error: null }),
+  ]);
+  return !a.error && !b.error;
+}
+function tellStaff(p: { name: string; email: string; row: { phone: string; checked_at: string | null } }) {
+  if (p.row.checked_at) return;
+  after(() =>
+    alertStaff({ tag: "lula-family", subject: `Lula: ${p.name} wants to talk`, heading: "A Lula parent is ready to talk.", summary: `${p.name} set up a parent account and added a kid. Classes, friends and voice stay off until we've talked with them, and so do accounts for kids under 13.`, rows: [["Email", p.email], ["Phone", p.row.phone]], adminPath: "/learning-network/lula", adminLabel: "Open Lula", replyTo: p.email, todo: "Call or write to them, make sure they're the parent or guardian, then mark it done." })
+  );
+}
+
+export async function addKid(input: unknown): Promise<Result> {
+  const p = await verified();
+  if (!p) return no(FIRST_CONFIRM);
+  const r = NewKid.safeParse(input);
+  if (!r.success) return no(r.error.issues[0].message);
+  const k = r.data;
+  const age = ageOn(k.birthDate);
+  if (age === null) return no("Enter their date of birth as a real date.");
+  if (age < KID_MIN_AGE) return no("Check their date of birth. Lula starts in kindergarten.");
+  if (age > KID_MAX_AGE) return no("Lula accounts are for kids under 18.");
+  const username = cleanUsername(k.username);
+  if (!USERNAME.test(username)) return no("Sign-in names are 4 to 20 letters and numbers.");
+  const { count } = await p.db.from("lula_kids").select("kid_id", { count: "exact", head: true }).eq("parent_id", p.id);
+  if ((count ?? 0) >= MAX_KIDS) return no(`One account can have ${MAX_KIDS} kids. Write to us if you need more.`);
+  const { data: taken } = await p.db.from("lula_kids").select("kid_id").eq("username", username).maybeSingle();
+  if (taken) return no("Somebody has that sign-in name. Try another.");
+  const made = await findOrCreateMemberAccount(p.db, { email: kidEmail(username), fullName: k.name, password: k.password });
+  if (!made.memberId || !made.created) return no("Somebody has that sign-in name. Try another.");
+  const s = allowed(k.switches, age >= MIN_AGE && schoolOf(k.grade) !== "elementary", schoolOf(k.grade));
+  const { error } = await p.db.from("members").update({ kind: "youth", date_of_birth: k.birthDate, guardian_name: p.name, guardian_email: p.email }).eq("id", made.memberId);
+  const linked = error ? null : await p.db.from("lula_kids").insert({ kid_id: made.memberId, parent_id: p.id, username, grade: k.grade, ...s });
+  if (!linked || linked.error || !(await joinClasses(p.db, p, made.memberId, schoolOf(k.grade)))) {
+    // Don't leave half an account behind.
+    await p.db.auth.admin.deleteUser(made.memberId);
+    return no(AGAIN);
+  }
+  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: FIRST(k.name), what: saidYes(s, "A Lula account") }), { tag: "lula-permission" }));
+  tellStaff(p);
+  refresh();
+  return ok;
+}
+
+/** Attaches a teen who already has an account and listed this parent's email. */
+export async function connectKid(kidId: string, grade: number): Promise<Result> {
+  const p = await verified();
+  if (!p) return no(FIRST_CONFIRM);
+  const kid = (await askingFor(p.db, p.email)).find((x) => x.id === kidId);
+  if (!kid || kid.id === p.id) return no("We couldn't find that request.");
+  if (!Grade.safeParse(grade).success) return no("Pick their grade.");
+  const { error } = await p.db.from("lula_kids").insert({ kid_id: kid.id, parent_id: p.id, grade });
+  if (error || !(await joinClasses(p.db, p, kid.id, schoolOf(grade)))) return no(AGAIN);
+  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: kid.name, what: ["A Lula account"] }), { tag: "lula-permission" }));
+  tellStaff(p);
+  refresh();
+  return ok;
+}
+
+/** This parent's kid, or null. */
+async function mine(kidId: string) {
+  const p = await verified();
+  if (!p || !Id.safeParse(kidId).success) return null;
+  const { data } = await p.db.from("lula_kids").select("kid_id, username, school, games, friends, voice, member:members!inner(full_name, email, date_of_birth)").eq("kid_id", kidId).eq("parent_id", p.id).maybeSingle();
+  if (!data) return null;
+  const m = data.member as unknown as { full_name: string | null; email: string; date_of_birth: string | null };
+  const age = m.date_of_birth ? ageOn(m.date_of_birth) : null;
+  return { p, kid: data, email: m.email, name: FIRST(m.full_name), teen: age !== null && age >= MIN_AGE && age < ADULT_AGE && data.school !== "elementary" };
+}
+const NOT_YOURS = "We couldn't find that kid on your account.";
+
+export async function setSwitches(kidId: string, input: unknown): Promise<Result> {
+  const k = await mine(kidId);
+  const r = Switches.safeParse(input);
+  if (!k || !r.success) return no(NOT_YOURS);
+  const s = allowed(r.data, k.teen, k.kid.school);
+  const { error } = await k.p.db.from("lula_kids").update(s).eq("kid_id", kidId).eq("parent_id", k.p.id);
+  if (error) return no(AGAIN);
+  // Switching friends off also takes them out of any room they're in.
+  if (!s.friends) await k.p.db.from("lula_room_members").delete().eq("member_id", kidId);
+  const fresh = SWITCHES.filter((x) => s[x.id] && !k.kid[x.id]).map((x) => x.name);
+  if (fresh.length) after(() => deliver(k.p.email, permissionChanged({ name: k.p.name, kid: k.name, what: fresh }), { tag: "lula-permission" }));
+  refresh();
+  return ok;
+}
+
+/** Moving up a grade. Changing schools moves them to that school's classes, and out of any room. */
+export async function setGrade(kidId: string, grade: number): Promise<Result> {
+  const k = await mine(kidId);
+  if (!k) return no(NOT_YOURS);
+  if (!Grade.safeParse(grade).success) return no("Pick their grade.");
+  const school = schoolOf(grade);
+  const young = school === "elementary";
+  const { error } = await k.p.db.from("lula_kids").update({ grade, ...(young ? { games: false, friends: false, voice: false } : {}) }).eq("kid_id", kidId).eq("parent_id", k.p.id);
+  if (error) return no(AGAIN);
+  if (school !== k.kid.school) {
+    await k.p.db.from("lula_room_members").delete().eq("member_id", kidId);
+    if (!(await joinClasses(k.p.db, k.p, kidId, school))) return no(AGAIN);
+  }
+  refresh();
+  return ok;
+}
+
+export async function setWeekly(on: boolean): Promise<Result> {
+  const p = await verified();
+  if (!p) return no(FIRST_CONFIRM);
+  const { error } = await p.db.from("lula_parents").update({ weekly: on === true }).eq("member_id", p.id);
+  refresh();
+  return error ? no(AGAIN) : ok;
+}
+
+export async function newKidPassword(kidId: string, password: string): Promise<Result> {
+  const k = await mine(kidId);
+  if (!k) return no(NOT_YOURS);
+  // A teen with their own email resets their own.
+  if (!k.kid.username || !isKidEmail(k.email)) return no("They sign in with their own email, so they can reset it themselves.");
+  const r = Password.safeParse(password);
+  if (!r.success) return no(r.error.issues[0].message);
+  const { error } = await k.p.db.auth.admin.updateUserById(kidId, { password: r.data });
+  return error ? no(AGAIN) : ok;
+}
+
+/** Deletes an account the parent made, with everything in it. A teen's own account is only detached. */
+export async function removeKid(kidId: string): Promise<Result> {
+  const k = await mine(kidId);
+  if (!k) return no(NOT_YOURS);
+  if (k.kid.username && isKidEmail(k.email)) {
+    const { error } = await k.p.db.auth.admin.deleteUser(kidId);
+    refresh();
+    return error ? no("That didn't go through. Write to hello@4everforward.net and we'll delete it.") : ok;
+  }
+  const org = await getOrgBySlug(orgOf(k.kid.school));
+  if (!org) return no(AGAIN);
+  const now = new Date().toISOString();
+  await k.p.db.from("lula_room_members").delete().eq("member_id", kidId);
+  const { error } = await k.p.db.from("lula_kids").delete().eq("kid_id", kidId).eq("parent_id", k.p.id);
+  if (error) return no(AGAIN);
+  await k.p.db.from("net_guardian_consents").update({ status: "declined", confirmed_by: null, confirmed_at: null, updated_at: now }).eq("org_id", org.id).eq("member_id", kidId);
+  await k.p.db.from("net_org_members").update({ status: "pending" }).eq("org_id", org.id).eq("member_id", kidId).eq("status", "active").eq("role", "member");
+  refresh();
+  return ok;
+}
+
+/* Staff: talking with a parent once */
+
+export interface FamilyRow {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  verified: boolean;
+  /** What staff wrote after talking with them. Null until then. */
+  note: string | null;
+  kids: { name: string; grade: number; on: string[] }[];
+}
+export async function loadFamilies(): Promise<FamilyRow[]> {
+  if (!(await getLulaReviewer())) return [];
+  const { data } = await createAdminClient()
+    .from("lula_parents")
+    .select("member_id, phone, verified_at, checked_at, check_note, member:members!inner(full_name, email), kids:lula_kids(grade, games, friends, voice, member:members!inner(full_name))")
+    .order("created_at", { ascending: false })
+    .limit(300);
+  return (data ?? [])
+    .map((p) => {
+      const m = p.member as unknown as { full_name: string | null; email: string };
+      const kids = p.kids as unknown as ({ grade: number; member: { full_name: string | null } } & Record<Switch, boolean>)[];
+      return { id: p.member_id, name: m.full_name || m.email, email: m.email, phone: p.phone, verified: !!p.verified_at, note: p.checked_at ? p.check_note : null, kids: kids.map((k) => ({ name: FIRST(k.member.full_name), grade: k.grade, on: SWITCHES.filter((s) => k[s.id]).map((s) => s.name) })) };
+    })
+    .sort((a, b) => Number(a.note !== null) - Number(b.note !== null));
+}
+
+/** Opens (or closes) classes, friends and voice for this parent's kids. */
+export async function checkParent(parentId: string, note: string | null): Promise<Result> {
+  const staff = await getLulaReviewer();
+  if (!staff) return no("Only Forever Forward staff can do that.");
+  if (!Id.safeParse(parentId).success) return no(AGAIN);
+  const say = note?.trim().slice(0, 300) ?? "";
+  if (note !== null && say.length < 5) return no("Write down how you talked, and how you know it's them.");
+  const db = createAdminClient();
+  const { data: orgs } = await db.from("net_orgs").select("id").in("slug", LULA_ORGS);
+  if (!orgs?.length) return no(AGAIN);
+  const { data: p, error } = await db
+    .from("lula_parents")
+    .update(note === null ? { checked_at: null, checked_by: staff.id, check_note: "" } : { checked_at: new Date().toISOString(), checked_by: staff.id, check_note: say })
+    .eq("member_id", parentId)
+    .not("verified_at", "is", null)
+    .select("member:members!inner(full_name, email), kids:lula_kids(kid_id)")
+    .maybeSingle();
+  if (error) return no(AGAIN);
+  if (!p) return no("They need to confirm their email first.");
+  const ids = (p.kids as { kid_id: string }[]).map((k) => k.kid_id);
+  if (ids.length) {
+    // Only what we set: someone switched off by an admin stays off.
+    const { error: e } = await db.from("net_org_members").update({ status: note === null ? "pending" : "active" }).in("org_id", orgs.map((o) => o.id)).in("member_id", ids).eq("status", note === null ? "active" : "pending").eq("role", "member");
+    if (e) return no(AGAIN);
+    if (note === null) await db.from("lula_room_members").delete().in("member_id", ids);
+  }
+  const m = p.member as unknown as { full_name: string | null; email: string };
+  if (note !== null) after(() => deliver(m.email, parentChecked({ name: m.full_name ?? "" }), { tag: "lula-checked" }));
+  refresh();
+  return ok;
+}
+
+/** For the password page, which would otherwise ask them to join the class site. */
+export async function isLulaParent(): Promise<boolean> {
+  return !!(await me());
+}
+
+/** Where to go right after signing in on Lula. "wait": a kid's account that isn't open yet. */
+export async function afterSignIn(): Promise<"/lula" | "/lula/family" | "wait"> {
+  if (await getLulaPlayer()) return "/lula";
+  const viewer = await getViewer().catch(() => null);
+  const { data } = viewer ? await createAdminClient().from("lula_kids").select("kid_id").eq("kid_id", viewer.member.id).maybeSingle() : { data: null };
+  return data ? "wait" : "/lula/family";
+}

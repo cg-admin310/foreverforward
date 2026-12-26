@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { joinOrg } from "@/lib/actions/network/membership";
+import { isLulaParent } from "@/lib/actions/lula-family";
+import { isLulaOrg } from "@/lib/lula/school";
 import { orgPath } from "@/lib/network/constants";
 import { FinishJoining } from "@/components/network/auth-card";
 import { Button, Field, Notice, inputClass } from "@/components/network/ui";
@@ -128,6 +130,8 @@ export function ResetPasswordForm({ orgSlug }: { orgSlug: string }) {
       setError(updateError.message);
       return;
     }
+    // A Lula parent isn't a member of the class site, so there's nothing to join.
+    if (isLulaOrg(orgSlug) && (await isLulaParent().catch(() => false))) return window.location.assign("/lula/family");
     const res = await joinOrg(orgSlug);
     if (!res.success || !res.data) {
       // The password is saved either way; say why they can't get in here yet.

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireOrgMember } from "@/lib/network/access";
 import { getWall, listUpcomingEvents } from "@/lib/actions/network/community";
 import { getCatalog, getResumePoint } from "@/lib/actions/network/learning";
-import { orgPath } from "@/lib/network/constants";
+import { canReplyIn, orgPath } from "@/lib/network/constants";
 import { Wall } from "@/components/network/wall";
 import { EventList } from "@/components/network/event-list";
 import { ResumeCard } from "@/components/network/resume-card";
@@ -72,6 +72,7 @@ export default async function OrgHomePage({
             name: viewer.member.full_name || viewer.member.email,
             canTeach: access.canTeach,
             canPost: access.org.who_can_post !== "leaders" || access.canTeach,
+            canReply: canReplyIn(slug, access.canTeach),
           }}
         />
       </section>

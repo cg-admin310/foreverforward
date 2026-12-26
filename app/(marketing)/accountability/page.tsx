@@ -200,8 +200,10 @@ export default function AccountabilityPage() {
                   to suggest programs from our list. It isn&apos;t saved.
                 </li>
                 <li>
-                  Travis, an AI resource manager, is a prototype in
-                  development.
+                  Travis helps our case managers look up cases and draft emails,
+                  calls and notes. A person approves each one before it goes
+                  anywhere. Adults in our programs can ask it questions too. The
+                  public help line is still in development.
                 </li>
                 <li>
                   Most pictures on this site are illustrations made with AI:

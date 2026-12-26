@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BarChart3, Building2, CircleAlert, ExternalLink, FileText, Plus, Inbox, Box, MessageSquare } from "lucide-react";
+import { BarChart3, Building2, CircleAlert, ExternalLink, FileText, Gamepad2, Plus, Inbox, Box, MessageSquare } from "lucide-react";
 import { createOrg, setOrgStatus, type OrgRow } from "@/lib/actions/network/orgs";
 import { setOrgXr } from "@/lib/actions/network/xr";
 import { xrEnabled } from "@/lib/network/xr";
@@ -34,6 +34,7 @@ const TOOL_GROUPS: {
     links: [
       { href: "/learning-network/outcomes", label: "Outcomes", icon: BarChart3 },
       { href: "/learning-network/requests", label: "Partner requests", icon: Inbox },
+      { href: "/learning-network/lula", label: "Lula tutors", icon: Gamepad2 },
       { href: "/learning-network/feedback", label: "Step feedback", icon: MessageSquare },
       { href: "/learning-network/errors", label: "Error log", icon: CircleAlert },
     ],

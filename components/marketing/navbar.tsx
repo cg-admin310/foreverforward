@@ -32,7 +32,7 @@ type NavLink = {
 // The sign-in page for learners in a Learning Network class.
 const SIGN_IN_HREF = "/network/forever-forward/sign-in";
 
-// Five top-level choices, each a clear group. Programs are the in-person,
+// Six top-level choices, each a clear group. Programs are the in-person,
 // get-together side; every course lives in the Learning Network, so the two
 // menus never share an item.
 const navLinks: NavLink[] = [
@@ -74,6 +74,7 @@ const navLinks: NavLink[] = [
       { href: "/get-involved/partner", label: "Partner with us", description: "Host a program, a session or an event" },
     ],
   },
+  { href: "/lula", label: "Lula" },
   { href: "/events", label: "Events" },
   {
     label: "About",

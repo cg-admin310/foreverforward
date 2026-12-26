@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { FamilyHome } from "@/components/lula/family/home";
+import { Levels } from "@/components/lula/family/levels";
+import { ParentSetup } from "@/components/lula/family/setup";
+import { loadFamily } from "@/lib/actions/lula-family";
+import { getLulaPlayer } from "@/lib/lula/server";
+import { getViewer } from "@/lib/network/access";
+import { pageMetadata } from "@/lib/seo/pages";
+
+export const metadata = pageMetadata("/lula/family");
+
+export default async function FamilyPage({ searchParams }: { searchParams: Promise<{ confirm?: string }> }) {
+  const { confirm } = await searchParams;
+  const token = typeof confirm === "string" && /^[\w-]{20,64}$/.test(confirm) ? confirm : null;
+  const [family, viewer, player] = await Promise.all([loadFamily(), getViewer().catch(() => null), getLulaPlayer()]);
+  if (!viewer && token) redirect(`/lula/sign-in?confirm=${token}`);
+  if (family)
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+        <h1 className="lula-shout text-5xl sm:text-7xl">Your family.</h1>
+        <div className="mt-8">
+          <FamilyHome family={family} token={token} />
+        </div>
+      </div>
+    );
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="lula-shout text-5xl sm:text-7xl"><span className="whitespace-nowrap">Grown-ups</span> go first.</h1>
+      <p className="mt-5 max-w-2xl text-xl leading-relaxed text-[var(--soft)]">Most of Lula is open to every kid. The rest needs a parent or guardian to say yes, from their own account.</p>
+      <Levels />
+      {player && !player.canTeach ? (
+        <p className="mt-12 rounded-2xl bg-[var(--panel)] p-6 text-lg">You&apos;re signed in with a kid&apos;s account. A parent or guardian should sign out first, then set up their own.</p>
+      ) : (
+        <section id="set-up" className="mt-14 max-w-3xl scroll-mt-32">
+          <h2 className="lula-shout text-3xl sm:text-4xl">Set up your account</h2>
+          {!viewer && (
+            <p className="mt-3 text-lg text-[var(--soft)]">
+              For parents and guardians. Already have one?{" "}
+              <Link href="/lula/sign-in" className="font-semibold text-white underline underline-offset-4">
+                Sign in
+              </Link>
+            </p>
+          )}
+          <div className="mt-6">
+            <ParentSetup signedInAs={viewer ? { name: viewer.member.full_name ?? "", email: viewer.member.email } : null} />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

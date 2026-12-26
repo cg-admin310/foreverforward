@@ -43,6 +43,10 @@ export async function sendEmail(options: SendEmailOptions): Promise<{
   messageId?: string;
   error?: string;
 }> {
+  // Kids' sign-ins use addresses ending in .invalid. There's nobody there to write to.
+  if ([options.to].flat().some((to) => to.trim().toLowerCase().endsWith(".invalid"))) {
+    return { success: false, error: "This person has no email" };
+  }
   if (!resend) {
     console.error("Resend not configured - email not sent");
     return { success: false, error: "Email service not configured" };

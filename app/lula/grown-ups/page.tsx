@@ -1,0 +1,119 @@
+import Link from "next/link";
+import { AskForm } from "@/components/lula/ask-form";
+import { Levels } from "@/components/lula/family/levels";
+import { GAMES } from "@/lib/lula/catalog";
+import { bucket } from "@/lib/lula/buckets";
+import { DAILY_FREE, MAX_CHARGE, START_CHARGE } from "@/lib/lula/charge";
+import { LITTLE } from "@/lib/lula/little/games";
+import { SCHOOLS, type School } from "@/lib/lula/school";
+import { pageMetadata } from "@/lib/seo/pages";
+
+export const metadata = pageMetadata("/lula/grown-ups");
+
+const ABOUT: Record<School, string> = {
+  elementary: "Paper Hill, a cut-paper storybook world that reads out loud. Six short games for reading, math, science and feelings. Nothing is timed. No rooms, no voice, no arcade.",
+  middle: "The Outpost: fix real-world tech on a new planet, play and build arcade games, and take courses on AI, game making and close reading.",
+  high: "The same Outpost, with their own classmates and educators, and courses on paychecks, credit and arguing with data.",
+};
+const RULES = [
+  ["No account needed to play", "Without one, points and outfits stay in your kid's own browser. We don't ask for a name, an age or an email."],
+  ["You hold the switches", "A kid can't make their own account. You make yours first, then theirs, and you can switch things off, change the password or delete it any time."],
+  ["No ads, nothing to buy", "Outfits, drone parts and play time open up by learning, never by paying."],
+  ["Kids can't post pictures or video", "There's no way for a kid to upload a photo, a video or a file anywhere in Lula. Only educators post videos, and we watch each one first."],
+  ["No typed chat", "In a room, kids send set phrases like \"Good game\". They can't type to each other."],
+  ["Friends and voice are off until you say yes", "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."],
+  ["No strangers", "Rooms need a code from a friend at the same school level, hold eight players at most, and close after four hours. Only kids 13 to 17 whose parent or guardian said yes can open or join one. Adults can't."],
+  ["We play every game first", "Kids can build games and send them in. A game is made of tiles and rules, so it can't hold a picture, a link or code. Somebody at Forever Forward plays it before it opens, and it carries a made-up player name, never a real one."],
+  ["Educators go through you", "There's no way for an educator and a kid to message each other here. You ask, and we set it up with you. We read and watch everything they post before it goes up."],
+  ["Feelings stay private", "What a kid picks in Reset isn't saved or sent anywhere."],
+] as const;
+
+export default function GrownUpsPage() {
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="lula-shout text-5xl sm:text-7xl">For grown-ups.</h1>
+      <p className="mt-5 max-w-2xl text-xl leading-relaxed text-[var(--soft)]">Lula is the kids&apos; side of Forever Forward: worlds to explore, games, courses and projects that build math, words, science, talking things out, and a steady mind.</p>
+
+      <section id="accounts" className="scroll-mt-32">
+        <Levels />
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/lula/family#set-up" className="lula-btn">
+            Set up your account
+          </Link>
+          <p className="text-lg text-[var(--soft)]">Free, for kindergarten through age 17.</p>
+        </div>
+      </section>
+
+      <section id="schools" className="mt-14 scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Three schools</h2>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--soft)]">You pick your kid&apos;s grade, and that puts them in one. Classmates, courses, educators and rooms stay inside it. Move them up any time.</p>
+        <dl className="mt-6">
+          {SCHOOLS.map((s) => (
+            <div key={s.id} className="grid gap-1 border-t border-[var(--line)] py-5 sm:grid-cols-[17rem_1fr] sm:gap-8">
+              <dt className="text-lg font-bold">
+                {s.name}
+                <span className="block font-normal text-[var(--soft)]">{s.grades}</span>
+              </dt>
+              <dd className="text-lg leading-relaxed text-[var(--soft)]">{ABOUT[s.id]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="loop" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">You see it all</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Your family page lists what your kid played, finished, made and scored, which educators they follow, and when they met friends. Educators can write home to you there. We email you a summary each Sunday, and right away if your kid reports a problem. Kids know you can see it, because we tell them.</p>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="lula-shout text-3xl sm:text-4xl">How we keep it safe</h2>
+        <dl className="mt-6">
+          {RULES.map(([t, d]) => (
+            <div key={t} className="grid gap-1 border-t border-[var(--line)] py-5 sm:grid-cols-[17rem_1fr] sm:gap-8">
+              <dt className="text-lg font-bold">{t}</dt>
+              <dd className="text-lg leading-relaxed text-[var(--soft)]">{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="playtime" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Learning earns play time</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">
+          Some games in the arcade are only for fun. Kids start with {START_CHARGE / 60} minutes for those and get {DAILY_FREE / 60} more each day they play. Outpost jobs, courses, projects and learning games add more, up to {`${MAX_CHARGE / 3600} hours`} saved. Anything that teaches is always open, with no clock on it. Videos don&apos;t play on their own, and the feed has an end.
+        </p>
+      </section>
+
+      <section id="voice" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Voice with friends</h2>
+        <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
+          <p>Friends in the same room can talk while they fix things. It&apos;s for ages 13 to 17, and only when you&apos;ve switched it on from your account. Switch it off any time.</p>
+          <p>The mic starts off every time, and anyone can mute the room, leave, or report someone in two taps. We get reports right away. We don&apos;t record or listen in, so please talk with your teen about who they play with, and about keeping their name, school and address to themselves.</p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="lula-shout text-3xl sm:text-4xl">What each game practices</h2>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--soft)]">At the Outpost, kids learn how real equipment works before they can take a job, then fix it: servers, solar batteries, network cable, a robot arm, an EV charger and more. It&apos;s practice on a screen. Real panels, batteries and chargers are for licensed adults.</p>
+        <dl className="mt-6">
+          {[...LITTLE, ...GAMES.filter((g) => !g.fun)].map((g) => (
+            <div key={g.id} className="grid gap-1 border-t border-[var(--line)] py-4 sm:grid-cols-[17rem_1fr] sm:gap-8">
+              <dt className="text-lg font-bold" style={{ color: bucket(g.bucket).color }}>
+                {g.name}
+              </dt>
+              <dd className="text-lg text-[var(--soft)]">{g.skill}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="teach" className="mt-16 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Teach on Lula</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Educators get their own page with their videos, a course builder, and an AI helper that drafts lessons from their plans for them to edit. Everyone who works with young people here does a Live Scan background check first.</p>
+        <div className="mt-6">
+          <AskForm about="teach" />
+        </div>
+      </section>
+    </div>
+  );
+}

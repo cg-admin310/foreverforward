@@ -1,0 +1,25 @@
+// What's open to everyone, and what takes a grown-up.
+
+const LEVELS = [
+  { name: "Open to every kid", color: "#45F0A0", how: "No account. Just play.", what: ["Paper Hill, for elementary", "The Outpost, arcade and Game Lab, for middle and high school", "Our own courses, and every project", "Educators' videos"] },
+  { name: "With your account", color: "#FFC93C", how: "You make yours and confirm your email. Then you make your kid's, if they're 13 or older.", what: ["Points and looks on any device", "Following educators", "Sending games in to the arcade", "You see everything they do"] },
+  { name: "After we talk", color: "#FF8FC0", how: "One short conversation, so we know it's really you.", what: ["Accounts for kids under 13", "Classes with educators from their own school", "Meeting friends in rooms, ages 13 to 17", "Talking out loud in rooms, ages 13 to 17"] },
+];
+
+export function Levels() {
+  return (
+    <ol className="mt-10 grid gap-5 md:grid-cols-3">
+      {LEVELS.map((l) => (
+        <li key={l.name} className="rounded-2xl p-6 text-[var(--ink)]" style={{ background: l.color }}>
+          <h2 className="lula-shout text-2xl">{l.name}</h2>
+          <p className="mt-2 font-medium leading-snug">{l.how}</p>
+          <ul className="mt-4 list-disc space-y-1.5 pl-5 font-semibold leading-snug">
+            {l.what.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  );
+}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { respondAsGuardian } from "@/lib/actions/network/membership";
 import { Button, Notice } from "@/components/network/ui";
 
-export function GuardianDecision({ token, firstName, orgName }: { token: string; firstName: string; orgName: string }) {
+export function GuardianDecision({ token, firstName, orgName, setUpAt }: { token: string; firstName: string; orgName: string; /** Where saying yes takes a parent account. */ setUpAt?: string }) {
   const [busy, setBusy] = useState<"yes" | "no" | null>(null);
   const [result, setResult] = useState<"confirmed" | "declined" | null>(null);
   const [orgApprovesNext, setOrgApprovesNext] = useState(false);
@@ -35,9 +35,15 @@ export function GuardianDecision({ token, firstName, orgName }: { token: string;
   return (
     <div className="space-y-3">
       {error && <Notice>{error}</Notice>}
-      <Button size="lg" className="w-full" busy={busy === "yes"} disabled={!!busy} onClick={() => decide(true)}>
-        Yes, {firstName} can join
-      </Button>
+      {setUpAt ? (
+        <a href={setUpAt} className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#0F1E45] px-5 font-semibold text-white">
+          Set up my account and say yes
+        </a>
+      ) : (
+        <Button size="lg" className="w-full" busy={busy === "yes"} disabled={!!busy} onClick={() => decide(true)}>
+          Yes, {firstName} can join
+        </Button>
+      )}
       <Button size="lg" variant="outline" className="w-full" busy={busy === "no"} disabled={!!busy} onClick={() => decide(false)}>
         No, don&apos;t let them in
       </Button>

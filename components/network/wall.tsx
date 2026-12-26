@@ -23,6 +23,8 @@ interface Me {
   canTeach: boolean;
   /** False when this org keeps starting posts to its admins and instructors. */
   canPost?: boolean;
+  /** False where only admins and instructors may write at all. */
+  canReply?: boolean;
 }
 
 /** Flag a post or reply for the org's admins. Anyone can, on anything they didn't write. */
@@ -341,19 +343,21 @@ export function Replies({
         </div>
       ))}
       {error && <Notice>{error}</Notice>}
-      <form onSubmit={send} className="flex items-center gap-2.5">
-        <Avatar name={me.name} size={28} />
-        <input
-          className={cn(inputClass, "py-2")}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={placeholder}
-          aria-label={placeholder}
-        />
-        <Button type="submit" variant="outline" size="sm" busy={busy} disabled={!text.trim()}>
-          Reply
-        </Button>
-      </form>
+      {me.canReply !== false && (
+        <form onSubmit={send} className="flex items-center gap-2.5">
+          <Avatar name={me.name} size={28} />
+          <input
+            className={cn(inputClass, "py-2")}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={placeholder}
+            aria-label={placeholder}
+          />
+          <Button type="submit" variant="outline" size="sm" busy={busy} disabled={!text.trim()}>
+            Reply
+          </Button>
+        </form>
+      )}
     </div>
   );
 }
@@ -459,7 +463,7 @@ export function Wall({
     <div className="space-y-4">
       {me.canPost === false ? (
         <p className="rounded-xl border border-[#D5DBEA] bg-white ff-light px-4 py-3 text-sm text-[var(--ff-muted)]">
-          In {orgName}, admins and instructors start posts. You can reply to anything below.
+          In {orgName}, admins and instructors start posts.{me.canReply !== false && " You can reply to anything below."}
         </p>
       ) : (
         <Composer orgId={orgId} orgName={orgName} me={me} />
@@ -467,7 +471,7 @@ export function Wall({
       {posts.length === 0 ? (
         <EmptyState
           title="The wall is quiet"
-          body="Be the first to say hello, share a win, or post a photo from the last meetup."
+          body={me.canReply === false ? "News from your instructors will show up here." : "Be the first to say hello, share a win, or post a photo from the last meetup."}
         />
       ) : (
         posts.map((post) => <PostCard key={post.id} orgId={orgId} post={post} me={me} />)

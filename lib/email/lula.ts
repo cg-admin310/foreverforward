@@ -1,0 +1,111 @@
+// Emails to a parent or guardian about their Lula account.
+
+import { renderEmail, type RenderedEmail } from "@/lib/email/layout";
+import { hi } from "@/lib/email/messages";
+import { emailUrl } from "@/lib/site";
+
+const FAMILY = emailUrl("/lula/family");
+const REASON = "You're getting this because someone set up a Lula parent or guardian account with this email at 4everforward.net.";
+
+export function confirmParentEmail(r: { name: string; token: string }): RenderedEmail {
+  return renderEmail({
+    subject: "Confirm your email for Lula",
+    preview: "One tap, then you can set up your kid's account.",
+    eyebrow: "Lula",
+    heading: "Is this you?",
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "p", text: "Someone used this email to set up a parent or guardian account on Lula, the middle school side of Forever Forward. If it was you, confirm it below. The link works for 24 hours." },
+      { kind: "callout", text: "If it wasn't you, do nothing. No kid's account can be added until this email is confirmed." },
+    ],
+    button: { label: "Confirm my email", href: `${FAMILY}?confirm=${r.token}` },
+    reason: REASON,
+  });
+}
+
+/** Sent every time they say yes to something, so a yes they didn't give gets noticed. */
+export function permissionChanged(r: { name: string; kid: string; what: string[] }): RenderedEmail {
+  return renderEmail({
+    subject: `Lula: what you said yes to for ${r.kid}`,
+    preview: "If this wasn't you, tell us right away.",
+    eyebrow: "Lula",
+    heading: `For ${r.kid}, you said yes to:`,
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "steps", items: r.what },
+      { kind: "callout", text: "If this wasn't you, reply to this email right away and we'll turn everything off." },
+    ],
+    button: { label: "Change or undo it", href: FAMILY },
+    after: [{ kind: "p", text: "You can switch things off or delete the account any time from your page." }],
+    reason: REASON,
+  });
+}
+
+export function parentChecked(r: { name: string }): RenderedEmail {
+  return renderEmail({
+    subject: "You're all set on Lula",
+    preview: "Classes are open, and friends and voice follow your switches.",
+    eyebrow: "Lula",
+    heading: "Thanks for talking with us.",
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "p", text: "Your kid can now open classes with our educators. Meeting friends and voice work too, if you've switched them on." },
+    ],
+    button: { label: "Open my family page", href: FAMILY },
+    reason: REASON,
+  });
+}
+
+export function kidReported(r: { name: string; kid: string; what: string }): RenderedEmail {
+  return renderEmail({
+    subject: `${r.kid} told us about a problem on Lula`,
+    preview: "We're looking into it. Here's what we know.",
+    eyebrow: "Lula",
+    heading: `${r.kid} spoke up.`,
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "p", text: `${r.kid} was in a room with other players and reported a problem: ${r.what.toLowerCase()}. Someone at Forever Forward is looking into it.` },
+      { kind: "p", text: "It's a good time to ask them about it. You can switch friends or voice off from your page, and they'll leave the room within a minute." },
+    ],
+    button: { label: "Open my family page", href: FAMILY },
+    after: [{ kind: "p", text: "Reply to this email to talk with us." }],
+    reason: REASON,
+  });
+}
+
+export function educatorNote(r: { name: string; kid: string; from: string; body: string }): RenderedEmail {
+  return renderEmail({
+    subject: `A note about ${r.kid} from ${r.from}`,
+    preview: r.body.slice(0, 90),
+    eyebrow: "Lula",
+    heading: `${r.from} wrote home about ${r.kid}.`,
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "callout", text: r.body },
+    ],
+    button: { label: `See how ${r.kid} is doing`, href: FAMILY },
+    after: [{ kind: "p", text: "Reply to this email and it comes to Forever Forward. We'll pass it on." }],
+    reason: REASON,
+  });
+}
+
+export function weekAtLula(r: { name: string; kids: { name: string; lines: string[]; more: number }[] }): RenderedEmail {
+  const names = r.kids.map((k) => k.name);
+  const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  return renderEmail({
+    subject: `${who}: this week on Lula`,
+    preview: r.kids[0].lines[0],
+    eyebrow: "Lula",
+    heading: "Here's their week.",
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      ...r.kids.flatMap((k) => [
+        { kind: "p" as const, text: `${k.name}:` },
+        { kind: "steps" as const, items: [...k.lines, ...(k.more > 0 ? [`And ${k.more} more things`] : [])] },
+      ]),
+    ],
+    button: { label: "See everything", href: FAMILY },
+    after: [{ kind: "p", text: "Don't want this each week? Switch it off on your family page." }],
+    reason: REASON,
+  });
+}

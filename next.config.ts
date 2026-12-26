@@ -39,7 +39,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // Programs consolidated July 2026 — Making Moments became the events hub;
-      // From Script to Screen and LULA retired from the public lineup.
+      // From Script to Screen retired. Lula came back in December 2026 as the
+      // middle school side of the site, at /lula.
       {
         source: "/programs/making-moments",
         destination: "/events",
@@ -52,7 +53,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/programs/lula",
-        destination: "/programs",
+        destination: "/lula",
         permanent: true,
       },
       // December 2026: Career Forward retired. Its workshops ended (Networking

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireOrgMember } from "@/lib/network/access";
 import { getDiscussion } from "@/lib/actions/network/community";
-import { orgPath } from "@/lib/network/constants";
+import { canReplyIn, orgPath } from "@/lib/network/constants";
 import { PostCard } from "@/components/network/wall";
 import { EmptyState, LinkButton } from "@/components/network/ui";
 
@@ -32,7 +32,7 @@ export default async function DiscussionPage({
         <PostCard
           orgId={org.id}
           post={res.data}
-          me={{ id: viewer.member.id, name: viewer.member.full_name || viewer.member.email, canTeach: access.canTeach, canPost: org.who_can_post !== "leaders" || access.canTeach }}
+          me={{ id: viewer.member.id, name: viewer.member.full_name || viewer.member.email, canTeach: access.canTeach, canPost: org.who_can_post !== "leaders" || access.canTeach, canReply: canReplyIn(slug, access.canTeach) }}
         />
       ) : (
         <EmptyState

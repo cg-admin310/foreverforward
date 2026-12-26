@@ -1,0 +1,92 @@
+import "server-only";
+// Who's playing, and what they may do. Playing needs no account at all.
+
+import { cookies } from "next/headers";
+import { cache } from "react";
+import { getViewer } from "@/lib/network/access";
+import { ADULT_AGE, ageOn, MIN_AGE } from "@/lib/network/safety";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { TALK_FIRST_UNDER, type Meet } from "./family";
+import { LULA_ORGS, SCHOOL_COOKIE, SCHOOLS, asSchool, schoolOfOrg, type School } from "./school";
+import { cleanSave, type LulaSave } from "./save";
+
+
+export interface LulaPlayer {
+  memberId: string;
+  save: LulaSave | null;
+  /** Elementary, middle or high. Null for staff and educators who aren't in one. */
+  school: School | null;
+  /** "ok" when they may meet friends in a room. Otherwise, what's missing. */
+  meet: Meet;
+  /** And their parent switched voice on: may talk out loud in a room. */
+  canTalk: boolean;
+  /** A kid whose parent set them up, or an active Lula member: may follow and cheer. */
+  isMember: boolean;
+  /** May send in games they make. */
+  canSend: boolean;
+  /** May open their school's class site. */
+  inClasses: boolean;
+  /** The schools they teach in. All three for Forever Forward staff. */
+  teaches: School[];
+  canTeach: boolean;
+}
+
+interface Link {
+  school: School;
+  games: boolean;
+  friends: boolean;
+  voice: boolean;
+  parent: { verified_at: string | null; checked_at: string | null };
+}
+/** The signed-in Lula member, or null (a guest, a parent, or someone from another part of the site). */
+export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
+  const viewer = await getViewer().catch(() => null);
+  if (!viewer || !viewer.member.is_active) return null;
+  const db = createAdminClient();
+  const id = viewer.member.id;
+  const [{ data: rows }, { data: kidRow }] = await Promise.all([
+    db.from("net_org_members").select("role, status, org:net_orgs!inner(slug, status)").eq("member_id", id).in("org.slug", LULA_ORGS),
+    db.from("lula_kids").select("school, games, friends, voice, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
+  ]);
+  const standings = (rows ?? []) as unknown as { role: string; status: string; org: { slug: string; status: string } }[];
+  const active = standings.filter((s) => s.status === "active" && s.org.status === "active");
+  const link = kidRow as unknown as Link | null;
+  const age = viewer.member.date_of_birth ? ageOn(viewer.member.date_of_birth) : null;
+  // Under 13, nothing works until we've talked with their parent or guardian.
+  const talked = !!link?.parent.checked_at;
+  const kid = !!link?.parent.verified_at && !standings.some((s) => s.status === "disabled") && age !== null && (talked || age >= TALK_FIRST_UNDER);
+  if (link ? !kid : !active.length && !viewer.isStaff) return null;
+  const teaches = viewer.isStaff ? SCHOOLS.map((s) => s.id) : active.filter((s) => s.role === "admin" || s.role === "instructor").map((s) => schoolOfOrg(s.org.slug)!);
+  const school = link?.school ?? (teaches.length ? null : schoolOfOrg(active[0]?.org.slug ?? ""));
+  const inClasses = viewer.isStaff || active.some((s) => !link || schoolOfOrg(s.org.slug) === link.school);
+  const { data: row } = await db.from("lula_progress").select("save").eq("member_id", id).maybeSingle();
+  // The database checks the same things again before a room or voice opens.
+  const meet: Meet = !link ? "account" : age === null || age < MIN_AGE || age >= ADULT_AGE || school === "elementary" ? "age" : !link.friends ? "off" : !talked || !inClasses ? "talk" : "ok";
+  return {
+    memberId: id,
+    save: row ? cleanSave(row.save) : null,
+    school,
+    meet,
+    canTalk: meet === "ok" && link!.voice,
+    isMember: true,
+    canSend: school !== "elementary" && (link ? link.games : active.length > 0),
+    inClasses,
+    teaches,
+    canTeach: teaches.length > 0,
+  };
+});
+
+/** Who the header is talking to. */
+export const getLulaWho = cache(async (): Promise<"player" | "parent" | "guest"> => {
+  if (await getLulaPlayer()) return "player";
+  const viewer = await getViewer().catch(() => null);
+  if (!viewer) return "guest";
+  const { data } = await createAdminClient().from("lula_parents").select("member_id").eq("member_id", viewer.member.id).maybeSingle();
+  return data ? "parent" : "guest";
+});
+
+/** A kid's own school, or the one a visitor picked. Null when nobody has said. */
+export const getSchool = cache(async (): Promise<School | null> => {
+  const player = await getLulaPlayer();
+  return player?.school ?? asSchool((await cookies()).get(SCHOOL_COOKIE)?.value);
+});

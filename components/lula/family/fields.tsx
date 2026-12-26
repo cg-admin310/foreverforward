@@ -1,0 +1,42 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+import { SWITCHES, type Switch } from "@/lib/lula/family";
+
+export const box = "mt-1.5 block min-h-12 w-full rounded-xl bg-white px-4 py-2.5 font-normal text-[var(--ink)]";
+
+export type Switches = Record<Switch, boolean>;
+/** What a parent can say yes to. Voice only works in a room, so it needs friends on. */
+export function SwitchList({ value, onChange, teen, checked, busy = false }: { value: Switches; onChange: (s: Switches) => void; teen: boolean; checked: boolean; busy?: boolean }) {
+  return (
+    <ul className="divide-y divide-[var(--line)]">
+      {SWITCHES.map((s) => {
+        const off = (s.talk && !teen) || (s.id === "voice" && !value.friends);
+        const on = value[s.id] && !off;
+        return (
+          <li key={s.id}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={on}
+              disabled={off || busy}
+              onClick={() => onChange({ ...value, [s.id]: !on, ...(s.id === "friends" && on ? { voice: false } : {}) })}
+              className="flex w-full items-center gap-4 py-4 text-left disabled:cursor-not-allowed"
+            >
+              <span className={cn("flex-1", off && "opacity-60")}>
+                <span className="block text-lg font-bold">{s.name}</span>
+                <span className="block leading-snug text-[var(--soft)]">
+                  {s.about}
+                  {s.talk && !teen ? " For ages 13 to 17." : s.id === "voice" && !value.friends ? " Needs friends switched on." : on && s.talk && !checked ? " Starts after we've talked with you." : ""}
+                </span>
+              </span>
+              <span aria-hidden className={cn("relative h-8 w-14 shrink-0 rounded-full transition-colors", on ? "bg-[#45F0A0]" : "bg-[var(--line)]", off && "opacity-60")}>
+                <span className={cn("absolute left-1 top-1 h-6 w-6 rounded-full bg-white transition-transform", on && "translate-x-6")} />
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

@@ -182,7 +182,7 @@ export default async function DashboardPage() {
               alerts.slice(0, 3).map((alert) => (
                 <Link
                   key={alert.id}
-                  href={`/program-management/participants/${alert.participant_id}`}
+                  href={`/travis?case=${alert.participant_id}`}
                   className="block p-4 hover:bg-[#F5F7FC] transition-colors"
                 >
                   <div className="flex items-start gap-3">

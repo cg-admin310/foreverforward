@@ -47,11 +47,12 @@ export function OrgShell({
     window.location.assign(orgPath(org.slug));
   };
 
-  const links = [
+  const links: { href: string; label: string; also?: string }[] = [
     { href: orgPath(org.slug, "home"), label: "Home" },
     { href: orgPath(org.slug, "discussions"), label: "Discussions" },
     { href: orgPath(org.slug, "calendar"), label: "Calendar" },
     { href: orgPath(org.slug, "courses"), label: "Courses", also: orgPath(org.slug, "learn") },
+    ...(org.slug === "forever-forward" ? [{ href: orgPath(org.slug, "travis"), label: "Travis" }] : []),
   ];
   const isActive = (l: { href: string; also?: string }) =>
     pathname === l.href || pathname.startsWith(l.href + "/") || (!!l.also && pathname.startsWith(l.also));

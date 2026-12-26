@@ -1,0 +1,147 @@
+/* Lula: same navy and gold as Forever Forward, turned up. Archivo at its
+   widest for anything you'd shout; Public Sans for anything you'd read. */
+.lula {
+  --ink: #0f1e45;
+  --deep: #0a1533;
+  --panel: #182a5a;
+  --line: #34487f;
+  --soft: #c4cee8;
+  --gold: #ffc93c;
+  --ff-ring: #ffc93c;
+  background: var(--ink);
+  color: #fff;
+  min-height: 100dvh;
+}
+.lula-shout {
+  font-family: var(--font-archivo), sans-serif;
+  font-stretch: 125%;
+  font-weight: 850;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lula :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.lula-btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 750;
+  box-shadow: 0 4px 0 #b98709;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.lula-btn:hover { filter: brightness(1.05); }
+.lula-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b98709; }
+.lula-btn:disabled { opacity: 0.45; pointer-events: none; }
+.lula-btn-quiet {
+  background: var(--panel);
+  color: #fff;
+  box-shadow: 0 4px 0 #0a1533;
+}
+.lula-btn-quiet:active { box-shadow: 0 1px 0 #0a1533; }
+
+/* A bucket: straight sides, round bottom, a rim, and paint inside. */
+.lula-bucket { position: relative; width: 100%; aspect-ratio: 0.86; }
+.lula-bucket-body {
+  position: absolute;
+  inset: 7% 5% 0;
+  overflow: hidden;
+  border-radius: 6px 6px 34px 34px;
+  background: #0a1533;
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+}
+.lula-bucket-rim {
+  position: absolute;
+  inset: 2% 1% auto;
+  height: 9%;
+  border-radius: 8px;
+}
+.lula-bucket-paint {
+  position: absolute;
+  inset: auto 0 0;
+  transition: height 0.9s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.lula-bucket-paint::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  bottom: calc(100% - 1px);
+  width: 200%;
+  height: 14px;
+  background: inherit;
+  -webkit-mask: radial-gradient(22px 12px at 50% 100%, #000 97%, transparent) 0 0 / 44px 100%;
+  mask: radial-gradient(22px 12px at 50% 100%, #000 97%, transparent) 0 0 / 44px 100%;
+  animation: lula-slosh 3.4s linear infinite;
+}
+@keyframes lula-slosh { to { transform: translateX(44px); } }
+.lula-pop { animation: lula-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes lula-pop { from { transform: scale(0.8); opacity: 0; } }
+@keyframes lula-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.lula-shake { animation: lula-shake 0.18s 2; }
+@media (prefers-reduced-motion: reduce) {
+  .lula *, .lula *::before { animation: none !important; transition: none !important; }
+}
+
+/* Elementary: cut paper on cream, in letters made for people learning to read.
+   The same names mean light surfaces here, so shared pages just work. */
+.lula.little {
+  --panel: #fffdf5;
+  --deep: #f1e3c3;
+  --line: #d9c08f;
+  --soft: #454a66;
+  --ff-ring: #24315e;
+  background: #fbf0da;
+  color: #24315e;
+  font-family: var(--font-little), sans-serif;
+}
+.little :is(h1, h2, h3, .lula-shout) { font-family: inherit; font-stretch: normal; font-weight: 700; line-height: 1.1; letter-spacing: 0; }
+.little .text-white { color: inherit; }
+.little .text-\[\#FFB3A1\] { color: #a3271a; }
+.little :focus-visible { outline-color: #24315e; }
+.little .paper { filter: drop-shadow(0 3px 0 rgb(36 49 94 / 0.16)); }
+.little .lula-btn-quiet { color: #24315e; box-shadow: 0 4px 0 #d9c08f; }
+.little-card {
+  background: #fffdf5;
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 0 #d9c08f;
+}
+a.little-card, button.little-card { transition: transform 0.15s; }
+a.little-card:hover { transform: rotate(var(--tilt, 0)) translateY(-3px); }
+button.little-card:active:not(:disabled) { transform: translateY(3px); }
+.little-book { background: #fffdf5; border-radius: 1.5rem; box-shadow: 0 6px 0 #d9c08f, 0 12px 0 #ead7ad; }
+.little-btn {
+  display: inline-flex;
+  min-height: 60px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #24315e;
+  color: #fffdf5;
+  font-size: 1.35rem;
+  font-weight: 700;
+  box-shadow: 0 5px 0 #111a3a;
+}
+.little-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #111a3a; }
+.little-btn:disabled { opacity: 0.4; pointer-events: none; }
+.little-btn-plain { min-height: 52px; padding: 0 20px; background: #fffdf5; color: #24315e; font-size: 1.1rem; box-shadow: 0 4px 0 #d9c08f; }
+.little-btn-plain:active { box-shadow: 0 1px 0 #d9c08f; }
+.little-round { display: inline-flex; height: 52px; width: 52px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: #a9dce8; color: #24315e; }
+.little-round:hover { background: #8fcfdf; }
+.little-pond { background: #3fa7c9; }
+.little-pad { display: inline-flex; align-items: center; justify-content: center; border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%; background: #8cbf5a; color: #14243f; box-shadow: 0 4px 0 #2f5d3a; margin-top: 1.6rem; }
+.little-cookie { border-radius: 50%; background: radial-gradient(circle at 24% 26%, #8a5a3b 0 7%, transparent 8%), radial-gradient(circle at 78% 34%, #8a5a3b 0 6%, transparent 7%), radial-gradient(circle at 30% 80%, #8a5a3b 0 6%, transparent 7%), #e9b872; color: #24315e; box-shadow: 0 5px 0 #b9803f; }
+.little-cookie:disabled { opacity: 0.25; }
+.little-cookie:active { transform: translateY(3px); }
+.little-grow { transform-origin: 50% 100%; animation: little-grow 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+@keyframes little-grow { from { transform: scale(0.1); } }
+.pip-hop { animation: pip-hop 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes pip-hop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-9px) rotate(-3deg); } 90% { transform: scaleY(0.96); } }

@@ -255,3 +255,10 @@ export function shortName(full: string): string {
   if (parts.length <= 1) return parts[0] ?? "Member";
   return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
 }
+
+/**
+ * May this person type replies in a group? On Lula, the kids' side,
+ * only educators and staff write anything: kids can't type to each other or
+ * to an educator.
+ */
+export const canReplyIn = (orgSlug: string, canTeach: boolean) => canTeach || !(orgSlug === "lula" || orgSlug.startsWith("lula-"));

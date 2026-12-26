@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
-import { orgPath, shortName } from "@/lib/network/constants";
+import { canReplyIn, orgPath, shortName } from "@/lib/network/constants";
 import { canRunClass } from "@/lib/network/cohorts";
 import type { ActionResult, Attachment, NetEvent } from "@/lib/network/types";
 
@@ -230,7 +230,7 @@ export async function addComment(
   body: string
 ): Promise<ActionResult<FeedComment>> {
   const access = await authorizeOrg(orgId, "member");
-  if (!access) return NOT_ALLOWED;
+  if (!access || !canReplyIn(access.org.slug, access.canTeach)) return NOT_ALLOWED;
   const text = body.trim();
   if (!text) return { success: false, error: "Write a reply first." };
   const db = createAdminClient();

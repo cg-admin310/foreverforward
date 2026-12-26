@@ -2,6 +2,9 @@ import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { getPublishedEvents } from "@/lib/actions/events";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ACADEMY } from "@/lib/lula/academy";
+import { GAMES } from "@/lib/lula/catalog";
+import { LITTLE } from "@/lib/lula/little/games";
 
 // Rebuilt hourly, so new events show up and a database hiccup at build time
 // doesn't leave them out for long.
@@ -30,6 +33,21 @@ const staticRoutes = [
   "/network/courses",
   "/network/join-the-network",
   "/proving-ground",
+  "/lula",
+  "/lula/outpost",
+  "/lula/center",
+  "/lula/arcade",
+  "/lula/make",
+  "/lula/explore",
+  "/lula/projects",
+  "/lula/tutors",
+  "/lula/courses",
+  "/lula/grown-ups",
+  "/lula/family",
+  "/lula/little",
+  ...LITTLE.map((g) => `/lula/little/${g.id}`),
+  ...ACADEMY.map((c) => `/lula/learn/${c.id}`),
+  ...GAMES.map((g) => `/lula/play/${g.id}`),
   "/contact",
   "/privacy",
   "/terms",
