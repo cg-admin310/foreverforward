@@ -37,6 +37,8 @@ export interface EngineRequest {
    * no age, birth date or name.
    */
   audience?: "teen";
+  /** Set by the server for a Lula lesson: who reads it, in a sentence or two. Replaces the teen note. */
+  readers?: string;
 }
 
 /**
@@ -348,7 +350,9 @@ Learning style: ${STYLE_GUIDE[req.style] ?? STYLE_GUIDE.standard}
 
 Lens: ${req.lensLabel}
 ${
-  req.audience === "teen"
+  req.readers
+    ? `\nAudience: kids. ${req.readers} Where the original uses an adult-only example, swap it for one from a kid's life. Keep every point under Must teach and keep the facts exactly as they are.\n`
+    : req.audience === "teen"
     ? "\nAudience: a teenager, 13 to 18. Where the original uses an adult-only example (a landlord, a bank loan, a medicine dose, a work report, a senior discount), swap it for one from a teenager's life: school, games, group chats, streaming, sports, a first job. Keep every point under Must teach, keep the facts exactly as they are, and do not talk down.\n"
     : ""
 }

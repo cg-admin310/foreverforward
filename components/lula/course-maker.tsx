@@ -11,7 +11,7 @@ const box = "mt-1.5 min-h-12 w-full rounded-xl bg-white px-4 py-2.5 font-normal 
 const OFFLINE = "That didn't go through. Check your connection and try again.";
 
 export function CourseMaker({ voice, into, subjects, teaches }: { voice: string; into: string; subjects: string[]; teaches: School[] }) {
-  const [brief, setBrief] = useState<Brief>({ title: "", grade: COURSE_GRADES.find((g) => teaches.includes(schoolOfCourse(g))) ?? "6th", subject: subjects[0] ?? "Math", standard: "", goal: "", notes: "", voice, into, lessons: 4 });
+  const [brief, setBrief] = useState<Brief>({ title: "", grade: COURSE_GRADES.find((g) => teaches.includes(schoolOfCourse(g))) ?? "6th", subject: subjects[0] ?? "Math", standard: "", goal: "", notes: "", voice, into, lessons: 4, keep: false });
   const [plan, setPlan] = useState<Plan | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,11 +82,11 @@ export function CourseMaker({ voice, into, subjects, teaches }: { voice: string;
           <Link href={`/network/${orgOf(schoolOfCourse(brief.grade))}/manage/courses/${courseId}`} className="lula-btn text-lg">
             Read and edit it
           </Link>
-          <Link href="/lula/studio" className="lula-btn lula-btn-quiet">
-            Back to your studio
+          <Link href="/lula/studio/lessons" className="lula-btn lula-btn-quiet">
+            Go to your lessons
           </Link>
         </div>
-        <p className="mt-6 text-[var(--soft)]">Once it&apos;s open, each kid can switch any lesson to a story, pictures or steps. Same ideas, same quiz.</p>
+        <p className="mt-6 text-[var(--soft)]">You only make it once. In about an hour, each lesson gets a story, a picture and a step-by-step version too. If you edit a lesson, those get written again. When it&apos;s ready, send it to us from your lessons page and we&apos;ll open it to kids.</p>
       </div>
     );
 
@@ -181,7 +181,7 @@ export function CourseMaker({ voice, into, subjects, teaches }: { voice: string;
           <label className="block font-semibold">
             How many lessons
             <select value={brief.lessons} onChange={(e) => set({ lessons: Number(e.target.value) })} className={box}>
-              {[2, 3, 4, 5, 6].map((n) => (
+              {[1, 2, 3, 4, 5, 6].map((n) => (
                 <option key={n}>{n}</option>
               ))}
             </select>
@@ -199,6 +199,12 @@ export function CourseMaker({ voice, into, subjects, teaches }: { voice: string;
           Your lesson plan or notes (optional)
           <textarea maxLength={12000} rows={8} value={brief.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Paste a whole lesson plan, or jot down what you'd say. Leave out kids' names." className={box} />
         </label>
+        {brief.notes.trim().length > 40 && (
+          <label className="flex items-start gap-3 leading-snug">
+            <input type="checkbox" checked={brief.keep} onChange={(e) => set({ keep: e.target.checked })} className="mt-0.5 h-6 w-6 shrink-0 accent-[#FFC93C]" />
+            <span>This is my finished lesson. Keep it close to how I wrote it.</span>
+          </label>
+        )}
         <label className="block font-semibold">
           How you sound when you teach
           <textarea maxLength={600} rows={3} value={brief.voice} onChange={(e) => set({ voice: e.target.value })} className={box} />

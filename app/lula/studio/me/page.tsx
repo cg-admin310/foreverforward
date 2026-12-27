@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Studio } from "@/components/lula/studio";
+import { loadStudio } from "@/lib/actions/lula-tutors";
+
+export const metadata: Metadata = { title: "My page", robots: { index: false } };
+
+export default async function MyPage() {
+  const data = await loadStudio();
+  if (!data) redirect("/lula/sign-in");
+  return (
+    <>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="lula-shout text-5xl sm:text-6xl">My page</h1>
+        {data.tutor?.status === "approved" && (
+          <Link href={`/lula/tutors/${data.tutor.slug}`} className="lula-btn lula-btn-quiet">
+            See it like kids do
+          </Link>
+        )}
+      </div>
+      <Studio key={data.tutor?.status ?? "new"} {...data} />
+    </>
+  );
+}

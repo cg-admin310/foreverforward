@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg } from "@/lib/network/access";
 import { TEEN_COURSE_SLUGS, isStandard } from "@/lib/network/constants";
+import { READERS } from "@/lib/lula/course-maker";
+import { schoolOfOrg } from "@/lib/lula/school";
 import { ADULT_AGE, ageOn } from "@/lib/network/safety";
 import {
   authoredTeenBody,
@@ -131,6 +133,9 @@ export async function POST(request: Request) {
   } else if (standard && courseItemId && (await presentingToTeens(db, courseItemId, lessonId))) {
     req.audience = "teen";
   }
+
+  const school = req.audience === "teen" ? schoolOfOrg(access.org.slug) : null;
+  if (school) req.readers = READERS[school];
 
   // For a teen, the hand-written teen version stands in for the lesson as
   // written: it is what they read by default and what a rewrite starts from.

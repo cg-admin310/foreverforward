@@ -10,6 +10,7 @@ import { CONTACT } from "@/lib/lula/contact";
 import { sendNoteHome } from "@/lib/lula/parents";
 import { orgOf } from "@/lib/lula/school";
 import { getLulaPlayer, type LulaPlayer } from "@/lib/lula/server";
+import { pairingsOf, tutorMe } from "@/lib/lula/tutoring";
 import { getViewer } from "@/lib/network/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -30,10 +31,12 @@ async function studentsOf(me: LulaPlayer): Promise<Student[]> {
     .eq("access", "active")
     .limit(2000);
   const mine = ((data ?? []) as unknown as { member_id: string; member: { full_name: string | null }; offering: { instructor_id: string | null; course: { title: string; created_by: string | null } } }[]).filter((e) => e.offering.instructor_id === me.memberId || e.offering.course.created_by === me.memberId);
-  if (!mine.length) return [];
+  const out = new Map<string, Student>();
+  // The kids they tutor count too, in a class or not.
+  const tutor = await tutorMe();
+  if (tutor?.tutor.status === "approved") for (const p of await pairingsOf(tutor.db, tutor.id, tutor.teaches)) if (p.status === "active") out.set(p.kid, { id: p.kid, name: p.name, classes: ["Tutoring"] });
   const { data: linked } = await createAdminClient().from("lula_kids").select("kid_id, parent:lula_parents!inner(checked_at)").in("kid_id", [...new Set(mine.map((e) => e.member_id))]).not("parent.checked_at", "is", null);
   const ok = new Set((linked ?? []).map((l) => l.kid_id as string));
-  const out = new Map<string, Student>();
   for (const e of mine) {
     if (!ok.has(e.member_id)) continue;
     const s = out.get(e.member_id) ?? { id: e.member_id, name: e.member.full_name?.trim().split(/\s+/)[0] || "A student", classes: [] };
@@ -58,7 +61,7 @@ export async function writeHome(input: unknown): Promise<{ success: true } | { s
   if (!me?.canTeach) return { success: false, error: "Sign in as an educator to do that." };
   const r = Note.safeParse(input);
   if (!r.success) return { success: false, error: r.error.issues[0].message };
-  if (!(await studentsOf(me)).some((s) => s.id === r.data.kid)) return { success: false, error: "They aren't in one of your classes." };
+  if (!(await studentsOf(me)).some((s) => s.id === r.data.kid)) return { success: false, error: "They aren't one of your students." };
   const db = createAdminClient();
   const [{ count }, { data: page }, viewer] = await Promise.all([
     db.from("lula_notes").select("id", { count: "exact", head: true }).eq("from_id", me.memberId).gte("created_at", new Date(Date.now() - 86_400_000).toISOString()),

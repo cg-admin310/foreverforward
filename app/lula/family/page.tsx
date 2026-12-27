@@ -4,6 +4,7 @@ import { FamilyHome } from "@/components/lula/family/home";
 import { Levels } from "@/components/lula/family/levels";
 import { ParentSetup } from "@/components/lula/family/setup";
 import { loadFamily } from "@/lib/actions/lula-family";
+import { loadFamilyTutoring } from "@/lib/actions/lula-tutoring-family";
 import { getLulaPlayer } from "@/lib/lula/server";
 import { getViewer } from "@/lib/network/access";
 import { pageMetadata } from "@/lib/seo/pages";
@@ -13,14 +14,14 @@ export const metadata = pageMetadata("/lula/family");
 export default async function FamilyPage({ searchParams }: { searchParams: Promise<{ confirm?: string }> }) {
   const { confirm } = await searchParams;
   const token = typeof confirm === "string" && /^[\w-]{20,64}$/.test(confirm) ? confirm : null;
-  const [family, viewer, player] = await Promise.all([loadFamily(), getViewer().catch(() => null), getLulaPlayer()]);
+  const [family, viewer, player, tutoring] = await Promise.all([loadFamily(), getViewer().catch(() => null), getLulaPlayer(), loadFamilyTutoring()]);
   if (!viewer && token) redirect(`/lula/sign-in?confirm=${token}`);
   if (family)
     return (
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <h1 className="lula-shout text-5xl sm:text-7xl">Your family.</h1>
         <div className="mt-8">
-          <FamilyHome family={family} token={token} />
+          <FamilyHome family={family} token={token} tutoring={tutoring} />
         </div>
       </div>
     );

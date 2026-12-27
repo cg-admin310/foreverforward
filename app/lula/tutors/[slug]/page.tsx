@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { AskForm } from "@/components/lula/ask-form";
@@ -116,6 +117,12 @@ export default async function TutorPage({ params }: Props) {
           <div>
             <h2 className="lula-shout text-3xl sm:text-4xl">Grown-ups: work with {t.display_name}</h2>
             <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Ask for a time and we&apos;ll set it up with you. Kids and educators can&apos;t message each other here.</p>
+            <p className="mt-4 text-lg leading-relaxed">
+              Already have a parent account?{" "}
+              <Link href="/lula/family" className="font-semibold underline underline-offset-4">
+                Ask from your family page
+              </Link>
+            </p>
             {(["one", "group"] as const).map((k) => {
               const times = t.hours.filter((h) => h.kind === k);
               return times.length ? (

@@ -1,18 +1,19 @@
 // The course maker. "plan" answers with a plan to edit. "write" streams
-// progress a line at a time, then the id of the finished draft.
+// progress a line at a time, then the id of the finished draft. "checks" writes
+// the check before and after for a course the educator already has.
 
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getOrgBySlug } from "@/lib/network/access";
 import { engineEnabled } from "@/lib/network/engine";
-import { writeCourse, writeLesson, writeNewCourse } from "@/lib/network/course-write";
-import { Brief, draftPlan, MakerError, Plan, writeDraft } from "@/lib/lula/course-maker";
-import { orgOf, schoolOfCourse } from "@/lib/lula/school";
-import { getLulaPlayer } from "@/lib/lula/server";
+import { cleanQuestions, replaceQuestions, writeCourse, writeLesson, writeNewCourse } from "@/lib/network/course-write";
+import { Brief, draftPlan, MakerError, Plan, writeChecks, writeDraft } from "@/lib/lula/course-maker";
+import { orgOf, schoolOfCourse, schoolOfOrg } from "@/lib/lula/school";
+import { getLulaPlayer, type LulaPlayer } from "@/lib/lula/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
-const Body = z.discriminatedUnion("step", [z.object({ step: z.literal("plan"), brief: Brief }), z.object({ step: z.literal("write"), brief: Brief, plan: Plan })]);
+const Body = z.discriminatedUnion("step", [z.object({ step: z.literal("plan"), brief: Brief }), z.object({ step: z.literal("write"), brief: Brief, plan: Plan }), z.object({ step: z.literal("checks"), courseId: z.uuid() })]);
 const bad = (error: string, status: number) => NextResponse.json({ error }, { status });
 const DAILY = 8;
 
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? "Check the form and try again.", 400);
   if (!engineEnabled()) return bad("The course maker isn't on yet. You can still build a course by hand.", 503);
+  if (parsed.data.step === "checks") return checks(me, parsed.data.courseId);
   const school = schoolOfCourse(parsed.data.brief.grade);
   if (!me.teaches.includes(school)) return bad("You don't teach in that school yet. Ask Forever Forward to add you.", 403);
   const org = await getOrgBySlug(orgOf(school));
@@ -101,4 +103,27 @@ export async function POST(request: NextRequest) {
     },
   });
   return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function checks(me: LulaPlayer, courseId: string) {
+  const db = createAdminClient();
+  const { data: c } = await db.from("net_courses").select("title, created_by, org:net_orgs!inner(slug), items:net_course_items(position, lesson:net_lessons(title, body, key_points))").eq("id", courseId).in("org.slug", me.teaches.map(orgOf)).maybeSingle();
+  if (!c || c.created_by !== me.memberId) return bad("That course isn't yours.", 403);
+  // A new check would make scores already taken mean something else.
+  const { count } = await db.from("net_attempts").select("id, enrollment:net_enrollments!inner(offering:net_offerings!inner(course_id))", { count: "exact", head: true }).in("kind", ["pretest", "posttest"]).eq("enrollment.offering.course_id", courseId);
+  if (count) return bad("Kids have already taken these checks, so they can't be replaced.", 409);
+  type Item = { position: number; lesson: { title: string; body: string; key_points: string[] | null } | null };
+  const lessons = (c.items as unknown as Item[]).sort((a, b) => a.position - b.position).flatMap((i) => (i.lesson ? [{ ...i.lesson, key_points: i.lesson.key_points ?? [] }] : []));
+  if (!lessons.length) return bad("Add a lesson first.", 400);
+  try {
+    const w = await writeChecks(schoolOfOrg((c.org as unknown as { slug: string }).slug)!, c.title, lessons);
+    const [pre, post] = [cleanQuestions(w.before), cleanQuestions(w.after)];
+    if (!pre.rows || !post.rows || pre.rows.length !== post.rows.length) throw new MakerError("Those checks came back with pieces missing. Try again.");
+    const error = (await replaceQuestions(db, { kind: "pretest", courseId }, pre.rows)) ?? (await replaceQuestions(db, { kind: "posttest", courseId }, post.rows));
+    if (error) throw new MakerError("That didn't save. Try again.");
+    return NextResponse.json({ questions: pre.rows.length });
+  } catch (e) {
+    if (!(e instanceof MakerError)) console.error("Course checks failed:", e);
+    return bad(e instanceof MakerError ? e.message : "The course maker is having trouble. Try again in a minute.", 502);
+  }
 }

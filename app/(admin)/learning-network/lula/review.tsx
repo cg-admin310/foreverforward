@@ -54,6 +54,9 @@ export function LulaReview({ tutors, posts, videos, games, families, reports, re
           ))}
           .
         </p>
+        <Link href="/learning-network/lula/tutoring" className="mt-3 inline-block font-semibold text-[var(--ff-secondary)] underline underline-offset-4">
+          Tutoring, hours and the educator fund
+        </Link>
       </div>
       <Reports reports={reports} {...shared} />
       <Families families={families} {...shared} />

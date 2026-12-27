@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
+import { testsProblem } from "@/lib/lula/course-tests";
+import { isLulaOrg } from "@/lib/lula/school";
 import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
 import { orgPath } from "@/lib/network/constants";
 import {
@@ -270,6 +272,11 @@ export async function saveCourse(
 ): Promise<ActionResult<{ itemIds: string[] }>> {
   const access = await authorizeOrg(orgId, "teacher");
   if (!access) return NOT_ALLOWED;
+  if (isLulaOrg(access.org.slug) && input.status === "published") {
+    const filled = (k: "pretest" | "posttest") => (input.tests[k] ?? []).filter((q) => q.prompt?.trim()).length;
+    const bad = testsProblem(filled("pretest"), filled("posttest"));
+    if (bad) return { success: false, error: bad };
+  }
   const res = await writeCourse(createAdminClient(), ctxOf(orgId, access), courseId, input);
   if (res.success) revalidatePath(orgPath(access.org.slug), "layout");
   return res;

@@ -2,41 +2,17 @@
 
 // A parent or guardian's page: their kids, what's switched on, how they're doing.
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addKid, confirmEmail, connectKid, newKidPassword, removeKid, resendConfirm, setGrade, setSwitches, setWeekly, type Family, type FamilyKid } from "@/lib/actions/lula-family";
 import { cleanUsername, MAX_KIDS, TALK_FIRST_UNDER } from "@/lib/lula/family";
 import { GRADES, gradeName, schoolInfo, schoolOf } from "@/lib/lula/school";
+import { useRun } from "@/components/lula/use-run";
+import { KidTutors } from "./tutoring";
+import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
 import { box, SwitchList, type Switches } from "./fields";
 
-type Run = (go: () => Promise<{ success: true } | { success: false; error: string }>, done?: string) => Promise<boolean>;
 const card = "rounded-2xl bg-[var(--panel)] p-5 sm:p-8";
 const link = "min-h-11 font-semibold underline underline-offset-4";
-
-/** Runs one change at a time, and says how it went right where it happened. */
-function useRun() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<{ good: boolean; text: string } | null>(null);
-  const run: Run = async (go, done) => {
-    setBusy(true);
-    setSaid(null);
-    const r = await go().catch(() => ({ success: false as const, error: "That didn't go through. Check your connection." }));
-    setBusy(false);
-    if (!r.success) setSaid({ good: false, text: r.error });
-    else {
-      if (done) setSaid({ good: true, text: done });
-      router.refresh();
-    }
-    return r.success;
-  };
-  const note = said && (
-    <p role={said.good ? "status" : "alert"} className={said.good ? "mt-4 font-semibold text-[#45F0A0]" : "mt-4 font-semibold text-[#FFB3A1]"}>
-      {said.text}
-    </p>
-  );
-  return { busy, run, note };
-}
 
 function Confirm({ email, token }: { email: string; token: string | null }) {
   const { busy, run, note } = useRun();
@@ -201,7 +177,7 @@ function Feed({ k }: { k: FamilyKid }) {
 }
 
 const STATUS = { review: "waiting for us to play it", approved: "in the arcade", changes: "sent back with a note" };
-function Kid({ k, checked }: { k: FamilyKid; checked: boolean }) {
+function Kid({ k, checked, tutoring }: { k: FamilyKid; checked: boolean; tutoring: FamilyTutoring | null }) {
   const { busy, run, note } = useRun();
   const [password, setPassword] = useState<string | null>(null);
   // What they just tapped, shown right away while it saves.
@@ -256,6 +232,7 @@ function Kid({ k, checked }: { k: FamilyKid; checked: boolean }) {
         </div>
         <Feed k={k} />
       </div>
+      {tutoring?.kids[k.id] && <KidTutors kid={k} data={tutoring} />}
       {k.notes.length > 0 && (
         <div className="mt-8">
           <h3 className="text-xl font-extrabold">Notes from educators</h3>
@@ -332,7 +309,7 @@ function Kid({ k, checked }: { k: FamilyKid; checked: boolean }) {
   );
 }
 
-export function FamilyHome({ family, token }: { family: Family; token: string | null }) {
+export function FamilyHome({ family, token, tutoring }: { family: Family; token: string | null; tutoring: FamilyTutoring | null }) {
   const { busy, run, note } = useRun();
   const [asked, setAsked] = useState<Record<string, number>>({});
   if (!family.verified) return <Confirm email={family.email} token={token} />;
@@ -359,7 +336,7 @@ export function FamilyHome({ family, token }: { family: Family; token: string | 
       ))}
       {note}
       {family.kids.map((k) => (
-        <Kid key={k.id} k={k} checked={family.checked} />
+        <Kid key={k.id} k={k} checked={family.checked} tutoring={tutoring} />
       ))}
       {family.kids.length < MAX_KIDS && <AddKid checked={family.checked} first={!family.kids.length && !family.asking.length} />}
       {family.kids.length > 0 && (

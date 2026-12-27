@@ -14,11 +14,11 @@ export default async function MakeCoursePage() {
   if (!data) redirect("/lula/sign-in");
   const t = data.tutor;
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+    <div>
       <h1 className="lula-shout text-5xl sm:text-6xl">Make a course</h1>
       <p className="mb-10 mt-4 max-w-2xl text-lg leading-relaxed text-[var(--soft)]">
-        Tell us what you want to teach. AI drafts the lessons, quizzes, and a check before and after. You edit it, and you decide when it&apos;s ready. Want to write every word yourself, with your own videos and pictures?{" "}
-Build it by hand for{" "}
+        Tell us what you want to teach. AI drafts the lessons, quizzes, and a check before and after. You edit it. You only make a lesson once: the story, picture and step versions get written for you. Want to write every word yourself, with your own videos and pictures?{" "}
+        Build it by hand for{" "}
         {data.teaches.map((s, i) => (
           <span key={s}>
             {i > 0 && (i === data.teaches.length - 1 ? " or " : ", ")}

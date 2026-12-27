@@ -18,6 +18,18 @@
       "timezone": "America/Los_Angeles",
       "path": "/api/travis/reminders",
       "requestMethod": "GET"
+    },
+    "lula-tutoring": {
+      "schedule": "5 * * * *",
+      "timezone": "America/Los_Angeles",
+      "path": "/api/lula/tutoring",
+      "requestMethod": "GET"
+    },
+    "lula-styles": {
+      "schedule": "*/20 * * * *",
+      "timezone": "America/Los_Angeles",
+      "path": "/api/lula/styles",
+      "requestMethod": "GET"
     }
   }
 }
