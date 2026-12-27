@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -85,6 +86,7 @@ async function fetchWebsiteContent(url: string): Promise<{
 export async function analyzeClientWebsite(
   clientId: string
 ): Promise<ActionResult<ClientAnalysisResult>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -180,6 +182,7 @@ export async function analyzeClientWebsite(
 export async function scrapeWebsite(
   url: string
 ): Promise<ActionResult<ClientWebsiteData>> {
+  await getStaffUser();
   try {
     const websiteData = await fetchWebsiteContent(url);
     return {

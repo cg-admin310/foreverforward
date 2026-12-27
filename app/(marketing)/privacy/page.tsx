@@ -318,8 +318,18 @@ export default function PrivacyPage() {
                 <li>
                   <strong>For adults in our programs:</strong> members 18 and
                   older can ask Travis about their program, courses and events,
-                  and get help with their intake form. Staff see the intake once
+                  get help with their intake form, book or change a time with
+                  their case manager, and check off next steps. Staff see the intake once
                   you send it. They don&apos;t read your chat.
+                </li>
+                <li>
+                  <strong>Private pages:</strong> adults can open their own page
+                  from a link we email them, with no account. The link lasts 30
+                  days and the page closes on that device after 12 hours. Please
+                  don&apos;t forward it. If it reached the wrong person, tell us
+                  and we&apos;ll shut it off. We also email reminders about
+                  appointments, steps and an unfinished intake, which you can
+                  turn off on your page.
                 </li>
                 <li>
                   <strong>The exception is safety.</strong> If something you tell

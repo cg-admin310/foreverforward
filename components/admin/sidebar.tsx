@@ -40,7 +40,7 @@ const navigation: NavGroup[] = [
   {
     title: "Overview",
     items: [
-      { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["super_admin", "sales_lead", "event_coordinator"] },
       { name: "Cases and Travis", href: "/travis", icon: Bot, roles: ["super_admin", "case_worker"] },
     ],
   },
@@ -120,7 +120,7 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
       {/* Logo */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-[#1B2D5C]">
         {!collapsed && (
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <Link href={userRole === "case_worker" ? "/travis" : "/dashboard"} className="flex items-center gap-2">
             <span className="text-xl font-bold">
               <span className="text-[var(--ff-accent)]">FF</span>
               <span className="text-white ml-1">Admin</span>
@@ -128,7 +128,7 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
           </Link>
         )}
         {collapsed && (
-          <Link href="/dashboard" className="mx-auto">
+          <Link href={userRole === "case_worker" ? "/travis" : "/dashboard"} className="mx-auto">
             <span className="text-xl font-bold text-[var(--ff-accent)]">FF</span>
           </Link>
         )}

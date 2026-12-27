@@ -52,7 +52,7 @@ export function OrgShell({
     { href: orgPath(org.slug, "discussions"), label: "Discussions" },
     { href: orgPath(org.slug, "calendar"), label: "Calendar" },
     { href: orgPath(org.slug, "courses"), label: "Courses", also: orgPath(org.slug, "learn") },
-    ...(org.slug === "forever-forward" ? [{ href: orgPath(org.slug, "travis"), label: "Travis" }] : []),
+    ...(org.slug === "forever-forward" ? [{ href: orgPath(org.slug, "travis"), label: "My plan" }] : []),
   ];
   const isActive = (l: { href: string; also?: string }) =>
     pathname === l.href || pathname.startsWith(l.href + "/") || (!!l.also && pathname.startsWith(l.also));

@@ -101,6 +101,13 @@ const FOCUSABLE =
 
 const getInvolvedLinks = [
   {
+    href: "/get-started",
+    label: "Get started",
+    icon: ArrowRight,
+    description: "Join a class or talk to someone",
+    color: "text-[var(--ff-accent)]",
+  },
+  {
     href: "/get-involved/donate",
     label: "Donate",
     icon: Heart,
@@ -989,6 +996,9 @@ export function Navbar() {
                 exit="exit"
                 custom={navLinks.length + 1}
               >
+                <Link href="/get-started" onClick={closeMobileMenu} className="mb-3 flex w-full items-center justify-center rounded-xl bg-[#F2A93B] px-4 py-3.5 font-semibold text-[#0F1E45]">
+                  Get started
+                </Link>
                 <Link
                   href={SIGN_IN_HREF}
                   onClick={closeMobileMenu}

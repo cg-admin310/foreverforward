@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createDonationCheckout, resolveFund } from "@/lib/stripe";
-import { createDonation } from "@/lib/actions/donations";
+import { createDonation } from "@/lib/donation-records";
 
 // =============================================================================
 // VALIDATION SCHEMA

@@ -75,9 +75,9 @@ export function FooterPremium() {
   return (
     <footer className="border-t border-[#1B2D5C] bg-[#0F1E45] ff-dark">
       <div className="mx-auto max-w-6xl px-5 pb-5 pt-10 sm:px-6 lg:px-8 lg:pt-12">
-        <div className="grid gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,0.9fr)_auto_minmax(18rem,1fr)]">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,0.9fr)_auto_minmax(18rem,1fr)]">
           {/* Who we are: its own row on a tablet, a column on a wide screen */}
-          <div className="md:col-span-2 md:flex md:items-start md:justify-between md:gap-10 lg:col-span-1 lg:block">
+          <div className="min-w-0 md:col-span-2 md:flex md:items-start md:justify-between md:gap-10 lg:col-span-1 lg:block">
             <Link href="/" className="inline-block" aria-label="Forever Forward home">
               <Image
                 src="/images/brand/ff-logo-horizontal-dark-bg.svg"

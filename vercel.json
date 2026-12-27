@@ -12,6 +12,12 @@
       "timezone": "America/Los_Angeles",
       "path": "/api/lula/week",
       "requestMethod": "GET"
+    },
+    "client-reminders": {
+      "schedule": "*/30 * * * *",
+      "timezone": "America/Los_Angeles",
+      "path": "/api/travis/reminders",
+      "requestMethod": "GET"
     }
   }
 }

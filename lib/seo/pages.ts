@@ -255,6 +255,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Host a Future Tech session, co-run a program or get tech help for your nonprofit, church or school in Los Angeles. To teach our courses, join our network.",
     image: share("partner"),
   },
+  "/get-started": {
+    title: "Get started: free career help and classes in LA",
+    description:
+      "Tell us what you're after and we'll email you a private page to pick a time to talk and start your plan. For adults in Los Angeles. Free, about two minutes.",
+    image: share("enroll"),
+  },
   "/get-involved/enroll": {
     title: "Join a free tech class or program in LA",
     description:

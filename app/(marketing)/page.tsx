@@ -101,12 +101,15 @@ export default async function HomePage() {
                 Take a laptop apart in a 3D lab. Practice an IT job on a headset. Bring the kids to movie night. We bring
                 tomorrow&apos;s technology to the neighborhood and put it in your hands.
               </p>
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
-                  href="/programs"
+                  href="/get-started"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F2A93B] px-6 font-semibold text-[#0F1E45] hover:bg-[#FFC85C]"
                 >
-                  Find your program <ArrowRight className="h-4 w-4" aria-hidden />
+                  Get started <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <Link href="/programs" className="inline-flex min-h-11 items-center font-semibold text-[#F5F7FC] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:text-[#FFC85C]">
+                  See all programs
                 </Link>
               </div>
               {/* One click to the right door for each kind of visitor */}

@@ -33,7 +33,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  markDonationAcknowledged,
+  acknowledgeDonation,
   exportDonationsToCSV,
 } from "@/lib/actions/donations";
 import { Donation, DonorTier, ImpactMetric, DonationAllocation } from "@/types/database";
@@ -189,7 +189,7 @@ export function DonationsClient({
   const handleAcknowledge = async (donorId: string) => {
     setIsAcknowledging(donorId);
     try {
-      await markDonationAcknowledged(donorId);
+      await acknowledgeDonation(donorId);
       router.refresh();
     } catch (error) {
       console.error("Failed to acknowledge donation:", error);

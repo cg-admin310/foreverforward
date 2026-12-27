@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { ProgramType } from "@/types/database";
 
@@ -89,6 +90,7 @@ const PROGRAM_NAMES: Record<ProgramType, string> = {
 export async function getProgramOutcomesReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<ProgramOutcomesReport>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -189,6 +191,7 @@ export async function getProgramOutcomesReport(
 export async function getFinancialSummaryReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<FinancialSummaryReport>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -315,6 +318,7 @@ export async function getFinancialSummaryReport(
 // =============================================================================
 
 export async function getMspServiceReport(): Promise<ActionResult<MspServiceReport>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -381,6 +385,7 @@ export async function getMspServiceReport(): Promise<ActionResult<MspServiceRepo
 export async function getDonationSummaryReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<DonationSummaryReport>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -470,6 +475,7 @@ export async function getDonationSummaryReport(
 export async function getEventAttendanceReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<EventAttendanceReport>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 

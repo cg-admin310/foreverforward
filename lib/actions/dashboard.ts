@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "./leads";
 
@@ -30,6 +31,7 @@ const DEFAULT_METRICS: DashboardMetrics = {
 };
 
 export async function getDashboardMetrics(): Promise<ActionResult<DashboardMetrics>> {
+  await getStaffUser();
   try {
     const supabase = createAdminClient();
 
@@ -172,6 +174,7 @@ export interface Activity {
 }
 
 export async function getRecentActivity(limit = 10): Promise<ActionResult<Activity[]>> {
+  await getStaffUser();
   try {
     const supabase = createAdminClient();
 
@@ -207,6 +210,7 @@ export interface UpcomingEvent {
 }
 
 export async function getUpcomingEvents(limit = 5): Promise<ActionResult<UpcomingEvent[]>> {
+  await getStaffUser();
   try {
     const supabase = createAdminClient();
 
@@ -244,6 +248,7 @@ export interface TravisAlert {
 }
 
 export async function getTravisAlerts(): Promise<ActionResult<TravisAlert[]>> {
+  await getStaffUser();
   try {
     const supabase = createAdminClient();
     const alerts: TravisAlert[] = [];

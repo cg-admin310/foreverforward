@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,6 +27,7 @@ export async function getBlogPosts(options?: {
   offset?: number;
   search?: string;
 }): Promise<ActionResult<{ posts: BlogPost[]; total: number }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -75,6 +77,7 @@ export async function getBlogPosts(options?: {
 // ============================================================================
 
 export async function getBlogCategories(): Promise<ActionResult<BlogCategory[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -105,6 +108,7 @@ export async function getBlogStats(): Promise<ActionResult<{
   scheduled: number;
   totalViews: number;
 }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -149,6 +153,7 @@ export async function createBlogPost(postData: {
   featuredImageUrl?: string;
   aiGenerated?: boolean;
 }): Promise<ActionResult<BlogPost>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -200,6 +205,7 @@ export async function updateBlogPost(
   id: string,
   updates: Partial<BlogPost>
 ): Promise<ActionResult<BlogPost>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -241,6 +247,7 @@ export async function updateBlogPost(
 // ============================================================================
 
 export async function deleteBlogPost(id: string): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -272,6 +279,7 @@ export async function getPublishedPosts(options?: {
   limit?: number;
   offset?: number;
 }): Promise<ActionResult<{ posts: BlogPost[]; total: number }>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -313,6 +321,7 @@ export async function getPublishedPosts(options?: {
 // ============================================================================
 
 export async function getPostBySlug(slug: string): Promise<ActionResult<BlogPost>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 

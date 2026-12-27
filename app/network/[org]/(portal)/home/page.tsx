@@ -11,11 +11,34 @@ import { ClassInvite } from "@/components/network/class-invite";
 import { CLASS_CODE_COOKIE } from "@/lib/network/class-invite";
 import { cookies } from "next/headers";
 import { LinkButton, Notice, Panel, ProgressBar } from "@/components/network/ui";
-import { Headset } from "lucide-react";
+import { ArrowRight, Headset } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { practiceApplies } from "@/lib/network/xr-server";
+import { currentClient, loadDesk } from "@/lib/travis/client";
+import { whenLA } from "@/lib/travis/labels";
 
 export const metadata: Metadata = { title: "Home" };
+
+/** The one next thing with their case manager, for adults in our own programs. */
+async function myPlan(): Promise<{ title: string; detail: string; open?: "intake" | "book" } | null> {
+  try {
+    const db = createAdminClient();
+    const client = await currentClient("account", db);
+    if (!client) return null;
+    const d = await loadDesk(db, client);
+    const next = d.appointments[0];
+    if (next) return { title: `${whenLA(next.startsAt)} with ${next.with}`, detail: "Your next appointment. Move it or see the details." };
+    if (!d.intake.sent) return { title: Object.keys(d.intake.answers).length ? "Finish your intake" : "Tell us where you're headed", detail: "About 10 minutes. Travis can help you fill it in.", open: "intake" };
+    const todo = d.steps.filter((s) => !s.doneAt);
+    if (todo.length) return { title: todo[0].text, detail: todo.length === 1 ? "Your next step" : `Your next step, and ${todo.length - 1} more` };
+    if (d.booking.openings.length) return { title: "Pick a time to talk", detail: `${d.caseManager ?? "Your case manager"} has openings.`, open: "book" };
+    return null;
+  } catch (err) {
+    // A bonus on this page: it never keeps someone from their courses.
+    console.error("My plan card failed:", err);
+    return null;
+  }
+}
 
 export default async function OrgHomePage({
   params,
@@ -50,6 +73,8 @@ export default async function OrgHomePage({
     }
   }
 
+  const plan = slug === "forever-forward" ? await myPlan() : null;
+
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section aria-label="Wall">
@@ -62,6 +87,15 @@ export default async function OrgHomePage({
           </div>
         )}
         {classCode && /^[A-Za-z0-9-]{3,20}$/.test(classCode) && <ClassInvite slug={slug} orgId={org.id} code={classCode} />}
+        {plan && (
+          <Link href={orgPath(slug, `travis${plan.open ? `?open=${plan.open}` : ""}`)} className="mb-5 flex items-center justify-between gap-4 rounded-2xl bg-[#0F1E45] p-5 text-white ff-dark hover:bg-[#1B2D5C]">
+            <span>
+              <span className="block text-lg font-semibold">{plan.title}</span>
+              <span className="mt-0.5 block text-[15px] text-[#D6DCEC]">{plan.detail}</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#F2A93B]" aria-hidden />
+          </Link>
+        )}
         <ResumeCard slug={slug} point={resume.data ?? null} />
         <Wall
           orgId={org.id}

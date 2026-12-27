@@ -7,6 +7,10 @@ import { alertStaff, deliver } from "@/lib/email/notify";
 import { programSignupReceived } from "@/lib/email/messages";
 import { getProgramBySlug } from "@/lib/data/programs";
 import { emailUrl } from "@/lib/site";
+import { welcomeAdult } from "@/lib/travis/client";
+
+/** Classes for adults. Signing up starts a case and sends their private page, where they can book a call. */
+const ADULT_CLASSES = new Set(["father-forward-project-class", "father-forward", "it-foundations", "trade-courses"]);
 
 type ActionResult<T = void> = { success: boolean; data?: T; error?: string };
 
@@ -136,6 +140,16 @@ async function sendEnrollmentConfirmation(
         todo: "The site told them a real person would reach out within a week.",
       }).then(() => undefined)
     );
+
+    if (ADULT_CLASSES.has(input.program)) {
+      // One email, not two: the page link carries the confirmation. If it can't
+      // go out, the plain confirmation below still does.
+      const sent = await welcomeAdult(createAdminClient(), { name: greetName || email.split("@")[0], email, phone: input.phone, note: `Signed up on the website for ${programName}.`, say: `You're on the list for ${programName}. We'll reach out within a week, or you can pick a time to talk now.` }).catch((err) => {
+        console.error("Starting a case from a sign-up failed:", err);
+        return false;
+      });
+      if (sent) return true;
+    }
 
     return await deliver(email, programSignupReceived({ name: greetName, programName, programUrl }), {
       tag: "program-signup",

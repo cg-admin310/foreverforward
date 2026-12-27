@@ -1,11 +1,11 @@
 "use client";
 
-// One form each for an email, an appointment and a check-in note. Travis fills
+// One form for each thing a case manager can send or save. Travis fills
 // them in as drafts; case managers can also open them empty.
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { AppointmentPayload, CheckinPayload, EmailPayload, TravisAction } from "@/lib/travis/types";
+import type { AppointmentPayload, CheckinPayload, EmailPayload, LinkPayload, ReminderPayload, StepsPayload, TravisAction } from "@/lib/travis/types";
 
 const field = "mt-1 w-full rounded-lg border border-[#CBD2E3] bg-white px-3 py-2 text-sm text-[#0F1E45] focus:border-[#0F1E45] focus:outline-none focus:ring-2 focus:ring-[#0F1E45]/20";
 const label = "block text-sm font-medium text-[#0F1E45]";
@@ -14,11 +14,14 @@ export const EMPTY = {
   email: { subject: "", body: "" } as EmailPayload,
   appointment: { title: "", kind: "call", date: "", time: "", minutes: 30, location: "", message: "" } as AppointmentPayload,
   checkin: { checkin_type: "weekly", notes: "", action_items: [], follow_up_date: null } as CheckinPayload,
+  link: { ask: "intake", note: "" } as LinkPayload,
+  reminder: { date: "", time: "09:00", subject: "", body: "" } as ReminderPayload,
+  steps: { steps: [{ text: "", due_on: null }] } as StepsPayload,
 };
 
-const TITLE = { email: "Email", appointment: "Appointment", checkin: "Check-in note" } as const;
-const GO = { email: "Send email", appointment: "Book and confirm", checkin: "Save note" } as const;
-const BUSY = { email: "Sending", appointment: "Booking", checkin: "Saving" } as const;
+const TITLE = { email: "Email", appointment: "Appointment", checkin: "Check-in note", link: "Private page", reminder: "Reminder", steps: "Next steps" } as const;
+const GO = { email: "Send email", appointment: "Book and confirm", checkin: "Save note", link: "Send it", reminder: "Set reminder", steps: "Add steps" } as const;
+const BUSY = { email: "Sending", appointment: "Booking", checkin: "Saving", link: "Sending", reminder: "Saving", steps: "Adding" } as const;
 
 export function ActionForm({
   kind,
@@ -30,7 +33,7 @@ export function ActionForm({
 }: {
   kind: TravisAction["kind"];
   personName: string;
-  initial: EmailPayload | AppointmentPayload | CheckinPayload;
+  initial: TravisAction["payload"];
   /** Travis wrote it (rather than the person starting it empty). */
   drafted: boolean;
   /** Returns an error to show, or null when it worked. */
@@ -41,6 +44,8 @@ export function ActionForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: string, v: unknown) => setValue((x) => ({ ...x, [k]: v }));
+  const steps = (value.steps as StepsPayload["steps"] | undefined) ?? [];
+  const setStep = (i: number, change: Partial<StepsPayload["steps"][number]>) => set("steps", steps.map((x, j) => (j === i ? { ...x, ...change } : x)));
   const text = (k: string) => ({
     value: (value[k] as string | null) ?? "",
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(k, e.target.value),
@@ -57,13 +62,15 @@ export function ActionForm({
         const payload =
           kind === "checkin"
             ? { ...value, follow_up_date: value.follow_up_date || null, action_items: (value.action_items as string[]).map((s) => s.trim()).filter(Boolean) }
-            : value;
+            : kind === "steps"
+              ? { steps: steps.filter((x) => x.text.trim()).map((x) => ({ text: x.text.trim(), due_on: x.due_on || null })) }
+              : value;
         setError(await onGo(payload));
         setBusy(false);
       }}
     >
       <p className="text-sm font-semibold text-[#0F1E45]">
-        {TITLE[kind]} {kind === "checkin" ? "for" : "to"} {personName}
+        {TITLE[kind]} {kind === "checkin" || kind === "steps" ? "for" : "to"} {personName}
       </p>
       {drafted && <p className="mt-0.5 text-xs text-[var(--ff-muted)]">Drafted by Travis. Change anything you like; nothing happens until you approve it.</p>}
 
@@ -118,6 +125,66 @@ export function ActionForm({
               Note in the confirmation email (optional)
               <textarea {...text("message")} rows={2} maxLength={1000} />
             </label>
+          </>
+        )}
+        {kind === "link" && (
+          <>
+            <label className={label}>
+              What they should do first
+              <select {...text("ask")}>
+                <option value="intake">Fill in the intake</option>
+                <option value="book">Pick a time to talk</option>
+              </select>
+            </label>
+            <label className={label}>
+              A line from you (optional)
+              <textarea {...text("note")} rows={3} maxLength={1000} />
+            </label>
+            <p className="text-sm text-[var(--ff-muted)]">They get an email with a link to their own page. It works on a phone, with no account, for 30 days.</p>
+          </>
+        )}
+        {kind === "reminder" && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <label className={label}>
+                Date
+                <input type="date" {...text("date")} required />
+              </label>
+              <label className={label}>
+                Time (Los Angeles)
+                <input type="time" {...text("time")} required />
+              </label>
+            </div>
+            <label className={label}>
+              Subject
+              <input {...text("subject")} required maxLength={150} />
+            </label>
+            <label className={label}>
+              Reminder
+              <textarea {...text("body")} required rows={4} maxLength={3000} />
+            </label>
+            <p className="text-sm text-[var(--ff-muted)]">Goes out within half an hour of that time. Appointments and steps already remind on their own.</p>
+          </>
+        )}
+        {kind === "steps" && (
+          <>
+            {steps.map((x, i) => (
+              <div key={i} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                <label className={label}>
+                  Step {i + 1}
+                  <input value={x.text} onChange={(e) => setStep(i, { text: e.target.value })} maxLength={200} required={i === 0} className={field} />
+                </label>
+                <label className={label}>
+                  By (optional)
+                  <input type="date" value={x.due_on ?? ""} onChange={(e) => setStep(i, { due_on: e.target.value || null })} className={field} />
+                </label>
+              </div>
+            ))}
+            {steps.length < 8 && (
+              <button type="button" onClick={() => set("steps", [...steps, { text: "", due_on: null }])} className="min-h-9 text-sm text-[var(--ff-secondary)] hover:underline">
+                Add another step
+              </button>
+            )}
           </>
         )}
         {kind === "checkin" && (

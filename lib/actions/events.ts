@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -112,6 +113,7 @@ export async function getPublishedEvents(): Promise<
 // ============================================================================
 
 export async function getEvent(slug: string): Promise<ActionResult<Event>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -197,6 +199,7 @@ export async function registerForEvent(
     ticketCount?: number;
   }
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -267,6 +270,7 @@ export async function registerForEvent(
 // ============================================================================
 
 export async function getEventById(id: string): Promise<ActionResult<Event>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -293,6 +297,7 @@ export async function getEventById(id: string): Promise<ActionResult<Event>> {
 // ============================================================================
 
 export async function deleteEvent(id: string): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -321,6 +326,7 @@ export async function getAdminEvents(options?: {
   status?: "upcoming" | "past" | "cancelled";
   limit?: number;
 }): Promise<ActionResult<Event[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -395,6 +401,7 @@ export async function createEvent(eventData: {
   gallery_urls?: string[];
   timezone?: string;
 }): Promise<ActionResult<Event>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -436,6 +443,7 @@ export async function updateEvent(
   id: string,
   updates: Partial<Event>
 ): Promise<ActionResult<Event>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -467,6 +475,7 @@ export async function updateEvent(
 export async function getEventAttendees(
   eventId: string
 ): Promise<ActionResult<EventAttendee[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -498,6 +507,7 @@ export async function getEventsStats(): Promise<ActionResult<{
   totalRevenue: number;
   avgAttendance: number;
 }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
     const now = new Date().toISOString();
@@ -577,6 +587,7 @@ export interface AdminEventDisplay {
 }
 
 export async function getAdminEventsDisplay(): Promise<ActionResult<AdminEventDisplay[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
     const now = new Date();
@@ -665,6 +676,7 @@ export interface CheckInLogEntry {
 export async function getLiveEventDashboard(
   eventId: string
 ): Promise<ActionResult<LiveEventDashboard>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -757,6 +769,7 @@ export async function checkInAttendee(
     notes?: string;
   }
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -793,6 +806,7 @@ export async function checkInAttendee(
 export async function checkOutAttendee(
   attendeeId: string
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -858,6 +872,7 @@ export async function walkUpRegistration(
     notes?: string;
   }
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -953,6 +968,7 @@ export async function checkInGuest(
   guestIndex: number,
   guestName?: string
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -1012,6 +1028,7 @@ export async function updateTableAssignment(
   tableNumber: string | null,
   seatAssignment?: string
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -1072,6 +1089,7 @@ export async function markAttendeeVIP(
   attendeeId: string,
   isVip: boolean
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -1121,6 +1139,7 @@ export async function markAttendeeVIP(
 export async function markBadgePrinted(
   attendeeId: string
 ): Promise<ActionResult<EventAttendee>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -1168,6 +1187,7 @@ export interface EventTableWithOccupancy {
 export async function getEventTables(
   eventId: string
 ): Promise<ActionResult<EventTableWithOccupancy[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -1236,6 +1256,7 @@ export async function createEventTable(
     reservedFor?: string;
   }
 ): Promise<ActionResult<{ id: string }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -1275,6 +1296,7 @@ export async function getCheckInLog(
   eventId: string,
   options?: { limit?: number; action?: string }
 ): Promise<ActionResult<CheckInLogEntry[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -1325,6 +1347,7 @@ export async function searchEventAttendees(
   eventId: string,
   query: string
 ): Promise<ActionResult<EventAttendee[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
     const searchTerm = `%${query.toLowerCase()}%`;

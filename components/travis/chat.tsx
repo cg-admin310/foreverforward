@@ -3,13 +3,20 @@
 // The chat both sides share: messages, what Travis is doing, a box to type in.
 // Drafts (staff) and saved answers (intake) are drawn by whoever uses it.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { ArrowUp } from "lucide-react";
 import { Markdown } from "@/components/network/markdown";
 import type { ChatMessage, TravisEvent } from "@/lib/travis/types";
 import { streamTravis } from "./stream";
 
+export interface TravisChatHandle {
+  /** Sends this as if they'd typed it. */
+  send: (text: string) => void;
+}
+
 export function TravisChat({
+  ref,
+  draft: startWith = "",
   endpoint,
   body,
   initial,
@@ -19,6 +26,9 @@ export function TravisChat({
   onEvent,
   below,
 }: {
+  ref?: Ref<TravisChatHandle>;
+  /** Put in the box to start with. They still press send. */
+  draft?: string;
   endpoint: string;
   body?: object;
   initial: ChatMessage[];
@@ -31,7 +41,7 @@ export function TravisChat({
   below?: React.ReactNode;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(startWith);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -73,6 +83,8 @@ export function TravisChat({
     setBusy(false);
     box.current?.focus();
   }
+
+  useImperativeHandle(ref, () => ({ send }));
 
   return (
     <div className="flex h-full min-h-0 flex-col">

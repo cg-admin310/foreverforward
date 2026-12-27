@@ -9,10 +9,12 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { clearChat, decideAction, loadCase, loadCaseload } from "@/lib/actions/travis";
 import { whenLA } from "@/lib/travis/labels";
-import type { CaseFile, CaseRow, ChatMessage, TravisAction } from "@/lib/travis/types";
+import type { CaseFile, CaseRow, ChatMessage, StaffDay, TravisAction } from "@/lib/travis/types";
 import { ActionForm } from "./action-forms";
 import { CaseView } from "./case-view";
 import { TravisChat } from "./chat";
+import { StaffHome } from "./staff-day";
+import { AddPersonDialog, BookingDialog } from "./staff-dialogs";
 
 interface Chat {
   /** Changes when a different chat is opened, so the chat starts fresh. */
@@ -24,21 +26,25 @@ interface Chat {
 export function TravisWorkspace({
   staffFirstName,
   initialCases,
+  initialDay,
   initialFile,
   initialChat,
 }: {
   staffFirstName: string;
   initialCases: CaseRow[];
+  initialDay: StaffDay;
   initialFile: CaseFile | null;
   initialChat: { messages: ChatMessage[]; actions: TravisAction[] };
 }) {
   const [cases, setCases] = useState(initialCases);
+  const [day, setDay] = useState(initialDay);
+  const [dialog, setDialog] = useState<"booking" | "add" | null>(null);
   const [file, setFile] = useState(initialFile);
   const [chat, setChat] = useState<Chat>({ key: initialFile?.id ?? "all", ...initialChat });
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "attention">("all");
-  const [tab, setTab] = useState<"cases" | "case" | "travis">(initialFile ? "case" : "cases");
+  const [tab, setTab] = useState<"cases" | "case" | "travis">("case");
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,6 +59,8 @@ export function TravisWorkspace({
       if (r.success) {
         setFile(null);
         setCases(r.data.cases);
+        setDay(r.data.day);
+        setTab("case");
         setChat({ key: "all", messages: r.data.messages, actions: r.data.actions });
         window.history.replaceState(null, "", "/travis");
       } else toast.error(r.error);
@@ -71,7 +79,10 @@ export function TravisWorkspace({
   /** Reload the facts without touching the chat. */
   const refresh = useCallback(async () => {
     const [list, one] = await Promise.all([loadCaseload(), file ? loadCase(file.id) : null]);
-    if (list.success) setCases(list.data.cases);
+    if (list.success) {
+      setCases(list.data.cases);
+      setDay(list.data.day);
+    }
     if (one?.success) setFile(one.data.file);
   }, [file]);
 
@@ -87,11 +98,10 @@ export function TravisWorkspace({
             type="button"
             role="tab"
             aria-selected={tab === t}
-            disabled={t === "case" && !file}
             onClick={() => setTab(t)}
             className={cn("min-h-10 flex-1 rounded-md text-sm font-semibold text-[#0F1E45] disabled:opacity-40", tab === t && "bg-white shadow-sm")}
           >
-            {t === "cases" ? "Cases" : t === "case" ? (first ?? "Case") : "Travis"}
+            {t === "cases" ? "Cases" : t === "case" ? (first ?? "Today") : "Travis"}
           </button>
         ))}
       </div>
@@ -100,7 +110,14 @@ export function TravisWorkspace({
         {/* Cases */}
         <div className={cn("min-h-0 flex-col border-[#CBD2E3] xl:flex xl:border-r", tab === "cases" ? "flex" : "hidden")}>
           <div className="space-y-3 border-b border-[#CBD2E3] p-4">
-            <h1 className="text-lg font-bold text-[#0F1E45]">Your cases</h1>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-[#0F1E45]">Your cases</h2>
+              {file && (
+                <button type="button" onClick={() => open(null)} className="min-h-8 text-sm text-[var(--ff-secondary)] hover:underline">
+                  Today
+                </button>
+              )}
+            </div>
             <label className="relative block">
               <span className="sr-only">Search cases</span>
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ff-subtle)]" />
@@ -150,14 +167,7 @@ export function TravisWorkspace({
           {file ? (
             <CaseView key={file.id} file={file} onChanged={refresh} />
           ) : (
-            <div className="mx-auto max-w-md px-6 py-16">
-              <h2 className="text-2xl font-bold text-[#0F1E45]">
-                {needing ? `${needing} ${needing === 1 ? "case needs" : "cases need"} a look, ${staffFirstName}.` : cases.length ? `All caught up, ${staffFirstName}.` : `Welcome, ${staffFirstName}.`}
-              </h2>
-              <p className="mt-3 text-[var(--ff-muted)]">
-                Open a case to see where someone is in their program and courses. Or ask Travis: he can read any of your cases, suggest what to do, and draft emails, calls and notes for you to approve.
-              </p>
-            </div>
+            <StaffHome name={staffFirstName} cases={cases} day={day} onOpen={open} onBooking={() => setDialog("booking")} onAdd={() => setDialog("add")} />
           )}
         </div>
 
@@ -200,8 +210,8 @@ export function TravisWorkspace({
             }
             suggestions={
               file
-                ? [`Catch me up on ${first} before I call.`, `${first} is stuck in a course. What can I do?`, `Draft a friendly check-in email to ${first}.`]
-                : ["Who should I reach out to first today?", "Which of my people are falling behind in a course?", "What do I have booked this week?"]
+                ? [`Catch me up on ${first} before I call.`, file.intakeState === "sent" ? `Turn ${first}'s intake into three next steps.` : `Find a time this week to call ${first}.`, `Draft a friendly check-in email to ${first}.`]
+                : ["Who should I reach out to first today?", "What's on my calendar today?", "Who still hasn't sent their intake?"]
             }
             onEvent={(e) => {
               if (e.t === "action") setChat((c) => ({ ...c, actions: [...c.actions, e.action] }));
@@ -231,6 +241,8 @@ export function TravisWorkspace({
           />
         </div>
       </div>
+      <BookingDialog open={dialog === "booking"} onClose={() => setDialog(null)} onSaved={refresh} />
+      <AddPersonDialog open={dialog === "add"} onClose={() => setDialog(null)} onAdded={(id) => { void refresh(); void open(id); }} />
     </div>
   );
 }

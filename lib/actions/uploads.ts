@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { uploadFromBase64, deleteFile, type BucketName } from "@/lib/supabase/storage";
 
 // ============================================================================
@@ -11,6 +12,7 @@ export async function uploadEventImage(
   filename: string,
   contentType: string
 ): Promise<{ success: boolean; url?: string; error?: string }> {
+  await getStaffUser();
   try {
     const result = await uploadFromBase64(
       "event-images",
@@ -41,6 +43,7 @@ export async function uploadClientLogo(
   contentType: string,
   clientId: string
 ): Promise<{ success: boolean; url?: string; error?: string }> {
+  await getStaffUser();
   try {
     const result = await uploadFromBase64(
       "client-assets",
@@ -71,6 +74,7 @@ export async function uploadDocument(
   contentType: string,
   folder: string // e.g., "proposals", "contracts", "certificates"
 ): Promise<{ success: boolean; url?: string; path?: string; error?: string }> {
+  await getStaffUser();
   try {
     const result = await uploadFromBase64(
       "documents",
@@ -99,6 +103,7 @@ export async function deleteUploadedFile(
   bucket: BucketName,
   path: string
 ): Promise<{ success: boolean; error?: string }> {
+  await getStaffUser();
   try {
     const result = await deleteFile(bucket, path);
     return result;

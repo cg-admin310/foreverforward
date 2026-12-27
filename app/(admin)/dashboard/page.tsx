@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getStaffUser } from "@/lib/auth";
 import {
   Users,
   GraduationCap,
@@ -53,6 +55,8 @@ function formatEventDate(dateString: string): string {
 }
 
 export default async function DashboardPage() {
+  // Case managers start on their cases.
+  if ((await getStaffUser()).role === "case_worker") redirect("/travis");
   // Fetch all dashboard data in parallel
   const [metricsResult, activityResult, eventsResult, alertsResult] =
     await Promise.all([

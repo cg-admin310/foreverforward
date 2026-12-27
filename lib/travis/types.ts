@@ -1,6 +1,6 @@
 // Shapes shared by Travis's server code and its screens. No server imports.
 
-export type ActionKind = "email" | "appointment" | "checkin";
+export type ActionKind = "email" | "appointment" | "checkin" | "link" | "reminder" | "steps";
 
 export interface EmailPayload {
   subject: string;
@@ -24,6 +24,66 @@ export interface CheckinPayload {
   follow_up_date: string | null;
 }
 
+/** An email with the person's private page: their intake, booking and next steps. */
+export interface LinkPayload {
+  /** What the email asks them to do. */
+  ask: "intake" | "book";
+  /** A line or two from the case manager. */
+  note: string;
+}
+export interface ReminderPayload {
+  /** Los Angeles time. */
+  date: string;
+  time: string;
+  subject: string;
+  body: string;
+}
+export interface StepsPayload {
+  steps: { text: string; due_on: string | null }[];
+}
+
+/** When a case manager can be booked. Days and times are Los Angeles. */
+export interface BookingSettings {
+  isOn: boolean;
+  /** People with no case manager yet can book them. */
+  takesNew: boolean;
+  minutes: number;
+  noticeHours: number;
+  daysAhead: number;
+  videoLink: string;
+  address: string;
+  morningNote: boolean;
+  hours: { weekday: number; opens: string; closes: string }[];
+  timeOff: { from: string; to: string }[];
+}
+export interface Opening {
+  staffId: string;
+  startsAt: string;
+  minutes: number;
+}
+
+export interface CaseStep {
+  id: string;
+  text: string;
+  dueOn: string | null;
+  doneAt: string | null;
+  doneBy: "client" | "staff" | null;
+}
+
+/** Everything on a client's own page. */
+export interface ClientDesk {
+  firstName: string;
+  caseManager: string | null;
+  intake: { answers: Record<string, string>; sent: boolean };
+  appointments: (CaseAppointment & { with: string })[];
+  steps: CaseStep[];
+  /** Null until there's a case to remind them about. */
+  remindersOn: boolean | null;
+  booking: { kinds: AppointmentPayload["kind"][]; openings: (Opening & { with: string })[] };
+  /** Their account's email matches a case that isn't connected to it yet. */
+  unconnected: boolean;
+}
+
 export type TravisAction = {
   id: string;
   participantId: string;
@@ -33,6 +93,9 @@ export type TravisAction = {
   | { kind: "email"; payload: EmailPayload }
   | { kind: "appointment"; payload: AppointmentPayload }
   | { kind: "checkin"; payload: CheckinPayload }
+  | { kind: "link"; payload: LinkPayload }
+  | { kind: "reminder"; payload: ReminderPayload }
+  | { kind: "steps"; payload: StepsPayload }
 );
 
 export interface CaseRow {
@@ -98,6 +161,23 @@ export interface CaseFile extends CaseRow {
   }[];
   appointments: CaseAppointment[];
   flags: string[];
+  steps: CaseStep[];
+  reminders: { id: string; subject: string; sendAt: string; status: string }[];
+  /** Where the intake stands: never asked, asked, started, sent. */
+  intakeState: "none" | "asked" | "started" | "sent";
+  intakeAskedAt: string | null;
+  /** 18 or older, as far as the record says. Private pages are for adults. */
+  adult: boolean;
+  remindersOn: boolean;
+}
+
+/** The case manager's day, worked out without AI. */
+export interface StaffDay {
+  today: (CaseAppointment & { participantId: string; name: string })[];
+  week: (CaseAppointment & { participantId: string; name: string })[];
+  newIntakes: { participantId: string; name: string; at: string }[];
+  waitingIntakes: { participantId: string; name: string; askedAt: string }[];
+  bookingOn: boolean;
 }
 
 export interface ChatMessage {
@@ -111,5 +191,7 @@ export type TravisEvent =
   | { t: "status"; d: string }
   | { t: "action"; action: TravisAction }
   | { t: "intake"; answers: Record<string, string> }
+  /** Appointments or steps changed; the page reloads them. */
+  | { t: "refresh" }
   | { t: "error"; d: string }
   | { t: "done" };

@@ -57,6 +57,7 @@ const staticRoutes = [
   "/get-involved/volunteer",
   "/get-involved/partner",
   "/get-involved/enroll",
+  "/get-started",
 ];
 
 // Program slugs: umbrellas, their sub-programs, and the Marigold/CommonGround

@@ -12,6 +12,7 @@ function scrub(event: BeforeSendEvent): BeforeSendEvent {
   url.hash = "";
   url.pathname = url.pathname
     .replace(/\/guardian\/[^/]+/, "/guardian/[token]")
+    .replace(/\/my\/[^/]+/, "/my/[key]")
     .replace(/\/verify\/[^/]+/, "/verify/[code]")
     .replace(/\/class\/[^/]+/, "/class/[code]");
   return { ...event, url: url.toString() };

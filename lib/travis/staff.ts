@@ -4,8 +4,11 @@ import "server-only";
 import { z } from "zod";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { StaffUser } from "@/lib/auth";
-import { getCaseFile, getCaseload, getCaseParticipant, getCourseOutline, todayLA } from "@/lib/travis/cases";
+import { getCaseFile, getCaseload, getCaseParticipant, getCourseOutline, getStaffDay, todayLA } from "@/lib/travis/cases";
 import { dayLA, whenLA } from "@/lib/travis/labels";
+import { mayHaveLink } from "@/lib/travis/client";
+import { getBooking, getOpenings, meetingKinds } from "@/lib/travis/openings";
+import { getOpenClasses } from "@/lib/network/open-classes";
 import { tool, type TravisTool } from "@/lib/travis/run";
 import type { TravisAction, TravisEvent } from "@/lib/travis/types";
 import { zonedToUtcIso } from "@/lib/network/cohorts";
@@ -19,10 +22,15 @@ How you work
 - When someone is stuck in a course, look at where they are and what that part teaches, then suggest: what to go over with them (in plain words the case manager can use), what practice to point them to, and what in their life may be the real blocker if the case hints at one. If the chapter number they name doesn't exist, say how many there are and ask about the closest one.
 - When you're asked who needs attention, use the reasons on the caseload and put the most serious first.
 
-Emails, calls and notes
-- You can draft an email to the participant, a call or visit to book, and a check-in note. A draft appears as a card for the case manager to edit, approve or throw away. Nothing is sent, booked or saved until they approve it, so never say you sent or booked something; say it's ready for them to review.
+What you can draft
+- An email; a call or visit to book; a check-in note; the intake or a booking link sent to someone's private page; a reminder that goes out on a day and time; next steps for the person's list. Each draft appears as a card for the case manager to edit, approve or throw away. Nothing is sent, booked or saved until they approve it, so never say you sent or booked something; say it's ready for them to review.
+- Do the whole job in one go. If they say "Marcus missed today, find another time and let him know", check the openings, and draft what's needed. After a call they tell you about, offer the note, the next steps that came out of it, and the follow-up together.
+- For someone new with no intake, suggest sending it. They can fill it in on a phone without an account, with your help. If it's been out for a while, suggest a call instead of another email. You can't see an unfinished intake; it's private until they send it.
+- Private pages are for adults. For someone under 18, work through the parent or guardian.
 - Draft when they ask for one, or when they've clearly settled on doing it. Otherwise offer in a sentence.
-- To book a call you need a date and a time. If either is missing, ask. Don't invent a time.
+- To book a call, look at the case manager's openings and suggest a real time. If they'd rather let the person choose, draft a booking link. Don't invent a time.
+- Reminders before an appointment, before a step is due, and for an unfinished intake go out on their own. Don't draft those; draft a reminder for anything else, like what to bring.
+- Next steps are read by the person: short, plain, one thing each, starting with a verb. Three or four at a time is plenty.
 - Write emails the way a kind, busy person writes: first name, short, plain, one clear ask. Sign off with the case manager's name. Never put private case details (health, family trouble, money, housing, how someone is doing in a course compared to others) in an email unless the case manager told you to.
 - A check-in note records only what the case manager told you happened. Don't add feelings or facts.
 
@@ -40,6 +48,14 @@ export function staffTools(
   emit: (e: TravisEvent) => void
 ): TravisTool[] {
   const caseId = z.string().describe("The case id, from list_cases or the open case in the context.");
+
+  const fine = (date: string, time: string) => {
+    const iso = zonedToUtcIso(date, time, LA);
+    if (!iso) return "That isn't a real date and time.";
+    return new Date(iso) < new Date() ? `That time has already passed. Today is ${todayLA()}.` : null;
+  };
+  const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+  const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("24-hour Los Angeles time, HH:MM");
 
   async function propose(participantId: string, kind: TravisAction["kind"], payload: object) {
     const p = await getCaseParticipant(db, staff, participantId);
@@ -83,6 +99,39 @@ export function staffTools(
         })),
     }),
     tool({
+      name: "my_day",
+      description: "This case manager's appointments today and this week, intakes that just came in, and intakes still out.",
+      status: "Checking your day",
+      input: z.object({}),
+      run: async () => {
+        const d = await getStaffDay(db, staff);
+        const line = (a: (typeof d.today)[number]) => ({ case_id: a.participantId, who: a.name, when: whenLA(a.startsAt), minutes: a.minutes, about: a.title, how: a.kind });
+        return { today: d.today.map(line), rest_of_week: d.week.map(line), new_intakes: d.newIntakes.map((i) => ({ case_id: i.participantId, who: i.name, sent_in: dayLA(i.at) })), intakes_still_out: d.waitingIntakes.map((i) => ({ case_id: i.participantId, who: i.name, asked: dayLA(i.askedAt) })), people_can_book_online: d.bookingOn };
+      },
+    }),
+    tool({
+      name: "find_my_openings",
+      description: "Open times on this case manager's own calendar, from the hours they set, minus what's booked. Los Angeles time.",
+      status: "Looking for openings",
+      input: z.object({}),
+      run: async () => {
+        const settings = await getBooking(db, staff.id);
+        if (!settings.hours.length) return { none: "They haven't set their hours yet. They can do it under Booking hours at the top of this page." };
+        const open = await getOpenings(db, staff.id, settings);
+        return { people_can_book_online: settings.isOn, ways_to_meet: meetingKinds(settings), video_link: settings.videoLink || null, address: settings.address || null, times: open.slice(0, 80).map((o) => ({ when: whenLA(o.startsAt), minutes: o.minutes })) };
+      },
+    }),
+    tool({
+      name: "list_classes",
+      description: "Learning Network classes open to join now, with the page to sign up on. Use it when someone needs a class.",
+      status: "Checking classes",
+      input: z.object({}),
+      run: async () => {
+        const c = await getOpenClasses();
+        return c.length ? c.slice(0, 20) : { none: "No classes are open to join right now. People can get on the list at /get-involved/enroll?track=course." };
+      },
+    }),
+    tool({
       name: "open_case",
       description:
         "One case in full: goals, barriers, intake answers, plan, where they are in each course chapter by chapter, check-in notes, and appointments.",
@@ -121,6 +170,10 @@ export function staffTools(
           appointments: c.appointments.slice(0, 8).map((a) => ({ when: whenLA(a.startsAt), title: a.title, kind: a.kind, status: a.status })),
           needs_attention: c.attention.map((a) => a.text),
           flagged_from_their_chat: c.flags,
+          intake_state: c.intakeState === "sent" ? "sent in" : c.intakeState === "started" ? "started, not sent" : c.intakeState === "asked" ? `asked ${dayLA(c.intakeAskedAt!)}, not started` : "never asked",
+          next_steps: c.steps.map((k) => ({ step: k.text, due: k.dueOn, done: k.doneAt ? `${dayLA(k.doneAt)}, by the ${k.doneBy === "client" ? "client" : "staff"}` : false })),
+          reminders: c.reminders.map((r) => ({ subject: r.subject, when: whenLA(r.sendAt), status: r.status })),
+          can_have_a_private_page: c.adult,
         };
       },
     }),
@@ -200,10 +253,8 @@ export function staffTools(
         message: z.string().max(600).describe("A sentence or two to the participant for the confirmation email. Nothing private."),
       }),
       run: async ({ case_id, ...a }) => {
-        const iso = zonedToUtcIso(a.date, a.time, LA);
-        if (!iso) return { error: "That isn't a real date and time." };
-        if (new Date(iso) < new Date()) return { error: `That time has already passed. Today is ${todayLA()}.` };
-        return propose(case_id, "appointment", a);
+        const error = fine(a.date, a.time);
+        return error ? { error } : propose(case_id, "appointment", a);
       },
     }),
     tool({
@@ -218,6 +269,35 @@ export function staffTools(
         follow_up_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
       }),
       run: async ({ case_id, ...n }) => propose(case_id, "checkin", n),
+    }),
+    tool({
+      name: "draft_private_page",
+      description: "Drafts an email with the person's private page, where they can fill in the intake or pick a time to talk. No account needed. The email already explains what to do; the note is a personal line from the case manager.",
+      status: "Setting up their page",
+      input: z.object({ case_id: caseId, ask: z.enum(["intake", "book"]), note: z.string().max(600).describe("One or two warm sentences, or empty. Nothing private.") }),
+      run: async ({ case_id, ask, note }) => {
+        const p = await getCaseParticipant(db, staff, case_id);
+        if (p && !mayHaveLink(p)) return { error: "Private pages are for adults, and this person is under 18 or in a youth program. Work with their parent or guardian." };
+        if (ask === "book" && !(await getBooking(db, staff.id)).isOn) return { error: "Online booking is off, so there would be no times to pick. They can turn it on under Booking hours." };
+        return propose(case_id, "link", { ask, note });
+      },
+    }),
+    tool({
+      name: "draft_reminder",
+      description: "Drafts a reminder email that goes to the person on a day and time. Not for appointments or steps; those remind on their own.",
+      status: "Writing the reminder",
+      input: z.object({ case_id: caseId, date: date.describe("YYYY-MM-DD"), time, subject: z.string().min(2).max(120), body: z.string().min(5).max(1500).describe("Short and plain, to the person.") }),
+      run: async ({ case_id, ...r }) => {
+        const error = fine(r.date, r.time);
+        return error ? { error } : propose(case_id, "reminder", r);
+      },
+    }),
+    tool({
+      name: "draft_next_steps",
+      description: "Drafts steps to add to the person's own list, which they see and check off.",
+      status: "Writing the steps",
+      input: z.object({ case_id: caseId, steps: z.array(z.object({ text: z.string().min(2).max(200), due_on: date.nullable().describe("YYYY-MM-DD, or null") })).min(1).max(8) }),
+      run: async ({ case_id, steps }) => propose(case_id, "steps", { steps }),
     }),
   ];
 }

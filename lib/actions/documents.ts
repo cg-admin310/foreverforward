@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -56,6 +57,7 @@ export async function generateProposal(
     includeWebsiteAnalysis?: boolean;
   }
 ): Promise<ActionResult<{ content: string; documentId?: string }>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -172,6 +174,7 @@ export async function generateContract(
     additionalTerms?: string;
   }
 ): Promise<ActionResult<{ content: string; documentId?: string }>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -267,6 +270,7 @@ export async function generateContract(
 export async function getClientDocuments(
   clientId: string
 ): Promise<ActionResult<Document[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -295,6 +299,7 @@ export async function getClientDocuments(
 export async function getDocument(
   documentId: string
 ): Promise<ActionResult<Document>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -328,6 +333,7 @@ export async function updateDocument(
     title?: string;
   }
 ): Promise<ActionResult<Document>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -369,6 +375,7 @@ export async function updateDocument(
 export async function deleteDocument(
   documentId: string
 ): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -407,6 +414,7 @@ export async function deleteDocument(
 export async function generatePdfFromDocument(
   documentId: string
 ): Promise<ActionResult<{ buffer: string; filename: string }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -462,6 +470,7 @@ export async function generateCertificate(data: {
   participantId: string;
   programName: string;
 }): Promise<ActionResult<{ buffer: string; filename: string }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 

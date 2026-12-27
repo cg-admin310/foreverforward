@@ -10,18 +10,20 @@ import type { Participant } from "@/types/database";
 import { loadProgress } from "@/lib/network/progress";
 import { getProgramLabel } from "@/lib/travis/labels";
 import { INTAKE } from "@/lib/travis/intake";
-import type { CaseCourse, CaseFile, CaseRow } from "@/lib/travis/types";
+import { getSteps, mayHaveLink } from "@/lib/travis/client";
+import type { CaseAppointment, CaseCourse, CaseFile, CaseRow, StaffDay } from "@/lib/travis/types";
 
 const DAY = 86_400_000;
 const QUIET_CONTACT_DAYS = 14;
 const QUIET_COURSE_DAYS = 10;
-const OPEN_STATUSES = ["applicant", "enrolled", "active", "on_hold"];
+const INTAKE_WAIT_DAYS = 7;
+export const OPEN_STATUSES = ["applicant", "enrolled", "active", "on_hold"];
 
 export function canUseTravis(staff: StaffUser): boolean {
   return staff.role === "super_admin" || staff.role === "case_worker";
 }
 
-type CaseParticipant = Participant & { cohort: { name: string; case_worker: string | null } | null };
+type CaseParticipant = Participant & { reminders_on: boolean; intake_requested_at: string | null } & { cohort: { name: string; case_worker: string | null } | null };
 
 const caseManagerOf = (p: CaseParticipant) => p.assigned_case_worker ?? p.cohort?.case_worker ?? null;
 
@@ -43,6 +45,15 @@ export async function getCaseParticipant(db: AdminClient, staff: StaffUser, id: 
 }
 
 const fullName = (p: { first_name: string; last_name: string }) => `${p.first_name} ${p.last_name}`.trim();
+const toAppointment = (a: Record<string, unknown>): CaseAppointment => ({
+  id: a.id as string,
+  title: a.title as string,
+  kind: a.kind as CaseAppointment["kind"],
+  startsAt: a.starts_at as string,
+  minutes: a.minutes as number,
+  location: (a.location as string | null) ?? null,
+  status: a.status as CaseAppointment["status"],
+});
 const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / DAY);
 
 /** Today's date in Los Angeles, YYYY-MM-DD. */
@@ -74,9 +85,10 @@ export async function getCaseload(db: AdminClient, staff: StaffUser): Promise<Ca
   if (!people.length) return [];
   const ids = people.map((p) => p.id);
 
-  const [{ data: checkins }, { data: appts }, members] = await Promise.all([
+  const [{ data: checkins }, { data: appts }, { data: intakes }, members] = await Promise.all([
     db.from("checkins").select("participant_id, created_at, follow_up_needed, follow_up_date").in("participant_id", ids).order("created_at", { ascending: false }).limit(3000),
     db.from("case_appointments").select("participant_id, starts_at, status").in("participant_id", ids).in("status", ["scheduled", "done"]).order("starts_at").limit(3000),
+    db.from("path_forward_intakes").select("participant_id, status, submitted_at").in("participant_id", ids),
     membersFor(db, people),
   ]);
   const memberIds = [...members.values()].flat();
@@ -88,6 +100,7 @@ export async function getCaseload(db: AdminClient, staff: StaffUser): Promise<Ca
   const today = todayLA();
   type C = { participant_id: string; created_at: string; follow_up_needed: boolean | null; follow_up_date: string | null };
   type A = { participant_id: string; starts_at: string; status: string };
+  type I = { participant_id: string; status: string; submitted_at: string | null };
   type E = { member_id: string; last_activity_at: string | null; created_at: string };
 
   const rows = people.map((p): CaseRow => {
@@ -107,6 +120,11 @@ export async function getCaseload(db: AdminClient, staff: StaffUser): Promise<Ca
     else if (due === today) attention.push({ level: "soon", text: "Follow-up is due today" });
     if (past.length) attention.push({ level: "soon", text: "A past appointment has no outcome yet" });
     if (caseManagerOf(p) === null) attention.push({ level: "soon", text: "No case manager yet" });
+    const intake = ((intakes ?? []) as I[]).find((i) => i.participant_id === p.id);
+    const sentAt = intake?.status === "submitted" ? intake.submitted_at : null;
+    if (sentAt && (!lastContact || lastContact < sentAt) && !next) attention.push({ level: "soon", text: "New intake, and no call booked" });
+    const asked = p.intake_requested_at;
+    if (asked && !sentAt && daysSince(asked) >= INTAKE_WAIT_DAYS) attention.push({ level: "soon", text: `Intake not sent in after ${daysSince(asked)} days` });
     const active = p.status === "enrolled" || p.status === "active";
     if (active && !next) {
       const since = daysSince(lastContact ?? p.enrolled_at ?? p.created_at);
@@ -192,13 +210,15 @@ export async function getCaseFile(db: AdminClient, staff: StaffUser, id: string)
   const p = await getCaseParticipant(db, staff, id);
   if (!p) return null;
   const managerId = caseManagerOf(p);
-  const [rows, { data: checkins }, { data: appts }, courses, { data: manager }, { data: intake }] = await Promise.all([
+  const [rows, { data: checkins }, { data: appts }, courses, { data: manager }, { data: intake }, steps, { data: reminders }] = await Promise.all([
     getCaseload(db, staff),
     db.from("checkins").select("*").eq("participant_id", id).order("created_at", { ascending: false }).limit(20),
     db.from("case_appointments").select("*").eq("participant_id", id).order("starts_at", { ascending: false }).limit(20),
     getCaseCourses(db, p),
     managerId ? db.from("users").select("full_name, email").eq("id", managerId).maybeSingle() : Promise.resolve({ data: null }),
-    db.from("path_forward_intakes").select("answers").eq("participant_id", id).eq("status", "submitted").maybeSingle(),
+    db.from("path_forward_intakes").select("answers, status").eq("participant_id", id).maybeSingle(),
+    getSteps(db, id),
+    db.from("client_reminders").select("id, subject, send_at, status").eq("participant_id", id).order("send_at", { ascending: false }).limit(10),
   ]);
   const row = rows.find((r) => r.id === id) ?? {
     id,
@@ -211,7 +231,9 @@ export async function getCaseFile(db: AdminClient, staff: StaffUser, id: string)
     nextAppointment: null,
     attention: [],
   };
-  const answers = (intake?.answers ?? {}) as Record<string, string>;
+  const sent = intake?.status === "submitted";
+  // A draft is the client's own until they send it.
+  const answers = (sent ? intake!.answers : {}) as Record<string, string>;
   return {
     ...row,
     email: p.email,
@@ -237,16 +259,48 @@ export async function getCaseFile(db: AdminClient, staff: StaffUser, id: string)
       actionItems: (c.action_items as string[] | null) ?? [],
       followUp: c.follow_up_needed ? ((c.follow_up_date as string | null) ?? null) : null,
     })),
-    appointments: ((appts ?? []) as Record<string, unknown>[]).map((a) => ({
-      id: a.id as string,
-      title: a.title as string,
-      kind: a.kind as CaseFile["appointments"][number]["kind"],
-      startsAt: a.starts_at as string,
-      minutes: a.minutes as number,
-      location: (a.location as string | null) ?? null,
-      status: a.status as CaseFile["appointments"][number]["status"],
-    })),
+    appointments: ((appts ?? []) as Record<string, unknown>[]).map(toAppointment),
     flags: p.travis_escalation_flags ?? [],
+    steps,
+    reminders: (reminders ?? []).map((r) => ({ id: r.id as string, subject: r.subject as string, sendAt: r.send_at as string, status: r.status as string })),
+    intakeState: sent ? "sent" : intake ? "started" : p.intake_requested_at ? "asked" : "none",
+    intakeAskedAt: p.intake_requested_at,
+    adult: mayHaveLink(p),
+    remindersOn: p.reminders_on,
+  };
+}
+
+/** What's on today and this week, and which intakes came in or are still out. */
+export async function getStaffDay(db: AdminClient, staff: StaffUser): Promise<StaffDay> {
+  const now = Date.now();
+  const today = todayLA();
+  const dayOf = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(iso));
+  const [{ data: appts }, { data: people }, { data: booking }] = await Promise.all([
+    db
+      .from("case_appointments")
+      .select("*, person:participants(first_name, last_name)")
+      .eq("staff_id", staff.id)
+      .eq("status", "scheduled")
+      .gte("starts_at", new Date(now - DAY).toISOString())
+      .lt("starts_at", new Date(now + 7 * DAY).toISOString())
+      .order("starts_at")
+      .limit(100),
+    db.from("participants").select(SELECT).in("status", OPEN_STATUSES).limit(500),
+    db.from("staff_booking").select("is_on").eq("staff_id", staff.id).maybeSingle(),
+  ]);
+  const mine = ((people ?? []) as CaseParticipant[]).filter((p) => canSee(staff, p));
+  const { data: intakes } = mine.length ? await db.from("path_forward_intakes").select("participant_id, status, submitted_at").in("participant_id", mine.map((p) => p.id)) : { data: [] };
+  const sent = new Map((intakes ?? []).filter((i) => i.status === "submitted").map((i) => [i.participant_id as string, i.submitted_at as string]));
+  const rows = (appts ?? []).map((a) => {
+    const who = a.person as { first_name: string; last_name: string } | null;
+    return { ...toAppointment(a), participantId: a.participant_id as string, name: who ? fullName(who) : "Someone" };
+  });
+  return {
+    today: rows.filter((a) => dayOf(a.startsAt) === today),
+    week: rows.filter((a) => dayOf(a.startsAt) > today),
+    newIntakes: mine.filter((p) => (sent.get(p.id) ?? "") > new Date(now - 7 * DAY).toISOString()).map((p) => ({ participantId: p.id, name: fullName(p), at: sent.get(p.id)! })).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8),
+    waitingIntakes: mine.filter((p) => p.intake_requested_at && !sent.has(p.id)).map((p) => ({ participantId: p.id, name: fullName(p), askedAt: p.intake_requested_at! })).sort((a, b) => a.askedAt.localeCompare(b.askedAt)).slice(0, 8),
+    bookingOn: !!booking?.is_on,
   };
 }
 

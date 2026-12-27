@@ -24,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
           "/blog-manager",
           "/settings",
           "/login",
+          "/my",
           "/api/",
         ],
       },

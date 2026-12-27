@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { constructWebhookEvent, getCheckoutSession, stripe } from "@/lib/stripe";
-import { updateDonation, createDonation, markDonationAcknowledged } from "@/lib/actions/donations";
+import { updateDonation, createDonation, markDonationAcknowledged } from "@/lib/donation-records";
 import { sendEventConfirmation } from "@/lib/email/events";
 import { alertStaff } from "@/lib/email/notify";
 import { createAdminClient } from "@/lib/supabase/admin";

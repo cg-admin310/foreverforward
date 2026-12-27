@@ -50,6 +50,8 @@ export interface StaffAlert {
   /** What to do next, for whoever reads the inbox. */
   todo?: string;
   tag: string;
+  /** One staff member's address, instead of the shared inbox. */
+  to?: string;
 }
 
 /** The inbox alert as an email (separate so previews can render it). */
@@ -75,7 +77,7 @@ export function staffAlertEmail(a: StaffAlert): RenderedEmail {
 /** Tells the Forever Forward inbox (hello@, forwarded to Gmail) that something came in. */
 export async function alertStaff(a: StaffAlert): Promise<boolean> {
   const email = staffAlertEmail(a);
-  return deliver(CONTACT_INFO.email, email, {
+  return deliver(a.to ?? CONTACT_INFO.email, email, {
     tag: `staff-${a.tag}`,
     replyTo: a.replyTo && EMAIL.test(a.replyTo) ? a.replyTo : CONTACT_INFO.email,
   });

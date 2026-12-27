@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -41,6 +42,7 @@ export interface AttendeeStats {
 export async function getEventAttendeesWithDetails(
   eventId: string
 ): Promise<ActionResult<EventAttendeeWithOrder[]>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -93,6 +95,7 @@ export async function getEventAttendeesWithDetails(
 export async function getAttendeeWithOrderDetails(
   attendeeId: string
 ): Promise<ActionResult<EventAttendeeWithOrder>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -141,6 +144,7 @@ export async function getAttendeeWithOrderDetails(
 export async function getAttendeeStats(
   eventId: string
 ): Promise<ActionResult<AttendeeStats>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -181,6 +185,7 @@ export async function getAttendeeStats(
 export async function checkInAttendee(
   attendeeId: string
 ): Promise<ActionResult<{ checked_in_at: string }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
     const now = new Date().toISOString();
@@ -217,6 +222,7 @@ export async function checkInAttendee(
 export async function checkOutAttendee(
   attendeeId: string
 ): Promise<ActionResult<{ checked_out_at: string }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
     const now = new Date().toISOString();
@@ -248,6 +254,7 @@ export async function checkOutAttendee(
 // ============================================================================
 
 export async function undoCheckIn(attendeeId: string): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -281,6 +288,7 @@ export async function undoCheckIn(attendeeId: string): Promise<ActionResult> {
 export async function checkInByQRCode(
   qrToken: string
 ): Promise<ActionResult<{ attendeeId: string; eventId: string; name: string; eventTitle: string; alreadyCheckedIn: boolean }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
     const now = new Date().toISOString();
@@ -364,6 +372,7 @@ export async function updatePaymentNotes(
   attendeeId: string,
   notes: string
 ): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -394,6 +403,7 @@ export async function updatePaymentStatus(
   attendeeId: string,
   status: PaymentStatus
 ): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -433,6 +443,7 @@ export async function processFullRefund(
   attendeeId: string,
   reason: string
 ): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -500,6 +511,7 @@ export async function processFullRefund(
 // ============================================================================
 
 export async function deleteAttendee(attendeeId: string): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -554,6 +566,7 @@ export async function deleteAttendee(attendeeId: string): Promise<ActionResult> 
 export async function exportAttendeesToCSV(
   eventId: string
 ): Promise<ActionResult<string>> {
+  await getStaffUser();
   try {
     const result = await getEventAttendeesWithDetails(eventId);
 

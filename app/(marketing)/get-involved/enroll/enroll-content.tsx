@@ -782,7 +782,7 @@ export function EnrollContent({
   return (
     <>
       {/* Hero — the launch pad */}
-      <section className="relative py-24 lg:py-32 bg-[#0A1533] ff-dark overflow-hidden">
+      <section className="relative pb-12 pt-28 lg:pb-14 lg:pt-32 bg-[#0A1533] ff-dark overflow-hidden">
         <div className="absolute inset-0 bg-starfield bg-starfield-twinkle" aria-hidden />
         <div className="absolute inset-0 bg-blueprint opacity-30" aria-hidden />
         <div
@@ -814,10 +814,11 @@ export function EnrollContent({
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
-              Programs are the get-together side: Stories from My Future for kids
-              and Future Tech sessions for everyone. Courses like Father Forward
-              and Tech Ready Youth are taught as classes in the Learning Network,
-              at Forever Forward or a partner near you. Pick one and save your spot.
+              Pick one and save your spot. Not sure which fits?{" "}
+              <Link href="/get-started" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+                Tell us about you
+              </Link>{" "}
+              and we&apos;ll help you choose.
             </p>
             <div className="mt-7 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm text-white/70">
               {[
@@ -920,7 +921,7 @@ export function EnrollContent({
       </section>
 
       {/* Form Content */}
-      <section id="enroll-form" className="scroll-mt-20 py-16 lg:py-24 bg-[#F5F7FC] ff-light">
+      <section id="enroll-form" className="scroll-mt-20 py-12 lg:py-16 bg-[#F5F7FC] ff-light">
         <div className={cn("mx-auto px-5 sm:px-6 lg:px-8", track === "course" && step === "program" ? "max-w-4xl" : "max-w-2xl")}>
           <AnimatePresence mode="wait">
             {/* Step 1: Program Selection */}
@@ -1260,7 +1261,7 @@ export function EnrollContent({
                 </p>
                 {emailSent && (
                   <p className="mt-2 text-[var(--ff-muted)] max-w-lg mx-auto">
-                    We sent a confirmation email to {formData.email.trim()}.
+                    We sent an email to {formData.email.trim()}. Open it for your next step.
                   </p>
                 )}
                 <p className="mt-3 text-sm text-[var(--ff-subtle)] max-w-lg mx-auto">

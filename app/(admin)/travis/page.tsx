@@ -19,6 +19,7 @@ export default async function TravisPage({ searchParams }: { searchParams: Promi
     <TravisWorkspace
       staffFirstName={(staff.full_name ?? "").split(" ")[0] || "there"}
       initialCases={list.success ? list.data.cases : []}
+      initialDay={list.success ? list.data.day : { today: [], week: [], newIntakes: [], waitingIntakes: [], bookingOn: true }}
       initialFile={file}
       initialChat={{ messages: chat.messages, actions: chat.actions }}
     />

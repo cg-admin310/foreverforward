@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarPlus, Mail, NotebookPen, Phone } from "lucide-react";
+import { BellPlus, CalendarPlus, ClipboardList, ListChecks, Mail, NotebookPen, Phone, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { doCaseAction, resolveFlags, setAppointmentStatus, takeCase } from "@/lib/actions/travis";
+import { cancelReminder, changeStep, closePrivatePage, doCaseAction, resolveFlags, setAppointmentStatus, takeCase } from "@/lib/actions/travis";
 import { dayLA, whenLA } from "@/lib/travis/labels";
 import type { CaseFile, TravisAction } from "@/lib/travis/types";
 import { ActionForm, EMPTY } from "./action-forms";
@@ -23,6 +23,16 @@ export function CaseView({ file, onChanged }: { file: CaseFile; onChanged: () =>
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const first = file.name.split(" ")[0];
+  const open = (kind: TravisAction["kind"]) => {
+    setForm(kind);
+    document.getElementById("case-form")?.scrollIntoView({ block: "center" });
+  };
+  const intakeLine = {
+    none: `${first} hasn't been asked for an intake yet.`,
+    asked: `Asked ${file.intakeAskedAt ? dayLA(file.intakeAskedAt) : ""}. Not started yet.`,
+    started: `${first} started it. You'll see the answers once it's sent.`,
+    sent: "",
+  }[file.intakeState];
 
   async function act(run: () => Promise<{ success: true; data?: string } | { success: false; error: string }>, done: string) {
     setBusy(true);
@@ -58,6 +68,11 @@ export function CaseView({ file, onChanged }: { file: CaseFile; onChanged: () =>
               Take this case
             </Button>
           )}
+          {file.adult && file.intakeState !== "sent" && (
+            <Button variant={file.intakeState === "none" && !file.unassigned ? "default" : "outline"} onClick={() => setForm("link")}>
+              <ClipboardList /> {file.intakeState === "none" ? "Send intake" : "Send intake again"}
+            </Button>
+          )}
           <Button variant="outline" onClick={() => setForm("email")}>
             <Mail /> Email
           </Button>
@@ -67,10 +82,17 @@ export function CaseView({ file, onChanged }: { file: CaseFile; onChanged: () =>
           <Button variant="outline" onClick={() => setForm("checkin")}>
             <NotebookPen /> Add a note
           </Button>
+          <Button variant="outline" onClick={() => setForm("steps")}>
+            <ListChecks /> Next steps
+          </Button>
+          <Button variant="outline" onClick={() => setForm("reminder")}>
+            <BellPlus /> Reminder
+          </Button>
           <Button variant="link" className="px-2" render={<Link href={`/program-management/participants/${file.id}`} />} nativeButton={false}>
             Full record
           </Button>
         </div>
+        <div id="case-form" />
         {form && (
           <div className="mt-4">
             <ActionForm
@@ -115,6 +137,50 @@ export function CaseView({ file, onChanged }: { file: CaseFile; onChanged: () =>
         <section className="border-t border-[#CBD2E3] bg-[#FEF4E2] px-5 py-3 text-sm text-[#0F1E45]">
           {file.attention.map((a) => a.text).join(" · ")}
         </section>
+      )}
+
+      <Section title="Next steps">
+        {file.steps.length === 0 ? (
+          <None>
+            No steps yet. {first} sees these on their own page and can check them off.{" "}
+            <button type="button" onClick={() => open("steps")} className="min-h-8 text-[var(--ff-secondary)] hover:underline">Add the first one</button>
+          </None>
+        ) : (
+          <ul>
+            {file.steps.map((x) => (
+              <li key={x.id} className="flex items-start gap-3 py-1.5">
+                <label className="flex flex-1 cursor-pointer items-start gap-3">
+                  <input type="checkbox" disabled={busy} checked={!!x.doneAt} onChange={(e) => act(() => changeStep(file.id, x.id, e.target.checked ? "done" : "open") as ReturnType<typeof setAppointmentStatus>, "Saved.")} className="mt-0.5 h-4 w-4 accent-[#0F1E45]" />
+                  <span>
+                    <span className={x.doneAt ? "text-[var(--ff-muted)] line-through" : undefined}>{x.text}</span>
+                    <span className="block text-[var(--ff-muted)]">{x.doneAt ? `Done ${dayLA(x.doneAt)}${x.doneBy === "client" ? `, checked off by ${first}` : ""}` : x.dueOn ? `By ${dayLA(`${x.dueOn}T20:00:00Z`)}` : ""}</span>
+                  </span>
+                </label>
+                <button type="button" disabled={busy} aria-label={`Remove step: ${x.text}`} onClick={() => act(() => changeStep(file.id, x.id, "remove") as ReturnType<typeof setAppointmentStatus>, "Removed.")} className="flex h-8 w-8 items-center justify-center rounded text-[var(--ff-muted)] hover:bg-[#F5F7FC]">
+                  <X className="h-4 w-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      {file.reminders.length > 0 && (
+        <Section title="Reminders you set">
+          <ul className="space-y-2">
+            {file.reminders.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span>
+                  <span className="font-medium">{whenLA(r.sendAt)}</span>. {r.subject}
+                  {r.status !== "scheduled" && <span className="text-[var(--ff-muted)]"> ({r.status === "failed" ? "didn't send" : r.status})</span>}
+                </span>
+                {r.status === "scheduled" && (
+                  <button type="button" disabled={busy} onClick={() => act(() => cancelReminder(file.id, r.id), "Cancelled.")} className="min-h-8 text-[var(--ff-secondary)] hover:underline">Cancel it</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
       )}
 
       <Section title="Courses">
@@ -213,7 +279,7 @@ export function CaseView({ file, onChanged }: { file: CaseFile; onChanged: () =>
 
       <Section title="Intake">
         {file.intake.length === 0 ? (
-          <None>{first} hasn&apos;t sent in a Path Forward intake.</None>
+          <None>{file.adult ? intakeLine : "The intake is for adults. For someone under 18, talk with their parent or guardian."}</None>
         ) : (
           <dl className="space-y-2">
             {file.intake.map((i) => (
@@ -225,6 +291,24 @@ export function CaseView({ file, onChanged }: { file: CaseFile; onChanged: () =>
           </dl>
         )}
       </Section>
+
+      {file.adult && (
+        <Section title="Private page">
+          <p className="text-[var(--ff-muted)]">
+            {first}&apos;s emails link to a page where they can do the intake, book you and see their steps. {file.remindersOn ? "Reminders are on." : `${first} turned reminders off.`}
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm(`Close every link ${first} has been emailed? Do this if one went to the wrong address.`)) void act(() => closePrivatePage(file.id), "Closed.");
+            }}
+            className="mt-1 min-h-8 text-[var(--ff-secondary)] hover:underline disabled:opacity-50"
+          >
+            Close their old links
+          </button>
+        </Section>
+      )}
 
       <Section title="Check-ins">
         {file.checkins.length === 0 ? (

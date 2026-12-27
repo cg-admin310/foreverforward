@@ -1,5 +1,6 @@
 "use server";
 
+import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -37,6 +38,7 @@ export interface LeadFormInput {
 // ============================================================================
 
 export async function createLead(input: LeadFormInput): Promise<ActionResult<Lead>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -118,6 +120,7 @@ export async function getLeads(options?: {
   offset?: number;
   search?: string;
 }): Promise<ActionResult<{ leads: Lead[]; total: number }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -167,6 +170,7 @@ export async function getLeads(options?: {
 // ============================================================================
 
 export async function getLead(id: string): Promise<ActionResult<Lead>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -196,6 +200,7 @@ export async function updateLead(
   id: string,
   updates: LeadUpdate
 ): Promise<ActionResult<Lead>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -238,6 +243,7 @@ export async function updateLeadStatus(
   id: string,
   status: LeadStatus
 ): Promise<ActionResult<Lead>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -285,6 +291,7 @@ export async function updateLeadStatus(
 // ============================================================================
 
 export async function deleteLead(id: string): Promise<ActionResult> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -318,6 +325,7 @@ export async function convertLeadToParticipant(
     barriers?: string;
   }
 ): Promise<ActionResult<{ participantId: string }>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -404,6 +412,7 @@ export async function convertLeadToClient(
     monthly_value?: number;
   }
 ): Promise<ActionResult<{ clientId: string }>> {
+  await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -481,6 +490,7 @@ export async function convertLeadToClient(
 // ============================================================================
 
 export async function getLeadActivities(leadId: string): Promise<ActionResult<{ activities: unknown[] }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -514,6 +524,7 @@ export async function getLeadStats(): Promise<ActionResult<{
   converted: number;
   byType: Record<string, number>;
 }>> {
+  await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
 
