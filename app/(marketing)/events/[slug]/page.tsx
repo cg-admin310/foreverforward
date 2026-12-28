@@ -16,8 +16,9 @@ import {
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getEventWithDetails, getPublishedEvents } from "@/lib/actions/events";
+import { getEventWithDetails } from "@/lib/actions/events";
 import { EventDetailContent } from "./event-detail-content";
+import { eventZone } from "@/lib/event-time";
 import { eventJsonLd, eventMetadata } from "@/lib/seo/event";
 
 interface EventPageProps {
@@ -34,18 +35,8 @@ const eventTypeLabels: Record<string, string> = {
   fundraiser: "Fundraiser",
 };
 
-export async function generateStaticParams() {
-  const result = await getPublishedEvents();
-  const events = [
-    ...(result.data?.featured ? [result.data.featured] : []),
-    ...(result.data?.upcoming || []),
-    ...(result.data?.past || []),
-  ];
-
-  return events.map((event) => ({
-    slug: event.slug,
-  }));
-}
+// Always fresh: a saved copy would keep showing the old time, price and seats.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -79,11 +70,13 @@ export default async function EventPage({ params }: EventPageProps) {
     month: "long",
     day: "numeric",
     year: "numeric",
+    timeZone: eventZone(event.timezone),
   });
   const formattedTime = eventDate.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: eventZone(event.timezone),
   });
 
   const endTime = event.end_datetime
@@ -91,6 +84,7 @@ export default async function EventPage({ params }: EventPageProps) {
         hour: "numeric",
         minute: "2-digit",
         hour12: true,
+        timeZone: eventZone(event.timezone),
       })
     : null;
 

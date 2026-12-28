@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { NotifyForm } from "@/components/marketing/notify-form";
 import { EVENT_SERIES } from "@/lib/constants";
 import { EASE, SectionHeading } from "@/components/marketing/blocks";
+import { eventZone } from "@/lib/event-time";
 import type { Event, EventTicketType, EventAddon } from "@/types/database";
 
 interface EventWithDetails extends Event {
@@ -52,30 +53,31 @@ interface AddonSelection {
   quantity: number;
 }
 
-function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("en-US", {
+function formatDate(dateString: string, timezone?: string | null): string {
+  return new Date(dateString).toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
     day: "numeric",
+    timeZone: eventZone(timezone),
   });
 }
 
-function formatTime(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleTimeString("en-US", {
+function formatTime(dateString: string, timezone?: string | null): string {
+  return new Date(dateString).toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: eventZone(timezone),
   });
 }
 
-function formatDateParts(dateString: string): { month: string; day: string; weekday: string } {
+function formatDateParts(dateString: string, timezone?: string | null): { month: string; day: string; weekday: string } {
   const date = new Date(dateString);
+  const timeZone = eventZone(timezone);
   return {
-    month: date.toLocaleDateString("en-US", { month: "short" }).toUpperCase(),
-    day: date.getDate().toString(),
-    weekday: date.toLocaleDateString("en-US", { weekday: "short" }),
+    month: date.toLocaleDateString("en-US", { month: "short", timeZone }).toUpperCase(),
+    day: date.toLocaleDateString("en-US", { day: "numeric", timeZone }),
+    weekday: date.toLocaleDateString("en-US", { weekday: "short", timeZone }),
   };
 }
 
@@ -521,7 +523,7 @@ export function EventsContent({
             className="grid gap-8"
           >
             {allUpcoming.map((event, index) => {
-              const dateParts = formatDateParts(event.start_datetime);
+              const dateParts = formatDateParts(event.start_datetime, event.timezone);
               const isMoviesOnMenu = event.event_type === "movies_on_the_menu";
               const isFeatured = index === 0 && featured?.id === event.id;
               const spotsLeft = event.capacity ? Math.max(0, event.capacity - (event.tickets_sold || 0)) : null;
@@ -657,7 +659,7 @@ export function EventsContent({
                       `}>
                         <span className="flex items-center gap-2">
                           <Clock className={`h-4 w-4 ${isMoviesOnMenu ? 'text-[var(--ff-accent)]' : 'text-[var(--ff-accent)]'}`} />
-                          {formatTime(event.start_datetime)}
+                          {formatTime(event.start_datetime, event.timezone)}
                         </span>
                         {event.venue_name && (
                           <span className="flex items-center gap-2">
@@ -782,7 +784,7 @@ export function EventsContent({
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
               {past.slice(0, 6).map((event) => {
-                const dateParts = formatDateParts(event.start_datetime);
+                const dateParts = formatDateParts(event.start_datetime, event.timezone);
                 return (
                   <motion.div
                     key={event.id}
@@ -862,11 +864,11 @@ export function EventsContent({
                 <div className="flex flex-wrap gap-3 text-sm text-white/70">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 text-[var(--ff-accent)]" />
-                    {formatDate(selectedEvent.start_datetime)}
+                    {formatDate(selectedEvent.start_datetime, selectedEvent.timezone)}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-[var(--ff-accent)]" />
-                    {formatTime(selectedEvent.start_datetime)}
+                    {formatTime(selectedEvent.start_datetime, selectedEvent.timezone)}
                   </span>
                 </div>
               </div>

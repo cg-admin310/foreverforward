@@ -9,6 +9,9 @@ import { EventsContent } from "./events-content";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/pages";
 
+// Always fresh: a saved copy would keep showing old times, prices and seats.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMetadata("/events");
 
 // Who Making Moments is for, in plain words.

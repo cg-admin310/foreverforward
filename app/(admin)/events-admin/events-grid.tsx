@@ -1,5 +1,6 @@
 "use client";
 
+import { eventZone } from "@/lib/event-time";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -78,11 +79,12 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
     }
   };
 
-  const formatTime = (datetime: string) => {
+  const formatTime = (datetime: string, timezone?: string | null) => {
     return new Date(datetime).toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
       hour12: true,
+      timeZone: eventZone(timezone),
     });
   };
 
@@ -177,11 +179,12 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
+                        timeZone: eventZone(event.timezone),
                       })}
                     </div>
                     <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
                       <Clock className="h-4 w-4 text-[var(--ff-subtle)]" />
-                      {formatTime(event.start_datetime)}
+                      {formatTime(event.start_datetime, event.timezone)}
                     </div>
                     <div className="flex items-center gap-2 text-sm text-[var(--ff-muted)]">
                       <MapPin className="h-4 w-4 text-[var(--ff-subtle)]" />

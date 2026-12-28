@@ -296,44 +296,15 @@ async function handleEventTicketPayment(session: Stripe.Checkout.Session) {
     }
   }
 
-  // Update the attendee record with full payment details
-  const { error: attendeeError } = await adminClient
-    .from("event_attendees")
-    .update({
-      payment_status: "paid",
-      stripe_payment_intent_id: paymentIntentId,
-      payment_method: paymentMethod,
-      payment_date: new Date().toISOString(),
-    })
-    .eq("id", attendeeId);
-
-  if (attendeeError) {
-    console.error("[Webhook] Failed to update attendee payment status:", attendeeError);
-    return;
-  }
-
-  // Update tickets_sold count on the event
-  const { data: event, error: eventFetchError } = await adminClient
-    .from("events")
-    .select("tickets_sold")
-    .eq("id", eventId)
-    .single();
-
-  if (eventFetchError) {
-    console.error("[Webhook] Failed to fetch event for ticket count update:", eventFetchError);
-    return;
-  }
-
-  const { error: eventUpdateError } = await adminClient
-    .from("events")
-    .update({
-      tickets_sold: (event.tickets_sold || 0) + ticketQuantity,
-    })
-    .eq("id", eventId);
-
-  if (eventUpdateError) {
-    console.error("[Webhook] Failed to update event tickets_sold:", eventUpdateError);
-    return;
+  // Marks it paid and counts the seats, once, even if Stripe sends this twice.
+  // Throwing makes Stripe try again later.
+  const { data: settled, error: settleError } = await adminClient.rpc("settle_event_order", {
+    p_attendee: attendeeId,
+    p_intent: paymentIntentId,
+    p_method: paymentMethod,
+  });
+  if (settleError || settled === "missing") {
+    throw new Error(`Paid event order ${attendeeId} wasn't settled: ${settleError?.message ?? "no such order"}`);
   }
 
   // Log to activities table for audit trail
@@ -374,11 +345,9 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
     const attendeeId = paymentIntent.metadata?.attendee_id;
     if (attendeeId) {
       const adminClient = createAdminClient();
-      await adminClient
-        .from("event_attendees")
-        .update({ payment_status: "paid" })
-        .eq("id", attendeeId);
-      console.log(`Event attendee ${attendeeId} marked as paid`);
+      // Often arrives before checkout.session.completed. Whichever is first counts the seats.
+      const { error } = await adminClient.rpc("settle_event_order", { p_attendee: attendeeId, p_intent: paymentIntent.id });
+      if (error) throw new Error(`Paid event order ${attendeeId} wasn't settled: ${error.message}`);
     }
     return;
   }

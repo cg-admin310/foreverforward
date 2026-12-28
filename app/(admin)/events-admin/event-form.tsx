@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { createEvent, updateEvent } from "@/lib/actions/events";
+import { fromLocalInput, toLocalInput } from "@/lib/event-time";
 import type { Event, EventType } from "@/types/database";
 
 interface EventFormProps {
@@ -35,10 +36,10 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
     description: event?.description || "",
     shortDescription: event?.short_description || "",
     startDatetime: event?.start_datetime
-      ? new Date(event.start_datetime).toISOString().slice(0, 16)
+      ? toLocalInput(event.start_datetime, event.timezone)
       : "",
     endDatetime: event?.end_datetime
-      ? new Date(event.end_datetime).toISOString().slice(0, 16)
+      ? toLocalInput(event.end_datetime, event.timezone)
       : "",
     venueName: event?.venue_name || "",
     addressLine1: event?.address_line1 || "",
@@ -86,9 +87,9 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
           event_type: formData.eventType,
           description: formData.description || undefined,
           short_description: formData.shortDescription || undefined,
-          start_datetime: new Date(formData.startDatetime).toISOString(),
+          start_datetime: fromLocalInput(formData.startDatetime, event?.timezone),
           end_datetime: formData.endDatetime
-            ? new Date(formData.endDatetime).toISOString()
+            ? fromLocalInput(formData.endDatetime, event?.timezone)
             : undefined,
           venue_name: formData.venueName || undefined,
           address_line1: formData.addressLine1 || undefined,
@@ -123,9 +124,9 @@ export function EventForm({ event, mode = "create" }: EventFormProps) {
           event_type: formData.eventType,
           description: formData.description || null,
           short_description: formData.shortDescription || null,
-          start_datetime: new Date(formData.startDatetime).toISOString(),
+          start_datetime: fromLocalInput(formData.startDatetime, event?.timezone),
           end_datetime: formData.endDatetime
-            ? new Date(formData.endDatetime).toISOString()
+            ? fromLocalInput(formData.endDatetime, event?.timezone)
             : null,
           venue_name: formData.venueName || null,
           address_line1: formData.addressLine1 || null,

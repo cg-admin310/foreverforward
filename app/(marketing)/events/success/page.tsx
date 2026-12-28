@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CheckCircle, Calendar, MapPin, Clock, Ticket, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { eventZone } from "@/lib/event-time";
 
 export const metadata: Metadata = {
   title: "Tickets confirmed",
@@ -30,7 +31,8 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
         start_datetime,
         end_datetime,
         venue_name,
-        address,
+        address_line1,
+        timezone,
         city,
         state,
         zip_code,
@@ -67,7 +69,8 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
     start_datetime: string;
     end_datetime: string | null;
     venue_name: string | null;
-    address: string | null;
+    address_line1: string | null;
+    timezone: string | null;
     city: string | null;
     state: string | null;
     zip_code: string | null;
@@ -83,16 +86,18 @@ async function TicketConfirmation({ attendeeId }: { attendeeId: string }) {
     month: "long",
     day: "numeric",
     year: "numeric",
+    timeZone: eventZone(event.timezone),
   });
   const formattedTime = eventDate.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: eventZone(event.timezone),
   });
 
   const locationParts = [
     event.venue_name,
-    event.address,
+    event.address_line1,
     event.city && event.state ? `${event.city}, ${event.state}` : event.city || event.state,
     event.zip_code,
   ].filter(Boolean);

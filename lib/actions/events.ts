@@ -25,6 +25,13 @@ export interface ActionResult<T = void> {
   error?: string;
 }
 
+/** With ticket types, the public price is the cheapest one, so a priced event never says "Free". */
+function withTickets(event: Event, ticket_types: EventTicketType[], addons: EventAddon[]): EventWithDetails {
+  if (!ticket_types.length) return { ...event, ticket_types, addons };
+  const lowest = Math.min(...ticket_types.map((t) => Number(t.price) || 0));
+  return { ...event, ticket_price: lowest, is_free: lowest === 0, ticket_types, addons };
+}
+
 // ============================================================================
 // GET PUBLISHED EVENTS (Public)
 // ============================================================================
@@ -76,11 +83,9 @@ export async function getPublishedEvents(): Promise<
     }
 
     // Attach ticket types and add-ons to events
-    const eventsWithDetails: EventWithDetails[] = (events || []).map(event => ({
-      ...event,
-      ticket_types: ticketTypes.filter(tt => tt.event_id === event.id),
-      addons: addons.filter(a => a.event_id === event.id),
-    }));
+    const eventsWithDetails: EventWithDetails[] = (events || []).map(event =>
+      withTickets(event, ticketTypes.filter(tt => tt.event_id === event.id), addons.filter(a => a.event_id === event.id))
+    );
 
     // Separate into featured, upcoming, and past
     const upcoming = eventsWithDetails.filter((e) => new Date(e.start_datetime) >= new Date(now));
@@ -172,11 +177,7 @@ export async function getEventWithDetails(slug: string): Promise<ActionResult<Ev
         .order("sort_order", { ascending: true }),
     ]);
 
-    const eventWithDetails: EventWithDetails = {
-      ...event,
-      ticket_types: ticketTypesResult.data || [],
-      addons: addonsResult.data || [],
-    };
+    const eventWithDetails = withTickets(event, ticketTypesResult.data || [], addonsResult.data || []);
 
     return { success: true, data: eventWithDetails };
   } catch (error) {
@@ -449,7 +450,8 @@ export async function updateEvent(
 
     const { data, error } = await supabase
       .from("events")
-      .update(updates)
+      // Keep "free" in step with the price, or a priced event would give tickets away.
+      .update(updates.ticket_price === undefined ? updates : { ...updates, is_free: !updates.ticket_price })
       .eq("id", id)
       .select()
       .single();
@@ -574,6 +576,7 @@ export interface AdminEventDisplay {
   event_type: string;
   start_datetime: string;
   end_datetime: string | null;
+  timezone: string | null;
   venue_name: string | null;
   is_virtual: boolean | null;
   virtual_link: string | null;
@@ -625,6 +628,7 @@ export async function getAdminEventsDisplay(): Promise<ActionResult<AdminEventDi
         event_type: e.event_type,
         start_datetime: e.start_datetime,
         end_datetime: e.end_datetime,
+        timezone: e.timezone,
         venue_name: e.venue_name,
         is_virtual: e.is_virtual,
         virtual_link: e.virtual_link,
@@ -696,7 +700,7 @@ export async function getLiveEventDashboard(
       .from("event_attendees")
       .select("*")
       .eq("event_id", eventId)
-      .neq("status", "cancelled");
+      .eq("payment_status", "paid");
 
     if (attendeesError) {
       console.error("Error fetching attendees:", attendeesError);

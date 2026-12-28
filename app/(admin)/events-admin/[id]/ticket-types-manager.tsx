@@ -123,8 +123,7 @@ export function TicketTypesManager({
           : null,
         max_per_order: parseInt(ticketForm.max_per_order) || 10,
         is_active: true,
-        sort_order: ticketTypes.length,
-        quantity_sold: 0,
+        sort_order: editingTicket?.sort_order ?? ticketTypes.length,
       };
 
       if (editingTicket) {
@@ -135,7 +134,7 @@ export function TicketTypesManager({
           );
         }
       } else {
-        const result = await createTicketType(data);
+        const result = await createTicketType({ ...data, quantity_sold: 0 });
         if (result.success && result.data) {
           setTicketTypes((prev) => [...prev, result.data!]);
         }
@@ -160,8 +159,7 @@ export function TicketTypesManager({
           : null,
         max_per_order: parseInt(addonForm.max_per_order) || 5,
         is_active: true,
-        sort_order: addons.length,
-        quantity_sold: 0,
+        sort_order: editingAddon?.sort_order ?? addons.length,
       };
 
       if (editingAddon) {
@@ -172,7 +170,7 @@ export function TicketTypesManager({
           );
         }
       } else {
-        const result = await createAddon(data);
+        const result = await createAddon({ ...data, quantity_sold: 0 });
         if (result.success && result.data) {
           setAddons((prev) => [...prev, result.data!]);
         }

@@ -105,12 +105,20 @@ export async function POST(request: NextRequest) {
       lastName,
       email,
       phone,
-      ticketQuantity,
-      ticketSelections,
-      addonSelections,
       dietaryRestrictions,
       accessibilityNeeds,
     } = validationResult.data;
+
+    // One line per ticket type or add-on, so repeats can't slip past the limits,
+    // and the seat count comes from the tickets themselves.
+    const addUp = (pairs: [string, number][]) => [...pairs.reduce((m, [id, n]) => m.set(id, (m.get(id) ?? 0) + n), new Map<string, number>())];
+    const ticketSelections = addUp((validationResult.data.ticketSelections ?? []).map((s) => [s.ticketTypeId, s.quantity]))
+      .map(([ticketTypeId, quantity]) => ({ ticketTypeId, quantity }));
+    const addonSelections = addUp((validationResult.data.addonSelections ?? []).map((s) => [s.addonId, s.quantity]))
+      .map(([addonId, quantity]) => ({ addonId, quantity }));
+    const ticketQuantity = ticketSelections.length
+      ? ticketSelections.reduce((sum, s) => sum + s.quantity, 0)
+      : validationResult.data.ticketQuantity;
 
     const supabase = createAdminClient();
 
@@ -168,7 +176,7 @@ export async function POST(request: NextRequest) {
     let isFreeEvent = true;
 
     // Check if we have ticket type selections
-    if (ticketSelections && ticketSelections.length > 0) {
+    if (ticketSelections.length > 0) {
       // Fetch ticket types for this event
       const ticketTypeIds = ticketSelections.map(s => s.ticketTypeId);
       const { data: ticketTypes, error: ticketTypesError } = await supabase
@@ -229,7 +237,21 @@ export async function POST(request: NextRequest) {
         });
       }
     } else {
-      // Legacy mode: use event's ticket_price
+      // An event with ticket types is never sold at the plain event price.
+      const { count, error: typesError } = await supabase
+        .from("event_ticket_types")
+        .select("id", { count: "exact", head: true })
+        .eq("event_id", eventId)
+        .eq("is_active", true);
+      if (typesError || count) {
+        if (typesError) console.error("[Checkout] Couldn't check ticket types:", typesError);
+        return NextResponse.json(
+          { error: typesError ? "Tickets aren't loading right now. Please try again." : "Pick a ticket type first." },
+          { status: typesError ? 500 : 400 }
+        );
+      }
+
+      // No ticket types: use the event's ticket_price
       const ticketPrice = event.is_free ? 0 : (event.ticket_price || 0);
       totalAmount = ticketPrice * ticketQuantity;
       if (ticketPrice > 0) isFreeEvent = false;
@@ -244,7 +266,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Process add-on selections
-    if (addonSelections && addonSelections.length > 0) {
+    if (addonSelections.length > 0) {
       const addonIds = addonSelections.map(s => s.addonId);
       const { data: addons, error: addonsError } = await supabase
         .from("event_addons")
@@ -309,7 +331,7 @@ export async function POST(request: NextRequest) {
 
     // Determine payment status
     const isFreeRegistration = isFreeEvent && totalAmount === 0;
-    const paymentStatus = isFreeRegistration ? "paid" : "pending";
+    const paymentStatus = "pending"; // settle_event_order marks it paid
 
     // Log checkout attempt for debugging
     console.log("[Checkout] Processing registration:", {
@@ -334,14 +356,12 @@ export async function POST(request: NextRequest) {
         email: email,
         phone: phone || null,
         ticket_quantity: ticketQuantity,
-        ticket_type: ticketSelections?.length ? "multiple" : "general",
+        ticket_type: ticketSelections.length ? "multiple" : "general",
         total_paid: totalAmount,
         payment_status: paymentStatus,
         dietary_restrictions: dietaryRestrictions || null,
         accessibility_needs: accessibilityNeeds || null,
         qr_code_token: qrCodeToken,
-        // For free events, set payment_date immediately
-        payment_date: isFreeRegistration ? new Date().toISOString() : null,
       })
       .select()
       .single();
@@ -386,8 +406,10 @@ export async function POST(request: NextRequest) {
         .insert(orderItems);
 
       if (orderItemsError) {
+        // Nothing is charged yet, so stop here rather than sell an order we can't read back.
         console.error("Failed to create order items:", orderItemsError);
-        // Don't fail the whole request, just log it
+        await supabase.from("event_attendees").delete().eq("id", attendee.id);
+        return NextResponse.json({ error: "Failed to register for event" }, { status: 500 });
       }
     }
 
@@ -395,10 +417,15 @@ export async function POST(request: NextRequest) {
     if (isFreeRegistration) {
       console.log("[Checkout] Free event registration - skipping Stripe");
 
-      await supabase
-        .from("events")
-        .update({ tickets_sold: (event.tickets_sold || 0) + ticketQuantity })
-        .eq("id", eventId);
+      const { data: settled, error: settleError } = await supabase.rpc("settle_event_order", { p_attendee: attendee.id });
+      if (settled !== "settled") {
+        if (settleError) console.error("[Checkout] Couldn't finish a free registration:", settleError);
+        await supabase.from("event_attendees").delete().eq("id", attendee.id);
+        return NextResponse.json(
+          { error: settled === "full" ? "The last spots were just taken." : "Failed to register for event" },
+          { status: settled === "full" ? 400 : 500 }
+        );
+      }
 
       // Log successful free registration
       await logActivity(supabase, "event_free_registration", `${firstName} ${lastName} registered for free event`, {
@@ -480,33 +507,6 @@ export async function POST(request: NextRequest) {
 
       // Legacy: single line item checkout
       const ticketPrice = event.is_free ? 0 : (event.ticket_price || 0);
-
-      // Double-check that we actually need Stripe (non-free with price > 0)
-      if (ticketPrice === 0) {
-        console.warn("[Checkout] WARNING: Legacy checkout with $0 ticket price - should be free event");
-
-        // This shouldn't happen, but handle it gracefully
-        await supabase
-          .from("events")
-          .update({ tickets_sold: (event.tickets_sold || 0) + ticketQuantity })
-          .eq("id", eventId);
-
-        await supabase
-          .from("event_attendees")
-          .update({
-            payment_status: "paid",
-            payment_date: new Date().toISOString(),
-          })
-          .eq("id", attendee.id);
-
-        return NextResponse.json({
-          success: true,
-          isFree: true,
-          attendeeId: attendee.id,
-          qrCodeToken: qrCodeToken,
-          message: "Successfully registered for free event",
-        });
-      }
 
       const { sessionId, url } = await createEventTicketCheckout({
         eventId,

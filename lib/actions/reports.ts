@@ -232,7 +232,8 @@ export async function getFinancialSummaryReport(
     // Get event ticket sales
     let ticketsQuery = supabase
       .from("event_attendees")
-      .select("amount_paid, created_at");
+      .select("total_paid, created_at")
+      .eq("payment_status", "paid");
 
     if (dateRange?.start && dateRange?.end) {
       ticketsQuery = ticketsQuery
@@ -251,7 +252,7 @@ export async function getFinancialSummaryReport(
     const mspTotal = (invoices || [])
       .filter((i) => i.status === "paid")
       .reduce((sum, i) => sum + (i.amount || 0), 0);
-    const eventTotal = (tickets || []).reduce((sum, t) => sum + (t.amount_paid || 0), 0);
+    const eventTotal = (tickets || []).reduce((sum, t) => sum + (t.total_paid || 0), 0);
     const outstanding = (invoices || [])
       .filter((i) => i.status === "open" || i.status === "draft")
       .reduce((sum, i) => sum + (i.amount || 0), 0);
@@ -485,19 +486,20 @@ export async function getEventAttendanceReport(
       .select(`
         id,
         title,
-        event_date,
+        start_datetime,
         ticket_price,
         event_attendees (
           id,
-          amount_paid
+          total_paid,
+          payment_status
         )
       `)
-      .order("event_date", { ascending: false });
+      .order("start_datetime", { ascending: false });
 
     if (dateRange?.start && dateRange?.end) {
       query = query
-        .gte("event_date", dateRange.start)
-        .lte("event_date", dateRange.end);
+        .gte("start_datetime", dateRange.start)
+        .lte("start_datetime", dateRange.end);
     }
 
     const { data: events, error } = await query;
@@ -508,14 +510,15 @@ export async function getEventAttendanceReport(
     }
 
     const eventStats = (events || []).map((event) => {
-      const attendees = (event.event_attendees as { id: string; amount_paid: number }[]) || [];
-      const revenue = attendees.reduce((sum, a) => sum + (a.amount_paid || 0), 0);
+      const attendees = ((event.event_attendees as { id: string; total_paid: number | null; payment_status: string | null }[]) || [])
+        .filter((a) => a.payment_status === "paid");
+      const revenue = attendees.reduce((sum, a) => sum + (a.total_paid || 0), 0);
 
       return {
         name: event.title,
         attendees: attendees.length,
         revenue,
-        date: event.event_date,
+        date: event.start_datetime,
       };
     });
 

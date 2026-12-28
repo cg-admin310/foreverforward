@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getEventById, getEventAttendees, getLiveEventDashboard } from "@/lib/actions/events";
 import { getEventTicketTypes, getEventAddons } from "@/lib/actions/event-tickets";
+import { eventZone } from "@/lib/event-time";
 import { DeleteEventButton } from "./delete-button";
 import { TicketTypesManager } from "./ticket-types-manager";
 
@@ -64,6 +65,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       year: "numeric",
       month: "long",
       day: "numeric",
+      timeZone: eventZone(event.timezone),
     });
   };
 
@@ -71,6 +73,7 @@ export default async function EventDetailPage({ params }: PageProps) {
     return new Date(dateString).toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
+      timeZone: eventZone(event.timezone),
     });
   };
 
