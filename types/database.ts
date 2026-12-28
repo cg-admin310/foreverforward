@@ -151,20 +151,9 @@ export type CommunicationStatus =
   | "bounced"
   | "failed";
 
-export type ImpactMetricType =
-  | "program"
-  | "service"
-  | "event"
-  | "community"
-  | "financial";
+export type ImpactMetricCategory = "programs" | "services" | "community" | "financial";
 
-export type MetricPeriodType =
-  | "day"
-  | "week"
-  | "month"
-  | "quarter"
-  | "year"
-  | "all_time";
+export type AllocationType = "program" | "operations" | "services" | "events" | "general";
 
 // ============================================================================
 // EVENT CHECK-IN TYPES
@@ -868,7 +857,7 @@ export interface EventOrderItem {
 }
 
 // ============================================================================
-// DONOR & IMPACT ENTITIES (Migration 013)
+// DONOR & IMPACT ENTITIES (Migrations 013 and 015, as live has them)
 // ============================================================================
 
 export interface DonorProfile {
@@ -882,32 +871,18 @@ export interface DonorProfile {
   city: string | null;
   state: string | null;
   zip_code: string | null;
-  tier: DonorTier;
-  total_given: number;
-  ytd_given: number;
-  first_donation_at: string | null;
-  last_donation_at: string | null;
-  donation_count: number;
-  average_donation: number;
-  largest_donation: number;
-  is_recurring: boolean;
-  recurring_amount: number | null;
-  recurring_frequency: string | null;
-  recurring_since: string | null;
+  country: string | null;
+  donor_tier: "supporter" | "champion" | "visionary" | "legacy" | null;
+  lifetime_giving: number | null;
+  first_donation_date: string | null;
+  last_donation_date: string | null;
+  donation_count: number | null;
+  preferred_contact_method: "email" | "phone" | "mail" | null;
+  newsletter_subscribed: boolean | null;
+  anonymous_giving: boolean | null;
   stripe_customer_id: string | null;
-  communication_preferences: DonorCommunicationPreferences | null;
-  preferred_contact_method: string | null;
-  is_corporate: boolean;
-  company_name: string | null;
-  company_contact_title: string | null;
   notes: string | null;
   tags: string[] | null;
-  assigned_to: string | null;
-  last_contact_at: string | null;
-  next_contact_date: string | null;
-  events_attended: number;
-  volunteer_hours: number;
-  referrals_made: number;
   created_at: string;
   updated_at: string;
 }
@@ -933,38 +908,28 @@ export interface DonorCommunication {
 
 export interface ImpactMetric {
   id: string;
-  metric_type: ImpactMetricType;
+  metric_key: string;
   metric_name: string;
-  metric_value: number;
-  metric_unit: string | null;
-  period_type: MetricPeriodType;
-  period_start: string | null;
-  period_end: string | null;
-  program_id: string | null;
-  event_id: string | null;
+  category: ImpactMetricCategory;
+  current_value: number;
+  display_format: string | null;
+  suffix: string | null;
   description: string | null;
-  notes: string | null;
+  is_public: boolean | null;
+  display_order: number | null;
   created_at: string;
   updated_at: string;
 }
 
+/** One share of one donation, and what it went to. */
 export interface DonationAllocation {
   id: string;
-  period_start: string;
-  period_end: string;
-  programs_percent: number;
-  operations_percent: number;
-  events_percent: number;
-  admin_percent: number;
-  total_donations: number;
-  programs_amount: number;
-  operations_amount: number;
-  events_amount: number;
-  admin_amount: number;
-  program_allocations: Record<string, number> | null;
+  donation_id: string | null;
+  allocation_type: AllocationType;
+  amount: number;
+  status: "pending" | "allocated" | "spent" | "reported" | null;
+  allocated_at: string | null;
   notes: string | null;
-  is_published: boolean;
-  published_at: string | null;
   created_at: string;
   updated_at: string;
 }

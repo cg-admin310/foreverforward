@@ -7,11 +7,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   Donation,
   DonationFrequency,
-  DonorProfile,
   ImpactMetric,
-  DonationAllocation,
+  AllocationType,
   DonorTier,
 } from "@/types/database";
+import { donorTier } from "@/lib/donor-tier";
 import { sendEmail, donationReceiptEmail } from "@/lib/resend";
 import { stripe } from "@/lib/stripe";
 
@@ -53,6 +53,13 @@ interface DonorSummary {
   recurringAmount: number | null;
   acknowledged: boolean;
   tier?: DonorTier;
+}
+
+/** Where spent gifts went, added up by kind. */
+export interface AllocationSummary {
+  items: { type: AllocationType; amount: number; percent: number }[];
+  period_start: string;
+  period_end: string;
 }
 
 interface PendingDonorAction {
@@ -765,117 +772,31 @@ export async function syncStripeDonations(startDate?: Date): Promise<ActionResul
 }
 
 // =============================================================================
-// DONOR PROFILES
-// =============================================================================
-
-export async function getDonorProfiles(options?: {
-  limit?: number;
-  offset?: number;
-  tier?: DonorTier;
-  isRecurring?: boolean;
-  search?: string;
-}): Promise<ActionResult<{ donors: DonorProfile[]; total: number }>> {
-  await getStaffUser();
-  try {
-    const supabase = createAdminClient();
-
-    let query = supabase
-      .from("donor_profiles")
-      .select("*", { count: "exact" })
-      .order("total_given", { ascending: false });
-
-    if (options?.tier) {
-      query = query.eq("tier", options.tier);
-    }
-
-    if (options?.isRecurring !== undefined) {
-      query = query.eq("is_recurring", options.isRecurring);
-    }
-
-    if (options?.search) {
-      query = query.or(
-        `first_name.ilike.%${options.search}%,last_name.ilike.%${options.search}%,email.ilike.%${options.search}%,company_name.ilike.%${options.search}%`
-      );
-    }
-
-    if (options?.limit) {
-      query = query.limit(options.limit);
-    }
-
-    if (options?.offset) {
-      query = query.range(options.offset, options.offset + (options.limit || 10) - 1);
-    }
-
-    const { data, error, count } = await query;
-
-    if (error) {
-      console.error("Error fetching donor profiles:", error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, data: { donors: data || [], total: count || 0 } };
-  } catch (error) {
-    console.error("Error in getDonorProfiles:", error);
-    return { success: false, error: "Failed to fetch donor profiles" };
-  }
-}
-
-export async function getDonorProfileByEmail(email: string): Promise<ActionResult<DonorProfile>> {
-  await getStaffUser();
-  try {
-    const supabase = createAdminClient();
-
-    const { data, error } = await supabase
-      .from("donor_profiles")
-      .select("*")
-      .eq("email", email)
-      .single();
-
-    if (error) {
-      console.error("Error fetching donor profile:", error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, data };
-  } catch (error) {
-    console.error("Error in getDonorProfileByEmail:", error);
-    return { success: false, error: "Failed to fetch donor profile" };
-  }
-}
-
-// =============================================================================
 // DONOR TIER STATISTICS
 // =============================================================================
 
+/** Counted from the donations, so it always agrees with the donor list. */
 export async function getDonorTierStats(): Promise<ActionResult<DonorTierStats>> {
   try {
     const supabase = createAdminClient();
 
-    // Get counts by tier
-    const { data: tiers, error } = await supabase
-      .from("donor_profiles")
-      .select("tier");
+    const { data: donations, error } = await supabase
+      .from("donations")
+      .select("donor_email, amount")
+      .eq("payment_status", "succeeded");
 
     if (error) {
       console.error("Error fetching tier stats:", error);
       return { success: false, error: error.message };
     }
 
-    const stats: DonorTierStats = {
-      founding: 0,
-      champion: 0,
-      supporter: 0,
-      friend: 0,
-      total: 0,
-    };
-
-    for (const row of tiers || []) {
-      const tier = row.tier as DonorTier;
-      if (tier in stats) {
-        stats[tier]++;
-      }
-      stats.total++;
+    const totals = new Map<string, number>();
+    for (const d of donations || []) {
+      totals.set(d.donor_email, (totals.get(d.donor_email) || 0) + d.amount);
     }
+
+    const stats: DonorTierStats = { founding: 0, champion: 0, supporter: 0, friend: 0, total: totals.size };
+    for (const total of totals.values()) stats[donorTier(total)]++;
 
     return { success: true, data: stats };
   } catch (error) {
@@ -888,28 +809,17 @@ export async function getDonorTierStats(): Promise<ActionResult<DonorTierStats>>
 // IMPACT METRICS
 // =============================================================================
 
-export async function getImpactMetrics(options?: {
-  type?: string;
-  periodType?: string;
-}): Promise<ActionResult<ImpactMetric[]>> {
+/** Figures cleared for the public. A zero means nobody has counted it yet. */
+export async function getImpactMetrics(): Promise<ActionResult<ImpactMetric[]>> {
   try {
     const supabase = createAdminClient();
 
-    let query = supabase
+    const { data, error } = await supabase
       .from("impact_metrics")
       .select("*")
-      .order("metric_type")
-      .order("metric_name");
-
-    if (options?.type) {
-      query = query.eq("metric_type", options.type);
-    }
-
-    if (options?.periodType) {
-      query = query.eq("period_type", options.periodType);
-    }
-
-    const { data, error } = await query;
+      .eq("is_public", true)
+      .gt("current_value", 0)
+      .order("display_order");
 
     if (error) {
       console.error("Error fetching impact metrics:", error);
@@ -923,90 +833,44 @@ export async function getImpactMetrics(options?: {
   }
 }
 
-export async function updateImpactMetric(
-  id: string,
-  data: { metric_value: number; notes?: string }
-): Promise<ActionResult<ImpactMetric>> {
-  await getStaffUser();
-  try {
-    const supabase = createAdminClient();
-
-    const { data: metric, error } = await supabase
-      .from("impact_metrics")
-      .update({
-        metric_value: data.metric_value,
-        notes: data.notes,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", id)
-      .select()
-      .single();
-
-    if (error) {
-      console.error("Error updating impact metric:", error);
-      return { success: false, error: error.message };
-    }
-
-    revalidatePath("/donations");
-    return { success: true, data: metric };
-  } catch (error) {
-    console.error("Error in updateImpactMetric:", error);
-    return { success: false, error: "Failed to update impact metric" };
-  }
-}
-
 // =============================================================================
 // DONATION ALLOCATIONS
 // =============================================================================
 
-export async function getDonationAllocations(options?: {
-  published?: boolean;
-}): Promise<ActionResult<DonationAllocation[]>> {
-  await getStaffUser();
-  try {
-    const supabase = createAdminClient();
-
-    let query = supabase
-      .from("donation_allocations")
-      .select("*")
-      .order("period_end", { ascending: false });
-
-    if (options?.published !== undefined) {
-      query = query.eq("is_published", options.published);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error("Error fetching allocations:", error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, data: data || [] };
-  } catch (error) {
-    console.error("Error in getDonationAllocations:", error);
-    return { success: false, error: "Failed to fetch allocations" };
-  }
-}
-
-export async function getCurrentAllocation(): Promise<ActionResult<DonationAllocation | null>> {
+/** Adds up the shares of gifts already spent. Null until there are some. */
+export async function getCurrentAllocation(): Promise<ActionResult<AllocationSummary | null>> {
   try {
     const supabase = createAdminClient();
 
     const { data, error } = await supabase
       .from("donation_allocations")
-      .select("*")
-      .eq("is_published", true)
-      .order("period_end", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .select("allocation_type, amount, allocated_at, created_at")
+      .in("status", ["spent", "reported"])
+      .gt("amount", 0);
 
     if (error) {
       console.error("Error fetching current allocation:", error);
       return { success: false, error: error.message };
     }
+    if (!data?.length) return { success: true, data: null };
 
-    return { success: true, data };
+    const byType = new Map<AllocationType, number>();
+    for (const row of data) {
+      byType.set(row.allocation_type, (byType.get(row.allocation_type) || 0) + row.amount);
+    }
+    const total = [...byType.values()].reduce((sum, n) => sum + n, 0);
+    const dates = data.map((row) => row.allocated_at || row.created_at).sort();
+
+    return {
+      success: true,
+      data: {
+        items: [...byType]
+          .map(([type, amount]) => ({ type, amount, percent: Math.round((amount / total) * 100) }))
+          .sort((a, b) => b.amount - a.amount),
+        period_start: dates[0],
+        period_end: dates[dates.length - 1],
+      },
+    };
   } catch (error) {
     console.error("Error in getCurrentAllocation:", error);
     return { success: false, error: "Failed to fetch current allocation" };
@@ -1048,7 +912,7 @@ export async function getPendingDonorActions(): Promise<ActionResult<PendingDono
     const fortyDaysAgo = new Date();
     fortyDaysAgo.setDate(fortyDaysAgo.getDate() - 40);
 
-    const { data: needsImpactUpdate } = await supabase
+    const { data: needsImpactUpdate, error: impactError } = await supabase
       .from("donations")
       .select("id, donor_first_name, donor_last_name, donor_email, amount, created_at")
       .eq("payment_status", "succeeded")
@@ -1057,6 +921,8 @@ export async function getPendingDonorActions(): Promise<ActionResult<PendingDono
       .gte("created_at", fortyDaysAgo.toISOString())
       .lte("created_at", thirtyDaysAgo.toISOString())
       .limit(10);
+
+    if (impactError) console.error("Error fetching impact updates due:", impactError);
 
     for (const donation of needsImpactUpdate || []) {
       actions.push({
@@ -1069,37 +935,43 @@ export async function getPendingDonorActions(): Promise<ActionResult<PendingDono
       });
     }
 
-    // 3. Recurring donor milestones (6 months, 1 year, 2 years)
-    const { data: recurringDonors } = await supabase
-      .from("donor_profiles")
-      .select("id, email, first_name, last_name, recurring_since")
-      .eq("is_recurring", true)
-      .not("recurring_since", "is", null)
-      .limit(50);
+    // 3. Recurring donor milestones (6 months, 1 year, 2 years...)
+    const { data: monthlyGifts } = await supabase
+      .from("donations")
+      .select("id, donor_email, donor_first_name, donor_last_name, created_at")
+      .eq("payment_status", "succeeded")
+      .eq("frequency", "monthly")
+      .order("created_at", { ascending: true });
 
-    const now = new Date();
-    for (const donor of recurringDonors || []) {
-      if (!donor.recurring_since) continue;
-
-      const recurringDate = new Date(donor.recurring_since);
-      const monthsRecurring = Math.floor(
-        (now.getTime() - recurringDate.getTime()) / (30 * 24 * 60 * 60 * 1000)
-      );
-
-      // Check for milestone months
-      const milestones = [6, 12, 24, 36, 48, 60];
-      for (const milestone of milestones) {
-        if (monthsRecurring >= milestone && monthsRecurring < milestone + 1) {
-          actions.push({
-            type: "milestone",
-            donorId: donor.id,
-            email: donor.email,
-            name: `${donor.first_name} ${donor.last_name}`,
-            description: `Celebrate ${milestone === 12 ? "1 year" : milestone === 24 ? "2 years" : `${milestone} months`} as recurring donor`,
-          });
-          break;
-        }
+    const recurring = new Map<string, { id: string; name: string; first: string; last: string }>();
+    for (const gift of monthlyGifts || []) {
+      const donor = recurring.get(gift.donor_email);
+      if (donor) donor.last = gift.created_at;
+      else {
+        recurring.set(gift.donor_email, {
+          id: gift.id,
+          name: `${gift.donor_first_name} ${gift.donor_last_name}`,
+          first: gift.created_at,
+          last: gift.created_at,
+        });
       }
+    }
+
+    const MONTH = 30 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    for (const [email, donor] of recurring) {
+      // No gift in the last two months means they've stopped.
+      if (now - new Date(donor.last).getTime() > 2 * MONTH) continue;
+
+      const months = Math.floor((now - new Date(donor.first).getTime()) / MONTH);
+      if (![6, 12, 24, 36, 48, 60].includes(months)) continue;
+      actions.push({
+        type: "milestone",
+        donationId: donor.id,
+        email,
+        name: donor.name,
+        description: `Celebrate ${months === 12 ? "1 year" : months >= 24 ? `${months / 12} years` : `${months} months`} as recurring donor`,
+      });
     }
 
     return { success: true, data: actions };

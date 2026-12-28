@@ -6,6 +6,9 @@ import { getImpactMetrics, getCurrentAllocation, getDonorTierStats } from "@/lib
 import { CtaBand, Eyebrow } from "@/components/marketing/blocks";
 import { ImpactContent } from "./impact-content";
 
+// Rebuilt hourly, so new gifts and figures show without a deploy.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Impact report",
   description:
@@ -38,6 +41,9 @@ function ImpactSkeleton() {
   );
 }
 
+// Donor counts stay off the page until there are enough to be worth showing.
+const MIN_DONORS_TO_SHOW = 10;
+
 export default async function ImpactDashboardPage() {
   const [metricsResult, allocationResult, tierStatsResult] = await Promise.all([
     getImpactMetrics(),
@@ -47,7 +53,11 @@ export default async function ImpactDashboardPage() {
 
   const metrics = metricsResult.data || [];
   const allocation = allocationResult.data || null;
-  const tierStats = tierStatsResult.data || { founding: 0, champion: 0, supporter: 0, friend: 0, total: 0 };
+  const counted = tierStatsResult.data;
+  const tierStats =
+    counted && counted.total >= MIN_DONORS_TO_SHOW
+      ? counted
+      : { founding: 0, champion: 0, supporter: 0, friend: 0, total: 0 };
 
   return (
     <>

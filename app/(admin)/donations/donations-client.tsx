@@ -36,7 +36,9 @@ import {
   acknowledgeDonation,
   exportDonationsToCSV,
 } from "@/lib/actions/donations";
-import { Donation, DonorTier, ImpactMetric, DonationAllocation } from "@/types/database";
+import { donorTier } from "@/lib/donor-tier";
+import type { AllocationSummary } from "@/lib/actions/donations";
+import { AllocationType, Donation, DonorTier, ImpactMetric } from "@/types/database";
 
 interface DonorSummary {
   id: string;
@@ -84,7 +86,7 @@ interface DonationsClientProps {
   recentDonations: Donation[];
   tierStats?: DonorTierStats;
   impactMetrics?: ImpactMetric[];
-  allocation?: DonationAllocation | null;
+  allocation?: AllocationSummary | null;
   pendingActions?: PendingAction[];
 }
 
@@ -122,12 +124,13 @@ const tierConfig: Record<
   },
 };
 
-function calculateTier(ytdGiven: number): DonorTier {
-  if (ytdGiven >= 10000) return "founding";
-  if (ytdGiven >= 2500) return "champion";
-  if (ytdGiven >= 500) return "supporter";
-  return "friend";
-}
+const allocationConfig: Record<AllocationType, { label: string; color: string }> = {
+  program: { label: "Programs", color: "bg-[#2B4C9B]" },
+  services: { label: "Services", color: "bg-[#5B7FD1]" },
+  events: { label: "Events", color: "bg-blue-500" },
+  operations: { label: "Operations", color: "bg-[#F2A93B]" },
+  general: { label: "General", color: "bg-gray-400" },
+};
 
 export function DonationsClient({
   stats,
@@ -174,7 +177,7 @@ export function DonationsClient({
   // Add tier to donors based on totalGiven
   const donorsWithTier = donors.map((donor) => ({
     ...donor,
-    tier: donor.tier || calculateTier(donor.totalGiven),
+    tier: donor.tier || donorTier(donor.totalGiven),
   }));
 
   const filteredDonors = donorsWithTier.filter((donor) => {
@@ -369,22 +372,17 @@ export function DonationsClient({
           </div>
           {allocation ? (
             <div className="space-y-3">
-              {[
-                { label: "Programs", percent: allocation.programs_percent, color: "bg-[#2B4C9B]" },
-                { label: "Operations", percent: allocation.operations_percent, color: "bg-[#F2A93B]" },
-                { label: "Events", percent: allocation.events_percent, color: "bg-blue-500" },
-                { label: "Admin", percent: allocation.admin_percent, color: "bg-gray-400" },
-              ].map((item) => (
-                <div key={item.label}>
+              {allocation.items.map((item) => (
+                <div key={item.type}>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm text-[var(--ff-muted)]">{item.label}</span>
+                    <span className="text-sm text-[var(--ff-muted)]">{allocationConfig[item.type].label}</span>
                     <span className="text-sm font-medium text-[#0F1E45]">
                       {item.percent}%
                     </span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div
-                      className={`h-full ${item.color} transition-all`}
+                      className={`h-full ${allocationConfig[item.type].color} transition-all`}
                       style={{ width: `${item.percent}%` }}
                     />
                   </div>
@@ -730,14 +728,14 @@ export function DonationsClient({
             >
               <h2 className="font-semibold mb-4">Impact at a Glance</h2>
               <div className="grid grid-cols-2 gap-4">
-                {impactMetrics.filter((m) => m.metric_type === "program").slice(0, 4).map((metric) => (
+                {impactMetrics.filter((m) => m.category === "programs").slice(0, 4).map((metric) => (
                   <div key={metric.id}>
                     <p className="text-2xl font-bold text-[var(--ff-accent)]">
-                      {metric.metric_value.toLocaleString()}
-                      {metric.metric_unit === "percentage" && "%"}
+                      {metric.current_value.toLocaleString()}
+                      {metric.suffix}
                     </p>
                     <p className="text-xs text-white/70 capitalize">
-                      {metric.metric_name.replace(/_/g, " ")}
+                      {metric.metric_name}
                     </p>
                   </div>
                 ))}

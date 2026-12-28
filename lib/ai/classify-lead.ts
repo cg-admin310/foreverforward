@@ -192,7 +192,7 @@ export async function classifyLead(
     }
 
     // Update lead with classification
-    await adminClient
+    const { error: saveError } = await adminClient
       .from("leads")
       .update({
         ai_classification: classification,
@@ -204,6 +204,11 @@ export async function classifyLead(
         readiness_level: classification.readiness_level || null,
       })
       .eq("id", leadId);
+
+    if (saveError) {
+      console.error("Error saving lead score:", saveError);
+      return { success: false, error: "Failed to save the lead's score" };
+    }
 
     // Log activity
     await adminClient.from("activities").insert({

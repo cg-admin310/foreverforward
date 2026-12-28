@@ -64,9 +64,9 @@ export interface LeadRoutingResult {
   secondaryRecordType?: "participant" | "msp_client" | "donation" | "attendee";
 }
 
-// Columns added by migration 012 (lead assessment). The live database may not
-// have them, and a column that doesn't exist fails the whole insert, so every
-// form would fail. They're only sent when a form actually fills them in.
+// Lead assessment columns (012, and 041 on live). A column that doesn't exist
+// fails the whole insert, so they're only sent when a form fills them in. That
+// keeps every other form working on a database that hasn't had 041 yet.
 const ASSESSMENT_COLUMNS = [
   "assessment_data",
   "assessment_completed_at",
@@ -600,7 +600,7 @@ export async function submitProgramAssessment(
 
     // Update lead with calculated recommendations
     const adminClient = createAdminClient();
-    await adminClient
+    const { error: fitError } = await adminClient
       .from("leads")
       .update({
         recommended_programs: recommendations.map((r) => r.program),
@@ -610,6 +610,8 @@ export async function submitProgramAssessment(
         readiness_level: calculateReadinessLevel(input),
       })
       .eq("id", routeResult.data.leadId);
+    // The answers are already saved, so the person still gets their results.
+    if (fitError) console.error("Error saving program fit:", fitError);
 
     return {
       success: true,

@@ -17,11 +17,12 @@ import {
   Star,
 } from "lucide-react";
 import { Eyebrow } from "@/components/marketing/blocks";
-import type { ImpactMetric, DonationAllocation } from "@/types/database";
+import type { AllocationSummary } from "@/lib/actions/donations";
+import type { AllocationType, ImpactMetric } from "@/types/database";
 
 interface ImpactContentProps {
   metrics: ImpactMetric[];
-  allocation: DonationAllocation | null;
+  allocation: AllocationSummary | null;
   tierStats: {
     founding: number;
     champion: number;
@@ -30,6 +31,34 @@ interface ImpactContentProps {
     total: number;
   };
 }
+
+const ALLOCATIONS: Record<AllocationType, { name: string; color: string; description: string }> = {
+  program: {
+    name: "Programs",
+    color: "#2B4C9B",
+    description: "Direct support for the Learning Network, Future Tech, Tech-Ready Youth, and all learning programs",
+  },
+  services: {
+    name: "Services",
+    color: "#1B2D5C",
+    description: "Tech help for nonprofits, schools, and community groups",
+  },
+  events: {
+    name: "Community Events",
+    color: "#5B7FD1",
+    description: "Movies on the Menu, Future Tech Sessions, and community gatherings",
+  },
+  operations: {
+    name: "Operations",
+    color: "#F2A93B",
+    description: "Facilities, equipment, and program materials",
+  },
+  general: {
+    name: "General",
+    color: "#D98A1C",
+    description: "Wherever the need was greatest",
+  },
+};
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -47,10 +76,6 @@ const itemVariants = {
 };
 
 export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentProps) {
-  // Format metrics by type
-  const getMetricsByType = (type: string) => metrics.filter(m => m.metric_type === type);
-  const programMetrics = getMetricsByType("program_outcome");
-
   // Get icon for metric
   const getMetricIcon = (name: string) => {
     const nameLower = name.toLowerCase();
@@ -125,12 +150,9 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                     <Icon className="h-6 w-6 text-[var(--ff-accent)] group-hover:text-white transition-colors" />
                   </div>
                   <p className="text-4xl font-bold text-[#0F1E45] mb-2">
-                    {metric.metric_value.toLocaleString()}
-                    {metric.metric_unit && (
-                      <span className="text-lg text-[var(--ff-subtle)] font-normal ml-1">
-                        {metric.metric_unit}
-                      </span>
-                    )}
+                    {metric.display_format === "currency" && "$"}
+                    {metric.current_value.toLocaleString()}
+                    {metric.suffix}
                   </p>
                   <p className="font-semibold text-[#0F1E45] mb-1">{metric.metric_name}</p>
                   {metric.description && (
@@ -165,46 +187,15 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
 
               {/* Allocation Breakdown */}
               <div className="space-y-4">
-                {[
-                  {
-                    name: "Programs",
-                    percent: allocation.programs_percent,
-                    amount: allocation.programs_amount,
-                    color: "bg-[#2B4C9B]",
-                    description: "Direct support for the Learning Network, Future Tech, Tech-Ready Youth, and all learning programs",
-                  },
-                  {
-                    name: "Operations",
-                    percent: allocation.operations_percent,
-                    amount: allocation.operations_amount,
-                    color: "bg-[#F2A93B]",
-                    description: "Facilities, equipment, and program materials",
-                  },
-                  {
-                    name: "Community Events",
-                    percent: allocation.events_percent,
-                    amount: allocation.events_amount,
-                    color: "bg-[#5B7FD1]",
-                    description: "Movies on the Menu, Future Tech Sessions, and community gatherings",
-                  },
-                  {
-                    name: "Administration",
-                    percent: allocation.admin_percent,
-                    amount: allocation.admin_amount,
-                    color: "bg-[#D98A1C]",
-                    description: "Essential overhead and compliance",
-                  },
-                ].map((item) => (
+                {allocation.items.map(({ type, percent, amount }) => ({ percent, amount, ...ALLOCATIONS[type] })).map((item) => (
                   <div key={item.name}>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-semibold text-[#0F1E45]">{item.name}</span>
                       <span className="text-[var(--ff-muted)]">
                         {item.percent}%
-                        {item.amount && (
-                          <span className="text-[var(--ff-subtle)] text-sm ml-2">
-                            (${item.amount.toLocaleString()})
-                          </span>
-                        )}
+                        <span className="text-[var(--ff-subtle)] text-sm ml-2">
+                          (${item.amount.toLocaleString()})
+                        </span>
                       </span>
                     </div>
                     <div className="h-3 bg-[#EEEEEE] rounded-full overflow-hidden mb-1">
@@ -213,7 +204,8 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
                         whileInView={{ width: `${item.percent}%` }}
                         viewport={{ once: true }}
                         transition={{ duration: 1, delay: 0.2 }}
-                        className={`h-full ${item.color} rounded-full`}
+                        style={{ backgroundColor: item.color }}
+                        className="h-full rounded-full"
                       />
                     </div>
                     <p className="text-sm text-[var(--ff-subtle)]">{item.description}</p>
@@ -237,63 +229,29 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               <div className="relative w-full aspect-square max-w-md mx-auto">
                 {/* Donut Chart */}
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                  {/* Programs */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="35"
-                    fill="none"
-                    stroke="#2B4C9B"
-                    strokeWidth="20"
-                    strokeDasharray={`${allocation.programs_percent * 2.2} 220`}
-                    strokeDashoffset="0"
-                    className="transition-all duration-1000"
-                  />
-                  {/* Operations */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="35"
-                    fill="none"
-                    stroke="#F2A93B"
-                    strokeWidth="20"
-                    strokeDasharray={`${allocation.operations_percent * 2.2} 220`}
-                    strokeDashoffset={`${-(allocation.programs_percent * 2.2)}`}
-                    className="transition-all duration-1000"
-                  />
-                  {/* Events */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="35"
-                    fill="none"
-                    stroke="#5B7FD1"
-                    strokeWidth="20"
-                    strokeDasharray={`${allocation.events_percent * 2.2} 220`}
-                    strokeDashoffset={`${-((allocation.programs_percent + allocation.operations_percent) * 2.2)}`}
-                    className="transition-all duration-1000"
-                  />
-                  {/* Admin */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="35"
-                    fill="none"
-                    stroke="#D98A1C"
-                    strokeWidth="20"
-                    strokeDasharray={`${allocation.admin_percent * 2.2} 220`}
-                    strokeDashoffset={`${-((allocation.programs_percent + allocation.operations_percent + allocation.events_percent) * 2.2)}`}
-                    className="transition-all duration-1000"
-                  />
+                  {allocation.items.map((item, i) => (
+                    <circle
+                      key={item.type}
+                      cx="50"
+                      cy="50"
+                      r="35"
+                      fill="none"
+                      stroke={ALLOCATIONS[item.type].color}
+                      strokeWidth="20"
+                      pathLength={100}
+                      strokeDasharray={`${item.percent} 100`}
+                      strokeDashoffset={-allocation.items.slice(0, i).reduce((sum, x) => sum + x.percent, 0)}
+                    />
+                  ))}
                 </svg>
 
                 {/* Center Content */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
                     <p className="text-5xl font-bold text-[#0F1E45]">
-                      {allocation.programs_percent}%
+                      {allocation.items[0].percent}%
                     </p>
-                    <p className="text-[var(--ff-muted)]">to Programs</p>
+                    <p className="text-[var(--ff-muted)]">to {ALLOCATIONS[allocation.items[0].type].name}</p>
                   </div>
                 </div>
               </div>
@@ -378,63 +336,6 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
           </motion.div>
         </div>
       </section>
-      )}
-
-      {/* Program Outcomes */}
-      {programMetrics.length > 0 && (
-        <section className="py-16 lg:py-24 bg-white ff-light">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
-                Program outcomes
-              </h2>
-              <p className="text-[var(--ff-muted)] max-w-2xl mx-auto">
-                We count what matters: classes finished, skills gained, kids
-                building, and neighbors showing up for each other.
-              </p>
-            </motion.div>
-
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
-            >
-              {programMetrics.map((metric) => {
-                const Icon = getMetricIcon(metric.metric_name);
-                return (
-                  <motion.div
-                    key={metric.id}
-                    variants={itemVariants}
-                    className="bg-[#F5F7FC] ff-light rounded-3xl p-6 border border-[#D5DBEA]"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="w-14 h-14 rounded-xl bg-[#E8EEFB] ff-light flex items-center justify-center shrink-0">
-                        <Icon className="h-7 w-7 text-[var(--ff-secondary)]" />
-                      </div>
-                      <div>
-                        <p className="text-3xl font-bold text-[#0F1E45]">
-                          {metric.metric_value.toLocaleString()}
-                          {metric.metric_unit && <span className="text-lg text-[var(--ff-subtle)]"> {metric.metric_unit}</span>}
-                        </p>
-                        <p className="font-semibold text-[#0F1E45]">{metric.metric_name}</p>
-                        {metric.description && (
-                          <p className="text-sm text-[var(--ff-subtle)] mt-1">{metric.description}</p>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </div>
-        </section>
       )}
     </>
   );
