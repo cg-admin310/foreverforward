@@ -154,7 +154,7 @@ export default function Journey3D({ place, tunnel, phase, run, selected, hovered
             {stopName(n.id, place, SITE)}
           </Pill3D>
           {n.tag && (
-            <span className="mt-0.5 block whitespace-nowrap font-semibold leading-tight" style={small}>
+            <span className="mx-auto mt-0.5 block w-fit whitespace-nowrap rounded-md px-1.5 py-0.5 font-semibold leading-tight" style={{ ...small, background: "rgba(6,12,30,0.82)" }}>
               <span className="block" style={{ color: palette.muted }}>
                 {copy.tags[n.tag.kind]}
               </span>

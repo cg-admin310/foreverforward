@@ -202,6 +202,8 @@ export async function engineUsedToday(db: AdminClient, memberId: string): Promis
     .select("id", { count: "exact", head: true })
     .eq("member_id", memberId)
     .eq("cached", false)
+    // Lines typed in a Say It lab have no lesson and a count of their own.
+    .not("lesson_id", "is", null)
     .gte("created_at", since);
   return count ?? 0;
 }

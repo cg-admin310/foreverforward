@@ -65,9 +65,9 @@ export default function LulaHome() {
 
       <section className="mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-3">
         {[
-          { href: "/lula/arcade", t: "Hit the arcade", d: "Some games teach. Some are just fun. Learning earns you more time on the fun ones." },
+          { href: "/lula/arcade", t: "Hit the arcade", d: "Some games teach. Some are just fun. Learning earns the points you play the fun ones with." },
           { href: "/lula/make", t: "Make your own", d: "Build a game with tiles and rules. If it's good, it goes in the arcade with your player name on it." },
-          { href: "/lula/center", t: "Meet your friends", d: "Get into the same room, pick a game and play it together." },
+          { href: "/lula/rewards", t: "Earn real things", d: "Lessons, book reports and tutoring pay points. Save them up and trade them for something you can hold." },
         ].map((x) => (
           <Link key={x.href} href={x.href} className="group border-t-4 border-[var(--gold)] pt-5">
             <h2 className="lula-shout text-3xl underline-offset-8 group-hover:underline sm:text-4xl">{x.t}</h2>
@@ -121,13 +121,13 @@ export default function LulaHome() {
       <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <h2 className="lula-shout text-4xl sm:text-5xl">Meet at the Center.</h2>
-          <p className="mt-4 max-w-md text-lg text-[var(--soft)]">Walk around, watch the big screen, change your fit, see the gallery, and play the arcade full screen.</p>
+          <p className="mt-4 max-w-md text-lg text-[var(--soft)]">Fly over the plaza in your jet pack. Then walk into the arcade, the mall, a theater with four screens and a museum.</p>
           <Link href="/lula/center" className="lula-btn mt-7">
             Walk in
           </Link>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/lula/center.jpg" alt="The Lula Center: a plaza at dusk with a theater, a gallery, a shop and an arcade" width={1200} height={700} className="w-full rounded-2xl" />
+        <img src="/images/lula/center.jpg" alt="The Lula Center: a player on a jet pack over a plaza at dusk, with a theater, a museum, an arcade and city lights behind" width={1200} height={700} className="w-full rounded-2xl" />
       </section>
 
       <section className="bg-[var(--gold)] py-14 text-[var(--ink)] sm:py-20">

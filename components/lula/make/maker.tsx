@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { myGames, submitGame, type MyGame } from "@/lib/actions/lula-games";
 import { playerName } from "@/lib/lula/catalog";
 import { cleanGame, HEROES, MAX_COLS, MAX_LEVELS, MAX_RULES, MIN_COLS, problems, ROWS, starterGame, starterLevel, THEMES, THENS, TILES, WHENS, type GameData, type ThenId, type WhenId } from "@/lib/lula/maker";
+import { EXAMPLES, untouched } from "@/lib/lula/maker-examples";
 import { tile } from "@/lib/lula/play-made";
 import { award, doneOnce, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
@@ -38,6 +39,21 @@ function TileIcon({ id, theme }: { id: string; theme: number }) {
     if (id !== ".") tile(c, id, 0, 0, THEMES[theme], 0, false, true);
   }, [id, theme]);
   return <canvas ref={ref} width={64} height={64} className="h-8 w-8" aria-hidden />;
+}
+
+/** A whole level, small. */
+function Thumb({ data }: { data: GameData }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const rows = data.levels[0];
+  useEffect(() => {
+    const c = ref.current!.getContext("2d")!;
+    const t = THEMES[data.theme];
+    c.setTransform(24, 0, 0, 24, 0, 0);
+    c.fillStyle = t.sky;
+    c.fillRect(0, 0, rows[0].length, ROWS);
+    rows.forEach((r, y) => [...r].forEach((id, x) => id !== "." && tile(c, id, x, y, t, 0, false, rows[y - 1]?.[x] !== "#")));
+  }, [data, rows]);
+  return <canvas ref={ref} width={rows[0].length * 24} height={ROWS * 24} className="h-28 w-full object-cover" aria-hidden />;
 }
 
 function Grid({ rows, theme, brush, onPaint }: { rows: string[]; theme: number; brush: string; onPaint: (x: number, y: number) => void }) {
@@ -109,6 +125,7 @@ const STATUS = { review: "Waiting for us to play it", approved: "In the arcade",
 export function Maker() {
   const save = useLula();
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [past, setPast] = useState<GameData[]>([]);
   const [level, setLevel] = useState(0);
   const [brush, setBrush] = useState<string>("#");
   const [playing, setPlaying] = useState(0);
@@ -134,7 +151,17 @@ export function Maker() {
   const print = useMemo(() => (draft ? JSON.stringify(draft.data) : ""), [draft]);
   if (!draft) return <p className="py-20 text-center text-lg text-[var(--soft)]">Opening your draft…</p>;
   const g = draft.data;
-  const set = (data: Partial<GameData>) => setDraft({ ...draft, data: { ...g, ...data } });
+  const set = (data: Partial<GameData>) => {
+    setPast((p) => [...p.slice(-80), g]);
+    setDraft({ ...draft, data: { ...g, ...data } });
+  };
+  const undo = () => {
+    const back = past[past.length - 1];
+    if (!back) return;
+    setPast(past.slice(0, -1));
+    setDraft({ ...draft, data: back });
+    setLevel(Math.min(level, back.levels.length - 1));
+  };
   const rows = g.levels[Math.min(level, g.levels.length - 1)];
   const setRows = (r: string[]) => set({ levels: g.levels.map((l, i) => (i === level ? r : l)) });
   const wrong = problems(g);
@@ -225,6 +252,25 @@ export function Maker() {
 
   return (
     <div className="space-y-12">
+      <section aria-labelledby="examples">
+        <h2 id="examples" className="text-lg font-bold">
+          New here? Open one of these, play it, then change it.
+        </h2>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+          {EXAMPLES.map((e) => (
+            <li key={e.id}>
+              <button type="button" className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-[var(--panel)] text-left hover:bg-[#24345F]" onClick={() => (sfx.tick(), set(e.data), setLevel(0))}>
+                <Thumb data={e.data} />
+                <span className="p-4">
+                  <span className="block text-lg font-bold">{e.name}</span>
+                  <span className="mt-1 block text-[15px] leading-snug text-[var(--soft)]">{e.about}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[15px] text-[var(--soft)]">Opening one replaces what&apos;s on your grid. Undo brings yours back.</p>
+      </section>
       <section>
         <div className="flex flex-wrap items-center gap-2">
           {g.levels.map((_, i) => (
@@ -243,6 +289,9 @@ export function Maker() {
             </button>
           )}
           <span className="ml-auto flex items-center gap-2 font-semibold">
+            <button type="button" className="min-h-11 rounded-xl bg-[var(--panel)] px-4 disabled:opacity-40" disabled={!past.length} onClick={undo}>
+              Undo
+            </button>
             <button type="button" className="min-h-11 rounded-xl bg-[var(--panel)] px-4 disabled:opacity-40" disabled={rows[0].length <= MIN_COLS} onClick={() => widen(-4)}>
               Shorter
             </button>
@@ -404,8 +453,8 @@ export function Maker() {
               <input value={draft.how} onChange={(e) => setDraft({ ...draft, how: e.target.value })} maxLength={140} className="mt-1.5 min-h-12 w-full rounded-xl border-2 border-[#8A97BD] px-4 font-normal" />
             </label>
             <p>Leave out your real name, your school and anybody else&apos;s name.</p>
-            <button type="submit" className="lula-btn justify-self-start" disabled={busy || wrong.length > 0 || beaten !== print}>
-              {beaten !== print ? "Beat it first" : replace ? "Send the new version" : "Send it in"}
+            <button type="submit" className="lula-btn justify-self-start" disabled={busy || wrong.length > 0 || beaten !== print || untouched(g)}>
+              {untouched(g) ? "Change the level first" : beaten !== print ? "Beat it first" : replace ? "Send the new version" : "Send it in"}
             </button>
           </form>
         )}

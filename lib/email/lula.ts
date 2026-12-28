@@ -109,3 +109,33 @@ export function weekAtLula(r: { name: string; kids: { name: string; lines: strin
     reason: REASON,
   });
 }
+
+export function rewardAsked(r: { name: string; kid: string; title: string; points: number }): RenderedEmail {
+  return renderEmail({
+    subject: `${r.kid} asked for a reward: ${r.title}`,
+    preview: "Say yes, and tell us how to get it to you.",
+    eyebrow: "Lula rewards",
+    heading: `${r.kid} earned something real.`,
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "p", text: `${r.kid} saved up ${r.points.toLocaleString("en-US")} points on Lula and asked for: ${r.title}. It was donated for kids who put in the work, so it costs you nothing.` },
+      { kind: "p", text: "It needs your yes first. You pick whether we ship it or you pick it up at an event." },
+    ],
+    button: { label: "Answer on my family page", href: FAMILY },
+    after: [{ kind: "p", text: "Say no and their points go right back." }],
+    reason: REASON,
+  });
+}
+export function rewardSent(r: { name: string; kid: string; title: string; how: "ship" | "pickup" | null; note: string }): RenderedEmail {
+  const ship = r.how === "ship";
+  return renderEmail({
+    subject: ship ? `${r.kid}'s reward is on its way` : `${r.kid}'s reward is ready to pick up`,
+    preview: r.title,
+    eyebrow: "Lula rewards",
+    heading: ship ? "It's in the mail." : "It's ready for you.",
+    blocks: [{ kind: "p", text: hi(r.name) }, { kind: "p", text: `${r.title}, for ${r.kid}.` }, ...(r.note ? [{ kind: "callout" as const, text: r.note }] : [])],
+    button: { label: "Open my family page", href: FAMILY },
+    after: [{ kind: "p", text: "Reply to this email if something's wrong with it, or if it doesn't show up." }],
+    reason: REASON,
+  });
+}

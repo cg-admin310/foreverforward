@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Star, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
 import { levelOf, totalPoints } from "@/lib/lula/buckets";
+import { balance } from "@/lib/lula/wallet";
 import { signOutAndForget } from "@/lib/network/sign-out";
 import { switchToAccount, switchToGuest, useLula } from "@/lib/lula/progress";
 import { useReading } from "@/lib/lula/little/say";
@@ -21,15 +22,17 @@ const LINKS = [
   { href: "/lula/courses", label: "Courses", also: "/lula/learn" },
   { href: "/lula/tutors", label: "Educators", also: "/lula/studio" },
   { href: "/lula/projects", label: "Projects", also: "/lula/explore" },
+  { href: "/lula/rewards", label: "Rewards", also: "/lula/reports" },
 ];
 
 const LITTLE_LINKS = [
   { href: "/lula/little", label: "Paper Hill" },
   { href: "/lula/courses", label: "Classes" },
   { href: "/lula/tutors", label: "Teachers" },
+  { href: "/lula/rewards", label: "Rewards", also: "/lula/reports" },
 ];
 /** Pages that dress for whichever school the visitor is in. */
-const SHARED = ["/lula/courses", "/lula/tutors"];
+const SHARED = ["/lula/courses", "/lula/tutors", "/lula/rewards", "/lula/reports"];
 /** Where an elementary kid with an account can go. Everything else brings them home to the hill. */
 const FOR_LITTLE = ["/lula/little", ...SHARED, "/lula/grown-ups", "/lula/family", "/lula/sign-in"];
 
@@ -38,7 +41,7 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
   const save = useLula();
   const memberId = player?.memberId ?? null;
   useEffect(() => {
-    if (memberId) switchToAccount(memberId, player!.save, (s) => void saveProgress(s).catch(() => {}));
+    if (memberId) switchToAccount(memberId, player!.save, saveProgress);
     else switchToGuest();
     // Only when the person changes; later saves flow from the browser up.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -51,6 +54,7 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
   const little = lost || path.startsWith("/lula/little") || (school === "elementary" && SHARED.some((p) => path.startsWith(p)));
   const links = little ? LITTLE_LINKS : LINKS;
   const { level, into, need } = levelOf(totalPoints(save.points));
+  const points = balance(save).toLocaleString("en-US");
   const on = (l: { href: string; also?: string }) => path.startsWith(l.href) || (!!l.also && path.startsWith(l.also));
 
   return (
@@ -71,11 +75,15 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
             ))}
           </nav>
           {little ? <ReadToggle /> : <div className="ml-auto flex items-center gap-2.5" aria-label={`Level ${level}. ${into} of ${need} points to the next level.`} role="img">
-            <span className="h-2.5 w-20 overflow-hidden rounded-full bg-[var(--panel)] sm:w-28">
+            <span className="h-2.5 w-24 overflow-hidden rounded-full bg-[var(--panel)] max-sm:hidden">
               <span className="block h-full rounded-full bg-[var(--gold)] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
             </span>
-            <span className="text-sm font-bold tabular-nums">Level {level}</span>
+            <span className="whitespace-nowrap text-sm font-bold tabular-nums">Level {level}</span>
           </div>}
+          <Link href="/lula/rewards" aria-label={`${points} points to spend`} className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-extrabold tabular-nums", little ? "bg-[var(--panel)]" : "bg-[var(--gold)] text-[var(--ink)]")}>
+            <Star className="h-4 w-4 fill-current" aria-hidden />
+            {points}
+          </Link>
           {who !== "player" && (
             <Link href={who === "parent" ? "/lula/family" : "/lula/sign-in"} className="whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 py-2.5 text-sm font-bold hover:bg-[var(--line)]">
               {who === "parent" ? "My family" : "Sign in"}

@@ -4,7 +4,7 @@
 // 3D view and the flat diagram, and the frame around both.
 
 import { Component, createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Box, Check, Download, Lightbulb, Network, Share2, Sparkles, Volume2, VolumeX, X, Zap } from "lucide-react";
+import { Box, Check, Download, Lightbulb, Maximize2, Minimize2, Network, Share2, Sparkles, Volume2, VolumeX, X, Zap } from "lucide-react";
 import { captureStage } from "./capture";
 import { cue, setSoundEnabled, useSoundEnabled } from "./feedback";
 import { errorText, reportError } from "@/lib/network/report-error";
@@ -399,6 +399,33 @@ export function SceneFrame({
     };
   }, [allDone]);
 
+  // Full screen: the lab fills the window, and the whole display where the
+  // browser allows it (iPhones don't).
+  const [big, setBig] = useState(false);
+  useEffect(() => {
+    if (!big) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const left = () => !document.fullscreenElement && setBig(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("dialog[open], [role=dialog]") && setBig(false);
+    document.addEventListener("fullscreenchange", left);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = before;
+      document.removeEventListener("fullscreenchange", left);
+      document.removeEventListener("keydown", key);
+    };
+  }, [big]);
+  const toggleBig = () => {
+    if (big) {
+      setBig(false);
+      if (document.fullscreenElement === section.current) void document.exitFullscreen().catch(() => {});
+      return;
+    }
+    setBig(true);
+    section.current?.requestFullscreen?.().catch(() => {});
+  };
+
   // The latest verdict stays on the stage for a few seconds, then gets out of the way.
   const [shownNotice, setShownNotice] = useState<SceneNotice | null>(null);
   const noticeKey = notice ? `${notice.id}|${notice.text}` : "";
@@ -462,7 +489,7 @@ export function SceneFrame({
   const titleColor =
     brand.isSponsor && contrast(brand.primary, palette.panel) >= 4.5 ? brand.primary : palette.text;
   const next = list.find((t) => !t.done);
-  const showWhy = !!why && doneCount === 0;
+  const showWhy = !!why && doneCount === 0 && !big;
   const showProve = !!proveIt && doneCount === 0;
   const edge = edgeColor(palette);
   const coarse = "[@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11";
@@ -470,7 +497,7 @@ export function SceneFrame({
   return (
     <section
       ref={section}
-      className={cn("overflow-clip rounded-2xl border", present && "text-[1.15rem]")}
+      className={cn(big ? "fixed inset-0 z-[80] flex h-dvh flex-col overflow-y-auto overscroll-contain" : "overflow-clip rounded-2xl border", present && "text-[1.15rem]")}
       style={{ borderColor: palette.line, background: palette.panel, color: palette.text }}
       aria-label={title}
     >
@@ -509,6 +536,16 @@ export function SceneFrame({
           style={{ background: palette.raised, color: soundOn ? palette.text : palette.muted, outlineColor: palette.signal }}
         >
           {soundOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
+        </button>
+        <button
+          type="button"
+          onClick={toggleBig}
+          aria-label={big ? "Leave full screen" : "Full screen"}
+          title={big ? "Leave full screen" : "Full screen"}
+          className={cn("inline-flex items-center justify-center rounded-lg p-2 focus-visible:outline-2 focus-visible:outline-offset-2", coarse)}
+          style={{ background: big ? palette.text : palette.raised, color: big ? palette.bg : palette.text, outlineColor: palette.signal }}
+        >
+          {big ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />}
         </button>
         {canUse3D ? (
           <div
@@ -680,7 +717,7 @@ export function SceneFrame({
         {spoken}
       </p>
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
+      <div className={cn("grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]", big && "shrink-0 grow")}>
         {/* The guess comes before the tap: above the stage on a phone, top of the panel on a wide screen. */}
         {predict && (
           <div
@@ -695,7 +732,7 @@ export function SceneFrame({
           data-stage
           className="relative min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 [--pill-min:13px] sm:[--pill-min:12px]"
           style={{
-            height,
+            height: big && height !== "auto" ? "max(22rem, calc(100dvh - 12rem))" : height,
             background: palette.bg,
             ...(present ? ({ "--pill-min": "16px" } as React.CSSProperties) : null),
           }}

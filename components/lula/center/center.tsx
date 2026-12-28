@@ -1,72 +1,61 @@
 "use client";
 
-// The Lula Center: the world, and everything on the screen around it.
+// The Lula Center: the plaza and everything you can walk into, and all that's
+// on the screen around it.
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MessageCircle, Users } from "lucide-react";
+import { MapPin, MessageCircle, Users, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { game, PHRASES, playerName, TOGETHER } from "@/lib/lula/catalog";
+import { arcadeGames } from "@/lib/actions/lula-games";
+import { myRewards, rewardShelves } from "@/lib/actions/lula-rewards";
+import { ART } from "@/lib/lula/art";
+import { game, GAMES, PHRASES, playerName, TOGETHER } from "@/lib/lula/catalog";
+import type { Meet } from "@/lib/lula/family";
 import type { ArcadeGame } from "@/lib/lula/maker";
 import { questions } from "@/lib/lula/math";
+import { MIDWAY, midway, newGame, type Input, type MidwayGame } from "@/lib/lula/midway";
 import { EXHIBITS } from "@/lib/lula/museum";
-import { award, doneOnce, useLula } from "@/lib/lula/progress";
+import { pay, saveBest, useLula } from "@/lib/lula/progress";
+import type { Reward } from "@/lib/lula/rewards";
 import { useRoom } from "@/lib/lula/room";
-import type { Meet } from "@/lib/lula/family";
+import { CLIPS, HOUSES, onNow, SHORTS, SKY_SHOW, WORDS, type Show } from "@/lib/lula/shows";
+import { sfx } from "@/lib/lula/sound";
 import { useVoice } from "@/lib/lula/voice";
-import { EDGE, SPOTS, type Place } from "@/lib/lula/world";
-import { ArcadeList } from "@/components/lula/arcade-list";
+import { balance, MADE_PRICE } from "@/lib/lula/wallet";
+import { AREA_NAMES, CABINETS, cabSpot, EDGE, enter, isTheater, MADE_SPOTS, museumSpots, PLANS, SEATS, THEATERS, type Area, type Spot, type TheaterId } from "@/lib/lula/world";
+import { GameArt } from "@/components/lula/game-art";
 import { GameStage } from "@/components/lula/game-stage";
 import type { Race } from "@/components/lula/games/types";
+import { Shelf } from "@/components/lula/rewards/shelf";
+import { Closer } from "./closer";
 import { Closet } from "./closet";
-import { lookAround, Stick, useKeys } from "./controls";
+import { JetButtons, lookAround, newControls, Stick, useJet, useKeys } from "./controls";
 import { FriendsPanel, Phrases, TalkButton, useRoomCode } from "./friends";
+import type { Live } from "./midway";
 import { Panel } from "./panel";
-import type { Controls, View } from "./scene";
+import type { CabInfo } from "./rooms";
+import type { Hand } from "./scene";
+import { Store, STORES, type Trying } from "./shop";
 
 const CenterScene = dynamic(() => import("./scene").then((m) => m.CenterScene), {
   ssr: false,
   loading: () => <p className="flex h-full items-center justify-center text-lg font-semibold">Opening the doors…</p>,
 });
+const Meter = dynamic(() => import("./midway").then((m) => m.Meter), { ssr: false });
 
-type PanelId = "arcade" | "shop" | "gallery" | "friends" | "say" | null;
+/** The small ones, or a spot's own id: "shop:top", "rewards", "times", "art:tree". */
+type PanelId = "map" | "look" | "friends" | "say" | "words" | (string & {}) | null;
+/** What each player pays when friends play together. The learning games are free. */
+const fee = (id: string) => game(id)?.price ?? 0;
+/** Same number, same game, so everyone gets the same tower or track. */
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 const RACE_IN = 10;
+const PLACES: Area[] = ["plaza", "arcade", "cabinets", "mall", "theater", "museum"];
+const pts = (n: number) => `${n.toLocaleString("en-US")} points`;
 
-function Exhibits() {
-  const [i, setI] = useState(0);
-  const save = useLula();
-  const e = EXHIBITS[i];
-  const seen = save.done.includes(`g:${e.id}`);
-  return (
-    <div>
-      <div className="flex aspect-[4/3] items-center justify-center rounded-xl p-5" style={{ background: e.color }}>
-        {e.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={e.image} alt="" className="max-h-full max-w-full object-contain" />
-        ) : (
-          <span className="lula-shout text-7xl text-[var(--ink)]">{e.year}</span>
-        )}
-      </div>
-      <p className="mt-4 font-semibold text-[var(--soft)]">{e.name}</p>
-      <h3 className="text-2xl font-extrabold leading-tight">{e.title}</h3>
-      <p className="mt-3 text-lg leading-relaxed">{e.story}</p>
-      <p className="mt-4 border-t-4 pt-3 text-lg font-semibold" style={{ borderColor: e.color }}>
-        {e.think}
-      </p>
-      <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" className="lula-btn" disabled={seen} onClick={() => doneOnce(`g:${e.id}`) && award("words", 10)}>
-          {seen ? "Read" : "I read it, +10"}
-        </button>
-        <button type="button" className="lula-btn lula-btn-quiet" onClick={() => setI((i + 1) % EXHIBITS.length)}>
-          Next one
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/** Who's ahead. Friends may still be driving, so it keeps checking. */
+/** Who's ahead. Friends may still be going, so it keeps checking. */
 function Standings({ race, mine, unit }: { race: Race; mine: React.RefObject<number>; unit: string }) {
   const [rows, setRows] = useState<{ id: string; name: string; dist: number }[]>([]);
   useEffect(() => {
@@ -82,46 +71,265 @@ function Standings({ race, mine, unit }: { race: Race; mine: React.RefObject<num
           <span>
             {i + 1}. {r.name}
           </span>
-          <span className="tabular-nums">{Math.round(r.dist)} {unit}</span>
+          <span className="tabular-nums">
+            {Math.round(r.dist)} {unit}
+          </span>
         </li>
       ))}
     </ol>
   );
 }
 
-export function LulaCenter({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
+const useNow = (every: number) => {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const read = () => setNow(Date.now());
+    const first = setTimeout(read, 0);
+    const id = setInterval(read, every);
+    return () => (clearTimeout(first), clearInterval(id));
+  }, [every]);
+  return now;
+};
+const clock = (at: number) => new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+function Showtimes({ shows, go }: { shows: Record<TheaterId, Show[]>; go: (a: Area) => void }) {
+  const now = useNow(2000);
+  return (
+    <ul className="space-y-3">
+      {THEATERS.map((t, i) => {
+        const on = now ? onNow(shows[t], now) : null;
+        return (
+          <li key={t} className="rounded-xl p-4 text-[var(--ink)]" style={{ background: HOUSES[t].color }}>
+            <p className="font-bold">Theater {i + 1}</p>
+            <h3 className="lula-shout text-2xl">{HOUSES[t].name}</h3>
+            <p className="font-medium">{HOUSES[t].about}.</p>
+            {on ? (
+              <>
+                <p className="mt-2 font-bold">Now: {on.show.title}</p>
+                {on.next.slice(0, 2).map((n) => (
+                  <p key={n.at} className="font-medium tabular-nums">
+                    {clock(n.at)}: {n.show.title}
+                  </p>
+                ))}
+              </>
+            ) : (
+              !shows[t].length && <p className="mt-2 font-bold">No shows right now. Check back soon.</p>
+            )}
+            <button type="button" className="mt-3 min-h-11 rounded-xl bg-[var(--ink)] px-4 font-bold text-white" onClick={() => go(t)}>
+              Go in
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+function NowPlaying({ list }: { list: Show[] }) {
+  const now = useNow(1000);
+  const on = now ? onNow(list, now) : null;
+  if (!on) return null;
+  return (
+    <p className="rounded-xl bg-[var(--deep)] px-4 py-2 font-semibold">
+      {on.show.title}
+      {on.next[0] && on.next[0].show !== on.show && <span className="text-[var(--soft)]">. Next at {clock(on.next[0].at)}: {on.next[0].show.title}</span>}
+    </p>
+  );
+}
+function ReadAlong({ list }: { list: Show[] }) {
+  const now = useNow(1000);
+  const on = now ? onNow(list, now) : null;
+  return (
+    <>
+      <h3 className="text-xl font-extrabold">{on?.show.title}</h3>
+      <p className="mt-2 whitespace-pre-line text-lg leading-relaxed">{on && (WORDS(on.show) || "Nobody talks in this one.")}</p>
+    </>
+  );
+}
+
+export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTalk: boolean; start: Area; videos: Show[] }) {
   const save = useLula();
+  const have = balance(save);
   const [entered, setEntered] = useState(false);
-  const [here, setHere] = useState<Place | null>(null);
+  const [area, setArea] = useState<Area>(start);
+  const [veil, setVeil] = useState(false);
+  const [here, setHere] = useState<Spot | null>(null);
   const [panel, setPanel] = useState<PanelId>(null);
-  const [view, setView] = useState<View>("walk");
+  const [seat, setSeat] = useState<number | null>(null);
+  const [sound, setSound] = useState(false);
+  const [trying, setTrying] = useState<Trying | null>(null);
   const [playing, setPlaying] = useState<{ id: string; made?: ArcadeGame } | null>(null);
+  const [made, setMade] = useState<ArcadeGame[]>([]);
+  const [rewards, setRewards] = useState<Reward[]>([]);
+  const [canAsk, setCanAsk] = useState(false);
+
+  const [live, setLive] = useState<Live | null>(null);
+  const [hud, setHud] = useState({ score: 0, status: "", going: false });
+  const [ended, setEnded] = useState<{ id: MidwayGame["id"]; score: number; note: string; best: boolean } | null>(null);
+  const [scores, setScores] = useState<{ game: number; name: string; score: number }[]>([]);
+  const input = useRef<Input>({ x: 0, y: 0, tap: false });
+  const hand = useRef<Hand>({ x: 0, y: 0, moved: false, kx: 0, ky: 0 });
+  const beat = useRef(0);
+
   const [code, setCode] = useRoomCode();
-  const voice = useVoice(code);
+  // In a theater, you only hear the people in that theater.
+  const voice = useVoice(code, isTheater(area) ? area : "");
   const [lines, setLines] = useState<Record<string, string>>({});
   const [invite, setInvite] = useState<{ from: string; seed: number; game: string; left: number; going: boolean } | null>(null);
   const [racing, setRacing] = useState<{ seed: number; game: string } | null>(null);
-  const controls = useRef<Controls>({ x: 0, y: 0, yaw: Math.PI, jump: null });
+  const controls = useRef(newControls());
+  const jet = useJet(controls, area === "plaza");
+  const setJet = jet.set;
   const myDist = useRef(0);
 
   const bubble = useCallback((id: string, k: number) => {
     setLines((l) => ({ ...l, [id]: PHRASES[k] }));
     setTimeout(() => setLines((l) => Object.fromEntries(Object.entries(l).filter(([key, v]) => key !== id || v !== PHRASES[k]))), 4000);
   }, []);
-  const room = useRoom(code, "center", EDGE, { name: save.name, look: save.look, drone: save.drone }, {
+  const room = useRoom(code, area, EDGE, { name: save.name, look: save.look, drone: save.drone }, {
     say: bubble,
-    race: (from, seed, n) => TOGETHER[n] && setInvite({ from, seed, game: TOGETHER[n], left: RACE_IN, going: false }),
+    race: (from, seed, n) => // You've already paid for the one you said yes to, so a second invite can't replace it.
+      TOGETHER[n] && setInvite((v) => (v?.going ? v : { from, seed, game: TOGETHER[n], left: RACE_IN, going: false })),
+    score: (from, n, score) => MIDWAY[n] && setScores((l) => [...l.filter((s) => s.game !== n || s.name !== from || s.score > score), { game: n, name: from, score }].slice(-40)),
   });
 
-  // Keyboard walking. Off while a panel or a game has the keys.
-  const frozen = !entered || panel !== null || view !== "walk" || playing !== null || racing !== null;
-  const spot = SPOTS.find((s) => s.id === here);
+  const shows = useMemo<Record<TheaterId, Show[]>>(() => ({ t1: CLIPS, t2: videos, t3: SHORTS, t4: SKY_SHOW }), [videos]);
+  const cabs = useMemo<CabInfo[]>(() => [...CABINETS.map((c) => ({ ...c, name: game(c.id)!.name, price: game(c.id)!.price ?? 0 })), ...made.slice(0, MADE_SPOTS.length).map((g, i) => ({ ...MADE_SPOTS[i], id: g.id, name: g.title, price: MADE_PRICE }))], [made]);
+  const spots = useMemo<Spot[]>(() => {
+    if (area === "cabinets") return [...PLANS.cabinets.spots, ...cabs.map((c) => cabSpot(c, c.price ? `Play for ${pts(c.price)}` : "Play free"))];
+    if (area === "museum") return [...PLANS.museum.spots, ...museumSpots(EXHIBITS.map((e) => e.id), ART.map((a) => a.id))];
+    return PLANS[area].spots;
+  }, [area, cabs]);
+  const near = here?.id ?? null;
+  const nearCab = near?.startsWith("cab:") ? cabs.find((c) => near === `cab:${c.id}`) : undefined;
+
+  useEffect(() => {
+    if (area === "cabinets") arcadeGames().then(setMade, () => {});
+    if (area !== "mall") return;
+    rewardShelves().then(setRewards, () => {});
+    myRewards().then((m) => setCanAsk(!!m?.canAsk), () => {});
+  }, [area]);
+
+  /** Fades out, moves you, fades back in. */
+  const moving = useRef(false);
+  const go = useCallback(
+    (to: Area) => {
+      if (moving.current) return;
+      setPanel(null);
+      setTrying(null);
+      if (to === area) return;
+      moving.current = true;
+      setVeil(true);
+      setJet(false);
+      setTimeout(() => {
+        controls.current.jump = enter(to, area);
+        setSeat(null);
+        setSound(false);
+        setHere(null);
+        setLive(null);
+        setEnded(null);
+        setArea(to);
+        setTimeout(() => {
+          setVeil(false);
+          moving.current = false;
+        }, 260);
+      }, 240);
+    },
+    [area, setJet]
+  );
+  const close = () => {
+    setPanel(null);
+    setTrying(null);
+  };
   const act = useCallback(() => {
-    if (here === "theater") setView("watch");
-    else if (here) setPanel(here);
-    if (here === "shop") setView("mirror");
-  }, [here]);
-  useKeys(controls, frozen, act);
+    if (!here) return;
+    const [kind, what] = [here.id.split(":")[0], here.id.slice(here.id.indexOf(":") + 1)];
+    if (kind === "door") go(what as Area);
+    else if (kind === "seat") setSeat(Number(what));
+    else if (kind === "cab") {
+      const g = made.find((m) => m.id === what);
+      setPlaying(g ? { id: "made", made: g } : { id: what });
+    } else setPanel(here.id);
+  }, [here, go, made]);
+  const stand = () => {
+    if (seat === null) return;
+    const s = SEATS[seat];
+    controls.current.jump = { x: Math.sign(s.x) * 1.1, z: s.z, face: Math.PI };
+    setSeat(null);
+    setSound(false);
+  };
+
+  /* The arcade floor */
+  const begin = (g: MidwayGame) => {
+    if (!pay(g.price)) return;
+    input.current = { x: 0, y: 0, tap: false };
+    hand.current = { x: 0, y: 0, moved: false, kx: 0, ky: 0 };
+    beat.current = 0;
+    setPanel(null);
+    setEnded(null);
+    const made = newGame(g.id);
+    setHud({ score: 0, status: made.status, going: false });
+    setLive({ id: g.id, game: made, input });
+  };
+  const { score: sendScore } = room;
+  const tick = useCallback(() => {
+    if (!live) return;
+    const g = live.game;
+    if (g.beat !== beat.current) {
+      beat.current = g.beat;
+      if (g.last > 0) sfx.right();
+      else sfx.tick();
+    }
+    setHud({ score: g.score, status: g.status, going: g.beat > 0 });
+    if (!g.over) return;
+    sfx.win();
+    sendScore(MIDWAY.findIndex((m) => m.id === live.id), g.score);
+    setEnded({ id: live.id, score: g.score, note: g.note, best: saveBest(`w:${live.id}`, g.score) });
+    setLive(null);
+  }, [live, sendScore]);
+  // Keys during a game: the arrows aim, Space goes.
+  useEffect(() => {
+    if (!live) return;
+    const held = new Set<string>();
+    const dir: Record<string, [number, number]> = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0], arrowup: [0, 1], w: [0, 1], arrowdown: [0, -1], s: [0, -1] };
+    const apply = () => {
+      let [x, y] = [0, 0];
+      for (const k of held) [x, y] = [x + dir[k][0], y + dir[k][1]];
+      [hand.current.kx, hand.current.ky] = [x, y];
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (dir[k]) held.add(k);
+      else if (k === " " || k === "enter") {
+        if (e.target instanceof Element && e.target.closest("button")) return;
+        if (!e.repeat) input.current.tap = true;
+      } else return;
+      e.preventDefault();
+      apply();
+    };
+    const up = (e: KeyboardEvent) => held.delete(e.key.toLowerCase()) && apply();
+    const clear = () => (held.clear(), apply());
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clear);
+    };
+  }, [live]);
+  const point = (e: React.PointerEvent<HTMLElement>) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    Object.assign(hand.current, { x: ((e.clientX - b.left) / b.width) * 2 - 1, y: 1 - ((e.clientY - b.top) / b.height) * 2, moved: true });
+  };
+  /** A mouse goes on the press. A finger aims while it's down and goes when it lifts. */
+  const onPress = (e: React.PointerEvent<HTMLElement>) => (e.pointerType === "mouse" || live?.id === "hoops") as boolean;
+
+  // Walking is off while a panel or a game has the keys.
+  const frozen = !entered || veil || panel !== null || seat !== null || playing !== null || racing !== null || live !== null || ended !== null;
+  useKeys(controls, frozen, act, jet.key);
+  useEffect(() => {
+    if (frozen) controls.current.lift = 0;
+  }, [frozen]);
 
   // The start of a race, counted down on each player's own clock.
   const counting = invite !== null;
@@ -134,13 +342,14 @@ export function LulaCenter({ meet, canTalk }: { meet: Meet; canTalk: boolean }) 
     if (invite.going) {
       setRacing({ seed: invite.seed, game: invite.game });
       setPanel(null);
-      setView("walk");
+      setTrying(null);
       setPlaying(null);
+      setLive(null);
     }
     setInvite(null);
   }
 
-  const { friends, dists, dist } = room;
+  const { everyone, dists, dist } = room;
   const race = useMemo<Race | undefined>(
     () =>
       racing === null
@@ -148,98 +357,238 @@ export function LulaCenter({ meet, canTalk }: { meet: Meet; canTalk: boolean }) 
         : {
             seed: racing.seed,
             gates: questions(racing.seed, 24),
-            rivals: () => friends.filter((f) => dists.current.has(f.id)).map((f) => ({ id: f.id, name: f.name, dist: dists.current.get(f.id)! })),
+            rivals: () => everyone.filter((f) => dists.current.has(f.id)).map((f) => ({ id: f.id, name: f.name, dist: dists.current.get(f.id)! })),
             report: (d) => {
               myDist.current = d;
               dist(d);
             },
           },
-    [racing, friends, dists, dist]
+    [racing, everyone, dists, dist]
   );
-  const close = () => {
-    setPanel(null);
-    setView("walk");
-  };
-  const go = (id: Place) => {
-    const s = SPOTS.find((x) => x.id === id)!;
-    close();
-    controls.current.jump = { x: s.x, z: s.z, face: s.face };
-  };
-  const chip = "min-h-11 rounded-xl bg-[var(--deep)] px-3.5 text-sm font-bold hover:bg-[var(--panel)]";
+  const together = room.status === "in" && everyone.length > 0;
+
+  const store = panel?.startsWith("shop:") ? panel.slice(5) : null;
+  const station = midway(ended?.id ?? (panel?.startsWith("play:") ? panel.slice(5) : ""));
+  const board = station ? [...scores.filter((s) => MIDWAY[s.game].id === station.id), ...(save.best[`w:${station.id}`] ? [{ game: 0, name: "Your best", score: save.best[`w:${station.id}`] }] : [])].sort((a, b) => b.score - a.score).slice(0, 5) : [];
+  const chip = "inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--deep)] px-3.5 text-sm font-bold hover:bg-[var(--panel)]";
+  const look = trying ? { ...save.look, [trying.slot]: trying.i } : save.look;
+  const view = store === "jet" ? "back" : store || panel === "look" ? "front" : "walk";
+  const house = isTheater(area) ? area : null;
   return (
     <div className="relative h-[calc(100dvh-7.25rem)] min-h-[30rem] select-none overflow-hidden bg-[var(--deep)] lg:h-[calc(100dvh-4rem)]">
       <h1 className="sr-only">The Lula Center</h1>
       <div
-        className="absolute inset-0 touch-none"
-        onPointerDown={(e) => view === "walk" && lookAround(e, controls)}
+        className={cn("absolute inset-0 touch-none", live && "cursor-crosshair")}
+        onPointerDown={(e) => {
+          if (live) {
+            point(e);
+            if (e.pointerType !== "mouse") e.currentTarget.setPointerCapture(e.pointerId);
+            if (onPress(e)) input.current.tap = true;
+          } else if (seat === null && view === "walk") lookAround(e, controls);
+        }}
+        onPointerMove={(e) => live && point(e)}
+        onPointerUp={(e) => {
+          if (!live) return;
+          point(e);
+          if (!onPress(e)) input.current.tap = true;
+        }}
       >
-        <CenterScene look={save.look} controls={controls} view={view} friends={room.friends} poses={room.poses} lines={lines} onNear={setHere} onMove={room.move} paused={playing !== null || racing !== null} />
+        <CenterScene
+          area={area}
+          look={look}
+          controls={controls}
+          frozen={frozen}
+          view={view}
+          spots={spots}
+          friends={room.friends}
+          poses={room.poses}
+          lines={lines}
+          seat={seat}
+          live={live}
+          hand={hand}
+          near={near}
+          cabs={cabs}
+          rewards={rewards}
+          shows={shows}
+          sound={sound}
+          paused={playing !== null || racing !== null}
+          onNear={setHere}
+          onMove={room.move}
+          onLand={() => setJet(false)}
+          onTick={tick}
+        />
       </div>
+      {/* The cabinets' screens are drawn from these. */}
+      {area === "cabinets" && (
+        <div hidden>
+          {GAMES.map((g) => (
+            <div key={g.id} id={`cab-art-${g.id}`}>
+              <GameArt id={g.id} />
+            </div>
+          ))}
+        </div>
+      )}
+      <div aria-hidden className={cn("pointer-events-none absolute inset-0 z-[15] bg-[var(--deep)] transition-opacity duration-200", veil ? "opacity-100" : "opacity-0")} />
+      <p className="sr-only" role="status">
+        {entered && AREA_NAMES[area]}
+      </p>
 
       {!entered && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0A1533]/70 px-5 text-center">
-          <p className="lula-shout text-5xl sm:text-7xl">The Lula Center</p>
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto bg-[#0A1533]/70 px-5 py-6 text-center">
+          <p className="lula-shout text-5xl sm:text-7xl">{start === "plaza" ? "The Lula Center" : AREA_NAMES[start]}</p>
           <p className="mt-4 max-w-md text-lg">
-            You&apos;re <strong className="text-[var(--gold)]">{playerName(save.name)}</strong>. Move with the arrow keys or the stick. Drag to look around.
+            You&apos;re <strong className="text-[var(--gold)]">{playerName(save.name)}</strong>, with <strong className="text-[var(--gold)]">{pts(have)}</strong> to spend. Walk through any door that glows.
           </p>
+          <p className="mt-3 max-w-md text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look, E to use things. On the plaza, Space fires your jet pack and Shift comes down.</p>
           <button type="button" className="lula-btn mt-7 text-lg" onClick={() => setEntered(true)} autoFocus>
             Walk in
           </button>
         </div>
       )}
 
-      {entered && (
+      {entered && !live && (
         <>
-          <nav aria-label="Go to" className="absolute left-3 top-3 z-10 flex max-w-[70%] flex-wrap gap-1.5">
-            {SPOTS.map((s) => (
-              <button key={s.id} type="button" className={cn(chip, here === s.id && "bg-[var(--gold)] text-[var(--ink)] hover:bg-[var(--gold)]")} onClick={() => go(s.id)}>
-                {s.name}
-              </button>
-            ))}
-            <Link href="/lula/outpost" className={cn(chip, "inline-flex items-center")}>
-              Go outside
-            </Link>
-          </nav>
-          {panel === null && view === "walk" && (
+          {panel === null && !ended && (
             <>
-              <div className="absolute right-3 top-3 z-10 flex gap-1.5">
-                {room.status === "in" && (
-                  <button type="button" className={cn(chip, "inline-flex items-center gap-2")} onClick={() => setPanel("say")}>
-                    <MessageCircle className="h-5 w-5" aria-hidden /> Say
-                  </button>
-                )}
-                <button type="button" className={cn(chip, "inline-flex items-center gap-2")} onClick={() => setPanel("friends")}>
-                  <Users className="h-5 w-5" aria-hidden />
-                  {room.status === "in" ? `${room.friends.length + 1} here` : "Friends"}
+              <div className="absolute left-3 top-3 z-10 flex max-w-[55%] flex-wrap gap-1.5">
+                <button type="button" className={chip} onClick={() => setPanel("map")}>
+                  <MapPin className="h-5 w-5" aria-hidden /> {AREA_NAMES[area]}
                 </button>
+                <button type="button" className={chip} onClick={() => setPanel("look")} hidden={seat !== null}>
+                  Your look
+                </button>
+              </div>
+              <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1.5">
+                <div className="flex gap-1.5">
+                  {room.status === "in" && (
+                    <button type="button" className={chip} onClick={() => setPanel("say")}>
+                      <MessageCircle className="h-5 w-5" aria-hidden /> Say
+                    </button>
+                  )}
+                  <button type="button" className={chip} onClick={() => setPanel("friends")}>
+                    <Users className="h-5 w-5" aria-hidden />
+                    {room.status === "in" ? `${room.friends.length + 1} here` : "Friends"}
+                  </button>
+                </div>
                 <TalkButton voice={voice} />
               </div>
-              <Stick controlsRef={controls} />
-              {spot && (
-                <button type="button" className="lula-btn absolute bottom-6 right-5 z-10 text-lg sm:left-1/2 sm:right-auto sm:-translate-x-1/2" onClick={act}>
-                  {spot.verb}
-                  <kbd className="hidden rounded-md bg-[#0F1E45]/15 px-2 text-sm [@media(pointer:fine)]:inline">E</kbd>
-                </button>
+              {seat === null && (
+                <>
+                  <Stick controlsRef={controls} />
+                  {area === "plaza" && (
+                    <div className="absolute bottom-5 right-5 z-10">
+                      <JetButtons controls={controls} jet={jet} />
+                    </div>
+                  )}
+                  {here && (
+                    <div className="absolute bottom-40 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-center sm:bottom-8">
+                      {nearCab && <p className="lula-shout rounded-xl bg-[var(--deep)] px-4 py-1.5 text-2xl">{nearCab.name}</p>}
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <button type="button" className="lula-btn whitespace-nowrap text-lg" onClick={act}>
+                          {here.verb}
+                          <kbd className="hidden rounded-md bg-[#0F1E45]/15 px-2 text-sm [@media(pointer:fine)]:inline">E</kbd>
+                        </button>
+                        {nearCab && together && TOGETHER.includes(nearCab.id) && !invite && have >= fee(nearCab.id) && (
+                          <button
+                            type="button"
+                            className="lula-btn lula-btn-quiet whitespace-nowrap text-lg"
+                            onClick={() => {
+                              if (!pay(fee(nearCab.id))) return;
+                              const seed = newSeed();
+                              room.race(seed, TOGETHER.indexOf(nearCab.id));
+                              setInvite({ from: "You", seed, game: nearCab.id, left: RACE_IN, going: true });
+                            }}
+                          >
+                            Play with friends{fee(nearCab.id) > 0 && `, ${fee(nearCab.id)} each`}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              {seat !== null && house && (
+                <div className="absolute inset-x-0 bottom-5 z-10 flex flex-col items-center gap-3 px-4 text-center">
+                  <NowPlaying list={shows[house]} />
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <button type="button" className="lula-btn" onClick={stand}>
+                      Get up
+                    </button>
+                    {house === "t2" && videos.length > 0 && (
+                      <>
+                        <button type="button" className="lula-btn lula-btn-quiet" aria-pressed={sound} onClick={() => setSound(!sound)}>
+                          {sound ? <Volume2 className="h-5 w-5" aria-hidden /> : <VolumeX className="h-5 w-5" aria-hidden />}
+                          {sound ? "Sound on" : "Sound off"}
+                        </button>
+                        <button type="button" className="lula-btn lula-btn-quiet" onClick={() => setPanel("words")}>
+                          Read along
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
               )}
             </>
           )}
-          {view === "watch" && (
-            <div className="absolute inset-x-0 bottom-6 z-10 flex flex-col items-center gap-3 px-4 text-center">
-              <p className="rounded-xl bg-[var(--deep)] px-4 py-2 font-semibold">Now showing: clips from Proving Ground, our job simulators. Everyone sees the same thing at the same time.</p>
-              <button type="button" className="lula-btn" onClick={close}>
-                Get up
-              </button>
-            </div>
-          )}
 
-          {panel === "shop" && (
-            <Panel title="Your look" onClose={close}>
-              <Closet />
+          {panel === "map" && (
+            <Panel title="Go to" onClose={close}>
+              <div className="grid gap-2">
+                {PLACES.map((a) => (
+                  <button key={a} type="button" className={cn("min-h-14 rounded-xl bg-[var(--panel)] px-4 text-left text-lg font-bold", a === area && "bg-[var(--gold)] text-[var(--ink)]")} aria-current={a === area || undefined} onClick={() => go(a)}>
+                    {AREA_NAMES[a]}
+                  </button>
+                ))}
+                <Link href="/lula/outpost" className="flex min-h-14 items-center rounded-xl bg-[var(--panel)] px-4 text-lg font-bold">
+                  The Outpost, outside the city
+                </Link>
+              </div>
             </Panel>
           )}
-          {panel === "gallery" && (
-            <Panel title="The Makers" onClose={close}>
-              <Exhibits />
+          {panel === "look" && (
+            <Panel title="Your look" onClose={close}>
+              <Closet onMall={() => go("mall")} />
+            </Panel>
+          )}
+          {store && STORES[store] && (
+            <Panel title={STORES[store].name} onClose={close}>
+              <Store
+                id={store}
+                trying={trying}
+                setTrying={setTrying}
+                rewards={rewards}
+                onReal={() => {
+                  setTrying(null);
+                  setPanel("rewards");
+                }}
+              />
+            </Panel>
+          )}
+          {panel === "rewards" && (
+            <Panel title="Reward Center" onClose={close}>
+              <p className="mb-4 text-lg leading-relaxed">
+                These are real. You have <strong className="text-[var(--gold)]">{pts(have)}</strong>.
+              </p>
+              <Shelf rewards={rewards} canAsk={canAsk} narrow onAsked={() => void rewardShelves().then(setRewards, () => {})} />
+              {!canAsk && rewards.length > 0 && <p className="mt-4 leading-relaxed text-[var(--soft)]">To get one, you need a Lula account and a grown-up we&apos;ve talked with.</p>}
+              <Link href="/lula/rewards" className="mt-5 inline-block min-h-11 font-bold underline underline-offset-4">
+                How rewards work
+              </Link>
+            </Panel>
+          )}
+          {panel === "times" && (
+            <Panel title="Showtimes" onClose={close}>
+              <Showtimes shows={shows} go={go} />
+            </Panel>
+          )}
+          {panel === "words" && house && (
+            <Panel title="Read along" onClose={close}>
+              <ReadAlong list={shows[house]} />
+            </Panel>
+          )}
+          {(panel?.startsWith("art:") || panel?.startsWith("maker:")) && (
+            <Panel title={panel.startsWith("art:") ? "Art from math" : "The Makers"} onClose={close}>
+              <Closer key={panel} id={panel} />
             </Panel>
           )}
           {panel === "say" && (
@@ -253,26 +602,87 @@ export function LulaCenter({ meet, canTalk }: { meet: Meet; canTalk: boolean }) 
               />
             </Panel>
           )}
-          {panel === "arcade" && (
-            <Panel title="Pick a game" onClose={close}>
-              <ArcadeList
-                friends={room.status === "in" ? room.friends.length : 0}
-                busy={invite !== null}
-                onPlay={(id, made) => (close(), setPlaying({ id, made }))}
-                onTogether={(id) => {
-                  const seed = Math.floor(Math.random() * 2 ** 31);
-                  room.race(seed, TOGETHER.indexOf(id));
-                  setInvite({ from: "You", seed, game: id, left: RACE_IN, going: true });
-                  close();
-                }}
-              />
-            </Panel>
-          )}
           {panel === "friends" && (
             <Panel title="Friends" onClose={close}>
-              <FriendsPanel meet={meet} canTalk={canTalk} code={code} setCode={setCode} status={room.status} friends={room.friends} voice={voice} />
+              {house && canTalk && <p className="mb-4 rounded-xl bg-[var(--panel)] p-3 font-semibold">In here, voice only reaches friends in {AREA_NAMES[house]}.</p>}
+              <FriendsPanel meet={meet} canTalk={canTalk} code={code} setCode={setCode} status={room.status} friends={everyone} here={area} voice={voice} />
             </Panel>
           )}
+          {station && (
+            <Panel
+              title={station.name}
+              onClose={() => {
+                setEnded(null);
+                close();
+              }}
+            >
+              {ended ? (
+                <div aria-live="polite">
+                  <p className="lula-pop lula-shout text-7xl" style={{ color: station.color }}>
+                    {ended.score}
+                  </p>
+                  <p className="mt-2 text-lg leading-relaxed">
+                    {ended.note}
+                    {ended.best && <strong className="text-[var(--gold)]"> New personal best.</strong>}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <p className="text-xl font-bold leading-snug">{station.line}</p>
+                  <p className="mt-3 text-lg leading-relaxed">{station.how}</p>
+                </>
+              )}
+              {have >= station.price ? (
+                <button type="button" className="lula-btn mt-5 w-full text-lg" onClick={() => begin(station)}>
+                  {ended ? "Again" : "Play"} for {station.price} points
+                </button>
+              ) : (
+                <div className="mt-5">
+                  <p className="text-lg font-semibold">
+                    This one takes {station.price} points, and you have {have}.
+                  </p>
+                  <Link href="/lula/outpost" className="lula-btn mt-3">
+                    Earn more at the Outpost
+                  </Link>
+                </div>
+              )}
+              <p className="mt-3 text-[var(--soft)]">You have {pts(have)}.</p>
+              {board.length > 0 && (
+                <ol className="mt-5 space-y-2">
+                  {board.map((s, i) => (
+                    <li key={i} className="flex justify-between rounded-xl bg-[var(--panel)] px-4 py-2.5 font-bold">
+                      <span>{s.name}</span>
+                      <span className="tabular-nums">{s.score}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Panel>
+          )}
+        </>
+      )}
+
+      {live && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex flex-col items-center gap-2 px-3 text-center">
+            <p className="flex items-baseline gap-4 rounded-xl bg-[var(--deep)] px-5 py-2">
+              <span className="lula-shout text-4xl tabular-nums" style={{ color: midway(live.id)!.color }}>
+                {hud.score}
+              </span>
+              <span className="text-lg font-bold" role="status">
+                {hud.status}
+              </span>
+            </p>
+            {live.id === "hoops" && <Meter live={live} />}
+          </div>
+          {!hud.going && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-20 z-10 px-4 text-center">
+              <p className="mx-auto max-w-md rounded-xl bg-[var(--deep)] px-4 py-2 font-semibold">{midway(live.id)!.how}</p>
+            </div>
+          )}
+          <button type="button" className={cn(chip, "absolute bottom-5 left-1/2 z-10 -translate-x-1/2")} onClick={() => setLive(null)}>
+            Stop playing
+          </button>
         </>
       )}
 
@@ -283,10 +693,12 @@ export function LulaCenter({ meet, canTalk }: { meet: Meet; canTalk: boolean }) 
           </p>
           {invite.going ? (
             <span className="font-semibold">You&apos;re in</span>
-          ) : (
-            <button type="button" className="lula-btn" onClick={() => setInvite({ ...invite, going: true })}>
-              I&apos;m in
+          ) : have >= fee(invite.game) ? (
+            <button type="button" className="lula-btn" onClick={() => pay(fee(invite.game)) && setInvite({ ...invite, going: true })}>
+              I&apos;m in{fee(invite.game) > 0 && `, for ${fee(invite.game)} points`}
             </button>
+          ) : (
+            <span className="font-semibold">It takes {fee(invite.game)} points, and you have {have}.</span>
           )}
         </div>
       )}

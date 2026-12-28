@@ -167,7 +167,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/arcade": {
     title: "The Lula arcade: free games for teens",
     description:
-      "Learning games, just-for-fun games, and games other kids made. No ads and nothing to buy. Learning earns more play time. Free in your browser.",
+      "Learning games, just-for-fun games, and games other kids made. No ads, no money. Learning earns the points you play with. Free in your browser.",
     image: "/images/lula/outpost.jpg",
   },
   "/lula/make": {
@@ -179,7 +179,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/center": {
     title: "The Lula Center: a 3D world to explore",
     description:
-      "Walk around a 3D plaza with a big-screen theater, a gallery of Black inventors, a shop for new looks and a full-screen arcade. Free, in your browser.",
+      "Fly over a 3D plaza, then walk into an arcade with bowling and air hockey, a mall, a theater with four screens and a museum. Free, in your browser.",
     image: "/images/lula/center.jpg",
   },
   "/lula/explore": {
@@ -192,6 +192,18 @@ export const PAGES: Record<string, PageSeo> = {
     title: "Free projects for middle schoolers",
     description:
       "Eight projects with things you already have at home: paper bridges, a Wi-Fi map, a budget for a day out, an interview and more. Steps included, all free.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/rewards": {
+    title: "Lula rewards: earn real things by learning",
+    description:
+      "Kids earn points for lessons, book reports and tutoring, then trade them for donated rewards. A parent or guardian says yes to each one. It costs nothing.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/reports": {
+    title: "Turn in a book report and earn points",
+    description:
+      "Read any book, answer three questions and send it in. Somebody at Forever Forward reads each report, and it pays points kids can trade for real rewards.",
     image: "/images/lula/center.jpg",
   },
   "/lula/tutors": {

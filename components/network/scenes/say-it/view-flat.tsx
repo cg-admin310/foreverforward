@@ -20,6 +20,14 @@ import { Desk, EASE_OUT, FONT, INK, PAPER, Paper, PhoneFrame, RADIUS, SHADOW, St
 import { workingReply, type SayNote, type SaySetting } from "./model";
 import { COPY } from "./copy";
 
+export interface OwnReply {
+  text: string;
+  why: string;
+  /** What they say back, for a line that didn't work. */
+  then?: string;
+  /** False when nobody checked it: it sat next to ours. */
+  checked: boolean;
+}
 export interface SayViewProps {
   setting: SaySetting;
   palette: ScenePalette;
@@ -27,6 +35,10 @@ export interface SayViewProps {
   at: number;
   /** Turns that got a reply that didn't work before the one that did. */
   missed: Record<string, boolean>;
+  /** Turns the learner answered in their own words. */
+  own?: Record<string, OwnReply>;
+  /** On the current turn: their own line that didn't work, waiting for another try. */
+  ownWeak?: OwnReply | null;
   /** On the current turn: the index of a reply that didn't work, waiting for a retry. */
   pending: number | null;
   words: string[];
@@ -92,25 +104,25 @@ function skinFor(kind: Kind, palette: ScenePalette): Skin {
   };
 }
 
-export function SayFlat({ setting, palette, at, missed, pending, words, run = 0 }: SayViewProps) {
+export function SayFlat({ setting, palette, at, missed, pending, words, run = 0, own = {}, ownWeak = null }: SayViewProps) {
   const finished = at >= setting.turns.length;
   const kind = kindOf(setting.channel);
   const skin = skinFor(kind, palette);
   const latest = useRef<HTMLDivElement>(null);
-  const seen = useRef({ at, pending });
+  const seen = useRef({ at, pending, ownWeak });
 
   // Bring the newest message into view after each reply (not on first load),
   // above the action bar of replies, however tall that bar is right now.
   useEffect(() => {
-    if (seen.current.at === at && seen.current.pending === pending) return;
-    seen.current = { at, pending };
+    if (seen.current.at === at && seen.current.pending === pending && seen.current.ownWeak === ownWeak) return;
+    seen.current = { at, pending, ownWeak };
     const el = latest.current;
     if (!el) return;
     const hud = el.closest("[data-stage]")?.querySelector<HTMLElement>("[data-stage-hud]");
     el.style.scrollMarginBottom = `${(hud?.offsetHeight ?? 0) + 16}px`;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
-  }, [at, pending]);
+  }, [at, pending, ownWeak]);
 
   const talk = (
     <ol className="space-y-3" aria-label={COPY.stage.conversation}>
@@ -119,14 +131,15 @@ export function SayFlat({ setting, palette, at, missed, pending, words, run = 0 
         const done = i < at;
         const current = i === at;
         const weak = current && pending !== null ? turn.replies[pending] : null;
-        const good = done ? workingReply(turn) : null;
+        const mine = own[turn.id];
+        const good = done ? (mine ?? workingReply(turn)) : null;
         return (
           <li key={turn.id} className="space-y-2">
             <Lines lines={turn.say} speaker={from} skin={skin} />
             {good && (
               <>
                 <Bubble side="you" speaker={COPY.you} text={good.text} skin={skin} />
-                <Verdict works label={missed[turn.id] ? COPY.verdict.workedRetry : COPY.verdict.worked} why={good.why} skin={skin} />
+                <Verdict works label={mine && !mine.checked ? COPY.own.side : missed[turn.id] ? COPY.verdict.workedRetry : COPY.verdict.worked} why={good.why} skin={skin} />
               </>
             )}
             {weak && (
@@ -134,6 +147,13 @@ export function SayFlat({ setting, palette, at, missed, pending, words, run = 0 
                 <Bubble side="you" speaker={COPY.you} text={weak.text} skin={skin} faded />
                 <Verdict works={false} label={COPY.verdict.didnt} why={weak.why} skin={skin} />
                 <Lines lines={weak.then ?? []} speaker={from} skin={skin} />
+              </>
+            )}
+            {current && ownWeak && (
+              <>
+                <Bubble side="you" speaker={COPY.you} text={ownWeak.text} skin={skin} faded />
+                <Verdict works={false} label={COPY.verdict.didnt} why={ownWeak.why} skin={skin} />
+                {ownWeak.then && <Lines lines={[ownWeak.then]} speaker={from} skin={skin} />}
               </>
             )}
             {current && <div ref={latest} aria-hidden />}

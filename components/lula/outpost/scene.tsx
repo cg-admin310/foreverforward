@@ -5,14 +5,15 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Look } from "@/lib/lula/catalog";
 import { DRONE_GLOWS, type DroneLook } from "@/lib/lula/drone";
+import { fly, newFlight } from "@/lib/lula/flight";
 import type { Friend, Pose } from "@/lib/lula/room";
 import { botAt, DOWN_SECS, FIGHT_R, REACH, SHIELD, type Bot } from "@/lib/lula/outpost/bots";
 import { FIND_R, FINDS } from "@/lib/lula/outpost/finds";
 import type { JobId } from "@/lib/lula/outpost/jobs";
-import { BOARD, CENTER_DOOR, floorAt, jobSpot, move, START, WATER, WORK_R } from "@/lib/lula/outpost/world";
+import { BOARD, CEILING, CENTER_DOOR, floorAt, jobSpot, move, roofAt, SOLIDS, START, WATER, WORK_R } from "@/lib/lula/outpost/world";
 import { sfx } from "@/lib/lula/sound";
 import { Character } from "@/components/lula/center/character";
-import type { Controls } from "@/components/lula/center/scene";
+import type { Controls } from "@/components/lula/center/controls";
 import { Sign } from "@/components/lula/sign";
 import { DronePal } from "./drone";
 import { Buildings, FindLights, KayaSky, Land, Plants } from "./land";
@@ -20,7 +21,6 @@ import { RogueBody } from "./rogue";
 
 export type Near = "board" | "center" | "job" | `find:${string}` | null;
 export interface Ride extends Controls {
-  board: boolean;
   zap: boolean;
 }
 /** The fight, kept outside React: it changes many times a second. */
@@ -41,21 +41,12 @@ export interface Target {
 const floor = (x: number, z: number) => Math.max(WATER - 0.35, floorAt(x, z));
 const turnTo = (from: number, to: number, k: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 
-function Hoverboard({ on }: { on: React.RefObject<boolean> }) {
-  const g = useRef<THREE.Group>(null);
-  useFrame(() => void (g.current!.visible = on.current));
-  return (
-    <group ref={g} visible={false} position={[0, -0.12, 0]}>
-      <mesh scale={[1, 1, 1]}>
-        <boxGeometry args={[0.62, 0.09, 1.7]} />
-        <meshLambertMaterial color="#FFC93C" />
-      </mesh>
-      <mesh position={[0, -0.09, 0]}>
-        <boxGeometry args={[0.44, 0.06, 1.4]} />
-        <meshBasicMaterial color="#5CF2D6" toneMapped={false} />
-      </mesh>
-    </group>
-  );
+/** Which way is off the roof you're over. */
+function off(x: number, z: number): [number, number] {
+  const s = SOLIDS.find(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r + 0.6);
+  if (!s) return [0, 0];
+  const l = Math.hypot(x - s[0], z - s[1]);
+  return l > 0.1 ? [(x - s[0]) / l, (z - s[1]) / l] : [0, 1];
 }
 
 function FriendBody({ friend, poses, line }: { friend: Friend; poses: React.RefObject<Map<string, Pose>>; line?: string }) {
@@ -63,26 +54,27 @@ function FriendBody({ friend, poses, line }: { friend: Friend; poses: React.RefO
   const label = useRef<THREE.Group>(null);
   const pal = useRef<THREE.Group>(null);
   const walking = useRef(false);
-  const riding = useRef(false);
+  const flying = useRef(false);
+  const up = useRef(0);
   useFrame(({ camera, clock }, dt) => {
     const p = poses.current.get(friend.id);
     const b = g.current!;
     b.visible = !!p;
     if (!p) return;
     walking.current = p.walking;
-    riding.current = !!p.board;
+    flying.current = !!p.fly;
     const k = Math.hypot(p.x - b.position.x, p.z - b.position.z) > 25 ? 1 : Math.min(1, dt * 8);
     b.position.x += (p.x - b.position.x) * k;
     b.position.z += (p.z - b.position.z) * k;
-    b.position.y = floor(b.position.x, b.position.z) + (p.board ? 0.55 : 0);
+    up.current += ((p.y ?? 0) - up.current) * k;
+    b.position.y = floor(b.position.x, b.position.z) + up.current;
     b.rotation.y = turnTo(b.rotation.y, p.r, k);
     label.current!.quaternion.copy(b.quaternion).invert().multiply(camera.quaternion);
     pal.current!.position.y = 2.3 + Math.sin(clock.elapsedTime * 2.4) * 0.12;
   });
   return (
     <group ref={g} visible={false}>
-      <Character look={friend.look} walking={walking} />
-      <Hoverboard on={riding} />
+      <Character look={friend.look} walking={walking} pack flying={flying} />
       <group ref={pal} position={[0.95, 2.3, -0.2]}>
         <DronePal look={friend.drone} />
       </group>
@@ -119,6 +111,8 @@ interface Props {
   onHit: (bot: number, left: number) => void;
   onShield: (n: number) => void;
   onFight: (on: boolean) => void;
+  /** The jet pack touched down. */
+  onLand: () => void;
   paused: boolean;
 }
 
@@ -134,14 +128,15 @@ function World(p: Props) {
   const shots = useRef<(THREE.Mesh | null)[]>([]);
   const bubble = useRef<THREE.Mesh>(null);
   const walking = useRef(false);
-  const riding = useRef(false);
+  const flying = useRef(false);
   const st = useRef({
+    flight: newFlight(),
+
     near: null as Near,
     fighting: false,
     sent: { t: 0, x: 999, z: 999, s: 0 },
     cool: 0,
     boltTill: 0,
-    lift: 0,
     look: new THREE.Vector3(0, 1.6, 0),
     shots: Array.from({ length: SHOTS }, () => ({ live: false, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0, age: 0 })),
     beats: [] as number[],
@@ -164,24 +159,34 @@ function World(p: Props) {
       c.yaw = c.jump.face;
       c.jump = null;
       snap = true;
+      s.flight = newFlight();
     }
     /* Moving. Steering turns the camera a little, so keys alone can take you anywhere. */
     const m = p.frozen ? 0 : Math.min(1, Math.hypot(c.x, c.y));
     const go = m > 0.12;
-    riding.current = c.board;
-    walking.current = go && !c.board;
+    const f0 = s.flight;
+    const roof = roofAt(b.position.x, b.position.z);
+    const air = fly(f0, c, f0.up >= roof ? roof : 0, CEILING, dt, p.frozen);
+    if (air.landed) p.onLand();
+    const inAir = f0.up > 0.05;
+    flying.current = c.fly && inAir;
+    // In the air this only leans you forward.
+    walking.current = go;
+    if (!air.clear) {
+      const [ox, oz] = off(b.position.x, b.position.z);
+      [b.position.x, b.position.z] = [b.position.x + ox * 7 * dt, b.position.z + oz * 7 * dt];
+    }
     if (go) {
-      c.yaw -= c.x * dt * (c.board ? 1.5 : 1.1);
+      c.yaw -= c.x * dt * (inAir ? 1.4 : 1.1);
       const dir = c.yaw + Math.atan2(-c.x, c.y);
-      const v0 = m * (c.board ? 19 : 7.5) * dt;
-      [b.position.x, b.position.z] = move(b.position.x, b.position.z, Math.sin(dir) * v0, Math.cos(dir) * v0);
+      const v0 = m * (inAir ? 19 : 7.5) * dt;
+      [b.position.x, b.position.z] = move(b.position.x, b.position.z, Math.sin(dir) * v0, Math.cos(dir) * v0, f0.up);
       b.rotation.y = turnTo(b.rotation.y, dir, Math.min(1, dt * 10));
     }
     const { x, z } = b.position;
-    s.lift += ((c.board ? 0.55 : 0) - s.lift) * Math.min(1, dt * 10);
-    const y = floor(x, z) + s.lift + (c.board ? Math.sin(now * 3) * 0.05 : 0);
+    const y = floor(x, z) + f0.up + (inAir ? Math.sin(now * 3) * 0.05 : 0);
     b.position.y = snap ? y : b.position.y + (y - b.position.y) * Math.min(1, dt * 16);
-    b.rotation.z = c.board ? b.rotation.z + (-(p.frozen ? 0 : c.x) * 0.22 - b.rotation.z) * Math.min(1, dt * 6) : 0;
+    b.rotation.z = inAir ? b.rotation.z + (-(p.frozen ? 0 : c.x) * 0.22 - b.rotation.z) * Math.min(1, dt * 6) : 0;
 
     /* Camera. */
     const tall = size.height > size.width;
@@ -192,9 +197,9 @@ function World(p: Props) {
       if (tall) v.aim.set(x, y + 0.2, z);
       else v.aim.set(x + Math.cos(r) * 1.3, y + 1.3, z - Math.sin(r) * 1.3);
     } else {
-      const d = (tall ? 9 : 7.2) + (c.board ? 2.6 : 0);
+      const d = (tall ? 9 : 7.2) + (inAir ? 2.6 : 0);
       const [cx, cz] = [x - Math.sin(c.yaw) * d, z - Math.cos(c.yaw) * d];
-      v.want.set(cx, Math.max(y + (c.board ? 4.2 : 3.6), floor(cx, cz) + 1.4), cz);
+      v.want.set(cx, Math.max(y + (inAir ? 4 : 3.6), floor(cx, cz) + 1.4), cz);
       v.aim.set(x + Math.sin(c.yaw) * 4, y + 1.9, z + Math.cos(c.yaw) * 4);
     }
     const k = snap ? 1 : Math.min(1, dt * 7);
@@ -323,13 +328,14 @@ function World(p: Props) {
 
     /* What you're standing next to. */
     let here: Near = null;
-    if (Math.hypot(x - BOARD.x, z - BOARD.z) < 5) here = "board";
+    if (f0.up > 1.6) here = null;
+    else if (Math.hypot(x - BOARD.x, z - BOARD.z) < 5) here = "board";
     else if (Math.hypot(x - CENTER_DOOR.x, z - CENTER_DOOR.z) < 3) here = "center";
     else if (p.jobId) {
       const spot = jobSpot(p.jobId);
       if (Math.hypot(x - spot.x, z - spot.z) < WORK_R) here = "job";
     }
-    if (!here) {
+    if (!here && f0.up < 2.5) {
       const find = FINDS.find((q) => Math.hypot(x - q.x, z - q.z) < FIND_R && !p.seen.includes(`f:${q.id}`));
       if (find) here = `find:${find.id}`;
     }
@@ -337,12 +343,13 @@ function World(p: Props) {
       s.near = here;
       p.onNear(here);
     }
-    const mode = go ? (c.board ? 2 : 1) : c.board ? 2 : 0;
+    const mode = inAir ? 2 : go ? 1 : 0;
+    const rising = Math.abs(f0.v) > 0.4;
     s.sent.t += dt;
-    const moved = Math.abs(x - s.sent.x) + Math.abs(z - s.sent.z) > 0.05 || s.sent.s !== mode;
+    const moved = Math.abs(x - s.sent.x) + Math.abs(z - s.sent.z) > 0.05 || s.sent.s !== mode || (inAir && rising);
     if (s.sent.t > 2 || (moved && s.sent.t > 0.12)) {
       s.sent = { t: 0, x, z, s: mode };
-      p.onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: mode === 1, board: mode === 2 });
+      p.onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: mode === 1, fly: inAir, y: f0.up });
     }
   });
 
@@ -350,8 +357,7 @@ function World(p: Props) {
   return (
     <>
       <group ref={me} position={[START.x, 0, START.z]} rotation={[0, START.face, 0]}>
-        <Character look={p.look} walking={walking} />
-        <Hoverboard on={riding} />
+        <Character look={p.look} walking={walking} pack flying={flying} />
         <mesh ref={bubble} position={[0, 1.1, 0]} visible={false}>
           <sphereGeometry args={[1.35, 20, 14]} />
           <meshBasicMaterial color="#8FF5E2" transparent opacity={0.4} depthWrite={false} toneMapped={false} />

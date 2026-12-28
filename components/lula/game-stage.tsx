@@ -9,10 +9,11 @@ import { Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { bucket } from "@/lib/lula/buckets";
 import { game as findGame, type GameInfo } from "@/lib/lula/catalog";
-import { chargeText, PER_POINT } from "@/lib/lula/charge";
 import type { ArcadeGame } from "@/lib/lula/maker";
-import { award, freshDay, countPlay, saveBest, spendCharge, useLula } from "@/lib/lula/progress";
+import { award, countPlay, pay, saveBest, useLula } from "@/lib/lula/progress";
 import { sfx, useMuted } from "@/lib/lula/sound";
+import { balance, MADE_PRICE } from "@/lib/lula/wallet";
+import { GameArt } from "./game-art";
 import type { GameProps, Race } from "./games/types";
 
 const wait = () => <p className="flex h-full min-h-60 items-center justify-center text-lg font-semibold text-[var(--soft)]">Loading…</p>;
@@ -33,24 +34,18 @@ const MadeGame = dynamic(() => import("./games/made"), { ssr: false, loading: wa
 
 /** `made` is a game a player built, in place of one of ours. */
 export function GameStage({ id, onExit, race, standings, made }: { id: string; onExit?: () => void; race?: Race; standings?: React.ReactNode; made?: ArcadeGame }) {
-  const info: GameInfo = made ? { id, name: made.title, bucket: "mind", line: made.how || "Reach the flag.", skill: `Made by ${made.credit}`, minutes: "Play as long as you like", fun: true } : findGame(id)!;
+  const info: GameInfo = made ? { id, name: made.title, bucket: "mind", line: made.how || "Reach the flag.", how: ["Run and jump to the flag.", "Watch out for anything that moves.", "Fall, and you go right back to the start."], skill: `Made by ${made.credit}`, minutes: "Play as long as you like", fun: true, price: MADE_PRICE } : findGame(id)!;
   const b = bucket(info.bucket);
   const Game = PLAY[id];
   const [run, setRun] = useState(race ? 1 : 0);
   const [done, setDone] = useState<(Parameters<GameProps["onDone"]>[0] & { best: boolean }) | null>(null);
   const [big, setBig] = useState(false);
   const [muted, toggleMute] = useMuted();
-  const { charge } = useLula();
-  const playing = run > 0 && !done;
-  // Fun games run on charge. Running out never cuts a game off; it stops the next one.
-  useEffect(() => {
-    if (!info.fun) return;
-    freshDay();
-    if (!playing) return;
-    const id = setInterval(() => !document.hidden && spendCharge(1), 1000);
-    return () => clearInterval(id);
-  }, [info.fun, playing]);
-  const out = !!info.fun && charge <= 0;
+  const save = useLula();
+  const { best } = save;
+  const price = info.price ?? 0;
+  const top = best[made ? `m:${made.id.slice(0, 36)}` : id] ?? 0;
+  const short = balance(save) < price;
   const box = useRef<HTMLDivElement>(null);
   const full = big || !!onExit;
 
@@ -77,6 +72,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
     box.current?.requestFullscreen?.().catch(() => {});
   }
   function start() {
+    if (!pay(price)) return;
     setDone(null);
     setRun((r) => r + 1);
   }
@@ -86,7 +82,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
     <div ref={box} className={cn("lula flex flex-col bg-[var(--ink)]", full ? "fixed inset-0 z-50 h-dvh" : "h-[calc(100dvh-7.25rem)] min-h-[34rem] lg:h-[calc(100dvh-4rem)]")} style={{ minHeight: full ? 0 : undefined }}>
       <div className="flex h-14 shrink-0 items-center gap-1 px-3 sm:px-5" style={{ borderBottom: `4px solid ${b.color}` }}>
         <p className="lula-shout mr-auto truncate text-lg">{info.name}</p>
-        {info.fun && <p className="mr-2 text-sm font-bold text-[var(--gold)]">{chargeText(charge)} left</p>}
+        {price > 0 && <p className="mr-2 text-sm font-bold tabular-nums text-[var(--gold)]">{balance(save).toLocaleString("en-US")} points</p>}
         <button type="button" className={icon} onClick={toggleMute} aria-label={muted ? "Turn sound on" : "Turn sound off"}>
           {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
         </button>
@@ -114,23 +110,39 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
             </p>
             {!info.fun && (
               <p className="mt-2 text-xl font-bold">
-                in your {b.name} bucket, and {chargeText(done.points * PER_POINT)} of play time
+                in your {b.name} bucket, and points to spend
               </p>
             )}
             <p className="mt-6 text-lg text-[var(--soft)]">
               {done.note}
               {done.best && <strong className="text-[var(--gold)]"> New personal best.</strong>}
             </p>
+            {!!done.missed?.length && (
+              <section className="mt-8 w-full text-left">
+                <h2 className="text-xl font-bold">Go over the ones you missed</h2>
+                <ul className="mt-3 grid gap-2">
+                  {done.missed.slice(0, 5).map((m, i) => (
+                    <li key={i} className="rounded-xl bg-[var(--panel)] px-4 py-3">
+                      <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-lg font-bold">
+                        <span>{m.ask}</span>
+                        <span className="text-[var(--gold)]">{m.answer}</span>
+                      </p>
+                      <p className="mt-1 text-[var(--soft)]">{m.how}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {standings}
             <div className="mt-9 flex flex-wrap justify-center gap-3">
-              {!race && out && (
+              {!race && short && (
                 <Link href="/lula/outpost" className="lula-btn">
-                  Earn more time at the Outpost
+                  Earn more points at the Outpost
                 </Link>
               )}
-              {!race && !out && (
+              {!race && !short && (
                 <button type="button" className="lula-btn" onClick={start}>
-                  Run it back
+                  Run it back{price > 0 && ` for ${price}`}
                 </button>
               )}
               {onExit ? (
@@ -145,26 +157,44 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
             </div>
           </div>
         ) : run === 0 ? (
-          <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-5 py-10">
+          <div className={cn("mx-auto grid min-h-full max-w-6xl items-center gap-x-12 gap-y-6 px-5 py-6 sm:py-10", !made && "lg:grid-cols-[1.1fr_1fr]")}>
+            {!made && (
+              <div className="lula-pop aspect-[20/11] w-full overflow-hidden rounded-3xl border-[10px] max-lg:max-w-[17rem] lg:order-2" style={{ background: b.color, borderColor: b.color }}>
+                <GameArt id={id} />
+              </div>
+            )}
+            <div className="flex flex-col">
             <h1 className="lula-shout text-5xl sm:text-7xl" style={{ color: b.color }}>
               {info.name}
             </h1>
             <p className="mt-5 text-2xl font-semibold leading-snug">{info.line}</p>
             <p className="mt-3 text-lg text-[var(--soft)]">
               {info.skill}. {info.minutes}.
+              {top > 0 && <strong className="text-[var(--gold)]"> Your best: {top}.</strong>}
             </p>
-            {out ? (
+            <ol className="mt-6 grid gap-2.5 text-lg">
+              {info.how.map((h, i) => (
+                <li key={h} className="flex gap-3">
+                  <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-extrabold text-[var(--ink)]" style={{ background: b.color }}>
+                    {i + 1}
+                  </span>
+                  {h}
+                </li>
+              ))}
+            </ol>
+            {short ? (
               <div className="mt-8">
-                <p className="text-lg font-semibold">You&apos;re out of play time. Jobs, courses and learning games add more, and you get some free every day.</p>
+                <p className="text-lg font-semibold">This one takes {price} points, and you have {balance(save)}. Jobs, courses, projects and learning games add more.</p>
                 <Link href="/lula/outpost" className="lula-btn mt-4">
                   Take a job
                 </Link>
               </div>
             ) : (
               <button type="button" className="lula-btn mt-9 self-start text-lg" onClick={start}>
-                Start
+                {price > 0 ? `Play for ${price} points` : "Start"}
               </button>
             )}
+            </div>
           </div>
         ) : made ? (
           <MadeGame key={run} id={made.id} onDone={(r) => setDone({ ...r, points: 0, best: saveBest(`m:${made.id.slice(0, 36)}`, r.score) })} />

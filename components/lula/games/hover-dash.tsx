@@ -33,6 +33,12 @@ export default function HoverDash({ onDone, race }: GameProps) {
     const things: Thing[] = [];
     let next = 16;
     let [dist, y, vy, hearts, safe, gems, t, last, raf, sent, over] = [0, 0, 0, 3, 0, 0, 0, performance.now(), 0, 0, false];
+    // Ten gems in a row without missing one earns a shield. It takes one hit for you.
+    let [chain, shield] = [0, false];
+    let sparks: { x: number; y: number; vx: number; vy: number; left: number; color: string }[] = [];
+    const burst = (x: number, up: number, color: string, many: number) => {
+      for (let i = 0; i < many; i++) sparks.push({ x, y: up, vx: (Math.random() - 0.3) * 9, vy: Math.random() * 7, left: 0.5, color });
+    };
     const key = (down: boolean) => (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if ([" ", "arrowup", "w"].includes(k)) input.current.jump = down;
@@ -73,14 +79,34 @@ export default function HoverDash({ onDone, race }: GameProps) {
         if (o.kind === "gem") {
           o.gone = true;
           gems++;
-          sfx.tick();
+          chain++;
+          burst(o.x, o.y, "#5CF2D6", 5);
+          if (chain >= 10 && !shield) {
+            chain = 0;
+            shield = true;
+            sfx.right();
+          } else sfx.tick();
         } else if (safe <= 0) {
-          hearts--;
+          if (shield) shield = false;
+          else hearts--;
+          chain = 0;
           safe = 1.4;
+          burst(o.x, 0.8, "#FF8A5C", 16);
           sfx.wrong();
         }
       }
+      for (const o of things)
+        if (o.kind === "gem" && !o.gone && o.x < dist - 1) {
+          o.gone = true;
+          chain = 0;
+        }
       while (things.length && things[0].x < dist - 8) things.shift();
+      sparks = sparks.filter((p) => (p.left -= dt) > 0);
+      for (const p of sparks) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy -= 18 * dt;
+      }
       if (race && now - sent > 250) {
         sent = now;
         race.report(dist);
@@ -121,6 +147,17 @@ export default function HoverDash({ onDone, race }: GameProps) {
         c.fillStyle = color;
         const gap = w * 0.33;
         for (let i = -1; i < 5; i++) (c.beginPath(), c.arc(i * gap - ((dist * s * k) % gap), base + h * 0.06, w * r0, 0, 7), c.fill());
+      }
+      // Rooftops and lit windows, past the hills.
+      const block = s * 1.9;
+      const from = Math.floor((dist * s * 0.55) / block);
+      for (let i = from - 1; i < from + w / block + 2; i++) {
+        const tall = s * (1.1 + 1.7 * Math.abs(Math.sin(i * 12.9)));
+        const bx = i * block - dist * s * 0.55;
+        c.fillStyle = i % 2 ? "#2C5F7C" : "#27506F";
+        c.fillRect(bx, base - tall, block * 0.8, tall);
+        c.fillStyle = "#FFE08A";
+        for (let k = 0; k < 6; k++) if (Math.sin(i * 7 + k * 5) > -0.2) c.fillRect(bx + block * (k % 2 ? 0.46 : 0.18), base - tall + s * (0.25 + Math.floor(k / 2) * 0.45), s * 0.22, s * 0.2);
       }
       c.fillStyle = "#D9774C";
       c.fillRect(0, base, w, h);
@@ -190,6 +227,19 @@ export default function HoverDash({ onDone, race }: GameProps) {
         c.arc(x - s * 0.95, f - s * (1.6 + Math.sin(t * 3) * 0.1), s * 0.2, 0, 7);
         c.fill();
       }
+      for (const p of sparks) {
+        c.globalAlpha = p.left * 2;
+        c.fillStyle = p.color;
+        c.fillRect(X(p.x), Y(p.y), s * 0.12, s * 0.12);
+      }
+      c.globalAlpha = 1;
+      if (shield) {
+        c.strokeStyle = "#5CF2D6";
+        c.lineWidth = s * 0.07;
+        c.beginPath();
+        c.arc(X(dist), Y(y + (duck ? 0.6 : 0.95)), s * (duck ? 0.85 : 1.1), 0, 7);
+        c.stroke();
+      }
       c.fillStyle = "#FFFFFF";
       c.font = `800 ${Math.round(s * 0.62)}px sans-serif`;
       c.fillText(`${Math.round(dist)} m`, 16, s * 0.9);
@@ -199,6 +249,10 @@ export default function HoverDash({ onDone, race }: GameProps) {
         c.arc(26 + i * s * 0.55, s * 1.45, s * 0.18, 0, 7);
         c.fill();
       }
+      c.fillStyle = "#0A153366";
+      c.fillRect(16, s * 1.85, s * 2.4, s * 0.16);
+      c.fillStyle = "#5CF2D6";
+      c.fillRect(16, s * 1.85, s * 2.4 * (shield ? 1 : chain / 10), s * 0.16);
     }
     raf = requestAnimationFrame(frame);
     return () => {

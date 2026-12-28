@@ -70,7 +70,7 @@ function Finish({ quality, palette }: { quality: Quality; palette: ScenePalette 
     effects.push(<Bloom key="bloom" mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={0.45} radius={0.6} />);
   }
   effects.push(<ToneMapping key="tone" mode={ToneMappingMode.NEUTRAL} />);
-  if (quality !== "low") effects.push(<Vignette key="vignette" offset={0.32} darkness={0.42} />);
+  if (quality !== "low") effects.push(<Vignette key="vignette" offset={0.36} darkness={0.26} />);
   effects.push(quality === "low" ? <FXAA key="fxaa" /> : <SMAA key="smaa" />);
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
@@ -869,13 +869,13 @@ function KeyLight({ box, castShadows, quality }: { box: THREE.Box3 | null; castS
   return (
     <>
       <primitive object={target} />
-      <directionalLight ref={light} intensity={1.5} castShadow={castShadows} />
+      <directionalLight ref={light} intensity={1.75} castShadow={castShadows} />
     </>
   );
 }
 
 /** A soft studio backdrop: a lighter glow behind the subject, falling off to the stage color. */
-function Backdrop({ palette }: { palette: ScenePalette }) {
+function Backdrop({ palette, space }: { palette: ScenePalette; space: boolean }) {
   const tex = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = 256;
@@ -885,15 +885,16 @@ function Backdrop({ palette }: { palette: ScenePalette }) {
     g.fillStyle = palette.bg;
     g.fillRect(0, 0, 256, 256);
     const r = g.createRadialGradient(128, 104, 8, 128, 120, 190);
-    r.addColorStop(0, mixHex(palette.bg, palette.raised, 0.75));
-    r.addColorStop(0.55, mixHex(palette.bg, palette.raised, 0.25));
-    r.addColorStop(1, palette.bg);
+    // Light enough behind the subject that a black phone or server rack still has an edge.
+    r.addColorStop(0, space ? mixHex(palette.bg, palette.raised, 0.75) : mixHex(palette.raised, "#A9BDF2", 0.5));
+    r.addColorStop(0.5, space ? mixHex(palette.bg, palette.raised, 0.25) : mixHex(palette.raised, "#8FA6E8", 0.24));
+    r.addColorStop(1, space ? palette.bg : mixHex(palette.bg, palette.raised, 0.8));
     g.fillStyle = r;
     g.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
-  }, [palette.bg, palette.raised]);
+  }, [palette.bg, palette.raised, space]);
   useEffect(() => () => tex?.dispose(), [tex]);
   return tex ? <primitive attach="background" object={tex} /> : <color attach="background" args={[palette.bg]} />;
 }
@@ -923,9 +924,9 @@ function StageFog({ color, box }: { color: string; box: THREE.Box3 | null }) {
 function Studio({ tint, floor }: { tint: string; floor: string }) {
   return (
     <Environment resolution={128} frames={1}>
-      <Lightformer form="rect" intensity={0.9} position={[0, 7, 2]} rotation-x={Math.PI / 2} scale={[16, 8, 1]} />
-      <Lightformer form="rect" intensity={0.75} position={[-8, 2.5, 3]} rotation-y={Math.PI / 2} scale={[9, 4, 1]} />
-      <Lightformer form="rect" intensity={0.55} position={[8, 2.5, -3]} rotation-y={-Math.PI / 2} scale={[9, 4, 1]} color={tint} />
+      <Lightformer form="rect" intensity={1.25} position={[0, 7, 2]} rotation-x={Math.PI / 2} scale={[16, 8, 1]} />
+      <Lightformer form="rect" intensity={1.1} position={[-8, 2.5, 3]} rotation-y={Math.PI / 2} scale={[9, 4, 1]} />
+      <Lightformer form="rect" intensity={0.85} position={[8, 2.5, -3]} rotation-y={-Math.PI / 2} scale={[9, 4, 1]} color={tint} />
       <Lightformer form="ring" intensity={0.35} position={[0, 3, -9]} scale={4} color={tint} />
       <Lightformer form="rect" intensity={0.22} position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[18, 18, 1]} color={floor} />
     </Environment>
@@ -995,6 +996,7 @@ export function Stage3D({
   label,
   labels = [],
   onMiss,
+  space = false,
   shadow,
   fit = true,
   frame,
@@ -1023,6 +1025,8 @@ export function Stage3D({
   label: string;
   labels?: SceneLabel[];
   onMiss?: () => void;
+  /** A scene out in space keeps a dark sky. */
+  space?: boolean;
   /** Soft contact shadows on a floor at this height. */
   shadow?: { y: number; size: number; opacity?: number };
   /** Frame the camera on what the scene contains (default). False keeps the authored camera exactly. */
@@ -1146,16 +1150,16 @@ export function Stage3D({
         >
           <PerformanceMonitor onDecline={stepDown} onIncline={stepUp} flipflops={3} />
           <CaptureBridge />
-          <Backdrop palette={palette} />
-          <StageFog color={palette.bg} box={box} />
+          <Backdrop palette={palette} space={space} />
+          <StageFog color={space ? palette.bg : mixHex(palette.raised, "#8FA6E8", 0.16)} box={box} />
           {/* A soft key from front-right, a cool fill, and a gentle rim from
               behind that separates objects from the backdrop without tinting
               every edge. */}
-          <hemisphereLight args={["#FFFFFF", palette.bg, 0.35]} />
-          <ambientLight intensity={0.15} />
+          <hemisphereLight args={["#FFFFFF", palette.raised, 0.6]} />
+          <ambientLight intensity={0.22} />
           <KeyLight box={box} castShadows={castShadows} quality={quality} />
-          <directionalLight position={[-9, 5, 4]} intensity={0.4} color="#C9DAFF" />
-          <directionalLight position={[-4, 7, -10]} intensity={0.8} color={rim} />
+          <directionalLight position={[-9, 5, 4]} intensity={0.65} color="#C9DAFF" />
+          <directionalLight position={[-4, 7, -10]} intensity={1.5} color={rim} />
           <Studio tint={rim} floor={palette.raised} />
           <group ref={subject}>{children}</group>
           {shadow && (

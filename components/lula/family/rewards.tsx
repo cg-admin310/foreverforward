@@ -1,0 +1,125 @@
+"use client";
+
+// Rewards and book reports, on a parent's page. A reward only moves when they say so.
+
+import { useState } from "react";
+import { answerReward, type FamilyRewards } from "@/lib/actions/lula-rewards";
+import type { FamilyKid } from "@/lib/actions/lula-family";
+import { REPORT_REPLIES } from "@/lib/lula/rewards";
+import { useRun } from "@/components/lula/use-run";
+import { box } from "./fields";
+
+type FamilyOrder = FamilyRewards["orders"][number];
+
+function Ask({ o, kid }: { o: FamilyOrder; kid: string }) {
+  const { busy, run, note } = useRun();
+  const [how, setHow] = useState<"ship" | "pickup">(o.ships ? "ship" : "pickup");
+  const [to, setTo] = useState("");
+  return (
+    <form
+      className="mt-4 rounded-xl border-2 border-[var(--gold)] p-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run(() => answerReward({ id: o.id, how, to }), "Got it. We'll email you when it's on the way.");
+      }}
+    >
+      <p className="text-lg font-bold">
+        {kid} asked for: {o.title}
+        {o.size && `, size ${o.size}`}
+      </p>
+      <p className="mt-1 text-[var(--soft)]">{o.points.toLocaleString("en-US")} points, which they earned. It costs you nothing.</p>
+      <fieldset className="mt-4">
+        <legend className="font-semibold">How should they get it?</legend>
+        <div className="mt-1 flex flex-wrap gap-x-6">
+          {o.ships && (
+            <label className="flex min-h-11 items-center gap-2.5">
+              <input type="radio" name={o.id} checked={how === "ship"} onChange={() => setHow("ship")} className="h-5 w-5" /> Ship it to us
+            </label>
+          )}
+          {o.pickup && (
+            <label className="flex min-h-11 items-center gap-2.5">
+              <input type="radio" name={o.id} checked={how === "pickup"} onChange={() => setHow("pickup")} className="h-5 w-5" /> We&apos;ll pick it up at an event
+            </label>
+          )}
+        </div>
+      </fieldset>
+      {how === "ship" && (
+        <label className="mt-3 block max-w-lg font-semibold">
+          Name and full address
+          <textarea required rows={3} maxLength={400} autoComplete="off" value={to} onChange={(e) => setTo(e.target.value)} className={box} />
+          <span className="mt-1 block text-sm font-normal text-[var(--soft)]">Only the staff who pack it see this. We erase it once it arrives.</span>
+        </label>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-6">
+        <button type="submit" className="lula-btn" disabled={busy}>
+          Yes, send it
+        </button>
+        <button type="button" disabled={busy} className="min-h-11 font-semibold underline underline-offset-4" onClick={() => run(() => answerReward({ id: o.id, how: "no" }), `No problem. ${kid}'s points went back.`)}>
+          Not this one
+        </button>
+      </div>
+      {note}
+    </form>
+  );
+}
+
+const TEXT = { asked: "Waiting on you", yes: "We're packing it", sent: "", done: "Delivered", no: "Called off" };
+export function KidRewards({ kid, data }: { kid: FamilyKid; data: FamilyRewards }) {
+  const orders = data.orders.filter((o) => o.kid === kid.id);
+  const reports = data.reports.filter((r) => r.kid === kid.id);
+  const past = orders.filter((o) => o.status !== "asked").slice(0, 6);
+  return (
+    <div className="mt-8">
+      <h3 className="text-xl font-extrabold">Rewards</h3>
+      <p className="mt-1 text-lg">
+        {kid.name} has {data.points[kid.id].toLocaleString("en-US")} points to spend.{" "}
+        <a href="/lula/rewards" className="font-semibold underline underline-offset-4">
+          See what they can trade for
+        </a>
+      </p>
+      {orders
+        .filter((o) => o.status === "asked")
+        .map((o) => (
+          <Ask key={o.id} o={o} kid={kid.name} />
+        ))}
+      {past.length > 0 && (
+        <ul className="mt-3 divide-y divide-[var(--line)]">
+          {past.map((o) => (
+            <li key={o.id} className="py-3">
+              <p className="flex justify-between gap-4">
+                <span className="font-semibold">
+                  {o.title}
+                  {o.size && `, size ${o.size}`}
+                </span>
+                <span className="text-[var(--soft)]">{o.status === "sent" ? (o.how === "ship" ? "Shipped" : "Ready to pick up") : TEXT[o.status]}</span>
+              </p>
+              {o.note && o.status === "sent" && <p className="mt-1 text-[var(--soft)]">{o.note}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {reports.length > 0 && (
+        <details className="mt-4 rounded-xl bg-[var(--deep)] p-4">
+          <summary className="cursor-pointer font-bold">
+            Book reports ({reports.length})
+          </summary>
+          <ul className="mt-3 space-y-5">
+            {reports.map((r) => (
+              <li key={r.id} className="leading-relaxed">
+                <p className="text-lg font-bold">
+                  {r.book} <span className="font-normal text-[var(--soft)]">by {r.author}</span>
+                </p>
+                {[r.about, r.moment, r.think].map((t, i) => (
+                  <p key={i} className="mt-2 whitespace-pre-line">
+                    {t}
+                  </p>
+                ))}
+                <p className="mt-2 font-semibold text-[var(--soft)]">{r.status === "review" ? "We're reading it" : `We said: ${r.reply !== null ? REPORT_REPLIES[r.reply]?.text : ""}`}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

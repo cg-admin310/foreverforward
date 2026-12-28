@@ -2,12 +2,12 @@
 // (an old version, an edited one, or one sent from a browser).
 
 import { BUCKETS, NO_POINTS, type Points } from "./buckets";
-import { MAX_CHARGE, START_CHARGE } from "./charge";
+import { START_POINTS, type Wallet } from "./wallet";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, START_DRONE, type DroneLook } from "./drone";
 import { JOB_IDS } from "./outpost/jobs";
-import { BOTTOMS, EXTRAS, HAIR, NAME_A, NAME_B, SHOES, SKIN, START_LOOK, TOPS, type Look } from "./catalog";
+import { BOTTOMS, EXTRAS, HAIR, JETS, NAME_A, NAME_B, SHOES, SKIN, START_LOOK, TOPS, type Look } from "./catalog";
 
-export interface LulaSave {
+export interface LulaSave extends Wallet {
   points: Points;
   best: Record<string, number>;
   /** Projects and explores that already paid out. */
@@ -23,12 +23,14 @@ export interface LulaSave {
   plays: Record<string, number>;
   /** Course id -> [before, after], out of 100. -1 means not taken. */
   checks: Record<string, [number, number]>;
-  /** Seconds left for just-for-fun games, and the last day the free time was added. */
-  charge: number;
+  /** Mall things they bought, like "top:3". */
+  owned: string[];
+  /** What the wallet took in today, and which day that was. */
+  dayEarned: number;
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, jobs: {}, plays: {}, checks: {}, charge: START_CHARGE, day: 0 };
+export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -55,6 +57,7 @@ export function cleanSave(input: unknown): LulaSave {
           bottom: int(look.bottom, BOTTOMS.length - 1),
           shoes: int(look.shoes, SHOES.length - 1),
           extra: int(look.extra, EXTRAS.length - 1),
+          jet: int(look.jet, JETS.length - 1),
         }
       : START_LOOK,
     name: [int(name[0], NAME_A.length - 1), int(name[1], NAME_B.length - 1)],
@@ -77,12 +80,17 @@ export function cleanSave(input: unknown): LulaSave {
         return [k, [score(a), score(b)] as [number, number]];
       })
     ),
-    charge: typeof s.charge === "number" ? int(s.charge, MAX_CHARGE) : START_CHARGE,
+    owned: Array.isArray(s.owned) ? [...new Set(s.owned.filter((d): d is string => typeof d === "string" && /^(top|bottom|shoes|extra|jet):\d{1,2}$/.test(d)))].slice(0, 200) : [],
+    earned: typeof s.earned === "number" ? int(s.earned, 10_000_000) : START_POINTS,
+    credits: int(s.credits, 10_000_000),
+    spent: int(s.spent, 10_000_000),
+    held: int(s.held, 10_000_000),
+    dayEarned: int(s.dayEarned, 100_000),
     day: int(s.day, 99991231),
   };
 }
 
-/** Two copies of one player: keep the most of everything. `a` wins on looks. */
+/** Two copies of one player: keep the most of everything. `a` wins on looks; `b`, the account, knows what is held. */
 export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   const best = { ...a.best };
   for (const [k, v] of Object.entries(b.best)) best[k] = Math.max(best[k] ?? 0, v);
@@ -108,7 +116,12 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     jobs,
     plays,
     checks,
-    charge: a.day === b.day ? Math.max(a.charge, b.charge) : newer.charge,
+    owned: [...a.owned, ...b.owned],
+    earned: Math.max(a.earned, b.earned),
+    spent: Math.max(a.spent, b.spent),
+    credits: Math.max(a.credits, b.credits),
+    held: b.held,
+    dayEarned: a.day === b.day ? Math.max(a.dayEarned, b.dayEarned) : newer.dayEarned,
     day: newer.day,
   });
 }

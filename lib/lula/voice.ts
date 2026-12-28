@@ -7,6 +7,8 @@
 // - Your mic stays off until you press Talk, and turns off when you leave.
 // - Sound goes between the players' browsers, scrambled. It's never recorded
 //   and never reaches our servers.
+// - Inside a theater, you only hear friends in that theater, and only they
+//   hear you. Your mic isn't sent to anyone else.
 // - It always goes through a relay, so nobody can see anyone's address. If the
 //   relay isn't set up, voice stays off.
 
@@ -19,11 +21,13 @@ export type VoiceStatus = "off" | "joining" | "on" | "failed";
 interface Peer {
   pc: RTCPeerConnection;
   audio: HTMLAudioElement;
+  mic: RTCRtpSender;
   polite: boolean;
   making: boolean;
 }
 
-export function useVoice(code: string | null) {
+/** `place`: a theater's name while you're in one, or empty everywhere else. */
+export function useVoice(code: string | null, place = "") {
   const [status, setStatus] = useState<VoiceStatus>("off");
   const [error, setError] = useState<string | null>(null);
   const [talking, setTalking] = useState(false);
@@ -32,6 +36,13 @@ export function useVoice(code: string | null) {
   const stop = useRef<() => void>(() => {});
   const mic = useRef<MediaStreamTrack | null>(null);
   const peers = useRef(new Map<string, Peer>());
+  const placeRef = useRef(place);
+  const hushRef = useRef(false);
+  const tell = useRef<() => void>(() => {});
+  useEffect(() => {
+    placeRef.current = place;
+    tell.current();
+  }, [place]);
 
   const leave = useCallback(() => {
     stop.current();
@@ -76,7 +87,20 @@ export function useVoice(code: string | null) {
       p.pc.close();
       p.audio.srcObject = null;
       map.delete(who);
-      setCount(map.size);
+    };
+    // Who can hear whom. Runs whenever anybody moves between places.
+    const sort = () => {
+      const all = ch.presenceState() as unknown as Record<string, { v?: unknown }[]>;
+      let near = 0;
+      for (const [who, p] of map) {
+        const rows = all[who];
+        const same = !!rows?.length && String(rows[rows.length - 1].v ?? "") === placeRef.current;
+        if (same) near++;
+        p.audio.muted = hushRef.current || !same;
+        const want = same ? track : null;
+        if (p.mic.track !== want) void p.mic.replaceTrack(want).catch(() => {});
+      }
+      setCount(near);
     };
     const send = (to: string, data: object) => void ch.send({ type: "broadcast", event: "sig", payload: { i: id, to, ...data } });
     const peer = (who: string): Peer => {
@@ -85,10 +109,9 @@ export function useVoice(code: string | null) {
       const pc = new RTCPeerConnection({ iceServers: pass.data.ice, iceTransportPolicy: pass.data.relayOnly ? "relay" : "all" });
       const audio = new Audio();
       audio.autoplay = true;
-      const p: Peer = { pc, audio, polite: id < who, making: false };
+      const p: Peer = { pc, audio, mic: pc.addTrack(track, stream), polite: id < who, making: false };
       map.set(who, p);
-      setCount(map.size);
-      pc.addTrack(track, stream);
+      sort();
       pc.ontrack = (e) => {
         // Sound only, whatever the other side tries to send.
         if (e.track.kind !== "audio") return;
@@ -114,6 +137,7 @@ export function useVoice(code: string | null) {
       for (const who of map.keys()) if (!here.includes(who)) drop(who);
       // One side starts, so two calls don't cross.
       for (const who of here) if (id > who) peer(who);
+      sort();
     });
     ch.on("broadcast", { event: "sig" }, async ({ payload: m }) => {
       if (m.to !== id || typeof m.i !== "string" || !(m.i in ch.presenceState())) return;
@@ -136,6 +160,7 @@ export function useVoice(code: string | null) {
     const stopAsking = whileAllowed(db, "lula_in_voice", `lulavoice:${code}`, () => fail("Voice is off now. Your parent or guardian has the switch, or the room closed."));
     stop.current = () => {
       dead = true;
+      tell.current = () => {};
       stopAsking();
       for (const who of [...map.keys()]) drop(who);
       stream.getTracks().forEach((t) => t.stop());
@@ -148,7 +173,11 @@ export function useVoice(code: string | null) {
       if (dead) return;
       if (s === "SUBSCRIBED") {
         setStatus("on");
-        void ch.track({ v: 1 });
+        void ch.track({ v: placeRef.current });
+        tell.current = () => {
+          void ch.track({ v: placeRef.current });
+          sort();
+        };
       } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") fail("Voice didn't connect. Try again.");
     });
   }, [code]);
@@ -159,8 +188,10 @@ export function useVoice(code: string | null) {
     setTalking(on);
   }, []);
   const hush = useCallback((on: boolean) => {
-    for (const p of peers.current.values()) p.audio.muted = on;
+    hushRef.current = on;
     setHushed(on);
+    if (on) for (const p of peers.current.values()) p.audio.muted = true;
+    else tell.current();
   }, []);
   return { status, error, talking, count, hushed, join, leave, talk, hush };
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import Anthropic from "@anthropic-ai/sdk";
+import { AskError, askClaude } from "@/lib/ai/ask";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStaffUser } from "@/lib/auth";
@@ -64,22 +64,15 @@ export async function generateCourse(
       return { success: false, error: "Tell the AI a bit more about the course you want." };
     }
 
-    const anthropic = new Anthropic();
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 8000,
+    const { text } = await askClaude({
       system: getCourseGeneratorSystemPrompt(),
-      messages: [{ role: "user", content: getCourseGenerationPrompt(input) }],
+      prompt: getCourseGenerationPrompt(input),
+      maxTokens: 32000,
     });
-
-    const textContent = response.content.find((c) => c.type === "text");
-    if (!textContent || textContent.type !== "text") {
-      return { success: false, error: "The AI returned an empty response. Try again." };
-    }
 
     let parsed: GeneratedCourse;
     try {
-      parsed = JSON.parse(extractJson(textContent.text)) as GeneratedCourse;
+      parsed = JSON.parse(extractJson(text)) as GeneratedCourse;
     } catch {
       return { success: false, error: "The AI response could not be parsed. Try again." };
     }
@@ -144,7 +137,7 @@ export async function generateCourse(
     return { success: true, data: { id: course.id } };
   } catch (error) {
     console.error("generateCourse error:", error);
-    return { success: false, error: "The AI course builder hit an error. Try again." };
+    return { success: false, error: error instanceof AskError ? error.message : "The AI course builder hit an error. Try again." };
   }
 }
 

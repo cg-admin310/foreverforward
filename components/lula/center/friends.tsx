@@ -10,6 +10,7 @@ import { PHRASES } from "@/lib/lula/catalog";
 import { rememberRoom, savedRoom, type Friend, type RoomStatus } from "@/lib/lula/room";
 import { MEET_TEXT, type Meet } from "@/lib/lula/family";
 import type { Voice } from "@/lib/lula/voice";
+import { WHERE } from "@/lib/lula/world";
 
 export function useRoomCode(): [string | null, (c: string | null) => void] {
   const [code, setCode] = useState<string | null>(null);
@@ -149,7 +150,7 @@ function Report({ code, friends, onSent }: { code: string; friends: Friend[]; on
   );
 }
 
-export function FriendsPanel({ meet, canTalk, code, setCode, status, friends, voice }: { meet: Meet; canTalk: boolean; code: string | null; setCode: (c: string | null) => void; status: RoomStatus; friends: Friend[]; voice: Voice }) {
+export function FriendsPanel({ meet, canTalk, code, setCode, status, friends, here, voice }: { meet: Meet; canTalk: boolean; code: string | null; setCode: (c: string | null) => void; status: RoomStatus; friends: Friend[]; here: string; voice: Voice }) {
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -179,11 +180,14 @@ export function FriendsPanel({ meet, canTalk, code, setCode, status, friends, vo
         <p className="text-[var(--soft)]">Room code. Only share it with people you know.</p>
         <p className="lula-shout mt-2 select-text rounded-xl bg-white py-4 text-center text-4xl tracking-widest text-[var(--ink)]">{code}</p>
         <p className="mt-3 font-semibold" aria-live="polite">
-          {status === "in" ? (friends.length ? "Here now:" : "You're in. Nobody else is in this place yet.") : status === "lost" ? "Lost the connection. Leave and join again." : status === "ended" ? "This room is closed for you now. It ran out of time, or your parent or guardian switched friends off." : "Connecting…"}
+          {status === "in" ? (friends.length ? "In the room:" : "You're in. Nobody else is here yet.") : status === "lost" ? "Lost the connection. Trying again…" : status === "ended" ? "This room is closed for you now. It ran out of time, or your parent or guardian switched friends off." : "Connecting…"}
         </p>
         <ul className="mt-2 space-y-1 text-lg">
           {friends.map((f) => (
-            <li key={f.id}>{f.name}</li>
+            <li key={f.id}>
+              {f.name}
+              {f.at !== here && WHERE[f.at] && <span className="text-[var(--soft)]"> is {WHERE[f.at]}</span>}
+            </li>
           ))}
         </ul>
         {status !== "ended" && <VoiceBox voice={voice} canTalk={canTalk} />}

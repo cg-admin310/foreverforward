@@ -1,5 +1,4 @@
 // AI Blog Generation Prompts for Forever Forward
-// Uses Claude claude-sonnet-4-20250514 via Anthropic API
 
 export interface BlogGenerationInput {
   category: string;

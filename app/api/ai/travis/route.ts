@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { AskError, askClaude } from "@/lib/ai/ask";
 import OpenAI from "openai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOptionalStaffUser } from "@/lib/auth";
@@ -12,9 +13,7 @@ import {
 import type { Participant, TravisConversationInsert } from "@/types/database";
 
 // Initialize AI clients
-const anthropic = process.env.ANTHROPIC_API_KEY
-  ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-  : null;
+const claudeOn = !!process.env.ANTHROPIC_API_KEY;
 
 const openai = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
@@ -33,26 +32,8 @@ async function callClaude(
   systemPrompt: string,
   message: string
 ): Promise<AIResponse> {
-  if (!anthropic) {
-    throw new Error("Anthropic API not configured");
-  }
-
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-20250514",
-    max_tokens: 1024,
-    system: systemPrompt,
-    messages: [{ role: "user", content: message }],
-  });
-
-  const content =
-    response.content[0].type === "text" ? response.content[0].text : "";
-
-  return {
-    content,
-    model: "claude-sonnet-4-20250514",
-    inputTokens: response.usage.input_tokens,
-    outputTokens: response.usage.output_tokens,
-  };
+  const { text, ...used } = await askClaude({ system: systemPrompt, prompt: message, maxTokens: 6000, effort: "low" });
+  return { content: text, ...used };
 }
 
 // Call OpenAI API (fallback)
@@ -89,7 +70,7 @@ async function callAI(
   message: string
 ): Promise<AIResponse> {
   // Try Claude first
-  if (anthropic) {
+  if (claudeOn) {
     try {
       return await callClaude(systemPrompt, message);
     } catch (error) {
@@ -271,6 +252,8 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Travis AI Error:", error);
+
+    if (error instanceof AskError) return NextResponse.json({ error: error.message }, { status: 502 });
 
     // Handle specific API errors
     if (error instanceof Anthropic.APIError) {

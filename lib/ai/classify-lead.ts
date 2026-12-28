@@ -1,6 +1,6 @@
 "use server";
 
-import Anthropic from "@anthropic-ai/sdk";
+import { askClaude } from "@/lib/ai/ask";
 import OpenAI from "openai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -44,9 +44,7 @@ interface AIResponse {
 // AI CLIENTS
 // ============================================================================
 
-const anthropic = process.env.ANTHROPIC_API_KEY
-  ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-  : null;
+const claudeOn = !!process.env.ANTHROPIC_API_KEY;
 
 const openai = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
@@ -60,26 +58,8 @@ async function callClaude(
   systemPrompt: string,
   userPrompt: string
 ): Promise<AIResponse> {
-  if (!anthropic) {
-    throw new Error("Anthropic API not configured");
-  }
-
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-20250514",
-    max_tokens: 2048,
-    system: systemPrompt,
-    messages: [{ role: "user", content: userPrompt }],
-  });
-
-  const content =
-    response.content[0].type === "text" ? response.content[0].text : "";
-
-  return {
-    content,
-    model: "claude-sonnet-4-20250514",
-    inputTokens: response.usage.input_tokens,
-    outputTokens: response.usage.output_tokens,
-  };
+  const { text, ...used } = await askClaude({ system: systemPrompt, prompt: userPrompt, maxTokens: 8000, effort: "low" });
+  return { content: text, ...used };
 }
 
 async function callOpenAI(
@@ -115,7 +95,7 @@ async function callAI(
   userPrompt: string
 ): Promise<AIResponse> {
   // Try Claude first
-  if (anthropic) {
+  if (claudeOn) {
     try {
       return await callClaude(systemPrompt, userPrompt);
     } catch (error) {
@@ -179,7 +159,7 @@ export async function classifyLead(
 ): Promise<ActionResult<AILeadClassification>> {
   try {
     // Check if AI is configured
-    if (!anthropic && !openai) {
+    if (!claudeOn && !openai) {
       console.warn("No AI service configured for lead classification");
       return { success: false, error: "AI service not configured" };
     }

@@ -2,63 +2,38 @@
 
 // Your look, and your drone's.
 
+import Link from "next/link";
 import { useState } from "react";
 import { Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { levelOf, totalPoints } from "@/lib/lula/buckets";
-import { BOTTOMS, EXTRAS, HAIR, NAME_A, NAME_B, SHOES, SKIN, TOPS, type Look } from "@/lib/lula/catalog";
+import { HAIR, NAME_A, NAME_B, owns, SKIN, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, type DroneLook } from "@/lib/lula/drone";
 import { updateLula, useLula } from "@/lib/lula/progress";
 import { jobsDone } from "@/lib/lula/save";
 
-function Me() {
+function Me({ onMall }: { onMall?: () => void }) {
   const save = useLula();
-  const { level } = levelOf(totalPoints(save.points));
   const set = (k: keyof Look, v: number) => updateLula((s) => ({ ...s, look: { ...s.look, [k]: v } }));
   const rename = (i: 0 | 1, v: number) => updateLula((s) => ({ ...s, name: i ? [s.name[0], v] : [v, s.name[1]] }));
-  const swatches = (label: string, k: keyof Look, items: { name: string; color: string; level: number }[]) => (
+  const row = (label: string, k: keyof Look, items: { name: string; color?: string; i: number }[]) => (
     <fieldset>
       <legend className="mb-2 font-bold">{label}</legend>
       <div className="flex flex-wrap gap-2">
-        {items.map((it, i) => {
-          const shut = it.level > level;
-          return (
-            <button
-              key={it.name}
-              type="button"
-              disabled={shut}
-              aria-pressed={save.look[k] === i}
-              aria-label={shut ? `${it.name}, opens at level ${it.level}` : it.name}
-              title={shut ? `Level ${it.level}` : it.name}
-              onClick={() => set(k, i)}
-              className={cn("relative h-12 w-12 rounded-xl border-4 border-transparent", save.look[k] === i && "border-[var(--gold)]")}
-              style={{ background: it.color }}
-            >
-              {shut && (
-                <span className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-[#0A1533]/75 text-[11px] font-bold">
-                  <Lock className="h-4 w-4" aria-hidden />
-                  {it.level}
-                </span>
-              )}
+        {items.map(({ name, color, i }) =>
+          color ? (
+            <button key={name} type="button" aria-pressed={save.look[k] === i} aria-label={name} title={name} onClick={() => set(k, i)} className={cn("h-12 w-12 rounded-xl border-4 border-transparent", save.look[k] === i && "border-[var(--gold)]")} style={{ background: color }} />
+          ) : (
+            <button key={name} type="button" aria-pressed={save.look[k] === i} onClick={() => set(k, i)} className={cn("min-h-11 rounded-xl bg-[var(--panel)] px-3.5 font-semibold", save.look[k] === i && "bg-[var(--gold)] text-[var(--ink)]")}>
+              {name}
             </button>
-          );
-        })}
+          )
+        )}
       </div>
     </fieldset>
   );
-  const words = (label: string, k: keyof Look, items: { name: string; level: number }[]) => (
-    <fieldset>
-      <legend className="mb-2 font-bold">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {items.map((it, i) => (
-          <button key={it.name} type="button" disabled={it.level > level} aria-pressed={save.look[k] === i} onClick={() => set(k, i)} className={cn("min-h-11 rounded-xl bg-[var(--panel)] px-3.5 font-semibold disabled:opacity-60", save.look[k] === i && "bg-[var(--gold)] text-[var(--ink)]")}>
-            {it.name}
-            {it.level > level && ` (level ${it.level})`}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
+  /** Only what's theirs. The rest is at the mall. */
+  const mine = (slot: Slot) => (WARDROBE[slot] as { name: string; color?: string }[]).map((w, i) => ({ ...w, i })).filter((w) => owns(save, slot, w.i));
+  const mall = "font-bold text-white underline underline-offset-4";
   return (
     <div className="space-y-6">
       <fieldset>
@@ -75,13 +50,26 @@ function Me() {
           ))}
         </div>
       </fieldset>
-      {swatches("Skin", "skin", SKIN.map((color, i) => ({ name: `Skin tone ${i + 1}`, color, level: 1 })))}
-      {words("Hair", "hair", HAIR.map((name) => ({ name, level: 1 })))}
-      {swatches("Top", "top", TOPS)}
-      {swatches("Bottoms", "bottom", BOTTOMS)}
-      {swatches("Shoes", "shoes", SHOES)}
-      {words("Extra", "extra", EXTRAS)}
-      <p className="text-sm text-[var(--soft)]">You&apos;re level {level}. Locked things open as you level up. Nothing here costs money.</p>
+      {row("Skin", "skin", SKIN.map((color, i) => ({ name: `Skin tone ${i + 1}`, color, i })))}
+      {row("Hair", "hair", HAIR.map((name, i) => ({ name, i })))}
+      {row("Top", "top", mine("top"))}
+      {row("Bottoms", "bottom", mine("bottom"))}
+      {row("Shoes", "shoes", mine("shoes"))}
+      {row("Extra", "extra", mine("extra"))}
+      {row("Jet pack", "jet", mine("jet"))}
+      <p className="text-[var(--soft)]">
+        There&apos;s more to wear at{" "}
+        {onMall ? (
+          <button type="button" className={mall} onClick={onMall}>
+            the mall
+          </button>
+        ) : (
+          <Link href="/lula/center?go=mall" className={mall}>
+            the mall
+          </Link>
+        )}
+        . It takes points, never money.
+      </p>
     </div>
   );
 }
@@ -141,7 +129,7 @@ function Drone() {
   );
 }
 
-export function Closet({ start = "me" }: { start?: "me" | "drone" }) {
+export function Closet({ start = "me", onMall }: { start?: "me" | "drone"; onMall?: () => void }) {
   const [tab, setTab] = useState(start);
   return (
     <>
@@ -152,7 +140,7 @@ export function Closet({ start = "me" }: { start?: "me" | "drone" }) {
           </button>
         ))}
       </div>
-      {tab === "me" ? <Me /> : <Drone />}
+      {tab === "me" ? <Me onMall={onMall} /> : <Drone />}
     </>
   );
 }

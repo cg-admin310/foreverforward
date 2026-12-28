@@ -66,13 +66,16 @@ export function ground(x: number, z: number): number {
   return y;
 }
 
-/** Round things you can't walk through: x, z, radius. */
-export const SOLIDS: [number, number, number][] = [
+/** As high as a jet pack goes: a little over the tallest roof. Off the ground, not off the sea. */
+export const CEILING = 21;
+/** Round things you can't walk through, but can fly over: x, z, radius, height off the ground. */
+const TOPS: Partial<Record<Site["id"], number>> = { cable: 7.2, printer: 9.4, solar: 4, aqua: 7, server: 7, ev: 6, dish: 14, arm: 10, panel: 10.5, drone: 15 };
+export const SOLIDS: [number, number, number, number][] = [
   // The outpost: the Center's dome, two homes, the job board, the tower.
-  [0, -27, 11.5], [-28, 8, 6.5], [28, 8, 6.5], [-24, 25, 5], [24, 25, 5], [0, 0, 2.6],
-  ...SITES.filter((s) => s.id !== "hub").map((s): [number, number, number] => {
+  [0, -27, 11.5, 11], [-28, 8, 6.5, 7], [28, 8, 6.5, 7], [-24, 25, 5, 6.2], [24, 25, 5, 6.2], [0, 0, 2.6, 11],
+  ...SITES.filter((s) => s.id !== "hub").map((s): [number, number, number, number] => {
     const a = Math.atan2(s.x, s.z);
-    return [s.x + Math.sin(a) * 9, s.z + Math.cos(a) * 9, s.id === "solar" ? 4 : 7.4];
+    return [s.x + Math.sin(a) * 9, s.z + Math.cos(a) * 9, s.id === "solar" ? 4 : 7.4, TOPS[s.id] ?? 10];
   }),
 ];
 /** Where you stand to work on a job: on the outpost side of the building. */
@@ -86,10 +89,12 @@ export const START = { x: -7, z: 15, face: Math.PI };
 export const CENTER_DOOR = { x: 0, z: -13 };
 export const BOARD = { x: 0, z: 0 };
 
-export function move(x: number, z: number, dx: number, dz: number): [number, number] {
+/** `up` is how high your feet are off the ground. High enough and nothing's in the way. */
+export function move(x: number, z: number, dx: number, dz: number, up = 0): [number, number] {
   x += dx;
   z += dz;
-  for (const [sx, sz, r] of SOLIDS) {
+  for (const [sx, sz, r, h] of SOLIDS) {
+    if (up >= h) continue;
     const d = Math.hypot(x - sx, z - sz);
     const need = r + 0.6;
     if (d < need && d > 0.001) {
@@ -103,6 +108,13 @@ export function move(x: number, z: number, dx: number, dz: number): [number, num
     z *= LAND / far;
   }
   return [x, z];
+}
+
+/** How far off the ground the roof under you is. 0 when there isn't one. */
+export function roofAt(x: number, z: number): number {
+  let top = 0;
+  for (const [sx, sz, r, h] of SOLIDS) if (Math.hypot(x - sx, z - sz) < r + 0.6) top = Math.max(top, h);
+  return top;
 }
 
 /** Plants, rocks and crystals. Seeded, so every player sees the same planet. */

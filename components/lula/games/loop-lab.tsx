@@ -103,8 +103,11 @@ export default function LoopLab({ onDone }: GameProps) {
         {head !== null && <span className="absolute inset-y-0 w-1 bg-white" style={{ left: `${(100 * head) / 16}%` }} />}
       </div>
       <div className="mt-2 flex justify-between text-sm font-semibold tabular-nums text-[var(--soft)]">
-        <span>Total: {simplest(sum)}</span>
-        <span>Full bar: 1</span>
+        <span>
+          Total: {simplest(sum)}
+          {sum > 0 && sum < 16 && `, or ${sum}/16`}
+        </span>
+        <span>Full bar: 1, or 16/16</span>
       </div>
 
       <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">

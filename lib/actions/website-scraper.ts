@@ -1,7 +1,7 @@
 "use server";
 
 import { getStaffUser } from "@/lib/auth";
-import Anthropic from "@anthropic-ai/sdk";
+import { AskError, askClaude } from "@/lib/ai/ask";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   getClientAnalysisSystemPrompt,
@@ -109,32 +109,14 @@ export async function analyzeClientWebsite(
     const websiteData = await fetchWebsiteContent(client.website);
 
     // Analyze with Claude
-    const anthropic = new Anthropic();
-
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 2000,
+    const { text } = await askClaude({
       system: getClientAnalysisSystemPrompt(),
-      messages: [
-        {
-          role: "user",
-          content: getClientAnalysisPrompt({
-            url: client.website,
-            content: websiteData.content,
-            title: websiteData.title,
-          }),
-        },
-      ],
+      prompt: getClientAnalysisPrompt({ url: client.website, content: websiteData.content, title: websiteData.title }),
+      effort: "low",
     });
 
-    // Extract text from response
-    const textContent = response.content.find((c) => c.type === "text");
-    if (!textContent || textContent.type !== "text") {
-      return { success: false, error: "No analysis generated" };
-    }
-
     // Parse JSON from response
-    const jsonMatch = textContent.text.match(/\{[\s\S]*\}/);
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       return { success: false, error: "Failed to parse analysis result" };
     }
@@ -171,7 +153,7 @@ export async function analyzeClientWebsite(
     return { success: true, data: analysis };
   } catch (error) {
     console.error("Error analyzing website:", error);
-    return { success: false, error: "Failed to analyze website" };
+    return { success: false, error: error instanceof AskError ? error.message : "Failed to analyze website" };
   }
 }
 

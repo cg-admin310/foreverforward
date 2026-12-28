@@ -23,7 +23,7 @@ export default async function LulaCoursesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="lula-shout text-5xl sm:text-7xl">{school === "elementary" ? "Your classes" : "Learn it. Earn it."}</h1>
-      {own.length > 0 && <p className="mt-4 max-w-xl text-lg text-[var(--soft)]">Go at your own speed. Every lesson comes three ways, and you pick. Finishing them adds play time in the arcade.</p>}
+      {own.length > 0 && <p className="mt-4 max-w-xl text-lg text-[var(--soft)]">Go at your own speed. Every lesson comes three ways, and you pick. Finishing them adds points you can spend.</p>}
       {tutoring && <NextSession {...tutoring} />}
       {!player?.school && <SchoolTabs now={school} to="courses" />}
       {own.length > 0 && <ul className={cn("mt-10 grid gap-5", own.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3")}>

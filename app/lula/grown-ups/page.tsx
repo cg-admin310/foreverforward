@@ -3,7 +3,7 @@ import { AskForm } from "@/components/lula/ask-form";
 import { Levels } from "@/components/lula/family/levels";
 import { GAMES } from "@/lib/lula/catalog";
 import { bucket } from "@/lib/lula/buckets";
-import { DAILY_FREE, MAX_CHARGE, START_CHARGE } from "@/lib/lula/charge";
+import { DAILY_MAX, START_POINTS } from "@/lib/lula/wallet";
 import { LITTLE } from "@/lib/lula/little/games";
 import { SCHOOLS, type School } from "@/lib/lula/school";
 import { pageMetadata } from "@/lib/seo/pages";
@@ -18,7 +18,7 @@ const ABOUT: Record<School, string> = {
 const RULES = [
   ["No account needed to play", "Without one, points and outfits stay in your kid's own browser. We don't ask for a name, an age or an email."],
   ["You hold the switches", "A kid can't make their own account. You make yours first, then theirs, and you can switch things off, change the password or delete it any time."],
-  ["No ads, nothing to buy", "Outfits, drone parts and play time open up by learning, never by paying."],
+  ["No ads, nothing to buy", "Outfits, drone parts, arcade games and real rewards come from points, and points come from learning. Nobody can pay for them."],
   ["Kids can't post pictures or video", "There's no way for a kid to upload a photo, a video or a file anywhere in Lula. Only educators post videos, and we watch each one first."],
   ["No typed chat", "In a room, kids send set phrases like \"Good game\". They can't type to each other."],
   ["Friends and voice are off until you say yes", "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."],
@@ -77,11 +77,27 @@ export default function GrownUpsPage() {
         </dl>
       </section>
 
-      <section id="playtime" className="mt-14 max-w-3xl scroll-mt-32">
-        <h2 className="lula-shout text-3xl sm:text-4xl">Learning earns play time</h2>
-        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">
-          Some games in the arcade are only for fun. Kids start with {START_CHARGE / 60} minutes for those and get {DAILY_FREE / 60} more each day they play. Outpost jobs, courses, projects and learning games add more, up to {`${MAX_CHARGE / 3600} hours`} saved. Anything that teaches is always open, with no clock on it. Videos don&apos;t play on their own, and the feed has an end.
-        </p>
+      <section id="points" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Learning earns points</h2>
+        <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
+          <p>
+            Lessons, book reports, tutoring, projects and Outpost jobs all pay points. Kids spend them on arcade games and outfits in the game. They start with {START_POINTS}, and games and activities they do on their own can add up to {DAILY_MAX} a day. Anything that teaches is always free to open.
+          </p>
+          <p>Winning in the arcade never pays points, and nothing is random: every price is shown first. Videos don&apos;t play on their own, and the feed has an end.</p>
+        </div>
+      </section>
+
+      <section id="rewards" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Some rewards are real</h2>
+        <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
+          <p>Companies and neighbors donate things to Forever Forward, and kids who put in the work can trade points for them. It costs families nothing.</p>
+          <p>Your kid asks, and you decide. We email you, you say yes or no on your family page, and you choose whether we ship it or hand it over at an event. Only you can type an address, and we erase it once the reward arrives.</p>
+          <p>
+            <Link href="/lula/rewards" className="font-semibold text-white underline underline-offset-4">
+              See what&apos;s on the shelves
+            </Link>
+          </p>
+        </div>
       </section>
 
       <section id="voice" className="mt-14 max-w-3xl scroll-mt-32">

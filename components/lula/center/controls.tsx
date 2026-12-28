@@ -2,8 +2,21 @@
 
 // Keys, the thumb stick, and dragging to look around. Shared by every world.
 
-import { useEffect, useRef, useState } from "react";
-import type { Controls } from "./scene";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { FlightKeys } from "@/lib/lula/flight";
+
+export interface Controls extends FlightKeys {
+  /** Left/right and forward/back, -1 to 1. */
+  x: number;
+  y: number;
+  /** Where the camera looks from. */
+  yaw: number;
+  /** Set to send the player somewhere. */
+  jump: { x: number; z: number; face: number } | null;
+}
+export const newControls = (): Controls => ({ x: 0, y: 0, yaw: Math.PI, jump: null, fly: false, lift: 0 });
 
 const MOVE: Record<string, [number, number]> = { w: [0, 1], arrowup: [0, 1], s: [0, -1], arrowdown: [0, -1], a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0] };
 
@@ -41,7 +54,8 @@ export function useKeys(controlsRef: React.RefObject<Controls>, frozen: boolean,
     const clear = () => {
       held.clear();
       apply();
-      moreRef.current?.(" ", false);
+      // Whatever else was held is let go too.
+      for (const k of [" ", "shift", "x", "f"]) moreRef.current?.(k, false);
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -99,6 +113,70 @@ export function Stick({ controlsRef }: { controlsRef: React.RefObject<Controls> 
       }}
     >
       <span className="absolute left-9 top-9 h-14 w-14 rounded-full bg-[var(--gold)]" style={{ transform: `translate(${knob.x * 40}px, ${knob.y * 40}px)` }} />
+    </div>
+  );
+}
+
+/**
+ * The jet pack's keys and state. J or B turns it on and off, Space takes off
+ * and climbs, Shift or X comes down. Touch the ground and it switches off.
+ */
+export function useJet(controlsRef: React.RefObject<Controls>, can = true) {
+  const [on, setOn] = useState(false);
+  const set = useCallback(
+    (v: boolean) => {
+      controlsRef.current.fly = v;
+      if (!v) controlsRef.current.lift = 0;
+      setOn(v);
+    },
+    [controlsRef]
+  );
+  const key = (k: string, down: boolean): boolean => {
+    if (!can) return false;
+    const c = controlsRef.current;
+    if (k === " ") {
+      if (down && !c.fly) set(true);
+      c.lift = down ? 1 : Math.min(0, c.lift);
+      return true;
+    }
+    if (k === "shift" || k === "x") {
+      c.lift = down ? (c.fly ? -1 : 0) : Math.max(0, c.lift);
+      return down && c.fly;
+    }
+    if ((k === "j" || k === "b") && down) {
+      set(!c.fly);
+      return true;
+    }
+    return false;
+  };
+  return { on, set, key };
+}
+
+/** Jet pack on and off, with up and down while you're flying. */
+export function JetButtons({ controls, jet }: { controls: React.RefObject<Controls>; jet: ReturnType<typeof useJet> }) {
+  const hold = (lift: 1 | -1) => ({
+    onPointerDown: () => void (controls.current.lift = lift),
+    onPointerUp: () => void (controls.current.lift = 0),
+    onPointerLeave: () => void (controls.current.lift = 0),
+    onPointerCancel: () => void (controls.current.lift = 0),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  });
+  const round = "flex h-14 w-14 touch-none items-center justify-center rounded-2xl bg-[var(--deep)] active:bg-white active:text-[var(--ink)]";
+  return (
+    <div className="flex flex-col items-end gap-2">
+      {jet.on && (
+        <>
+          <button type="button" aria-label="Fly up. Hold to keep going" className={round} {...hold(1)}>
+            <ChevronUp className="h-8 w-8" aria-hidden />
+          </button>
+          <button type="button" aria-label="Fly down. Hold to land" className={round} {...hold(-1)}>
+            <ChevronDown className="h-8 w-8" aria-hidden />
+          </button>
+        </>
+      )}
+      <button type="button" aria-pressed={jet.on} onClick={() => jet.set(!jet.on)} className={cn("min-h-14 rounded-2xl bg-[var(--deep)] px-4 text-sm font-extrabold", jet.on && "bg-white text-[var(--ink)]")}>
+        {jet.on ? "Land" : "Jet pack"}
+      </button>
     </div>
   );
 }

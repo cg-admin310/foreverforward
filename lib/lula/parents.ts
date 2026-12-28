@@ -5,7 +5,7 @@ import { deliver } from "@/lib/email/notify";
 import { educatorNote, kidReported } from "@/lib/email/lula";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-async function parentOf(kidId: string) {
+export async function parentOf(kidId: string) {
   const { data } = await createAdminClient().from("lula_kids").select("kid:members!inner(full_name), parent:lula_parents!inner(verified_email, verified_at, member:members!inner(full_name))").eq("kid_id", kidId).maybeSingle();
   const p = data?.parent as unknown as { verified_email: string; verified_at: string | null; member: { full_name: string | null } } | null;
   if (!p?.verified_at || !p.verified_email) return null;

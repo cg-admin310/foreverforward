@@ -279,6 +279,7 @@ export default function GridRace({ onDone, race }: GameProps) {
   const live = useRef<Live>({ dist: 0, boost: 0, lane: 1, gate: 0, time: SECONDS, right: 0, over: false });
   const [hud, setHud] = useState({ time: SECONDS, dist: 0, gate: 0, speed: 0 });
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
+  const missed = useRef<Question[]>([]);
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const steer = useCallback((d: number) => {
@@ -325,14 +326,17 @@ export default function GridRace({ onDone, race }: GameProps) {
           onTick={(l) => setHud({ time: Math.max(0, l.time), dist: l.dist, gate: l.gate, speed: PACES[pace].base + l.boost })}
           onGate={(i, ok) => {
             if (ok) sfx.right();
-            else sfx.wrong();
+            else {
+              sfx.wrong();
+              missed.current.push(gates[i]);
+            }
             setFlash({ ok, text: ok ? "Boost!" : `It was ${gates[i].options[gates[i].right]}` });
             clearTimeout(flashTimer.current);
             flashTimer.current = setTimeout(() => setFlash(null), 1300);
           }}
           onEnd={() => {
             const { right, dist, gate } = live.current;
-            onDone({ score: Math.round(dist), points: Math.min(60, right * 5 + 5), note: `${right} of ${gate} right, ${Math.round(dist)} meters.` });
+            onDone({ score: Math.round(dist), points: Math.min(60, right * 5 + 5), note: `${right} of ${gate} right, ${Math.round(dist)} meters.`, missed: missed.current.map((g) => ({ ask: g.ask, answer: g.options[g.right], how: g.how })) });
           }}
         />
       </Canvas>

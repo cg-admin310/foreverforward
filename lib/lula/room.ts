@@ -19,8 +19,9 @@ export interface Friend {
   name: string;
   look: Look;
   drone: DroneLook;
+  /** Which place they're in: an area of the Center, or "outpost". */
+  at: string;
 }
-export type Zone = "center" | "outpost";
 /** A job a crew is on together. Same job, same seed, same faults. */
 export interface CrewJob {
   job: string;
@@ -34,7 +35,10 @@ export interface Pose {
   z: number;
   r: number;
   walking: boolean;
-  board?: boolean;
+  /** Up on a jet pack, and how high off the ground. */
+  fly?: boolean;
+  y?: number;
+  sit?: boolean;
 }
 export type RoomStatus = "off" | "joining" | "in" | "lost" | "ended";
 type Num = Record<string, unknown>;
@@ -66,10 +70,15 @@ export interface RoomEvents {
   step?: (seed: number, n: number) => void;
   /** Someone hit robot `bot`, and what it has left. */
   hit?: (seed: number, bot: number, left: number) => void;
+  /** Someone finished an arcade floor game. `game` is its place in that list. */
+  score?: (from: string, game: number, score: number) => void;
 }
 
-export function useRoom(code: string | null, zone: Zone, edge: number, me: { name: [number, number]; look: Look; drone: DroneLook }, on: RoomEvents) {
+export function useRoom(code: string | null, zone: string, edge: number, me: { name: [number, number]; look: Look; drone: DroneLook }, on: RoomEvents) {
   const [status, setStatus] = useState<RoomStatus>("off");
+  // Counts up each time a dropped room is opened again from scratch.
+  const [again, setAgain] = useState(0);
+  const misses = useRef(0);
   const [friends, setFriends] = useState<Friend[]>([]);
   const poses = useRef(new Map<string, Pose>());
   const dists = useRef(new Map<string, number>());
@@ -77,13 +86,17 @@ export function useRoom(code: string | null, zone: Zone, edge: number, me: { nam
   const meRef = useRef(me);
   const onRef = useRef(on);
   const known = useRef<Friend[]>([]);
+  const [everyone, setEveryone] = useState<Friend[]>([]);
+  const zoneRef = useRef(zone);
+  const sort = useRef<() => void>(() => {});
   const sendRef = useRef<(event: string, data: object) => void>(() => {});
   useEffect(() => {
     meRef.current = me;
     onRef.current = on;
+    zoneRef.current = zone;
   });
-  const card = JSON.stringify([me.name, me.look, me.drone]);
-  const pack = () => ({ n: meRef.current.name, l: meRef.current.look, d: meRef.current.drone, z: zone });
+  const card = JSON.stringify([me.name, me.look, me.drone, zone]);
+  const pack = () => ({ n: meRef.current.name, l: meRef.current.look, d: meRef.current.drone, z: zoneRef.current });
 
   useEffect(() => {
     if (!code) return;
@@ -91,23 +104,40 @@ export function useRoom(code: string | null, zone: Zone, edge: number, me: { nam
     // A new random id each visit. It never leads back to an account.
     const id = crypto.randomUUID();
     let dead = false;
+    // Nothing goes out while the line is down: each step would turn into its own web request.
+    let live = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    // The library tries again after some drops but not all of them, so this starts over: 5 seconds, 10, 20, then every 30.
+    const startOver = () => {
+      if (retry) return;
+      retry = setTimeout(async () => {
+        await db.removeChannel(ch).catch(() => {});
+        await new Promise((ok) => setTimeout(ok, 500));
+        if (!dead) setAgain((n) => n + 1);
+      }, Math.min(30_000, 5_000 * 2 ** misses.current++));
+    };
     const ch = db.channel(`lula:${code}`, { config: { private: true, presence: { key: id }, broadcast: { self: false } } });
     const from = (p: Num) => known.current.find((f) => f.id === p.i);
-    ch.on("presence", { event: "sync" }, () => {
-      const list = Object.entries(ch.presenceState())
-        .filter(([k, v]) => k !== id && (v[0] as unknown as Num)?.z === zone)
+    const sync = () => {
+      const all = Object.entries(ch.presenceState())
+        .filter(([k]) => k !== id)
         .slice(0, 7)
         .map(([k, v]) => {
-          const p = v[0] as unknown as Num;
+          const p = v[v.length - 1] as unknown as Num;
           const s = cleanSave({ name: p.n, look: p.l, drone: p.d });
-          return { id: k, name: playerName(s.name), look: s.look, drone: s.drone };
+          return { id: k, name: playerName(s.name), look: s.look, drone: s.drone, at: typeof p.z === "string" && /^[a-z0-9]{2,12}$/.test(p.z) ? p.z : "" };
         });
-      known.current = list;
+      const list = all.filter((f) => f.at === zoneRef.current);
+      known.current = all;
+      // Somebody who left this place shouldn't be standing where they were.
       for (const k of poses.current.keys()) if (!list.some((f) => f.id === k)) poses.current.delete(k);
+      setEveryone(all);
       setFriends(list);
-    });
+    };
+    sort.current = sync;
+    ch.on("presence", { event: "sync" }, sync);
     ch.on("broadcast", { event: "p" }, ({ payload: p }) => {
-      if (from(p)) poses.current.set(p.i, { x: num(p.x, -edge, edge), z: num(p.z, -edge, edge), r: num(p.r, -10, 10), walking: p.w === 1, board: p.w === 2 });
+      if (from(p)?.at === zoneRef.current) poses.current.set(p.i, { x: num(p.x, -edge, edge), z: num(p.z, -edge, edge), r: num(p.r, -10, 10), walking: p.w === 1, fly: p.w === 2, sit: p.w === 3, y: num(p.y, 0, 60) });
     });
     ch.on("broadcast", { event: "say" }, ({ payload: p }) => {
       const f = from(p);
@@ -128,37 +158,52 @@ export function useRoom(code: string | null, zone: Zone, edge: number, me: { nam
     ch.on("broadcast", { event: "hit" }, ({ payload: p }) => {
       if (from(p)) onRef.current.hit?.(num(p.s, 0, 2 ** 31), Math.floor(num(p.b, 0, 20)), num(p.h, 0, 20));
     });
+    ch.on("broadcast", { event: "score" }, ({ payload: p }) => {
+      const f = from(p);
+      if (f) onRef.current.score?.(f.name, Math.floor(num(p.g, 0, 50)), Math.floor(num(p.s, 0, 10_000)));
+    });
     ch.on("broadcast", { event: "d" }, ({ payload: p }) => {
       if (from(p)) dists.current.set(p.i, num(p.d, 0, 10_000));
     });
-     
-    setStatus("joining");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the room is opening
+    setStatus(misses.current ? "lost" : "joining");
     void (async () => {
       await db.realtime.setAuth();
       if (dead) return;
       ch.subscribe((s) => {
         if (dead) return;
-        if (s === "SUBSCRIBED") {
+        live = s === "SUBSCRIBED";
+        if (live) {
+          clearTimeout(retry);
+          retry = undefined;
+          misses.current = 0;
           setStatus("in");
           void ch.track(pack());
-        } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") setStatus("lost");
+        } else {
+          setStatus("lost");
+          startOver();
+        }
       });
     })();
     const stopAsking = whileAllowed(db, "lula_in_room", `lula:${code}`, () => {
       dead = true;
+      clearTimeout(retry);
       known.current = [];
+      setEveryone([]);
       setFriends([]);
       sendRef.current = () => {};
       setStatus("ended");
       void db.removeChannel(ch);
     });
     channel.current = ch;
-    sendRef.current = (event, data) => void ch.send({ type: "broadcast", event, payload: { i: id, ...data } });
+    sendRef.current = (event, data) => void (live && ch.send({ type: "broadcast", event, payload: { i: id, ...data } }));
     const [p, d] = [poses.current, dists.current];
     return () => {
       dead = true;
+      clearTimeout(retry);
       stopAsking();
       channel.current = null;
+      sort.current = () => {};
       sendRef.current = () => {};
       known.current = [];
       p.clear();
@@ -167,20 +212,26 @@ export function useRoom(code: string | null, zone: Zone, edge: number, me: { nam
       setStatus("off");
       void db.removeChannel(ch);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- pack() only reads refs and zone
-  }, [code, zone, edge]);
+     
+  }, [code, edge, again]);
+  useEffect(() => () => void (misses.current = 0), [code]);
 
   useEffect(() => {
+    sort.current();
     if (status === "in") void channel.current?.track(pack());
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- card is everything pack() reads
+     
   }, [card, status]);
 
   return {
     status,
+    /** Friends in the same place as you. */
     friends,
+    /** Everyone in the room, wherever they are. */
+    everyone,
     poses,
     dists,
-    move: useCallback((p: Pose) => sendRef.current("p", { x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +p.r.toFixed(2), w: p.board ? 2 : p.walking ? 1 : 0 }), []),
+    move: useCallback((p: Pose) => sendRef.current("p", { x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +p.r.toFixed(2), w: p.sit ? 3 : p.fly ? 2 : p.walking ? 1 : 0, y: +(p.y ?? 0).toFixed(1) }), []),
+    score: useCallback((g: number, s: number) => sendRef.current("score", { g, s }), []),
     say: useCallback((k: number) => sendRef.current("say", { k }), []),
     race: useCallback((s: number, g: number) => sendRef.current("race", { s, g }), []),
     job: useCallback((j: CrewJob) => sendRef.current("job", { j: (JOB_IDS as string[]).indexOf(j.job), s: j.seed, t: j.at }), []),

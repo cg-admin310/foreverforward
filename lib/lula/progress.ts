@@ -6,14 +6,15 @@
 
 import { useSyncExternalStore } from "react";
 import type { BucketId } from "./buckets";
-import { HAIR, NAME_A, NAME_B, SKIN } from "./catalog";
-import { DAILY_FREE, MAX_CHARGE, PER_POINT, today } from "./charge";
+import { HAIR, NAME_A, NAME_B, SKIN, type Slot } from "./catalog";
 import { DRONE_NAMES } from "./drone";
 import { cleanSave, EMPTY_SAVE, mergeSaves, type LulaSave } from "./save";
+import { balance, DAILY_MAX, today, type Wallet } from "./wallet";
 
 let owner: string | null = null;
 let current: LulaSave | null = null;
-let push: ((s: LulaSave) => void) | null = null;
+type Push = (s: LulaSave) => Promise<Wallet | null | void>;
+let push: Push | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 const GUEST = "lula:v1";
@@ -24,7 +25,7 @@ function newPlayer(): LulaSave {
   const any = (n: number) => Math.floor(Math.random() * n);
   return {
     ...EMPTY_SAVE,
-    look: { skin: any(SKIN.length), hair: any(HAIR.length), top: any(3), bottom: any(3), shoes: any(2), extra: 0 },
+    look: { skin: any(SKIN.length), hair: any(HAIR.length), top: any(3), bottom: any(3), shoes: any(2), extra: 0, jet: 0 },
     name: [any(NAME_A.length), any(NAME_B.length)],
     drone: { body: any(2), color: any(4), glow: any(2), prop: 0, topper: any(3), name: any(DRONE_NAMES.length) },
   };
@@ -54,8 +55,20 @@ function write(next: LulaSave, sync = true) {
   listeners.forEach((l) => l());
   if (sync && push) {
     clearTimeout(timer);
-    timer = setTimeout(() => push?.(get()), 1500);
+    timer = setTimeout(() => void syncNow(), 1500);
   }
+}
+
+/** Sends the save now, and takes the account's own count of the points back. */
+export async function syncNow(): Promise<void> {
+  clearTimeout(timer);
+  const [sent, who, send] = [get(), owner, push];
+  if (!send) return;
+  const w = await send(sent).catch(() => null);
+  if (!w || owner !== who) return;
+  const s = get();
+  // Anything earned or spent while it was on its way still counts.
+  write(cleanSave({ ...s, credits: w.credits, held: w.held, earned: w.earned + Math.max(0, s.earned - sent.earned), spent: w.spent + Math.max(0, s.spent - sent.spent) }), false);
 }
 
 export function useLula(): LulaSave {
@@ -80,19 +93,29 @@ export function useLula(): LulaSave {
 
 export const updateLula = (change: (s: LulaSave) => LulaSave) => write(cleanSave(change(get())));
 
+/** Learning fills a bucket, and pays the wallet up to the day's limit. */
 export function award(bucket: BucketId, points: number) {
-  if (points <= 0) return;
-  // Learning is what pays for play time.
-  updateLula((s) => ({ ...s, points: { ...s.points, [bucket]: s.points[bucket] + Math.round(points) }, charge: Math.min(MAX_CHARGE, s.charge + Math.round(points) * PER_POINT) }));
-}
-
-/** Adds today's free play time, once a day. */
-export function freshDay() {
+  const n = Math.round(points);
+  if (n <= 0) return;
   const day = today();
-  if (get().day >= day) return;
-  updateLula((s) => ({ ...s, day, charge: s.day === 0 ? s.charge : Math.max(s.charge, Math.min(MAX_CHARGE, s.charge + DAILY_FREE)) }));
+  updateLula((s) => {
+    const had = s.day === day ? s.dayEarned : 0;
+    const paid = Math.max(0, Math.min(n, DAILY_MAX - had));
+    return { ...s, points: { ...s.points, [bucket]: s.points[bucket] + n }, earned: s.earned + paid, day, dayEarned: had + paid };
+  });
 }
-export const spendCharge = (seconds: number) => updateLula((s) => ({ ...s, charge: Math.max(0, s.charge - seconds) }));
+/** Spends points. False, and nothing changes, when there aren't enough. */
+export function pay(price: number): boolean {
+  if (balance(get()) < price) return false;
+  if (price > 0) updateLula((s) => ({ ...s, spent: s.spent + price }));
+  return true;
+}
+/** Buys something from the mall and puts it on. */
+export function buy(slot: Slot, i: number, price: number): boolean {
+  if (!pay(price)) return false;
+  updateLula((s) => ({ ...s, owned: [...s.owned, `${slot}:${i}`], look: { ...s.look, [slot]: i } }));
+  return true;
+}
 
 export const countPlay = (id: string) => updateLula((s) => ({ ...s, plays: { ...s.plays, [id]: (s.plays[id] ?? 0) + 1 } }));
 
@@ -123,13 +146,13 @@ export function doneOnce(id: string): boolean {
 }
 
 /** Switches to a signed-in member's own save. Points earned as a guest move over the first time. */
-export function switchToAccount(memberId: string, server: LulaSave | null, save: (s: LulaSave) => void) {
+export function switchToAccount(memberId: string, server: LulaSave | null, save: Push) {
   if (owner === memberId) return;
   const guest = read(GUEST);
   owner = memberId;
   push = save;
   current = null;
-  if (server) write(mergeSaves(read(), server), false);
+  if (server) write(mergeSaves(read(), server));
   else {
     write(mergeSaves(read(), guest));
     localStorage.removeItem(GUEST);

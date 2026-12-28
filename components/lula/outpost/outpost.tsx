@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { PHRASES, playerName } from "@/lib/lula/catalog";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_PROPS, DRONE_TOPPERS, droneName } from "@/lib/lula/drone";
 import { bucket } from "@/lib/lula/buckets";
-import { chargeText, PER_POINT } from "@/lib/lula/charge";
 import { rng } from "@/lib/lula/math";
 import { botsFor, SHIELD, type Bot } from "@/lib/lula/outpost/bots";
 import { FINDS } from "@/lib/lula/outpost/finds";
@@ -24,7 +23,7 @@ import { sfx } from "@/lib/lula/sound";
 import type { Meet } from "@/lib/lula/family";
 import { useVoice } from "@/lib/lula/voice";
 import { Closet } from "@/components/lula/center/closet";
-import { lookAround, Stick, useKeys } from "@/components/lula/center/controls";
+import { JetButtons, lookAround, newControls, Stick, useJet, useKeys } from "@/components/lula/center/controls";
 import { FriendsPanel, Phrases, TalkButton, useRoomCode } from "@/components/lula/center/friends";
 import { Panel } from "@/components/lula/center/panel";
 import { Bench } from "./bench";
@@ -69,11 +68,12 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
   const [bench, setBench] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [offer, setOffer] = useState<{ from: string; job: CrewJob } | null>(null);
-  const [board, setBoard] = useState(false);
   const [lines, setLines] = useState<Record<string, string>>({});
   const [code, setCode] = useRoomCode();
   const voice = useVoice(code);
-  const controls = useRef<Ride>({ x: 0, y: 0, yaw: Math.PI, jump: null, board: false, zap: false });
+  const controls = useRef<Ride>({ ...newControls(), zap: false });
+  const jet = useJet(controls);
+  const setJet = jet.set;
   const fight = useRef<Fight | null>(null);
   const compass = useRef<HTMLDivElement>(null);
   const paid = useRef(new Set<number>());
@@ -134,10 +134,6 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
     return () => clearInterval(id);
   }, [mission, status, step, sendStep, sendHit]);
 
-  const ride = useCallback((on: boolean) => {
-    controls.current.board = on;
-    setBoard(on);
-  }, []);
   function begin(job: Job, join: CrewJob | null) {
     const seed = join?.seed ?? Math.floor(Math.random() * 2 ** 31);
     // Friends' clocks can be off by a little. Never start in the future.
@@ -151,7 +147,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
     setBrief(null);
     setOffer(null);
     setPanel(null);
-    ride(true);
+    setJet(true);
     if (!join && together) room.job({ job: job.id, seed, at });
   }
 
@@ -162,19 +158,19 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
     if (near === "board") setPanel("jobs");
     else if (near === "center") router.push("/lula/center");
     else if (near === "job" && clear) {
-      ride(false);
+      setJet(false);
       setBench(true);
     } else if (near?.startsWith("find:")) setPanel("find");
-  }, [near, clear, router, ride]);
+  }, [near, clear, router, setJet]);
   useKeys(controls, frozen, act, (k, down) => {
-    if (k === " ") {
+    if (k === "f") {
       controls.current.zap = down;
       return true;
     }
-    if (k === "b" && down) ride(!controls.current.board);
+    return jet.key(k, down);
   });
   useEffect(() => {
-    if (frozen) controls.current.zap = false;
+    if (frozen) [controls.current.zap, controls.current.lift] = [false, 0];
   }, [frozen]);
 
   const onHit = useCallback(
@@ -215,6 +211,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
           onHit={onHit}
           onShield={setShield}
           onFight={setFighting}
+          onLand={() => setJet(false)}
           paused={bench}
         />
       </div>
@@ -225,7 +222,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
           <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed">
             Planet {PLANET}. People built a good life here, and you&apos;re one of the techs who keep it running. You&apos;re on a Forever Forward internship with your drone, <strong className="text-[var(--gold)]">{droneName(save.drone)}</strong>.
           </p>
-          <p className="mt-3 max-w-lg text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look, B for your hoverboard, Space to pulse, E to use things.</p>
+          <p className="mt-3 max-w-lg text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look. Space takes off and climbs, Shift comes down. F to pulse, E to use things.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <button type="button" className="lula-btn text-lg" onClick={() => setEntered(true)} autoFocus>
               Step outside, {playerName(save.name).split(" ")[1]}
@@ -292,7 +289,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
                   )}
                   <button type="button" className={cn(chip, "inline-flex items-center gap-2")} onClick={() => setPanel("friends")}>
                     <Users className="h-5 w-5" aria-hidden />
-                    {room.status === "in" ? `${room.friends.length + 1} here` : "Friends"}
+                    {room.status === "in" ? `${room.everyone.length + 1} here` : "Friends"}
                   </button>
                 </div>
                 <TalkButton voice={voice} />
@@ -312,9 +309,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
               )}
               <Stick controlsRef={controls} />
               <div className="absolute bottom-5 right-5 z-10 flex items-end gap-3">
-                <button type="button" aria-pressed={board} onClick={() => ride(!board)} className={cn("min-h-14 rounded-2xl bg-[var(--deep)] px-4 text-sm font-extrabold", board && "bg-white text-[var(--ink)]")}>
-                  {board ? "Hop off" : "Hoverboard"}
-                </button>
+                <JetButtons controls={controls} jet={jet} />
                 {mission && !clear && (
                   <button
                     type="button"
@@ -353,7 +348,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
           )}
           {panel === "friends" && (
             <Panel title="Friends" onClose={() => setPanel(null)}>
-              <FriendsPanel meet={meet} canTalk={canTalk} code={code} setCode={setCode} status={room.status} friends={room.friends} voice={voice} />
+              <FriendsPanel meet={meet} canTalk={canTalk} code={code} setCode={setCode} status={room.status} friends={room.everyone} here="outpost" voice={voice} />
             </Panel>
           )}
           {panel === "find" && find && (
@@ -406,7 +401,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
               +{result.points}
             </p>
             <p className="mt-2 text-xl font-bold">
-              in {bucket(result.job.bucket).name}, and {chargeText(result.points * PER_POINT)} of play time
+              in {bucket(result.job.bucket).name}, and points to spend
             </p>
             <p className="mt-5 text-2xl font-extrabold">{result.job.thanks}</p>
             {result.rank && <p className="lula-shout mt-4 rounded-xl bg-[var(--gold)] px-5 py-2.5 text-2xl text-[var(--ink)]">You made {result.rank}</p>}

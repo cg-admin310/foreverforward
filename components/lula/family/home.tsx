@@ -7,6 +7,8 @@ import { addKid, confirmEmail, connectKid, newKidPassword, removeKid, resendConf
 import { cleanUsername, MAX_KIDS, TALK_FIRST_UNDER } from "@/lib/lula/family";
 import { GRADES, gradeName, schoolInfo, schoolOf } from "@/lib/lula/school";
 import { useRun } from "@/components/lula/use-run";
+import type { FamilyRewards } from "@/lib/actions/lula-rewards";
+import { KidRewards } from "./rewards";
 import { KidTutors } from "./tutoring";
 import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
 import { box, SwitchList, type Switches } from "./fields";
@@ -177,7 +179,7 @@ function Feed({ k }: { k: FamilyKid }) {
 }
 
 const STATUS = { review: "waiting for us to play it", approved: "in the arcade", changes: "sent back with a note" };
-function Kid({ k, checked, tutoring }: { k: FamilyKid; checked: boolean; tutoring: FamilyTutoring | null }) {
+function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean; tutoring: FamilyTutoring | null; rewards: FamilyRewards | null }) {
   const { busy, run, note } = useRun();
   const [password, setPassword] = useState<string | null>(null);
   // What they just tapped, shown right away while it saves.
@@ -233,6 +235,7 @@ function Kid({ k, checked, tutoring }: { k: FamilyKid; checked: boolean; tutorin
         <Feed k={k} />
       </div>
       {tutoring?.kids[k.id] && <KidTutors kid={k} data={tutoring} />}
+      {rewards && <KidRewards kid={k} data={rewards} />}
       {k.notes.length > 0 && (
         <div className="mt-8">
           <h3 className="text-xl font-extrabold">Notes from educators</h3>
@@ -309,7 +312,7 @@ function Kid({ k, checked, tutoring }: { k: FamilyKid; checked: boolean; tutorin
   );
 }
 
-export function FamilyHome({ family, token, tutoring }: { family: Family; token: string | null; tutoring: FamilyTutoring | null }) {
+export function FamilyHome({ family, token, tutoring, rewards }: { family: Family; token: string | null; tutoring: FamilyTutoring | null; rewards: FamilyRewards | null }) {
   const { busy, run, note } = useRun();
   const [asked, setAsked] = useState<Record<string, number>>({});
   if (!family.verified) return <Confirm email={family.email} token={token} />;
@@ -336,7 +339,7 @@ export function FamilyHome({ family, token, tutoring }: { family: Family; token:
       ))}
       {note}
       {family.kids.map((k) => (
-        <Kid key={k.id} k={k} checked={family.checked} tutoring={tutoring} />
+        <Kid key={k.id} k={k} checked={family.checked} tutoring={tutoring} rewards={rewards} />
       ))}
       {family.kids.length < MAX_KIDS && <AddKid checked={family.checked} first={!family.kids.length && !family.asking.length} />}
       {family.kids.length > 0 && (

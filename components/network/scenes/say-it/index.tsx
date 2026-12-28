@@ -12,15 +12,21 @@
 // is the way to a clean run. "Prove it" is that clean run, cold: every turn
 // right first time ticks all three. A conversation reads best flat, so this
 // lab has no 3D view.
+//
+// "Say it your way" lets the learner type the line instead. A signed-in adult
+// hears whether it would work (app/api/network/say). For everyone else, or
+// with AI off, our reply appears next to theirs so they can compare, and the
+// turn counts as seen, not as right first time. Settings with the 988 note
+// don't offer it.
 
-import { useMemo, useRef, useState } from "react";
-import { Copy, Lightbulb, RotateCcw } from "lucide-react";
-import { PanelText, SceneButton, SceneFrame, type SceneNotice, type SceneTask } from "../shared";
+import { useContext, useMemo, useRef, useState } from "react";
+import { Copy, Lightbulb, MessageSquareText, RotateCcw } from "lucide-react";
+import { PanelText, SceneButton, SceneFrame, SceneReportContext, type SceneNotice, type SceneTask } from "../shared";
 import { cue } from "../feedback";
 import type { SceneProps } from "../theme";
 import { PAPER, RADIUS, SHADOW } from "../flat-kit";
-import { SayFlat, type SayViewProps } from "./view-flat";
-import { replyOrder, settingFor, workingIndex, wordsThatWorked, type SaySetting } from "./model";
+import { SayFlat, type OwnReply, type SayViewProps } from "./view-flat";
+import { replyOrder, settingFor, workingIndex, workingReply, wordsThatWorked, type SaySetting } from "./model";
 import { COPY } from "./copy";
 
 export default function SayItScene(props: SceneProps) {
@@ -30,8 +36,9 @@ export default function SayItScene(props: SceneProps) {
 }
 
 function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SaySetting }) {
-  const words = useMemo(() => wordsThatWorked(setting), [setting]);
+  const ours = useMemo(() => wordsThatWorked(setting), [setting]);
   const total = setting.turns.length;
+  const orgId = useContext(SceneReportContext)?.orgId ?? null;
 
   const [at, setAt] = useState(0);
   const [run, setRun] = useState(0);
@@ -42,6 +49,13 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [proofs, setProofs] = useState<Record<string, string>>({});
   const [proving, setProving] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [line, setLine] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [own, setOwn] = useState<Record<string, OwnReply>>({});
+  const [ownWeak, setOwnWeak] = useState<OwnReply | null>(null);
+  const [compare, setCompare] = useState(false);
+  const asked = useRef(0);
   const [notice, setNotice] = useState<SceneNotice | null>(null);
   const noticeId = useRef(0);
   const say = (tone: SceneNotice["tone"], text: string) => {
@@ -96,6 +110,8 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
     const next = at + 1;
     setAt(next);
     setHinted(null);
+    setOwnWeak(null);
+    setCompare(false);
     say("ok", reply.why);
     const ticked = settle(next, missed, weak);
     if (!ticked) cue(next >= total ? "done" : "right");
@@ -103,7 +119,61 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
 
   const retry = () => setPending(null);
 
+  /** Moves on from a turn answered in the learner's own words. */
+  const goOn = (reply: OwnReply, m: Record<string, boolean>) => {
+    const turn = setting.turns[at];
+    const next = at + 1;
+    setOwn((o) => ({ ...o, [turn.id]: reply }));
+    setOwnWeak(null);
+    setCompare(false);
+    setLine("");
+    setAt(next);
+    if (!settle(next, m, weak)) cue(next >= total ? "done" : "right");
+  };
+  const sendOwn = async () => {
+    const turn = setting.turns[at];
+    const text = line.replace(/\s+/g, " ").trim();
+    if (!turn || busy || text.length < 2) return;
+    const mine = ++asked.current;
+    setBusy(true);
+    let v: { works: boolean; why: string; then: string; stronger: string } | null = null;
+    try {
+      const res = await fetch("/api/network/say", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orgId, setting: setting.id, turn: turn.id, line: text }),
+      });
+      if (res.ok) v = await res.json();
+    } catch {
+      // Offline: compare instead.
+    }
+    // They started over while it was thinking.
+    if (mine !== asked.current) return;
+    setBusy(false);
+    if (!v) {
+      setCompare(true);
+      return;
+    }
+    const why = `${v.why}${v.stronger && v.stronger.trim() !== text ? ` ${COPY.own.stronger} "${v.stronger.trim()}"` : ""}`;
+    if (v.works) {
+      say("ok", v.why);
+      goOn({ text, why, checked: true }, missed);
+      return;
+    }
+    setMissed({ ...missed, [turn.id]: true });
+    setWeak((w) => w + 1);
+    setOwnWeak({ text, why, then: v.then, checked: true });
+    say("wrong", v.why);
+    cue("wrong");
+  };
+
   const clear = () => {
+    asked.current++;
+    setBusy(false);
+    setLine("");
+    setOwn({});
+    setOwnWeak(null);
+    setCompare(false);
     setAt(0);
     setMissed({});
     setPending(null);
@@ -119,6 +189,7 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
 
   const proveIt = () => {
     clear();
+    setTyping(false);
     setProving(true);
     say("info", COPY.prompts.proof);
   };
@@ -151,6 +222,9 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
     say("info", turn.hint);
   };
 
+  // The words to keep: theirs where they worked, ours everywhere else.
+  const words = ours.length === total ? ours.map((w, i) => (own[setting.turns[i].id]?.checked ? own[setting.turns[i].id].text : w)) : ours;
+
   /* What's on screen ------------------------------------------------------ */
 
   const finished = at >= total;
@@ -171,6 +245,81 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
         <RotateCcw className="h-4 w-4" aria-hidden />
         {COPY.actions.retry}
       </SceneButton>
+    );
+  } else if (turn && typing) {
+    actions = (
+      <form
+        className="w-[min(40rem,calc(100vw_-_3rem))] max-w-full p-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void sendOwn();
+        }}
+      >
+        {compare ? (
+          <div className="rounded-xl p-3 text-[15px] leading-snug" style={{ background: PAPER.sheet, color: PAPER.ink }}>
+            <p className="font-bold">{COPY.own.compare}</p>
+            <p className="mt-2">
+              <span className="font-semibold">{COPY.you}:</span> &ldquo;{line.trim()}&rdquo;
+            </p>
+            <p className="mt-1.5">
+              <span className="font-semibold">{COPY.own.ours}:</span> &ldquo;{workingReply(turn).text}&rdquo; {workingReply(turn).why}
+            </p>
+          </div>
+        ) : (
+          <>
+            <label className="block px-1 pb-1 text-[14px] font-semibold" style={{ color: palette.text }}>
+              {COPY.own.label}
+              <textarea
+                value={line}
+                onChange={(e) => setLine(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    void sendOwn();
+                  }
+                }}
+                maxLength={400}
+                rows={2}
+                disabled={busy}
+                className="mt-1 block w-full resize-none rounded-xl px-3 py-2 text-[16px] font-medium leading-snug outline-offset-2 focus-visible:outline-2"
+                style={{ background: PAPER.sheet, color: PAPER.ink, outlineColor: palette.text }}
+              />
+            </label>
+            <p className="px-1 text-[12px]" style={{ color: palette.muted }}>
+              {COPY.own.note}
+            </p>
+          </>
+        )}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {compare ? (
+            <>
+              <SceneButton
+                palette={palette}
+                tone="primary"
+                onClick={() => {
+                  const m = { ...missed, [turn.id]: true };
+                  setMissed(m);
+                  goOn({ text: line.trim(), why: `${COPY.own.ours}: "${workingReply(turn).text}"`, checked: false }, m);
+                }}
+              >
+                {COPY.actions.ownOn}
+              </SceneButton>
+              <SceneButton palette={palette} onClick={() => setCompare(false)}>
+                {COPY.actions.ownEdit}
+              </SceneButton>
+            </>
+          ) : (
+            <>
+              <SceneButton palette={palette} tone="primary" type="submit" disabled={busy || line.trim().length < 2}>
+                {busy ? COPY.actions.ownWait : COPY.actions.ownSend}
+              </SceneButton>
+              <SceneButton palette={palette} disabled={busy} onClick={() => (setTyping(false), setOwnWeak(null))}>
+                {COPY.actions.ownClose}
+              </SceneButton>
+            </>
+          )}
+        </div>
+      </form>
     );
   } else if (turn) {
     // Reply cards: compact, and the stack scrolls inside a capped height, so on
@@ -217,6 +366,12 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
             );
           })}
         </div>
+        {setting.note?.kind !== "help" && !proving && (
+          <SceneButton palette={palette} className="mx-1 mt-1" onClick={() => (setTyping(true), setHinted(null))}>
+            <MessageSquareText className="h-4 w-4" aria-hidden />
+            {COPY.actions.ownOpen}
+          </SceneButton>
+        )}
       </div>
     );
   } else {
@@ -282,7 +437,7 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
 
   const tasks: SceneTask[] = setting.tasks.map((t) => ({ id: t.id, label: t.label, done: !!done[t.id], proof: proofs[t.id] }));
 
-  const viewProps: SayViewProps = { setting, palette, at, missed, pending, words, run };
+  const viewProps: SayViewProps = { setting, palette, at, missed, pending, words, run, own, ownWeak };
 
   return (
     <SceneFrame

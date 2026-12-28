@@ -1,355 +1,85 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+// The Center in 3D: whichever place you're in, you, and the friends in it with you.
+
+import { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { BUCKETS, levelOf } from "@/lib/lula/buckets";
-import { BOTTOMS, SHOES, TOPS, type Look } from "@/lib/lula/catalog";
-import { EXHIBITS } from "@/lib/lula/museum";
+import type { Look } from "@/lib/lula/catalog";
+import { fly, newFlight } from "@/lib/lula/flight";
+import { Bowling, SKY, TABLE, type Input } from "@/lib/lula/midway";
+import type { Reward } from "@/lib/lula/rewards";
 import type { Friend, Pose } from "@/lib/lula/room";
-import { useLula } from "@/lib/lula/progress";
-import { BENCHES, near, SPOTS, TREES, walk, type Place } from "@/lib/lula/world";
+import type { Show } from "@/lib/lula/shows";
+import { CEILING, isTheater, near, PLANS, roof, SEATS, STATIONS, TREES, walk, type Area, type Spot, type TheaterId } from "@/lib/lula/world";
 import { Sign } from "@/components/lula/sign";
 import { Character } from "./character";
+import type { Controls } from "./controls";
+import { ArcadeRoom, CAMS, type Live } from "./midway";
+import { Plaza } from "./plaza";
+import { Auditorium, CabinetRoom, Lobby, MallRoom, MuseumRoom, type CabInfo } from "./rooms";
 
-export interface Controls {
-  /** Left/right and forward/back, -1 to 1. */
+/** walk: behind you. front, back: a look at yourself, for the mall. */
+export type View = "walk" | "front" | "back";
+/** Where the finger or mouse is, and which way the keys push, during a game. */
+export interface Hand {
   x: number;
   y: number;
-  /** Where the camera looks from. */
-  yaw: number;
-  /** Set to send the player somewhere. */
-  jump: { x: number; z: number; face: number } | null;
+  moved: boolean;
+  kx: number;
+  ky: number;
 }
-export type View = "walk" | "watch" | "mirror";
-
-const CLIPS = ["orbit", "ev", "gaming-pc", "hvac", "go-live", "electrical", "subnet-it", "low-voltage", "data-center"];
-const CLIP_SECONDS = 24;
-
-const Box = ({ at, size, color, glow }: { at: [number, number, number]; size: [number, number, number]; color: string; glow?: boolean }) => (
-  <mesh position={at}>
-    <boxGeometry args={size} />
-    {glow ? <meshBasicMaterial color={color} toneMapped={false} /> : <meshLambertMaterial color={color} />}
-  </mesh>
-);
-
-/** Every player sees the same clip at the same moment, because everyone reads it off the clock. */
-function Screen() {
-  const [video] = useState(() => {
-    const v = document.createElement("video");
-    v.muted = true;
-    v.loop = true;
-    v.playsInline = true;
-    v.preload = "auto";
-    return v;
-  });
-  const texture = useMemo(() => {
-    const t = new THREE.VideoTexture(video);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, [video]);
-  useEffect(() => {
-    let now = -1;
-    const tune = () => {
-      const s = Date.now() / 1000;
-      const n = Math.floor(s / CLIP_SECONDS) % CLIPS.length;
-      if (n !== now) {
-        now = n;
-        // eslint-disable-next-line react-hooks/immutability -- three.js and media objects are changed in place
-        video.src = `/videos/proving-ground/${CLIPS[n]}.mp4`;
-        void video.play().catch(() => {});
-      } else if (video.duration && Math.abs(video.currentTime - (s % video.duration)) > 0.6 && Math.abs(video.currentTime - (s % video.duration)) < video.duration - 0.6) video.currentTime = s % video.duration;
-    };
-    tune();
-    const id = setInterval(tune, 2000);
-    return () => {
-      clearInterval(id);
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      texture.dispose();
-    };
-  }, [video, texture]);
-  return (
-    <mesh position={[0, 6.3, -31.3]}>
-      <planeGeometry args={[19.2, 10.8]} />
-      <meshBasicMaterial map={texture} toneMapped={false} />
-    </mesh>
-  );
+export interface SceneProps {
+  area: Area;
+  look: Look;
+  controls: React.RefObject<Controls>;
+  frozen: boolean;
+  view: View;
+  spots: Spot[];
+  friends: Friend[];
+  poses: React.RefObject<Map<string, Pose>>;
+  lines: Record<string, string>;
+  seat: number | null;
+  live: Live | null;
+  hand: React.RefObject<Hand>;
+  near: string | null;
+  cabs: CabInfo[];
+  rewards: Reward[];
+  shows: Record<TheaterId, Show[]>;
+  sound: boolean;
+  paused: boolean;
+  onNear: (s: Spot | null) => void;
+  onMove: (p: Pose) => void;
+  onLand: () => void;
+  onTick: () => void;
 }
 
-function Theater() {
-  return (
-    <group>
-      <Box at={[0, 6.6, -32]} size={[26, 13.2, 1.2]} color="#7A2036" />
-      <Box at={[-13, 5, -27]} size={[1, 10, 10]} color="#8E2A41" />
-      <Box at={[13, 5, -27]} size={[1, 10, 10]} color="#8E2A41" />
-      <Box at={[0, 6.3, -31.38]} size={[20, 11.6, 0.1]} color="#0A1533" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -26.6]}>
-        <planeGeometry args={[25, 11]} />
-        <meshLambertMaterial color="#4A1526" />
-      </mesh>
-      <Sign text="THEATER" width={13} height={2} color="#FFC93C" size={0.85} position={[0, 14.4, -31.3]} />
-      {[-24, -21.5].map((z) =>
-        [-8.8, -7.1, -5.4, -3.7, 3.7, 5.4, 7.1, 8.8].map((x) => (
-          <group key={`${x}${z}`} position={[x, 0, z]}>
-            <Box at={[0, 0.45, 0]} size={[1.4, 0.35, 1]} color="#FF6B4A" />
-            <Box at={[0, 0.95, 0.45]} size={[1.4, 1.1, 0.25]} color="#E2553A" />
-          </group>
-        ))
-      )}
-      <Screen />
-    </group>
-  );
-}
+const turnTo = (from: number, to: number, k: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 
-const CAB = ["#FF6B4A", "#FFC93C", "#19C3A6", "#6F9BFF", "#FF8FC0", "#FFC93C", "#19C3A6"];
-function Arcade() {
-  return (
-    <group>
-      <Box at={[32, 4, 0]} size={[1.2, 8, 24]} color="#24407F" />
-      <Box at={[27, 4, -12]} size={[10, 8, 1]} color="#1B3270" />
-      <Box at={[27, 4, 12]} size={[10, 8, 1]} color="#1B3270" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[27, 0.02, 0]}>
-        <planeGeometry args={[10, 23]} />
-        <meshLambertMaterial color="#101E4A" />
-      </mesh>
-      {[-9, -3, 3, 9].map((z) => (
-        <Box key={z} at={[27, 0.05, z]} size={[9.6, 0.04, 0.18]} color="#6F9BFF" glow />
-      ))}
-      <Sign text="ARCADE" width={12} height={2} color="#19C3A6" size={0.9} position={[31.3, 6.6, 0]} rotation={[0, -Math.PI / 2, 0]} />
-      {CAB.map((c, i) => (
-        <group key={i} position={[29.8, 0, (i - 3) * 3]}>
-          <Box at={[0, 0.8, 0]} size={[1.7, 1.6, 1.7]} color={c} />
-          <Box at={[0.45, 2.4, 0]} size={[0.9, 1.7, 1.7]} color={c} />
-          <Box at={[-0.04, 2.45, 0]} size={[0.1, 1.15, 1.35]} color="#0A1533" />
-          <Box at={[-0.1, 2.45, 0]} size={[0.02, 0.85, 1.05]} color={i % 2 ? "#FFFFFF" : "#8FF5E2"} glow />
-          <Box at={[-0.1, 3.4, 0]} size={[1.2, 0.4, 1.7]} color="#FFFFFF" glow />
-          <Box at={[-0.6, 1.66, 0]} size={[0.6, 0.08, 1.5]} color="#0A1533" />
-          <mesh position={[-0.6, 1.8, 0.35]}>
-            <sphereGeometry args={[0.1, 10, 8]} />
-            <meshBasicMaterial color="#FF4B3A" />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-function Frame({ i }: { i: number }) {
-  const e = EXHIBITS[i];
-  return (
-    <group position={[-31.3, 3.1, (i - 3) * 3.25]} rotation={[0, Math.PI / 2, 0]}>
-      <Box at={[0, 0, -0.06]} size={[2.75, 3.4, 0.1]} color="#0F1E45" />
-      <mesh>
-        <planeGeometry args={[2.5, 3.15]} />
-        <meshBasicMaterial color={e.color} toneMapped={false} />
-      </mesh>
-      {e.image ? <Picture src={e.image} /> : <Sign text={e.year} width={2.3} height={1.3} size={0.8} position={[0, 0.35, 0.02]} />}
-      <Sign text={e.name} width={2.3} height={0.42} size={0.7} position={[0, -1.25, 0.02]} />
-    </group>
-  );
-}
-function Picture({ src }: { src: string }) {
-  const t = useTexture(src, (x) => void (x.colorSpace = THREE.SRGBColorSpace));
-  const img = t.image as HTMLImageElement;
-  const k = Math.min(2.2 / img.width, 1.95 / img.height);
-  return (
-    <mesh position={[0, 0.3, 0.02]}>
-      <planeGeometry args={[img.width * k, img.height * k]} />
-      <meshBasicMaterial map={t} transparent toneMapped={false} />
-    </mesh>
-  );
-}
-function Gallery() {
-  return (
-    <group>
-      <Box at={[-32, 4, 0]} size={[1.2, 8, 24]} color="#F3F5FA" />
-      <Box at={[-27, 4, -12]} size={[10, 8, 1]} color="#DDE4F4" />
-      <Box at={[-27, 4, 12]} size={[10, 8, 1]} color="#DDE4F4" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-27, 0.02, 0]}>
-        <planeGeometry args={[10, 23]} />
-        <meshLambertMaterial color="#C9A77A" />
-      </mesh>
-      <Box at={[-27, 0.45, 0]} size={[1.6, 0.4, 4.4]} color="#0F1E45" />
-      <Sign text="GALLERY" width={12} height={1.7} color="#0F1E45" size={0.9} position={[-31.3, 6.4, 0]} rotation={[0, Math.PI / 2, 0]} />
-      {EXHIBITS.map((e, i) => (
-        <Suspense key={e.id} fallback={null}>
-          <Frame i={i} />
-        </Suspense>
-      ))}
-    </group>
-  );
-}
-
-function Shop() {
-  return (
-    <group>
-      <Box at={[0, 4, 32]} size={[22, 8, 1.2]} color="#19A78E" />
-      <Box at={[-11, 4, 27.5]} size={[1, 8, 9]} color="#128873" />
-      <Box at={[11, 4, 27.5]} size={[1, 8, 9]} color="#128873" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 27]}>
-        <planeGeometry args={[21, 10]} />
-        <meshLambertMaterial color="#E8EEFB" />
-      </mesh>
-      <Sign text="SHOP" width={9} height={2} color="#FFFFFF" size={0.9} position={[0, 6.4, 31.3]} rotation={[0, Math.PI, 0]} />
-      <Box at={[0, 2.4, 31.3]} size={[3.4, 4.6, 0.1]} color="#0F1E45" />
-      <Box at={[0, 2.4, 31.22]} size={[3, 4.2, 0.06]} color="#BFE8FF" glow />
-      {[-7, 7].map((x, s) => (
-        <group key={x} position={[x, 0, 26.5]}>
-          <Box at={[0, 1.9, 0]} size={[4, 0.1, 0.1]} color="#0F1E45" />
-          {[-1.95, 1.95].map((k) => (
-            <Box key={k} at={[k, 0.95, 0]} size={[0.1, 1.9, 0.1]} color="#0F1E45" />
-          ))}
-          {[-1.5, -0.9, -0.3, 0.3, 0.9, 1.5].map((k, i) => (
-            <Box key={k} at={[k, 1.3, 0]} size={[0.4, 1, 0.7]} color={s ? [...BOTTOMS, ...SHOES][i % 7].color : TOPS[i].color} />
-          ))}
-        </group>
-      ))}
-    </group>
-  );
-}
-
-/** The middle of the plaza: your five buckets, as full as they really are. */
-function Fountain() {
-  const { points } = useLula();
-  return (
-    <group>
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[3, 3.3, 0.5, 40]} />
-        <meshLambertMaterial color="#F3F5FA" />
-      </mesh>
-      {BUCKETS.map((b, i) => {
-        const a = (i / 5) * Math.PI * 2;
-        const { into, need } = levelOf(points[b.id]);
-        const fill = 0.15 + (1.2 * into) / need;
-        return (
-          <group key={b.id} position={[Math.sin(a) * 1.9, 0.5, Math.cos(a) * 1.9]}>
-            <mesh position={[0, 0.85, 0]}>
-              <cylinderGeometry args={[0.78, 0.55, 1.7, 24, 1, true]} />
-              <meshLambertMaterial color="#C4CEE8" transparent opacity={0.45} side={THREE.DoubleSide} depthWrite={false} />
-            </mesh>
-            <mesh position={[0, fill / 2 + 0.03, 0]}>
-              <cylinderGeometry args={[0.53 + 0.13 * fill, 0.52, fill, 24]} />
-              <meshBasicMaterial color={b.color} toneMapped={false} />
-            </mesh>
-            <mesh position={[0, 1.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.78, 0.07, 8, 28]} />
-              <meshLambertMaterial color={b.color} />
-            </mesh>
-          </group>
-        );
-      })}
-    </group>
-  );
-}
-
-function Grounds() {
-  const bulbs = useMemo(() => {
-    const out: [number, number, number][] = [];
-    for (let k = 0; k < 4; k++) {
-      const a = Math.PI / 4 + (k * Math.PI) / 2;
-      const b = a + Math.PI / 2;
-      // Pole to pole, high enough over the theater that nothing crosses the screen.
-      for (let i = 0; i < 18; i++) {
-        const t = i / 18;
-        out.push([(Math.sin(a) * (1 - t) + Math.sin(b) * t) * 24, 15 - Math.sin(t * Math.PI) * 2.2, (Math.cos(a) * (1 - t) + Math.cos(b) * t) * 24]);
-      }
-    }
-    return out;
-  }, []);
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[90, 48]} />
-        <meshLambertMaterial color="#2C6E5C" />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
-        <circleGeometry args={[20, 64]} />
-        <meshLambertMaterial color="#8E97C4" />
-      </mesh>
-      {[[9, 9.4, "#FFC93C"], [14, 14.3, "#C4CEE8"], [19.4, 20, "#5F6AA3"]].map(([a, b, c]) => (
-        <mesh key={a} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
-          <ringGeometry args={[a as number, b as number, 72]} />
-          <meshLambertMaterial color={c as string} />
-        </mesh>
-      ))}
-      {TREES.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position={[0, 1.5, 0]}>
-            <cylinderGeometry args={[0.22, 0.32, 3, 7]} />
-            <meshLambertMaterial color="#5B3E33" />
-          </mesh>
-          {[[0, 4, 0, 1.9], [0.9, 3.4, 0.4, 1.2], [-0.8, 3.5, -0.5, 1.3]].map(([a, b, c, r], k) => (
-            <mesh key={k} position={[a, b, c]}>
-              <icosahedronGeometry args={[r, 1]} />
-              <meshLambertMaterial color={(i + k) % 3 ? "#7D5CC6" : "#9474D8"} flatShading />
-            </mesh>
-          ))}
-        </group>
-      ))}
-      {BENCHES.map(([x, z, r], i) => (
-        <group key={i} position={[x, 0, z]} rotation={[0, r, 0]}>
-          <Box at={[0, 0.5, 0]} size={[2.6, 0.14, 0.8]} color="#FFC93C" />
-          <Box at={[-1, 0.22, 0]} size={[0.15, 0.45, 0.7]} color="#0F1E45" />
-          <Box at={[1, 0.22, 0]} size={[0.15, 0.45, 0.7]} color="#0F1E45" />
-        </group>
-      ))}
-      {[0, 1, 2, 3].map((k) => {
-        const a = Math.PI / 4 + (k * Math.PI) / 2;
-        return <Box key={k} at={[Math.sin(a) * 24, 7.5, Math.cos(a) * 24]} size={[0.25, 15, 0.25]} color="#0F1E45" />;
-      })}
-      {bulbs.map((p, i) => (
-        <mesh key={i} position={p}>
-          <sphereGeometry args={[0.18, 8, 6]} />
-          <meshBasicMaterial color="#FFE3A3" toneMapped={false} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-const Sky = () => {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        fog: false,
-        vertexShader: "varying vec3 p; void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader:
-          "varying vec3 p; void main(){float h=clamp(normalize(p).y*1.7+.06,0.,1.);vec3 a=vec3(1.,.56,.36),b=vec3(.55,.33,.62),c=vec3(.09,.15,.40);vec3 k=h<.3?mix(a,b,h/.3):mix(b,c,(h-.3)/.7);gl_FragColor=vec4(k,1.);}",
-      }),
-    []
-  );
-  useEffect(() => () => mat.dispose(), [mat]);
-  return (
-    <mesh material={mat}>
-      <sphereGeometry args={[180, 32, 20]} />
-    </mesh>
-  );
-};
-
-function FriendBody({ friend, poses, line }: { friend: Friend; poses: React.RefObject<Map<string, Pose>>; line?: string }) {
+function FriendBody({ friend, poses, line, pack }: { friend: Friend; poses: React.RefObject<Map<string, Pose>>; line?: string; pack: boolean }) {
   const g = useRef<THREE.Group>(null);
   const label = useRef<THREE.Group>(null);
   const walking = useRef(false);
+  const flying = useRef(false);
+  const sitting = useRef(false);
   useFrame(({ camera }, dt) => {
     const p = poses.current.get(friend.id);
     const b = g.current!;
     b.visible = !!p;
     if (!p) return;
     walking.current = p.walking;
+    flying.current = !!p.fly;
+    sitting.current = !!p.sit;
     const k = Math.hypot(p.x - b.position.x, p.z - b.position.z) > 8 ? 1 : Math.min(1, dt * 8);
     b.position.x += (p.x - b.position.x) * k;
     b.position.z += (p.z - b.position.z) * k;
-    b.rotation.y += Math.atan2(Math.sin(p.r - b.rotation.y), Math.cos(p.r - b.rotation.y)) * k;
+    b.position.y += ((p.y ?? 0) - b.position.y) * k;
+    b.rotation.y = turnTo(b.rotation.y, p.r, k);
     label.current!.quaternion.copy(b.quaternion).invert().multiply(camera.quaternion);
   });
   return (
     <group ref={g} visible={false}>
-      <Character look={friend.look} walking={walking} />
+      <Character look={friend.look} walking={walking} flying={flying} sitting={sitting} pack={pack} />
       <group ref={label} position={[0, 2.75, 0]}>
         <Sign text={friend.name} width={2.6} height={0.42} color="#FFFFFF" background="#0A1533" size={0.66} />
         {line && <Sign text={line} width={2.6} height={0.56} background="#FFFFFF" size={0.6} position={[0, 0.6, 0]} />}
@@ -358,106 +88,199 @@ function FriendBody({ friend, poses, line }: { friend: Friend; poses: React.RefO
   );
 }
 
-function Player({ look, controls, view, line, onNear, onMove }: { look: Look; controls: React.RefObject<Controls>; view: View; line?: string; onNear: (p: Place | null) => void; onMove: (p: Pose) => void }) {
+/** Turns the finger, the mouse or the arrow keys into what each game reads. */
+function Aim({ live, hand, reachRef }: { live: Live; hand: React.RefObject<Hand>; reachRef: React.RefObject<number> }) {
+  const { camera } = useThree();
+  const v = useMemo(() => ({ ray: new THREE.Raycaster(), at: new THREE.Vector2(), hit: new THREE.Vector3(), flat: new THREE.Plane() }), []);
+  useFrame((_, dt) => {
+    const [h, i] = [hand.current, live.input.current as Input];
+    const lim = (n: number) => Math.max(-1, Math.min(1, n));
+    if (i.tap) reachRef.current = 1;
+    if (h.kx || h.ky) {
+      h.moved = false;
+      i.x = lim(i.x + h.kx * dt * 1.7);
+      i.y = lim(i.y + h.ky * dt * 1.7);
+      return;
+    }
+    if (!h.moved || live.id === "hoops") return;
+    const s = STATIONS[live.id];
+    if (live.id === "hockey") v.flat.set(new THREE.Vector3(0, 1, 0), -TABLE.y);
+    else if (live.id === "bowling") v.flat.set(new THREE.Vector3(0, 1, 0), 0);
+    else v.flat.set(new THREE.Vector3(0, 0, 1), -(s.z + (live.id === "skeet" ? SKY.z : -5.2)));
+    v.ray.setFromCamera(v.at.set(h.x, h.y), camera);
+    if (!v.ray.ray.intersectPlane(v.flat, v.hit)) return;
+    const [x, y, z] = [v.hit.x - s.x, v.hit.y, v.hit.z - s.z];
+    if (live.id === "skeet") [i.x, i.y] = [lim(x / SKY.w), lim(((y - SKY.low) / (SKY.high - SKY.low)) * 2 - 1)];
+    else if (live.id === "pins") [i.x, i.y] = [lim(x / 1.5), lim((y - 1.75) / 1.1)];
+    else if (live.id === "bowling") i.x = lim(x / 0.62);
+    else {
+      const { half, near: n, far: f, paddle: m } = TABLE;
+      const mid = (n + f) / 2;
+      [i.x, i.y] = [lim(x / (half - m)), lim(((n - m - z) / (n - mid - m * 2)) * 2 - 1)];
+    }
+  }, -2);
+  return null;
+}
+
+/** Which way gets you off the roof you're coming down on: toward the plaza, or away from a tree. */
+function off(x: number, z: number): [number, number] {
+  const tree = TREES.find(([a, b]) => Math.hypot(x - a, z - b) < 1.4);
+  const [dx, dz] = tree ? [x - tree[0], z - tree[1]] : Math.hypot(x, z) < 6 ? [x, z] : Math.abs(x) > Math.abs(z) ? [-x, 0] : [0, -z];
+  const l = Math.hypot(dx, dz);
+  return l > 0.05 ? [dx / l, dz / l] : [0, 1];
+}
+
+function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
+  const { area, controls, view, seat, live, spots, reachRef } = p;
   const g = useRef<THREE.Group>(null);
   const label = useRef<THREE.Group>(null);
   const walking = useRef(false);
-  const at = useRef<Place | null>(null);
-  const sent = useRef({ t: 0, x: 999, z: 999, w: false });
-  const look3 = useRef(new THREE.Vector3(0, 1.6, 0));
+  const flying = useRef(false);
+  const sitting = useRef(false);
+  const st = useRef({ area: null as Area | null, at: null as string | null, flight: newFlight(), look: new THREE.Vector3(0, 1.6, 0), t: 0, x: 999, y: 0, z: 999, mode: -1 });
   const { camera, size } = useThree();
-  const want = useMemo(() => new THREE.Vector3(), []);
-  const aim = useMemo(() => new THREE.Vector3(), []);
-  useFrame((_, dtRaw) => {
-    const dt = Math.min(dtRaw, 0.05);
+  const v = useMemo(() => ({ want: new THREE.Vector3(), aim: new THREE.Vector3() }), []);
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.05);
+    const s = st.current;
     const c = controls.current;
     const b = g.current!;
-    let snap = false;
+    const moved = s.area !== area;
+    s.area = area;
+    let snap = moved;
     if (c.jump) {
       b.position.set(c.jump.x, 0, c.jump.z);
       b.rotation.y = c.jump.face;
-      // eslint-disable-next-line react-hooks/immutability -- three.js and media objects are changed in place
+      // eslint-disable-next-line react-hooks/immutability -- controls are changed in place, many times a second
       c.yaw = c.jump.face;
       c.jump = null;
+      s.flight = newFlight();
       snap = true;
     }
-    const m = Math.min(1, Math.hypot(c.x, c.y));
-    walking.current = view === "walk" && m > 0.12;
+    reachRef.current = Math.max(0, reachRef.current - dt * 2.6);
+    const outside = area === "plaza";
+    const still = p.frozen || seat !== null || !!live;
+    const m = still ? 0 : Math.min(1, Math.hypot(c.x, c.y));
+    const f = s.flight;
+    let inAir = false;
+    if (outside) {
+      const top = roof(area, b.position.x, b.position.z);
+      const air = fly(f, c, f.up >= top ? top : 0, CEILING, dt, p.frozen);
+      if (air.landed) p.onLand();
+      if (!air.clear) {
+        const [ox, oz] = off(b.position.x, b.position.z);
+        [b.position.x, b.position.z] = [b.position.x + ox * 7 * dt, b.position.z + oz * 7 * dt];
+      }
+      inAir = f.up > 0.05;
+    } else if (f.up || f.v) s.flight = newFlight();
+    flying.current = outside && c.fly && inAir;
+    walking.current = m > 0.12;
     if (walking.current) {
+      // Steering turns the camera a little, so keys alone can take you anywhere.
+      c.yaw -= c.x * dt * 1.1;
       const dir = c.yaw + Math.atan2(-c.x, c.y);
-      const [x, z] = walk(b.position.x, b.position.z, Math.sin(dir) * m * 7 * dt, Math.cos(dir) * m * 7 * dt);
+      const speed = m * (inAir ? 13 : outside ? 7.5 : 5.5) * dt;
+      const [x, z] = walk(area, b.position.x, b.position.z, Math.sin(dir) * speed, Math.cos(dir) * speed, s.flight.up);
       b.position.x = x;
       b.position.z = z;
-      b.rotation.y += Math.atan2(Math.sin(dir - b.rotation.y), Math.cos(dir - b.rotation.y)) * Math.min(1, dt * 12);
+      b.rotation.y = turnTo(b.rotation.y, dir, Math.min(1, dt * 12));
     }
-    const { x, z } = b.position;
-    const tall = size.height > size.width;
-    if (view === "watch") {
-      want.set(0, 4.6, tall ? -6 : -17);
-      aim.set(0, 6, -31);
-    } else if (view === "mirror") {
-      const r = b.rotation.y;
-      const back = tall ? 6.2 : 3.4;
-      want.set(x + Math.sin(r) * back, 1.7, z + Math.cos(r) * back);
+    b.position.y = s.flight.up;
+    sitting.current = seat !== null;
+    if (seat !== null) {
+      b.position.set(SEATS[seat].x, SEATS[seat].y, SEATS[seat].z);
+      b.rotation.y = Math.PI;
+    }
+    if (live) {
+      const at = STATIONS[live.id];
+      const x = live.game instanceof Bowling ? live.game.x - 0.55 : live.id === "hoops" ? -0.05 : live.id === "hockey" ? 0 : -0.25;
+      b.position.set(at.x + x, 0, at.z + (live.id === "bowling" ? 0.1 : live.id === "hockey" ? 0.25 : 0.05));
+      b.rotation.y = Math.PI;
+    }
+
+    /* The camera */
+    const { x, y, z } = b.position;
+    const wide = size.width / size.height;
+    const tall = wide < 1;
+    const { want, aim } = v;
+    if (live) {
+      const at = STATIONS[live.id];
+      const cam = CAMS[live.id];
+      // On a phone held upright, step back until the whole game fits.
+      const back = Math.max(1, ({ hoops: 0.62, pins: 0.8, bowling: 0.5, skeet: 1.45, hockey: 0.72 }[live.id] ?? 1) / wide);
+      aim.set(at.x + cam.look[0], cam.look[1], at.z + cam.look[2]);
+      want.set(at.x + cam.at[0], cam.at[1], at.z + cam.at[2]).sub(aim).multiplyScalar(back).add(aim);
+    } else if (seat !== null) {
+      const far = Math.max(SEATS[seat].z + 14, 7 / (0.52 * wide));
+      want.set(SEATS[seat].x * (tall ? 0 : 0.35), 4.1 + SEATS[seat].y, -9.3 + far);
+      aim.set(0, 3.9, -9.3);
+    } else if (view !== "walk") {
+      const r = b.rotation.y + (view === "back" ? Math.PI - 0.5 : 0);
+      const back = tall ? 6.2 : 3.5;
+      want.set(x + Math.sin(r) * back, 1.75, z + Math.cos(r) * back);
       // Leave room for the panel: below on a phone, to the side on a computer.
-      if (tall) aim.set(x, 0.15, z);
+      if (tall) aim.set(x, 0.1, z);
       else aim.set(x + Math.cos(r) * 1.1, 1.2, z - Math.sin(r) * 1.1);
     } else {
-      const d = tall ? 8.5 : 7;
-      want.set(x - Math.sin(c.yaw) * d, 3.9, z - Math.cos(c.yaw) * d);
-      aim.set(x + Math.sin(c.yaw) * 2, 1.7, z + Math.cos(c.yaw) * 2);
+      const d = (tall ? 8.5 : 7) - (outside ? 0 : 1);
+      want.set(x - Math.sin(c.yaw) * d, y + 3.9, z - Math.cos(c.yaw) * d);
+      aim.set(x + Math.sin(c.yaw) * 2, y + (outside ? 1.7 : 1.9), z + Math.cos(c.yaw) * 2);
     }
     const k = snap ? 1 : Math.min(1, dt * 7);
     camera.position.lerp(want, k);
-    look3.current.lerp(aim, k);
-    camera.lookAt(look3.current);
+    s.look.lerp(aim, k);
+    camera.lookAt(s.look);
     label.current!.quaternion.copy(b.quaternion).invert().multiply(camera.quaternion);
 
-    const here = near(x, z)?.id ?? null;
-    if (here !== at.current) {
-      at.current = here;
-      onNear(here);
+    const here = still || inAir ? null : near(spots, x, z);
+    if (moved || (here?.id ?? null) !== s.at) {
+      s.at = here?.id ?? null;
+      p.onNear(here);
     }
-    const s = sent.current;
+    const mode = seat !== null ? 3 : flying.current ? 2 : walking.current ? 1 : 0;
     s.t += dt;
-    const moved = Math.abs(x - s.x) + Math.abs(z - s.z) > 0.03 || s.w !== walking.current;
-    if (s.t > 2 || (moved && s.t > 0.12)) {
-      sent.current = { t: 0, x, z, w: walking.current };
-      onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: walking.current });
+    const far = Math.abs(x - s.x) + Math.abs(z - s.z) + Math.abs(y - s.y) > 0.03 || s.mode !== mode;
+    if (s.t > 2 || (far && s.t > 0.12)) {
+      Object.assign(s, { t: 0, x, y, z, mode });
+      p.onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: mode === 1, fly: mode === 2, sit: mode === 3, y });
     }
   });
   return (
-    <group ref={g} position={[0, 0, 9]} rotation={[0, Math.PI, 0]}>
-      <Character look={look} walking={walking} />
+    <group ref={g} position={[PLANS[area].start.x, 0, PLANS[area].start.z]} rotation={[0, Math.PI, 0]}>
+      <Character look={p.look} walking={walking} flying={flying} sitting={sitting} reach={reachRef} pack={area === "plaza" || view === "back"} />
       <group ref={label} position={[0, 3, 0]}>
-        {line && <Sign text={line} width={2.3} height={0.5} background="#FFFFFF" size={0.6} />}
+        {p.lines.me && <Sign text={p.lines.me} width={2.3} height={0.5} background="#FFFFFF" size={0.6} />}
       </group>
     </group>
   );
 }
 
-export function CenterScene({ look, controls, view, friends, poses, lines, onNear, onMove, paused }: { look: Look; controls: React.RefObject<Controls>; view: View; friends: Friend[]; poses: React.RefObject<Map<string, Pose>>; lines: Record<string, string>; onNear: (p: Place | null) => void; onMove: (p: Pose) => void; paused: boolean }) {
+export function CenterScene(p: SceneProps) {
+  const { area, live } = p;
+  const reachRef = useRef(0);
   return (
-    <Canvas dpr={[1, 1.75]} frameloop={paused ? "never" : "always"} camera={{ fov: 55, near: 0.1, far: 400, position: [0, 4, 16] }} aria-hidden>
-      <Sky />
-      <hemisphereLight args={["#D9D2FF", "#4B4A7C", 2.1]} />
-      <directionalLight position={[-18, 26, 14]} intensity={1.7} color="#FFD2A6" />
-      <Grounds />
-      <Fountain />
-      <Theater />
-      <Arcade />
-      <Gallery />
-      <Shop />
-      {SPOTS.map((s) => (
-        <mesh key={s.id} rotation={[-Math.PI / 2, 0, 0]} position={[s.x, 0.03, s.z]}>
-          <ringGeometry args={[1.1, 1.35, 40]} />
-          <meshBasicMaterial color="#FFC93C" toneMapped={false} />
-        </mesh>
+    <Canvas flat dpr={[1, 1.75]} frameloop={p.paused ? "never" : "always"} camera={{ fov: 55, near: 0.1, far: 400, position: [0, 4, 16] }} aria-hidden>
+      {area === "plaza" && <Plaza />}
+      {area === "arcade" && <ArcadeRoom live={live} near={p.near} onTick={p.onTick} />}
+      {area === "cabinets" && <CabinetRoom cabs={p.cabs} near={p.near} />}
+      {area === "mall" && <MallRoom rewards={p.rewards} />}
+      {area === "theater" && <Lobby shows={p.shows} />}
+      {area === "museum" && <MuseumRoom />}
+      {isTheater(area) && <Auditorium key={area} id={area} list={p.shows[area]} sound={p.sound} />}
+      {!live &&
+        p.spots
+          .filter((s) => !s.quiet && !s.id.startsWith("cab:"))
+          .map((s) => (
+            <mesh key={s.id} rotation={[-Math.PI / 2, 0, 0]} position={[s.x, 0.03, s.z]}>
+              <ringGeometry args={[1.1, 1.3, 40]} />
+              <meshBasicMaterial color={p.near === s.id ? "#FFFFFF" : "#FFC93C"} toneMapped={false} />
+            </mesh>
+          ))}
+      {p.friends.map((f) => (
+        <FriendBody key={f.id} friend={f} poses={p.poses} line={p.lines[f.id]} pack={area === "plaza"} />
       ))}
-      {friends.map((f) => (
-        <FriendBody key={f.id} friend={f} poses={poses} line={lines[f.id]} />
-      ))}
-      <Player look={look} controls={controls} view={view} line={lines.me} onNear={onNear} onMove={onMove} />
+      {live && <Aim live={live} hand={p.hand} reachRef={reachRef} />}
+      <Player {...p} reachRef={reachRef} />
     </Canvas>
   );
 }

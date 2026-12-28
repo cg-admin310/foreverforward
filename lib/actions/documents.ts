@@ -2,7 +2,7 @@
 
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import Anthropic from "@anthropic-ai/sdk";
+import { AskError, askClaude } from "@/lib/ai/ask";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -82,8 +82,6 @@ export async function generateProposal(
     }
 
     // Generate proposal with Claude
-    const anthropic = new Anthropic();
-
     const proposalInput: ProposalInput = {
       client: client as MspClient,
       websiteAnalysis,
@@ -92,25 +90,10 @@ export async function generateProposal(
       additionalContext: options?.additionalContext,
     };
 
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 4000,
+    const { text: proposalContent } = await askClaude({
       system: getDocumentGeneratorSystemPrompt(),
-      messages: [
-        {
-          role: "user",
-          content: getProposalGenerationPrompt(proposalInput),
-        },
-      ],
+      prompt: getProposalGenerationPrompt(proposalInput),
     });
-
-    // Extract text from response
-    const textContent = response.content.find((c) => c.type === "text");
-    if (!textContent || textContent.type !== "text") {
-      return { success: false, error: "No proposal generated" };
-    }
-
-    const proposalContent = textContent.text;
 
     // Save document to database
     const { data: document, error: docError } = await adminClient
@@ -155,7 +138,7 @@ export async function generateProposal(
     };
   } catch (error) {
     console.error("Error generating proposal:", error);
-    return { success: false, error: "Failed to generate proposal" };
+    return { success: false, error: error instanceof AskError ? error.message : "Failed to generate proposal" };
   }
 }
 
@@ -190,32 +173,15 @@ export async function generateContract(
     }
 
     // Generate contract with Claude
-    const anthropic = new Anthropic();
-
     const contractInput: ContractInput = {
       client: client as MspClient,
       ...contractDetails,
     };
 
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 4000,
+    const { text: contractContent } = await askClaude({
       system: getDocumentGeneratorSystemPrompt(),
-      messages: [
-        {
-          role: "user",
-          content: getContractGenerationPrompt(contractInput),
-        },
-      ],
+      prompt: getContractGenerationPrompt(contractInput),
     });
-
-    // Extract text from response
-    const textContent = response.content.find((c) => c.type === "text");
-    if (!textContent || textContent.type !== "text") {
-      return { success: false, error: "No contract generated" };
-    }
-
-    const contractContent = textContent.text;
 
     // Save document to database
     const { data: document, error: docError } = await adminClient
@@ -259,7 +225,7 @@ export async function generateContract(
     };
   } catch (error) {
     console.error("Error generating contract:", error);
-    return { success: false, error: "Failed to generate contract" };
+    return { success: false, error: error instanceof AskError ? error.message : "Failed to generate contract" };
   }
 }
 

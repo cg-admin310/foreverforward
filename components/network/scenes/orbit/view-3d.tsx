@@ -328,6 +328,7 @@ export default function Orbit3D({
       autoRotate={false}
       animating={!reducedMotion || busy}
       onMiss={onMiss}
+      space
     >
       <points>
         <bufferGeometry>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { HUNTS, SENTENCES } from "@/lib/lula/content";
 import { sfx } from "@/lib/lula/sound";
-import type { GameProps } from "./types";
+import type { GameProps, Missed } from "./types";
 
 const ROUNDS = 8;
 const SECONDS = 14;
@@ -23,6 +23,7 @@ export default function SignalSplit({ onDone }: GameProps) {
   const [over, setOver] = useState<"got" | "lost" | null>(null);
   const score = useRef(0);
   const clean = useRef(0);
+  const missed = useRef<Missed[]>([]);
   const { words, hunt } = rounds[round];
   const targets = words.flatMap((w, i) => (w.tag === hunt.tag ? [i] : []));
 
@@ -36,13 +37,14 @@ export default function SignalSplit({ onDone }: GameProps) {
     if (!lost) return;
     const t = setTimeout(() => {
       sfx.wrong();
+      missed.current.push({ ask: words.map((w) => w.word).join(" "), answer: words.filter((w) => w.tag === hunt.tag).map((w) => w.word).join(", "), how: `You were looking for every ${hunt.name}: ${hunt.tip}.` });
       setOver("lost");
     }, 0);
     return () => clearTimeout(t);
-  }, [lost]);
+  }, [lost, words, hunt]);
 
   const next = useCallback(() => {
-    if (round + 1 === ROUNDS) return onDone({ score: score.current, points: clean.current * 7, note: `You cleared ${clean.current} of ${ROUNDS} signals.` });
+    if (round + 1 === ROUNDS) return onDone({ score: score.current, points: clean.current * 7, note: `You cleared ${clean.current} of ${ROUNDS} signals.`, missed: missed.current });
     setRound(round + 1);
     setCaught([]);
     setBad(null);

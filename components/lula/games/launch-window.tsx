@@ -17,6 +17,8 @@ export const WORLDS = [
   { name: "Pluto", g: 0.62, d: 100, wall: 18, sky: "#141C3A", land: "#C9B79C", fact: "Pluto's pull is about 1/16 of Earth's. A good jump there could keep you up for around ten seconds." },
 ] as const;
 const PODS = 4;
+/** The same throw, on worlds they know. */
+const ELSEWHERE = [["Earth", 9.81, "#5CB8FF"], ["Mars", 3.72, "#FF8A5C"], ["Moon", 1.62, "#C4CEE8"]] as const;
 
 /** Where a pod comes down, or the wall if it hits that first. */
 export function fly(g: number, angle: number, speed: number, wallAt: number, wall: number) {
@@ -120,6 +122,21 @@ export default function LaunchWindow({ onDone }: GameProps) {
         {trails.map((t, i) => (
           <path key={i} d={t} fill="none" stroke={dark ? "#fff" : "#0F1E45"} strokeOpacity=".45" strokeWidth=".5" strokeDasharray="1.2 1.4" />
         ))}
+        {over &&
+          ELSEWHERE.filter(([, g]) => Math.abs(g - w.g) > 0.1).map(([name, g, color]) => {
+            const f = fly(g, angle, speed, 0, 0);
+            // The name sits at the top of a short throw, or where a long one leaves the picture.
+            let at = Math.min(f.range / 2, W - 16);
+            if (f.y(at) > ground - 7) for (at = 8; f.y(at) < ground - 7; ) at++;
+            return (
+              <g key={name}>
+                <path d={path(f, Math.min(f.range, W))} fill="none" stroke={color} strokeWidth=".8" />
+                <text x={4 + at} y={ground - f.y(at) - 1.5} textAnchor="middle" fontSize="3.2" fontWeight="800" fill={color} stroke="#0A1533" strokeWidth=".7" paintOrder="stroke">
+                  {name}
+                </text>
+              </g>
+            );
+          })}
         <rect x={4 + w.d - HIT} y={ground - 1.2} width={HIT * 2} height="1.6" rx=".6" fill="#FFC93C" />
         <path d={`M${4 + w.d} ${ground - 1}v-7l5 2-5 2`} fill="#FFC93C" stroke="#FFC93C" strokeWidth=".5" />
         <g transform={`translate(4 ${ground}) rotate(${-angle})`}>
@@ -147,6 +164,7 @@ export default function LaunchWindow({ onDone }: GameProps) {
           {over === null ? "Launch" : n + 1 === WORLDS.length ? "Finish" : "Next world"}
         </button>
         <p aria-live="polite" className={cn("min-w-0 flex-1 basis-64 text-lg font-semibold leading-snug", over && "text-[var(--gold)]")}>
+          {over && <span className="mb-1 block text-base text-white">The colored lines are your same throw on other worlds.</span>}
           {said ?? "Set the angle and the speed. There's no air here, so gravity does all the work."}
         </p>
       </div>

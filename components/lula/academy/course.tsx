@@ -8,7 +8,6 @@ import { Check as Tick, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { academyCourse, COURSE_POINTS, LESSON_POINTS, WAYS, type AcademyLesson, type Ask, type Way } from "@/lib/lula/academy";
 import { bucket, type BucketId } from "@/lib/lula/buckets";
-import { chargeText, PER_POINT } from "@/lib/lula/charge";
 import { award, doneOnce, saveCheck, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { Check } from "./check";
@@ -190,7 +189,7 @@ export function Course({ id }: { id: string }) {
         {row("after", "Show what you know", all ? `Six new questions, +${COURSE_POINTS}` : "Finish the lessons first", after >= 0, !all)}
       </ol>
       <p className="mt-6 text-[var(--soft)]">
-        The whole course is worth {chargeText((c.lessons.length * LESSON_POINTS + COURSE_POINTS) * PER_POINT)} of play time.{c.opens && ` It also opens: ${c.opens.toLowerCase()}.`}
+        The whole course is worth {c.lessons.length * LESSON_POINTS + COURSE_POINTS} points.{c.opens && ` It also opens: ${c.opens.toLowerCase()}.`}
       </p>
       <details className="mt-8 max-w-2xl rounded-2xl border-2 border-[var(--line)] p-5">
         <summary className="cursor-pointer text-lg font-bold">Standards, for grown-ups</summary>
