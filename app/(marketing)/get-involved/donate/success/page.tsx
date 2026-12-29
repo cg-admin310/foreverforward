@@ -85,9 +85,7 @@ export default function DonationSuccessPage() {
               transition={{ delay: 0.4 }}
               className="text-lg sm:text-xl text-white/70 max-w-2xl mx-auto"
             >
-              Your gift goes to adults in class for new careers, kids building
-              with tech, and families sharing a table across Los Angeles. Thank
-              you for betting on this neighborhood&apos;s future.
+              Your gift goes where you chose to send it. Thank you for betting on this neighborhood&apos;s future.
             </motion.p>
           </motion.div>
         </div>
@@ -250,7 +248,7 @@ export default function DonationSuccessPage() {
                   <ArrowRight className="h-5 w-5 text-[var(--ff-accent)] group-hover:translate-x-1 transition-transform" />
                 </h3>
                 <p className="text-[var(--ff-muted)] text-sm">
-                  See the movie nights, community outings, and family takeovers you just helped fund.
+                  See the movie nights, community outings, and family takeovers coming up.
                 </p>
               </Link>
             </motion.div>

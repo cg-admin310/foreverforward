@@ -123,6 +123,14 @@ export default function GrownUpsPage() {
         </dl>
       </section>
 
+      <section id="give" className="mt-16 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Help pay for tutoring</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Tutoring is free for families because people give. Gifts to the tutoring fund pay educators for their hours with kids.</p>
+        <Link href="/get-involved/donate?fund=tutoring" className="lula-btn mt-6">
+          Give to tutoring
+        </Link>
+      </section>
+
       <section id="teach" className="mt-16 max-w-3xl scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">Teach on Lula</h2>
         <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Educators get their own page with their videos, a course builder, and an AI helper that drafts lessons from their plans for them to edit. Everyone who works with young people here does a Live Scan background check first.</p>

@@ -26,6 +26,11 @@ const AREAS: { fund: DonationFundId; label: string; text: string }[] = [
     text: "We put it where the need is that week: a class waiting on funding, a session, a family night.",
   },
   {
+    fund: "tutoring",
+    label: "Free tutoring",
+    text: "Pays educators for the hours they tutor kids, so families pay nothing.",
+  },
+  {
     fund: "father-forward",
     label: "Adults",
     text: "The Father Forward Project and the trade courses coming next to the Learning Network.",

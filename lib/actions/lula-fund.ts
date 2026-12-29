@@ -7,7 +7,9 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
+import { loadGifts } from "@/lib/donors";
 import { deliver } from "@/lib/email/notify";
+import { netCash } from "@/lib/gifts";
 import * as mail from "@/lib/email/lula-tutoring";
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
@@ -54,7 +56,7 @@ export interface FundData {
   admin: boolean;
   me: string;
   hourlyCents: number | null;
-  /** Money put in, minus pay sent out. Pay given back never leaves. */
+  /** Tutoring gifts plus money put in, minus pay sent out. Pay given back never leaves. */
   balance: number;
   /** Closed months not settled yet. */
   promised: number;
@@ -62,6 +64,8 @@ export interface FundData {
   building: number;
   given: number;
   paid: number;
+  /** Paid gifts to the tutoring fund, after refunds and before card fees. Test gifts and goods don't count. */
+  donated: { cents: number; gifts: number };
   moves: { id: string; cents: number; note: string; on: string }[];
   tutors: FundTutor[];
   toCheck: (Session & { tutorId: string; tutor: string })[];
@@ -76,7 +80,7 @@ export async function loadFund(): Promise<FundData | null> {
   const staff = await getLulaReviewer();
   if (!staff) return null;
   const db = createAdminClient();
-  const [fund, moves, tutors, done, waiting, pay, asks, kids, courses, seats] = await Promise.all([
+  const [fund, moves, tutors, done, waiting, pay, asks, kids, courses, seats, gifts] = await Promise.all([
     db.from("lula_fund").select("hourly_cents").maybeSingle(),
     db.from("lula_fund_moves").select("id, cents, note, on_date").order("on_date", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
     db.from("lula_tutors").select("member_id, display_name, status, hourly_cents, meet_link, meet_place").order("display_name").limit(300),
@@ -87,7 +91,10 @@ export async function loadFund(): Promise<FundData | null> {
     db.from("lula_kids").select("kid_id, school, member:members!inner(full_name), parent:lula_parents!inner(checked_at, member:members!inner(full_name))").not("parent.checked_at", "is", null).limit(1000),
     db.from("lula_course_checks").select("course_id, asked_at, course:net_courses!inner(title, org:net_orgs!inner(slug), by:members(full_name))").eq("status", "review").order("asked_at"),
     db.from("net_org_members").select("member_id, org:net_orgs!inner(slug)").in("role", ["admin", "instructor"]).eq("status", "active").in("org.slug", LULA_ORGS),
+    loadGifts({ test: false }),
   ]);
+  const toTutoring = gifts.filter((g) => g.designation === "tutoring" && g.payment_status === "succeeded" && netCash(g) > 0);
+  const donated = toTutoring.reduce((n, g) => n + Math.round(netCash(g) * 100), 0);
   const base = fund.data?.hourly_cents ?? null;
   const month = zonedParts(new Date().toISOString(), LA).date.slice(0, 7);
   type Done = { tutor_id: string; minutes: number; rate_cents: number | null; began_at: string; pay_id: string | null; kids: { kid_id: string; came: boolean }[] };
@@ -109,11 +116,12 @@ export async function loadFund(): Promise<FundData | null> {
     admin: staff.role === "super_admin",
     me: staff.id,
     hourlyCents: base,
-    balance: sum(((moves.data ?? []) as { cents: number }[]).map((m) => m.cents)) - paid,
+    balance: sum(((moves.data ?? []) as { cents: number }[]).map((m) => m.cents)) + donated - paid,
     promised: sum(months.filter((m) => !m.settledAt).map((m) => m.cents)),
     building: Math.round(sum(sessions.filter((s) => !s.pay_id).map((s) => s.minutes * (s.rate_cents ?? own.get(s.tutor_id) ?? base ?? 0))) / 60),
     given: settled("give"),
     paid,
+    donated: { cents: donated, gifts: toTutoring.length },
     moves: ((moves.data ?? []) as { id: string; cents: number; note: string; on_date: string }[]).slice(0, 30).map((m) => ({ id: m.id, cents: m.cents, note: m.note, on: m.on_date })),
     tutors: list.map((t) => {
       const mine = sessions.filter((s) => s.tutor_id === t.member_id);

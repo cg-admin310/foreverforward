@@ -324,6 +324,11 @@ export const DONATION_FUNDS = [
     blurb: "Trust us to put it exactly where the community needs it most: training, tech sessions, events, and the people in them.",
   },
   {
+    id: "tutoring",
+    label: "Free Tutoring",
+    blurb: "Pays for tutoring hours, so kids in kindergarten through age 17 can work with an educator and their families pay nothing.",
+  },
+  {
     id: "father-forward",
     label: "The Father Forward Project",
     blurb: "Put an adult through The Father Forward Project, and help build the trade courses coming next to the Learning Network.",

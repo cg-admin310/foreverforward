@@ -178,7 +178,7 @@ function Fund({ d, act, busy }: Shared) {
         </dl>
         {left < 0 && <p className="mt-4 font-semibold text-[#A3271A]">Tutors have earned more than the fund holds. Add money before you pay the next month.</p>}
         <p className={`mt-4 ${muted}`}>
-          {money(d.paid)} paid out and {money(d.given)} given back so far. {hoursText(d.totals.minutes)} of tutoring in {d.totals.sessions} sessions, for {d.totals.kids} kids.
+          {money(d.donated.cents)} from {d.donated.gifts} tutoring gift{d.donated.gifts === 1 ? "" : "s"}, before card fees. {money(d.paid)} paid out and {money(d.given)} given back so far. {hoursText(d.totals.minutes)} of tutoring in {d.totals.sessions} sessions, for {d.totals.kids} kids.
         </p>
         {d.months.length > 0 && (
           <Button variant="outline" className="mt-3" onClick={csv}>
@@ -228,7 +228,7 @@ function Fund({ d, act, busy }: Shared) {
             <Button type="submit" disabled={busy} className="mt-3">
               Add to the fund
             </Button>
-            <p className={`mt-2 ${muted}`}>To fix a mistake, enter the amount below zero.</p>
+            <p className={`mt-2 ${muted}`}>Tutoring gifts on the Donations page are already counted, so don&apos;t add them here. To fix a mistake or take off card fees, enter the amount below zero.</p>
           </form>
         </div>
       )}

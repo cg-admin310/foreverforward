@@ -34,6 +34,7 @@ export interface CreateDonationCheckoutParams {
 
 const FUND_PRODUCT_ENV: Record<string, string | undefined> = {
   general: process.env.STRIPE_FUND_PRODUCT_GENERAL,
+  tutoring: process.env.STRIPE_FUND_PRODUCT_TUTORING,
   "father-forward": process.env.STRIPE_FUND_PRODUCT_FATHER_FORWARD,
   "tech-ready-youth": process.env.STRIPE_FUND_PRODUCT_TECH_READY_YOUTH,
   "stories-from-my-future": process.env.STRIPE_FUND_PRODUCT_STORIES_FROM_MY_FUTURE,
@@ -45,6 +46,11 @@ const FUND_DISPLAY: Record<string, { name: string; description: string }> = {
     name: "General Donation",
     description:
       "Supports Forever Forward wherever the need is greatest. 501(c)(3) nonprofit, EIN 87-0944016.",
+  },
+  tutoring: {
+    name: "Free Tutoring Fund",
+    description:
+      "Tutoring hours for kids in kindergarten through age 17, free for their families. 501(c)(3), EIN 87-0944016.",
   },
   "father-forward": {
     name: "Father Forward Fund",

@@ -4,10 +4,8 @@
  * Donate — fund the mission.
  * Pick an area and amount, then pay in the same card on this page
  * (components/payments/pay-form.tsx). ?fund= links preselect an area.
- * Gifts are directed to one of three areas (Adults / Youth / Families &
- * Community) or where it's needed most. Each area maps to an existing tracked
- * fund id (father-forward is labeled The Father Forward Project) so Stripe attribution is
- * unchanged.
+ * Every fund in DONATION_FUNDS is listed. Tutoring gifts also count toward the
+ * educator fund on the Lula tutoring desk (lib/actions/lula-fund.ts).
  */
 
 import { useState, useEffect } from "react";
@@ -92,63 +90,46 @@ const AMOUNT_TIERS: {
   },
 ];
 
-/**
- * The three areas a gift can go, plus "where it's needed most".
- * Each maps to an existing tracked Stripe fund so attribution is unchanged.
- */
-const GIVING_AREAS: {
-  id: string;
-  fund: DonationFundId;
-  icon: FFIconName;
-  label: string;
-  who: string;
-  blurb: string;
-  includes: string;
-}[] = [
-  {
-    id: "general",
-    fund: "general",
+/** Everything a gift can go to. One per fund, in the order of DONATION_FUNDS, with the name donors see on their receipt. */
+const FUND_CARDS: Record<DonationFundId, { icon: FFIconName; who: string; blurb: string; includes: string }> = {
+  general: {
     icon: "compass",
-    label: "Where It's Needed Most",
     who: "The whole community",
     blurb: "We put it where the need is that week: a class waiting on funding, a session that needs equipment, a family night. The most flexible way to give.",
     includes: "Adults · Youth · Families & Community",
   },
-  {
-    id: "adults",
-    fund: "father-forward",
+  tutoring: {
+    icon: "book",
+    who: "Kindergarten through age 17",
+    blurb: "Your gift pays educators for the hours they tutor, so families pay nothing. Every educator passes a background check, and a parent says yes to each match.",
+    includes: "Tutoring hours through Lula, our learning site for kids",
+  },
+  "father-forward": {
     icon: "briefcase",
-    label: "Adults",
-    who: "Mothers, fathers, anyone ready",
-    blurb: "The Father Forward Project, a class that walks adults into IT careers, plus the trade courses coming next to the Learning Network.",
+    who: "Mothers, fathers, any adult ready",
+    blurb: "A class that walks adults into IT careers, plus the trade courses coming next to the Learning Network.",
     includes: "Father Forward · IT careers · Trade courses to come",
   },
-  {
-    id: "youth",
-    fund: "tech-ready-youth",
+  "tech-ready-youth": {
     icon: "chip",
-    label: "Youth",
-    who: "Kids and teens",
-    blurb: "Tech Ready Youth and Press Start for teens, Stories from My Future for kids 6 to 12, and Marigold, our free tool for parents working through an IEP.",
-    includes: "Tech Ready Youth · Press Start · Stories from My Future · Marigold",
+    who: "Teens, and parents of kids with IEPs",
+    blurb: "Tech Ready Youth and Press Start for teens, and Marigold, our free tool for parents working through an IEP.",
+    includes: "Tech Ready Youth · Press Start · Marigold",
   },
-  {
-    id: "community",
-    fund: "making-moments",
+  "stories-from-my-future": {
+    icon: "rocket",
+    who: "Kids 6 to 12",
+    blurb: "Kids invent a hero, write a full story with an AI partner, and 3D-print their character to keep.",
+    includes: "Story writing · 3D printing",
+  },
+  "making-moments": {
     icon: "crew",
-    label: "Families & Community",
     who: "Everybody, all ages",
-    blurb: "Making Moments nights, Future Tech Sessions in the neighborhood, and CommonGround, a co-parenting app we partner with.",
+    blurb: "Movie nights, hair days and outings, Future Tech Sessions in the neighborhood, and CommonGround, a co-parenting app we partner with.",
     includes: "Making Moments · Future Tech Sessions · CommonGround",
   },
-];
-
-function areaForFund(fund: DonationFundId): string {
-  if (fund === "father-forward") return "adults";
-  if (fund === "tech-ready-youth" || fund === "stories-from-my-future") return "youth";
-  if (fund === "making-moments") return "community";
-  return "general";
-}
+};
+const GIVING_AREAS = DONATION_FUNDS.map((f) => ({ id: f.id, label: f.label, ...FUND_CARDS[f.id] }));
 
 const PROOF: { icon: FFIconName; title: string; text: string }[] = [
   {
@@ -302,7 +283,6 @@ export function DonateContent() {
     }
   };
 
-  const activeArea = areaForFund(fund);
 
   const scrollToGive = (monthly: boolean) => {
     if (monthly) setDonationType("monthly");
@@ -428,7 +408,7 @@ export function DonateContent() {
                     {money}{donationType === "monthly" ? " a month" : ""}
                   </p>
                   <p className="text-sm text-[#33406A]">
-                    For {GIVING_AREAS.find((a) => a.id === activeArea)?.label}. Your receipt goes to {donorEmail}.
+                    For {GIVING_AREAS.find((a) => a.id === fund)?.label}. Your receipt goes to {donorEmail}.
                   </p>
                 </div>
                 <PayForm
@@ -449,25 +429,25 @@ export function DonateContent() {
               </>
             ) : (
             <form onSubmit={handleDonate}>
-            {/* Step 1: Direct your gift — three areas + where needed most */}
+            {/* Step 1: Direct your gift — every fund */}
             <div className="mb-8">
               <p className="text-sm font-semibold text-[#0F1E45] mb-1">
                 1. Choose where your gift goes
               </p>
               <p className="text-xs text-[var(--ff-subtle)] mb-4">
-                Adults, youth, or the whole community. Your gift goes to the area you pick.
+                Your gift goes to the one you pick.
               </p>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                 {GIVING_AREAS.map((area) => {
-                  const active = activeArea === area.id;
+                  const active = fund === area.id;
                   return (
                     <button
                       key={area.id}
                       type="button"
-                      onClick={() => setFund(area.fund)}
+                      onClick={() => setFund(area.id)}
                       aria-pressed={active}
                       className={cn(
-                        "relative rounded-2xl p-4 text-left border-2 transition-all",
+                        "relative flex flex-col rounded-2xl p-4 text-left border-2 transition-all",
                         active
                           ? "border-[#F2A93B] bg-[#FEF4E2] ff-light shadow-[0_8px_30px_rgba(242,169,59,0.22)]"
                           : "border-[#CBD2E3] bg-[#F5F7FC] ff-light hover:border-[#F2A93B]/50"
@@ -494,7 +474,7 @@ export function DonateContent() {
                 })}
               </div>
               <p className="mt-3 text-sm text-[var(--ff-muted)]">
-                {GIVING_AREAS.find((a) => a.id === activeArea)?.blurb}
+                {GIVING_AREAS.find((a) => a.id === fund)?.blurb}
               </p>
             </div>
 
@@ -715,26 +695,26 @@ export function DonateContent() {
         </div>
       </section>
 
-      {/* 3. Where every dollar goes — the three areas */}
+      {/* 3. Everything we raise money for */}
       <section className="relative py-20 lg:py-28 bg-[#ECEFF7] ff-light overflow-hidden">
         <div className="absolute inset-0 bg-dots opacity-50" aria-hidden />
         <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
               eyebrow="Where your gift goes"
-              title="Three areas."
-              highlight="Zero mystery."
-              intro="We like receipts as much as you do. Your gift lands with adults, young people or the whole community, and we track it by area."
+              title="Everything we"
+              highlight="raise money for."
+              intro="We like receipts as much as you do. Pick one and we track your gift to it."
             />
           </Reveal>
 
-          <div className="mt-12 grid md:grid-cols-3 gap-5">
-            {GIVING_AREAS.filter((a) => a.id !== "general").map((area, i) => (
+          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {GIVING_AREAS.map((area, i) => (
               <Reveal key={area.id} delay={i * 0.08}>
                 <button
                   type="button"
                   onClick={() => {
-                    setFund(area.fund);
+                    setFund(area.id);
                     document.getElementById("give")?.scrollIntoView({ behavior: "smooth" });
                   }}
                   className="group flex h-full w-full flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 text-left transition-all hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)]"
@@ -752,7 +732,7 @@ export function DonateContent() {
                     {area.includes}
                   </p>
                   <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
-                    Give to {area.label}
+                    {area.id === "general" ? "Give where it's needed" : `Give to ${area.label}`}
                     <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </span>
                 </button>
