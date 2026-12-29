@@ -423,7 +423,7 @@ export function TravisPreview() {
             className="mt-12 text-center"
           >
             <Link
-              href="/get-involved/enroll"
+              href="/get-started"
               className="inline-flex items-center gap-3 px-8 py-4 bg-brand-gold text-brand-black font-semibold rounded-xl hover:bg-brand-gold-dark transition-all duration-300 shadow-lg shadow-brand-gold/25 hover:shadow-xl hover:shadow-brand-gold/30 hover:-translate-y-0.5 group"
             >
               <span>Join a Program & Meet Travis</span>

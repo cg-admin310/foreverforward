@@ -14,6 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
+import { isTeenClass } from "@/lib/data/learning-network";
 import { SITE_URL } from "@/lib/site";
 import {
   aboutHours,
@@ -106,14 +107,14 @@ function SectionTitle({ id, children, sub }: { id: string; children: React.React
 // check and, for under-18s, the parent-consent email.
 const FIND_A_CLASS = "/network#upcoming";
 
-function StartFree({ look }: { look: StageLook }) {
+function StartFree({ look, teenHref }: { look: StageLook; teenHref: string | null }) {
   return (
     <Link
-      href={FIND_A_CLASS}
+      href={teenHref ?? FIND_A_CLASS}
       className="inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90"
       style={{ background: look.signal, color: look.stage }}
     >
-      Find a class
+      {teenHref ? "See it in Lula" : "Find a class"}
       <ArrowUpRight className="h-5 w-5" aria-hidden />
     </Link>
   );
@@ -153,6 +154,8 @@ export default async function SyllabusPage({ params }: Props) {
     { big: "Free", small: "for every learner" },
   ].filter((x): x is { big: string; small: string } => !!x);
   const forTeens = !careers;
+  // Teens and their parents sign up in Lula. This page stays as the full syllabus, for organizations.
+  const teenHref = isTeenClass(course.slug) ? `/lula/courses/${course.slug}` : null;
   const learnerNote = forTeens
     ? "Free for teens 13 to 18, taught in person as a class. Under 18? A parent or guardian says yes before the first class."
     : "Free for everyone in the class. Taught in person by a trained instructor, at a partner organization or by Forever Forward.";
@@ -224,7 +227,7 @@ export default async function SyllabusPage({ params }: Props) {
                 </p>
               )}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
-                <StartFree look={look} />
+                <StartFree look={look} teenHref={teenHref} />
                 {course.shared && (
                   <a
                     href="#bring"
@@ -602,7 +605,7 @@ export default async function SyllabusPage({ params }: Props) {
               {learnerNote}
             </p>
             <div className="mt-7">
-              <StartFree look={look} />
+              <StartFree look={look} teenHref={teenHref} />
             </div>
           </div>
           {course.shared ? (

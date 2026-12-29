@@ -20,7 +20,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, ArrowDown, ArrowUpRight, Sprout, Check } from "lucide-react";
 import { FUTURE_TECH, EVENT_SERIES, PILLARS } from "@/lib/constants";
 import { UMBRELLAS, type UmbrellaProgramCard } from "@/lib/data/umbrellas";
-import { COMING_COURSES, LEARNING_NETWORK, NETWORK_COURSES, PROVING_GROUND } from "@/lib/data/learning-network";
+import { COMING_COURSES, LEARNING_NETWORK, NETWORK_COURSES, isTeenClass, PROVING_GROUND } from "@/lib/data/learning-network";
 import {
   EASE,
   Eyebrow,
@@ -628,7 +628,7 @@ function LearningNetworkBridge() {
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {NETWORK_COURSES.map((c, i) => (
+          {NETWORK_COURSES.filter((c) => !isTeenClass(c.slug)).map((c, i) => (
             <Reveal key={c.slug} delay={i * 0.06} className="h-full">
               <Link
                 href={`/network/courses/${c.slug}`}
@@ -740,8 +740,8 @@ function ForOrganizationsSection() {
 }
 
 /* ----------------------------------------------------------------------------
- * 9. Not sure? The program finder (instant, nothing saved), with the fit quiz
- *    linked for people who'd rather answer a few questions.
+ * 9. Not sure? The program finder (instant, nothing saved), with Get started
+ *    linked for people who'd rather just be pointed the right way.
  * ------------------------------------------------------------------------- */
 
 function NotSureSection() {
@@ -754,14 +754,14 @@ function NotSureSection() {
             <ProgramFinder />
           </div>
           <p className="mt-5 text-sm text-[var(--ff-muted)]">
-            Rather answer a few questions?{" "}
+            Rather just be pointed the right way?{" "}
             <Link
-              href="/get-involved/assess"
+              href="/get-started"
               className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]"
             >
-              Take the two-minute fit quiz
-            </Link>{" "}
-            and we&rsquo;ll point you to your first step.
+              Tell us who you&rsquo;re here for
+            </Link>
+            .
           </p>
         </Reveal>
       </div>

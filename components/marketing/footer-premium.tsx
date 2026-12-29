@@ -8,17 +8,25 @@ import { CONTACT_INFO, MISSION, SOCIAL_LINKS } from "@/lib/constants";
  * The site footer. Kept short on purpose: the top menu already reaches every
  * page, so the footer holds only what people look for at the bottom of a
  * page (the main doors, how to reach us, the newsletter and the legal links).
- * Desktop: one band with three small link columns. Phones: six key links,
+ * Desktop: one band with four small link columns. Phones: eight key links,
  * contact as three big buttons, then the newsletter.
  */
 
-// Wide screens: three short columns.
+// Wide screens: four short columns, one for each kind of visitor.
 const LINK_GROUPS = [
   {
-    title: "Learn",
+    title: "Kids, teens and parents",
     links: [
-      { label: "Programs", href: "/programs" },
+      { label: "Lula", href: "/lula" },
+      { label: "For grown-ups", href: "/lula/grown-ups" },
+      { label: "Programs for kids", href: "/families" },
+    ],
+  },
+  {
+    title: "Adults",
+    links: [
       { label: "Learning Network", href: "/network" },
+      { label: "All courses", href: "/network/courses" },
       { label: "Events", href: "/events" },
     ],
   },
@@ -41,14 +49,16 @@ const LINK_GROUPS = [
   },
 ] as const;
 
-// Phones: the six doors people tap most, in two columns.
+// Phones: the eight doors people tap most, in two columns.
 const PHONE_LINKS = [
-  { label: "Programs", href: "/programs" },
-  { label: "Learning Network", href: "/network" },
+  { label: "Lula for kids", href: "/lula" },
+  { label: "For parents", href: "/families" },
+  { label: "For adults", href: "/adults" },
   { label: "Events", href: "/events" },
   { label: "Donate", href: "/get-involved/donate" },
   { label: "Partner with us", href: "/get-involved/partner" },
   { label: "About us", href: "/about" },
+  { label: "Sign in", href: "/sign-in" },
 ] as const;
 
 const LEGAL_LINKS = [
@@ -75,9 +85,9 @@ export function FooterPremium() {
   return (
     <footer className="border-t border-[#1B2D5C] bg-[#0F1E45] ff-dark">
       <div className="mx-auto max-w-6xl px-5 pb-5 pt-10 sm:px-6 lg:px-8 lg:pt-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,0.9fr)_auto_minmax(18rem,1fr)]">
-          {/* Who we are: its own row on a tablet, a column on a wide screen */}
-          <div className="min-w-0 md:col-span-2 md:flex md:items-start md:justify-between md:gap-10 lg:col-span-1 lg:block">
+        <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-20">
+          {/* Who we are: its own row */}
+          <div className="min-w-0 md:flex md:items-start md:justify-between md:gap-10 lg:col-span-2">
             <Link href="/" className="inline-block" aria-label="Forever Forward home">
               <Image
                 src="/images/brand/ff-logo-horizontal-dark-bg.svg"
@@ -87,10 +97,10 @@ export function FooterPremium() {
                 className="h-9 w-auto"
               />
             </Link>
-            <p className="mt-4 hidden max-w-md text-sm leading-relaxed text-[#B8C2DC] md:mt-1 md:block lg:mt-4 lg:max-w-xs">{MISSION.short}</p>
+            <p className="mt-4 hidden max-w-md text-sm leading-relaxed text-[#B8C2DC] md:mt-1 md:block">{MISSION.short}</p>
           </div>
 
-          {/* Links. Phones: six doors in two columns. Wider: three short columns. */}
+          {/* Links. Phones: eight doors in two columns. Wider: four short columns. */}
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-6 md:hidden">
               {PHONE_LINKS.map((l) => (

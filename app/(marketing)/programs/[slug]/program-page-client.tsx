@@ -63,8 +63,6 @@ const PILLAR_LABELS: Record<ProgramAudience, string> = {
 /** Which umbrella each program's breadcrumb and back link point to. */
 const PROGRAM_UMBRELLA: Record<string, keyof typeof UMBRELLAS> = {
   "future-tech-sessions": "future-tech",
-  "future-tech-lab": "tech-ready-youth",
-  "stories-from-my-future": "tech-ready-youth",
 };
 
 function getParent(program: ProgramDetail): { name: string; href: string } | null {
@@ -787,7 +785,7 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
         title={`Ready for ${program.name}? Tell us, and we'll reach out with the next date.`}
         body="Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
         primary={{ href: `/get-involved/enroll?program=${program.slug}`, label: "I'm interested" }}
-        secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
+        secondary={{ href: "/get-started", label: "Not sure? Start here" }}
       />
       <div className="bg-[#F5F7FC] ff-light pb-16">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 sm:px-6 lg:px-8">

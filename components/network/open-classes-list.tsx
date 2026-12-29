@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import type { OpenClass } from "@/lib/network/open-classes";
 import { SELF_SIGNUP_OPEN } from "@/lib/signup";
-import { COMING_COURSES, NETWORK_COURSES } from "@/lib/data/learning-network";
+import { COMING_COURSES, NETWORK_COURSES, isTeenClass } from "@/lib/data/learning-network";
 import { cn } from "@/lib/utils";
 
 const ALL = "all";
@@ -24,7 +24,7 @@ function classWhen(c: Pick<OpenClass, "startsOn" | "endsOn" | "running">): strin
 
 export function OpenClassesList({
   classes,
-  waitlistHref = "/get-involved/enroll?track=course#course-interest",
+  waitlistHref = "/network#join",
   tone = "light",
 }: {
   classes: OpenClass[];
@@ -37,7 +37,7 @@ export function OpenClassesList({
   const subjects = useMemo(
     () => [
       { id: ALL, label: "All subjects" },
-      ...NETWORK_COURSES.map((c) => ({ id: c.slug, label: c.name.replace(/^The /, "") })),
+      ...NETWORK_COURSES.filter((c) => !isTeenClass(c.slug)).map((c) => ({ id: c.slug, label: c.name.replace(/^The /, "") })),
       ...COMING_COURSES.map((c) => ({ id: c.name, label: c.name, coming: true })),
     ],
     []

@@ -1,5 +1,5 @@
-// Every Forever Forward course in one place, for learners: the two open now
-// (with their syllabi), the catalog in the works (filter by how it's taught
+// Every Forever Forward course for young adults and adults: the ones ready now
+// (with their syllabi; teens find theirs in Lula), the catalog in the works (filter by how it's taught
 // and by subject), the career tracks, and the lesson engine to try. The
 // network's front page only teases these; partners see the same catalog with
 // "Ask for this course" on /network/join-the-network.
@@ -14,7 +14,7 @@ import { CourseCatalog } from "@/components/network/course-catalog";
 import { FourWays } from "@/components/network/four-ways";
 import { LENS_NAMES, NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
 import { publicSyllabusSlugsForOfferings } from "@/components/network/syllabus/data";
-import { CATALOG_COURSES, COMING_COURSES } from "@/lib/data/learning-network";
+import { COMING_COURSES, adultCatalog, isTeenClass } from "@/lib/data/learning-network";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const dynamic = "force-dynamic";
@@ -40,47 +40,20 @@ const SIGNATURE: DirectoryCourse[] = [
     priceCents: 0,
     estMinutes: 265,
   },
-  {
-    offeringId: "sig-tech-ready-youth",
-    courseSlug: "tech-ready-youth",
-    cover: null,
-    isHost: true,
-    orgSlug: "forever-forward",
-    orgName: "Forever Forward",
-    title: "Tech Ready Youth",
-    summary: "Take the technology you use every day apart, see where it's heading, and find out what you could build with it.",
-    audience: "Teens 13-18",
-    delivery: "instructor_led",
-    priceCents: 0,
-    estMinutes: 390,
-  },
-  {
-    offeringId: "sig-press-start",
-    courseSlug: "press-start",
-    cover: null,
-    isHost: true,
-    orgSlug: "forever-forward",
-    orgName: "Forever Forward",
-    title: "Press Start",
-    summary: "Build a gaming rig, cable a LAN, set up a live stream and run a real esports tournament for your community.",
-    audience: "Teens 13-18",
-    delivery: "instructor_led",
-    priceCents: 0,
-    estMinutes: 390,
-  },
 ];
-const SIGNATURE_SYLLABI = new Set(["tech-ready-youth", "father-forward-project", "press-start"]);
+const SIGNATURE_SYLLABI = new Set(["father-forward-project"]);
 
 export default async function CoursesPage() {
   const directory = await getNetworkDirectory();
   // Only Forever Forward's own courses are listed: partners teach our courses.
-  const hostCourses = directory.courses.filter((c) => c.isHost);
+  // The teen classes are listed in Lula instead.
+  const hostCourses = directory.courses.filter((c) => c.isHost && !isTeenClass(c.courseSlug));
   const loaded = hostCourses.length > 0;
   const courses = (loaded ? hostCourses : SIGNATURE).map((c) => ({ ...c, delivery: "instructor_led" }));
   const syllabi = loaded ? await publicSyllabusSlugsForOfferings(courses.map((c) => c.offeringId)) : new Map<string, string>();
   const syllabusFor = (c: DirectoryCourse) =>
     syllabi.get(c.offeringId) ?? (!loaded && SIGNATURE_SYLLABI.has(c.courseSlug) ? c.courseSlug : undefined);
-  const total = courses.length + CATALOG_COURSES.length;
+  const total = courses.length + adultCatalog().length;
 
   return (
     <div className={`${ffDisplay.variable} bg-[#F5F7FC] ff-light`}>
@@ -95,12 +68,16 @@ export default async function CoursesPage() {
           <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-6 lg:pt-20">
             {/* The eyebrow is part of the H1, so the heading carries the search phrase. */}
             <h1>
-              <span className={`${eyebrow} block font-sans [font-stretch:100%] text-[#FFC85C]`}>Learning Network · Courses for adults and teens in LA</span>
+              <span className={`${eyebrow} block font-sans [font-stretch:100%] text-[#FFC85C]`}>Learning Network · Courses for young adults and adults in LA</span>
               <span className={`${display} mt-3 block text-[52px] font-extrabold leading-[0.95] tracking-tight sm:text-[72px]`}>All courses.</span>
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#D6DCEC]">
               {(["One", "Two", "Three", "Four", "Five"] as const)[courses.length - 1] ?? courses.length} ready now, {total - courses.length} more in the works. Every one
-              ends with something done, not just learned.
+              ends with something done, not just learned. For teens,{" "}
+              <Link href="/lula/courses" className="font-semibold text-white underline underline-offset-4">
+                see the courses in Lula
+              </Link>
+              .
             </p>
             <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
               {[
@@ -120,7 +97,7 @@ export default async function CoursesPage() {
         <section id="open" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20 sm:px-6">
           <p className={`${eyebrow} text-[#2B4C9B]`}>Taught as a class · Full syllabus online</p>
           <h2 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight`}>Ready now</h2>
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2">
+          <ul className={courses.length > 1 ? "mt-10 grid gap-6 sm:grid-cols-2" : "mt-10 grid max-w-xl gap-6"}>
             {courses.map((c) => (
               <CourseCard key={c.offeringId} c={c} syllabus={syllabusFor(c)} startHref={`/network?interest=${c.courseSlug}#join`} startLabel="Tell me first" />
             ))}

@@ -135,14 +135,14 @@ export const PAGES: Record<string, PageSeo> = {
     title: "Free classes in LA | Forever Forward Learning Network",
     absolute: true,
     description:
-      "Hands-on classes for dads, teens and families in LA: Father Forward, Tech Ready Youth and Press Start esports, free for learners. Join now to hear first.",
+      "Hands-on classes for young adults and adults in LA, taught in person and free for learners. Start with The Father Forward Project. Join now to hear first.",
     image: share("network"),
   },
   "/network/courses": {
-    title: "All courses for adults and teens in LA | Forever Forward",
+    title: "All courses for adults in LA | Forever Forward",
     absolute: true,
     description:
-      "Every Forever Forward course: Father Forward, Tech Ready Youth and Press Start esports ready now, plus classes on money, family, health and work on the way.",
+      "Every Forever Forward course for young adults and adults: Father Forward ready now, plus classes on money, family, health and work on the way.",
     image: share("network"),
   },
   "/network/join-the-network": {
@@ -212,6 +212,18 @@ export const PAGES: Record<string, PageSeo> = {
       "Watch short videos from Lula's educators, see what they teach and how, and try what they post. A parent or guardian sets up every tutoring session.",
     image: "/images/lula/center.jpg",
   },
+  "/lula/courses/tech-ready-youth": {
+    title: "Tech Ready Youth: free teen tech class in LA",
+    description:
+      "Seven sessions for ages 13 to 18: take a laptop apart, connect a ship from space, program a robot and print in 3D. Free, in person, with an instructor.",
+    image: "/images/programs/try-robotics.jpg",
+  },
+  "/lula/courses/press-start": {
+    title: "Press Start: free esports class for LA teens",
+    description:
+      "Ages 13 to 18. Build a gaming PC, cable a LAN, set up a live stream, then run a real esports tournament for your community. Free, taught in person.",
+    image: "/images/network/labs/gaming-pc.jpg",
+  },
   "/lula/courses": {
     title: "Free middle and high school courses",
     description:
@@ -268,10 +280,22 @@ export const PAGES: Record<string, PageSeo> = {
     image: share("partner"),
   },
   "/get-started": {
-    title: "Get started: free career help and classes in LA",
+    title: "Get started with free classes and programs in LA",
     description:
-      "Tell us what you're after and we'll email you a private page to pick a time to talk and start your plan. For adults in Los Angeles. Free, about two minutes.",
+      "Here for your child or teen, for yourself, or for your organization? Pick one and we'll show you where to start. Free for families in Los Angeles.",
     image: share("enroll"),
+  },
+  "/families": {
+    title: "Free programs for kids, teens and parents in LA",
+    description:
+      "Lula for kindergarten to 12th grade, hands-on classes for teens, story and robot programs in the neighborhood, and free help for parents. Los Angeles.",
+    image: "/images/lula/outpost.jpg",
+  },
+  "/adults": {
+    title: "Free classes and career help for adults in LA",
+    description:
+      "Free in-person classes for young adults and adults in Los Angeles, job simulators to practice on, and a case manager to help you plan what's next.",
+    image: share("network"),
   },
   "/get-involved/enroll": {
     title: "Join a free tech class or program in LA",

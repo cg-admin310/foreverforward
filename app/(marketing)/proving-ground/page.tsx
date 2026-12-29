@@ -182,7 +182,7 @@ export default function ProvingGroundPage() {
           </ul>
           <p className="mt-8 text-[15px] text-white/70">
             The gaming PC, LAN and stream labs come with{" "}
-            <Link href="/network?interest=press-start#join" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+            <Link href="/lula/courses/press-start" className="font-semibold text-white underline decoration-[#F2A93B] decoration-2 underline-offset-4">
               Press Start, our new esports course for teens
             </Link>
             .

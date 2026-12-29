@@ -19,6 +19,13 @@ import {
   ChevronRight,
   UserCheck,
   Network,
+  Contact,
+  Building2,
+  Users,
+  GraduationCap,
+  Rocket,
+  Clock,
+  Gift,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -42,6 +49,23 @@ const navigation: NavGroup[] = [
     items: [
       { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["super_admin", "sales_lead", "event_coordinator"] },
       { name: "Cases and Travis", href: "/travis", icon: Bot, roles: ["super_admin", "case_worker"] },
+    ],
+  },
+  {
+    title: "People",
+    items: [
+      { name: "Leads", href: "/leads", icon: Contact, roles: ["super_admin", "sales_lead", "case_worker"] },
+      { name: "Participants", href: "/program-management/participants", icon: Users, roles: ["super_admin", "case_worker"] },
+      { name: "Cohorts", href: "/program-management/cohorts", icon: GraduationCap, roles: ["super_admin", "case_worker"] },
+      { name: "Client organizations", href: "/clients", icon: Building2, roles: ["super_admin", "sales_lead"] },
+    ],
+  },
+  {
+    title: "Lula",
+    items: [
+      { name: "Lula desk", href: "/learning-network/lula", icon: Rocket, roles: ["super_admin", "case_worker"] },
+      { name: "Tutoring", href: "/learning-network/lula/tutoring", icon: Clock, roles: ["super_admin", "case_worker"] },
+      { name: "Rewards", href: "/learning-network/lula/rewards", icon: Gift, roles: ["super_admin", "case_worker"] },
     ],
   },
   {
@@ -110,6 +134,12 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
     ),
   })).filter((group) => group.items.length > 0);
 
+  // Only the closest match lights up: /learning-network/lula is Lula, not Learning Network.
+  const current = filteredNavigation
+    .flatMap((group) => group.items.map((item) => item.href))
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
+
   return (
     <aside
       className={cn(
@@ -158,7 +188,7 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
             )}
             <ul className="space-y-1">
               {group.items.map((item) => {
-                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const isActive = item.href === current;
                 return (
                   <li key={item.name}>
                     <Link

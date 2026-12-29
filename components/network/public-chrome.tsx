@@ -27,6 +27,7 @@ const NAV = [
   { href: "/network/courses", label: "Courses" },
   { href: "/proving-ground", label: "Proving Ground" },
   { href: "/network/join-the-network", label: "For organizations" },
+  { href: "/lula", label: "Lula for teens" },
 ];
 
 export function NetworkHeader({ cta = { href: "/network#join", label: "Join the network" } }: { cta?: { href: string; label: string } }) {

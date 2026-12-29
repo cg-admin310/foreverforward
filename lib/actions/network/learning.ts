@@ -7,7 +7,9 @@ import { authorizeOrg, getViewer, NOT_ALLOWED } from "@/lib/network/access";
 import { classAccess } from "@/lib/network/class-access";
 import { engineEnabled, parseEngineRequest } from "@/lib/network/engine";
 import { DEFAULT_LENS, DEFAULT_STYLE, lensLabel, orgPath } from "@/lib/network/constants";
-import { ageOn, ADULT_AGE } from "@/lib/network/safety";
+import { ageOn, ADULT_AGE, MIN_AGE } from "@/lib/network/safety";
+import { isTeenClass } from "@/lib/data/learning-network";
+import { isLulaOrg } from "@/lib/lula/school";
 import { lockedChapterIds, normalizeJoinCode } from "@/lib/network/cohorts";
 import { frameworkLabel } from "@/lib/network/standards";
 import { headsetJobCounts, headsetModulesOf, labCountsFinished, type LabResult } from "@/lib/network/evidence";
@@ -382,12 +384,21 @@ async function enrollInto(
   }
   const { data: course } = await db
     .from("net_courses")
-    .select("status, org_id")
+    .select("slug, status, org_id")
     .eq("id", offering.course_id)
     .maybeSingle();
   if (course?.status !== "published") return { success: false, error: "This course isn't open for enrollment." };
   const { data: owner } = await db.from("net_orgs").select("is_host").eq("id", course.org_id).maybeSingle();
   const freeEverywhere = !!owner?.is_host;
+
+  // In Lula, Tech Ready Youth and Press Start are for ages 13 to 18, taught as
+  // a class. Nobody starts one alone, and the younger kids at a school can't join.
+  if (isLulaOrg(access.org.slug) && isTeenClass(course.slug) && !access.canTeach) {
+    const born = access.viewer.member.date_of_birth;
+    const age = born ? ageOn(born) : null;
+    if (age === null || age < MIN_AGE) return { success: false, error: "This class is for ages 13 to 18. There's plenty more in Lula until then." };
+    if (!cohort) return { success: false, error: "This one is taught as a class. Your teacher adds you when the next one opens." };
+  }
 
   const { data: existing } = await db
     .from("net_enrollments")

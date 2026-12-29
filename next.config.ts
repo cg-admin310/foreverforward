@@ -16,6 +16,44 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // December 2026: the site is laid out by who's visiting. Teen classes are
+      // in Lula, and Get started is the one way in. These stay temporary so a
+      // browser never keeps an old answer.
+      {
+        source: "/programs/tech-ready-youth",
+        destination: "/lula/courses/tech-ready-youth",
+        permanent: false,
+      },
+      {
+        source: "/get-involved/enroll",
+        has: [{ type: "query", key: "program", value: "tech-ready-youth-class" }],
+        destination: "/lula/courses/tech-ready-youth",
+        permanent: false,
+      },
+      {
+        source: "/get-involved/enroll",
+        has: [{ type: "query", key: "program", value: "tech-ready-youth" }],
+        destination: "/get-started?for=child",
+        permanent: false,
+      },
+      {
+        source: "/get-involved/enroll",
+        has: [{ type: "query", key: "track", value: "course" }],
+        missing: [{ type: "query", key: "program" }],
+        destination: "/network#upcoming",
+        permanent: false,
+      },
+      {
+        source: "/get-involved/enroll",
+        missing: [{ type: "query", key: "program" }],
+        destination: "/get-started",
+        permanent: false,
+      },
+      {
+        source: "/get-involved/assess",
+        destination: "/get-started",
+        permanent: false,
+      },
       // "Headset practice" was renamed Proving Ground.
       {
         source: "/headset-practice",

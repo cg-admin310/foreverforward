@@ -51,14 +51,14 @@ export const FATHER_FORWARD_PROJECT: OnlineCourseLink = {
 
 export const TECH_READY_YOUTH_ONLINE: OnlineCourseLink = {
   name: "Tech Ready Youth",
-  kind: "Learning Network Course · Ages 13 to 18",
+  kind: "A class in Lula · Ages 13 to 18",
   tagline: "Free for teens 13 to 18, taught as a class.",
   blurb:
     "Take a laptop apart, connect a ship to the internet from space, train an AI, program a robot and print in 3D, all in hands-on job simulators. Earn a level every chapter, add a part to your own machine, and clear five timed challenges to make it glow. Seven class sessions, taught by a trained instructor at a partner organization or by Forever Forward, with a certificate when you finish.",
   who: "Teens 13 to 18",
   fineprint: "Under 18? A parent or guardian gives the OK before the first class.",
-  href: "/network/courses/tech-ready-youth",
-  linkLabel: "See the course and find a class",
+  href: "/lula/courses/tech-ready-youth",
+  linkLabel: "See it in Lula",
   icon: "satellite",
   image: "/images/programs/try-satellite.jpg",
   imageAlt: "Teenagers and an adult holding a star chart, gathered on a rooftop at dusk around a laptop and a small satellite dish on a tripod",

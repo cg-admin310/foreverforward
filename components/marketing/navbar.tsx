@@ -7,12 +7,8 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
   ChevronDown,
-  Heart,
-  Users,
   ArrowRight,
   LogIn,
-  Landmark,
-  Award,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { timing } from "@/lib/animations";
@@ -29,113 +25,86 @@ type NavLink = {
   alignRight?: boolean;
 };
 
-// The sign-in page for learners in a Learning Network class.
-const SIGN_IN_HREF = "/network/forever-forward/sign-in";
+// One sign-in page that sends each person to the right place.
+const SIGN_IN_HREF = "/sign-in";
+const GET_STARTED_HREF = "/get-started";
 
-// Six top-level choices, each a clear group. Programs are the in-person,
-// get-together side; every course lives in the Learning Network, so the two
-// menus never share an item.
+// The menu is grouped by who's visiting, not by which part of the site it is.
+// Kids and teens go to Lula. Young adults, adults and partner organizations go
+// to the Learning Network.
 const navLinks: NavLink[] = [
   {
-    label: "Programs",
-    intro: "Events, workshops, field trips and family tools. In person, and free for the people in them.",
+    label: "Kids, teens and parents",
+    intro: "Kindergarten to 12th grade, and the grown-ups raising them.",
     dropdown: [
-      { href: "/events", label: "Making Moments", description: "Movie nights, Crown Work hair days, outings and takeovers" },
+      { href: "/lula", label: "Lula", description: "Games, worlds and courses for kids and teens" },
+      { href: "/lula/courses/tech-ready-youth", label: "Tech Ready Youth", description: "A hands-on class, ages 13 to 18" },
       { href: "/programs/stories-from-my-future", label: "Stories from My Future", description: "Kids 6 to 12 write a story and 3D-print the hero" },
-      { href: "/programs/future-tech", label: "Future Tech", description: "AI, robots, 3D printing and space, hands-on, every age" },
+      { href: "/programs/future-tech", label: "Future Tech", description: "AI, robots, 3D printing and space, every age" },
       { href: "/programs/marigold", label: "Marigold", description: "Free help reading your child's IEP" },
       { href: "/programs/commonground", label: "CommonGround", description: "A calmer co-parenting app" },
     ],
     footerLinks: [
-      { href: "/programs", label: "See all programs" },
-      { href: "/get-involved/enroll", label: "Enroll" },
+      { href: "/families", label: "See it all" },
+      { href: "/lula/grown-ups", label: "How Lula works" },
     ],
   },
   {
-    label: "Learning Network",
-    intro: "Every Forever Forward course: classes with a real instructor, plus short self-paced courses for members.",
+    label: "Adults",
+    intro: "Free classes for young adults and adults, and someone to help you plan.",
     dropdown: [
-      { href: "/network#upcoming", label: "Coming up", description: "The next classes we're opening enrollment for" },
+      { href: "/network", label: "Learning Network", description: "Classes coming up, and how to hear first" },
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project", description: "For fathers and other adults" },
-      { href: "/network/courses/tech-ready-youth", label: "Tech Ready Youth", description: "For teens 13 to 18" },
       { href: "/proving-ground", label: "Proving Ground", description: "Job simulators for tech and the trades" },
+      { href: "/get-started?for=me", label: "Talk with a case manager", description: "Pick a time and start your plan" },
     ],
     footerLinks: [
+      { href: "/adults", label: "See it all" },
       { href: "/network/courses", label: "All courses" },
-      { href: "/network#join", label: "Join the network" },
     ],
   },
   {
-    label: "For organizations",
+    label: "Organizations",
     intro: "For nonprofits, churches, schools, community groups and small businesses.",
     dropdown: [
       { href: "/network/join-the-network", label: "Teach our courses", description: "Join the Learning Network and get your team trained" },
       { href: "/programs/tech-for-organizations", label: "Tech help", description: "IT and AI help, built with your team" },
       { href: "/get-involved/partner", label: "Partner with us", description: "Host a program, a session or an event" },
+      { href: "/our-work", label: "Our work", description: "What we've built with LA organizations" },
     ],
   },
-  { href: "/lula", label: "Lula" },
+  {
+    label: "Give",
+    dropdown: [
+      { href: "/get-involved/donate", label: "Donate", description: "Any amount, any time" },
+      { href: "/get-involved/sponsor", label: "Sponsor", description: "Fund a seat or a class" },
+      { href: "/get-involved/volunteer", label: "Volunteer", description: "Give your time" },
+      { href: "/for-funders", label: "For funders", description: "The payoff and the outcomes" },
+      { href: "/accountability", label: "Accountability", description: "How we run, spend and keep people safe" },
+    ],
+  },
   { href: "/events", label: "Events" },
   {
     label: "About",
     alignRight: true,
     dropdown: [
       { href: "/about", label: "Our story", description: "Who we are, how we started, and why" },
-      { href: "/our-work", label: "Our work", description: "What we've built with LA organizations" },
-      { href: "/accountability", label: "Accountability", description: "How we run, spend and keep people safe" },
+      { href: "/programs", label: "All programs", description: "Everything we run, on one page" },
+      { href: "/about/travis", label: "Meet Travis", description: "The AI helper we're building" },
+      { href: "/how-we-built-this", label: "How we built this", description: "Who made this site, and how AI helped" },
       { href: "/contact", label: "Contact", description: "Call, email or visit" },
     ],
   },
 ];
 
-// Keys for the desktop dropdowns: each menu's label, plus the Get involved
-// button. The mobile accordions reuse the menu labels for their open state.
-const GET_INVOLVED_KEY = "get-involved";
-const slug = (key: string) => key.toLowerCase().replace(/\s+/g, "-");
+// Menus are keyed by their label, on desktop and in the mobile accordions.
+const slug = (key: string) => key.toLowerCase().replace(/[^a-z]+/g, "-");
 const desktopMenuId = (key: string) => `nav-menu-${slug(key)}`;
 const mobileSectionId = (key: string) => `mobile-nav-${slug(key)}`;
 const MOBILE_MENU_ID = "mobile-menu";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const getInvolvedLinks = [
-  {
-    href: "/get-started",
-    label: "Get started",
-    icon: ArrowRight,
-    description: "Join a class or talk to someone",
-    color: "text-[var(--ff-accent)]",
-  },
-  {
-    href: "/get-involved/donate",
-    label: "Donate",
-    icon: Heart,
-    description: "Any amount, any time",
-    color: "text-rose-400",
-  },
-  {
-    href: "/get-involved/sponsor",
-    label: "Sponsor",
-    icon: Award,
-    description: "Fund a seat or a class",
-    color: "text-amber-300",
-  },
-  {
-    href: "/get-involved/volunteer",
-    label: "Volunteer",
-    icon: Users,
-    description: "Give your time",
-    color: "text-sky-400",
-  },
-  {
-    href: "/for-funders",
-    label: "For funders",
-    icon: Landmark,
-    description: "The payoff, outcomes, accountability",
-    color: "text-[var(--ff-accent)]",
-  },
-];
 
 // Animation variants
 const logoVariants = {
@@ -241,13 +210,12 @@ function AnimatedUnderline({ isActive }: { isActive: boolean }) {
   );
 }
 
-// Glowing button component
-function GlowButton({ children, className, type = "button", ...props }: React.ComponentProps<"button">) {
+// Glowing link, for Get started
+function GlowLink({ children, className, ...props }: React.ComponentProps<typeof Link>) {
   return (
-    <button
-      type={type}
+    <Link
       className={cn(
-        "relative group px-5 py-2.5 rounded-lg font-semibold text-sm",
+        "relative group inline-block px-4 xl:px-5 py-2.5 rounded-lg font-semibold text-sm",
         "bg-gradient-to-r from-[#F2A93B] to-[#FFC85C] text-[#0F1E45]",
         "transition-all duration-300",
         "hover:shadow-[0_0_25px_rgba(242,169,59,0.4)]",
@@ -267,7 +235,7 @@ function GlowButton({ children, className, type = "button", ...props }: React.Co
       <span className="relative flex items-center gap-1.5 whitespace-nowrap">
         {children}
       </span>
-    </button>
+    </Link>
   );
 }
 
@@ -403,9 +371,15 @@ export function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  // A page counts as inside another ("/lula/arcade" in "/lula"), except the
+  // hubs that hold pages listed on their own in the menus.
+  const isActive = (href: string) => {
+    const path = href.split(/[?#]/)[0];
+    if (pathname === path) return !href.includes("?");
+    return !["/lula", "/network", "/network/courses", "/programs", "/about"].includes(path) && pathname.startsWith(path + "/");
+  };
 
-  // Desktop dropdown behavior shared by the menus and Get involved.
+  // Desktop dropdown behavior shared by the menus.
   const toggleDropdown = (key: string, e: React.MouseEvent) => {
     // A mouse click on a menu that hover just opened keeps it open. Keyboard
     // activation (Enter/Space) reports detail 0 and always toggles.
@@ -549,7 +523,7 @@ export function Navbar() {
                             )}
                           >
                             {/* Dropdown card with glassmorphism */}
-                            <div className="relative bg-white/95 ff-light backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
+                            <div className="relative bg-white ff-light rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
                               {/* Gradient accent at top */}
                               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]" />
 
@@ -631,7 +605,7 @@ export function Navbar() {
               ))}
             </div>
 
-            {/* Sign in + Get involved (Desktop) */}
+            {/* Sign in + Get started (Desktop) */}
             <div className="hidden lg:flex items-center gap-2">
               <motion.div
                 variants={navItemVariants}
@@ -639,7 +613,6 @@ export function Navbar() {
                 animate="visible"
                 custom={navLinks.length}
               >
-                {/* Learners in a Learning Network class sign in here. */}
                 <Link
                   href={SIGN_IN_HREF}
                   aria-current={isActive(SIGN_IN_HREF) ? "page" : undefined}
@@ -656,90 +629,10 @@ export function Navbar() {
                 </Link>
               </motion.div>
 
-              <motion.div
-                className="relative"
-                variants={navItemVariants}
-                initial="hidden"
-                animate="visible"
-                custom={navLinks.length + 1}
-                {...dropdownWrapperProps(GET_INVOLVED_KEY)}
-              >
-                <GlowButton
-                  ref={(el) => {
-                    triggerRefs.current[GET_INVOLVED_KEY] = el;
-                  }}
-                  aria-expanded={openDropdown === GET_INVOLVED_KEY}
-                  aria-controls={desktopMenuId(GET_INVOLVED_KEY)}
-                  onClick={(e) => toggleDropdown(GET_INVOLVED_KEY, e)}
-                >
-                  Get involved
-                  <motion.span
-                    aria-hidden
-                    animate={{ rotate: openDropdown === GET_INVOLVED_KEY ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <ChevronDown className="h-4 w-4" />
-                  </motion.span>
-                </GlowButton>
-
-                <AnimatePresence>
-                  {openDropdown === GET_INVOLVED_KEY && (
-                    <motion.div
-                      id={desktopMenuId(GET_INVOLVED_KEY)}
-                      variants={dropdownVariants}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      className="absolute top-full right-0 mt-2 w-72 origin-top-right"
-                    >
-                      <div className="relative bg-white/95 ff-light backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/20 border border-white/20 overflow-hidden">
-                        {/* Gradient accent */}
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F2A93B] via-[#2B4C9B] to-[#F2A93B]" />
-
-                        <ul className="p-3">
-                          {getInvolvedLinks.map((item, i) => (
-                            <motion.li
-                              key={item.href}
-                              variants={dropdownItemVariants}
-                              initial="hidden"
-                              animate="visible"
-                              custom={i}
-                            >
-                              <Link
-                                href={item.href}
-                                aria-current={isActive(item.href) ? "page" : undefined}
-                                className={cn(
-                                  "group flex items-start gap-3 px-4 py-3 rounded-xl transition-all duration-200",
-                                  isActive(item.href)
-                                    ? "bg-gradient-to-r from-[#FEF4E2] to-[#E8EEFB]"
-                                    : "hover:bg-[#ECEFF7]"
-                                )}
-                              >
-                                <div className={cn(
-                                  "p-2 rounded-lg bg-gradient-to-br from-[#0F1E45] to-[#1B2D5C]",
-                                  "group-hover:scale-110 transition-transform duration-200"
-                                )}>
-                                  <item.icon aria-hidden className={cn("h-5 w-5", item.color)} />
-                                </div>
-                                <div className="flex-1">
-                                  <div className="flex items-center justify-between">
-                                    <span className="font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
-                                      {item.label}
-                                    </span>
-                                    <ArrowRight aria-hidden className="h-4 w-4 text-[var(--ff-accent)] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
-                                  </div>
-                                  <span className="block text-sm text-[var(--ff-muted)]">
-                                    {item.description}
-                                  </span>
-                                </div>
-                              </Link>
-                            </motion.li>
-                          ))}
-                        </ul>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+              <motion.div variants={navItemVariants} initial="hidden" animate="visible" custom={navLinks.length + 1}>
+                <GlowLink href={GET_STARTED_HREF} aria-current={isActive(GET_STARTED_HREF) ? "page" : undefined}>
+                  Get started
+                </GlowLink>
               </motion.div>
             </div>
 
@@ -940,63 +833,16 @@ export function Navbar() {
                 ))}
               </nav>
 
-              {/* Get involved section (Mobile) */}
+              {/* Get started + Sign in (Mobile) */}
               <motion.div
-                className="pt-6 mt-6 border-t border-white/10"
-                variants={mobileNavItemVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                custom={navLinks.length}
-              >
-                <h2 className="text-sm font-semibold text-[var(--ff-accent)] mb-4">
-                  Get involved
-                </h2>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {getInvolvedLinks.map((item, i) => (
-                    <motion.div
-                      key={item.href}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 + i * 0.05 }}
-                    >
-                      <Link
-                        href={item.href}
-                        onClick={closeMobileMenu}
-                        aria-current={isActive(item.href) ? "page" : undefined}
-                        className={cn(
-                          "flex flex-col items-center gap-2 py-4 px-3 rounded-xl",
-                          "bg-gradient-to-b from-white/10 to-white/5 border border-white/10",
-                          "hover:border-[#F2A93B]/30 hover:bg-white/10",
-                          "transition-all duration-200 group"
-                        )}
-                      >
-                        <div className={cn(
-                          "p-2 rounded-lg bg-[#0F1E45] ff-dark",
-                          "group-hover:scale-110 transition-transform duration-200"
-                        )}>
-                          <item.icon aria-hidden className={cn("h-5 w-5", item.color)} />
-                        </div>
-                        <span className="font-semibold text-white text-sm">
-                          {item.label}
-                        </span>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Sign in (Mobile) */}
-              <motion.div
-                className="mt-4"
+                className="mt-6 border-t border-white/10 pt-6"
                 variants={mobileNavItemVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 custom={navLinks.length + 1}
               >
-                <Link href="/get-started" onClick={closeMobileMenu} className="mb-3 flex w-full items-center justify-center rounded-xl bg-[#F2A93B] px-4 py-3.5 font-semibold text-[#0F1E45]">
+                <Link href={GET_STARTED_HREF} onClick={closeMobileMenu} className="mb-3 flex w-full items-center justify-center rounded-xl bg-[#F2A93B] px-4 py-3.5 font-semibold text-[#0F1E45]">
                   Get started
                 </Link>
                 <Link
@@ -1013,9 +859,6 @@ export function Navbar() {
                   <LogIn className="h-5 w-5" aria-hidden />
                   Sign in
                 </Link>
-                <p className="mt-2 text-center text-xs text-white/45">
-                  For learners in a Learning Network class
-                </p>
               </motion.div>
 
               {/* Contact Info */}

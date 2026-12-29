@@ -70,7 +70,7 @@ function AboutHero() {
               ))}
             </ul>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:justify-end">
-              <PrimaryButton href="/get-involved/enroll">Join a program</PrimaryButton>
+              <PrimaryButton href="/get-started">Get started</PrimaryButton>
               <SecondaryButton href="#our-story">Read our story</SecondaryButton>
             </div>
           </motion.div>
@@ -384,8 +384,8 @@ const AUDIENCES = [
     title: "Youth",
     who: "Kids 6 to 12 and teens 13 to 18 who want to know how things work.",
     text: "Robots they program, AI they direct, designs they 3D-print, and stories they write and hold in their hands.",
-    href: "/programs/tech-ready-youth",
-    cta: "Explore Tech Ready Youth",
+    href: "/families",
+    cta: "See what's here for kids and teens",
   },
   {
     icon: "network",
@@ -471,7 +471,7 @@ export function AboutContentPremium() {
         eyebrow="Your move"
         title="Come build it with us."
         body="Join a program, bring us your organization, or back the work. Whichever door you pick, we'll meet you there."
-        primary={{ href: "/get-involved/enroll", label: "Join a program" }}
+        primary={{ href: "/get-started", label: "Get started" }}
         secondary={{ href: "/get-involved/partner", label: "Partner with us" }}
       />
     </>

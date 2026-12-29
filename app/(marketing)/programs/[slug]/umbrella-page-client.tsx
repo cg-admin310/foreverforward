@@ -403,7 +403,7 @@ function UmbrellaCTA({ umbrella }: { umbrella: UmbrellaDetail }) {
         title={`Ready for ${umbrella.name}? Pick your program.`}
         body="Tell us you're interested and we'll reach out with the next date. Not sure which one fits? Take the fit quiz and we'll point you to it."
         primary={{ href: `/get-involved/enroll?program=${umbrella.slug}`, label: "I'm interested" }}
-        secondary={{ href: "/get-involved/assess", label: "Take the fit quiz" }}
+        secondary={{ href: "/get-started", label: "Not sure? Start here" }}
       />
       <div className="bg-[#F5F7FC] ff-light pb-16">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">

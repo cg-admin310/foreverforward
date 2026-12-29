@@ -115,7 +115,7 @@ function OtcHero() {
               See the next outing
             </Link>
             <Link
-              href="/get-involved/enroll"
+              href="/get-started"
               className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/25 text-white font-semibold hover:border-[#F2A93B]/60 hover:bg-white/5 transition-colors"
             >
               <Handshake className="h-5 w-5 text-[var(--ff-accent)]" />

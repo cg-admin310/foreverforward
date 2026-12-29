@@ -21,8 +21,8 @@ const FEATURED_WORK = ["a-new-day-foundation", "eves-garden-of-wellness", "carso
 
 // The hero's "start here" doors: one click for each kind of visitor.
 const START_HERE = [
-  { label: "a parent", href: "/events" },
-  { label: "a teen", href: "/network/courses/tech-ready-youth" },
+  { label: "a parent", href: "/families" },
+  { label: "a teen", href: "/lula" },
   { label: "a dad", href: "/network/courses/father-forward-project" },
   { label: "with an organization", href: "/get-involved/partner" },
   { label: "a donor", href: "/get-involved/donate" },

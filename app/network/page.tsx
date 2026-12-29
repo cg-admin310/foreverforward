@@ -24,12 +24,14 @@ import {
   PROVING_GROUND,
   SELF_PACED_PICKS,
   UPCOMING_ENROLLMENTS,
-  catalogCourse,
+  adultCatalog,
 } from "@/lib/data/learning-network";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata("/network");
+
+const adultCourse = (slug: string) => adultCatalog().find((c) => c.slug === slug);
 
 const display = "font-[family-name:var(--font-ff-display)]";
 const eyebrow = "text-[13px] font-bold uppercase tracking-[0.16em]";
@@ -44,8 +46,8 @@ function classWhen(c: Pick<OpenClass, "startsOn" | "endsOn" | "running">): strin
 
 export default async function NetworkHomePage({ searchParams }: { searchParams: Promise<{ interest?: string }> }) {
   const [openClasses, { interest }] = await Promise.all([getOpenClasses(), searchParams]);
-  const selfPaced = SELF_PACED_PICKS.map(catalogCourse).filter((c) => !!c);
-  const onTheWay = MORE_ON_THE_WAY.map(catalogCourse).filter((c) => !!c);
+  const selfPaced = SELF_PACED_PICKS.map(adultCourse).filter((c) => !!c);
+  const onTheWay = MORE_ON_THE_WAY.map(adultCourse).filter((c) => !!c);
 
   return (
     <div className={`${ffDisplay.variable} bg-[#F5F7FC] ff-light`}>
@@ -72,8 +74,8 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                 </span>
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-[#D6DCEC]">
-                Hands-on classes for dads, teens and families, taught in person around LA. Build a gaming PC, run a data
-                center, make a plan for your money. Free for everyone in the class.
+                Hands-on classes for young adults and adults, taught in person around LA. Run a data center, bring a
+                business back online, make a plan for your money. Free for everyone in the class.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a href="#join" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2A93B] px-6 text-lg font-bold text-[#0F1E45] hover:bg-[#FFC85C]">
@@ -89,6 +91,11 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                 <Link href={orgPath("forever-forward", "sign-in")} className="font-semibold text-white underline underline-offset-4">
                   Sign in
                 </Link>
+                . Here for a kid or a teen?{" "}
+                <Link href="/families" className="font-semibold text-white underline underline-offset-4">
+                  Go to Lula
+                </Link>
+                .
               </p>
             </div>
 
@@ -172,15 +179,19 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
             </div>
           )}
 
-          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {/* One course gets a wide card; two or more share the row. */}
+          <ul className={UPCOMING_ENROLLMENTS.length > 1 ? "mt-10 grid gap-5 md:grid-cols-2" : "mt-10"}>
             {UPCOMING_ENROLLMENTS.map((c) => (
-              <li key={c.slug} className="group flex flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light shadow-[0_1px_0_rgba(15,30,69,0.04)] transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(15,30,69,0.35)]">
+              <li
+                key={c.slug}
+                className={`group flex flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light shadow-[0_1px_0_rgba(15,30,69,0.04)] transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(15,30,69,0.35)] ${UPCOMING_ENROLLMENTS.length > 1 ? "" : "md:grid md:grid-cols-2"}`}
+              >
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#E4E9F4]">
                   <Image
                     src={c.image}
                     alt=""
                     fill
-                    sizes="(min-width: 1024px) 33vw, 100vw"
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                   <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0F1E45]/90 ff-dark px-3 py-1 text-xs font-bold text-white">
@@ -193,8 +204,8 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                     </span>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col p-5 lg:p-6">
-                  <h3 className={`${display} text-[22px] font-extrabold leading-tight tracking-tight lg:text-[24px]`}>{c.name}</h3>
+                <div className="flex flex-1 flex-col p-5 sm:p-8">
+                  <h3 className={`${display} text-[26px] font-extrabold leading-tight tracking-tight lg:text-[32px]`}>{c.name}</h3>
                   <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[#33405F]">{c.line}</p>
                   <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4A5677]">
                     <span className="inline-flex items-center gap-1.5">
@@ -274,7 +285,7 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                     <div>
                       <p className="text-lg font-bold">More than tech</p>
                       <p className="mt-0.5 text-[15px] leading-relaxed text-[#D6DCEC]">
-                        Courses on money, family, health and work are on the way, for kids from 8 up to grandparents.
+                        Courses on money, family, health and work are on the way, from your first job to retirement.
                       </p>
                     </div>
                   </li>

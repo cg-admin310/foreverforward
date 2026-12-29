@@ -5,8 +5,9 @@
 // by subject. Nothing here has class dates yet, so each card says "In the
 // works" and none offers a sign-up.
 //
-// `audience` changes the words, not the courses: learners read what they walk
-// out with; partners also see what their organization does to offer it.
+// `audience`: learners see the courses for young adults and adults, and what
+// they walk out with; partners also see the courses for kids and teens, and
+// what their organization does to offer each one.
 
 import { useMemo, useState } from "react";
 import { AddCourseLink } from "@/components/network/add-course-link";
@@ -14,6 +15,7 @@ import { ArrowRight, BookOpen, ChevronDown, Clock, Plus, Users } from "lucide-re
 import {
   CATALOG_COURSES,
   CATALOG_SUBJECTS,
+  adultCatalog,
   type CatalogCourse,
   type CatalogFormat,
   type CatalogSubject,
@@ -34,7 +36,7 @@ const FORMAT_BADGE: Record<CatalogFormat, { label: string; className: string }> 
 
 /** Partners don't see courses Forever Forward leads on its own for now. */
 function pool(audience: "learner" | "partner") {
-  return audience === "partner" ? CATALOG_COURSES.filter((c) => !c.ffOnly) : CATALOG_COURSES;
+  return audience === "partner" ? CATALOG_COURSES.filter((c) => !c.ffOnly) : adultCatalog();
 }
 
 function count(audience: "learner" | "partner", format: FormatFilter, subject: CatalogSubject | "all") {

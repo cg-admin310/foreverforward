@@ -8,6 +8,8 @@ import { ArrowLeft, ArrowRight, BookOpenText, Box, CalendarDays, Clock, Route, T
 import { enroll, joinClassByCode, type OfferingDetail } from "@/lib/actions/network/learning";
 import type { LearnerRecord } from "@/lib/actions/network/progress";
 import { MyProgress } from "@/components/network/progress/my-progress";
+import { isTeenClass } from "@/lib/data/learning-network";
+import { isLulaOrg } from "@/lib/lula/school";
 import { orgPath } from "@/lib/network/constants";
 import { hoursText, type OpenClass } from "@/lib/network/learning-rules";
 import { attempt } from "@/lib/network/report-error";
@@ -169,6 +171,7 @@ export function SignatureCoursePage({
                   offeringId={course.offeringId}
                   classes={course.classes}
                   paid={false}
+                  classOnly={isLulaOrg(slug) && isTeenClass(course.syllabusSlug ?? "")}
                 />
               )}
               {started && !course.myClass && course.classes.length > 0 && (
@@ -306,6 +309,7 @@ export function ClassOptions({
   offeringId,
   classes,
   paid,
+  classOnly = false,
 }: {
   tone: Tone;
   orgId: string;
@@ -313,6 +317,8 @@ export function ClassOptions({
   offeringId: string;
   classes: OpenClass[];
   paid: boolean;
+  /** Taught only as a class: no starting at your own pace. */
+  classOnly?: boolean;
 }) {
   const t = TONE[tone];
   const after = useAfterJoin(slug);
@@ -376,7 +382,8 @@ export function ClassOptions({
           </ul>
         </div>
       )}
-      <button
+      {classOnly && classes.length === 0 && <p className={cn("font-semibold", t.muted)}>Your teacher adds you when the next class opens.</p>}
+      {!classOnly && <button
         type="button"
         disabled={busy !== null}
         onClick={() => join("self")}
@@ -384,7 +391,7 @@ export function ClassOptions({
       >
         {busy === "self" ? "Signing you up…" : selfLabel}
         {busy !== "self" && !classes.length && <ArrowRight className="h-4 w-4" aria-hidden />}
-      </button>
+      </button>}
       {classes.length > 0 && <ClassCodeField tone={tone} orgId={orgId} slug={slug} offeringId={offeringId} />}
     </div>
   );

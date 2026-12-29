@@ -72,7 +72,7 @@ const quickLinks = [
   {
     title: "Enroll in a program",
     description: "Classes, events and workshops, free for the people in them",
-    href: "/get-involved/enroll",
+    href: "/get-started",
     icon: GraduationCap,
     color: "gold",
   },
@@ -532,7 +532,7 @@ export function ContactContentPremium() {
         eyebrow="Ready when you are"
         title="You don't need it all figured out."
         body="Come to an event, join a class, or just call. Bring your questions; we'll take it from there."
-        primary={{ href: "/get-involved/enroll", label: "Enroll in a program" }}
+        primary={{ href: "/get-started", label: "Get started" }}
         secondary={{ href: "/events", label: "See upcoming events" }}
       />
     </>

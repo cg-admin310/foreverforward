@@ -4,24 +4,17 @@
 // opens. Saves a lead through joinNetworkList; it does not make an account.
 
 import { useState } from "react";
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { joinNetworkList } from "@/lib/actions/network/first-notice";
 import { FIRST_NOTICE_OPTIONS } from "@/lib/data/learning-network";
 import { Button, Field, Notice, inputClass } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
 
-type ForWhom = "me" | "teen" | "both";
-const FOR: { id: ForWhom; label: string }[] = [
-  { id: "me", label: "Me" },
-  { id: "teen", label: "My teen" },
-  { id: "both", label: "Both" },
-];
-
 export function FirstNoticeForm({ initialInterest }: { initialInterest?: string }) {
   const [interests, setInterests] = useState<string[]>(
     initialInterest && FIRST_NOTICE_OPTIONS.some((o) => o.id === initialInterest) ? [initialInterest] : []
   );
-  const [forWhom, setForWhom] = useState<ForWhom>("me");
   const [form, setForm] = useState({ name: "", email: "", phone: "", zip: "", website: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +27,7 @@ export function FirstNoticeForm({ initialInterest }: { initialInterest?: string 
     setBusy(true);
     setError(null);
     try {
-      const res = await joinNetworkList({ ...form, forWhom, interests });
+      const res = await joinNetworkList({ ...form, forWhom: "me", interests });
       if (!res.success) {
         setError(res.error);
         return;
@@ -107,26 +100,10 @@ export function FirstNoticeForm({ initialInterest }: { initialInterest?: string 
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="text-sm font-semibold">Who&apos;s it for?</legend>
-          <div className="mt-2 inline-flex rounded-xl border border-[#C2CADD] p-1">
-            {FOR.map((f) => (
-              <label
-                key={f.id}
-                className={cn(
-                  "cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#0F1E45]",
-                  forWhom === f.id ? "bg-[#F2A93B] text-[#0F1E45]" : "text-[#33405F]"
-                )}
-              >
-                <input type="radio" name="for" className="sr-only" checked={forWhom === f.id} onChange={() => setForWhom(f.id)} />
-                {f.label}
-              </label>
-            ))}
-          </div>
-          {forWhom !== "me" && (
-            <p className="mt-2 text-sm text-[#4A5677]">Sign up as the parent or guardian. Teens join a class with your OK.</p>
-          )}
-        </fieldset>
+        <p className="text-sm text-[#4A5677]">
+          For young adults and adults. Signing up a kid or a teen?{" "}
+          <Link href="/families" className="font-semibold text-[#0F1E45] underline underline-offset-4">Start with Lula</Link>.
+        </p>
 
         {/* People never see this field; bots fill it in. */}
         <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">

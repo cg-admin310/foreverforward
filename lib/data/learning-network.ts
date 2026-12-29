@@ -21,7 +21,7 @@ export const LEARNING_NETWORK = {
   line: "Every Forever Forward course in one place: classes taught in person, with short self-paced courses on the way.",
   /** A sentence or two for bridges on other pages. */
   pitch:
-    "Courses don't live on the Programs page. They live in the Learning Network: Father Forward, Tech Ready Youth and Press Start, our esports course for teens, each taught as a class by a trained instructor. Courses on money, family, health and work are on the way, some of them self-paced.",
+    "The Learning Network is where young adults and adults take our courses. The Father Forward Project is taught as a class by a trained instructor. Courses on money, family, health and work are on the way, some of them self-paced. Teens take their classes in Lula.",
 } as const;
 
 /**
@@ -426,7 +426,7 @@ export const CATALOG_COURSES: CatalogCourse[] = [
  * says "Enrollment opens soon" and offers first notice instead of a sign-up.
  * Open classes (lib/network/open-classes) show above these when there are any.
  */
-export const UPCOMING_ENROLLMENTS: {
+interface UpcomingEnrollment {
   slug: string;
   name: string;
   who: string;
@@ -436,7 +436,9 @@ export const UPCOMING_ENROLLMENTS: {
   /** A public syllabus page, for the courses open now. */
   href?: string;
   isNew?: boolean;
-}[] = [
+}
+
+export const UPCOMING_ENROLLMENTS: UpcomingEnrollment[] = [
   {
     slug: "father-forward-project",
     name: "The Father Forward Project",
@@ -446,6 +448,14 @@ export const UPCOMING_ENROLLMENTS: {
     image: "/images/community/home-hero.jpg",
     href: "/network/courses/father-forward-project",
   },
+];
+
+/**
+ * The classes for teens. Families find these in Lula (/lula/courses), never on
+ * the Learning Network's public pages, which are for young adults and adults.
+ * Partner organizations can still teach them to their own teens.
+ */
+export const TEEN_CLASSES: UpcomingEnrollment[] = [
   {
     slug: "tech-ready-youth",
     name: "Tech Ready Youth",
@@ -453,7 +463,7 @@ export const UPCOMING_ENROLLMENTS: {
     length: "7 class sessions",
     line: "Take a laptop apart, connect a ship from space, program a robot and print in 3D.",
     image: "/images/programs/try-robotics.jpg",
-    href: "/network/courses/tech-ready-youth",
+    href: "/lula/courses/tech-ready-youth",
   },
   {
     slug: "press-start",
@@ -462,38 +472,43 @@ export const UPCOMING_ENROLLMENTS: {
     length: "8 sessions, then Game Day",
     line: "Build a gaming PC, cable a LAN, set up a live stream, then run a real esports tournament for your community.",
     image: "/images/network/labs/gaming-pc.jpg",
-    href: "/network/courses/press-start",
-    isNew: true,
-  },
-  {
-    slug: "money-moves",
-    name: "Money Moves",
-    who: "Teens 13 to 18",
-    length: "6 class sessions",
-    line: "Your own account, savings that grow on their own, and a plan for after high school.",
-    image: "/images/network/money-moves.jpg",
+    href: "/lula/courses/press-start",
     isNew: true,
   },
 ];
 
+const TEEN_CLASS_SLUGS = new Set(TEEN_CLASSES.map((c) => c.slug));
+export const isTeenClass = (slug: string) => TEEN_CLASS_SLUGS.has(slug);
+
+/** Courses in the works for kids and teens: listed in Lula and for partners, not in the adult catalog. */
+export const K12_CATALOG = ["money-sprouts", "code-starters", "money-moves", "first-paycheck", "launch-year", "count-the-real-cost"];
+
+/** Who a course is for on the adult pages, when the shared line also names a teen version. */
+export const ADULT_WHO: Record<string, string> = {
+  "heavy-days": "Adults",
+  "own-it": "Adults with a side hustle, a skill or an idea",
+  "try-the-job": "Adults trying out a new line of work",
+};
+
+/** The catalog as learners see it: young adults and adults. Partners see every course. */
+export const adultCatalog = () =>
+  CATALOG_COURSES.filter((c) => !K12_CATALOG.includes(c.slug)).map((c) => (ADULT_WHO[c.slug] ? { ...c, who: ADULT_WHO[c.slug] } : c));
+
 /** What someone can ask to hear first about when they join the network as a member. */
 export const FIRST_NOTICE_OPTIONS: { id: string; label: string }[] = [
   { id: "father-forward-project", label: "Father Forward" },
-  { id: "tech-ready-youth", label: "Tech Ready Youth" },
-  { id: "press-start", label: "Press Start (esports)" },
-  { id: "money-moves", label: "Money Moves" },
   { id: "mother-forward", label: "Mother Forward" },
   { id: "self-paced", label: "Self-paced courses" },
 ];
 
 /** The self-paced courses named on /network (a taste, not the list). */
-export const SELF_PACED_PICKS = ["pull-your-report", "before-you-sign", "first-paycheck", "claim-whats-yours"] as const;
+export const SELF_PACED_PICKS = ["pull-your-report", "before-you-sign", "student-debt-sorted", "claim-whats-yours"] as const;
 
 /**
  * The courses named in "More on the way" on /network. The rest are on
- * /network/courses. Press Start is published and in "Coming up", so it isn't repeated here.
+ * /network/courses.
  */
-export const MORE_ON_THE_WAY = ["mother-forward", "own-it", "credit-comeback", "keys", "launch-year", "code-starters"] as const;
+export const MORE_ON_THE_WAY = ["mother-forward", "own-it", "credit-comeback", "keys", "heavy-days", "get-hired"] as const;
 
 /**
  * Proving Ground on the public pages: stills captured from the real labs, plus

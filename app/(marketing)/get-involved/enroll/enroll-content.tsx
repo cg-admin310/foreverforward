@@ -1167,7 +1167,7 @@ export function EnrollContent({
                     <p>
                       Have a teen, 13 to 18?{" "}
                       <Link
-                        href="/network/courses/tech-ready-youth"
+                        href="/lula/courses/tech-ready-youth"
                         className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
                       >
                         See what they&apos;d build in Tech Ready Youth

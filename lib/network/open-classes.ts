@@ -1,5 +1,5 @@
 // Open classes (cohorts) across the Learning Network, for the public "find a
-// class" list on /network and the Enroll page. A class is listed when its
+// class" lists: adult classes on /network, teen classes on their Lula page. A class is listed when its
 // organization switched "listed" on (migration 026), it is planned or running,
 // hasn't ended, belongs to an active organization, and teaches one of Forever
 // Forward's signature courses. Before migration 026 the query errors and the
@@ -12,6 +12,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { startPath } from "@/lib/signup";
 import { FACILITATOR_COURSE_SLUG } from "@/lib/network/learning-rules";
+import { isTeenClass } from "@/lib/data/learning-network";
 
 export interface OpenClass {
   id: string;
@@ -37,7 +38,8 @@ function today(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 }
 
-export async function getOpenClasses(): Promise<OpenClass[]> {
+/** Classes for young adults and adults, or the ones for teens. Never both in one list. */
+export async function getOpenClasses(audience: "adults" | "teens" = "adults"): Promise<OpenClass[]> {
   try {
     const db = createAdminClient();
     const { data: cohorts, error } = await db
@@ -95,7 +97,7 @@ export async function getOpenClasses(): Promise<OpenClass[]> {
         const org = orgById.get(c.org_id);
         const offering = offeringById.get(c.offering_id);
         const course = offering ? courseById.get(offering.course_id) : undefined;
-        if (!org || !course) return [];
+        if (!org || !course || isTeenClass(course.slug) !== (audience === "teens")) return [];
         return [
           {
             id: c.id,

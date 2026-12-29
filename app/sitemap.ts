@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { getPublishedEvents } from "@/lib/actions/events";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { TEEN_CLASSES } from "@/lib/data/learning-network";
 import { ACADEMY } from "@/lib/lula/academy";
 import { GAMES } from "@/lib/lula/catalog";
 import { LITTLE } from "@/lib/lula/little/games";
@@ -44,6 +45,7 @@ const staticRoutes = [
   "/lula/reports",
   "/lula/tutors",
   "/lula/courses",
+  ...TEEN_CLASSES.map((c) => `/lula/courses/${c.slug}`),
   "/lula/grown-ups",
   "/lula/family",
   "/lula/little",
@@ -58,15 +60,15 @@ const staticRoutes = [
   "/get-involved/sponsor",
   "/get-involved/volunteer",
   "/get-involved/partner",
-  "/get-involved/enroll",
   "/get-started",
+  "/families",
+  "/adults",
 ];
 
 // Program slugs: umbrellas, their sub-programs, and the Marigold/CommonGround
 // tool pages. Each one resolves under app/(marketing)/programs.
 const programSlugs = [
   "future-tech",
-  "tech-ready-youth",
   "tech-for-organizations",
   "future-tech-sessions",
   "future-tech-lab",

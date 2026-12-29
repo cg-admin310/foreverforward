@@ -128,7 +128,7 @@ export function staffTools(
       input: z.object({}),
       run: async () => {
         const c = await getOpenClasses();
-        return c.length ? c.slice(0, 20) : { none: "No classes are open to join right now. People can get on the list at /get-involved/enroll?track=course." };
+        return c.length ? c.slice(0, 20) : { none: "No classes are open to join right now. Adults can get on the list at /network#join. Teens and their parents start at /lula/family." };
       },
     }),
     tool({
