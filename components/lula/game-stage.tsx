@@ -79,7 +79,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
 
   const icon = "flex h-11 w-11 items-center justify-center rounded-lg hover:bg-[var(--panel)]";
   return (
-    <div ref={box} className={cn("lula flex flex-col bg-[var(--ink)]", full ? "fixed inset-0 z-50 h-dvh" : "h-[calc(100dvh-7.25rem)] min-h-[34rem] lg:h-[calc(100dvh-4rem)]")} style={{ minHeight: full ? 0 : undefined }}>
+    <div ref={box} className={cn("lula flex flex-col bg-[var(--ink)]", full ? "fixed inset-0 z-50 h-dvh" : "h-[calc(100dvh-7.25rem)] min-h-[34rem] xl:h-[calc(100dvh-4rem)]")} style={{ minHeight: full ? 0 : undefined }}>
       <div className="flex h-14 shrink-0 items-center gap-1 px-3 sm:px-5" style={{ borderBottom: `4px solid ${b.color}` }}>
         <p className="lula-shout mr-auto truncate text-lg">{info.name}</p>
         {price > 0 && <p className="mr-2 text-sm font-bold tabular-nums text-[var(--gold)]">{balance(save).toLocaleString("en-US")} points</p>}

@@ -125,7 +125,7 @@ function Course({ c }: { c: MyCourse }) {
             {schoolInfo(c.school).name}. {open ? "Open to kids." : c.check?.status === "review" ? "With Forever Forward. We'll email you." : "Draft. Kids can't see it."}
           </p>
         </div>
-        <Link href={edit} className="lula-btn lula-btn-quiet !bg-[var(--deep)]">
+        <Link href={edit} className="lula-btn lula-btn-quiet [--face:var(--deep)]">
           Edit it
         </Link>
       </div>
@@ -170,7 +170,7 @@ function Course({ c }: { c: MyCourse }) {
           </button>
         )}
         {missing > 0 && (
-          <button type="button" className="lula-btn lula-btn-quiet !bg-[var(--deep)]" disabled={busy} onClick={styles}>
+          <button type="button" className="lula-btn lula-btn-quiet [--face:var(--deep)]" disabled={busy} onClick={styles}>
             Write the {missing} missing version{missing === 1 ? "" : "s"} now
           </button>
         )}

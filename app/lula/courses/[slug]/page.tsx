@@ -36,7 +36,7 @@ export default async function LulaClassPage({ params }: Props) {
       </Link>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
-          <h1 className="lula-shout text-5xl sm:text-7xl">{c.name}</h1>
+          <h1 className="lula-shout text-6xl sm:text-8xl">{c.name}</h1>
           <p className="mt-5 max-w-xl text-xl leading-relaxed text-[var(--soft)]">{c.line}</p>
           <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
             {[

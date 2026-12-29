@@ -64,19 +64,19 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
       </a>
       <header className="sticky top-0 z-40 bg-[var(--deep)]">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-5 px-4 sm:px-6">
-          <Link href={player?.school === "elementary" ? "/lula/little" : "/lula"} className={cn("lula-shout text-2xl", !little && "text-[var(--gold)]")}>
+          <Link href={player?.school === "elementary" ? "/lula/little" : "/lula"} className={little ? "lula-shout text-2xl" : "lula-btn lula-shout !min-h-11 !px-5 text-3xl"}>
             Lula
           </Link>
-          <nav aria-label="Lula" className="hidden gap-1 lg:flex">
+          <nav aria-label="Lula" className="hidden xl:flex">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className={cn("rounded-lg px-3 py-2.5 text-[15px] font-semibold text-[var(--soft)] hover:text-white", on(l) && "bg-[var(--panel)] text-white")}>
+              <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className={cn("flex h-16 items-center border-b-4 whitespace-nowrap border-transparent px-2.5 font-semibold text-[var(--soft)] hover:text-white", little ? "text-[15px]" : "lula-shout pt-1 text-[17px]", on(l) && "border-[var(--gold)] text-white")}>
                 {l.label}
               </Link>
             ))}
           </nav>
           {little ? <ReadToggle /> : <div className="ml-auto flex items-center gap-2.5" aria-label={`Level ${level}. ${into} of ${need} points to the next level.`} role="img">
-            <span className="h-2.5 w-24 overflow-hidden rounded-full bg-[var(--panel)] max-sm:hidden">
-              <span className="block h-full rounded-full bg-[var(--gold)] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
+            <span className="h-3.5 w-24 -skew-x-12 overflow-hidden bg-[var(--panel)] max-sm:hidden xl:max-2xl:hidden">
+              <span className="block h-full bg-[#5CF2D6] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
             </span>
             <span className="whitespace-nowrap text-sm font-bold tabular-nums">Level {level}</span>
           </div>}
@@ -90,9 +90,9 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
             </Link>
           )}
         </div>
-        <nav aria-label="Lula" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:hidden">
+        <nav aria-label="Lula" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] xl:hidden">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className={cn("whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--soft)]", on(l) && "bg-[var(--panel)] text-white")}>
+            <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className={cn("flex min-h-11 items-center whitespace-nowrap border-b-4 border-transparent px-3 font-semibold text-[var(--soft)]", little ? "text-sm" : "lula-shout pt-1 text-lg", on(l) && "border-[var(--gold)] text-white")}>
               {l.label}
             </Link>
           ))}

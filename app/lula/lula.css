@@ -1,52 +1,110 @@
-/* Lula: same navy and gold as Forever Forward, turned up. Archivo at its
-   widest for anything you'd shout; Public Sans for anything you'd read. */
+/* Lula: player select at a big match. Cobalt, coral and gold slabs cut on one
+   slant, square corners, and Saira leaning forward for anything you'd shout.
+   Public Sans for anything you'd read. */
 .lula {
-  --ink: #0f1e45;
-  --deep: #0a1533;
-  --panel: #182a5a;
-  --line: #34487f;
-  --soft: #c4cee8;
+  --ink: #10164a;
+  --deep: #090d2e;
+  --panel: #232f8f;
+  --line: #4a5bd4;
+  --soft: #c9d1ff;
   --gold: #ffc93c;
+  --cobalt: #2a3cff;
+  --coral: #ff4d3d;
   --ff-ring: #ffc93c;
   background: var(--ink);
   color: #fff;
   min-height: 100dvh;
 }
+/* Every rounded card, button and field in here goes square. */
+.lula:not(.little) {
+  --radius: 0.125rem;
+  --radius-lg: 0.125rem;
+  --radius-xl: 0.125rem;
+  --radius-2xl: 0.125rem;
+  --radius-3xl: 0.125rem;
+}
 .lula-shout {
-  font-family: var(--font-archivo), sans-serif;
-  font-stretch: 125%;
-  font-weight: 850;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  font-family: var(--font-lula), var(--font-archivo), sans-serif;
+  font-stretch: 100%;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap-style: balance;
 }
 .lula :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
 .lula-btn {
+  --face: var(--gold);
+  --edge: #b98709;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   min-height: 48px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 22px;
-  border-radius: 12px;
-  background: var(--gold);
+  padding: 0 26px;
   color: var(--ink);
-  font-weight: 750;
-  box-shadow: 0 4px 0 #b98709;
+  font-weight: 800;
+}
+/* The slab leans; the words on it don't. */
+.lula-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 5px;
+  z-index: -1;
+  transform: skewX(-12deg);
+  background: var(--face);
+  box-shadow: 0 4px 0 var(--edge);
   transition: transform 0.08s, box-shadow 0.08s;
 }
-.lula-btn:hover { filter: brightness(1.05); }
-.lula-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b98709; }
+.lula-btn:hover::before { filter: brightness(1.1); }
+.lula-btn:active::before { transform: translateY(3px) skewX(-12deg); box-shadow: 0 1px 0 var(--edge); }
 .lula-btn:disabled { opacity: 0.45; pointer-events: none; }
-.lula-btn-quiet {
-  background: var(--panel);
-  color: #fff;
-  box-shadow: 0 4px 0 #0a1533;
+.lula-btn-quiet { --face: var(--panel); --edge: var(--deep); color: #fff; }
+
+/* A slab with two corners cut off. The outline goes inside, where it isn't cut too. */
+.lula-cut { clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
+.lula .lula-cut:focus-visible, .lula .lula-cut :focus-visible { outline: 4px solid #fff; outline-offset: -8px; box-shadow: inset 0 0 0 10px var(--ink); }
+
+/* The front page: one hard slash of color behind the player. */
+.lula-arena { background: var(--cobalt); }
+.lula-slash { background: linear-gradient(102deg, transparent 0 24%, var(--gold) 24% 28%, var(--coral) 28% 80%, var(--ink) 80%); }
+@media (min-width: 1024px) {
+  .lula-slash { background: linear-gradient(102deg, transparent 0 42%, var(--gold) 42% 43.6%, var(--coral) 43.6% 69%, var(--ink) 69%); }
 }
-.lula-btn-quiet:active { box-shadow: 0 1px 0 #0a1533; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lula-slash { background: linear-gradient(102deg, transparent 0 42%, var(--gold) 42% 43.6%, var(--coral) 43.6% 61%, var(--ink) 61%); }
+}
+.lula-mode { transition: transform 0.15s; }
+@media (min-width: 1024px) {
+  .lula-mode { clip-path: polygon(26px 0, 100% 0, calc(100% - 26px) 100%, 0 100%); margin-right: -18px; }
+  .lula-mode:hover { transform: translateY(-8px); }
+}
+
+/* The slab at the top of every other page. */
+.lula-top {
+  position: relative;
+  isolation: isolate;
+  padding: 2.75rem 0 4.25rem;
+  background: var(--cobalt);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 36px), 0 100%);
+}
+.lula-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(102deg, transparent 0 74%, var(--gold) 74% 75.4%, var(--sash) 75.4% 92%, var(--ink) 92%);
+}
+@media (max-width: 1023px) {
+  .lula-top::before { background: linear-gradient(102deg, transparent 0 89%, var(--sash) 89%); }
+  .lula-top > div { padding-right: 13%; }
+}
 
 /* A bucket: straight sides, round bottom, a rim, and paint inside. */
 .lula-bucket { position: relative; width: 100%; aspect-ratio: 0.86; }
@@ -55,7 +113,7 @@
   inset: 7% 5% 0;
   overflow: hidden;
   border-radius: 6px 6px 34px 34px;
-  background: #0a1533;
+  background: var(--deep);
   clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
 }
 .lula-bucket-rim {
@@ -87,7 +145,7 @@
 @keyframes lula-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .lula-shake { animation: lula-shake 0.18s 2; }
 @media (prefers-reduced-motion: reduce) {
-  .lula *, .lula *::before { animation: none !important; transition: none !important; }
+  .lula *, .lula *::before, .lula *::after { animation: none !important; transition: none !important; }
 }
 
 /* Elementary: cut paper on cream, in letters made for people learning to read.
@@ -97,17 +155,23 @@
   --deep: #f1e3c3;
   --line: #d9c08f;
   --soft: #454a66;
+  --ink: #0f1e45;
   --ff-ring: #24315e;
   background: #fbf0da;
   color: #24315e;
   font-family: var(--font-little), sans-serif;
 }
-.little :is(h1, h2, h3, .lula-shout) { font-family: inherit; font-stretch: normal; font-weight: 700; line-height: 1.1; letter-spacing: 0; }
+.little :is(h1, h2, h3, .lula-shout) { font-family: inherit; font-stretch: normal; font-weight: 700; font-style: normal; text-transform: none; line-height: 1.1; letter-spacing: 0; }
 .little .text-white { color: inherit; }
 .little .text-\[\#FFB3A1\] { color: #a3271a; }
 .little :focus-visible { outline-color: #24315e; }
 .little .paper { filter: drop-shadow(0 3px 0 rgb(36 49 94 / 0.16)); }
-.little .lula-btn-quiet { color: #24315e; box-shadow: 0 4px 0 #d9c08f; }
+.little .lula-btn::before { inset: 0; transform: none; border-radius: 12px; }
+.little .lula-btn:active::before { transform: translateY(3px); }
+.little .lula-btn-quiet { --edge: #d9c08f; color: #24315e; }
+.little .lula-cut { clip-path: none; }
+.little .lula-top { padding: 2.75rem 0 0; background: none; clip-path: none; }
+.little .lula-top::before { content: none; }
 .little-card {
   background: #fffdf5;
   border-radius: 1.5rem;

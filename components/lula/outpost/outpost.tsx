@@ -186,7 +186,7 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
   const chip = "min-h-11 rounded-xl bg-[var(--deep)] px-3.5 text-sm font-bold hover:bg-[var(--panel)]";
 
   return (
-    <div className="relative h-[calc(100dvh-7.25rem)] min-h-[30rem] select-none overflow-hidden bg-[#7FC4C4] lg:h-[calc(100dvh-4rem)]">
+    <div className="relative h-[calc(100dvh-7.25rem)] min-h-[30rem] select-none overflow-hidden bg-[#7FC4C4] xl:h-[calc(100dvh-4rem)]">
       <h1 className="sr-only">The Lula Outpost</h1>
       <div className="absolute inset-0 touch-none" onPointerDown={(e) => panel !== "closet" && lookAround(e, controls)}>
         <OutpostScene

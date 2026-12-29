@@ -33,8 +33,8 @@ function Hair({ style }: { style: number }) {
       return cap;
     case 1:
       return (
-        <mesh position={[0, 0.17, -0.06]}>
-          <icosahedronGeometry args={[0.43, 2]} />
+        <mesh position={[0, 0.24, -0.14]}>
+          <icosahedronGeometry args={[0.42, 2]} />
           {m}
         </mesh>
       );

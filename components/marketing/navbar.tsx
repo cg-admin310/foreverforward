@@ -34,7 +34,17 @@ const GET_STARTED_HREF = "/get-started";
 // to the Learning Network.
 const navLinks: NavLink[] = [
   {
-    label: "Kids, teens and parents",
+    label: "About us",
+    dropdown: [
+      { href: "/about", label: "Our story", description: "Who we are, how we started, and why" },
+      { href: "/programs", label: "All programs", description: "Everything we run, on one page" },
+      { href: "/about/travis", label: "Meet Travis", description: "The AI helper we're building" },
+      { href: "/how-we-built-this", label: "How we built this", description: "Who made this site, and how AI helped" },
+      { href: "/contact", label: "Contact", description: "Call, email or visit" },
+    ],
+  },
+  {
+    label: "Kids and families",
     intro: "Kindergarten to 12th grade, and the grown-ups raising them.",
     dropdown: [
       { href: "/lula", label: "Lula", description: "Games, worlds and courses for kids and teens" },
@@ -50,7 +60,7 @@ const navLinks: NavLink[] = [
     ],
   },
   {
-    label: "Adults",
+    label: "Adult classes",
     intro: "Free classes for young adults and adults, and someone to help you plan.",
     dropdown: [
       { href: "/network", label: "Learning Network", description: "Classes coming up, and how to hear first" },
@@ -64,7 +74,7 @@ const navLinks: NavLink[] = [
     ],
   },
   {
-    label: "Organizations",
+    label: "For organizations",
     intro: "For nonprofits, churches, schools, community groups and small businesses.",
     dropdown: [
       { href: "/network/join-the-network", label: "Teach our courses", description: "Join the Learning Network and get your team trained" },
@@ -74,7 +84,8 @@ const navLinks: NavLink[] = [
     ],
   },
   {
-    label: "Give",
+    label: "Ways to give",
+    alignRight: true,
     dropdown: [
       { href: "/get-involved/donate", label: "Donate", description: "Any amount, any time" },
       { href: "/get-involved/sponsor", label: "Sponsor", description: "Fund a seat or a class" },
@@ -84,17 +95,6 @@ const navLinks: NavLink[] = [
     ],
   },
   { href: "/events", label: "Events" },
-  {
-    label: "About",
-    alignRight: true,
-    dropdown: [
-      { href: "/about", label: "Our story", description: "Who we are, how we started, and why" },
-      { href: "/programs", label: "All programs", description: "Everything we run, on one page" },
-      { href: "/about/travis", label: "Meet Travis", description: "The AI helper we're building" },
-      { href: "/how-we-built-this", label: "How we built this", description: "Who made this site, and how AI helped" },
-      { href: "/contact", label: "Contact", description: "Call, email or visit" },
-    ],
-  },
 ];
 
 // Menus are keyed by their label, on desktop and in the mobile accordions.
@@ -460,7 +460,7 @@ export function Navbar() {
                     alt="Forever Forward"
                     width={180}
                     height={40}
-                    className="h-8 xl:h-10 w-auto"
+                    className="h-8 xl:h-10 w-auto max-w-none"
                     priority
                   />
                 </motion.div>
@@ -470,7 +470,7 @@ export function Navbar() {
             </motion.div>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1">
+            <div className="hidden xl:flex items-center gap-1">
               {navLinks.map((link, index) => (
                 <motion.div
                   key={link.label}
@@ -492,7 +492,7 @@ export function Navbar() {
                         aria-controls={desktopMenuId(link.label)}
                         onClick={(e) => toggleDropdown(link.label, e)}
                         className={cn(
-                          "relative flex items-center gap-1 px-2.5 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                          "relative flex items-center gap-1 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                           openDropdown === link.label
                             ? "text-[var(--ff-accent)]"
                             : "text-white/90 hover:text-white"
@@ -591,7 +591,7 @@ export function Navbar() {
                       href={link.href!}
                       aria-current={isActive(link.href!) ? "page" : undefined}
                       className={cn(
-                        "relative px-2.5 xl:px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                        "relative px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                         isActive(link.href!)
                           ? "text-[var(--ff-accent)]"
                           : "text-white/90 hover:text-white"
@@ -606,7 +606,7 @@ export function Navbar() {
             </div>
 
             {/* Sign in + Get started (Desktop) */}
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden xl:flex items-center gap-2">
               <motion.div
                 variants={navItemVariants}
                 initial="hidden"
@@ -617,13 +617,13 @@ export function Navbar() {
                   href={SIGN_IN_HREF}
                   aria-current={isActive(SIGN_IN_HREF) ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                    "relative inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                     isActive(SIGN_IN_HREF)
                       ? "text-[var(--ff-accent)]"
                       : "text-white/75 hover:text-white"
                   )}
                 >
-                  <LogIn className="hidden xl:block h-4 w-4" aria-hidden />
+                  <LogIn className="h-4 w-4" aria-hidden />
                   <span>Sign in</span>
                   <AnimatedUnderline isActive={isActive(SIGN_IN_HREF)} />
                 </Link>
@@ -640,7 +640,7 @@ export function Navbar() {
             <motion.button
               ref={mobileToggleRef}
               type="button"
-              className="lg:hidden relative p-2 rounded-lg"
+              className="xl:hidden relative p-2 rounded-lg"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileMenuOpen}
@@ -691,7 +691,7 @@ export function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-40 lg:hidden"
+            className="fixed inset-0 z-40 xl:hidden"
             variants={mobileMenuVariants}
             initial="hidden"
             animate="visible"

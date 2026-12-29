@@ -15,7 +15,7 @@ import { CONTACT_INFO, MISSION, SOCIAL_LINKS } from "@/lib/constants";
 // Wide screens: four short columns, one for each kind of visitor.
 const LINK_GROUPS = [
   {
-    title: "Kids, teens and parents",
+    title: "Kids and families",
     links: [
       { label: "Lula", href: "/lula" },
       { label: "For grown-ups", href: "/lula/grown-ups" },
@@ -23,7 +23,7 @@ const LINK_GROUPS = [
     ],
   },
   {
-    title: "Adults",
+    title: "Adult classes",
     links: [
       { label: "Learning Network", href: "/network" },
       { label: "All courses", href: "/network/courses" },
@@ -31,7 +31,7 @@ const LINK_GROUPS = [
     ],
   },
   {
-    title: "Organizations",
+    title: "For organizations",
     links: [
       { label: "Teach our courses", href: "/network/join-the-network" },
       { label: "Tech help", href: "/programs/tech-for-organizations" },
@@ -39,7 +39,7 @@ const LINK_GROUPS = [
     ],
   },
   {
-    title: "Give",
+    title: "Ways to give",
     links: [
       { label: "Donate", href: "/get-involved/donate" },
       { label: "Sponsor", href: "/get-involved/sponsor" },

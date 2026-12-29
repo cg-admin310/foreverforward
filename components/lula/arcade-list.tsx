@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { arcadeGames } from "@/lib/actions/lula-games";
 import { bucket } from "@/lib/lula/buckets";
+import { GameFace } from "./game-card";
 import { GAMES, type GameInfo } from "@/lib/lula/catalog";
 import type { ArcadeGame } from "@/lib/lula/maker";
 import { useLula } from "@/lib/lula/progress";
@@ -17,10 +18,18 @@ export function ArcadeList({ friends, busy, onPlay, onTogether, wide }: { friend
   useEffect(() => {
     arcadeGames().then(setMade, () => setMade([]));
   }, []);
-  const list = wide ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-2.5";
-  const head = wide ? "lula-shout text-3xl sm:text-4xl" : "text-lg font-extrabold";
+  const list = wide ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" : "space-y-2.5";
+  const head = wide ? "lula-shout text-4xl sm:text-5xl" : "text-lg font-extrabold";
   const row = (g: GameInfo) => {
     const shut = have < (g.price ?? 0);
+    if (wide)
+      return (
+        <li key={g.id}>
+          <button type="button" disabled={shut} onClick={() => onPlay(g.id)} className="lula-cut group flex h-full w-full flex-col bg-[var(--panel)] text-left disabled:opacity-60">
+            <GameFace game={g} />
+          </button>
+        </li>
+      );
     return (
       <li key={g.id} className="overflow-hidden rounded-xl text-[var(--ink)]" style={{ background: bucket(g.bucket).color }}>
         <button type="button" disabled={shut} onClick={() => onPlay(g.id)} className="w-full px-4 py-3 text-left hover:brightness-105 disabled:opacity-60">
@@ -42,7 +51,7 @@ export function ArcadeList({ friends, busy, onPlay, onTogether, wide }: { friend
     <div className={wide ? "space-y-14" : "space-y-7"}>
       <section>
         <h2 className={head}>Just for fun</h2>
-        <p className="mb-3 mt-1 leading-relaxed text-[var(--soft)]">
+        <p className="mb-5 mt-1 leading-relaxed text-[var(--soft)]">
           You have <strong className="text-[var(--gold)]">{have.toLocaleString("en-US")} points</strong>. Jobs, courses, projects and learning games add more.
         </p>
         <ul className={list}>{GAMES.filter((g) => g.fun).map(row)}</ul>
@@ -70,7 +79,7 @@ export function ArcadeList({ friends, busy, onPlay, onTogether, wide }: { friend
       </section>
       <section>
         <h2 className={`mb-3 ${head}`}>Play and learn</h2>
-        <p className="mb-3 text-[var(--soft)]">Always free, and these pay you points.</p>
+        <p className="mb-5 text-[var(--soft)]">Always free, and these pay you points.</p>
         <ul className={list}>{GAMES.filter((g) => !g.fun).map(row)}</ul>
       </section>
     </div>

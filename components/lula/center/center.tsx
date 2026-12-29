@@ -41,7 +41,7 @@ import { Store, STORES, type Trying } from "./shop";
 
 const CenterScene = dynamic(() => import("./scene").then((m) => m.CenterScene), {
   ssr: false,
-  loading: () => <p className="flex h-full items-center justify-center text-lg font-semibold">Opening the doors…</p>,
+  loading: () => <p className="flex h-full items-end justify-center pb-10 text-lg font-semibold">Opening the doors…</p>,
 });
 const Meter = dynamic(() => import("./midway").then((m) => m.Meter), { ssr: false });
 
@@ -375,7 +375,7 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
   const view = store === "jet" ? "back" : store || panel === "look" ? "front" : "walk";
   const house = isTheater(area) ? area : null;
   return (
-    <div className="relative h-[calc(100dvh-7.25rem)] min-h-[30rem] select-none overflow-hidden bg-[var(--deep)] lg:h-[calc(100dvh-4rem)]">
+    <div className="relative h-[calc(100dvh-7.25rem)] min-h-[30rem] select-none overflow-hidden bg-[var(--deep)] xl:h-[calc(100dvh-4rem)]">
       <h1 className="sr-only">The Lula Center</h1>
       <div
         className={cn("absolute inset-0 touch-none", live && "cursor-crosshair")}

@@ -101,7 +101,7 @@ function Give({ kid, courses }: { kid: string; courses: StudentPage["courses"] }
           ))}
         </select>
       </label>
-      <button type="submit" className="lula-btn lula-btn-quiet mt-4 !bg-[var(--deep)]" disabled={busy}>
+      <button type="submit" className="lula-btn lula-btn-quiet mt-4 [--face:var(--deep)]" disabled={busy}>
         Add it
       </button>
       {note}

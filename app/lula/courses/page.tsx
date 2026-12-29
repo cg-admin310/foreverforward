@@ -10,6 +10,7 @@ import { getLulaPlayer, getSchool } from "@/lib/lula/server";
 import { NextSession } from "@/components/lula/next-session";
 import { loadKidTutoring } from "@/lib/actions/lula-tutoring-family";
 import { SchoolTabs } from "@/components/lula/school-tabs";
+import { LulaTop } from "@/components/lula/top";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula/courses");
@@ -31,16 +32,18 @@ export default async function LulaCoursesPage() {
   const coming = COMING[school].map(catalogCourse).filter((c) => !!c);
   const own = ACADEMY.filter((c) => c.school === school);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="lula-shout text-5xl sm:text-7xl">{school === "elementary" ? "Your classes" : "Learn it. Earn it."}</h1>
-      {own.length > 0 && <p className="mt-4 max-w-xl text-lg text-[var(--soft)]">Go at your own speed. Every lesson comes three ways, and you pick. Finishing them adds points you can spend.</p>}
+    <>
+      <LulaTop title={school === "elementary" ? "Your classes" : "Learn it. Earn it."} color="#FF4D3D">
+        {own.length > 0 && <p>Go at your own speed. Every lesson comes three ways, and you pick. Finishing them adds points you can spend.</p>}
+      </LulaTop>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       {tutoring && <NextSession {...tutoring} />}
       {!player?.school && <SchoolTabs now={school} to="courses" />}
       {own.length > 0 && <ul className={cn("mt-10 grid gap-5", own.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3")}>
         {own.map((c) => (
           <li key={c.id}>
-            <Link href={`/lula/learn/${c.id}`} className="flex h-full min-h-72 flex-col justify-between gap-8 rounded-2xl p-6 text-[var(--ink)] hover:brightness-105" style={{ background: bucket(c.bucket).color }}>
-              <span className="lula-shout text-3xl">{c.name}</span>
+            <Link href={`/lula/learn/${c.id}`} className="lula-cut flex h-full min-h-72 flex-col justify-between gap-8 rounded-2xl p-6 pb-9 text-[var(--ink)] hover:brightness-105" style={{ background: bucket(c.bucket).color }}>
+              <span className="lula-shout text-5xl">{c.name}</span>
               <span>
                 <span className="block text-lg font-medium leading-snug">{c.line}</span>
                 <span className="mt-3 block font-bold">{c.lessons.length} lessons, no sign-in</span>
@@ -56,11 +59,11 @@ export default async function LulaCoursesPage() {
           <ul className="mt-6 grid gap-5 md:grid-cols-2">
             {TEEN_CLASSES.map((c) => (
               <li key={c.slug}>
-                <Link href={`/lula/courses/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-[var(--panel)]">
+                <Link href={`/lula/courses/${c.slug}`} className="lula-cut group flex h-full flex-col overflow-hidden rounded-2xl bg-[var(--panel)]">
                   <span className="relative block aspect-[16/9]">
                     <Image src={c.image} alt="" fill sizes="(min-width: 768px) 40rem, 100vw" className="object-cover" />
                   </span>
-                  <span className="flex flex-1 flex-col p-6">
+                  <span className="flex flex-1 flex-col p-6 pb-9">
                     <span className="lula-shout text-3xl group-hover:text-[var(--gold)]">{c.name}</span>
                     <span className="mt-2 text-lg leading-snug text-[var(--soft)]">{c.line}</span>
                     <span className="mt-3 font-bold">{c.length}</span>
@@ -76,7 +79,7 @@ export default async function LulaCoursesPage() {
         <ul className="mt-6 grid gap-5 md:grid-cols-2">
           {courses.map((c, i) => (
             <li key={c.offeringId}>
-              <Link href={player?.inClasses ? `/network/${org}/courses` : "/lula/family"} className="flex min-h-56 flex-col justify-between gap-8 rounded-2xl p-6 text-[var(--ink)] hover:brightness-105" style={{ background: COLORS[i % COLORS.length] }}>
+              <Link href={player?.inClasses ? `/network/${org}/courses` : "/lula/family"} className="lula-cut flex min-h-56 flex-col justify-between gap-8 rounded-2xl p-6 pb-9 text-[var(--ink)] hover:brightness-105" style={{ background: COLORS[i % COLORS.length] }}>
                 <span className="lula-shout text-3xl">{c.title}</span>
                 {c.summary && <span className="text-lg font-medium leading-snug">{c.summary}</span>}
               </Link>
@@ -119,6 +122,7 @@ export default async function LulaCoursesPage() {
           </>
         )}
       </p>
-    </div>
+      </div>
+    </>
   );
 }
