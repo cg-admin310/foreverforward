@@ -462,7 +462,7 @@ export async function POST(request: NextRequest) {
     try {
       // If we have multiple line items, use the new function
       if (lineItems.length > 1 || (lineItems.length === 1 && lineItems[0].itemId !== "general")) {
-        const { sessionId, url } = await createEventCheckoutWithLineItems({
+        const { sessionId, clientSecret } = await createEventCheckoutWithLineItems({
           eventId,
           eventTitle: event.title,
           lineItems: lineItems.map(item => ({
@@ -475,15 +475,14 @@ export async function POST(request: NextRequest) {
           customerName: `${firstName} ${lastName}`,
           attendeeId: attendee.id,
           totalTickets: ticketQuantity,
-          successUrl: `${siteUrl}/events/success?session_id={CHECKOUT_SESSION_ID}&attendee_id=${attendee.id}`,
-          cancelUrl: `${siteUrl}/events?cancelled=true`,
+          returnUrl: `${siteUrl}/events/success?session_id={CHECKOUT_SESSION_ID}&attendee_id=${attendee.id}`,
           metadata: {
             event_slug: event.slug,
             qr_code_token: qrCodeToken,
           },
         });
 
-        console.log("[Checkout] Stripe session created:", { sessionId, url });
+        console.log("[Checkout] Stripe session created:", { sessionId });
 
         // Log checkout session created
         await logActivity(supabase, "event_checkout_created", `Checkout session created for ${email}`, {
@@ -499,7 +498,7 @@ export async function POST(request: NextRequest) {
           success: true,
           isFree: false,
           sessionId,
-          url,
+          clientSecret,
           attendeeId: attendee.id,
           qrCodeToken: qrCodeToken,
         });
@@ -508,7 +507,7 @@ export async function POST(request: NextRequest) {
       // Legacy: single line item checkout
       const ticketPrice = event.is_free ? 0 : (event.ticket_price || 0);
 
-      const { sessionId, url } = await createEventTicketCheckout({
+      const { sessionId, clientSecret } = await createEventTicketCheckout({
         eventId,
         eventTitle: event.title,
         ticketPrice,
@@ -516,15 +515,14 @@ export async function POST(request: NextRequest) {
         customerEmail: email,
         customerName: `${firstName} ${lastName}`,
         attendeeId: attendee.id,
-        successUrl: `${siteUrl}/events/success?session_id={CHECKOUT_SESSION_ID}&attendee_id=${attendee.id}`,
-        cancelUrl: `${siteUrl}/events?cancelled=true`,
+        returnUrl: `${siteUrl}/events/success?session_id={CHECKOUT_SESSION_ID}&attendee_id=${attendee.id}`,
         metadata: {
           event_slug: event.slug,
           qr_code_token: qrCodeToken,
         },
       });
 
-      console.log("[Checkout] Stripe session created (legacy):", { sessionId, url });
+      console.log("[Checkout] Stripe session created (legacy):", { sessionId });
 
       // Log checkout session created
       await logActivity(supabase, "event_checkout_created", `Checkout session created for ${email}`, {
@@ -541,7 +539,7 @@ export async function POST(request: NextRequest) {
         success: true,
         isFree: false,
         sessionId,
-        url,
+        clientSecret,
         attendeeId: attendee.id,
         qrCodeToken: qrCodeToken,
       });

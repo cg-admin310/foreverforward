@@ -1,5 +1,6 @@
 "use server";
 
+import { giftDate, netCash } from "@/lib/gifts";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -1291,7 +1292,6 @@ export async function getRevenueHistory(months = 12): Promise<ActionResult<{
 
     // Get billing revenue from revenue_history table (may not exist yet)
     let billingHistory: { month_year: string; collected_amount: number; outstanding_amount: number }[] | null = null;
-    let donationHistory: { month_year: string; collected_amount: number }[] | null = null;
 
     try {
       const { data } = await adminClient
@@ -1301,21 +1301,12 @@ export async function getRevenueHistory(months = 12): Promise<ActionResult<{
         .gte("month_year", monthList[0])
         .order("month_year");
       billingHistory = data;
-
-      const { data: donData } = await adminClient
-        .from("revenue_history")
-        .select("month_year, collected_amount")
-        .eq("source", "donations")
-        .gte("month_year", monthList[0])
-        .order("month_year");
-      donationHistory = donData;
     } catch {
       // Table might not exist yet - will fall back to calculating from invoices/donations
     }
 
     // If no revenue history, calculate from invoices and donations
     let billingData: { month: string; collected: number; outstanding: number }[];
-    let donationData: { month: string; amount: number }[];
 
     if (!billingHistory || billingHistory.length === 0) {
       // Calculate from invoices
@@ -1350,31 +1341,20 @@ export async function getRevenueHistory(months = 12): Promise<ActionResult<{
       }));
     }
 
-    if (!donationHistory || donationHistory.length === 0) {
-      // Calculate from donations
-      const { data: donations } = await adminClient
-        .from("donations")
-        .select("amount, created_at")
-        .eq("payment_status", "succeeded")
-        .gte("created_at", startDate.toISOString());
+    // Always from the gifts themselves
+    const { data: donations } = await adminClient
+      .from("donations")
+      .select("amount, refunded_amount, in_kind_description, paid_at, created_at")
+      .eq("payment_status", "succeeded")
+      .eq("test_mode", false)
+      .gte("paid_at", startDate.toISOString());
 
-      const donationByMonth = new Map<string, number>();
-      for (const don of donations || []) {
-        const month = don.created_at.slice(0, 7);
-        donationByMonth.set(month, (donationByMonth.get(month) || 0) + don.amount);
-      }
-
-      donationData = monthList.map((month) => ({
-        month,
-        amount: donationByMonth.get(month) || 0,
-      }));
-    } else {
-      const historyMap = new Map(donationHistory.map((h) => [h.month_year, h]));
-      donationData = monthList.map((month) => ({
-        month,
-        amount: historyMap.get(month)?.collected_amount || 0,
-      }));
+    const donationByMonth = new Map<string, number>();
+    for (const don of donations || []) {
+      const month = giftDate(don).slice(0, 7);
+      donationByMonth.set(month, (donationByMonth.get(month) || 0) + netCash(don));
     }
+    const donationData = monthList.map((month) => ({ month, amount: donationByMonth.get(month) || 0 }));
 
     return {
       success: true,

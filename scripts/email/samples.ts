@@ -14,8 +14,19 @@ import {
   volunteerReceived,
 } from "@/lib/email/messages";
 import { staffAlertEmail } from "@/lib/email/notify";
-import { donationReceiptEmail, donationThankYouEmail, generateEmailTemplate } from "@/lib/resend";
+import { giftReceiptEmail, yearStatementEmail } from "@/lib/email/donations";
+import { generateEmailTemplate } from "@/lib/resend";
+import type { Donation } from "@/types/database";
 import type { RenderedEmail } from "@/lib/email/layout";
+
+const gift = {
+  donor_first_name: "Jordan", donor_last_name: "Lee", donor_email: "jordan@example.com", company_name: null,
+  address_line1: "123 Main St", address_line2: null, city: "Los Angeles", state: "CA", zip_code: "90047",
+  amount: 50, refunded_amount: 0, benefit_value: 0, benefit_description: null, in_kind_description: null, frequency: "monthly", designation: "tech-ready-youth",
+  payment_method: "card", check_number: null, paid_at: "2026-12-12T18:00:00Z", tax_receipt_number: "FF-2026-00012", test_mode: false,
+} as Donation;
+const dinner = { ...gift, frequency: "one_time", amount: 250, benefit_value: 40, benefit_description: "dinner for two", tax_receipt_number: "FF-2026-00013" } as Donation;
+const laptops = { ...gift, frequency: "one_time", amount: 0, in_kind_description: "3 used Dell laptops, working", payment_method: "in_kind", tax_receipt_number: "FF-2026-00014" } as Donation;
 
 const event = {
   title: "Movies on the Menu: Family Night",
@@ -46,8 +57,10 @@ export const SAMPLES: [file: string, who: string, email: RenderedEmail][] = [
   ["packet-reply", "Person", packetReplyReceived({ name: "Jordan", intent: "yes" })],
   ["event-paid", "Person", eventRegistered({ firstName: "Jordan", event, quantity: 3, totalPaid: 45, free: false, confirmation: "8F3A21C0" })],
   ["event-free", "Person", eventRegistered({ firstName: "Jordan", event, quantity: 1, totalPaid: 0, free: true, confirmation: "1B2C3D4E" })],
-  ["donation-thanks", "Person", donationThankYouEmail({ donorName: "Jordan Lee", amount: 50, donationDate: "2026-12-12T18:00:00Z", isRecurring: true, designation: "Tech Ready Youth", donationId: "a1b2c3d4-0000" })],
-  ["donation-receipt", "Person", donationReceiptEmail({ donorName: "Jordan Lee", donorAddress: "123 Main St, Los Angeles, CA 90047", amount: 250, donationDate: "2026-12-12T18:00:00Z", donationId: "a1b2c3d4-0000", isRecurring: false })],
+  ["donation-monthly", "Person", giftReceiptEmail(gift)],
+  ["donation-dinner", "Person", giftReceiptEmail(dinner)],
+  ["donation-goods", "Person", giftReceiptEmail(laptops)],
+  ["giving-statement", "Person", yearStatementEmail({ year: 2026, name: "Jordan Lee", address: "123 Main St, Los Angeles, CA 90047", gifts: [gift, dinner, laptops], total: 300, test: false })],
   ["older-template", "Person", { subject: "You're on the list for Money Moves", html: generateEmailTemplate({ heading: "You're on the list", body: "<p>Thanks for your interest in Money Moves with Eve's Garden. When the next class is set, we'll email you an invitation with everything you need to start.</p>" }), text: "" }],
   [
     "staff-volunteer",

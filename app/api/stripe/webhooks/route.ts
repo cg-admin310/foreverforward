@@ -1,9 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { constructWebhookEvent, getCheckoutSession, stripe } from "@/lib/stripe";
-import { updateDonation, createDonation, markDonationAcknowledged } from "@/lib/donation-records";
+import { constructWebhookEvent, stripe } from "@/lib/stripe";
+import {
+  closeUnpaidGift,
+  donationPlan,
+  giftDisputed,
+  monthlyGiftFailed,
+  recordCheckoutGift,
+  recordRefund,
+  recordRenewal,
+  setPlanStatus,
+} from "@/lib/donation-records";
 import { sendEventConfirmation } from "@/lib/email/events";
-import { alertStaff } from "@/lib/email/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // =============================================================================
@@ -82,44 +90,67 @@ export async function POST(request: NextRequest) {
     // Handle different event types
     switch (event.type) {
       case "checkout.session.completed":
-        await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session);
+      case "checkout.session.async_payment_succeeded":
+        await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session, event.created);
+        break;
+
+      case "checkout.session.async_payment_failed":
+        await closeUnpaidGift(event.data.object as Stripe.Checkout.Session, "failed");
+        break;
+
+      case "checkout.session.expired":
+        await closeUnpaidGift(event.data.object as Stripe.Checkout.Session, "expired");
         break;
 
       case "payment_intent.succeeded":
         await handlePaymentIntentSucceeded(event.data.object as Stripe.PaymentIntent);
         break;
 
-      case "payment_intent.payment_failed":
-        await handlePaymentIntentFailed(event.data.object as Stripe.PaymentIntent);
+      case "charge.refunded": {
+        const charge = event.data.object as Stripe.Charge;
+        await recordRefund(idOf(charge.payment_intent), charge.amount_refunded / 100, "refund");
+        break;
+      }
+
+      case "charge.dispute.created":
+        await giftDisputed(event.data.object as Stripe.Dispute);
         break;
 
+      case "charge.dispute.closed": {
+        const dispute = event.data.object as Stripe.Dispute;
+        if (dispute.status === "lost") await recordRefund(idOf(dispute.payment_intent), dispute.amount / 100, "dispute");
+        break;
+      }
+
+      // Monthly gifts are gifts, not bills: they stay out of client billing.
       case "invoice.created":
-        await handleInvoiceCreated(event.data.object as Stripe.Invoice);
+        if (!donationPlan(await currentInvoice(event))) await handleInvoiceCreated(event.data.object as Stripe.Invoice);
         break;
 
       case "invoice.finalized":
-        await handleInvoiceFinalized(event.data.object as Stripe.Invoice);
+        if (!donationPlan(await currentInvoice(event))) await handleInvoiceFinalized(event.data.object as Stripe.Invoice);
         break;
 
-      case "invoice.paid":
-        await handleInvoicePaid(event.data.object as Stripe.Invoice);
+      case "invoice.paid": {
+        const invoice = await currentInvoice(event);
+        if (donationPlan(invoice)) await recordRenewal(invoice);
+        else await handleInvoicePaid(event.data.object as Stripe.Invoice);
         break;
+      }
 
-      case "invoice.payment_failed":
-        await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice);
+      case "invoice.payment_failed": {
+        const invoice = await currentInvoice(event);
+        if (donationPlan(invoice)) await monthlyGiftFailed(invoice);
+        else await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice);
         break;
-
-      case "customer.subscription.created":
-        await handleSubscriptionCreated(event.data.object as Stripe.Subscription);
-        break;
+      }
 
       case "customer.subscription.updated":
-        await handleSubscriptionUpdated(event.data.object as Stripe.Subscription);
+      case "customer.subscription.deleted": {
+        const subscription = event.data.object as Stripe.Subscription;
+        if (subscription.metadata?.type === "donation") await setPlanStatus(subscription);
         break;
-
-      case "customer.subscription.deleted":
-        await handleSubscriptionDeleted(event.data.object as Stripe.Subscription);
-        break;
+      }
 
       case "invoice.marked_uncollectible":
         await handleInvoiceMarkedUncollectible(event.data.object as Stripe.Invoice);
@@ -163,91 +194,26 @@ export async function POST(request: NextRequest) {
 // EVENT HANDLERS
 // =============================================================================
 
-async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
-  console.log("Checkout session completed:", session.id);
+const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : x?.id ?? null);
 
-  const paymentType = session.metadata?.type;
+/**
+ * Stripe sends events in whatever API version the account or webhook was made
+ * with, and older ones keep the subscription somewhere else. Asking again gets
+ * the shape this code was written for.
+ */
+async function currentInvoice(event: Stripe.Event): Promise<Stripe.Invoice> {
+  const invoice = event.data.object as Stripe.Invoice;
+  const older = invoice as unknown as { subscription?: unknown };
+  return older.subscription && !invoice.parent && invoice.id ? stripe.invoices.retrieve(invoice.id) : invoice;
+}
 
-  // Handle event ticket payments
-  if (paymentType === "event_ticket") {
-    await handleEventTicketPayment(session);
+async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session, created: number) {
+  if (session.metadata?.type === "event_ticket") {
+    // A bank payment isn't money yet. Its own event comes when it lands.
+    if (session.payment_status !== "unpaid") await handleEventTicketPayment(session);
     return;
   }
-
-  // Handle donation payments
-  const donationId = session.metadata?.donation_id;
-
-  if (!donationId) {
-    console.log("No donation_id in session metadata, skipping");
-    return;
-  }
-
-  // Get expanded session data
-  const fullSession = await getCheckoutSession(session.id);
-
-  // Update the donation record
-  const updateData: Parameters<typeof updateDonation>[1] = {
-    paymentStatus: "succeeded",
-  };
-
-  // Add Stripe IDs
-  if (fullSession.payment_intent && typeof fullSession.payment_intent === "object") {
-    updateData.stripePaymentIntentId = fullSession.payment_intent.id;
-  } else if (typeof fullSession.payment_intent === "string") {
-    updateData.stripePaymentIntentId = fullSession.payment_intent;
-  }
-
-  if (fullSession.subscription && typeof fullSession.subscription === "object") {
-    updateData.stripeSubscriptionId = fullSession.subscription.id;
-  } else if (typeof fullSession.subscription === "string") {
-    updateData.stripeSubscriptionId = fullSession.subscription;
-  }
-
-  if (fullSession.customer && typeof fullSession.customer === "object") {
-    updateData.stripeCustomerId = fullSession.customer.id;
-  } else if (typeof fullSession.customer === "string") {
-    updateData.stripeCustomerId = fullSession.customer;
-  }
-
-  await updateDonation(donationId, updateData);
-  console.log(`Donation ${donationId} updated with payment success`);
-
-  // Thank the donor (the email doubles as their receipt) and tell the inbox.
-  // markDonationAcknowledged sends once per donation, so a repeated webhook is safe.
-  try {
-    const adminClient = createAdminClient();
-    const { data: before } = await adminClient
-      .from("donations")
-      .select("acknowledgment_sent, donor_first_name, donor_last_name, donor_email, amount, frequency, designation, is_anonymous")
-      .eq("id", donationId)
-      .maybeSingle();
-    if (before && !before.acknowledgment_sent) {
-      const thanked = await markDonationAcknowledged(donationId);
-      const name = `${before.donor_first_name ?? ""} ${before.donor_last_name ?? ""}`.trim() || before.donor_email;
-      const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(before.amount) || 0);
-      await alertStaff({
-        tag: "donation",
-        subject: `Gift: ${amount}${before.frequency === "monthly" ? " monthly" : ""} from ${name}`,
-        heading: `${amount} gift received`,
-        summary: `${name} gave ${amount}${before.frequency === "monthly" ? " a month" : ""}.`,
-        rows: [
-          ["Donor", name],
-          ["Email", before.donor_email ?? ""],
-          ["Amount", amount],
-          ["Type", before.frequency === "monthly" ? "Monthly" : "One-time"],
-          ["Designated to", before.designation ?? ""],
-          ["Anonymous", before.is_anonymous ? "Yes, don't list their name" : ""],
-          ["Thank-you and receipt", thanked.success ? "Sent" : "Didn't send. Send it from Donations."],
-        ],
-        adminPath: "/donations",
-        adminLabel: "Open Donations",
-        replyTo: before.donor_email ?? undefined,
-        todo: "A personal note from TJ within a few days goes a long way.",
-      });
-    }
-  } catch (err) {
-    console.error("[Webhook] Donation emails failed:", err);
-  }
+  await recordCheckoutGift(session, new Date(created * 1000).toISOString());
 }
 
 async function handleEventTicketPayment(session: Stripe.Checkout.Session) {
@@ -350,41 +316,6 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
       if (error) throw new Error(`Paid event order ${attendeeId} wasn't settled: ${error.message}`);
     }
     return;
-  }
-
-  // Check if this is related to a donation
-  if (paymentType !== "donation") {
-    console.log("Payment intent is not a donation or event ticket, skipping");
-    return;
-  }
-
-  // Update any donation with this payment intent
-  const adminClient = createAdminClient();
-  const { data: donation } = await adminClient
-    .from("donations")
-    .select("id")
-    .eq("stripe_payment_intent_id", paymentIntent.id)
-    .single();
-
-  if (donation) {
-    await updateDonation(donation.id, { paymentStatus: "succeeded" });
-    console.log(`Donation ${donation.id} marked as succeeded`);
-  }
-}
-
-async function handlePaymentIntentFailed(paymentIntent: Stripe.PaymentIntent) {
-  console.log("Payment intent failed:", paymentIntent.id);
-
-  const adminClient = createAdminClient();
-  const { data: donation } = await adminClient
-    .from("donations")
-    .select("id")
-    .eq("stripe_payment_intent_id", paymentIntent.id)
-    .single();
-
-  if (donation) {
-    await updateDonation(donation.id, { paymentStatus: "failed" });
-    console.log(`Donation ${donation.id} marked as failed`);
   }
 }
 
@@ -615,51 +546,6 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
       console.error("[Webhook] Failed to log invoice activity:", activityError);
     }
   }
-
-  // Handle recurring donation payments
-  const invoiceData = invoice as unknown as { subscription?: string | { id: string }; customer?: string | { id: string } };
-  if (invoiceData.subscription) {
-    const subscriptionId = typeof invoiceData.subscription === "object"
-      ? invoiceData.subscription.id
-      : invoiceData.subscription;
-
-    const { data: existingDonation } = await adminClient
-      .from("donations")
-      .select("*")
-      .eq("stripe_subscription_id", subscriptionId)
-      .single();
-
-    if (existingDonation) {
-      const donorCustomerId = typeof invoiceData.customer === "object" && invoiceData.customer
-        ? invoiceData.customer.id
-        : (invoiceData.customer as string);
-
-      // Create a new donation record for this recurring payment
-      await createDonation({
-        donorFirstName: existingDonation.donor_first_name,
-        donorLastName: existingDonation.donor_last_name,
-        donorEmail: existingDonation.donor_email,
-        donorPhone: existingDonation.donor_phone || undefined,
-        amount: amountPaid,
-        frequency: "monthly",
-        stripeSubscriptionId: subscriptionId,
-        stripeCustomerId: donorCustomerId,
-        paymentStatus: "succeeded",
-        source: "recurring",
-        campaign: existingDonation.campaign || undefined,
-        designation: existingDonation.designation || undefined,
-      });
-
-      // Update donation revenue history
-      await updateRevenueHistory({
-        amount: amountPaid,
-        paidAt: paidAtTimestamp,
-        source: "donations",
-      });
-
-      console.log("[Webhook] Created new donation record for recurring payment");
-    }
-  }
 }
 
 async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
@@ -696,54 +582,6 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
       console.error("[Webhook] Failed to log activity:", activityError);
     }
   }
-}
-
-async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
-  console.log("Subscription created:", subscription.id);
-
-  // Update donation with subscription ID if applicable
-  if (subscription.metadata?.type === "donation") {
-    const adminClient = createAdminClient();
-    const { data: donation } = await adminClient
-      .from("donations")
-      .select("id")
-      .eq("stripe_customer_id", subscription.customer as string)
-      .eq("frequency", "monthly")
-      .is("stripe_subscription_id", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .single();
-
-    if (donation) {
-      await updateDonation(donation.id, {
-        stripeSubscriptionId: subscription.id,
-      });
-      console.log(`Donation ${donation.id} updated with subscription ID`);
-    }
-  }
-}
-
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
-  console.log("Subscription updated:", subscription.id, "Status:", subscription.status);
-
-  // Handle subscription status changes
-  if (subscription.status === "canceled" || subscription.status === "unpaid") {
-    const adminClient = createAdminClient();
-    await adminClient
-      .from("donations")
-      .update({ payment_status: subscription.status })
-      .eq("stripe_subscription_id", subscription.id);
-  }
-}
-
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  console.log("Subscription deleted:", subscription.id);
-
-  const adminClient = createAdminClient();
-  await adminClient
-    .from("donations")
-    .update({ payment_status: "cancelled" })
-    .eq("stripe_subscription_id", subscription.id);
 }
 
 async function handleInvoiceMarkedUncollectible(invoice: Stripe.Invoice) {

@@ -15,6 +15,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EventTicketType, EventAddon } from "@/types/database";
+import dynamic from "next/dynamic";
+
+const PayForm = dynamic(() => import("@/components/payments/pay-form").then((m) => m.PayForm), { ssr: false });
+
 
 interface EventWithDetails {
   id: string;
@@ -44,6 +48,7 @@ interface AddonSelection {
 export function EventDetailContent({ event, eventTypeLabel }: EventDetailContentProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
@@ -172,11 +177,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
       if (data.isFree) {
         setRegistrationSuccess(true);
       } else {
-        if (data.url) {
-          window.location.href = data.url;
-        } else {
-          throw new Error("No checkout URL returned");
-        }
+        setClientSecret(data.clientSecret);
       }
     } catch (error) {
       console.error("Registration error:", error);
@@ -206,6 +207,20 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
           Browse more events
         </Button>
       </motion.div>
+    );
+  }
+
+  if (clientSecret) {
+    return (
+      <div className="bg-white ff-light rounded-2xl border border-[#CBD2E3] p-6 lg:p-8">
+        <PayForm
+          clientSecret={clientSecret}
+          name={`${formData.firstName} ${formData.lastName}`.trim()}
+          payLabel={`Pay $${grandTotal.toFixed(2)}`}
+          note={`${totalTickets} ticket${totalTickets === 1 ? "" : "s"} for ${event.title}. The confirmation goes to ${formData.email}.`}
+          onBack={() => setClientSecret(null)}
+        />
+      </div>
     );
   }
 

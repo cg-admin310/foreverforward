@@ -9,9 +9,11 @@ import {
   getCurrentAllocation,
   getPendingDonorActions,
 } from "@/lib/actions/donations";
+import { getDonorStaff, testMode } from "@/lib/donors";
 import { DonationsClient } from "./donations-client";
 
 export default async function DonationsPage() {
+  await getDonorStaff();
   // Fetch all data in parallel
   const [
     statsResult,
@@ -23,7 +25,7 @@ export default async function DonationsPage() {
     actionsResult,
   ] = await Promise.all([
     getDonationStats(),
-    getDonorSummaries({ limit: 50 }),
+    getDonorSummaries(50),
     getRecentDonations(10),
     getDonorTierStats(),
     getImpactMetrics(),
@@ -62,6 +64,7 @@ export default async function DonationsPage() {
       impactMetrics={impactMetrics}
       allocation={allocation}
       pendingActions={pendingActions}
+      testing={testMode()}
     />
   );
 }

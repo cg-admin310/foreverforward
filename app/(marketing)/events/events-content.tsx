@@ -29,6 +29,10 @@ import { EVENT_SERIES } from "@/lib/constants";
 import { EASE, SectionHeading } from "@/components/marketing/blocks";
 import { eventZone } from "@/lib/event-time";
 import type { Event, EventTicketType, EventAddon } from "@/types/database";
+import dynamic from "next/dynamic";
+
+const PayForm = dynamic(() => import("@/components/payments/pay-form").then((m) => m.PayForm), { ssr: false });
+
 
 interface EventWithDetails extends Event {
   ticket_types?: EventTicketType[];
@@ -188,6 +192,7 @@ export function EventsContent({
   const [formError, setFormError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
@@ -243,6 +248,7 @@ export function EventsContent({
     setSelectedEvent(event);
     setIsModalOpen(true);
     setRegistrationSuccess(false);
+    setClientSecret(null);
     setFormData({
       firstName: "",
       lastName: "",
@@ -267,6 +273,7 @@ export function EventsContent({
     setIsModalOpen(false);
     setSelectedEvent(null);
     setRegistrationSuccess(false);
+    setClientSecret(null);
     setFormError(null);
   };
 
@@ -283,6 +290,7 @@ export function EventsContent({
         setIsModalOpen(false);
         setSelectedEvent(null);
         setRegistrationSuccess(false);
+        setClientSecret(null);
         setFormError(null);
         return;
       }
@@ -393,11 +401,7 @@ export function EventsContent({
       if (data.isFree) {
         setRegistrationSuccess(true);
       } else {
-        if (data.url) {
-          window.location.href = data.url;
-        } else {
-          throw new Error("No checkout URL returned");
-        }
+        setClientSecret(data.clientSecret);
       }
     } catch (error) {
       console.error("Registration error:", error);
@@ -896,6 +900,14 @@ export function EventsContent({
                     Done
                   </Button>
                 </motion.div>
+              ) : clientSecret ? (
+                <PayForm
+                  clientSecret={clientSecret}
+                  name={`${formData.firstName} ${formData.lastName}`.trim()}
+                  payLabel={`Pay $${grandTotal.toFixed(2)}`}
+                  note={`${totalTickets} ticket${totalTickets === 1 ? "" : "s"} for ${selectedEvent.title}. The confirmation goes to ${formData.email}.`}
+                  onBack={() => setClientSecret(null)}
+                />
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {/* Ticket Types Selection */}

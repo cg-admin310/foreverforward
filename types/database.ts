@@ -887,6 +887,17 @@ export interface DonorProfile {
   updated_at: string;
 }
 
+/** A year-end giving statement that went out (migration 043). */
+export interface DonorStatement {
+  id: string;
+  donor_email: string;
+  year: number;
+  total: number;
+  gift_count: number;
+  sent_at: string;
+  sent_by: string | null;
+}
+
 export interface DonorCommunication {
   id: string;
   donor_profile_id: string | null;
@@ -1107,6 +1118,22 @@ export interface Donation {
   tax_receipt_sent: boolean | null;
   tax_receipt_sent_at: string | null;
   tax_receipt_number: string | null;
+
+  // Donor records (migration 043)
+  paid_at: string | null;
+  country: string | null;
+  payment_method: string | null;
+  check_number: string | null;
+  in_kind_description: string | null;
+  benefit_description: string | null;
+  benefit_value: number;
+  refunded_amount: number;
+  refunded_at: string | null;
+  stripe_invoice_id: string | null;
+  subscription_status: string | null;
+  test_mode: boolean;
+  receipt_error: string | null;
+  recorded_by: string | null;
 }
 
 // Donation allocation breakdown (stored as JSONB)
@@ -1324,22 +1351,8 @@ export type ResourceInsert = Omit<Resource, "id" | "created_at" | "updated_at">;
 export type ResourceUpdate = Partial<ResourceInsert>;
 
 // DonationInsert - enhanced fields are optional (have database defaults)
-export type DonationInsert = Omit<Donation, "id" | "created_at" | "updated_at" | "allocation" | "impact_tags" | "impact_report_sent" | "impact_report_sent_at" | "donor_tier" | "communication_preferences" | "is_corporate" | "company_name" | "company_match_eligible" | "matched_amount" | "tax_receipt_sent" | "tax_receipt_sent_at" | "tax_receipt_number"> & {
-  // Optional enhanced fields
-  allocation?: DonationAllocationBreakdown | null;
-  impact_tags?: string[] | null;
-  impact_report_sent?: boolean | null;
-  impact_report_sent_at?: string | null;
-  donor_tier?: DonorTier | null;
-  communication_preferences?: DonorCommunicationPreferences | null;
-  is_corporate?: boolean | null;
-  company_name?: string | null;
-  company_match_eligible?: boolean | null;
-  matched_amount?: number | null;
-  tax_receipt_sent?: boolean | null;
-  tax_receipt_sent_at?: string | null;
-  tax_receipt_number?: string | null;
-};
+type DonationRequired = "donor_first_name" | "donor_last_name" | "donor_email" | "amount" | "frequency";
+export type DonationInsert = Pick<Donation, DonationRequired> & Partial<Omit<Donation, DonationRequired>>;
 export type DonationUpdate = Partial<DonationInsert>;
 
 export type InvoiceInsert = Omit<Invoice, "id" | "created_at" | "updated_at">;
@@ -1666,6 +1679,11 @@ export interface Database {
         Row: DonorProfile;
         Insert: DonorProfileInsert;
         Update: DonorProfileUpdate;
+      };
+      donor_statements: {
+        Row: DonorStatement;
+        Insert: Omit<DonorStatement, "id">;
+        Update: Partial<DonorStatement>;
       };
       donor_communications: {
         Row: DonorCommunication;

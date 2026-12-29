@@ -36,6 +36,8 @@ export interface SendEmailOptions {
   headers?: Record<string, string>;
   /** Labels shown in Resend's logs ("contact", "donation"). Letters, digits, _ and - only. */
   tags?: { name: string; value: string }[];
+  /** The same key within a day sends once, however many times we ask. */
+  idempotencyKey?: string;
 }
 
 export async function sendEmail(options: SendEmailOptions): Promise<{
@@ -62,7 +64,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{
       replyTo: options.replyTo,
       headers: options.headers,
       tags: options.tags,
-    });
+    }, options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined);
 
     if (error) {
       console.error("Resend error:", error);
@@ -74,99 +76,6 @@ export async function sendEmail(options: SendEmailOptions): Promise<{
     console.error("Failed to send email:", error);
     return { success: false, error: "Failed to send email" };
   }
-}
-
-// =============================================================================
-// DONATION EMAILS
-// =============================================================================
-
-const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
-const longDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Los_Angeles" });
-
-const TAX_NOTE =
-  "Forever Forward Foundation is a 501(c)(3) nonprofit (EIN 87-0944016). No goods or services were provided in exchange for this gift. Keep this email for your tax records.";
-
-/** The thank-you sent when a gift comes in. It doubles as the receipt. */
-export function donationThankYouEmail(data: {
-  donorName: string;
-  amount: number;
-  donationDate: string;
-  isRecurring: boolean;
-  designation?: string;
-  donationId?: string;
-}): { subject: string; html: string; text: string } {
-  const first = data.donorName.trim().split(/\s+/)[0] || "friend";
-  const amount = usd(data.amount);
-  return renderEmail({
-    subject: `Thank you for your ${data.isRecurring ? "monthly " : ""}gift to Forever Forward`,
-    preview: `Your ${amount} gift is in. Here's your receipt.`,
-    eyebrow: data.isRecurring ? "Monthly gift" : "Your gift",
-    heading: `Thank you, ${first}.`,
-    blocks: [
-      {
-        kind: "p",
-        text: `Your ${data.isRecurring ? "monthly " : ""}gift of **${amount}** just came in. It goes straight into the work: fathers and families in Los Angeles learning tech skills, finding steady work, and moving forward together.`,
-      },
-      ...(data.isRecurring
-        ? [{ kind: "p" as const, text: "Because you give every month, we can plan classes ahead instead of hoping the money shows up. That steadiness matters more than you'd think." }]
-        : []),
-      {
-        kind: "details",
-        title: "Your receipt",
-        rows: [
-          ["Donor", data.donorName],
-          ["Amount", amount],
-          ["Date", longDate(data.donationDate)],
-          ["Type", data.isRecurring ? "Monthly" : "One-time"],
-          ...(data.designation ? ([["Designated to", data.designation]] as [string, string][]) : []),
-          ...(data.donationId ? ([["Receipt ID", data.donationId.slice(0, 8).toUpperCase()]] as [string, string][]) : []),
-        ],
-      },
-      { kind: "callout", text: TAX_NOTE },
-    ],
-    button: { label: "See what your gift supports", href: emailUrl("/programs") },
-    after: [
-      ...(data.isRecurring
-        ? [{ kind: "p" as const, text: "Need to change or stop your monthly gift? Just reply to this email and we'll take care of it." }]
-        : []),
-    ],
-    reason: "You're getting this because you gave to Forever Forward at 4everforward.net.",
-  });
-}
-
-/** A standalone tax receipt (sent from the admin Donations page on request). */
-export function donationReceiptEmail(data: {
-  donorName: string;
-  donorAddress?: string;
-  amount: number;
-  donationDate: string;
-  donationId: string;
-  isRecurring: boolean;
-}): { subject: string; html: string; text: string } {
-  const date = longDate(data.donationDate);
-  return renderEmail({
-    subject: `Your Forever Forward tax receipt, ${date}`,
-    preview: `Receipt for your ${usd(data.amount)} gift on ${date}.`,
-    eyebrow: `Tax year ${new Date(data.donationDate).getFullYear()}`,
-    heading: "Official donation receipt",
-    blocks: [
-      {
-        kind: "details",
-        rows: [
-          ["Donor", data.donorName],
-          ...(data.donorAddress ? ([["Address", data.donorAddress]] as [string, string][]) : []),
-          ["Date", date],
-          ["Type", data.isRecurring ? "Monthly gift" : "One-time gift"],
-          ["Receipt ID", data.donationId.slice(0, 8).toUpperCase()],
-          ["Amount", `**${usd(data.amount)}**`],
-        ],
-      },
-      { kind: "callout", text: TAX_NOTE },
-      { kind: "p", text: "Thank you for standing with Forever Forward." },
-    ],
-    reason: "You're getting this because you asked for a receipt for your gift to Forever Forward.",
-  });
 }
 
 // =============================================================================

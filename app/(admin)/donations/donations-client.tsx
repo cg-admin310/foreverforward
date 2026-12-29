@@ -1,19 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Heart,
   Search,
   Download,
-  Mail,
   DollarSign,
   TrendingUp,
-  ChevronLeft,
-  ChevronRight,
-  Send,
   RefreshCw,
   Gift,
   ExternalLink,
@@ -32,10 +27,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  acknowledgeDonation,
-  exportDonationsToCSV,
-} from "@/lib/actions/donations";
+import { exportGifts } from "@/lib/actions/donors";
+import { downloadCsv } from "./download-csv";
+import { TestBanner } from "./test-banner";
 import { donorTier } from "@/lib/donor-tier";
 import type { AllocationSummary } from "@/lib/actions/donations";
 import { AllocationType, Donation, DonorTier, ImpactMetric } from "@/types/database";
@@ -88,6 +82,7 @@ interface DonationsClientProps {
   impactMetrics?: ImpactMetric[];
   allocation?: AllocationSummary | null;
   pendingActions?: PendingAction[];
+  testing: boolean;
 }
 
 const tierConfig: Record<
@@ -99,28 +94,28 @@ const tierConfig: Record<
     color: "text-purple-700",
     bg: "bg-purple-100",
     icon: Crown,
-    threshold: "$10,000+/year",
+    threshold: "$10,000+ given",
   },
   champion: {
     label: "Champion",
     color: "text-[var(--ff-accent)]",
     bg: "bg-[#FEF4E2] ff-light",
     icon: Award,
-    threshold: "$2,500+/year",
+    threshold: "$2,500+ given",
   },
   supporter: {
     label: "Supporter",
     color: "text-[var(--ff-secondary)]",
     bg: "bg-[#E8EEFB] ff-light",
     icon: Star,
-    threshold: "$500+/year",
+    threshold: "$500+ given",
   },
   friend: {
     label: "Friend",
     color: "text-blue-600",
     bg: "bg-blue-50",
     icon: Heart,
-    threshold: "<$500/year",
+    threshold: "Under $500",
   },
 };
 
@@ -140,38 +135,20 @@ export function DonationsClient({
   impactMetrics,
   allocation,
   pendingActions,
+  testing,
 }: DonationsClientProps) {
-  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState("all");
-  const [isAcknowledging, setIsAcknowledging] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [showAllActions, setShowAllActions] = useState(false);
 
   const handleExport = async () => {
     setIsExporting(true);
-    try {
-      const result = await exportDonationsToCSV();
-      if (result.success && result.data) {
-        const blob = new Blob([result.data], { type: "text/csv;charset=utf-8;" });
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", `donations-${new Date().toISOString().split("T")[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      } else {
-        alert(result.error || "Failed to export donations");
-      }
-    } catch (error) {
-      console.error("Export failed:", error);
-      alert("Failed to export donations");
-    } finally {
-      setIsExporting(false);
-    }
+    const result = await exportGifts(null).catch(() => null);
+    setIsExporting(false);
+    if (result?.success) downloadCsv(`gifts-${new Date().toISOString().slice(0, 10)}.csv`, result.csv);
+    else alert(result?.error ?? "The export didn't work. Please try again.");
   };
 
   // Add tier to donors based on totalGiven
@@ -189,18 +166,6 @@ export function DonationsClient({
     return matchesSearch && matchesType && matchesTier;
   });
 
-  const handleAcknowledge = async (donorId: string) => {
-    setIsAcknowledging(donorId);
-    try {
-      await acknowledgeDonation(donorId);
-      router.refresh();
-    } catch (error) {
-      console.error("Failed to acknowledge donation:", error);
-    } finally {
-      setIsAcknowledging(null);
-    }
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
       month: "short",
@@ -215,6 +180,7 @@ export function DonationsClient({
 
   return (
     <div className="space-y-6">
+      {testing && <TestBanner />}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -223,19 +189,31 @@ export function DonationsClient({
             Manage donors, track contributions, and demonstrate impact
           </p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={handleExport} disabled={isExporting}>
-            <Download className="h-4 w-4 mr-2" />
-            {isExporting ? "Exporting..." : "Export"}
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link className="inline-flex items-center" href="/donations/record">
+              <Gift className="h-4 w-4 mr-2" />
+              Record a gift
+            </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/dashboard/impact">
+            <Link className="inline-flex items-center" href="/donations/donors">
+              <Users className="h-4 w-4 mr-2" />
+              Donor list
+            </Link>
+          </Button>
+          <Button variant="outline" onClick={handleExport} disabled={isExporting}>
+            <Download className="h-4 w-4 mr-2" />
+            {isExporting ? "Exporting..." : "Export gifts"}
+          </Button>
+          <Button asChild variant="outline">
+            <Link className="inline-flex items-center" href="/dashboard/impact">
               <BarChart3 className="h-4 w-4 mr-2" />
               Impact Dashboard
             </Link>
           </Button>
-          <Button asChild>
-            <a href="/get-involved/donate" target="_blank" rel="noopener noreferrer">
+          <Button asChild variant="outline">
+            <a className="inline-flex items-center" href="/get-involved/donate" target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4 mr-2" />
               Donate Page
             </a>
@@ -276,13 +254,13 @@ export function DonationsClient({
           },
           {
             label: "Avg Donation",
-            value: `$${stats.averageDonation || 0}`,
+            value: `$${(stats.averageDonation || 0).toLocaleString()}`,
             icon: BarChart3,
             color: "text-emerald-600",
             bg: "bg-emerald-50",
           },
           {
-            label: "Pending Thanks",
+            label: "Receipts Owed",
             value: stats.pendingAcknowledgments,
             icon: Heart,
             color: "text-pink-600",
@@ -426,7 +404,7 @@ export function DonationsClient({
                   const IconComponent = config.icon;
 
                   return (
-                    <div key={index} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[#F5F7FC] transition-colors">
+                    <Link key={index} href={`/donations/donors/${action.donationId}`} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[#F5F7FC] transition-colors">
                       <div className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}>
                         <IconComponent className={`h-4 w-4 ${config.color}`} />
                       </div>
@@ -438,7 +416,7 @@ export function DonationsClient({
                           {action.description}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
@@ -620,20 +598,11 @@ export function DonationsClient({
                           </td>
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-1">
-                              {!donor.acknowledged && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleAcknowledge(donor.id)}
-                                  disabled={isAcknowledging === donor.id}
-                                >
-                                  <Send className="h-4 w-4 mr-1" />
-                                  {isAcknowledging === donor.id ? "..." : "Thank"}
-                                </Button>
-                              )}
-                              <button className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors">
-                                <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
-                              </button>
+                              <Button asChild size="sm" variant="outline">
+                                <Link href={`/donations/donors/${donor.id}`}>
+                                  {donor.acknowledged ? "Open" : "Receipt owed"}
+                                </Link>
+                              </Button>
                             </div>
                           </td>
                         </motion.tr>
@@ -649,17 +618,9 @@ export function DonationsClient({
               <p className="text-sm text-[var(--ff-subtle)]">
                 Showing {filteredDonors.length} of {donors.length} donors
               </p>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" disabled>
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
-                  1
-                </span>
-                <Button variant="outline" size="sm" disabled>
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
+              <Link href="/donations/donors" className="text-sm font-medium text-[var(--ff-accent)] hover:underline">
+                See everyone
+              </Link>
             </div>
           </div>
         </div>
@@ -693,7 +654,7 @@ export function DonationsClient({
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-[var(--ff-subtle)]">
-                        {formatDate(donation.created_at)}
+                        {formatDate(donation.paid_at ?? donation.created_at)}
                       </span>
                       <span
                         className={`px-2 py-0.5 text-xs rounded-full ${
@@ -711,8 +672,8 @@ export function DonationsClient({
             </div>
             {recentDonations.length > 0 && (
               <div className="p-3 border-t border-[#CBD2E3]">
-                <Button variant="ghost" className="w-full text-sm text-[var(--ff-accent)]">
-                  View All Donations
+                <Button asChild variant="ghost" className="w-full text-sm text-[var(--ff-accent)]">
+                  <Link href="/donations/donors">See every donor</Link>
                 </Button>
               </div>
             )}

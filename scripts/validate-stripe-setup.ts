@@ -9,25 +9,14 @@
 import Stripe from "stripe";
 import * as dotenv from "dotenv";
 import { resolve } from "path";
+import { WEBHOOK_EVENTS } from "../lib/stripe/webhook-events";
 
 // Load environment variables
 dotenv.config({ path: resolve(__dirname, "../.env.local") });
 
 const PRODUCTION_WEBHOOK_URL = "https://foreverforward-xi.vercel.app/api/stripe/webhooks";
 
-const REQUIRED_WEBHOOK_EVENTS = [
-  "checkout.session.completed",
-  "payment_intent.succeeded",
-  "payment_intent.payment_failed",
-  "invoice.created",
-  "invoice.finalized",
-  "invoice.paid",
-  "invoice.payment_failed",
-  "invoice.marked_uncollectible",
-  "customer.subscription.created",
-  "customer.subscription.updated",
-  "customer.subscription.deleted",
-];
+const REQUIRED_WEBHOOK_EVENTS: readonly string[] = WEBHOOK_EVENTS;
 
 interface ValidationResult {
   passed: boolean;

@@ -3,6 +3,7 @@
 import { getStaffUser } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { ProgramType } from "@/types/database";
+import { netCash } from "@/lib/gifts";
 
 // =============================================================================
 // TYPES
@@ -198,7 +199,9 @@ export async function getFinancialSummaryReport(
     // Get donations
     let donationsQuery = supabase
       .from("donations")
-      .select("amount, frequency, created_at");
+      .select("amount, frequency, donor_email, created_at, refunded_amount, in_kind_description")
+      .eq("payment_status", "succeeded")
+      .eq("test_mode", false);
 
     if (dateRange?.start && dateRange?.end) {
       donationsQuery = donationsQuery
@@ -206,7 +209,8 @@ export async function getFinancialSummaryReport(
         .lte("created_at", dateRange.end);
     }
 
-    const { data: donations, error: donationsError } = await donationsQuery;
+    const { data: paidGifts, error: donationsError } = await donationsQuery;
+    const donations = (paidGifts || []).map((d) => ({ ...d, amount: netCash(d) }));
 
     if (donationsError) {
       console.error("Error fetching donations:", donationsError);
@@ -248,7 +252,7 @@ export async function getFinancialSummaryReport(
     }
 
     // Calculate totals
-    const donationTotal = (donations || []).reduce((sum, d) => sum + (d.amount || 0), 0);
+    const donationTotal = (donations || []).reduce((sum, d) => sum + d.amount, 0);
     const mspTotal = (invoices || [])
       .filter((i) => i.status === "paid")
       .reduce((sum, i) => sum + (i.amount || 0), 0);
@@ -261,7 +265,7 @@ export async function getFinancialSummaryReport(
     const recurringDonors = new Set(
       (donations || [])
         .filter((d) => d.frequency === "monthly")
-        .map((d) => d.created_at.slice(0, 10)) // Use date as proxy for unique donors
+        .map((d) => d.donor_email)
     ).size;
 
     // Monthly trend (last 6 months)
@@ -393,6 +397,8 @@ export async function getDonationSummaryReport(
     let query = supabase
       .from("donations")
       .select("*")
+      .eq("payment_status", "succeeded")
+      .eq("test_mode", false)
       .order("created_at", { ascending: false });
 
     if (dateRange?.start && dateRange?.end) {
@@ -401,7 +407,8 @@ export async function getDonationSummaryReport(
         .lte("created_at", dateRange.end);
     }
 
-    const { data: donations, error } = await query;
+    const { data: paidGifts, error } = await query;
+    const donations = (paidGifts || []).map((d) => ({ ...d, amount: netCash(d) }));
 
     if (error) {
       console.error("Error fetching donations:", error);

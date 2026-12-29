@@ -5,6 +5,7 @@ This guide covers the complete Stripe integration setup for the Forever Forward 
 ## Current Status
 
 - **API Keys**: Test mode (sk_test_*) - switch to live keys for production
+- **Database**: migration `043_donor_records.sql` must be in place before the donation code is deployed
 - **Webhook Endpoint**: Registered at `https://foreverforward-xi.vercel.app/api/stripe/webhooks`
 - **Billing Portal**: Configured
 
@@ -22,24 +23,8 @@ This guide covers the complete Stripe integration setup for the Forever Forward 
 
 ### 2. Subscribe to Required Events
 
-Edit your webhook endpoint and ensure these events are selected:
-
-**Checkout & Payments:**
-- `checkout.session.completed`
-- `payment_intent.succeeded`
-- `payment_intent.payment_failed`
-
-**Invoices:**
-- `invoice.created`
-- `invoice.finalized`
-- `invoice.paid`
-- `invoice.payment_failed`
-- `invoice.marked_uncollectible`
-
-**Subscriptions (Recurring Billing):**
-- `customer.subscription.created`
-- `customer.subscription.updated`
-- `customer.subscription.deleted`
+The list lives in `lib/stripe/webhook-events.ts`. The donation setup below creates
+the webhook, or updates an existing one, with all of them.
 
 ### 3. Test Locally
 
@@ -87,6 +72,34 @@ Add these to Vercel Project Settings > Environment Variables:
 2. `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
 3. `STRIPE_WEBHOOK_SECRET`
 
+## Donations
+
+```bash
+npx tsx scripts/setup-stripe-donations.ts
+```
+
+Safe to run again. It makes one Stripe product per fund and the page where monthly
+donors change their card or cancel, then prints the variables to add:
+
+| Variable | What it does |
+|----------|--------------|
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | The payment form won't open without it. It's baked in at build time, so redeploy after changing it |
+| `STRIPE_FUND_PRODUCT_*` | Shows the fund's name on Stripe's records |
+| `STRIPE_DONOR_PORTAL_URL` | Where `/get-involved/donate/manage` sends donors |
+
+What happens to a gift:
+
+1. The donor picks an amount. A `pending` row is saved, and Stripe's card fields open inside our own page
+   (`components/payments/pay-form.tsx`, also used for event tickets). Card numbers never touch our server.
+2. Stripe says it's paid. The row gets the real amount, name, email and billing address,
+   and the database gives it a receipt number (`FF-2027-00001`, or `TEST-...` with test keys).
+3. The receipt is emailed. If that fails, the gift shows as "Receipt owed" on `/donations`.
+4. Each monthly renewal becomes its own gift with its own receipt.
+5. Refunds and lost disputes come off the totals and the year-end statement.
+
+Checks, cash, stock and donated goods go in at `/donations/record`. The donor list,
+exports and year-end statements are at `/donations/donors`. All of it is super admin only.
+
 ## Going Live
 
 When ready for production:
@@ -99,6 +112,9 @@ When ready for production:
    - Go to [Live Webhooks](https://dashboard.stripe.com/webhooks) (toggle from Test)
    - Create endpoint with same URL and events
    - Get new webhook secret for production
+   - Or, with the live key set on your own machine:
+     `npx tsx scripts/setup-stripe-donations.ts --live --webhook=https://YOUR-SITE/api/stripe/webhooks`
+     makes the funds, the donor page and the webhook together, and registers the site for Apple Pay and Google Pay
 
 3. **Update Vercel Environment**:
    - Add production keys to Vercel

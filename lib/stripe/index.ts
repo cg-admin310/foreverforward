@@ -22,8 +22,7 @@ export interface CreateDonationCheckoutParams {
   fund?: string; // donation designation, e.g. "father-forward"
   donorEmail?: string;
   donorName?: string;
-  successUrl: string;
-  cancelUrl: string;
+  returnUrl: string;
   metadata?: Record<string, string>;
 }
 
@@ -101,8 +100,8 @@ export interface CreateCustomerParams {
  */
 export async function createDonationCheckout(
   params: CreateDonationCheckoutParams
-): Promise<{ sessionId: string; url: string }> {
-  const { amount, frequency, donorEmail, donorName, successUrl, cancelUrl, metadata } = params;
+): Promise<{ sessionId: string; clientSecret: string }> {
+  const { amount, frequency, donorEmail, donorName, returnUrl, metadata } = params;
 
   // Resolve the fund (defaults to general) so every dollar is attributable.
   const fund = resolveFund(params.fund);
@@ -143,14 +142,14 @@ export async function createDonationCheckout(
   const sessionParams: Stripe.Checkout.SessionCreateParams = {
     mode: frequency === "monthly" ? "subscription" : "payment",
     line_items: lineItems,
-    success_url: successUrl,
-    cancel_url: cancelUrl,
-    // For nonprofits - allow optional tax receipts
-    submit_type: frequency === "one_time" ? "donate" : undefined,
+    ui_mode: "custom",
+    return_url: returnUrl,
+    // No borrowing to give, and nothing that sends the donor off to another site's checkout.
+    excluded_payment_method_types: ["affirm", "afterpay_clearpay", "amazon_pay", "klarna", "zip"],
+    // Stripe's Link wallet brings Klarna and a cash-back ad with it.
+    wallet_options: { link: { display: "never" } },
     // Collect billing address for tax receipts
     billing_address_collection: "required",
-    // Allow promotional codes
-    allow_promotion_codes: true,
     metadata: {
       type: "donation",
       frequency,
@@ -172,6 +171,7 @@ export async function createDonationCheckout(
       metadata: {
         type: "donation",
         fund,
+        donation_id: metadata?.donation_id ?? "",
         donor_name: donorName || "",
       },
     };
@@ -180,6 +180,7 @@ export async function createDonationCheckout(
       metadata: {
         type: "donation",
         fund,
+        donation_id: metadata?.donation_id ?? "",
         donor_name: donorName || "",
       },
     };
@@ -187,13 +188,13 @@ export async function createDonationCheckout(
 
   const session = await stripe.checkout.sessions.create(sessionParams);
 
-  if (!session.url) {
-    throw new Error("Failed to create checkout session URL");
+  if (!session.client_secret) {
+    throw new Error("Stripe made a checkout with no client secret");
   }
 
   return {
     sessionId: session.id,
-    url: session.url,
+    clientSecret: session.client_secret,
   };
 }
 
@@ -209,8 +210,7 @@ export interface EventTicketCheckoutParams {
   customerEmail?: string;
   customerName?: string;
   attendeeId: string; // Pre-created attendee record ID
-  successUrl: string;
-  cancelUrl: string;
+  returnUrl: string;
   metadata?: Record<string, string>;
 }
 
@@ -219,7 +219,7 @@ export interface EventTicketCheckoutParams {
  */
 export async function createEventTicketCheckout(
   params: EventTicketCheckoutParams
-): Promise<{ sessionId: string; url: string }> {
+): Promise<{ sessionId: string; clientSecret: string }> {
   const {
     eventId,
     eventTitle,
@@ -228,8 +228,7 @@ export async function createEventTicketCheckout(
     customerEmail,
     customerName,
     attendeeId,
-    successUrl,
-    cancelUrl,
+    returnUrl,
     metadata,
   } = params;
 
@@ -253,8 +252,10 @@ export async function createEventTicketCheckout(
   const sessionParams: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
     line_items: lineItems,
-    success_url: successUrl,
-    cancel_url: cancelUrl,
+    ui_mode: "custom",
+    return_url: returnUrl,
+    excluded_payment_method_types: ["affirm", "afterpay_clearpay", "amazon_pay", "klarna", "zip"],
+    wallet_options: { link: { display: "never" } },
     billing_address_collection: "required",
     metadata: {
       type: "event_ticket",
@@ -279,13 +280,13 @@ export async function createEventTicketCheckout(
 
   const session = await stripe.checkout.sessions.create(sessionParams);
 
-  if (!session.url) {
-    throw new Error("Failed to create event ticket checkout session URL");
+  if (!session.client_secret) {
+    throw new Error("Stripe made a checkout with no client secret");
   }
 
   return {
     sessionId: session.id,
-    url: session.url,
+    clientSecret: session.client_secret,
   };
 }
 
@@ -308,8 +309,7 @@ export interface EventCheckoutWithLineItemsParams {
   customerName?: string;
   attendeeId: string;
   totalTickets: number;
-  successUrl: string;
-  cancelUrl: string;
+  returnUrl: string;
   metadata?: Record<string, string>;
 }
 
@@ -319,7 +319,7 @@ export interface EventCheckoutWithLineItemsParams {
  */
 export async function createEventCheckoutWithLineItems(
   params: EventCheckoutWithLineItemsParams
-): Promise<{ sessionId: string; url: string }> {
+): Promise<{ sessionId: string; clientSecret: string }> {
   const {
     eventId,
     eventTitle,
@@ -328,8 +328,7 @@ export async function createEventCheckoutWithLineItems(
     customerName,
     attendeeId,
     totalTickets,
-    successUrl,
-    cancelUrl,
+    returnUrl,
     metadata,
   } = params;
 
@@ -348,8 +347,10 @@ export async function createEventCheckoutWithLineItems(
   const sessionParams: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
     line_items: stripeLineItems,
-    success_url: successUrl,
-    cancel_url: cancelUrl,
+    ui_mode: "custom",
+    return_url: returnUrl,
+    excluded_payment_method_types: ["affirm", "afterpay_clearpay", "amazon_pay", "klarna", "zip"],
+    wallet_options: { link: { display: "never" } },
     billing_address_collection: "required",
     metadata: {
       type: "event_ticket",
@@ -375,13 +376,13 @@ export async function createEventCheckoutWithLineItems(
 
   const session = await stripe.checkout.sessions.create(sessionParams);
 
-  if (!session.url) {
-    throw new Error("Failed to create event checkout session URL");
+  if (!session.client_secret) {
+    throw new Error("Stripe made a checkout with no client secret");
   }
 
   return {
     sessionId: session.id,
-    url: session.url,
+    clientSecret: session.client_secret,
   };
 }
 
@@ -575,17 +576,6 @@ export async function getPaymentIntent(
   paymentIntentId: string
 ): Promise<Stripe.PaymentIntent> {
   return stripe.paymentIntents.retrieve(paymentIntentId);
-}
-
-/**
- * Gets a checkout session with expanded data
- */
-export async function getCheckoutSession(
-  sessionId: string
-): Promise<Stripe.Checkout.Session> {
-  return stripe.checkout.sessions.retrieve(sessionId, {
-    expand: ["customer", "payment_intent", "subscription"],
-  });
 }
 
 // =============================================================================

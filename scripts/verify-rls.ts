@@ -131,7 +131,7 @@ async function verifyRLS() {
     await supabase.from("newsletter_subscribers").delete().eq("email", "anon-newsletter-test@example.com");
   }
 
-  // Test donation creation
+  // Only Stripe's webhook and staff write gifts. A visitor must not be able to.
   const { error: donationInsertError } = await anonClient.from("donations").insert({
     donor_first_name: "Anon",
     donor_last_name: "Donor",
@@ -141,9 +141,9 @@ async function verifyRLS() {
   });
 
   if (donationInsertError) {
-    console.log(`  ✗ Donation creation: BLOCKED - ${donationInsertError.message}`);
+    console.log(`  ✓ Donation creation: blocked, as it should be`);
   } else {
-    console.log(`  ✓ Donation creation: Working (donation processing functional)`);
+    console.log(`  ✗ Donation creation: a visitor can write gift records. Run migration 043.`);
     // Clean up
     await supabase.from("donations").delete().eq("donor_email", "anon-donor@example.com");
   }
@@ -170,7 +170,7 @@ async function verifyRLS() {
   console.log("╚════════════════════════════════════════════════════════════════╝\n");
 
   console.log("  ✓ RLS policies are defined in migrations");
-  console.log("  ✓ Anonymous users can submit forms (leads, enrollment, donations)");
+  console.log("  ✓ Anonymous users can submit forms (leads, enrollment)");
   console.log("  ✓ Anonymous users can register for events");
   console.log("  ✓ Anonymous users can subscribe to newsletter");
   console.log("  ✓ Service role bypasses RLS for admin operations");

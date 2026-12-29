@@ -1,17 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createDonationCheckout, resolveFund } from "@/lib/stripe";
-import { createDonation } from "@/lib/donation-records";
+import { createPendingGift } from "@/lib/donation-records";
+import { donorKey } from "@/lib/gifts";
 
 // =============================================================================
 // VALIDATION SCHEMA
 // =============================================================================
 
 const checkoutSchema = z.object({
-  amount: z.number().min(1, "Amount must be at least $1"),
+  amount: z.number().min(1, "Amount must be at least $1").max(999999, "For a gift this size, please contact us so we can help you give it"),
   frequency: z.enum(["one_time", "monthly"]),
-  donorEmail: z.string().email().optional(),
-  donorFirstName: z.string().optional(),
+  donorEmail: z.string({ error: "Add your email so we can send your receipt" }).trim().email("That email doesn't look right"),
+  donorFirstName: z.string({ error: "Add your name" }).trim().min(1, "Add your name"),
+  company: z.string().trim().max(200).optional(),
   donorLastName: z.string().optional(),
   donorPhone: z.string().optional(),
   campaign: z.string().optional(),
@@ -40,6 +42,7 @@ export async function POST(request: NextRequest) {
       amount,
       frequency,
       donorEmail,
+      company,
       donorFirstName,
       donorLastName,
       donorPhone,
@@ -55,41 +58,31 @@ export async function POST(request: NextRequest) {
     const fund = resolveFund(designation);
 
     // Create a pending donation record first
-    const donationResult = await createDonation({
-      donorFirstName: donorFirstName || "Anonymous",
-      donorLastName: donorLastName || "Donor",
-      donorEmail: donorEmail || "anonymous@forever4ward.org",
-      donorPhone: donorPhone,
-      amount: amount,
-      frequency: frequency === "monthly" ? "monthly" : "one_time",
-      campaign: campaign,
+    // The address comes from Stripe, and the amount is replaced with what it charged.
+    const { id: donationId } = await createPendingGift({
+      donor_first_name: donorFirstName,
+      donor_last_name: donorLastName?.trim() || "",
+      donor_email: donorKey(donorEmail),
+      donor_phone: donorPhone || null,
+      company_name: company || null,
+      is_corporate: Boolean(company),
+      amount,
+      frequency,
+      campaign: campaign || null,
       designation: fund,
-      isAnonymous: isAnonymous,
-      paymentStatus: "pending",
+      is_anonymous: isAnonymous ?? false,
       source: "website",
+      test_mode: process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") ?? false,
     });
 
-    if (!donationResult.success || !donationResult.data) {
-      console.error("Failed to create donation record:", donationResult.error);
-      return NextResponse.json(
-        { error: "Failed to create donation record" },
-        { status: 500 }
-      );
-    }
-
-    const donationId = donationResult.data.id;
-
     // Create Stripe checkout session
-    const { sessionId, url } = await createDonationCheckout({
+    const { sessionId, clientSecret } = await createDonationCheckout({
       amount,
       frequency,
       fund,
       donorEmail,
-      donorName: donorFirstName && donorLastName
-        ? `${donorFirstName} ${donorLastName}`
-        : undefined,
-      successUrl: `${siteUrl}/get-involved/donate/success?session_id={CHECKOUT_SESSION_ID}&donation_id=${donationId}`,
-      cancelUrl: `${siteUrl}/get-involved/donate?cancelled=true`,
+      donorName: `${donorFirstName} ${donorLastName ?? ""}`.trim(),
+      returnUrl: `${siteUrl}/get-involved/donate/success?session_id={CHECKOUT_SESSION_ID}&donation_id=${donationId}`,
       metadata: {
         donation_id: donationId,
         campaign: campaign || "",
@@ -100,7 +93,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       sessionId,
-      url,
+      clientSecret,
       donationId,
     });
   } catch (error) {

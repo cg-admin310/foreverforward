@@ -2,9 +2,8 @@
 
 /**
  * Donate — fund the mission.
- * Light-first community design wrapped around untouched checkout logic:
- * amount selection state, one-time/monthly toggle, POST /api/stripe/checkout,
- * ?fund= deep links, and Stripe redirect handling all preserved exactly.
+ * Pick an area and amount, then pay in the same card on this page
+ * (components/payments/pay-form.tsx). ?fund= links preselect an area.
  * Gifts are directed to one of three areas (Adults / Youth / Families &
  * Community) or where it's needed most. Each area maps to an existing tracked
  * fund id (father-forward is labeled The Father Forward Project) so Stripe attribution is
@@ -12,6 +11,7 @@
  */
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -31,6 +31,9 @@ import { FFIcon, type FFIconName } from "@/components/shared/ff-icons";
 import { EASE, Eyebrow, Reveal, SectionHeading } from "@/components/marketing/blocks";
 import { CONTACT_INFO, IMPACT_GOALS, DONATION_FUNDS, type DonationFundId } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { usd } from "@/lib/gifts";
+
+const PayForm = dynamic(() => import("@/components/payments/pay-form").then((m) => m.PayForm), { ssr: false });
 
 /**
  * IMPACT_GOALS labels live in lib/constants.ts. The adult training goal is
@@ -229,6 +232,10 @@ export function DonateContent() {
   const [donorEmail, setDonorEmail] = useState("");
   const [donorFirstName, setDonorFirstName] = useState("");
   const [donorLastName, setDonorLastName] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [isCompany, setIsCompany] = useState(false);
+  const [company, setCompany] = useState("");
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [fund, setFund] = useState<DonationFundId>("general");
 
   // Preselect a fund from ?fund= (e.g. sponsor links pass making-moments)
@@ -244,18 +251,16 @@ export function DonateContent() {
     window.scrollTo(0, 0);
   }, []);
 
-  // Check for cancelled checkout
-  useEffect(() => {
-    if (searchParams.get("cancelled") === "true") {
-      setError("No worries, checkout got cancelled. We'll be right here when you're ready.");
-    }
-  }, [searchParams]);
+  // To the cent
+  const currentAmount = customAmount ? Math.round(Number(customAmount) * 100) / 100 : selectedAmount;
+  const money = currentAmount ? usd(currentAmount).replace(/\.00$/, "") : "";
 
-  const handleDonate = async () => {
+  const handleDonate = async (e: React.FormEvent) => {
+    e.preventDefault();
     setIsProcessing(true);
     setError(null);
 
-    const amount = customAmount ? parseInt(customAmount) : selectedAmount;
+    const amount = currentAmount;
 
     if (!amount || amount < 1) {
       setError("Please select or enter a valid donation amount.");
@@ -273,9 +278,11 @@ export function DonateContent() {
           amount,
           frequency: donationType,
           designation: fund,
-          donorEmail: donorEmail || undefined,
-          donorFirstName: donorFirstName || undefined,
+          donorEmail,
+          donorFirstName,
+          company: isCompany ? company : undefined,
           donorLastName: donorLastName || undefined,
+          isAnonymous,
         }),
       });
 
@@ -285,12 +292,9 @@ export function DonateContent() {
         throw new Error(data.error || "Failed to create checkout session");
       }
 
-      // Redirect to Stripe Checkout
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        throw new Error("No checkout URL returned");
-      }
+      setClientSecret(data.clientSecret);
+      setIsProcessing(false);
+      document.getElementById("give-card")?.scrollIntoView({ behavior: "smooth" });
     } catch (err) {
       console.error("Donation error:", err);
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -298,7 +302,6 @@ export function DonateContent() {
     }
   };
 
-  const currentAmount = customAmount ? parseInt(customAmount) : selectedAmount;
   const activeArea = areaForFund(fund);
 
   const scrollToGive = (monthly: boolean) => {
@@ -400,7 +403,8 @@ export function DonateContent() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="relative bg-white ff-light rounded-3xl p-6 sm:p-8 lg:p-12 shadow-[0_20px_60px_rgba(15,30,69,0.08)] border border-[#D5DBEA] overflow-hidden"
+            id="give-card"
+            className="relative scroll-mt-28 bg-white ff-light rounded-3xl p-6 sm:p-8 lg:p-12 shadow-[0_20px_60px_rgba(15,30,69,0.08)] border border-[#D5DBEA] overflow-hidden"
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F2A93B] via-[#FFC85C] to-[#F2A93B]" aria-hidden />
 
@@ -417,6 +421,34 @@ export function DonateContent() {
               </motion.div>
             )}
 
+            {clientSecret ? (
+              <>
+                <div className="mb-6 rounded-2xl border border-[#F2A93B]/40 bg-[#FEF4E2] ff-light p-5">
+                  <p className="text-2xl font-bold text-[#0F1E45]">
+                    {money}{donationType === "monthly" ? " a month" : ""}
+                  </p>
+                  <p className="text-sm text-[#33406A]">
+                    For {GIVING_AREAS.find((a) => a.id === activeArea)?.label}. Your receipt goes to {donorEmail}.
+                  </p>
+                </div>
+                <PayForm
+                  clientSecret={clientSecret}
+                  name={`${donorFirstName} ${donorLastName}`.trim()}
+                  payLabel={`Give ${money}${donationType === "monthly" ? " a month" : ""}`}
+                  note={
+                    donationType === "monthly" ? (
+                      <>
+                        By giving, you agree that we&apos;ll charge you {money} today and every month after, until
+                        you cancel. You can{" "}
+                        <a href="/get-involved/donate/manage" target="_blank" rel="noopener" className="font-semibold underline">cancel or change it online</a> any time.
+                      </>
+                    ) : undefined
+                  }
+                  onBack={() => setClientSecret(null)}
+                />
+              </>
+            ) : (
+            <form onSubmit={handleDonate}>
             {/* Step 1: Direct your gift — three areas + where needed most */}
             <div className="mb-8">
               <p className="text-sm font-semibold text-[#0F1E45] mb-1">
@@ -559,6 +591,8 @@ export function DonateContent() {
                   </span>
                   <Input
                     type="number"
+                    min={1}
+                    step="0.01"
                     aria-label="Your own amount, in dollars"
                     placeholder="Or name your own amount"
                     value={customAmount}
@@ -581,10 +615,9 @@ export function DonateContent() {
               </div>
             </div>
 
-            {/* Optional Donor Info */}
-            <div className="mb-8 space-y-4">
-              <p className="text-sm text-[var(--ff-subtle)] text-center">
-                Optional: save yourself some typing on the next page
+            <div className="mb-6 space-y-4">
+              <p className="text-center text-sm font-medium text-[var(--ff-muted)]">
+                3. Tell us where to send your receipt
               </p>
               <div className="grid sm:grid-cols-2 gap-4">
                 <Input
@@ -592,6 +625,7 @@ export function DonateContent() {
                   aria-label="First name"
                   autoComplete="given-name"
                   placeholder="First Name"
+                  required
                   value={donorFirstName}
                   onChange={(e) => setDonorFirstName(e.target.value)}
                 />
@@ -609,14 +643,45 @@ export function DonateContent() {
                 aria-label="Email address"
                 autoComplete="email"
                 placeholder="Email Address"
+                required
                 value={donorEmail}
                 onChange={(e) => setDonorEmail(e.target.value)}
               />
             </div>
 
+            <label className="mb-3 flex cursor-pointer items-start gap-3 text-sm text-[var(--ff-muted)]">
+              <input
+                type="checkbox"
+                checked={isCompany}
+                onChange={(e) => setIsCompany(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#2B4C9B]"
+              />
+              This gift is from a company
+            </label>
+            {isCompany && (
+              <Input
+                className="mb-3"
+                aria-label="Company name"
+                autoComplete="organization"
+                placeholder="Company name, for the receipt"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                required
+              />
+            )}
+            <label className="mb-6 flex cursor-pointer items-start gap-3 text-sm text-[var(--ff-muted)]">
+              <input
+                type="checkbox"
+                checked={isAnonymous}
+                onChange={(e) => setIsAnonymous(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#2B4C9B]"
+              />
+              Keep my name private. You&apos;ll still get a receipt.
+            </label>
+
             {/* Donate Button */}
             <Button
-              onClick={handleDonate}
+              type="submit"
               disabled={!currentAmount || currentAmount < 1 || isProcessing}
               size="lg"
               className="w-full h-14 text-lg"
@@ -624,21 +689,27 @@ export function DonateContent() {
               {isProcessing ? (
                 <>
                   <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                  Redirecting to secure checkout...
+                  One moment...
                 </>
               ) : (
                 <>
                   <CreditCard className="h-5 w-5 mr-2" />
-                  Donate{" "}
-                  {currentAmount ? `$${currentAmount.toLocaleString()}` : ""}
-                  {donationType === "monthly" && currentAmount ? "/month" : ""}
+                  Continue{money ? ` with ${money}` : ""}
+                  {donationType === "monthly" && money ? " a month" : ""}
                 </>
               )}
             </Button>
+            </form>
+            )}
 
             {/* Security Note */}
             <p className="text-center text-sm text-[var(--ff-subtle)] mt-4">
-              Secure checkout through Stripe. Gifts are tax-deductible to the extent the law allows.
+              Forever Forward Foundation is a 501(c)(3)
+              public charity, EIN {CONTACT_INFO.ein}. Gifts are tax-deductible to the
+              extent the law allows.{" "}
+              <a href="/get-involved/donate/manage" className="font-semibold text-[var(--ff-accent)] hover:underline">
+                Already give monthly? Manage it here.
+              </a>
             </p>
           </motion.div>
         </div>
