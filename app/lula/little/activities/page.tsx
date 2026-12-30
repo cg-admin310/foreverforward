@@ -8,7 +8,7 @@ import { TogetherCards } from "@/components/lula/little/together-cards";
 import { NextSession } from "@/components/lula/next-session";
 import { loadKidTutoring } from "@/lib/actions/lula-tutoring-family";
 import { getNetworkDirectory } from "@/lib/actions/network/orgs";
-import { COLORING, colorArt, SHEETS, WHO, WHOLE, type Who } from "@/lib/lula/little/activities";
+import { COLORING, COLOR_SECTIONS, colorArt, SHEETS, WHO, WHOLE, type Who } from "@/lib/lula/little/activities";
 import type { PicId } from "@/lib/lula/little/pics";
 import { orgOf } from "@/lib/lula/school";
 import { getLulaPlayer } from "@/lib/lula/server";
@@ -77,18 +77,31 @@ export default async function ActivitiesPage() {
 
       <section id="color" aria-labelledby="color-t" className="scroll-mt-16 bg-[#ffe7bf] py-14 sm:py-20">
         <div className={wide}>
-          <Head id="color" t="Color something" line="Tap to color it here, or print it and grab your crayons." who={["me"]} />
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
-            {COLORING.map((c) => (
-              <li key={c.id}>
-                <Link href={`/lula/little/activities/color/${c.id}`} className="little-card color-card flex h-full flex-col p-3 text-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={colorArt(c.id)} alt="" width={1200} height={1550} loading="lazy" className="h-auto w-full rounded-2xl" />
-                  <span className="mt-auto px-1 pb-1 pt-3 text-xl font-bold leading-tight">{c.name}</span>
-                </Link>
-              </li>
+          <Head id="color" t="Color something" line={`Pick from ${COLORING.length} pictures. Tap to color or print one for your crayons.`} who={["me"]} />
+          <nav aria-label="Coloring pages" className="flex flex-wrap gap-2">
+            {COLOR_SECTIONS.map(({ id, title }) => (
+              <a key={id} href={`#color-${id}`} className="little-btn little-btn-plain">{title}</a>
             ))}
-          </ul>
+          </nav>
+          {COLOR_SECTIONS.map(({ id, title }) => (
+            <div key={id} id={`color-${id}`} className="mt-10 scroll-mt-28">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h3 className="text-3xl sm:text-4xl">{title}</h3>
+                <a href="#color" className="shrink-0 py-3 font-bold underline">All pictures</a>
+              </div>
+              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
+                {COLORING.filter((c) => c.group === id).map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/lula/little/activities/color/${c.id}`} prefetch={false} className="little-card color-card flex h-full flex-col p-3 text-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={colorArt(c.id)} alt="" width={1200} height={1550} loading="lazy" className="h-auto w-full rounded-2xl" />
+                      <span className="mt-auto px-1 pb-1 pt-3 text-xl font-bold leading-tight">{c.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 

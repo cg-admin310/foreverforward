@@ -7,12 +7,43 @@ import type { PicId } from "./pics";
 export type Who = "me" | "us";
 export const WHO: Record<Who, string> = { me: "On my own", us: "With a grown-up" };
 
-export interface Coloring { id: string; name: string; group: "crew" | "world" }
+export const COLOR_SECTIONS = [
+  { id: "big", title: "Big shapes" },
+  { id: "adventure", title: "Little adventures" },
+  { id: "explore", title: "More to explore" },
+  { id: "crew", title: "Meet the crew" },
+  { id: "world", title: "Our world" },
+] as const;
+export interface Coloring { id: string; name: string; group: (typeof COLOR_SECTIONS)[number]["id"] }
 const crew = (["Zai", "Nari", "Omarian", "Kairon"] as const).flatMap((n): Coloring[] => [
   { id: n.toLowerCase(), name: n, group: "crew" },
   { id: `${n.toLowerCase()}-armor`, name: `${n} in armor`, group: "crew" },
 ]);
 export const COLORING: Coloring[] = [
+  { id: "shell-hat", name: "A Shell for a Hat", group: "big" },
+  { id: "boot-boat", name: "Puppy’s Boot Boat", group: "big" },
+  { id: "moon-pillow", name: "Star Pillow", group: "big" },
+  { id: "elephant-sprinkler", name: "Elephant Sprinkler", group: "big" },
+  { id: "cupcake-scoop", name: "Cupcake Scoop", group: "big" },
+  { id: "rainbow-slide", name: "Rainbow Slide", group: "big" },
+  { id: "yarn-ship", name: "Kitten in Orbit", group: "big" },
+  { id: "turtle-picnic", name: "Turtle’s Picnic", group: "big" },
+  { id: "kart-race", name: "The Great Kart Race", group: "adventure" },
+  { id: "shell-drums", name: "Eight Arms, One Beat", group: "adventure" },
+  { id: "dragon-kite", name: "Up Goes the Dragon", group: "adventure" },
+  { id: "fox-mail", name: "Fox Mail", group: "adventure" },
+  { id: "gold-shell", name: "The Gold Shell", group: "adventure" },
+  { id: "whale-ride", name: "A Ride on a Cloud Whale", group: "adventure" },
+  { id: "fort", name: "The Blanket Fort", group: "adventure" },
+  { id: "dino-pizza", name: "Pizza Toss", group: "adventure" },
+  { id: "treehouse", name: "Inside the Treehouse", group: "explore" },
+  { id: "fix-a-bot", name: "Fix a Bot", group: "explore" },
+  { id: "kelp-train", name: "The Underwater Express", group: "explore" },
+  { id: "dragon-garden", name: "Dragon’s Rooftop Garden", group: "explore" },
+  { id: "skate-parade", name: "Roller Parade", group: "explore" },
+  { id: "rover-cave", name: "The Crystal Cave", group: "explore" },
+  { id: "clock-bakery", name: "Clock Tower Bakery", group: "explore" },
+  { id: "sky-fair", name: "Sky Fair", group: "explore" },
   ...crew,
   { id: "solos", name: "The SOLO team", group: "world" },
   { id: "cloud-whale", name: "The cloud whale", group: "world" },
