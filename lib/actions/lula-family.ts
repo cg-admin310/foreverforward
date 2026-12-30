@@ -10,10 +10,10 @@ import { z } from "zod";
 import { confirmParentEmail, parentChecked, permissionChanged } from "@/lib/email/lula";
 import { getAuthUser } from "@/lib/auth";
 import { alertStaff, deliver } from "@/lib/email/notify";
-import { ACADEMY } from "@/lib/lula/academy";
 import { BUCKETS, levelOf, totalPoints } from "@/lib/lula/buckets";
 import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, MAX_KIDS, SWITCHES, TALK_FIRST_UNDER, USERNAME, type Switch } from "@/lib/lula/family";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
+import { trackRecord, type TrackRecord } from "@/lib/lula/record";
 import { cleanSave, jobsDone } from "@/lib/lula/save";
 import type { ActivityKind } from "@/lib/lula/activity";
 import { LULA_ORGS, orgOf, schoolOf, type School } from "@/lib/lula/school";
@@ -46,8 +46,6 @@ export interface FamilyKid {
   waiting: boolean;
   /** What they did, newest first. */
   activity: { kind: ActivityKind; line: string; at: string }[];
-  /** Courses with educators in their class site. */
-  classes: { title: string; percent: number; done: boolean; score: number | null }[];
   /** From their educators. */
   notes: { from: string; body: string; at: string }[];
   switches: Record<Switch, boolean>;
@@ -56,7 +54,9 @@ export interface FamilyKid {
   level: number;
   points: { name: string; color: string; n: number }[];
   jobs: number;
-  courses: { name: string; before: number; after: number }[];
+  record: TrackRecord;
+  /** They've signed in and made their player. */
+  started: boolean;
   games: { title: string; status: "review" | "approved" | "changes" }[];
 }
 export interface Family {
@@ -126,16 +126,18 @@ export async function loadFamily(): Promise<Family | null> {
         waiting: !p.row.checked_at && (age === null || age < TALK_FIRST_UNDER),
         activity: (activity[i].data ?? []) as FamilyKid["activity"],
         notes: (notes?.data ?? []).filter((n) => n.kid_id === l.kid_id).map((n) => ({ from: n.from_name, body: n.body, at: n.created_at })),
-        classes: (classes?.data ?? []).filter((c) => c.member_id === l.kid_id).map((c) => {
-          const tests = (c.attempts as unknown as { score: number; total: number; created_at: string }[]).filter((t) => t.total > 0).sort((a, b) => b.created_at.localeCompare(a.created_at));
-          return { title: (c.offering as unknown as { course: { title: string } }).course.title, percent: Math.round(Number(c.percent ?? 0)), done: c.status === "completed", score: tests.length ? Math.round((100 * tests[0].score) / tests[0].total) : null };
-        }),
+        started: save.made,
+        record: trackRecord(save, (classes?.data ?? []).filter((c) => c.member_id === l.kid_id).map((c) => {
+          // The first check before and the first one after, like their educators see. Retakes don't count as growth.
+          const tests = (c.attempts as unknown as { kind: string; score: number; total: number; created_at: string }[]).filter((t) => t.total > 0).sort((a, b) => a.created_at.localeCompare(b.created_at));
+          const pct = (t?: { score: number; total: number }) => (t ? Math.round((100 * t.score) / t.total) : null);
+          return { title: (c.offering as unknown as { course: { title: string } }).course.title, before: pct(tests.find((t) => t.kind === "pretest")), after: pct(tests.find((t) => t.kind === "posttest")), last: pct(tests.at(-1)), percent: Math.round(Number(c.percent ?? 0)), done: c.status === "completed" };
+        })),
         switches: { games: l.games, friends: l.friends, voice: l.voice },
         teen: age !== null && age >= MIN_AGE && age < ADULT_AGE && l.school !== "elementary",
         level: levelOf(totalPoints(save.points)).level,
         points: BUCKETS.map((b) => ({ name: b.name, color: b.color, n: save.points[b.id] })),
         jobs: jobsDone(save),
-        courses: ACADEMY.flatMap((c) => (save.checks[c.id] && save.checks[c.id][0] >= 0 ? [{ name: c.name, before: save.checks[c.id][0], after: save.checks[c.id][1] }] : [])),
         games: (games?.data ?? []).filter((g) => g.member_id === l.kid_id).map((g) => ({ title: g.title, status: g.status })),
       };
     }),
@@ -444,11 +446,12 @@ export async function checkParent(parentId: string, note: string | null): Promis
     .update(note === null ? { checked_at: null, checked_by: staff.id, check_note: "" } : { checked_at: new Date().toISOString(), checked_by: staff.id, check_note: say })
     .eq("member_id", parentId)
     .not("verified_at", "is", null)
-    .select("member:members!inner(full_name, email), kids:lula_kids(kid_id)")
+    .select("member:members!inner(full_name, email), kids:lula_kids(kid_id, username, member:members!inner(full_name))")
     .maybeSingle();
   if (error) return no(AGAIN);
   if (!p) return no("They need to confirm their email first.");
-  const ids = (p.kids as { kid_id: string }[]).map((k) => k.kid_id);
+  const kids = p.kids as unknown as { kid_id: string; username: string | null; member: { full_name: string | null } }[];
+  const ids = kids.map((k) => k.kid_id);
   if (ids.length) {
     // Only what we set: someone switched off by an admin stays off.
     const { error: e } = await db.from("net_org_members").update({ status: note === null ? "pending" : "active" }).in("org_id", orgs.map((o) => o.id)).in("member_id", ids).eq("status", note === null ? "active" : "pending").eq("role", "member");
@@ -456,7 +459,7 @@ export async function checkParent(parentId: string, note: string | null): Promis
     if (note === null) await db.from("lula_room_members").delete().in("member_id", ids);
   }
   const m = p.member as unknown as { full_name: string | null; email: string };
-  if (note !== null) after(() => deliver(m.email, parentChecked({ name: m.full_name ?? "" }), { tag: "lula-checked" }));
+  if (note !== null) after(() => deliver(m.email, parentChecked({ name: m.full_name ?? "", kids: kids.flatMap((k) => (k.username ? [{ name: FIRST(k.member.full_name), username: k.username }] : [])) }), { tag: "lula-checked" }));
   refresh();
   return ok;
 }
@@ -466,9 +469,10 @@ export async function isLulaParent(): Promise<boolean> {
   return !!(await me());
 }
 
-/** Where to go right after signing in on Lula. "wait": a kid's account that isn't open yet. */
-export async function afterSignIn(): Promise<"/lula" | "/lula/family" | "wait"> {
-  if (await getLulaPlayer()) return "/lula";
+/** Where to go right after signing in on Lula. A kid makes their player first. "wait": a kid's account that isn't open yet. */
+export async function afterSignIn(): Promise<"/lula" | "/lula/little" | "/lula/me" | "/lula/family" | "wait"> {
+  const player = await getLulaPlayer();
+  if (player) return player.school && !player.save?.made ? "/lula/me" : player.school === "elementary" ? "/lula/little" : "/lula";
   const viewer = await getViewer().catch(() => null);
   const { data } = viewer ? await createAdminClient().from("lula_kids").select("kid_id").eq("kid_id", viewer.member.id).maybeSingle() : { data: null };
   return data ? "wait" : "/lula/family";

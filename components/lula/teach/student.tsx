@@ -12,7 +12,7 @@ import { endTutoring, giveCourse, saveGoal, type StudentPage } from "@/lib/actio
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { gradeName } from "@/lib/lula/school";
 import { dayText, hoursText, THANKS, WENT, whenText, type Place } from "@/lib/lula/tutoring-shared";
-import { Bar } from "@/components/lula/growth";
+import { CourseRecord, GameRecord } from "@/components/lula/track-record";
 import { SessionForm, type Mode } from "./session-form";
 
 const card = "rounded-2xl bg-[var(--panel)] p-5 sm:p-7";
@@ -150,23 +150,14 @@ export function StudentView({ page, places }: { page: StudentPage; places: Place
         <Goal s={s} />
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <section className={card}>
-            <h2 className="text-2xl font-extrabold">Before and after</h2>
-            <div className="mt-4 space-y-5">
-              {[...p.checks.map((c) => ({ title: c.name, before: c.before as number | null, after: c.after >= 0 ? c.after : null, percent: null as number | null, done: c.after >= 0 })), ...p.classes].map((c) => (
-                <div key={c.title}>
-                  {c.before !== null && c.after !== null ? (
-                    <Bar label={c.title} before={c.before} after={c.after} />
-                  ) : (
-                    <p className="text-lg">
-                      <strong>{c.title}:</strong> {c.before !== null ? `started at ${c.before} out of 100` : "hasn't taken the first check"}
-                      {c.percent !== null && `, ${c.percent}% done`}
-                    </p>
-                  )}
-                </div>
-              ))}
-              {!p.checks.length && !p.classes.length && <p className="text-lg text-[var(--soft)]">Every course has a check before and after. Give {s.name} one, and how far they came shows here.</p>}
-            </div>
+            <h2 className="mb-4 text-2xl font-extrabold">Courses</h2>
+            <CourseRecord courses={p.record.courses} empty={`Every course has a check before and after. Give ${s.name} one, and how far they came shows here.`} />
             <Give kid={s.kid} courses={page.courses} />
+          </section>
+          <section className={card}>
+            <h2 className="mb-1 text-2xl font-extrabold">Learning games</h2>
+            <GameRecord games={p.record.games} empty={`When ${s.name} finishes a learning game, it shows here with what it practices.`} />
+            {s.school !== "elementary" && <p className="mt-3 text-[var(--soft)]">Outpost jobs fixed: {p.record.jobs} of 10</p>}
           </section>
           <section className={card}>
             <h2 className="text-2xl font-extrabold">Still tricky</h2>

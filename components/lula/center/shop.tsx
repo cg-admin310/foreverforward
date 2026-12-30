@@ -5,7 +5,7 @@
 import { Check, Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { owns, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
-import { buy, updateLula, useLula } from "@/lib/lula/progress";
+import { buy, restyle, useLula } from "@/lib/lula/progress";
 import { wearOf, type Reward } from "@/lib/lula/rewards";
 import { sfx } from "@/lib/lula/sound";
 import { balance } from "@/lib/lula/wallet";
@@ -34,7 +34,7 @@ export function Store({ id, trying, setTrying, rewards, onReal }: { id: string; 
   function pick(slot: Slot, i: number) {
     if (!owns(save, slot, i)) return setTrying({ slot, i });
     setTrying(null);
-    updateLula((s) => ({ ...s, look: { ...s.look, [slot]: i } as Look }));
+    restyle((s) => ({ look: { ...s.look, [slot]: i } as Look }));
   }
   const item = trying && WARDROBE[trying.slot][trying.i];
   return (

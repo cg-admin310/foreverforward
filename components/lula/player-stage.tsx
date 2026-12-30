@@ -7,7 +7,9 @@ import { useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Character } from "@/components/lula/center/character";
+import { DronePal } from "@/components/lula/outpost/drone";
 import type { Look } from "@/lib/lula/catalog";
+import type { DroneLook } from "@/lib/lula/drone";
 
 const START = 1.7;
 
@@ -39,6 +41,36 @@ function Player({ look, turn, still }: { look: Look; turn: React.RefObject<numbe
   );
 }
 
+/** Hovers by the player's shoulder, or takes the stage by itself. */
+function Pal({ look, turn, still, alone }: { look: DroneLook; turn: React.RefObject<number>; still: boolean; alone: boolean }) {
+  const root = useRef<THREE.Group>(null);
+  const spin = useRef(0);
+  const first = useRef(true);
+  const kit = Object.values(look).join();
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else if (!still && alone) spin.current = Math.PI * 2;
+  }, [kit, still, alone]);
+  useFrame(({ clock }, dt) => {
+    const step = Math.min(dt, 0.05);
+    spin.current = Math.max(0, spin.current - step * (1.5 + spin.current * 3.2));
+    const bob = still ? 0 : Math.sin(clock.elapsedTime * 1.6) * 0.06;
+    const g = root.current!;
+    if (alone) {
+      g.position.set(0, 1.3 + bob, 0);
+      g.rotation.y = -0.3 + turn.current + spin.current;
+    } else {
+      g.position.set(-0.82, 1.72 + bob, 0.25);
+      g.rotation.y = 0.35;
+    }
+  });
+  return (
+    <group ref={root} scale={alone ? 1.9 : 0.62}>
+      <DronePal look={look} />
+    </group>
+  );
+}
+
 function Aim() {
   const { camera, size } = useThree();
   useEffect(() => {
@@ -49,7 +81,7 @@ function Aim() {
   return null;
 }
 
-export default function PlayerStage({ look, turn, still, awake }: { look: Look; turn: React.RefObject<number>; still: boolean; awake: boolean }) {
+export default function PlayerStage({ look, drone, show, turn, still, awake }: { look: Look; drone?: DroneLook; show: "player" | "drone"; turn: React.RefObject<number>; still: boolean; awake: boolean }) {
   return (
     <Canvas flat dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: 28, near: 0.1, far: 40, position: [0, 1.55, 6.1] }} aria-hidden>
       <Aim />
@@ -57,7 +89,8 @@ export default function PlayerStage({ look, turn, still, awake }: { look: Look; 
       <directionalLight position={[2.5, 5, 5]} intensity={2.1} />
       <directionalLight position={[-5, 3, -3]} intensity={2.4} color="#5CF2D6" />
       <directionalLight position={[5, 2, -4]} intensity={2} color="#FFC93C" />
-      <Player look={look} turn={turn} still={still} />
+      {show === "player" && <Player look={look} turn={turn} still={still} />}
+      {drone && <Pal key={show} look={drone} turn={turn} still={still} alone={show === "drone"} />}
       <mesh position={[0, 0.06, 0]}>
         <cylinderGeometry args={[1.02, 1.16, 0.2, 6]} />
         <meshLambertMaterial color="#10164A" />

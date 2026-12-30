@@ -92,6 +92,8 @@ export function useLula(): LulaSave {
 }
 
 export const updateLula = (change: (s: LulaSave) => LulaSave) => write(cleanSave(change(get())));
+/** Changes the player or the drone, and notes when. */
+export const restyle = (change: (s: LulaSave) => Partial<Pick<LulaSave, "look" | "name" | "drone" | "made">>) => updateLula((s) => ({ ...s, ...change(s), styled: Date.now() }));
 
 /** Learning fills a bucket, and pays the wallet up to the day's limit. */
 export function award(bucket: BucketId, points: number) {
@@ -113,7 +115,7 @@ export function pay(price: number): boolean {
 /** Buys something from the mall and puts it on. */
 export function buy(slot: Slot, i: number, price: number): boolean {
   if (!pay(price)) return false;
-  updateLula((s) => ({ ...s, owned: [...s.owned, `${slot}:${i}`], look: { ...s.look, [slot]: i } }));
+  updateLula((s) => ({ ...s, owned: [...s.owned, `${slot}:${i}`], look: { ...s.look, [slot]: i }, styled: Date.now() }));
   return true;
 }
 

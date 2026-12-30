@@ -1,0 +1,50 @@
+// What a player has done, read from their save. The kid's own page, their
+// parent's page and their tutor's page all show this same list.
+
+import { ACADEMY } from "./academy";
+import type { BucketId } from "./buckets";
+import { GAMES } from "./catalog";
+import { LITTLE } from "./little/games";
+import { jobsDone, type LulaSave } from "./save";
+
+export interface RecordCourse {
+  title: string;
+  /** Out of 100. Null when they haven't taken it. */
+  before: number | null;
+  after: number | null;
+  /** How far along, when it's a class with an educator. */
+  percent: number | null;
+  done: boolean;
+  /** Their latest quiz of any kind, for a parent to see. */
+  last?: number | null;
+}
+export interface RecordGame {
+  name: string;
+  skill: string;
+  bucket: BucketId;
+  plays: number;
+}
+export interface TrackRecord {
+  courses: RecordCourse[];
+  /** Only the ones that teach something. */
+  games: RecordGame[];
+  /** Different Outpost jobs finished. */
+  jobs: number;
+}
+
+const score = (n: number) => (n >= 0 ? n : null);
+
+export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): TrackRecord {
+  const own = ACADEMY.flatMap((c): RecordCourse[] => {
+    const [before, after] = save.checks[c.id] ?? [-1, -1];
+    return before < 0 && after < 0 ? [] : [{ title: c.name, before: score(before), after: score(after), percent: null, done: after >= 0 }];
+  });
+  return {
+    courses: [...classes, ...own].sort((a, b) => Number(b.done) - Number(a.done)),
+    games: [...GAMES.filter((g) => !g.fun), ...LITTLE]
+      .map((g) => ({ name: g.name, skill: g.skill, bucket: g.bucket, plays: save.plays[g.id] ?? 0 }))
+      .filter((g) => g.plays > 0)
+      .sort((a, b) => b.plays - a.plays),
+    jobs: jobsDone(save),
+  };
+}

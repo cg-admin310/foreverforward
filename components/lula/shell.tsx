@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Star, Volume2, VolumeX } from "lucide-react";
+import { Star, UserRound, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
 import { levelOf, totalPoints } from "@/lib/lula/buckets";
@@ -32,7 +32,7 @@ const LITTLE_LINKS = [
   { href: "/lula/rewards", label: "Rewards", also: "/lula/reports" },
 ];
 /** Pages that dress for whichever school the visitor is in. */
-const SHARED = ["/lula/courses", "/lula/tutors", "/lula/rewards", "/lula/reports"];
+const SHARED = ["/lula/me", "/lula/courses", "/lula/tutors", "/lula/rewards", "/lula/reports"];
 /** Where an elementary kid with an account can go. Everything else brings them home to the hill. */
 const FOR_LITTLE = ["/lula/little", ...SHARED, "/lula/grown-ups", "/lula/family", "/lula/sign-in"];
 
@@ -78,12 +78,18 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
             <span className="h-3.5 w-24 -skew-x-12 overflow-hidden bg-[var(--panel)] max-sm:hidden xl:max-2xl:hidden">
               <span className="block h-full bg-[#5CF2D6] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
             </span>
-            <span className="whitespace-nowrap text-sm font-bold tabular-nums">Level {level}</span>
+            <span className={cn("whitespace-nowrap text-sm font-bold tabular-nums", player?.school && "xl:max-2xl:hidden")}>Level {level}</span>
           </div>}
           <Link href="/lula/rewards" aria-label={`${points} points to spend`} className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-extrabold tabular-nums", little ? "bg-[var(--panel)]" : "bg-[var(--gold)] text-[var(--ink)]")}>
             <Star className="h-4 w-4 fill-current" aria-hidden />
             {points}
           </Link>
+          {who === "player" && player?.school && (
+            <Link href="/lula/me" aria-current={path === "/lula/me" ? "page" : undefined} className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 text-sm font-bold hover:bg-[var(--line)]">
+              <UserRound className="h-4 w-4" aria-hidden />
+              <span className="max-sm:sr-only">My page</span>
+            </Link>
+          )}
           {who !== "player" && (
             <Link href={who === "parent" ? "/lula/family" : "/lula/sign-in"} className="whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 py-2.5 text-sm font-bold hover:bg-[var(--line)]">
               {who === "parent" ? "My family" : "Sign in"}

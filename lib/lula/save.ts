@@ -17,6 +17,10 @@ export interface LulaSave extends Wallet {
   look: Look;
   name: [number, number];
   drone: DroneLook;
+  /** When they last changed any of those, so the newest pick wins on every device. */
+  styled: number;
+  /** They've made their player and drone. */
+  made: boolean;
   /** Outpost jobs: how many times each one is finished. */
   jobs: Record<string, number>;
   /** Games: how many times each one was played to the end. */
@@ -30,7 +34,7 @@ export interface LulaSave extends Wallet {
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, styled: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -71,6 +75,8 @@ export function cleanSave(input: unknown): LulaSave {
           name: int(drone.name, DRONE_NAMES.length - 1),
         }
       : START_DRONE,
+    styled: int(s.styled, 9_999_999_999_999),
+    made: s.made === true,
     jobs: Object.fromEntries(Object.entries(rec(s.jobs)).filter(([k]) => (JOB_IDS as string[]).includes(k)).map(([k, v]) => [k, int(v, 9999)])),
     plays: Object.fromEntries(Object.entries(rec(s.plays)).filter(([k]) => ID.test(k)).slice(0, 60).map(([k, v]) => [k, int(v, 99_999)])),
     checks: Object.fromEntries(
@@ -90,7 +96,7 @@ export function cleanSave(input: unknown): LulaSave {
   };
 }
 
-/** Two copies of one player: keep the most of everything. `a` wins on looks; `b`, the account, knows what is held. */
+/** Two copies of one player: keep the most of everything. The newest look wins, and `a` breaks a tie; `b`, the account, knows what is held. */
 export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   const best = { ...a.best };
   for (const [k, v] of Object.entries(b.best)) best[k] = Math.max(best[k] ?? 0, v);
@@ -104,7 +110,8 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   // The first "before" score is the honest one; the best "after" counts.
   for (const [k, [x, y]] of Object.entries(a.checks)) checks[k] = [checks[k] && checks[k][0] >= 0 ? checks[k][0] : x, Math.max(y, checks[k]?.[1] ?? -1)];
   const newer = a.day >= b.day ? a : b;
-  const fresh = a.look === START_LOOK && a.name[0] === 0 && a.name[1] === 0;
+  const tie = a.styled === b.styled;
+  const fresh = tie ? a.look === START_LOOK && a.name[0] === 0 && a.name[1] === 0 : b.styled > a.styled;
   return cleanSave({
     points: Object.fromEntries(BUCKETS.map((k) => [k.id, Math.max(a.points[k.id], b.points[k.id])])),
     best,
@@ -112,7 +119,9 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     steps,
     look: fresh ? b.look : a.look,
     name: fresh ? b.name : a.name,
-    drone: a.drone === START_DRONE ? b.drone : a.drone,
+    drone: (tie ? a.drone === START_DRONE : fresh) ? b.drone : a.drone,
+    styled: Math.max(a.styled, b.styled),
+    made: a.made || b.made,
     jobs,
     plays,
     checks,

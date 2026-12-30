@@ -8,13 +8,13 @@ import { Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HAIR, NAME_A, NAME_B, owns, SKIN, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, type DroneLook } from "@/lib/lula/drone";
-import { updateLula, useLula } from "@/lib/lula/progress";
+import { restyle, useLula } from "@/lib/lula/progress";
 import { jobsDone } from "@/lib/lula/save";
 
 function Me({ onMall }: { onMall?: () => void }) {
   const save = useLula();
-  const set = (k: keyof Look, v: number) => updateLula((s) => ({ ...s, look: { ...s.look, [k]: v } }));
-  const rename = (i: 0 | 1, v: number) => updateLula((s) => ({ ...s, name: i ? [s.name[0], v] : [v, s.name[1]] }));
+  const set = (k: keyof Look, v: number) => restyle((s) => ({ look: { ...s.look, [k]: v } }));
+  const rename = (i: 0 | 1, v: number) => restyle((s) => ({ name: i ? [s.name[0], v] : [v, s.name[1]] }));
   const row = (label: string, k: keyof Look, items: { name: string; color?: string; i: number }[]) => (
     <fieldset>
       <legend className="mb-2 font-bold">{label}</legend>
@@ -77,7 +77,7 @@ function Me({ onMall }: { onMall?: () => void }) {
 function Drone() {
   const save = useLula();
   const done = jobsDone(save);
-  const set = (k: keyof DroneLook, v: number) => updateLula((s) => ({ ...s, drone: { ...s.drone, [k]: v } }));
+  const set = (k: keyof DroneLook, v: number) => restyle((s) => ({ drone: { ...s.drone, [k]: v } }));
   const row = (label: string, k: keyof DroneLook, items: { name: string; needs: number; color?: string }[]) => (
     <fieldset>
       <legend className="mb-2 font-bold">{label}</legend>

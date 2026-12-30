@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { MyPage } from "@/components/lula/my-page";
+import { getLulaPlayer } from "@/lib/lula/server";
+import { kidProgress } from "@/lib/lula/tutoring";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const metadata: Metadata = { title: "My page on Lula", robots: { index: false } };
+
+export default async function MePage() {
+  const player = await getLulaPlayer();
+  if (!player) redirect("/lula/sign-in");
+  // Staff and educators aren't in a school, so there's nothing to track.
+  if (!player.school) redirect("/lula");
+  const { classes } = await kidProgress(createAdminClient(), player.memberId);
+  // Titles and scores only. The answers they missed are for their tutor.
+  return <MyPage made={!!player.save?.made} little={player.school === "elementary"} classes={classes.map(({ title, before, after, percent, done }) => ({ title, before, after, percent, done }))} />;
+}

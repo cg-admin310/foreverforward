@@ -41,7 +41,7 @@ export function permissionChanged(r: { name: string; kid: string; what: string[]
   });
 }
 
-export function parentChecked(r: { name: string }): RenderedEmail {
+export function parentChecked(r: { name: string; kids: { name: string; username: string }[] }): RenderedEmail {
   return renderEmail({
     subject: "You're all set on Lula",
     preview: "Classes are open, and friends and voice follow your switches.",
@@ -49,6 +49,7 @@ export function parentChecked(r: { name: string }): RenderedEmail {
     heading: "Thanks for talking with us.",
     blocks: [
       { kind: "p", text: hi(r.name) },
+      ...r.kids.map((k) => ({ kind: "p" as const, text: `${k.name}'s account is approved. They sign in at 4everforward.net/lula/sign-in as ${k.username}, with the password you picked. First they make their player and their drone.` })),
       { kind: "p", text: "Your kid can now open classes with our educators. Meeting friends and voice work too, if you've switched them on." },
     ],
     button: { label: "Open my family page", href: FAMILY },

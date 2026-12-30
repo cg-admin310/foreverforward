@@ -27,8 +27,7 @@ export async function saveProgress(input: LulaSave): Promise<Wallet | null> {
   const db = createAdminClient();
   const { data } = await db.rpc("lula_wallet_save", { p_member: player.memberId, p_earned: mine.earned, p_spent: mine.spent }).maybeSingle();
   const wallet = data as Wallet | null;
-  // Looks and name: what's in front of them now wins.
-  await db.from("lula_progress").upsert({ member_id: player.memberId, save: { ...save, look: mine.look, name: mine.name, drone: mine.drone, ...(wallet ?? {}) } });
+  await db.from("lula_progress").upsert({ member_id: player.memberId, save: { ...save, ...(wallet ?? {}) } });
   return wallet;
 }
 

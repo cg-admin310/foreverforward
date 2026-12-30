@@ -2,8 +2,8 @@ import "server-only";
 // Tutoring: who works with whom, sessions, and how a kid is doing. Nothing here
 // checks who is asking. Callers do.
 
-import { ACADEMY } from "@/lib/lula/academy";
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
+import { trackRecord, type TrackRecord } from "@/lib/lula/record";
 import { cleanSave } from "@/lib/lula/save";
 import { LULA_ORGS, type School } from "@/lib/lula/school";
 import { getLulaPlayer } from "@/lib/lula/server";
@@ -103,7 +103,7 @@ export interface KidClass {
 }
 export interface KidProgress {
   points: { id: BucketId; name: string; color: string; n: number }[];
-  checks: { name: string; before: number; after: number }[];
+  record: TrackRecord;
   classes: KidClass[];
   recent: { line: string; at: string }[];
 }
@@ -123,10 +123,7 @@ export async function kidProgress(db: AdminClient, kidId: string): Promise<KidPr
   const { data: qs } = asked.length ? await db.from("net_questions").select("id, prompt, options, correct_index").in("id", asked) : { data: [] };
   const byId = new Map(((qs ?? []) as { id: string; prompt: string; options: string[]; correct_index: number }[]).map((q) => [q.id, q]));
   const pct = (t?: Try) => (t ? Math.round((100 * t.score) / t.total) : null);
-  return {
-    points: BUCKETS.map((b) => ({ id: b.id, name: b.name, color: b.color, n: save.points[b.id] })),
-    checks: ACADEMY.flatMap((c) => (save.checks[c.id] && save.checks[c.id][0] >= 0 ? [{ name: c.name, before: save.checks[c.id][0], after: save.checks[c.id][1] }] : [])),
-    classes: list.map(({ e, pre, post }) => ({
+  const classes: KidClass[] = list.map(({ e, pre, post }) => ({
       enrollmentId: e.id,
       courseId: e.offering.course.id,
       title: e.offering.course.title,
@@ -138,7 +135,11 @@ export async function kidProgress(db: AdminClient, kidId: string): Promise<KidPr
         const q = byId.get(id);
         return q && q.correct_index !== a ? [{ ask: q.prompt, right: q.options[q.correct_index] ?? "" }] : [];
       }).slice(0, 8),
-    })),
+    }));
+  return {
+    points: BUCKETS.map((b) => ({ id: b.id, name: b.name, color: b.color, n: save.points[b.id] })),
+    record: trackRecord(save, classes.map(({ title, before, after, percent, done }) => ({ title, before, after, percent, done }))),
+    classes,
     recent: (recent ?? []) as { line: string; at: string }[],
   };
 }

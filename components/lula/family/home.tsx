@@ -11,6 +11,7 @@ import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import { KidRewards } from "./rewards";
 import { KidTutors } from "./tutoring";
 import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
+import { CourseRecord, GameRecord } from "@/components/lula/track-record";
 import { box, SwitchList, type Switches } from "./fields";
 
 const card = "rounded-2xl bg-[var(--panel)] p-5 sm:p-8";
@@ -198,6 +199,11 @@ function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean
         </p>
       </div>
       {k.waiting && <p className="mt-4 rounded-xl border-2 border-[var(--gold)] p-4 font-semibold">{k.name} is under 13, so their account opens after we talk with you.</p>}
+      {!k.waiting && !k.started && k.username && (
+        <p className="mt-4 rounded-xl border-2 border-[#45F0A0] p-4 text-lg">
+          <strong>{k.name} is approved.</strong> They sign in at <strong>4everforward.net/lula/sign-in</strong> as <strong>{k.username}</strong>, with the password you picked. First they make their player and their drone.
+        </p>
+      )}
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         <div>
           <h3 className="text-xl font-extrabold">How they&apos;re doing</h3>
@@ -215,17 +221,6 @@ function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean
               </div>
             ))}
           </dl>
-          {k.courses.map((c) => (
-            <p key={c.name} className="mt-3">
-              <strong>{c.name}:</strong> {c.after >= 0 ? `started at ${c.before}, now at ${c.after} out of 100` : `started at ${c.before} out of 100, still going`}
-            </p>
-          ))}
-          {k.classes.map((c) => (
-            <p key={c.title} className="mt-3">
-              <strong>{c.title}, with an educator:</strong> {c.done ? "finished" : `${c.percent}% done`}
-              {c.score !== null && `, last quiz ${c.score} out of 100`}
-            </p>
-          ))}
           {k.games.map((g, i) => (
             <p key={i} className="mt-3">
               <strong>Made {g.title}:</strong> {STATUS[g.status]}
@@ -233,6 +228,16 @@ function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean
           ))}
         </div>
         <Feed k={k} />
+      </div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <div>
+          <h3 className="mb-3 text-xl font-extrabold">Courses</h3>
+          <CourseRecord courses={k.record.courses} empty={`${k.name} hasn't started a course yet.`} />
+        </div>
+        <div>
+          <h3 className="mb-1 text-xl font-extrabold">Learning games</h3>
+          <GameRecord games={k.record.games} empty={`${k.name} hasn't finished a learning game yet.`} />
+        </div>
       </div>
       {tutoring?.kids[k.id] && <KidTutors kid={k} data={tutoring} />}
       {rewards && <KidRewards kid={k} data={rewards} />}
