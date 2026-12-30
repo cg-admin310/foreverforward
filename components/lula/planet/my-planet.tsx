@@ -8,22 +8,27 @@ import { useState } from "react";
 import { BUCKETS, levelOf, totalPoints, type BucketId } from "@/lib/lula/buckets";
 import { GAMES } from "@/lib/lula/catalog";
 import { LITTLE } from "@/lib/lula/little/games";
-import { countPlants, GROWS, health, moons, mood, quietest, type Mood } from "@/lib/lula/planet";
+import { countPlants, GROWS, health, moons, mood, quietest, THINGS, thingsOn, type Mood } from "@/lib/lula/planet";
 import { useLula } from "@/lib/lula/progress";
+import { sfx } from "@/lib/lula/sound";
+import { cn } from "@/lib/utils";
 import { StageBox } from "@/components/lula/stage-box";
+import { PlanetShop } from "./planet-shop";
 
 const PlanetStage = dynamic(() => import("./planet-stage"), { ssr: false });
 
 const SAY: Record<Mood, { title: string; line: string }> = {
-  new: { title: "It's just a sprout", line: "Learn one thing and watch what comes up." },
+  new: { title: "It's brand new", line: "Learn one thing and watch what comes up." },
   well: { title: "It's growing well", line: "Keep learning and it keeps growing." },
   thirsty: { title: "It's getting thirsty", line: "It's been over a week. Learn one thing and it perks right up." },
   wilting: { title: "It's wilting", line: "You haven't lost anything. Learn one thing and it all comes back." },
 };
 const say = (n: number, id: BucketId) => `${n} ${n === 1 ? GROWS[id].one : GROWS[id].many}`;
 
-export function MyPlanet({ little = false }: { little?: boolean }) {
+export function MyPlanet({ little = false, home = false }: { little?: boolean; /** On the home base: a big planet, and the rest in short. */ home?: boolean }) {
   const save = useLula();
+  const [pokes, setPokes] = useState(0);
+  const hi = () => (sfx.right(), setPokes((n) => n + 1));
   const [now] = useState(() => Date.now());
   const h = health(save.learned, now);
   const m = mood(save, now);
@@ -32,9 +37,12 @@ export function MyPlanet({ little = false }: { little?: boolean }) {
   const next = first(quietest(save.points, games.map((g) => g.bucket)))!;
   const around = moons(save.credits);
   return (
-    <div className="grid items-center gap-x-10 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
+    <div className={cn("grid items-center gap-x-10", home ? "gap-y-5" : "gap-y-8 lg:grid-cols-[1.15fr_1fr]")}>
       <div className="lula-space relative h-[23rem] overflow-hidden rounded-2xl sm:h-[30rem] lg:h-[34rem]">
-        <StageBox label={`Your planet, floating in glass. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}.`} scene={PlanetStage} with={{ points: save.points, credits: save.credits, health: h }} />
+        <StageBox label={`Your planet, glowing from the inside. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}${save.owned.some((o) => o.startsWith("world:")) ? `, and ${thingsOn(save.owned).map((i) => THINGS[i].name.toLowerCase()).join(", ")}` : ""}.`} onTap={hi} scene={PlanetStage} with={{ points: save.points, credits: save.credits, health: h, owned: save.owned, pokes }} />
+        <button type="button" onClick={hi} className="absolute bottom-4 left-4 min-h-12 rounded-xl bg-[var(--panel)] px-4 font-bold hover:bg-[var(--line)]">
+          Say hi
+        </button>
       </div>
       <div>
         <h3 className="lula-shout text-3xl sm:text-4xl">{SAY[m].title}</h3>
@@ -42,7 +50,9 @@ export function MyPlanet({ little = false }: { little?: boolean }) {
         <p className="mt-1 font-semibold">
           Level {levelOf(totalPoints(save.points)).level} planet{around > 0 && `, with ${around} ${around === 1 ? "moon" : "moons"}`}
         </p>
-        <ul className="mt-5 divide-y divide-[var(--line)]">
+        {home ? (
+          <p className="mt-3 text-lg text-[var(--soft)]">Growing on it: {BUCKETS.filter((b) => save.points[b.id]).map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ") || "one brave sprout, so far"}.</p>
+        ) : <ul className="mt-5 divide-y divide-[var(--line)]">
           {BUCKETS.map((b) => {
             const n = countPlants(save.points[b.id]);
             const g = first(b.id);
@@ -69,11 +79,23 @@ export function MyPlanet({ little = false }: { little?: boolean }) {
               </li>
             );
           })}
-        </ul>
-        <Link href={next.href} className="lula-btn mt-6 text-lg">
+        </ul>}
+        {!home && <Link href={next.href} className="lula-btn mt-6 text-lg">
           {m === "thirsty" || m === "wilting" ? "Bring it back" : `Grow a ${GROWS[next.bucket].one}`}: play {next.name}
-        </Link>
+        </Link>}
       </div>
+      {home ? (
+        <details>
+          <summary className="inline-flex min-h-12 cursor-pointer items-center rounded-xl bg-[var(--panel)] px-5 text-lg font-bold hover:bg-[var(--line)]">Shop for your planet</summary>
+          <div className="mt-6">
+            <PlanetShop />
+          </div>
+        </details>
+      ) : (
+        <div className="lg:col-span-2">
+          <PlanetShop />
+        </div>
+      )}
     </div>
   );
 }

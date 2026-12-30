@@ -2,7 +2,7 @@
 
 // Plays a game somebody built in the Game Lab.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { arcadeGame } from "@/lib/actions/lula-games";
 import type { GameData } from "@/lib/lula/maker";
@@ -70,7 +70,7 @@ export function MadePlayer({ data, onEnd }: { data: GameData; onEnd: (won: boole
   );
 }
 
-export default function MadeGame({ id, onDone }: { id: string; onDone: (r: { score: number; note: string }) => void }) {
+export default function MadeGame({ id, onReady, onDone }: { id: string; /** The game is here. Take the points now, and not before. */ onReady?: () => void; onDone: (r: { score: number; note: string }) => void }) {
   const [data, setData] = useState<GameData | null | "gone">(null);
   useEffect(() => {
     let live = true;
@@ -80,6 +80,10 @@ export default function MadeGame({ id, onDone }: { id: string; onDone: (r: { sco
     );
     return () => void (live = false);
   }, [id]);
+  const ready = useEffectEvent(() => onReady?.());
+  useEffect(() => {
+    if (data && data !== "gone") ready();
+  }, [data]);
   if (data === null) return <p className="flex h-full min-h-60 items-center justify-center text-lg font-semibold text-[var(--soft)]">Loading…</p>;
   if (data === "gone") return <p className="flex h-full min-h-60 items-center justify-center px-6 text-center text-lg font-semibold">That game isn&apos;t in the arcade right now.</p>;
   return <MadePlayer data={data} onEnd={(won, score) => onDone({ score, note: won ? "You beat it." : "So close. Run it back?" })} />;

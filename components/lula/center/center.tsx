@@ -1,6 +1,6 @@
 "use client";
 
-// The Lula Center: the plaza and everything you can walk into, and all that's
+// The LULA Center: the plaza and everything you can walk into, and all that's
 // on the screen around it.
 
 import dynamic from "next/dynamic";
@@ -375,8 +375,8 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
   const view = store === "jet" ? "back" : store || panel === "look" ? "front" : "walk";
   const house = isTheater(area) ? area : null;
   return (
-    <div className="relative h-[calc(100dvh-7.25rem)] min-h-[30rem] select-none overflow-hidden bg-[var(--deep)] xl:h-[calc(100dvh-4rem)]">
-      <h1 className="sr-only">The Lula Center</h1>
+    <div className="relative h-[calc(100dvh-8rem)] min-h-[30rem] select-none overflow-hidden bg-[var(--deep)] md:h-[calc(100dvh-4rem)]">
+      <h1 className="sr-only">The LULA Center</h1>
       <div
         className={cn("absolute inset-0 touch-none", live && "cursor-crosshair")}
         onPointerDown={(e) => {
@@ -435,11 +435,12 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
 
       {!entered && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto bg-[#0A1533]/70 px-5 py-6 text-center">
-          <p className="lula-shout text-5xl sm:text-7xl">{start === "plaza" ? "The Lula Center" : AREA_NAMES[start]}</p>
+          <p className="lula-shout text-5xl sm:text-7xl">{start === "plaza" ? "The LULA Center" : AREA_NAMES[start]}</p>
           <p className="mt-4 max-w-md text-lg">
             You&apos;re <strong className="text-[var(--gold)]">{playerName(save.name)}</strong>, with <strong className="text-[var(--gold)]">{pts(have)}</strong> to spend. Walk through any door that glows.
           </p>
           <p className="mt-3 max-w-md text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look, E to use things. On the plaza, Space fires your jet pack and Shift comes down.</p>
+          <p className="mt-3 hidden max-w-md text-[15px] [@media(pointer:coarse)]:block">Left thumb moves you. Drag anywhere else to look around. The buttons on the right fly and use things.</p>
           <button type="button" className="lula-btn mt-7 text-lg" onClick={() => setEntered(true)} autoFocus>
             Walk in
           </button>
@@ -567,10 +568,10 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
           {panel === "rewards" && (
             <Panel title="Reward Center" onClose={close}>
               <p className="mb-4 text-lg leading-relaxed">
-                These are real. You have <strong className="text-[var(--gold)]">{pts(have)}</strong>.
+                This is where points turn into real things, when somebody donates them. You have <strong className="text-[var(--gold)]">{pts(have)}</strong>.
               </p>
               <Shelf rewards={rewards} canAsk={canAsk} narrow onAsked={() => void rewardShelves().then(setRewards, () => {})} />
-              {!canAsk && rewards.length > 0 && <p className="mt-4 leading-relaxed text-[var(--soft)]">To get one, you need a Lula account and a grown-up we&apos;ve talked with.</p>}
+              {!canAsk && rewards.length > 0 && <p className="mt-4 leading-relaxed text-[var(--soft)]">To get one, you need a LULA account and a grown-up we&apos;ve talked with.</p>}
               <Link href="/lula/rewards" className="mt-5 inline-block min-h-11 font-bold underline underline-offset-4">
                 How rewards work
               </Link>

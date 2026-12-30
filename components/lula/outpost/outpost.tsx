@@ -1,6 +1,6 @@
 "use client";
 
-// The Lula Outpost: an open world, ten repair jobs, and the robots that get in the way.
+// The LULA Outpost: an open world, ten repair jobs, and the robots that get in the way.
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -96,7 +96,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
       const parts = [...DRONE_BODIES, ...DRONE_COLORS, ...DRONE_GLOWS, ...DRONE_PROPS, ...DRONE_TOPPERS].filter((p) => p.needs > before && p.needs <= now).map((p) => p.name);
       const jobs = JOBS.filter((j) => j.needs > before && j.needs <= now).map((j) => j.name);
       sfx.win();
-      setResult({ job: m.job, points, first, rank: rankOf(now).name !== rankOf(before).name ? rankOf(now).name : null, opened: [...jobs.map((n) => `Job: ${n}`), ...parts.map((n) => `Drone part: ${n}`)] });
+      setResult({ job: m.job, points, first, rank: rankOf(now).name !== rankOf(before).name ? rankOf(now).name : null, opened: [...jobs.map((n) => `Job: ${n}`), ...parts.map((n) => `SOLO part: ${n}`)] });
       setBench(false);
       setMission(null);
       setFighting(false);
@@ -186,8 +186,8 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
   const chip = "min-h-11 rounded-xl bg-[var(--deep)] px-3.5 text-sm font-bold hover:bg-[var(--panel)]";
 
   return (
-    <div className="relative h-[calc(100dvh-7.25rem)] min-h-[30rem] select-none overflow-hidden bg-[#7FC4C4] xl:h-[calc(100dvh-4rem)]">
-      <h1 className="sr-only">The Lula Outpost</h1>
+    <div className="relative h-[calc(100dvh-8rem)] min-h-[30rem] select-none overflow-hidden bg-[#7FC4C4] md:h-[calc(100dvh-4rem)]">
+      <h1 className="sr-only">The LULA Outpost</h1>
       <div className="absolute inset-0 touch-none" onPointerDown={(e) => panel !== "closet" && lookAround(e, controls)}>
         <OutpostScene
           look={save.look}
@@ -218,12 +218,13 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
 
       {!entered && (
         <div className="tessel-intro absolute inset-0 z-30 flex flex-col items-center overflow-y-auto px-5 py-6 text-center" data-school={high ? "high" : "middle"}>
-          <p className="mb-3 mt-auto font-bold tracking-wider text-[#74F9DE]">{high ? "HIGH SCHOOL" : "MIDDLE SCHOOL"} · AFTER THE LAST TRAM</p>
+          <p className="mb-3 mt-auto font-bold tracking-wider text-[var(--gold)]">{high ? "HIGH SCHOOL" : "MIDDLE SCHOOL"} · AFTER THE LAST TRAM</p>
           <p className="lula-shout text-5xl sm:text-7xl">The Outpost</p>
           <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed">
             {high ? "The greenhouses need power after sunset." : "The last tram just pulled in."} Keep the Outpost on {PLANET} running with your SOLO, <strong className="text-[var(--gold)]">{droneName(save.drone)}</strong>.
           </p>
           <p className="mt-3 max-w-lg text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look. Space takes off and climbs, Shift comes down. F to pulse, E to use things.</p>
+          <p className="mt-3 hidden max-w-lg text-[15px] [@media(pointer:coarse)]:block">Left thumb moves you. Drag anywhere else to look around. The buttons on the right fly, pulse and use things.</p>
           <div className="mb-auto mt-7 flex flex-wrap justify-center gap-3">
             <button type="button" className="lula-btn text-lg" onClick={() => setEntered(true)} autoFocus>
               Step outside, {playerName(save.name).split(" ")[1]}
@@ -314,7 +315,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
                 {mission && !clear && (
                   <button
                     type="button"
-                    aria-label="Pulse. Hold to keep firing"
+                    aria-label="Pulse. Hold to keep pulsing"
                     className="flex h-24 w-24 touch-none flex-col items-center justify-center rounded-full bg-[#FF6B4A] text-lg font-extrabold text-[var(--ink)] active:scale-95"
                     onPointerDown={() => void (controls.current.zap = true)}
                     onPointerUp={() => void (controls.current.zap = false)}

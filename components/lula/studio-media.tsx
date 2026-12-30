@@ -9,7 +9,7 @@ import { finishPhoto, finishVideo, removeVideo, startPhoto, startVideo } from "@
 import { BUCKETS } from "@/lib/lula/buckets";
 import { MAX_PHOTO, MAX_VIDEO } from "@/lib/lula/tutor-style";
 import type { Tutor, TutorVideo } from "@/lib/lula/tutors";
-import { TutorFace } from "./tutor-feed";
+import { TutorFace } from "./educators/bits";
 
 const box = "mt-1.5 min-h-12 w-full rounded-xl bg-white px-4 py-2.5 text-[var(--ink)]";
 

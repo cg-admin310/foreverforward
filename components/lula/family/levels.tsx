@@ -1,9 +1,9 @@
 // What's open to everyone, and what takes a grown-up.
 
 const LEVELS = [
-  { name: "Open to every kid", color: "#45F0A0", how: "No account. Just play.", what: ["Paper Hill, for elementary", "The Outpost, arcade and Game Lab, for middle and high school", "Our own courses, and every project", "Educators' videos"] },
-  { name: "With your account", color: "#FFC93C", how: "You make yours and confirm your email. Then you make your kid's, if they're 13 or older.", what: ["Their own player, drone and points, on any device", "Following educators", "Sending games in to the arcade", "You see everything they do"] },
-  { name: "After we talk", color: "#FF8FC0", how: "One short conversation, so we know it's really you.", what: ["Accounts for kids under 13", "Classes with educators from their own school", "Meeting friends in rooms, ages 13 to 17", "Talking out loud in rooms, ages 13 to 17"] },
+  { name: "Open to every kid", color: "#FBF1E3", how: "No account. Just play.", what: ["LULA Littles, for kindergarten to 5th grade", "The Outpost, arcade and Game Lab, for middle and high school", "Our own courses, and every project", "Educators' videos"] },
+  { name: "With your account", color: "#FFB92E", how: "You make yours and confirm your email. Then you make your kid's, if they're 13 or older.", what: ["Their own player, points and SOLO (a robot buddy), on any device", "Following educators", "Sending games in to the arcade", "You see everything they do"] },
+  { name: "After we talk", color: "#FBF1E3", how: "One short conversation, so we know it's really you.", what: ["Accounts for kids under 13", "Classes with educators from their own school", "Meeting friends in rooms, ages 13 to 17", "Talking out loud in rooms, ages 13 to 17"] },
 ];
 
 export function Levels() {

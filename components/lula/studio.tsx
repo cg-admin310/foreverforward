@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { addTutorPost, removeTutorPost, saveTutorProfile } from "@/lib/actions/lula-tutors";
+import { saveTutorProfile } from "@/lib/actions/lula-tutors";
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { DAYS, PATTERNS, TUTOR_BACKS, TUTOR_COLORS, type Pattern, type Slot } from "@/lib/lula/tutor-style";
-import type { Tutor, TutorPost, TutorVideo } from "@/lib/lula/tutors";
+import type { Tutor, TutorVideo } from "@/lib/lula/tutors";
 import { Banner } from "./banner";
 import { PhotoBox, Videos } from "./studio-media";
 
@@ -14,9 +14,9 @@ const box = "mt-1.5 min-h-12 w-full rounded-xl bg-white px-4 py-2.5 text-[var(--
 const small = "min-h-11 rounded-lg bg-white px-2.5 text-[var(--ink)]";
 const STATUS = { draft: "Not sent yet", review: "Waiting for Forever Forward to approve it. Kids can't see it yet.", approved: "Live", paused: "Paused by Forever Forward. Email us with questions." };
 
-type Msg = { on: "profile" | "post"; ok: boolean; text: string } | null;
-function Note({ note, on }: { note: Msg; on: "profile" | "post" }) {
-  if (note?.on !== on) return null;
+type Msg = { ok: boolean; text: string } | null;
+function Note({ note }: { note: Msg }) {
+  if (!note) return null;
   return (
     <p role={note.ok ? "status" : "alert"} className={cn("font-semibold", !note.ok && "text-[#FFB3A1]")}>
       {note.text}
@@ -24,7 +24,7 @@ function Note({ note, on }: { note: Msg; on: "profile" | "post" }) {
   );
 }
 
-export function Studio({ tutor, posts, videos }: { tutor: Tutor | null; posts: TutorPost[]; videos: TutorVideo[] }) {
+export function Studio({ tutor, videos }: { tutor: Tutor | null; videos: TutorVideo[] }) {
   const router = useRouter();
   const [subjects, setSubjects] = useState<BucketId[]>(tutor?.subjects ?? []);
   const [color, setColor] = useState(tutor?.color ?? TUTOR_COLORS[0]);
@@ -32,15 +32,14 @@ export function Studio({ tutor, posts, videos }: { tutor: Tutor | null; posts: T
   const [pattern, setPattern] = useState<Pattern>(tutor?.pattern ?? "orbit");
   const [hours, setHours] = useState<Slot[]>(tutor?.hours ?? []);
   const slot = (i: number, p: Partial<Slot>) => setHours(hours.map((h, k) => (k === i ? { ...h, ...p } : h)));
-  const [kind, setKind] = useState("tip");
   const [note, setNote] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(on: "profile" | "post", act: () => Promise<{ success: true } | { success: false; error: string }>, done: string) {
+  async function run(act: () => Promise<{ success: true } | { success: false; error: string }>, done: string) {
     setBusy(true);
     const r = await act().catch(() => ({ success: false as const, error: "That didn't save. Check your connection." }));
     setBusy(false);
-    setNote({ on, ok: r.success, text: r.success ? done : r.error });
+    setNote({ ok: r.success, text: r.success ? done : r.error });
     if (r.success) router.refresh();
     return r.success;
   }
@@ -56,7 +55,7 @@ export function Studio({ tutor, posts, videos }: { tutor: Tutor | null; posts: T
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             const get = (k: string) => String(f.get(k) ?? "");
-            void run("profile", () => saveTutorProfile({ display_name: get("display_name"), headline: get("headline"), subjects, how_i_teach: get("how_i_teach"), interests: get("interests").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 6), ask_me: get("ask_me"), color, color2: back, pattern, hours, bio: get("bio"), credentials: get("credentials").split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 8) }), "Saved.");
+            void run(() => saveTutorProfile({ display_name: get("display_name"), headline: get("headline"), subjects, how_i_teach: get("how_i_teach"), interests: get("interests").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 6), ask_me: get("ask_me"), color, color2: back, pattern, hours, bio: get("bio"), credentials: get("credentials").split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 8) }), "Saved.");
           }}
         >
           <label className="block font-semibold">
@@ -152,7 +151,7 @@ export function Studio({ tutor, posts, videos }: { tutor: Tutor | null; posts: T
               ))}
             </div>
           </fieldset>
-          <Note note={note} on="profile" />
+          <Note note={note} />
           <button type="submit" className="lula-btn" disabled={busy}>
             {tutor ? "Save and send for review" : "Send for review"}
           </button>
@@ -162,72 +161,6 @@ export function Studio({ tutor, posts, videos }: { tutor: Tutor | null; posts: T
 
       <div className="space-y-14">
       <Videos videos={videos} ready={!!tutor} />
-      <section>
-        <h2 className="lula-shout text-3xl">New post</h2>
-        <p className="mt-2 text-[var(--soft)]">Short is good. We read each one before kids see it.</p>
-        <form
-          className="mt-6 space-y-5"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            const f = new FormData(form);
-            const get = (k: string) => String(f.get(k) ?? "");
-            if (await run("post", () => addTutorPost({ bucket: get("bucket"), kind, title: get("title"), body: get("body"), answer: get("answer") }), "Sent for review.")) form.reset();
-          }}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block font-semibold">
-              Kind
-              <select value={kind} onChange={(e) => setKind(e.target.value)} className={box}>
-                <option value="tip">Tip</option>
-                <option value="challenge">Challenge</option>
-                <option value="behind">Behind the scenes</option>
-              </select>
-            </label>
-            <label className="block font-semibold">
-              Subject
-              <select name="bucket" className={box}>
-                {BUCKETS.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <label className="block font-semibold">
-            Title
-            <input name="title" required maxLength={70} className={box} />
-          </label>
-          <label className="block font-semibold">
-            Post
-            <textarea name="body" required rows={4} maxLength={500} className={box} />
-          </label>
-          {kind === "challenge" && (
-            <label className="block font-semibold">
-              Answer (kids tap to see it)
-              <textarea name="answer" required rows={2} maxLength={300} className={box} />
-            </label>
-          )}
-          <Note note={note} on="post" />
-          <button type="submit" className="lula-btn" disabled={busy || !tutor}>
-            {tutor ? "Send for review" : "Save your profile first"}
-          </button>
-        </form>
-        <ul className="mt-10 space-y-3">
-          {posts.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-4 rounded-xl bg-[var(--panel)] p-4">
-              <span>
-                <strong className="block">{p.title}</strong>
-                <span className="text-sm text-[var(--soft)]">{p.status === "approved" ? "Live" : "Waiting for review"}</span>
-              </span>
-              <button type="button" className="min-h-11 px-2 font-semibold underline underline-offset-4" disabled={busy} onClick={() => run("post", () => removeTutorPost(p.id), "Removed.")}>
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
       </div>
     </div>
   );

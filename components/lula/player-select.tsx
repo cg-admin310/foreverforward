@@ -4,11 +4,9 @@
 // the Center, so whatever you pick comes with you.
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { levelOf, totalPoints } from "@/lib/lula/buckets";
-import { HAIR, NAME_A, NAME_B, owns, playerName, SKIN, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
-import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, droneName, type DroneLook } from "@/lib/lula/drone";
+import { HAIR, NAME_A, NAME_B, owns, SKIN, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
+import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, type DroneLook } from "@/lib/lula/drone";
 import { restyle, useLula } from "@/lib/lula/progress";
 import { jobsDone } from "@/lib/lula/save";
 import { StageBox } from "./stage-box";
@@ -54,8 +52,19 @@ function Pick({ label, now, onStep }: { label: string; now: string; onStep: (by:
 }
 const around = (at: number, by: number, of: number) => (at + by + of) % of;
 
-/** Arrows for the player. `names` adds the two halves of their player name. */
-export function PlayerPicks({ names }: { names?: boolean }) {
+/** The two halves of their player name. */
+export function NamePicks() {
+  const { name } = useLula();
+  return (
+    <ul className="space-y-1.5">
+      <Pick label="First word" now={NAME_A[name[0]]} onStep={(by) => restyle((s) => ({ name: [around(s.name[0], by, NAME_A.length), s.name[1]] }))} />
+      <Pick label="Second word" now={NAME_B[name[1]]} onStep={(by) => restyle((s) => ({ name: [s.name[0], around(s.name[1], by, NAME_B.length)] }))} />
+    </ul>
+  );
+}
+
+/** Arrows for the player's name and look, for the younger kids who build theirs. */
+export function PlayerPicks() {
   const save = useLula();
   const choices = (k: keyof Look): { i: number; name: string }[] => {
     if (k === "skin") return SKIN.map((_, i) => ({ i, name: `Tone ${i + 1}` }));
@@ -69,17 +78,14 @@ export function PlayerPicks({ names }: { names?: boolean }) {
     restyle((s) => ({ look: { ...s.look, [k]: all[around(at, by, all.length)].i } }));
   };
   return (
-    <ul className="space-y-1.5">
-      {names && (
-        <>
-          <Pick label="First word" now={NAME_A[save.name[0]]} onStep={(by) => restyle((s) => ({ name: [around(s.name[0], by, NAME_A.length), s.name[1]] }))} />
-          <Pick label="Second word" now={NAME_B[save.name[1]]} onStep={(by) => restyle((s) => ({ name: [s.name[0], around(s.name[1], by, NAME_B.length)] }))} />
-        </>
-      )}
+    <div className="space-y-1.5">
+      <NamePicks />
+      <ul className="space-y-1.5">
       {ROWS.map(({ k, label }) => (
         <Pick key={k} label={label} now={choices(k).find((c) => c.i === save.look[k])?.name ?? ""} onStep={(by) => step(k, by)} />
       ))}
-    </ul>
+      </ul>
+    </div>
   );
 }
 
@@ -105,38 +111,5 @@ export function DronePicks() {
         return <Pick key={k} label={label} now={open[at]?.name ?? ""} onStep={(by) => restyle((s) => ({ drone: { ...s.drone, [k]: open[around(at, by, open.length)].i } }))} />;
       })}
     </ul>
-  );
-}
-
-/** Name, level, and arrows to change what you're wearing. */
-export function PlayerCard() {
-  const save = useLula();
-  const { level } = levelOf(totalPoints(save.points));
-  return (
-    <section aria-labelledby="your-player">
-      <h2 id="your-player" className="lula-shout text-3xl sm:text-4xl">
-        {playerName(save.name)}
-      </h2>
-      <p className="mt-1 font-bold text-[var(--gold)]">Level {level}</p>
-      <div className="mt-4">
-        <PlayerPicks />
-      </div>
-      <p className="mt-3 text-sm text-[var(--soft)]">
-        Points get you more at{" "}
-        <Link href="/lula/center?go=mall" className="font-bold text-white underline underline-offset-4">
-          the mall
-        </Link>
-        .
-        {save.made && (
-          <>
-            {" "}
-            <Link href="/lula/me" className="font-bold text-white underline underline-offset-4">
-              See your page and {droneName(save.drone)}
-            </Link>
-            .
-          </>
-        )}
-      </p>
-    </section>
   );
 }

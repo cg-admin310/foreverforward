@@ -1,4 +1,4 @@
-// The elementary side of Lula: six places on Paper Hill, each with one game.
+// The elementary side of LULA: six places on Paper Hill, each with one game.
 
 import type { BucketId } from "../buckets";
 import type { PicId } from "./pics";
@@ -164,7 +164,7 @@ const GARDEN: Record<1 | 2 | 3, PickRound[]> = {
     { say: "The leaves hang down and the dirt is dry. What does the plant need?", pic: "wilt", options: [o("Water", "water"), o("A hat", "hat"), o("A star", "star")], why: "Plants drink water with their roots." },
     { say: "This plant grew in a dark closet. It's pale and weak. What does it need?", pic: "pale", options: [o("Sunlight", "sun"), o("A fish", "fish"), o("A boat", "boat")], why: "Plants use sunlight to make their food." },
     { say: "Which one is alive and grows?", options: [o("A flower", "flower"), o("A rocket", "rocket"), o("A bus", "bus")], why: "Living things grow. The others were built." },
-    { say: "What comes out of a seed first?", pic: "seed", options: [o("A sprout", "sprout"), o("A tall tree", "tree"), o("An apple", "apple")], why: "Every big plant starts out as a little sprout." },
+    { say: "A seed is growing. What pops up out of the dirt first?", pic: "seed", options: [o("A sprout", "sprout"), o("A tall tree", "tree"), o("An apple", "apple")], why: "Every big plant starts out as a little sprout." },
     { say: "Where does a fish live?", pic: "fish", options: [o("In the water", "water"), o("In a cloud", "cloud"), o("On the moon", "moon")], why: "Fish breathe under water with their gills." },
     { say: "Who has a hard shell to hide in?", options: [o("Turtle", "turtle"), o("Cat", "cat"), o("Bird", "bird")], why: "A turtle pulls in when it needs to be safe." },
     { say: "Who builds a nest?", options: [o("Bird", "bird"), o("Fish", "fish"), o("Turtle", "turtle")], why: "Many birds build nests to keep eggs safe and warm." },

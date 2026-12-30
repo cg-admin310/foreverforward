@@ -1,4 +1,4 @@
-// The three schools in Lula. Each has its own class site, so classmates,
+// The three schools in LULA. Each has its own class site, so classmates,
 // courses, educators and rooms stay with kids of the same ages.
 
 export type School = "elementary" | "middle" | "high";
@@ -12,6 +12,10 @@ export const orgOf = (id: School) => schoolInfo(id).org;
 export const LULA_ORGS = SCHOOLS.map((s) => s.org);
 export const isLulaOrg = (slug: string) => LULA_ORGS.includes(slug);
 export const schoolOfOrg = (slug: string) => SCHOOLS.find((s) => s.org === slug)?.id ?? null;
+
+/** Littles and teens each have their own classes, rewards and educators. */
+export type Side = "little" | "teen";
+export const inSide = (schools: School[], side: Side) => schools.some((s) => (s === "elementary") === (side === "little"));
 
 /** 0 is kindergarten. The database works the school out the same way. */
 export const schoolOf = (grade: number): School => (grade <= 5 ? "elementary" : grade <= 8 ? "middle" : "high");

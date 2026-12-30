@@ -14,12 +14,12 @@ export default async function MyPage() {
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <h1 className="lula-shout text-5xl sm:text-6xl">My page</h1>
         {data.tutor?.status === "approved" && (
-          <Link href={`/lula/tutors/${data.tutor.slug}`} className="lula-btn lula-btn-quiet">
+          <Link href={`/lula/educators/${data.tutor.slug}`} className="lula-btn lula-btn-quiet">
             See it like kids do
           </Link>
         )}
       </div>
-      <Studio key={data.tutor?.status ?? "new"} {...data} />
+      <Studio key={data.tutor?.status ?? "new"} tutor={data.tutor} videos={data.videos} />
     </>
   );
 }

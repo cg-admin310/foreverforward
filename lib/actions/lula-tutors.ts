@@ -10,22 +10,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { alertStaff } from "@/lib/email/notify";
 import { slugify } from "@/lib/network/constants";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
-import { CONTACT } from "@/lib/lula/contact";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
 import type { School } from "@/lib/lula/school";
 import { getLulaPlayer } from "@/lib/lula/server";
-import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
+import { clean, ids, Post } from "@/lib/lula/post-rules";
 import { PATTERNS, TUTOR_BACKS, TUTOR_COLORS } from "@/lib/lula/tutor-style";
 import { POST_COLS, TUTOR_COLS, VIDEO_COLS, withLinks, type Tutor, type TutorPost, type TutorVideo } from "@/lib/lula/tutors";
 
 type Result = { success: true } | { success: false; error: string };
 const no = (error: string) => ({ success: false as const, error });
 const issue = (e: z.ZodError) => no(e.issues[0]?.message ?? "Check the form and try again.");
-const ids = BUCKETS.map((b) => b.id) as [BucketId, ...BucketId[]];
-
-// Kids shouldn't be sent off the site or handed a way to reach a tutor alone.
-const clean = (max: number, min = 0, need = "Fill in every box.") =>
-  z.string().trim().min(min, need).max(max).refine((s) => !CONTACT.test(s), "Leave out links, phone numbers, emails and social accounts. Families reach you through Forever Forward.");
 
 const Profile = z.object({
   display_name: clean(40, 2, "Add the name kids will see, like Ms. Dana or Coach Lee."),
@@ -43,13 +37,6 @@ const Profile = z.object({
 });
 /** Changing only these can't put anything new in front of kids, so the page stays up. */
 const SAFE = new Set(["color", "color2", "pattern", "hours"]);
-const Post = z.object({
-  bucket: z.enum(ids),
-  kind: z.enum(["tip", "challenge", "behind"]),
-  title: clean(70, 3, "Add a title."),
-  body: clean(500, 10, "Write a little more."),
-  answer: clean(300),
-});
 
 async function teacher() {
   const player = await getLulaPlayer();
@@ -73,7 +60,7 @@ export async function loadStudio(): Promise<{ tutor: Tutor | null; posts: TutorP
 
 export async function saveTutorProfile(input: unknown): Promise<Result> {
   const me = await teacher();
-  if (!me) return no("Only Lula educators can do that.");
+  if (!me) return no("Only LULA educators can do that.");
   const r = Profile.safeParse(input);
   if (!r.success) return issue(r.error);
   const db = createAdminClient();
@@ -93,7 +80,7 @@ export async function saveTutorProfile(input: unknown): Promise<Result> {
   if (error) return no("That didn't save. Try again.");
   if (!calm)
     after(() =>
-    alertStaff({ tag: "lula-tutor", subject: `Lula tutor to review: ${r.data.display_name}`, heading: "A tutor profile is ready to review.", summary: `${r.data.display_name} sent in their Lula profile.`, rows: [["Subjects", r.data.subjects.join(", ")]], adminPath: "/learning-network/lula", adminLabel: "Review it", todo: "Check that their Live Scan is done before you approve." })
+    alertStaff({ tag: "lula-tutor", subject: `LULA tutor to review: ${r.data.display_name}`, heading: "A tutor profile is ready to review.", summary: `${r.data.display_name} sent in their LULA profile.`, rows: [["Subjects", r.data.subjects.join(", ")]], adminPath: "/learning-network/lula", adminLabel: "Review it", todo: "Check that their Live Scan is done before you approve." })
   );
   revalidatePath("/lula", "layout");
   return { success: true };
@@ -101,10 +88,9 @@ export async function saveTutorProfile(input: unknown): Promise<Result> {
 
 export async function addTutorPost(input: unknown): Promise<Result> {
   const me = await teacher();
-  if (!me) return no("Only Lula educators can do that.");
+  if (!me) return no("Only LULA educators can do that.");
   const r = Post.safeParse(input);
   if (!r.success) return issue(r.error);
-  if (r.data.kind === "challenge" && !r.data.answer) return no("Add the answer to your challenge.");
   const { error } = await createAdminClient().from("lula_tutor_posts").insert({ ...r.data, answer: r.data.answer || null, tutor_id: me.memberId });
   if (error) return no("Save your profile first, then post.");
   revalidatePath("/lula/studio");
@@ -113,7 +99,7 @@ export async function addTutorPost(input: unknown): Promise<Result> {
 
 export async function removeTutorPost(id: string): Promise<Result> {
   const me = await teacher();
-  if (!me) return no("Only Lula educators can do that.");
+  if (!me) return no("Only LULA educators can do that.");
   await createAdminClient().from("lula_tutor_posts").update({ status: "removed" }).eq("id", id).eq("tutor_id", me.memberId);
   revalidatePath("/lula", "layout");
   return { success: true };
@@ -175,7 +161,7 @@ const Ask = z.object({
   /** Hidden from people. Anything here means a bot. */
   website: z.string(),
 });
-const ABOUT = { tutor: "a tutor for their kid", teach: "teaching on Lula" } as const;
+const ABOUT = { tutor: "a tutor for their kid", teach: "teaching on LULA" } as const;
 
 export async function askLula(input: unknown): Promise<Result> {
   const r = Ask.safeParse(input);
@@ -186,11 +172,11 @@ export async function askLula(input: unknown): Promise<Result> {
   const lines = [a.tutor && `Tutor: ${a.tutor}`, a.time && `Time: ${a.time}`, a.grade && `Grade: ${a.grade}`, a.subject && `Subject: ${a.subject}`, a.note].filter(Boolean).join("\n");
   const saved = await routeFormSubmission({
     formType: "contact",
-    formData: { firstName, lastName: rest.join(" "), email: a.email, phone: a.phone || undefined, topic: "Lula", subject: `Asking about ${ABOUT[a.about]}`, message: lines },
+    formData: { firstName, lastName: rest.join(" "), email: a.email, phone: a.phone || undefined, topic: "LULA", subject: `Asking about ${ABOUT[a.about]}`, message: lines },
   });
   if (!saved.success) return no("That didn't go through. Try again, or email hello@4everforward.net.");
   after(() =>
-    alertStaff({ tag: "lula", subject: `Lula: ${a.name} is asking about ${ABOUT[a.about]}`, heading: "Someone wrote in about Lula.", summary: `${a.name} is asking about ${ABOUT[a.about]}.`, rows: [["Tutor", a.tutor], ["Time", a.time], ["Email", a.email], ["Phone", a.phone], ["Grade", a.grade], ["Subject", a.subject]], message: a.note, adminPath: saved.data ? `/leads/${saved.data.leadId}` : undefined, adminLabel: "Open the lead", replyTo: a.email })
+    alertStaff({ tag: "lula", subject: `LULA: ${a.name} is asking about ${ABOUT[a.about]}`, heading: "Someone wrote in about LULA.", summary: `${a.name} is asking about ${ABOUT[a.about]}.`, rows: [["Tutor", a.tutor], ["Time", a.time], ["Email", a.email], ["Phone", a.phone], ["Grade", a.grade], ["Subject", a.subject]], message: a.note, adminPath: saved.data ? `/leads/${saved.data.leadId}` : undefined, adminLabel: "Open the lead", replyTo: a.email })
   );
   return { success: true };
 }

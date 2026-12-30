@@ -3,7 +3,9 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BucketId } from "./buckets";
-import { LULA_ORGS, SCHOOLS, type School } from "./school";
+import { SAMPLE } from "./sample/mode";
+import { sampleFeed } from "./sample/educators";
+import { inSide, LULA_ORGS, SCHOOLS, type School, type Side } from "./school";
 import type { Pattern, Slot } from "./tutor-style";
 
 export interface Tutor {
@@ -26,6 +28,10 @@ export interface Tutor {
   /** Filled in when we load them: a link that works for a few hours. */
   photo?: string;
   schools?: School[];
+  /** The grade they mostly teach. 0 is kindergarten. Only the made-up ones have it so far. */
+  grade?: number;
+  /** Made up, for test mode. The page says so. */
+  sample?: boolean;
 }
 export interface TutorVideo {
   id: string;
@@ -52,6 +58,8 @@ export interface TutorPost {
   title: string;
   body: string;
   answer: string | null;
+  /** Only the samples have pictures so far. Real ones need a place in the database first. */
+  image?: { src: string; alt: string };
   status: "review" | "approved" | "removed";
   created_at: string;
 }
@@ -87,7 +95,8 @@ export interface TutorFeedData {
   videos: TutorVideo[];
 }
 /** Newest first, and it ends. Empty (not an error) before the migrations are applied. */
-export async function getTutorFeed(slug?: string, school?: School | null): Promise<TutorFeedData> {
+export async function getTutorFeed(slug?: string, school?: School | Side | null): Promise<TutorFeedData> {
+  if (SAMPLE) return sampleFeed(slug, school);
   const db = createAdminClient();
   let q = db.from("lula_tutors").select(TUTOR_COLS).eq("status", "approved");
   if (slug) q = q.eq("slug", slug);
@@ -96,7 +105,7 @@ export async function getTutorFeed(slug?: string, school?: School | null): Promi
   // Which schools they teach in is up to Forever Forward: it's where we've made them an instructor.
   const where = await teachesIn(list.map((t) => t.member_id));
   for (const t of list) t.schools = where.get(t.member_id) ?? [];
-  if (school) list = list.filter((t) => t.schools!.includes(school));
+  if (school) list = list.filter((t) => (school === "teen" || school === "little" ? inSide(t.schools!, school) : t.schools!.includes(school)));
   if (!list.length) return { tutors: [], posts: [], videos: [] };
   const ids = list.map((t) => t.member_id);
   const [p, v] = await Promise.all([
@@ -108,8 +117,16 @@ export async function getTutorFeed(slug?: string, school?: School | null): Promi
   return { tutors: list, posts: (p.data ?? []) as TutorPost[], videos };
 }
 
+/** The educators this player follows. */
+export async function getFollowing(memberId: string): Promise<string[]> {
+  if (SAMPLE) return [];
+  const { data } = await createAdminClient().from("lula_follows").select("tutor_id").eq("member_id", memberId).limit(200);
+  return (data ?? []).map((r) => r.tutor_id as string);
+}
+
 /** How many players follow them, and what this player follows and cheered. */
 export async function getFans(tutorId: string, memberId: string | null) {
+  if (SAMPLE) return { followers: 0, following: false, cheered: [] as string[] };
   const db = createAdminClient();
   const [all, mine, cheers] = await Promise.all([
     db.from("lula_follows").select("member_id", { count: "exact", head: true }).eq("tutor_id", tutorId),

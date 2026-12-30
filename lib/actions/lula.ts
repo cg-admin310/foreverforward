@@ -1,6 +1,6 @@
 "use server";
 
-// Lula: saving a signed-in player's points, rooms friends meet in, and voice.
+// LULA: saving a signed-in player's points, rooms friends meet in, and voice.
 
 import { randomInt } from "node:crypto";
 import { after } from "next/server";
@@ -121,7 +121,7 @@ export async function reportRoom(code: string, reason: keyof typeof REASONS, abo
     await tellParent(player.memberId, REASONS[reason]);
   });
   after(() =>
-    alertStaff({ tag: "lula-report", subject: "Lula: a player reported someone in a room", heading: "A Lula player needs a grown-up to look at something.", summary: `They said: ${REASONS[reason]}.`, rows: [["About", who], ["Room", code]], adminPath: "/learning-network/lula", adminLabel: "Open it", todo: "Look at this today." })
+    alertStaff({ tag: "lula-report", subject: "LULA: a player reported someone in a room", heading: "A LULA player needs a grown-up to look at something.", summary: `They said: ${REASONS[reason]}.`, rows: [["About", who], ["Room", code]], adminPath: "/learning-network/lula", adminLabel: "Open it", todo: "Look at this today." })
   );
   return { success: true, data: null };
 }

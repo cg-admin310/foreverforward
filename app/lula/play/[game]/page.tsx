@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = game((await params).game);
   if (!g) return {};
-  return generateSiteMetadata({ title: `${g.name}, a free Lula game`, description: `${g.line} A free browser game for middle and high schoolers.${g.fun ? " No ads and nothing to buy." : ` Practices: ${g.skill.toLowerCase()}.`}`, path: `/lula/play/${g.id}` });
+  return generateSiteMetadata({ title: `${g.name}, a free LULA game`, description: `${g.line} A free browser game for middle and high schoolers.${g.fun ? " No ads and nothing to buy." : ` Practices: ${g.skill.toLowerCase()}.`}`, path: `/lula/play/${g.id}` });
 }
 
 export default async function PlayPage({ params }: Props) {

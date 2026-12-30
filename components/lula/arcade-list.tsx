@@ -57,6 +57,11 @@ export function ArcadeList({ friends, busy, onPlay, onTogether, wide }: { friend
         <ul className={list}>{GAMES.filter((g) => g.fun).map(row)}</ul>
       </section>
       <section>
+        <h2 className={`mb-3 ${head}`}>Play and learn</h2>
+        <p className="mb-5 text-[var(--soft)]">Always free, and these pay you points.</p>
+        <ul className={list}>{GAMES.filter((g) => !g.fun).map(row)}</ul>
+      </section>
+      <section>
         <h2 className={`mb-3 ${head}`}>Made by players</h2>
         {made === null ? (
           <p className="text-[var(--soft)]">Loading…</p>
@@ -76,11 +81,6 @@ export function ArcadeList({ friends, busy, onPlay, onTogether, wide }: { friend
             None yet. <a href="/lula/make" className="font-bold text-white underline underline-offset-4">Make the first one</a>.
           </p>
         )}
-      </section>
-      <section>
-        <h2 className={`mb-3 ${head}`}>Play and learn</h2>
-        <p className="mb-5 text-[var(--soft)]">Always free, and these pay you points.</p>
-        <ul className={list}>{GAMES.filter((g) => !g.fun).map(row)}</ul>
       </section>
     </div>
   );

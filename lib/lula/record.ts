@@ -4,6 +4,7 @@
 import { ACADEMY } from "./academy";
 import type { BucketId } from "./buckets";
 import { GAMES } from "./catalog";
+import { COOL } from "./little/full-sync";
 import { LITTLE } from "./little/games";
 import { mood, type Mood } from "./planet";
 import { jobsDone, type LulaSave } from "./save";
@@ -44,7 +45,7 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
   });
   return {
     courses: [...classes, ...own].sort((a, b) => Number(b.done) - Number(a.done)),
-    games: [...GAMES.filter((g) => !g.fun), ...LITTLE]
+    games: [...GAMES.filter((g) => !g.fun), ...LITTLE, { ...COOL, bucket: "science" as const }]
       .map((g) => ({ name: g.name, skill: g.skill, bucket: g.bucket, plays: save.plays[g.id] ?? 0 }))
       .filter((g) => g.plays > 0)
       .sort((a, b) => b.plays - a.plays),

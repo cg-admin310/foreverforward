@@ -1,17 +1,28 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
+import { useEffect } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import type { Points } from "@/lib/lula/buckets";
 import type { StageProps } from "@/components/lula/stage-box";
 import { Planet } from "./planet";
 
-export default function PlanetStage({ points, credits, health, turn, still, awake }: StageProps & { points: Points; credits: number; health: number }) {
+/** A narrow box backs the camera up, so the sides always fit. */
+function Aim() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    camera.position.set(0, 0.35, 5.2 * Math.max(1, (0.98 * size.height) / size.width));
+  }, [camera, size]);
+  return null;
+}
+
+export default function PlanetStage({ points, credits, health, turn, still, awake, owned, pokes }: StageProps & { points: Points; credits: number; health: number; owned?: string[]; pokes?: number }) {
   return (
     <Canvas flat dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: 30, near: 0.1, far: 30, position: [0, 0.35, 7.4] }} aria-hidden>
-      <ambientLight intensity={1.35} />
-      <directionalLight position={[3, 5, 4]} intensity={2.3} />
-      <directionalLight position={[-5, 1, -2]} intensity={1.4} color="#8FA8FF" />
-      <Planet points={points} credits={credits} health={health} turn={turn} still={still} />
+      <Aim />
+      <hemisphereLight args={["#dcefff", "#ff9d3d", 1.5]} />
+      <directionalLight position={[3, 5, 4]} intensity={2.6} color="#fff1d6" />
+      <directionalLight position={[-5, 1, -3]} intensity={1.6} color="#7fc4ff" />
+      <Planet points={points} credits={credits} health={health} turn={turn} still={still} owned={owned} pokes={pokes} />
     </Canvas>
   );
 }

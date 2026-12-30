@@ -4,8 +4,12 @@
 import type { Slot } from "./catalog";
 import type { School } from "./school";
 
-export const KINDS = { clothes: "Clothes", tech: "Tech", books: "Books", art: "Art", sports: "Sports", other: "Other" } as const;
+export const KINDS = { shoes: "Shoes", clothes: "Clothes", bags: "Backpacks", hats: "Hats", tickets: "Tickets", cards: "Gift cards", tech: "Tech", books: "Books", art: "Art", sports: "Sports", care: "Self care", deals: "Discounts", other: "Other" } as const;
 export type Kind = keyof typeof KINDS;
+/** Our own drawing, until there's a photo of the real thing. */
+export const kindArt = (k: Kind) => `/images/lula/rewards/${k}.svg`;
+/** Digital things (a movie ticket, a discount code) are emailed to the parent. */
+export type How = "ship" | "pickup" | "digital";
 export const STAGES = { asked: "We reached out", talking: "Talking", yes: "Donating", paused: "Paused" } as const;
 export type Stage = keyof typeof STAGES;
 
@@ -18,6 +22,11 @@ export const ORDER_TEXT: Record<OrderStatus, string> = {
   done: "You got it",
   no: "Called off. Your points came back",
 };
+
+/** Where a request is, out of 4: asked, a grown-up said yes, on its way, got it. */
+export const orderStep = (s: OrderStatus) => ({ asked: 1, yes: 2, sent: 3, done: 4, no: 0 })[s];
+export const orderText = (o: { status: OrderStatus; how: How | null }) =>
+  o.status === "sent" && o.how === "pickup" ? "Ready to pick up. Your grown-up has the details" : o.how === "digital" && o.status === "yes" ? "We're getting it ready" : o.how === "digital" && o.status === "done" ? "We emailed it to your grown-up" : ORDER_TEXT[o.status];
 
 /** One thing on the shelf, as a kid sees it. */
 export interface Reward {
@@ -35,7 +44,11 @@ export interface Reward {
   /** Sizes with some left. [""] when it only comes one way. */
   sizes: string[];
   left: number;
+  digital: boolean;
+  /** When it first went on the shelf. */
+  at: string;
 }
+export const FRESH_DAYS = 14;
 export const wearOf = (w: string): { slot: Slot; i: number } | null => {
   const [slot, i] = w.split(":");
   return i === undefined ? null : { slot: slot as Slot, i: Number(i) };
@@ -46,10 +59,47 @@ export interface Order {
   size: string;
   points: number;
   status: OrderStatus;
-  how: "ship" | "pickup" | null;
+  how: How | null;
   note: string;
   at: string;
 }
+
+/* Products a company offers us */
+
+export const OFFER_HOW = { ship: "We'll ship it to you", dropoff: "We'll drop it off", pickup: "Please pick it up", digital: "It's digital: tickets or codes" } as const;
+export type OfferHow = keyof typeof OFFER_HOW;
+export const OFFER_STATES = { new: "New", talking: "Talking", yes: "On its way to us", in: "Counted in", no: "Said no" } as const;
+export type OfferState = keyof typeof OFFER_STATES;
+export const CONDITIONS = { new: "New", like_new: "Like new" } as const;
+export interface OfferItemIn {
+  title: string;
+  kind: Kind;
+  qty: number;
+  sizes: string;
+  condition: keyof typeof CONDITIONS;
+  value_cents: number;
+}
+export interface OfferIn {
+  org: string;
+  contact: string;
+  email: string;
+  phone: string;
+  website: string;
+  how: OfferHow;
+  ready: string;
+  note: string;
+  show_name: boolean;
+  items: OfferItemIn[];
+}
+export interface Offer extends Omit<OfferIn, "items"> {
+  id: string;
+  number: number;
+  status: OfferState;
+  staff_note: string;
+  at: string;
+  items: (OfferItemIn & { id: string; got: number })[];
+}
+export const MAX_OFFER_ITEMS = 12;
 
 /* Book reports */
 

@@ -53,7 +53,7 @@ function Ask({ kid, data }: { kid: FamilyKid; data: FamilyTutoring }) {
             ))}
           </select>
           {picked && (
-            <a href={`/lula/tutors/${picked.slug}`} target="_blank" rel="noopener" className="mt-1 inline-block py-1 underline underline-offset-4">
+            <a href={`/lula/educators/${picked.slug}`} target="_blank" rel="noopener" className="mt-1 inline-block py-1 underline underline-offset-4">
               See {picked.name}&apos;s page
             </a>
           )}
@@ -73,7 +73,7 @@ function Ask({ kid, data }: { kid: FamilyKid; data: FamilyTutoring }) {
         What should they know? (optional)
         <textarea rows={3} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder="Fractions are hard right now. Best after 4 on weekdays." className={box} />
       </label>
-      <p className="text-[var(--soft)]">Tutoring is free. Their tutor can see how {kid.name} is doing on Lula: points, classes and check scores.</p>
+      <p className="text-[var(--soft)]">Tutoring is free. Their tutor can see how {kid.name} is doing on LULA: points, classes and check scores.</p>
       <div className="flex flex-wrap items-center gap-6">
         <button type="submit" className="lula-btn" disabled={busy}>
           {busy ? "Sending…" : data.invited.includes(tutor) ? "Yes, start tutoring" : "Ask them"}
@@ -100,7 +100,7 @@ export function KidTutors({ kid, data }: { kid: FamilyKid; data: FamilyTutoring 
               <p className="text-lg font-bold">
                 {t.name} would like to tutor {kid.name}
               </p>
-              <p className="mt-1 text-[var(--soft)]">It&apos;s free. They&apos;ll be able to see how {kid.name} is doing on Lula and plan sessions.</p>
+              <p className="mt-1 text-[var(--soft)]">It&apos;s free. They&apos;ll be able to see how {kid.name} is doing on LULA and plan sessions.</p>
               <div className="mt-4 flex flex-wrap items-center gap-6">
                 <button type="button" className="lula-btn" disabled={busy} onClick={() => run(() => answerTutor(t.id, true), `${t.name} is ${kid.name}'s tutor now.`)}>
                   Yes

@@ -24,7 +24,7 @@ type Result<T = null> = { success: true; data: T } | { success: false; error: st
 const no = (error: string) => ({ success: false as const, error });
 const ok = { success: true as const, data: null };
 const AGAIN = "That didn't save. Try again.";
-const NOT_YOU = "Sign in as a Lula educator to do that.";
+const NOT_YOU = "Sign in as a LULA educator to do that.";
 const NOT_YET = "This opens once Forever Forward approves your profile.";
 const Id = z.uuid();
 const ids = BUCKETS.map((b) => b.id) as [BucketId, ...BucketId[]];
@@ -180,7 +180,7 @@ export async function endTutoring(id: string): Promise<Result> {
   const { data } = await end("active");
   if (!data) return no(AGAIN);
   await dropFromPlans(me.db, me.id, data.kid_id);
-  after(() => alertStaff({ tag: "lula-tutoring", subject: `Lula: ${me.name} stopped tutoring a student`, heading: "A student needs a new tutor.", summary: `${me.name} ended tutoring with one of their students.`, rows: [], adminPath: "/learning-network/lula/tutoring", todo: "Check in with the family and match them with somebody else." }));
+  after(() => alertStaff({ tag: "lula-tutoring", subject: `LULA: ${me.name} stopped tutoring a student`, heading: "A student needs a new tutor.", summary: `${me.name} ended tutoring with one of their students.`, rows: [], adminPath: "/learning-network/lula/tutoring", todo: "Check in with the family and match them with somebody else." }));
   refresh();
   return ok;
 }
@@ -394,7 +394,7 @@ function tellParents(me: TutorMe, kids: { id: string; went: number | null; did: 
   });
 }
 const tellStaff = (me: TutorMe, minutes: number, why: string) =>
-  after(() => alertStaff({ tag: "lula-hours", subject: `Lula hours to check: ${me.name}`, heading: "A tutoring session needs a look.", summary: `${me.name} logged ${hoursText(minutes)}. ${why}.`, rows: [], adminPath: "/learning-network/lula/tutoring", adminLabel: "Check it", todo: "It counts toward their pay once you say so." }));
+  after(() => alertStaff({ tag: "lula-hours", subject: `LULA hours to check: ${me.name}`, heading: "A tutoring session needs a look.", summary: `${me.name} logged ${hoursText(minutes)}. ${why}.`, rows: [], adminPath: "/learning-network/lula/tutoring", adminLabel: "Check it", todo: "It counts toward their pay once you say so." }));
 
 export async function finishSession(id: string, input: unknown): Promise<Result<{ minutes: number; waiting: boolean }>> {
   const me = await tutorMe();
@@ -468,7 +468,7 @@ export async function chooseMonth(id: string, choice: "pay" | "give"): Promise<R
   if (!data) return no("That month is already settled. Write to us if something looks wrong.");
   after(async () => {
     const who = await emailOf(me.db, me.id);
-    await alertStaff({ tag: "lula-pay", subject: `Lula fund: ${me.name} chose to ${choice === "pay" ? "get paid" : "give it back"}`, heading: choice === "pay" ? "A tutor is ready to be paid." : "A tutor gave their pay back.", summary: `${me.name}, ${monthText(data.month)}, ${money(data.cents)}.`, rows: [], adminPath: "/learning-network/lula/tutoring", adminLabel: "Finish it", replyTo: who?.email, todo: choice === "pay" ? "Pay them, then mark it paid." : "Record the gift, and their receipt goes out." });
+    await alertStaff({ tag: "lula-pay", subject: `LULA fund: ${me.name} chose to ${choice === "pay" ? "get paid" : "give it back"}`, heading: choice === "pay" ? "A tutor is ready to be paid." : "A tutor gave their pay back.", summary: `${me.name}, ${monthText(data.month)}, ${money(data.cents)}.`, rows: [], adminPath: "/learning-network/lula/tutoring", adminLabel: "Finish it", replyTo: who?.email, todo: choice === "pay" ? "Pay them, then mark it paid." : "Record the gift, and their receipt goes out." });
   });
   refresh();
   return ok;

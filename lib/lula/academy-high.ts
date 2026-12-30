@@ -136,7 +136,7 @@ export const HIGH: AcademyCourse[] = [
       {
         id: "graph", title: "Graphs that lean", minutes: 6,
         ways: {
-          plain: ["A graph can use true numbers and still fool you. Look at the axis first. Bars that start at 90 instead of 0 make 92 and 96 look like double.", "Check the dates, because a line can look like a crash if it starts at the highest day. Check the units. And check percent against count: \"up 100%\" can mean from 1 to 2.", "A fair graph has labels, a source, and a scale that doesn't do the arguing for it."],
+          plain: ["A graph can use true numbers and still fool you. Look at the axis first. Bars that start at 90 instead of 0 make 96 look three times as tall as 92.", "Check the dates, because a line can look like a crash if it starts at the highest day. Check the units. And check percent against count: \"up 100%\" can mean from 1 to 2.", "A fair graph has labels, a source, and a scale that doesn't do the arguing for it."],
           story: ["The poster said sales had exploded. One bar towered over the other.", "Priya leaned in and read the tiny numbers. The short bar was 1,020. The tall one was 1,060. The axis started at 1,000.", "She redrew it from zero on a napkin. The two bars looked like twins. \"Four percent,\" she said. \"It's good. It isn't an explosion.\""],
           steps: ["Read the title, then ignore it.", "Read both axes. Where do they start?", "Check the first and last dates.", "Work out the real change as a percent.", "Now say what it shows, in one plain sentence."],
         },

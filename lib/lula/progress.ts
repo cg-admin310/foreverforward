@@ -1,13 +1,15 @@
 "use client";
 
 // A player's points, looks and projects. Kept in this browser, with nothing
-// that says who they are. Signed-in Lula members also get a copy on their
+// that says who they are. Signed-in LULA members also get a copy on their
 // account, so it follows them to another device.
 
 import { useSyncExternalStore } from "react";
 import type { BucketId } from "./buckets";
-import { HAIR, NAME_A, NAME_B, SKIN, type Slot } from "./catalog";
+import { NAME_A, NAME_B, type Slot } from "./catalog";
 import { DRONE_NAMES } from "./drone";
+import { THINGS } from "./planet";
+import { BASES, PLAYERS, SUITS, wears } from "./players";
 import { cleanSave, EMPTY_SAVE, mergeSaves, type LulaSave } from "./save";
 import { balance, DAILY_MAX, today, type Wallet } from "./wallet";
 
@@ -23,9 +25,11 @@ const key = () => (owner ? `${GUEST}:${owner}` : GUEST);
 /** Somebody new: a random name, look and drone, so two friends never start out as twins. */
 function newPlayer(): LulaSave {
   const any = (n: number) => Math.floor(Math.random() * n);
+  const hero = any(BASES.length);
   return {
     ...EMPTY_SAVE,
-    look: { skin: any(SKIN.length), hair: any(HAIR.length), top: any(3), bottom: any(3), shoes: any(2), extra: 0, jet: 0 },
+    hero,
+    look: { ...EMPTY_SAVE.look, ...BASES[hero].look },
     name: [any(NAME_A.length), any(NAME_B.length)],
     drone: { body: any(2), color: any(4), glow: any(2), prop: 0, topper: any(3), name: any(DRONE_NAMES.length) },
   };
@@ -116,6 +120,26 @@ export function pay(price: number): boolean {
 export function buy(slot: Slot, i: number, price: number): boolean {
   if (!pay(price)) return false;
   updateLula((s) => ({ ...s, owned: [...s.owned, `${slot}:${i}`], look: { ...s.look, [slot]: i }, styled: Date.now() }));
+  return true;
+}
+
+/** Plays as somebody else. The figure in the 3D worlds dresses to match. */
+export function pickHero(i: number) {
+  if (PLAYERS[i] && wears(get().owned, i)) updateLula((s) => ({ ...s, hero: i, look: { ...s.look, ...PLAYERS[i].look }, styled: Date.now() }));
+}
+/** Buys a suit and puts it on. */
+export function buySuit(i: number): boolean {
+  if (!SUITS[i] || get().owned.includes(`suit:${i}`) || !pay(SUITS[i].price)) return false;
+  updateLula((s) => ({ ...s, owned: [...s.owned, `suit:${i}`] }));
+  pickHero(BASES.length + i);
+  return true;
+}
+
+/** Buys something for the planet. It moves in right away and stays. */
+export function buyForPlanet(i: number): boolean {
+  const thing = THINGS[i];
+  if (!thing || get().owned.includes(`world:${i}`) || !pay(thing.price)) return false;
+  updateLula((s) => ({ ...s, owned: [...s.owned, `world:${i}`] }));
   return true;
 }
 

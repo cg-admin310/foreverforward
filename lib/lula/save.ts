@@ -4,6 +4,7 @@
 import { BUCKETS, NO_POINTS, type Points } from "./buckets";
 import { START_POINTS, type Wallet } from "./wallet";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, START_DRONE, type DroneLook } from "./drone";
+import { BASES, PLAYERS, wears } from "./players";
 import { JOB_IDS } from "./outpost/jobs";
 import { BOTTOMS, EXTRAS, HAIR, JETS, NAME_A, NAME_B, SHOES, SKIN, START_LOOK, TOPS, type Look } from "./catalog";
 
@@ -15,6 +16,8 @@ export interface LulaSave extends Wallet {
   /** Project id -> which steps are ticked. */
   steps: Record<string, number[]>;
   look: Look;
+  /** Which player they picked, out of PLAYERS. */
+  hero: number;
   name: [number, number];
   drone: DroneLook;
   /** When they last changed any of those, so the newest pick wins on every device. */
@@ -29,14 +32,14 @@ export interface LulaSave extends Wallet {
   plays: Record<string, number>;
   /** Course id -> [before, after], out of 100. -1 means not taken. */
   checks: Record<string, [number, number]>;
-  /** Mall things they bought, like "top:3". */
+  /** Things they bought: "top:3" is from the mall, "world:3" is on their planet. */
   owned: string[];
   /** What the wallet took in today, and which day that was. */
   dayEarned: number;
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -48,6 +51,8 @@ export function cleanSave(input: unknown): LulaSave {
   const look = rec(s.look);
   const drone = rec(s.drone);
   const name = Array.isArray(s.name) ? s.name : [];
+  const owned = Array.isArray(s.owned) ? [...new Set(s.owned.filter((d): d is string => typeof d === "string" && /^(top|bottom|shoes|extra|jet|world|suit):\d{1,2}$/.test(d)))].slice(0, 200) : [];
+  const hero = int(s.hero, PLAYERS.length - 1);
   return {
     points: Object.fromEntries(BUCKETS.map((b) => [b.id, int(points[b.id], 1_000_000)])) as Points,
     best: Object.fromEntries(Object.entries(rec(s.best)).filter(([k]) => ID.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 1_000_000)])),
@@ -66,6 +71,8 @@ export function cleanSave(input: unknown): LulaSave {
           jet: int(look.jet, JETS.length - 1),
         }
       : START_LOOK,
+    // A suit has to be theirs. Older saves had no player, so their name picks one.
+    hero: s.hero === undefined ? int(name[0], 999) % BASES.length : wears(owned, hero) ? hero : 0,
     name: [int(name[0], NAME_A.length - 1), int(name[1], NAME_B.length - 1)],
     drone: s.drone
       ? {
@@ -89,7 +96,7 @@ export function cleanSave(input: unknown): LulaSave {
         return [k, [score(a), score(b)] as [number, number]];
       })
     ),
-    owned: Array.isArray(s.owned) ? [...new Set(s.owned.filter((d): d is string => typeof d === "string" && /^(top|bottom|shoes|extra|jet):\d{1,2}$/.test(d)))].slice(0, 200) : [],
+    owned,
     earned: typeof s.earned === "number" ? int(s.earned, 10_000_000) : START_POINTS,
     credits: int(s.credits, 10_000_000),
     spent: int(s.spent, 10_000_000),
@@ -121,6 +128,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     done: [...a.done, ...b.done],
     steps,
     look: fresh ? b.look : a.look,
+    hero: fresh ? b.hero : a.hero,
     name: fresh ? b.name : a.name,
     drone: (tie ? a.drone === START_DRONE : fresh) ? b.drone : a.drone,
     styled: Math.max(a.styled, b.styled),

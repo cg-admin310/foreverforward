@@ -10,6 +10,7 @@ import { z } from "zod";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { alertStaff } from "@/lib/email/notify";
+import { PASS, passedMaker } from "@/lib/lula/base";
 import { playerName } from "@/lib/lula/catalog";
 import { CONTACT } from "@/lib/lula/contact";
 import { cleanGame, problems, type ArcadeGame, type GameData } from "@/lib/lula/maker";
@@ -38,13 +39,15 @@ export interface MyGame extends ArcadeGame {
   status: "review" | "approved" | "changes";
   note: string | null;
   plays: number;
+  /** The game itself, so fixing it starts from what they sent. */
+  data: GameData | null;
 }
 /** `ready` says what's still needed before they can send one in. */
 export async function myGames(): Promise<{ ready: "yes" | "account" | "off" | "course"; games: MyGame[] }> {
   const player = await getLulaPlayer();
   if (!player?.isMember) return { ready: "account", games: [] };
-  const { data } = await createAdminClient().from("lula_games").select(`${CARD}, status, note, plays`).eq("member_id", player.memberId).neq("status", "removed").order("created_at", { ascending: false }).limit(30);
-  return { ready: !player.canSend ? "off" : player.save?.done.includes("course:make-game") ? "yes" : "course", games: (data ?? []) as MyGame[] };
+  const { data } = await createAdminClient().from("lula_games").select(`${CARD}, status, note, plays, data`).eq("member_id", player.memberId).neq("status", "removed").order("created_at", { ascending: false }).limit(30);
+  return { ready: !player.canSend ? "off" : player.save && passedMaker(player.save) ? "yes" : "course", games: (data ?? []).map((g) => ({ ...g, data: cleanGame(g.data) })) as MyGame[] };
 }
 
 const words = (max: number, min: number, need: string) =>
@@ -53,9 +56,9 @@ const Send = z.object({ title: words(40, 2, "Give your game a name."), how: word
 
 export async function submitGame(input: unknown): Promise<Result> {
   const player = await getLulaPlayer();
-  if (!player?.isMember) return no("You need a Lula account to send a game in. You can still build and play it here.");
+  if (!player?.isMember) return no("You need a LULA account to send a game in. You can still build and play it here.");
   if (!player.canSend) return no("Sending in games is switched off for you. Your parent or guardian can switch it on.");
-  if (!player.save?.done.includes("course:make-game")) return no("Finish the Make a Game course first. Then you can send yours in.");
+  if (!player.save || !passedMaker(player.save)) return no(`Pass the Make a Game course first: ${PASS} out of 100 on the last check. You can take it again any time.`);
   const r = Send.safeParse(input);
   if (!r.success) return no(r.error.issues[0]?.message ?? "Check your game and try again.");
   const data = cleanGame(r.data.data);
@@ -72,7 +75,7 @@ export async function submitGame(input: unknown): Promise<Result> {
   if (error || !saved?.length) return no("That didn't send. Try again.");
   after(() => logActivity(player.memberId, [{ kind: "make", line: `Sent in a game they made: ${row.title}` }]));
   after(() =>
-    alertStaff({ tag: "lula-game", subject: `Lula game to play: ${row.title}`, heading: "A player sent in a game.", summary: `${row.credit} made "${row.title}". Play it before kids do.`, rows: [["How to play", row.how]], adminPath: "/learning-network/lula", adminLabel: "Play and review it", todo: "Approve it, or send it back with a note." })
+    alertStaff({ tag: "lula-game", subject: `LULA game to play: ${row.title}`, heading: "A player sent in a game.", summary: `${row.credit} made "${row.title}". Play it before kids do.`, rows: [["How to play", row.how]], adminPath: "/learning-network/lula", adminLabel: "Play and review it", todo: "Approve it, or send it back with a note." })
   );
   revalidatePath("/lula", "layout");
   return { success: true };

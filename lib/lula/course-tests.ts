@@ -1,5 +1,5 @@
 import "server-only";
-// Every Lula course is measured the same way: a check before the first lesson
+// Every LULA course is measured the same way: a check before the first lesson
 // and a matching one after the last. Kids can't open one without both.
 
 import type { AdminClient } from "@/lib/supabase/admin";

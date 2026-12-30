@@ -54,6 +54,18 @@ export function audio(): AudioContext {
   return ctx;
 }
 
+/** Everything scheduled and not finished, so it can be cut off. */
+const playing = new Set<AudioScheduledSourceNode>();
+const track = (n: AudioScheduledSourceNode) => {
+  playing.add(n);
+  n.onended = () => playing.delete(n);
+};
+/** Stops every sound, including the ones still to come. */
+export function quiet() {
+  for (const n of playing) n.stop();
+  playing.clear();
+}
+
 function tone(at: number, from: number, to: number, len: number, gain: number, type: OscillatorType = "sine") {
   const c = audio();
   const o = c.createOscillator();
@@ -66,6 +78,7 @@ function tone(at: number, from: number, to: number, len: number, gain: number, t
   o.connect(g).connect(master!);
   o.start(at);
   o.stop(at + len);
+  track(o);
 }
 function noise(at: number, len: number, gain: number, high: number) {
   const c = audio();
@@ -80,6 +93,7 @@ function noise(at: number, len: number, gain: number, high: number) {
   s.connect(f).connect(g).connect(master!);
   s.start(at);
   s.stop(at + len);
+  track(s);
 }
 
 export const drum = {

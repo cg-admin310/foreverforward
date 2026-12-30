@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { LulaSignIn } from "@/components/lula/family/sign-in";
 import { getLulaPlayer, getLulaWho } from "@/lib/lula/server";
 
-export const metadata: Metadata = { title: "Sign in to Lula", robots: { index: false } };
+export const metadata: Metadata = { title: "Sign in to LULA", robots: { index: false } };
 
 export default async function LulaSignInPage({ searchParams }: { searchParams: Promise<{ confirm?: string }> }) {
   const { confirm } = await searchParams;

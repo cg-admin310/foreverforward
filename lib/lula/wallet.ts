@@ -25,7 +25,7 @@ export const balance = (w: Wallet) => Math.max(0, w.earned + w.credits - w.spent
 /** What learning pays, in one place, for the pages that explain it. */
 export const WAYS: { what: string; points: string; href: string; account?: boolean }[] = [
   { what: "Turn in a book report", points: "150", href: "/lula/reports", account: true },
-  { what: "Show up for tutoring", points: "2 a minute, up to 120", href: "/lula/tutors", account: true },
+  { what: "Show up for tutoring", points: "2 a minute, up to 120", href: "/lula/educators", account: true },
   { what: "Finish a class with an educator", points: "250, plus 30 a lesson", href: "/lula/courses", account: true },
   { what: "Finish one of our own courses", points: "100, plus 30 a lesson", href: "/lula/courses" },
   { what: "Do a real-life project", points: "80", href: "/lula/projects" },

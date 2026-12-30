@@ -1,6 +1,6 @@
 "use server";
 
-// Parent and guardian accounts on Lula, and the kids attached to them.
+// Parent and guardian accounts on LULA, and the kids attached to them.
 
 import { lastCredited } from "@/lib/lula/credited";
 import { createHash, randomBytes } from "node:crypto";
@@ -271,7 +271,7 @@ async function joinClasses(db: AdminClient, p: { name: string; email: string; ro
 function tellStaff(p: { name: string; email: string; row: { phone: string; checked_at: string | null } }) {
   if (p.row.checked_at) return;
   after(() =>
-    alertStaff({ tag: "lula-family", subject: `Lula: ${p.name} wants to talk`, heading: "A Lula parent is ready to talk.", summary: `${p.name} set up a parent account and added a kid. Classes, friends and voice stay off until we've talked with them, and so do accounts for kids under 13.`, rows: [["Email", p.email], ["Phone", p.row.phone]], adminPath: "/learning-network/lula", adminLabel: "Open Lula", replyTo: p.email, todo: "Call or write to them, make sure they're the parent or guardian, then mark it done." })
+    alertStaff({ tag: "lula-family", subject: `LULA: ${p.name} wants to talk`, heading: "A LULA parent is ready to talk.", summary: `${p.name} set up a parent account and added a kid. Classes, friends and voice stay off until we've talked with them, and so do accounts for kids under 13.`, rows: [["Email", p.email], ["Phone", p.row.phone]], adminPath: "/learning-network/lula", adminLabel: "Open LULA", replyTo: p.email, todo: "Call or write to them, make sure they're the parent or guardian, then mark it done." })
   );
 }
 
@@ -283,8 +283,8 @@ export async function addKid(input: unknown): Promise<Result> {
   const k = r.data;
   const age = ageOn(k.birthDate);
   if (age === null) return no("Enter their date of birth as a real date.");
-  if (age < KID_MIN_AGE) return no("Check their date of birth. Lula starts in kindergarten.");
-  if (age > KID_MAX_AGE) return no("Lula accounts are for kids under 18.");
+  if (age < KID_MIN_AGE) return no("Check their date of birth. LULA starts in kindergarten.");
+  if (age > KID_MAX_AGE) return no("LULA accounts are for kids under 18.");
   const username = cleanUsername(k.username);
   if (!USERNAME.test(username)) return no("Sign-in names are 4 to 20 letters and numbers.");
   const { count } = await p.db.from("lula_kids").select("kid_id", { count: "exact", head: true }).eq("parent_id", p.id);
@@ -301,7 +301,7 @@ export async function addKid(input: unknown): Promise<Result> {
     await p.db.auth.admin.deleteUser(made.memberId);
     return no(AGAIN);
   }
-  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: FIRST(k.name), what: saidYes(s, "A Lula account") }), { tag: "lula-permission" }));
+  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: FIRST(k.name), what: saidYes(s, "A LULA account") }), { tag: "lula-permission" }));
   tellStaff(p);
   refresh();
   return ok;
@@ -316,7 +316,7 @@ export async function connectKid(kidId: string, grade: number): Promise<Result> 
   if (!Grade.safeParse(grade).success) return no("Pick their grade.");
   const { error } = await p.db.from("lula_kids").insert({ kid_id: kid.id, parent_id: p.id, grade });
   if (error || !(await joinClasses(p.db, p, kid.id, schoolOf(grade)))) return no(AGAIN);
-  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: kid.name, what: ["A Lula account"] }), { tag: "lula-permission" }));
+  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: kid.name, what: ["A LULA account"] }), { tag: "lula-permission" }));
   tellStaff(p);
   refresh();
   return ok;
@@ -472,7 +472,7 @@ export async function isLulaParent(): Promise<boolean> {
   return !!(await me());
 }
 
-/** Where to go right after signing in on Lula. A kid makes their player first. "wait": a kid's account that isn't open yet. */
+/** Where to go right after signing in on LULA. A kid makes their player first. "wait": a kid's account that isn't open yet. */
 export async function afterSignIn(): Promise<"/lula" | "/lula/little" | "/lula/me" | "/lula/family" | "wait"> {
   const player = await getLulaPlayer();
   if (player) return player.school && !player.save?.made ? "/lula/me" : player.school === "elementary" ? "/lula/little" : "/lula";

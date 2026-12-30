@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { VERSES, type Verse } from "@/lib/lula/content";
-import { audio, drum, sfx } from "@/lib/lula/sound";
+import { audio, drum, quiet, sfx } from "@/lib/lula/sound";
 import type { GameProps } from "./types";
 
 const COUNT_IN = 4;
@@ -27,7 +27,10 @@ export default function OnBeat({ onDone }: GameProps) {
   const beats = verse ? verse.lines.length * 4 : 0;
 
   const stop = () => {
-    if (run.current) cancelAnimationFrame(run.current.raf);
+    if (run.current) {
+      cancelAnimationFrame(run.current.raf);
+      quiet();
+    }
     run.current = null;
   };
   useEffect(() => stop, []);

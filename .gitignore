@@ -50,3 +50,6 @@ art/block/masters/*.png
 supabase/.temp/
 art/flyers/*/candidates/
 /email-previews
+
+# Sample rewards show real brands. Keep them off the public repo until each one says yes.
+/public/images/lula/rewards/sample/

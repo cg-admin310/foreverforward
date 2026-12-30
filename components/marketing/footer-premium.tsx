@@ -43,6 +43,7 @@ const LINK_GROUPS = [
     links: [
       { label: "Donate", href: "/get-involved/donate" },
       { label: "Sponsor", href: "/get-involved/sponsor" },
+      { label: "Give products", href: "/get-involved/give-products" },
       { label: "Volunteer", href: "/get-involved/volunteer" },
       { label: "For funders", href: "/for-funders" },
     ],

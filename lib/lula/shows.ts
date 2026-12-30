@@ -35,7 +35,7 @@ export function onNow(list: Show[], now: number): { show: Show; into: number; ne
 
 export const HOUSES: Record<TheaterId, { name: string; about: string; color: string }> = {
   t1: { name: "On the Job", about: "Clips from Proving Ground, our job simulators", color: "#FF6B4A" },
-  t2: { name: "From Our Educators", about: "Videos by the people who teach on Lula", color: "#19C3A6" },
+  t2: { name: "From Our Educators", about: "Videos by the people who teach on LULA", color: "#19C3A6" },
   t3: { name: "Quick Science", about: "Short cartoons about how things work", color: "#FFC93C" },
   t4: { name: "The Sky Show", about: "Lie back and look at space", color: "#8E7BFF" },
 };

@@ -16,7 +16,7 @@ export const MIDWAY: MidwayGame[] = [
   { id: "hoops", name: "Hot Shot Hoops", price: 10, line: "Ten shots. The last two count double.", how: "Tap or press Space when the bar is in the green.", color: "#FF6B4A" },
   { id: "pins", name: "Knock 'Em Down", price: 10, line: "Three racks of six. Two throws at each.", how: "Aim with your finger, the mouse or the arrow keys. Tap or press Space to throw.", color: "#FFC93C" },
   { id: "bowling", name: "Five-Frame Bowl", price: 20, line: "Five frames, scored like the real thing.", how: "Line up, tap to set your spot, then tap again when the arrow points where you want it.", color: "#19C3A6" },
-  { id: "skeet", name: "Disc Skeet", price: 15, line: "Your SOLO lights up flying discs. Sixteen go up.", how: "Aim with your finger, the mouse or the arrow keys. Tap or press Space to flash. You get 24.", color: "#6F9BFF" },
+  { id: "skeet", name: "Disc Flash", price: 15, line: "Your SOLO lights up flying discs. Sixteen go up.", how: "Aim with your finger, the mouse or the arrow keys. Tap or press Space to flash. You get 24.", color: "#6F9BFF" },
   { id: "hockey", name: "Air Hockey", price: 15, line: "First to five beats the house bot.", how: "Move your paddle with your finger, the mouse or the arrow keys. Guard your side.", color: "#FF8FC0" },
 ];
 export const midway = (id: string) => MIDWAY.find((g) => g.id === id);

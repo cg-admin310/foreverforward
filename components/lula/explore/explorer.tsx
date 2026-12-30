@@ -93,8 +93,8 @@ export function Explorer() {
       </div>
       <div className="mt-4 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
         {/* Testing on a phone, the machine stays in view while you reach the dials below it. */}
-        <div className={cn("lg:sticky lg:top-32 lg:self-start xl:top-20", tab === "test" && "max-lg:sticky max-lg:top-[7rem] max-lg:z-10 max-lg:bg-[var(--ink)] max-lg:pb-2")}>
-          <div className={cn("relative touch-pan-y overflow-hidden rounded-2xl lg:h-[34rem]", tab === "test" ? "h-[15rem] sm:h-[20rem]" : "h-[21rem] sm:h-[34rem]")} style={{ background: "radial-gradient(120% 90% at 50% 35%, #C3D1F7 0%, #8FA6E8 48%, #5F78C6 100%)" }}>
+        <div className={cn("lg:sticky lg:top-20 lg:self-start", tab === "test" && "max-lg:sticky max-lg:top-16 max-lg:z-10 max-lg:bg-[var(--ink)] max-lg:pb-2")}>
+          <div className={cn("relative touch-pan-y overflow-hidden rounded-2xl lg:h-[34rem]", tab === "test" ? "h-[15rem] sm:h-[20rem]" : "h-[21rem] sm:h-[34rem]")} style={{ background: "radial-gradient(120% 90% at 50% 35%, #FFF3D6 0%, #FFD67A 48%, #FFB92E 100%)" }}>
             {machine.id === "rocket" && <div aria-hidden className={cn("absolute inset-0 bg-[#0A1533]", running ? "opacity-100 transition-opacity duration-[4500ms] ease-in" : "opacity-0")} />}
             <Scene id={machine.id} on={on} pick={pick} apart={apart} dials={dials} ranAt={ranAt} />
           </div>

@@ -1,3 +1,4 @@
+import { COOL } from "./little/full-sync";
 import "server-only";
 // What a kid did, in plain words, for their parent or guardian to read.
 
@@ -29,7 +30,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   const out: Activity[] = [];
   for (const [id, n] of Object.entries(now.plays)) {
     const more = n - (old.plays[id] ?? 0);
-    const g = game(id) ?? littleGame(id);
+    const g = game(id) ?? littleGame(id) ?? (id === COOL.id ? COOL : undefined);
     if (more > 0 && g) out.push({ kind: "play", line: `Played ${g.name}${times(more)} (${"skill" in g ? g.skill.toLowerCase() : ""})`.replace(" ()", "") });
   }
   for (const [id, n] of Object.entries(now.jobs)) {

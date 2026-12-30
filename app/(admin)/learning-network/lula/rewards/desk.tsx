@@ -5,16 +5,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { answerReport, cancelOrder, finishOrder, finishRewardPhoto, moveStock, savePartner, saveReward, sendOrder, startRewardPhoto, type DeskOrder, type DeskPartner, type DeskReward, type RewardDesk } from "@/lib/actions/lula-reward-desk";
+import { addCodes, answerReport, cancelOrder, finishOrder, finishRewardPhoto, moveStock, savePartner, saveReward, sendOrder, startRewardPhoto, type DeskOrder, type DeskPartner, type DeskReward, type RewardDesk } from "@/lib/actions/lula-reward-desk";
 import { WARDROBE, type Slot } from "@/lib/lula/catalog";
 import { KINDS, REPORT_REPLIES, STAGES, type Kind, type Stage } from "@/lib/lula/rewards";
 import { SCHOOLS, schoolInfo, type School } from "@/lib/lula/school";
 import { MAX_PHOTO } from "@/lib/lula/tutor-style";
 import { CREDIT_NAMES } from "@/lib/lula/wallet";
+import { Gifts } from "./gifts";
+import { Inventory, isLow } from "./inventory";
 
 const card = "rounded-xl border border-[#CBD2E3] bg-white p-5 ff-light";
 const pick = "mt-1 block h-10 w-full rounded-md border border-[#CBD2E3] bg-white px-3 text-sm";
@@ -49,7 +51,7 @@ function OrderRow({ o, act, busy }: { o: DeskOrder } & Shared) {
             {o.size && `, size ${o.size}`} <span className="font-normal text-[var(--ff-muted)]">for {o.kid}, {schoolInfo(o.school).name.toLowerCase()}</span>
           </p>
           <p className={muted}>
-            Order {o.number}, {day(o.at)}. {o.points.toLocaleString("en-US")} points. {o.status === "yes" ? (o.how === "ship" ? "Ship it" : "They'll pick it up at an event") : o.status === "sent" ? (o.how === "ship" ? "Shipped" : "Ready to pick up") : STATE[o.status]}
+            Order {o.number}, {day(o.at)}. {o.points.toLocaleString("en-US")} points. {o.status === "yes" ? (o.how === "ship" ? "Ship it" : o.how === "digital" ? "Digital, and no code was on hand" : "They'll pick it up at an event") : o.status === "sent" ? (o.how === "ship" ? "Shipped" : "Ready to pick up") : STATE[o.status]}
           </p>
           {o.earned.length > 0 && <p className={muted}>Earned so far: {o.earned.map((e) => `${e.points.toLocaleString("en-US")} from ${e.from === "self" ? "games and lessons on their own" : CREDIT_NAMES[e.from].toLowerCase()}`).join(", ")}</p>}
           {o.ship_to && <p className="mt-2 whitespace-pre-line text-sm">{o.ship_to}</p>}
@@ -64,11 +66,11 @@ function OrderRow({ o, act, busy }: { o: DeskOrder } & Shared) {
       {o.status === "yes" && (
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <label className="min-w-64 flex-1 text-sm font-medium">
-            {o.how === "ship" ? "Tracking, or anything they should know" : "Where and when to pick it up"}
+            {o.how === "ship" ? "Tracking, or anything they should know" : o.how === "digital" ? "The ticket or code. It goes to the parent" : "Where and when to pick it up"}
             <Input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="mt-1" />
           </label>
-          <Button disabled={busy || (o.how === "pickup" && note.trim().length < 5)} onClick={() => act(() => sendOrder(o.id, note), "Marked sent. We emailed their parent.")}>
-            {o.how === "ship" ? "It shipped" : "It's ready"}
+          <Button disabled={busy || (o.how !== "ship" && note.trim().length < 5)} onClick={() => act(() => sendOrder(o.id, note), "Marked sent. We emailed their parent.")}>
+            {o.how === "ship" ? "It shipped" : o.how === "digital" ? "Email it" : "It's ready"}
           </Button>
           <Button variant="outline" disabled={busy} onClick={() => window.confirm("Call this off? The points go back to the kid.") && act(() => cancelOrder(o.id), "Called off.")}>
             Call it off
@@ -79,8 +81,8 @@ function OrderRow({ o, act, busy }: { o: DeskOrder } & Shared) {
   );
 }
 
-const NEW: Omit<DeskReward, "photo" | "stock" | "id"> & { id: null } = { id: null, title: "", about: "", kind: "clothes", points: 1000, schools: ["elementary", "middle", "high"], partner_id: null, wear: "", per_kid: 1, ships: true, pickup: true, status: "draft" };
-type Draft = Omit<DeskReward, "photo" | "stock" | "id"> & { id: string | null };
+const NEW: Draft = { id: null, title: "", about: "", kind: "clothes", points: 1000, schools: ["elementary", "middle", "high"], partner_id: null, wear: "", per_kid: 1, ships: true, pickup: true, digital: false, low_at: 3, bin: "", value_cents: 0, status: "draft" };
+type Draft = Omit<DeskReward, "photo" | "stock" | "aside" | "out" | "id"> & { id: string | null };
 const WEARS = (["top", "bottom", "shoes", "extra"] as Slot[]).flatMap((s) => WARDROBE[s].map((w, i) => ({ id: `${s}:${i}`, name: w.name })).filter((_, i) => s !== "extra" || i > 0));
 function RewardForm({ from, partners, onDone, act, busy }: { from: Draft; partners: DeskPartner[]; onDone: () => void } & Shared) {
   const [d, setD] = useState<Draft>(from);
@@ -90,8 +92,8 @@ function RewardForm({ from, partners, onDone, act, busy }: { from: Draft; partne
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
-        const { id, title, about, kind, points, schools, partner_id, wear, per_kid, ships, pickup, status } = d;
-        if (await act(() => saveReward({ id, title, about, kind, points, schools, partner_id, wear, per_kid, ships, pickup, status }), "Saved.")) onDone();
+        const { id, title, about, kind, points, schools, partner_id, wear, per_kid, ships, pickup, digital, low_at, bin, value_cents, status } = d;
+        if (await act(() => saveReward({ id, title, about, kind, points, schools, partner_id, wear, per_kid, ships, pickup, digital, low_at, bin, value_cents, status }), "Saved.")) onDone();
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -143,6 +145,18 @@ function RewardForm({ from, partners, onDone, act, busy }: { from: Draft; partne
             ))}
           </select>
         </label>
+        <label className="text-sm font-medium">
+          Where it&apos;s kept
+          <Input maxLength={40} value={d.bin} onChange={(e) => set({ bin: e.target.value })} className="mt-1" />
+        </label>
+        <label className="text-sm font-medium">
+          Warn us when there are this many left
+          <Input type="number" min={0} max={1000} value={d.low_at} onChange={(e) => set({ low_at: Number(e.target.value) })} className="mt-1" />
+        </label>
+        <label className="text-sm font-medium">
+          What one is worth, in dollars (only staff see this)
+          <Input type="number" min={0} step="0.01" value={d.value_cents / 100 || ""} onChange={(e) => set({ value_cents: Math.round(Number(e.target.value) * 100) })} className="mt-1" />
+        </label>
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {SCHOOLS.map((s) => (
@@ -151,10 +165,13 @@ function RewardForm({ from, partners, onDone, act, busy }: { from: Draft; partne
           </label>
         ))}
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={d.ships} onChange={(e) => set({ ships: e.target.checked })} /> We can ship it
+          <input type="checkbox" checked={d.ships} disabled={d.digital} onChange={(e) => set({ ships: e.target.checked })} /> We can ship it
         </label>
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={d.pickup} onChange={(e) => set({ pickup: e.target.checked })} /> Pick up at an event
+          <input type="checkbox" checked={d.pickup} disabled={d.digital} onChange={(e) => set({ pickup: e.target.checked })} /> Pick up at an event
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={d.digital} onChange={(e) => set({ digital: e.target.checked, ships: !e.target.checked, pickup: !e.target.checked })} /> Digital: emailed to the parent
         </label>
       </div>
       <label className="block max-w-xs text-sm font-medium">
@@ -177,6 +194,37 @@ function RewardForm({ from, partners, onDone, act, busy }: { from: Draft; partne
   );
 }
 
+function CodesForm({ r, act, busy }: { r: DeskReward } & Shared) {
+  const [codes, setCodes] = useState("");
+  const [why, setWhy] = useState("donated");
+  return (
+    <form
+      className="mt-3 space-y-3 border-t border-[#E3E8F3] pt-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await act(() => addCodes({ reward: r.id, codes, why, partner: why === "donated" ? r.partner_id : null, note: "" }), "Codes added.")) setCodes("");
+      }}
+    >
+      <label className="block text-sm font-medium">
+        Tickets or codes, one to a line. Each one goes out once.
+        <textarea required rows={4} value={codes} onChange={(e) => setCodes(e.target.value)} className={`${area} font-mono`} />
+      </label>
+      <div className="flex items-end gap-3">
+        <label className="text-sm font-medium">
+          Where from
+          <select value={why} onChange={(e) => setWhy(e.target.value)} className={pick}>
+            <option value="donated">Donated</option>
+            <option value="bought">We bought them</option>
+          </select>
+        </label>
+        <Button type="submit" disabled={busy}>
+          Add codes
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function StockForm({ r, partners, act, busy }: { r: DeskReward; partners: DeskPartner[] } & Shared) {
   const [m, setM] = useState({ size: "", qty: 1, why: "donated", partner: r.partner_id ?? "", note: "" });
   return (
@@ -193,6 +241,7 @@ function StockForm({ r, partners, act, busy }: { r: DeskReward; partners: DeskPa
           <option value="donated">A donation came in</option>
           <option value="bought">We bought some</option>
           <option value="count">Fix the count</option>
+          <option value="damaged">Damaged or lost</option>
         </select>
       </label>
       <label className="text-sm font-medium">
@@ -200,7 +249,7 @@ function StockForm({ r, partners, act, busy }: { r: DeskReward; partners: DeskPa
         <Input value={m.size} maxLength={12} onChange={(e) => setM({ ...m, size: e.target.value })} className="mt-1" />
       </label>
       <label className="text-sm font-medium">
-        How many{m.why === "count" && " (minus takes some off)"}
+        How many{(m.why === "count" || m.why === "damaged") && " (minus takes some off)"}
         <Input type="number" value={m.qty || ""} onChange={(e) => setM({ ...m, qty: Number(e.target.value) })} className="mt-1" />
       </label>
       {m.why === "donated" && (
@@ -239,29 +288,17 @@ function RewardRow({ r, partners, act, busy }: { r: DeskReward; partners: DeskPa
       return up?.ok ? finishRewardPhoto(r.id, s.data.path) : { success: false, error: "That photo didn't upload." };
     }, "Photo added.");
   }
-  if (open === "edit")
-    return (
-      <div className={card}>
-        <RewardForm from={r} partners={partners} onDone={() => setOpen(null)} act={act} busy={busy} />
-      </div>
-    );
+  if (open === "edit") return <RewardForm from={r} partners={partners} onDone={() => setOpen(null)} act={act} busy={busy} />;
   return (
-    <div className={card}>
+    <div>
       <div className="flex flex-wrap items-start gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {r.photo && <img src={r.photo} alt="" className="h-16 w-16 rounded-lg object-cover" />}
         <div className="flex-1">
-          <p className="font-semibold">
-            {r.title} <span className="font-normal text-[var(--ff-muted)]">({r.status === "open" ? (left ? "kids can see it" : "hidden until it's restocked") : r.status === "draft" ? "not shown yet" : "retired"})</span>
-          </p>
-          <p className={muted}>
-            {r.points.toLocaleString("en-US")} points. {left ? `${left} in stock` : "None in stock"}
-            {r.stock.some((s) => s.size) && `: ${r.stock.filter((s) => s.qty).map((s) => `${s.size || "no size"} ${s.qty}`).join(", ")}`}
-          </p>
+          <p className="max-w-lg text-sm">{r.about || "No description yet."}</p>
+          <p className={muted}>{r.status === "open" ? (left ? "Kids can see it" : "Hidden from kids until it's restocked") : r.status === "draft" ? "Not shown to kids yet" : "Retired"}. We get warned at {r.low_at} left.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={busy} onClick={() => setOpen(open === "stock" ? null : "stock")}>
-            Stock
+            {r.digital ? "Add codes" : "Change the count"}
           </Button>
           <Button variant="outline" disabled={busy} onClick={() => setOpen("edit")}>
             Edit
@@ -272,7 +309,7 @@ function RewardRow({ r, partners, act, busy }: { r: DeskReward; partners: DeskPa
           </label>
         </div>
       </div>
-      {open === "stock" && <StockForm r={r} partners={partners} act={act} busy={busy} />}
+      {open === "stock" && (r.digital ? <CodesForm r={r} act={act} busy={busy} /> : <StockForm r={r} partners={partners} act={act} busy={busy} />)}
     </div>
   );
 }
@@ -284,7 +321,7 @@ function PartnerForm({ from, onDone, act, busy }: { from: Omit<DeskPartner, "id"
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await act(() => savePartner({ id: d.id, name: d.name, contact: d.contact, email: d.email, stage: d.stage, note: d.note }), "Saved.")) onDone();
+        if (await act(() => savePartner({ id: d.id, name: d.name, contact: d.contact, email: d.email, stage: d.stage, note: d.note, show_name: d.show_name }), "Saved.")) onDone();
       }}
     >
       <label className="text-sm font-medium">
@@ -313,6 +350,9 @@ function PartnerForm({ from, onDone, act, busy }: { from: Omit<DeskPartner, "id"
         Notes
         <textarea rows={2} maxLength={1000} value={d.note} onChange={(e) => setD({ ...d, note: e.target.value })} className={area} />
       </label>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2">
+        <input type="checkbox" checked={d.show_name} onChange={(e) => setD({ ...d, show_name: e.target.checked })} /> Kids can see who it came from
+      </label>
       <div className="flex gap-2">
         <Button type="submit" disabled={busy}>
           Save
@@ -324,6 +364,13 @@ function PartnerForm({ from, onDone, act, busy }: { from: Omit<DeskPartner, "id"
     </form>
   );
 }
+
+const TABS = ["orders", "inventory", "gifts", "partners", "reports"] as const;
+type Tab = (typeof TABS)[number];
+const watchHash = (f: () => void) => {
+  window.addEventListener("hashchange", f);
+  return () => window.removeEventListener("hashchange", f);
+};
 
 export function RewardDeskView({ d }: { d: RewardDesk }) {
   const router = useRouter();
@@ -341,18 +388,37 @@ export function RewardDeskView({ d }: { d: RewardDesk }) {
     return r.success;
   };
   const s = { act, busy };
+  // The tab is in the address, so the links in our emails open the right one.
+  const hash = useSyncExternalStore(watchHash, () => window.location.hash.slice(1), () => "");
+  const tab: Tab = (TABS as readonly string[]).includes(hash) ? (hash as Tab) : "orders";
   const [pack, sent, asked, past] = (["yes", "sent", "asked"] as const).map((x) => d.orders.filter((o) => o.status === x)).concat([d.orders.filter((o) => o.status === "done" || o.status === "no")]);
   return (
-    <div className="max-w-4xl space-y-10 text-[#0F1E45]">
+    <div className="max-w-5xl space-y-8 text-[#0F1E45]">
       <div>
         <Link href="/learning-network/lula" className="text-sm font-semibold text-[var(--ff-secondary)] underline underline-offset-4">
           Back to Lula
         </Link>
         <h1 className="mt-2 text-2xl font-bold">Lula rewards</h1>
         <p className="mt-1 max-w-2xl text-[var(--ff-muted)]">
-          {d.ready ? "Things companies donate, that kids trade points for. Nothing goes out until a parent or guardian says yes." : "The rewards tables aren't in the database yet. Run migration 039."}
+          {d.ready ? "Things companies donate, that kids trade points for. Nothing goes out until a parent or guardian says yes." : "The rewards tables aren't all in the database yet. Run migrations 039 and 045."}
         </p>
       </div>
+      <nav aria-label="Rewards" className="flex flex-wrap gap-2 border-b border-[#CBD2E3] pb-3">
+        {([
+          ["orders", "Orders", pack.length],
+          ["inventory", "Inventory", d.rewards.filter(isLow).length],
+          ["gifts", "Gifts offered", d.offers.filter((o) => o.status === "new").length],
+          ["partners", "Partners", 0],
+          ["reports", "Book reports", d.reports.length],
+        ] as const).map(([k, name, n]) => (
+          <a key={k} href={`#${k}`} aria-current={tab === k ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 font-semibold ${tab === k ? "bg-[#0F1E45] text-white" : "hover:bg-[#E8EEFB]"}`}>
+            {name}
+            {n > 0 && <span className="rounded-full bg-[#F2A93B] px-2 text-sm font-bold text-[#0F1E45]">{n}</span>}
+          </a>
+        ))}
+      </nav>
+      {tab === "orders" && (
+        <>
       <Section title="To pack" about={pack.length ? undefined : "Nothing to pack right now."}>
         {pack.map((o) => (
           <OrderRow key={o.id} o={o} {...s} />
@@ -365,33 +431,6 @@ export function RewardDeskView({ d }: { d: RewardDesk }) {
           ))}
         </Section>
       )}
-      <Section id="reports" title="Book reports to read" about={d.reports.length ? "Kids only see the reply you pick. Approving one pays 150 points." : "None waiting."}>
-        {d.reports.map((r) => (
-          <div key={r.id} className={card}>
-            <p className="font-semibold">
-              {r.book} <span className="font-normal text-[var(--ff-muted)]">by {r.author}. From {r.kid}, {schoolInfo(r.school).name.toLowerCase()}, {day(r.at)}</span>
-            </p>
-            {([["What happens", r.about], ["The part they picked", r.moment], ["What they think", r.think]] as const).map(([t, x]) => (
-              <div key={t} className="mt-3 max-w-2xl">
-                <p className="text-sm font-semibold">{t}</p>
-                <p className="whitespace-pre-line">{x}</p>
-              </div>
-            ))}
-            {[true, false].map((good) => (
-              <div key={String(good)} className="mt-4">
-                <p className="text-sm font-medium">{good ? "Approve it and say:" : "Send it back and say:"}</p>
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  {REPORT_REPLIES.map((q, i) => q.ok === good && (
-                    <Button key={i} size="sm" variant={good ? "default" : "outline"} disabled={busy} onClick={() => act(() => answerReport(r.id, i), good ? "Approved. Their points are in." : "Sent back.")}>
-                      {q.text}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </Section>
       {asked.length > 0 && (
         <Section title="Waiting on a parent">
           {asked.map((o) => (
@@ -399,22 +438,64 @@ export function RewardDeskView({ d }: { d: RewardDesk }) {
           ))}
         </Section>
       )}
-      <Section title="On the shelves" about="Kids see a reward once it's switched on and there's at least one in stock.">
-        {adding === "reward" ? (
-          <div className={card}>
-            <RewardForm from={NEW} partners={d.partners} onDone={() => setAdding(null)} {...s} />
-          </div>
-        ) : (
-          <Button onClick={() => setAdding("reward")}>Add a reward</Button>
-        )}
-        {d.rewards.map((r) => (
-          <RewardRow key={r.id} r={r} partners={d.partners} {...s} />
-        ))}
-      </Section>
+      {past.length > 0 && (
+        <Section title="Finished">
+          <ul className={`${card} divide-y divide-[#E3E8F3] !py-2 text-sm`}>
+            {past.slice(0, 50).map((o) => (
+              <li key={o.id} className="flex justify-between gap-4 py-2">
+                <span>
+                  {o.title}
+                  {o.size && `, size ${o.size}`}, for {o.kid}
+                </span>
+                <span className="text-[var(--ff-muted)]">{STATE[o.status]}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+        </>
+      )}
+      {tab === "inventory" && (
+        <>
+          <Section title="What we have" about="Kids see a reward once it's switched on and there's at least one free. Open a row to change it.">
+            {adding === "reward" ? (
+              <div className={card}>
+                <RewardForm from={NEW} partners={d.partners} onDone={() => setAdding(null)} {...s} />
+              </div>
+            ) : (
+              <Button onClick={() => setAdding("reward")}>Add a reward</Button>
+            )}
+            <Inventory rewards={d.rewards} row={(r) => <RewardRow r={r} partners={d.partners} {...s} />} />
+          </Section>
+      {d.moves.length > 0 && (
+        <Section title="Stock history">
+          <ul className={`${card} divide-y divide-[#E3E8F3] !py-2 text-sm`}>
+            {d.moves.map((m) => (
+              <li key={m.id} className="flex flex-wrap justify-between gap-x-4 py-2">
+                <span>
+                  {m.qty > 0 ? `+${m.qty}` : m.qty} {m.title}
+                  {m.size && `, size ${m.size}`}
+                  {m.partner && `, from ${m.partner}`}
+                  {m.note && `. ${m.note}`}
+                </span>
+                <span className="text-[var(--ff-muted)]">{day(m.at)}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+        </>
+      )}
+      {tab === "gifts" && (
+        <Section title="Gifts offered">
+          <Gifts offers={d.offers} rewards={d.rewards} {...s} />
+        </Section>
+      )}
+      {tab === "partners" && (
       <Section title="Partners" about="Who donates, and who we've asked.">
         {adding === "partner" ? (
           <div className={card}>
-            <PartnerForm from={{ id: null, name: "", contact: "", email: "", stage: "asked", note: "" }} onDone={() => setAdding(null)} {...s} />
+            <PartnerForm from={{ id: null, name: "", contact: "", email: "", stage: "asked", note: "", show_name: true }} onDone={() => setAdding(null)} {...s} />
           </div>
         ) : (
           <Button variant="outline" onClick={() => setAdding("partner")}>
@@ -442,37 +523,35 @@ export function RewardDeskView({ d }: { d: RewardDesk }) {
           </div>
         ))}
       </Section>
-      {d.moves.length > 0 && (
-        <Section title="Stock history">
-          <ul className={`${card} divide-y divide-[#E3E8F3] !py-2 text-sm`}>
-            {d.moves.map((m) => (
-              <li key={m.id} className="flex flex-wrap justify-between gap-x-4 py-2">
-                <span>
-                  {m.qty > 0 ? `+${m.qty}` : m.qty} {m.title}
-                  {m.size && `, size ${m.size}`}
-                  {m.partner && `, from ${m.partner}`}
-                  {m.note && `. ${m.note}`}
-                </span>
-                <span className="text-[var(--ff-muted)]">{day(m.at)}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
       )}
-      {past.length > 0 && (
-        <Section title="Finished">
-          <ul className={`${card} divide-y divide-[#E3E8F3] !py-2 text-sm`}>
-            {past.slice(0, 50).map((o) => (
-              <li key={o.id} className="flex justify-between gap-4 py-2">
-                <span>
-                  {o.title}
-                  {o.size && `, size ${o.size}`}, for {o.kid}
-                </span>
-                <span className="text-[var(--ff-muted)]">{STATE[o.status]}</span>
-              </li>
+      {tab === "reports" && (
+      <Section title="Book reports to read" about={d.reports.length ? "Kids only see the reply you pick. Approving one pays 150 points." : "None waiting."}>
+        {d.reports.map((r) => (
+          <div key={r.id} className={card}>
+            <p className="font-semibold">
+              {r.book} <span className="font-normal text-[var(--ff-muted)]">by {r.author}. From {r.kid}, {schoolInfo(r.school).name.toLowerCase()}, {day(r.at)}</span>
+            </p>
+            {([["What happens", r.about], ["The part they picked", r.moment], ["What they think", r.think]] as const).map(([t, x]) => (
+              <div key={t} className="mt-3 max-w-2xl">
+                <p className="text-sm font-semibold">{t}</p>
+                <p className="whitespace-pre-line">{x}</p>
+              </div>
             ))}
-          </ul>
-        </Section>
+            {[true, false].map((good) => (
+              <div key={String(good)} className="mt-4">
+                <p className="text-sm font-medium">{good ? "Approve it and say:" : "Send it back and say:"}</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {REPORT_REPLIES.map((q, i) => q.ok === good && (
+                    <Button key={i} size="sm" variant={good ? "default" : "outline"} disabled={busy} onClick={() => act(() => answerReport(r.id, i), good ? "Approved. Their points are in." : "Sent back.")}>
+                      {q.text}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </Section>
       )}
     </div>
   );

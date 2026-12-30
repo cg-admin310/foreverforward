@@ -89,6 +89,7 @@ const navLinks: NavLink[] = [
     dropdown: [
       { href: "/get-involved/donate", label: "Donate", description: "Any amount, any time" },
       { href: "/get-involved/sponsor", label: "Sponsor", description: "Fund a seat or a class" },
+      { href: "/get-involved/give-products", label: "Give products", description: "Things kids earn by learning" },
       { href: "/get-involved/volunteer", label: "Volunteer", description: "Give your time" },
       { href: "/for-funders", label: "For funders", description: "The payoff and the outcomes" },
       { href: "/accountability", label: "Accountability", description: "How we run, spend and keep people safe" },

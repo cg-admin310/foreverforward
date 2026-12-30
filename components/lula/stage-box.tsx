@@ -20,14 +20,20 @@ let drawable: boolean | null = null;
 /** Some school computers can't draw 3D. They still get the page and the controls. */
 const canDraw = () => (drawable ??= !!document.createElement("canvas").getContext("webgl2"));
 const never = () => () => {};
+/** True once we know this browser can draw 3D. Null on the server, before anybody can tell. */
+export const useCanDraw = () => useSyncExternalStore<boolean | null>(never, canDraw, () => null);
+/** Somebody asked their device for less motion. */
+export const useCalm = () => useSyncExternalStore(watchCalm, () => matchMedia(CALM).matches, () => false);
 
-export function StageBox<P extends StageProps>({ label, scene: Scene, with: more }: { label: string; scene: React.ComponentType<P>; with: Omit<P, keyof StageProps> }) {
+/** `onTap` hears a tap that isn't a drag. Give people a button that does the same thing. */
+export function StageBox<P extends StageProps>({ label, scene: Scene, with: more, onTap }: { label: string; scene: React.ComponentType<P>; with: Omit<P, keyof StageProps>; onTap?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const turn = useRef(0);
   const from = useRef<number | null>(null);
+  const down = useRef(0);
   const [awake, setAwake] = useState(true);
-  const still = useSyncExternalStore(watchCalm, () => matchMedia(CALM).matches, () => false);
-  const ok = useSyncExternalStore(never, canDraw, () => false);
+  const still = useCalm();
+  const ok = useCanDraw();
   useEffect(() => {
     const eye = new IntersectionObserver(([e]) => setAwake(e.isIntersecting));
     eye.observe(box.current!);
@@ -40,7 +46,7 @@ export function StageBox<P extends StageProps>({ label, scene: Scene, with: more
       aria-label={label}
       className="h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
       onPointerDown={(e) => {
-        from.current = e.clientX;
+        from.current = down.current = e.clientX;
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
@@ -48,7 +54,10 @@ export function StageBox<P extends StageProps>({ label, scene: Scene, with: more
         turn.current += (e.clientX - from.current) * 0.012;
         from.current = e.clientX;
       }}
-      onPointerUp={() => (from.current = null)}
+      onPointerUp={(e) => {
+        from.current = null;
+        if (Math.abs(e.clientX - down.current) < 6) onTap?.();
+      }}
       onPointerCancel={() => (from.current = null)}
     >
       {ok && <Scene {...(more as P)} turn={turn} still={still} awake={awake} />}

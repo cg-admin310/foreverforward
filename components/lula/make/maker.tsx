@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PASS } from "@/lib/lula/base";
 import { cn } from "@/lib/utils";
 import { myGames, submitGame, type MyGame } from "@/lib/actions/lula-games";
 import { playerName } from "@/lib/lula/catalog";
@@ -83,6 +84,7 @@ function Grid({ rows, theme, brush, onPaint }: { rows: string[]; theme: number; 
       c.strokeRect(at[0] + 0.05, at[1] + 0.05, 0.9, 0.9);
     }
   }, [rows, theme, at, focus, cols]);
+  const tapped = useRef<[number, number] | null>(null);
   const paint = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const b = e.currentTarget.getBoundingClientRect();
     const x = Math.floor(((e.clientX - b.left) / b.width) * cols);
@@ -104,9 +106,17 @@ function Grid({ rows, theme, brush, onPaint }: { rows: string[]; theme: number; 
         onFocus={() => setFocus(true)}
         onBlur={() => setFocus(false)}
         onPointerDown={(e) => {
-          if (e.pointerType !== "touch") e.currentTarget.setPointerCapture(e.pointerId);
+          if (e.pointerType === "touch") return void (tapped.current = [e.clientX, e.clientY]);
+          e.currentTarget.setPointerCapture(e.pointerId);
           paint(e);
         }}
+        onPointerUp={(e) => {
+          // On a touch screen, a swipe scrolls and only a tap paints.
+          const from = tapped.current;
+          tapped.current = null;
+          if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 10) paint(e);
+        }}
+        onPointerCancel={() => (tapped.current = null)}
         onPointerMove={(e) => e.buttons === 1 && e.pointerType !== "touch" && paint(e)}
         onKeyDown={(e) => {
           const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];
@@ -206,8 +216,11 @@ export function Maker() {
   }
   const load = (m: MyGame) => {
     setReplace(m.id);
-    setNote({ ok: true, text: `Fix it up here and send it again. Your draft is still the last thing you built.` });
-    setDraft({ ...draft!, title: m.title, how: m.how });
+    setNote({ ok: true, text: "Here it is, just how you sent it. Fix it up and send it again. Undo brings back what you were building." });
+    setPast((p) => [...p.slice(-80), g]);
+    setLevel(0);
+    setBeaten(null);
+    setDraft({ title: m.title, how: m.how, data: m.data ?? g });
   };
 
   if (playing)
@@ -429,11 +442,11 @@ export function Maker() {
         {mine?.ready === "off" && <p className="mt-4 rounded-xl bg-[#E4EAFB] p-4 text-lg">Sending in games is switched off for you. Your parent or guardian can switch it on from their account.</p>}
         {mine?.ready === "course" && (
           <p className="mt-4 rounded-xl bg-[#E4EAFB] p-4 text-lg">
-            First, finish{" "}
+            First, pass{" "}
             <Link href="/lula/learn/make-game" className="font-bold underline underline-offset-4">
               Make a Game
             </Link>
-            . It takes about half an hour, and it&apos;ll make your game better.
+            . That means {PASS} out of 100 on the last check, and you can try it as many times as you need.
           </p>
         )}
         {mine?.ready === "yes" && (

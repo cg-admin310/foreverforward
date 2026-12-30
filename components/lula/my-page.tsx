@@ -14,7 +14,8 @@ import { trackRecord, type RecordCourse } from "@/lib/lula/record";
 import { balance } from "@/lib/lula/wallet";
 import { SayButton } from "./little/say-button";
 import { MyPlanet } from "./planet/my-planet";
-import { DronePicks, PlayerPicks, PlayerView } from "./player-select";
+import { HeroPicture, PlayerLineup } from "./player-lineup";
+import { DronePicks, NamePicks, PlayerPicks, PlayerView } from "./player-select";
 import { CourseRecord, GameRecord } from "./track-record";
 
 type Step = "player" | "drone";
@@ -23,7 +24,7 @@ const SAY: Record<Step, { title: string; line: string }> = {
   drone: { title: "Build your SOLO", line: "Pick a name, a shape and a color." },
 };
 const card = "rounded-2xl bg-[var(--panel)] p-5 sm:p-7";
-const stage = "overflow-hidden rounded-2xl bg-[linear-gradient(102deg,#2a3cff_0_30%,#ffc93c_30%_33%,#ff4d3d_33%_100%)]";
+const stage = "paper-room overflow-hidden rounded-2xl";
 
 function Maker({ first, little, onDone }: { first: boolean; little: boolean; onDone: () => void }) {
   const save = useLula();
@@ -36,6 +37,28 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
     moved.current = true;
   }, [step]);
   const { title: t, line } = SAY[step];
+  // Teens pick somebody from the lineup. Littles build theirs piece by piece.
+  if (step === "player" && !little)
+    return (
+      <div className="paper-room pb-16 pt-10 sm:pt-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <h1 ref={title} tabIndex={-1} className="lula-shout text-5xl outline-none sm:text-7xl">
+            Pick your player
+          </h1>
+          <p className="mb-7 mt-3 max-w-xl text-lg font-medium">Eight everyday looks, four suits you earn. Switch any time.</p>
+        </div>
+        <PlayerLineup />
+        <div className="mx-auto mt-8 flex max-w-7xl flex-wrap items-end gap-6 px-4 sm:px-6">
+          <div className="w-full max-w-md text-white">
+            <p className="mb-2 text-lg font-bold text-[#0b1230]">Your name in here</p>
+            <NamePicks />
+          </div>
+          <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => setStep("drone")}>
+            Next: your SOLO
+          </button>
+        </div>
+      </div>
+    );
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex items-start gap-4">
@@ -55,7 +78,7 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
           <p className="lula-shout mb-4 text-3xl" aria-live="polite">
             {step === "player" ? playerName(save.name) : droneName(save.drone)}
           </p>
-          {step === "player" ? <PlayerPicks names /> : <DronePicks />}
+          {step === "player" ? <PlayerPicks /> : <DronePicks />}
           {step === "drone" && !little && <p className="mt-3 text-sm text-[var(--soft)]">More parts open as you fix things at the Outpost.</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             {step === "player" ? (
@@ -101,7 +124,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
         little={little}
         onDone={() => {
           if (made) setMaking(false);
-          else router.push(little ? "/lula/little" : "/lula/outpost");
+          else router.push(little ? "/lula/little" : "/lula/base");
         }}
       />
     );
@@ -111,7 +134,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-center">
         <div className={`${stage} h-[21rem] sm:h-[25rem]`}>
-          <PlayerView />
+          {little ? <PlayerView /> : <HeroPicture className="mx-auto h-full w-auto pt-5" />}
         </div>
         <div>
           <h1 className="lula-shout text-5xl sm:text-7xl">{playerName(save.name)}</h1>

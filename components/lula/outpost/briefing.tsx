@@ -77,7 +77,7 @@ export function Briefing({ job, crew, onGo, onClose }: { job: Job; crew: number;
         <div>
           <p className="text-lg leading-relaxed">{known ? job.call : "You're cleared. That's 15 points."}</p>
           <p className="mt-4 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">
-            <strong className="text-[#FFB3A1]">Heads up:</strong> the Static scrambled {job.waves} robots out there, mostly {BOT_NAMES[job.rogue]}s. Your pulse resets them. When one swells up, move.
+            <strong className="text-[#FFB3A1]">Heads up:</strong> a stray signal scrambled {job.waves} robots out there, mostly {BOT_NAMES[job.rogue]}s. Your pulse resets them. When one swells up, move.
           </p>
           <button type="button" className="lula-btn mt-6 w-full text-lg" onClick={onGo} autoFocus>
             {crew > 0 ? "Go with your crew" : "Take the job"}

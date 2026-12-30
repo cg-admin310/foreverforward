@@ -153,7 +153,7 @@ export const PAGES: Record<string, PageSeo> = {
     image: share("network"),
   },
   "/lula": {
-    title: "Lula: free learning games and courses for kids",
+    title: "LULA: free learning games and courses for kids",
     description:
       "Fix a new planet in 3D, play and build games, and take short courses. Free for elementary, middle and high school. No sign-in to play, no ads.",
     image: "/images/lula/outpost.jpg",
@@ -165,7 +165,7 @@ export const PAGES: Record<string, PageSeo> = {
     image: "/images/lula/outpost.jpg",
   },
   "/lula/arcade": {
-    title: "The Lula arcade: free games for teens",
+    title: "The LULA arcade: free games for teens",
     description:
       "Learning games, just-for-fun games, and games other kids made. No ads, no money. Learning earns the points you play with. Free in your browser.",
     image: "/images/lula/outpost.jpg",
@@ -173,43 +173,61 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/make": {
     title: "Game Lab: make your own game, free",
     description:
-      "Paint levels, set the rules and play your own game in the browser. Middle schoolers can send theirs in to be reviewed for the Lula arcade. No code needed.",
+      "Paint levels, set the rules and play your own game in the browser. With an account, middle and high schoolers can send one in for the arcade. No code needed.",
     image: "/images/lula/outpost.jpg",
   },
   "/lula/center": {
-    title: "The Lula Center: a 3D world to explore",
+    title: "The LULA Center: a 3D world to explore",
     description:
       "Fly over a 3D plaza, then walk into an arcade with bowling and air hockey, a mall, a theater with four screens and a museum. Free, in your browser.",
     image: "/images/lula/center.jpg",
   },
   "/lula/explore": {
-    title: "Take apart a drone, a rover and a turbine",
+    title: "Take apart a drone, a rocket and an electric car",
     description:
-      "Spin 3D models of a drone, a Mars rover and a wind turbine, tap each part to see what it does, and answer two questions. Free science for middle school.",
+      "Pull apart 3D models of a drone, Mars rover, wind turbine, rocket and electric car. See what each part does, then test it. Free for grades 6 to 12.",
     image: "/images/lula/center.jpg",
   },
   "/lula/projects": {
     title: "Free projects for middle schoolers",
     description:
-      "Eight projects with things you already have at home: paper bridges, a Wi-Fi map, a budget for a day out, an interview and more. Steps included, all free.",
+      "Grow lettuce in a jar with no dirt, test a paper bridge, map your Wi-Fi, price a day out and more. Nine hands-on projects with every step. Free to use.",
     image: "/images/lula/center.jpg",
   },
   "/lula/rewards": {
-    title: "Lula rewards: earn real things by learning",
+    title: "LULA rewards for teens: points you earn by learning",
     description:
-      "Kids earn points for lessons, book reports and tutoring, then trade them for donated rewards. A parent or guardian says yes to each one. It costs nothing.",
+      "Teens earn points for courses, projects, book reports and tutoring, then trade them for shoes, tech, tickets and more, with a parent or guardian's yes. Always free.",
     image: "/images/lula/center.jpg",
   },
   "/lula/reports": {
     title: "Turn in a book report and earn points",
     description:
-      "Read any book, answer three questions and send it in. Somebody at Forever Forward reads each report, and it pays points kids can trade for real rewards.",
+      "Read any book, answer three questions and send it in. Somebody at Forever Forward reads each report, and each one we approve pays 150 points.",
     image: "/images/lula/center.jpg",
   },
-  "/lula/tutors": {
-    title: "Lula educators: videos and tutoring",
+  "/lula/little/rewards": {
+    title: "LULA Littles prize wall: rewards for grades K to 5",
     description:
-      "Watch short videos from Lula's educators, see what they teach and how, and try what they post. A parent or guardian sets up every tutoring session.",
+      "Kids in kindergarten to 5th grade earn points for lessons, games and book reports, then pick a real prize with a parent or guardian's yes. Always free.",
+    image: "/images/lula/elementary-arrival-small.webp",
+  },
+  "/lula/little/teachers": {
+    title: "LULA Littles teachers for kindergarten to 5th grade",
+    description:
+      "Meet the teachers for LULA Littles, try something each one made, and have a grown-up ask for a time. A parent or guardian sets up every session.",
+    image: "/images/lula/elementary-arrival-small.webp",
+  },
+  "/lula/educators/feed": {
+    title: "The feed: tips and puzzles from LULA educators",
+    description:
+      "Short tips, puzzles and behind the scenes from the people who teach on LULA. Forever Forward reads each post before it goes up, and the feed has an end.",
+    image: "/images/lula/center.jpg",
+  },
+  "/lula/educators": {
+    title: "LULA educators: videos and tutoring",
+    description:
+      "Find a LULA educator for 6th to 12th grade by subject, day and how they teach, then try what they post. A parent or guardian sets up every session.",
     image: "/images/lula/center.jpg",
   },
   "/lula/courses/tech-ready-youth": {
@@ -233,19 +251,43 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/little": {
     title: "Free learning games for kindergarten to 5th grade",
     description:
-      "Paper Hill is Lula's elementary world: six short games for reading, math, science and feelings. Read out loud, never timed, no sign-in and no ads.",
+      "Meet the Full Sync crew, play six games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
     image: "/images/lula/center.jpg",
   },
-  "/lula/grown-ups": {
-    title: "Lula for parents and educators",
+  "/lula/little/full-sync": {
+    title: "Full Sync in LULA Littles: meet the crew",
     description:
-      "How Lula keeps kids safe: no account to play, no ads, no typed chat, and friends or voice only when you switch them on. Plus what each game practices.",
+      "Meet Zai, Nari, Omarian and Kairon, tap to turn on their armor, and play the free Full Sync game. For kindergarten to 5th grade. No sign-in and no ads.",
+    image: "/images/lula/full-sync-flight.webp",
+  },
+  "/lula/little/classes": {
+    title: "Free classes for kindergarten to 5th grade",
+    description:
+      "Short classes kids can read or hear: grow your own food, how computers stay cool, and how to boss a robot. Each lesson ends with something to try at home.",
+    image: "/images/lula/elementary-arrival-small.webp",
+  },
+  "/lula/little/planet": {
+    title: "A little planet that grows when kids learn",
+    description:
+      "Every kid in LULA Littles gets a planet with a light inside. Learning games and classes make it grow. Free for kindergarten to 5th grade, with no sign-in.",
+    image: "/images/lula/elementary-arrival-small.webp",
+  },
+  "/lula/base": {
+    title: "Your home base for middle and high school",
+    description:
+      "Look after a planet that grows when you learn, pick up a job at the Outpost, meet friends at the Center and build a game for the arcade.",
+    image: "/images/lula/outpost.jpg",
+  },
+  "/lula/grown-ups": {
+    title: "LULA for parents and educators",
+    description:
+      "How LULA keeps kids safe: no account to play, no ads, no typed chat, and friends or voice only when you switch them on. Plus what each game practices.",
     image: "/images/lula/center.jpg",
   },
   "/lula/family": {
-    title: "Lula accounts for parents and guardians",
+    title: "LULA accounts for parents and guardians",
     description:
-      "Most of Lula is open to every kid. Set up a free parent or guardian account to add your kid, choose what they can do, and see how they're doing.",
+      "Most of LULA is open to every kid. Set up a free parent or guardian account to add your kid, choose what they can do, and see how they're doing.",
     image: "/images/lula/center.jpg",
   },
   "/contact": {
@@ -265,6 +307,12 @@ export const PAGES: Record<string, PageSeo> = {
     title: "Sponsor a class for fathers or teens in LA",
     description:
       "Sponsor a seat, a class of fathers or teens, a Future Tech Session or a family night in Los Angeles. Name it if you like, get a report, and request the packet.",
+    image: share("for-funders"),
+  },
+  "/get-involved/give-products": {
+    title: "Give products kids can earn by learning",
+    description:
+      "Donate shoes, clothes, tech, books, tickets or discounts to Forever Forward in Los Angeles. Kids earn points by learning, then trade them for what you gave.",
     image: share("for-funders"),
   },
   "/get-involved/volunteer": {
@@ -288,7 +336,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/families": {
     title: "Free programs for kids, teens and parents in LA",
     description:
-      "Lula for kindergarten to 12th grade, hands-on classes for teens, story and robot programs in the neighborhood, and free help for parents. Los Angeles.",
+      "LULA for kindergarten to 12th grade, hands-on classes for teens, story and robot programs in the neighborhood, and free help for parents. Los Angeles.",
     image: "/images/lula/outpost.jpg",
   },
   "/adults": {

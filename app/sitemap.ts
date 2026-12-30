@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { TEEN_CLASSES } from "@/lib/data/learning-network";
 import { ACADEMY } from "@/lib/lula/academy";
 import { GAMES } from "@/lib/lula/catalog";
+import { CLASSES } from "@/lib/lula/little/classes";
 import { LITTLE } from "@/lib/lula/little/games";
 
 // Rebuilt hourly, so new events show up and a database hiccup at build time
@@ -43,12 +44,20 @@ const staticRoutes = [
   "/lula/projects",
   "/lula/rewards",
   "/lula/reports",
-  "/lula/tutors",
+  "/lula/educators",
+  "/lula/educators/feed",
   "/lula/courses",
   ...TEEN_CLASSES.map((c) => `/lula/courses/${c.slug}`),
   "/lula/grown-ups",
   "/lula/family",
   "/lula/little",
+  "/lula/little/full-sync",
+  "/lula/little/planet",
+  "/lula/little/classes",
+  "/lula/little/rewards",
+  "/lula/little/teachers",
+  ...CLASSES.map((c) => `/lula/little/classes/${c.id}`),
+  "/lula/base",
   ...LITTLE.map((g) => `/lula/little/${g.id}`),
   ...ACADEMY.map((c) => `/lula/learn/${c.id}`),
   ...GAMES.map((g) => `/lula/play/${g.id}`),
@@ -58,6 +67,7 @@ const staticRoutes = [
   "/accessibility",
   "/get-involved/donate",
   "/get-involved/sponsor",
+  "/get-involved/give-products",
   "/get-involved/volunteer",
   "/get-involved/partner",
   "/get-started",

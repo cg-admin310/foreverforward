@@ -7,7 +7,7 @@ import { BUCKETS } from "@/lib/lula/buckets";
 const box = "mt-1.5 min-h-12 w-full rounded-xl bg-white px-4 py-2.5 text-[var(--ink)]";
 
 /** Pass `tutor` and `times` to ask for one tutor at a time they teach. */
-export function AskForm({ about, subject = "", tutor = "", times = [] }: { about: "tutor" | "teach"; subject?: string; tutor?: string; times?: string[] }) {
+export function AskForm({ about, little, subject = "", tutor = "", times = [] }: { /** Kindergarten to 5th, for the Littles side. */ little?: boolean; about: "tutor" | "teach"; subject?: string; tutor?: string; times?: string[] }) {
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
   if (state === "sent") return <p role="status" className="rounded-2xl bg-[var(--panel)] p-6 text-lg font-semibold">Got it. Someone from Forever Forward will write back to you.</p>;
@@ -41,8 +41,8 @@ export function AskForm({ about, subject = "", tutor = "", times = [] }: { about
       {about !== "teach" ? (
         <label className="font-semibold">
           Your kid&apos;s grade
-          <select name="grade" className={box} defaultValue="6th">
-            {["5th or under", "6th", "7th", "8th", "9th or up"].map((g) => (
+          <select name="grade" className={box} defaultValue={little ? "Kindergarten" : "6th"}>
+            {(little ? ["Kindergarten", "1st", "2nd", "3rd", "4th", "5th"] : ["6th", "7th", "8th", "9th", "10th", "11th", "12th"]).map((g) => (
               <option key={g}>{g}</option>
             ))}
           </select>

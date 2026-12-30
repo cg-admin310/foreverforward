@@ -20,7 +20,7 @@ export interface LulaPlayer {
   meet: Meet;
   /** And their parent switched voice on: may talk out loud in a room. */
   canTalk: boolean;
-  /** A kid whose parent set them up, or an active Lula member: may follow and cheer. */
+  /** A kid whose parent set them up, or an active LULA member: may follow and cheer. */
   isMember: boolean;
   /** May send in games they make. */
   canSend: boolean;
@@ -38,7 +38,7 @@ interface Link {
   voice: boolean;
   parent: { verified_at: string | null; checked_at: string | null };
 }
-/** The signed-in Lula member, or null (a guest, a parent, or someone from another part of the site). */
+/** The signed-in LULA member, or null (a guest, a parent, or someone from another part of the site). */
 export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   const viewer = await getViewer().catch(() => null);
   if (!viewer || !viewer.member.is_active) return null;

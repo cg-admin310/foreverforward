@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { answerReward, type FamilyRewards } from "@/lib/actions/lula-rewards";
 import type { FamilyKid } from "@/lib/actions/lula-family";
-import { REPORT_REPLIES } from "@/lib/lula/rewards";
+import { REPORT_REPLIES, type How } from "@/lib/lula/rewards";
 import { useRun } from "@/components/lula/use-run";
 import { box } from "./fields";
 
@@ -13,14 +13,14 @@ type FamilyOrder = FamilyRewards["orders"][number];
 
 function Ask({ o, kid }: { o: FamilyOrder; kid: string }) {
   const { busy, run, note } = useRun();
-  const [how, setHow] = useState<"ship" | "pickup">(o.ships ? "ship" : "pickup");
+  const [how, setHow] = useState<How>(o.digital ? "digital" : o.ships ? "ship" : "pickup");
   const [to, setTo] = useState("");
   return (
     <form
       className="mt-4 rounded-xl border-2 border-[var(--gold)] p-5"
       onSubmit={(e) => {
         e.preventDefault();
-        void run(() => answerReward({ id: o.id, how, to }), "Got it. We'll email you when it's on the way.");
+        void run(() => answerReward({ id: o.id, how, to }), o.digital ? "Got it. Check your email. It'll be on this page too." : "Got it. We'll email you when it's on the way.");
       }}
     >
       <p className="text-lg font-bold">
@@ -28,7 +28,8 @@ function Ask({ o, kid }: { o: FamilyOrder; kid: string }) {
         {o.size && `, size ${o.size}`}
       </p>
       <p className="mt-1 text-[var(--soft)]">{o.points.toLocaleString("en-US")} points, which they earned. It costs you nothing.</p>
-      <fieldset className="mt-4">
+      {o.digital && <p className="mt-3 text-lg">It&apos;s digital, so we email it to you, not to them.</p>}
+      <fieldset className="mt-4" hidden={o.digital}>
         <legend className="font-semibold">How should they get it?</legend>
         <div className="mt-1 flex flex-wrap gap-x-6">
           {o.ships && (
@@ -73,7 +74,7 @@ export function KidRewards({ kid, data }: { kid: FamilyKid; data: FamilyRewards 
       <h3 className="text-xl font-extrabold">Rewards</h3>
       <p className="mt-1 text-lg">
         {kid.name} has {data.points[kid.id].toLocaleString("en-US")} points to spend.{" "}
-        <a href="/lula/rewards" className="font-semibold underline underline-offset-4">
+        <a href={kid.school === "elementary" ? "/lula/little/rewards" : "/lula/rewards"} className="font-semibold underline underline-offset-4">
           See what they can trade for
         </a>
       </p>
@@ -93,7 +94,7 @@ export function KidRewards({ kid, data }: { kid: FamilyKid; data: FamilyRewards 
                 </span>
                 <span className="text-[var(--soft)]">{o.status === "sent" ? (o.how === "ship" ? "Shipped" : "Ready to pick up") : TEXT[o.status]}</span>
               </p>
-              {o.note && o.status === "sent" && <p className="mt-1 text-[var(--soft)]">{o.note}</p>}
+              {o.note && (o.status === "sent" || (o.how === "digital" && o.status === "done")) && <p className="mt-1 break-words text-[var(--soft)]">{o.how === "digital" ? <>Your code or ticket: <strong className="select-all text-white">{o.note}</strong></> : o.note}</p>}
             </li>
           ))}
         </ul>

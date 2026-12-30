@@ -121,7 +121,7 @@ function AddKid({ checked, first }: { checked: boolean; first: boolean }) {
         </label>
       </div>
       {young ? (
-        <p className="mt-7 text-lg leading-relaxed text-[var(--soft)]">Elementary kids play on Paper Hill, a world made for them. There are no rooms, no voice and no arcade there, so there&apos;s nothing to switch on.</p>
+        <p className="mt-7 text-lg leading-relaxed text-[var(--soft)]">Elementary kids play in LULA Littles, a side made just for them. There are no rooms, no voice and no arcade there, so there&apos;s nothing to switch on.</p>
       ) : (
         <>
       <h3 className="mt-7 text-xl font-extrabold">What can they do?</h3>
@@ -202,7 +202,7 @@ function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean
       {k.waiting && <p className="mt-4 rounded-xl border-2 border-[var(--gold)] p-4 font-semibold">{k.name} is under 13, so their account opens after we talk with you.</p>}
       {!k.waiting && !k.started && k.username && (
         <p className="mt-4 rounded-xl border-2 border-[#45F0A0] p-4 text-lg">
-          <strong>{k.name} is approved.</strong> They sign in at <strong>4everforward.net/lula/sign-in</strong> as <strong>{k.username}</strong>, with the password you picked. First they make their player and their drone.
+          <strong>{k.name} is approved.</strong> They sign in at <strong>4everforward.net/lula/sign-in</strong> as <strong>{k.username}</strong>, with the password you picked. First they make their player and their SOLO, a robot buddy.
         </p>
       )}
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
@@ -333,7 +333,7 @@ export function FamilyHome({ family, token, tutoring, rewards }: { family: Famil
       {family.asking.map((a) => (
         <section key={a.id} className={card}>
           <h2 className="text-2xl font-extrabold">{a.name} listed you as their parent or guardian</h2>
-          <p className="mt-2 text-lg text-[var(--soft)]">Add them and you give your permission for their Lula account. Friends, voice and sending in games start switched off.</p>
+          <p className="mt-2 text-lg text-[var(--soft)]">Add them and you give your permission for their LULA account. Friends, voice and sending in games start switched off.</p>
           <label className="mt-4 block max-w-xs font-semibold">
             Their grade
             <GradePick value={asked[a.id] ?? ""} onChange={(g) => setAsked({ ...asked, [a.id]: g })} />

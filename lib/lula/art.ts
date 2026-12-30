@@ -142,7 +142,7 @@ export const ART: Piece[] = [
   },
   {
     id: "chaos", title: "Order from guessing", knob: { name: "Corners", min: 3, max: 6, step: 1, start: 3 },
-    story: "Start anywhere. Pick a corner at random and jump part of the way there. Put a dot. Do it 20,000 times. Every choice is a coin flip, and this shows up anyway.",
+    story: "Start anywhere. Pick a corner at random and jump part of the way there. Put a dot. Do it 20,000 times. Every choice is random, and this shows up anyway.",
     think: "What else looks random up close and turns into a pattern when you step back?",
     draw(g, s, k) {
       fill(g, s, "#1C1240");

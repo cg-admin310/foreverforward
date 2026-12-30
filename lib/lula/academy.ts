@@ -1,4 +1,4 @@
-// Lula's own courses. Each lesson is written three ways, and the kid picks.
+// LULA's own courses. Each lesson is written three ways, and the kid picks.
 // Each course opens and closes with a check that gets harder when you're right
 // and easier when you're not, from two separate sets of questions.
 //
@@ -74,7 +74,7 @@ const MIDDLE: Omit<AcademyCourse, "school">[] = [
         id: "patterns", title: "It finds patterns", minutes: 5,
         ways: {
           plain: ["Most programs follow rules a person wrote: if this happens, do that.", "AI is different. People show it a lot of examples, and it finds patterns in them. Then it uses those patterns to make a guess about something new.", "Guess is the right word. It doesn't know things the way you do. It works out what's likely."],
-          story: ["Zuri runs the mail room at the Outpost. Every day she sorts 400 packages by hand. She could write a rule, like \"if it's heavy, it goes to the Foundry\". But light things go there too.", "So she tries something else. She shows a computer 1,000 packages she already sorted, with the right answer for each. It starts to notice: these labels, this size, this sender usually mean Foundry.", "On Monday it gets a package it has never seen and says, \"Foundry, 92% sure.\" It's right. It isn't magic. It's 1,000 of Zuri's decisions, turned into a pattern."],
+          story: ["Amara runs the mail room at the Outpost. Every day she sorts 400 packages by hand. She could write a rule, like \"if it's heavy, it goes to the Foundry\". But light things go there too.", "So she tries something else. She shows a computer 1,000 packages she already sorted, with the right answer for each. It starts to notice: these labels, this size, this sender usually mean Foundry.", "On Monday it gets a package it has never seen and says, \"Foundry, 92% sure.\" It's right. It isn't magic. It's 1,000 of Amara's decisions, turned into a pattern."],
           steps: ["Collect examples. A thousand photos, songs or sentences.", "Label them, so each one comes with a right answer.", "Let the computer look for patterns that match the labels.", "Give it something new. It makes a guess from the patterns.", "Check the guess. If it's wrong a lot, go back to step one."],
         },
         ask: [
@@ -147,7 +147,7 @@ const MIDDLE: Omit<AcademyCourse, "school">[] = [
     id: "make-game",
     name: "Make a Game",
     bucket: "math",
-    line: "Goals, grids, rules and testing. Finish it and you can send your own game to the arcade.",
+    line: "Goals, grids, rules and testing. Pass it and you can send your own game to the arcade.",
     opens: "Sending games to the arcade",
     standards: [
       { code: "CSTA 2-AP-11", says: "Create clearly named variables that store values" },

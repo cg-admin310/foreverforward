@@ -10,7 +10,8 @@ import { littleGame, nextStep, POINTS_EACH, ROUNDS, STORIES, type LittleGame, ty
 import { award, countPlay, saveBest } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { Frog, Picks, Pizza, Words, type TurnProps } from "./turns";
-import { Pic, Pip } from "./pics";
+import { Pic } from "./pics";
+import { Solo } from "./solo";
 import { SayButton } from "./say-button";
 import { Breathe, StoryTime } from "./story";
 
@@ -50,7 +51,7 @@ export function LittlePlay({ id }: { id: string }) {
           ) : (
             <div className="text-center">
               <div className="flex items-end justify-center">
-                <Pip className="h-32 w-32" hop />
+                <Solo className="h-32 w-32" hop />
                 <Pic id="flower" className="little-grow h-44 w-44" />
               </div>
               <h1 className="mt-4 text-5xl font-bold">You did it!</h1>
@@ -81,7 +82,7 @@ function Start({ g, onStart }: { g: LittleGame; onStart: (s: Step) => void }) {
   return (
     <div className="text-center">
       <div className="flex items-center justify-center gap-3">
-        <Pip className="h-24 w-24 shrink-0" />
+        <Solo className="h-24 w-24 shrink-0" />
         <h1 className="max-w-lg text-left text-3xl font-bold leading-tight sm:text-5xl">{g.line}</h1>
         <SayButton text={`${g.line} Pick the little sprout to start easy, or the big tree to start harder.`} label="Hear it" />
       </div>
@@ -102,7 +103,7 @@ function Shelf({ onPick, line }: { onPick: (s: Story) => void; line: string }) {
   return (
     <div>
       <div className="flex items-center gap-3">
-        <Pip className="h-20 w-20 shrink-0" />
+        <Solo className="h-20 w-20 shrink-0" />
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{line}</h1>
         <SayButton text={`${line} Pick a story.`} label="Hear it" />
       </div>

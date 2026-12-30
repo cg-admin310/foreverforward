@@ -1,15 +1,18 @@
+import Image from "next/image";
 import { bucket } from "@/lib/lula/buckets";
 import type { GameInfo } from "@/lib/lula/catalog";
+import { gamePicture } from "@/lib/lula/pictures";
 import { GameArt } from "./game-art";
 
 /** The face of a game: its drawing in its bucket's color, then its name. Goes inside a link or a button. */
 export function GameFace({ game: g, extra }: { game: GameInfo; extra?: React.ReactNode }) {
   const b = bucket(g.bucket);
+  const picture = gamePicture(g.id);
   return (
     <>
       <span className="block h-44 overflow-hidden" style={{ background: b.color }}>
         <span className="block h-full transition-transform duration-200 group-hover:scale-110">
-          <GameArt id={g.id} />
+          {picture ? <Image src={picture} alt="" width={800} height={450} unoptimized className="h-full w-full object-cover" /> : <GameArt id={g.id} />}
         </span>
       </span>
       <span className="flex flex-1 flex-col p-5 pb-6">

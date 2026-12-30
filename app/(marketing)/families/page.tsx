@@ -31,7 +31,7 @@ const IN_PERSON = [
 const FOR_PARENTS = [
   { href: "/lula/grown-ups", name: "How Lula works", line: "What kids can do, what you control and how we keep it safe." },
   { href: "/lula/family", name: "Set up a family account", line: "Free. Add your kids, and see how they're doing." },
-  { href: "/lula/tutors", name: "Tutors and educators", line: "Watch how they teach. You set up every session." },
+  { href: "/lula/educators", name: "Tutors and educators", line: "Watch how they teach. You set up every session." },
   { href: "/programs/marigold", name: "Marigold", line: "Free help reading your child's IEP." },
   { href: "/programs/commonground", name: "CommonGround", line: "A calmer app for raising kids across two homes." },
   { href: "/events", name: "Family events", line: "Movie nights, hair days and days out." },

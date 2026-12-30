@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd268"/><stop offset="1" stop-color="#f2a01e"/></linearGradient><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2c3d86"/><stop offset="1" stop-color="#141d4a"/></linearGradient></defs><ellipse cx="200" cy="262" rx="140" ry="13" fill="#0b1230" opacity=".13"/>
+<path d="M140 64c-32 8-62 26-74 58l-22 84 44 16 22-52v90h180v-90l22 52 44-16-22-84c-12-32-42-50-74-58Z" fill="url(#n)"/>
+<path d="M110 260h180v-16H110ZM44 206l44 16 5-13-45-16ZM356 206l-44 16-5-13 45-16Z" fill="#f2a01e"/>
+<path d="M140 64c0-34 28-50 60-50s60 16 60 50c-12 26-40 34-60 34s-48-8-60-34Z" fill="#22307a"/>
+<path d="M156 66c0-24 20-36 44-36s44 12 44 36c-10 16-28 22-44 22s-34-6-44-22Z" fill="#0b1230"/>
+<path d="M184 88v48M216 88v42" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/>
+<path d="M146 196h108l16 48H130Z" fill="#22307a"/>
+<path d="m200 134 8 19 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2Z" fill="url(#g)"/></svg>

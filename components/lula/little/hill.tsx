@@ -7,30 +7,29 @@ import Link from "next/link";
 import { LITTLE } from "@/lib/lula/little/games";
 import type { PicId } from "@/lib/lula/little/pics";
 import { useLula } from "@/lib/lula/progress";
-import { Pic, Pip } from "./pics";
+import { Pic } from "./pics";
 import { SayButton } from "./say-button";
+import { Solo } from "./solo";
 
 const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "story-nook": "book", "feelings-tree": "tree" };
 const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden", "story-nook": "codex-reading" };
-const HELLO = "Hi! I'm Pip. Welcome to Paper Hill. Pick a place to play. Every time you finish a game, a flower grows there.";
 const BED = 6;
 
 export function Hill() {
   const { plays } = useLula();
   const total = LITTLE.reduce((n, g) => n + (plays[g.id] ?? 0), 0);
   return (
-    <div className="relative isolate overflow-hidden">
+    <section id="hill" className="relative isolate scroll-mt-28 overflow-hidden">
       <div aria-hidden className="tessel-pond absolute inset-0 -z-10" />
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-        <div className="flex items-end gap-2 max-sm:flex-col-reverse">
-          <Pip className="h-14 w-14 max-sm:hidden shrink-0 sm:h-36 sm:w-36" hop />
-          <div className="little-card mb-3 flex items-center gap-4 p-4 sm:p-6">
+        <div className="flex flex-wrap items-end gap-x-3">
+          <Solo className="h-24 w-24 shrink-0 sm:h-36 sm:w-36" hop />
+          <div className="little-card mb-3 flex flex-1 items-center gap-4 p-4 sm:flex-none sm:p-6">
             <div>
-              <p className="font-bold text-[#09766f]">Daylight on Tessel</p>
-              <h1 className="text-3xl font-bold leading-tight sm:text-5xl">Welcome to Paper Hill!</h1>
+              <h2 className="text-3xl font-bold leading-tight sm:text-5xl">Paper Hill</h2>
               <p className="mt-1 text-lg sm:text-xl">{total ? `You grew ${total} ${total === 1 ? "flower" : "flowers"}. Where to next?` : "Pick a place. Finish a game and a flower grows."}</p>
             </div>
-            <SayButton text={HELLO} label="Hear Pip say hello" />
+            <SayButton text="This is Paper Hill. Pick a place to play. Every time you finish a game, a flower grows there." label="Hear about Paper Hill" />
           </div>
         </div>
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
@@ -53,6 +52,6 @@ export function Hill() {
           })}
         </ul>
       </div>
-    </div>
+    </section>
   );
 }

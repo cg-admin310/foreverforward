@@ -135,7 +135,7 @@ export async function sendCourse(courseId: string): Promise<Result> {
   if (c.check?.status === "review") return no("It's already with Forever Forward.");
   const { error } = await createAdminClient().from("lula_course_checks").upsert({ course_id: courseId, status: "review", note: "", asked_at: new Date().toISOString() });
   if (error) return no("That didn't send. Try again.");
-  after(() => alertStaff({ tag: "lula-course", subject: `Lula course to read: ${c.title}`, heading: "A course is ready to open.", summary: `An educator finished ${c.title}. Kids can't take it until you open it.`, rows: [["Lessons", String(c.lessons.length)], ["School", c.school]], adminPath: "/learning-network/lula/tutoring", adminLabel: "Read it" }));
+  after(() => alertStaff({ tag: "lula-course", subject: `LULA course to read: ${c.title}`, heading: "A course is ready to open.", summary: `An educator finished ${c.title}. Kids can't take it until you open it.`, rows: [["Lessons", String(c.lessons.length)], ["School", c.school]], adminPath: "/learning-network/lula/tutoring", adminLabel: "Read it" }));
   revalidatePath("/lula", "layout");
   revalidatePath("/learning-network/lula", "layout");
   return { success: true };

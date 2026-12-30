@@ -38,7 +38,7 @@ async function drop(path: string): Promise<Drop | null> {
 }
 export async function startPhoto(type: string): Promise<Result<Drop>> {
   const me = await teacher();
-  if (!me) return no("Only Lula educators can do that.");
+  if (!me) return no("Only LULA educators can do that.");
   const ext = PHOTO_TYPES[type];
   if (!ext) return no("Use a JPG, PNG or WebP photo.");
   const d = await drop(`${me.memberId}/photo-${randomUUID()}.${ext}`);
@@ -46,7 +46,7 @@ export async function startPhoto(type: string): Promise<Result<Drop>> {
 }
 export async function finishPhoto(path: string): Promise<Result> {
   const me = await teacher();
-  if (!me) return no("Only Lula educators can do that.");
+  if (!me) return no("Only LULA educators can do that.");
   if (typeof path !== "string" || !path.startsWith(`${me.memberId}/photo-`) || path.includes("..")) return no("That photo didn't upload.");
   const db = createAdminClient();
   if (!(await looksLike(path, "photo", MAX_PHOTO))) {
@@ -75,7 +75,7 @@ const Video = z.object({
 });
 export async function startVideo(input: unknown): Promise<Result<{ id: string; video: Drop; poster: Drop }>> {
   const me = await teacher();
-  if (!me) return no("Only Lula educators can do that.");
+  if (!me) return no("Only LULA educators can do that.");
   const r = Video.safeParse(input);
   if (!r.success) return no(r.error.issues[0]?.message ?? "Check the form and try again.");
   const { type, size, seconds, ...rest } = r.data;
@@ -105,14 +105,14 @@ export async function finishVideo(id: string): Promise<Result> {
   const { error } = await db.from("lula_videos").update({ status: "review", poster_path: still ? poster : null }).eq("id", id);
   if (error) return no("That didn't save. Try again.");
   const who = (v.tutor as unknown as { display_name: string } | null)?.display_name ?? "A tutor";
-  after(() => alertStaff({ tag: "lula-video", subject: `Lula video to watch: ${v.title}`, heading: "An educator uploaded a video.", summary: `${who} sent in "${v.title}". Kids can't see it until you say so.`, rows: [], adminPath: "/learning-network/lula", adminLabel: "Watch it", todo: "Watch all of it before you approve it." }));
+  after(() => alertStaff({ tag: "lula-video", subject: `LULA video to watch: ${v.title}`, heading: "An educator uploaded a video.", summary: `${who} sent in "${v.title}". Kids can't see it until you say so.`, rows: [], adminPath: "/learning-network/lula", adminLabel: "Watch it", todo: "Watch all of it before you approve it." }));
   revalidatePath("/lula/studio");
   return ok;
 }
 /** The file goes too, not just the listing. */
 export async function removeVideo(id: string): Promise<Result> {
   const me = await teacher();
-  if (!me || !Id.safeParse(id).success) return no("Only Lula educators can do that.");
+  if (!me || !Id.safeParse(id).success) return no("Only LULA educators can do that.");
   const db = createAdminClient();
   const { data: v } = await db.from("lula_videos").select("path, poster_path").eq("id", id).eq("tutor_id", me.memberId).maybeSingle();
   if (!v) return no("That video is already gone.");
@@ -138,7 +138,7 @@ export async function reviewVideo(id: string, status: "approved" | "removed"): P
 
 export async function follow(tutorId: string, on: boolean): Promise<Result> {
   const player = await getLulaPlayer();
-  if (!player?.isMember || !Id.safeParse(tutorId).success) return no("You need a Lula account to follow someone.");
+  if (!player?.isMember || !Id.safeParse(tutorId).success) return no("You need a LULA account to follow someone.");
   const t = createAdminClient().from("lula_follows");
   const { error } = on ? await t.upsert({ member_id: player.memberId, tutor_id: tutorId }) : await t.delete().eq("member_id", player.memberId).eq("tutor_id", tutorId);
   if (on && !error)
@@ -146,12 +146,12 @@ export async function follow(tutorId: string, on: boolean): Promise<Result> {
       const { data } = await createAdminClient().from("lula_tutors").select("display_name").eq("member_id", tutorId).maybeSingle();
       if (data) await logActivity(player.memberId, [{ kind: "educator", line: `Followed ${data.display_name}` }]);
     });
-  revalidatePath("/lula/tutors", "layout");
+  revalidatePath("/lula/educators", "layout");
   return error ? no("That didn't save.") : ok;
 }
 export async function cheer(videoId: string, on: boolean): Promise<Result> {
   const player = await getLulaPlayer();
-  if (!player?.isMember || !Id.safeParse(videoId).success) return no("You need a Lula account to cheer.");
+  if (!player?.isMember || !Id.safeParse(videoId).success) return no("You need a LULA account to cheer.");
   const t = createAdminClient().from("lula_cheers");
   const { error } = on ? await t.upsert({ member_id: player.memberId, video_id: videoId }) : await t.delete().eq("member_id", player.memberId).eq("video_id", videoId);
   return error ? no("That didn't save.") : ok;

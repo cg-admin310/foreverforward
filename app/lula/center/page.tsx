@@ -1,3 +1,4 @@
+import { Needs3D } from "@/components/lula/needs-3d";
 import { LulaCenter } from "@/components/lula/center/center";
 import { getLulaPlayer } from "@/lib/lula/server";
 import type { Show } from "@/lib/lula/shows";
@@ -14,5 +15,9 @@ export default async function CenterPage({ searchParams }: { searchParams: Promi
   // What plays in Theater 2. Forever Forward has watched every one of these.
   const videos = feed.videos.flatMap((v): Show[] => (v.src && v.seconds >= 5 ? [{ title: `${v.title}, with ${who.get(v.tutor_id)}`, secs: v.seconds, src: v.src, words: v.words }] : []));
   const start = typeof go === "string" && Object.hasOwn(PLANS, go) ? (go as Area) : "plaza";
-  return <LulaCenter key={start} meet={player?.meet ?? "account"} canTalk={!!player?.canTalk} start={start} videos={videos} />;
+  return (
+    <Needs3D>
+      <LulaCenter key={start} meet={player?.meet ?? "account"} canTalk={!!player?.canTalk} start={start} videos={videos} />
+    </Needs3D>
+  );
 }

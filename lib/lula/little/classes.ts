@@ -1,0 +1,169 @@
+// The classes in LULA Littles. Three short lessons each: a few pages to read or
+// hear, one question, and something to go and do. Right answers go first; the
+// page shuffles them.
+
+import type { BucketId } from "@/lib/lula/buckets";
+import type { PicId } from "./pics";
+
+export interface LittleLesson {
+  t: string;
+  pages: { say: string; pic?: PicId; solo?: boolean }[];
+  ask: string;
+  options: [string, string, string];
+  why: string;
+  /** Away from the screen. */
+  go: string;
+}
+export interface LittleClass {
+  id: string;
+  name: string;
+  line: string;
+  bucket: BucketId;
+  pic: PicId;
+  color: string;
+  lessons: LittleLesson[];
+}
+export const CLASS_POINTS = 20;
+export const lessonKey = (c: string, i: number) => `k:${c}:${i + 1}`;
+
+export const CLASSES: LittleClass[] = [
+  {
+    id: "grow-food",
+    name: "Grow your own food",
+    line: "Wake up a seed. Eat what you grew.",
+    bucket: "science",
+    pic: "sprout",
+    color: "#BFE8A6",
+    lessons: [
+      {
+        t: "Wake up a seed",
+        pages: [
+          { say: "A seed looks asleep. Inside, there's a tiny plant, all folded up.", pic: "seed" },
+          { say: "Water wakes it up! The seed gets fat and cracks open.", pic: "water" },
+          { say: "The root comes out first. It goes down, down, down to find more water.", pic: "sprout" },
+        ],
+        ask: "What comes out of a seed first?",
+        options: ["The root", "A flower", "An apple"],
+        why: "Roots first! The plant needs a drink before it does anything else.",
+        go: "Put a dry bean on a wet paper towel, inside a sandwich bag. Tape the bag to a window. Look at it every day.",
+      },
+      {
+        t: "Plants eat light",
+        pages: [
+          { say: "You eat lunch. A plant makes its own lunch.", pic: "apple" },
+          { say: "Leaves catch light from the sun. They use it to turn air and water into sugar.", pic: "sun" },
+          { say: "With no light, a plant turns pale. It stretches and stretches, looking for some.", pic: "pale" },
+        ],
+        ask: "This plant is pale and stretched out. What does it need?",
+        options: ["More light", "A blanket", "Some music"],
+        why: "Light! That's how it makes its food.",
+        go: "Find a plant near a window. Which way does it lean? Turn the pot around. Look again in three days.",
+      },
+      {
+        t: "A garden with no dirt",
+        pages: [
+          { say: "Here's a secret. Plants don't need dirt! They need the water and the plant food that's in it.", pic: "cactus" },
+          { say: "So you can grow lettuce in a jar of water. Some farms on rooftops do it that way.", pic: "house" },
+          { say: "Roots need air too. So always leave a little space at the top of the jar.", pic: "water" },
+        ],
+        ask: "Why do you leave a space at the top of the jar?",
+        options: ["So the roots get air", "So a fish can visit", "So it looks pretty"],
+        why: "Roots breathe too! They need water and air.",
+        go: "Stand the bottom of a romaine lettuce in a little water, near a window. Change the water every day. New leaves grow from the middle!",
+      },
+    ],
+  },
+  {
+    id: "stay-cool",
+    name: "How computers stay cool",
+    line: "Why does your game go whoosh?",
+    bucket: "science",
+    pic: "rocket",
+    color: "#A9DCE8",
+    lessons: [
+      {
+        t: "Working makes heat",
+        pages: [
+          { say: "Rub your hands together, fast! Feel that? Rubbing makes heat.", pic: "sun" },
+          { say: "A computer works hard too. Electricity rushes through tiny parts inside, and they get hot.", solo: true },
+          { say: "If it gets too hot, it slows down to keep itself safe.", pic: "turtle" },
+        ],
+        ask: "What does a computer do when it gets too hot?",
+        options: ["It slows down", "It goes swimming", "It grows bigger"],
+        why: "It slows down. That gives it a chance to cool off.",
+        go: "With your grown-up, turn on a computer. Hold your hands near it, but don't touch. Can you find the warm air?",
+      },
+      {
+        t: "Here comes the fan",
+        pages: [
+          { say: "Warm air sits around the hot parts, like a blanket.", pic: "sun" },
+          { say: "A fan pushes the warm air away. Cool air slides in to take its place.", pic: "bird" },
+          { say: "Whoosh! That's the sound you hear when your game gets really good.", solo: true },
+        ],
+        ask: "What does the fan push away?",
+        options: ["Warm air", "The screen", "Cold milk"],
+        why: "Warm air goes out, and cool air comes in.",
+        go: "Fold a sheet of paper back and forth to make a fan. Fan your face slowly. Now go fast! Which one feels cooler?",
+      },
+      {
+        t: "A building full of computers",
+        pages: [
+          { say: "When you watch a video, it comes from a computer far, far away.", pic: "moon" },
+          { say: "Some buildings hold thousands of computers. We call that a data center.", pic: "house" },
+          { say: "People keep it cool all day and all night. That's a real job, and you could do it.", pic: "star" },
+        ],
+        ask: "What is a data center?",
+        options: ["A building full of computers", "A place to buy shoes", "A kind of fish"],
+        why: "Thousands of computers, all in one place. That's a lot of fans!",
+        go: "Be the teacher. Tell your grown-up why a computer needs a fan. You have one minute. Go!",
+      },
+    ],
+  },
+  {
+    id: "robot-steps",
+    name: "Boss of a robot",
+    line: "Tell it what to do, one step at a time.",
+    bucket: "math",
+    pic: "star",
+    color: "#FFD98A",
+    lessons: [
+      {
+        t: "One step at a time",
+        pages: [
+          { say: "A robot does what its steps tell it to do.", solo: true },
+          { say: "Go forward. Turn. Go forward again. Steps like that are called a program.", pic: "bus" },
+          { say: "If a step is missing, the robot gets stuck!", pic: "turtle" },
+        ],
+        ask: "How does a robot know what to do?",
+        options: ["It follows steps", "It asks the moon", "It eats a cookie"],
+        why: "Steps! Somebody wrote them. It could be you.",
+        go: "You're the robot. Ask somebody to give you steps to get to the door. Only do what they say. No helping!",
+      },
+      {
+        t: "What goes first?",
+        pages: [
+          { say: "Socks, then shoes. What if you did it the other way?", pic: "hat" },
+          { say: "The same steps in a new order do something new. Sometimes something silly.", pic: "frog" },
+          { say: "So people who write programs think hard about what goes first.", pic: "book" },
+        ],
+        ask: "You're brushing your teeth. What goes first?",
+        options: ["Put toothpaste on the brush", "Rinse your mouth", "Put the brush away"],
+        why: "Toothpaste first. Then brush, then rinse!",
+        go: "Tell somebody how to make your favorite sandwich. Make them do just what you say. Did you forget a step?",
+      },
+      {
+        t: "Catch the bug",
+        pages: [
+          { say: "When the steps go wrong, we call it a bug.", pic: "ladybug" },
+          { say: "Everybody who writes programs makes bugs. Yes, everybody!", solo: true },
+          { say: "Go slow. Check one step. Fix it. Try again. That's how you catch it.", pic: "star" },
+        ],
+        ask: "The robot bumped into a wall. What do you do?",
+        options: ["Check the steps, one by one", "Give up", "Yell at the wall"],
+        why: "Check them one by one. The bug is hiding in there somewhere.",
+        go: "Write three steps to jump, spin and sit. Hide one mistake in them. Can somebody find your bug?",
+      },
+    ],
+  },
+];
+export const littleClass = (id: string) => CLASSES.find((c) => c.id === id);

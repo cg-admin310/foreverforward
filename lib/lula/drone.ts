@@ -32,5 +32,5 @@ export const DRONE_GLOWS = [
 export const DRONE_PROPS = [{ name: "Four rotors", needs: 0 }, { name: "Two fans", needs: 1 }, { name: "Hover ring", needs: 4 }, { name: "Wings", needs: 8 }];
 export const DRONE_TOPPERS = [{ name: "Nothing", needs: 0 }, { name: "Antenna", needs: 0 }, { name: "Bow", needs: 0 }, { name: "Cap", needs: 1 }, { name: "Crown", needs: 10 }];
 /** Picked from a list, like player names. Nobody types one. */
-export const DRONE_NAMES = ["Pixel", "Biscuit", "Zuri", "Echo", "Domino", "Kofi", "Peanut", "Nova", "Tank", "Juno", "Static", "Mango", "Ziggy", "Onyx", "Socks", "Beacon"];
+export const DRONE_NAMES = ["Pixel", "Biscuit", "Kiwi", "Echo", "Domino", "Kofi", "Peanut", "Nova", "Tank", "Juno", "Sparky", "Mango", "Ziggy", "Onyx", "Socks", "Beacon"];
 export const droneName = (d: DroneLook) => DRONE_NAMES[d.name] ?? DRONE_NAMES[0];

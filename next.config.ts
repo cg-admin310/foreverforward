@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Full Sync has its own page in LULA Littles.
+      // Teens have educators, Littles have teachers.
+      { source: "/lula/tutors", destination: "/lula/educators", permanent: false },
+      { source: "/lula/tutors/:slug", destination: "/lula/educators/:slug", permanent: false },
+      { source: "/lula/little/fest", destination: "/lula/little/full-sync", permanent: false },
+      { source: "/lula/little/fest/keep-it-cool", destination: "/lula/little/full-sync/keep-it-cool", permanent: false },
       // December 2026: the site is laid out by who's visiting. Teen classes are
       // in Lula, and Get started is the one way in. These stay temporary so a
       // browser never keeps an old answer.

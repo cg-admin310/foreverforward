@@ -49,3 +49,15 @@ export const moons = (credits: number) => Math.min(3, Math.ceil(credits / 400));
 
 /** The subject that's grown the least, out of the ones there's something to play for. */
 export const quietest = (points: Points, among: readonly BucketId[]): BucketId => [...BUCKETS].filter((b) => among.includes(b.id)).sort((a, b) => points[a.id] - points[b.id])[0].id;
+
+/** What a planet can have besides what learning grows. Saved by number, so only add to the end. */
+export const THINGS: { name: string; about: string; price: number }[] = [
+  { name: "Fireflies", about: "They come out and circle at night", price: 40 },
+  { name: "Lighthouse", about: "Its lamp never goes out", price: 90 },
+  { name: "Moon lantern", about: "Your own small moon", price: 120 },
+  { name: "Skate ramp", about: "For whoever lives there", price: 140 },
+  { name: "Hot air balloon", about: "Drifts all the way around", price: 180 },
+  { name: "Ice ring", about: "A ring, like Saturn's", price: 250 },
+  { name: "Tiny tram", about: "Runs around the middle, right on time", price: 320 },
+];
+export const thingsOn = (owned: string[]) => THINGS.map((_, i) => i).filter((i) => owned.includes(`world:${i}`));

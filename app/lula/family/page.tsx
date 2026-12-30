@@ -29,7 +29,7 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="lula-shout text-5xl sm:text-7xl"><span className="whitespace-nowrap">Grown-ups</span> go first.</h1>
-      <p className="mt-5 max-w-2xl text-xl leading-relaxed text-[var(--soft)]">Most of Lula is open to every kid. The rest needs a parent or guardian to say yes, from their own account.</p>
+      <p className="mt-5 max-w-2xl text-xl leading-relaxed text-[var(--soft)]">Most of LULA is open to every kid. The rest needs a parent or guardian to say yes, from their own account.</p>
       <Levels />
       {player && !player.canTeach ? (
         <p className="mt-12 rounded-2xl bg-[var(--panel)] p-6 text-lg">You&apos;re signed in with a kid&apos;s account. A parent or guardian should sign out first, then set up their own.</p>

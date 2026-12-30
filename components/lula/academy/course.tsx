@@ -3,10 +3,11 @@
 // One course: check, lessons, check, and how far you came.
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check as Tick, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { academyCourse, COURSE_POINTS, LESSON_POINTS, WAYS, type AcademyLesson, type Ask, type Way } from "@/lib/lula/academy";
+import { MAKER_COURSE, PASS, passedMaker } from "@/lib/lula/base";
 import { bucket, type BucketId } from "@/lib/lula/buckets";
 import { award, doneOnce, saveCheck, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
@@ -108,6 +109,7 @@ function Lesson({ lesson, bucketId, course, onDone }: { lesson: AcademyLesson; b
 }
 
 export function Course({ id }: { id: string }) {
+  const top = useRef<HTMLDivElement>(null);
   const c = academyCourse(id)!;
   const save = useLula();
   const [open, setOpen] = useState<string | null>(null);
@@ -116,10 +118,19 @@ export function Course({ id }: { id: string }) {
   const all = c.lessons.every(did);
   const finished = save.done.includes(`course:${c.id}`);
   const lesson = c.lessons.find((l) => l.id === open);
+  const upNext = c.lessons.find((l) => !did(l));
+  const started = useRef(false);
+  useEffect(() => {
+    // Each screen starts at its top, for eyes and for screen readers.
+    if (started.current) (scrollTo({ top: 0 }), top.current?.focus({ preventScroll: true }));
+    started.current = true;
+  }, [open]);
   const back = (
-    <button type="button" className="mb-6 min-h-11 font-semibold text-[var(--soft)] underline underline-offset-4" onClick={() => setOpen(null)}>
-      Back to {c.name}
-    </button>
+    <div ref={top} tabIndex={-1} className="outline-none">
+      <button type="button" className="mb-6 min-h-11 font-semibold text-[var(--soft)] underline underline-offset-4" onClick={() => setOpen(null)}>
+        Back to {c.name}
+      </button>
+    </div>
   );
   if (open === "before" || (before < 0 && open))
     return (
@@ -165,8 +176,8 @@ export function Course({ id }: { id: string }) {
     </li>
   );
   return (
-    <div>
-      <h1 className="lula-shout text-5xl sm:text-7xl" style={{ color: bucket(c.bucket).color }}>
+    <div ref={top} tabIndex={-1} className="outline-none">
+      <h1 className="lula-shout text-5xl text-[var(--gold)] sm:text-7xl">
         {c.name}
       </h1>
       <p className="mt-4 max-w-xl text-xl leading-relaxed">{c.line}</p>
@@ -176,12 +187,23 @@ export function Course({ id }: { id: string }) {
           <p className="mt-2 text-lg font-semibold">
             You started at {before} out of 100. Now you&apos;re at {after}.{after > before ? ` That's up ${after - before}.` : after < before ? " Some days are like that. Try the last check again any time." : ""}
           </p>
-          {c.id === "make-game" && (
+          {c.id === MAKER_COURSE && !passedMaker(save) && <p className="mt-3 text-lg font-semibold">Score {PASS} or better on the last check and you can send your own game to the arcade. Look back at any lesson, then try it again.</p>}
+          {c.id === MAKER_COURSE && passedMaker(save) && (
             <Link href="/lula/make" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--ink)] px-5 font-bold text-white">
               Send in your game
             </Link>
           )}
+          {c.id !== MAKER_COURSE && (
+            <Link href="/lula/courses" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--ink)] px-5 font-bold text-white">
+              Pick the next course
+            </Link>
+          )}
         </div>
+      )}
+      {!finished && (
+        <button type="button" className="lula-btn mt-7 !min-h-14 text-lg" onClick={() => setOpen(before < 0 ? "before" : (upNext?.id ?? "after"))}>
+          {before < 0 ? "Start here" : upNext ? `Next: ${upNext.title}` : "Show what you know"}
+        </button>
       )}
       <ol className="mt-8 space-y-3">
         {row("before", "Quick check", before >= 0 ? `You started at ${before} out of 100` : "Six questions. See where you're starting", before >= 0, before >= 0)}

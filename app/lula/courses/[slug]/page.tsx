@@ -25,7 +25,7 @@ export default async function LulaClassPage({ params }: Props) {
   const c = TEEN_CLASSES.find((x) => x.slug === slug);
   if (!c) notFound();
   const [player, loaded, open] = await Promise.all([getLulaPlayer(), getPublicSyllabus(slug).catch(() => null), getOpenClasses("teens")]);
-  // Classes partner organizations opened to the public. Ours fill from Lula accounts.
+  // Classes partner organizations opened to the public. Ours fill from LULA accounts.
   const nearby = open.filter((x) => x.courseSlug === slug && !x.isHost && !isLulaOrg(x.orgSlug));
   const chapters = loaded?.syllabus.chapters.map((x) => x.title) ?? [];
   const inSchool = !!player?.school && player.inClasses;
@@ -51,7 +51,7 @@ export default async function LulaClassPage({ params }: Props) {
             ))}
           </dl>
           <Link href={inSchool ? `/network/${orgOf(player!.school!)}/courses` : "/lula/family#set-up"} className="lula-btn mt-8">
-            {inSchool ? "Go to your classes" : "Show a grown-up"}
+            {inSchool ? "Go to your classes" : "Show a parent or guardian"}
           </Link>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[var(--panel)]">
@@ -98,7 +98,7 @@ export default async function LulaClassPage({ params }: Props) {
         <ol className="mt-6 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
           <li><strong className="text-white">Your parent or guardian makes a free account,</strong> then adds you to it.</li>
           <li><strong className="text-white">We talk with them once,</strong> so we know it&apos;s really them.</li>
-          <li><strong className="text-white">We put you in a class</strong> when the next one opens. It&apos;s taught in person by a trained instructor.</li>
+          <li><strong className="text-white">We put you in a class</strong> when the next one opens. It&apos;s taught in person in Los Angeles by a trained instructor.</li>
         </ol>
         <p className="mt-8 text-[var(--soft)]">
           Run a school or a teen program?{" "}

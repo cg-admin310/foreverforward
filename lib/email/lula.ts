@@ -3,6 +3,7 @@
 import { renderEmail, type RenderedEmail } from "@/lib/email/layout";
 import { hi } from "@/lib/email/messages";
 import { emailUrl } from "@/lib/site";
+import type { How } from "@/lib/lula/rewards";
 
 const FAMILY = emailUrl("/lula/family");
 const REASON = "You're getting this because someone set up a Lula parent or guardian account with this email at 4everforward.net.";
@@ -127,16 +128,50 @@ export function rewardAsked(r: { name: string; kid: string; title: string; point
     reason: REASON,
   });
 }
-export function rewardSent(r: { name: string; kid: string; title: string; how: "ship" | "pickup" | null; note: string }): RenderedEmail {
+export function rewardSent(r: { name: string; kid: string; title: string; how: How | null; note: string }): RenderedEmail {
   const ship = r.how === "ship";
+  const digital = r.how === "digital";
   return renderEmail({
-    subject: ship ? `${r.kid}'s reward is on its way` : `${r.kid}'s reward is ready to pick up`,
+    subject: digital ? `${r.kid}'s reward is inside` : ship ? `${r.kid}'s reward is on its way` : `${r.kid}'s reward is ready to pick up`,
     preview: r.title,
     eyebrow: "Lula rewards",
-    heading: ship ? "It's in the mail." : "It's ready for you.",
+    heading: digital ? "Here it is." : ship ? "It's in the mail." : "It's ready for you.",
     blocks: [{ kind: "p", text: hi(r.name) }, { kind: "p", text: `${r.title}, for ${r.kid}.` }, ...(r.note ? [{ kind: "callout" as const, text: r.note }] : [])],
     button: { label: "Open my family page", href: FAMILY },
     after: [{ kind: "p", text: "Reply to this email if something's wrong with it, or if it doesn't show up." }],
     reason: REASON,
+  });
+}
+
+/* A company that offered products */
+
+const GIVER = "You're getting this because you offered products for kids at 4everforward.net.";
+export function offerReceived(r: { contact: string; org: string; items: { title: string; qty: number }[] }): RenderedEmail {
+  return renderEmail({
+    subject: "We got your offer. Thank you",
+    preview: "A person will write back before you send anything.",
+    eyebrow: "The LULA Reward Center",
+    heading: "Kids are going to earn this.",
+    blocks: [
+      { kind: "p", text: hi(r.contact) },
+      { kind: "p", text: `Thank you for offering products from ${r.org}. Here's what we have down:` },
+      { kind: "details", rows: r.items.map((i): [string, string] => [i.title, String(i.qty)]) },
+      { kind: "callout", text: "Please hold off on sending anything yet. Someone from Forever Forward will write back to say yes and work out how it gets here." },
+    ],
+    reason: GIVER,
+  });
+}
+export function offerAccepted(r: { contact: string; org: string; how: string }): RenderedEmail {
+  return renderEmail({
+    subject: "Yes, please. Let's get it to the kids",
+    preview: "Here's what happens next.",
+    eyebrow: "The LULA Reward Center",
+    heading: "We'd love to have it.",
+    blocks: [
+      { kind: "p", text: hi(r.contact) },
+      { kind: "p", text: `We said yes to what ${r.org} offered. You told us: ${r.how}. Reply to this email and we'll settle the where and when.` },
+      { kind: "p", text: "When it gets here we count it, put it in the Reward Center, and kids trade points they earned by learning for it. We'll send you a written thank-you that lists what you gave." },
+    ],
+    reason: GIVER,
   });
 }

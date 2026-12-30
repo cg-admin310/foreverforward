@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { GuestPlayer } from "@/components/lula/guest-player";
 import { MyPage } from "@/components/lula/my-page";
-import { getLulaPlayer } from "@/lib/lula/server";
+import { getLulaPlayer, getSchool } from "@/lib/lula/server";
 import { kidProgress } from "@/lib/lula/tutoring";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const metadata: Metadata = { title: "My page on Lula", robots: { index: false } };
+export const metadata: Metadata = { title: "My page on LULA", robots: { index: false } };
 
 export default async function MePage() {
   const player = await getLulaPlayer();
-  if (!player) redirect("/lula/sign-in");
+  if (!player) {
+    if ((await getSchool()) === "elementary") redirect("/lula/sign-in");
+    return <GuestPlayer />;
+  }
   // Staff and educators aren't in a school, so there's nothing to track.
   if (!player.school) redirect("/lula");
   const { classes } = await kidProgress(createAdminClient(), player.memberId);

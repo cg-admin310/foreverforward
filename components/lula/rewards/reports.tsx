@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sendReport } from "@/lib/actions/lula-rewards";
 import { REPORT_MIN, REPORT_POINTS, REPORT_REPLIES, type BookReport } from "@/lib/lula/rewards";
 import type { School } from "@/lib/lula/school";
@@ -15,10 +15,26 @@ const ASK: Record<School, [string, string, string]> = {
   high: ["What's it about, in your own words?", "Pick one passage or scene. How does the writer make it work?", "What's the writer arguing, and are you convinced? Back it up with the book."],
 };
 
+/** What they've typed so far, on this device, so a closed tab doesn't eat it. */
+const KEY = "lula:report";
+
 export function Reports({ list, school, canSend }: { list: BookReport[]; school: School; canSend: boolean }) {
   const { busy, run, note } = useRun();
   const [id, setId] = useState<string | null>(null);
   const [v, setV] = useState(EMPTY);
+  useEffect(() => {
+    try {
+      const kept = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      // The draft lives in this browser, so it can only be read here.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (kept) setV({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, String(kept[k] ?? "").slice(0, 3000)])) });
+    } catch {}
+  }, []);
+  useEffect(() => {
+    try {
+      if (Object.values(v).some(Boolean)) localStorage.setItem(KEY, JSON.stringify(v));
+    } catch {}
+  }, [v]);
   const min = REPORT_MIN[school];
   const area = (k: "about" | "moment" | "think", n: 0 | 1 | 2) => {
     const more = min[n] - v[k].trim().length;
@@ -40,6 +56,7 @@ export function Reports({ list, school, canSend }: { list: BookReport[]; school:
             e.preventDefault();
             if (await run(() => sendReport({ id, ...v }), "Turned in. We read every one, so give us a few days.")) {
               setV(EMPTY);
+              localStorage.removeItem(KEY);
               setId(null);
             }
           }}

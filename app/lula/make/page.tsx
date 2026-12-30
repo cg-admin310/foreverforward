@@ -10,7 +10,7 @@ export default function MakePage() {
   return (
     <>
       <section className="tessel-feature">
-        <div><p className="font-bold text-[#74f9de]">LULA / AFTER THE LAST TRAM</p>
+        <div><p className="font-bold text-[#74f9de]">LULA / BUILD YOUR OWN</p>
         <h1 className="lula-shout my-4 text-5xl sm:text-6xl">Game Lab</h1>
         <p className="max-w-lg text-lg">
         Paint a level, set the rules, and play it right away. Never made one?{" "}

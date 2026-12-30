@@ -5,7 +5,7 @@ import { myCourses } from "@/lib/actions/lula-courses";
 import { loadTeaching } from "@/lib/actions/lula-tutoring";
 import { getLulaPlayer } from "@/lib/lula/server";
 
-export const metadata: Metadata = { title: "Lula studio", robots: { index: false } };
+export const metadata: Metadata = { title: "LULA studio", robots: { index: false } };
 // Drafting a session plan takes a while.
 export const maxDuration = 120;
 

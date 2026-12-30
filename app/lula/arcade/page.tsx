@@ -13,7 +13,7 @@ export default function ArcadePage() {
         <div><p className="font-bold text-[#74f9de]">LULA / AFTER THE LAST TRAM</p>
         <h1 className="lula-shout my-4 text-5xl sm:text-6xl">Nova’s Arcade</h1>
         <p className="max-w-lg text-lg">
-        Want to play with a friend? Meet up in{" "}
+        Learning games are free and pay you points. The just-for-fun ones cost a few. Playing with a friend? Meet up in{" "}
         <Link href="/lula/center" className="font-semibold underline underline-offset-4">
           the Center
         </Link>{" "}
