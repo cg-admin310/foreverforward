@@ -1,10 +1,10 @@
-// Planet Kaya, around the Lula Outpost: the shape of the ground, where things
+// Planet Tessel, around the Lula Outpost: the shape of the ground, where things
 // are, and what blocks your way. Meters, with the outpost's plaza at 0, 0.
 
 import { rng } from "@/lib/lula/math";
 import type { JobId } from "./jobs";
 
-export const PLANET = "Kaya";
+export const PLANET = "Tessel";
 export const LAND = 300;
 export const SIZE = 760;
 export const WATER = -2.2;

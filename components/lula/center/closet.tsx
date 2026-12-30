@@ -1,6 +1,6 @@
 "use client";
 
-// Your look, and your drone's.
+// Your look, and your SOLO's.
 
 import Link from "next/link";
 import { useState } from "react";
@@ -134,7 +134,7 @@ export function Closet({ start = "me", onMall }: { start?: "me" | "drone"; onMal
   return (
     <>
       <div className="mb-5 flex gap-2" role="tablist" aria-label="What to change">
-        {([["me", "You"], ["drone", "Your drone"]] as const).map(([id, label]) => (
+        {([["me", "You"], ["drone", "Your SOLO"]] as const).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn("min-h-11 flex-1 rounded-xl bg-[var(--panel)] font-bold", tab === id && "bg-white text-[var(--ink)]")}>
             {label}
           </button>

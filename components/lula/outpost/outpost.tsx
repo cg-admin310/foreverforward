@@ -53,7 +53,7 @@ interface Result {
   opened: string[];
 }
 
-export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
+export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; canTalk: boolean }) {
   const save = useLula();
   const router = useRouter();
   const [entered, setEntered] = useState(false);
@@ -217,13 +217,14 @@ export function Outpost({ meet, canTalk }: { meet: Meet; canTalk: boolean }) {
       </div>
 
       {!entered && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto bg-[#0A1533]/60 px-5 py-6 text-center">
+        <div className="tessel-intro absolute inset-0 z-30 flex flex-col items-center overflow-y-auto px-5 py-6 text-center" data-school={high ? "high" : "middle"}>
+          <p className="mb-3 mt-auto font-bold tracking-wider text-[#74F9DE]">{high ? "HIGH SCHOOL" : "MIDDLE SCHOOL"} · AFTER THE LAST TRAM</p>
           <p className="lula-shout text-5xl sm:text-7xl">The Outpost</p>
           <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed">
-            Planet {PLANET}. People built a good life here, and you&apos;re one of the techs who keep it running. You&apos;re on a Forever Forward internship with your drone, <strong className="text-[var(--gold)]">{droneName(save.drone)}</strong>.
+            {high ? "The greenhouses need power after sunset." : "The last tram just pulled in."} Keep the Outpost on {PLANET} running with your SOLO, <strong className="text-[var(--gold)]">{droneName(save.drone)}</strong>.
           </p>
           <p className="mt-3 max-w-lg text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look. Space takes off and climbs, Shift comes down. F to pulse, E to use things.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <div className="mb-auto mt-7 flex flex-wrap justify-center gap-3">
             <button type="button" className="lula-btn text-lg" onClick={() => setEntered(true)} autoFocus>
               Step outside, {playerName(save.name).split(" ")[1]}
             </button>

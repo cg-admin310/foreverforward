@@ -20,7 +20,7 @@ import { CourseRecord, GameRecord } from "./track-record";
 type Step = "player" | "drone";
 const SAY: Record<Step, { title: string; line: string }> = {
   player: { title: "Make your player", line: "Tap the arrows to change how you look. You can change it again any time." },
-  drone: { title: "Build your drone", line: "Pick a name, a shape and a color." },
+  drone: { title: "Build your SOLO", line: "Pick a name, a shape and a color." },
 };
 const card = "rounded-2xl bg-[var(--panel)] p-5 sm:p-7";
 const stage = "overflow-hidden rounded-2xl bg-[linear-gradient(102deg,#2a3cff_0_30%,#ffc93c_30%_33%,#ff4d3d_33%_100%)]";
@@ -60,7 +60,7 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             {step === "player" ? (
               <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => setStep("drone")}>
-                Next: your drone
+                Next: your SOLO
               </button>
             ) : (
               <>
@@ -115,7 +115,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
         </div>
         <div>
           <h1 className="lula-shout text-5xl sm:text-7xl">{playerName(save.name)}</h1>
-          <p className="mt-3 text-lg">With {droneName(save.drone)}, your drone.</p>
+          <p className="mt-3 text-lg">With {droneName(save.drone)}, your SOLO.</p>
           <p className="mt-6 text-2xl font-extrabold">Level {level}</p>
           <div className="mt-2 h-4 overflow-hidden rounded-full bg-[var(--deep)]" aria-hidden>
             <span className="block h-full bg-[var(--gold)]" style={{ width: `${(100 * into) / need}%` }} />
@@ -124,7 +124,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
             {(need - into).toLocaleString("en-US")} more points to level {level + 1}. You have {balance(save).toLocaleString("en-US")} points to spend.
           </p>
           <button type="button" className="lula-btn mt-6" onClick={() => setMaking(true)}>
-            Change your player or drone
+            Change your player or SOLO
           </button>
         </div>
       </div>

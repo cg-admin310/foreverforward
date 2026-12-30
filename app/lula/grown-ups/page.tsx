@@ -18,7 +18,7 @@ const ABOUT: Record<School, string> = {
 const RULES = [
   ["No account needed to play", "Without one, points and outfits stay in your kid's own browser. We don't ask for a name, an age or an email."],
   ["You hold the switches", "A kid can't make their own account. You make yours first, then theirs, and you can switch things off, change the password or delete it any time."],
-  ["No ads, nothing to buy", "Outfits, drone parts, arcade games and real rewards come from points, and points come from learning. Nobody can pay for them."],
+  ["No ads, nothing to buy", "Outfits, SOLO parts, arcade games and real rewards come from points, and points come from learning. Nobody can pay for them."],
   ["Kids can't post pictures or video", "There's no way for a kid to upload a photo, a video or a file anywhere in Lula. Only educators post videos, and we watch each one first."],
   ["No typed chat", "In a room, kids send set phrases like \"Good game\". They can't type to each other."],
   ["Friends and voice are off until you say yes", "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."],

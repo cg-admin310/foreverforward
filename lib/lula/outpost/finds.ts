@@ -8,7 +8,7 @@ export interface Find {
   text: string;
 }
 export const FINDS: Find[] = [
-  { id: "moons", x: 60, z: -40, name: "Two moons", text: "Earth's moon pulls on the ocean and makes the tides. Kaya has two moons, so its tides would be a mix of two pulls: huge when the moons line up, small when they don't." },
+  { id: "moons", x: 60, z: -40, name: "Two moons", text: "Earth's moon pulls on the ocean and makes the tides. Tessel has two moons, so its tides would be a mix of two pulls: huge when the moons line up, small when they don't." },
   { id: "crystal", x: -46, z: -128, name: "Crystal field", text: "Crystals get flat sides because their atoms stack in a repeating pattern, like bricks. Salt does it too. Look at a grain up close: it's a tiny cube." },
   { id: "rings", x: 150, z: -30, name: "Ring view", text: "Those rings look solid, but they aren't. Saturn's rings are billions of pieces of ice and rock, some as small as sand, some as big as a house, all in orbit." },
   { id: "shore", x: -122, z: 128, name: "Lake shore", text: "People look for water first when they study other worlds. Every living thing we know of needs it." },

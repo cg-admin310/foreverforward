@@ -226,7 +226,7 @@ export function FriendsPanel({ meet, canTalk, code, setCode, status, friends, he
           {error}
         </p>
       )}
-      <p className="text-sm leading-relaxed text-[var(--soft)]">Friends see your player name, your look and your drone. Never your real name.</p>
+      <p className="text-sm leading-relaxed text-[var(--soft)]">Friends see your player name, your look and your SOLO. Never your real name.</p>
     </div>
   );
 }

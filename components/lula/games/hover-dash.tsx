@@ -1,6 +1,6 @@
 "use client";
 
-// Hover Dash: an endless run across Kaya. Three hearts, one good time.
+// Hover Dash: an endless run across Tessel. Three hearts, one good time.
 
 import { useEffect, useRef } from "react";
 import { DRONE_COLORS } from "@/lib/lula/drone";

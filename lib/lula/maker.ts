@@ -64,7 +64,7 @@ export interface ArcadeGame {
 }
 
 export const THEMES = [
-  { name: "Kaya morning", sky: "#9ADDE0", back: "#6CBFB4", block: "#D9774C", edge: "#8CBF62", ink: "#0F1E45" },
+  { name: "Tessel morning", sky: "#9ADDE0", back: "#6CBFB4", block: "#D9774C", edge: "#8CBF62", ink: "#0F1E45" },
   { name: "Deep space", sky: "#101B3F", back: "#1D2C60", block: "#46588C", edge: "#8FB4FF", ink: "#FFFFFF" },
   { name: "Candy city", sky: "#FFD3E4", back: "#FFB4CF", block: "#7A4FA3", edge: "#FF8FC0", ink: "#3A1440" },
   { name: "Lava lab", sky: "#3A1420", back: "#5A1F28", block: "#2B2233", edge: "#FF6B4A", ink: "#FFFFFF" },

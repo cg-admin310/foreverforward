@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -63,9 +64,9 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
         Skip to main content
       </a>
       <header className="sticky top-0 z-40 bg-[var(--deep)]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-5 px-4 sm:px-6">
-          <Link href={player?.school === "elementary" ? "/lula/little" : "/lula"} className={little ? "lula-shout text-2xl" : "lula-btn lula-shout !min-h-11 !px-5 text-3xl"}>
-            Lula
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:px-6">
+          <Link href={player?.school === "elementary" ? "/lula/little" : "/lula"} className="tessel-brand">
+            <Image src="/images/lula/lula-logo-small.webp" unoptimized alt="LULA" width={120} height={40} />
           </Link>
           <nav aria-label="Lula" className="hidden xl:flex">
             {links.map((l) => (
@@ -110,7 +111,7 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
       <footer className="bg-[var(--deep)] px-4 py-8 text-sm text-[var(--soft)] sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3">
           <p className="mr-auto">
-            Lula is part of{" "}
+            LULA is part of{" "}
             <Link href="/" className="font-semibold text-white underline underline-offset-4">
               Forever Forward
             </Link>

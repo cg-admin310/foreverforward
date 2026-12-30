@@ -1,6 +1,6 @@
 "use client";
 
-// Planet Kaya: ground, water, sky, plants and the outpost's buildings.
+// Planet Tessel: ground, water, sky, plants and the outpost's buildings.
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";

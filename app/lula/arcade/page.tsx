@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Arcade } from "@/components/lula/arcade";
-import { LulaTop } from "@/components/lula/top";
+
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula/arcade");
@@ -8,13 +9,18 @@ export const metadata = pageMetadata("/lula/arcade");
 export default function ArcadePage() {
   return (
     <>
-      <LulaTop title="The arcade" color="#FF4D3D">
+      <section className="tessel-feature">
+        <div><p className="font-bold text-[#74f9de]">LULA / AFTER THE LAST TRAM</p>
+        <h1 className="lula-shout my-4 text-5xl sm:text-6xl">Nova’s Arcade</h1>
+        <p className="max-w-lg text-lg">
         Want to play with a friend? Meet up in{" "}
         <Link href="/lula/center" className="font-semibold underline underline-offset-4">
           the Center
         </Link>{" "}
         and start one together.
-      </LulaTop>
+      </p></div>
+        <Image unoptimized src="/images/lula/nova-arcade.webp" alt="A student tries Break Limit at a cabinet in Nova’s arcade." width={1672} height={941} className="w-full rounded-2xl" />
+      </section>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       <Arcade />
       </div>

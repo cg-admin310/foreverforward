@@ -1,27 +1,25 @@
-/* Lula: player select at a big match. Cobalt, coral and gold slabs cut on one
-   slant, square corners, and Saira leaning forward for anything you'd shout.
-   Public Sans for anything you'd read. */
+/* Tessel campus */
 .lula {
-  --ink: #10164a;
-  --deep: #090d2e;
-  --panel: #232f8f;
-  --line: #4a5bd4;
+  --ink: #111634;
+  --deep: #090e23;
+  --panel: #202950;
+  --line: #515c99;
   --soft: #c9d1ff;
-  --gold: #ffc93c;
-  --cobalt: #2a3cff;
-  --coral: #ff4d3d;
-  --ff-ring: #ffc93c;
+  --gold: #ffb455;
+  --cobalt: #253568;
+  --coral: #74f9de;
+  --ff-ring: #ffb455;
   background: var(--ink);
   color: #fff;
   min-height: 100dvh;
 }
-/* Every rounded card, button and field in here goes square. */
+
 .lula:not(.little) {
-  --radius: 0.125rem;
-  --radius-lg: 0.125rem;
-  --radius-xl: 0.125rem;
-  --radius-2xl: 0.125rem;
-  --radius-3xl: 0.125rem;
+  --radius: 1rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1rem;
 }
 .lula-shout {
   font-family: var(--font-lula), var(--font-archivo), sans-serif;
@@ -109,11 +107,11 @@
 /* Where the planet floats: deep blue, with a few stars. */
 .lula-space {
   background:
-    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 82% 12%, #ffc93c, transparent),
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 82% 12%, #ffb455, transparent),
     radial-gradient(1.5px 1.5px at 68% 82%, #fff, transparent), radial-gradient(1.5px 1.5px at 22% 74%, #c9d1ff, transparent),
     radial-gradient(1.5px 1.5px at 91% 56%, #fff, transparent), radial-gradient(2px 2px at 7% 48%, #5cf2d6, transparent),
     radial-gradient(1.5px 1.5px at 38% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 52% 93%, #c9d1ff, transparent),
-    #1b2a9e;
+    #151c42;
 }
 .lula-pop { animation: lula-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes lula-pop { from { transform: scale(0.8); opacity: 0; } }
@@ -127,23 +125,23 @@
    The same names mean light surfaces here, so shared pages just work. */
 .lula.little {
   --panel: #fffdf5;
-  --deep: #f1e3c3;
+  --deep: #9de0f4;
   --line: #d9c08f;
   --soft: #454a66;
   --ink: #0f1e45;
-  --ff-ring: #24315e;
-  background: #fbf0da;
-  color: #24315e;
+  --ff-ring: #101d38;
+  background: #fff6de;
+  color: #101d38;
   font-family: var(--font-little), sans-serif;
 }
 .little :is(h1, h2, h3, .lula-shout) { font-family: inherit; font-stretch: normal; font-weight: 700; font-style: normal; text-transform: none; line-height: 1.1; letter-spacing: 0; }
 .little .text-white { color: inherit; }
 .little .text-\[\#FFB3A1\] { color: #a3271a; }
-.little :focus-visible { outline-color: #24315e; }
+.little :focus-visible { outline-color: #101d38; }
 .little .paper { filter: drop-shadow(0 3px 0 rgb(36 49 94 / 0.16)); }
 .little .lula-btn::before { inset: 0; transform: none; border-radius: 12px; }
 .little .lula-btn:active::before { transform: translateY(3px); }
-.little .lula-btn-quiet { --edge: #d9c08f; color: #24315e; }
+.little .lula-btn-quiet { --edge: #d9c08f; color: #101d38; }
 .little .lula-cut { clip-path: none; }
 .little .lula-top { padding: 2.75rem 0 0; background: none; clip-path: none; }
 .little .lula-top::before { content: none; }
@@ -163,7 +161,7 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
   justify-content: center;
   padding: 0 28px;
   border-radius: 999px;
-  background: #24315e;
+  background: #101d38;
   color: #fffdf5;
   font-size: 1.35rem;
   font-weight: 700;
@@ -171,16 +169,35 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 }
 .little-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #111a3a; }
 .little-btn:disabled { opacity: 0.4; pointer-events: none; }
-.little-btn-plain { min-height: 52px; padding: 0 20px; background: #fffdf5; color: #24315e; font-size: 1.1rem; box-shadow: 0 4px 0 #d9c08f; }
+.little-btn-plain { min-height: 52px; padding: 0 20px; background: #fffdf5; color: #101d38; font-size: 1.1rem; box-shadow: 0 4px 0 #d9c08f; }
 .little-btn-plain:active { box-shadow: 0 1px 0 #d9c08f; }
-.little-round { display: inline-flex; height: 52px; width: 52px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: #a9dce8; color: #24315e; }
+.little-round { display: inline-flex; height: 52px; width: 52px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: #a9dce8; color: #101d38; }
 .little-round:hover { background: #8fcfdf; }
 .little-pond { background: #3fa7c9; }
 .little-pad { display: inline-flex; align-items: center; justify-content: center; border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%; background: #8cbf5a; color: #14243f; box-shadow: 0 4px 0 #2f5d3a; margin-top: 1.6rem; }
-.little-cookie { border-radius: 50%; background: radial-gradient(circle at 24% 26%, #8a5a3b 0 7%, transparent 8%), radial-gradient(circle at 78% 34%, #8a5a3b 0 6%, transparent 7%), radial-gradient(circle at 30% 80%, #8a5a3b 0 6%, transparent 7%), #e9b872; color: #24315e; box-shadow: 0 5px 0 #b9803f; }
+.little-cookie { border-radius: 50%; background: radial-gradient(circle at 24% 26%, #8a5a3b 0 7%, transparent 8%), radial-gradient(circle at 78% 34%, #8a5a3b 0 6%, transparent 7%), radial-gradient(circle at 30% 80%, #8a5a3b 0 6%, transparent 7%), #e9b872; color: #101d38; box-shadow: 0 5px 0 #b9803f; }
 .little-cookie:disabled { opacity: 0.25; }
 .little-cookie:active { transform: translateY(3px); }
 .little-grow { transform-origin: 50% 100%; animation: little-grow 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
 @keyframes little-grow { from { transform: scale(0.1); } }
 .pip-hop { animation: pip-hop 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes pip-hop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-9px) rotate(-3deg); } 90% { transform: scaleY(0.96); } }
+
+.tessel-brand { flex:none; width:clamp(76px,10vw,120px); }
+.little .tessel-brand {background:#101d38;border-radius:12px;padding:4px 8px}
+.tessel-hero {background:linear-gradient(90deg,#080f29 0%,#080f29df 27%,transparent 70%),url(/images/lula/tessel-orbit.webp) center 42%/cover}
+.lula .lula-slash {background:linear-gradient(90deg,#111634 4%,#111634bf 30%,transparent 65%,#111634 90%),url(/images/lula/center-plaza.webp) center/cover}
+.tessel-intro {background:linear-gradient(#070e2880,#070e28e8 65%),url(/images/lula/tram-stop.webp) center/cover}
+.tessel-intro[data-school=high] {background-image:linear-gradient(#070e2880,#070e28e8 65%),url(/images/lula/solar-gardens.webp)}
+.tessel-intro>* {flex-shrink:0}
+.tessel-feature {display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:2rem;max-width:80rem;margin:auto;padding:2rem 1.5rem}
+.tessel-pond {background:linear-gradient(transparent 22%,#b5de78cc 78%),url(/images/lula/paper-pond.webp) center top/cover}
+.lula:not(.little) .lula-top {background:linear-gradient(90deg,#101634 10%,#111634dd 45%,#11163444),url(/images/lula/campus-aerial.webp) center 44%/cover}
+.lula:not(.little) .lula-top::before {display:none}
+@media(max-width:760px){
+.tessel-feature {grid-template-columns:1fr;padding:1.5rem 1rem;gap:1rem}
+.tessel-hero {background:linear-gradient(0deg,#090e23 0%,#090e23 56%,transparent 80%),url(/images/lula/tessel-orbit-small.webp) right top/100% auto no-repeat,#090e23;padding-top:36vw}
+.tessel-hero>div {padding-block:1.5rem}
+.tessel-pond {background-size:auto 100%;background-position:55% top}
+.lula header>div {gap:5px;padding-inline:8px}
+}

@@ -3,6 +3,8 @@ import "./lula.css";
 import { LulaShell } from "@/components/lula/shell";
 import { getLulaPlayer, getLulaWho, getSchool } from "@/lib/lula/server";
 
+export const metadata = { icons: { icon: "/images/lula/lula-crest-small.webp" } };
+
 // For the elementary world. Its a, g, 1, l and I are easy to tell apart, for people learning to read.
 const andika = Andika({ variable: "--font-little", subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
 

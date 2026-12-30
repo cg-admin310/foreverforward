@@ -28,7 +28,7 @@ const ROWS: { k: keyof Look; label: string }[] = [
 export function PlayerView({ show = "player" }: { show?: "player" | "drone" }) {
   const { look, drone, made } = useLula();
   return (
-    <StageBox label={show === "drone" ? "Your drone, hovering over a lit stage" : "Your player, standing on a lit stage"} scene={PlayerStage} with={{ look, drone: show === "drone" || made ? drone : undefined, show }} />
+    <StageBox label={show === "drone" ? "Your SOLO, hovering over a lit stage" : "Your player, standing on a lit stage"} scene={PlayerStage} with={{ look, drone: show === "drone" || made ? drone : undefined, show }} />
   );
 }
 
