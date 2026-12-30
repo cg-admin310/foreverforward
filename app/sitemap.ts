@@ -65,6 +65,7 @@ const staticRoutes = [
   `${DECK}/library`,
   ...BOOKS.map((b) => `${DECK}/library/${b.id}`),
   `${DECK}/know`,
+  "/lula/little/robot-factory",
   "/lula/little/full-sync",
   "/lula/little/planet",
   "/lula/little/library",

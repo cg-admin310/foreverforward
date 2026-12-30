@@ -8,32 +8,37 @@ import { useLula } from "@/lib/lula/progress";
 import { cn } from "@/lib/utils";
 import { CaseScene } from "./case-art";
 
-/** The case they should open next, as big as the page allows. */
+const nextCase = (done: string[]) => CASES.find((x) => !done.includes(x.key)) ?? CASES[0];
+
+/** The case they should open next: a folder lying open, with the whole picture clipped inside. */
 export function OpenCase({ h }: { h: "h1" | "h2" }) {
   const { done } = useLula();
-  const c = CASES.find((x) => !done.includes(x.key)) ?? CASES[0];
+  const c = nextCase(done);
   const H = h;
   return (
     <div className="open-case">
-      <CaseScene id={c.start[0].art} wide className="open-case-art" />
-      <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:py-20">
-        <p className="font-[family-name:var(--font-pop)] text-2xl font-bold text-[#ffc542] sm:text-3xl">The Mystery Room</p>
-        <H id="mystery" className="mt-3 max-w-3xl text-5xl leading-[0.98] sm:text-7xl lg:text-8xl">{c.title}</H>
-        <p className="mt-5 max-w-xl text-xl font-medium leading-snug sm:text-2xl">{c.hook}</p>
-        <Link href={`${DECK}/mystery/${c.id}`} className="deck-btn mt-7 !min-h-16 !px-8 !text-2xl">Take the case <ArrowRight className="h-6 w-6" aria-hidden /></Link>
+      <span className="open-case-tab">The Mystery Room</span>
+      <div className="open-case-words">
+        <H id="mystery" className="text-4xl leading-[1.02] sm:text-6xl">{c.title}</H>
+        <p className="mt-4 text-xl font-medium leading-snug sm:text-2xl">{c.hook}</p>
+        <Link href={`${DECK}/mystery/${c.id}`} className="deck-btn deck-btn-navy mt-6 !min-h-16 !px-8 !text-2xl">Take the case <ArrowRight className="h-6 w-6" aria-hidden /></Link>
       </div>
+      <CaseScene id={c.start[0].art} className="open-case-art" />
     </div>
   );
 }
-export function CaseFiles() {
+/** Every case. `rest` leaves out the one that's already lying open. */
+export function CaseFiles({ rest = false }: { rest?: boolean }) {
   const { done } = useLula();
+  const open = rest ? nextCase(done).id : "";
   return (
-    <ul className="grid gap-6 md:grid-cols-3">
+    <ul className={cn("grid gap-6", rest ? "mt-6 md:grid-cols-2" : "md:grid-cols-3")}>
       {CASES.map((c, i) => {
+        if (c.id === open) return null;
         const did = done.includes(c.key);
         return (
           <li key={c.id}>
-            <Link href={`${DECK}/mystery/${c.id}`} className="case-file group">
+            <Link href={`${DECK}/mystery/${c.id}`} className={cn("case-file group", rest && "is-row")}>
               <span className="case-file-tab">Case {i + 1}</span>
               <span className="relative block">
                 <CaseScene id={c.start[0].art} className="block aspect-[16/10] w-full" />

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import type { Points } from "@/lib/lula/buckets";
 import type { StageProps } from "@/components/lula/stage-box";
+import { Shine } from "@/components/lula/little/sync/lands";
 import { Planet } from "./planet";
 
 /** A narrow box backs the camera up, so the sides always fit. */
@@ -15,14 +16,16 @@ function Aim() {
   return null;
 }
 
-export default function PlanetStage({ points, credits, health, turn, still, awake, owned, pokes }: StageProps & { points: Points; credits: number; health: number; owned?: string[]; pokes?: number }) {
+export default function PlanetStage({ points, credits, health, turn, still, awake, owned, bots, pokes }: StageProps & { points: Points; credits: number; health: number; owned?: string[]; bots?: string[]; pokes?: number }) {
   return (
     <Canvas flat dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: 30, near: 0.1, far: 30, position: [0, 0.35, 7.4] }} aria-hidden>
       <Aim />
+      {/* The robots are painted metal and need something to reflect. */}
+      {!!bots?.length && <Shine soft={0.22} />}
       <hemisphereLight args={["#dcefff", "#ff9d3d", 1.5]} />
       <directionalLight position={[3, 5, 4]} intensity={2.6} color="#fff1d6" />
       <directionalLight position={[-5, 1, -3]} intensity={1.6} color="#7fc4ff" />
-      <Planet points={points} credits={credits} health={health} turn={turn} still={still} owned={owned} pokes={pokes} />
+      <Planet points={points} credits={credits} health={health} turn={turn} still={still} owned={owned} bots={bots} pokes={pokes} />
     </Canvas>
   );
 }

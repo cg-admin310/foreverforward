@@ -12,7 +12,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 type Kind = "paint" | "metal" | "glass" | "leaf" | "glow";
 export type Part = [kind: Kind, geometry: THREE.BufferGeometry];
-export type LandName = "city" | "home" | "small" | "park" | "wind" | "night" | "fan" | "block" | "pc" | "robot" | "cloud";
+export type LandName = "city" | "home" | "small" | "park" | "wind" | "night" | "fan" | "block" | "pc" | "robot" | "cloud" | "factory";
 
 // Every model shares the same five surfaces, so there is little for the graphics chip to switch.
 const skin = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
@@ -49,7 +49,7 @@ export function Model({ parts, glow, every }: { parts: Part[]; glow?: THREE.Mate
 }
 
 /** A whole island. */
-export function Land({ name }: { name: Exclude<LandName, "fan" | "block" | "pc" | "robot" | "cloud"> }) {
+export function Land({ name }: { name: Exclude<LandName, "fan" | "block" | "pc" | "robot" | "cloud" | "factory"> }) {
   return <Model parts={useParts(name)[name]} />;
 }
 
@@ -71,15 +71,15 @@ export function BigFan({ spin }: { spin: (g: THREE.Group | null) => void }) {
 }
 
 /** Something for glass and gold to reflect. */
-export function Shine() {
+export function Shine({ soft = 1 }: { soft?: number }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const maker = new THREE.PMREMGenerator(gl);
     const made = maker.fromScene(new RoomEnvironment(), 0.04);
-    Object.assign(scene, { environment: made.texture });
+    Object.assign(scene, { environment: made.texture, environmentIntensity: soft });
     maker.dispose();
     return () => made.dispose();
-  }, [gl, scene]);
+  }, [gl, scene, soft]);
   return null;
 }
 

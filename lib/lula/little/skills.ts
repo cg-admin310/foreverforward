@@ -1,0 +1,42 @@
+// What a kid can do, seen in how they play. Not a test, and never a grade:
+// only whether they got there on the first try or worked it out after a miss.
+
+export const SKILLS = {
+  match: { name: "Picking the right part for the job", did: "Chose what a robot needs for mud, stones or road" },
+  count: { name: "Counting out how many", did: "Loaded the number of packages somebody asked for" },
+  compare: { name: "Comparing heights", did: "Picked an arm tall enough for the window" },
+  measure: { name: "Measuring to a number", did: "Set an arm to an exact number of blocks" },
+  power: { name: "Counting by 5s to plan ahead", did: "Worked out how many batteries a trip takes" },
+  budget: { name: "Staying inside a budget", did: "Built a working robot without going over" },
+  fix: { name: "Finding a problem and fixing it", did: "Saw what went wrong, changed that part and tried again" },
+} as const;
+export type SkillId = keyof typeof SKILLS;
+/** How many times it came up, how many of those went right the first time, and how many in a row lately. */
+export type SkillCount = [came: number, alone: number, row: number];
+export type Skills = Partial<Record<SkillId, SkillCount>>;
+export type SkillLevel = "exploring" | "practicing" | "independent";
+
+export const levelIn = ([came, alone, row]: SkillCount): SkillLevel => (alone >= 3 && row >= 2 ? "independent" : came >= 2 ? "practicing" : "exploring");
+export const LEVEL_NAME: Record<SkillLevel, string> = { exploring: "Just starting", practicing: "Practicing", independent: "Does it alone" };
+export const noteSkill = (s: Skills, id: SkillId, alone: boolean): Skills => {
+  const [a, b, c] = s[id] ?? [0, 0, 0];
+  return { ...s, [id]: [a + 1, b + (alone ? 1 : 0), alone ? c + 1 : 0] };
+};
+
+export function cleanSkills(v: unknown): Skills {
+  const out: Skills = {};
+  if (!v || typeof v !== "object") return out;
+  for (const id of Object.keys(SKILLS) as SkillId[]) {
+    const n = (v as Record<string, unknown>)[id];
+    if (!Array.isArray(n) || n.length !== 3 || !n.every((x) => Number.isInteger(x) && x >= 0 && x < 100_000)) continue;
+    const alone = Math.min(n[0], n[1]);
+    if (n[0]) out[id] = [n[0], alone, Math.min(alone, n[2])];
+  }
+  return out;
+}
+/** Two devices: whichever saw more of a skill knows it best. */
+export function mergeSkills(a: Skills, b: Skills): Skills {
+  const out = { ...b };
+  for (const id of Object.keys(a) as SkillId[]) if (a[id]![0] >= (b[id]?.[0] ?? 0)) out[id] = a[id];
+  return out;
+}

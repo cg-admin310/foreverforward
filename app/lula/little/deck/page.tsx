@@ -18,7 +18,8 @@ export default function DeckPage() {
   return (
     <div className="deck">
       <section className="deck-hero">
-        <div className={`${wide} pb-12 pt-6 sm:pb-24 sm:pt-10`}>
+        <Image src="/images/lula/deck/deck-hero.webp" alt="Three kids on a deck high over the city: one throws a paper plane, one follows a map and one fixes a robot car" width={1672} height={941} unoptimized priority className="deck-hero-art" />
+        <div className={`${wide} deck-hero-words`}>
           <GradeTabs big />
           <h1 className="max-w-2xl text-5xl sm:text-7xl">Sky Deck</h1>
           <p className="mt-4 max-w-lg text-xl font-medium sm:text-2xl">Crack a case. Write code that moves a robot. Read a book where you pick the ending.</p>
@@ -29,9 +30,11 @@ export default function DeckPage() {
         </div>
       </section>
 
-      <section aria-labelledby="mystery"><OpenCase h="h2" /></section>
-      <section className={`${wide} py-10 sm:py-14`} aria-label="Case files">
-        <CaseFiles />
+      <section className="case-room" aria-labelledby="mystery">
+        <div className={wide}>
+          <OpenCase h="h2" />
+          <CaseFiles rest />
+        </div>
       </section>
 
       <section className="bg-[#22316a]/50 pt-14 sm:pt-20" aria-labelledby="play">

@@ -6,6 +6,8 @@ import { START_POINTS, type Wallet } from "./wallet";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, START_DRONE, type DroneLook } from "./drone";
 import { BASES, PLAYERS, wears } from "./players";
 import { JOB_IDS } from "./outpost/jobs";
+import { cleanBots } from "./little/factory";
+import { cleanSkills, mergeSkills, type Skills } from "./little/skills";
 import { BOTTOMS, EXTRAS, HAIR, JETS, NAME_A, NAME_B, SHOES, SKIN, START_LOOK, TOPS, type Look } from "./catalog";
 
 export interface LulaSave extends Wallet {
@@ -34,12 +36,16 @@ export interface LulaSave extends Wallet {
   checks: Record<string, [number, number]>;
   /** Things they bought: "top:3" is from the mall, "world:3" is on their planet. */
   owned: string[];
+  /** Robots they built and named at the factory, newest last. */
+  bots: string[];
+  /** What a younger kid can do, seen in how they play. */
+  skills: Skills;
   /** What the wallet took in today, and which day that was. */
   dayEarned: number;
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], bots: [], skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -97,6 +103,8 @@ export function cleanSave(input: unknown): LulaSave {
       })
     ),
     owned,
+    bots: cleanBots(s.bots),
+    skills: cleanSkills(s.skills),
     earned: typeof s.earned === "number" ? int(s.earned, 10_000_000) : START_POINTS,
     credits: int(s.credits, 10_000_000),
     spent: int(s.spent, 10_000_000),
@@ -138,6 +146,8 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     plays,
     checks,
     owned: [...a.owned, ...b.owned],
+    bots: [...b.bots, ...a.bots],
+    skills: mergeSkills(a.skills, b.skills),
     earned: Math.max(a.earned, b.earned),
     spent: Math.max(a.spent, b.spent),
     credits: Math.max(a.credits, b.credits),

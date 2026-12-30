@@ -16,7 +16,7 @@ import { SayButton } from "./little/say-button";
 import { MyPlanet } from "./planet/my-planet";
 import { HeroPicture, PlayerLineup } from "./player-lineup";
 import { DronePicks, NamePicks, PlayerPicks, PlayerView } from "./player-select";
-import { CourseRecord, GameRecord } from "./track-record";
+import { CourseRecord, GameRecord, SkillRecord } from "./track-record";
 
 type Step = "player" | "drone";
 const SAY: Record<Step, { title: string; line: string }> = {
@@ -171,8 +171,13 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
             Pick a game
           </Link>
         </section>
+        {record.skills.length > 0 && (
+          <section className={card}>
+            <SkillRecord skills={record.skills} you />
+          </section>
+        )}
       </div>
-      <p className="mt-8 text-[var(--soft)]">Your grown-up can see your courses, games, points and how your planet is doing. So can a tutor your grown-up said yes to.</p>
+      <p className="mt-8 text-[var(--soft)]">Your grown-up can see your courses, games, points, what you can do and how your planet is doing. So can a tutor your grown-up said yes to.</p>
     </div>
   );
 }

@@ -8,7 +8,7 @@ const STEPS: [string, string][] = [["Read what happened", "Something's strange, 
 export default function MysteryRoomPage() {
   return (
     <div className="deck">
-      <OpenCase h="h1" />
+      <div className="case-room"><div className={wide}><OpenCase h="h1" /></div></div>
       <section className={`${wide} py-12 sm:py-16`} aria-labelledby="files">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <h2 id="files" className="text-4xl sm:text-6xl">Case files</h2>

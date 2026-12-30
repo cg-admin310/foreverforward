@@ -5,7 +5,9 @@ import { ACADEMY } from "./academy";
 import type { BucketId } from "./buckets";
 import { GAMES } from "./catalog";
 import { COOL } from "./little/full-sync";
+import { FACTORY } from "./little/factory";
 import { LITTLE } from "./little/games";
+import { levelIn, SKILLS, type SkillId, type SkillLevel } from "./little/skills";
 import { mood, type Mood } from "./planet";
 import { jobsDone, type LulaSave } from "./save";
 
@@ -26,10 +28,20 @@ export interface RecordGame {
   bucket: BucketId;
   plays: number;
 }
+export interface RecordSkill {
+  name: string;
+  did: string;
+  level: SkillLevel;
+  /** How many times it came up, and how many went right the first time. */
+  came: number;
+  alone: number;
+}
 export interface TrackRecord {
   courses: RecordCourse[];
   /** Only the ones that teach something. */
   games: RecordGame[];
+  /** What a younger kid can do, seen in how they play. Empty until there's something to see. */
+  skills: RecordSkill[];
   /** Different Outpost jobs finished. */
   jobs: number;
   /** How their planet is doing: whether they've learned anything here lately. */
@@ -45,10 +57,11 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
   });
   return {
     courses: [...classes, ...own].sort((a, b) => Number(b.done) - Number(a.done)),
-    games: [...GAMES.filter((g) => !g.fun), ...LITTLE, { ...COOL, bucket: "science" as const }]
+    games: [...GAMES.filter((g) => !g.fun), ...LITTLE, { ...COOL, bucket: "science" as const }, FACTORY]
       .map((g) => ({ name: g.name, skill: g.skill, bucket: g.bucket, plays: save.plays[g.id] ?? 0 }))
       .filter((g) => g.plays > 0)
       .sort((a, b) => b.plays - a.plays),
+    skills: (Object.keys(save.skills) as SkillId[]).map((id) => ({ name: SKILLS[id].name, did: SKILLS[id].did, level: levelIn(save.skills[id]!), came: save.skills[id]![0], alone: save.skills[id]![1] })),
     jobs: jobsDone(save),
     planet: mood(save, Date.now()),
   };

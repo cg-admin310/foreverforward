@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { bucket } from "@/lib/lula/buckets";
+import { LEVEL_NAME } from "@/lib/lula/little/skills";
 import type { RecordCourse, TrackRecord } from "@/lib/lula/record";
 import { Bar } from "./growth";
 
@@ -72,5 +73,29 @@ export function GameRecord({ games, empty }: { games: TrackRecord["games"]; empt
         </li>
       ))}
     </ul>
+  );
+}
+
+/** What a younger kid can do, for their grown-up or educator. Shows nothing until there's something to say. */
+export function SkillRecord({ skills, you = false }: { skills: TrackRecord["skills"]; you?: boolean }) {
+  if (!skills.length) return null;
+  return (
+    <div>
+      <h3 className="mb-1 text-xl font-extrabold">What {you ? "you" : "they"} can do</h3>
+      <p className="text-[var(--soft)]">Seen while {you ? "you" : "they"} played. It isn&apos;t a test or a grade.</p>
+      <ul className="mt-2 divide-y divide-[var(--line)]">
+        {skills.map((s) => (
+          <li key={s.name} className="flex items-start justify-between gap-4 py-3 leading-snug">
+            <span>
+              <span className="block text-lg font-bold">{s.name}</span>
+              <span className="mt-0.5 block text-[var(--soft)]">
+                {s.did}. Right the first time on {s.alone} of {s.came} {s.came === 1 ? "job" : "jobs"}.
+              </span>
+            </span>
+            <span className="shrink-0 rounded-full bg-[var(--deep)] px-3 py-1 font-bold">{LEVEL_NAME[s.level]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

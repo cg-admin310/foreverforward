@@ -242,6 +242,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Meet the Full Sync crew, play six games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
     image: "/images/lula/center.jpg",
   },
+  "/lula/little/robot-factory": {
+    title: "Build a robot: a free 3D game for 1st and 2nd grade",
+    description:
+      "Pick the wheels, arm and batteries, load it up and test it on a real 3D road. If it gets stuck, fix it. Free for 1st and 2nd grade, read out loud, no sign-in.",
+    image: "/images/lula/factory/share.webp",
+  },
   "/lula/little/deck": {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
     description:

@@ -109,6 +109,29 @@ export const sfx = {
     tone(t + 0.08, 780, 780, 0.18, 0.25, "triangle");
   },
   wrong: () => tone(audio().currentTime, 170, 110, 0.22, 0.3, "triangle"),
+  /** A part clicking on. */
+  snap: () => {
+    const t = audio().currentTime;
+    noise(t, 0.05, 0.4, 2600);
+    tone(t, 240, 420, 0.09, 0.35, "triangle");
+    tone(t + 0.07, 640, 640, 0.12, 0.2, "triangle");
+  },
+  off: () => tone(audio().currentTime, 420, 240, 0.1, 0.22, "triangle"),
+  splash: () => {
+    const t = audio().currentTime;
+    noise(t, 0.3, 0.5, 700);
+    tone(t, 260, 60, 0.3, 0.3);
+  },
+  slip: () => {
+    const t = audio().currentTime;
+    [0, 0.28, 0.56].forEach((d) => tone(t + d, 90, 170, 0.22, 0.25, "sawtooth"));
+  },
+  down: () => tone(audio().currentTime, 420, 60, 0.9, 0.28, "triangle"),
+  beep: () => {
+    const t = audio().currentTime;
+    tone(t, 880, 880, 0.08, 0.18, "square");
+    tone(t + 0.12, 1180, 1180, 0.12, 0.18, "square");
+  },
   tick: () => tone(audio().currentTime, 900, 900, 0.03, 0.12, "square"),
   win: () => {
     const t = audio().currentTime;

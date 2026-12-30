@@ -4,6 +4,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { FACTORY } from "@/lib/lula/little/factory";
 import { COOL } from "@/lib/lula/little/full-sync";
 import { LITTLE } from "@/lib/lula/little/games";
 import { STORY_GAME } from "@/lib/lula/little/library";
@@ -49,6 +50,16 @@ export function PlayCards() {
   const { plays } = useLula();
   return (
         <ul className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+          <li className="col-span-2 md:col-span-3">
+            <Link href={FACTORY.href} className="fac-door little-card">
+              <Image src="/images/lula/factory/door.webp" width={1200} height={750} unoptimized alt="" />
+              <span>
+                <strong>{FACTORY.name}</strong>
+                <span>Build it. Test it. Fix it. Keep it.</span>
+                <span className="little-btn little-btn-gold">{plays[FACTORY.id] ? "Build another robot" : "Build a robot"}</span>
+              </span>
+            </Link>
+          </li>
           {HILL.map((g, i) => {
             const n = plays[g.id] ?? 0;
             return (

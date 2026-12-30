@@ -3,7 +3,7 @@
 // The planet itself: a lush little world with a light inside it. What a kid
 // learned stands on top, built into one shape so there's less to draw.
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -253,9 +253,11 @@ export function LushWorld({ life, lush = 0.6, still }: { /** 0 to 1. Read every 
   );
 }
 
+// Only fetched when somebody has built one.
+const Robots = lazy(() => import("./robots"));
 const NOTHING: string[] = [];
 
-export function Planet({ points, credits, health, turn, still, owned = NOTHING, pokes = 0 }: { points: Points; credits: number; health: number; turn?: React.RefObject<number>; still?: boolean; owned?: string[]; pokes?: number }) {
+export function Planet({ points, credits, health, turn, still, owned = NOTHING, bots = NOTHING, pokes = 0 }: { points: Points; credits: number; health: number; turn?: React.RefObject<number>; still?: boolean; owned?: string[]; /** Robots from the factory. */ bots?: string[]; pokes?: number }) {
   const world = useRef<THREE.Group>(null);
   const sky = useRef<THREE.Group>(null);
   const all = useRef<THREE.Group>(null);
@@ -305,6 +307,11 @@ export function Planet({ points, credits, health, turn, still, owned = NOTHING, 
         <group rotation={[0.28, 0, 0.12]}>
           <group ref={world}>
             <OnTheGround owned={owned} r={r} />
+            {bots.length > 0 && (
+              <Suspense fallback={null}>
+                <Robots bots={bots} r={r} still={!!still} pokes={pokes} />
+              </Suspense>
+            )}
             <group scale={r}>
               <LushWorld life={life} lush={lush} still={still} />
               {solid && (

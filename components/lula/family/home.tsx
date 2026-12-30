@@ -12,7 +12,7 @@ import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import { KidRewards } from "./rewards";
 import { KidTutors } from "./tutoring";
 import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
-import { CourseRecord, GameRecord } from "@/components/lula/track-record";
+import { CourseRecord, GameRecord, SkillRecord } from "@/components/lula/track-record";
 import { box, SwitchList, type Switches } from "./fields";
 
 const card = "rounded-2xl bg-[var(--panel)] p-5 sm:p-8";
@@ -240,6 +240,7 @@ function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean
           <h3 className="mb-1 text-xl font-extrabold">Learning games</h3>
           <GameRecord games={k.record.games} empty={`${k.name} hasn't finished a learning game yet.`} />
         </div>
+        <SkillRecord skills={k.record.skills} />
       </div>
       {tutoring?.kids[k.id] && <KidTutors kid={k} data={tutoring} />}
       {rewards && <KidRewards kid={k} data={rewards} />}

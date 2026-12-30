@@ -8,6 +8,8 @@ import { useSyncExternalStore } from "react";
 import type { BucketId } from "./buckets";
 import { NAME_A, NAME_B, type Slot } from "./catalog";
 import { DRONE_NAMES } from "./drone";
+import { packBot, type Robot } from "./little/factory";
+import { noteSkill, type SkillId } from "./little/skills";
 import { THINGS } from "./planet";
 import { BASES, PLAYERS, SUITS, wears } from "./players";
 import { cleanSave, EMPTY_SAVE, mergeSaves, type LulaSave } from "./save";
@@ -155,6 +157,11 @@ export function saveCheck(course: string, when: 0 | 1, score: number) {
     return { ...s, checks: { ...s.checks, [course]: when === 0 ? [a >= 0 ? a : score, b] : [a, Math.max(b, score)] } };
   });
 }
+
+/** A robot moves in. A newer one with the same name takes its place. */
+export const keepBot = (r: Robot) => updateLula((s) => ({ ...s, bots: [...s.bots, packBot(r)] }));
+/** Notes what a kid did on their own, and what took another try. */
+export const noteSkills = (seen: [SkillId, boolean][]) => updateLula((s) => ({ ...s, skills: seen.reduce((all, [id, alone]) => noteSkill(all, id, alone), s.skills) }));
 
 /** Saves a score. Returns true when it beats the last best. */
 export function saveBest(gameId: string, score: number): boolean {
