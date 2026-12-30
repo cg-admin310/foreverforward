@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Printer } from "lucide-react";
+import { ComicDoor } from "@/components/lula/little/deck/comic-door";
 import { GameCards } from "@/components/lula/little/deck/game-cards";
 import { BuildArt } from "@/components/lula/little/deck/icons";
 import { SHEETS, WHOLE } from "@/lib/lula/little/activities";
@@ -23,24 +25,16 @@ export default function PlayAndMakePage() {
       </div>
       <div id="comic" className={`${wide} scroll-mt-16 pt-14 sm:pt-20`}>
         <h2 className="mb-7 text-4xl sm:text-6xl">Make a comic</h2>
-        <Link href={`${DECK}/make/comic`} className="comic-door comic-door-wide group">
-          <span className="comic-door-art" aria-hidden>
-            {[["center-plaza", "zai-action"], ["tram-stop", "nari-action"], ["arcade-hall", "omarian-action"], ["campus-day", "kairon-action"]].map(([bg, who]) => (
-              <span key={who} style={{ backgroundImage: `url(/images/lula/${bg}.webp)` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/images/lula/players/${who}.webp`} alt="" />
-              </span>
-            ))}
-          </span>
-          <span className="block p-6 text-[#101d38] sm:p-8">
-            <span className="block font-[family-name:var(--font-pop)] text-4xl font-bold sm:text-5xl">Comic studio</span>
-            <span className="mt-1 block text-xl">Four panels, your story. Drag everybody in, make them talk, then print it.</span>
-          </span>
-        </Link>
+        <ComicDoor wide />
       </div>
       <section id="builds" className={`${wide} scroll-mt-16 py-14 sm:py-20`} aria-labelledby="builds-t">
+        <div className="mb-8 grid items-center gap-x-10 gap-y-6 lg:grid-cols-2">
+          <div className="max-lg:order-last">
         <h2 id="builds-t" className="text-4xl sm:text-6xl">The build lab</h2>
-        <p className="mb-7 mt-3 max-w-2xl text-xl text-[#cfd8f5]">Build it, test it, change one thing, test it again. Write down your numbers and we&apos;ll draw the chart.</p>
+        <p className="mt-3 max-w-2xl text-xl text-[#cfd8f5]">Build it, test it, change one thing, test it again. Write down your numbers and we&apos;ll draw the chart.</p>
+          </div>
+          <Image src="/images/lula/deck/build-lab.webp" alt="Three kids build a cardboard hand that picks up a cup" width={1280} height={720} unoptimized className="w-full rounded-[1.8rem]" />
+        </div>
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {BUILDS.map((b) => (
             <li key={b.id}>

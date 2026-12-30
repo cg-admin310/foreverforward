@@ -15,7 +15,7 @@ export function OpenCase({ h }: { h: "h1" | "h2" }) {
   const H = h;
   return (
     <div className="open-case">
-      <CaseScene id={c.start[0].art} className="open-case-art" />
+      <CaseScene id={c.start[0].art} wide className="open-case-art" />
       <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:py-20">
         <p className="font-[family-name:var(--font-pop)] text-2xl font-bold text-[#ffc542] sm:text-3xl">The Mystery Room</p>
         <H id="mystery" className="mt-3 max-w-3xl text-5xl leading-[0.98] sm:text-7xl lg:text-8xl">{c.title}</H>

@@ -10,7 +10,7 @@ export const generateStaticParams = () => BOOKS.map((b) => ({ id: b.id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = deckBook((await params).id);
-  return b ? generateSiteMetadata({ title: `${b.title}: a free book for grades 3 to 5`, description: `${b.about} ${b.kind}, free to read online. Tap any word to hear it said out loud.`, path: `${DECK}/library/${b.id}`, image: "/images/lula/center-plaza.webp" }) : {};
+  return b ? generateSiteMetadata({ title: `${b.title}: a free book for grades 3 to 5`, description: `${b.about} ${b.kind}, free to read online. Tap any word to hear it said out loud.`, path: `${DECK}/library/${b.id}`, image: `/images/lula/deck/book-${b.id}.webp` }) : {};
 }
 export default async function DeckBookPage({ params }: Props) {
   const { id } = await params;

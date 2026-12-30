@@ -107,7 +107,7 @@ function Page({ c, solo, children }: { c: CaseChapter; solo: string; children: R
   const text = c.text.map((t) => t.replaceAll("{solo}", solo));
   return (
     <article className="case-page">
-      <CaseScene id={c.art} className="aspect-[2/1] w-full" />
+      <CaseScene id={c.art} className="aspect-[2/1] w-full object-[50%_10%]" />
       <div className="p-5 sm:p-9">
         <div className="flex items-center gap-4"><h2 className="flex-1 text-3xl sm:text-4xl">{c.t}</h2><Listen text={text.join(" ").replace(/[[\]]/g, "")} label="Read this part to me" /></div>
         <div className="mt-4 grid gap-4 text-xl leading-relaxed">{text.map((t) => <Line key={t} t={t} />)}</div>

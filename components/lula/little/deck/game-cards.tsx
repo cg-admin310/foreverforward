@@ -16,7 +16,7 @@ export function GameCards() {
         return (
           <li key={g.id} className={cn(i < 2 ? "lg:col-span-3" : "lg:col-span-2", i === 0 && "sm:max-lg:col-span-2")}>
             <Link href={`${DECK}/games/${g.id}`} className="deck-tile flex h-full flex-col" style={{ ["--c" as string]: g.color }}>
-              <GameCover id={g.id} color={g.color} className={cn("w-full", i < 2 ? "aspect-[2/1]" : "aspect-[16/9]")} />
+              <GameCover id={g.id} className={cn("w-full", i < 2 ? "aspect-[2/1]" : "aspect-[16/9]")} />
               <span className="flex flex-1 flex-col p-5">
                 <span className="font-[family-name:var(--font-pop)] text-3xl font-bold leading-tight">{g.name}</span>
                 <span className="mb-4 mt-1.5 text-lg leading-snug text-[#cfd8f5]">{g.line}</span>

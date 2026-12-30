@@ -14,14 +14,15 @@ export default function KnowPage() {
   return (
     <div className="deck">
       <section className="know-hero">
-        <div className={`${wide} grid items-center gap-8 py-10 sm:py-16 lg:grid-cols-[1fr_1.15fr]`}>
+        <div className={`${wide} grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[1fr_1.15fr]`}>
           <div>
             <h1 className="text-5xl sm:text-7xl">Know before you go</h1>
             <p className="mt-4 max-w-xl text-xl leading-snug sm:text-2xl">Middle school is easier when somebody tells you how it works. Practice the tricky parts here first, where nobody&apos;s watching.</p>
             <p className="mt-4 max-w-xl text-lg text-[#dbe3ff]">Every school does things a little differently, so ask about yours.</p>
           </div>
-          <KnowList />
+          <Image src="/images/lula/deck/know-before-you-go.webp" alt="A boy tries a locker while his friend laughs at an upside-down map" width={1280} height={720} unoptimized className="w-full rounded-[1.8rem]" />
         </div>
+        <div className={`${wide} pb-12 sm:pb-16`}><KnowList /></div>
       </section>
       <KnowAll />
       <section className="bg-[#fff6de] py-14 text-[#101d38] sm:py-20" aria-labelledby="ahead">

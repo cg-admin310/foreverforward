@@ -246,37 +246,37 @@ export const PAGES: Record<string, PageSeo> = {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
     description:
       "The bigger kids' side of LULA Littles. Program a robot, crack codes, solve a mystery, make a comic and test what you build. Free for 3rd to 5th grade.",
-    image: "/images/lula/center-plaza.webp",
+    image: "/images/lula/deck/deck-hero.webp",
   },
   "/lula/little/deck/games": {
     title: "Free games and projects for 3rd to 5th grade",
     description:
       "Five games with 49 levels: coding, logic, decimals, secret codes and online tricks. Plus a comic maker, six things to build and puzzles to print.",
-    image: "/images/lula/center-plaza.webp",
+    image: "/images/lula/deck/bot-route.webp",
   },
   "/lula/little/deck/make/comic": {
     title: "Free comic maker for kids",
     description:
       "Make a four panel comic with LULA characters: pick a place, drag people in, make them talk and print it. It stays on your device. Free, no sign-in.",
-    image: "/images/lula/center-plaza.webp",
+    image: "/images/lula/deck/comic-studio.webp",
   },
   "/lula/little/deck/mystery": {
     title: "The Mystery Room: cases kids solve with clues",
     description:
       "Three free mysteries for grades 3 to 5. Read what happened, visit three places, collect clues and prove it. Ghost lights, strange messages and more.",
-    image: "/images/lula/solar-gardens.webp",
+    image: "/images/lula/deck/mystery-cover-wide.webp",
   },
   "/lula/little/deck/library": {
     title: "Free chapter books for 3rd to 5th grade",
     description:
       "Nine free books kids read on their own: funny, true, sports, robots and one where you pick the ending. Tap any word to hear it. No ads.",
-    image: "/images/lula/center-plaza.webp",
+    image: "/images/lula/codex-reading.webp",
   },
   "/lula/little/deck/know": {
     title: "Know before you go: get ready for middle school",
     description:
       "Open a combination lock, read a class schedule, email a teacher, plan a project and handle a group chat. Free practice for 3rd to 5th graders.",
-    image: "/images/lula/tram-stop.webp",
+    image: "/images/lula/deck/know-before-you-go.webp",
   },
   "/lula/little/full-sync": {
     title: "Full Sync in LULA Littles: meet the crew",

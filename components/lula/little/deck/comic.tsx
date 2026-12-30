@@ -14,6 +14,12 @@ import { deviceList } from "./device";
 import { Listen } from "./frame";
 
 const PLACES: { id: string; name: string; src: string; at?: string }[] = [
+  { id: "street", name: "Our street", src: "deck/bg-street" },
+  { id: "lab", name: "Workshop", src: "deck/bg-lab" },
+  { id: "bedroom", name: "Bedroom", src: "deck/bg-bedroom" },
+  { id: "radio", name: "Radio station", src: "deck/bg-radio" },
+  { id: "racks", name: "Data center", src: "deck/bg-datacenter" },
+  { id: "roof", name: "Rooftop farm", src: "deck/bg-rooftop-farm" },
   { id: "plaza", name: "City at sunset", src: "center-plaza" },
   { id: "day", name: "Park", src: "campus-day" },
   { id: "air", name: "Up high", src: "campus-aerial" },
@@ -46,7 +52,7 @@ interface Comic { title: string; panels: Panel[] }
 const TALK: Kind[] = ["say", "think", "box"];
 const isTalk = (w: string): w is Kind => (TALK as string[]).includes(w);
 const MOST = 8;
-const BLANK: Comic = { title: "", panels: ["plaza", "tram", "arcade", "day"].map((place) => ({ place, things: [] })) };
+const BLANK: Comic = { title: "", panels: ["street", "lab", "racks", "roof"].map((place) => ({ place, things: [] })) };
 const ok = (v: unknown): v is Comic => {
   const c = v as Comic;
   return !!c && typeof c.title === "string" && Array.isArray(c.panels) && c.panels.length === 4 && c.panels.every((p) => PLACES.some((x) => x.id === p?.place) && Array.isArray(p.things) && p.things.every((t) => (isTalk(t?.what) || PEOPLE.some((q) => q.id === t?.what)) && [t.x, t.y, t.k].every(Number.isFinite)));

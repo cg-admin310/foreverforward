@@ -1,10 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DeckBooks } from "@/components/lula/little/deck/book-shelf-big";
 import { CaseFiles, OpenCase } from "@/components/lula/little/deck/case-files";
+import { ComicDoor } from "@/components/lula/little/deck/comic-door";
 import { GameCards, KeepGoing } from "@/components/lula/little/deck/game-cards";
 import { BuildArt } from "@/components/lula/little/deck/icons";
-import { KnowList } from "@/components/lula/little/deck/know";
 import { GradeTabs } from "@/components/lula/little/grade-tabs";
 import { BUILDS } from "@/lib/lula/little/deck/builds";
 import { DECK } from "@/lib/lula/little/deck/deck";
@@ -40,20 +41,7 @@ export default function DeckPage() {
         </div>
         <div className={`${wide} pb-14 pt-6 sm:pb-20`}>
         <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-            <Link href={`${DECK}/make/comic`} className="comic-door group">
-              <span className="comic-door-art" aria-hidden>
-                {[["center-plaza", "zai-action"], ["tram-stop", "nari-action"], ["arcade-hall", "omarian-action"]].map(([bg, who]) => (
-                  <span key={who} style={{ backgroundImage: `url(/images/lula/${bg}.webp)` }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/images/lula/players/${who}.webp`} alt="" loading="lazy" />
-                  </span>
-                ))}
-              </span>
-              <span className="block p-6 text-[#101d38]">
-                <span className="block font-[family-name:var(--font-pop)] text-4xl font-bold">Comic studio</span>
-                <span className="mt-1 block text-xl">Four panels, your story. Drag everybody in, make them talk, then print it.</span>
-              </span>
-            </Link>
+            <ComicDoor />
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
               {BUILDS.map((b) => (
                 <li key={b.id}>
@@ -84,7 +72,7 @@ export default function DeckPage() {
             <p className="mt-4 max-w-md text-xl leading-snug">Lockers, schedules, group chats. Practice the tricky parts of middle school before you get there.</p>
             <Link href={`${DECK}/know`} className="deck-btn mt-6">Try it out <ArrowRight className="h-5 w-5" aria-hidden /></Link>
           </div>
-          <KnowList />
+          <Image src="/images/lula/deck/know-before-you-go.webp" alt="A boy tries a locker while his friend laughs at an upside-down map" width={1280} height={720} unoptimized className="w-full rounded-[1.8rem]" />
         </div>
       </section>
     </div>

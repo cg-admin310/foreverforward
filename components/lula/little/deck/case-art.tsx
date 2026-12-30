@@ -1,40 +1,16 @@
-// Pictures for the Mystery Room. The first case uses paintings we already had;
-// the others are drawn here until painted ones arrive (Franchise/lula_world/Sky_Deck_01).
+// Pictures for the Mystery Room, from Franchise/lula_world/Sky_Deck_01.
 
 import type { SceneId } from "@/lib/lula/little/deck/cases";
 
-/** Add a file name here when a painted scene is ready and it takes over. */
-const PAINTED: Partial<Record<SceneId, string>> = { cover: "solar-gardens", booth: "high-outpost-small", malik: "arcade-hall", bakery: "tram-stop", datacenter: "keep-it-cool" };
-const INK = "#0b1026";
-const stars = [[30, 24], [92, 52], [150, 18], [214, 40], [300, 22], [352, 58], [388, 16], [262, 66]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.6" fill="#ffe9a8" />);
-/** A thing you'd want to look at twice, under a flashlight. */
-const lit = (bg: string, thing: React.ReactNode) => <><rect width="400" height="200" fill={bg} /><path d="M-10-10 70-10 330 210H70z" fill="#ffe9a8" opacity=".16" /><ellipse cx="200" cy="176" rx="136" ry="20" fill="#ffe9a8" opacity=".5" />{thing}</>;
-const planet = (x: number, y: number, r: number, f: string, ring?: boolean) => <g key={x}><path d={`M${x} 0V${y - r}`} stroke="#fff" strokeWidth="1.5" opacity=".7" /><circle cx={x} cy={y} r={r} fill={f} stroke={INK} strokeWidth="3" />{ring && <ellipse cx={x} cy={y} rx={r * 1.7} ry={r * 0.45} fill="none" stroke="#ffe9a8" strokeWidth="5" transform={`rotate(-14 ${x} ${y})`} />}</g>;
-const tablet = (x: number, y: number, w: number, on: string, n?: number) => <g transform={`translate(${x} ${y})`}><rect width={w} height={w * 0.7} rx="9" fill={INK} /><rect x="7" y="7" width={w - 14} height={w * 0.7 - 14} rx="4" fill={on} />{n && <text x={w / 2} y={w * 0.7 / 2 + 9} textAnchor="middle" fontSize="26" fontWeight="700" fill={INK}>{n}</text>}</g>;
-const bubble = (x: number, y: number, w: number, f: string, inside: React.ReactNode) => <g transform={`translate(${x} ${y})`}><path d={`M14 0h${w - 28}q14 0 14 14v24q0 14-14 14H40L22 68l2-16H14Q0 52 0 38V14Q0 0 14 0z`} fill={f} stroke={INK} strokeWidth="4" strokeLinejoin="round" />{inside}</g>;
-const dog = <g><path d="M8 12 2 34q0 8 8 8l4-14zM66 12l8 22q0 8-8 8l-6-14z" fill="#8a5a3b" /><rect x="10" y="8" width="56" height="50" rx="24" fill="#c98d5e" /><circle cx="28" cy="30" r="4" fill={INK} /><circle cx="48" cy="30" r="4" fill={INK} /><path d="M32 40h12l-6 7z" fill={INK} /><path d="M18 8 14-14l13 10L38-18 49-4l13-10L58 8z" fill="#ffc542" stroke={INK} strokeWidth="3" strokeLinejoin="round" /></g>;
-
-const DRAWN: Partial<Record<SceneId, React.ReactNode>> = {
-  "g-cover": <>
-    <rect width="400" height="200" fill="#1a1d52" />{stars}<circle cx="346" cy="42" r="20" fill="#fff3cf" />
-    <path d="M40 200V62h320v138z" fill="#0d1233" /><path d="M160 62V38h80v24" fill="#0d1233" />
-    {[0, 1].map((r) => [0, 1, 2, 3, 4, 5].map((c) => <rect key={`${r}${c}`} x={58 + c * 50} y={78 + r * 52} width="34" height="36" rx="3" fill={r === 0 && c === 2 ? "#ffd45e" : "#232a63"} />))}
-    <path d="M158 78h34l60 122H98z" fill="#ffd45e" opacity=".22" /><g transform="translate(166 78)"><circle cx="6" cy="10" r="4" fill="#7a3fd0" /><circle cx="18" cy="14" r="5" fill="#d9532c" /><circle cx="29" cy="8" r="3" fill="#1f6f9e" /></g>
-  </>,
-  "g-room": <><rect width="400" height="200" fill="#2a3278" /><path d="M0 160h400v40H0z" fill="#1a2052" />{planet(56, 74, 17, "#ff8a5c")}{planet(118, 104, 12, "#8fd8ff")}{planet(196, 70, 25, "#ffc542", true)}{planet(276, 108, 15, "#c5a3ff")}{planet(334, 66, 20, "#4fd8c4")}<path d="M372 0h28v24q-28 0-28-24z" fill="#fff" /><circle cx="388" cy="10" r="4" fill="#d9532c" /><path d="M156 176h84M156 184h84" stroke="#8fa3e6" strokeWidth="4" /><path d="M170 168q8-10 0-20M198 168q8-10 0-20M226 168q8-10 0-20" fill="none" stroke="#ffb39a" strokeWidth="4" strokeLinecap="round" /></>,
-  "g-desk": lit("#1c2a66", <><rect x="120" y="30" width="160" height="112" rx="12" fill={INK} /><rect x="130" y="40" width="140" height="92" rx="5" fill="#d9e2ff" />{["6:02", "5:58", "6:10"].map((t, i) => <g key={t}><rect x="142" y={50 + i * 26} width="66" height="16" rx="5" fill="#8fa3e6" /><text x="238" y={64 + i * 26} textAnchor="middle" fontSize="17" fontWeight="700" fill={INK}>{t}</text></g>)}<path d="M186 142h28l8 26h-44z" fill={INK} /></>),
-  "g-pet": lit("#2b2358", <><circle cx="200" cy="98" r="70" fill="none" stroke="#c5a3ff" strokeWidth="9" />{[0, 30, 60, 90, 120, 150].map((d) => <path key={d} d="M200 28v140" stroke="#c5a3ff" strokeWidth="3" opacity=".5" transform={`rotate(${d} 200 98)`} />)}<ellipse cx="200" cy="138" rx="34" ry="25" fill="#f2b45c" stroke={INK} strokeWidth="4" /><circle cx="228" cy="124" r="17" fill="#f2b45c" stroke={INK} strokeWidth="4" /><circle cx="220" cy="108" r="7" fill="#f2b45c" stroke={INK} strokeWidth="4" /><circle cx="233" cy="122" r="3.4" fill={INK} /><circle cx="244" cy="128" r="3" fill="#d9532c" /></>),
-  "g-heat": lit("#3a2350", <><rect x="136" y="26" width="128" height="140" rx="16" fill="#7f8dc4" stroke={INK} strokeWidth="5" /><circle cx="200" cy="82" r="38" fill={INK} />{[0, 120, 240].map((d) => <path key={d} d="M200 82q-16-24 4-34 16 12-4 34z" fill="#d9e2ff" transform={`rotate(${d} 200 82)`} />)}<rect x="156" y="132" width="88" height="20" rx="5" fill="#ffc542" /><path d="M264 60h50q18 0 18-18V0M136 60H86q-18 0-18-18V0" fill="none" stroke="#7f8dc4" strokeWidth="18" /></>),
-  "j-cover": <><rect width="400" height="200" fill="#1d3a5f" /><path d="M0 0h400L120 200H0z" fill="#24486f" />{bubble(40, 24, 124, "#fffdf5", null)}<g transform="translate(66 28) scale(.62)">{dog}</g>{bubble(206, 44, 150, "#ffd9cb", <text x="75" y="34" textAnchor="middle" fontSize="22" fontWeight="700" fill={INK}>BANANA</text>)}{bubble(96, 112, 208, "#ffc542", <text x="104" y="34" textAnchor="middle" fontSize="22" fontWeight="700" fill={INK}>NO RECESS EVER</text>)}</>,
-  "j-board": <><rect width="400" height="200" fill="#24486f" /><rect x="96" y="22" width="208" height="150" rx="16" fill="#fffdf5" stroke={INK} strokeWidth="5" />{[[46, "WED", "3:31"], [88, "THU", "3:44"], [130, "FRI", "3:20"]].map(([y, d, t]) => <g key={`${d}`}><circle cx="126" cy={Number(y) + 6} r="11" fill="#ff9d76" /><text x="150" y={Number(y) + 13} fontSize="20" fontWeight="700" fill={INK}>{d}</text><text x="280" y={Number(y) + 13} textAnchor="end" fontSize="20" fontWeight="700" fill={INK}>{t}</text></g>)}</>,
-  "j-tomas": lit("#4a2f4f", <>{[[132, 128], [200, 140], [268, 128]].map(([x, y]) => <g key={x}><path d={`M${x - 32} ${y}h64l-9 28h-46z`} fill="#e0a45c" stroke={INK} strokeWidth="4" strokeLinejoin="round" /><ellipse cx={x} cy={y} rx="32" ry="11" fill="#ffd45e" stroke={INK} strokeWidth="4" /><ellipse cx={x + 5} cy={y} rx="9" ry="4" fill="#8a4a1d" /></g>)}<g transform="translate(156 18)"><rect width="88" height="70" rx="10" fill={INK} /><rect x="7" y="7" width="74" height="56" rx="4" fill="#8fd8ff" /><circle cx="44" cy="32" r="13" fill="#a8683d" /><path d="M20 63q24-30 48 0z" fill="#d9532c" /><path d="M31 30q0-16 13-16t13 16q-13-8-26 0z" fill="#d9d9e6" /></g></>),
-  "j-log": lit("#18455a", <><rect x="92" y="28" width="216" height="126" rx="12" fill={INK} /><rect x="101" y="37" width="198" height="108" rx="5" fill="#d8fff6" />{[0, 1, 2].map((i) => <g key={i}><rect x="113" y={48 + i * 31} width="104" height="20" rx="5" fill="#4fd8c4" /><text x="258" y={65 + i * 31} textAnchor="middle" fontSize="19" fontWeight="700" fill={INK}>No. 4</text></g>)}<path d="M186 154h28l8 16h-44z" fill={INK} /></>),
-  "j-tablets": lit("#23407a", <>{tablet(24, 84, 84, "#8fa3e6", 1)}{tablet(118, 84, 84, "#8fa3e6", 2)}{tablet(212, 84, 84, "#8fa3e6", 3)}<g transform="translate(-6 -22)">{tablet(300, 88, 98, "#ffc542", 4)}</g><g transform="translate(306 14) scale(.62)">{dog}</g></>),
+const FILE: Record<SceneId, string> = {
+  cover: "mystery-cover", booth: "mystery-booth", malik: "mystery-malik", bakery: "mystery-bakery", datacenter: "mystery-datacenter",
+  "g-cover": "ghost-cover", "g-room": "ghost-room", "g-desk": "ghost-desk", "g-pet": "ghost-pet", "g-heat": "ghost-heat",
+  "j-cover": "jada-cover", "j-board": "jada-steps", "j-tomas": "jada-tomas", "j-log": "jada-log", "j-tablets": "jada-tablets",
 };
-export function CaseScene({ id, className }: { id: SceneId; className?: string }) {
-  const src = PAINTED[id];
-  if (src)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={`/images/lula/${src}.webp`} alt="" className={`object-cover ${className ?? ""}`} />;
-  return <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>{DRAWN[id]}</svg>;
+export const sceneSrc = (id: SceneId) => `/images/lula/deck/${FILE[id]}.webp`;
+
+/** `wide` is for covers only: the whole painting, with dark sky on the left for a title. */
+export function CaseScene({ id, wide, className }: { id: SceneId; wide?: boolean; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={wide ? sceneSrc(id).replace(".webp", "-wide.webp") : sceneSrc(id)} alt="" className={`object-cover ${className ?? ""}`} />;
 }

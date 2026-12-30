@@ -28,7 +28,7 @@ export function KnowList() {
         <p className="flex-1 font-[family-name:var(--font-pop)] text-2xl font-bold leading-tight sm:text-3xl">{n === KNOW.length ? "You know all six" : "Try all six"}</p>
         <p className="text-xl font-bold tabular-nums">{n} of {KNOW.length}</p>
       </div>
-      <ul className="grid gap-x-6 gap-y-1 p-3 sm:grid-cols-2 sm:p-6">
+      <ul className="grid gap-x-6 gap-y-1 p-3 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
         {KNOW.map((k) => {
           const on = done.includes(knowKey(k.id));
           return <li key={k.id}><Link href={knowHref(k.id)} className="flex min-h-14 items-center gap-3 rounded-xl px-2 text-lg font-bold hover:bg-black/5 sm:text-xl"><span className={cn("know-check", on && "is-on")}>{on && <Check className="h-6 w-6" strokeWidth={4} aria-label="Done" />}</span>{k.name}</Link></li>;
