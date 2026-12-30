@@ -10,8 +10,8 @@ export function GameFace({ game: g, extra }: { game: GameInfo; extra?: React.Rea
   const picture = gamePicture(g.id);
   return (
     <>
-      <span className="block h-44 overflow-hidden" style={{ background: b.color }}>
-        <span className="block h-full transition-transform duration-200 group-hover:scale-110">
+      <span className="block aspect-video w-full shrink-0 overflow-hidden" style={{ background: b.color }}>
+        <span className="block h-full transition-transform duration-200 group-hover:scale-[1.03]">
           {picture ? <Image src={picture} alt="" width={800} height={450} unoptimized className="h-full w-full object-cover" /> : <GameArt id={g.id} />}
         </span>
       </span>

@@ -2,5 +2,15 @@
 // in game-art.tsx. To add one: save it as public/images/lula/games/<id>.webp
 // (800 x 450), then put its id in this list.
 
-const PAINTED: string[] = [];
+const PAINTED: string[] = [
+  "hover-dash",
+  "stack-up",
+  "grid-race",
+  "loop-lab",
+  "signal-split",
+  "on-beat",
+  "launch-window",
+  "say-it-straight",
+  "reset",
+];
 export const gamePicture = (id: string) => (PAINTED.includes(id) ? `/images/lula/games/${id}.webp` : null);
