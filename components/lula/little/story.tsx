@@ -5,68 +5,10 @@ import { cn } from "@/lib/utils";
 import { shuffle, type Story } from "@/lib/lula/little/games";
 import { say } from "@/lib/lula/little/say";
 import { Pic } from "./pics";
-import { Dots } from "./play";
 import { SayButton } from "./say-button";
 import { After, Ask, useTries } from "./turns";
 
-export function StoryTime({ story: s, onDone }: { story: Story; onDone: (right: number, of: number) => void }) {
-  const [page, setPage] = useState(0);
-  const [ask, setAsk] = useState<number | null>(null);
-  const [right, setRight] = useState(0);
-  const text = s.pages[page];
-  useEffect(() => {
-    if (ask === null) say(page === 0 ? `${s.title}. ${text}` : text);
-  }, [ask, page, s.title, text]);
-  if (ask !== null)
-    return (
-      <>
-        <Dots at={ask} of={s.asks.length} />
-        <Question
-          key={ask}
-          a={s.asks[ask]}
-          last={ask === s.asks.length - 1}
-          onNext={(first) => {
-            const n = right + (first ? 1 : 0);
-            if (ask === s.asks.length - 1) return onDone(n, s.asks.length);
-            setRight(n);
-            setAsk(ask + 1);
-          }}
-        />
-        <div className="text-center">
-          <button type="button" className="little-btn little-btn-plain" onClick={() => (setAsk(null), setPage(0))}>
-            Read it again
-          </button>
-        </div>
-      </>
-    );
-  return (
-    <article className="little-book mx-auto w-full max-w-3xl">
-      <div className="flex justify-center rounded-t-3xl py-7" style={{ background: ["#BFE6EE", "#F9E0A0", "#F4C9BD"][page % 3] }}>
-        <Pic id={s.pic} className="h-32 w-32 sm:h-48 sm:w-48" />
-      </div>
-      <div className="p-6 sm:p-10">
-        <h1 className={page === 0 ? "mb-3 text-3xl font-bold sm:text-4xl" : "sr-only"}>{s.title}</h1>
-        <p className="min-h-32 text-2xl leading-relaxed sm:text-3xl sm:leading-relaxed">{text}</p>
-        <div className="mt-6 flex items-center justify-between gap-3">
-          <button type="button" className="little-btn little-btn-plain" disabled={page === 0} onClick={() => setPage(page - 1)}>
-            Back
-          </button>
-          <span className="flex items-center gap-3 text-lg font-bold">
-            <SayButton text={text} label="Read this page to me" />
-            <span className="hidden sm:inline">
-              {page + 1} of {s.pages.length}
-            </span>
-          </span>
-          <button type="button" className="little-btn" onClick={() => (page < s.pages.length - 1 ? setPage(page + 1) : setAsk(0))}>
-            {page < s.pages.length - 1 ? "Next page" : "Talk about it"}
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function Question({ a, last, onNext }: { a: Story["asks"][number]; last: boolean; onNext: (first: boolean) => void }) {
+export function Question({ a, last, onNext }: { a: Story["asks"][number]; last: boolean; onNext: (first: boolean) => void }) {
   const [shown] = useState(() => shuffle(Math.random, a.options.map((o, i) => ({ text: o, right: i === 0 }))));
   const [out, setOut] = useState<string[]>([]);
   const t = useTries();

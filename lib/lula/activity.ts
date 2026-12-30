@@ -36,7 +36,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   for (const [id, n] of Object.entries(now.jobs)) {
     const more = n - (old.jobs[id] ?? 0);
     const j = JOBS.find((x) => x.id === id);
-    if (more > 0 && j) out.push({ kind: "learn", line: `Finished an Outpost job: ${j.name}${times(more)}` });
+    if (more > 0 && j) out.push({ kind: "learn", line: `Finished a fix-it job: ${j.name}${times(more)}` });
   }
   for (const c of ACADEMY) {
     const [a, b] = now.checks[c.id] ?? [-1, -1];

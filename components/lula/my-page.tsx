@@ -79,7 +79,7 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
             {step === "player" ? playerName(save.name) : droneName(save.drone)}
           </p>
           {step === "player" ? <PlayerPicks /> : <DronePicks />}
-          {step === "drone" && !little && <p className="mt-3 text-sm text-[var(--soft)]">More parts open as you fix things at the Outpost.</p>}
+          {step === "drone" && !little && <p className="mt-3 text-sm text-[var(--soft)]">More parts open as you fix things at the Center.</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             {step === "player" ? (
               <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => setStep("drone")}>
@@ -166,7 +166,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
         <section className={card}>
           <h2 className="mb-1 text-2xl font-extrabold">Learning games</h2>
           <GameRecord games={record.games} empty="Finish a game and it shows up here." />
-          {!little && <p className="mt-3">Outpost jobs fixed: {record.jobs} of 10</p>}
+          {!little && <p className="mt-3">Fix-it jobs done: {record.jobs} of 10</p>}
           <Link href={little ? "/lula/little" : "/lula/arcade"} className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
             Pick a game
           </Link>

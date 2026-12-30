@@ -158,28 +158,16 @@ export const PAGES: Record<string, PageSeo> = {
       "Fix a new planet in 3D, play and build games, and take short courses. Free for elementary, middle and high school. No sign-in to play, no ads.",
     image: "/images/lula/outpost.jpg",
   },
-  "/lula/outpost": {
-    title: "The Outpost: fix a new world in 3D",
-    description:
-      "An open 3D world for middle and high schoolers. Be the tech intern on a new planet: fix servers, solar batteries, cable, a robot arm and more, with a drone pal. Free.",
-    image: "/images/lula/outpost.jpg",
-  },
   "/lula/arcade": {
     title: "The LULA arcade: free games for teens",
     description:
-      "Learning games, just-for-fun games, and games other kids made. No ads, no money. Learning earns the points you play with. Free in your browser.",
-    image: "/images/lula/outpost.jpg",
-  },
-  "/lula/make": {
-    title: "Game Lab: make your own game, free",
-    description:
-      "Paint levels, set the rules and play your own game in the browser. With an account, middle and high schoolers can send one in for the arcade. No code needed.",
+      "Play learning games and games other kids made, or build your own in the Game Lab. No ads, no code needed. Learning earns the points you play with.",
     image: "/images/lula/outpost.jpg",
   },
   "/lula/center": {
     title: "The LULA Center: a 3D world to explore",
     description:
-      "Fly over a 3D plaza, then walk into an arcade with bowling and air hockey, a mall, a theater with four screens and a museum. Free, in your browser.",
+      "Fly over a 3D plaza with an arcade, a mall, a theater and a museum, then head out to the valley and fix servers, solar batteries and a robot arm. Free.",
     image: "/images/lula/center.jpg",
   },
   "/lula/explore": {
@@ -260,22 +248,28 @@ export const PAGES: Record<string, PageSeo> = {
       "Meet Zai, Nari, Omarian and Kairon, tap to turn on their armor, and play the free Full Sync game. For kindergarten to 5th grade. No sign-in and no ads.",
     image: "/images/lula/full-sync-flight.webp",
   },
-  "/lula/little/classes": {
-    title: "Free classes for kindergarten to 5th grade",
+  "/lula/little/activities": {
+    title: "Free activities, coloring pages and workbooks, K to 5",
     description:
-      "Short classes kids can read or hear: grow your own food, how computers stay cool, and how to boss a robot. Each lesson ends with something to try at home.",
-    image: "/images/lula/elementary-arrival-small.webp",
+      "Learning games, coloring pages to print or color on screen, workbook pages that change every time, and things to make at home with a grown-up. All free.",
+    image: "/images/lula/paper-hill-small.webp",
+  },
+  "/lula/little/library": {
+    title: "Story Time with Sprig: free read-along stories, K to 5",
+    description:
+      "Sprig the robot reads out loud, or kids read to Sprig. Eight free stories for kindergarten to 5th grade, with words you can tap to hear and questions to talk about.",
+    image: "/images/lula/codex-reading-small.webp",
   },
   "/lula/little/planet": {
     title: "A little planet that grows when kids learn",
     description:
-      "Every kid in LULA Littles gets a planet with a light inside. Learning games and classes make it grow. Free for kindergarten to 5th grade, with no sign-in.",
+      "Every kid in LULA Littles gets a planet with a light inside. Learning games and classes make it grow. Kids sign in to see their own. Free for kindergarten to 5th grade.",
     image: "/images/lula/elementary-arrival-small.webp",
   },
   "/lula/base": {
     title: "Your home base for middle and high school",
     description:
-      "Look after a planet that grows when you learn, pick up a job at the Outpost, meet friends at the Center and build a game for the arcade.",
+      "Look after a planet that grows when you learn, pick up a fix-it job, meet friends at The Center and build a game for the arcade.",
     image: "/images/lula/outpost.jpg",
   },
   "/lula/grown-ups": {

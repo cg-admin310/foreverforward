@@ -197,7 +197,7 @@ export function FriendsPanel({ meet, canTalk, code, setCode, status, friends, he
           </button>
           <Report code={code} friends={friends} onSent={voice.leave} />
         </div>
-        <p className="mt-5 text-sm leading-relaxed text-[var(--soft)]">The room follows you between the Outpost and the Center. It closes after 4 hours.</p>
+        <p className="mt-5 text-sm leading-relaxed text-[var(--soft)]">The room follows you everywhere in the Center. It closes after 4 hours.</p>
       </div>
     );
   return (

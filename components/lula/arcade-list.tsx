@@ -78,7 +78,7 @@ export function ArcadeList({ friends, busy, onPlay, onTogether, wide }: { friend
           </ul>
         ) : (
           <p className="text-[var(--soft)]">
-            None yet. <a href="/lula/make" className="font-bold text-white underline underline-offset-4">Make the first one</a>.
+            None yet. <a href="/lula/arcade?tab=lab" className="font-bold text-white underline underline-offset-4">Make the first one</a>.
           </p>
         )}
       </section>

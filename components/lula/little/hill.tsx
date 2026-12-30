@@ -1,23 +1,27 @@
 "use client";
 
-// Paper Hill: six places to visit. Every game you finish plants a flower there.
+// Paper Hill: five places to visit. Every game you finish plants a flower there.
 
 import Image from "next/image";
 import Link from "next/link";
+import { COOL } from "@/lib/lula/little/full-sync";
 import { LITTLE } from "@/lib/lula/little/games";
+import { STORY_GAME } from "@/lib/lula/little/library";
 import type { PicId } from "@/lib/lula/little/pics";
 import { useLula } from "@/lib/lula/progress";
 import { Pic } from "./pics";
 import { SayButton } from "./say-button";
 import { Solo } from "./solo";
 
-const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "story-nook": "book", "feelings-tree": "tree" };
-const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden", "story-nook": "codex-reading" };
+const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "feelings-tree": "tree" };
+const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden" };
 const BED = 6;
+/** Stories live in the Library now. */
+export const HILL = LITTLE.filter((g) => g.id !== STORY_GAME);
 
 export function Hill() {
   const { plays } = useLula();
-  const total = LITTLE.reduce((n, g) => n + (plays[g.id] ?? 0), 0);
+  const total = HILL.reduce((n, g) => n + (plays[g.id] ?? 0), 0);
   return (
     <section id="hill" className="relative isolate scroll-mt-28 overflow-hidden">
       <div aria-hidden className="tessel-pond absolute inset-0 -z-10" />
@@ -32,8 +36,20 @@ export function Hill() {
             <SayButton text="This is Paper Hill. Pick a place to play. Every time you finish a game, a flower grows there." label="Hear about Paper Hill" />
           </div>
         </div>
-        <ul className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
-          {LITTLE.map((g, i) => {
+        <div className="mt-8">
+          <PlayCards />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Every game an elementary kid can play. */
+export function PlayCards() {
+  const { plays } = useLula();
+  return (
+        <ul className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+          {HILL.map((g, i) => {
             const n = plays[g.id] ?? 0;
             return (
               <li key={g.id}>
@@ -50,8 +66,13 @@ export function Hill() {
               </li>
             );
           })}
+          <li>
+            <Link href={COOL.href} className="little-card flex h-full flex-col items-center p-3 text-center sm:p-5" style={{ ["--tilt" as string]: "1deg" }}>
+              <Image src="/images/lula/keep-it-cool.webp" width={800} height={450} unoptimized className="h-28 w-full rounded-2xl object-cover sm:h-40" alt="" />
+              <span className="mt-3 text-xl font-bold leading-tight sm:text-3xl">{COOL.name}</span>
+              <span className="mt-2 flex min-h-9 items-center text-lg font-bold">A Full Sync game</span>
+            </Link>
+          </li>
         </ul>
-      </div>
-    </section>
   );
 }

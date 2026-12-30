@@ -209,7 +209,7 @@ function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean
         <div>
           <h3 className="text-xl font-extrabold">How they&apos;re doing</h3>
           <p className="mt-1 text-lg">
-            {k.school === "elementary" ? `${k.points.reduce((n, x) => n + x.n, 0)} points so far` : `Level ${k.level}, ${k.jobs} of 10 Outpost jobs fixed`}
+            {k.school === "elementary" ? `${k.points.reduce((n, x) => n + x.n, 0)} points so far` : `Level ${k.level}, ${k.jobs} of 10 fix-it jobs done`}
           </p>
           <p className="mt-1 text-[var(--soft)]">{MOOD_LINE[k.record.planet]}</p>
           <dl className="mt-4 space-y-2.5">

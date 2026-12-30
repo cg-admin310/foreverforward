@@ -231,7 +231,7 @@ function MakerLab({ onDone }: LabProps) {
     <div>
       <p className="text-lg leading-relaxed">Open the Game Lab and build one level. Give it at least one gem, one robot and one rule. Then beat it yourself.</p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <Link href="/lula/make" target="_blank" className="lula-btn" onClick={() => setWent(true)}>
+        <Link href="/lula/arcade?tab=lab" target="_blank" className="lula-btn" onClick={() => setWent(true)}>
           Open the Game Lab
         </Link>
         <button type="button" className="lula-btn lula-btn-quiet" disabled={!went} onClick={onDone}>

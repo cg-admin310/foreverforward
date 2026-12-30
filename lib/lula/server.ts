@@ -8,6 +8,7 @@ import { ADULT_AGE, ageOn, MIN_AGE } from "@/lib/network/safety";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TALK_FIRST_UNDER, type Meet } from "./family";
 import { LULA_ORGS, SCHOOL_COOKIE, SCHOOLS, asSchool, schoolOfOrg, type School } from "./school";
+import { SAMPLE, SAMPLE_SIGNED_IN } from "./sample/mode";
 import { cleanSave, type LulaSave } from "./save";
 
 
@@ -84,6 +85,9 @@ export const getLulaWho = cache(async (): Promise<"player" | "parent" | "guest">
   const { data } = await createAdminClient().from("lula_parents").select("member_id").eq("member_id", viewer.member.id).maybeSingle();
   return data ? "parent" : "guest";
 });
+
+/** Planets, points and progress belong to an account. In test mode the test bar can pretend. */
+export const isSignedIn = cache(async (): Promise<boolean> => !!(await getLulaPlayer()) || (SAMPLE && (await cookies()).get(SAMPLE_SIGNED_IN)?.value === "1"));
 
 /** A kid's own school, or the one a visitor picked. Null when nobody has said. */
 export const getSchool = cache(async (): Promise<School | null> => {

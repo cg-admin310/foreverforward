@@ -25,8 +25,8 @@ const COLORS = ["#ffb92e", "#fbf1e3", "#8fb4ff"];
 
 export default async function LulaCoursesPage() {
   const [directory, player, picked, tutoring] = await Promise.all([getNetworkDirectory(), getLulaPlayer(), getSchool(), loadKidTutoring()]);
-  if (player?.school === "elementary") redirect("/lula/little/classes");
-  // Littles who wander over still see the teen catalog; theirs is /lula/little/classes.
+  if (player?.school === "elementary") redirect("/lula/little/activities");
+  // Littles who wander over still see the teen catalog; theirs is /lula/little/activities.
   const school = picked && picked !== "elementary" ? picked : "middle";
   const org = orgOf(school);
   const courses = directory.courses.filter((c) => c.orgSlug === org && !isTeenClass(c.courseSlug));

@@ -48,7 +48,7 @@ export default function FamiliesPage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <div className="grid overflow-hidden rounded-3xl bg-[#1B2D5C] lg:grid-cols-[1.1fr_1fr]">
             <div className="relative min-h-60 lg:min-h-[26rem]">
-              <Image src="/images/lula/outpost.jpg" alt="The Outpost in Lula: a 3D base on a new planet" fill priority sizes="(min-width: 1024px) 40rem, 100vw" className="object-cover" />
+              <Image src="/images/lula/outpost.jpg" alt="The Center in LULA: a 3D base on a new planet" fill priority sizes="(min-width: 1024px) 40rem, 100vw" className="object-cover" />
             </div>
             <div className="p-6 sm:p-10">
               <h2 id="lula" className="text-4xl font-extrabold tracking-tight text-[#F2A93B] sm:text-5xl">Lula</h2>

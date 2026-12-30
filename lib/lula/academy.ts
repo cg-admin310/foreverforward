@@ -52,7 +52,7 @@ export interface AcademyCourse {
 }
 const it = (lv: 1 | 2 | 3, q: string, options: string[], right: number, why: string, read?: string): Item => ({ lv, q, options, right, why, read });
 
-const WELLS = "The outpost's first well ran dry in a month. The second lasted a year. Before digging a third, Amara stopped the crew and walked the valley with a notebook. She marked every place where plants stayed green after the dry season. Most of her marks fell in one long curve. \"That's not luck,\" she said. \"That's a river we can't see.\"";
+const WELLS = "The Center's first well ran dry in a month. The second lasted a year. Before digging a third, Amara stopped the crew and walked the valley with a notebook. She marked every place where plants stayed green after the dry season. Most of her marks fell in one long curve. \"That's not luck,\" she said. \"That's a river we can't see.\"";
 const BIKES = "Our school should add a bike rack by the back gate. Last month, 31 students said they would ride if they had a safe place to lock up. Right now, eight bikes get chained to one fence, and two have been stolen. A rack costs less than one week of bus fuel. Bikes are also just cooler than buses.";
 const BATS = "Bats have a bad reputation, but farmers love them. A single small bat can eat hundreds of insects in an hour. Many of those insects would have eaten corn, cotton or rice. Some bats also spread seeds and pollinate flowers, including the plants that give us agave. Where bats disappear, farmers often have to spray more.";
 const LIB = "The library's new night hours are a hit. On Mondays, the reading room used to be empty by five. Now every table is taken until nine. Some people come for the quiet. Others come because the heat works. One man told the librarian he hadn't finished a book in ten years, and he had just finished three.";
@@ -74,7 +74,7 @@ const MIDDLE: Omit<AcademyCourse, "school">[] = [
         id: "patterns", title: "It finds patterns", minutes: 5,
         ways: {
           plain: ["Most programs follow rules a person wrote: if this happens, do that.", "AI is different. People show it a lot of examples, and it finds patterns in them. Then it uses those patterns to make a guess about something new.", "Guess is the right word. It doesn't know things the way you do. It works out what's likely."],
-          story: ["Amara runs the mail room at the Outpost. Every day she sorts 400 packages by hand. She could write a rule, like \"if it's heavy, it goes to the Foundry\". But light things go there too.", "So she tries something else. She shows a computer 1,000 packages she already sorted, with the right answer for each. It starts to notice: these labels, this size, this sender usually mean Foundry.", "On Monday it gets a package it has never seen and says, \"Foundry, 92% sure.\" It's right. It isn't magic. It's 1,000 of Amara's decisions, turned into a pattern."],
+          story: ["Amara runs the mail room at the Center. Every day she sorts 400 packages by hand. She could write a rule, like \"if it's heavy, it goes to the Foundry\". But light things go there too.", "So she tries something else. She shows a computer 1,000 packages she already sorted, with the right answer for each. It starts to notice: these labels, this size, this sender usually mean Foundry.", "On Monday it gets a package it has never seen and says, \"Foundry, 92% sure.\" It's right. It isn't magic. It's 1,000 of Amara's decisions, turned into a pattern."],
           steps: ["Collect examples. A thousand photos, songs or sentences.", "Label them, so each one comes with a right answer.", "Let the computer look for patterns that match the labels.", "Give it something new. It makes a guess from the patterns.", "Check the guess. If it's wrong a lot, go back to step one."],
         },
         ask: [
@@ -99,7 +99,7 @@ const MIDDLE: Omit<AcademyCourse, "school">[] = [
         id: "wrong", title: "Wrong, but confident", minutes: 6,
         ways: {
           plain: ["AI can be wrong and still sound sure. Chatbots write what's likely to come next, and a likely sentence isn't always a true one.", "It can also be unfair. If the examples leave people out, it works worse for those people. That's called bias in the data.", "So ask two questions. How would I check this? And who was left out of the examples?"],
-          story: ["Nia asked a chatbot for three books about the woman who designed the Outpost's bridge. It gave her three titles, with page counts. They sounded great.", "The librarian looked for a long time. None of them existed. The chatbot had written what a book list usually looks like.", "Nia still uses it. She just has a rule now: anything with a name, a number or a date gets looked up somewhere else."],
+          story: ["Nia asked a chatbot for three books about the woman who designed the Center's bridge. It gave her three titles, with page counts. They sounded great.", "The librarian looked for a long time. None of them existed. The chatbot had written what a book list usually looks like.", "Nia still uses it. She just has a rule now: anything with a name, a number or a date gets looked up somewhere else."],
           steps: ["Read the answer once for what it says.", "Circle every name, number and date.", "Look those up somewhere a person is responsible for, like a library, a textbook or an official site.", "Ask who might be missing from the examples it learned from.", "Then decide how much to trust it."],
         },
         ask: [
@@ -173,7 +173,7 @@ const MIDDLE: Omit<AcademyCourse, "school">[] = [
         id: "grid", title: "Everything has an address", minutes: 7,
         ways: {
           plain: ["A game needs to know where everything is. It uses two numbers: x for left and right, y for up and down.", "Start at (0, 0), the origin. (3, 2) means 3 right and 2 up. (−3, −2) means 3 left and 2 down.", "To move something, you change a number. Going right is adding to x."],
-          story: ["The Outpost's delivery drone kept dropping lunch in the lake. Its map said the school was at (4, −3). The kid who typed it in had put (−4, 3).", "Same digits, opposite corner. Left instead of right, up instead of down.", "Now there's a sign over the desk: x first, then y, and check your minus signs."],
+          story: ["The Center's delivery drone kept dropping lunch in the lake. Its map said the school was at (4, −3). The kid who typed it in had put (−4, 3).", "Same digits, opposite corner. Left instead of right, up instead of down.", "Now there's a sign over the desk: x first, then y, and check your minus signs."],
           steps: ["Find the origin, (0, 0).", "Read x first. Plus means right, minus means left.", "Then read y. Plus means up, minus means down.", "Put your finger there.", "To move 2 left, take 2 away from x. Leave y alone."],
         },
         lab: "grid",

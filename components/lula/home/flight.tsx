@@ -73,7 +73,7 @@ export function Flight() {
               <a className="lula-btn !min-h-14 text-lg" href="#schools">
                 Pick your side
               </a>
-              <p className="font-medium max-sm:hidden">Free. No sign-in, no ads.</p>
+              <p className="font-medium max-sm:hidden">Free to play. No ads.</p>
             </div>
           </div>
         </div>

@@ -22,7 +22,7 @@ const SHELVES = [
   { name: "The big ones", line: "These take a while. That's what makes them great.", color: "#7a3fd0", upTo: Infinity },
 ];
 const EARN = [
-  { what: "Finish a lesson", pays: 20, href: "/lula/little/classes", go: "Pick a class", color: "#8fd8f2" },
+  { what: "Finish a lesson", pays: 20, href: "/lula/little/activities#learn", go: "Pick a lesson", color: "#8fd8f2" },
   { what: `Win at ${COOL.name}`, pays: COOL.points, href: COOL.href, go: "Play", color: "#a7dc8a" },
   { what: "Turn in a book report", pays: 150, href: "/lula/reports", go: "Tell us about a book", color: "#ffc94f" },
 ];
@@ -94,7 +94,7 @@ function Prize({ r, canAsk, onAsked }: { r: Reward; canAsk: boolean; onAsked: ()
   );
 }
 
-export function LittleRewards({ rewards, mine }: { rewards: Reward[]; mine: Mine }) {
+export function LittleRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mine: Mine; signedIn: boolean }) {
   const router = useRouter();
   const have = usePoints(mine);
   const goal = useGoal("little");
@@ -114,12 +114,18 @@ export function LittleRewards({ rewards, mine }: { rewards: Reward[]; mine: Mine
               <SayButton text="This is the prize wall. Learn and play to get points. Then trade them for real prizes!" label="Read this to me" />
             </p>
           </div>
-          <p className="prize-have">
-            <span className="text-6xl sm:text-7xl">
-              <Count to={have} />
-            </span>
-            my points
-          </p>
+          {signedIn ? (
+            <p className="prize-have">
+              <span className="text-6xl sm:text-7xl">
+                <Count to={have} />
+              </span>
+              my points
+            </p>
+          ) : (
+            <Link href="/lula/sign-in" className="little-btn little-btn-gold">
+              Sign in to see my points
+            </Link>
+          )}
         </div>
         <div id="saving" className="mt-8 scroll-mt-24">
           {saving ? <Path r={saving} have={have} /> : rewards.length > 0 && <p className="prize-path text-2xl font-bold">Look around. When you see one you love, tap &quot;I want this one!&quot;</p>}

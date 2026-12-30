@@ -1,4 +1,4 @@
-// The elementary side of LULA: six places on Paper Hill, each with one game.
+// The elementary side of LULA: the places on Paper Hill, each with one game, and Story Time in the Library.
 
 import type { BucketId } from "../buckets";
 import type { PicId } from "./pics";
@@ -18,7 +18,7 @@ export const LITTLE: LittleGame[] = [
   { id: "cookie-words", name: "Word Bakery", bucket: "words", line: "Tap the cookies to spell the word.", skill: "Letter sounds and spelling", color: "#E98A4B" },
   { id: "pizza-party", name: "Pizza Porch", bucket: "math", line: "Put toppings on just the right slices.", skill: "Counting, equal parts and fractions", color: "#D9503F" },
   { id: "bug-garden", name: "Bug Garden", bucket: "science", line: "Look close. What does each living thing need?", skill: "Plants, animals and what they need to live", color: "#5E9E4A" },
-  { id: "story-nook", name: "Story Nook", bucket: "words", line: "Listen to a story, then talk about it.", skill: "Reading and understanding short stories", color: "#8B6BB8" },
+  { id: "story-nook", name: "Story Time with Sprig", bucket: "words", line: "Listen to a story, then talk about it.", skill: "Reading and understanding short stories", color: "#8B6BB8" },
   { id: "feelings-tree", name: "Feelings Tree", bucket: "mind", line: "How does everybody feel? What could they do?", skill: "Naming feelings, kind words and slow breathing", color: "#D86F95" },
 ];
 export const littleGame = (id: string) => LITTLE.find((g) => g.id === id);
@@ -218,7 +218,7 @@ export function pickRound(id: "bug-garden" | "feelings-tree", step: Step, used: 
 export const ALL_PICKS = [...Object.values(GARDEN).flat(), ...Object.values(FEEL).flat()];
 export const ALL_WORDS = { EASY, LONG, TRICKY };
 
-/* Story Nook */
+/* Short stories. The Library adds covers, pictures and two longer ones. */
 
 export interface Story {
   id: string;

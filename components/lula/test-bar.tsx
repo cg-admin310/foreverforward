@@ -6,7 +6,7 @@ import { resetSample } from "@/lib/actions/lula-sample";
 import { updateLula } from "@/lib/lula/progress";
 
 /** Only in test mode. Says nothing here is real, and gets you to every side of it. */
-export function TestBar() {
+export function TestBar({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
   const b = "min-h-11 rounded-lg bg-[#0b1230] px-3.5 font-bold !text-white";
   return (
@@ -14,6 +14,16 @@ export function TestBar() {
       <p className="font-bold">Test mode. These rewards and educators aren&apos;t real.</p>
       <button type="button" className={b} onClick={() => updateLula((s) => ({ ...s, credits: s.credits + 1000 }))}>
         Add 1,000 points
+      </button>
+      <button
+        type="button"
+        className={b}
+        onClick={() => {
+          document.cookie = `lula_sample_in=${signedIn ? 0 : 1}; path=/lula; samesite=lax`;
+          router.refresh();
+        }}
+      >
+        {signedIn ? "Pretend to sign out" : "Pretend to sign in"}
       </button>
       <Link href="/lula/rewards" className={`${b} inline-flex items-center`}>Teen</Link>
       <Link href="/lula/little/rewards" className={`${b} inline-flex items-center`}>Littles</Link>

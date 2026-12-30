@@ -7,3 +7,5 @@ import "server-only";
  * real site.
  */
 export const SAMPLE = process.env.LULA_SAMPLE === "1" && !process.env.VERCEL && /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+/** Test mode only: the cookie that pretends somebody signed in. */
+export const SAMPLE_SIGNED_IN = "lula_sample_in";

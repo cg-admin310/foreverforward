@@ -16,10 +16,18 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Full Sync has its own page in LULA Littles.
+      // One Center: the Outpost's fix-it jobs are in the valley outside it, and
+      // the Game Lab is a tab in the arcade.
+      { source: "/lula/outpost", destination: "/lula/center?go=valley", permanent: false },
+      { source: "/lula/make", destination: "/lula/arcade?tab=lab", permanent: false },
+      // Littles: the classes grew into Activities, and Story Nook is the Library.
+      { source: "/lula/little/classes", destination: "/lula/little/activities", permanent: false },
+      { source: "/lula/little/classes/:id", destination: "/lula/little/activities/:id", permanent: false },
+      { source: "/lula/little/story-nook", destination: "/lula/little/library", permanent: false },
       // Teens have educators, Littles have teachers.
       { source: "/lula/tutors", destination: "/lula/educators", permanent: false },
       { source: "/lula/tutors/:slug", destination: "/lula/educators/:slug", permanent: false },
+      // Full Sync has its own page in LULA Littles.
       { source: "/lula/little/fest", destination: "/lula/little/full-sync", permanent: false },
       { source: "/lula/little/fest/keep-it-cool", destination: "/lula/little/full-sync/keep-it-cool", permanent: false },
       // December 2026: the site is laid out by who's visiting. Teen classes are

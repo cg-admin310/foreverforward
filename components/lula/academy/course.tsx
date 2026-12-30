@@ -189,7 +189,7 @@ export function Course({ id }: { id: string }) {
           </p>
           {c.id === MAKER_COURSE && !passedMaker(save) && <p className="mt-3 text-lg font-semibold">Score {PASS} or better on the last check and you can send your own game to the arcade. Look back at any lesson, then try it again.</p>}
           {c.id === MAKER_COURSE && passedMaker(save) && (
-            <Link href="/lula/make" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--ink)] px-5 font-bold text-white">
+            <Link href="/lula/arcade?tab=lab" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--ink)] px-5 font-bold text-white">
               Send in your game
             </Link>
           )}

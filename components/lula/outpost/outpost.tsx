@@ -187,7 +187,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
 
   return (
     <div className="relative h-[calc(100dvh-8rem)] min-h-[30rem] select-none overflow-hidden bg-[#7FC4C4] md:h-[calc(100dvh-4rem)]">
-      <h1 className="sr-only">The LULA Outpost</h1>
+      <h1 className="sr-only">The Center: fix-it jobs in the valley</h1>
       <div className="absolute inset-0 touch-none" onPointerDown={(e) => panel !== "closet" && lookAround(e, controls)}>
         <OutpostScene
           look={save.look}
@@ -219,9 +219,9 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
       {!entered && (
         <div className="tessel-intro absolute inset-0 z-30 flex flex-col items-center overflow-y-auto px-5 py-6 text-center" data-school={high ? "high" : "middle"}>
           <p className="mb-3 mt-auto font-bold tracking-wider text-[var(--gold)]">{high ? "HIGH SCHOOL" : "MIDDLE SCHOOL"} · AFTER THE LAST TRAM</p>
-          <p className="lula-shout text-5xl sm:text-7xl">The Outpost</p>
+          <p className="lula-shout text-5xl sm:text-7xl">Out in the valley</p>
           <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed">
-            {high ? "The greenhouses need power after sunset." : "The last tram just pulled in."} Keep the Outpost on {PLANET} running with your SOLO, <strong className="text-[var(--gold)]">{droneName(save.drone)}</strong>.
+            {high ? "The greenhouses need power after sunset." : "The last tram just pulled in."} Keep the Center on {PLANET} running with your SOLO, <strong className="text-[var(--gold)]">{droneName(save.drone)}</strong>.
           </p>
           <p className="mt-3 max-w-lg text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look. Space takes off and climbs, Shift comes down. F to pulse, E to use things.</p>
           <p className="mt-3 hidden max-w-lg text-[15px] [@media(pointer:coarse)]:block">Left thumb moves you. Drag anywhere else to look around. The buttons on the right fly, pulse and use things.</p>

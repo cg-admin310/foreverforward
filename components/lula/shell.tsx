@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Gamepad2, Gift, Globe, GraduationCap, House, Menu, Star, UserRound, Volume2, VolumeX, Wrench, X, Zap } from "lucide-react";
+import { BookOpen, Gamepad2, Gift, Globe, GraduationCap, House, Menu, Scissors, Star, UserRound, Volume2, VolumeX, Wrench, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
 import { levelOf, totalPoints } from "@/lib/lula/buckets";
@@ -20,10 +20,8 @@ import { GoalStrip } from "./rewards/goal-strip";
 
 const LINKS = [
   { href: "/lula/base", label: "My base" },
-  { href: "/lula/outpost", label: "Outpost" },
   { href: "/lula/center", label: "The Center" },
   { href: "/lula/arcade", label: "Arcade", also: "/lula/play" },
-  { href: "/lula/make", label: "Game Lab" },
   { href: "/lula/courses", label: "Courses", also: "/lula/learn" },
   { href: "/lula/projects", label: "Projects", also: "/lula/explore" },
   { href: "/lula/educators", label: "Educators" },
@@ -34,25 +32,27 @@ const DOCK = [
   { href: "/lula/base", label: "Base", icon: House },
   { href: "/lula/arcade", label: "Play", also: "/lula/play", icon: Gamepad2 },
   { href: "/lula/courses", label: "Learn", also: "/lula/learn", icon: GraduationCap },
-  { href: "/lula/projects", label: "Make", also: "/lula/make", icon: Wrench },
+  { href: "/lula/projects", label: "Make", also: "/lula/explore", icon: Wrench },
   { href: "/lula/rewards", label: "Rewards", also: "/lula/reports", icon: Gift },
 ];
 
 const LITTLE_LINKS = [
   { href: "/lula/little", label: "Home" },
-  { href: "/lula/little/full-sync", label: "Full Sync" },
-  { href: "/lula/little/classes", label: "Classes" },
+  { href: "/lula/little/library", label: "Library" },
+  { href: "/lula/little/activities", label: "Activities" },
   { href: "/lula/little/planet", label: "My planet" },
   { href: "/lula/little/rewards", label: "Rewards", also: "/lula/reports" },
   { href: "/lula/little/teachers", label: "Teachers" },
 ];
-const LITTLE_ICONS = [House, Zap, BookOpen, Globe, Gift];
+const LITTLE_DOCK = [House, BookOpen, Scissors, Globe];
+/** Always last, in its own button. */
+const FULL_SYNC = { href: "/lula/little/full-sync", label: "Full Sync" };
 /** The only two pages both sides use. Classes, rewards and educators are separate places. */
 const SHARED = ["/lula/me", "/lula/reports"];
 /** Where an elementary kid with an account can go. Everything else brings them home to the hill. */
 const FOR_LITTLE = ["/lula/little", ...SHARED, "/lula/grown-ups", "/lula/family", "/lula/sign-in"];
 
-export function LulaShell({ player, who, school, fontClass, children }: { player: LulaPlayer | null; who: "player" | "parent" | "guest"; school: School | null; fontClass: string; children: React.ReactNode }) {
+export function LulaShell({ player, who, school, signedIn, fontClass, children }: { player: LulaPlayer | null; who: "player" | "parent" | "guest"; school: School | null; /** Points, levels and planets belong to an account. */ signedIn: boolean; fontClass: string; children: React.ReactNode }) {
   const path = usePathname();
   const save = useLula();
   const memberId = player?.memberId ?? null;
@@ -82,7 +82,7 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
     document.cookie = `${SCHOOL_COOKIE}=elementary; max-age=${180 * 86_400}; path=/lula; samesite=lax`;
     router.refresh();
   }, [newLittle, router]);
-  const dock = little ? LITTLE_LINKS.slice(0, LITTLE_ICONS.length).map((l, i) => ({ ...l, icon: LITTLE_ICONS[i] })) : DOCK;
+  const dock = little ? [...LITTLE_DOCK.map((icon, i) => ({ ...LITTLE_LINKS[i], icon })), { ...FULL_SYNC, icon: Zap }] : DOCK;
 
   return (
     <div className={cn("lula flex flex-col", fontClass, little && "little")}>
@@ -96,18 +96,23 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
           </Link>
           <nav aria-label="LULA" className="hidden lg:ml-2 xl:flex">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className={cn("flex h-16 items-center border-b-4 whitespace-nowrap border-transparent px-2 font-semibold text-[var(--soft)] hover:text-white", little ? "px-3 text-lg" : "text-[15px]", on(l) && "border-[var(--gold)] text-white")}>
+              <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className={cn("flex h-16 items-center border-b-4 whitespace-nowrap border-transparent px-2 font-semibold text-[var(--soft)]", little ? "rounded-t-xl px-3 text-lg hover:bg-[#ffe9b8] hover:text-[#101d38]" : "text-[15px] hover:text-white", on(l) && (little ? "border-[var(--gold)] text-[#101d38]" : "border-[var(--gold)] text-white"))}>
                 {l.label}
               </Link>
             ))}
+            {little && (
+              <Link href={FULL_SYNC.href} aria-current={on(FULL_SYNC) ? "page" : undefined} className="sync-button ml-3 self-center">
+                <Zap className="h-5 w-5 fill-current" aria-hidden /> {FULL_SYNC.label}
+              </Link>
+            )}
           </nav>
-          {little ? <ReadToggle /> : <><SoundToggle /> <div className="flex items-center gap-2.5" aria-label={`Level ${level}. ${into} of ${need} points to the next level.`} role="img">
+          {little ? <ReadToggle /> : <><SoundToggle /> <div className="flex items-center gap-2.5" hidden={!signedIn} aria-label={`Level ${level}. ${into} of ${need} points to the next level.`} role="img">
             <span className="h-3.5 w-24 -skew-x-12 overflow-hidden bg-[var(--panel)] max-sm:hidden xl:max-2xl:hidden">
               <span className="block h-full bg-[var(--gold)] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
             </span>
             <span className={cn("whitespace-nowrap text-sm font-bold tabular-nums max-sm:hidden xl:max-2xl:hidden")}>Level {level}</span>
           </div></>}
-          <Link href={little ? "/lula/little/rewards" : "/lula/rewards"} aria-label={`${points} points to spend`} className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-extrabold tabular-nums", little ? "bg-[var(--panel)]" : "bg-[var(--gold)] text-[var(--ink)]")}>
+          <Link hidden={!signedIn} href={little ? "/lula/little/rewards" : "/lula/rewards"} aria-label={`${points} points to spend`} className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-extrabold tabular-nums", little ? "bg-[var(--panel)]" : "bg-[var(--gold)] text-[var(--ink)]")}>
             <Star className="h-4 w-4 fill-current" aria-hidden />
             {points}
           </Link>
@@ -137,6 +142,11 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
                 </li>
               ))}
             </ul>
+            {little && (
+              <Link href={FULL_SYNC.href} className="sync-button mx-auto mt-4 flex w-full max-w-3xl !min-h-16 justify-center !text-2xl">
+                <Zap className="h-6 w-6 fill-current" aria-hidden /> {FULL_SYNC.label}
+              </Link>
+            )}
           </nav>
         )}
       </header>
@@ -181,7 +191,7 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
       </footer>
       <nav aria-label="Quick links" className="dock md:hidden">
         {dock.map(({ icon: Icon, ...l }) => (
-          <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined}>
+          <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} data-sync={l.href === FULL_SYNC.href || undefined}>
             <Icon className="h-6 w-6" aria-hidden />
             {l.label}
           </Link>
@@ -194,9 +204,9 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
 function ReadToggle() {
   const [on, flip] = useReading();
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={flip} className="ml-auto flex min-h-11 items-center gap-2 rounded-full bg-[var(--panel)] px-4 font-bold">
+    <button type="button" role="switch" aria-checked={on} onClick={flip} className="ml-auto flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--panel)] px-4 font-bold xl:max-2xl:px-3">
       {on ? <Volume2 className="h-5 w-5" aria-hidden /> : <VolumeX className="h-5 w-5" aria-hidden />}
-      <span className="hidden sm:inline">Read to me: {on ? "on" : "off"}</span>
+      <span className="hidden sm:inline">Read<span className="xl:max-2xl:hidden"> to me</span>: {on ? "on" : "off"}</span>
       <span className="sr-only sm:hidden">Read to me</span>
     </button>
   );

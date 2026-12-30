@@ -1,0 +1,172 @@
+"use client";
+
+// One book from the Library. Sprig reads it, or the kid does, and any word can
+// be tapped to hear it. Finishing it plants a flower, the same as a game.
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { hush, say } from "@/lib/lula/little/say";
+import { littleGame, POINTS_EACH } from "@/lib/lula/little/games";
+import { book, LIBRARY, STORY_GAME, type Book } from "@/lib/lula/little/library";
+import { award, countPlay, saveBest } from "@/lib/lula/progress";
+import { sfx } from "@/lib/lula/sound";
+import { cn } from "@/lib/utils";
+import { Dots } from "./play";
+import { Pic } from "./pics";
+import { SayButton } from "./say-button";
+import { PaperScene } from "./scene";
+import { Question } from "./story";
+
+type Level = "easy" | "pages" | "long";
+const LEVELS: [Level, string][] = [["easy", "Shorter words"], ["pages", "Just right"], ["long", "Bigger words"]];
+type Who = "sprig" | "me";
+
+export function BookPlayer({ id }: { id: string }) {
+  const b = book(id)!;
+  const [who, setWho] = useState<Who | null>(null);
+  const [level, setLevel] = useState<Level>("pages");
+  const [page, setPage] = useState(0);
+  const [ask, setAsk] = useState<number | null>(null);
+  const [right, setRight] = useState(0);
+  const [done, setDone] = useState(false);
+  useEffect(() => hush, []);
+  const pages = b[level] ?? b.pages;
+
+  function open(w: Who) {
+    sfx.tick();
+    setWho(w);
+    setPage(0);
+    setAsk(null);
+    setRight(0);
+    setDone(false);
+  }
+  function answered(first: boolean) {
+    const n = right + (first ? 1 : 0);
+    setRight(n);
+    if (ask! < b.asks.length - 1) return setAsk(ask! + 1);
+    award(littleGame(STORY_GAME)!.bucket, n * POINTS_EACH + 5);
+    countPlay(STORY_GAME);
+    saveBest(STORY_GAME, n);
+    sfx.win();
+    say("The end! A flower grew.");
+    setDone(true);
+  }
+  const next = LIBRARY[(LIBRARY.indexOf(b) + 1) % LIBRARY.length];
+
+  return (
+    <div className="story-room">
+      <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-6xl flex-col px-4 py-5 sm:px-6 sm:py-8">
+        <div className="flex items-center gap-4">
+          <Link href="/lula/little/library" className="little-btn little-btn-plain shrink-0" onClick={hush}>
+            All books
+          </Link>
+          {who && !done && (
+            <button type="button" className="ml-auto min-h-12 px-2 text-lg font-bold underline underline-offset-4" onClick={() => (hush(), setWho(null))}>
+              {who === "sprig" ? "Sprig is reading" : "I'm reading"}. Change
+            </button>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col justify-center py-6">
+          {done ? (
+            <div className="text-center">
+              <div className="flex items-end justify-center">
+                <Sprig className="pip-hop h-36 w-36" />
+                <Pic id="flower" className="little-grow h-44 w-44" />
+              </div>
+              <h1 className="mt-4 text-5xl sm:text-6xl">The end!</h1>
+              <p className="mt-2 text-2xl">A new flower grew at the Library.</p>
+              <div className="mt-8 flex flex-wrap justify-center gap-4">
+                <Link href={`/lula/little/library/${next.id}`} className="little-btn">Next: {next.title}</Link>
+                <button type="button" className="little-btn little-btn-plain" onClick={() => (setWho(null), setDone(false))}>Read it again</button>
+              </div>
+            </div>
+          ) : who === null ? (
+            <Cover b={b} level={level} setLevel={setLevel} onOpen={open} />
+          ) : ask !== null ? (
+            <>
+              <Dots at={ask} of={b.asks.length} />
+              <Question key={ask} a={b.asks[ask]} last={ask === b.asks.length - 1} onNext={answered} />
+            </>
+          ) : (
+            <Page key={`${page}${level}`} b={b} text={pages[page]} page={page} of={pages.length} who={who} onPage={setPage} onAsk={() => (setRight(0), setAsk(0))} />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const Sprig = ({ className }: { className?: string }) => <Image src="/images/lula/solo/sprig.webp" alt="" width={420} height={420} unoptimized className={cn("object-contain", className)} />;
+
+function Cover({ b, level, setLevel, onOpen }: { b: Book; level: Level; setLevel: (l: Level) => void; onOpen: (w: Who) => void }) {
+  return (
+    <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+      <div className="book-cover" style={{ background: b.color }}>
+        <PaperScene art={b.cover} className="block w-full rounded-2xl" />
+      </div>
+      <div>
+        <h1 className="text-5xl sm:text-6xl">{b.title}</h1>
+        <p className="mt-3 flex items-center gap-4 text-2xl leading-snug">
+          <span className="flex-1">{b.about}</span>
+          <SayButton text={`${b.title}. ${b.about} Do you want Sprig to read it, or do you want to read it?`} label="Hear about this book" />
+        </p>
+        {b.easy && b.long && (
+          <div role="group" aria-label="Pick your words" className="mt-6 grid grid-cols-3 gap-1.5 rounded-3xl bg-[#fffdf5] p-1.5">
+            {LEVELS.map(([l, name]) => (
+              <button key={l} type="button" aria-pressed={level === l} onClick={() => (setLevel(l), say(name))} className={cn("min-h-14 rounded-[1.2rem] px-2 text-lg font-bold leading-tight", level === l ? "bg-[#101d38] !text-white" : "hover:bg-[#ffe9b8]")}>
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <button type="button" className="little-btn little-btn-gold" onClick={() => onOpen("sprig")}>Sprig reads it</button>
+          <button type="button" className="little-btn" onClick={() => onOpen("me")}>I&apos;ll read it</button>
+        </div>
+        <p className="mt-4 text-lg">{b.pages.length} pages. Stuck on a word? Tap it.</p>
+      </div>
+    </div>
+  );
+}
+
+function Page({ b, text, page, of, who, onPage, onAsk }: { b: Book; text: string; page: number; of: number; who: Who; onPage: (p: number) => void; onAsk: () => void }) {
+  // Where the voice is, in letters. Some devices don't say, and then nothing lights up.
+  const [at, setAt] = useState(-1);
+  const read = () => say(text, true, setAt);
+  useEffect(() => {
+    if (who === "sprig") say(text, true, setAt);
+    return hush;
+  }, [text, who]);
+  const last = page === of - 1;
+  return (
+    <article className="little-book mx-auto grid w-full overflow-hidden lg:grid-cols-[1.35fr_1fr]">
+      <PaperScene art={b.art[page]} cover className="h-full w-full max-lg:aspect-[5/3] lg:min-h-[30rem]" />
+      <div className="flex flex-col p-5 sm:p-8">
+        <h1 className="sr-only">{b.title}</h1>
+        <p className="flex-1 content-center text-[1.7rem] leading-relaxed sm:text-4xl sm:leading-relaxed">
+          {[...text.matchAll(/\S+/g)].map((m) => {
+            const lit = at >= m.index && at < m.index + m[0].length;
+            return (
+              <span key={m.index}>
+                <button type="button" className={cn("story-word", lit && "is-lit")} onClick={() => say(m[0].replace(/[^\w'-]/g, ""), true)}>
+                  {m[0]}
+                </button>{" "}
+              </span>
+            );
+          })}
+        </p>
+        <div className="mt-6 flex items-center justify-between">
+          <button type="button" onClick={read} className="flex min-h-14 items-center gap-2 text-lg font-bold">
+            <Sprig className="h-14 w-14" /> Read this page
+          </button>
+          <span className="text-lg font-bold tabular-nums">{page + 1} of {of}</span>
+        </div>
+        <div className="mt-4 grid grid-cols-[auto_1fr] gap-3">
+          <button type="button" className="little-btn little-btn-plain !min-h-[60px]" disabled={page === 0} onClick={() => onPage(page - 1)}>Back</button>
+          <button type="button" className="little-btn" onClick={() => (last ? onAsk() : onPage(page + 1))}>{last ? "Talk about it" : "Next page"}</button>
+        </div>
+      </div>
+    </article>
+  );
+}

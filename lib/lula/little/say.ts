@@ -21,13 +21,18 @@ const get = () => {
 export function hush() {
   if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
 }
-/** `ask` means they tapped the speaker, so it talks even when reading is switched off. */
-export function say(text: string, ask = false) {
+/** `ask` means they tapped the speaker, so it talks even when reading is switched off.
+ *  `onWord` hears which letter the voice has reached, and -1 when it stops. */
+export function say(text: string, ask = false, onWord?: (at: number) => void) {
   if (typeof window === "undefined" || !("speechSynthesis" in window) || (!ask && !get())) return;
   hush();
   const u = new SpeechSynthesisUtterance(text.replace(/(\d+)\/(\d+)/g, "$1 out of $2"));
   u.lang = "en-US";
   u.rate = 0.88;
+  if (onWord) {
+    u.onboundary = (e) => e.name === "word" && onWord(e.charIndex);
+    u.onend = u.onerror = () => onWord(-1);
+  }
   window.speechSynthesis.speak(u);
 }
 export function useReading(): [boolean, () => void] {

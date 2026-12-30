@@ -124,7 +124,7 @@ function Drone() {
       {row("Lights", "glow", DRONE_GLOWS)}
       {row("How it flies", "prop", DRONE_PROPS)}
       {row("On top", "topper", DRONE_TOPPERS)}
-      <p className="text-sm text-[var(--soft)]">You&apos;ve finished {done} of 10 jobs at the Outpost. New parts open as you finish more.</p>
+      <p className="text-sm text-[var(--soft)]">You&apos;ve finished {done} of 10 fix-it jobs at the Center. New parts open as you finish more.</p>
     </div>
   );
 }

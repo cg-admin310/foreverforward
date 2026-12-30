@@ -25,9 +25,8 @@ const PLACES = [
   { t: "The mall", d: "Spend points on your look", href: "/lula/center?go=mall", x: 20, y: 52 },
   { t: "Museum", d: "People who built what you use", href: "/lula/center?go=museum", x: 80, y: 24 },
   { t: "Theater", d: "Four screens", href: "/lula/center?go=theater", x: 88, y: 62 },
-  { t: "Nova’s Arcade", d: "Games, and games kids made", href: "/lula/arcade", x: 28, y: 84 },
-  { t: "The Outpost", d: "Fly out and fix things", href: "/lula/outpost", x: 13, y: 22 },
-  { t: "Game Lab", d: "Build your own", href: "/lula/make", x: 62, y: 80 },
+  { t: "Nova’s Arcade", d: "Play games, or build your own", href: "/lula/arcade", x: 28, y: 84 },
+  { t: "Fix-it jobs", d: "Fly out to the valley and fix things", href: "/lula/center?go=valley", x: 13, y: 22 },
 ];
 
 const never = () => () => {};
@@ -104,7 +103,7 @@ export function Base({ high }: { high: boolean }) {
                 <p className="mt-3 font-bold">
                   {rankOf(fixed).name}, {fixed} of {JOBS.length} fixed{!save.jobs[job.id] && `. Pays ${job.points}`}
                 </p>
-                <Link href="/lula/outpost" className="lula-btn mt-5">
+                <Link href="/lula/center?go=valley" className="lula-btn mt-5">
                   Fly out with {solo}
                 </Link>
               </section>
@@ -186,7 +185,7 @@ function Road() {
             </li>
           ))}
         </ol>
-        <Link href={passed ? "/lula/make" : "/lula/learn/make-game"} className="lula-btn mt-8 text-lg">
+        <Link href={passed ? "/lula/arcade?tab=lab" : "/lula/learn/make-game"} className="lula-btn mt-8 text-lg">
           {passed ? "Open the Game Lab" : lessons.did ? "Keep going" : "Start the course"}
         </Link>
       </div>

@@ -6,21 +6,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hush, say } from "@/lib/lula/little/say";
-import { littleGame, nextStep, POINTS_EACH, ROUNDS, STORIES, type LittleGame, type Step, type Story } from "@/lib/lula/little/games";
+import { littleGame, nextStep, POINTS_EACH, ROUNDS, type LittleGame, type Step } from "@/lib/lula/little/games";
 import { award, countPlay, saveBest } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { Frog, Picks, Pizza, Words, type TurnProps } from "./turns";
 import { Pic } from "./pics";
 import { Solo } from "./solo";
 import { SayButton } from "./say-button";
-import { Breathe, StoryTime } from "./story";
+import { Breathe } from "./story";
 
 const TURN: Record<string, React.ComponentType<TurnProps>> = { "frog-hop": Frog, "cookie-words": Words, "pizza-party": Pizza, "bug-garden": Picks, "feelings-tree": Picks };
 
 export function LittlePlay({ id }: { id: string }) {
   const g = littleGame(id)!;
   const [start, setStart] = useState<Step | null>(null);
-  const [story, setStory] = useState<Story | null>(null);
   const [firsts, setFirsts] = useState<number | null>(null);
   const [calm, setCalm] = useState(false);
   useEffect(() => hush, []);
@@ -34,7 +33,7 @@ export function LittlePlay({ id }: { id: string }) {
     say(right === of ? "You got every one! A flower grew." : "You did it! A flower grew.");
     setFirsts(right);
   }
-  const again = () => (setStart(null), setStory(null), setFirsts(null), setCalm(false));
+  const again = () => (setStart(null), setFirsts(null), setCalm(false));
 
   return (
     <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-5xl flex-col px-4 py-5 sm:px-6 sm:py-8">
@@ -66,8 +65,6 @@ export function LittlePlay({ id }: { id: string }) {
               </div>
             </div>
           )
-        ) : g.id === "story-nook" ? (
-          story ? <StoryTime key={story.id} story={story} onDone={finish} /> : <Shelf onPick={setStory} line={g.line} />
         ) : start === null ? (
           <Start g={g} onStart={(s) => (sfx.tick(), setStart(s))} />
         ) : (
@@ -95,33 +92,6 @@ function Start({ g, onStart }: { g: LittleGame; onStart: (s: Step) => void }) {
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Shelf({ onPick, line }: { onPick: (s: Story) => void; line: string }) {
-  return (
-    <div>
-      <div className="flex items-center gap-3">
-        <Solo className="h-20 w-20 shrink-0" />
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{line}</h1>
-        <SayButton text={`${line} Pick a story.`} label="Hear it" />
-      </div>
-      {([1, 2] as const).map((band) => (
-        <section key={band} className="mt-7">
-          <h2 className="text-2xl font-bold">{band === 1 ? "Short stories" : "Longer stories"}</h2>
-          <ul className="mt-3 grid grid-cols-3 gap-3 sm:gap-5">
-            {STORIES.filter((s) => s.band === band).map((s) => (
-              <li key={s.id}>
-                <button type="button" className="little-card flex h-full w-full flex-col items-center p-3 sm:p-5" onClick={() => (sfx.tick(), onPick(s))}>
-                  <Pic id={s.pic} className="h-16 w-16 sm:h-28 sm:w-28" />
-                  <span className="mt-2 text-lg font-bold leading-tight sm:text-2xl">{s.title}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
     </div>
   );
 }

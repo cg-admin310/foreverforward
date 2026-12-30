@@ -16,9 +16,9 @@ const wide = "mx-auto max-w-7xl px-4 sm:px-6";
 
 /** Everywhere a teen can go, with a picture where there is one. */
 const PLACES = [
-  { href: "/lula/outpost", t: "The Outpost", d: "The base goes dark if nobody fixes it. Fly out with your SOLO, a drone you build yourself.", art: "solar-gardens", big: true },
-  { href: "/lula/arcade", t: "Nova’s Arcade", d: "Games that teach you something, and games that don’t.", art: "nova-arcade" },
-  { href: "/lula/make", t: "Game Lab", d: "Build a game. Pass the course. Get your own cabinet.", art: "arcade-hall" },
+  { href: "/lula/center?go=valley", t: "Fix-it jobs", d: "The Center goes dark if nobody fixes it. Fly out to the valley with your SOLO, a drone you build yourself.", art: "solar-gardens", big: true },
+  { href: "/lula/arcade", t: "Nova’s Arcade", d: "Play the games. Then go in the back and build your own.", art: "nova-arcade" },
+  { href: "/lula/projects", t: "Projects", d: "Nine things to build with your hands. No kit to buy.", art: "campus-day" },
   { href: "/lula/courses", t: "Courses", d: "How AI works. Where your paycheck goes. Four short lessons each.", art: "tram-stop" },
 ];
 
@@ -38,7 +38,7 @@ export default function LulaHome() {
             <img src="/images/lula/nova-arcade.webp" alt="" className="object-[22%_30%] lg:object-[70%_30%]" />
             <span aria-hidden className="absolute inset-0 -z-[1] bg-[linear-gradient(0deg,#070b20_6%,#070b20b0_38%,transparent_70%)]" />
             <h3 className="lula-shout text-5xl sm:text-7xl">LULA</h3>
-            <p className="mt-3 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">6th to 12th grade. Your own base, an open world to fix, an arcade, and classes where you build the real thing.</p>
+            <p className="mt-3 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">6th to 12th grade. An open world to fix, an arcade where you build the games, a base of your own, and classes where you build the real thing.</p>
             {/* Plain links: the route remembers the choice, so it can't be fetched ahead of time. */}
             <p className="mt-6 flex flex-wrap gap-3">
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -130,7 +130,7 @@ export default function LulaHome() {
         <img src="/images/lula/center-flight.webp" alt="A student and a SOLO fly toward the glass planet at the Center" width={1672} height={941} loading="lazy" className="fly-in -z-10 w-full object-cover object-[30%_50%]" />
         <div className={`${wide} lg:flex lg:min-h-[46rem] lg:items-center`}>
           <div className="py-10 lg:max-w-[23rem] lg:py-32">
-            <h2 id="center" className="lula-shout text-5xl sm:text-6xl">Meet at the Center</h2>
+            <h2 id="center" className="lula-shout text-5xl sm:text-6xl">Meet at The Center</h2>
             <p className="mt-5 text-lg font-medium leading-relaxed sm:text-xl">Strap on a jet pack and drop in. Bowl, shop, catch a show, or find out who invented the stuff in your pocket.</p>
             <Link href="/lula/center" className="lula-btn mt-7 !min-h-14 text-lg">
               Fly in

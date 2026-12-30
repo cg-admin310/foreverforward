@@ -147,7 +147,7 @@ function Tile({ r, have, big, saving, onOpen }: { r: Reward; have: number; big: 
   );
 }
 
-export function TeenRewards({ rewards, mine }: { rewards: Reward[]; mine: Mine }) {
+export function TeenRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mine: Mine; signedIn: boolean }) {
   const router = useRouter();
   const have = usePoints(mine);
   const goal = useGoal();
@@ -168,12 +168,18 @@ export function TeenRewards({ rewards, mine }: { rewards: Reward[]; mine: Mine }
           <div className="flex flex-col justify-between gap-10 px-4 py-10 sm:px-8 sm:py-14 lg:pl-12">
             <h1 className="lula-shout text-[clamp(3rem,7.2vw,7rem)]">Learn it. Then go get the shoes.</h1>
             <div className="flex flex-wrap items-end justify-between gap-6">
-              <p>
-                <span className="lula-shout reward-count block text-6xl tabular-nums sm:text-8xl">
-                  <Count to={have} />
-                </span>
-                <span className="text-lg font-bold">points to spend</span>
-              </p>
+              {signedIn ? (
+                <p>
+                  <span className="lula-shout reward-count block text-6xl tabular-nums sm:text-8xl">
+                    <Count to={have} />
+                  </span>
+                  <span className="text-lg font-bold">points to spend</span>
+                </p>
+              ) : (
+                <Link href="/lula/sign-in" className="lula-btn !min-h-14 text-lg">
+                  Sign in to see your points
+                </Link>
+              )}
               <p className="max-w-xs text-lg font-medium leading-relaxed text-[var(--soft)]">Everything here costs points, and points only come from learning and playing. Money doesn&apos;t work.</p>
             </div>
           </div>

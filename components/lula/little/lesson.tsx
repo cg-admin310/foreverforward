@@ -26,15 +26,15 @@ export function LittleClassPage({ id }: { id: string }) {
   const next = c.lessons.findIndex((_, i) => !done.includes(lessonKey(c.id, i)));
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-      <Link href="/lula/little/classes" className="little-btn little-btn-plain">
-        All classes
+      <Link href="/lula/little/activities#learn" className="little-btn little-btn-plain">
+        All activities
       </Link>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[2rem] p-6 sm:p-9" style={{ background: c.color }}>
         <Pic id={c.pic} className="h-28 w-28 shrink-0 sm:h-40 sm:w-40" />
         <div className="min-w-60 flex-1">
           <h1 className="text-4xl sm:text-6xl">{c.name}</h1>
           <p className="mt-2 flex items-center gap-3 text-xl">
-            {c.line} <SayButton text={`${c.name}. ${c.line} Pick a lesson.`} label="Hear about this class" />
+            {c.line} <SayButton text={`${c.name}. ${c.line} Pick a lesson.`} label="Hear about these lessons" />
           </p>
         </div>
       </div>
@@ -51,7 +51,7 @@ export function LittleClassPage({ id }: { id: string }) {
           );
         })}
       </ol>
-      {next === -1 && <p className="mt-6 rounded-3xl bg-[var(--gold)] p-6 text-center text-2xl font-bold">You finished the whole class! Your planet loved that.</p>}
+      {next === -1 && <p className="mt-6 rounded-3xl bg-[var(--gold)] p-6 text-center text-2xl font-bold">You finished all three! Your planet loved that.</p>}
     </div>
   );
 }

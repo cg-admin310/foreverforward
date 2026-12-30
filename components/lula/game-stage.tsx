@@ -138,8 +138,8 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
             {standings}
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               {!race && short && (
-                <Link href="/lula/outpost" className="lula-btn">
-                  Earn more points at the Outpost
+                <Link href="/lula/center?go=valley" className="lula-btn">
+                  Earn more with a fix-it job
                 </Link>
               )}
               {!race && !short && (
@@ -187,7 +187,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
             {short ? (
               <div className="mt-8">
                 <p className="text-lg font-semibold">This one takes {price} points, and you have {balance(save)}. Jobs, courses, projects and learning games add more.</p>
-                <Link href="/lula/outpost" className="lula-btn mt-4">
+                <Link href="/lula/center?go=valley" className="lula-btn mt-4">
                   Take a job
                 </Link>
               </div>

@@ -10,7 +10,7 @@ export default async function LulaSignInPage({ searchParams }: { searchParams: P
   // The only place this page ever sends someone on to: the link from the confirm email.
   const next = typeof confirm === "string" && /^[\w-]{20,64}$/.test(confirm) ? `/lula/family?confirm=${confirm}` : null;
   const who = await getLulaWho();
-  if (who !== "guest") redirect(who === "parent" ? next ?? "/lula/family" : (await getLulaPlayer())?.school === "elementary" ? "/lula/little" : "/lula");
+  if (who !== "guest") redirect(who === "parent" ? next ?? "/lula/family" : (await getLulaPlayer())?.school === "elementary" ? "/lula/little/planet" : "/lula/base");
   return (
     <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
       <h1 className="lula-shout text-5xl">Welcome back.</h1>

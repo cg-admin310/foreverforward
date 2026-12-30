@@ -158,7 +158,7 @@ export function StudentView({ page, places }: { page: StudentPage; places: Place
           <section className={card}>
             <h2 className="mb-1 text-2xl font-extrabold">Learning games</h2>
             <GameRecord games={p.record.games} empty={`When ${s.name} finishes a learning game, it shows here with what it practices.`} />
-            {s.school !== "elementary" && <p className="mt-3 text-[var(--soft)]">Outpost jobs fixed: {p.record.jobs} of 10</p>}
+            {s.school !== "elementary" && <p className="mt-3 text-[var(--soft)]">Fix-it jobs done: {p.record.jobs} of 10</p>}
           </section>
           <section className={card}>
             <h2 className="text-2xl font-extrabold">Still tricky</h2>

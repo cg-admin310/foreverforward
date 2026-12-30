@@ -646,3 +646,44 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
     @keyframes sync-swell { from { opacity: 0; transform: translateY(90px) scale(0.86) rotate(-2.5deg); } }
   }
 }
+
+/* ---------- Littles: Full Sync button, Library, Activities ---------- */
+.sync-button { display: inline-flex; min-height: 46px; align-items: center; gap: 0.45rem; border-radius: 999px; background: #101d38; padding: 0 1.2rem 0 0.95rem; color: #ffd36b; font-family: var(--font-pop), sans-serif; font-size: 1.15rem; font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 3px #ffb92e; transition: background 0.15s, color 0.15s; }
+.sync-button:hover { background: #ffb92e; color: #101d38; }
+.little .dock a[data-sync] { margin: 6px 6px 6px 0; min-height: 48px; border-radius: 1rem; background: #101d38; color: #ffd36b; box-shadow: inset 0 0 0 2px #ffb92e; }
+.little .dock a[data-sync][aria-current="page"] { background: #ffb92e; color: #101d38; }
+.story-room { background: linear-gradient(#ddd0f7, #f6e7f3 70%, #ffeccb); }
+.book-cover { position: relative; border-radius: 0.6rem 1.4rem 1.4rem 0.6rem; padding: 0.9rem 0.9rem 0.9rem 1.7rem; box-shadow: inset 0.8rem 0 0 rgb(0 0 0 / 0.17), 6px 7px 0 #fffdf5, 8px 10px 0 #cdb98c; }
+.story-word { border-radius: 0.4rem; padding: 0 0.08em; margin: 0 -0.08em; transition: background 0.12s; }
+.story-word:hover { background: #e7dcfb; }
+.story-word.is-lit { background: #ffd36b; }
+.activity-room { background: #ffe7bf; min-height: 100%; }
+.color-card img { transition: transform 0.2s; }
+.color-card:hover img { transform: scale(1.03); }
+.color-paper { overflow: hidden; border-radius: 1.6rem; background: #fff; box-shadow: 0 6px 0 #dcb878; }
+.color-canvas { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: pointer; }
+.color-tray { position: sticky; bottom: 4.6rem; z-index: 5; border-radius: 1.6rem; background: #fffdf5; padding: 0.9rem; box-shadow: 0 -4px 24px rgb(60 40 0 / 0.16); }
+/* On a white card, a white button needs its own color. */
+.little :is(.bg-\[\#fffdf5\], .little-book, .little-card) .little-btn-plain { background: #ffe9b8; }
+.color-dab { aspect-ratio: 1; min-height: 34px; width: 100%; border-radius: 999px; border: 3px solid #fffdf5; box-shadow: 0 0 0 2px #c9b98f; transition: transform 0.12s; }
+.color-dab[aria-pressed="true"] { transform: scale(1.12); box-shadow: 0 0 0 4px #101d38; }
+.work-sheet { background: #fff; border-radius: 1.6rem; padding: 1.4rem; box-shadow: 0 6px 0 #dcb878; }
+@media (min-width: 640px) { .work-sheet { padding: 2.6rem; } }
+@media (min-width: 768px) { .color-tray { bottom: 1rem; } }
+@media (min-width: 1024px) {
+  .color-tray { position: static; padding: 1.25rem; box-shadow: 0 6px 0 #dcb878; }
+  .color-more { margin-top: 1.4rem; }
+  /* The whole picture stays in view, so nobody scrolls to reach the shoes. */
+  .color-canvas { width: auto; max-width: 100%; height: calc(100dvh - 13rem); min-height: 30rem; margin: auto; }
+}
+@media print {
+  @page { margin: 12mm; }
+  .lula > :not(main), .lula main > :not(.activity-room) { display: none !important; }
+  .lula, .activity-room { min-height: 0 !important; background: #fff !important; }
+  .activity-room > div { max-width: none; padding: 0; }
+  .work-sheet { zoom: 0.86; break-after: page; break-inside: avoid; padding: 0; border-radius: 0; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .work-sheet:last-child { break-after: auto; }
+  .work-sheet header p.hidden { display: flex; }
+  .color-paper { border-radius: 0; box-shadow: none; }
+  .color-canvas { width: auto; max-width: 100%; height: 235mm; margin: auto; }
+}

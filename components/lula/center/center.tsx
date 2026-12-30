@@ -6,7 +6,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, MessageCircle, Users, Volume2, VolumeX } from "lucide-react";
+import { MapPin, MessageCircle, Users, Volume2, VolumeX, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { arcadeGames } from "@/lib/actions/lula-games";
 import { myRewards, rewardShelves } from "@/lib/actions/lula-rewards";
@@ -458,6 +458,9 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
                 <button type="button" className={chip} onClick={() => setPanel("look")} hidden={seat !== null}>
                   Your look
                 </button>
+                <Link href="/lula/center?go=valley" className={chip} hidden={seat !== null}>
+                  <Wrench className="h-5 w-5" aria-hidden /> Fix-it jobs
+                </Link>
               </div>
               <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1.5">
                 <div className="flex gap-1.5">
@@ -540,8 +543,8 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
                     {AREA_NAMES[a]}
                   </button>
                 ))}
-                <Link href="/lula/outpost" className="flex min-h-14 items-center rounded-xl bg-[var(--panel)] px-4 text-lg font-bold">
-                  The Outpost, outside the city
+                <Link href="/lula/center?go=valley" className="flex min-h-14 items-center rounded-xl bg-[var(--panel)] px-4 text-lg font-bold">
+                  The valley, where things need fixing
                 </Link>
               </div>
             </Panel>
@@ -642,8 +645,8 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
                   <p className="text-lg font-semibold">
                     This one takes {station.price} points, and you have {have}.
                   </p>
-                  <Link href="/lula/outpost" className="lula-btn mt-3">
-                    Earn more at the Outpost
+                  <Link href="/lula/center?go=valley" className="lula-btn mt-3">
+                    Earn more with a fix-it job
                   </Link>
                 </div>
               )}

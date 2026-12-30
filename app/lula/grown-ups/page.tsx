@@ -12,13 +12,13 @@ export const metadata = pageMetadata("/lula/grown-ups");
 
 const ABOUT: Record<School, string> = {
   elementary: "LULA Littles: the Full Sync crew and their game, six short games on Paper Hill, and short classes. Paper Hill and the classes read out loud and aren't timed. The Full Sync game has a heat meter, and if it fills up, kids just try again. No rooms, no voice, no arcade.",
-  middle: "The Outpost: fix real-world tech on a new planet, play and build arcade games, and take courses on AI, game making and close reading.",
-  high: "The same Outpost, with their own classmates and educators, and courses on paychecks, credit and arguing with data.",
+  middle: "The Center: a 3D world where they fix real-world tech, play and build arcade games, and take courses on AI, game making and close reading.",
+  high: "The same Center, with their own classmates and educators, and courses on paychecks, credit and arguing with data.",
 };
 const RULES = [
   ["No account needed to play", "Without one, points and outfits stay in your kid's own browser. We don't ask for a name, an age or an email."],
   ["You hold the switches", "A kid can't make their own account. You make yours first, then theirs, and you can switch things off, change the password or delete it any time."],
-  ["No ads, nothing to buy", "Outfits, suits, arcade games and rewards come from points, and points come from learning. SOLO parts open up as kids finish Outpost jobs. Nobody can pay for any of it."],
+  ["No ads, nothing to buy", "Outfits, suits, arcade games and rewards come from points, and points come from learning. SOLO parts open up as kids finish fix-it jobs. Nobody can pay for any of it."],
   ["Kids can't post pictures or video", "There's no way for a kid to upload a photo, a video or a file anywhere in LULA. Only educators post videos, and we watch each one first."],
   ["No typed chat", "In a room, kids send set phrases like \"Good game\". They can't type to each other."],
   ["Friends and voice are off until you say yes", "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."],
@@ -81,7 +81,7 @@ export default function GrownUpsPage() {
         <h2 className="lula-shout text-3xl sm:text-4xl">Learning earns points</h2>
         <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
           <p>
-            Lessons, book reports, tutoring, projects and Outpost jobs all pay points. Kids spend them on arcade games and outfits in the game. They start with {START_POINTS}, and games and activities they do on their own can add up to {DAILY_MAX} a day. Anything that teaches is always free to open.
+            Lessons, book reports, tutoring, projects and fix-it jobs all pay points. Kids spend them on arcade games and outfits in the game. They start with {START_POINTS}, and games and activities they do on their own can add up to {DAILY_MAX} a day. Anything that teaches is always free to open.
           </p>
           <p>Winning in the arcade never pays points, and nothing is random: every price is shown first. Videos don&apos;t play on their own, and the feed has an end.</p>
         </div>
@@ -115,7 +115,7 @@ export default function GrownUpsPage() {
 
       <section className="mt-14">
         <h2 className="lula-shout text-3xl sm:text-4xl">What each game practices</h2>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--soft)]">At the Outpost, kids learn how real equipment works before they can take a job, then fix it: servers, solar batteries, network cable, a robot arm, an EV charger and more. It&apos;s practice on a screen. Real panels, batteries and chargers are for licensed adults.</p>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--soft)]">At the Center, kids learn how real equipment works before they can take a job, then fix it: servers, solar batteries, network cable, a robot arm, an EV charger and more. It&apos;s practice on a screen. Real panels, batteries and chargers are for licensed adults.</p>
         {([["LULA Littles", [...LITTLE, COOL_GAME]], ["Teens", GAMES.filter((g) => !g.fun)]] as const).map(([side, games]) => (
           <div key={side} className="mt-9">
             <h3 className="text-2xl font-bold">{side}</h3>

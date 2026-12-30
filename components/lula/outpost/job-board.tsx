@@ -12,7 +12,7 @@ import { Panel } from "@/components/lula/center/panel";
 
 export function Map({ at }: { at: JobId | null }) {
   return (
-    <svg viewBox={`${-LAND} ${-LAND} ${LAND * 2} ${LAND * 2}`} className="w-full rounded-xl" role="img" aria-label="Map of the valley, with the Outpost in the middle and ten job sites around it">
+    <svg viewBox={`${-LAND} ${-LAND} ${LAND * 2} ${LAND * 2}`} className="w-full rounded-xl" role="img" aria-label="Map of the valley, with the Center in the middle and ten job sites around it">
       <rect x={-LAND} y={-LAND} width={LAND * 2} height={LAND * 2} fill="#9C6C5F" />
       <circle r={LAND - 26} fill="#5FAF78" />
       <circle cx={LAKE.x} cy={LAKE.z} r={LAKE.r * 0.8} fill="#38C6D9" />

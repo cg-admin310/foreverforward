@@ -356,7 +356,7 @@ function printer(): Bench {
       { do: "pick", say: "Pick a new nozzle.", tip: "0.4 mm is the everyday size.", options: [{ name: "0.4 mm brass", note: "Same as before", ok: true, why: "Good detail, good speed." }, { name: "1.2 mm brass", note: "Big opening", why: "Fast, but the gears you're printing would lose their teeth." }, { name: "0.1 mm brass", note: "Tiny opening", why: "It would take days, and clog again by lunch." }], fx: [{ id: "nozzle", move: [0, 0, 0], show: true, color: "#FFC93C" }] },
       { do: "dial", on: "bed", say: "Level the bed. Leave a gap as thick as one sheet of paper.", tip: "A sheet of paper is about 0.1 mm.", unit: "mm gap", min: 0, max: 0.6, from: 0.6, goal: [0.08, 0.12], step: 0.02, good: "The paper just drags. Perfect." },
       { do: "tap", on: "screen", say: "Load the new spool from the screen.", tip: "Bottom left.", fx: [{ id: "spool", show: true }] },
-      { do: "start", say: "Watch the first layer.", tip: "If the first layer sticks, the rest usually works.", lines: ["Layer 1 is sticking", "Layer 2, layer 3", "Spare gears for the whole outpost"], fx: [0, 1, 2].map((i) => ({ id: `layer${i}`, show: true })) },
+      { do: "start", say: "Watch the first layer.", tip: "If the first layer sticks, the rest usually works.", lines: ["Layer 1 is sticking", "Layer 2, layer 3", "Spare gears for the whole Center"], fx: [0, 1, 2].map((i) => ({ id: `layer${i}`, show: true })) },
     ],
   };
 }
@@ -513,7 +513,7 @@ export const JOBS: Job[] = [
   {
     id: "solar", name: "Wake up Sunfield", call: "The battery bank is dropping before midnight. Find the bad module and swap it.", needs: 1, bucket: "science", points: 110, rogue: "buzzer", waves: 4, who: "Sunfield",
     learn: [
-      { t: "Sun now, power later", d: "Panels only work when there's light. Batteries hold the extra so the outpost has power at night." },
+      { t: "Sun now, power later", d: "Panels only work when there's light. Batteries hold the extra so the Center has power at night." },
       { t: "Volts", d: "Voltage is like water pressure: how hard the electricity is being pushed. A healthy module here pushes about 51 volts." },
       { t: "The weakest one wins", d: "Battery modules work as a team. One bad module makes the whole bank quit early." },
     ],
@@ -601,7 +601,7 @@ export const JOBS: Job[] = [
     thanks: "The line is moving. You taught a robot something.", make: arm,
   },
   {
-    id: "panel", name: "Light the Power House", call: "Half the outpost is dark. A breaker burned out in the subpanel.", needs: 5, bucket: "science", points: 160, rogue: "glitch", waves: 6, who: "Power House",
+    id: "panel", name: "Light the Power House", call: "Half the Center is dark. A breaker burned out in the subpanel.", needs: 5, bucket: "science", points: 160, rogue: "glitch", waves: 6, who: "Power House",
     learn: [
       { t: "Main and branches", d: "Power comes in through one main breaker and splits into circuits. A subpanel is a smaller box that feeds one part of a building." },
       { t: "Breakers protect wires", d: "A breaker shuts off when too much flows, before the wire gets hot. So the breaker has to match the wire." },

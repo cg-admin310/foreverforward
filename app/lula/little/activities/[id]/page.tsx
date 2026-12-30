@@ -10,7 +10,7 @@ export const generateStaticParams = () => CLASSES.map((c) => ({ id: c.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = littleClass((await params).id);
   if (!c) return {};
-  return generateSiteMetadata({ title: `${c.name}, a free class for elementary kids`, description: `${c.line} Three short lessons for kindergarten to 5th grade, read out loud, with something to try at home. No sign-in.`, path: `/lula/little/classes/${c.id}`, image: "/images/lula/elementary-arrival-small.webp" });
+  return generateSiteMetadata({ title: `${c.name}, free lessons for elementary kids`, description: `${c.line} Three short lessons for kindergarten to 5th grade, read out loud, with something to try at home. No sign-in.`, path: `/lula/little/activities/${c.id}`, image: "/images/lula/elementary-arrival-small.webp" });
 }
 
 export default async function Page({ params }: Props) {

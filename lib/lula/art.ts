@@ -190,7 +190,7 @@ export const ART: Piece[] = [
   },
   {
     id: "islands", title: "A map of nowhere", knob: { name: "Place", min: 1, max: 40, step: 1, start: 12 },
-    story: "The computer makes smooth hills by adding big bumps, medium bumps and small ones. Low spots get painted as water, high spots as snow. Games build whole worlds like this, including the ground at the Outpost.",
+    story: "The computer makes smooth hills by adding big bumps, medium bumps and small ones. Low spots get painted as water, high spots as snow. Games build whole worlds like this, including the ground at the Center.",
     think: "Where would you put a town on this map? What made you pick there?",
     draw(g, s, k) {
       const n = 180;

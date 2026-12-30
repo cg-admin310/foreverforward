@@ -29,7 +29,7 @@ export const WAYS: { what: string; points: string; href: string; account?: boole
   { what: "Finish a class with an educator", points: "250, plus 30 a lesson", href: "/lula/courses", account: true },
   { what: "Finish one of our own courses", points: "100, plus 30 a lesson", href: "/lula/courses" },
   { what: "Do a real-life project", points: "80", href: "/lula/projects" },
-  { what: "Fix something at the Outpost", points: "90 to 160 the first time", href: "/lula/outpost" },
+  { what: "Do a fix-it job at the Center", points: "90 to 160 the first time", href: "/lula/center?go=valley" },
   { what: "Play a learning game", points: "up to 60", href: "/lula/arcade" },
 ];
 export const CREDIT_NAMES = { session: "Tutoring", lesson: "Class lessons", course: "Finished classes", report: "Book reports" } as const;

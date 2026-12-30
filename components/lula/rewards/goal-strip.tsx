@@ -6,7 +6,7 @@ import { useLula } from "@/lib/lula/progress";
 import { balance } from "@/lib/lula/wallet";
 
 /** Where points are earned. Not inside a game or a lesson, where it would get in the way. */
-const SHOW = ["/lula/base", "/lula/arcade", "/lula/courses", "/lula/projects", "/lula/little", "/lula/little/classes"];
+const SHOW = ["/lula/base", "/lula/arcade", "/lula/courses", "/lula/projects", "/lula/little", "/lula/little/activities"];
 
 /** The thing they picked to save for, and how close they are. Only there if they picked one. */
 export function GoalStrip({ path }: { path: string }) {

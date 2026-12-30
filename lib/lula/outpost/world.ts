@@ -20,7 +20,7 @@ export interface Site {
   color: string;
 }
 export const SITES: Site[] = [
-  { id: "hub", name: "LULA Outpost", x: 0, z: 0, y: 0, r: 40, color: "#FFC93C" },
+  { id: "hub", name: "The Center", x: 0, z: 0, y: 0, r: 40, color: "#FFC93C" },
   { id: "cable", name: "Learning Dome", x: 82, z: 62, y: 2, r: 22, color: "#6F9BFF" },
   { id: "printer", name: "The Foundry", x: -84, z: -62, y: 3, r: 22, color: "#FF8A5C" },
   { id: "solar", name: "Sunfield", x: 118, z: -98, y: 5, r: 34, color: "#FFC93C" },

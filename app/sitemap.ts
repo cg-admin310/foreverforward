@@ -5,7 +5,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { TEEN_CLASSES } from "@/lib/data/learning-network";
 import { ACADEMY } from "@/lib/lula/academy";
 import { GAMES } from "@/lib/lula/catalog";
+import { COLORING, SHEETS } from "@/lib/lula/little/activities";
 import { CLASSES } from "@/lib/lula/little/classes";
+import { LIBRARY, STORY_GAME } from "@/lib/lula/little/library";
 import { LITTLE } from "@/lib/lula/little/games";
 
 // Rebuilt hourly, so new events show up and a database hiccup at build time
@@ -36,10 +38,8 @@ const staticRoutes = [
   "/network/join-the-network",
   "/proving-ground",
   "/lula",
-  "/lula/outpost",
   "/lula/center",
   "/lula/arcade",
-  "/lula/make",
   "/lula/explore",
   "/lula/projects",
   "/lula/rewards",
@@ -53,12 +53,16 @@ const staticRoutes = [
   "/lula/little",
   "/lula/little/full-sync",
   "/lula/little/planet",
-  "/lula/little/classes",
+  "/lula/little/library",
+  ...LIBRARY.map((b) => `/lula/little/library/${b.id}`),
+  "/lula/little/activities",
+  ...COLORING.map((c) => `/lula/little/activities/color/${c.id}`),
+  ...SHEETS.map((s) => `/lula/little/activities/workbook/${s.id}`),
   "/lula/little/rewards",
   "/lula/little/teachers",
-  ...CLASSES.map((c) => `/lula/little/classes/${c.id}`),
+  ...CLASSES.map((c) => `/lula/little/activities/${c.id}`),
   "/lula/base",
-  ...LITTLE.map((g) => `/lula/little/${g.id}`),
+  ...LITTLE.filter((g) => g.id !== STORY_GAME).map((g) => `/lula/little/${g.id}`),
   ...ACADEMY.map((c) => `/lula/learn/${c.id}`),
   ...GAMES.map((g) => `/lula/play/${g.id}`),
   "/contact",
