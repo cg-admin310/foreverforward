@@ -13,6 +13,7 @@ export const COLOR_SECTIONS = [
   { id: "explore", title: "More to explore" },
   { id: "crew", title: "Meet the crew" },
   { id: "world", title: "Our world" },
+  { id: "originals", title: "Original pictures" },
 ] as const;
 export interface Coloring { id: string; name: string; group: (typeof COLOR_SECTIONS)[number]["id"] }
 export const COLORING: Coloring[] = [
@@ -54,6 +55,20 @@ export const COLORING: Coloring[] = [
   { id: "pond", name: "Pip and the Frog Choir", group: "world" },
   { id: "space", name: "Zai and Mango’s Rocket Countdown", group: "world" },
   { id: "garden", name: "Sprig Finds the Ladybugs", group: "world" },
+  { id: "original-zai", name: "Zai", group: "originals" },
+  { id: "original-zai-armor", name: "Zai in armor", group: "originals" },
+  { id: "original-nari", name: "Nari", group: "originals" },
+  { id: "original-nari-armor", name: "Nari in armor", group: "originals" },
+  { id: "original-omarian", name: "Omarian", group: "originals" },
+  { id: "original-omarian-armor", name: "Omarian in armor", group: "originals" },
+  { id: "original-kairon", name: "Kairon", group: "originals" },
+  { id: "original-kairon-armor", name: "Kairon in armor", group: "originals" },
+  { id: "original-solos", name: "The SOLO team", group: "originals" },
+  { id: "original-cloud-whale", name: "The cloud whale", group: "originals" },
+  { id: "original-reef", name: "Down at the reef", group: "originals" },
+  { id: "original-pond", name: "The frog pond", group: "originals" },
+  { id: "original-space", name: "Blast off", group: "originals" },
+  { id: "original-garden", name: "The big garden", group: "originals" },
 ];
 export const coloring = (id: string) => COLORING.find((c) => c.id === id);
 export const colorArt = (id: string) => `/images/lula/color/${id}.png`;
