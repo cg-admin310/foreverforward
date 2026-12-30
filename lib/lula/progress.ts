@@ -13,7 +13,7 @@ import { balance, DAILY_MAX, today, type Wallet } from "./wallet";
 
 let owner: string | null = null;
 let current: LulaSave | null = null;
-type Push = (s: LulaSave) => Promise<Wallet | null | void>;
+type Push = (s: LulaSave) => Promise<(Wallet & { learned: number }) | null | void>;
 let push: Push | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -68,7 +68,7 @@ export async function syncNow(): Promise<void> {
   if (!w || owner !== who) return;
   const s = get();
   // Anything earned or spent while it was on its way still counts.
-  write(cleanSave({ ...s, credits: w.credits, held: w.held, earned: w.earned + Math.max(0, s.earned - sent.earned), spent: w.spent + Math.max(0, s.spent - sent.spent) }), false);
+  write(cleanSave({ ...s, learned: Math.max(s.learned, w.learned), credits: w.credits, held: w.held, earned: w.earned + Math.max(0, s.earned - sent.earned), spent: w.spent + Math.max(0, s.spent - sent.spent) }), false);
 }
 
 export function useLula(): LulaSave {
@@ -95,7 +95,7 @@ export const updateLula = (change: (s: LulaSave) => LulaSave) => write(cleanSave
 /** Changes the player or the drone, and notes when. */
 export const restyle = (change: (s: LulaSave) => Partial<Pick<LulaSave, "look" | "name" | "drone" | "made">>) => updateLula((s) => ({ ...s, ...change(s), styled: Date.now() }));
 
-/** Learning fills a bucket, and pays the wallet up to the day's limit. */
+/** Learning grows the planet, and pays the wallet up to the day's limit. */
 export function award(bucket: BucketId, points: number) {
   const n = Math.round(points);
   if (n <= 0) return;
@@ -103,7 +103,7 @@ export function award(bucket: BucketId, points: number) {
   updateLula((s) => {
     const had = s.day === day ? s.dayEarned : 0;
     const paid = Math.max(0, Math.min(n, DAILY_MAX - had));
-    return { ...s, points: { ...s.points, [bucket]: s.points[bucket] + n }, earned: s.earned + paid, day, dayEarned: had + paid };
+    return { ...s, points: { ...s.points, [bucket]: s.points[bucket] + n }, earned: s.earned + paid, learned: Date.now(), day, dayEarned: had + paid };
   });
 }
 /** Spends points. False, and nothing changes, when there aren't enough. */

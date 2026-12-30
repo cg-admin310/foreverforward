@@ -10,6 +10,7 @@ import { box } from "@/components/lula/family/fields";
 import { writeHome } from "@/lib/actions/lula-notes";
 import { endTutoring, giveCourse, saveGoal, type StudentPage } from "@/lib/actions/lula-tutoring";
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
+import { MOOD_LINE } from "@/lib/lula/planet";
 import { gradeName } from "@/lib/lula/school";
 import { dayText, hoursText, THANKS, WENT, whenText, type Place } from "@/lib/lula/tutoring-shared";
 import { CourseRecord, GameRecord } from "@/components/lula/track-record";
@@ -178,6 +179,7 @@ export function StudentView({ page, places }: { page: StudentPage; places: Place
           </section>
           <section className={card}>
             <h2 className="text-2xl font-extrabold">Points</h2>
+            <p className="mt-1 text-[var(--soft)]">{MOOD_LINE[p.record.planet]}</p>
             <dl className="mt-4 space-y-2.5">
               {p.points.map((x) => (
                 <div key={x.id} className="grid grid-cols-[5rem_1fr_3rem] items-center gap-3">

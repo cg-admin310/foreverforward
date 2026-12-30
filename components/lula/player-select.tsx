@@ -5,13 +5,13 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { levelOf, totalPoints } from "@/lib/lula/buckets";
 import { HAIR, NAME_A, NAME_B, owns, playerName, SKIN, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, droneName, type DroneLook } from "@/lib/lula/drone";
 import { restyle, useLula } from "@/lib/lula/progress";
 import { jobsDone } from "@/lib/lula/save";
+import { StageBox } from "./stage-box";
 
 const PlayerStage = dynamic(() => import("./player-stage"), { ssr: false });
 
@@ -24,51 +24,11 @@ const ROWS: { k: keyof Look; label: string }[] = [
   { k: "extra", label: "Extra" },
 ];
 
-const CALM = "(prefers-reduced-motion: reduce)";
-const watchCalm = (f: () => void) => {
-  const m = matchMedia(CALM);
-  m.addEventListener("change", f);
-  return () => m.removeEventListener("change", f);
-};
-let drawable: boolean | null = null;
-/** Some school computers can't draw 3D. They still get the page and the controls. */
-const canDraw = () => (drawable ??= !!document.createElement("canvas").getContext("webgl2"));
-const never = () => () => {};
-
 /** The spotlit stage. Drag to turn your player around. */
 export function PlayerView({ show = "player" }: { show?: "player" | "drone" }) {
   const { look, drone, made } = useLula();
-  const box = useRef<HTMLDivElement>(null);
-  const turn = useRef(0);
-  const from = useRef<number | null>(null);
-  const [awake, setAwake] = useState(true);
-  const still = useSyncExternalStore(watchCalm, () => matchMedia(CALM).matches, () => false);
-  const ok = useSyncExternalStore(never, canDraw, () => false);
-  useEffect(() => {
-    const eye = new IntersectionObserver(([e]) => setAwake(e.isIntersecting));
-    eye.observe(box.current!);
-    return () => eye.disconnect();
-  }, []);
   return (
-    <div
-      ref={box}
-      role="img"
-      aria-label={show === "drone" ? "Your drone, hovering over a lit stage" : "Your player, standing on a lit stage"}
-      className="h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
-      onPointerDown={(e) => {
-        from.current = e.clientX;
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={(e) => {
-        if (from.current === null) return;
-        turn.current += (e.clientX - from.current) * 0.012;
-        from.current = e.clientX;
-      }}
-      onPointerUp={() => (from.current = null)}
-      onPointerCancel={() => (from.current = null)}
-    >
-      {ok && <PlayerStage look={look} drone={show === "drone" || made ? drone : undefined} show={show} turn={turn} still={still} awake={awake} />}
-    </div>
+    <StageBox label={show === "drone" ? "Your drone, hovering over a lit stage" : "Your player, standing on a lit stage"} scene={PlayerStage} with={{ look, drone: show === "drone" || made ? drone : undefined, show }} />
   );
 }
 

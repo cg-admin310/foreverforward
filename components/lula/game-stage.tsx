@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { bucket } from "@/lib/lula/buckets";
 import { game as findGame, type GameInfo } from "@/lib/lula/catalog";
 import type { ArcadeGame } from "@/lib/lula/maker";
+import { GROWS } from "@/lib/lula/planet";
 import { award, countPlay, pay, saveBest, useLula } from "@/lib/lula/progress";
 import { sfx, useMuted } from "@/lib/lula/sound";
 import { balance, MADE_PRICE } from "@/lib/lula/wallet";
@@ -110,7 +111,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
             </p>
             {!info.fun && (
               <p className="mt-2 text-xl font-bold">
-                in your {b.name} bucket, and points to spend
+                {b.name} points to spend. They grow {GROWS[info.bucket].many} on your planet, too.
               </p>
             )}
             <p className="mt-6 text-lg text-[var(--soft)]">

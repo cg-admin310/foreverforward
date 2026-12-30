@@ -1,4 +1,5 @@
-// The five buckets every Lula game, project and explore pours points into.
+// The five subjects every Lula game, project and explore gives points in. Kids see
+// them as what grows on their planet (planet.ts). The code still says bucket.
 
 export const BUCKETS = [
   { id: "math", name: "Math", color: "#FF6B4A", about: "Numbers, ratios, money, rhythm" },

@@ -11,13 +11,14 @@ import { tellParent } from "@/lib/lula/parents";
 import { MEET_TEXT } from "@/lib/lula/family";
 import { getLulaPlayer, type LulaPlayer } from "@/lib/lula/server";
 import { cleanSave, mergeSaves, type LulaSave } from "@/lib/lula/save";
+import { lastCredited } from "@/lib/lula/credited";
 import type { Wallet } from "@/lib/lula/wallet";
 
 type Result<T> = { success: true; data: T } | { success: false; error: string };
 const no = (error: string) => ({ success: false as const, error });
 
 /** Keeps the save, and answers with the account's own count of the points. */
-export async function saveProgress(input: LulaSave): Promise<Wallet | null> {
+export async function saveProgress(input: LulaSave): Promise<(Wallet & { learned: number }) | null> {
   const player = await getLulaPlayer();
   if (!player) return null;
   const mine = cleanSave(input);
@@ -27,8 +28,9 @@ export async function saveProgress(input: LulaSave): Promise<Wallet | null> {
   const db = createAdminClient();
   const { data } = await db.rpc("lula_wallet_save", { p_member: player.memberId, p_earned: mine.earned, p_spent: mine.spent }).maybeSingle();
   const wallet = data as Wallet | null;
-  await db.from("lula_progress").upsert({ member_id: player.memberId, save: { ...save, ...(wallet ?? {}) } });
-  return wallet;
+  const learned = Math.max(Math.min(save.learned, Date.now()), (await lastCredited(db, [player.memberId]))(player.memberId));
+  await db.from("lula_progress").upsert({ member_id: player.memberId, save: { ...save, ...(wallet ?? {}), learned } });
+  return wallet && { ...wallet, learned };
 }
 
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

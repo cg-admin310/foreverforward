@@ -5,6 +5,7 @@ import { ACADEMY } from "./academy";
 import type { BucketId } from "./buckets";
 import { GAMES } from "./catalog";
 import { LITTLE } from "./little/games";
+import { mood, type Mood } from "./planet";
 import { jobsDone, type LulaSave } from "./save";
 
 export interface RecordCourse {
@@ -30,6 +31,8 @@ export interface TrackRecord {
   games: RecordGame[];
   /** Different Outpost jobs finished. */
   jobs: number;
+  /** How their planet is doing: whether they've learned anything here lately. */
+  planet: Mood;
 }
 
 const score = (n: number) => (n >= 0 ? n : null);
@@ -46,5 +49,6 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
       .filter((g) => g.plays > 0)
       .sort((a, b) => b.plays - a.plays),
     jobs: jobsDone(save),
+    planet: mood(save, Date.now()),
   };
 }

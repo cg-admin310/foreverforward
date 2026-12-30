@@ -2,6 +2,7 @@
 
 // Parent and guardian accounts on Lula, and the kids attached to them.
 
+import { lastCredited } from "@/lib/lula/credited";
 import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -97,7 +98,7 @@ export async function loadFamily(): Promise<Family | null> {
   if (!p) return null;
   const { data: links } = await p.db.from("lula_kids").select("kid_id, username, grade, school, games, friends, voice, member:members!inner(full_name, date_of_birth)").eq("parent_id", p.id).order("created_at");
   const ids = (links ?? []).map((l) => l.kid_id as string);
-  const [saves, games, activity, notes, classes, asking] = await Promise.all([
+  const [saves, games, activity, notes, classes, asking, credited] = await Promise.all([
     ids.length ? p.db.from("lula_progress").select("member_id, save").in("member_id", ids) : null,
     ids.length ? p.db.from("lula_games").select("member_id, title, status").in("member_id", ids).neq("status", "removed").order("created_at", { ascending: false }).limit(60) : null,
     // Per kid, so one busy kid can't push another off the page.
@@ -105,6 +106,7 @@ export async function loadFamily(): Promise<Family | null> {
     ids.length ? p.db.from("lula_notes").select("kid_id, from_name, body, created_at").in("kid_id", ids).order("created_at", { ascending: false }).limit(60) : null,
     ids.length ? p.db.from("net_enrollments").select("member_id, percent, status, attempts:net_attempts(kind, score, total, created_at), offering:net_offerings!inner(course:net_courses!inner(title), org:net_orgs!inner(slug))").in("member_id", ids).in("offering.org.slug", LULA_ORGS).limit(200) : null,
     p.row.verified_at ? askingFor(p.db, p.email) : [],
+    lastCredited(p.db, ids),
   ]);
   return {
     name: p.name,
@@ -116,7 +118,8 @@ export async function loadFamily(): Promise<Family | null> {
     kids: (links ?? []).map((l, i) => {
       const m = l.member as unknown as { full_name: string | null; date_of_birth: string | null };
       const age = m.date_of_birth ? ageOn(m.date_of_birth) : null;
-      const save = cleanSave(saves?.data?.find((s) => s.member_id === l.kid_id)?.save);
+      const kept = cleanSave(saves?.data?.find((s) => s.member_id === l.kid_id)?.save);
+      const save = { ...kept, learned: Math.max(kept.learned, credited(l.kid_id)) };
       return {
         id: l.kid_id,
         name: FIRST(m.full_name),

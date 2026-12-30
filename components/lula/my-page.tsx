@@ -6,13 +6,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BUCKETS, levelOf, totalPoints } from "@/lib/lula/buckets";
+import { levelOf, totalPoints } from "@/lib/lula/buckets";
 import { playerName } from "@/lib/lula/catalog";
 import { droneName } from "@/lib/lula/drone";
 import { restyle, syncNow, useLula } from "@/lib/lula/progress";
 import { trackRecord, type RecordCourse } from "@/lib/lula/record";
 import { balance } from "@/lib/lula/wallet";
 import { SayButton } from "./little/say-button";
+import { MyPlanet } from "./planet/my-planet";
 import { DronePicks, PlayerPicks, PlayerView } from "./player-select";
 import { CourseRecord, GameRecord } from "./track-record";
 
@@ -106,7 +107,6 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
     );
   const { level, into, need } = levelOf(totalPoints(save.points));
   const record = trackRecord(save, classes);
-  const most = Math.max(1, ...BUCKETS.map((b) => save.points[b.id]));
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-center">
@@ -128,7 +128,11 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
           </button>
         </div>
       </div>
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
+      <section className="mt-12">
+        <h2 className="lula-shout mb-5 text-4xl sm:text-6xl">Your planet</h2>
+        <MyPlanet little={little} />
+      </section>
+      <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
         <section className={card}>
           <h2 className="mb-4 text-2xl font-extrabold">Your courses</h2>
           <CourseRecord courses={record.courses} empty="Nothing started yet." />
@@ -144,22 +148,8 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
             Pick a game
           </Link>
         </section>
-        <section className={`${card} lg:col-span-2`}>
-          <h2 className="text-2xl font-extrabold">Your points</h2>
-          <dl className="mt-4 space-y-2.5">
-            {BUCKETS.map((b) => (
-              <div key={b.id} className="grid grid-cols-[5rem_1fr_4rem] items-center gap-3">
-                <dt className="font-semibold">{b.name}</dt>
-                <dd aria-hidden className="h-3 overflow-hidden rounded-full bg-[var(--deep)]">
-                  <span className="block h-full rounded-full" style={{ width: `${(100 * save.points[b.id]) / most}%`, background: b.color }} />
-                </dd>
-                <dd className="text-right font-bold tabular-nums">{save.points[b.id].toLocaleString("en-US")}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-5 text-[var(--soft)]">Your grown-up can see this page&apos;s courses, games and points. So can a tutor your grown-up said yes to.</p>
-        </section>
       </div>
+      <p className="mt-8 text-[var(--soft)]">Your grown-up can see your courses, games, points and how your planet is doing. So can a tutor your grown-up said yes to.</p>
     </div>
   );
 }

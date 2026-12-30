@@ -100,6 +100,11 @@ export default function GrownUpsPage() {
         </div>
       </section>
 
+      <section id="planet" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Their planet</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Every kid grows a small planet. Math adds crystals, words add flowers, science adds trees, talking things out adds little homes, and looking after your mind adds clouds. After a week without learning here it slowly starts to wilt. Points and everything they grew stay put, and one lesson or learning game brings it back, so a break is always fine.</p>
+      </section>
+
       <section id="voice" className="mt-14 max-w-3xl scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">Voice with friends</h2>
         <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">

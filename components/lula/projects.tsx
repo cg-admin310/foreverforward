@@ -64,7 +64,7 @@ export function Projects() {
                       sfx.win();
                     }}
                   >
-                    {finished ? `${PROJECT_POINTS} points in your ${b.name} bucket` : ticked.length < p.steps.length ? "Tick every step first" : `I made it, +${PROJECT_POINTS}`}
+                    {finished ? `${PROJECT_POINTS} ${b.name} points. Your planet grew.` : ticked.length < p.steps.length ? "Tick every step first" : `I made it, +${PROJECT_POINTS}`}
                   </button>
                 </div>
               </div>

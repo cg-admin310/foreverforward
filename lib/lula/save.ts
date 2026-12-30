@@ -19,6 +19,8 @@ export interface LulaSave extends Wallet {
   drone: DroneLook;
   /** When they last changed any of those, so the newest pick wins on every device. */
   styled: number;
+  /** When they last learned something. Their planet wilts after a while without it. */
+  learned: number;
   /** They've made their player and drone. */
   made: boolean;
   /** Outpost jobs: how many times each one is finished. */
@@ -34,7 +36,7 @@ export interface LulaSave extends Wallet {
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, styled: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -76,6 +78,7 @@ export function cleanSave(input: unknown): LulaSave {
         }
       : START_DRONE,
     styled: int(s.styled, 9_999_999_999_999),
+    learned: int(s.learned, 9_999_999_999_999),
     made: s.made === true,
     jobs: Object.fromEntries(Object.entries(rec(s.jobs)).filter(([k]) => (JOB_IDS as string[]).includes(k)).map(([k, v]) => [k, int(v, 9999)])),
     plays: Object.fromEntries(Object.entries(rec(s.plays)).filter(([k]) => ID.test(k)).slice(0, 60).map(([k, v]) => [k, int(v, 99_999)])),
@@ -121,6 +124,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     name: fresh ? b.name : a.name,
     drone: (tie ? a.drone === START_DRONE : fresh) ? b.drone : a.drone,
     styled: Math.max(a.styled, b.styled),
+    learned: Math.max(a.learned, b.learned),
     made: a.made || b.made,
     jobs,
     plays,

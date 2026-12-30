@@ -7,6 +7,7 @@ import { addKid, confirmEmail, connectKid, newKidPassword, removeKid, resendConf
 import { cleanUsername, MAX_KIDS, TALK_FIRST_UNDER } from "@/lib/lula/family";
 import { GRADES, gradeName, schoolInfo, schoolOf } from "@/lib/lula/school";
 import { useRun } from "@/components/lula/use-run";
+import { MOOD_LINE } from "@/lib/lula/planet";
 import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import { KidRewards } from "./rewards";
 import { KidTutors } from "./tutoring";
@@ -210,6 +211,7 @@ function Kid({ k, checked, tutoring, rewards }: { k: FamilyKid; checked: boolean
           <p className="mt-1 text-lg">
             {k.school === "elementary" ? `${k.points.reduce((n, x) => n + x.n, 0)} points so far` : `Level ${k.level}, ${k.jobs} of 10 Outpost jobs fixed`}
           </p>
+          <p className="mt-1 text-[var(--soft)]">{MOOD_LINE[k.record.planet]}</p>
           <dl className="mt-4 space-y-2.5">
             {k.points.map((p) => (
               <div key={p.name} className="grid grid-cols-[5rem_1fr_3rem] items-center gap-3">

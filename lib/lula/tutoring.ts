@@ -2,6 +2,7 @@ import "server-only";
 // Tutoring: who works with whom, sessions, and how a kid is doing. Nothing here
 // checks who is asking. Callers do.
 
+import { lastCredited } from "@/lib/lula/credited";
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { trackRecord, type TrackRecord } from "@/lib/lula/record";
 import { cleanSave } from "@/lib/lula/save";
@@ -108,12 +109,14 @@ export interface KidProgress {
   recent: { line: string; at: string }[];
 }
 export async function kidProgress(db: AdminClient, kidId: string): Promise<KidProgress> {
-  const [{ data: saved }, { data: rows }, { data: recent }] = await Promise.all([
+  const [{ data: saved }, { data: rows }, { data: recent }, credited] = await Promise.all([
     db.from("lula_progress").select("save").eq("member_id", kidId).maybeSingle(),
     db.from("net_enrollments").select("id, percent, status, attempts:net_attempts(kind, score, total, answers, created_at), offering:net_offerings!inner(course:net_courses!inner(id, title), org:net_orgs!inner(slug))").eq("member_id", kidId).in("offering.org.slug", LULA_ORGS).order("created_at", { ascending: false }).limit(30),
     db.from("lula_activity").select("line, at").eq("kid_id", kidId).in("kind", ["learn", "play", "make"]).order("at", { ascending: false }).limit(8),
+    lastCredited(db, [kidId]),
   ]);
-  const save = cleanSave(saved?.save);
+  const kept = cleanSave(saved?.save);
+  const save = { ...kept, learned: Math.max(kept.learned, credited(kidId)) };
   type Try = { kind: string; score: number; total: number; answers: Record<string, number>; created_at: string };
   const list = ((rows ?? []) as unknown as { id: string; percent: number; status: string; attempts: Try[]; offering: { course: { id: string; title: string } } }[]).map((e) => {
     const tries = [...e.attempts].sort((a, b) => a.created_at.localeCompare(b.created_at));

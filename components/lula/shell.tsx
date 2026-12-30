@@ -78,7 +78,7 @@ export function LulaShell({ player, who, school, fontClass, children }: { player
             <span className="h-3.5 w-24 -skew-x-12 overflow-hidden bg-[var(--panel)] max-sm:hidden xl:max-2xl:hidden">
               <span className="block h-full bg-[#5CF2D6] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
             </span>
-            <span className={cn("whitespace-nowrap text-sm font-bold tabular-nums", player?.school && "xl:max-2xl:hidden")}>Level {level}</span>
+            <span className={cn("whitespace-nowrap text-sm font-bold tabular-nums max-sm:hidden", player?.school && "xl:max-2xl:hidden")}>Level {level}</span>
           </div>}
           <Link href="/lula/rewards" aria-label={`${points} points to spend`} className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-extrabold tabular-nums", little ? "bg-[var(--panel)]" : "bg-[var(--gold)] text-[var(--ink)]")}>
             <Star className="h-4 w-4 fill-current" aria-hidden />

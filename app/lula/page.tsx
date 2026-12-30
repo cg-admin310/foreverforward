@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BestScore } from "@/components/lula/best-score";
-import { BucketRow } from "@/components/lula/bucket-row";
 import { GameFace } from "@/components/lula/game-card";
+import { MyPlanet } from "@/components/lula/planet/my-planet";
 import { PlayerCard, PlayerView } from "@/components/lula/player-select";
 import { TEEN_CLASSES } from "@/lib/data/learning-network";
 import { GAMES } from "@/lib/lula/catalog";
@@ -29,8 +29,6 @@ const SCHOOL_LOOK: Record<School, { color: string; short: string; line: string }
 const press = TEEN_CLASSES.find((c) => c.slug === "press-start")!;
 const learning = GAMES.filter((g) => !g.fun);
 const GAME_ROW = [...learning, ...GAMES.filter((g) => g.fun)];
-/** The buckets above link to the first game that fills them. */
-const anchor = (id: string, bucket: string) => (learning.find((g) => g.bucket === bucket)?.id === id ? bucket : undefined);
 
 export default function LulaHome() {
   return (
@@ -80,7 +78,7 @@ export default function LulaHome() {
           <p className="mt-4 max-w-xl text-lg text-[var(--soft)]">The ones that teach are free, and they pay you points. Spend the points on the ones that are just for fun.</p>
           <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {GAME_ROW.map((g) => (
-              <li key={g.id} id={anchor(g.id, g.bucket)} className="scroll-mt-32">
+              <li key={g.id}>
                 <Link href={`/lula/play/${g.id}`} className="lula-cut group flex h-full flex-col bg-[var(--panel)]">
                   <GameFace game={g} extra={<BestScore id={g.id} />} />
                 </Link>
@@ -106,12 +104,12 @@ export default function LulaHome() {
         </div>
       </section>
 
-      <section className="bg-[var(--cobalt)] py-16 sm:py-24">
+      <section id="planet" className="scroll-mt-28 bg-[var(--deep)] py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <h2 className="lula-shout text-5xl sm:text-7xl">Five buckets. Fill them up.</h2>
-          <p className="mt-4 max-w-xl text-lg font-medium">Everything you learn fills one, and every bucket has its own level.</p>
-          <div className="mt-10 sm:mt-14">
-            <BucketRow />
+          <h2 className="lula-shout text-5xl sm:text-7xl">Grow your own planet</h2>
+          <p className="mt-4 max-w-2xl text-lg font-medium leading-relaxed">It starts small, floating in its own glass. Everything you learn makes something grow. Stay away too long and it starts to wilt, until you come back and learn something.</p>
+          <div className="mt-9">
+            <MyPlanet />
           </div>
         </div>
       </section>

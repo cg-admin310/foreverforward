@@ -106,40 +106,15 @@
   .lula-top > div { padding-right: 13%; }
 }
 
-/* A bucket: straight sides, round bottom, a rim, and paint inside. */
-.lula-bucket { position: relative; width: 100%; aspect-ratio: 0.86; }
-.lula-bucket-body {
-  position: absolute;
-  inset: 7% 5% 0;
-  overflow: hidden;
-  border-radius: 6px 6px 34px 34px;
-  background: var(--deep);
-  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+/* Where the planet floats: deep blue, with a few stars. */
+.lula-space {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 82% 12%, #ffc93c, transparent),
+    radial-gradient(1.5px 1.5px at 68% 82%, #fff, transparent), radial-gradient(1.5px 1.5px at 22% 74%, #c9d1ff, transparent),
+    radial-gradient(1.5px 1.5px at 91% 56%, #fff, transparent), radial-gradient(2px 2px at 7% 48%, #5cf2d6, transparent),
+    radial-gradient(1.5px 1.5px at 38% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 52% 93%, #c9d1ff, transparent),
+    #1b2a9e;
 }
-.lula-bucket-rim {
-  position: absolute;
-  inset: 2% 1% auto;
-  height: 9%;
-  border-radius: 8px;
-}
-.lula-bucket-paint {
-  position: absolute;
-  inset: auto 0 0;
-  transition: height 0.9s cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-.lula-bucket-paint::before {
-  content: "";
-  position: absolute;
-  left: -50%;
-  bottom: calc(100% - 1px);
-  width: 200%;
-  height: 14px;
-  background: inherit;
-  -webkit-mask: radial-gradient(22px 12px at 50% 100%, #000 97%, transparent) 0 0 / 44px 100%;
-  mask: radial-gradient(22px 12px at 50% 100%, #000 97%, transparent) 0 0 / 44px 100%;
-  animation: lula-slosh 3.4s linear infinite;
-}
-@keyframes lula-slosh { to { transform: translateX(44px); } }
 .lula-pop { animation: lula-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes lula-pop { from { transform: scale(0.8); opacity: 0; } }
 @keyframes lula-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

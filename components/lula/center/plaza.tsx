@@ -2,45 +2,29 @@
 
 // Outside: the plaza, the sky and the four buildings.
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { BUCKETS, levelOf } from "@/lib/lula/buckets";
 import { TOPS } from "@/lib/lula/catalog";
+import { health } from "@/lib/lula/planet";
 import { useLula } from "@/lib/lula/progress";
 import { BENCHES, TREES } from "@/lib/lula/world";
+import { Planet } from "@/components/lula/planet/planet";
 import { Sign } from "@/components/lula/sign";
 import { Box, DOUBLE, type V3 } from "./build";
 
-/** The middle of the plaza: your five buckets, as full as they really are. */
+/** The middle of the plaza: your own planet, just as it's doing today. */
 function Fountain() {
-  const { points } = useLula();
+  const { points, credits, learned } = useLula();
+  const [now] = useState(() => Date.now());
   return (
     <group>
       <mesh position={[0, 0.25, 0]}>
         <cylinderGeometry args={[3, 3.3, 0.5, 40]} />
         <meshLambertMaterial color="#F3F5FA" />
       </mesh>
-      {BUCKETS.map((b, i) => {
-        const a = (i / 5) * Math.PI * 2;
-        const { into, need } = levelOf(points[b.id]);
-        const fill = 0.15 + (1.2 * into) / need;
-        return (
-          <group key={b.id} position={[Math.sin(a) * 1.9, 0.5, Math.cos(a) * 1.9]}>
-            <mesh position={[0, 0.85, 0]}>
-              <cylinderGeometry args={[0.78, 0.55, 1.7, 24, 1, true]} />
-              <meshLambertMaterial color="#C4CEE8" transparent opacity={0.45} side={DOUBLE} depthWrite={false} />
-            </mesh>
-            <mesh position={[0, fill / 2 + 0.03, 0]}>
-              <cylinderGeometry args={[0.53 + 0.13 * fill, 0.52, fill, 24]} />
-              <meshBasicMaterial color={b.color} toneMapped={false} />
-            </mesh>
-            <mesh position={[0, 1.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.78, 0.07, 8, 28]} />
-              <meshLambertMaterial color={b.color} />
-            </mesh>
-          </group>
-        );
-      })}
+      <group position={[0, 3.9, 0]} scale={1.75}>
+        <Planet points={points} credits={credits} health={health(learned, now)} />
+      </group>
     </group>
   );
 }
