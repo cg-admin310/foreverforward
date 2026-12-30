@@ -15,10 +15,6 @@ export const COLOR_SECTIONS = [
   { id: "world", title: "Our world" },
 ] as const;
 export interface Coloring { id: string; name: string; group: (typeof COLOR_SECTIONS)[number]["id"] }
-const crew = (["Zai", "Nari", "Omarian", "Kairon"] as const).flatMap((n): Coloring[] => [
-  { id: n.toLowerCase(), name: n, group: "crew" },
-  { id: `${n.toLowerCase()}-armor`, name: `${n} in armor`, group: "crew" },
-]);
 export const COLORING: Coloring[] = [
   { id: "shell-hat", name: "A Shell for a Hat", group: "big" },
   { id: "boot-boat", name: "Puppy’s Boot Boat", group: "big" },
@@ -44,13 +40,20 @@ export const COLORING: Coloring[] = [
   { id: "rover-cave", name: "The Crystal Cave", group: "explore" },
   { id: "clock-bakery", name: "Clock Tower Bakery", group: "explore" },
   { id: "sky-fair", name: "Sky Fair", group: "explore" },
-  ...crew,
-  { id: "solos", name: "The SOLO team", group: "world" },
-  { id: "cloud-whale", name: "The cloud whale", group: "world" },
-  { id: "reef", name: "Down at the reef", group: "world" },
-  { id: "pond", name: "The frog pond", group: "world" },
-  { id: "space", name: "Blast off", group: "world" },
-  { id: "garden", name: "The big garden", group: "world" },
+  { id: "zai", name: "Zai and Mango’s String Phone", group: "crew" },
+  { id: "zai-armor", name: "Zai’s Sky Bridge Race", group: "crew" },
+  { id: "nari", name: "Nari in the Mirror Maze", group: "crew" },
+  { id: "nari-armor", name: "Nari’s Paper Plane Chase", group: "crew" },
+  { id: "omarian", name: "Omarian’s Robot Ties a Shoe", group: "crew" },
+  { id: "omarian-armor", name: "Omarian and the Runaway Wheel", group: "crew" },
+  { id: "kairon", name: "Kairon’s Paper Glider", group: "crew" },
+  { id: "kairon-armor", name: "Kairon Connects the Clouds", group: "crew" },
+  { id: "solos", name: "The SOLO Reading Fort", group: "world" },
+  { id: "cloud-whale", name: "Skim and the Cloud Whale", group: "world" },
+  { id: "reef", name: "Nari and Omarian at the Aquarium", group: "world" },
+  { id: "pond", name: "Pip and the Frog Choir", group: "world" },
+  { id: "space", name: "Zai and Mango’s Rocket Countdown", group: "world" },
+  { id: "garden", name: "Sprig Finds the Ladybugs", group: "world" },
 ];
 export const coloring = (id: string) => COLORING.find((c) => c.id === id);
 export const colorArt = (id: string) => `/images/lula/color/${id}.png`;
