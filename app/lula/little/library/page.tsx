@@ -37,7 +37,10 @@ export default function LibraryPage() {
           <div>
             <h2 className="text-4xl sm:text-5xl">Reading a book of your own?</h2>
             <p className="mt-2 max-w-2xl text-xl">Library books, comics, all of it counts. Tell us about it when you finish.</p>
-            <Link href="/lula/reports" className="little-btn mt-5">Tell us about my book</Link>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/lula/reports" className="little-btn">Tell us about my book</Link>
+              <Link href="/lula/little/deck/library" className="little-btn little-btn-plain">Chapter books for 3rd to 5th</Link>
+            </div>
           </div>
         </div>
       </section>

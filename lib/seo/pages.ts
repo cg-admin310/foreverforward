@@ -242,6 +242,42 @@ export const PAGES: Record<string, PageSeo> = {
       "Meet the Full Sync crew, play six games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
     image: "/images/lula/center.jpg",
   },
+  "/lula/little/deck": {
+    title: "Sky Deck: free coding games and projects, grades 3 to 5",
+    description:
+      "The bigger kids' side of LULA Littles. Program a robot, crack codes, solve a mystery, make a comic and test what you build. Free for 3rd to 5th grade.",
+    image: "/images/lula/center-plaza.webp",
+  },
+  "/lula/little/deck/games": {
+    title: "Free games and projects for 3rd to 5th grade",
+    description:
+      "Five games with 49 levels: coding, logic, decimals, secret codes and online tricks. Plus a comic maker, six things to build and puzzles to print.",
+    image: "/images/lula/center-plaza.webp",
+  },
+  "/lula/little/deck/make/comic": {
+    title: "Free comic maker for kids",
+    description:
+      "Make a four panel comic with LULA characters: pick a place, drag people in, make them talk and print it. It stays on your device. Free, no sign-in.",
+    image: "/images/lula/center-plaza.webp",
+  },
+  "/lula/little/deck/mystery": {
+    title: "The Mystery Room: cases kids solve with clues",
+    description:
+      "Three free mysteries for grades 3 to 5. Read what happened, visit three places, collect clues and prove it. Ghost lights, strange messages and more.",
+    image: "/images/lula/solar-gardens.webp",
+  },
+  "/lula/little/deck/library": {
+    title: "Free chapter books for 3rd to 5th grade",
+    description:
+      "Nine free books kids read on their own: funny, true, sports, robots and one where you pick the ending. Tap any word to hear it. No ads.",
+    image: "/images/lula/center-plaza.webp",
+  },
+  "/lula/little/deck/know": {
+    title: "Know before you go: get ready for middle school",
+    description:
+      "Open a combination lock, read a class schedule, email a teacher, plan a project and handle a group chat. Free practice for 3rd to 5th graders.",
+    image: "/images/lula/tram-stop.webp",
+  },
   "/lula/little/full-sync": {
     title: "Full Sync in LULA Littles: meet the crew",
     description:
@@ -255,9 +291,9 @@ export const PAGES: Record<string, PageSeo> = {
     image: "/images/lula/paper-hill-small.webp",
   },
   "/lula/little/library": {
-    title: "Story Time with Sprig: free read-along stories, K to 5",
+    title: "Story Time with Sprig: free read-along stories, K to 2",
     description:
-      "Sprig the robot reads out loud, or kids read to Sprig. Eight free stories for kindergarten to 5th grade, with words you can tap to hear and questions to talk about.",
+      "Sprig the robot reads out loud, or kids read to Sprig. Five free stories for kindergarten to 2nd grade, with words you can tap to hear and questions to talk about.",
     image: "/images/lula/codex-reading-small.webp",
   },
   "/lula/little/planet": {

@@ -7,6 +7,7 @@ import { getViewer } from "@/lib/network/access";
 import { ADULT_AGE, ageOn, MIN_AGE } from "@/lib/network/safety";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TALK_FIRST_UNDER, type Meet } from "./family";
+import { BAND_COOKIE } from "./little/deck/deck";
 import { LULA_ORGS, SCHOOL_COOKIE, SCHOOLS, asSchool, schoolOfOrg, type School } from "./school";
 import { SAMPLE, SAMPLE_SIGNED_IN } from "./sample/mode";
 import { cleanSave, type LulaSave } from "./save";
@@ -17,6 +18,8 @@ export interface LulaPlayer {
   save: LulaSave | null;
   /** Elementary, middle or high. Null for staff and educators who aren't in one. */
   school: School | null;
+  /** 0 is kindergarten. Null when no parent has set one. */
+  grade: number | null;
   /** "ok" when they may meet friends in a room. Otherwise, what's missing. */
   meet: Meet;
   /** And their parent switched voice on: may talk out loud in a room. */
@@ -34,6 +37,7 @@ export interface LulaPlayer {
 
 interface Link {
   school: School;
+  grade: number;
   games: boolean;
   friends: boolean;
   voice: boolean;
@@ -47,7 +51,7 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   const id = viewer.member.id;
   const [{ data: rows }, { data: kidRow }] = await Promise.all([
     db.from("net_org_members").select("role, status, org:net_orgs!inner(slug, status)").eq("member_id", id).in("org.slug", LULA_ORGS),
-    db.from("lula_kids").select("school, games, friends, voice, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
+    db.from("lula_kids").select("school, grade, games, friends, voice, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
   ]);
   const standings = (rows ?? []) as unknown as { role: string; status: string; org: { slug: string; status: string } }[];
   const active = standings.filter((s) => s.status === "active" && s.org.status === "active");
@@ -67,6 +71,7 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
     memberId: id,
     save: row ? cleanSave(row.save) : null,
     school,
+    grade: link?.grade ?? null,
     meet,
     canTalk: meet === "ok" && link!.voice,
     isMember: true,
@@ -88,6 +93,14 @@ export const getLulaWho = cache(async (): Promise<"player" | "parent" | "guest">
 
 /** Planets, points and progress belong to an account. In test mode the test bar can pretend. */
 export const isSignedIn = cache(async (): Promise<boolean> => !!(await getLulaPlayer()) || (SAMPLE && (await cookies()).get(SAMPLE_SIGNED_IN)?.value === "1"));
+
+/** 3rd to 5th grade: what they last picked, or the grade their parent set. */
+export const isBigKid = cache(async (): Promise<boolean> => {
+  const picked = (await cookies()).get(BAND_COOKIE)?.value;
+  if (picked) return picked === "g35";
+  const grade = (await getLulaPlayer())?.grade ?? 0;
+  return grade >= 3 && grade <= 5;
+});
 
 /** A kid's own school, or the one a visitor picked. Null when nobody has said. */
 export const getSchool = cache(async (): Promise<School | null> => {

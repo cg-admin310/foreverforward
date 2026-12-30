@@ -52,7 +52,8 @@ export function BookPlayer({ id }: { id: string }) {
     say("The end! A flower grew.");
     setDone(true);
   }
-  const next = LIBRARY[(LIBRARY.indexOf(b) + 1) % LIBRARY.length];
+  const shelf = LIBRARY.filter((x) => x.shelf !== "g35");
+  const next = shelf[(shelf.indexOf(b) + 1) % shelf.length];
 
   return (
     <div className="story-room">

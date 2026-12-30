@@ -11,9 +11,9 @@ import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { SheetPaper } from "./sheet-art";
 
-export function Workbook({ id }: { id: string }) {
+export function Workbook({ id, big }: { id: string; /** Start on 3rd to 5th grade, and go back there. */ big?: boolean }) {
   const s = sheet(id);
-  const [band, setBand] = useState<Band>(s?.bands[0] ?? "k2");
+  const [band, setBand] = useState<Band>(big && (!s || s.bands.includes("g35")) ? "g35" : (s?.bands[0] ?? "k2"));
   // Page 1 first, so the server and the browser draw the same thing.
   const [seed, setSeed] = useState(1);
   const [show, setShow] = useState(false);
@@ -24,8 +24,8 @@ export function Workbook({ id }: { id: string }) {
     <div className="activity-room">
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
         <div className="print:hidden">
-          <Link href="/lula/little/activities#workbook" className="little-btn little-btn-plain">
-            All activities
+          <Link href={big ? "/lula/little/deck/games#print" : "/lula/little/activities#workbook"} className="little-btn little-btn-plain">
+            {big ? "Back to Play and make" : "All activities"}
           </Link>
           <h1 className="mt-6 text-5xl sm:text-6xl">{s ? s.name : "The whole workbook"}</h1>
           <p className="mt-2 text-xl">{s ? `${s.line} ${s.who === "us" ? `This one is ${WHO.us.toLowerCase()}.` : ""}` : `${pages.length} pages, ready to print. Every time you make a new one, the puzzles change.`}</p>

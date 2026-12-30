@@ -8,6 +8,10 @@ import { GAMES } from "@/lib/lula/catalog";
 import { COLORING, SHEETS } from "@/lib/lula/little/activities";
 import { CLASSES } from "@/lib/lula/little/classes";
 import { LIBRARY, STORY_GAME } from "@/lib/lula/little/library";
+import { BUILDS } from "@/lib/lula/little/deck/builds";
+import { BOOKS } from "@/lib/lula/little/deck/books";
+import { CASES } from "@/lib/lula/little/deck/cases";
+import { DECK, DECK_GAMES } from "@/lib/lula/little/deck/deck";
 import { LITTLE } from "@/lib/lula/little/games";
 
 // Rebuilt hourly, so new events show up and a database hiccup at build time
@@ -51,10 +55,20 @@ const staticRoutes = [
   "/lula/grown-ups",
   "/lula/family",
   "/lula/little",
+  DECK,
+  `${DECK}/games`,
+  ...DECK_GAMES.map((g) => `${DECK}/games/${g.id}`),
+  `${DECK}/make/comic`,
+  ...BUILDS.map((b) => `${DECK}/make/${b.id}`),
+  `${DECK}/mystery`,
+  ...CASES.map((c) => `${DECK}/mystery/${c.id}`),
+  `${DECK}/library`,
+  ...BOOKS.map((b) => `${DECK}/library/${b.id}`),
+  `${DECK}/know`,
   "/lula/little/full-sync",
   "/lula/little/planet",
   "/lula/little/library",
-  ...LIBRARY.map((b) => `/lula/little/library/${b.id}`),
+  ...LIBRARY.filter((b) => b.shelf !== "g35").map((b) => `/lula/little/library/${b.id}`),
   "/lula/little/activities",
   ...COLORING.map((c) => `/lula/little/activities/color/${c.id}`),
   ...SHEETS.map((s) => `/lula/little/activities/workbook/${s.id}`),

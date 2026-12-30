@@ -3,7 +3,7 @@ import "./lula.css";
 import { LulaShell } from "@/components/lula/shell";
 import { TestBar } from "@/components/lula/test-bar";
 import { SAMPLE } from "@/lib/lula/sample/mode";
-import { getLulaPlayer, getLulaWho, getSchool, isSignedIn } from "@/lib/lula/server";
+import { getLulaPlayer, getLulaWho, getSchool, isBigKid, isSignedIn } from "@/lib/lula/server";
 
 export const metadata = { icons: { icon: "/images/lula/lula-crest-small.webp" } };
 
@@ -20,9 +20,9 @@ const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"], display: 
 const fredoka = Fredoka({ variable: "--font-pop", subsets: ["latin"], display: "swap", preload: false });
 
 export default async function LulaLayout({ children }: { children: React.ReactNode }) {
-  const [player, who, school, signedIn] = await Promise.all([getLulaPlayer(), getLulaWho(), getSchool(), isSignedIn()]);
+  const [player, who, school, signedIn, bigKid] = await Promise.all([getLulaPlayer(), getLulaWho(), getSchool(), isSignedIn(), isBigKid()]);
   return (
-    <LulaShell player={player} who={who} school={school} signedIn={signedIn} fontClass={[andika, anybody, kanit, lexend, fredoka].map((f) => f.variable).join(" ")}>
+    <LulaShell player={player} who={who} school={school} signedIn={signedIn} bigKid={bigKid} fontClass={[andika, anybody, kanit, lexend, fredoka].map((f) => f.variable).join(" ")}>
       {children}
       {SAMPLE && <TestBar signedIn={signedIn} />}
     </LulaShell>

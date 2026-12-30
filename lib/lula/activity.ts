@@ -6,6 +6,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ACADEMY } from "./academy";
 import { BUCKETS, levelOf, totalPoints } from "./buckets";
 import { game, PROJECTS } from "./catalog";
+import { BUILDS } from "./little/deck/builds";
+import { bookKey, BOOKS } from "./little/deck/books";
+import { CASES } from "./little/deck/cases";
+import { buildKey, COMIC_KEY, deckGame } from "./little/deck/deck";
+import { KNOW, knowKey } from "./little/deck/know";
 import { littleGame } from "./little/games";
 import { JOBS } from "./outpost/jobs";
 import type { LulaSave } from "./save";
@@ -30,7 +35,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   const out: Activity[] = [];
   for (const [id, n] of Object.entries(now.plays)) {
     const more = n - (old.plays[id] ?? 0);
-    const g = game(id) ?? littleGame(id) ?? (id === COOL.id ? COOL : undefined);
+    const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : undefined);
     if (more > 0 && g) out.push({ kind: "play", line: `Played ${g.name}${times(more)} (${"skill" in g ? g.skill.toLowerCase() : ""})`.replace(" ()", "") });
   }
   for (const [id, n] of Object.entries(now.jobs)) {
@@ -45,6 +50,12 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
     if (b > y) out.push({ kind: "learn", line: `Finished ${c.name}. Last check: ${b} out of 100${a >= 0 ? `, from ${a}` : ""}` });
   }
   for (const p of PROJECTS) if (now.done.includes(`p:${p.id}`) && !old.done.includes(`p:${p.id}`)) out.push({ kind: "make", line: `Finished a project: ${p.name}` });
+  const fresh = (key: string) => now.done.includes(key) && !old.done.includes(key);
+  for (const b of BUILDS) if (fresh(buildKey(b.id))) out.push({ kind: "make", line: `Built and tested something: ${b.name}` });
+  if (fresh(COMIC_KEY)) out.push({ kind: "make", line: "Finished a comic" });
+  for (const c of CASES) if (fresh(c.key)) out.push({ kind: "learn", line: `Read and solved a mystery: ${c.title}` });
+  for (const b of BOOKS) if (fresh(bookKey(b.id))) out.push({ kind: "learn", line: `Finished a book: ${b.title}` });
+  for (const k of KNOW) if (fresh(knowKey(k.id))) out.push({ kind: "learn", line: `Got ready for middle school: ${k.name.toLowerCase()}` });
   const [was, is] = [levelOf(totalPoints(old.points)).level, levelOf(totalPoints(now.points)).level];
   if (is > was) out.push({ kind: "play", line: `Reached level ${is}` });
   return out;

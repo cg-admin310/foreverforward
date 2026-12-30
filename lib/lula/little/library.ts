@@ -22,7 +22,6 @@ export interface Book extends Story {
 export const SHELVES: { id: Shelf; name: string; line: string }[] = [
   { id: "big", name: "Sprig's big adventures", line: "Longer stories. Take your time." },
   { id: "k2", name: "Quick stories", line: "Short and easy to follow." },
-  { id: "g35", name: "Stories to think about", line: "Bigger words and a twist or two." },
 ];
 
 const short = (id: string, more: Omit<Book, keyof Story | "shelf">): Book => {
