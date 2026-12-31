@@ -4,7 +4,9 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { rng } from "@/lib/lula/math";
-import { LushWorld, softDot } from "@/components/lula/planet/planet";
+import { DPR, Finish, useTier, Watch, type Tier } from "@/components/lula/planet/finish";
+import { softDot } from "@/components/lula/planet/planet";
+import { LushWorld } from "@/components/lula/planet/world";
 
 type Shot = [t: number, x: number, y: number, z: number, size: number];
 /** Where the planet is as you scroll. It starts off to the side, swings in close, then settles. */
@@ -44,7 +46,8 @@ function Stars() {
   );
 }
 
-function World({ at, still }: { at: React.RefObject<number>; still: boolean }) {
+const SUN: [number, number, number] = [-3, 5, 5];
+function World({ at, still, tier }: { at: React.RefObject<number>; still: boolean; tier: Tier }) {
   const { size } = useThree();
   const list = size.width < 1024 ? TALL : WIDE;
   const spot = useRef<THREE.Group>(null);
@@ -71,15 +74,16 @@ function World({ at, still }: { at: React.RefObject<number>; still: boolean }) {
         <spriteMaterial ref={halo} map={softDot()} color="#ff9d2e" transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} />
       </sprite>
       <group ref={spin}>
-        <LushWorld life={life} lush={1} still={still} />
+        <LushWorld life={life} lush={1} still={still} sun={SUN} fine={tier === 2} hdr={tier === 2} />
       </group>
     </group>
   );
 }
 
 export default function FlightScene({ at, still, awake }: { at: React.RefObject<number>; still: boolean; awake: boolean }) {
+  const [tier, slow] = useTier();
   return (
-    <Canvas flat dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: 35, near: 0.1, far: 60, position: [0, 0, 8] }}>
+    <Canvas gl={{ toneMapping: THREE.NeutralToneMapping }} dpr={DPR[tier]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: 35, near: 0.1, far: 60, position: [0, 0, 8] }}>
       <color attach="background" args={["#050816"]} />
       <Stars />
       {/* Two soft clouds of color, a long way back. */}
@@ -89,10 +93,12 @@ export default function FlightScene({ at, still, awake }: { at: React.RefObject<
       <sprite position={[-9, -6, -18]} scale={[24, 15, 1]}>
         <spriteMaterial map={softDot()} color="#c97a1c" transparent opacity={0.2} depthWrite={false} />
       </sprite>
-      <hemisphereLight args={["#cfe4ff", "#ff9d3d", 1.35]} />
-      <directionalLight position={[-3, 5, 5]} intensity={2.7} color="#fff1d6" />
+      <hemisphereLight args={["#cfe4ff", "#ff9d3d", 1.05]} />
+      <directionalLight position={SUN} intensity={3.1} color="#fff1d6" />
       <directionalLight position={[6, 1, -4]} intensity={2.2} color="#6fb9ff" />
-      <World at={at} still={still} />
+      <World at={at} still={still} tier={tier} />
+      <Finish tier={tier} />
+      {!still && <Watch slow={slow} />}
     </Canvas>
   );
 }
