@@ -229,7 +229,7 @@ function Run({ job, next, onLeave, onNext }: { job: Job; next: string; onLeave: 
       noteSkills(learned(job, t));
       countPlay(WEATHER.id);
       doneOnce(jobKey(job));
-      award("science", 10);
+      award("science", 10, { title: WEATHER.name, skill: WEATHER.skill, level:job.title, ...(t.guessed ? {right:t.right, of:t.guessed, mode:"Predictions"} : {}) });
       sfx.win();
       return speak(`${lead}${what} ${job.thanks}`);
     }

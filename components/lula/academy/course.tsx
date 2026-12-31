@@ -98,7 +98,7 @@ function Lesson({ lesson, bucketId, course, onDone }: { lesson: AcademyLesson; b
           <Asked
             ask={lesson.ask}
             onDone={() => {
-              if (doneOnce(`l:${course}:${lesson.id}`)) award(bucketId, LESSON_POINTS);
+              if (doneOnce(`l:${course}:${lesson.id}`)) award(bucketId, LESSON_POINTS, { title: lesson.title, skill: "Lesson" });
               sfx.win();
               onDone();
             }}
@@ -151,7 +151,7 @@ export function Course({ id }: { id: string }) {
           line="Six new questions. They get harder when you're right."
           onDone={(s) => {
             saveCheck(c.id, 1, s);
-            if (doneOnce(`course:${c.id}`)) award(c.bucket, COURSE_POINTS);
+            if (doneOnce(`course:${c.id}`)) award(c.bucket, COURSE_POINTS, { title: c.name, skill: "Course" });
             sfx.win();
             setOpen(null);
           }}

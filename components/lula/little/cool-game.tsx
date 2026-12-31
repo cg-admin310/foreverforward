@@ -18,7 +18,7 @@ export function CoolFrame({ back }: { back: React.ReactNode }) {
     const id = setInterval(() => {
       const now = frame.current?.contentDocument?.body?.dataset.s ?? "";
       if (now === "end" && was !== "end") {
-        award("science", COOL.points);
+        award("science", COOL.points, { title: COOL.name, skill: COOL.skill });
         countPlay(COOL.id);
         setWon(true);
       }

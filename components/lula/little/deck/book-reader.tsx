@@ -128,8 +128,8 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
     page.current?.querySelector(`[data-n="${n}"]`)?.scrollIntoView({ block: "nearest" });
   };
   const finish = () => {
-    if (doneOnce(chapterKey(b.id, i))) award("words", 10);
-    if (last && doneOnce(bookKey(b.id))) award("words", 20);
+    award("words", doneOnce(chapterKey(b.id, i)) ? 10 : 0, { title: b.title, skill: "Reading", level:"Chapter "+(i+1) });
+    if (last && doneOnce(bookKey(b.id))) award("words", 20, { title: b.title, skill: "Book finished", mode:"Bonus" });
     if (last) sfx.win();
     setOver(true);
   };
@@ -137,7 +137,7 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
     // An ending has no question, so reaching it counts.
     if (!b.choose) return;
     doneOnce(chapterKey(b.id, i));
-    if (last && doneOnce(bookKey(b.id))) award("words", 40);
+    if (last && doneOnce(bookKey(b.id))) award("words", 40, { title: b.title, skill: "Book finished" });
   }, [b, i, last]);
   const more = BOOKS[(BOOKS.indexOf(b) + 1) % BOOKS.length];
   const ask = c.asks?.[asked];

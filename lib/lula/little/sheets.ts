@@ -93,7 +93,7 @@ export function wordHunt(seed: number, band: Band): Hunt {
   }
 }
 
-const COUNT: PicId[] = ["apple", "star", "fish", "ladybug", "cookie", "flower", "shell", "frog"];
+export const COUNT: PicId[] = ["apple", "star", "fish", "ladybug", "cookie", "flower", "shell", "frog"];
 export interface Sum { pic: PicId; a: number; b: number; kind: "count" | "add" | "times" | "share"; answer: number }
 export function numbers(seed: number, band: Band): Sum[] {
   const r = dice(seed);

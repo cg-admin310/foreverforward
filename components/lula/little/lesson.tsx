@@ -59,6 +59,7 @@ export function LittleClassPage({ id }: { id: string }) {
 
 function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave: () => void; onNext?: () => void }) {
   const l = c.lessons[i];
+  const [first,setFirst] = useState(false);
   const [page, setPage] = useState(0);
   const p = l.pages[page];
   const step = page < l.pages.length ? "read" : page === l.pages.length ? "ask" : "go";
@@ -97,7 +98,7 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
             </div>
           </article>
         )}
-        {step === "ask" && <Question l={l} onNext={() => setPage(page + 1)} />}
+        {step === "ask" && <Question l={l} onNext={correct => { setFirst(correct); setPage(page + 1); }} />}
         {step === "go" && (
           <div className="little-card p-6 text-center sm:p-10">
             <Solo className="mx-auto h-36 w-36 sm:h-48 sm:w-48" hop />
@@ -109,7 +110,7 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
                 type="button"
                 className="little-btn little-btn-gold"
                 onClick={() => {
-                  if (doneOnce(lessonKey(c.id, i))) award(c.bucket, CLASS_POINTS);
+                  award(c.bucket, doneOnce(lessonKey(c.id, i)) ? CLASS_POINTS : 0, { title:l.t, skill:c.name, mode:"First try", right:Number(first), of:1 });
                   sfx.win();
                   hush();
                   if (onNext) onNext();
@@ -126,7 +127,7 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
   );
 }
 
-function Question({ l, onNext }: { l: LittleClass["lessons"][number]; onNext: () => void }) {
+function Question({ l, onNext }: { l: LittleClass["lessons"][number]; onNext: (first:boolean) => void }) {
   const [shown] = useState(() => shuffle(Math.random, l.options.map((text, i) => ({ text, right: i === 0, art: l.art?.[i] }))));
   const [out, setOut] = useState<string[]>([]);
   const t = useTries();
@@ -160,7 +161,7 @@ function Question({ l, onNext }: { l: LittleClass["lessons"][number]; onNext: ()
           </li>
         ))}
       </ul>
-      <After good={t.good} text={t.text} last={false} onNext={onNext} />
+      <After good={t.good} text={t.text} last={false} onNext={()=>onNext(out.length===0)} />
     </div>
   );
 }

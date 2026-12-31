@@ -206,7 +206,7 @@ export function SheetPaper({ sheet, ...p }: { sheet: Sheet } & Props) {
       <Art {...p} />
       <footer className="mt-8 flex items-center gap-2 text-sm">
         <LittlesMark className="h-8 w-8 shrink-0" />
-        <span>LULA Littles. Free at 4everforward.net/lula/little{!sheet.still && `. Page ${p.seed}`}</span>
+        <span>LULA Littles. {p.band === "k2" ? "K–2" : "Grades 3–5"}. Free at 4everforward.net/lula/little{!sheet.still && `. Page ${p.seed}`}</span>
       </footer>
     </article>
   );

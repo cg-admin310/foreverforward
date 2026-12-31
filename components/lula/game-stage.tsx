@@ -233,7 +233,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
               const best = saveBest(id, r.score);
               countPlay(id);
               const points = info.fun ? 0 : Math.min(60, r.points);
-              award(info.bucket, points);
+              if (!info.fun) award(info.bucket, points, { title: info.name, skill: info.skill });
               sfx.win();
               setDone({ ...r, points, best });
             }}

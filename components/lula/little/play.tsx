@@ -27,11 +27,11 @@ export function LittlePlay({ id }: { id: string }) {
 
   function finish(right: number, of: number) {
     const points = right * POINTS_EACH + 5;
-    award(g.bucket, points);
+    award(g.bucket, points, { title: g.name, skill: g.skill, right, of, level:"Start "+start, mode:"First tries" });
     countPlay(g.id);
     saveBest(g.id, right);
     sfx.win();
-    say(right === of ? "You got every one! A flower grew." : "You did it! A flower grew.");
+    say(right === of ? "You got every one! Your planet got points." : "You did it! Your planet got points.");
     setFirsts(right);
   }
   const again = () => (setStart(null), setFirsts(null), setCalm(false));
@@ -55,7 +55,7 @@ export function LittlePlay({ id }: { id: string }) {
                 <Pic id="flower" className="little-grow h-44 w-44" />
               </div>
               <h1 className="mt-4 text-5xl font-bold">You did it!</h1>
-              <p className="mt-2 text-2xl">A new flower grew at {g.name}.</p>
+              <p className="mt-2 text-2xl">Your planet earned points at {g.name}.</p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <button type="button" className="little-btn" onClick={again}>
                   Play again

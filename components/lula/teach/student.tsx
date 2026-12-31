@@ -13,6 +13,7 @@ import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { MOOD_LINE } from "@/lib/lula/planet";
 import { gradeName } from "@/lib/lula/school";
 import { dayText, hoursText, THANKS, WENT, whenText, type Place } from "@/lib/lula/tutoring-shared";
+import { LearningReport } from "@/components/lula/learning-report";
 import { CourseRecord, GameRecord, SkillRecord } from "@/components/lula/track-record";
 import { SessionForm, type Mode } from "./session-form";
 
@@ -160,7 +161,8 @@ export function StudentView({ page, places }: { page: StudentPage; places: Place
             <GameRecord games={p.record.games} empty={`When ${s.name} finishes a learning game, it shows here with what it practices.`} />
             {s.school !== "elementary" && <p className="mt-3 text-[var(--soft)]">Fix-it jobs done: {p.record.jobs} of 10</p>}
           </section>
-          {p.record.skills.length > 0 && (
+          <LearningReport record={p.record} />
+        {p.record.skills.length > 0 && (
             <section className={card}>
               <SkillRecord skills={p.record.skills} />
             </section>

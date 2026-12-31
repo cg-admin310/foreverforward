@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { startActivityClock } from "@/lib/lula/progress";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SchoolProvider } from "./school-context";
@@ -11,7 +12,7 @@ import { saveProgress } from "@/lib/actions/lula";
 import { levelOf, totalPoints } from "@/lib/lula/buckets";
 import { balance } from "@/lib/lula/wallet";
 import { signOutAndForget } from "@/lib/network/sign-out";
-import { switchToAccount, switchToGuest, useLula } from "@/lib/lula/progress";
+import { flushProgress, retryProgress, switchToAccount, switchToGuest, useLula } from "@/lib/lula/progress";
 import { BAND_COOKIE, DECK } from "@/lib/lula/little/deck/deck";
 import { useReading } from "@/lib/lula/little/say";
 import { SCHOOL_COOKIE, type School } from "@/lib/lula/school";
@@ -70,9 +71,12 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
   const path = usePathname();
   const save = useLula();
   const memberId = player?.memberId ?? null;
+  useEffect(startActivityClock, [path, memberId]);
   useEffect(() => {
     if (memberId) switchToAccount(memberId, player!.save, saveProgress);
     else switchToGuest();
+    window.addEventListener("online", retryProgress);
+    return () => window.removeEventListener("online", retryProgress);
     // Only when the person changes; later saves flow from the browser up.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [memberId]);
@@ -193,6 +197,7 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
               type="button"
               className="py-1.5 underline-offset-4 hover:underline"
               onClick={async () => {
+                await flushProgress();
                 await signOutAndForget();
                 window.location.assign("/lula");
               }}

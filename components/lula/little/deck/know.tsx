@@ -12,7 +12,9 @@ import { cn } from "@/lib/utils";
 import { Oops } from "./frame";
 
 const know = (id: KnowId) => {
-  if (doneOnce(knowKey(id))) award("talk", 15);
+  const task = KNOW.find(k=>k.id===id)!;
+  const subject = { locker:"mind", schedule:"math", email:"words", project:"mind", chat:"talk", ask:"talk" } as const;
+  if (doneOnce(knowKey(id))) award(subject[id], 15, { title: task.name, skill: task.done });
   sfx.win();
 };
 const mix = (list: string[]) => list.map((t, i) => ({ t, right: i === 0 })).sort((a, b) => ((a.t.length * 7) % 11) - ((b.t.length * 7) % 11));

@@ -72,7 +72,9 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   const teaches = viewer.isStaff ? SCHOOLS.map((s) => s.id) : active.filter((s) => s.role === "admin" || s.role === "instructor").map((s) => schoolOfOrg(s.org.slug)!);
   const school = link?.school ?? (teaches.length ? null : schoolOfOrg(active[0]?.org.slug ?? ""));
   const inClasses = viewer.isStaff || active.some((s) => !link || schoolOfOrg(s.org.slug) === link.school);
-  const { data: row } = await db.from("lula_progress").select("save").eq("member_id", id).maybeSingle();
+  const { data: row, error: readError } = await db.from("lula_progress").select("save").eq("member_id", id).maybeSingle();
+  // A failed read must not look like a first sign-in and import a guest save.
+  if (readError) throw new Error("Could not load LULA progress. Try again.");
   const side = link ? meetSide(age, link.grade) : null;
   const teen = side === "teen";
   // The database checks the same things again before a room or voice opens.

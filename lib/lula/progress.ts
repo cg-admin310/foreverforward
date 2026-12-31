@@ -17,11 +17,12 @@ import { THINGS } from "./planet";
 import { BASES, everyday, PLAYERS } from "./players";
 import type { Order } from "./rewards";
 import { cleanSave, EMPTY_SAVE, mergeSaves, type LulaSave } from "./save";
-import { balance, DAILY_MAX, today, type Wallet } from "./wallet";
+import type { Work } from "./learning";
+import { balance, DAILY_MAX, today } from "./wallet";
 
 let owner: string | null = null;
 let current: LulaSave | null = null;
-type Push = (s: LulaSave) => Promise<(Wallet & { learned: number }) | null | void>;
+type Push = (s: LulaSave, memberId: string) => Promise<LulaSave | null>;
 let push: Push | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -74,21 +75,78 @@ function write(next: LulaSave, sync = true) {
   }
   listeners.forEach((l) => l());
   if (sync && push) {
+    signal("saving");
     clearTimeout(timer);
     timer = setTimeout(() => void syncNow(), 1500);
   }
 }
 
-/** Sends the save now, and takes the account's own count of the points back. */
-export async function syncNow(): Promise<void> {
+type Status = "guest" | "saving" | "saved" | "retry";
+let status: Status = "guest";
+let delay = 2000;
+let queue = Promise.resolve();
+const syncListeners = new Set<() => void>();
+function signal(next: Status) {
+  status = next;
+  syncListeners.forEach(l => l());
+}
+export function useSaveStatus() {
+  return useSyncExternalStore(l => {
+    syncListeners.add(l);
+    return () => { syncListeners.delete(l); };
+  }, () => status, (): Status => "guest");
+}
+
+/** Serialize writes for a player. Keep unsent changes in that player's local save. */
+export function syncNow(): Promise<void> {
   clearTimeout(timer);
-  const [sent, who, send] = [get(), owner, push];
-  if (!send) return;
-  const w = await send(sent).catch(() => null);
-  if (!w || owner !== who) return;
-  const s = get();
-  // Anything earned or spent while it was on its way still counts.
-  write(cleanSave({ ...s, learned: Math.max(s.learned, w.learned), credits: w.credits, held: w.held, earned: w.earned + Math.max(0, s.earned - sent.earned), spent: w.spent + Math.max(0, s.spent - sent.spent) }), false);
+  timer = undefined;
+  const [who, send] = [owner, push];
+  if (!who || !send) return Promise.resolve();
+  signal("saving");
+  const run = async () => {
+    if (owner !== who || push !== send) return;
+    const sent = get();
+    const saved = await send(sent, who).catch(() => null);
+    if (owner !== who || push !== send) return;
+    if (!saved) {
+      signal("retry");
+      clearTimeout(timer);
+      timer = setTimeout(() => void syncNow(), delay);
+      delay = Math.min(60000, delay * 2);
+      return;
+    }
+    delay = 2000;
+    const s = get();
+    const merged = mergeSaves(s, saved);
+    // Preserve local edits during the request. Use the account for the wallet
+    // and include only earnings/spending not represented in its response.
+    const newer = s !== sent;
+    write(cleanSave({ ...s, history: merged.history, reading: merged.reading, readers: merged.readers, plays: merged.plays,
+      points: merged.points, best: merged.best, learned: merged.learned,
+      credits: saved.credits, held: saved.held,
+      earned: saved.earned + (newer ? Math.max(0, s.earned - sent.earned) : 0),
+      spent: saved.spent + (newer ? Math.max(0, s.spent - sent.spent) : 0),
+    }), false);
+    if (!newer) {
+      clearTimeout(timer);
+      timer = undefined;
+      signal("saved");
+    }
+  };
+  queue = queue.then(run, run);
+  return queue;
+}
+
+/** Give pending work a chance to finish without trapping someone on a shared device. */
+export async function flushProgress() {
+  if (!push || status === "saved") return;
+  const pending = timer || status === "retry" ? syncNow() : queue;
+  await Promise.race([pending.catch(() => undefined), new Promise(resolve => setTimeout(resolve, 4000))]);
+}
+
+export function retryProgress() {
+  if (push && status === "retry") void syncNow();
 }
 
 export function useLula(): LulaSave {
@@ -116,16 +174,86 @@ export const updateLula = (change: (s: LulaSave) => LulaSave) => write(cleanSave
 export const restyle = (change: (s: LulaSave) => Partial<Pick<LulaSave, "look" | "name" | "drone" | "made">>) => updateLula((s) => ({ ...s, ...change(s), styled: Date.now() }));
 
 /** Learning grows the planet, and pays the wallet up to the day's limit. */
-export function award(bucket: BucketId, points: number) {
-  const n = Math.round(points);
-  if (n <= 0) return;
-  const day = today();
-  updateLula((s) => {
-    const had = s.day === day ? s.dayEarned : 0;
-    const paid = Math.max(0, Math.min(n, DAILY_MAX - had));
-    return { ...s, points: { ...s.points, [bucket]: s.points[bucket] + n }, earned: s.earned + paid, learned: Date.now(), day, dayEarned: had + paid };
+// Approximate active screen time. Never store keys, pointer positions or page URLs.
+let activeMs = 0, lastInput = 0;
+export function startActivityClock() {
+  activeMs = 0;
+  lastInput = 0;
+  const touch = () => {
+    const now = performance.now();
+    if (lastInput && now - lastInput < 60000) activeMs += now - lastInput;
+    lastInput = document.hidden ? 0 : now;
+  };
+  const events = ["pointerdown","keydown","visibilitychange"];
+  events.forEach(name=>document.addEventListener(name,touch,true));
+  return () => events.forEach(name=>document.removeEventListener(name,touch,true));
+}
+function logWork(s: LulaSave, subject: BucketId, points: number, work: Work) {
+  const seconds = Math.min(10000,Math.floor(activeMs/1000));
+  activeMs = 0;
+  lastInput = 0;
+  const entry = { ...work, ...(seconds && !work.page ? { seconds } : {}), subject, points, id: crypto.randomUUID(), at: Date.now() };
+  return [...s.history, entry].slice(-600);
+}
+
+export function award(bucket: BucketId, points: number, work: Work) {
+  const device = readerId();
+  const key = bucket === "words" ? "points" : bucket;
+  updateLula(s => {
+    const repeat = work.page && s.history.some(a => a.page === work.page && a.points > 0 &&
+      Math.floor(a.at / 86400000) === Math.floor(Date.now() / 86400000));
+    const n = repeat ? 0 : Math.max(0, Math.round(points));
+    const next = withAward(s, bucket, n);
+    const row = s.readers[device] ?? {};
+    return { ...next, history: logWork(s,bucket,n,{...work, paid: next.earned-s.earned}), readers: { ...s.readers, [device]: { ...row,
+      [key]: (row[key] ?? 0) + n, paid: (row.paid ?? 0) + next.earned - s.earned } } };
   });
 }
+
+function withAward(s: LulaSave, bucket: BucketId, n: number): LulaSave {
+  const day = today();
+  const had = s.day === day ? s.dayEarned : 0;
+  const paid = Math.max(0, Math.min(n, DAILY_MAX - had));
+  return { ...s, points: { ...s.points, [bucket]: s.points[bucket] + n }, earned: s.earned + paid, learned: Date.now(), day, dayEarned: had + paid };
+}
+
+// Keep the identifier on this browser, separate from the account save.
+// It is scoped to a single player and contains no account details.
+function readerId() {
+  const idKey = key() + ":reader";
+  try {
+    const id = localStorage.getItem(idKey);
+    if (id && /^[a-f0-9-]{36}$/.test(id)) return id;
+    const next = crypto.randomUUID();
+    localStorage.setItem(idKey, next);
+    return next;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+/** One local write for the book, comprehension score, planet and wallet. */
+export function finishReading(id: string, mode: "me" | "sprig", right: number, points: number, work: Work = {title:id, skill:"Reading comprehension", mode}) {
+  const device = readerId();
+  const count = mode + ":" + id, best = "best:" + id;
+  const game = "story-nook";
+  updateLula(s => {
+    const next = withAward(s, "words", points);
+    const row = s.readers[device] ?? {};
+    const readers = { ...s.readers, [device]: { ...row,
+      [count]: (row[count] ?? 0) + 1,
+      points: (row.points ?? 0) + points,
+      paid: (row.paid ?? 0) + next.earned - s.earned,
+    } };
+    return { ...next, history: logWork(s,"words",points,work), readers,
+      reading: { ...s.reading, [count]: (s.reading[count] ?? 0) + 1, [best]: Math.max(s.reading[best] ?? 0, right) },
+      plays: { ...s.plays, [game]: (s.plays[game] ?? 0) + 1 },
+      best: { ...s.best, [game]: Math.max(s.best[game] ?? 0, right) },
+    };
+  });
+  void syncNow();
+}
+
 /** Spends points. False, and nothing changes, when there aren't enough. */
 export function pay(price: number): boolean {
   if (balance(get()) < price) return false;
@@ -203,17 +331,22 @@ export function doneOnce(id: string): boolean {
 export function switchToAccount(memberId: string, server: LulaSave | null, save: Push) {
   if (owner === memberId) return;
   const guest = read(GUEST);
+  clearTimeout(timer);
+  delay = 2000;
+  queue = Promise.resolve();
   owner = memberId;
   push = save;
   current = null;
   if (server) write(mergeSaves(read(), server));
   else {
     write(mergeSaves(read(), guest));
-    localStorage.removeItem(GUEST);
+    try { localStorage.removeItem(GUEST); } catch { /* storage unavailable */ }
   }
 }
 export function switchToGuest() {
   if (!owner) return;
+  clearTimeout(timer);
+  signal("guest");
   owner = null;
   push = null;
   current = null;

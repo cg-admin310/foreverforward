@@ -45,6 +45,8 @@ export interface RecordSkill {
   alone: number;
 }
 export interface TrackRecord {
+  history: LulaSave["history"];
+  points: LulaSave["points"];
   courses: RecordCourse[];
   /** Only the ones that teach something. */
   games: RecordGame[];
@@ -65,6 +67,7 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
   });
   return {
     courses: [...classes, ...own].sort((a, b) => Number(b.done) - Number(a.done)),
+    history: save.history, points: save.points,
     games: [...GAMES.filter((g) => !g.fun), ...LITTLE, ...DECK_GAMES, { ...COOL, bucket: "science" as const }, FACTORY, RESCUE, STORE, CLUB, WEATHER, BESSIE, ...WONDERS.map((w) => ({ id: wonderKey(w.id), name: w.q, skill: w.skill, bucket: w.bucket })), ...EXHIBITS.map((e) => ({ id: makerKey(e.id), name: `${e.name}: ${e.title}`, skill: e.skill, bucket: e.bucket }))]
       .map((g) => ({ name: g.name, skill: g.skill, bucket: g.bucket, plays: save.plays[g.id] ?? 0 }))
       .filter((g) => g.plays > 0)

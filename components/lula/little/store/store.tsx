@@ -194,7 +194,7 @@ const whoComes = (day: Day, i: number) => (PLANS.findIndex((p) => p.id === day.i
 function finish(day: Day, misses: Need[], runs: number) {
   noteSkills(learned(day, misses, runs));
   countPlay(STORE.id);
-  award("math", 10);
+  award("math", 10, { title: STORE.name, skill: STORE.skill, level:"Grade "+day.grade });
   sfx.win();
   return doneOnce(dayKey(day));
 }

@@ -3,7 +3,8 @@
 // Look at a workbook page, make a new one, see the answers, print it.
 
 import Link from "next/link";
-import { useState } from "react";
+import { CheckWork } from "./check-work";
+import { Fragment, useState } from "react";
 import { Printer } from "lucide-react";
 import { BANDS, sheet, SHEETS, WHO, type Band } from "@/lib/lula/little/activities";
 import { say } from "@/lib/lula/little/say";
@@ -16,6 +17,7 @@ export function Workbook({ id, big }: { id: string; /** Start on 3rd to 5th grad
   const [band, setBand] = useState<Band>(big && (!s || s.bands.includes("g35")) ? "g35" : (s?.bands[0] ?? "k2"));
   // Page 1 first, so the server and the browser draw the same thing.
   const [seed, setSeed] = useState(1);
+  const [peek,setPeek] = useState<string[]>([]);
   const [show, setShow] = useState(false);
   const pages = s ? [s] : SHEETS.filter((x) => x.bands.includes(band));
   const bands = s?.bands ?? (Object.keys(BANDS) as Band[]);
@@ -33,7 +35,7 @@ export function Workbook({ id, big }: { id: string; /** Start on 3rd to 5th grad
             {bands.length > 1 && (
               <div role="group" aria-label="Pick your grade" className="flex gap-1.5 rounded-full bg-[#fffdf5] p-1.5">
                 {bands.map((b) => (
-                  <button key={b} type="button" aria-pressed={band === b} onClick={() => setBand(b)} className={cn("min-h-12 rounded-full px-5 text-lg font-bold", band === b ? "bg-[#101d38] !text-white" : "hover:bg-[#ffe9b8]")}>
+                  <button key={b} type="button" aria-pressed={band === b} onClick={() => { setShow(false); setBand(b); }} className={cn("min-h-12 rounded-full px-5 text-lg font-bold", band === b ? "bg-[#101d38] !text-white" : "hover:bg-[#ffe9b8]")}>
                     {BANDS[b]}
                   </button>
                 ))}
@@ -57,16 +59,20 @@ export function Workbook({ id, big }: { id: string; /** Start on 3rd to 5th grad
               <Printer className="mr-2.5 h-6 w-6" aria-hidden /> Print
             </button>
             {(s ? s.answers : true) && (
-              <button type="button" aria-pressed={show} className="min-h-12 px-2 text-lg font-bold underline underline-offset-4" onClick={() => setShow(!show)}>
+              <button type="button" aria-pressed={show} className="min-h-12 px-2 text-lg font-bold underline underline-offset-4" onClick={() => { if (!show) setPeek(v=>[...v,band+seed]); setShow(!show); }}>
                 {show ? "Hide the answers" : "Show the answers"}
               </button>
             )}
           </div>
+          {fresh && <label className="mt-4 block">Printed page number <input key={seed} className="w-24 rounded-lg border p-2" type="number" min={1} max={998} defaultValue={seed} onBlur={e=>{const n=e.target.valueAsNumber; if(Number.isInteger(n)&&n>=1&&n<=998){setShow(false);setSeed(n)}else e.target.value=String(seed)}} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}}/></label>}
           {s && !s.answers && s.id !== "trace" ? <p className="mt-4 text-lg">No right or wrong here. No printer? Copy it onto any paper.</p> : <p className="mt-4 text-lg">No printer? Copy it onto any paper.</p>}
         </div>
         <div className="mt-7 grid gap-7 print:mt-0 print:block">
           {pages.map((x) => (
-            <SheetPaper key={x.id} sheet={x} seed={seed} band={band} show={show && !!x.answers} />
+            <Fragment key={x.id+band+(x.still?1:seed)}>
+            <SheetPaper sheet={x} seed={seed} band={band} show={show && !!x.answers} />
+            <CheckWork sheet={x} seed={x.still?1:seed} band={band} peek={peek.includes(band+seed)}/>
+            </Fragment>
           ))}
         </div>
       </div>
