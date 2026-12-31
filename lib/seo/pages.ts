@@ -254,6 +254,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Lay out the steps and watch Mango fly them in 3D. If the plan goes wrong, find the step and fix it. Free for 1st and 2nd grade, read out loud, no sign-in.",
     image: "/images/lula/rescue/share.webp",
   },
+  "/lula/little/first-store": {
+    title: "My First Store: a free 3D money game for 1st and 2nd grade",
+    description:
+      "Run your own store. Read the list, add the prices, count coins, make change and order for tomorrow. Free for 1st and 2nd grade, read out loud, no sign-in.",
+    image: "/images/lula/store/share.webp",
+  },
   "/lula/little/deck": {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
     description:

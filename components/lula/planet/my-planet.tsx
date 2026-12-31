@@ -9,6 +9,7 @@ import { BUCKETS, levelOf, totalPoints, type BucketId } from "@/lib/lula/buckets
 import { GAMES } from "@/lib/lula/catalog";
 import { FACTORY, NAMES, openBot } from "@/lib/lula/little/factory";
 import { CALLS, RESCUE, saved } from "@/lib/lula/little/rescue";
+import { daysDone, openShop, shopName, STORE } from "@/lib/lula/little/store";
 import { LITTLE } from "@/lib/lula/little/games";
 import { countPlants, GROWS, health, moons, mood, quietest, THINGS, thingsOn, type Mood } from "@/lib/lula/planet";
 import { useLula } from "@/lib/lula/progress";
@@ -42,10 +43,11 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
   const robots = save.bots.map(openBot).flatMap((b) => (b ? [NAMES[b.name]] : []));
   const rescued = saved(save.done);
   const found = rescued.map((c) => c.id);
+  const shop = openShop(save.store);
   return (
     <div className={cn("grid items-center gap-x-10", home ? "gap-y-5" : "gap-y-8 lg:grid-cols-[1.15fr_1fr]")}>
       <div className="lula-space relative h-[23rem] overflow-hidden rounded-2xl sm:h-[30rem] lg:h-[34rem]">
-        <StageBox label={`Your planet, glowing from the inside. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}${save.owned.some((o) => o.startsWith("world:")) ? `, and ${thingsOn(save.owned).map((i) => THINGS[i].name.toLowerCase()).join(", ")}` : ""}.`} onTap={hi} scene={PlanetStage} with={{ points: save.points, credits: save.credits, health: h, owned: save.owned, bots: save.bots, found, pokes }} />
+        <StageBox label={`Your planet, glowing from the inside. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}${save.owned.some((o) => o.startsWith("world:")) ? `, and ${thingsOn(save.owned).map((i) => THINGS[i].name.toLowerCase()).join(", ")}` : ""}.`} onTap={hi} scene={PlanetStage} with={{ points: save.points, credits: save.credits, health: h, owned: save.owned, bots: save.bots, found, store: save.store, days: daysDone(save.done), pokes }} />
         <button type="button" onClick={hi} className="absolute bottom-4 left-4 min-h-12 rounded-xl bg-[var(--panel)] px-4 font-bold hover:bg-[var(--line)]">
           Say hi
         </button>
@@ -58,6 +60,7 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
         </p>
         {robots.length > 0 && <p className="mt-3 text-lg font-semibold">{and(robots)} {robots.length === 1 ? "lives" : "live"} here now. You built {robots.length === 1 ? "that robot" : "those robots"}!</p>}
         {rescued.length > 0 && <p className="mt-3 text-lg font-semibold">{and(rescued.slice(-3).map((c) => c.robot))} {rescued.length === 1 ? "is" : "are"} out for a drive. You and Mango brought {rescued.length === CALLS.length ? "all ten robots" : rescued.length === 1 ? "one robot" : `${rescued.length} robots`} home.</p>}
+        {shop && <p className="mt-3 text-lg font-semibold">{shopName(shop)} is open for business. That&apos;s your store!</p>}
         {little && (
           <div className="mt-4 flex flex-wrap gap-3">
           <Link href={FACTORY.href} className="little-btn little-btn-gold">
@@ -65,6 +68,9 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
           </Link>
           <Link href={RESCUE.href} className="little-btn little-btn-plain">
             {rescued.length ? "Rescue another one" : "Rescue a lost robot"}
+          </Link>
+          <Link href={STORE.href} className="little-btn little-btn-plain">
+            {shop ? "Run my store" : "Open a store"}
           </Link>
           </div>
         )}

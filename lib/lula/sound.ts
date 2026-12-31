@@ -132,6 +132,19 @@ export const sfx = {
     noise(t, 0.28, 0.12, 1800);
     tone(t, 300, 760, 0.3, 0.2);
   },
+  /** The little bell over a store's door. */
+  door: () => {
+    const t = audio().currentTime;
+    tone(t, 1568, 1568, 0.5, 0.14);
+    tone(t + 0.14, 1319, 1319, 0.6, 0.12);
+  },
+  /** The register opening. */
+  sale: () => {
+    const t = audio().currentTime;
+    noise(t, 0.09, 0.3, 2400);
+    tone(t + 0.1, 1760, 1760, 0.4, 0.16, "triangle");
+    tone(t + 0.18, 2217, 2217, 0.55, 0.16, "triangle");
+  },
   down: () => tone(audio().currentTime, 420, 60, 0.9, 0.28, "triangle"),
   beep: () => {
     const t = audio().currentTime;

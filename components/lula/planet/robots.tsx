@@ -14,7 +14,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 const STEP = 0.16;
 const MOST = 4;
 /** Places with enough dry, level ground to walk on, spread out so one is always in view as the planet turns. */
-const WALKS = (() => {
+export const WALKS = (() => {
   const out: { mid: THREE.Vector3; way: THREE.Vector3 }[] = [];
   for (const apart of [1.2, 0.9, 0.6]) for (let i = 0; i < 900 && out.length < MOST; i++) {
     const y = 0.6 - (i / 900) * 0.5;

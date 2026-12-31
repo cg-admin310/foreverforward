@@ -13,6 +13,12 @@ export const SKILLS = {
   turns: { name: "Left and right from someone else's side", did: "Steered Mango using Mango's own left and right" },
   repeat: { name: "Spotting what repeats", did: "Found a short pattern and repeated it to go a long way" },
   debug: { name: "Finding a mistake in a plan", did: "Watched a plan go wrong, found the bad step and fixed it" },
+  list: { name: "Reading a shopping list", did: "Got a customer everything on the list, and the right number of each" },
+  add: { name: "Adding prices", did: "Added up what a customer was buying" },
+  coins: { name: "Counting money", did: "Counted the coins a customer handed over" },
+  change: { name: "Making change", did: "Took away the price and gave back the rest" },
+  afford: { name: "Spending only what you have", did: "Picked things that fit inside a customer's money" },
+  plan: { name: "Planning ahead", did: "Read tomorrow's orders and brought in enough" },
   fix: { name: "Finding a problem and fixing it", did: "Saw what went wrong, changed that part and tried again" },
 } as const;
 export type SkillId = keyof typeof SKILLS;

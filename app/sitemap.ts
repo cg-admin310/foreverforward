@@ -67,6 +67,7 @@ const staticRoutes = [
   `${DECK}/know`,
   "/lula/little/robot-factory",
   "/lula/little/mango-rescue",
+  "/lula/little/first-store",
   "/lula/little/full-sync",
   "/lula/little/planet",
   "/lula/little/library",
