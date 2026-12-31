@@ -51,7 +51,7 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
   return (
     <div className={cn("grid gap-x-10", home ? "items-center" : "items-start", home ? "gap-y-5" : "gap-y-8 lg:grid-cols-[1.15fr_1fr]")}>
       <div className="lula-space relative h-[23rem] overflow-hidden rounded-2xl sm:h-[30rem] lg:h-[34rem]">
-        <StageBox label={`Your planet, glowing from the inside. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}${save.owned.some((o) => o.startsWith("world:")) ? `, and ${thingsOn(save.owned).map((i) => THINGS[i].name.toLowerCase()).join(", ")}` : ""}.`} onTap={hi} scene={PlanetStage} with={{ points: save.points, credits: save.credits, health: h, owned: save.owned, bots: save.bots, found, store: save.store, days: daysDone(save.done), club: save.club, cases, weather: grown.map(jobKey), sky: save.sky, pokes }} />
+        <StageBox label={`Your planet, glowing from the inside. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}${save.owned.some((o) => o.startsWith("world:")) ? `, and ${thingsOn(save.owned).map((i) => THINGS[i].name.toLowerCase()).join(", ")}` : ""}.`} onTap={hi} scene={PlanetStage} with={{ seed: save.land, points: save.points, credits: save.credits, health: h, owned: save.owned, bots: save.bots, found, store: save.store, days: daysDone(save.done), club: save.club, cases, weather: grown.map(jobKey), sky: save.sky, pokes }} />
         <button type="button" onClick={hi} className="absolute bottom-4 left-4 min-h-12 rounded-xl bg-[var(--panel)] px-4 font-bold hover:bg-[var(--line)]">
           Say hi
         </button>

@@ -14,6 +14,8 @@ import { cleanSkills, mergeSkills, type Skills } from "./little/skills";
 import { BOTTOMS, EXTRAS, HAIR, JETS, NAME_A, NAME_B, SHOES, SKIN, START_LOOK, TOPS, type Look } from "./catalog";
 
 export interface LulaSave extends Wallet {
+  /** Which planet is theirs. The number makes its hills, sea and colors, and never changes. 0 is not picked yet. */
+  land: number;
   points: Points;
   best: Record<string, number>;
   /** Projects and explores that already paid out. */
@@ -54,7 +56,7 @@ export interface LulaSave extends Wallet {
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -69,6 +71,7 @@ export function cleanSave(input: unknown): LulaSave {
   const owned = Array.isArray(s.owned) ? [...new Set(s.owned.filter((d): d is string => typeof d === "string" && /^(top|bottom|shoes|extra|jet|world|suit):\d{1,2}$/.test(d)))].slice(0, 200) : [];
   const hero = int(s.hero, PLAYERS.length - 1);
   return {
+    land: int(s.land, 999_999_999),
     points: Object.fromEntries(BUCKETS.map((b) => [b.id, int(points[b.id], 1_000_000)])) as Points,
     best: Object.fromEntries(Object.entries(rec(s.best)).filter(([k]) => ID.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 1_000_000)])),
     done: Array.isArray(s.done) ? [...new Set(s.done.filter((d): d is string => typeof d === "string" && ID.test(d)))].slice(0, 400) : [],
@@ -143,6 +146,8 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   const tie = a.styled === b.styled;
   const fresh = tie ? a.look === START_LOOK && a.name[0] === 0 && a.name[1] === 0 : b.styled > a.styled;
   return cleanSave({
+    // The account's planet is the one they know.
+    land: b.land || a.land,
     points: Object.fromEntries(BUCKETS.map((k) => [k.id, Math.max(a.points[k.id], b.points[k.id])])),
     best,
     done: [...a.done, ...b.done],

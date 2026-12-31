@@ -14,7 +14,7 @@ import { Box, DOUBLE, type V3 } from "./build";
 
 /** The middle of the plaza: your own planet, just as it's doing today. */
 function Fountain() {
-  const { points, credits, learned } = useLula();
+  const { land, points, credits, learned } = useLula();
   const [now] = useState(() => Date.now());
   return (
     <group>
@@ -23,7 +23,7 @@ function Fountain() {
         <meshLambertMaterial color="#F3F5FA" />
       </mesh>
       <group position={[0, 3.9, 0]} scale={1.75}>
-        <Planet points={points} credits={credits} health={health(learned, now)} />
+        <Planet seed={land} points={points} credits={credits} health={health(learned, now)} sun={[-18, 26, 14]} />
       </group>
     </group>
   );

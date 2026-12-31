@@ -9,16 +9,14 @@ import * as THREE from "three";
 import { finished } from "@/lib/lula/little/weather";
 import { Model, useParts } from "@/components/lula/little/sync/lands";
 import { Rainbow } from "@/components/lula/little/weather/stage";
-import { HOUSE_SPOT } from "./clubhouse";
-import { flatSpot, standOn, STORE_SPOT } from "./corner-store";
-import { heightAt } from "./terrain";
-
-const SPOT = flatSpot([STORE_SPOT, HOUSE_SPOT]);
+import { standOn, useLand } from "./land";
 
 export function WeatherGarden({ done, r, still }: { done: string[]; r: number; still: boolean }) {
   const kit = useParts("weather");
   const got = new Set(finished(done).map((p) => p.id));
-  const turn = useMemo(() => standOn(SPOT), []);
+  const land = useLand();
+  const spot = land.garden;
+  const turn = useMemo(() => standOn(spot), [spot]);
   const ducks = useRef<THREE.Group>(null);
   const kite = useRef<THREE.Group>(null);
   const wings = useRef<THREE.Group>(null);
@@ -38,7 +36,7 @@ export function WeatherGarden({ done, r, still }: { done: string[]; r: number; s
       </group>
     ));
   return (
-    <group position={SPOT.clone().multiplyScalar(r * (1.008 + heightAt(SPOT)))} quaternion={turn} scale={0.3 * r}>
+    <group position={spot.clone().multiplyScalar(r * (1.008 + land.height(spot)))} quaternion={turn} scale={0.3 * r}>
       <Model parts={kit.patch} />
       {got.has("pond") && (
         <group position={[-0.42, 0, 0.35]}>
