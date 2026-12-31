@@ -11,7 +11,8 @@ import { Model, useParts } from "@/components/lula/little/sync/lands";
 import { flatSpot, standOn, STORE_SPOT } from "./corner-store";
 import { heightAt } from "./terrain";
 
-const SPOT = flatSpot([STORE_SPOT]);
+export const HOUSE_SPOT = flatSpot([STORE_SPOT]);
+const SPOT = HOUSE_SPOT;
 
 export default function Clubhouse({ club, r, still, cases }: { club: string; r: number; still: boolean; /** How many they've solved. */ cases: number }) {
   const kit = useParts("club");

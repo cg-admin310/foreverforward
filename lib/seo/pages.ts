@@ -278,6 +278,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Search for clues, read the notes, check who's right and say how you know. Free 3D mysteries for 1st and 2nd grade, read out loud, no sign-in.",
     image: "/images/lula/club/share.webp",
   },
+  "/lula/little/weather-machine": {
+    title: "Weather Machine: a free 3D weather science game, grades 1 and 2",
+    description:
+      "Set the sun, rain, wind and temperature, then watch what a day does. Guess, test, and change one thing. Free for 1st and 2nd grade, read out loud, no sign-in.",
+    image: "/images/lula/weather/share.webp",
+  },
   "/lula/little/fly-with-bessie": {
     title: "Fly with Bessie: a free 3D Bessie Coleman game, K to 5th grade",
     description:
