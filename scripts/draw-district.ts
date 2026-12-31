@@ -28,7 +28,7 @@ ${Object.entries(HUBS).map(([id, b]) => rect(b.x, b.z, b.w, b.d, TINT.hub, 'rx="
 <circle r="4.6" fill="#5cf2e0" stroke="#0f1e45"/>
 ${say("Sunline Street", 0, -51.6, 4.6, "#0f1e45", 0, "#ecdfd0")}${say("South Street", -14, 70, 4.6, "#0f1e45", 0, "#ecdfd0")}${say("River Street", -53.6, 20, 4.6, "#0f1e45", 90, "#ecdfd0")}${say("Market Street", 58.4, 30, 4.6, "#0f1e45", 90, "#ecdfd0")}
 ${say("Canal Alley", 82, 5, 4.4, "#0f1e45", 90, "#ecdfd0")}${say("Back Alley", 4, -84, 4.4, "#0f1e45", 0, "#ecdfd0")}${say("Lantern Lane", -10, 103, 4.4, "#0f1e45", 0, "#ecdfd0")}${say("River", -109, 30, 5.4, "#fff", 90)}${say("Park", -72, 32, 5, "#fff")}
-${say("Train line", 0, -125.4, 3.6)}
+${say("To Downtown", -110, -106, 4, "#4a2fb0", 0, "#fff")}${say("To the red ground", 104, 112, 4, "#4a2fb0", 0, "#fff")}${say("Train line", 0, -125.4, 3.6)}
 </svg>`;
 writeFileSync("public/images/lula/district-map.svg", map);
 if (process.argv[2]) void sharp(Buffer.from(map), { density: 420 }).resize(1500).png().toFile(process.argv[2]);

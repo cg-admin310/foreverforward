@@ -1,7 +1,7 @@
 // Races every kind of course with made-up drivers, so no layout can trap anybody.
 //   npx tsx scripts/check-skyline.ts
 // The district's two tracks get raced too, and measured against the buildings.
-import { BUILDINGS, HUBS, SOLIDS, TRACKS, type TrackId } from "../lib/lula/district";
+import { BEDS, BLOCKS, GREENHOUSES, BUILDINGS, HUBS, SOLIDS, TRACKS, type TrackId } from "../lib/lula/district";
 import { AFTER, clock, firstPart, floorAt, makeCourse, newRunner, partAt, place, roadAt, ROLL_FOR, sideOf, SKY, step, type Course, type Keys, type Runner } from "../lib/lula/skyline";
 
 let bad = 0;
@@ -80,6 +80,13 @@ for (const id of Object.keys(TRACKS) as TrackId[]) {
   // Nothing solid may stand in the lane, unless the track put it there.
   const at = { x: 0, z: 0, yaw: 0 };
   const big = [...BUILDINGS, ...Object.values(HUBS)];
+  // And no planter, park wall or glass house stands where people run.
+  if (c.first === "run")
+    for (let s = 0; s < c.end + AFTER / 2; s += 1)
+      for (const k of [-1, 0, 1]) {
+        place(c, s, k * roadAt(c, s), at);
+        for (const [x, z, w, d] of [...BEDS.map((b) => [b.x, b.z, b.w, b.d]), ...BLOCKS, ...GREENHOUSES.map((g) => [g.x, g.z, g.w, g.d])]) if (Math.abs(at.x - x) < w + 0.3 && Math.abs(at.z - z) < d + 0.3) wrong(`${id}: something at ${x}, ${z} is in the way at ${s} m`);
+      }
   const seen = new Set<string>();
   for (let s = -8; s < c.end + (id === "sky-dash" ? 0 : AFTER / 2); s += 1)
     for (const k of [-1, -0.5, 0, 0.5, 1]) {

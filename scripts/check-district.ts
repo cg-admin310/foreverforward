@@ -38,7 +38,7 @@ for (const fps of [60, 24]) {
   s = go(m, { x: 0.6, z: 0.8, run: true }, 0.8, [0.05], fps);
   s.push(...go(m, { x: -0.7, z: 0.7, run: true }, 1.4, [0.02], fps));
   say("kick off one wall to the other", s.filter((b) => b === "wall").length > 1 && s.includes("kick"), m, s);
-  m = newMover(-72, 14, 0);
+  m = newMover(-66, 25, 0);
   s = go(m, { x: -0.7, z: 0.7, run: true }, 5, [], fps);
   say("up the park steps", s.includes("climb") || s.includes("vault"), m, s);
   m = newMover(-90, 0, 0);

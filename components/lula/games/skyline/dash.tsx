@@ -106,7 +106,7 @@ export function Dash({ id, onDone, race }: GameProps & { id: TrackId }) {
   const course = TRACKS[id];
   return (
     <div className="relative h-full min-h-[24rem] touch-none select-none overflow-hidden bg-[#8C7FB6]">
-      <Track course={course} race={race} go save={save} onDone={onDone} keep={id} label={game(id)!.name} shadows>
+      <Track course={course} race={race} go save={save} onDone={onDone} keep={`${id}-2`} label={game(id)!.name} shadows>
         {(me) => (
           <>
             <Town />

@@ -9,7 +9,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { AMBER, FOG, GOLD, Heavens, LEAVES, Stamps, STONE, TEAL, usePieces, type Bag, type Piece } from "@/components/lula/city-kit";
 import { Sign } from "@/components/lula/sign";
-import { BEDS, BLOCKS, BRIDGES, BUILDINGS, GREENHOUSES, HALF, PARK, placed, RIVER, STREETS, TRACKS, WATER, type Building } from "@/lib/lula/district";
+import { BEDS, BLOCKS, BRIDGES, BUILDINGS, GREENHOUSES, HALF, PARK, placed, RIVER, spots, STREETS, TRACKS, WATER, type Building } from "@/lib/lula/district";
 import { rng } from "@/lib/lula/math";
 import type { V3 } from "./build";
 
@@ -173,6 +173,7 @@ function course(y: Yard) {
     }
   }
 }
+const RUN = spots(TRACKS["street-dash"]);
 /** How far the alley's wall is from the middle of the track. */
 const wallAt = (s: number) => (TRACKS["street-dash"].narrow!.find(([a, b]) => s >= a - 1 && s < b + 1)?.[2] ?? 4.9) + 0.32;
 
@@ -208,8 +209,15 @@ function town() {
   }
   for (let i = 0; i < 22; i++) {
     const [x, z] = [y.range(PARK[0] + 2, PARK[2] - 2), y.range(PARK[1] + 2, PARK[3] - 2)];
+    if (RUN.some((l) => Math.hypot(l.x - x, l.z - z) < 7.5)) continue;
     if (![...BLOCKS, ...GREENHOUSES.map((g) => [g.x, g.z, g.w, g.d])].some(([a, b, w, d]) => Math.abs(x - a) < w + 2.6 && Math.abs(z - b) < d + 2.6)) y.tree(x, 0, z, y.range(1.2, 1.8), i % 3 ? undefined : "#9A74E0");
   }
+  // The boardwalk along the river, and the path to it through the park.
+  const plank = ["#D9A878", "#CF9A69", "#E2B688"];
+  for (let z = -24.6, k = 0; z < RIVER[3]; z += 1.4, k++) y.put("box", [-92.9, 0, z + 0.7], [8.6, 0.05, 1.34], plank[(k * 7) % 3]);
+  for (let x = -88.4, k = 0; x < PARK[2]; x += 1.4, k++) y.put("box", [x + 0.7, 0, -20], [1.34, 0.05, 9.2], plank[(k * 7) % 3]);
+  for (let z = -14; z < RIVER[3]; z += 4) y.put("glow", [-88.5, 0.05, z + 2], [0.12, 0.06, 4], TEAL);
+  for (let x = -88; x < PARK[2]; x += 4) for (const s of [-1, 1]) if (s < 0 || x > -88) y.put("glow", [x + 2, 0.05, -20 + s * 4.65], [4, 0.06, 0.12], TEAL);
   for (let z = RIVER[1]; z < RIVER[3]; z += 4) {
     y.put("box", [RIVER[2] - 0.6, 0.12, z + 2], [1.4, 0.5, 4.02], PEARL);
     y.put("glow", [RIVER[2] - 1.32, 0.2, z + 2], [0.06, 0.1, 4], TEAL);
@@ -271,6 +279,8 @@ function town() {
 }
 const RAIL = -HALF - 7.5;
 
+/** Where the race in the air comes down low enough to clip a tree. */
+const LOW = spots(TRACKS["sky-dash"]).filter((l) => l.y! < 13);
 /** Past the edge. West is the river, then Downtown. East is new ground that's still being made. */
 function beyond() {
   const y = new Yard();
@@ -282,7 +292,7 @@ function beyond() {
     const far = range(140, 330);
     const [x, z] = [Math.cos(a) * far, Math.sin(a) * far];
     if (x < -120 && Math.abs(z) < 96) continue;
-    if (Math.abs(z - RAIL) < 9 || x > 175) continue;
+    if (Math.abs(z - RAIL) < 9 || x > 175 || LOW.some((l) => Math.hypot(l.x - x, l.z - z) < 17)) continue;
     y.tree(x, 0, z, range(1.8, 3.4));
   }
   for (let i = 0; i < 34; i++) {
@@ -310,7 +320,7 @@ function beyond() {
   // New ground in the east: rows of first plants, thinning out into bare red soil.
   for (let row = 0; row < 14; row++)
     for (let z = -210; z < 210; z += 7) if (r() < 1.05 - row * 0.075) y.put("leaf", [150 + row * 9 + range(-1, 1), 0.3, z + range(-1.5, 1.5)], [range(1, 2.4), range(0.6, 1.4), range(1, 2.4)], y.leaf(), [0, r() * 6, 0]);
-  for (const z of [-90, 40, 160]) for (let k = 0; k < 6; k++) y.put("dome", [168 + k * 15, 0, z], [5.4, 5, 5.4]);
+  for (const z of [-90, 40, 160]) for (let k = 0; k < 4; k++) y.put("dome", [168 + k * 15, 0, z], [5.4, 5, 5.4]);
   return y;
 }
 
@@ -593,8 +603,8 @@ export function District({ extra }: { extra?: (y: Yard) => void }) {
       ))}
       <Train />
       <Deliveries pieces={kit.pieces} />
-      <Maker x={262} z={-70} late={0} />
-      <Maker x={300} z={90} late={50} />
+      <Maker x={262} z={40} late={0} />
+      <Maker x={318} z={-90} late={50} />
       <Beacon at={[-58, -56]} text="RIVER ST" color={TEAL} />
       <Beacon at={[54, -56]} text="MARKET ST" color={GOLD} />
       <Beacon at={[54, 66]} text="SOUTH ST" color={TEAL} />

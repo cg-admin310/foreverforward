@@ -123,15 +123,17 @@ export const along = (line: Course["line"], x: number, z: number, from = 0) => {
 
 /**
  * Street Dash. Down Sunline Street, along the canal, back up South Street, through
- * Lantern Lane, the long pull up River Street, then the Back Alley home.
+ * Lantern Lane, the long pull up River Street and through the Back Alley. Then down
+ * Market Street, across the front of the theater, along the river boardwalk, and up
+ * South Street to finish on the plaza.
  */
 function streetDash(): Course {
-  const way: Way[] = [[-108, -56], [88, -56], [88, 66], [30, 66], [30, 96], [-58, 96], [-58, -90], [54, -90], [54, 110]];
-  const start = 64;
-  const { line: raw } = trace(way, 12, 900);
+  const way: Way[] = [[-108, -56], [88, -56], [88, 66], [30, 66], [30, 96], [-58, 96], [-58, -90], [54, -90], [54, -20], [-93, -20], [-93, 66], [27.5, 66], [27.5, 20], [-300, 20]];
+  const start = 10;
+  const { line: raw } = trace(way, 12, 1700);
   const from = start / 2;
   const line = raw.slice(from);
-  const end = along(line, 54, -74);
+  const end = along(line, 7, 20);
   const things: Thing[] = [];
   const add = (kind: Thing["kind"], s: number, u: number, h: number, w: number, len = 0.8, sway?: Thing["sway"]) => void things.push({ kind, s, u, h, w, len, sway });
   const r = rng(13);
@@ -172,18 +174,44 @@ function streetDash(): Course {
   add("panel", back[0] + 21, 1, 0, 0, 23);
   add("bar", back[0] + 57, 0, 1.45, 3);
   add("low", back[0] + 77, 0, 0, 3);
+  // Across the front of the theater. The way to its doors stays open.
+  const plaza: [number, number, number] = [at(48, -20, back[1]), at(-48, -20, back[1]), 3.6];
+  add("pad", at(54, -44, back[1]), 0, 0, 1.3, 3);
+  add("bar", at(38, -20, back[1]), 0, 1.45, 3.7);
+  add("low", at(16, -20, back[1]), 0, 0, 3.7);
+  add("pad", at(3, -20, back[1]), 1.6, 0, 1.3, 3);
+  add("low", at(-13, -20, back[1]), 0, 0, 3.7);
+  add("bar", at(-35, -20, back[1]), 0, 1.45, 3.7);
+  // The boardwalk, right on the river.
+  const walk: [number, number, number] = [at(-93, -8, plaza[1]), at(-93, 54, plaza[1]), 4];
+  add("low", walk[0] + 3, 0, 0, 4);
+  add("gap", walk[0] + 20, 0, 0, 4, 8);
+  add("bar", walk[0] + 43, 0, 1.45, 4);
+  add("low", walk[0] + 60, 0, 0, 4);
+  // South Street, all the way, then the turn for home.
+  layRun(add, r, at(-78, 66, walk[1]), at(4, 66, walk[1]));
+  add("pad", at(27.5, 48, walk[1]), 0, 0, 1.3, 3);
+  const home: [number, number, number] = [at(25, 25, walk[1]), end + AFTER, 3.6];
+  // Where the track crosses itself, the corner is kept clear.
+  for (const t of [...things]) {
+    if (t.kind === "gap" || t.kind === "panel") continue;
+    const here = line[Math.round((t.s + 60) / 2)];
+    if (line.some((l, i) => Math.abs(i * 2 - 60 - t.s) > 60 && i * 2 - 60 < end && Math.hypot(l.x - here.x, l.z - here.z) < 9)) things.splice(things.indexOf(t), 1);
+  }
   for (const t of [...things]) if (t.kind === "panel") for (let k = 6; k < t.len - 4; k += 3) add("chip", t.s + k, t.u * 2.2, 2.9, 0.5);
   things.sort((a, b) => a.s - b.s);
-  return { first: "run", turn: NEVER, end, things, hall: [-NEVER, -NEVER], line, narrow: [canal, link, lane, back], shallow: true };
+  return { first: "run", turn: NEVER, end, things, hall: [-NEVER, -NEVER], line, narrow: [canal, link, lane, back, plaza, walk, home], shallow: true };
 }
 
 /**
- * Sky Dash. Off the plaza, up past the towers, along the train line, down to skim the
- * river, then back through the middle of town. Drones cross the lane the whole way.
+ * Sky Dash. Off the plaza, up past the towers and along the train line to Downtown.
+ * Along its waterfront, back low over the river, over the south side of town, and out to
+ * the red ground: under the machine that's turning it green, then home. Drones cross
+ * the lane the whole way.
  */
 function skyDash(): Course {
-  const way: Way[] = [[40, 0, 18], [-58, 0, 16], [-58, -56, 3.4], [40, -56, 3.4], [104, -56, 12], [104, -113, 25], [0, -115, 27], [-104, -108, 19], [-111, -20, 1.6], [-111, 54, 1.6], [-84, 98, 13], [30, 100, 21], [104, 92, 23], [104, 2, 20]];
-  const { line, total } = trace(way, 26, 1700, true);
+  const way: Way[] = [[40, 0, 18], [-58, 0, 16], [-58, -56, 3.4], [40, -56, 3.4], [104, -56, 12], [104, -113, 25], [0, -115, 27], [-196, -113, 21], [-200, 16, 1.6], [-111, 22, 1.6], [-108, 92, 11], [30, 102, 21], [140, 124, 19], [262, 130, 7], [262, -46, 4], [170, -24, 12], [104, 2, 20]];
+  const { line, total } = trace(way, 26, 2400, true);
   const end = Math.round(total);
   const things: Thing[] = [];
   const add = (kind: Thing["kind"], s: number, u: number, h: number, w: number, len = 0.8, sway?: Thing["sway"]) => void things.push({ kind, s, u, h, w, len, sway });
@@ -283,15 +311,15 @@ export const BEDS: Bed[] = [];
 const bed = (x: number, z: number, w: number, d: number, trees = 1) => {
   if (!STREET_LINE.some((l) => gap({ x, z, w, d }, l.x, l.z) < 5.35)) BEDS.push({ x, z, w, d, trees });
 };
-for (const s of [-1, 1]) for (const t of [-1, 1]) (bed(s * 14.5, t * 14.5, 2.6, 2.6, 1), bed(s * 27, t * 27, 3.4, 1.4, 1), bed(s * 40, t * 36, 1.6, 4, 2));
+for (const s of [-1, 1]) for (const t of [-1, 1]) (bed(s * 21.5, t * 13, 1.8, 1.5, 1), bed(s * 27, t * 27, 3.4, 1.4, 1), bed(s * 40, t * 36, 1.6, 4, 2));
 // Down the inside edge of the ring of streets, and outside the plaza buildings.
 for (let k = -36; k <= 40; k += 19) for (const s of [-1, 1]) (bed(k, s < 0 ? -47.5 : 58.4, 3.6, 1, 1), bed(s < 0 ? -49.8 : 46.3, k, 1, 3.6, 1));
 /** The park by the river: steps, rails and walls to practice on. */
 export const BLOCKS: Solid[] = [
-  [-90, -34, 3, 1, 1.1], [-90, -27, 3, 1, 1.1], [-86, -18, 4, 2.4, 2.4], [-79, -18, 3, 2.4, 1.2], [-93, -18, 3, 2.4, 1.2],
-  [-88, -6, 0.6, 5, 4.6], [-83.6, -6, 0.6, 5, 4.6], [-86, 6, 4, 0.5, 2.6, 1.45], [-74, 14, 2.4, 2.4, 1], [-78, 19, 2.4, 2.4, 2], [-82, 24, 2.4, 2.4, 3], [-86, 29, 2.4, 2.4, 4],
+  [-83, -36, 3, 1, 1.1], [-83, -30, 3, 1, 1.1], [-77, -9, 4, 2.4, 2.4], [-70, -9, 3, 2.4, 1.2], [-84, -9, 3, 2.4, 1.2],
+  [-81, 2, 0.6, 5, 4.6], [-76.6, 2, 0.6, 5, 4.6], [-79, 11, 4, 0.5, 2.6, 1.45], [-69, 28, 2.4, 2.4, 1], [-73, 32, 2.4, 2.4, 2], [-78, 35, 2.4, 2.4, 3], [-83, 37, 2.4, 2.4, 4],
 ];
-export const GREENHOUSES: { x: number; z: number; w: number; d: number }[] = [{ x: -78, z: 46, w: 10, d: 5.5 }, { x: -76, z: -44, w: 8, d: 4 }];
+export const GREENHOUSES: { x: number; z: number; w: number; d: number }[] = [{ x: -77, z: 48, w: 9, d: 5.5 }, { x: -76, z: -44, w: 8, d: 4 }];
 
 /** The race tracks' own low walls and bars are really there, in the street. */
 export interface Placed extends Thing {
