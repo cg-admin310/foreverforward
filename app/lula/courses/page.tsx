@@ -10,6 +10,7 @@ import { getLulaPlayer, getSchool } from "@/lib/lula/server";
 import { NextSession } from "@/components/lula/next-session";
 import { loadKidTutoring } from "@/lib/actions/lula-tutoring-family";
 import { SchoolTabs } from "@/components/lula/school-tabs";
+import { WonderList } from "@/components/lula/wonder/list";
 import { LulaTop } from "@/components/lula/top";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -63,6 +64,13 @@ export default async function LulaCoursesPage() {
           ))}
         </ol>
       )}
+        <section className="mt-16" aria-labelledby="wonder">
+          <h2 id="wonder" className="lula-shout text-4xl">Start with a question</h2>
+          <p className="mt-3 max-w-xl text-lg text-[var(--soft)]">Take a guess, try it out, and find out if you were right.</p>
+          <div className="mt-6">
+            <WonderList first={school} />
+          </div>
+        </section>
         <section className="mt-16" aria-labelledby="in-person">
           <h2 id="in-person" className="lula-shout text-4xl">Do it for real</h2>
           <p className="mt-3 max-w-xl text-lg text-[var(--soft)]">Free classes in Los Angeles, with an instructor and other teens. Ages 13 to 18.</p>

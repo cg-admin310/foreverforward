@@ -16,6 +16,7 @@ import { littleGame } from "./little/games";
 import { CALLS, callKey, RESCUE } from "./little/rescue";
 import { JOBS } from "./outpost/jobs";
 import type { LulaSave } from "./save";
+import { wonderOfKey } from "./wonder";
 
 export type ActivityKind = "play" | "learn" | "make" | "friends" | "educator";
 export interface Activity {
@@ -38,6 +39,8 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   for (const [id, n] of Object.entries(now.plays)) {
     const more = n - (old.plays[id] ?? 0);
     const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : id === RESCUE.id ? RESCUE : undefined);
+    const w = wonderOfKey(id);
+    if (more > 0 && w) out.push({ kind: "learn", line: `Found out: ${w.q} (${w.skill.toLowerCase()})` });
     if (more > 0 && g) out.push({ kind: "play", line: `Played ${g.name}${times(more)} (${"skill" in g ? g.skill.toLowerCase() : ""})`.replace(" ()", "") });
   }
   for (const [id, n] of Object.entries(now.jobs)) {

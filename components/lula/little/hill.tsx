@@ -11,6 +11,7 @@ import { STORY_GAME } from "@/lib/lula/little/library";
 import type { PicId } from "@/lib/lula/little/pics";
 import { RESCUE } from "@/lib/lula/little/rescue";
 import { useLula } from "@/lib/lula/progress";
+import { LITTLE_WONDERS, wonderHref } from "@/lib/lula/wonder";
 import { Pic } from "./pics";
 import { SayButton } from "./say-button";
 import { Solo } from "./solo";
@@ -70,6 +71,17 @@ export function PlayCards() {
       ))}
       </ul>
         <ul className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+          {LITTLE_WONDERS.map((w) => (
+            <li key={w.id} className="col-span-2 md:col-span-3">
+              <Link href={wonderHref(w)} className="little-card flex items-center gap-4 p-4 sm:gap-7 sm:p-6">
+                <Pic id="sprout" className="h-20 w-20 shrink-0 sm:h-32 sm:w-32" />
+                <span>
+                  <span className="block text-2xl font-bold leading-tight sm:text-4xl">{w.q}</span>
+                  <span className="mt-1 block text-lg sm:text-xl">Guess. Try it. Find out.</span>
+                </span>
+              </Link>
+            </li>
+          ))}
           {HILL.map((g, i) => {
             const n = plays[g.id] ?? 0;
             return (
