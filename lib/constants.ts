@@ -357,9 +357,9 @@ export const SOCIAL_LINKS: Partial<Record<"instagram" | "facebook" | "linkedin" 
 
 // These are our GOALS - what we're working toward
 export const IMPACT_GOALS = [
-  { label: "Adults to Train", value: 500, suffix: "+", current: 0 },
-  { label: "Youth to Reach", value: 5000, suffix: "+", current: 0 },
-  { label: "Events Annually", value: 50, suffix: "+", current: 0 },
+  { label: "Adults to Train", value: 300, suffix: "+", current: 0 },
+  { label: "Youth to Reach", value: 2000, suffix: "+", current: 0 },
+  { label: "Events Annually", value: 5, suffix: "+", current: 0 },
   { label: "Partner Organizations", value: 25, suffix: "+", current: 0 },
 ] as const;
 
