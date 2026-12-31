@@ -7,7 +7,7 @@ import { STORIES, type Story } from "./games";
 
 /** What a finished story counts as. The old name of the place, so nobody loses a flower. */
 export const STORY_GAME = "story-nook";
-export type Shelf = "first" | "second" | "big" | "k2" | "g35";
+export type Shelf = "first" | "second" | "sync" | "big" | "k2" | "g35";
 export interface Book extends Story {
   shelf: Shelf;
   practice?: string;
@@ -22,6 +22,7 @@ export interface Book extends Story {
   long?: string[];
 }
 export const SHELVES: { id: Shelf; name: string; line: string }[] = [
+  { id: "sync", name: "Full Sync quick reads", line: "First grade • Read with TJ and Mango. Try it again for a smoother read!" },
   { id: "first", name: "Reading together · Grade 1", line: "Try a short story. Read it again with a friend." },
   { id: "second", name: "Reading together · Grade 2", line: "Try a longer story. Give each person a voice." },
   { id: "big", name: "Sprig's big adventures", line: "Longer stories. Take your time." },
@@ -33,7 +34,45 @@ const short = (id: string, more: Omit<Book, keyof Story | "shelf">): Book => {
   return { ...s, ...more, shelf: s.band === 1 ? "k2" : "g35" };
 };
 
+function quick(id: string, title: string, color: string, about: string, practice: string, pages: string[], asks: Book["asks"]): Book {
+  return { id, title, color, about, practice, pages, asks, shelf: "sync", band: 1, pic: "book",
+    cover: "read|" + id + "|1", art: (id === "tap" ? [1, 3, 2, 4, 5, 6] : id === "sock" ? [1, 4, 2, 3, 5, 6] : [1, 2, 3, 4, 5, 6]).map(n => "read|" + id + "|" + n) };
+}
+
 export const LIBRARY: Book[] = [
+  quick("tap", "Tap, Tap, Zip!", "#274ca5", "Can Mango keep the beat?", "Read it again. Tap the beat as you say the words.", [
+    "TJ has a drum.",
+    "Tap, tap! TJ can tap.",
+    "Can Mango tap, too?",
+    "Mango dips. Mango spins.",
+    "Zip, zip! Up it goes!",
+    "TJ grins. Tap, tap, zip!",
+  ], [
+    { say: "What does TJ tap?", options: ["A drum", "A pot", "A box"], why: "TJ taps the drum." },
+    { say: "What sound does Mango add?", options: ["Zip, zip!", "Pop, pop!", "Ding, ding!"], why: "Mango zips up to the beat." },
+  ]),
+  quick("sock", "One Red Sock", "#a53246", "TJ needs a pair. Can you spot the other sock?", "Read it again. Make your voice go up when TJ asks a question.", [
+    "TJ has one red sock.",
+    "He needs two. Where is the other one?",
+    "Is it in the bin? No.",
+    "Is it on the rug? No.",
+    "Mango tips to one side. A red toe flops down.",
+    "TJ laughs. “That is my sock, not a hat!”",
+  ], [
+    { say: "What is TJ looking for?", options: ["A red sock", "A red hat", "A red rug"], why: "He has one sock and needs two." },
+    { say: "Where is the other sock?", options: ["On Mango", "In the bin", "On the rug"], why: "Mango has it on like a hat!" },
+  ]),
+  quick("boat", "Go, Little Boat!", "#006b68", "A paper boat needs a little push.", "Read it again. Pause at each dot. Make the splash sound big!", [
+    "TJ folds a bit of paper. Now it is a boat.",
+    "He sets it in the tub. It sits still.",
+    "TJ blows. The boat goes a little way.",
+    "“Your turn, Mango!” The fans spin fast.",
+    "Whoosh! The boat zips all the way back.",
+    "TJ gets a big splash. “Just a puff next time!”",
+  ], [
+    { say: "What does TJ use to make the boat?", options: ["Paper", "A cup", "A sock"], why: "TJ folds a bit of paper." },
+    { say: "Why does TJ get wet?", options: ["The fans blow too hard", "It starts to rain", "He jumps in"], why: "The fans send the boat back fast. Splash!" },
+  ]),
   ...READING_TOGETHER,
   {
     id: "cloud-whale", title: "Maya and the Cloud Whale", pic: "whale", band: 1, shelf: "big", color: "#7a3fd0",
