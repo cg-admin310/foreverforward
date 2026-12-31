@@ -377,9 +377,9 @@ export function TutoringDesk({ d }: { d: FundData }) {
     <div className="space-y-10">
       <div>
         <Link href="/learning-network/lula" className="text-sm font-medium underline underline-offset-4">
-          Back to Lula
+          Back to LULA
         </Link>
-        <h1 className="mt-1 text-2xl font-semibold">Lula tutoring</h1>
+        <h1 className="mt-1 text-2xl font-semibold">LULA tutoring</h1>
         {!d.ready && <p className="mt-2 font-semibold text-[#A3271A]">Run migration 038 in Supabase to turn this on.</p>}
       </div>
       <ToCheck {...p} />

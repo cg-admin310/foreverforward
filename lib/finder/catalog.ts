@@ -2,6 +2,7 @@
 // event series on the site, built from the same data the pages use, plus a
 // few words for each so the keyword fallback can match without AI.
 
+import { EXPERIENCES, experienceHref } from "@/lib/data/experiences";
 import { UMBRELLAS, FATHER_FORWARD_PROJECT, TECH_READY_YOUTH_ONLINE } from "@/lib/data/umbrellas";
 
 export interface FinderEntry {
@@ -25,6 +26,11 @@ const WORDS: Record<string, string[]> = {
   marigold: ["iep", "special education", "school plan", "504", "disability", "speech", "therapy", "my child"],
   commonground: ["co-parent", "coparent", "custody", "ex", "parenting plan", "schedule with my ex"],
   "tech-for-organizations": ["nonprofit", "church", "business", "organization", "website", "ai for my", "staff", "systems", "small business", "school"],
+  bring_proving_ground: ["data center", "vr", "headset", "virtual reality", "simulation", "workforce", "our clients", "reentry program", "our site"],
+  bring_story_time: ["story time", "storytime", "1st grade", "2nd grade", "3rd grade", "first graders", "second graders", "third graders", "elementary school", "sprig"],
+  bring_escape_tower: ["escape room", "4th grade", "5th grade", "6th grade", "students", "classroom", "teacher", "my class"],
+  reentry: ["reentry", "prison", "jail", "parole", "probation", "coming home", "incarcerated", "felony", "my record", "a record"],
+  "work-with-us": ["tutor", "teach for you", "hiring", "work for you", "case worker", "caseworker", "trainer", "work with you"],
   events: ["movie", "family", "fun", "outing", "event", "dinner", "weekend", "takeover", "grown folks"],
 };
 
@@ -93,6 +99,11 @@ function build(): FinderEntry[] {
       words: WORDS.events,
     },
   ];
+  for (const e of EXPERIENCES) extra.push({ id: e.id, name: e.name, href: experienceHref(e), who: `Schools and organizations. ${e.who}`, line: e.line, words: WORDS[e.id] });
+  extra.push(
+    { id: "reentry", name: "Coming home", href: "/reentry", who: "People home from jail or prison, and reentry programs", line: "Free classes, job simulators and a case manager. We don't ask about your record.", words: WORDS.reentry },
+    { id: "work-with-us", name: "Work with us", href: "/work-with-us", who: "Tutors, trainers and case workers", line: "Tutor kids, teach our classes or help adults plan.", words: WORDS["work-with-us"] },
+  );
   for (const e of extra) out.set(e.id, e);
   return [...out.values()];
 }

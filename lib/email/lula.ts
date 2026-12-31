@@ -1,4 +1,4 @@
-// Emails to a parent or guardian about their Lula account.
+// Emails to a parent or guardian about their LULA account.
 
 import { renderEmail, type RenderedEmail } from "@/lib/email/layout";
 import { hi } from "@/lib/email/messages";
@@ -6,17 +6,17 @@ import { emailUrl } from "@/lib/site";
 import type { How } from "@/lib/lula/rewards";
 
 const FAMILY = emailUrl("/lula/family");
-const REASON = "You're getting this because someone set up a Lula parent or guardian account with this email at 4everforward.net.";
+const REASON = "You're getting this because someone set up a LULA parent or guardian account with this email at 4everforward.net.";
 
 export function confirmParentEmail(r: { name: string; token: string }): RenderedEmail {
   return renderEmail({
-    subject: "Confirm your email for Lula",
+    subject: "Confirm your email for LULA",
     preview: "One tap, then you can set up your kid's account.",
-    eyebrow: "Lula",
+    eyebrow: "LULA",
     heading: "Is this you?",
     blocks: [
       { kind: "p", text: hi(r.name) },
-      { kind: "p", text: "Someone used this email to set up a parent or guardian account on Lula, the middle school side of Forever Forward. If it was you, confirm it below. The link works for 24 hours." },
+      { kind: "p", text: "Someone used this email to set up a parent or guardian account on LULA, the middle school side of Forever Forward. If it was you, confirm it below. The link works for 24 hours." },
       { kind: "callout", text: "If it wasn't you, do nothing. No kid's account can be added until this email is confirmed." },
     ],
     button: { label: "Confirm my email", href: `${FAMILY}?confirm=${r.token}` },
@@ -27,9 +27,9 @@ export function confirmParentEmail(r: { name: string; token: string }): Rendered
 /** Sent every time they say yes to something, so a yes they didn't give gets noticed. */
 export function permissionChanged(r: { name: string; kid: string; what: string[] }): RenderedEmail {
   return renderEmail({
-    subject: `Lula: what you said yes to for ${r.kid}`,
+    subject: `LULA: what you said yes to for ${r.kid}`,
     preview: "If this wasn't you, tell us right away.",
-    eyebrow: "Lula",
+    eyebrow: "LULA",
     heading: `For ${r.kid}, you said yes to:`,
     blocks: [
       { kind: "p", text: hi(r.name) },
@@ -44,9 +44,9 @@ export function permissionChanged(r: { name: string; kid: string; what: string[]
 
 export function parentChecked(r: { name: string; kids: { name: string; username: string }[] }): RenderedEmail {
   return renderEmail({
-    subject: "You're all set on Lula",
+    subject: "You're all set on LULA",
     preview: "Classes are open, and friends and voice follow your switches.",
-    eyebrow: "Lula",
+    eyebrow: "LULA",
     heading: "Thanks for talking with us.",
     blocks: [
       { kind: "p", text: hi(r.name) },
@@ -60,9 +60,9 @@ export function parentChecked(r: { name: string; kids: { name: string; username:
 
 export function kidReported(r: { name: string; kid: string; what: string }): RenderedEmail {
   return renderEmail({
-    subject: `${r.kid} told us about a problem on Lula`,
+    subject: `${r.kid} told us about a problem on LULA`,
     preview: "We're looking into it. Here's what we know.",
-    eyebrow: "Lula",
+    eyebrow: "LULA",
     heading: `${r.kid} spoke up.`,
     blocks: [
       { kind: "p", text: hi(r.name) },
@@ -79,7 +79,7 @@ export function educatorNote(r: { name: string; kid: string; from: string; body:
   return renderEmail({
     subject: `A note about ${r.kid} from ${r.from}`,
     preview: r.body.slice(0, 90),
-    eyebrow: "Lula",
+    eyebrow: "LULA",
     heading: `${r.from} wrote home about ${r.kid}.`,
     blocks: [
       { kind: "p", text: hi(r.name) },
@@ -95,9 +95,9 @@ export function weekAtLula(r: { name: string; kids: { name: string; lines: strin
   const names = r.kids.map((k) => k.name);
   const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
   return renderEmail({
-    subject: `${who}: this week on Lula`,
+    subject: `${who}: this week on LULA`,
     preview: r.kids[0].lines[0],
-    eyebrow: "Lula",
+    eyebrow: "LULA",
     heading: "Here's their week.",
     blocks: [
       { kind: "p", text: hi(r.name) },
@@ -116,11 +116,11 @@ export function rewardAsked(r: { name: string; kid: string; title: string; point
   return renderEmail({
     subject: `${r.kid} asked for a reward: ${r.title}`,
     preview: "Say yes, and tell us how to get it to you.",
-    eyebrow: "Lula rewards",
+    eyebrow: "LULA rewards",
     heading: `${r.kid} earned something real.`,
     blocks: [
       { kind: "p", text: hi(r.name) },
-      { kind: "p", text: `${r.kid} saved up ${r.points.toLocaleString("en-US")} points on Lula and asked for: ${r.title}. It was donated for kids who put in the work, so it costs you nothing.` },
+      { kind: "p", text: `${r.kid} saved up ${r.points.toLocaleString("en-US")} points on LULA and asked for: ${r.title}. It was donated for kids who put in the work, so it costs you nothing.` },
       { kind: "p", text: "It needs your yes first. You pick whether we ship it or you pick it up at an event." },
     ],
     button: { label: "Answer on my family page", href: FAMILY },
@@ -134,7 +134,7 @@ export function rewardSent(r: { name: string; kid: string; title: string; how: H
   return renderEmail({
     subject: digital ? `${r.kid}'s reward is inside` : ship ? `${r.kid}'s reward is on its way` : `${r.kid}'s reward is ready to pick up`,
     preview: r.title,
-    eyebrow: "Lula rewards",
+    eyebrow: "LULA rewards",
     heading: digital ? "Here it is." : ship ? "It's in the mail." : "It's ready for you.",
     blocks: [{ kind: "p", text: hi(r.name) }, { kind: "p", text: `${r.title}, for ${r.kid}.` }, ...(r.note ? [{ kind: "callout" as const, text: r.note }] : [])],
     button: { label: "Open my family page", href: FAMILY },

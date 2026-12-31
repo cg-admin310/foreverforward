@@ -133,7 +133,7 @@ function Summary({ p }: { p: Proposal }) {
           <Text style={s.status}>{STATUS_LINE} {CATEGORY_LINE}</Text>
           <Text style={s.h}>Who&apos;s asking</Text>
           <Text>
-            Forever Forward Foundation, a 501(c)(3) nonprofit in South Los Angeles, EIN {CONTACT_INFO.ein}. Founded 2023.
+            Forever Forward Foundation, a 501(c)(3) nonprofit in Los Angeles, EIN {CONTACT_INFO.ein}. Founded 2023.
             Thomas &ldquo;TJ&rdquo; Wilform, founder and CEO. {CONTACT_INFO.email} · {CONTACT_INFO.phone}.
           </Text>
         </View>
@@ -219,7 +219,7 @@ function PacketSummary({ k, amounts, picks }: { k: PacketRequest; amounts: Packe
           <Text>Reply to TJ at {CONTACT_INFO.email} or {CONTACT_INFO.phone}, or give online at {siteUrl("/get-involved/donate")}. Forever Forward Foundation is a 501(c)(3) nonprofit, EIN {CONTACT_INFO.ein}; every gift gets a receipt. Paying for your own child&apos;s or family member&apos;s seat is generally not a deductible gift.</Text>
         </View>
         <View style={s.foot} fixed>
-          <Text>Forever Forward Foundation · South Los Angeles</Text>
+          <Text>Forever Forward Foundation · Los Angeles</Text>
           <Link src={siteUrl(`/packet/${k.key}`)}>Your packet page</Link>
         </View>
       </Page>

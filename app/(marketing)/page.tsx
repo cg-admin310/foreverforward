@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Rotate3d, Server, WandSparkles } from "lucide-react";
-import { CtaBand } from "@/components/marketing/blocks";
+import { ArrowRight } from "lucide-react";
+import { ExperienceCards } from "@/components/experiences/cards";
 import { NeighborhoodBlock } from "@/components/home/block";
 import { BlockPlaces } from "@/components/home/places";
+import { ClosingAsk } from "@/components/site/page-parts";
 import { WhatsNext, getNextEvent } from "@/components/home/whats-next";
 import { phaseAt } from "@/lib/block/sun";
 import { PUBLISHED_WORK } from "@/lib/data/work";
@@ -24,44 +25,10 @@ const START_HERE = [
   { label: "a parent", href: "/families" },
   { label: "a teen", href: "/lula" },
   { label: "a dad", href: "/network/courses/father-forward-project" },
-  { label: "with an organization", href: "/get-involved/partner" },
+  { label: "coming home", href: "/reentry" },
+  { label: "with a school or organization", href: "/experiences" },
   { label: "a donor", href: "/get-involved/donate" },
   { label: "a funder", href: "/for-funders" },
-] as const;
-
-// "See it in action": what the learning looks like, drawn in type and icons
-// (there's no footage yet, so no stand-in screenshots).
-const IN_ACTION = [
-  {
-    id: "headset",
-    Icon: Server,
-    kicker: "In class, on a headset",
-    title: "Proving Ground",
-    body: "A virtual data center on Meta Quest 3 headsets. Learners rack and cable servers, swap parts and fix problems, while their instructor starts each job and confirms the result from the class page.",
-    chips: ["Power up the rack", "Cable the network", "Hardware swap"],
-    href: "/proving-ground",
-    cta: "How Proving Ground works",
-  },
-  {
-    id: "lab",
-    Icon: Rotate3d,
-    kicker: "In your browser, right now",
-    title: "A 3D lab you can try",
-    body: "Try a Proving Ground job simulator from The Father Forward Project. It opens right in your browser, free, with no sign-up.",
-    chips: ["Diagram view", "Show in 3D"],
-    href: "/network/courses/father-forward-project#sample",
-    cta: "Try the lab",
-  },
-  {
-    id: "lessons",
-    Icon: WandSparkles,
-    kicker: "In every course",
-    title: "Lessons explained your way",
-    body: "The same lesson as plain steps, a story, a diagram, or through something you know, like sports or trucking. AI rewrites the wording; the facts stay the same.",
-    chips: ["Plain steps", "A story", "A diagram", "Sports", "Trucking"],
-    href: "/network",
-    cta: "Try it on the Learning Network",
-  },
 ] as const;
 
 const LINK = "font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]";
@@ -91,15 +58,15 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-end">
             <h1 className="text-[2.6rem] font-extrabold leading-[0.98] tracking-tight text-[#F5F7FC] sm:text-6xl lg:text-7xl">
-              <span className="mb-4 block text-base font-semibold leading-snug tracking-normal text-[#FFC85C] sm:text-lg">
-                Free tech classes, career training and family nights in South LA
+              <span className="mb-4 block text-balance text-base font-semibold leading-snug tracking-normal text-[#FFC85C] sm:text-lg">
+                Free tech classes, career training and family nights in LA
               </span>
               The future belongs to <span className="text-[#F2A93B]">our community.</span>
             </h1>
             <div>
               <p className="text-lg leading-relaxed text-[#B8C2DC]">
-                Take a laptop apart in a 3D lab. Practice an IT job on a headset. Bring the kids to movie night. We bring
-                tomorrow&apos;s technology to the neighborhood and put it in your hands.
+                Take a laptop apart. Practice a tech job on a headset. Bring the kids to movie night. It&apos;s free, and
+                you don&apos;t need experience.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
@@ -146,68 +113,44 @@ export default async function HomePage() {
               One block, five ways in.
             </h2>
             <p className="max-w-xl text-lg leading-relaxed text-[#4A5677]">
-              Each building is a way in: a class, a better-paying career, a first look at new tech, help for your
-              organization, or a night out with your people. Start with the one that fits you.
+              Pick the one that fits you today. You can always come back for the others.
             </p>
           </div>
           <BlockPlaces />
+          <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-[#0F1E45] ff-dark p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <p className="max-w-xl text-lg leading-relaxed text-[#B8C2DC]">
+              <span className="block text-2xl font-extrabold tracking-tight text-[#F5F7FC]">Try a job simulator right now.</span>
+              It opens in your browser. Free, with no sign-up.
+            </p>
+            <Link
+              href="/network/courses/father-forward-project#sample"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-[#F2A93B] px-6 font-semibold text-[#0F1E45] hover:bg-[#FFC85C]"
+            >
+              Open the lab
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* See it in action: Proving Ground, a 3D lab, lessons your way */}
-      <section aria-labelledby="in-action" className="relative overflow-hidden bg-[#0A1533] ff-dark py-16 sm:py-24">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #F2A93B 1px, transparent 1px), linear-gradient(to bottom, #F2A93B 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-        <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-          <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+      {/* Programs we carry out to schools and organizations */}
+      <section aria-labelledby="bring-it" className="bg-[#ECEFF7] ff-light py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-semibold text-[#FFC85C]">How people learn with us</p>
-              <h2 id="in-action" className="mt-2 text-3xl font-extrabold tracking-tight text-[#F5F7FC] sm:text-5xl">
-                See it in action.
+              <h2 id="bring-it" className="text-3xl font-extrabold tracking-tight text-[#0F1E45] sm:text-5xl">
+                We bring it to you.
               </h2>
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#4A5677]">
+                For schools and organizations. We carry in the equipment, set up the room and run it.
+              </p>
             </div>
-            <p className="max-w-xl text-lg leading-relaxed text-[#B8C2DC]">
-              Hands-on from the first lesson: on a headset in class, in your browser at home, and in the words that make
-              sense to you.
-            </p>
+            <Link href="/experiences" className={`${LINK} shrink-0`}>
+              How a visit works
+            </Link>
           </div>
-          <ul className="mt-10 grid gap-5 md:grid-cols-3">
-            {IN_ACTION.map(({ id, Icon, kicker, title, body, chips, href, cta }) => (
-              <li
-                key={id}
-                className="group relative flex flex-col rounded-2xl border border-[#33447A] bg-[#0F1E45] ff-dark p-6 transition-colors hover:border-[#F2A93B]/70"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F2A93B]/40 bg-[#F2A93B]/10">
-                    <Icon className="h-5 w-5 text-[#FFC85C]" aria-hidden />
-                  </span>
-                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B8C2DC]">{kicker}</p>
-                </div>
-                <h3 className="mt-5 text-xl font-extrabold text-[#F5F7FC]">{title}</h3>
-                <p className="mt-2 leading-relaxed text-[#B8C2DC]">{body}</p>
-                <ul aria-label={`${title}: examples`} className="mt-5 flex flex-wrap gap-2">
-                  {chips.map((c) => (
-                    <li key={c} className="rounded-md border border-[#33447A] px-2.5 py-1 font-mono text-xs text-[#F5F7FC]">
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={href}
-                  className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-6 font-semibold text-[#F5F7FC] underline decoration-[#F2A93B] decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-2xl"
-                >
-                  {cta} <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-10">
+            <ExperienceCards />
+          </div>
         </div>
       </section>
 
@@ -239,8 +182,7 @@ export default async function HomePage() {
       <section aria-labelledby="tools" className="bg-[#0F1E45] ff-dark py-16 sm:py-24">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-8">
           <div>
-            <p className="font-semibold text-[#FFC85C]">Free for parents</p>
-            <h2 id="tools" className="mt-2 text-3xl font-extrabold tracking-tight text-[#F5F7FC] sm:text-5xl">
+            <h2 id="tools" className="text-3xl font-extrabold tracking-tight text-[#F5F7FC] sm:text-5xl">
               Marigold reads your child&apos;s IEP with you.
             </h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#B8C2DC]">
@@ -273,21 +215,29 @@ export default async function HomePage() {
               ))}
             </dl>
           </figure>
-          <div className="lg:col-span-2">
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#33447A] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-              <p className="text-[#F5F7FC]">
-                <span className="font-semibold text-[#FFC85C]">In development: Travis.</span>{" "}
-                <span className="text-[#B8C2DC]">
-                  An AI resource manager that will answer calls and match people to local help.
-                </span>
-              </p>
-              <Link
-                href="/about/travis"
-                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-semibold text-[#F5F7FC] underline decoration-[#F2A93B] decoration-2 underline-offset-4"
-              >
-                Meet Travis <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </div>
+        </div>
+      </section>
+
+      {/* Two open doors: coming home, and working here */}
+      <section aria-label="Reentry and working with us" className="bg-white ff-light py-16 sm:py-24">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 md:grid-cols-2 lg:gap-14 lg:px-8">
+          <div className="border-t-4 border-[#F2A93B] pt-6">
+            <h2 className="text-3xl font-extrabold tracking-tight text-[#0F1E45]">Coming home from jail or prison?</h2>
+            <p className="mt-3 text-lg leading-relaxed text-[#4A5677]">
+              There&apos;s a seat for you. Free classes, practice for real jobs, and a case manager to help you plan. We don&apos;t ask about your record.
+            </p>
+            <Link href="/reentry" className={`mt-5 inline-block ${LINK}`}>
+              Start here
+            </Link>
+          </div>
+          <div className="border-t-4 border-[#0F1E45] pt-6">
+            <h2 className="text-3xl font-extrabold tracking-tight text-[#0F1E45]">Good with people? Work with us.</h2>
+            <p className="mt-3 text-lg leading-relaxed text-[#4A5677]">
+              We&apos;re looking for LULA Educators to tutor kids, trainers to teach our classes, and case workers to help people plan.
+            </p>
+            <Link href="/work-with-us" className={`mt-5 inline-block ${LINK}`}>
+              See the roles
+            </Link>
           </div>
         </div>
       </section>
@@ -323,12 +273,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <CtaBand
-        eyebrow="Your move"
+      <ClosingAsk
         title="Pull up a chair."
-        body="Find a program for you or your kids. Or give, and put someone else in the room where the future gets built."
-        primary={{ href: "/programs", label: "Find your program" }}
-        secondary={{ href: "/get-involved/donate", label: "Donate" }}
+        body="Tell us who you're here for, and we'll show you where to start."
+        action={{ href: "/get-started", label: "Get started" }}
+        other={{ href: "/get-involved/donate", label: "Donate" }}
       />
     </>
   );

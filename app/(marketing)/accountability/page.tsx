@@ -73,7 +73,7 @@ export default function AccountabilityPage() {
                 Leadership
               </h2>
               <p className={p}>
-                Thomas &ldquo;TJ&rdquo; Wilform, a father from Compton who built
+                Thomas &ldquo;TJ&rdquo; Wilform, a father born in Compton who built
                 and ran data center and IT systems for a living, founded Forever
                 Forward and leads it as founder and CEO.
               </p>
@@ -202,8 +202,10 @@ export default function AccountabilityPage() {
                 <li>
                   Travis helps our case managers look up cases and draft emails,
                   calls and notes. A person approves each one before it goes
-                  anywhere. Adults in our programs can ask it questions too. The
-                  public help line is still in development.
+                  anywhere. Adults in our programs can ask it questions too. On
+                  our public pages it answers questions about Forever Forward,
+                  and that chat isn&apos;t saved. A phone line is still in
+                  development.
                 </li>
                 <li>
                   Most pictures on this site are illustrations made with AI:

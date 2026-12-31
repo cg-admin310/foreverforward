@@ -46,7 +46,7 @@ export default async function GuardianPage({ params }: { params: Promise<{ token
               {lula ? (
                 <>
                   <p>
-                    Lula is the middle school side of Forever Forward. Kids can play most of it without an account. For classes with educators, saved
+                    LULA is the middle school side of Forever Forward. Kids can play most of it without an account. For classes with educators, saved
                     points and playing with friends, a parent or guardian sets up their own account first. Use the email address we wrote to you at, and
                     you&apos;ll see {req.memberFirstName} waiting there for your yes.
                   </p>

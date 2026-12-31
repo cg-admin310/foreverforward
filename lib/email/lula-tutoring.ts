@@ -8,8 +8,8 @@ import { emailUrl } from "@/lib/site";
 const FAMILY = emailUrl("/lula/family");
 const STUDIO = emailUrl("/lula/studio");
 const HOURS = emailUrl("/lula/studio/hours");
-const TO_PARENT = "You're getting this because your kid has a Lula account at 4everforward.net.";
-const TO_TUTOR = "You're getting this because you're a Lula educator with Forever Forward.";
+const TO_PARENT = "You're getting this because your kid has a LULA account at 4everforward.net.";
+const TO_TUTOR = "You're getting this because you're a LULA educator with Forever Forward.";
 const p = (text: string): Block => ({ kind: "p", text });
 
 interface Simple {
@@ -19,7 +19,7 @@ interface Simple {
   blocks: Block[];
   button: [label: string, href: string];
 }
-const mail = (reason: string) => (m: Simple): RenderedEmail => renderEmail({ subject: m.subject, preview: m.preview, eyebrow: "Lula tutoring", heading: m.heading, blocks: m.blocks, button: { label: m.button[0], href: m.button[1] }, reason });
+const mail = (reason: string) => (m: Simple): RenderedEmail => renderEmail({ subject: m.subject, preview: m.preview, eyebrow: "LULA tutoring", heading: m.heading, blocks: m.blocks, button: { label: m.button[0], href: m.button[1] }, reason });
 const parent = mail(TO_PARENT);
 const tutor = mail(TO_TUTOR);
 
@@ -28,21 +28,21 @@ export const tutorInvite = (r: { name: string; kid: string; from: string }) =>
     subject: `${r.from} would like to tutor ${r.kid}`,
     preview: "It's free, and it's your call.",
     heading: `${r.from} would like to work with ${r.kid}.`,
-    blocks: [p(hi(r.name)), p("Tutoring on Lula is free. If you say yes, they can plan sessions and see how your kid is doing on Lula. You'll get an email before and after each session.")],
+    blocks: [p(hi(r.name)), p("Tutoring on LULA is free. If you say yes, they can plan sessions and see how your kid is doing on LULA. You'll get an email before and after each session.")],
     button: ["Say yes or no", FAMILY],
   });
 
 /** To an address the tutor typed. It says the same thing whether or not they have an account. */
 export const familyInvite = (r: { from: string }) =>
   renderEmail({
-    subject: `${r.from} invited you to free tutoring on Lula`,
+    subject: `${r.from} invited you to free tutoring on LULA`,
     preview: "Set up a parent account, then pick which kid it's for.",
-    eyebrow: "Lula tutoring",
+    eyebrow: "LULA tutoring",
     heading: `${r.from} would like to tutor your kid.`,
-    blocks: [p("Lula is the kids' side of Forever Forward, a nonprofit in Los Angeles. Tutoring is free."), { kind: "steps", items: ["Sign in, or set up a parent or guardian account.", "Add your kid. We talk with you once, to know it's really you.", `Pick ${r.from} as their tutor.`] }],
+    blocks: [p("LULA is the kids' side of Forever Forward, a nonprofit in Los Angeles. Tutoring is free."), { kind: "steps", items: ["Sign in, or set up a parent or guardian account.", "Add your kid. We talk with you once, to know it's really you.", `Pick ${r.from} as their tutor.`] }],
     button: { label: "Get started", href: FAMILY },
     after: [p("Don't know them, or don't want this? Do nothing, and nothing happens.")],
-    reason: `You're getting this because ${r.from}, a Lula educator, typed in this email address.`,
+    reason: `You're getting this because ${r.from}, a LULA educator, typed in this email address.`,
   });
 
 export const parentAsked = (r: { name: string; kid: string; note: string }) =>

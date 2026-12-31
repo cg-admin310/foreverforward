@@ -1,5 +1,5 @@
 // Open classes (cohorts) across the Learning Network, for the public "find a
-// class" lists: adult classes on /network, teen classes on their Lula page. A class is listed when its
+// class" lists: adult classes on /network, teen classes on their LULA page. A class is listed when its
 // organization switched "listed" on (migration 026), it is planned or running,
 // hasn't ended, belongs to an active organization, and teaches one of Forever
 // Forward's signature courses. Before migration 026 the query errors and the

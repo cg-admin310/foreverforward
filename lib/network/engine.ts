@@ -37,7 +37,7 @@ export interface EngineRequest {
    * no age, birth date or name.
    */
   audience?: "teen";
-  /** Set by the server for a Lula lesson: who reads it, in a sentence or two. Replaces the teen note. */
+  /** Set by the server for a LULA lesson: who reads it, in a sentence or two. Replaces the teen note. */
   readers?: string;
 }
 

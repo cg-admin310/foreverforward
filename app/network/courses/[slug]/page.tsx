@@ -3,10 +3,10 @@
 // sign-in. Only published host-owned signature courses with public_syllabus
 // set; everything else is a 404.
 //
-// Layout: a cover with a photo, a short section menu, then one card per
-// chapter (what you'll be able to do, with the lessons folded away), the
-// measures as tiles, each framework as a card with its map folded away, where
-// it leads, and one closing band for learners and for organizations.
+// Layout: a cover with a photo, a short section menu, what you leave with, a
+// simulator to try, one card per chapter, where it leads and a way to join.
+// After that come the parts organizations and funders read: how it's measured,
+// the standards, the glossary and how to teach it.
 
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -27,6 +27,10 @@ import {
   stepChip,
   type StageLook,
 } from "@/components/network/syllabus/data";
+import { FooterPremium } from "@/components/marketing/footer-premium";
+import { MotionProvider } from "@/components/marketing/motion-provider";
+import { Navbar } from "@/components/marketing/navbar";
+import { AskTravis } from "@/components/travis/ask-travis";
 import { SampleScene } from "@/components/network/syllabus/sample-scene";
 import { CAREER_ROLES, LA_HELP_DESK, TECH_PLUS } from "@/scripts/network-content/career-facts";
 
@@ -84,6 +88,16 @@ const COVER: Record<string, { src: string; alt: string }> = {
   },
 };
 
+/** What a learner walks out with, for the courses where we can say it plainly. */
+const LEAVE_WITH: Record<string, string[]> = {
+  "father-forward-project": [
+    "A plan for your career, your family and your money",
+    "A clear picture of what IT work asks and what it pays",
+    "Practice on real job simulators",
+    "Another man checking in on you every week",
+  ],
+};
+
 // CompTIA's logo is for certified people and CompTIA partners only, so the
 // course names CompTIA in text, in CompTIA's own "aligned with" wording. If
 // Forever Forward joins CompTIA's Academy Partner Program, use the partner logo
@@ -114,7 +128,7 @@ function StartFree({ look, teenHref }: { look: StageLook; teenHref: string | nul
       className="inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90"
       style={{ background: look.signal, color: look.stage }}
     >
-      {teenHref ? "See it in Lula" : "Find a class"}
+      {teenHref ? "See it in LULA" : "Find a class"}
       <ArrowUpRight className="h-5 w-5" aria-hidden />
     </Link>
   );
@@ -141,6 +155,7 @@ export default async function SyllabusPage({ params }: Props) {
   const careers = leadsToCareers(look);
   const pdfHref = `/api/network/syllabus/${course.slug}`;
   const cover = COVER[course.slug];
+  const leaveWith = LEAVE_WITH[course.slug];
   const careerSources = [
     ...new Map(
       [...CAREER_ROLES.flatMap((r) => (r.outlook ? [r.pay, r.outlook] : [r.pay])), LA_HELP_DESK].map(
@@ -154,7 +169,7 @@ export default async function SyllabusPage({ params }: Props) {
     { big: "Free", small: "for every learner" },
   ].filter((x): x is { big: string; small: string } => !!x);
   const forTeens = !careers;
-  // Teens and their parents sign up in Lula. This page stays as the full syllabus, for organizations.
+  // Teens and their parents sign up in LULA. This page stays as the full syllabus, for organizations.
   const teenHref = isTeenClass(course.slug) ? `/lula/courses/${course.slug}` : null;
   const learnerNote = forTeens
     ? "Free for teens 13 to 18, taught in person as a class. Under 18? A parent or guardian says yes before the first class."
@@ -166,11 +181,11 @@ export default async function SyllabusPage({ params }: Props) {
   const comptiaExam = comptia?.name.match(/\(([^)]+)\)/)?.[1];
 
   const sections = [
-    { id: "chapters", label: "Chapters" },
+    extras.sample ? { id: "sample", label: "Try it now" } : null,
+    { id: "chapters", label: "What you'll learn" },
+    { id: "leads", label: "Where it leads" },
     measures.length ? { id: "measure", label: "How it's measured" } : null,
     sy.standards.length ? { id: "aligned", label: "Standards" } : null,
-    { id: "leads", label: "Where it leads" },
-    extras.sample ? { id: "sample", label: "Proving Ground" } : null,
     { id: "bring", label: "For organizations" },
   ].filter((x): x is { id: string; label: string } => !!x);
 
@@ -185,12 +200,23 @@ export default async function SyllabusPage({ params }: Props) {
           .syllabus-page h2, .syllabus-page h3 { break-after: avoid; }
           .syllabus-page li, .syllabus-page tr { break-inside: avoid; }
           .syllabus-page details > *:not(summary) { display: block !important; }
+          .syllabus-page details::details-content { content-visibility: visible !important; block-size: auto !important; }
         }
       `}</style>
 
+      {/* The main site's menu. It's fixed: 4rem tall on phones, 5rem on wide screens. */}
+      <a href="#main" className="skip-link print:hidden">
+        Skip to main content
+      </a>
+      <div className="print:hidden">
+        <MotionProvider>
+          <Navbar />
+        </MotionProvider>
+      </div>
+
       {/* Cover */}
       <header className="syllabus-cover relative overflow-hidden" style={{ background: look.stage, color: look.onStage }}>
-        <div className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16">
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-22 sm:px-6 sm:pb-16 lg:pt-28 print:pt-6">
           <nav className="flex flex-wrap items-center justify-between gap-3 print:hidden" aria-label="Syllabus">
             <Link href="/network" className="text-sm font-semibold hover:underline" style={{ color: look.mutedOnStage }}>
               Forever Forward Learning Network
@@ -208,7 +234,7 @@ export default async function SyllabusPage({ params }: Props) {
           <div className="mt-10 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
             <div>
               <p className="text-sm font-semibold" style={{ color: look.signal }}>
-                Learning Network course · Taught as a class
+                A free class, taught in person
               </p>
               <h1 className={`${display} mt-2 text-5xl font-extrabold leading-[1] tracking-tight sm:text-6xl lg:text-7xl`}>
                 {course.title}
@@ -277,7 +303,7 @@ export default async function SyllabusPage({ params }: Props) {
       </header>
 
       {/* Section menu */}
-      <nav aria-label="On this page" className="sticky top-0 z-30 border-b border-[#D5DBEA] bg-[#F5F7FC]/95 ff-light backdrop-blur print:hidden">
+      <nav aria-label="On this page" className="sticky top-16 z-30 border-b border-[#D5DBEA] bg-[#F5F7FC]/95 ff-light backdrop-blur lg:top-20 print:hidden">
         <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6">
           {sections.map((s) => (
             <li key={s.id} className="shrink-0">
@@ -289,8 +315,54 @@ export default async function SyllabusPage({ params }: Props) {
         </ul>
       </nav>
 
-      <main className="mx-auto max-w-6xl space-y-24 px-4 py-14 sm:px-6 sm:py-20">
-        {course.summary && <p className="max-w-3xl text-xl leading-relaxed text-[#1B2D5C] sm:text-2xl">{course.summary}</p>}
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-6xl space-y-24 px-4 py-14 sm:px-6 sm:py-20">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+          {course.summary && <p className="max-w-3xl text-xl leading-relaxed text-[#1B2D5C] sm:text-2xl">{course.summary}</p>}
+          {leaveWith && (
+            <div className="border-l-4 border-[#F2A93B] pl-6">
+              <h2 className="text-lg font-bold text-[#0F1E45]">You leave with</h2>
+              <ul className="mt-3 space-y-2.5">
+                {leaveWith.map((t) => (
+                  <li key={t} className="flex gap-2.5 leading-relaxed text-[#1B2D5C]">
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {/* Sample interactive */}
+        {extras.sample && (
+          <section aria-labelledby="sample" className="print:hidden">
+            <SectionTitle
+              id="sample"
+              sub="Every chapter has job simulators like this one. Guess what will happen, do the job, and see proof it worked. It opens as a diagram; switch to 3D to walk around it."
+            >
+              Try it right now
+            </SectionTitle>
+            <div className="mt-8">
+              <SampleScene scene={extras.sample.scene} label={extras.sample.label} theme={look.theme} config={extras.sample.config} />
+            </div>
+            <Link
+              href="/proving-ground"
+              className="mt-6 flex flex-col gap-3 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 hover:border-[#0F1E45]/40 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span>
+                <span className="block font-semibold text-[#0F1E45]">In class, on a headset too</span>
+                <span className="mt-1 block text-[15px] leading-relaxed text-[#33405F]">
+                  Where the organization has headsets, members also do the job in a virtual data center on Meta Quest 3: rack
+                  a server, cable the network, swap a failed drive. The instructor starts each job and confirms the result.
+                </span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#0F1E45]">
+                How it works
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </span>
+            </Link>
+          </section>
+        )}
 
         {/* Chapters: what you'll be able to do, with the lessons folded away */}
         <section aria-labelledby="chapters">
@@ -302,7 +374,7 @@ export default async function SyllabusPage({ params }: Props) {
                 : "Taught as a class, one chapter per session, with a trained facilitator."
             }
           >
-            {sy.chapters.length} chapters
+            What you&apos;ll learn
           </SectionTitle>
           <ol className="mt-10 grid gap-5 md:grid-cols-2">
             {sy.chapters.map((ch, i) => {
@@ -340,8 +412,8 @@ export default async function SyllabusPage({ params }: Props) {
                   {ch.summary && <p className="mt-4 text-[15px] leading-relaxed text-[#33405F]">{ch.summary}</p>}
 
                   {ch.objectives.length > 0 && (
-                    <>
-                      <p className="mt-5 text-sm font-semibold text-[#0F1E45]">You&apos;ll be able to</p>
+                    <details className="group mt-auto pt-5">
+                      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">You&apos;ll be able to</summary>
                       <ul className="mt-2 space-y-2">
                         {ch.objectives.map((o) => (
                           <li key={o.key} className="flex gap-2.5 text-[15px] leading-relaxed text-[#1B2D5C]">
@@ -350,11 +422,11 @@ export default async function SyllabusPage({ params }: Props) {
                           </li>
                         ))}
                       </ul>
-                    </>
+                    </details>
                   )}
 
                   {lessons.length > 0 && (
-                    <details className="group mt-auto pt-5">
+                    <details className="group pt-3">
                       <summary className="cursor-pointer list-none text-sm font-semibold text-[#0F1E45] underline decoration-[#C2CADD] underline-offset-4 hover:decoration-[#0F1E45] [&::-webkit-details-marker]:hidden">
                         <span className="group-open:hidden">See the {lessons.length} lessons and labs</span>
                         <span className="hidden group-open:inline">Hide the lessons</span>
@@ -373,6 +445,94 @@ export default async function SyllabusPage({ params }: Props) {
               );
             })}
           </ol>
+        </section>
+
+        {/* Where this leads */}
+        <section aria-labelledby="leads">
+          <SectionTitle
+            id="leads"
+            sub={
+              careers
+                ? "A common path into IT work. Figures are medians or averages from public sources, not a promise of pay."
+                : undefined
+            }
+          >
+            Where it leads
+          </SectionTitle>
+          {careers ? (
+            <>
+              <ol className="mt-10 grid gap-4 md:grid-cols-3">
+                {CAREER_ROLES.map((r, i) => (
+                  <li key={r.key} className="relative flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
+                    <p className="text-sm font-semibold text-[#4A5677]">Step {i + 1}</p>
+                    <h3 className={`${display} mt-1 text-3xl font-extrabold leading-none text-[#0F1E45]`}>{r.rung}</h3>
+                    <p className={`${display} mt-5 text-4xl font-extrabold tabular-nums`} style={{ color: look.stage }}>
+                      {r.pay.value}
+                    </p>
+                    <p className="text-sm text-[#4A5677]">{r.pay.label}</p>
+                    {r.outlook && (
+                      <p className="mt-2 text-sm text-[#4A5677]">
+                        {r.outlook.label}: <span className="font-semibold text-[#0F1E45]">{r.outlook.value}</span>
+                      </p>
+                    )}
+                    <p className="mt-4 text-sm leading-relaxed text-[#33405F]">{r.entry}</p>
+                    <p className="mt-auto pt-4 text-xs text-[#4A5677]">
+                      {r.socTitle} ({r.soc})
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 text-sm text-[#4A5677]">
+                {LA_HELP_DESK.label}: <span className="font-semibold text-[#0F1E45]">{LA_HELP_DESK.value}</span>.
+              </p>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#4A5677]">{TECH_PLUS.next}</p>
+              <details className="mt-3 text-sm text-[#4A5677]">
+                <summary className="cursor-pointer font-semibold text-[#0F1E45]">Sources</summary>
+                <ul className="mt-2 space-y-1.5">
+                  {careerSources.map((x) => (
+                    <li key={x.source}>
+                      {x.publisher}, checked {checkedDate(x.checked)}.{" "}
+                      <a href={x.source} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-4">
+                        {x.source}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </>
+          ) : (
+            <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-[#33405F]">
+              Finishing is a start. Learners leave with a certificate, a plan in their own words, and a next step to take.
+            </p>
+          )}
+          {course.alignment?.credential && (
+            <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-[#33405F]">
+              <span className="font-semibold text-[#0F1E45]">{course.alignment.credential.name}.</span>{" "}
+              {course.alignment.credential.note}
+            </p>
+          )}
+          {extras.nextStepLabel && extras.nextStepUrl && (
+            <Link
+              href={extras.nextStepUrl}
+              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-5 font-semibold hover:opacity-90"
+              style={{ background: look.stage, color: look.onStage }}
+            >
+              {extras.nextStepLabel}
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </Link>
+          )}
+        </section>
+
+        {/* Ready to join, before the parts organizations and funders read */}
+        <section aria-label="Join a class" className="flex flex-col gap-5 rounded-3xl p-7 print:hidden sm:flex-row sm:items-center sm:justify-between sm:p-10" style={{ background: look.stage, color: look.onStage }}>
+          <div>
+            <p className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>{teenHref ? "Ready to join?" : "Save your seat."}</p>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
+              {learnerNote}
+              {careers ? " People with records are welcome, and we don't ask." : ""}
+            </p>
+          </div>
+          <StartFree look={look} teenHref={teenHref} />
         </section>
 
         {/* How we measure it */}
@@ -459,113 +619,6 @@ export default async function SyllabusPage({ params }: Props) {
           </section>
         )}
 
-        {/* Where this leads */}
-        <section aria-labelledby="leads">
-          <SectionTitle
-            id="leads"
-            sub={
-              careers
-                ? "A common path into IT work. Figures are medians or averages from public sources, not a promise of pay."
-                : undefined
-            }
-          >
-            Where it leads
-          </SectionTitle>
-          {careers ? (
-            <>
-              <ol className="mt-10 grid gap-4 md:grid-cols-3">
-                {CAREER_ROLES.map((r, i) => (
-                  <li key={r.key} className="relative flex flex-col rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6">
-                    <p className="text-sm font-semibold text-[#4A5677]">Step {i + 1}</p>
-                    <h3 className={`${display} mt-1 text-3xl font-extrabold leading-none text-[#0F1E45]`}>{r.rung}</h3>
-                    <p className={`${display} mt-5 text-4xl font-extrabold tabular-nums`} style={{ color: look.stage }}>
-                      {r.pay.value}
-                    </p>
-                    <p className="text-sm text-[#4A5677]">{r.pay.label}</p>
-                    {r.outlook && (
-                      <p className="mt-2 text-sm text-[#4A5677]">
-                        {r.outlook.label}: <span className="font-semibold text-[#0F1E45]">{r.outlook.value}</span>
-                      </p>
-                    )}
-                    <p className="mt-4 text-sm leading-relaxed text-[#33405F]">{r.entry}</p>
-                    <p className="mt-auto pt-4 text-xs text-[#4A5677]">
-                      {r.socTitle} ({r.soc})
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-5 text-sm text-[#4A5677]">
-                {LA_HELP_DESK.label}: <span className="font-semibold text-[#0F1E45]">{LA_HELP_DESK.value}</span>.
-              </p>
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#4A5677]">{TECH_PLUS.next}</p>
-              <details className="mt-3 text-sm text-[#4A5677]">
-                <summary className="cursor-pointer font-semibold text-[#0F1E45]">Sources</summary>
-                <ul className="mt-2 space-y-1.5">
-                  {careerSources.map((x) => (
-                    <li key={x.source}>
-                      {x.publisher}, checked {checkedDate(x.checked)}.{" "}
-                      <a href={x.source} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-4">
-                        {x.source}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </>
-          ) : (
-            <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-[#33405F]">
-              Finishing is a start. Learners leave with a certificate, a plan in their own words, and a next step to take.
-            </p>
-          )}
-          {course.alignment?.credential && (
-            <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-[#33405F]">
-              <span className="font-semibold text-[#0F1E45]">{course.alignment.credential.name}.</span>{" "}
-              {course.alignment.credential.note}
-            </p>
-          )}
-          {extras.nextStepLabel && extras.nextStepUrl && (
-            <Link
-              href={extras.nextStepUrl}
-              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-5 font-semibold hover:opacity-90"
-              style={{ background: look.stage, color: look.onStage }}
-            >
-              {extras.nextStepLabel}
-              <ArrowUpRight className="h-4 w-4" aria-hidden />
-            </Link>
-          )}
-        </section>
-
-        {/* Sample interactive */}
-        {extras.sample && (
-          <section aria-labelledby="sample" className="print:hidden">
-            <SectionTitle
-              id="sample"
-              sub="Every chapter has Proving Ground job simulators like this one: guess what will happen, do the job, and see proof it worked. Try one now. It opens as a diagram; switch to 3D to walk around it."
-            >
-              Proving Ground
-            </SectionTitle>
-            <div className="mt-8">
-              <SampleScene scene={extras.sample.scene} label={extras.sample.label} theme={look.theme} config={extras.sample.config} />
-            </div>
-            <Link
-              href="/proving-ground"
-              className="mt-6 flex flex-col gap-3 rounded-3xl border border-[#D5DBEA] bg-white ff-light p-6 hover:border-[#0F1E45]/40 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <span>
-                <span className="block font-semibold text-[#0F1E45]">In class, on a headset too</span>
-                <span className="mt-1 block text-[15px] leading-relaxed text-[#33405F]">
-                  Where the organization has headsets, members also do the job in a virtual data center on Meta Quest 3: rack
-                  a server, cable the network, swap a failed drive. The instructor starts each job and confirms the result.
-                </span>
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#0F1E45]">
-                How it works
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </span>
-            </Link>
-          </section>
-        )}
-
         {/* Glossary */}
         {sy.glossary.length > 0 && (
           <section aria-labelledby="glossary">
@@ -597,17 +650,8 @@ export default async function SyllabusPage({ params }: Props) {
           </section>
         )}
 
-        {/* Closing: for learners and for organizations, side by side */}
-        <section aria-labelledby="bring" className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-3xl p-7 sm:p-10 print:hidden" style={{ background: look.stage, color: look.onStage }}>
-            <h2 className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>Join a class</h2>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
-              {learnerNote}
-            </p>
-            <div className="mt-7">
-              <StartFree look={look} teenHref={teenHref} />
-            </div>
-          </div>
+        {/* Closing: for organizations */}
+        <section aria-labelledby="bring">
           {course.shared ? (
             <div className="rounded-3xl border border-[#D5DBEA] bg-white ff-light p-7 sm:p-10">
               <h2 id="bring" className={`${display} scroll-mt-24 text-4xl font-extrabold leading-none tracking-tight text-[#0F1E45]`}>
@@ -678,6 +722,10 @@ export default async function SyllabusPage({ params }: Props) {
           </a>
         </footer>
       </main>
+      <div className="print:hidden">
+        <FooterPremium />
+      </div>
+      <AskTravis />
     </div>
   );
 }

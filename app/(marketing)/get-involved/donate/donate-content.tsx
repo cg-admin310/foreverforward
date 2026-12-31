@@ -5,7 +5,7 @@
  * Pick an area and amount, then pay in the same card on this page
  * (components/payments/pay-form.tsx). ?fund= links preselect an area.
  * Every fund in DONATION_FUNDS is listed. Tutoring gifts also count toward the
- * educator fund on the Lula tutoring desk (lib/actions/lula-fund.ts).
+ * educator fund on the LULA tutoring desk (lib/actions/lula-fund.ts).
  */
 
 import { useState, useEffect } from "react";
@@ -102,7 +102,7 @@ const FUND_CARDS: Record<DonationFundId, { icon: FFIconName; who: string; blurb:
     icon: "book",
     who: "Kindergarten through age 17",
     blurb: "Your gift pays educators for the hours they tutor, so families pay nothing. Every educator passes a background check, and a parent says yes to each match.",
-    includes: "Tutoring hours through Lula, our learning site for kids",
+    includes: "Tutoring hours through LULA, our learning site for kids",
   },
   "father-forward": {
     icon: "briefcase",

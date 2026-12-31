@@ -27,7 +27,7 @@ export interface StoryPart {
 
 /**
  * Why technology, and why here: public figures that tell one story. People in
- * South LA already reach for new technology; learning it opens work and pay;
+ * LA already reach for new technology; learning it opens work and pay;
  * and their experience makes technology better. Each figure was read on its
  * source page on December 3, 2026. ACS figures are 5-year estimates; national
  * figures say so in their label.
@@ -160,7 +160,7 @@ export const STORY: StoryPart[] = [
 
 /** The sentence a funder should leave with, after the figures. */
 export const STORY_TAKEAWAY =
-  "So support here works three ways at once: it closes a gap of access, not interest; it opens work that pays above the local median; and it puts South LA's experience into the technology everyone uses.";
+  "So support here works three ways at once: it closes a gap of access, not interest; it opens work that pays above the local median; and it puts our community's experience into the technology everyone uses.";
 
 export const WHO_WE_SERVE = [
   { group: "Adults changing careers", detail: "Mothers, fathers and anyone ready for an IT career, many without a four-year degree." },

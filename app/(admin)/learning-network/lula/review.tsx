@@ -41,9 +41,9 @@ export function LulaReview({ tutors, posts, videos, games, families, reports, re
   return (
     <div className="max-w-4xl space-y-10 text-[#0F1E45]">
       <div>
-        <h1 className="text-2xl font-bold">Lula</h1>
+        <h1 className="text-2xl font-bold">LULA</h1>
         <p className="mt-1 text-[var(--ff-muted)]">
-          {!ready ? "Lula's tables aren't in the database yet. Run migrations 033, 034 and 035." : waiting ? `${waiting} waiting for you.` : "Nothing waiting."} To add an educator, invite them as an instructor to the school they teach:{" "}
+          {!ready ? "LULA's tables aren't in the database yet. Run migrations 033, 034 and 035." : waiting ? `${waiting} waiting for you.` : "Nothing waiting."} To add an educator, invite them as an instructor to the school they teach:{" "}
           {SCHOOLS.map((s, i) => (
             <span key={s.id}>
               {i > 0 && ", "}

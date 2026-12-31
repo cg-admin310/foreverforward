@@ -16,7 +16,6 @@ export const metadata: Metadata = pageMetadata("/proving-ground");
 // and the stills from LAB_STILLS, so every lab named here is one that exists.
 // Keep every claim to what the simulators actually do.
 
-const ASK_TO_JOIN = "/network/join-the-network#ask-to-join";
 
 /** Loops recorded from the real labs (public/videos/proving-ground). */
 const LAB_CLIPS = [
@@ -92,20 +91,18 @@ export default function ProvingGroundPage() {
         />
         <div className="relative mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-8">
           <div>
-            <Eyebrow light>Proving Ground · Job simulators for tech and the trades</Eyebrow>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
+            <p className="font-semibold text-[#FFC85C]">Proving Ground: job simulators for tech and the trades</p>
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
               Practice the job <span className="text-[#FFC85C]">before you get the job.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-              Keep a data center running through a power cut. Bring a dead office network back online. Build a gaming PC,
-              then stream the tournament. Proving Ground puts a real job inside every Forever Forward course: you guess what
-              will happen, do the work with your own hands, and see proof it worked.
+              Keep a data center running through a power cut. Bring a dead office network back online. Guess what will
+              happen, do the work, and see proof it worked. Mistakes are safe here.
             </p>
-            <p className="mt-4 text-lg font-semibold text-white">Mistakes are safe here. That&apos;s the point.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <PrimaryButton href={HEAR_FIRST}>Join the network</PrimaryButton>
-              <SecondaryButton href={ASK_TO_JOIN} light>
-                Bring it to your organization
+              <SecondaryButton href="/experiences/proving-ground" light>
+                Bring it to your site
               </SecondaryButton>
             </div>
           </div>
@@ -265,6 +262,33 @@ export default function ProvingGroundPage() {
       </section>
 
       {/* The trades, on the way */}
+      <section aria-labelledby="visit" className="bg-[#0F1E45] ff-dark py-16 sm:py-24">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
+          <div>
+            <h2 id="visit" className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">We&apos;ll set it up at your place.</h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#B8C2DC]">
+              Run a training, workforce or reentry program? We bring the headsets, set up the room, teach the lesson and
+              handle the tech support. You bring the people.
+            </p>
+            <div className="mt-7">
+              <PrimaryButton href="/experiences/proving-ground">See how a visit works</PrimaryButton>
+            </div>
+          </div>
+          <dl className="divide-y divide-[#33447A] border-y border-[#33447A]">
+            {[
+              ["How long", "4 hours"],
+              ["Group size", "Up to 10 people"],
+              ["What you need", "A room with space to move, and power"],
+            ].map(([k, v]) => (
+              <div key={k} className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr]">
+                <dt className="text-[#B8C2DC]">{k}</dt>
+                <dd className="text-xl font-bold text-white">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
       <section aria-labelledby="trades" className="border-t border-[#D5DBEA] bg-[#F5F7FC] ff-light py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -343,7 +367,7 @@ export default function ProvingGroundPage() {
         title="Be first in the room."
         body="Join the Learning Network and hear first when the next class opens. Free for everyone in the class."
         primary={{ href: HEAR_FIRST, label: "Join the network" }}
-        secondary={{ href: ASK_TO_JOIN, label: "Bring it to your organization" }}
+        secondary={{ href: "/experiences/proving-ground", label: "Bring it to your site" }}
       />
     </>
   );

@@ -1,123 +1,90 @@
+// Travis: what our AI helper does today, and the phone line we're building.
+
 import type { Metadata } from "next";
-import { CtaBand, Eyebrow, SecondaryButton } from "@/components/marketing/blocks";
+import Link from "next/link";
 import { NotifyForm } from "@/components/marketing/notify-form";
+import { CheckList, ClosingAsk, H2, H2_LIGHT, PageHero, TEXT_LINK, WRAP } from "@/components/site/page-parts";
+import { AskTravisButton } from "@/components/travis/ask-travis";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata: Metadata = pageMetadata("/about/travis");
 
-const PROBLEM = [
-  "Help exists, but it's spread across hundreds of programs, each with its own rules, hours and forms.",
-  "People call around for days, explain their situation over and over, and still end up at the wrong door.",
-  "Caseworkers and front desks spend their time on the same first questions instead of the hard cases.",
-] as const;
+const ASK = [
+  "What events are coming up, and how do I save a seat?",
+  "Which program fits my 9-year-old?",
+  "How do I bring an escape room to my school?",
+  "I want a better job. What do I do first?",
+  "How do I become a LULA Educator?",
+  "Can I take a class if I have a record?",
+];
 
-const PLAN = [
-  {
-    title: "Answer the call",
-    body: "Travis picks up, day or night, and asks what's going on in plain language, in a calm voice.",
-  },
-  {
-    title: "Match to local help",
-    body: "It checks the person's situation against local programs and their rules, and names the few that actually fit.",
-  },
-  {
-    title: "Hand off to a person",
-    body: "Anything urgent or complicated goes to a real person. Travis is the front door, not the whole house.",
-  },
-] as const;
+const TODAY = [
+  { title: "On this site", body: "Answers questions about our programs, classes and events, and sends you to the right page. We don't save that chat." },
+  { title: "For people in our programs", body: "Adults can go through their intake with Travis, book time with their case manager and keep up with their next steps." },
+  { title: "For our case managers", body: "Looks up case details and drafts notes, emails and appointments. A person approves each one before it goes out." },
+];
 
-const STATUS = [
-  { label: "Working today", body: "A text chat prototype our team uses with people in our programs." },
-  { label: "Building now", body: "Phone calls, and a directory of local resources with their eligibility rules." },
-  { label: "Before launch", body: "Testing with real people, privacy and safety review, and clear rules for when a human takes over." },
-] as const;
+const RULES = ["Travis tells you it's AI.", "It doesn't give legal, medical or financial advice.", "It can't sign you up or take a payment. It shows you where.", "It doesn't replace a person. You can always call us."];
 
 export default function TravisPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-[#0A1533] ff-dark pb-16 pt-32 sm:pb-20 sm:pt-40">
-        <div className="absolute inset-0 bg-starfield opacity-40" aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-          <Eyebrow light>In development</Eyebrow>
-          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
-            Travis: one call to find the help <span className="text-[#FFC85C]">that fits.</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-            We&apos;re building an AI resource manager that answers calls and matches people in Los Angeles to local help
-            for housing, food, jobs, child care and more. It isn&apos;t live yet. Here&apos;s what it will do and where
-            it stands.
-          </p>
-          <div className="mt-8">
-            <NotifyForm source="travis" light label="Get an email when Travis is ready" />
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#F5F7FC] ff-light py-16 sm:py-24" aria-labelledby="problem-heading">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[minmax(0,22rem)_1fr] lg:px-8">
-          <h2 id="problem-heading" className="text-3xl font-semibold tracking-tight text-[#0F1E45] sm:text-4xl">
-            The problem
-          </h2>
-          <ol className="border-b border-[#0F1E45]/12">
-            {PROBLEM.map((p, i) => (
-              <li key={p} className="flex gap-6 border-t border-[#0F1E45]/12 py-5">
-                <span aria-hidden className="font-mono text-sm text-[var(--ff-muted)]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p className="text-lg leading-relaxed text-[#0F1E45]">{p}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="bg-white ff-light py-16 sm:py-24" aria-labelledby="plan-heading">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-          <h2 id="plan-heading" className="text-3xl font-semibold tracking-tight text-[#0F1E45] sm:text-4xl">
-            What Travis will do
-          </h2>
-          <ol className="mt-10 grid gap-8 md:grid-cols-3">
-            {PLAN.map((s, i) => (
-              <li key={s.title} className="border-t-2 border-[#0F1E45] pt-5">
-                <span className="font-mono text-sm text-[var(--ff-muted)]">Step {i + 1}</span>
-                <h3 className="mt-2 text-xl font-semibold text-[#0F1E45]">{s.title}</h3>
-                <p className="mt-2 leading-relaxed text-[var(--ff-muted)]">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="bg-[#F5F7FC] ff-light py-16 sm:py-24" aria-labelledby="status-heading">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-          <h2 id="status-heading" className="text-3xl font-semibold tracking-tight text-[#0F1E45] sm:text-4xl">
-            Where it stands
-          </h2>
-          <dl className="mt-10 border-b border-[#0F1E45]/12">
-            {STATUS.map((s) => (
-              <div key={s.label} className="grid gap-2 border-t border-[#0F1E45]/12 py-5 sm:grid-cols-[14rem_1fr]">
-                <dt className="font-semibold text-[#0F1E45]">{s.label}</dt>
-                <dd className="leading-relaxed text-[var(--ff-muted)]">{s.body}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-8 max-w-2xl leading-relaxed text-[var(--ff-muted)]">
-            Travis won&apos;t give legal, medical or financial advice, and it won&apos;t replace a caseworker. We&apos;ll
-            publish how it handles your information before it takes its first call.
-          </p>
-          <div className="mt-6">
-            <SecondaryButton href="/our-work">See what else we&apos;ve built</SecondaryButton>
-          </div>
-        </div>
-      </section>
-
-      <CtaBand
-        eyebrow="Help us build it"
-        title="Run a program people should be able to find?"
-        body="If your organization helps people with housing, food, jobs or child care, tell us. Travis is only as good as the programs it knows."
-        primary={{ href: "/get-involved/partner#partner-form", label: "Tell us about your program" }}
-        secondary={{ href: "/contact", label: "Ask a question" }}
+      <PageHero
+        title="Meet Travis. Ask about anything we do."
+        body="Travis is our AI helper. Ask in your own words, day or night, and get a straight answer and the right page."
+        actions={
+          <>
+            <AskTravisButton className="inline-flex min-h-12 items-center rounded-xl bg-[#F2A93B] px-6 font-semibold text-[#0F1E45] hover:bg-[#FFC85C]">Ask Travis</AskTravisButton>
+            <a href="tel:+13239707083" className="inline-flex min-h-11 items-center font-semibold text-[#F5F7FC] underline decoration-[#F2A93B] decoration-2 underline-offset-4">Talk to a person</a>
+          </>
+        }
       />
+
+      <section className="bg-[#F5F7FC] py-16 ff-light sm:py-20" aria-labelledby="ask">
+        <div className={`${WRAP} grid gap-8 lg:grid-cols-[1fr_1.6fr]`}>
+          <h2 id="ask" className={H2}>Things to ask</h2>
+          <ul className="grid gap-x-8 sm:grid-cols-2">
+            {ASK.map((q) => (
+              <li key={q} className="border-t border-[#CBD2E3] py-4 text-lg font-semibold leading-snug text-[#0F1E45]">{q}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="bg-white py-16 ff-light sm:py-20" aria-labelledby="today">
+        <div className={WRAP}>
+          <h2 id="today" className={H2}>What Travis does today</h2>
+          <ul className="mt-8 grid gap-8 md:grid-cols-3">
+            {TODAY.map((t) => (
+              <li key={t.title} className="border-t-2 border-[#0F1E45] pt-4">
+                <h3 className="text-xl font-bold text-[#0F1E45]">{t.title}</h3>
+                <p className="mt-2 leading-relaxed text-[#4A5677]">{t.body}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+            <div>
+              <h2 className={H2}>Ground rules</h2>
+              <Link href="/privacy" className={`${TEXT_LINK} mt-4 inline-block`}>How we handle your information</Link>
+            </div>
+            <CheckList items={RULES} className="text-lg" />
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#0F1E45] py-16 ff-dark sm:py-20" aria-labelledby="next">
+        <div className={`${WRAP} grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14`}>
+          <div>
+            <h2 id="next" className={H2_LIGHT}>Next: a phone line</h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#B8C2DC]">
+              Help with housing, food, jobs and child care is spread across hundreds of programs. We&apos;re building Travis to answer the phone, ask what&apos;s going on, and name the few local programs that fit. It isn&apos;t live yet. We&apos;ll test it with real people and publish how it handles your information first.
+            </p>
+          </div>
+          <NotifyForm source="travis" light label="Get an email when the phone line is ready" />
+        </div>
+      </section>
+
+      <ClosingAsk title="Run a program people should be able to find?" body="Travis's phone line will only be as good as the programs it knows. Tell us about yours." action={{ href: "/get-involved/partner#partner-form", label: "Tell us about it" }} other={{ href: "/contact", label: "Ask a question" }} />
     </>
   );
 }

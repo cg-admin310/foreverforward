@@ -46,7 +46,7 @@ export const ROLE_COPY: Record<string, RoleCopy> = {
     },
   },
   company: {
-    headline: () => "Your name where South LA learns technology.",
+    headline: () => "Your name where LA learns technology.",
     sub: "Fund a class under your name, put your brand in our course labs, and bring your team in to help. Every option below can carry your name, or none at all.",
     defaults: ["name-a-cohort", "present-chapter"],
     block: {

@@ -5,10 +5,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DoorsHero, LinkRows } from "@/components/site/doors";
 
-export const metadata: Metadata = { title: "Sign in", description: "Sign in to Lula or the Learning Network.", robots: { index: false } };
+export const metadata: Metadata = { title: "Sign in", description: "Sign in to LULA or the Learning Network.", robots: { index: false } };
 
 const DOORS = [
-  { href: "/lula/sign-in", name: "Lula", line: "Kids, teens, parents, guardians, tutors and Lula educators." },
+  { href: "/lula/sign-in", name: "LULA", line: "Kids, teens, parents, guardians, tutors and LULA Educators." },
   { href: "/network/forever-forward/sign-in", name: "Learning Network", line: "Adults in a Forever Forward class, and instructors." },
 ];
 

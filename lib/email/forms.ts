@@ -4,7 +4,7 @@
 // sponsorship, newsletter) send theirs there.
 
 import { alertStaff, deliver } from "@/lib/email/notify";
-import { contactReceived, partnerReceived, partnerTypeLabel, volunteerReceived } from "@/lib/email/messages";
+import { contactReceived, partnerReceived, partnerTypeLabel, teamReceived, volunteerReceived } from "@/lib/email/messages";
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -72,6 +72,30 @@ export async function sendFormEmails(formType: string, f: Record<string, unknown
           adminLabel: "Open in Leads",
           replyTo: email,
           todo: "The site told them we'd reach out within a week. Youth roles need Live Scan first.",
+        }),
+      ]);
+      return;
+    }
+    case "team_interest": {
+      const role = str(f.role);
+      await Promise.all([
+        deliver(email, teamReceived({ firstName, role, youth: f.youth === true }), { tag: "team" }),
+        alertStaff({
+          tag: "team",
+          subject: `Wants to work with us: ${name} (${role})`,
+          heading: "Someone wants to work with us",
+          summary: `${name} is interested in being a ${role}.`,
+          rows: [
+            ["Name", name],
+            ["Email", email],
+            ["Phone", phone],
+            ["Role", role],
+          ],
+          message: str(f.message),
+          adminPath: leadPath,
+          adminLabel: "Open in Leads",
+          replyTo: email,
+          todo: "The site told them we'd reach out within a week. Don't ask about a record before an offer.",
         }),
       ]);
       return;

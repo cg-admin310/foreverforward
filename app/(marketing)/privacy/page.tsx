@@ -269,8 +269,8 @@ export default function PrivacyPage() {
                   are sorted by an AI service so they reach the right person.
                 </li>
                 <li>
-                  <strong>Travis</strong>, an AI assistant for our case managers
-                  and the adults in our programs (see below).
+                  <strong>Travis</strong>, an AI assistant for visitors, our
+                  case managers and the adults in our programs (see below).
                 </li>
               </ul>
               <p className={`${p} mt-4`}>
@@ -299,14 +299,22 @@ export default function PrivacyPage() {
 
               <h2 className={h2}>Travis</h2>
               <p className={p}>
-                Travis is an AI assistant that works in two places. (The
-                public help line on our{" "}
+                Travis is an AI assistant that works in three places. (A
+                phone line is{" "}
                 <Link href="/about/travis" className={link}>
-                  Travis page
-                </Link>{" "}
-                is still in development.)
+                  still in development
+                </Link>
+                .)
               </p>
               <ul className={list}>
+                <li>
+                  <strong>On our public pages:</strong> &ldquo;Ask Travis&rdquo;
+                  answers questions about Forever Forward. What you type goes to
+                  our AI provider, Anthropic, to write the answer. We don&apos;t
+                  save the chat, and nobody on our team reads it. It&apos;s gone
+                  when you close or reload the page. Please don&apos;t type private
+                  details. In an emergency, call 911, or call or text 988.
+                </li>
                 <li>
                   <strong>For our case managers:</strong> Travis reads the cases
                   they already have access to (program, goals, intake answers,
@@ -332,14 +340,14 @@ export default function PrivacyPage() {
                   turn off on your page.
                 </li>
                 <li>
-                  <strong>The exception is safety.</strong> If something you tell
-                  Travis suggests that you or someone else may be in danger, it
+                  <strong>The exception is safety.</strong> If you&apos;re in one
+                  of our programs and something you tell Travis suggests that you or someone else may be in danger, it
                   sends our team a short note so a person can follow up.
                 </li>
                 <li>
                   What you type, and the case details Travis needs to answer, go
-                  to our AI provider, Anthropic. You can delete your chat at any
-                  time.
+                  to our AI provider, Anthropic. If you&apos;re in one of our
+                  programs, you can delete your chat at any time.
                 </li>
               </ul>
 
@@ -430,7 +438,7 @@ export default function PrivacyPage() {
               <p className={p}>
                 We use cookies only to make the site work: to keep you signed
                 in to the Learning Network, to remember a class invite link you
-                opened, to remember which school level you picked on Lula, and to remember for a day that someone entered a birth
+                opened, to remember which school level you picked on LULA, and to remember for a day that someone entered a birth
                 date under 13. Your browser also stores a journal entry you
                 haven&apos;t sent yet, and briefly holds error reports until they can be sent. We count page
                 visits with Vercel Web Analytics, which doesn&apos;t use cookies,
@@ -463,7 +471,7 @@ export default function PrivacyPage() {
                 don&apos;t knowingly collect personal information online from
                 children under 13 without a parent or guardian: if someone
                 signs up and enters a birth date under 13, we don&apos;t create
-                the account or keep the birth date. Lula works differently, and
+                the account or keep the birth date. LULA works differently, and
                 it&apos;s described below.
               </p>
               <p className={p}>
@@ -482,7 +490,7 @@ export default function PrivacyPage() {
                 involvement. They don&apos;t create accounts for it.
               </p>
               <p className={p}>
-                <strong>Lula</strong> (4everforward.net/lula) can be played
+                <strong>LULA</strong> (4everforward.net/lula) can be played
                 without an account at any age. Points, outfits and the made-up
                 player name stay in that browser&apos;s own storage, and we
                 never receive them. An account needs a parent or guardian, who
@@ -496,7 +504,7 @@ export default function PrivacyPage() {
                 birth and don&apos;t keep it. For the kid we keep a first name
                 or nickname, a date of birth, a grade, a sign-in name, their
                 points, outfits, course progress and games, and a list of what
-                they did on Lula, which we delete after a year. No email or phone number is
+                they did on LULA, which we delete after a year. No email or phone number is
                 asked for. The parent or guardian can see that list and any
                 note an educator writes home, get it by email each week, switch
                 things off, or delete the account at any time.
@@ -512,7 +520,7 @@ export default function PrivacyPage() {
                 photos or video.
               </p>
               <p className={p}>
-                Voice in a Lula room is off until a parent or guardian switches
+                Voice in a LULA room is off until a parent or guardian switches
                 it on. The sound goes
                 between the players in the room through a relay service, so
                 players can&apos;t see each other&apos;s internet address. We

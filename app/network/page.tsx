@@ -93,7 +93,7 @@ export default async function NetworkHomePage({ searchParams }: { searchParams: 
                 </Link>
                 . Here for a kid or a teen?{" "}
                 <Link href="/families" className="font-semibold text-white underline underline-offset-4">
-                  Go to Lula
+                  Go to LULA
                 </Link>
                 .
               </p>

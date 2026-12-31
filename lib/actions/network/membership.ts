@@ -552,7 +552,7 @@ export async function respondAsGuardian(
     .eq("token", token)
     .maybeSingle();
   if (!c) return { success: false, error: "That link isn't valid." };
-  // On Lula a yes comes from a parent or guardian's own account, not from a link.
+  // On LULA a yes comes from a parent or guardian's own account, not from a link.
   if (agree && (c.org as unknown as { slug: string } | null)?.slug.match(/^lula(-|$)/)) {
     return { success: false, error: "Set up a parent or guardian account first, at 4everforward.net/lula/family." };
   }

@@ -1,4 +1,4 @@
-// Writes the other versions of Lula lessons: story, pictures and steps.
+// Writes the other versions of LULA lessons: story, pictures and steps.
 //
 // GET   the schedule in vercel.json, with `Authorization: Bearer <CRON_SECRET>`.
 //       Catches lessons built by hand and lessons that changed.
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const no = (error: string, status: number) => Response.json({ error }, { status });
   const [me, viewer] = await Promise.all([getLulaPlayer(), getViewer()]);
-  if (!me?.canTeach) return no("Only Lula educators can do that.", 403);
+  if (!me?.canTeach) return no("Only LULA Educators can do that.", 403);
   const { courseId } = (await req.json().catch(() => ({}))) as { courseId?: unknown };
   if (typeof courseId !== "string" || !/^[0-9a-f-]{36}$/i.test(courseId)) return no("That course isn't yours.", 403);
   const db = createAdminClient();

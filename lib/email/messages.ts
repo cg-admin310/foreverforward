@@ -5,6 +5,7 @@
 import { renderEmail, type Block, type RenderedEmail } from "@/lib/email/layout";
 import { CONTACT_INFO } from "@/lib/constants";
 import { emailUrl } from "@/lib/site";
+import { EXPERIENCES } from "@/lib/data/experiences";
 
 const hi = (name?: string | null) => {
   const first = (name ?? "").trim().split(/\s+/)[0];
@@ -87,6 +88,35 @@ export function volunteerReceived(r: { firstName?: string; roles?: string[]; ava
 }
 
 // ---------------------------------------------------------------------------
+// Work with us (/work-with-us)
+// ---------------------------------------------------------------------------
+
+export function teamReceived(r: { firstName?: string; role: string; youth: boolean }): RenderedEmail {
+  return renderEmail({
+    subject: "Thanks for wanting to work with us",
+    preview: "We'll read what you sent and reach out within a week.",
+    eyebrow: "Work with us",
+    heading: "Thank you for reaching out.",
+    blocks: [
+      { kind: "p", text: hi(r.firstName) },
+      { kind: "p", text: `We got your note about working with Forever Forward as a **${r.role}**. A person on our team reads every one.` },
+      {
+        kind: "steps",
+        title: "What happens next",
+        items: [
+          "We read what you sent and reach out **within a week**.",
+          "If it looks like a fit, we set up a short call to talk about the work, the hours and the pay.",
+          ...(r.youth ? ["Working with anyone under 18 takes a **Live Scan background check** and mandated-reporter training first. We'll walk you through both."] : []),
+        ],
+      },
+      { kind: "p", text: CALL },
+    ],
+    button: { label: "Read our story", href: emailUrl("/about") },
+    reason: "You're getting this because you asked about working with us at 4everforward.net.",
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Partner request
 // ---------------------------------------------------------------------------
 
@@ -95,6 +125,7 @@ const PARTNER_TYPES: Record<string, string> = {
   host_session: "Host a Future Tech Session at your site",
   instructor_class: "A Forever Forward instructor teaching your members",
   refer_people: "Refer people you serve to our programs",
+  ...Object.fromEntries(EXPERIENCES.map((e) => [e.id, e.name])),
   community_org: "Community organization",
   employer: "Employer or trade program",
   sponsor: "Sponsor",
@@ -112,7 +143,7 @@ export function partnerReceived(r: {
   groupSize?: string;
   ages?: string;
 }): RenderedEmail {
-  const scheduled = r.partnershipType === "host_session" || r.partnershipType === "instructor_class";
+  const scheduled = r.partnershipType === "host_session" || r.partnershipType === "instructor_class" || EXPERIENCES.some((e) => e.id === r.partnershipType);
   const courses = r.partnershipType === "offer_courses";
   const rows: [string, string][] = [
     ...(r.organization ? ([["Organization", r.organization]] as [string, string][]) : []),

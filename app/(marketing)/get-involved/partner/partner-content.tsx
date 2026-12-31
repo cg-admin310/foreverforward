@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import { EXPERIENCES } from "@/lib/data/experiences";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -69,21 +70,21 @@ const OFFERS: {
   {
     icon: "book",
     title: "Teach our courses",
-    text: "Join the Learning Network and your members take Forever Forward's courses through your own page. Your staff lead the classes after a short training, or one of our instructors teaches at your site. We send a quote, a sponsor can cover it, and learners never pay.",
+    text: "Your members take our courses through your own page. Your staff lead the classes after a short training, or one of our instructors comes to you. Learners never pay.",
     takes: "A lead contact, someone to lead the class (the training takes about 50 minutes, online), a room, and devices or printed worksheets.",
     cta: { label: "Join the Learning Network", href: "/network/join-the-network" },
   },
   {
     icon: "robot",
-    title: "Host or co-run a program",
-    text: "We bring a Future Tech session to your hall, campus or center: robots, AI, 3D printing and space tech for your people to try with their own hands. Or run one of our programs with us, like a family night or a Stories from My Future workshop.",
+    title: "Have us bring a program",
+    text: "Proving Ground job training, Story Time with Sprig, the Escape Room Tower or a Future Tech session. We carry in the equipment, set up the room and run it.",
     takes: "A room and the basics in the host checklist below.",
-    cta: { label: "Ask about hosting", href: "/get-involved/partner?interest=session#partner-form" },
+    cta: { label: "See what we bring", href: "/experiences" },
   },
   {
     icon: "network",
     title: "Get tech help",
-    text: "Bring us the one task that eats your week. We build the fix with your team, often with AI, and stay with it until you can run it yourselves.",
+    text: "Bring us the one task that eats your week. We build the fix with your team and stay until you can run it.",
     takes: "A first conversation about the task, and the person on your team who will use the fix.",
     cta: { label: "See Tech for Organizations", href: "/programs/tech-for-organizations" },
   },
@@ -412,7 +413,7 @@ const SEND_FAILED =
   "That didn't go through, and nothing was sent. Please try again, or email us using the contact page.";
 
 /** Choices that ask for dates, group size and ages. */
-const SCHEDULED_TYPES = new Set(["host_session", "instructor_class"]);
+const SCHEDULED_TYPES = new Set(["host_session", "instructor_class", ...EXPERIENCES.map((e) => e.id)]);
 
 function PartnerForm({ initialType = "" }: { initialType?: string }) {
   const [formData, setFormData] = useState({
@@ -608,6 +609,11 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
                   <option value="">Select a partnership type</option>
                   <option value="offer_courses">Offer our courses to our members</option>
                   <option value="host_session">Host a Future Tech Session at our site</option>
+                  {EXPERIENCES.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      Bring us {e.name}
+                    </option>
+                  ))}
                   <option value="instructor_class">Have a Forever Forward instructor teach a class for our members</option>
                   <option value="refer_people">Refer people we serve to your programs</option>
                   <option value="community_org">Community Organization</option>

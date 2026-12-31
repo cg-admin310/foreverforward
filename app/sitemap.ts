@@ -1,3 +1,4 @@
+import { EXPERIENCES, experienceHref } from "@/lib/data/experiences";
 import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { getPublishedEvents } from "@/lib/actions/events";
@@ -34,6 +35,10 @@ const staticRoutes = [
   "/how-we-built-this",
   "/for-funders",
   "/programs",
+  "/experiences",
+  ...EXPERIENCES.map(experienceHref),
+  "/reentry",
+  "/work-with-us",
   "/events",
   "/events/movies-on-the-menu",
   "/events/off-the-clock",

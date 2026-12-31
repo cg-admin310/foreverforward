@@ -4,7 +4,7 @@ const PROGRAMS: Record<string, string> = {
   making_moments: "Making Moments",
   from_script_to_screen: "From Script to Screen",
   stories_from_my_future: "Stories from My Future",
-  lula: "Lula",
+  lula: "LULA",
 };
 export const getProgramLabel = (program: string) => PROGRAMS[program] ?? program;
 

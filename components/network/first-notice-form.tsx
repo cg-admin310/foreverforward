@@ -102,7 +102,7 @@ export function FirstNoticeForm({ initialInterest }: { initialInterest?: string 
 
         <p className="text-sm text-[#4A5677]">
           For young adults and adults. Signing up a kid or a teen?{" "}
-          <Link href="/families" className="font-semibold text-[#0F1E45] underline underline-offset-4">Start with Lula</Link>.
+          <Link href="/families" className="font-semibold text-[#0F1E45] underline underline-offset-4">Start with LULA</Link>.
         </p>
 
         {/* People never see this field; bots fill it in. */}

@@ -72,7 +72,7 @@ export default function ForFundersPage() {
         <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <Eyebrow light>For funders and public agencies</Eyebrow>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
-            Fund tech skills in South LA. <span className="text-[#FFC85C]">See what they open up.</span>
+            Fund tech skills in LA. <span className="text-[#FFC85C]">See what they open up.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">{MISSION.statement}</p>
           <p className="mt-3 max-w-2xl leading-relaxed text-white/70">{MISSION.vision}</p>
@@ -111,7 +111,7 @@ export default function ForFundersPage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <SectionTitle
             id="why"
-            intro="Technology is changing how people work, learn and run a business. When the people of South LA learn it, use it and help shape it, the payoff stays in the neighborhood. Three moves, each figure linked to its source."
+            intro="Technology is changing how people work, learn and run a business. When the people of LA learn it, use it and help shape it, the payoff stays in the neighborhood. Three moves, each figure linked to its source."
           >
             Why technology, and why here
           </SectionTitle>
@@ -145,7 +145,7 @@ export default function ForFundersPage() {
 
       <section className="scroll-mt-24 bg-white ff-light py-16 sm:py-24" aria-labelledby="who">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-          <SectionTitle id="who" intro="South Los Angeles, Compton, Inglewood and Carson first. Every program is open to anyone who meets its age and program rules.">
+          <SectionTitle id="who" intro="Los Angeles, Compton, Inglewood and Carson first. Every program is open to anyone who meets its age and program rules.">
             Who we serve
           </SectionTitle>
           <dl className="mt-10 border-b border-[#0F1E45]/12">

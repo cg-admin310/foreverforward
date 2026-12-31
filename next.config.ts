@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
       { source: "/lula/little/fest", destination: "/lula/little/full-sync", permanent: false },
       { source: "/lula/little/fest/keep-it-cool", destination: "/lula/little/full-sync/keep-it-cool", permanent: false },
       // December 2026: the site is laid out by who's visiting. Teen classes are
-      // in Lula, and Get started is the one way in. These stay temporary so a
+      // in LULA, and Get started is the one way in. These stay temporary so a
       // browser never keeps an old answer.
       {
         source: "/programs/tech-ready-youth",
@@ -91,7 +91,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // Programs consolidated July 2026 — Making Moments became the events hub;
-      // From Script to Screen retired. Lula came back in December 2026 as the
+      // From Script to Screen retired. LULA came back in December 2026 as the
       // middle school side of the site, at /lula.
       {
         source: "/programs/making-moments",
