@@ -17,6 +17,7 @@ import { THINGS } from "./planet";
 import { BASES, everyday, PLAYERS } from "./players";
 import type { Order } from "./rewards";
 import { cleanSave, EMPTY_SAVE, mergeSaves, type LulaSave } from "./save";
+import type { Work } from "./learning";
 import { balance, DAILY_MAX, today } from "./wallet";
 
 let owner: string | null = null;
@@ -121,7 +122,7 @@ export function syncNow(): Promise<void> {
     // Preserve local edits during the request. Use the account for the wallet
     // and include only earnings/spending not represented in its response.
     const newer = s !== sent;
-    write(cleanSave({ ...s, reading: merged.reading, readers: merged.readers, plays: merged.plays,
+    write(cleanSave({ ...s, history: merged.history, reading: merged.reading, readers: merged.readers, plays: merged.plays,
       points: merged.points, best: merged.best, learned: merged.learned,
       credits: saved.credits, held: saved.held,
       earned: saved.earned + (newer ? Math.max(0, s.earned - sent.earned) : 0),
@@ -173,10 +174,40 @@ export const updateLula = (change: (s: LulaSave) => LulaSave) => write(cleanSave
 export const restyle = (change: (s: LulaSave) => Partial<Pick<LulaSave, "look" | "name" | "drone" | "made">>) => updateLula((s) => ({ ...s, ...change(s), styled: Date.now() }));
 
 /** Learning grows the planet, and pays the wallet up to the day's limit. */
-export function award(bucket: BucketId, points: number) {
-  const n = Math.round(points);
-  if (n <= 0) return;
-  updateLula(s => withAward(s, bucket, n));
+// Approximate active screen time. Never store keys, pointer positions or page URLs.
+let activeMs = 0, lastInput = 0;
+export function startActivityClock() {
+  activeMs = 0;
+  lastInput = 0;
+  const touch = () => {
+    const now = performance.now();
+    if (lastInput && now - lastInput < 60000) activeMs += now - lastInput;
+    lastInput = document.hidden ? 0 : now;
+  };
+  const events = ["pointerdown","keydown","visibilitychange"];
+  events.forEach(name=>document.addEventListener(name,touch,true));
+  return () => events.forEach(name=>document.removeEventListener(name,touch,true));
+}
+function logWork(s: LulaSave, subject: BucketId, points: number, work: Work) {
+  const seconds = Math.min(10000,Math.floor(activeMs/1000));
+  activeMs = 0;
+  lastInput = 0;
+  const entry = { ...work, ...(seconds && !work.page ? { seconds } : {}), subject, points, id: crypto.randomUUID(), at: Date.now() };
+  return [...s.history, entry].slice(-600);
+}
+
+export function award(bucket: BucketId, points: number, work: Work) {
+  const device = readerId();
+  const key = bucket === "words" ? "points" : bucket;
+  updateLula(s => {
+    const repeat = work.page && s.history.some(a => a.page === work.page && a.points > 0 &&
+      Math.floor(a.at / 86400000) === Math.floor(Date.now() / 86400000));
+    const n = repeat ? 0 : Math.max(0, Math.round(points));
+    const next = withAward(s, bucket, n);
+    const row = s.readers[device] ?? {};
+    return { ...next, history: logWork(s,bucket,n,{...work, paid: next.earned-s.earned}), readers: { ...s.readers, [device]: { ...row,
+      [key]: (row[key] ?? 0) + n, paid: (row.paid ?? 0) + next.earned - s.earned } } };
+  });
 }
 
 function withAward(s: LulaSave, bucket: BucketId, n: number): LulaSave {
@@ -202,7 +233,7 @@ function readerId() {
 }
 
 /** One local write for the book, comprehension score, planet and wallet. */
-export function finishReading(id: string, mode: "me" | "sprig", right: number, points: number) {
+export function finishReading(id: string, mode: "me" | "sprig", right: number, points: number, work: Work = {title:id, skill:"Reading comprehension", mode}) {
   const device = readerId();
   const count = mode + ":" + id, best = "best:" + id;
   const game = "story-nook";
@@ -214,7 +245,7 @@ export function finishReading(id: string, mode: "me" | "sprig", right: number, p
       points: (row.points ?? 0) + points,
       paid: (row.paid ?? 0) + next.earned - s.earned,
     } };
-    return { ...next, readers,
+    return { ...next, history: logWork(s,"words",points,work), readers,
       reading: { ...s.reading, [count]: (s.reading[count] ?? 0) + 1, [best]: Math.max(s.reading[best] ?? 0, right) },
       plays: { ...s.plays, [game]: (s.plays[game] ?? 0) + 1 },
       best: { ...s.best, [game]: Math.max(s.best[game] ?? 0, right) },

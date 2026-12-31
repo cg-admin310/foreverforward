@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { startActivityClock } from "@/lib/lula/progress";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SchoolProvider } from "./school-context";
@@ -70,6 +71,7 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
   const path = usePathname();
   const save = useLula();
   const memberId = player?.memberId ?? null;
+  useEffect(startActivityClock, [path, memberId]);
   useEffect(() => {
     if (memberId) switchToAccount(memberId, player!.save, saveProgress);
     else switchToGuest();

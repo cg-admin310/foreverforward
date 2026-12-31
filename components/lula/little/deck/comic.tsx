@@ -185,7 +185,7 @@ export function ComicMaker() {
             disabled={!ready}
             onClick={() => {
               setSel(null);
-              if (doneOnce(COMIC_KEY)) award("words", 40);
+              if (doneOnce(COMIC_KEY)) award("words", 40, { title: "Comic maker", skill: "Writing" });
               sfx.win();
               setNote("");
               // Lets the blue outline go away first.

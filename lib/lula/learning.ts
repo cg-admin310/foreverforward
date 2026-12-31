@@ -1,0 +1,51 @@
+import { BUCKETS, type BucketId } from "./buckets";
+
+export interface Work {
+  title: string;
+  skill: string;
+  level?: string;
+  mode?: string;
+  right?: number;
+  of?: number;
+  reversed?: number;
+  paid?: number;
+  seconds?: number;
+  hints?: number;
+  page?: string;
+}
+export type Attempt = Work & { id: string; at: number; subject: BucketId; points: number };
+const limit = 600;
+const label = (x: unknown) => typeof x === "string" ? x.trim().slice(0, 96) : "";
+const valid = (x: unknown): x is number => typeof x === "number" && Number.isSafeInteger(x) && x >= 0 && x <= 10000;
+export function historyOf(input: unknown): Attempt[] {
+  if (!Array.isArray(input)) return [];
+  const entries = new Map<string, Attempt>();
+  for (const a of input.slice(-2 * limit)) {
+    if (!a || typeof a.id !== "string" || !/^[a-f0-9-]{36}$/.test(a.id) ||
+      !Number.isSafeInteger(a.at) || a.at < 1 || a.at > Date.now() + 300000 ||
+      !BUCKETS.some(b => b.id === a.subject) || !label(a.title) || !label(a.skill) || !valid(a.points)) continue;
+    entries.set(a.id, { id:a.id, at:a.at, subject:a.subject, points:a.points, title:label(a.title), skill:label(a.skill),
+      level:label(a.level), mode:label(a.mode), page:label(a.page),
+      ...(valid(a.reversed) && !a.points ? {reversed:a.reversed} : {}),
+      ...(valid(a.paid) && a.paid<=a.points ? {paid:a.paid} : {}),
+      ...(valid(a.seconds) ? {seconds:a.seconds} : {}),
+      ...(valid(a.hints) ? {hints:a.hints} : {}),
+      ...(valid(a.right) && valid(a.of) && a.of > 0 && a.right <= a.of ? {right:a.right, of:a.of} : {}) });
+  }
+  return [...entries.values()].sort((a,b)=>a.at-b.at || a.id.localeCompare(b.id)).slice(-limit);
+}
+export function trends(rows: Attempt[]) {
+  const groups = new Map<string,Attempt[]>();
+  for (const a of rows) {
+    if (!a.of || a.right === undefined) continue;
+    const key = JSON.stringify([a.subject,a.skill,a.title,a.level,a.mode,!!a.hints,a.of]);
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key)!.push(a);
+  }
+  return [...groups.values()].map(items=>{
+    const first = items[0], last = items[items.length-1];
+    const percent = (a:Attempt)=> Math.round(100*a.right!/a.of!);
+    return { first,last,count:items.length,change:percent(last)-percent(first),
+      strong:items.length>=3 && items.slice(-3).every(a=>a.right! / a.of! >= .8) };
+  }).sort((a,b)=>b.last.at-a.last.at);
+}

@@ -299,7 +299,7 @@ function Solve({ it, count, next, onLeave, onNext }: { it: Case; count: number; 
   function close() {
     noteSkills(learned(it, misses));
     countPlay(CLUB.id);
-    award("words", 10);
+    award("words", 10, { title: CLUB.name, skill: CLUB.skill, level:"Grade "+it.grade });
     sfx.win();
     const isNew = doneOnce(caseKey(it));
     setWon(true);

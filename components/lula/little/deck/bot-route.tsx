@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Flag, Hammer, Navigation, Square, Trash2, Zap } from "lucide-react";
 import { batteries, LEVELS, startOf } from "@/lib/lula/little/deck/bot";
 import { parKey } from "@/lib/lula/little/deck/deck";
-import { doneOnce, useLula } from "@/lib/lula/progress";
+import { award, doneOnce, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { Board, Coder } from "./bot-board";
@@ -137,7 +137,11 @@ function Maker({ onLeave }: { onLeave: () => void }) {
           </div>
         ) : (
           <div className="mt-6">
-            <Coder key={round} map={map} max={24} loops fn onWin={(n) => (sfx.win(), setBeat(n))} />
+            <Coder key={round} map={map} max={24} loops fn onWin={(n) => {
+              if (step==="test" && batteries(map)>0) award("math",10,{title:"Bot Route", skill:"Map design and testing", page:"bot-builder"});
+              sfx.win();
+              setBeat(n);
+            }} />
             <div className="mt-6">
               {beat === null ? (
                 <button type="button" className="min-h-11 text-lg font-bold underline underline-offset-4" onClick={() => setStep("draw")}>{step === "test" ? "Change the map" : "Make another map"}</button>

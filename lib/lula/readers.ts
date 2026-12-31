@@ -1,4 +1,4 @@
-// Each browser adds only its own finishes. Two devices can start at the same
+// Each browser adds only its own subject points and book finishes. Two devices can start at the same
 // total and both earn points. Replaying a save adds nothing a second time.
 type Counts = Record<string, number>;
 export type Readers = Record<string, Counts>;
@@ -10,7 +10,7 @@ export function cleanReaders(value: unknown): Readers {
     if (!/^[a-f0-9-]{36}$/.test(id)) continue;
     const row: Counts = {};
     for (const [key, n] of map(counts).slice(0, 128)) {
-      if (!/^(points|paid|(?:me|sprig):[a-z0-9-]{1,32})$/.test(key)) continue;
+      if (!/^(points|paid|math|science|mind|talk|(?:me|sprig):[a-z0-9-]{1,32})$/.test(key)) continue;
       if (typeof n === "number" && Number.isSafeInteger(n) && n > 0) row[key] = Math.min(n, 1000000);
     }
     if (Object.keys(row).length) out[id] = row;
@@ -39,6 +39,6 @@ export function mergeReaders(a: Readers = {}, b: Readers = {}) {
   }
   const total = (key: string, x = 0, y = 0) => Math.max(x + (left[key] ?? 0), y + (right[key] ?? 0));
   // A fresh browser must not turn planet points above the account's wallet
-  // limit into spendable points. Add only reads the account hasn't seen.
+  // limit into spendable points. Add only rewards the account hasn't seen.
   return { readers, total, unpaid: right.paid ?? 0 };
 }

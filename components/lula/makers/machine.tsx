@@ -27,7 +27,7 @@ export function MakerMachine({ id }: { id: MakerId }) {
     const first = doneOnce(makerKey(id));
     if (first) {
       countPlay(makerKey(id));
-      award(e.bucket, MAKER_POINTS);
+      award(e.bucket, MAKER_POINTS, { title: e.title, skill: e.skill });
     }
     setWon((was) => was ?? (first ? MAKER_POINTS : 0));
   }, [id, e.bucket]);

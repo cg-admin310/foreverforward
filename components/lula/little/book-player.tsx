@@ -24,6 +24,7 @@ type Who = "sprig" | "me";
 
 export function BookPlayer({ id }: { id: string }) {
   const b = book(id)!;
+  const [helps, setHelps] = useState(0);
   const [who, setWho] = useState<Who | null>(null);
   const [level, setLevel] = useState<Level>("pages");
   const [page, setPage] = useState(0);
@@ -35,6 +36,7 @@ export function BookPlayer({ id }: { id: string }) {
 
   function open(w: Who) {
     sfx.tick();
+    setHelps(0);
     setWho(w);
     setPage(0);
     setAsk(null);
@@ -46,9 +48,10 @@ export function BookPlayer({ id }: { id: string }) {
     setRight(n);
     if (ask! < b.asks.length - 1) return setAsk(ask! + 1);
     const points = n * POINTS_EACH + 5;
-    if (b.practice && who) finishReading(id, who, n, points);
+    const work = {title:b.title, skill:"Reading comprehension", level:b.practice ? (b.shelf==="second"?"Grade 2":"Grade 1") : level, mode:who === "me" ? "Read by me" : "Sprig read", hints:helps, right:n, of:b.asks.length};
+    if (b.practice && who) finishReading(id, who, n, points, work);
     else {
-      award(littleGame(STORY_GAME)!.bucket, points);
+      award(littleGame(STORY_GAME)!.bucket, points, work);
       countPlay(STORY_GAME);
       saveBest(STORY_GAME, n);
     }
@@ -97,7 +100,7 @@ export function BookPlayer({ id }: { id: string }) {
               <Question key={ask} a={b.asks[ask]} last={ask === b.asks.length - 1} onNext={answered} />
             </>
           ) : (
-            <Page key={`${page}${level}`} b={b} text={pages[page]} page={page} of={pages.length} who={who} onPage={setPage} onAsk={() => (setRight(0), setAsk(0))} />
+            <Page key={`${page}${level}`} b={b} text={pages[page]} page={page} of={pages.length} who={who} onHelp={() => setHelps(h=>h+1)} onPage={setPage} onAsk={() => (setRight(0), setAsk(0))} />
           )}
         </div>
       </div>
@@ -149,10 +152,10 @@ function Cover({ b, level, setLevel, onOpen }: { b: Book; level: Level; setLevel
   );
 }
 
-function Page({ b, text, page, of, who, onPage, onAsk }: { b: Book; text: string; page: number; of: number; who: Who; onPage: (p: number) => void; onAsk: () => void }) {
+function Page({ b, text, page, of, who, onHelp, onPage, onAsk }: { onHelp:()=>void; b: Book; text: string; page: number; of: number; who: Who; onPage: (p: number) => void; onAsk: () => void }) {
   // Where the voice is, in letters. Some devices don't say, and then nothing lights up.
   const [at, setAt] = useState(-1);
-  const read = () => say(text, true, setAt);
+  const read = () => { onHelp(); say(text, true, setAt); };
   useEffect(() => {
     if (who === "sprig") say(text, true, setAt);
     return hush;
@@ -168,7 +171,7 @@ function Page({ b, text, page, of, who, onPage, onAsk }: { b: Book; text: string
             const lit = at >= m.index && at < m.index + m[0].length;
             return (
               <span key={m.index}>
-                <button type="button" className={cn("story-word", lit && "is-lit")} onClick={() => say(m[0].replace(/[^\w'-]/g, ""), true)}>
+                <button type="button" className={cn("story-word", lit && "is-lit")} onClick={() => { onHelp(); say(m[0].replace(/[^\w'-]/g, ""), true); }}>
                   {m[0]}
                 </button>{" "}
               </span>

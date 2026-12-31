@@ -11,6 +11,7 @@ import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { countPlants, GROWS, MOOD_LINE, quietest } from "@/lib/lula/planet";
 import { gradeName, schoolInfo, schoolOf } from "@/lib/lula/school";
 import { useRun } from "@/components/lula/use-run";
+import { LearningReport } from "@/components/lula/learning-report";
 import { CourseRecord, GameRecord, SkillRecord } from "@/components/lula/track-record";
 import { cn } from "@/lib/utils";
 import { KidAdults } from "./adults";
@@ -150,6 +151,7 @@ function Learning({ k, tutoring }: { k: FamilyKid; tutoring: FamilyTutoring | nu
           <h3 className="mb-1 text-xl font-extrabold">Learning games</h3>
           <GameRecord games={k.record.games} empty={`${k.name} hasn't finished a learning game yet.`} />
         </div>
+        <LearningReport record={k.record} />
         <SkillRecord skills={k.record.skills} />
       </div>
       {k.role !== "see" && tutoring?.kids[k.id] && <KidTutors kid={k} data={tutoring} />}

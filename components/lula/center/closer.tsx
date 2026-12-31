@@ -9,10 +9,10 @@ import { MakerMachine } from "@/components/lula/makers/machine";
 import type { BucketId } from "@/lib/lula/buckets";
 import { award, doneOnce, useLula } from "@/lib/lula/progress";
 
-function Seen({ id, bucket }: { id: string; bucket: BucketId }) {
+function Seen({ id, bucket, title }: { title:string; id: string; bucket: BucketId }) {
   const seen = useLula().done.includes(id);
   return (
-    <button type="button" className="lula-btn mt-5" disabled={seen} onClick={() => doneOnce(id) && award(bucket, 10)}>
+    <button type="button" className="lula-btn mt-5" disabled={seen} onClick={() => doneOnce(id) && award(bucket, 10, { title, skill: "Discovery" })}>
       {seen ? "You read this one" : "I read it, +10"}
     </button>
   );
@@ -50,7 +50,7 @@ export function Closer({ id }: { id: string }) {
         <h3 className="mt-2 text-2xl font-extrabold leading-tight">{a.title}</h3>
         <p className="mt-2 text-lg leading-relaxed">{a.story}</p>
         <p className="mt-4 border-t-4 border-[var(--gold)] pt-3 text-lg font-semibold">{a.think}</p>
-        <Seen id={`a:${a.id}`} bucket="math" />
+        <Seen title={a.title} id={`a:${a.id}`} bucket="math" />
       </div>
     );
   const old = kind === "old" ? BEFORE.find((x) => x.id === name) : undefined;
@@ -61,7 +61,7 @@ export function Closer({ id }: { id: string }) {
         <h3 className="mt-1 text-2xl font-extrabold leading-tight">{old.title}</h3>
         <p className="mt-2 text-lg leading-relaxed">{old.story}</p>
         <p className="mt-4 border-t-4 border-[var(--gold)] pt-3 text-lg font-semibold">{old.think}</p>
-        <Seen id={`old:${old.id}`} bucket="science" />
+        <Seen title={old.title} id={`old:${old.id}`} bucket="science" />
       </div>
     );
   if (!e) return null;

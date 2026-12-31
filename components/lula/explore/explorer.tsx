@@ -73,7 +73,7 @@ export function Explorer() {
       setVerdict(v);
       setRanAt(null);
       if (v.ok) {
-        if (doneOnce(`r:${machine.id}`)) award("science", 20);
+        if (doneOnce(`r:${machine.id}`)) award("science", 20, { title: machine.name, skill: "Machine test" });
         sfx.win();
       } else sfx.wrong();
     }, test.seconds * 1000);
@@ -209,7 +209,7 @@ export function Explorer() {
                           onClick={() => {
                             if (quiz.n + 1 < machine.quiz.length) return setQuiz({ n: quiz.n + 1, picked: null });
                             if (doneOnce(`x:${machine.id}`)) {
-                              award("science", 40);
+                              award("science", 40, { title: machine.name, skill: "Machine quiz" });
                               sfx.win();
                             }
                             setQuiz(null);

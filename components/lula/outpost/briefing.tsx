@@ -66,7 +66,7 @@ export function Briefing({ job, crew, onGo, onClose }: { job: Job; crew: number;
               onClick={() => {
                 setSaid(null);
                 setAt(at + 1);
-                if (at + 1 === total && doneOnce(`clr:${job.id}`)) award(job.bucket, 15);
+                if (at + 1 === total && doneOnce(`clr:${job.id}`)) award(job.bucket, 15, { title: job.name, skill: "Briefing" });
               }}
             >
               Next

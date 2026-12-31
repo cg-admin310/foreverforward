@@ -49,7 +49,7 @@ export function useLevel(game: GameId) {
       setWon(true);
       sfx.win();
       countPlay(game);
-      if (doneOnce(levelKey(game, at))) award(g.bucket, LEVEL_POINTS);
+      award(g.bucket, doneOnce(levelKey(game, at)) ? LEVEL_POINTS : 0, { title: g.name, skill: g.skill, level:"Level "+(at+1) });
     },
   };
 }

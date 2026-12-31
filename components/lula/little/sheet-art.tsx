@@ -203,7 +203,7 @@ export function SheetPaper({ sheet, ...p }: { sheet: Sheet } & Props) {
         <p className="hidden w-56 items-end gap-2 text-lg font-bold sm:flex">Name <span className="flex-1 border-b-2 border-[#101d38]" /></p>
       </header>
       <Art {...p} />
-      <footer className="mt-8 text-sm">LULA Littles. Free at 4everforward.net/lula/little{!sheet.still && `. Page ${p.seed}`}</footer>
+      <footer className="mt-8 text-sm">LULA Littles. {p.band==="k2"?"K–2":"Grades 3–5"}. Free at 4everforward.net/lula/little{!sheet.still && `. Page ${p.seed}`}</footer>
     </article>
   );
 }

@@ -145,7 +145,7 @@ function Flight({ band, onLeave, onOther }: { band: Band; onLeave: () => void; o
     if (turn + 1 >= calls.length) {
       sfx.win();
       noteSkills(learned(band, calls.length, calls.length - slips.length));
-      award(BESSIE.bucket, 10);
+      award(BESSIE.bucket, 10, { title: BESSIE.name, skill: BESSIE.skill, level:band==="k2"?"K–2":"3–5", mode:"First tries", right:calls.length-slips.length, of:calls.length });
       setStep(0);
       setPart("license");
       return speak("You flew the whole lesson in French. Bessie passed her test too!");
@@ -228,8 +228,8 @@ function Flight({ band, onLeave, onOther }: { band: Band; onLeave: () => void; o
   function finish() {
     setPart("won");
     sfx.win();
-    if (doneOnce(flightKey(band))) award(BESSIE.bucket, 20);
-    else award(BESSIE.bucket, 10);
+    if (doneOnce(flightKey(band))) award(BESSIE.bucket, 20, { title: BESSIE.name, skill: BESSIE.skill, level:String(band) });
+    else award(BESSIE.bucket, 10, { title: BESSIE.name, skill: BESSIE.skill, level:String(band) });
     countPlay(BESSIE.id);
     setPage(0);
     setLine("What a show! Here's what happened next.");

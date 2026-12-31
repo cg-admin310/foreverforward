@@ -69,7 +69,7 @@ export function BuildLab({ id }: { id: string }) {
             <p className="deck-won font-[family-name:var(--font-pop)] text-2xl font-bold">Built and tested. That&apos;s in your record now.</p>
           ) : (
             <>
-              <button type="button" className="deck-btn" disabled={!built || !tested} onClick={() => { if (doneOnce(buildKey(b.id))) award(b.bucket, BUILD_POINTS); sfx.win(); }}>I built it and tested it</button>
+              <button type="button" className="deck-btn" disabled={!built || !tested} onClick={() => { if (doneOnce(buildKey(b.id))) award(b.bucket, BUILD_POINTS, { title: b.name, skill: "Build and test" }); sfx.win(); }}>I built it and tested it</button>
               {(!built || !tested) && <p className="mt-3 text-lg text-[#cfd8f5]">Tick every step and test it both ways first.</p>}
             </>
           )}

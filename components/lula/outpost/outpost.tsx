@@ -97,7 +97,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
       const points = first ? m.job.points : Math.round(m.job.points * 0.4);
       const now = before + (first ? 1 : 0);
       finishJob(m.job.id);
-      award(m.job.bucket, points);
+      award(m.job.bucket, points, { title: m.job.name, skill: "Repair" });
       const parts = [...DRONE_COLORS, ...DRONE_GLOWS].filter((p) => p.needs > before && p.needs <= now).map((p) => p.name);
       const jobs = JOBS.filter((j) => j.needs > before && j.needs <= now).map((j) => j.name);
       sfx.win();
@@ -421,7 +421,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
           {panel === "find" && find && (
             <Panel title={find.name} onClose={() => setPanel(null)}>
               <p className="text-lg leading-relaxed">{find.text}</p>
-              <button type="button" className="lula-btn mt-6" onClick={() => (doneOnce(`f:${find.id}`) && award("science", 10), setPanel(null))}>
+              <button type="button" className="lula-btn mt-6" onClick={() => (doneOnce(`f:${find.id}`) && award("science", 10, { title: find.name, skill: "Discovery" }), setPanel(null))}>
                 Log it, +10
               </button>
               <p className="mt-5 text-sm text-[var(--soft)]">

@@ -252,7 +252,7 @@ function Fly({ mission, next, onLeave, onNext, onAgain }: { mission: Mission; ne
       noteSkills(learned(mission, misses));
       countPlay(RESCUE.id);
       doneOnce(callKey(mission));
-      award("science", 10);
+      award("science", 10, { title: RESCUE.name, skill: RESCUE.skill, level:"Grade "+mission.grade });
       sfx.win();
       return speak(mission.thanks);
     }

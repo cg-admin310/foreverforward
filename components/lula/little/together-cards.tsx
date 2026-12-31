@@ -13,6 +13,7 @@ import { Pic } from "./pics";
 import { SayButton } from "./say-button";
 
 export function TogetherCards() {
+  const [recorded,setRecorded] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const { done: did } = useLula();
   return (
@@ -49,15 +50,16 @@ export function TogetherCards() {
                 <div className="mt-5 flex items-center gap-4">
                   <button
                     type="button"
-                    className={cn("little-btn", done && "little-btn-gold")}
+                    disabled={recorded.includes(t.id)} className={cn("little-btn", done && "little-btn-gold")}
                     onClick={() => {
-                      if (!doneOnce(togetherKey(t.id))) return;
-                      award(t.bucket, TOGETHER_POINTS);
+                      const first = doneOnce(togetherKey(t.id));
+                      setRecorded(prev=>[...prev,t.id]);
+                      award(t.bucket, first ? TOGETHER_POINTS : 0, { title: t.name, skill: "Together" });
                       sfx.win();
-                      say(`You did it! Your planet grew. ${t.ask}`);
+                      say(`You did it! ${t.ask}`);
                     }}
                   >
-                    {done ? "Nice work! Your planet grew" : "We did it!"}
+                    {recorded.includes(t.id) ? "Practice recorded!" : done ? "We did it again!" : "We did it!"}
                   </button>
                   <SayButton text={`${t.name}. You need: ${t.need}. ${t.steps.join(" ")} ${t.before ? `True story. ${t.before} ` : ""}Then talk about it. ${t.ask}`} label={`Read ${t.name} to me`} />
                 </div>

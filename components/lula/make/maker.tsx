@@ -210,7 +210,7 @@ export function Maker() {
     if (r.success) {
       setReplace(null);
       setBeaten(null); // So the same game can't go in twice.
-      if (doneOnce("made:first")) award("math", 60);
+      if (doneOnce("made:first")) award("math", 60, { title: "Level builder", skill: "Spatial planning" });
       void refresh();
     }
   }

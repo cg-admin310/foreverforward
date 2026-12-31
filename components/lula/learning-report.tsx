@@ -1,0 +1,66 @@
+"use client";
+
+import { useState } from "react";
+import { BUCKETS, bucket } from "@/lib/lula/buckets";
+import { trends, type Attempt } from "@/lib/lula/learning";
+import { GROWS } from "@/lib/lula/planet";
+import type { TrackRecord } from "@/lib/lula/record";
+
+const date = (a:Attempt)=>new Date(a.at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+const context = (a:Attempt)=>[a.skill,a.level,a.mode,a.hints ? "With help" : ""].filter(Boolean).join(" · ");
+const count = (rows:Attempt[])=>rows.filter(a=>a.mode!=="Bonus" && a.mode!=="Second subject").length;
+const score = (a:Attempt)=>a.of ? a.right+" / "+a.of : "Practice";
+
+export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"points">}) {
+  const [days,setDays]=useState(30);
+  const [subject,setSubject]=useState("");
+  const [now]=useState(()=>Date.now());
+  const [limit,setLimit]=useState(8);
+  const all = record.history.filter(a=>!subject || a.subject===subject);
+  const start = days ? now-days*86400000 : 0;
+  const rows = all.filter(a=>a.at>=start);
+  const previous = all.filter(a=>a.at<start && a.at>=2*start-now);
+  const seconds = rows.reduce((sum,a)=>sum+(a.seconds??0),0);
+  const comparisons = trends(rows);
+  const next = comparisons.filter(t=>t.last.right! / t.last.of! < .8).sort((a,b)=>a.last.right!/a.last.of!-b.last.right!/b.last.of!)[0];
+  return <section className="my-5 min-w-0 break-words rounded-3xl bg-[#fffdf5] p-5 text-left text-[#101d38] sm:p-6">
+    <h2 className="text-2xl font-extrabold">Learning over time</h2>
+    <div className="my-4 flex flex-wrap gap-2">
+      <select aria-label="Subject" className="rounded-xl border bg-white p-2" value={subject} onChange={e=>setSubject(e.target.value)}>
+        <option value="">All subjects</option>{BUCKETS.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
+      </select>
+      <select aria-label="Period" className="rounded-xl border bg-white p-2" value={days} onChange={e=>setDays(+e.target.value)}>
+        <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={0}>All saved activity</option>
+      </select>
+    </div>
+    <p className="text-xl font-bold">{count(rows)} finishes · {rows.reduce((n,a)=>n+a.points,0)} planet points</p>
+    {seconds>0 && <p>About {Math.max(1,Math.round(seconds/60))} min of screen activity recorded. Paper time and long pauses are excluded.</p>}
+    {!!days && <p>{count(previous)} finishes in the previous {days} days</p>}
+    <ul className="my-4 grid gap-2">{BUCKETS.filter(b=>!subject||b.id===subject).map(b=>{
+      const work=rows.filter(a=>a.subject===b.id);
+      return <li key={b.id} className="rounded-lg border-l-8 bg-white px-3 py-2" style={{borderColor:b.color}}>
+        <strong>{b.name}</strong> · {work.filter(a=>a.mode!=="Bonus").length} activities · +{work.reduce((n,a)=>n+a.points,0)} points
+        <div className="text-sm">{record.points[b.id]} lifetime points toward {GROWS[b.id].many}</div>
+      </li>;
+    })}</ul>
+    <h3 className="text-xl font-bold">First and latest checks</h3>
+    <p className="text-sm">We compare the same task, level and recorded help. Practice counts toward the planet. Only scored checks show a change in accuracy.</p>
+    {next && <p className="my-3 rounded-xl bg-[#ffebba] p-3"><strong>Try next</strong> · Practice {next.last.title} again. Focus on {next.last.skill.toLowerCase()}.</p>}
+    {!comparisons.length && <p className="my-3">No scored checks in this period yet.</p>}
+    {comparisons.map(({first,last,change,count,strong})=><div className="my-3 rounded-xl bg-white p-3" key={last.id}>
+      <strong>{last.title}</strong> · {bucket(last.subject).name} · {count} {count===1?"try":"tries"}
+      <p className="text-sm">{context(last)}</p>
+      <p>{date(first)} · {score(first)} {count>1 ? <> → {date(last)} · {score(last)} <strong>({change>0?"+":""}{change} percentage points)</strong></>:" · Check again to compare."}</p>
+      {strong && <strong className="text-[#00695b]">★ Three checks in a row at 80% or higher</strong>}
+    </div>)}
+    <details className="my-4">
+      <summary className="cursor-pointer font-bold">Activity history ({rows.length})</summary>
+      {[...rows].reverse().slice(0,limit).map(a=><div className="border-b py-2" key={a.id}>
+        <strong>{a.title}</strong> · {bucket(a.subject).name} · +{a.points}
+        <p className="text-sm">{date(a)} · {context(a)}{a.page && a.page.split("-").at(-1)!=="1" ? " · Page "+a.page.split("-").at(-1) : ""} · {score(a)}{a.seconds ? " · "+a.seconds+"s active":""}{a.hints && a.skill==="Reading comprehension" ? " · "+a.hints+" audio taps":""}</p>
+      </div>)}
+      {rows.length>limit && <button className="py-2 underline" onClick={()=>setLimit(n=>n+20)}>Show more</button>}
+    </details>
+    <p className="text-sm">Dates use UTC. History keeps the latest 600 entries from when tracking began. Paper reviews are self-reported. A book check measures understanding of the story.</p>
+  </section>;
+}

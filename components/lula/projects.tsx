@@ -47,7 +47,7 @@ function Steps({ p }: { p: Project }) {
         disabled={finished || ticked.length < p.steps.length}
         onClick={() => {
           if (!doneOnce(`p:${p.id}`)) return;
-          award(p.bucket, PROJECT_POINTS);
+          award(p.bucket, PROJECT_POINTS, { title: p.name, skill: "Project" });
           sfx.win();
         }}
       >

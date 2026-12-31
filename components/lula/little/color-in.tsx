@@ -1,4 +1,5 @@
 "use client";
+import { CheckWork } from "./check-work";
 
 // A coloring page: pick a color, tap a shape. Or print it and use crayons.
 
@@ -169,6 +170,12 @@ export function ColorIn({ page }: { page: Coloring }) {
           </div>
           </div>
         </div>
+        <CheckWork key={page.id} sheet={page} seed={1} painted={()=>{
+          if (!ready || !steps || !lines.current) return false;
+          const c = canvas.current!;
+          const pixels = g().getImageData(0,0,c.width,c.height).data;
+          return lines.current.some((v,i)=>pixels[i*4]!==v || pixels[i*4+1]!==v || pixels[i*4+2]!==v);
+        }}/>
       </div>
     </div>
   );

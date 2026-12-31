@@ -272,8 +272,8 @@ function Work({ job, old, taken, onLeave, onNext }: { job: Job; old?: Robot; tak
       noteSkills(seen);
       countPlay(FACTORY.id);
       doneOnce(jobKey(job));
-      award("science", 10);
-      if (seen.some(([id]) => id !== "match" && id !== "fix")) award("math", 10);
+      award("science", 10, { title: FACTORY.name, skill: FACTORY.skill, level:"Grade "+job.grade });
+      if (seen.some(([id]) => id !== "match" && id !== "fix")) award("math", 10, { title: FACTORY.name, skill: "Measurement and numbers", level:"Grade "+job.grade, mode:"Second subject" });
       if (old) {
         const kept = { ...robot, name: old.name };
         keepBot(kept);

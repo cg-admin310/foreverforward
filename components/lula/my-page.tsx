@@ -16,6 +16,7 @@ import { SayButton } from "./little/say-button";
 import { MyPlanet } from "./planet/my-planet";
 import { HeroPicture, PlayerLineup } from "./player-lineup";
 import { DronePicks, NamePicks, PlayerPicks, PlayerView } from "./player-select";
+import { LearningReport } from "@/components/lula/learning-report";
 import { CourseRecord, GameRecord, SkillRecord } from "./track-record";
 
 type Step = "player" | "drone";
@@ -171,6 +172,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
             Pick a game
           </Link>
         </section>
+        <LearningReport record={record} />
         {record.skills.length > 0 && (
           <section className={card}>
             <SkillRecord skills={record.skills} you />
