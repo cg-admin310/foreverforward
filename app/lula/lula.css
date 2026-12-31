@@ -692,7 +692,7 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
   .color-tray { position: static; padding: 1.25rem; box-shadow: 0 6px 0 #dcb878; }
   .color-more { margin-top: 1.4rem; }
   /* The whole picture stays in view, so nobody scrolls to reach the shoes. */
-  .color-canvas { width: auto; max-width: 100%; height: calc(100dvh - 13rem); min-height: 30rem; margin: auto; }
+  .color-canvas { width: auto; max-width: 100%; height: calc(100dvh - 15.5rem); min-height: 30rem; margin: auto; }
 }
 @media print {
   @page { margin: 12mm; }
@@ -703,7 +703,7 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
   .work-sheet:last-child { break-after: auto; }
   .work-sheet header p.hidden { display: flex; }
   .color-paper { border-radius: 0; box-shadow: none; }
-  .color-canvas { width: auto; max-width: 100%; height: 235mm; margin: auto; }
+  .color-canvas { width: auto; max-width: 100%; height: 228mm; margin: auto; }
 }
 
 /* ---------- Sky Deck: Littles for 3rd to 5th grade. Evening, up high. ---------- */

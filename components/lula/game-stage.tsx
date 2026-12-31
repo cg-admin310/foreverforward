@@ -43,7 +43,13 @@ const PLAY: Record<string, React.ComponentType<GameProps>> = {
   "trim-it": load(() => import("./games/trim-it")),
   "meet-in-the-middle": load(() => import("./games/middle")),
   "eyes-on": load(() => import("./games/eyes-on")),
+  "marble-deck": load(() => import("./games/marble-deck")),
+  "comet-tail": load(() => import("./games/comet-tail")),
+  "floor-drop": load(() => import("./games/floor-drop")),
 };
+
+/** These need the whole screen on a phone, so they take it when they start. */
+const ROOMY = ["marble-deck", "comet-tail", "floor-drop"];
 
 const MadeGame = dynamic(() => import("./games/made"), { ssr: false, loading: wait });
 
@@ -90,6 +96,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
   function start() {
     // A kid-made game is paid for once it has loaded, in case it's gone.
     if (made ? short : !pay(price)) return;
+    if (ROOMY.includes(id) && matchMedia("(pointer: coarse)").matches) setBig(true);
     setDone(null);
     setRun((r) => r + 1);
   }

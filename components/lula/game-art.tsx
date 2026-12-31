@@ -146,6 +146,43 @@ export function GameArt({ id }: { id: string }) {
           <circle cx="154" cy="78" r="4" fill="#FFC93C" />
         </svg>
       );
+    case "marble-deck":
+      return (
+        <svg {...p}>
+          <path d="M100 14 184 52 100 96 16 52z" fill="#19C3A6" />
+          <path d="M16 52v10l84 44V96zM184 52v10l-84 44V96z" fill={ink} opacity=".55" />
+          <path d="M100 40l22 10-22 11-22-10z" fill={ink} />
+          <path d="M58 50l20-9M120 70l26-12" stroke="#4A5FB0" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="150" cy="50" r="8" fill="#FF6B4A" />
+          <circle cx="62" cy="62" r="10" fill="#FFF6DC" />
+          <path d="M100 22l5 6-5 6-5-6z" fill="#FFC93C" />
+        </svg>
+      );
+    case "comet-tail":
+      return (
+        <svg {...p}>
+          <circle cx="100" cy="120" r="78" fill="#2B4A9A" />
+          <circle cx="70" cy="76" r="9" fill="#24407F" />
+          <circle cx="128" cy="92" r="13" fill="#3559B5" />
+          <path d="M22 70C40 30 96 12 142 34" stroke="#FFC93C" strokeWidth="9" fill="none" strokeLinecap="round" strokeDasharray="1 13" />
+          <path d="M140 26l22 16-24 6z" fill="#fff" />
+          <path d="M176 60l6 8-6 8-6-8z" fill="#5CF2D6" />
+          <circle cx="36" cy="18" r="2" fill="#fff" />
+          <circle cx="180" cy="16" r="2.500" fill="#fff" />
+        </svg>
+      );
+    case "floor-drop":
+      return (
+        <svg {...p}>
+          {[[40, 40], [76, 40], [112, 40], [148, 40], [58, 66], [130, 66], [166, 66], [40, 92], [76, 92], [148, 92]].map(([x, y]) => (
+            <path key={`${x}${y}`} d={`M${x} ${y - 17}l16 9v16l-16 9-16-9v-16z`} fill={y === 66 ? "#FFC93C" : y === 92 ? "#FF6B4A" : "#19C3A6"} stroke={ink} strokeWidth="2" />
+          ))}
+          <path d="M94 49l16 9v16l-16 9-16-9v-16z" fill={ink} opacity=".5" />
+          <rect x="68" y="14" width="16" height="24" rx="8" fill="#fff" />
+          <rect x="141" y="38" width="16" height="24" rx="8" fill="#FF8FC0" />
+          <path d="M94 78v14m-5-5 5 6 5-6" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </svg>
+      );
     default:
       return (
         <svg {...p}>

@@ -7,6 +7,7 @@ import { broken, DAYS, fits, type Plan } from "../lib/lula/little/deck/fit";
 import { PARTS, WORD_JOBS } from "../lib/lula/little/deck/words";
 import { putRound, SHAPE_ROUNDS, tune } from "../lib/lula/little/more-games";
 import type { Step } from "../lib/lula/little/games";
+import { DECKS, deck, reach } from "../lib/lula/games/marble";
 
 let bad = 0;
 const check = (ok: boolean, what: string) => { if (!ok) bad++; console.log(`${ok ? "ok " : "BAD"} ${what}`); };
@@ -68,5 +69,10 @@ for (const step of [1, 2, 3, 4, 5] as Step[]) {
   const all = Array.from({ length: 500 }, () => putRound(step));
   check(all.every((r) => r.jobs.every((j) => r.tray.includes(j.thing)) && new Set(r.jobs.map((j) => j.spot)).size === r.jobs.length) && tune(step).length === step + 1, `Put It There and Bird Band ${step}: ${all[0].say}`);
 }
+DECKS.forEach((rows, n) => {
+  const d = deck(n);
+  const can = reach(d);
+  check(rows.every((r) => r.length === d.w) && can.has(d.goal.join()) && d.gems.every((g) => can.has(g.join())), `Marble Deck ${n + 1}: the way out and every gem can be reached`);
+});
 console.log(bad ? `${bad} to fix` : "Every game can be won.");
 process.exit(bad ? 1 : 0);

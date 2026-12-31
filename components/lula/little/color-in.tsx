@@ -9,6 +9,7 @@ import { COLORS, COLORING, colorArt, type Coloring } from "@/lib/lula/little/act
 import { say } from "@/lib/lula/little/say";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
+import { LittlesMark } from "../logos";
 
 const LINE = 150;
 
@@ -147,6 +148,10 @@ export function ColorIn({ page }: { page: Coloring }) {
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] print:mt-0 print:block">
           <div className="color-paper">
             <canvas ref={canvas} width={1200} height={1550} onPointerUp={tap} className="color-canvas" role="img" aria-label={`${page.name}, a coloring page. Tap a shape to color it.`} />
+            {/* The mark goes on the paper, so a printed page still says where it came from. */}
+            <p className="flex items-center justify-center gap-2 px-4 pb-3 pt-1 text-sm font-bold text-[#101d38]">
+              <LittlesMark className="h-8 w-8 shrink-0" /> {page.name}. LULA Littles. Free at 4everforward.net/lula/little
+            </p>
           </div>
           <div className="contents print:hidden lg:block lg:sticky lg:top-20">
           <div className="color-tray">

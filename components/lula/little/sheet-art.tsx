@@ -4,6 +4,7 @@ import type { Band, Sheet } from "@/lib/lula/little/activities";
 import { maze, numbers, patterns, robotTrip, secret, traceWords, wordHunt } from "@/lib/lula/little/sheets";
 import type { PicId } from "@/lib/lula/little/pics";
 import { cn } from "@/lib/utils";
+import { LittlesMark } from "../logos";
 import { Pic } from "./pics";
 
 const INK = "#101d38";
@@ -203,7 +204,10 @@ export function SheetPaper({ sheet, ...p }: { sheet: Sheet } & Props) {
         <p className="hidden w-56 items-end gap-2 text-lg font-bold sm:flex">Name <span className="flex-1 border-b-2 border-[#101d38]" /></p>
       </header>
       <Art {...p} />
-      <footer className="mt-8 text-sm">LULA Littles. Free at 4everforward.net/lula/little{!sheet.still && `. Page ${p.seed}`}</footer>
+      <footer className="mt-8 flex items-center gap-2 text-sm">
+        <LittlesMark className="h-8 w-8 shrink-0" />
+        <span>LULA Littles. Free at 4everforward.net/lula/little{!sheet.still && `. Page ${p.seed}`}</span>
+      </footer>
     </article>
   );
 }
