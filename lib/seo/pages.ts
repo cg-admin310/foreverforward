@@ -216,7 +216,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/projects": {
     title: "Free projects for middle schoolers",
     description:
-      "Grow lettuce in a jar with no dirt, test a paper bridge, map your Wi-Fi, price a day out and more. Nine hands-on projects with every step. Free to use.",
+      "Grow lettuce in a jar with no dirt, test a paper bridge, build a speaker with no battery and more. Hands-on projects with every step. Free.",
     image: "/images/lula/center.jpg",
   },
   "/lula/rewards": {

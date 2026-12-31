@@ -4,8 +4,9 @@
 
 import { useState } from "react";
 import { Clock } from "lucide-react";
-import { TOGETHER } from "@/lib/lula/little/activities";
+import { TOGETHER, TOGETHER_POINTS, togetherKey } from "@/lib/lula/little/activities";
 import { say } from "@/lib/lula/little/say";
+import { award, doneOnce, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { Pic } from "./pics";
@@ -13,12 +14,12 @@ import { SayButton } from "./say-button";
 
 export function TogetherCards() {
   const [open, setOpen] = useState<string | null>(null);
-  const [did, setDid] = useState<string[]>([]);
+  const { done: did } = useLula();
   return (
     <ul className="grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
       {TOGETHER.map((t) => {
         const on = open === t.id;
-        const done = did.includes(t.id);
+        const done = did.includes(togetherKey(t.id));
         return (
           <li key={t.id} className={cn("rounded-[2rem] p-5 sm:p-6", on && "md:col-span-2")} style={{ background: t.color }}>
             <div className="flex items-center gap-4">
@@ -43,21 +44,22 @@ export function TogetherCards() {
                     </li>
                   ))}
                 </ol>
+                {t.before && <p className="mt-5 rounded-2xl bg-[#fff0c4] p-4 text-xl leading-snug"><strong>True story:</strong> {t.before}</p>}
                 <p className="mt-5 text-xl font-bold">Talk about it: {t.ask}</p>
                 <div className="mt-5 flex items-center gap-4">
                   <button
                     type="button"
                     className={cn("little-btn", done && "little-btn-gold")}
                     onClick={() => {
-                      if (done) return;
-                      setDid([...did, t.id]);
+                      if (!doneOnce(togetherKey(t.id))) return;
+                      award(t.bucket, TOGETHER_POINTS);
                       sfx.win();
-                      say(`You did it! ${t.ask}`);
+                      say(`You did it! Your planet grew. ${t.ask}`);
                     }}
                   >
-                    {done ? "Nice work, team!" : "We did it!"}
+                    {done ? "Nice work! Your planet grew" : "We did it!"}
                   </button>
-                  <SayButton text={`${t.name}. You need: ${t.need}. ${t.steps.join(" ")} Then talk about it. ${t.ask}`} label={`Read ${t.name} to me`} />
+                  <SayButton text={`${t.name}. You need: ${t.need}. ${t.steps.join(" ")} ${t.before ? `True story. ${t.before} ` : ""}Then talk about it. ${t.ask}`} label={`Read ${t.name} to me`} />
                 </div>
               </div>
             )}
