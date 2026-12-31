@@ -2,7 +2,7 @@
 
 // One turn of each game. A wrong tap says so kindly and lets them try again.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { frogRound, pickRound, pizzaRound, shuffle, wordRound, type Step } from "@/lib/lula/little/games";
 import { say } from "@/lib/lula/little/say";
@@ -63,7 +63,34 @@ export function Frog({ step, last, onNext }: TurnProps) {
   const [r] = useState(() => frogRound(step));
   const [at, setAt] = useState(r.from);
   const [wet, setWet] = useState<number[]>([]);
+  const [hopping, setHopping] = useState(false);
+  const waits = useRef<number[]>([]);
   const t = useTries();
+  useEffect(() => {
+    const list = waits.current;
+    return () => list.forEach((w) => window.clearTimeout(w));
+  }, []);
+  /** The frog makes every hop on the way, so they see the counting happen. */
+  function hopTo(n: number) {
+    const [a, b] = [r.pads.indexOf(r.from), r.pads.indexOf(n)];
+    const path = a < 0 || b < 0 || a === b ? [n] : Array.from({ length: Math.abs(b - a) }, (_, k) => r.pads[a + (k + 1) * Math.sign(b - a)]);
+    setHopping(true);
+    path.forEach((pad, k) =>
+      waits.current.push(
+        window.setTimeout(() => {
+          setAt(pad);
+          if (k < path.length - 1) return sfx.tick();
+          setHopping(false);
+          t.answer(true, `Splash! ${r.why}`);
+        }, 300 * (k + 1))
+      )
+    );
+  }
+  function miss(n: number) {
+    const [want, got] = [r.to - r.from, n - r.from];
+    setWet([...wet, n]);
+    t.answer(false, `Not ${n}. ${Math.sign(got) !== Math.sign(want) ? "The frog hops the other way." : Math.abs(got) < Math.abs(want) ? "That's not far enough. Count every hop." : "That's too far. Count every hop."}`);
+  }
   return (
     <div>
       <Ask text={r.say} />
@@ -72,20 +99,12 @@ export function Frog({ step, last, onNext }: TurnProps) {
           <button
             key={n}
             type="button"
-            disabled={!!t.good || wet.includes(n)}
+            disabled={!!t.good || hopping || wet.includes(n)}
             aria-label={`Lily pad ${n}${n === at ? ", the frog is here" : ""}`}
-            onClick={() => {
-              if (n === r.to) {
-                setAt(n);
-                t.answer(true, `Splash! ${r.why}`);
-              } else {
-                setWet([...wet, n]);
-                t.answer(false, `Not ${n}. Count the hops and try again.`);
-              }
-            }}
-            className={cn("little-pad relative h-16 w-16 text-2xl font-bold sm:h-20 sm:w-20 sm:text-3xl", wet.includes(n) && "opacity-40", t.good && n === r.to && "bg-[#F2B93B]")}
+            onClick={() => (n === r.to ? hopTo(n) : miss(n))}
+            className={cn("little-pad relative h-16 w-16 text-2xl font-bold sm:h-20 sm:w-20 sm:text-3xl", wet.includes(n) && "opacity-40", t.good && n === r.to && "[--pad:#F2B93B]")}
           >
-            {n === at && <Pic id="frog" className="absolute -top-9 left-1/2 h-12 w-12 -translate-x-1/2 sm:-top-11 sm:h-16 sm:w-16" />}
+            {n === at && <Pic key={at} id="frog" className="little-hop absolute -top-9 left-1/2 h-12 w-12 -translate-x-1/2 sm:-top-11 sm:h-16 sm:w-16" />}
             <span className="pt-2">{n}</span>
           </button>
         ))}
@@ -156,14 +175,20 @@ export function Pizza({ step, last, onNext }: TurnProps) {
     <div>
       <Ask text={r.say} />
       <svg viewBox="0 0 200 200" className="paper mx-auto mt-5 h-72 w-72 sm:h-96 sm:w-96" role="group" aria-label={`A pizza with ${r.slices} slices, ${on.length} with mushrooms`}>
-        <circle cx="100" cy="100" r="97" fill="#C98A4B" />
+        <circle cx="100" cy="100" r="98" fill="#B9773C" />
+        <circle cx="100" cy="100" r="96" fill="#D99A55" />
+        <circle cx="100" cy="100" r="88" fill="#C8442F" />
         {Array.from({ length: r.slices }, (_, i) => {
           const mid = ((i + 0.5) / r.slices) * Math.PI * 2 - Math.PI / 2;
           const has = on.includes(i);
           return (
             <g key={i} role="button" tabIndex={0} aria-pressed={has} aria-label={`Slice ${i + 1}`} className="cursor-pointer" onClick={() => flip(i)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), flip(i))}>
-              <path d={slice(i, r.slices, 87)} fill={has ? "#F2B93B" : "#F7DC8B"} stroke="#D9503F" strokeWidth="3" />
-              {has && [36, 62].map((d, k) => <Mushroom key={d} x={100 + d * Math.cos(mid + (k ? 0.12 : 0))} y={100 + d * Math.sin(mid + (k ? 0.12 : 0))} />)}
+              <path d={slice(i, r.slices, 84)} fill={has ? "#F5C453" : "#F9E3A0"} stroke="#C8442F" strokeWidth="2.5" strokeLinejoin="round" />
+              {/* Melted spots, in the same places every time. */}
+              {[[30, -0.5, 5], [58, 0.55, 6], [70, -0.35, 4]].map(([d, off, size]) => (
+                <circle key={d} cx={100 + d * Math.cos(mid + (off * Math.PI) / r.slices)} cy={100 + d * Math.sin(mid + (off * Math.PI) / r.slices)} r={size} fill={has ? "#F9D97A" : "#FCEFC4"} />
+              ))}
+              {has && (r.slices <= 6 ? [[34, 0], [62, -0.42], [62, 0.42]] : [[38, 0], [64, 0.1]]).map(([d, off]) => <Mushroom key={`${d}${off}`} x={100 + d * Math.cos(mid + (off * Math.PI) / r.slices)} y={100 + d * Math.sin(mid + (off * Math.PI) / r.slices)} big={r.slices <= 8} />)}
             </g>
           );
         })}
@@ -174,7 +199,7 @@ export function Pizza({ step, last, onNext }: TurnProps) {
             type="button"
             className="little-btn"
             disabled={!on.length}
-            onClick={() => (on.length === r.want ? t.answer(true, `Yum! ${r.why}`) : t.answer(false, on.length > r.want ? "That's too many. Take some off." : "It needs more. Keep going."))}
+            onClick={() => (on.length === r.want ? t.answer(true, `Yum! ${r.why}`) : t.answer(false, `${on.length > r.want ? "That's too many." : "It needs more."} ${r.hint ?? (on.length > r.want ? "Take some off." : "Keep going.")}`))}
           >
             Bake it
           </button>
@@ -184,10 +209,11 @@ export function Pizza({ step, last, onNext }: TurnProps) {
     </div>
   );
 }
-const Mushroom = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
-    <path d="M-3 0h6v8h-6z" fill="#FFFDF5" />
+const Mushroom = ({ x, y, big }: { x: number; y: number; big?: boolean }) => (
+  <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${big ? 1.45 : 1.1})`}>
+    <path d="M-3 0h6v8a3 3 0 0 1-6 0z" fill="#FFFDF5" />
     <path d="M-9 1a9 8 0 0 1 18 0z" fill="#8A5A3B" />
+    <path d="M-5-3a5 4 0 0 1 5-3" stroke="#B98A63" strokeWidth="1.6" fill="none" strokeLinecap="round" />
   </g>
 );
 

@@ -1,6 +1,6 @@
 "use client";
 
-// Paper Hill: five places to visit. Every game you finish plants a flower there.
+// Paper Hill: places to visit. Every game you finish plants a flower there.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -18,9 +18,10 @@ import { useLula } from "@/lib/lula/progress";
 import { LITTLE_WONDERS, wonderHref } from "@/lib/lula/wonder";
 import { Pic } from "./pics";
 import { SayButton } from "./say-button";
+import { SCENES } from "./hill-scenes";
 import { Solo } from "./solo";
 
-const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "feelings-tree": "tree" };
+const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "feelings-tree": "tree", "shape-shop": "quilt", "put-it-there": "house", "bird-band": "bird" };
 const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden" };
 const BIG = [
   { ...BESSIE, art: "/images/lula/bessie/door.webp", line: "Learn the words. Take the lesson. Fly the show.", go: "Learn to fly", again: "Fly again" },
@@ -95,7 +96,7 @@ export function PlayCards() {
             return (
               <li key={g.id}>
                 <Link href={`/lula/little/${g.id}`} className="little-card group flex h-full flex-col items-center p-3 text-center sm:p-5" style={{ ["--tilt" as string]: `${i % 2 ? 1 : -1}deg` }}>
-                  {photos[g.id] ? <Image src={`/images/lula/${photos[g.id]}-small.webp`} width={800} height={450} unoptimized className="h-28 w-full rounded-2xl object-cover sm:h-40" alt="" /> : <span className="flex w-full justify-center rounded-2xl py-4" style={{ background: g.color }}>
+                  {photos[g.id] ? <Image src={`/images/lula/${photos[g.id]}-small.webp`} width={800} height={450} unoptimized className="h-28 w-full rounded-2xl object-cover sm:h-40" alt="" /> : SCENES[g.id] ? <span className="block w-full overflow-hidden rounded-2xl">{SCENES[g.id]}</span> : <span className="flex w-full justify-center rounded-2xl py-4" style={{ background: g.color }}>
                     <Pic id={SIGN[g.id]} className="h-20 w-20 transition-transform group-hover:-translate-y-1 group-hover:scale-110 sm:h-32 sm:w-32" />
                   </span>}
                   <span className="mt-3 text-xl font-bold leading-tight sm:text-3xl">{g.name}</span>

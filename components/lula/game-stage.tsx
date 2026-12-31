@@ -29,6 +29,11 @@ const PLAY: Record<string, React.ComponentType<GameProps>> = {
   reset: load(() => import("./games/reset")),
   "hover-dash": load(() => import("./games/hover-dash")),
   "stack-up": load(() => import("./games/stack-up")),
+  "bank-shot": load(() => import("./games/bank-shot")),
+  "food-web": load(() => import("./games/food-web")),
+  "trim-it": load(() => import("./games/trim-it")),
+  "meet-in-the-middle": load(() => import("./games/middle")),
+  "eyes-on": load(() => import("./games/eyes-on")),
 };
 
 const MadeGame = dynamic(() => import("./games/made"), { ssr: false, loading: wait });

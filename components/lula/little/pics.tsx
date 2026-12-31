@@ -53,7 +53,7 @@ export const ART: Record<PicId, React.ReactNode> = {
   quilt: (<><path d="M8 8h84v84H8z" fill={C.navy} /><path d="M13 13h34v34H13z" fill={C.gold} /><path d="M53 13h34v34H53z" fill={C.sky} /><path d="M13 53h34v34H13z" fill={C.pink} /><path d="M53 53h34v34H53z" fill={C.leaf} /><circle cx="30" cy="30" r="10" fill={C.red} /><path d="M57 38h26l-13-20z" fill={C.red} /><path d="M65 38h10v7H65z" fill={C.brown} /><path d="M30 58l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill={C.white} /><path d="M56 70c8-10 18-10 24 0-6 10-16 10-24 0zM78 70l7-7v14z" fill={C.blue} /></>),
   cups: (<><path d="M6 20h30l-5 38H11z" fill={C.red} /><path d="M69 50h30l-6 38H74z" fill={C.blue} /><path d="M6 20h30l-1 8H7zM69 50h30l-1 8H70z" fill={C.white} /><path d="M21 58c2 42 42 50 63 30" stroke={C.navy} strokeWidth="3.5" fill="none" strokeLinecap="round" /></>),
   puppet: (<><path d="M22 30h56v62H22z" fill={C.tan} /><path d="M18 8h64v34H18z" fill={C.orange} /><path d="M18 42h64l-6 9H24z" fill={C.red} /><circle cx="37" cy="24" r="8" fill={C.white} /><circle cx="63" cy="24" r="8" fill={C.white} /><Eye x={38} y={25} r={4} /><Eye x={62} y={25} r={4} /><circle cx="50" cy="66" r="4" fill={C.navy} /><circle cx="50" cy="80" r="4" fill={C.navy} /><path d="M22 54 6 72M78 54l16 18" stroke={C.orange} strokeWidth="8" strokeLinecap="round" /></>),
-  shop: (<><path d="M12 40h76v52H12z" fill={C.tan} /><path d="M20 52h34v24H20z" fill={C.sky} /><path d="M62 52h18v40H62z" fill={C.navy} /><path d="M6 14h88v16H6z" fill={C.red} /><path d="M6 30h18a9 9 0 0 1-18 0zM41 30h18a9 9 0 0 1-18 0zM76 30h18a9 9 0 0 1-18 0z" fill={C.red} /><path d="M24 14h17v16a8.500 8.500 0 0 1-17 0zM59 14h17v16a8.500 8.500 0 0 1-17 0z" fill={C.white} /><circle cx="37" cy="66" r="8" fill={C.gold} /></>),
+  shop: (<><path d="M12 40h76v52H12z" fill={C.tan} /><path d="M20 52h34v24H20z" fill={C.sky} /><path d="M62 52h18v40H62z" fill={C.navy} /><path d="M6 14h88v16H6z" fill={C.red} /><path d="M6 30h18a9 9 0 0 1-18 0zM41 30h18a9 9 0 0 1-18 0zM76 30h18a9 9 0 0 1-18 0z" fill={C.red} /><path d="M24 14h17v16a8.5 8.5 0 0 1-17 0zM59 14h17v16a8.5 8.5 0 0 1-17 0z" fill={C.white} /><circle cx="37" cy="66" r="8" fill={C.gold} /></>),
 };
 
 /** The words next to a picture say what it is, so the picture stays quiet for screen readers unless it has a label. */
@@ -65,18 +65,77 @@ export function Pic({ id, label, className }: { id: PicId; label?: string; class
   );
 }
 
-const MOUTH: Record<Mood, string> = { happy: "M32 62c8 12 28 12 36 0", proud: "M34 62c8 9 24 9 32 0", sad: "M34 72c8-10 24-10 32 0", mad: "M34 70h32", scared: "M42 68a8 8 0 1 0 16 0 8 8 0 1 0-16 0", "left out": "M38 69c6-3 14-3 22 1" };
-const BROW: Record<Mood, string> = { happy: "M28 36c4-4 10-4 14 0M58 36c4-4 10-4 14 0", proud: "M28 34c4-5 10-5 14 0M58 34c4-5 10-5 14 0", sad: "M28 38l13-6M72 38l-13-6", mad: "M28 32l14 7M72 32l-14 7", scared: "M28 33l13-5M72 33l-13-5", "left out": "M28 37l13-3M72 37l-13-3" };
 const FILL: Record<Mood, string> = { happy: C.gold, proud: C.orange, sad: C.blue, mad: C.red, scared: C.plum, "left out": C.gray };
+const INK = { stroke: C.navy, fill: "none", strokeLinecap: "round" as const };
+const dots = (y: number, r = 5.2, dx = 0) => (
+  <>
+    <circle cx={35 + dx} cy={y} r={r} fill={C.navy} />
+    <circle cx={65 + dx} cy={y} r={r} fill={C.navy} />
+    <circle cx={36.8 + dx} cy={y - 1.8} r={r * 0.32} fill={C.white} />
+    <circle cx={66.8 + dx} cy={y - 1.8} r={r * 0.32} fill={C.white} />
+  </>
+);
+/** Each feeling has its own eyes, brows and mouth, so a kid who can't read yet can still tell them apart. */
+const FEATURES: Record<Mood, React.ReactNode> = {
+  happy: (
+    <>
+      {dots(46)}
+      <path d="M29 60c5 17 37 17 42 0z" fill={C.navy} />
+      <path d="M40 71c6-5 14-5 20 0-6 5-14 5-20 0z" fill={C.pink} />
+    </>
+  ),
+  proud: (
+    <>
+      <path d="M27 49c4-8 12-8 16 0M57 49c4-8 12-8 16 0" {...INK} strokeWidth="4.5" />
+      <path d="M31 61c8 12 30 12 38 0" {...INK} strokeWidth="4.5" />
+      <circle cx="24" cy="62" r="6.5" fill={C.red} opacity=".45" />
+      <circle cx="76" cy="62" r="6.5" fill={C.red} opacity=".45" />
+      <path d="m84 4 3.4 7 7.6 1-5.6 5.3 1.4 7.7-6.8-3.7-6.8 3.7 1.4-7.7L73 12l7.6-1z" fill={C.gold} stroke={C.white} strokeWidth="1.5" />
+    </>
+  ),
+  sad: (
+    <>
+      {dots(50, 4.8)}
+      <path d="M27 39l14-7M73 39l-14-7" {...INK} strokeWidth="4" />
+      <path d="M35 74c7-10 23-10 30 0" {...INK} strokeWidth="4.5" />
+      <path d="M70 57c5 7 7 10 7 13a5.5 5.5 0 0 1-11 0c0-3 1-6 4-13z" fill={C.white} />
+    </>
+  ),
+  mad: (
+    <>
+      {dots(50, 4.6)}
+      <path d="M25 35l19 9M75 35l-19 9" {...INK} strokeWidth="5.5" />
+      <path d="M35 74c5-6 25-6 30 0v-6H35z" fill={C.white} stroke={C.navy} strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M45 68.5v5M55 68.5v5" {...INK} strokeWidth="2.5" />
+    </>
+  ),
+  scared: (
+    <>
+      <circle cx="35" cy="46" r="10" fill={C.white} />
+      <circle cx="65" cy="46" r="10" fill={C.white} />
+      <circle cx="35" cy="47" r="3.6" fill={C.navy} />
+      <circle cx="65" cy="47" r="3.6" fill={C.navy} />
+      <path d="M26 31c5-5 11-6 16-3M74 31c-5-5-11-6-16-3" {...INK} strokeWidth="4" />
+      <ellipse cx="50" cy="72" rx="7.5" ry="9.5" fill={C.navy} />
+      <path d="M16 36c3 5 5 7 5 9.5a5 5 0 0 1-10 0c0-2.5 2-4.5 5-9.5z" fill={C.white} opacity=".9" />
+    </>
+  ),
+  "left out": (
+    <>
+      <circle cx="35" cy="48" r="8.5" fill={C.white} />
+      <circle cx="65" cy="48" r="8.5" fill={C.white} />
+      <circle cx="39" cy="51" r="3.8" fill={C.navy} />
+      <circle cx="69" cy="51" r="3.8" fill={C.navy} />
+      <path d="M26 39l15-3M74 39l-15-3" {...INK} strokeWidth="4" />
+      <path d="M41 73c5-3 12-3 18 0" {...INK} strokeWidth="4.5" />
+    </>
+  ),
+};
 export function Face({ mood, className }: { mood: Mood; className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`paper ${className ?? ""}`} aria-hidden>
       <circle cx="50" cy="51" r="42" fill={FILL[mood]} />
-      <circle cx="35" cy="48" r="5" fill={C.navy} />
-      <circle cx="65" cy="48" r="5" fill={C.navy} />
-      <path d={BROW[mood]} stroke={C.navy} strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path d={MOUTH[mood]} stroke={C.navy} strokeWidth="4.5" fill="none" strokeLinecap="round" />
-      {mood === "sad" && <path d="M69 56c5 7 7 10 7 13a5.5 5.5 0 0 1-11 0c0-3 1-6 4-13z" fill={C.white} />}
+      {FEATURES[mood]}
     </svg>
   );
 }

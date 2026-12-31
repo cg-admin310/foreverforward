@@ -20,6 +20,9 @@ export const LITTLE: LittleGame[] = [
   { id: "bug-garden", name: "Bug Garden", bucket: "science", line: "Look close. What does each living thing need?", skill: "Plants, animals and what they need to live", color: "#5E9E4A" },
   { id: "story-nook", name: "Story Time with Sprig", bucket: "words", line: "Listen to a story, then talk about it.", skill: "Reading and understanding short stories", color: "#8B6BB8" },
   { id: "feelings-tree", name: "Feelings Tree", bucket: "mind", line: "How does everybody feel? What could they do?", skill: "Naming feelings, kind words and slow breathing", color: "#D86F95" },
+  { id: "shape-shop", name: "Shape Shop", bucket: "math", line: "Fit the pieces together until the shape is full.", skill: "Putting shapes together, equal parts and early fractions", color: "#7FC4A0" },
+  { id: "put-it-there", name: "Sprig's House", bucket: "talk", line: "Listen close. Then put each thing where it goes.", skill: "Listening, following directions and words like on, in and under", color: "#8FB7E8" },
+  { id: "bird-band", name: "Bird Band", bucket: "mind", line: "Hear the tune. Then play it back.", skill: "Paying attention and remembering what comes next", color: "#F2B93B" },
 ];
 export const littleGame = (id: string) => LITTLE.find((g) => g.id === id);
 
@@ -108,12 +111,14 @@ export function wordRound(step: Step, used: string[], r: Rand = Math.random): Wo
   const gaps = step === 1 ? [int(r, 0, word.length - 1)] : step === 3 ? shuffle(r, all).slice(0, 3).sort((a, b) => a - b) : all;
   const need = gaps.map((g) => word[g]);
   const extra = shuffle(r, "abcdefghiklmnoprstuwy".split("").filter((l) => !word.includes(l))).slice(0, step === 1 ? 2 : step === 2 ? 1 : 2);
-  return { say: clue ? clue.replace("___", "blank") : gaps.length === word.length ? `Spell ${word}.` : `This is ${word}. What's missing?`, word, pic, clue, gaps, cookies: shuffle(r, [...need, ...extra]) };
+  return { say: clue ? clue.replace("___", "blank") : gaps.length === word.length ? `Spell ${word}.` : `This is ${word === "sun" || word === "moon" ? "the" : "aeiou".includes(word[0]) ? "an" : "a"} ${word}. Which ${gaps.length === 1 ? "letter is" : "letters are"} missing?`, word, pic, clue, gaps, cookies: shuffle(r, [...need, ...extra]) };
 }
 
 /* Pizza Porch */
 
 export interface PizzaRound {
+  /** Said after a miss, so the next try is a better one. */
+  hint?: string;
   say: string;
   slices: number;
   want: number;
@@ -125,26 +130,26 @@ export function pizzaRound(step: Step, r: Rand = Math.random): PizzaRound {
   if (step === 1) {
     const s = pick(r, [4, 6, 8]);
     const want = int(r, 1, s - 1);
-    return { say: `Put mushrooms on ${slices(want)}.`, slices: s, want, why: `That's ${slices(want)}.` };
+    return { say: `Put mushrooms on ${slices(want)}.`, slices: s, want, why: `You counted ${want} out of ${s} slices.`, hint: "Count them one at a time." };
   }
   if (step === 2) {
     const s = pick(r, [2, 4, 6, 8]);
-    return { say: "Put mushrooms on half of the pizza.", slices: s, want: s / 2, why: `Half of ${s} slices is ${s / 2}. Both sides match.` };
+    return { say: "Put mushrooms on half of the pizza.", slices: s, want: s / 2, why: `Half of ${s} slices is ${s / 2}. Both sides match.`, hint: "Half means both sides have the same number of slices." };
   }
   if (step === 3) {
     const f = pick(r, ["1/4", "3/4", "1/3", "2/3", "2/5", "3/5", "5/6", "3/8", "5/8"]);
     const [a, b] = f.split("/").map(Number);
-    return { say: `Put mushrooms on ${FRACTION[f]} of the pizza.`, slices: b, want: a, why: `${b} equal slices, and ${a} of them have mushrooms. That's ${a}/${b}.` };
+    return { say: `Put mushrooms on ${FRACTION[f]} of the pizza.`, slices: b, want: a, why: `${b} equal slices, and ${a} of them ${a === 1 ? "has" : "have"} mushrooms. That's ${a}/${b}.`, hint: `${FRACTION[f][0].toUpperCase()}${FRACTION[f].slice(1)} means ${a} of the ${b} equal slices.` };
   }
   if (step === 4) {
     const [f, s] = pick(r, [["1/2", 8], ["1/2", 10], ["1/4", 8], ["3/4", 8], ["1/3", 6], ["2/3", 6], ["1/2", 6], ["1/5", 10]] as const);
     const [a, b] = f.split("/").map(Number);
-    return { say: `This pizza has ${s} slices. Put mushrooms on ${FRACTION[f]} of it.`, slices: s, want: (s * a) / b, why: `${a}/${b} is the same as ${(s * a) / b}/${s}.` };
+    return { say: `This pizza has ${s} slices. Put mushrooms on ${FRACTION[f]} of it.`, slices: s, want: (s * a) / b, why: `${a}/${b} is the same as ${(s * a) / b}/${s}.`, hint: `Split the ${s} slices into ${b} equal groups. Cover ${a} of the groups.` };
   }
   const s = pick(r, [6, 8, 10, 12]);
   const a = int(r, 1, Math.floor(s / 2) - 1);
   const b = int(r, 1, s - a - 1);
-  return { say: `Ana wants ${a}/${s} of the pizza with mushrooms. Ben wants ${b}/${s}. Make enough for both.`, slices: s, want: a + b, why: `${a}/${s} plus ${b}/${s} is ${a + b}/${s}.` };
+  return { say: `Ana wants ${a}/${s} of the pizza with mushrooms. Ben wants ${b}/${s}. Make enough for both.`, slices: s, want: a + b, why: `${a}/${s} plus ${b}/${s} is ${a + b}/${s}.`, hint: `Ana needs ${slices(a)}. Ben needs ${slices(b)}. Add them.` };
 }
 
 /* Bug Garden and Feelings Tree: a question, with picture answers */
@@ -161,11 +166,11 @@ export type Mood = "happy" | "sad" | "mad" | "scared" | "proud" | "left out";
 const o = (text: string, pic?: PicId) => ({ text, pic });
 const GARDEN: Record<1 | 2 | 3, PickRound[]> = {
   1: [
-    { say: "The leaves hang down and the dirt is dry. What does the plant need?", pic: "wilt", options: [o("Water", "water"), o("A hat", "hat"), o("A star", "star")], why: "Plants drink water with their roots." },
-    { say: "This plant grew in a dark closet. It's pale and weak. What does it need?", pic: "pale", options: [o("Sunlight", "sun"), o("A fish", "fish"), o("A boat", "boat")], why: "Plants use sunlight to make their food." },
-    { say: "Which one is alive and grows?", options: [o("A flower", "flower"), o("A rocket", "rocket"), o("A bus", "bus")], why: "Living things grow. The others were built." },
+    { say: "The leaves hang down and the dirt is dry. What does the plant need?", pic: "wilt", options: [o("Water", "water"), o("More sun", "sun"), o("A hat", "hat")], why: "Plants drink water with their roots. Dry dirt means the plant is thirsty." },
+    { say: "This plant grew in a dark closet. It's pale and weak. What does it need?", pic: "pale", options: [o("Sunlight", "sun"), o("More water", "water"), o("A boat", "boat")], why: "Plants use sunlight to make their food. Water alone isn't enough." },
+    { say: "Which one is alive and grows?", options: [o("A flower", "flower"), o("A cloud", "cloud"), o("A bus", "bus")], why: "Living things grow, and need food and water. A cloud changes shape, but it isn't alive." },
     { say: "A seed is growing. What pops up out of the dirt first?", pic: "seed", options: [o("A sprout", "sprout"), o("A tall tree", "tree"), o("An apple", "apple")], why: "Every big plant starts out as a little sprout." },
-    { say: "Where does a fish live?", pic: "fish", options: [o("In the water", "water"), o("In a cloud", "cloud"), o("On the moon", "moon")], why: "Fish breathe under water with their gills." },
+    { say: "A bee lands on a flower. What is it looking for?", pic: "bee", options: [o("Sweet food inside the flower", "flower"), o("A drink from the pond", "water"), o("A hat", "hat")], why: "Flowers make a sweet juice called nectar. Bees drink it." },
     { say: "Who has a hard shell to hide in?", options: [o("Turtle", "turtle"), o("Cat", "cat"), o("Bird", "bird")], why: "A turtle pulls in when it needs to be safe." },
     { say: "Who builds a nest?", options: [o("Bird", "bird"), o("Fish", "fish"), o("Turtle", "turtle")], why: "Many birds build nests to keep eggs safe and warm." },
   ],

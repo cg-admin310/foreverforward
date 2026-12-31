@@ -55,6 +55,7 @@ export const VERSES: Verse[] = [
     ],
     questions: [
       { q: "What is \"like a bridge made of string\" doing?", options: ["Comparing the first try to something weak", "Telling you they built a real bridge", "Rhyming with nothing"], right: 0, why: "It's a simile: it uses \"like\" to show how easily the first try fell apart." },
+      { q: "\"The next one held for a minute or two.\" Why does that line matter?", options: ["It shows they gave up", "It tells you what time it was", "It shows the second try was better, but not done"], right: 2, why: "Better isn't finished. It held longer, so the fix was working, and there was still more to fix." },
       { q: "What's the big idea?", options: ["Bridges are hard to build", "Failing showed them what to fix", "You should get it right the first time"], right: 1, why: "Each try taught them something. The last line says what they know now." },
     ],
   },
@@ -71,6 +72,7 @@ export const VERSES: Verse[] = [
     questions: [
       { q: "What does \"she carries the night\" mean here?", options: ["She works through the whole night", "She has a heavy bag", "She is afraid of the dark"], right: 0, why: "Nobody can pick up a night. It's a metaphor for working until morning." },
       { q: "How does the speaker seem to feel about their aunt?", options: ["Annoyed", "Proud", "Confused"], right: 1, why: "They make her job sound strong and important, like she's handing over something big." },
+      { q: "Which words rhyme at the ends of the last two lines?", options: ["\"on\" and \"dawn\"", "\"pass\" and \"glass\"", "\"night\" and \"dawn\""], right: 0, why: "\"On\" and \"dawn\" end lines three and four. \"Pass\" and \"glass\" rhyme too, but they end the first two lines." },
     ],
   },
   {
@@ -86,6 +88,7 @@ export const VERSES: Verse[] = [
     questions: [
       { q: "Why is the speaker quiet?", options: ["They have nothing to say", "They're listening closely", "They're new"], right: 1, why: "Line two says it: they hear what gets lost in a crowd." },
       { q: "\"The chatter goes still\" means…", options: ["People stop and listen", "The room gets cold", "Everyone leaves"], right: 0, why: "When the speaker finally talks, people pay attention." },
+      { q: "What does the last line tell you about the speaker?", options: ["They're too scared to talk", "They speak when they decide to", "They just moved here"], right: 1, why: "\"It's just that I will\" means talking is their choice. Being quiet isn't the same as being afraid." },
     ],
   },
 ];

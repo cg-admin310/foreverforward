@@ -288,7 +288,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/little": {
     title: "Free learning games for kindergarten to 5th grade",
     description:
-      "Meet the Full Sync crew, play six games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
+      "Meet the Full Sync crew, play games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
     image: "/images/lula/center.jpg",
   },
   "/lula/little/robot-factory": {
@@ -336,7 +336,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/little/deck/games": {
     title: "Free games and projects for 3rd to 5th grade",
     description:
-      "Five games with 49 levels: coding, logic, decimals, secret codes and online tricks. Plus a comic maker, six things to build and puzzles to print.",
+      "Seven games with 69 levels: coding, logic, decimals, word parts, planning and online tricks. Plus a comic maker, 12 things to build and puzzles to print.",
     image: "/images/lula/deck/bot-route.webp",
   },
   "/lula/little/deck/make/comic": {

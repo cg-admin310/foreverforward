@@ -167,8 +167,11 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 .little-btn-plain:active { box-shadow: 0 1px 0 #d9c08f; }
 .little-round { display: inline-flex; height: 52px; width: 52px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: #a9dce8; color: #101d38; }
 .little-round:hover { background: #8fcfdf; }
-.little-pond { background: #3fa7c9; }
-.little-pad { display: inline-flex; align-items: center; justify-content: center; border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%; background: #8cbf5a; color: #14243f; box-shadow: 0 4px 0 #2f5d3a; margin-top: 1.6rem; }
+.little-pond { background: repeating-radial-gradient(circle at 16% 20%, transparent 0 26px, #ffffff1a 26px 29px, transparent 29px 58px), repeating-radial-gradient(circle at 86% 82%, transparent 0 34px, #ffffff14 34px 37px, transparent 37px 74px), linear-gradient(#4fb6d8, #2e8fb6); }
+.little-hop { animation: little-hop 0.28s ease-out; }
+@keyframes little-hop { from { transform: translateY(-18px) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .little-hop { animation: none; } }
+.little-pad { display: inline-flex; align-items: center; justify-content: center; border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%; --pad: #8cbf5a; background: conic-gradient(from 28deg, transparent 0 26deg, var(--pad) 26deg); color: #14243f; box-shadow: 0 4px 0 #2f5d3a; margin-top: 1.6rem; }
 .little-cookie { border-radius: 50%; background: radial-gradient(circle at 24% 26%, #8a5a3b 0 7%, transparent 8%), radial-gradient(circle at 78% 34%, #8a5a3b 0 6%, transparent 7%), radial-gradient(circle at 30% 80%, #8a5a3b 0 6%, transparent 7%), #e9b872; color: #101d38; box-shadow: 0 5px 0 #b9803f; }
 .little-cookie:disabled { opacity: 0.25; }
 .little-cookie:active { transform: translateY(3px); }

@@ -10,12 +10,13 @@ import { littleGame, nextStep, POINTS_EACH, ROUNDS, type LittleGame, type Step }
 import { award, countPlay, saveBest } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { Frog, Picks, Pizza, Words, type TurnProps } from "./turns";
+import { BirdBand, PutIt, ShapeShop } from "./more-turns";
 import { Pic } from "./pics";
 import { Solo } from "./solo";
 import { SayButton } from "./say-button";
 import { Breathe } from "./story";
 
-const TURN: Record<string, React.ComponentType<TurnProps>> = { "frog-hop": Frog, "cookie-words": Words, "pizza-party": Pizza, "bug-garden": Picks, "feelings-tree": Picks };
+const TURN: Record<string, React.ComponentType<TurnProps>> = { "frog-hop": Frog, "cookie-words": Words, "pizza-party": Pizza, "bug-garden": Picks, "feelings-tree": Picks, "shape-shop": ShapeShop, "put-it-there": PutIt, "bird-band": BirdBand };
 
 export function LittlePlay({ id }: { id: string }) {
   const g = littleGame(id)!;
@@ -54,7 +55,7 @@ export function LittlePlay({ id }: { id: string }) {
                 <Pic id="flower" className="little-grow h-44 w-44" />
               </div>
               <h1 className="mt-4 text-5xl font-bold">You did it!</h1>
-              <p className="mt-2 text-2xl">A new flower grew at the {g.name}.</p>
+              <p className="mt-2 text-2xl">A new flower grew at {g.name}.</p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <button type="button" className="little-btn" onClick={again}>
                   Play again

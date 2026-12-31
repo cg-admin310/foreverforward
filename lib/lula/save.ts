@@ -106,7 +106,7 @@ export function cleanSave(input: unknown): LulaSave {
     learned: int(s.learned, 9_999_999_999_999),
     made: s.made === true,
     jobs: Object.fromEntries(Object.entries(rec(s.jobs)).filter(([k]) => (JOB_IDS as string[]).includes(k)).map(([k, v]) => [k, int(v, 9999)])),
-    plays: Object.fromEntries(Object.entries(rec(s.plays)).filter(([k]) => ID.test(k)).slice(0, 60).map(([k, v]) => [k, int(v, 99_999)])),
+    plays: Object.fromEntries(Object.entries(rec(s.plays)).filter(([k]) => ID.test(k)).slice(0, 160).map(([k, v]) => [k, int(v, 99_999)])),
     checks: Object.fromEntries(
       Object.entries(rec(s.checks)).filter(([k, v]) => ID.test(k) && Array.isArray(v)).slice(0, 40).map(([k, v]) => {
         const [a, b] = v as unknown[];
