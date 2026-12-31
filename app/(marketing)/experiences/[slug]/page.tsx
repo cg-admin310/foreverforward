@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExperienceArt } from "@/components/experiences/art";
 import { ExperienceCards } from "@/components/experiences/cards";
-import { Tower } from "@/components/experiences/tower";
+import { StoryGame, TowerGame } from "@/components/experiences/games";
 import { CheckList, GoldLink, H2, H2_LIGHT, PageHero, Questions, StepList, TEXT_LINK, TEXT_LINK_LIGHT, WRAP } from "@/components/site/page-parts";
 import { VisitForm } from "@/components/site/request-forms";
 import { EXPERIENCES, experienceBySlug, experienceHref } from "@/lib/data/experiences";
@@ -20,11 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const JOBS = ["Power up the rack", "Cable the network", "Answer a helpdesk ticket", "Swap a failed drive", "Pull a server, fix it, rack it"];
-const ROOMS = [
-  { title: "Pick a ready-made room", body: "Choose the subject and the grade. We bring the room that fits, map it to your space and run it." },
-  { title: "Have one made for you", body: "Tell us the lesson. We design the story and the puzzles around it, with up to four character models included." },
-];
-
 export default async function ExperiencePage({ params }: Props) {
   const e = experienceBySlug((await params).slug);
   if (!e) notFound();
@@ -33,7 +28,7 @@ export default async function ExperiencePage({ params }: Props) {
       <PageHero
         title={e.title}
         body={e.body}
-        media={<ExperienceArt id={e.id} className="aspect-[4/3] rounded-3xl" />}
+        media={<ExperienceArt id={e.id} className="aspect-video rounded-3xl" />}
         actions={
           <>
             <GoldLink href="#ask">Ask for a visit</GoldLink>
@@ -54,6 +49,9 @@ export default async function ExperiencePage({ params }: Props) {
         </dl>
       </PageHero>
 
+      {e.slug === "story-time-with-sprig" && <StoryGame />}
+      {e.slug === "escape-room-tower" && <TowerGame />}
+
       <section id="visit" className="scroll-mt-20 bg-[#F5F7FC] py-16 ff-light sm:py-20" aria-labelledby="visit-title">
         <div className={WRAP}>
           <h2 id="visit-title" className={H2}>How it goes</h2>
@@ -62,31 +60,6 @@ export default async function ExperiencePage({ params }: Props) {
           </div>
         </div>
       </section>
-
-      {e.slug === "escape-room-tower" && (
-        <>
-          <section className="bg-[#0F1E45] py-16 ff-dark sm:py-20" aria-labelledby="try">
-            <div className={WRAP}>
-              <h2 id="try" className={H2_LIGHT}>Can you get out?</h2>
-              <p className="mb-10 mt-3 max-w-xl text-lg leading-relaxed text-[#B8C2DC]">Four floors, four subjects. Here&apos;s a small taste of how a lesson turns into a key.</p>
-              <Tower askHref="#ask" />
-            </div>
-          </section>
-          <section className="bg-white py-16 ff-light sm:py-20" aria-labelledby="rooms">
-            <div className={WRAP}>
-              <h2 id="rooms" className={H2}>Two ways to do it</h2>
-              <ul className="mt-8 grid gap-8 md:grid-cols-2">
-                {ROOMS.map((r) => (
-                  <li key={r.title} className="border-l-4 border-[#F2A93B] pl-5">
-                    <h3 className="text-xl font-bold text-[#0F1E45]">{r.title}</h3>
-                    <p className="mt-2 text-lg leading-relaxed text-[#4A5677]">{r.body}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        </>
-      )}
 
       {e.slug === "proving-ground" && (
         <section className="bg-[#0F1E45] py-16 ff-dark sm:py-20" aria-labelledby="jobs">

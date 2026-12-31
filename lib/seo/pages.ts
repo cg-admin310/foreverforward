@@ -57,13 +57,13 @@ export const PAGES: Record<string, PageSeo> = {
     title: "Story Time with Sprig for Ages 7 to 10",
     description:
       "An interactive story time kids step into, with reading, math and coloring. About two hours. We bring it to schools and organizations in Los Angeles.",
-    image: DEFAULT_IMAGE,
+    image: share("experience-story"),
   },
   "/experiences/escape-room-tower": {
     title: "Escape Room Tower: School Escape Rooms",
     description:
       "Escape rooms built on reading, math, science and history, for 4th grade and up. Pick one or have one made for your lesson. We bring it and run it in LA.",
-    image: DEFAULT_IMAGE,
+    image: share("experience-tower"),
   },
   "/work-with-us": {
     title: "Work With Us: Tutors, Trainers, Case Workers",

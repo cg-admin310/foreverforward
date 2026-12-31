@@ -94,7 +94,7 @@ export const EXPERIENCES: Experience[] = [
     id: "bring_escape_tower",
     name: "Escape Room Tower",
     who: "4th grade and up",
-    line: "Escape rooms built on what students are learning. Pick one, or have one made for you.",
+    line: "Math locks, a flooded floor and one goofy monster. Pick a room, or have one built on your lesson.",
     title: "They learned it in class. Now they need it to get out.",
     body: "Escape rooms built around reading, math, science, history and more. We map the game onto a real room at your site and run it, so students use what they learned to solve their way out.",
     facts: [
