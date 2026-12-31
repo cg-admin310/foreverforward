@@ -5,6 +5,8 @@
 
 import { ACADEMY, type Item } from "../lib/lula/academy";
 import { PATHS, step } from "../lib/lula/paths";
+import { CLASSES } from "../lib/lula/little/classes";
+import { PICS } from "../lib/lula/little/pics";
 import { EMPTY_SAVE } from "../lib/lula/save";
 
 const bad: string[] = [];
@@ -37,8 +39,23 @@ for (const c of ACADEMY) {
     for (const lv of [1, 2, 3]) if (pool.filter((q) => q.lv === lv).length !== 3) bad.push(`${c.id} ${name}: level ${lv} needs three questions`);
   }
 }
+const ids = new Set<string>();
+for (const k of CLASSES) {
+  if (ids.has(k.id)) bad.push(`class ${k.id}: there twice`);
+  ids.add(k.id);
+  if (k.lessons.length !== 3) bad.push(`class ${k.id}: needs three lessons`);
+  for (const l of k.lessons) {
+    if (new Set(l.options).size !== 3) bad.push(`class ${k.id}, ${l.t}: same option twice`);
+    if (!l.pages.length || !l.why || !l.go) bad.push(`class ${k.id}, ${l.t}: something is empty`);
+    for (const pg of l.pages) {
+      if (!pg.pic && !pg.solo) bad.push(`class ${k.id}, ${l.t}: a page with no picture`);
+      if (pg.pic && !(PICS as readonly string[]).includes(pg.pic)) bad.push(`class ${k.id}, ${l.t}: no picture called ${pg.pic}`);
+      if (pg.say.split(/[.!?]/).some((x) => x.trim().split(/\s+/).length > 19)) bad.push(`class ${k.id}, ${l.t}: a sentence is too long for a little kid: ${pg.say}`);
+    }
+  }
+}
 if (bad.length) {
   console.error(bad.join("\n"));
   process.exit(1);
 }
-console.log(`${PATHS.length} paths and ${ACADEMY.length} courses check out.`);
+console.log(`${PATHS.length} paths, ${ACADEMY.length} courses and ${CLASSES.length} little classes check out.`);

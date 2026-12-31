@@ -36,11 +36,11 @@ export const PATHS: Path[] = [
   { id: "m-science", school: "middle", bucket: "science", name: "How things work", line: "Gravity, machines that learn, and a bridge you break on purpose.", steps: [g("launch-window"), c("ai-learning"), g("food-web"), m("lawson"), m("dean"), p("bridge"), p("chain")] },
   { id: "m-talk", school: "middle", bucket: "talk", name: "Say it so it lands", line: "Handle the group chat, find a fair deal, and ask somebody their story.", steps: [g("say-it-straight"), w("change"), g("meet-in-the-middle"), p("interview"), p("teach-it")] },
   { id: "m-mind", school: "middle", bucket: "mind", name: "Run your day", line: "Slow down, lock in, and find out what sleep does for you.", steps: [g("reset"), g("eyes-on"), p("week-log"), p("playlist")] },
-  { id: "h-math", school: "high", bucket: "math", name: "Money math", line: "Rent, a paycheck, and what borrowing really costs.", steps: [w("rent"), c("paycheck"), w("bank"), m("johnson"), p("budget"), p("sunset")] },
-  { id: "h-words", school: "high", bucket: "words", name: "Make your case", line: "Spot a weak argument, build a strong one, and put it in print.", steps: [g("trim-it"), c("argue-data"), p("review"), p("newspaper"), p("patent")] },
-  { id: "h-science", school: "high", bucket: "science", name: "Forces and machines", line: "Why speed costs so much, and how people built around it.", steps: [g("launch-window"), c("stopping-power"), g("bank-shot"), m("morgan"), m("thomas"), p("speaker"), p("wifi-map")] },
+  { id: "h-math", school: "high", bucket: "math", name: "Money math", line: "Rent, a paycheck, two phone plans and a raffle. Work out what each is really worth.", steps: [w("rent"), c("paycheck"), c("lines-predict"), w("bank"), c("chance-risk"), m("johnson"), p("budget"), p("sunset")] },
+  { id: "h-words", school: "high", bucket: "words", name: "Make your case", line: "Spot a weak argument, build a strong one, and put it in print.", steps: [g("trim-it"), c("argue-data"), c("who-wants-what"), p("review"), p("newspaper"), p("patent")] },
+  { id: "h-science", school: "high", bucket: "science", name: "Forces and machines", line: "Why speed costs so much, how people built around it, and the code in your cells.", steps: [g("launch-window"), c("stopping-power"), g("bank-shot"), m("morgan"), g("food-web"), c("family-code"), m("thomas"), p("speaker"), p("wifi-map")] },
   { id: "h-talk", school: "high", bucket: "talk", name: "Get in the door", line: "Interviews, asking for what you need, and getting something fixed.", steps: [g("say-it-straight"), c("talk-your-way-in"), g("meet-in-the-middle"), p("fix-it"), p("interview")] },
-  { id: "h-mind", school: "high", bucket: "mind", name: "Run your own brain", line: "Stress, sleep, focus, and a week of proof.", steps: [g("reset"), c("run-your-brain"), g("eyes-on"), p("week-log"), p("playlist")] },
+  { id: "h-mind", school: "high", bucket: "mind", name: "Run your own brain", line: "Stress, sleep, focus and big decisions. Then a week of proof.", steps: [g("reset"), c("run-your-brain"), g("eyes-on"), c("good-call"), p("week-log"), p("playlist")] },
 ];
 
 export interface Step {

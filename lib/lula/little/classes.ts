@@ -3,6 +3,7 @@
 // page shuffles them.
 
 import type { BucketId } from "@/lib/lula/buckets";
+import { MORE_CLASSES } from "./classes-more";
 import type { PicId } from "./pics";
 
 export interface LittleLesson {
@@ -165,5 +166,6 @@ export const CLASSES: LittleClass[] = [
       },
     ],
   },
+  ...MORE_CLASSES,
 ];
 export const littleClass = (id: string) => CLASSES.find((c) => c.id === id);
