@@ -24,6 +24,12 @@ const BACK: Record<string, [string, React.ReactNode]> = {
 
 export function PaperScene({ art, className, cover }: { art: string; className?: string; /** Fill the space, trimming the sides. */ cover?: boolean }) {
   const [back, ...things] = art.split("|");
+  if (back === "read") {
+    const src = "/images/lula/reading/" + things[0] + "-" + things[1] + ".webp";
+    return <svg viewBox="0 0 400 240" className={className} aria-hidden>
+      <image href={src} width="400" height="240" preserveAspectRatio="xMidYMid meet" />
+    </svg>;
+  }
   const [sky, land] = BACK[back] ?? BACK.day;
   return (
     <svg viewBox="0 0 400 240" preserveAspectRatio={cover ? "xMidYMid slice" : undefined} className={className} style={{ background: sky }} aria-hidden>
