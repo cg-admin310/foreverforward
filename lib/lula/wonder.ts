@@ -11,7 +11,7 @@ export interface Pick {
   say: string;
 }
 export interface Wonder {
-  id: "seed" | "odds" | "rent";
+  id: "seed" | "odds" | "rent" | "turn" | "change" | "bank";
   school: School;
   bucket: BucketId;
   q: string;
@@ -27,6 +27,8 @@ export interface Wonder {
   /** For the end, and for parents and tutors. */
   skill: string;
   called: string;
+  /** Where the history comes from. */
+  sources?: { name: string; href: string }[];
 }
 
 export const WONDER_POINTS = 60;
@@ -122,6 +124,110 @@ export const WONDERS: Wonder[] = [
     },
     skill: "Budgeting, percents and paycheck taxes",
     called: "It's called a cash-flow budget: what comes in, what goes out, and when.",
+  },
+  {
+    id: "turn",
+    school: "elementary",
+    bucket: "science",
+    q: "How do cars know whose turn it is?",
+    setup: "Two roads cross. Everybody wants to go. Long ago, some signs just said STOP and GO.",
+    minutes: 5,
+    guess: { ask: "What did the sign need?", options: ["Bigger letters", "A time when everybody stops", "A louder bell"], right: 1 },
+    tryLine: "Let's work the sign.",
+    found: {
+      title: "He added a time when everybody stops!",
+      lines: ["Garrett Morgan's sign could say STOP to every side at once. The middle emptied out. Then the next side could go.", "In 1923 he got a patent. That's a paper that says you thought of it.", "He only went to elementary school, and he never stopped learning. He made a hood that helped firefighters breathe, too. Lots of stoplights still use his idea. For a moment, every side is red."],
+    },
+    use: {
+      ask: "Everybody at your table is talking at once. What would Garrett Morgan's idea look like?",
+      options: [
+        { t: "Everybody talks louder", say: "Then it's even harder to hear. What did his sign do first?" },
+        { t: "Everybody stops. Then one person goes", say: "Yes! Stop, make some room, and then take turns. His idea works for people, too." },
+        { t: "Only the oldest person talks", say: "Then nobody else gets a turn. What did his sign do first?" },
+      ],
+      right: 1,
+    },
+    real: {
+      title: "Be an inventor",
+      steps: ["Watch a stoplight with your grown-up. Can you catch the moment when every side is red?", "Look around home for something that keeps going wrong. Maybe it spills, or it gets lost.", "Draw a fix. Then make it out of paper, tape or a box.", "Try it. Change one thing, and try it again."],
+      careful: "Watch from the sidewalk, and hold a grown-up's hand.",
+    },
+    skill: "Black history, and inventing a fix for a problem",
+    called: "When you make something new to fix a problem, you're an inventor.",
+    sources: [
+      { name: "Garrett Morgan's 1923 patent", href: "https://patents.google.com/patent/US1475024A/en" },
+      { name: "Garrett Morgan at Biography", href: "https://www.biography.com/inventors/garrett-morgan" },
+    ],
+  },
+  {
+    id: "change",
+    school: "middle",
+    bucket: "talk",
+    q: "Can somebody my age really change anything?",
+    setup: "Montgomery, Alabama. March 2, 1955. The law splits the bus by race. Claudette Colvin is 15. She's told to give up her seat, she says no, and she's arrested.",
+    minutes: 8,
+    guess: { ask: "What finally ended that law?", options: ["The mayor gave in", "A court case, and a year of not riding", "The bus company changed its own rules"], right: 1 },
+    tryLine: "That December, Black riders stopped taking the bus. You run the rides.",
+    found: {
+      title: "Yes. She helped end it.",
+      lines: ["Nine months after Claudette Colvin, Rosa Parks was arrested, and people were ready. They stayed off the buses for 381 days. They shared cars, and some walked as many as eight miles a day.", "While they walked, four women took the city to court. Colvin was one of them. Another, Mary Louise Smith, was 18 when she was arrested. The case is called Browder v. Gayle.", "They won. The Supreme Court agreed in November 1956, and on December 21 people on Montgomery's buses could sit where they wanted. One teenager spoke up. A whole community made it stick."],
+    },
+    use: {
+      ask: "Your school locks the bathrooms most of the day. Going by Montgomery, what gives you the best shot?",
+      options: [
+        { t: "Post about it once and hope", say: "That gets it noticed. Montgomery took a clear ask and people who kept showing up." },
+        { t: "Write down what happens, get people together, ask for one clear change", say: "Right. Proof, people and one clear ask. Then keep going." },
+        { t: "Wait for somebody famous to care", say: "Most of the people who did this weren't famous. They were neighbors with a plan." },
+      ],
+      right: 1,
+    },
+    real: {
+      title: "Change one thing",
+      steps: ["Pick one thing at school or on your block that isn't right.", "For a week, write down what happens: when, where and who it affects.", "Find two people who want it fixed too, and agree on one clear ask.", "Find out who can say yes. Ask them in person or in writing, and ask again if you don't hear back."],
+      careful: "If speaking up doesn't feel safe, talk to an adult you trust first.",
+    },
+    skill: "Black history, civics and planning with limits",
+    called: "It's called organizing. In civics class you'll hear collective action.",
+    sources: [
+      { name: "Montgomery bus boycott, the King Institute at Stanford", href: "https://kinginstitute.stanford.edu/montgomery-bus-boycott" },
+      { name: "Browder v. Gayle, the King Institute at Stanford", href: "https://kinginstitute.stanford.edu/browder-v-gayle-352-us-903" },
+      { name: "The bus boycott, National Park Service", href: "https://www.nps.gov/articles/montgomery-bus-boycott.htm" },
+    ],
+  },
+  {
+    id: "bank",
+    school: "high",
+    bucket: "math",
+    q: "How do people with no money build something big?",
+    setup: "Richmond, Virginia, 1903. Maggie Lena Walker grew up delivering laundry for her mother, who had once been enslaved. Now she's opening a bank.",
+    minutes: 8,
+    guess: { ask: "On opening day, what was the smallest deposit?", options: ["31 cents", "$5", "$50"], right: 0 },
+    tryLine: "Now you run a bank.",
+    found: {
+      title: "A little money, from a lot of people",
+      lines: ["Opening day brought in about 280 deposits, more than $8,000 in all. One person put in 31 cents. Walker gave families penny banks, and a kid with 100 pennies could open an account.", "Money in a jar helps one family. Pooled and lent out, it can buy a house, get paid back and buy another one. By 1920 the bank had made more than 600 home loans to Black families.", "She kept it safe, too. When another Black-owned bank failed in 1910, hers passed the state's inspection. She was the first Black woman to charter a bank in the United States, and it lasted for generations after her."],
+    },
+    use: {
+      ask: "Ten friends each put in $20 a week. Every week, one person takes the whole pot, until everybody's had a turn. How much do you get on your week?",
+      options: [
+        { t: "$20", say: "That's what you put in each week. Count everybody's." },
+        { t: "$200", say: "Right. $200 at once, with no interest and no bank. It only works if everybody keeps paying after their turn." },
+        { t: "$2,000", say: "That's all ten weeks added up. One week is ten people at $20." },
+      ],
+      right: 1,
+    },
+    real: {
+      title: "Start your own",
+      steps: ["Pick an amount you wouldn't miss, even $2 a week, and work out what it is after a year.", "Look up a credit union near you. It's owned by the people who save there. See if teens can join.", "Ask what happens to your money if the place fails. Look for the letters FDIC or NCUA.", "Ask somebody older in your family who helped them get started, and how."],
+      careful: "Only pool money with people you know well. If a money circle pays you for signing people up, it's a scam.",
+    },
+    skill: "Black history, percents and how banks work",
+    called: "Keeping some and lending the rest is called fractional reserve banking.",
+    sources: [
+      { name: "The St. Luke Penny Savings Bank, National Park Service", href: "https://www.nps.gov/mawa/the-st-luke-penny-savings-bank.htm" },
+      { name: "Maggie L. Walker, National Park Service", href: "https://www.nps.gov/people/maggie-l-walker.htm" },
+      { name: "Maggie Lena Walker, Encyclopedia Virginia", href: "https://encyclopediavirginia.org/entries/walker-maggie-lena-1864-1934/" },
+    ],
   },
 ];
 

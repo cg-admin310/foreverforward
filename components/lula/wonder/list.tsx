@@ -14,7 +14,7 @@ export function WonderList({ first }: { first: School | null }) {
     <ul className="grid gap-5 md:grid-cols-2">
       {list.map((w, i) => (
         <li key={w.id}>
-          <Link href={wonderHref(w)} className="lula-cut flex h-full min-h-64 flex-col justify-between gap-8 p-6 pb-9 text-[var(--ink)] hover:brightness-105 sm:p-8 sm:pb-10" style={{ background: i % 2 ? "var(--cream)" : "var(--gold)" }}>
+          <Link href={wonderHref(w)} className="lula-cut flex h-full min-h-64 flex-col justify-between gap-8 p-6 pb-9 text-[var(--ink)] hover:brightness-105 sm:p-8 sm:pb-10" style={{ background: i % 4 === 1 || i % 4 === 2 ? "var(--cream)" : "var(--gold)" }}>
             <span className="lula-shout text-4xl sm:text-5xl">{w.q}</span>
             <span className="flex flex-wrap items-center gap-x-2 text-lg font-bold">
               {done.includes(wonderKey(w.id)) && (

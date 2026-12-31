@@ -14,11 +14,14 @@ import { sfx } from "@/lib/lula/sound";
 import { AGAIN_POINTS, LITTLE_WONDERS, TEEN_WONDERS, wonder, WONDER_POINTS, wonderHref, wonderKey } from "@/lib/lula/wonder";
 import { Solo } from "@/components/lula/little/solo";
 import { SayButton } from "@/components/lula/little/say-button";
+import { CarPool } from "./car-pool";
+import { CrossingTry } from "./crossing";
 import { Odds } from "./odds";
+import { PennyBank } from "./penny-bank";
 import { Rent } from "./rent";
 import { Seeds } from "./seeds";
 
-const TRY = { seed: Seeds, odds: Odds, rent: Rent };
+const TRY = { seed: Seeds, odds: Odds, rent: Rent, turn: CrossingTry, change: CarPool, bank: PennyBank };
 const STEPS = ["Guess", "Try it", "Find out", "Use it"];
 
 export function WonderPlay({ id }: { id: string }) {
@@ -185,6 +188,20 @@ export function WonderPlay({ id }: { id: string }) {
                       ))}
                     </ol>
                     {w.real.careful && <p className="mt-5 text-lg font-bold">{w.real.careful}</p>}
+                    {w.sources && (
+                      <p className="mt-6 text-[var(--soft)]">
+                        {little ? "For grown-ups, where this comes from: " : "Read more: "}
+                        {w.sources.map((s, i) => (
+                          <span key={s.href}>
+                            {i > 0 && ", "}
+                            <a href={s.href} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                              {s.name}
+                            </a>
+                          </span>
+                        ))}
+                        .
+                      </p>
+                    )}
                   </section>
                 </div>
               )}

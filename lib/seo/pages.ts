@@ -239,7 +239,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/wonder": {
     title: "What are you wondering? Questions kids ask",
     description:
-      "What are my real odds of winning that? Can I afford to move out? Take a guess, try it yourself and find out. Free for middle and high school, no sign-in.",
+      "Can somebody my age change anything? What are my real odds? Can I afford to move out? Guess, try it and find out. Free for middle and high school.",
     image: "/images/lula/center.jpg",
   },
   "/lula/little": {

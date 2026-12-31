@@ -74,7 +74,7 @@ export function PlayCards() {
           {LITTLE_WONDERS.map((w) => (
             <li key={w.id} className="col-span-2 md:col-span-3">
               <Link href={wonderHref(w)} className="little-card flex items-center gap-4 p-4 sm:gap-7 sm:p-6">
-                <Pic id="sprout" className="h-20 w-20 shrink-0 sm:h-32 sm:w-32" />
+                <Pic id={w.id === "turn" ? "bus" : "sprout"} className="h-20 w-20 shrink-0 sm:h-32 sm:w-32" />
                 <span>
                   <span className="block text-2xl font-bold leading-tight sm:text-4xl">{w.q}</span>
                   <span className="mt-1 block text-lg sm:text-xl">Guess. Try it. Find out.</span>
