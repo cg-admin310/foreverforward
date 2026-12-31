@@ -82,13 +82,15 @@ function VolunteerHero() {
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg sm:text-xl text-[var(--ff-muted)] leading-relaxed">
-            Teach a session. Mentor a learner, from a kid programming a first
-            robot to a grandmother trying AI for the first time. Crew a family
-            night. Lend your tech or trade skills. Whatever you know, someone
-            here leaves able to do something new because you showed up.
+            Teach a session, mentor a learner, crew a family night or lend
+            your tech skills. Someone here will be able to do something new
+            because you showed up.
           </p>
           <p className="mt-4 text-sm text-[var(--ff-subtle)] tracking-wide">
-            We train you · Live Scan for youth roles · 501(c)(3) nonprofit
+            We train you. Looking for paid work instead?{" "}
+            <Link href="/work-with-us" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
+              See the roles we&apos;re filling
+            </Link>
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
             <a

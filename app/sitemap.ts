@@ -1,3 +1,4 @@
+import { EXPERIENCES, experienceHref } from "@/lib/data/experiences";
 import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { getPublishedEvents } from "@/lib/actions/events";
@@ -13,6 +14,7 @@ import { BOOKS } from "@/lib/lula/little/deck/books";
 import { CASES } from "@/lib/lula/little/deck/cases";
 import { DECK, DECK_GAMES } from "@/lib/lula/little/deck/deck";
 import { LITTLE } from "@/lib/lula/little/games";
+import { EXHIBITS, makerHref } from "@/lib/lula/museum";
 import { wonderHref, WONDERS } from "@/lib/lula/wonder";
 
 // Rebuilt hourly, so new events show up and a database hiccup at build time
@@ -33,6 +35,10 @@ const staticRoutes = [
   "/how-we-built-this",
   "/for-funders",
   "/programs",
+  "/experiences",
+  ...EXPERIENCES.map(experienceHref),
+  "/reentry",
+  "/work-with-us",
   "/events",
   "/events/movies-on-the-menu",
   "/events/off-the-clock",
@@ -55,6 +61,8 @@ const staticRoutes = [
   ...TEEN_CLASSES.map((c) => `/lula/courses/${c.slug}`),
   "/lula/grown-ups",
   "/lula/family",
+  "/lula/makers",
+  ...EXHIBITS.map(makerHref),
   "/lula/wonder",
   ...WONDERS.map(wonderHref),
   "/lula/little",
@@ -72,6 +80,8 @@ const staticRoutes = [
   "/lula/little/mango-rescue",
   "/lula/little/first-store",
   "/lula/little/detective-club",
+  "/lula/little/weather-machine",
+  "/lula/little/fly-with-bessie",
   "/lula/little/full-sync",
   "/lula/little/planet",
   "/lula/little/library",

@@ -257,7 +257,7 @@ export function shortName(full: string): string {
 }
 
 /**
- * May this person type replies in a group? On Lula, the kids' side,
+ * May this person type replies in a group? On LULA, the kids' side,
  * only educators and staff write anything: kids can't type to each other or
  * to an educator.
  */

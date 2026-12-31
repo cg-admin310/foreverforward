@@ -42,7 +42,7 @@ interface Link {
   grade: number;
   games: boolean;
   friends: boolean;
-  /** Missing until migration 046 has run. */
+  /** Missing until migration 047 has run. */
   messages?: boolean;
   voice: boolean;
   parent: { verified_at: string | null; checked_at: string | null };

@@ -4,6 +4,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { BESSIE } from "@/lib/lula/little/bessie";
 import { CLUB } from "@/lib/lula/little/club";
 import { FACTORY } from "@/lib/lula/little/factory";
 import { COOL } from "@/lib/lula/little/full-sync";
@@ -12,6 +13,7 @@ import { STORY_GAME } from "@/lib/lula/little/library";
 import type { PicId } from "@/lib/lula/little/pics";
 import { RESCUE } from "@/lib/lula/little/rescue";
 import { STORE } from "@/lib/lula/little/store";
+import { WEATHER } from "@/lib/lula/little/weather";
 import { useLula } from "@/lib/lula/progress";
 import { LITTLE_WONDERS, wonderHref } from "@/lib/lula/wonder";
 import { Pic } from "./pics";
@@ -21,10 +23,12 @@ import { Solo } from "./solo";
 const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "feelings-tree": "tree" };
 const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden" };
 const BIG = [
+  { ...BESSIE, art: "/images/lula/bessie/door.webp", line: "Learn the words. Take the lesson. Fly the show.", go: "Learn to fly", again: "Fly again" },
   { ...FACTORY, art: "/images/lula/factory/door.webp", line: "Build it. Test it. Fix it. Keep it.", go: "Build a robot", again: "Build another robot" },
   { ...RESCUE, art: "/images/lula/rescue/door.webp", line: "Plan the way. Fly it. Bring everybody home.", go: "Start a rescue", again: "Find another robot" },
   { ...STORE, art: "/images/lula/store/door.webp", line: "Name it. Open it. Run it.", go: "Open my store", again: "Back to my store" },
   { ...CLUB, art: "/images/lula/club/door.webp", line: "Find the clues. Say how you know.", go: "Solve a case", again: "Solve another case" },
+  { ...WEATHER, art: "/images/lula/weather/door.webp", line: "Set the day. Watch it. Change it.", go: "Make weather", again: "More weather" },
 ];
 const BED = 6;
 /** Stories live in the Library now. */
@@ -60,9 +64,9 @@ export function PlayCards() {
   const { plays } = useLula();
   return (
     <>
-      <ul className="mb-4 grid gap-4 sm:mb-6 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
-        {BIG.map((g) => (
-        <li key={g.id}>
+      <ul className="mb-4 grid gap-4 sm:mb-6 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
+        {BIG.map((g, i) => (
+        <li key={g.id} className={i < 2 ? "xl:col-span-6" : "xl:col-span-3"}>
           <Link href={g.href} className="fac-door little-card">
             <Image src={g.art} width={1200} height={750} unoptimized alt="" />
             <span>

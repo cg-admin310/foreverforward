@@ -1,4 +1,4 @@
-// Where the sun is over South Los Angeles at a given moment, and which look
+// Where the sun is over Los Angeles at a given moment, and which look
 // the home page's neighborhood should show. Pure functions: the same code runs
 // on the server (a first guess) and in the browser (the real answer).
 //
@@ -8,7 +8,7 @@
 export type Phase = "night" | "dawn" | "day" | "golden" | "dusk";
 export const PHASES: Phase[] = ["dawn", "day", "golden", "dusk", "night"];
 
-// South Los Angeles.
+// Los Angeles.
 const LAT = 33.99;
 const LON = -118.3;
 

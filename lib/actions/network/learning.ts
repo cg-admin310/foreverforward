@@ -391,12 +391,12 @@ async function enrollInto(
   const { data: owner } = await db.from("net_orgs").select("is_host").eq("id", course.org_id).maybeSingle();
   const freeEverywhere = !!owner?.is_host;
 
-  // In Lula, Tech Ready Youth and Press Start are for ages 13 to 18, taught as
+  // In LULA, Tech Ready Youth and Press Start are for ages 13 to 18, taught as
   // a class. Nobody starts one alone, and the younger kids at a school can't join.
   if (isLulaOrg(access.org.slug) && isTeenClass(course.slug) && !access.canTeach) {
     const born = access.viewer.member.date_of_birth;
     const age = born ? ageOn(born) : null;
-    if (age === null || age < MIN_AGE) return { success: false, error: "This class is for ages 13 to 18. There's plenty more in Lula until then." };
+    if (age === null || age < MIN_AGE) return { success: false, error: "This class is for ages 13 to 18. There's plenty more in LULA until then." };
     if (!cohort) return { success: false, error: "This one is taught as a class. Your teacher adds you when the next one opens." };
   }
 

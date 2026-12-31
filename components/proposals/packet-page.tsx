@@ -62,7 +62,7 @@ export function PacketPage({ packet: k, amounts, url, preview }: { packet: Packe
   const paste = useMemo(
     () =>
       [
-        "Forever Forward is a 501(c)(3) nonprofit in South Los Angeles that teaches technology to fathers, teens and kids, free for the people in its classes.",
+        "Forever Forward is a 501(c)(3) nonprofit in Los Angeles that teaches technology to fathers, teens and kids, free for the people in its classes.",
         lines.length ? `The sponsorship we're considering: ${lines.join("; ")}.` : "",
         total ? `Suggested gift: ${total}.` : "",
         PACKET_STATUS,

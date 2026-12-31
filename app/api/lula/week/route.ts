@@ -1,4 +1,4 @@
-// The weekly email to parents and guardians: what their kids did on Lula.
+// The weekly email to parents and guardians: what their kids did on LULA.
 // Called once a week by the schedule in vercel.json, with
 // `Authorization: Bearer <CRON_SECRET>`.
 //

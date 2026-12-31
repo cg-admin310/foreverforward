@@ -19,7 +19,7 @@ const DAILY = 8;
 
 export async function POST(request: NextRequest) {
   const me = await getLulaPlayer();
-  if (!me?.canTeach) return bad("Only Lula educators can do that.", 403);
+  if (!me?.canTeach) return bad("Only LULA Educators can do that.", 403);
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? "Check the form and try again.", 400);
   if (!engineEnabled()) return bad("The course maker isn't on yet. You can still build a course by hand.", 503);
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   const school = schoolOfCourse(parsed.data.brief.grade);
   if (!me.teaches.includes(school)) return bad("You don't teach in that school yet. Ask Forever Forward to add you.", 403);
   const org = await getOrgBySlug(orgOf(school));
-  if (!org) return bad("Lula isn't set up yet.", 503);
+  if (!org) return bad("LULA isn't set up yet.", 503);
   const body = parsed.data;
 
   if (body.step === "plan") {

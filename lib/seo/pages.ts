@@ -21,23 +21,60 @@ const DEFAULT_IMAGE = "/images/brand/ff-social-og.jpg";
 
 export const PAGES: Record<string, PageSeo> = {
   "/": {
-    title: "Forever Forward: Free Tech Classes & Family Nights in South LA",
+    title: "Forever Forward: Free Tech Classes & Family Nights in LA",
     absolute: true,
     description:
-      "Free tech classes, job simulators, career training and family movie nights in South Los Angeles, plus hands-on AI and tech help for local organizations.",
+      "Free tech classes, job simulators, career training and family movie nights in Los Angeles, plus hands-on AI and tech help for local organizations.",
     image: DEFAULT_IMAGE,
   },
   "/about": {
-    title: "About Forever Forward, a South LA Tech Nonprofit",
+    title: "About Forever Forward, an LA Tech Nonprofit",
     absolute: true,
     description:
-      "How a dad who ran data center and IT systems started Forever Forward in 2023, and how it grew from fathers to the whole South Los Angeles community.",
+      "How a dad who ran data center and IT systems started Forever Forward in 2023, and how it grew from fathers to the whole Los Angeles community.",
     image: share("about"),
   },
   "/about/travis": {
-    title: "Travis: AI Help Finder for LA (In Development)",
+    title: "Meet Travis, Our AI Helper",
     description:
-      "Travis is an AI resource manager Forever Forward is building to match people in Los Angeles to housing, food, job and child care help. Not live yet.",
+      "Ask Travis about Forever Forward's programs, classes and events, and how to get things done. See what it can do today and what we're building next.",
+    image: DEFAULT_IMAGE,
+  },
+  "/experiences": {
+    title: "VR Training and Escape Rooms for LA Schools and Groups",
+    absolute: true,
+    description:
+      "We bring data center training, an interactive story time and lesson-based escape rooms to Los Angeles schools and organizations. We set up and run it all.",
+    image: DEFAULT_IMAGE,
+  },
+  "/experiences/proving-ground": {
+    title: "VR Data Center Training at Your Site",
+    description:
+      "A four-hour data center simulation for up to 10 people, brought to your organization in Los Angeles. We bring the equipment, the lesson and tech support.",
+    image: DEFAULT_IMAGE,
+  },
+  "/experiences/story-time-with-sprig": {
+    title: "Story Time with Sprig for Grades 1 to 3",
+    description:
+      "An interactive story time kids step into, with reading, math and coloring. About two hours. We bring it to schools and organizations in Los Angeles.",
+    image: DEFAULT_IMAGE,
+  },
+  "/experiences/escape-room-tower": {
+    title: "Escape Room Tower: School Escape Rooms",
+    description:
+      "Escape rooms built on reading, math, science and history, for 4th grade and up. Pick one or have one made for your lesson. We bring it and run it in LA.",
+    image: DEFAULT_IMAGE,
+  },
+  "/work-with-us": {
+    title: "Work With Us: Tutors, Trainers, Case Workers",
+    description:
+      "Forever Forward is looking for LULA Educators to tutor kids, trainers to teach our classes and case workers to help adults plan, around Los Angeles.",
+    image: DEFAULT_IMAGE,
+  },
+  "/reentry": {
+    title: "Reentry: Free Classes and Career Help in LA",
+    description:
+      "Coming home from jail or prison? Free tech classes, job simulators and a case manager in Los Angeles. We don't ask about your record. Partners welcome.",
     image: DEFAULT_IMAGE,
   },
   "/our-work": {
@@ -61,7 +98,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/how-we-built-this": {
     title: "How We Built This Site",
     description:
-      "What Forever Forward's website runs on, how the painted South LA neighborhood and the pictures were made, and every place the site uses AI, in plain words.",
+      "What Forever Forward's website runs on, how the painted LA neighborhood and the pictures were made, and every place the site uses AI, in plain words.",
     image: DEFAULT_IMAGE,
   },
   "/proving-ground": {
@@ -72,9 +109,9 @@ export const PAGES: Record<string, PageSeo> = {
     image: DEFAULT_IMAGE,
   },
   "/for-funders": {
-    title: "Fund Tech Education in South LA: For Funders",
+    title: "Fund Tech Education in LA: For Funders",
     description:
-      "Why tech skills pay off in South Los Angeles, with sourced figures, our logic model, the outcomes we measure, our curriculum and who's accountable.",
+      "Why tech skills pay off in Los Angeles, with sourced figures, our logic model, the outcomes we measure, our curriculum and who's accountable.",
     image: share("for-funders"),
   },
   "/programs": {
@@ -236,6 +273,12 @@ export const PAGES: Record<string, PageSeo> = {
       "How AI works, making a game, reading a paycheck, arguing with data. Short self-paced courses aligned to Common Core and CSTA, with a check before and after.",
     image: "/images/lula/center.jpg",
   },
+  "/lula/makers": {
+    title: "Black inventors: run what they built",
+    description:
+      "Swap a game cartridge, find a lost phone with satellites, land a capsule. Seven working inventions by Black inventors and engineers, free for teens.",
+    image: "/images/lula/center.jpg",
+  },
   "/lula/wonder": {
     title: "What are you wondering? Questions kids ask",
     description:
@@ -271,6 +314,18 @@ export const PAGES: Record<string, PageSeo> = {
     description:
       "Search for clues, read the notes, check who's right and say how you know. Free 3D mysteries for 1st and 2nd grade, read out loud, no sign-in.",
     image: "/images/lula/club/share.webp",
+  },
+  "/lula/little/weather-machine": {
+    title: "Weather Machine: a free 3D weather science game, grades 1 and 2",
+    description:
+      "Set the sun, rain, wind and temperature, then watch what a day does. Guess, test, and change one thing. Free for 1st and 2nd grade, read out loud, no sign-in.",
+    image: "/images/lula/weather/share.webp",
+  },
+  "/lula/little/fly-with-bessie": {
+    title: "Fly with Bessie: a free 3D Bessie Coleman game, K to 5th grade",
+    description:
+      "No flying school in America would teach her, so she learned French. Learn four French words, take the lesson, then fly the air show. Free, no sign-in.",
+    image: "/images/lula/bessie/share.webp",
   },
   "/lula/little/deck": {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
@@ -351,10 +406,10 @@ export const PAGES: Record<string, PageSeo> = {
     image: "/images/lula/center.jpg",
   },
   "/contact": {
-    title: "Contact Forever Forward in South Los Angeles",
+    title: "Contact Forever Forward in Los Angeles",
     absolute: true,
     description:
-      "Call, email or visit our South LA office on Gramercy Place. Ask about classes, events, tech help for your organization, volunteering or partnering with us.",
+      "Call, email or visit our LA office on Gramercy Place. Ask about classes, events, tech help for your organization, volunteering or partnering with us.",
     image: share("contact"),
   },
   "/get-involved/donate": {

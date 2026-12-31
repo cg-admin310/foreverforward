@@ -101,7 +101,7 @@ export function getCategoryGuidelines(category: string): string {
 
     "it-for-nonprofits": `Address nonprofit technology challenges, cybersecurity, practical AI, modernizing systems, and IT best practices. Connect to Tech for Organizations, our nonprofit partnership for organizations that need tech help (not a paid IT service).`,
 
-    community: `Highlight local impact, partnerships, community events, and success stories. Celebrate South LA and our community-first approach.`,
+    community: `Highlight local impact, partnerships, community events, and success stories. Celebrate LA and our community-first approach.`,
 
     "future-tech": `Explain AI, robots, 3D printing, rockets and satellites, future storage, and everyday tech in plain language for every age. Connect to Future Tech sessions and labs.`,
 

@@ -5,7 +5,7 @@ import { loadReports } from "@/lib/actions/lula-safety";
 import { loadReview } from "@/lib/actions/lula-tutors";
 import { LulaReview } from "./review";
 
-export const metadata = { title: "Lula" };
+export const metadata = { title: "LULA" };
 
 export default async function LulaReviewPage() {
   const [data, games, reports, families] = await Promise.all([loadReview(), loadGameReview(), loadReports(), loadFamilies()]);

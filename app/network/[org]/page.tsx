@@ -20,7 +20,7 @@ export default async function OrgLandingPage({ params }: { params: Promise<{ org
   const access = await getOrgAccess(slug);
   const { org } = access;
   if (org.is_host) redirect(access.isActive ? orgPath(org.slug, "home") : "/network");
-  // Lula has its own front door for kids and families.
+  // LULA has its own front door for kids and families.
   if (isLulaOrg(org.slug)) redirect(access.isActive ? orgPath(org.slug, "home") : "/lula/courses");
   const directory = await getNetworkDirectory();
   const courses = directory.courses.filter((c) => c.orgSlug === org.slug);

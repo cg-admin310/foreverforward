@@ -26,12 +26,12 @@ export const MISSION = {
   statement:
     "Forever Forward puts tomorrow's technology in our community's hands. We teach people to use it, train them for careers in it, and help local organizations and businesses run on it.",
   vision:
-    "A South LA where every family, business and organization builds with technology instead of just buying it.",
+    "An LA where every family, business and organization builds with technology instead of just buying it.",
   short:
     "We put tomorrow's technology in our community's hands: we teach people to use it, train them for careers in it, and help local organizations run on it.",
   /** For search results and share cards (under 160 characters). */
   meta:
-    "Free tech courses and career training for families, and hands-on AI help for organizations and small businesses in South Los Angeles.",
+    "Free tech courses and career training for families, and hands-on AI help for organizations and small businesses in Los Angeles.",
   founderNote: "You don't have to know everything to start. Start with what you know, and keep building forward.",
   mantra: "Progress over perfection.",
 } as const;

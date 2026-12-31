@@ -5,12 +5,15 @@
 
 import { useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import type * as THREE from "three";
+import * as THREE from "three";
 import type { KidPlanet } from "@/lib/actions/lula-family";
 import type { StageProps } from "@/components/lula/stage-box";
 import { Shine } from "@/components/lula/little/sync/lands";
 import { Planet } from "@/components/lula/planet/planet";
+import { Space } from "@/components/lula/planet/planet-stage";
 
+/** The same light a kid sees on their own planet page. */
+const SUN: [number, number, number] = [3, 5, 4];
 const FOV = 30;
 /** Room for one planet, its moons and its glass. */
 const WIDE = 2.95;
@@ -42,7 +45,7 @@ function One({ p, i, cols, rows, big, ...stage }: { p: KidPlanet; i: number; col
   return (
     // A little above the middle of its cell, so the name fits under it. Tipped toward us, like looking down at it.
     <group ref={g} position={[((i % cols) - (cols - 1) / 2) * w, ((rows - 1) / 2 - Math.floor(i / cols)) * h + h * 0.11, 0]} rotation-x={0.07} scale={size}>
-      <Planet {...p} {...stage} />
+      <Planet {...p} {...stage} sun={SUN} />
     </group>
   );
 }
@@ -50,13 +53,17 @@ function One({ p, i, cols, rows, big, ...stage }: { p: KidPlanet; i: number; col
 export default function SkyStage({ planets, picked, cols, turn, still, awake }: StageProps & { planets: KidPlanet[]; picked: number; cols: number }) {
   const rows = Math.ceil(planets.length / cols);
   return (
-    <Canvas flat dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: FOV, near: 0.1, far: 80, position: [0, 0, 8] }} aria-hidden>
+    <Canvas gl={{ toneMapping: THREE.NeutralToneMapping }} dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: FOV, near: 0.1, far: 80, position: [0, 0, 8] }} aria-hidden>
       <Aim cols={cols} rows={rows} />
+      {/* A planet's air only looks right with a sky behind it. */}
+      <group scale={4}>
+        <Space still={!!still} />
+      </group>
       {/* The robots are painted metal and need something to reflect. */}
-      {planets.some((p) => p.bots.length || p.found.length || p.store || p.club) && <Shine soft={0.22} />}
-      <hemisphereLight args={["#dcefff", "#ff9d3d", 1.5]} />
-      <directionalLight position={[3, 5, 4]} intensity={2.6} color="#fff1d6" />
-      <directionalLight position={[-5, 1, -3]} intensity={1.6} color="#7fc4ff" />
+      {planets.some((p) => p.bots.length || p.found.length || p.store || p.club || p.weather.length) && <Shine soft={0.22} />}
+      <hemisphereLight args={["#cfe4ff", "#ff9d3d", 1.05]} />
+      <directionalLight position={SUN} intensity={3.1} color="#fff1d6" />
+      <directionalLight position={[-5, 1, -3]} intensity={1.7} color="#7fc4ff" />
       {planets.map((p, i) => (
         <One key={i} p={p} i={i} cols={cols} rows={rows} big={i === picked} turn={turn} still={still} />
       ))}

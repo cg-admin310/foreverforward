@@ -10,6 +10,7 @@ import { NAME_A, NAME_B, type Look, type Slot } from "./catalog";
 import { DRONE_BODIES, DRONE_NAMES } from "./drone";
 import { packBot, type Robot } from "./little/factory";
 import { packHouse, type House } from "./little/club";
+import type { SkyId } from "./little/weather";
 import { packShop, type Shop } from "./little/store";
 import { noteSkill, type SkillId } from "./little/skills";
 import { THINGS } from "./planet";
@@ -27,12 +28,15 @@ const listeners = new Set<() => void>();
 const GUEST = "lula:v1";
 const key = () => (owner ? `${GUEST}:${owner}` : GUEST);
 
+/** A planet nobody else has. */
+const newLand = () => 1 + Math.floor(Math.random() * 999_999_998);
 /** Somebody new: a random name, look and drone, so two friends never start out as twins. */
 function newPlayer(): LulaSave {
   const any = (n: number) => Math.floor(Math.random() * n);
   const hero = any(BASES.length);
   return {
     ...EMPTY_SAVE,
+    land: newLand(),
     hero,
     look: { ...EMPTY_SAVE.look, ...BASES[hero].look, teen: hero + 1 },
     name: [any(NAME_A.length), any(NAME_B.length)],
@@ -47,7 +51,13 @@ function read(k = key()): LulaSave {
       localStorage.setItem(k, JSON.stringify(made));
       return made;
     }
-    return cleanSave(JSON.parse(kept ?? "null"));
+    const save = cleanSave(JSON.parse(kept ?? "null"));
+    if (kept && !save.land) {
+      // They were here before every planet was different.
+      save.land = newLand();
+      localStorage.setItem(k, JSON.stringify(save));
+    }
+    return save;
   } catch {
     return EMPTY_SAVE;
   }
@@ -55,6 +65,7 @@ function read(k = key()): LulaSave {
 const get = () => (current ??= read());
 
 function write(next: LulaSave, sync = true) {
+  if (!next.land) next = { ...next, land: newLand() };
   current = next;
   try {
     localStorage.setItem(key(), JSON.stringify(next));
@@ -168,6 +179,8 @@ export const keepBot = (r: Robot) => updateLula((s) => ({ ...s, bots: [...s.bots
 export const keepShop = (s: Shop) => updateLula((old) => ({ ...old, store: packShop(s) }));
 /** Paints their detective club and picks its badge. */
 export const keepHouse = (h: House) => updateLula((old) => ({ ...old, club: packHouse(h) }));
+/** Sets the weather over their planet. */
+export const pickSky = (sky: SkyId) => updateLula((old) => ({ ...old, sky }));
 /** Notes what a kid did on their own, and what took another try. */
 export const noteSkills = (seen: [SkillId, boolean][]) => updateLula((s) => ({ ...s, skills: seen.reduce((all, [id, alone]) => noteSkill(all, id, alone), s.skills) }));
 

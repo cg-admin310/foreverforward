@@ -54,11 +54,11 @@ export const TIERS: Record<TierId, Tier> = {
     name: "Mobile lab",
     printers: (m) => `4 ${m}, plus cases and a travel kit`,
     filament: "A season of PLA",
-    unlocks: "We take the lab to churches, libraries and schools across South LA.",
+    unlocks: "We take the lab to churches, libraries and schools across LA.",
   },
 };
 
-export const SHIP_TO = "One shipping address: our home base in South Los Angeles.";
+export const SHIP_TO = "One shipping address: our home base in Los Angeles.";
 
 export const DEFAULT_ADD_ONS: ProposalAddOn[] = [
   { id: "training", label: "Training for our instructors", unlocks: "Your courses, so every adult in the room teaches your printer well." },
@@ -185,7 +185,7 @@ export const STRAIGHT_ANSWERS = (ein: string): { q: string; a: string }[] => [
 
 /** Forever Forward in five facts (all on the public site). */
 export const WHO_WE_ARE: string[] = [
-  "A 501(c)(3) nonprofit in South Los Angeles, founded in 2023.",
+  "A 501(c)(3) nonprofit in Los Angeles, founded in 2023.",
   "We teach technology to fathers, teens and kids, and train adults for IT careers.",
   "Our programs are free for the people in them. Sponsors are the reason.",
   "Two courses taught as classes, with Proving Ground job simulators, one of them for teens 13 to 18.",

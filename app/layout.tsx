@@ -37,7 +37,6 @@ export const metadata: Metadata = {
     "3D printing",
     "Los Angeles",
     "Compton",
-    "South LA",
   ],
   authors: [{ name: "Thomas TJ Wilform" }],
   creator: "Forever Forward Foundation",

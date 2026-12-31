@@ -169,7 +169,7 @@ export function JoinNetworkForm({ initialLead, course }: { initialLead?: LeadPre
             autoComplete="email"
           />
         </Field>
-        <Field label="Who you serve" hint="For example: fathers in South LA, or middle and high schoolers after school.">
+        <Field label="Who you serve" hint="For example: fathers in LA, or middle and high schoolers after school.">
           <input className={inputClass} value={form.audience} onChange={set("audience")} maxLength={200} />
         </Field>
         <Field label="About how many learners in your first year?">

@@ -26,6 +26,11 @@ export function FirstStore() {
   const save = useLula();
   const [grade, setGrade] = useState<Grade>(1);
   const [play, setPlay] = useState<{ day: Day; key: number } | null>(null);
+  // They picked this day from down the page. Start back at the top, so they see who's talking.
+  const day = play?.key;
+  useEffect(() => {
+    if (day) scrollTo(0, 0);
+  }, [day]);
   useEffect(() => {
     // Remembered on this device only. The server can't know it, so it's read after the page is up.
     // eslint-disable-next-line react-hooks/set-state-in-effect

@@ -1,4 +1,4 @@
-// The front door for kids, teens and the grown-ups raising them. Lula first,
+// The front door for kids, teens and the grown-ups raising them. LULA first,
 // then the classes and programs, then what's here for parents.
 
 import type { Metadata } from "next";
@@ -29,7 +29,7 @@ const IN_PERSON = [
 ];
 
 const FOR_PARENTS = [
-  { href: "/lula/grown-ups", name: "How Lula works", line: "What kids can do, what you control and how we keep it safe." },
+  { href: "/lula/grown-ups", name: "How LULA works", line: "What kids can do, what you control and how we keep it safe." },
   { href: "/lula/family", name: "Set up a family account", line: "Free. Add your kids, and see how they're doing." },
   { href: "/lula/educators", name: "Tutors and educators", line: "Watch how they teach. You set up every session." },
   { href: "/programs/marigold", name: "Marigold", line: "Free help reading your child's IEP." },
@@ -51,7 +51,7 @@ export default function FamiliesPage() {
               <Image src="/images/lula/outpost.jpg" alt="The Center in LULA: a 3D base on a new planet" fill priority sizes="(min-width: 1024px) 40rem, 100vw" className="object-cover" />
             </div>
             <div className="p-6 sm:p-10">
-              <h2 id="lula" className="text-4xl font-extrabold tracking-tight text-[#F2A93B] sm:text-5xl">Lula</h2>
+              <h2 id="lula" className="text-4xl font-extrabold tracking-tight text-[#F2A93B] sm:text-5xl">LULA</h2>
               <p className="mt-3 text-lg leading-relaxed text-[#D6DCEC]">Worlds to explore, games to play and build, and courses. No sign-in to play, and no ads.</p>
               <p className="mt-6 font-semibold text-[#F5F7FC]">Pick a school</p>
               <ul className="mt-2 grid gap-2">
@@ -66,7 +66,7 @@ export default function FamiliesPage() {
                 ))}
               </ul>
               <Link href="/lula" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-[#F2A93B] px-6 font-semibold text-[#0F1E45] hover:bg-[#FFC85C]">
-                Go to Lula
+                Go to LULA
               </Link>
             </div>
           </div>

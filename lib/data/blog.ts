@@ -46,7 +46,7 @@ export const SAMPLE_POSTS = [
     slug: "when-kids-meet-robots-everything-changes",
     title: "When a Kid Races a Robot They Built, Everything Changes",
     excerpt:
-      "Talent is everywhere. Exposure isn't. Here's what happens the first time a young person in South LA builds a robot with their own hands, and why that moment matters more than any lecture about the future.",
+      "Talent is everywhere. Exposure isn't. Here's what happens the first time a young person in LA builds a robot with their own hands, and why that moment matters more than any lecture about the future.",
     content: `
 # When a Kid Races a Robot They Built, Everything Changes
 
@@ -159,11 +159,11 @@ Movies on the Menu events fill up fast. Check the [events page](/events) for the
   {
     id: "4",
     slug: "tracking-satellites-from-south-la",
-    title: "Tracking Satellites from a South LA Rooftop: A Low Earth Orbit Primer",
+    title: "Tracking Satellites from an LA Rooftop: A Low Earth Orbit Primer",
     excerpt:
       "Thousands of satellites pass over Los Angeles every single day. With a free app and a clear evening, your family can watch them go by. Here's the science, and the spark.",
     content: `
-# Tracking Satellites from a South LA Rooftop: A Low Earth Orbit Primer
+# Tracking Satellites from an LA Rooftop: A Low Earth Orbit Primer
 
 Here's a secret hiding in plain sight: the space age flies over your house every night. Thousands of satellites in low Earth orbit, including the International Space Station, pass above Los Angeles daily, visible to the naked eye if you know when to look up. No telescope required. No permission needed.
 

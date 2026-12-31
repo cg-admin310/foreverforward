@@ -1,5 +1,5 @@
 // Checks the home page neighborhood without a browser:
-// - the sun: sunrise and sunset in South LA land within 4 minutes of the
+// - the sun: sunrise and sunset in LA land within 4 minutes of the
 //   published times on four dates through the year;
 // - geometry: every pin, spot, light box, story point and item sits inside the
 //   painting;
@@ -25,7 +25,7 @@ const ok = (msg: string) => console.log(`  ok   ${msg}`);
 
 // Published sunrise/sunset for Los Angeles, local time, from timeanddate.com
 // (read December 1, 2026; e.g. https://www.timeanddate.com/sun/usa/los-angeles?month=9&year=2026).
-// Their point is downtown; ours is South LA, about a quarter minute later.
+// Their point is downtown; ours is LA, about a quarter minute later.
 const SUN = [
   { date: "2026-03-20", offset: -7, rise: "06:56", set: "19:04" },
   { date: "2026-06-21", offset: -7, rise: "05:42", set: "20:07" },

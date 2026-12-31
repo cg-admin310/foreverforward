@@ -30,7 +30,7 @@ const SIGN_IN_HREF = "/sign-in";
 const GET_STARTED_HREF = "/get-started";
 
 // The menu is grouped by who's visiting, not by which part of the site it is.
-// Kids and teens go to Lula. Young adults, adults and partner organizations go
+// Kids and teens go to LULA. Young adults, adults and partner organizations go
 // to the Learning Network.
 const navLinks: NavLink[] = [
   {
@@ -38,8 +38,8 @@ const navLinks: NavLink[] = [
     dropdown: [
       { href: "/about", label: "Our story", description: "Who we are, how we started, and why" },
       { href: "/programs", label: "All programs", description: "Everything we run, on one page" },
-      { href: "/about/travis", label: "Meet Travis", description: "The AI helper we're building" },
-      { href: "/how-we-built-this", label: "How we built this", description: "Who made this site, and how AI helped" },
+      { href: "/about/travis", label: "Meet Travis", description: "Ask our AI helper about anything here" },
+      { href: "/work-with-us", label: "Work with us", description: "LULA Educators, trainers and case workers" },
       { href: "/contact", label: "Contact", description: "Call, email or visit" },
     ],
   },
@@ -47,7 +47,7 @@ const navLinks: NavLink[] = [
     label: "Kids and families",
     intro: "Kindergarten to 12th grade, and the grown-ups raising them.",
     dropdown: [
-      { href: "/lula", label: "Lula", description: "Games, worlds and courses for kids and teens" },
+      { href: "/lula", label: "LULA", description: "Games, worlds and courses for kids and teens" },
       { href: "/lula/courses/tech-ready-youth", label: "Tech Ready Youth", description: "A hands-on class, ages 13 to 18" },
       { href: "/programs/stories-from-my-future", label: "Stories from My Future", description: "Kids 6 to 12 write a story and 3D-print the hero" },
       { href: "/programs/future-tech", label: "Future Tech", description: "AI, robots, 3D printing and space, every age" },
@@ -56,7 +56,7 @@ const navLinks: NavLink[] = [
     ],
     footerLinks: [
       { href: "/families", label: "See it all" },
-      { href: "/lula/grown-ups", label: "How Lula works" },
+      { href: "/lula/grown-ups", label: "How LULA works" },
     ],
   },
   {
@@ -67,6 +67,7 @@ const navLinks: NavLink[] = [
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project", description: "For fathers and other adults" },
       { href: "/proving-ground", label: "Proving Ground", description: "Job simulators for tech and the trades" },
       { href: "/get-started?for=me", label: "Talk with a case manager", description: "Pick a time and start your plan" },
+      { href: "/reentry", label: "Coming home", description: "For people home from jail or prison" },
     ],
     footerLinks: [
       { href: "/adults", label: "See it all" },
@@ -75,12 +76,18 @@ const navLinks: NavLink[] = [
   },
   {
     label: "For organizations",
-    intro: "For nonprofits, churches, schools, community groups and small businesses.",
+    intro: "For schools, nonprofits, churches, community groups and small businesses.",
     dropdown: [
+      { href: "/experiences/proving-ground", label: "Proving Ground at your place", description: "Data center training, 4 hours, up to 10 people" },
+      { href: "/experiences/story-time-with-sprig", label: "Story Time with Sprig", description: "A story grades 1 to 3 step into" },
+      { href: "/experiences/escape-room-tower", label: "Escape Room Tower", description: "Escape rooms from real lessons, 4th grade and up" },
       { href: "/network/join-the-network", label: "Teach our courses", description: "Join the Learning Network and get your team trained" },
       { href: "/programs/tech-for-organizations", label: "Tech help", description: "IT and AI help, built with your team" },
       { href: "/get-involved/partner", label: "Partner with us", description: "Host a program, a session or an event" },
-      { href: "/our-work", label: "Our work", description: "What we've built with LA organizations" },
+    ],
+    footerLinks: [
+      { href: "/experiences", label: "How a visit works" },
+      { href: "/our-work", label: "Our work" },
     ],
   },
   {

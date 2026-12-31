@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The home page's neighborhood: a painted solarpunk South LA block that
+ * The home page's neighborhood: a painted solarpunk LA block that
  * follows the real time of day in Los Angeles (sunrise, day, golden hour,
  * dusk, night). Five places on the block are the five things Forever Forward
  * does; picking one pushes the view in, lights it up, and shows who it's for

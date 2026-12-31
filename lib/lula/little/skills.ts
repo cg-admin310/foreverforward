@@ -29,6 +29,13 @@ export const SKILLS = {
   time: { name: "Reading a clock", did: "Read a clock and compared it with when friends came and went" },
   fact: { name: "Telling a fact from a guess", did: "Sorted what we can check from what we can't" },
   kind: { name: "Fixing a mix-up kindly", did: "Chose words that were honest and kind" },
+  language: { name: "Learning words in a new language", did: "Heard a French flying word and went the right way" },
+  follow: { name: "Following two directions in a row", did: "Listened to two steps and did them in order" },
+  water: { name: "Where rain and snow go", did: "Filled or saved a pond by choosing how much rain fell or snow melted" },
+  plants: { name: "What plants need", did: "Gave plants the right mix of sun, water and warmth to grow" },
+  thermo: { name: "Reading a thermometer", did: "Picked a temperature on purpose, above or below freezing" },
+  wind: { name: "What wind can move", did: "Chose a wind strong enough to carry something, but not too strong" },
+  predict: { name: "Guessing first, then checking", did: "Said what the weather would do, then watched to find out" },
   fix: { name: "Finding a problem and fixing it", did: "Saw what went wrong, changed that part and tried again" },
 } as const;
 export type SkillId = keyof typeof SKILLS;

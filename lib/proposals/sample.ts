@@ -9,7 +9,7 @@ export const SAMPLE_PROPOSAL: Proposal = {
   color: "#2E8B57",
   look: "precise",
   headline: "Let's put a hero in every kid's hand, printed on a Sample Printworks.",
-  sub: "Forever Forward teaches South LA kids and their parents to invent, write and 3D-print their own heroes. We're choosing one printer partner to build it with.",
+  sub: "Forever Forward teaches LA kids and their parents to invent, write and 3D-print their own heroes. We're choosing one printer partner to build it with.",
   summary: {
     ask: "4 Model One printers, filament, and training for our instructors.",
     get: "Your printer in every 3D-printing lab in our courses, and families who start on your app.",
@@ -24,7 +24,7 @@ export const SAMPLE_PROPOSAL: Proposal = {
     },
     {
       theirs: "Printers for community projects",
-      ours: "A South LA family classroom would be a new kind of home for them.",
+      ours: "An LA family classroom would be a new kind of home for them.",
       source: { label: "Sample Printworks news", url: "https://example.com/donations" },
     },
     {

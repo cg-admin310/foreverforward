@@ -14,6 +14,7 @@ const LEARN = [
   { href: "/network#upcoming", name: "Classes coming up", line: "What's opening next, and how to hear first." },
   { href: "/network/courses", name: "All courses", line: "Work, money, family and health. See what's ready and what's on the way." },
   { href: "/proving-ground", name: "Proving Ground", line: "Practice the job before you get the job, in hands-on simulators." },
+  { href: "/reentry", name: "Coming home from jail or prison", line: "There's a seat for you. We don't ask about your record." },
   { href: "/programs/future-tech", name: "Future Tech", line: "Try AI, robots and 3D printing in person. No experience needed." },
   { href: "/events", name: "Events", line: "Movie nights, outings and game nights for grown folks." },
 ];

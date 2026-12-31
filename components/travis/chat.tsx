@@ -25,6 +25,8 @@ export function TravisChat({
   placeholder,
   onEvent,
   below,
+  sendHistory = false,
+  maxLength = 5000,
 }: {
   ref?: Ref<TravisChatHandle>;
   /** Put in the box to start with. They still press send. */
@@ -39,6 +41,9 @@ export function TravisChat({
   onEvent?: (e: TravisEvent) => void;
   /** Drawn under the last message, inside the scroll area. */
   below?: React.ReactNode;
+  /** Send the conversation along, for a chat the server doesn't keep. */
+  sendHistory?: boolean;
+  maxLength?: number;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [draft, setDraft] = useState(startWith);
@@ -63,7 +68,7 @@ export function TravisChat({
     const before = messages;
     setMessages([...before, { role: "user", content: message }]);
     let reply = "";
-    await streamTravis(endpoint, { ...body, message }, (e) => {
+    await streamTravis(endpoint, { ...body, message, ...(sendHistory && { history: before.slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 4000) })) }) }, (e) => {
       if (e.t === "text") {
         reply += e.d;
         setStatus(null);
@@ -152,7 +157,7 @@ export function TravisChat({
             }
           }}
           rows={Math.min(6, Math.max(1, draft.split("\n").length, Math.ceil(draft.length / 42)))}
-          maxLength={5000}
+          maxLength={maxLength}
           placeholder={placeholder}
           className="min-h-11 flex-1 resize-none rounded-lg border border-[#CBD2E3] bg-white px-3 py-2.5 text-[15px] text-[#0F1E45] placeholder:text-[var(--ff-subtle)] focus:border-[#0F1E45] focus:outline-none focus:ring-2 focus:ring-[#0F1E45]/20"
         />

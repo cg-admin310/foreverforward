@@ -21,7 +21,7 @@ export const LEARNING_NETWORK = {
   line: "Every Forever Forward course in one place: classes taught in person, with short self-paced courses on the way.",
   /** A sentence or two for bridges on other pages. */
   pitch:
-    "The Learning Network is where young adults and adults take our courses. The Father Forward Project is taught as a class by a trained instructor. Courses on money, family, health and work are on the way, some of them self-paced. Teens take their classes in Lula.",
+    "The Learning Network is where young adults and adults take our courses. The Father Forward Project is taught as a class by a trained instructor. Courses on money, family, health and work are on the way, some of them self-paced. Teens take their classes in LULA.",
 } as const;
 
 /**
@@ -451,7 +451,7 @@ export const UPCOMING_ENROLLMENTS: UpcomingEnrollment[] = [
 ];
 
 /**
- * The classes for teens. Families find these in Lula (/lula/courses), never on
+ * The classes for teens. Families find these in LULA (/lula/courses), never on
  * the Learning Network's public pages, which are for young adults and adults.
  * Partner organizations can still teach them to their own teens.
  */
@@ -480,7 +480,7 @@ export const TEEN_CLASSES: UpcomingEnrollment[] = [
 const TEEN_CLASS_SLUGS = new Set(TEEN_CLASSES.map((c) => c.slug));
 export const isTeenClass = (slug: string) => TEEN_CLASS_SLUGS.has(slug);
 
-/** Courses in the works for kids and teens: listed in Lula and for partners, not in the adult catalog. */
+/** Courses in the works for kids and teens: listed in LULA and for partners, not in the adult catalog. */
 export const K12_CATALOG = ["money-sprouts", "code-starters", "money-moves", "first-paycheck", "launch-year", "count-the-real-cost"];
 
 /** Who a course is for on the adult pages, when the shared line also names a teen version. */

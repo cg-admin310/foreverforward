@@ -1,5 +1,5 @@
 -- ============================================================================
--- 047: More than one grown-up for a kid
+-- 048: More than one grown-up for a kid
 --   - lula_kid_adults: other adults a kid's parent invited, by email. "see"
 --     follows along. "manage" is another parent or guardian, who can also change
 --     things once Forever Forward has talked with them
@@ -7,7 +7,7 @@
 --     can invite, remove an adult, change the grade or delete the account
 --   - what a kid may do still rests on that parent's own talk with us, so
 --     nothing about rooms, messages or voice changes here
--- Additive and re-runnable. Apply AFTER 046, by pasting into the Supabase SQL
+-- Additive and re-runnable. Apply AFTER 047, by pasting into the Supabase SQL
 -- editor.
 -- ============================================================================
 

@@ -5,6 +5,7 @@
 import { sharedKids, type Can } from "@/lib/lula/adults";
 import { lastCredited } from "@/lib/lula/credited";
 import { health } from "@/lib/lula/planet";
+import { finished, jobKey } from "@/lib/lula/little/weather";
 import { solved } from "@/lib/lula/little/club";
 import { saved } from "@/lib/lula/little/rescue";
 import { daysDone } from "@/lib/lula/little/store";
@@ -46,6 +47,8 @@ const refresh = () => {
 
 /** Everything it takes to draw a kid's planet. */
 export interface KidPlanet {
+  /** The number that makes this kid's own hills and sea. */
+  seed: number;
   points: Points;
   credits: number;
   health: number;
@@ -56,6 +59,8 @@ export interface KidPlanet {
   days: number;
   club: string;
   cases: number;
+  weather: string[];
+  sky: string;
 }
 /** Another grown-up on a kid's account, or one who's been invited. */
 export interface KidAdult {
@@ -223,7 +228,7 @@ export async function loadFamily(): Promise<Family | null> {
         soon: !own && can === "manage" && role === "see",
         from: own ? null : parent.member.full_name || "Their parent",
         talked: !!parent.checked_at,
-        planet: { points: save.points, credits: save.credits, health: health(save.learned, Date.now()), owned: save.owned, bots: save.bots, found: saved(save.done).map((c) => c.id), store: save.store, days: daysDone(save.done), club: save.club, cases: solved(save.done).length },
+        planet: { seed: save.land, points: save.points, credits: save.credits, health: health(save.learned, Date.now()), owned: save.owned, bots: save.bots, found: saved(save.done).map((c) => c.id), store: save.store, days: daysDone(save.done), club: save.club, cases: solved(save.done).length, weather: finished(save.done).map(jobKey), sky: save.sky },
         adults: own ? adults(l.kid_id) : [],
         name: FIRST(m.full_name),
         username: all ? l.username : null,

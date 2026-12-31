@@ -13,7 +13,6 @@ import {
   Film,
   Utensils,
   Star,
-  CalendarPlus,
   X,
   Loader2,
   CheckCircle,
@@ -26,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NotifyForm } from "@/components/marketing/notify-form";
 import { EVENT_SERIES } from "@/lib/constants";
-import { EASE, SectionHeading } from "@/components/marketing/blocks";
+import { PhotoDoor } from "@/components/site/doors";
 import { eventZone } from "@/lib/event-time";
 import type { Event, EventTicketType, EventAddon } from "@/types/database";
 import dynamic from "next/dynamic";
@@ -101,81 +100,18 @@ const itemVariants = {
   visible: { opacity: 1, y: 0 },
 };
 
-// The Making Moments series, driven by EVENT_SERIES in lib/constants. The
-// signature series and a new one get a full-width card.
-// Light cards: photo on top, who it's for + what it is underneath.
-function SeriesGrid() {
+// The four kinds of nights, from EVENT_SERIES in lib/constants.
+function Series() {
   return (
-    <div className="grid sm:grid-cols-2 gap-6">
-      {EVENT_SERIES.map((series, i) => {
-        const isFlagship = series.flagship;
-        const wide = isFlagship || series.isNew;
-        return (
-          <motion.div
-            key={series.id}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: i * 0.1, ease: EASE }}
-            className={wide ? "sm:col-span-2" : ""}
-          >
-            <Link
-              href={series.href}
-              className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-[#D5DBEA] bg-white ff-light hover:border-[#F2A93B]/60 hover:shadow-[0_18px_50px_rgba(15,30,69,0.08)] transition-all duration-300 ${
-                isFlagship ? "lg:flex-row" : series.isNew ? "lg:flex-row-reverse" : ""
-              }`}
-            >
-              <div
-                className={`relative overflow-hidden ${
-                  wide ? "aspect-[16/9] lg:aspect-auto lg:w-[55%] lg:min-h-[320px]" : "aspect-[16/10]"
-                }`}
-              >
-                <Image
-                  src={series.image}
-                  alt={`${series.name}: ${series.tagline}`}
-                  fill
-                  sizes={wide ? "(max-width: 1024px) 100vw, 55vw" : "(max-width: 640px) 100vw, 50vw"}
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1533]/45 via-transparent to-transparent" />
-                <div className="absolute left-4 top-4 flex items-center gap-2">
-                  <span className="rounded-full bg-white/90 ff-light backdrop-blur px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
-                    {series.audience}
-                  </span>
-                  {isFlagship && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F2A93B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
-                      <Star className="h-3 w-3 fill-current" />
-                      Signature
-                    </span>
-                  )}
-                  {series.isNew && (
-                    <span className="rounded-full bg-[#F2A93B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F1E45]">
-                      New · Date soon
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className={`flex flex-1 flex-col p-6 sm:p-7 ${wide ? "lg:p-10 lg:justify-center" : ""}`}>
-                <h3
-                  className={`font-semibold tracking-tight text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors ${
-                    wide ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"
-                  }`}
-                >
-                  {series.name}
-                </h3>
-                <p className="mt-2 font-medium text-[var(--ff-accent)]">{series.tagline}</p>
-                <p className="mt-2 text-sm sm:text-base text-[var(--ff-muted)] leading-relaxed max-w-lg">
-                  {series.description}
-                </p>
-                <span className="mt-auto pt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#0F1E45] group-hover:text-[var(--ff-accent)] transition-colors">
-                  See what it&apos;s like
-                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </div>
-            </Link>
-          </motion.div>
-        );
-      })}
+    <div id="series" className="scroll-mt-24">
+      <h2 className="text-3xl font-extrabold tracking-tight text-[#0F1E45] sm:text-4xl">Four ways we get together</h2>
+      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {EVENT_SERIES.map((s) => (
+          <li key={s.id}>
+            <PhotoDoor href={s.href} image={s.image} who={s.audience} name={s.name} line={s.tagline} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -416,65 +352,16 @@ export function EventsContent({
   // Empty state
   if (!hasEvents) {
     return (
-      <section className="py-20 lg:py-32 bg-gradient-to-b from-[#F5F7FC] to-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="relative"
-          >
-            {/* Decorative background */}
-            <div className="absolute inset-0 bg-[#0F1E45] ff-dark rounded-3xl transform rotate-1" />
-            <div className="relative bg-white ff-light rounded-3xl p-12 lg:p-16 border border-[#CBD2E3] shadow-xl">
-              <div className="text-center">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="w-24 h-24 rounded-full bg-gradient-to-br from-[#F2A93B] to-[#D98A1C] flex items-center justify-center mx-auto mb-8"
-                >
-                  <CalendarPlus className="h-12 w-12 text-white" />
-                </motion.div>
-
-                <h2 className="text-3xl lg:text-4xl font-bold text-[#0F1E45] mb-4">
-                  The next moment is in the works
-                </h2>
-                <p className="text-lg text-[var(--ff-muted)] mb-8 max-w-lg mx-auto leading-relaxed">
-                  The next movie night, hair day, grown-folks outing or family
-                  takeover is coming together right now. Leave your email and
-                  you&apos;ll hear the date before anyone else.
-                </p>
-
-                <div className="mx-auto max-w-md text-left">
-                  <NotifyForm source="events" label="Your email" button="Notify me" />
-                </div>
-                <p className="mt-5 text-sm text-[var(--ff-muted)]">
-                  Questions?{" "}
-                  <Link href="/contact" className="font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4">
-                    Contact us
-                  </Link>
-                </p>
-              </div>
+      <section className="bg-[#F5F7FC] ff-light py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+          <div id="calendar" className="mb-16 grid scroll-mt-24 gap-6 rounded-3xl border border-[#CBD2E3] bg-white ff-light p-6 sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-12">
+            <div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0F1E45]">The next night is in the works.</h2>
+              <p className="mt-3 text-lg leading-relaxed text-[#4A5677]">Leave your email, and you&apos;ll hear the date before anyone else.</p>
             </div>
-          </motion.div>
-
-          {/* The Series — always visible */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="mt-14 scroll-mt-24"
-            id="series"
-          >
-            <SectionHeading
-              eyebrow="The series"
-              title="Four ways we"
-              highlight="make moments."
-              className="mb-8"
-            />
-            <SeriesGrid />
-          </motion.div>
+            <NotifyForm source="events" label="Your email" button="Tell me first" />
+          </div>
+          <Series />
         </div>
       </section>
     );
@@ -482,41 +369,13 @@ export function EventsContent({
 
   return (
     <>
-      {/* Series + Upcoming Events */}
+      {/* Upcoming events, then the four kinds of nights */}
       <section className="relative py-16 lg:py-24 bg-[#F5F7FC] ff-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* The Series grid */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-16 scroll-mt-24"
-            id="series"
-          >
-            <SectionHeading
-              eyebrow="The series"
-              title="Four ways we"
-              highlight="make moments."
-              intro="Pick the one that fits your crew. Every one is built around showing up together."
-              className="mb-8"
-            />
-            <SeriesGrid />
-          </motion.div>
-
-          {/* Upcoming Events */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-8"
-          >
-            <SectionHeading
-              eyebrow="On the calendar"
-              title="Upcoming"
-              highlight="events."
-              intro="Grab your spot. Free events still need a quick registration so we save you a seat."
-            />
-          </motion.div>
+          <div id="calendar" className="mb-8 scroll-mt-24">
+            <h2 className="text-3xl font-extrabold tracking-tight text-[#0F1E45] sm:text-4xl">Coming up</h2>
+            <p className="mt-3 max-w-xl text-lg leading-relaxed text-[#4A5677]">Sign up to save your seat, even when it&apos;s free.</p>
+          </div>
 
           {/* Events Grid */}
           <motion.div
@@ -758,6 +617,9 @@ export function EventsContent({
               );
             })}
           </motion.div>
+          <div className="mt-16">
+            <Series />
+          </div>
         </div>
       </section>
 

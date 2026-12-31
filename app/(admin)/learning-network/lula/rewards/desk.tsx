@@ -396,9 +396,9 @@ export function RewardDeskView({ d }: { d: RewardDesk }) {
     <div className="max-w-5xl space-y-8 text-[#0F1E45]">
       <div>
         <Link href="/learning-network/lula" className="text-sm font-semibold text-[var(--ff-secondary)] underline underline-offset-4">
-          Back to Lula
+          Back to LULA
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">Lula rewards</h1>
+        <h1 className="mt-2 text-2xl font-bold">LULA rewards</h1>
         <p className="mt-1 max-w-2xl text-[var(--ff-muted)]">
           {d.ready ? "Things companies donate, that kids trade points for. Nothing goes out until a parent or guardian says yes." : "The rewards tables aren't all in the database yet. Run migrations 039 and 045."}
         </p>

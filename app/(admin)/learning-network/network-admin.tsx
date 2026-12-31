@@ -34,7 +34,7 @@ const TOOL_GROUPS: {
     links: [
       { href: "/learning-network/outcomes", label: "Outcomes", icon: BarChart3 },
       { href: "/learning-network/requests", label: "Partner requests", icon: Inbox },
-      { href: "/learning-network/lula", label: "Lula tutors", icon: Gamepad2 },
+      { href: "/learning-network/lula", label: "LULA tutors", icon: Gamepad2 },
       { href: "/learning-network/feedback", label: "Step feedback", icon: MessageSquare },
       { href: "/learning-network/errors", label: "Error log", icon: CircleAlert },
     ],

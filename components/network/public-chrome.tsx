@@ -6,6 +6,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { AskTravis } from "@/components/travis/ask-travis";
 import { LEARNING_LENSES, LEARNING_STYLES, orgPath } from "@/lib/network/constants";
 
 /** The photo for a course card: our documentary photos for the signature courses, else the course's own cover. */
@@ -27,7 +28,7 @@ const NAV = [
   { href: "/network/courses", label: "Courses" },
   { href: "/proving-ground", label: "Proving Ground" },
   { href: "/network/join-the-network", label: "For organizations" },
-  { href: "/lula", label: "Lula for teens" },
+  { href: "/lula", label: "LULA for teens" },
 ];
 
 export function NetworkHeader({ cta = { href: "/network#join", label: "Join the network" } }: { cta?: { href: string; label: string } }) {
@@ -84,7 +85,7 @@ export function NetworkHeader({ cta = { href: "/network#join", label: "Join the 
 export function NetworkFooter() {
   return (
     <footer className="bg-[#0A1533] ff-dark">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#9AA6C4] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 pb-24 pt-8 text-sm text-[#9AA6C4] sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>The Learning Network is where every Forever Forward course lives. Forever Forward is a 501(c)(3) nonprofit in Los Angeles.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           <li>
@@ -114,6 +115,7 @@ export function NetworkFooter() {
           </li>
         </ul>
       </div>
+      <AskTravis />
     </footer>
   );
 }

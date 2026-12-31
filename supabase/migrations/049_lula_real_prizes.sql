@@ -1,5 +1,5 @@
 -- ============================================================================
--- 048: A parent decides about real-life prizes
+-- 049: A parent decides about real-life prizes
 --   - lula_kids.prizes: starts off. While it's off, a kid can look and save up,
 --     and can't ask. Elementary kids have it too
 --   - lula_ask_reward: checks that switch, and keeps how the kid would like to
@@ -7,7 +7,7 @@
 --     address still comes from the parent, never the kid
 -- The old code still works after this runs, but real rewards stay closed for a
 -- kid until their parent switches them on.
--- Additive and re-runnable. Apply AFTER 047, by pasting into the Supabase SQL
+-- Additive and re-runnable. Apply AFTER 048, by pasting into the Supabase SQL
 -- editor, and BEFORE the new code goes live.
 -- ============================================================================
 

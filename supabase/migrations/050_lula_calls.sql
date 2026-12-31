@@ -1,10 +1,10 @@
 -- ============================================================================
--- 049: Lula, calling friends over
+-- 050: LULA, calling friends over
 --   - lula_calls: "come to where I am", from one friend to another. It lasts 90
 --     seconds. There's no text in it: a room, a place, and maybe a job
 --   - only for two teens who both said yes, whose parents still allow friends
 --   - the friend chooses. Saying no is never shown to whoever called
--- Additive and re-runnable. Apply AFTER 046 and BEFORE the new site goes live.
+-- Additive and re-runnable. Apply AFTER 047 and BEFORE the new site goes live.
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS lula_calls (

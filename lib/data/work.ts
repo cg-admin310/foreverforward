@@ -58,8 +58,8 @@ export const WORK: WorkStory[] = [
     org: "Eve's Garden of Wellness",
     url: "https://www.evesgardenofwellness.org/",
     kind: "partner",
-    where: "South Los Angeles",
-    serves: "Community sound healing and breathwork for youth and adults in South LA.",
+    where: "Los Angeles",
+    serves: "Community sound healing and breathwork for youth and adults in LA.",
     problem:
       "A community wellness organization needed a website that felt like its space, and a way for people to join and stay connected as members.",
     did: ["Built their website.", "Built the membership portal behind it."],

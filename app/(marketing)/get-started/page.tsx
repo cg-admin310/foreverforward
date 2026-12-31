@@ -10,20 +10,21 @@ import { pageMetadata } from "@/lib/seo/pages";
 export const metadata: Metadata = pageMetadata("/get-started");
 
 const WHO = [
-  { id: "child", href: "/get-started?for=child", name: "My child or teen", line: "Lula, classes and programs, kindergarten to 12th grade." },
+  { id: "child", href: "/get-started?for=child", name: "My child or teen", line: "LULA, classes and programs, kindergarten to 12th grade." },
   { id: "me", href: "/get-started?for=me", name: "Me", line: "A class, a new career, or someone to help me plan. For adults." },
-  { id: "organization", href: "/get-started?for=organization", name: "My organization", line: "Teach our courses, get tech help or host something with us." },
+  { id: "organization", href: "/get-started?for=organization", name: "My organization", line: "Bring a program to your site, teach our courses or get tech help." },
 ] as const;
 type Who = (typeof WHO)[number]["id"];
 
 const ELSEWHERE = [
   { href: "/events", name: "A family event", line: "See what's coming up and save a seat." },
   { href: "/get-involved/donate", name: "To give", line: "Any amount helps pay for classes and tutoring." },
+  { href: "/work-with-us", name: "To work here", line: "Tutors, trainers and case workers." },
   { href: "/get-involved/volunteer", name: "To volunteer", line: "Teach, mentor or crew an event." },
 ];
 
 const CHILD = [
-  { href: "/lula", name: "Play and learn on Lula", line: "Every grade. Free, and no sign-in to start." },
+  { href: "/lula", name: "Play and learn on LULA", line: "Every grade. Free, and no sign-in to start." },
   { href: "/lula/family#set-up", name: "Set up a family account", line: "For tutoring, classes with an educator, and seeing how they're doing." },
   { href: "/lula/courses/tech-ready-youth", name: "Tech Ready Youth", line: "Ages 13 to 18. Laptops, robots and 3D printing, taught as a class." },
   { href: "/lula/courses/press-start", name: "Press Start", line: "Ages 13 to 18. Build a gaming PC and run a real tournament." },
@@ -36,16 +37,20 @@ const ME = [
   { href: "/network#join", name: "Hear about classes first", line: "Join the Learning Network. It's free." },
   { href: "/network/courses/father-forward-project", name: "The Father Forward Project", line: "Six sessions for fathers and other adults." },
   { href: "/get-involved/enroll?program=future-tech-sessions", name: "Future Tech Sessions", line: "Ninety minutes with AI, robots or 3D printing." },
+  { href: "/reentry", name: "Coming home from jail or prison", line: "What's here for you. We don't ask about your record." },
 ];
 
 const ORGANIZATION = [
+  { href: "/experiences/proving-ground", name: "Proving Ground at your place", line: "Our data center simulation. Four hours, up to 10 people." },
+  { href: "/experiences/story-time-with-sprig", name: "Story Time with Sprig", line: "Grades 1 to 3. An interactive story with reading, math and coloring." },
+  { href: "/experiences/escape-room-tower", name: "Escape Room Tower", line: "4th grade and up. Escape rooms built on your lessons." },
   { href: "/network/join-the-network", name: "Teach our courses", line: "Join the Learning Network. We train your instructors." },
   { href: "/programs/tech-for-organizations", name: "Get tech help", line: "Bring us the one task that eats your week." },
   { href: "/get-involved/partner", name: "Host or partner", line: "A program, a session or an event with your people." },
 ];
 
 const HERO: Record<Who, { title: string; gold: string; body: string }> = {
-  child: { title: "For your", gold: "child or teen.", body: "Start with Lula today. A parent or guardian signs up for anything with a class or a tutor." },
+  child: { title: "For your", gold: "child or teen.", body: "Start with LULA today. A parent or guardian signs up for anything with a class or a tutor." },
   me: { title: "Let's figure out", gold: "what's next.", body: "Tell us who you are. We'll email you a private page where you can pick a time to talk and start your plan. No account needed." },
   organization: { title: "For your", gold: "organization.", body: "Nonprofits, churches, schools, community groups and small businesses." },
 };

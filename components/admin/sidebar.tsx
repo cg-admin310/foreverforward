@@ -61,9 +61,9 @@ const navigation: NavGroup[] = [
     ],
   },
   {
-    title: "Lula",
+    title: "LULA",
     items: [
-      { name: "Lula desk", href: "/learning-network/lula", icon: Rocket, roles: ["super_admin", "case_worker"] },
+      { name: "LULA desk", href: "/learning-network/lula", icon: Rocket, roles: ["super_admin", "case_worker"] },
       { name: "Tutoring", href: "/learning-network/lula/tutoring", icon: Clock, roles: ["super_admin", "case_worker"] },
       { name: "Rewards", href: "/learning-network/lula/rewards", icon: Gift, roles: ["super_admin", "case_worker"] },
     ],
@@ -134,7 +134,7 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
     ),
   })).filter((group) => group.items.length > 0);
 
-  // Only the closest match lights up: /learning-network/lula is Lula, not Learning Network.
+  // Only the closest match lights up: /learning-network/lula is LULA, not Learning Network.
   const current = filteredNavigation
     .flatMap((group) => group.items.map((item) => item.href))
     .filter((href) => pathname === href || pathname.startsWith(`${href}/`))

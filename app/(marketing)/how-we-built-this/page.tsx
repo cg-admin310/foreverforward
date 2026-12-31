@@ -63,7 +63,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           up with the day one, then blended the two into sunrise, golden hour and dusk.
         </p>
         <p>
-          The page works out where the sun is over South Los Angeles right now, using the same equations NOAA
+          The page works out where the sun is over Los Angeles right now, using the same equations NOAA
           publishes, and shows the matching look. A small test checks those sunrise and sunset times against published
           ones through the year.
         </p>
@@ -104,7 +104,12 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           dropped, nothing you type is saved, and if the AI isn&apos;t available a simple word match answers instead.
         </li>
         <li>
-          <strong>Messages from our forms</strong>{" "}are sorted by AI so they reach the right person.
+          <strong>Travis</strong>{" "}answers questions about Forever Forward in the corner of our public pages. It works from
+          the same program list and calendar this site uses, and the chat isn&apos;t saved. It also helps our case managers
+          and the adults in our programs.
+        </li>
+        <li>
+          <strong>Messages from our forms</strong>{" "}are sorted by AI so they reach the right person. Notes from people who want to work here go straight to a person.
         </li>
         <li>
           <strong>Marigold</strong>{" "}explains a child&apos;s IEP in plain language. It explains; it doesn&apos;t advise.

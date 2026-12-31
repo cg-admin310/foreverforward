@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/marketing/navbar";
 import { FooterPremium } from "@/components/marketing/footer-premium";
+import { AskTravis } from "@/components/travis/ask-travis";
 import { MotionProvider } from "@/components/marketing/motion-provider";
 
 export default function MarketingLayout({
@@ -18,6 +19,7 @@ export default function MarketingLayout({
         {children}
       </main>
       <FooterPremium />
+      <AskTravis />
     </MotionProvider>
   );
 }

@@ -130,7 +130,7 @@ export function ResetPasswordForm({ orgSlug }: { orgSlug: string }) {
       setError(updateError.message);
       return;
     }
-    // A Lula parent isn't a member of the class site, so there's nothing to join.
+    // A LULA parent isn't a member of the class site, so there's nothing to join.
     if (isLulaOrg(orgSlug) && (await isLulaParent().catch(() => false))) return window.location.assign("/lula/family");
     const res = await joinOrg(orgSlug);
     if (!res.success || !res.data) {

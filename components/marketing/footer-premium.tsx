@@ -17,7 +17,7 @@ const LINK_GROUPS = [
   {
     title: "Kids and families",
     links: [
-      { label: "Lula", href: "/lula" },
+      { label: "LULA", href: "/lula" },
       { label: "For grown-ups", href: "/lula/grown-ups" },
       { label: "Programs for kids", href: "/families" },
     ],
@@ -27,37 +27,42 @@ const LINK_GROUPS = [
     links: [
       { label: "Learning Network", href: "/network" },
       { label: "All courses", href: "/network/courses" },
+      { label: "Coming home", href: "/reentry" },
       { label: "Events", href: "/events" },
     ],
   },
   {
     title: "For organizations",
     links: [
+      { label: "Bring it to your site", href: "/experiences" },
       { label: "Teach our courses", href: "/network/join-the-network" },
       { label: "Tech help", href: "/programs/tech-for-organizations" },
       { label: "Our work", href: "/our-work" },
     ],
   },
   {
-    title: "Ways to give",
+    title: "Get involved",
     links: [
       { label: "Donate", href: "/get-involved/donate" },
       { label: "Sponsor", href: "/get-involved/sponsor" },
       { label: "Give products", href: "/get-involved/give-products" },
       { label: "Volunteer", href: "/get-involved/volunteer" },
+      { label: "Work with us", href: "/work-with-us" },
       { label: "For funders", href: "/for-funders" },
     ],
   },
 ] as const;
 
-// Phones: the eight doors people tap most, in two columns.
+// Phones: the ten doors people tap most, in two columns.
 const PHONE_LINKS = [
-  { label: "Lula for kids", href: "/lula" },
+  { label: "LULA for kids", href: "/lula" },
   { label: "For parents", href: "/families" },
   { label: "For adults", href: "/adults" },
   { label: "Events", href: "/events" },
   { label: "Donate", href: "/get-involved/donate" },
-  { label: "Partner with us", href: "/get-involved/partner" },
+  { label: "For organizations", href: "/experiences" },
+  { label: "Work with us", href: "/work-with-us" },
+  { label: "Coming home", href: "/reentry" },
   { label: "About us", href: "/about" },
   { label: "Sign in", href: "/sign-in" },
 ] as const;
@@ -185,7 +190,7 @@ export function FooterPremium() {
         </div>
 
         {/* Legal line */}
-        <div className="mt-8 flex flex-col gap-2 border-t border-[#1B2D5C] pt-4 text-xs text-[#9AA6C4] md:flex-row md:items-center md:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t border-[#1B2D5C] pb-16 pt-4 text-xs text-[#9AA6C4] md:flex-row md:items-center md:justify-between">
           <p>
             © {year} Forever Forward Foundation, a 501(c)(3) nonprofit. EIN {CONTACT_INFO.ein}.
           </p>

@@ -1,7 +1,7 @@
 "use server";
 
 // Friends, and what they type to each other. The rules live in the database
-// (migration 046): friends only, ages 13 to 17, one school, and both parents'
+// (migration 047): friends only, ages 13 to 17, one school, and both parents'
 // switches on. Every message is also checked against words.ts first.
 
 import { after } from "next/server";

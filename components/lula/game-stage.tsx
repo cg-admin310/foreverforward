@@ -3,6 +3,7 @@
 // Every game runs in this: start, play (full screen if you like), finish.
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { bucket } from "@/lib/lula/buckets";
 import { game as findGame, type GameInfo } from "@/lib/lula/catalog";
 import type { ArcadeGame } from "@/lib/lula/maker";
+import { gamePicture } from "@/lib/lula/pictures";
 import { GROWS } from "@/lib/lula/planet";
 import { award, countPlay, pay, saveBest, useLula } from "@/lib/lula/progress";
 import { sfx, useMuted } from "@/lib/lula/sound";
@@ -164,7 +166,8 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
           <div className={cn("mx-auto grid min-h-full max-w-6xl items-center gap-x-12 gap-y-6 px-5 py-6 sm:py-10", !made && "lg:grid-cols-[1.1fr_1fr]")}>
             {!made && (
               <div className="lula-pop aspect-[20/11] w-full overflow-hidden rounded-3xl border-[10px] max-lg:max-w-[17rem] lg:order-2" style={{ background: b.color, borderColor: b.color }}>
-                <GameArt id={id} />
+                {/* The race has a picture, and no drawing. */}
+                {id === "skyline-run" ? <Image src={gamePicture(id)!} alt="" width={800} height={450} unoptimized className="h-full w-full object-cover" /> : <GameArt id={id} />}
               </div>
             )}
             <div className="flex flex-col">

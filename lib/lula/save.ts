@@ -8,11 +8,14 @@ import { BASES, everyday, PLAYERS, teenOf } from "./players";
 import { JOB_IDS } from "./outpost/jobs";
 import { cleanBots } from "./little/factory";
 import { cleanHouse } from "./little/club";
+import { cleanSky } from "./little/weather";
 import { cleanShop } from "./little/store";
 import { cleanSkills, mergeSkills, type Skills } from "./little/skills";
 import { BOTTOMS, EXTRAS, HAIR, JETS, NAME_A, NAME_B, SHOES, SKIN, START_LOOK, TOPS, type Look } from "./catalog";
 
 export interface LulaSave extends Wallet {
+  /** Which planet is theirs. The number makes its hills, sea and colors, and never changes. 0 is not picked yet. */
+  land: number;
   points: Points;
   best: Record<string, number>;
   /** Projects and explores that already paid out. */
@@ -44,6 +47,8 @@ export interface LulaSave extends Wallet {
   store: string;
   /** Their detective club: its color and its badge. Empty until they join. */
   club: string;
+  /** The weather over their planet, picked at the Weather Machine. */
+  sky: string;
   /** What a younger kid can do, seen in how they play. */
   skills: Skills;
   /** What the wallet took in today, and which day that was. */
@@ -51,7 +56,7 @@ export interface LulaSave extends Wallet {
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -78,6 +83,7 @@ export function cleanSave(input: unknown): LulaSave {
   };
   const teen = int(look.teen, PLAYERS.length);
   return {
+    land: int(s.land, 999_999_999),
     points: Object.fromEntries(BUCKETS.map((b) => [b.id, int(points[b.id], 1_000_000)])) as Points,
     best: Object.fromEntries(Object.entries(rec(s.best)).filter(([k]) => ID.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 1_000_000)])),
     done: Array.isArray(s.done) ? [...new Set(s.done.filter((d): d is string => typeof d === "string" && ID.test(d)))].slice(0, 400) : [],
@@ -111,6 +117,7 @@ export function cleanSave(input: unknown): LulaSave {
     bots: cleanBots(s.bots),
     store: cleanShop(s.store),
     club: cleanHouse(s.club),
+    sky: cleanSky(s.sky),
     skills: cleanSkills(s.skills),
     earned: typeof s.earned === "number" ? int(s.earned, 10_000_000) : START_POINTS,
     credits: int(s.credits, 10_000_000),
@@ -138,6 +145,8 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   const tie = a.styled === b.styled;
   const fresh = tie ? a.look === START_LOOK && a.name[0] === 0 && a.name[1] === 0 : b.styled > a.styled;
   return cleanSave({
+    // The account's planet is the one they know.
+    land: b.land || a.land,
     points: Object.fromEntries(BUCKETS.map((k) => [k.id, Math.max(a.points[k.id], b.points[k.id])])),
     best,
     done: [...a.done, ...b.done],
@@ -156,6 +165,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     bots: [...b.bots, ...a.bots],
     store: a.store || b.store,
     club: a.club || b.club,
+    sky: a.sky || b.sky,
     skills: mergeSkills(a.skills, b.skills),
     earned: Math.max(a.earned, b.earned),
     spent: Math.max(a.spent, b.spent),

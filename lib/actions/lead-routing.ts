@@ -16,6 +16,7 @@ import type {
 } from "@/types/database";
 import { classifyLead } from "@/lib/ai/classify-lead";
 import { after } from "next/server";
+import { EXPERIENCES } from "@/lib/data/experiences";
 import { sendFormEmails } from "@/lib/email/forms";
 
 // ============================================================================
@@ -39,7 +40,8 @@ export type FormType =
   | "newsletter"
   | "event_ticket"
   | "sponsorship"
-  | "network_member";
+  | "network_member"
+  | "team_interest";
 
 export interface UTMParams {
   utm_source?: string;
@@ -101,6 +103,7 @@ const FORM_TO_LEAD_TYPE: Record<FormType, LeadType> = {
   event_ticket: "general",
   sponsorship: "donation",
   network_member: "program",
+  team_interest: "general",
 };
 
 // Form types that create secondary records
@@ -146,9 +149,10 @@ export async function routeFormSubmission(
     }
 
     // Step 4: Trigger AI classification (immediate, as per user preference)
+    // Never for people who want to work here: a person reads those, not AI.
     let aiClassification: AILeadClassification | undefined;
     try {
-      const classificationResult = await classifyLead(lead.id);
+      const classificationResult = formType === "team_interest" ? { success: false as const, data: undefined } : await classifyLead(lead.id);
       if (classificationResult.success && classificationResult.data) {
         aiClassification = classificationResult.data;
       }
@@ -318,7 +322,7 @@ function prepareLeadData(
       return {
         ...baseData,
         notes: [
-          `Partnership Type: ${formData.partnershipType || "Not specified"}`,
+          `Partnership Type: ${EXPERIENCES.find((e) => e.id === formData.partnershipType)?.name ?? formData.partnershipType ?? "Not specified"}`,
           `Org Size: ${formData.organizationSize || "Not specified"}`,
           ...extra,
           "",
@@ -340,6 +344,13 @@ function prepareLeadData(
           .filter(Boolean)
           .join("\n"),
         tags: ["sponsorship", ...((formData.interests as string[]) ?? [])],
+      };
+
+    case "team_interest":
+      return {
+        ...baseData,
+        notes: [`Wants to work with us: ${formData.role || "Not specified"}`, formData.message ? `\n${formData.message}` : ""].filter(Boolean).join("\n"),
+        tags: ["team", String(formData.roleId ?? "")].filter(Boolean),
       };
 
     case "network_member":

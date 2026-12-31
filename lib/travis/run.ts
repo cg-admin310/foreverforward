@@ -47,6 +47,8 @@ export async function runTravis(opts: {
   tools: TravisTool[];
   emit: (e: TravisEvent) => void;
   signal?: AbortSignal;
+  effort?: "low" | "medium";
+  maxTokens?: number;
 }): Promise<string> {
   const client = new Anthropic();
   const tools = opts.tools.map((t) => ({
@@ -63,8 +65,8 @@ export async function runTravis(opts: {
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const body = {
       model: TRAVIS_MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "medium" as const },
+      max_tokens: opts.maxTokens ?? 16000,
+      output_config: { effort: opts.effort ?? ("medium" as const) },
       system: [{ type: "text" as const, text: opts.system, cache_control: { type: "ephemeral" as const } }],
       tools,
       messages,

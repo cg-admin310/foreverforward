@@ -80,7 +80,7 @@ export default function TermsPage() {
               <ul className={list}>
                 <li>
                   You must be 13 or older to create an account. For a younger
-                  kid on Lula, their parent or guardian creates it.
+                  kid on LULA, their parent or guardian creates it.
                 </li>
                 <li>
                   If you are under 18, you need a parent or guardian&apos;s
@@ -89,7 +89,7 @@ export default function TermsPage() {
                   they say yes.
                 </li>
                 <li>
-                  On Lula, only a parent or legal guardian who is 18 or older
+                  On LULA, only a parent or legal guardian who is 18 or older
                   can set up an account for a kid. You&apos;re responsible for
                   what you switch on for them, and you can delete their
                   account any time.

@@ -1,6 +1,6 @@
 "use client";
 
-// Reports, families, videos and kids' games, on the Lula staff page.
+// Reports, families, videos and kids' games, on the LULA staff page.
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

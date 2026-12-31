@@ -456,7 +456,7 @@ export function ContactContentPremium() {
             >
               {/* Map */}
               <div>
-                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Visit our office in South LA</h3>
+                <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Visit our office</h3>
                 <div className="aspect-video rounded-3xl overflow-hidden bg-[#ECEFF7] ff-light border border-[#D5DBEA] relative">
                   <iframe
                     src={MAP_EMBED_URL}

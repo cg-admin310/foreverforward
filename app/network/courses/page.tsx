@@ -1,5 +1,5 @@
 // Every Forever Forward course for young adults and adults: the ones ready now
-// (with their syllabi; teens find theirs in Lula), the catalog in the works (filter by how it's taught
+// (with their syllabi; teens find theirs in LULA), the catalog in the works (filter by how it's taught
 // and by subject), the career tracks, and the lesson engine to try. The
 // network's front page only teases these; partners see the same catalog with
 // "Ask for this course" on /network/join-the-network.
@@ -46,7 +46,7 @@ const SIGNATURE_SYLLABI = new Set(["father-forward-project"]);
 export default async function CoursesPage() {
   const directory = await getNetworkDirectory();
   // Only Forever Forward's own courses are listed: partners teach our courses.
-  // The teen classes are listed in Lula instead.
+  // The teen classes are listed in LULA instead.
   const hostCourses = directory.courses.filter((c) => c.isHost && !isTeenClass(c.courseSlug));
   const loaded = hostCourses.length > 0;
   const courses = (loaded ? hostCourses : SIGNATURE).map((c) => ({ ...c, delivery: "instructor_led" }));
@@ -75,7 +75,7 @@ export default async function CoursesPage() {
               {(["One", "Two", "Three", "Four", "Five"] as const)[courses.length - 1] ?? courses.length} ready now, {total - courses.length} more in the works. Every one
               ends with something done, not just learned. For teens,{" "}
               <Link href="/lula/courses" className="font-semibold text-white underline underline-offset-4">
-                see the courses in Lula
+                see the courses in LULA
               </Link>
               .
             </p>

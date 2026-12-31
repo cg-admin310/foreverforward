@@ -6,7 +6,7 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { heightAt } from "./terrain";
+import { useLand } from "./land";
 
 type Vec = [number, number, number];
 const UP = new THREE.Vector3(0, 1, 0);
@@ -15,10 +15,11 @@ const Paint = ({ c }: { c: string }) => <meshLambertMaterial color={c} flatShadi
 const Glow = ({ c }: { c: string }) => <meshBasicMaterial color={c} toneMapped={false} />;
 
 function Stand({ at, r, children }: { at: Vec; r: number; children: React.ReactNode }) {
-  const v = new THREE.Vector3(...at).normalize();
+  const land = useLand();
+  const v = land.once(`near${at}`, () => land.dry(new THREE.Vector3(...at).normalize()));
   const q = new THREE.Quaternion().setFromUnitVectors(UP, v);
   return (
-    <group position={v.clone().multiplyScalar(r * (0.995 + Math.max(0, heightAt(v))))} quaternion={q}>
+    <group position={v.clone().multiplyScalar(r * (0.995 + Math.max(0, land.height(v))))} quaternion={q}>
       {children}
     </group>
   );
