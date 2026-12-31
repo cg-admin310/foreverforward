@@ -54,7 +54,7 @@ export const PAGES: Record<string, PageSeo> = {
     image: DEFAULT_IMAGE,
   },
   "/experiences/story-time-with-sprig": {
-    title: "Story Time with Sprig for Grades 1 to 3",
+    title: "Story Time with Sprig for Ages 7 to 10",
     description:
       "An interactive story time kids step into, with reading, math and coloring. About two hours. We bring it to schools and organizations in Los Angeles.",
     image: DEFAULT_IMAGE,

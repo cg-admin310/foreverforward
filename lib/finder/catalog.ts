@@ -27,7 +27,7 @@ const WORDS: Record<string, string[]> = {
   commonground: ["co-parent", "coparent", "custody", "ex", "parenting plan", "schedule with my ex"],
   "tech-for-organizations": ["nonprofit", "church", "business", "organization", "website", "ai for my", "staff", "systems", "small business", "school"],
   bring_proving_ground: ["data center", "vr", "headset", "virtual reality", "simulation", "workforce", "our clients", "reentry program", "our site"],
-  bring_story_time: ["story time", "storytime", "1st grade", "2nd grade", "3rd grade", "first graders", "second graders", "third graders", "elementary school", "sprig"],
+  bring_story_time: ["story time", "storytime", "2nd grade", "3rd grade", "4th grade", "second graders", "third graders", "fourth graders", "elementary school", "sprig"],
   bring_escape_tower: ["escape room", "4th grade", "5th grade", "6th grade", "students", "classroom", "teacher", "my class"],
   reentry: ["reentry", "prison", "jail", "parole", "probation", "coming home", "incarcerated", "felony", "my record", "a record"],
   "work-with-us": ["tutor", "teach for you", "hiring", "work for you", "case worker", "caseworker", "trainer", "work with you"],

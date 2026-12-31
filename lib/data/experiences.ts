@@ -64,13 +64,13 @@ export const EXPERIENCES: Experience[] = [
     slug: "story-time-with-sprig",
     id: "bring_story_time",
     name: "Story Time with Sprig",
-    who: "Grades 1 to 3",
+    who: "Ages 7 to 10",
     line: "A story kids step into, with reading, math and coloring. About two hours.",
     title: "Sprig reads the story. The kids step inside it.",
     body: "Sprig is our friendly reading robot. We bring the equipment and turn your room into the story, so kids don't just listen. They help it along. Then they read, count and color what they saw.",
     facts: [
       { label: "How long", value: "About 2 hours" },
-      { label: "Who it's for", value: "Grades 1 to 3" },
+      { label: "Who it's for", value: "Ages 7 to 10" },
       { label: "Where", value: "Your school or site" },
     ],
     visit: [
@@ -87,7 +87,7 @@ export const EXPERIENCES: Experience[] = [
       { q: "Who is with the children?", a: "Our team runs it, and one of your staff stays in the room. Everyone from our team who works with kids completes a Live Scan background check and mandated-reporter training first." },
       QUOTE,
     ],
-    ages: "Grades 1 to 3",
+    ages: "Ages 7 to 10",
   },
   {
     slug: "escape-room-tower",
