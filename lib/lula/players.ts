@@ -52,6 +52,8 @@ export const everyday = (i: number) => (isSuit(i) ? i + SUITS.length : i);
 /** Everybody you can pick, with the number they're saved by. */
 export const PICKS = PLAYERS.map((p, i) => ({ ...p, i })).filter((p) => !isSuit(p.i));
 export const playerPicture = (i: number) => `/images/lula/players/${PLAYERS[i].id}.webp`;
+/** The same players drawn as younger kids, for Sky Deck. The first eight have one, from Design/Sky_Deck_Picker_01. */
+export const deckPicture = (i: number) => (i < BASES.length ? `/images/lula/players/deck-${i + 1}.webp` : playerPicture(i));
 /** Older saves don't say which teen. If they never changed the clothes, they're still the one they picked. */
 export function teenOf(look: Omit<Look, "teen">, hero: number): number {
   const was = PLAYERS[hero].look;

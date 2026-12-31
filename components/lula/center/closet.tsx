@@ -10,13 +10,14 @@ import { cn } from "@/lib/utils";
 import { HAIR, NAME_A, NAME_B, owns, SKIN, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, type DroneLook } from "@/lib/lula/drone";
 import { pickHero, restyle, useLula } from "@/lib/lula/progress";
-import { PICKS, playerPicture } from "@/lib/lula/players";
+import { deckPicture, PICKS, playerPicture } from "@/lib/lula/players";
 import { jobsDone } from "@/lib/lula/save";
 import { useDeck } from "./side";
 
 /** The twelve teens they can be. */
 function Avatars() {
   const save = useLula();
+  const picture = useDeck() ? deckPicture : playerPicture;
   const box = "relative min-w-0 overflow-hidden rounded-xl border-4 border-transparent bg-[var(--panel)] hover:bg-white/20";
   const on = "border-[var(--gold)]";
   return (
@@ -26,7 +27,7 @@ function Avatars() {
         {PICKS.map((p) => (
             <button key={p.id} type="button" aria-pressed={save.look.teen === p.i + 1} aria-label={p.about} onClick={() => pickHero(p.i)} className={cn(box, "h-32", save.look.teen === p.i + 1 && on)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={playerPicture(p.i)} alt="" width={p.w} height={p.h} loading="lazy" className="absolute inset-0 h-full w-full object-contain p-1" />
+              <img src={picture(p.i)} alt="" width={p.w} height={p.h} loading="lazy" className="absolute inset-0 h-full w-full object-contain p-1" />
             </button>
           ))}
         <button type="button" aria-pressed={!save.look.teen} onClick={() => restyle((s) => ({ look: { ...s.look, teen: 0 } }))} className={cn(box, "col-span-4 min-h-12 px-3 font-bold", !save.look.teen && on)}>
