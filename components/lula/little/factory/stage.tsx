@@ -60,13 +60,13 @@ function useCamera() {
 }
 
 /** A handful of bits that fly up and fall: sparks, mud, water, confetti. */
-interface Pop {
+export interface Pop {
   key: number;
   at: [number, number, number];
   colors: string[];
   wide: number;
 }
-function Burst({ pop, many = 36 }: { pop: React.RefObject<Pop>; many?: number }) {
+export function Burst({ pop, many = 36 }: { pop: React.RefObject<Pop>; many?: number }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const run = useRef({ key: 0, t: 99, bits: Array.from({ length: many }, () => [0, 0, 0, 0]) });
   const tmp = useMemo(() => new THREE.Object3D(), []);

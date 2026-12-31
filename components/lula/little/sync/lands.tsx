@@ -12,7 +12,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 type Kind = "paint" | "metal" | "glass" | "leaf" | "glow";
 export type Part = [kind: Kind, geometry: THREE.BufferGeometry];
-export type LandName = "city" | "home" | "small" | "park" | "wind" | "night" | "fan" | "block" | "pc" | "robot" | "cloud" | "factory";
+export type LandName = "city" | "home" | "small" | "park" | "wind" | "night" | "fan" | "block" | "pc" | "robot" | "cloud" | "factory" | "rescue";
 
 // Every model shares the same five surfaces, so there is little for the graphics chip to switch.
 const skin = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
@@ -49,7 +49,7 @@ export function Model({ parts, glow, every }: { parts: Part[]; glow?: THREE.Mate
 }
 
 /** A whole island. */
-export function Land({ name }: { name: Exclude<LandName, "fan" | "block" | "pc" | "robot" | "cloud" | "factory"> }) {
+export function Land({ name }: { name: Exclude<LandName, "fan" | "block" | "pc" | "robot" | "cloud" | "factory" | "rescue"> }) {
   return <Model parts={useParts(name)[name]} />;
 }
 

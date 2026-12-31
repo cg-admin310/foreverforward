@@ -959,10 +959,71 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
 .fac-num { display: grid; height: 3.4rem; width: 3.4rem; flex: none; place-items: center; border-radius: 50%; background: #101d38; color: #ffc94f; font: 700 1.7rem var(--font-pop), sans-serif; }
 @media (max-width: 640px) { .fac-job .fac-road { display: none; } }
 .fac-stage canvas { touch-action: none; }
-/* The picture on one side and the words on the other, so nothing covers the robot. */
+/* The picture on top and the words under it, so nothing covers the robot. Two of these sit side by side. */
 .fac-door { display: grid; overflow: hidden; background: #101d38; color: #fffdf5; }
 .fac-door img { height: 100%; width: 100%; object-fit: cover; }
 .fac-door > span { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.5rem; padding: 1.3rem 1.4rem 1.6rem; font-size: 1.3rem; }
 .fac-door strong { font: 700 clamp(1.9rem, 4vw, 3rem)/1.05 var(--font-pop), sans-serif; }
 .fac-door .little-btn { margin-top: 0.6rem; }
-@media (min-width: 768px) { .fac-door { grid-template-columns: 1.35fr 1fr; } .fac-door > span { padding: 2rem 2.2rem; } }
+.fac-door { height: 100%; grid-template-rows: auto 1fr; }
+.fac-door img { height: auto; aspect-ratio: 8 / 5; }
+.fac-door .little-btn { margin-top: auto; }
+
+/* ---------- Mango's Rescue Mission ---------- */
+.res-parade { height: clamp(19rem, 50vh, 30rem); background: linear-gradient(#1b2f6d, #3f7fd6 78%, #8fc8f2); }
+.res-face img { width: 172%; margin-left: -34%; margin-top: 4%; }
+.res-stage[data-theme="garden"] { background: linear-gradient(#3f9fe6, #bfe9f8); }
+.res-stage[data-theme="farm"] { background: linear-gradient(#5ab0ea, #ffe3a8); }
+.res-stage[data-theme="cave"] { background: radial-gradient(circle at 50% 35%, #56429f, #231a52 75%); }
+.res-stage[data-theme="server"] { background: radial-gradient(circle at 50% 35%, #2b62b8, #0f1c4a 75%); }
+.res-stage, .res-stage:active { cursor: grab; }
+.res-card { display: grid; height: 3.2rem; width: 3.2rem; place-items: center; border-radius: 0.9rem; background: var(--c, #3f8fe0); color: #fffdf5; }
+.res-card svg { height: 68%; width: 68%; }
+/* Each card has its own color, and its arrow says the same thing without it. */
+.res-card[data-op="up"], .res-card[data-op="go"] { --c: #1f6fd0; }
+.res-card[data-op="right"], .res-card[data-op="tr"] { --c: #b8432b; }
+.res-card[data-op="down"], .res-card[data-op="hop"] { --c: #6d4bc0; }
+.res-card[data-op="left"], .res-card[data-op="tl"] { --c: #157a68; }
+.res-hand { display: flex; gap: 4px; }
+.res-hand .res-card { height: 2.2rem; width: 2.2rem; border-radius: 0.6rem; }
+@media (max-width: 640px) { .res-hand { display: none; } }
+.res-now { position: absolute; left: 50%; top: 0.7rem; translate: -50% 0; display: flex; align-items: center; gap: 0.6rem; border-radius: 1.1rem; background: #fffdf5; padding: 0.35rem 1.1rem 0.35rem 0.4rem; font: 700 1.5rem var(--font-pop), sans-serif; white-space: nowrap; pointer-events: none; }
+.res-now .res-card { height: 2.6rem; width: 2.6rem; }
+.res-tray { grid-template-columns: 1fr auto; min-height: 13.2rem; align-content: start; }
+.res-plan { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.res-strip { display: flex; flex: 1; min-width: min(100%, 20rem); min-height: 4.6rem; flex-wrap: wrap; align-items: center; gap: 0.4rem; border-radius: 1.3rem; background: #22356b; padding: 0.5rem 0.6rem; }
+.res-strip[data-open="true"] { box-shadow: 0 0 0 5px #ffb92e; }
+.res-strip li { position: relative; }
+.res-strip li[data-gap="true"]::before, .res-strip li[data-end="true"]::after { content: ""; position: absolute; top: -0.2rem; bottom: -0.2rem; left: -0.35rem; width: 0.35rem; border-radius: 1rem; background: #ffb92e; }
+.res-strip li[data-end="true"]::after { left: auto; right: -0.35rem; }
+.res-strip button { position: relative; display: block; border-radius: 1rem; cursor: grab; touch-action: none; transition: transform 0.2s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.res-strip button[aria-pressed="true"] { transform: translateY(-4px); box-shadow: 0 0 0 4px #fffdf5; }
+.res-strip button[data-now="true"] { transform: scale(1.14); box-shadow: 0 0 0 4px #ffb92e; z-index: 1; }
+.res-strip button[data-bad="true"] { box-shadow: 0 0 0 5px #ff7a3d; }
+.res-strip button[data-bad="true"]::after { content: "!"; position: absolute; right: -0.45rem; top: -0.6rem; display: grid; height: 1.6rem; width: 1.6rem; place-items: center; border-radius: 50%; background: #ffb92e; color: #101d38; font: 900 1.2rem/1 var(--font-pop), sans-serif; }
+.res-strip button[data-gone="true"] { opacity: 0.3; }
+.res-n { position: absolute; left: -0.25rem; bottom: -0.3rem; display: grid; height: 1.3rem; min-width: 1.3rem; place-items: center; border-radius: 1rem; background: #fffdf5; color: #101d38; font: 700 0.95rem/1 var(--font-pop), sans-serif; }
+.res-next { display: flex; min-height: 3.2rem; min-width: 3.2rem; align-items: center; justify-content: center; border: 3px dashed #8fa3dd; border-radius: 0.9rem; padding: 0 0.9rem; color: #fffdf5; font: 700 1.2rem var(--font-pop), sans-serif; }
+.res-laps { display: flex; align-items: center; gap: 0.6rem; font: 700 1.25rem var(--font-pop), sans-serif; }
+.res-laps strong { display: inline-block; min-width: 1.2ch; text-align: center; font-size: 2rem; line-height: 1; }
+.res-laps button:disabled { opacity: 0.35; }
+.res-cards { display: flex; gap: 0.6rem; min-width: 0; }
+.res-big { display: flex; min-width: 0; flex: 1; max-width: 9rem; flex-direction: column; align-items: center; gap: 0.3rem; border-radius: 1.3rem; background: #fffdf5; padding: 0.5rem 0.4rem 0.5rem; font: 700 1.1rem/1.1 var(--font-pop), sans-serif; box-shadow: 0 4px 0 #d9c08f; cursor: grab; touch-action: none; transition: transform 0.2s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.res-big:hover { transform: translateY(-3px); }
+.res-big:active { transform: scale(0.95); }
+.res-big .res-card { height: 3.6rem; width: 3.6rem; }
+.res-go { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.6rem; }
+.res-go .little-btn { gap: 0.4rem; white-space: nowrap; }
+.res-go [data-on="true"] { background: #ffb92e !important; }
+.res-ghost { position: fixed; z-index: 60; translate: -50% -70%; rotate: -5deg; scale: 1.25; pointer-events: none; filter: drop-shadow(0 12px 8px #101d3860); }
+@media (max-width: 700px) {
+  .res-tray { grid-template-columns: minmax(0, 1fr); min-height: 15.4rem; }
+  .res-strip { gap: 0.35rem; min-height: 3.6rem; padding: 0.4rem 0.45rem; }
+  .res-strip .res-card { height: 2.75rem; width: 2.75rem; }
+  .res-next { min-height: 2.75rem; min-width: 2.75rem; font-size: 1.05rem; }
+  .res-big { max-width: none; font-size: 1rem; }
+  .res-big .res-card { height: 3rem; width: 3rem; }
+  .res-go { grid-column: 1; justify-content: center; flex-wrap: nowrap; }
+  .res-go .little-btn { min-height: 54px; padding: 0 14px; font-size: 1.05rem; }
+  .res-go .little-btn svg { display: none; }
+}

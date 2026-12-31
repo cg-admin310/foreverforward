@@ -126,6 +126,12 @@ export const sfx = {
     const t = audio().currentTime;
     [0, 0.28, 0.56].forEach((d) => tone(t + d, 90, 170, 0.22, 0.25, "sawtooth"));
   },
+  /** Mango going up and over. */
+  hop: () => {
+    const t = audio().currentTime;
+    noise(t, 0.28, 0.12, 1800);
+    tone(t, 300, 760, 0.3, 0.2);
+  },
   down: () => tone(audio().currentTime, 420, 60, 0.9, 0.28, "triangle"),
   beep: () => {
     const t = audio().currentTime;

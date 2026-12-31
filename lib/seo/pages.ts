@@ -248,6 +248,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Pick the wheels, arm and batteries, load it up and test it on a real 3D road. If it gets stuck, fix it. Free for 1st and 2nd grade, read out loud, no sign-in.",
     image: "/images/lula/factory/share.webp",
   },
+  "/lula/little/mango-rescue": {
+    title: "Mango's Rescue Mission: a free first coding game, grades 1 and 2",
+    description:
+      "Lay out the steps and watch Mango fly them in 3D. If the plan goes wrong, find the step and fix it. Free for 1st and 2nd grade, read out loud, no sign-in.",
+    image: "/images/lula/rescue/share.webp",
+  },
   "/lula/little/deck": {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
     description:

@@ -13,6 +13,7 @@ import { buildKey, COMIC_KEY, deckGame } from "./little/deck/deck";
 import { KNOW, knowKey } from "./little/deck/know";
 import { FACTORY, NAMES, openBot, order, ORDERS, jobKey } from "./little/factory";
 import { littleGame } from "./little/games";
+import { CALLS, callKey, RESCUE } from "./little/rescue";
 import { JOBS } from "./outpost/jobs";
 import type { LulaSave } from "./save";
 
@@ -36,7 +37,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   const out: Activity[] = [];
   for (const [id, n] of Object.entries(now.plays)) {
     const more = n - (old.plays[id] ?? 0);
-    const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : undefined);
+    const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : id === RESCUE.id ? RESCUE : undefined);
     if (more > 0 && g) out.push({ kind: "play", line: `Played ${g.name}${times(more)} (${"skill" in g ? g.skill.toLowerCase() : ""})`.replace(" ()", "") });
   }
   for (const [id, n] of Object.entries(now.jobs)) {
@@ -58,6 +59,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   for (const b of BOOKS) if (fresh(bookKey(b.id))) out.push({ kind: "learn", line: `Finished a book: ${b.title}` });
   for (const k of KNOW) if (fresh(knowKey(k.id))) out.push({ kind: "learn", line: `Got ready for middle school: ${k.name.toLowerCase()}` });
   for (const o of ORDERS) if (fresh(jobKey(o))) out.push({ kind: "learn", line: `Built a robot that finished a job: ${order(o.id)!.title}` });
+  for (const c of CALLS) if (fresh(callKey(c))) out.push({ kind: "learn", line: `Planned a rescue, step by step: ${c.title}` });
   const had = new Set(old.bots.map((b) => openBot(b)?.name));
   for (const b of now.bots.map(openBot)) if (b && !had.has(b.name)) out.push({ kind: "make", line: `Built a robot and named it ${NAMES[b.name]}` });
   const [was, is] = [levelOf(totalPoints(old.points)).level, levelOf(totalPoints(now.points)).level];

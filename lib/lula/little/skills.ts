@@ -8,6 +8,11 @@ export const SKILLS = {
   measure: { name: "Measuring to a number", did: "Set an arm to an exact number of blocks" },
   power: { name: "Counting by 5s to plan ahead", did: "Worked out how many batteries a trip takes" },
   budget: { name: "Staying inside a budget", did: "Built a working robot without going over" },
+  steps: { name: "Putting steps in order", did: "Planned a whole path before Mango took off" },
+  arrows: { name: "Up, down, left and right", did: "Picked the arrow that matched where to go" },
+  turns: { name: "Left and right from someone else's side", did: "Steered Mango using Mango's own left and right" },
+  repeat: { name: "Spotting what repeats", did: "Found a short pattern and repeated it to go a long way" },
+  debug: { name: "Finding a mistake in a plan", did: "Watched a plan go wrong, found the bad step and fixed it" },
   fix: { name: "Finding a problem and fixing it", did: "Saw what went wrong, changed that part and tried again" },
 } as const;
 export type SkillId = keyof typeof SKILLS;

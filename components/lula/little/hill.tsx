@@ -9,6 +9,7 @@ import { COOL } from "@/lib/lula/little/full-sync";
 import { LITTLE } from "@/lib/lula/little/games";
 import { STORY_GAME } from "@/lib/lula/little/library";
 import type { PicId } from "@/lib/lula/little/pics";
+import { RESCUE } from "@/lib/lula/little/rescue";
 import { useLula } from "@/lib/lula/progress";
 import { Pic } from "./pics";
 import { SayButton } from "./say-button";
@@ -16,6 +17,10 @@ import { Solo } from "./solo";
 
 const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "feelings-tree": "tree" };
 const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden" };
+const BIG = [
+  { ...FACTORY, art: "/images/lula/factory/door.webp", line: "Build it. Test it. Fix it. Keep it.", go: "Build a robot", again: "Build another robot" },
+  { ...RESCUE, art: "/images/lula/rescue/door.webp", line: "Plan the way. Fly it. Bring everybody home.", go: "Start a rescue", again: "Find another robot" },
+];
 const BED = 6;
 /** Stories live in the Library now. */
 export const HILL = LITTLE.filter((g) => g.id !== STORY_GAME);
@@ -49,17 +54,22 @@ export function Hill() {
 export function PlayCards() {
   const { plays } = useLula();
   return (
+    <>
+      <ul className="mb-4 grid gap-4 sm:mb-6 sm:gap-6 md:grid-cols-2">
+        {BIG.map((g) => (
+        <li key={g.id}>
+          <Link href={g.href} className="fac-door little-card">
+            <Image src={g.art} width={1200} height={750} unoptimized alt="" />
+            <span>
+              <strong>{g.name}</strong>
+              <span>{g.line}</span>
+              <span className="little-btn little-btn-gold">{plays[g.id] ? g.again : g.go}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+      </ul>
         <ul className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
-          <li className="col-span-2 md:col-span-3">
-            <Link href={FACTORY.href} className="fac-door little-card">
-              <Image src="/images/lula/factory/door.webp" width={1200} height={750} unoptimized alt="" />
-              <span>
-                <strong>{FACTORY.name}</strong>
-                <span>Build it. Test it. Fix it. Keep it.</span>
-                <span className="little-btn little-btn-gold">{plays[FACTORY.id] ? "Build another robot" : "Build a robot"}</span>
-              </span>
-            </Link>
-          </li>
           {HILL.map((g, i) => {
             const n = plays[g.id] ?? 0;
             return (
@@ -85,5 +95,6 @@ export function PlayCards() {
             </Link>
           </li>
         </ul>
+    </>
   );
 }
