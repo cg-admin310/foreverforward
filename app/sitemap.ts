@@ -75,6 +75,7 @@ const staticRoutes = [
   "/lula/little/mango-rescue",
   "/lula/little/first-store",
   "/lula/little/detective-club",
+  "/lula/little/fly-with-bessie",
   "/lula/little/full-sync",
   "/lula/little/planet",
   "/lula/little/library",

@@ -29,6 +29,8 @@ export const SKILLS = {
   time: { name: "Reading a clock", did: "Read a clock and compared it with when friends came and went" },
   fact: { name: "Telling a fact from a guess", did: "Sorted what we can check from what we can't" },
   kind: { name: "Fixing a mix-up kindly", did: "Chose words that were honest and kind" },
+  language: { name: "Learning words in a new language", did: "Heard a French flying word and went the right way" },
+  follow: { name: "Following two directions in a row", did: "Listened to two steps and did them in order" },
   fix: { name: "Finding a problem and fixing it", did: "Saw what went wrong, changed that part and tried again" },
 } as const;
 export type SkillId = keyof typeof SKILLS;
