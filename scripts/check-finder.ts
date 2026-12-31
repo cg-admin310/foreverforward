@@ -24,7 +24,7 @@ const CASES: { text: string; expect?: string[]; none?: boolean }[] = [
   { text: "I just got home from prison and need work", expect: ["reentry"] },
   { text: "I want to tutor kids", expect: ["work-with-us"] },
   { text: "I'm a teacher and want an escape room for my students", expect: ["bring_escape_tower"] },
-  { text: "story time for our first graders", expect: ["bring_story_time"] },
+  { text: "story time for our third graders", expect: ["bring_story_time"] },
   { text: "we want vr data center training for our clients", expect: ["bring_proving_ground"] },
   { text: "what's the weather tomorrow", none: true },
   { text: "write me a poem about pizza", none: true },

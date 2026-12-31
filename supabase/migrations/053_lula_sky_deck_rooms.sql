@@ -1,5 +1,5 @@
 -- ============================================================================
--- 052: Rooms for Sky Deck, 3rd to 5th grade, walled off from the teens
+-- 053: Rooms for Sky Deck, 3rd to 5th grade, walled off from the teens
 --   - lula_may_meet now answers 'deck' for a Sky Deck kid. Everything that puts
 --     two players together compares that answer, so a Sky Deck kid only ever
 --     meets Sky Deck kids, and a teen never can
@@ -10,7 +10,7 @@
 --   - moving in or out of elementary switches friends, messages and voice off,
 --     so a yes for one side never carries over to the other
 -- Additive and re-runnable, and running it again never changes what's open.
--- Apply AFTER 051, by pasting into the Supabase SQL editor, and BEFORE the new
+-- Apply AFTER 052, by pasting into the Supabase SQL editor, and BEFORE the new
 -- code goes live.
 -- ============================================================================
 
@@ -23,7 +23,7 @@ ALTER TABLE lula_rooms DROP CONSTRAINT IF EXISTS lula_rooms_school_check;
 ALTER TABLE lula_rooms ADD CONSTRAINT lula_rooms_school_check CHECK (school IN ('middle', 'high', 'deck'));
 
 -- Who this player may meet right now: 'middle', 'high', 'deck', or null.
--- 13 to 17 for the two teen sides, as in 047. Sky Deck is 3rd to 5th grade and
+-- 13 to 17 for the two teen sides, as in 048. Sky Deck is 3rd to 5th grade and
 -- 7 to 12 years old, so a 13 year old in 5th grade meets nobody.
 CREATE OR REPLACE FUNCTION lula_may_meet(p_member UUID)
 RETURNS TEXT LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -43,7 +43,7 @@ RETURNS TEXT LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
         AND m.date_of_birth > (CURRENT_DATE - INTERVAL '18 years') END;
 $$;
 
--- As in 047, except that who the room is for has to be who you may meet.
+-- As in 048, except that who the room is for has to be who you may meet.
 CREATE OR REPLACE FUNCTION lula_join_room(p_code TEXT, p_member UUID)
 RETURNS TEXT LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE v_school TEXT;
@@ -65,7 +65,7 @@ BEGIN
   RETURN 'ok';
 END $$;
 
--- As in 051, and never for Sky Deck.
+-- As in 052, and never for Sky Deck.
 CREATE OR REPLACE FUNCTION lula_pair_may(p_pair UUID, p_what TEXT)
 RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT public.lula_is_open(p_what) AND EXISTS (

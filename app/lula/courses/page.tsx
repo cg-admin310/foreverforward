@@ -9,6 +9,7 @@ import { orgOf, schoolInfo } from "@/lib/lula/school";
 import { getLulaPlayer, getSchool } from "@/lib/lula/server";
 import { NextSession } from "@/components/lula/next-session";
 import { loadKidTutoring } from "@/lib/actions/lula-tutoring-family";
+import { Paths } from "@/components/lula/paths";
 import { SchoolTabs } from "@/components/lula/school-tabs";
 import { WonderList } from "@/components/lula/wonder/list";
 import { LulaTop } from "@/components/lula/top";
@@ -41,8 +42,14 @@ export default async function LulaCoursesPage() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       {tutoring && <NextSession {...tutoring} />}
       {!player?.school && <SchoolTabs now={school} to="courses" />}
+      <section className="mt-10" aria-labelledby="paths">
+        <h2 id="paths" className="lula-shout text-4xl">Pick a path</h2>
+        <p className="mt-3 max-w-xl text-lg text-[var(--soft)]">Each path mixes games, lessons and something real to do. Do them in any order. Your place is saved.</p>
+        <Paths school={school} />
+      </section>
+      {own.length > 0 && <h2 className="lula-shout mt-16 text-4xl">All the courses</h2>}
       {own.length > 0 && (
-        <ol className="mt-10">
+        <ol className="mt-6">
           {own.map((c, i) => (
             <li key={c.id}>
               <Link href={`/lula/learn/${c.id}`} className="course-row group" style={{ "--c": COLORS[i % COLORS.length] } as React.CSSProperties}>

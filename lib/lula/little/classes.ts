@@ -3,11 +3,46 @@
 // page shuffles them.
 
 import type { BucketId } from "@/lib/lula/buckets";
+import type { Mood } from "./games";
+import { MORE_CLASSES } from "./classes-more";
 import type { PicId } from "./pics";
+
+export type Coin = "penny" | "nickel" | "dime" | "quarter";
+/** A kid in a picture. A coat makes a doctor, a suit an astronaut. */
+export interface Kid {
+  skin: 0 | 1 | 2 | 3;
+  shirt: string;
+  hair?: "puffs" | "short" | "braids";
+  wear?: "coat" | "suit";
+  /** Arms up. */
+  up?: boolean;
+  sad?: boolean;
+}
+/** What a page or an answer shows. A plain name is one of the paper pictures; the rest are drawn to order. */
+export type Show =
+  | PicId
+  /** plain and quiet leave the numbers off, for a question. */
+  | { coins: Coin[]; sum?: boolean; plain?: boolean }
+  | { clock: [hour: number, minute: number]; quiet?: boolean }
+  | { blocks: number; quiet?: boolean }
+  | { row: PicId[]; words?: string[]; arrows?: boolean }
+  /** Square brackets light up letters: "[sh]ell". */
+  | { word: string[]; pic?: PicId }
+  | { roll: 1 | 2 | 3; floor?: "smooth" | "carpet" | "grass"; pull?: boolean; same?: boolean }
+  | { cycle: "up" | "cloud" | "rain" | "river" }
+  | { ruler: number }
+  | { face: Mood }
+  | { kids: Kid[]; prop?: "ball" | "swing" | "tower" | "fallen" | "cookie"; night?: boolean }
+  | { place: "desert" | "sea" | "reef" | "pond" | "night" | "grass" | "room"; put: [pic: PicId, x: number, y: number, size: number][] }
+  | { orbit: true };
 
 export interface LittleLesson {
   t: string;
-  pages: { say: string; pic?: PicId; solo?: boolean }[];
+  pages: { say: string; pic?: PicId; solo?: boolean; show?: Show }[];
+  /** A picture to look at while answering. */
+  see?: Show;
+  /** A picture for each answer, in the same order as options. */
+  art?: [Show, Show, Show];
   ask: string;
   options: [string, string, string];
   why: string;
@@ -165,5 +200,6 @@ export const CLASSES: LittleClass[] = [
       },
     ],
   },
+  ...MORE_CLASSES,
 ];
 export const littleClass = (id: string) => CLASSES.find((c) => c.id === id);

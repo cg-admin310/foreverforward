@@ -103,6 +103,8 @@ export const drum = {
   bass: (at: number) => tone(at, 82, 78, 0.5, 0.6, "triangle"),
 };
 export const sfx = {
+  /** One note, for a tune. */
+  note: (hz: number) => tone(audio().currentTime, hz, hz, 0.42, 0.3, "triangle"),
   right: () => {
     const t = audio().currentTime;
     tone(t, 520, 520, 0.1, 0.25, "triangle");

@@ -6,7 +6,7 @@ import type { AdminClient } from "@/lib/supabase/admin";
 
 export type Can = "see" | "manage";
 
-/** Kids another parent shared with this adult. Empty until migration 048 has run. */
+/** Kids another parent shared with this adult. Empty until migration 049 has run. */
 export async function sharedKids(db: AdminClient, adultId: string): Promise<{ kid: string; can: Can }[]> {
   const { data } = await db.from("lula_kid_adults").select("kid_id, can").eq("adult_id", adultId).eq("status", "yes").order("created_at");
   return (data ?? []).map((r) => ({ kid: r.kid_id as string, can: r.can as Can }));

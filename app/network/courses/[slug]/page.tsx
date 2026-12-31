@@ -94,7 +94,7 @@ const LEAVE_WITH: Record<string, string[]> = {
     "A plan for your career, your family and your money",
     "A clear picture of what IT work asks and what it pays",
     "Practice on real job simulators",
-    "Another man checking in on you every week",
+    "Someone from your class checking in on you every week",
   ],
 };
 

@@ -79,7 +79,7 @@ const navLinks: NavLink[] = [
     intro: "For schools, nonprofits, churches, community groups and small businesses.",
     dropdown: [
       { href: "/experiences/proving-ground", label: "Proving Ground at your place", description: "Data center training, 4 hours, up to 10 people" },
-      { href: "/experiences/story-time-with-sprig", label: "Story Time with Sprig", description: "A story grades 1 to 3 step into" },
+      { href: "/experiences/story-time-with-sprig", label: "Story Time with Sprig", description: "A story kids 7 to 10 step into" },
       { href: "/experiences/escape-room-tower", label: "Escape Room Tower", description: "Escape rooms from real lessons, 4th grade and up" },
       { href: "/network/join-the-network", label: "Teach our courses", description: "Join the Learning Network and get your team trained" },
       { href: "/programs/tech-for-organizations", label: "Tech help", description: "IT and AI help, built with your team" },

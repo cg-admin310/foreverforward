@@ -2,6 +2,7 @@
 // and write down the numbers.
 
 import type { BucketId } from "../../buckets";
+import type { Test } from "../../catalog";
 
 export const BUILD_POINTS = 60;
 export interface Build {
@@ -13,12 +14,12 @@ export interface Build {
   need: string[];
   steps: string[];
   /** The part that makes it science: change one thing. */
-  test: { ask: string; ways: [string, string]; unit: string; better: "high" | "low" | "none"; max: number };
+  test: Test;
   think: string;
   job: string;
   careful?: string;
   color: string;
-  icon: "hand" | "plane" | "ice" | "marble" | "dice" | "film";
+  icon: "hand" | "plane" | "ice" | "marble" | "dice" | "film" | "rocket" | "tower" | "lanes" | "map" | "jar" | "zine";
 }
 export const BUILDS: Build[] = [
   { id: "grabber", name: "Cardboard robot hand", line: "Pull the strings and the fingers close.", bucket: "science", mins: "45 minutes", color: "#ffc542", icon: "hand",
@@ -58,5 +59,42 @@ export const BUILDS: Build[] = [
     test: { ask: "How many pictures did you use for one second?", ways: ["First scene", "Smoother scene"], unit: "pictures", better: "none", max: 30 },
     think: "Movies usually show 24 pictures every second. How many would you need for a one minute movie?",
     job: "Animators plan every tiny move. Some movies take years to finish." },
+  { id: "straw-rocket", name: "Straw rocket", line: "Paper, a straw and one big breath.", bucket: "science", mins: "30 minutes", color: "#ff8fc0", icon: "rocket",
+    need: ["Paper", "A straw", "A pencil", "Tape", "Scissors", "A tape measure"],
+    steps: ["Cut a strip of paper about as long as your hand. Roll it around the pencil and tape it into a tube.", "Slide it off. Fold over one end and tape it shut, so no air leaks out. That's the nose.", "Slide the open end onto the straw. It should be loose enough to slide off.", "Put tape on the floor for a launch line. Aim where there are no people, and blow one hard puff.", "Launch three with no fins. Then tape on three paper fins near the open end and launch three more."],
+    test: { ask: "How far does it fly?", ways: ["No fins", "Three fins"], unit: "feet", better: "high", max: 100 },
+    think: "Your breath pushes the rocket for less than a second. What keeps it going straight after that?",
+    job: "Lonnie Johnson was an engineer on NASA missions. At home he used squeezed air to push water, and that turned into the Super Soaker." },
+  { id: "quake-tower", name: "Shake-proof tower", line: "Can your building ride out an earthquake?", bucket: "science", mins: "45 minutes", color: "#ffb35c", icon: "tower",
+    need: ["About 20 straws or strips of rolled paper", "Tape", "A cookie sheet or a tray", "A small book", "A timer"],
+    steps: ["Build a tower at least three straws tall. Start with squares, like a box on top of a box.", "Tape its feet to the tray. Set the small book on top.", "Slide the tray back and forth, fast but the same way every time. Time how long the tower stands.", "Fix it. Then tape a straw from corner to corner on every side, so each square turns into triangles.", "Shake it again, the same way as before."],
+    test: { ask: "How many seconds did it stand?", ways: ["Squares only", "With corner straws"], unit: "seconds", better: "high", max: 120 },
+    think: "Push on the corner of a square and it leans over. Push on a triangle. What's different?",
+    job: "In Los Angeles, engineers add steel braces to older buildings so they can stand up to a quake." },
+  { id: "dice-race", name: "The unfair race", line: "Eleven racers. Two dice. Somebody has a secret.", bucket: "math", mins: "40 minutes", color: "#c9f23c", icon: "lanes",
+    need: ["A big sheet of paper", "A ruler", "2 dice", "11 buttons or coins"],
+    steps: ["Draw 11 lanes. Number them 2 to 12. Make each lane ten spaces long.", "Put a racer at the start of every lane. Everybody playing picks a favorite.", "Roll both dice and add them. That lane's racer moves one space. Keep going until somebody wins.", "Race again. Did the same part of the board win?", "Now count. Roll the dice 36 times and write down how many sevens you get and how many twos. Do that three times."],
+    test: { ask: "In 36 rolls, how many times did it come up?", ways: ["Seven", "Two"], unit: "rolls", better: "none", max: 36 },
+    think: "How many ways can two dice make 7? How many ways can they make 2? Write them all out.",
+    job: "Game designers work out the chances before they pick the rules. So do people who plan for storms." },
+  { id: "treasure-map", name: "Hide it, map it", line: "Your words have to get them there.", bucket: "talk", mins: "45 minutes", color: "#8be08a", icon: "map",
+    need: ["Paper", "Markers", "Something small to hide", "A partner", "A timer"],
+    steps: ["Hide the treasure indoors, or in a yard with a grown-up's okay. Don't let anybody see.", "Write directions using steps and turns. No pointing, and no saying the name of the hiding spot.", "Give your partner only the words. Time them, and don't help. Watch where they go wrong.", "Hide it somewhere new. This time, write the words and draw a map with a key.", "Time them again. Then trade, so they hide it and you hunt."],
+    test: { ask: "How many minutes did it take to find?", ways: ["Words only", "Words and a map"], unit: "minutes", better: "low", max: 60 },
+    think: "Your partner got lost somewhere. Which word did that, and what would you say instead?",
+    job: "People who answer 911 calls give and get directions fast. Every word has to be clear." },
+  { id: "settle-jar", name: "Settle-down jar", line: "Shake it up. Watch it get quiet.", bucket: "mind", mins: "30 minutes", color: "#b79cff", icon: "jar",
+    need: ["A clear plastic jar with a tight lid", "Warm water", "2 spoons of glitter", "Clear glue", "Tape", "A timer"],
+    steps: ["Fill the jar almost to the top with warm water. Add one spoon of glitter.", "Close the lid tight and shake it for five seconds. Time how long until the glitter is on the bottom. Do it three times.", "Open it over a sink. Pour out a little water and stir in a big squeeze of clear glue.", "Shake it and time it again, three times.", "Which one do you like better? Have a grown-up tape the lid shut for good."],
+    test: { ask: "How many seconds until the glitter settles?", ways: ["Just water", "Water and glue"], unit: "seconds", better: "none", max: 900 },
+    think: "When you're upset, your thoughts swirl like that. You can't push them down. What do you do while you wait?",
+    job: "School counselors use tools like this one. They help kids notice a feeling, and give it time to settle.",
+    careful: "Pour leftover glitter water through a paper towel and put the glitter in the trash, not down the drain." },
+  { id: "tiny-book", name: "Eight-page tiny book", line: "One sheet of paper. One person more kids should know.", bucket: "words", mins: "60 minutes", color: "#ff9d76", icon: "zine",
+    need: ["1 sheet of paper", "Scissors", "Markers", "A library book, or a website your grown-up picks", "Someone to read it"],
+    steps: ["Fold the paper in half three times, then open it flat. You'll see eight boxes.", "Fold it in half the short way. Cut the middle line from the fold to the next crease. Open it, fold it the long way and push the ends together until it makes a book.", "Pick a real person you think more kids should know about. Find six true things. Check each one in two places.", "Write one true thing on each page and draw a picture for it. Save the front and back for the covers.", "Let somebody read it once. Take it back and ask what they remember. Make the forgotten pages better, then try a new reader."],
+    test: { ask: "How many of the six facts did your reader remember?", ways: ["First version", "After you fixed it"], unit: "facts", better: "high", max: 6 },
+    think: "Which page did people remember? Was it the words, the picture or the surprise?",
+    job: "Children's book authors read to real kids first, and change the pages where the kids stop listening." },
 ];
 export const build = (id: string) => BUILDS.find((b) => b.id === id);

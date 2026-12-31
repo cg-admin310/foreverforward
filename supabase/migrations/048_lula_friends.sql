@@ -1,5 +1,5 @@
 -- ============================================================================
--- 047: LULA friends, messages, and voice for friends only
+-- 048: LULA friends, messages, and voice for friends only
 --   - lula_friends: two teens who both said yes. Until then, only set phrases
 --   - lula_messages: what friends type to each other. Kept 30 days
 --   - lula_kids.messages: a new switch for parents. It starts OFF for everyone,

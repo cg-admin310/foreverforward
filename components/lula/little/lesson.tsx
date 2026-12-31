@@ -12,6 +12,7 @@ import { award, doneOnce, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { shuffle } from "@/lib/lula/little/games";
+import { ClassArt } from "./class-art";
 import { Pic } from "./pics";
 import { SayButton } from "./say-button";
 import { Solo } from "./solo";
@@ -81,8 +82,8 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
       <div className="flex flex-1 flex-col justify-center py-6">
         {step === "read" && (
           <article className="little-book" key={page}>
-            <div className="flex justify-center rounded-t-3xl py-7 sm:py-10" style={{ background: c.color }}>
-              {p.solo ? <Solo className="h-40 w-40 sm:h-60 sm:w-60" hop /> : <Pic id={p.pic!} className="little-grow h-40 w-40 sm:h-60 sm:w-60" />}
+            <div className="flex justify-center rounded-t-3xl px-4 py-7 sm:py-10" style={{ background: c.color }}>
+              {p.show ? <ClassArt art={p.show} grow className="h-44 max-w-full sm:h-64" /> : p.solo ? <Solo className="h-40 w-40 sm:h-60 sm:w-60" hop /> : <Pic id={p.pic!} className="little-grow h-40 w-40 sm:h-60 sm:w-60" />}
             </div>
             <div className="p-6 sm:p-10">
               <h1 className={page === 0 ? "mb-2 text-3xl sm:text-4xl" : "sr-only"}>{l.t}</h1>
@@ -126,13 +127,18 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
 }
 
 function Question({ l, onNext }: { l: LittleClass["lessons"][number]; onNext: () => void }) {
-  const [shown] = useState(() => shuffle(Math.random, l.options.map((text, i) => ({ text, right: i === 0 }))));
+  const [shown] = useState(() => shuffle(Math.random, l.options.map((text, i) => ({ text, right: i === 0, art: l.art?.[i] }))));
   const [out, setOut] = useState<string[]>([]);
   const t = useTries();
   return (
     <div>
+      {l.see && (
+        <div className="mb-5 flex justify-center">
+          <ClassArt art={l.see} className="h-36 max-w-full sm:h-48" />
+        </div>
+      )}
       <Ask text={l.ask} />
-      <ul className="mx-auto mt-7 grid max-w-2xl gap-4">
+      <ul className={cn("mx-auto mt-7 grid gap-4", l.art ? "max-w-4xl sm:grid-cols-3" : "max-w-2xl")}>
         {shown.map((o) => (
           <li key={o.text} className="relative">
             <button
@@ -143,11 +149,12 @@ function Question({ l, onNext }: { l: LittleClass["lessons"][number]; onNext: ()
                 setOut([...out, o.text]);
                 t.answer(false, "Not that one. Try again!");
               }}
-              className={cn("little-card min-h-20 w-full p-5 pr-24 text-left text-xl font-bold leading-tight sm:text-2xl", out.includes(o.text) && "opacity-40", t.good && o.right && "!bg-[var(--gold)]")}
+              className={cn("little-card min-h-20 w-full text-left text-xl font-bold leading-tight sm:text-2xl", o.art ? "flex h-full items-center gap-4 p-4 pr-20 sm:flex-col sm:items-stretch sm:p-5 sm:pb-16 sm:text-center" : "p-5 pr-24", out.includes(o.text) && "opacity-40", t.good && o.right && "!bg-[var(--gold)]")}
             >
-              {o.text}
+              {o.art && <ClassArt art={o.art} className="h-24 w-36 shrink-0 sm:mx-auto sm:h-32 sm:w-full" />}
+              <span>{o.text}</span>
             </button>
-            <span className="absolute right-3 top-1/2 -translate-y-1/2">
+            <span className={cn("absolute right-3", o.art ? "top-1/2 -translate-y-1/2 sm:bottom-3 sm:left-1/2 sm:right-auto sm:top-auto sm:-translate-x-1/2 sm:translate-y-0" : "top-1/2 -translate-y-1/2")}>
               <SayButton text={o.text} label={`Hear: ${o.text}`} />
             </span>
           </li>

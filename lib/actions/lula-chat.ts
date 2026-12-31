@@ -1,8 +1,8 @@
 "use server";
 
 // Friends, and what they type to each other. The rules live in the database
-// (migration 047): friends only, ages 13 to 17 (Sky Deck kids have set phrases only, migration 052), one school, and both parents'
-// switches on, and typing open on LULA (051). Every message is also checked against words.ts first.
+// (migration 048): friends only, ages 13 to 17 (Sky Deck kids have set phrases only, migration 053), one school, and both parents'
+// switches on, and typing open on LULA (052). Every message is also checked against words.ts first.
 
 import { after } from "next/server";
 import { alertStaff } from "@/lib/email/notify";

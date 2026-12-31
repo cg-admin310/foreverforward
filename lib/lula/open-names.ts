@@ -1,5 +1,5 @@
 // LULA's own off switches. They beat every parent's switch. The rules are in
-// the database (migrations 051 and 052), and open.ts reads them.
+// the database (migrations 052 and 053), and open.ts reads them.
 
 export type Openable = "messages" | "voice" | "prizes" | "deck";
 export type Open = Record<Openable, boolean>;

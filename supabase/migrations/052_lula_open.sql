@@ -1,5 +1,5 @@
 -- ============================================================================
--- 051: Our own off switches for typing, voice and real-life prizes
+-- 052: Our own off switches for typing, voice and real-life prizes
 --   - lula_open: one row for each. All three START CLOSED. Staff open and close
 --     them on the LULA staff page, and it works without a new release. A call already
 --     going ends within about 30 seconds
@@ -10,7 +10,7 @@
 --     said yes to can still be packed and sent
 --   - Reports still work with typing closed
 -- Additive and re-runnable, and running it again never changes what's open.
--- Apply AFTER 050, by pasting into the Supabase SQL editor, and BEFORE the new
+-- Apply AFTER 051, by pasting into the Supabase SQL editor, and BEFORE the new
 -- code goes live.
 -- ============================================================================
 
@@ -31,7 +31,7 @@ RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
   SELECT COALESCE((SELECT is_open FROM lula_open WHERE what = p_what), false);
 $$;
 
--- The same as in 047, plus our own switch. Sending, reading, the friends list
+-- The same as in 048, plus our own switch. Sending, reading, the friends list
 -- and the voice channels all ask this one.
 CREATE OR REPLACE FUNCTION lula_pair_may(p_pair UUID, p_what TEXT)
 RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$

@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ACADEMY } from "./academy";
 import { BUCKETS, levelOf, totalPoints } from "./buckets";
 import { game, PROJECTS } from "./catalog";
+import { TOGETHER, togetherKey } from "./little/activities";
 import { BUILDS } from "./little/deck/builds";
 import { bookKey, BOOKS } from "./little/deck/books";
 import { CASES } from "./little/deck/cases";
@@ -61,6 +62,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   }
   for (const p of PROJECTS) if (now.done.includes(`p:${p.id}`) && !old.done.includes(`p:${p.id}`)) out.push({ kind: "make", line: `Finished a project: ${p.name}` });
   const fresh = (key: string) => now.done.includes(key) && !old.done.includes(key);
+  for (const t of TOGETHER) if (fresh(togetherKey(t.id))) out.push({ kind: "make", line: `Did a project with a grown-up: ${t.name}` });
   for (const b of BUILDS) if (fresh(buildKey(b.id))) out.push({ kind: "make", line: `Built and tested something: ${b.name}` });
   if (fresh(COMIC_KEY)) out.push({ kind: "make", line: "Finished a comic" });
   for (const e of EXHIBITS) if (fresh(makerKey(e.id))) out.push({ kind: "learn", line: `Got an invention working: ${e.name}, ${e.title.toLowerCase()} (${e.skill.toLowerCase()})` });

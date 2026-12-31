@@ -42,7 +42,7 @@ const ME = [
 
 const ORGANIZATION = [
   { href: "/experiences/proving-ground", name: "Proving Ground at your place", line: "Our data center simulation. Four hours, up to 10 people." },
-  { href: "/experiences/story-time-with-sprig", name: "Story Time with Sprig", line: "Grades 1 to 3. An interactive story with reading, math and coloring." },
+  { href: "/experiences/story-time-with-sprig", name: "Story Time with Sprig", line: "Ages 7 to 10. An interactive story with reading, math and coloring." },
   { href: "/experiences/escape-room-tower", name: "Escape Room Tower", line: "4th grade and up. Escape rooms built on your lessons." },
   { href: "/network/join-the-network", name: "Teach our courses", line: "Join the Learning Network. We train your instructors." },
   { href: "/programs/tech-for-organizations", name: "Get tech help", line: "Bring us the one task that eats your week." },

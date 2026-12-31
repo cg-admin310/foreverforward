@@ -61,7 +61,9 @@ export interface Cabinet {
   z: number;
   face: number;
 }
-export const CABINETS: Cabinet[] = GAMES.filter((g) => !g.outside).map((g, i) => ({ id: g.id, x: -12 + i * 3, z: -9, face: N }));
+/** The back wall holds nine. The rest stand on the floor in front, with the middle left open. There is room for six there. */
+const FLOOR = [-4.5, 4.5, -7.5, 7.5, -10.5, 10.5];
+export const CABINETS: Cabinet[] = GAMES.filter((g) => !g.outside).map((g, i) => ({ id: g.id, x: i < 9 ? -12 + i * 3 : FLOOR[i - 9], z: i < 9 ? -9 : -2.5, face: N }));
 /** Where cabinets for player-made games go. */
 export const MADE_SPOTS: Omit<Cabinet, "id">[] = [-5, -1.5, 2, 5.5].flatMap((z) => [{ x: -14.4, z, face: W }, { x: 14.4, z, face: E }]);
 export const cabSpot = (c: Cabinet, verb: string): Spot => ({ id: `cab:${c.id}`, verb, x: c.x - Math.sin(c.face) * 1.9, z: c.z - Math.cos(c.face) * 1.9, r: 1.5, face: c.face });
@@ -122,7 +124,7 @@ export const PLANS: Record<Area, Plan> = {
     w: 15,
     d: 9.6,
     start: { x: 0, z: 6.5, face: N },
-    solid: [[0, -9, 13.4, 0.9, 3], [-14.4, 0.2, 0.9, 6.6, 3], [14.4, 0.2, 0.9, 6.6, 3]],
+    solid: [[0, -9, 13.4, 0.9, 3], [-14.4, 0.2, 0.9, 6.6, 3], [14.4, 0.2, 0.9, 6.6, 3], ...CABINETS.slice(9).map((c): [number, number, number, number, number] => [c.x, c.z, 1.1, 0.9, 3])],
     spots: [{ ...out(9), id: "door:arcade", verb: "Back to the arcade" }],
   },
   mall: {

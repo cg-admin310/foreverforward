@@ -213,7 +213,7 @@ export function OpenSwitches({ open, act, busy, card }: Shared & { open: Awaited
       <h2 className="text-lg font-semibold">Open or closed for everyone</h2>
       <p className="mt-1 text-sm text-[var(--ff-muted)]">Closed beats every parent&apos;s switch. New messages, calls and prize requests stop right away, and a call already going ends within about 30 seconds. Nothing is deleted, so parents&apos; answers are still there when you open it again. Any LULA reviewer can close one. Only a super admin can open one.</p>
       {!open.rows ? (
-        <p className="mt-3">All of them are closed. Run migrations 051 and 052 to be able to open them.</p>
+        <p className="mt-3">All of them are closed. Run migrations 052 and 053 to be able to open them.</p>
       ) : (
         <ul className="mt-3 space-y-3">
           {OPENABLE.map((o) => {

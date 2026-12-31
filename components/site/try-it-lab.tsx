@@ -12,6 +12,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SampleScene } from "@/components/network/syllabus/sample-scene";
 import type { ProgramLab } from "@/lib/data/labs";
+import { isTeenClass } from "@/lib/data/learning-network";
 
 export function TryItLab({ lab, headingId = "try-it" }: { lab: ProgramLab; headingId?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -59,9 +60,9 @@ export function TryItLab({ lab, headingId = "try-it" }: { lab: ProgramLab; headi
         </div>
         {lab.course && (
           <p className="mt-6 text-[#0F1E45]">
-            This lab is part of {lab.course.name}, a Learning Network course taught as a class, with job simulators like this one.{" "}
+            This lab is part of {lab.course.name}, {isTeenClass(lab.course.slug) ? "a free LULA class for ages 13 to 18" : "a Learning Network course taught as a class"}, with job simulators like this one.{" "}
             <Link
-              href={`/network/courses/${lab.course.slug}`}
+              href={isTeenClass(lab.course.slug) ? `/lula/courses/${lab.course.slug}` : `/network/courses/${lab.course.slug}`}
               className="inline-flex items-center gap-1 font-semibold underline decoration-[#F2A93B] decoration-2 underline-offset-4"
             >
               See the whole course <ArrowRight className="h-4 w-4" aria-hidden />

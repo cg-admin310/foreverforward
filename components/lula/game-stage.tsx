@@ -5,6 +5,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { UpNext } from "./paths";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,11 @@ const PLAY: Record<string, React.ComponentType<GameProps>> = {
   "skyline-run": load(() => import("./games/skyline-run")),
   "street-dash": load(() => import("./games/street-dash")),
   "sky-dash": load(() => import("./games/sky-dash")),
+  "bank-shot": load(() => import("./games/bank-shot")),
+  "food-web": load(() => import("./games/food-web")),
+  "trim-it": load(() => import("./games/trim-it")),
+  "meet-in-the-middle": load(() => import("./games/middle")),
+  "eyes-on": load(() => import("./games/eyes-on")),
 };
 
 const MadeGame = dynamic(() => import("./games/made"), { ssr: false, loading: wait });
@@ -145,6 +151,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
               </section>
             )}
             {standings}
+            {!race && !made && !info.fun && <UpNext kind="game" id={id} />}
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               {!race && short && (
                 <Link href={deck ? `${DECK}/games` : "/lula/center?go=valley"} className="lula-btn">

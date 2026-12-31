@@ -97,7 +97,7 @@ const GOOD_TO_KNOW: { title: string; body: React.ReactNode }[] = [
   },
   {
     title: "Who can join a class?",
-    body: "Father Forward and Tech Ready Youth are for ages 13 and up. A teen needs a parent or guardian's OK, by email or a signed paper slip; your \"Start here\" checklist has the letter. Courses for younger children are taken with a grown-up beside them.",
+    body: "Father Forward is for fathers and other adults. Tech Ready Youth is for ages 13 to 18, and a teen needs a parent or guardian's OK, by email or a signed paper slip; your \"Start here\" checklist has the letter. Courses for younger children are taken with a grown-up beside them.",
   },
   {
     title: "Whose name is on it?",

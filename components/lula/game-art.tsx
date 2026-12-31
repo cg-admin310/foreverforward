@@ -47,6 +47,52 @@ export function GameArt({ id }: { id: string }) {
           <path d="M54 76h18l2 9H52z" fill={ink} />
         </svg>
       );
+    case "bank-shot":
+      return (
+        <svg {...p}>
+          <path d="M14 12h172v86H14z" fill="#0B3B4A" stroke={ink} strokeWidth="7" />
+          <path d="M88 54h22v41H88z" fill="#6F9BFF" />
+          <path d="M42 80 99 16l55 62" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="7 6" />
+          <path d="M84 33a22 22 0 0 0 30 0" fill="none" stroke="#FFC93C" strokeWidth="3" />
+          <circle cx="42" cy="80" r="8" fill="#fff" /><circle cx="156" cy="80" r="11" fill={ink} stroke="#FFC93C" strokeWidth="4" />
+        </svg>
+      );
+    case "food-web":
+      return (
+        <svg {...p}>
+          <path d="M0 78q50-16 100-4t100-6v42H0z" fill={ink} />
+          <path d="M20 58q28-46 56-16t56-12 50 6" fill="none" stroke="#FFC93C" strokeWidth="5" strokeLinecap="round" />
+          <path d="M20 30q28 40 56 12t56 14 50-26" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+          {[24, 44, 60, 170, 184].map((x) => <path key={x} d={`M${x} 98l-5-13m5 13V82m0 16 5-13`} stroke="#5FE08A" strokeWidth="3" strokeLinecap="round" />)}
+          <g transform="translate(92 92)"><ellipse rx="13" ry="9" fill="#FFF6DC" /><circle cx="12" cy="-8" r="6.5" fill="#FFF6DC" /><path d="M10-13l-2-13M15-13l2-13" stroke="#FFF6DC" strokeWidth="4" strokeLinecap="round" /><circle cx="14" cy="-9" r="1.4" fill={ink} /></g>
+          <g transform="translate(136 90)"><path d="M12-2q18-2 20-16-14 0-22 8z" fill="#FF6B4A" /><ellipse rx="16" ry="9" fill="#FF6B4A" /><path d="M-22-4l2-16 7 6 7-6 2 16-9 9z" fill="#FF6B4A" /><circle cx="-17" cy="-7" r="1.5" fill={ink} /><circle cx="-9" cy="-7" r="1.5" fill={ink} /></g>
+        </svg>
+      );
+    case "trim-it":
+      return (
+        <svg {...p}>
+          <rect x="22" y="16" width="120" height="78" rx="8" fill="#fff" />
+          {[[34, 30, 60], [34, 48, 34], [76, 48, 52], [34, 66, 88], [34, 80, 44]].map(([x, y, w], i) => <rect key={i} x={x} y={y} width={w} height="7" rx="3.5" fill={i === 1 || i === 3 ? "#C9D2E8" : ink} />)}
+          <path d="M30 51h42M30 69h96" stroke="#FF6B4A" strokeWidth="4" strokeLinecap="round" />
+          <g stroke={ink} strokeWidth="6" fill="none" strokeLinecap="round"><path d="M126 44l42 26M126 74l42-28" /><circle cx="177" cy="77" r="9" /><circle cx="177" cy="39" r="9" /></g>
+        </svg>
+      );
+    case "meet-in-the-middle":
+      return (
+        <svg {...p}>
+          <path d="M0 80h70v30H0zM130 80h70v30h-70z" fill={ink} /><path d="M66 82q34-22 68 0" fill="none" stroke="#FFC93C" strokeWidth="9" />
+          {[[34, "#FFC93C", "#7A4A2C"], [166, "#FF6B4A", "#A9714B"]].map(([x, c, f]) => <g key={x as number}><path d={`M${(x as number) - 19} 80q0-28 19-28t19 28z`} fill={c as string} /><circle cx={x as number} cy="40" r="14" fill={f as string} /></g>)}
+          <path d="M54 12h34a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H66l-9 8v-8h-3a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#fff" /><path d="M146 12h-34a6 6 0 0 0-6 6v14a6 6 0 0 0 6 6h22l9 8v-8h3a6 6 0 0 0 6-6V18a6 6 0 0 0-6-6z" fill="#fff" />
+          <text x="71" y="32" textAnchor="middle" fontSize="18" fontWeight="800" fill={ink}>?</text><path d="m122 25 5 5 10-11" fill="none" stroke="#0E7C66" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+      );
+    case "eyes-on":
+      return (
+        <svg {...p}>
+          <rect width="200" height="110" fill="#1B1140" />
+          {[[36, 30, 0], [92, 24, 1], [152, 34, 0], [58, 78, 0], [122, 72, 1], [174, 84, 0]].map(([x, y, on]) => <g key={x} transform={`translate(${x} ${y})`}>{on ? <circle r="20" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="8 5" /> : null}<circle r="12" fill={on ? "#FFC93C" : "#FF8FC0"} /><path d="M-16-10h12M4-10h12" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle r="5" cy="1" fill="#1B1140" /></g>)}
+        </svg>
+      );
     case "loop-lab":
       return (
         <svg {...p}>

@@ -55,19 +55,21 @@ export async function createEnrollmentRequest(
 
     const { data: existing } = await db
       .from("program_memberships")
-      .select("id, status, member_id")
+      .select("id, status, member_id, full_name, details")
       .eq("email", email)
       .eq("program", input.program)
       .maybeSingle();
 
     if (existing) {
       // Don't downgrade an existing decision; refresh identity + application info.
+      // A parent signing up a second child keeps the first one on the request.
+      const kids = keepOtherChildren(existing.details as Record<string, unknown> | null, input);
       await db
         .from("program_memberships")
         .update({
-          full_name: input.fullName ?? undefined,
+          full_name: kids.fullName ?? undefined,
           phone: input.phone ?? undefined,
-          details: input.details ?? undefined,
+          details: kids.details ?? undefined,
           member_id: existing.member_id ?? member?.id ?? null,
         })
         .eq("id", existing.id);
@@ -94,6 +96,42 @@ export async function createEnrollmentRequest(
   } catch {
     return { success: false, error: "Failed to create request" };
   }
+}
+
+const childName = (d: Record<string, unknown>) => [d.firstName, d.lastName].filter((x) => typeof x === "string" && x).join(" ").replace(/,/g, "").replace(/\s+/g, " ").trim();
+
+/** One child's own answers on a line: "Maya Lee, born 2016-04-02, grade 3". What the family shares stays on the request. */
+function childLine(d: Record<string, unknown>): string {
+  const text = (k: string) => (typeof d[k] === "string" ? (d[k] as string).trim().slice(0, 300) : "");
+  return [
+    childName(d),
+    text("dateOfBirth") && `born ${text("dateOfBirth")}`,
+    text("gradeLevel") && `grade ${text("gradeLevel")}`,
+    text("schoolName") && `school: ${text("schoolName")}`,
+    text("goals") && `hopes for: ${text("goals")}`,
+    text("barriers") && `could get in the way: ${text("barriers")}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/**
+ * Requests are one per email and program, so brothers and sisters share one.
+ * The child just signed up is the main one; the others are listed under
+ * `otherChildren`. Signing the same child up again just updates them.
+ */
+function keepOtherChildren(before: Record<string, unknown> | null, input: EnrollmentInput) {
+  const now = input.details;
+  if (!now || now.formKind !== "youth" || !before || before.formKind !== "youth") return { fullName: input.fullName, details: now };
+  const name = childName(now);
+  const isNow = (line: string) => line.split(", ")[0].toLowerCase() === name.toLowerCase();
+  const listed = Array.isArray(before.otherChildren) ? before.otherChildren.filter((x): x is string => typeof x === "string") : [];
+  const others = [...listed, childLine(before)].filter((line) => line && !isNow(line)).slice(-10);
+  if (!others.length) return { fullName: input.fullName, details: now };
+  return {
+    fullName: [name, ...others.map((line) => line.split(", ")[0])].join(", "),
+    details: { ...now, otherChildren: others },
+  };
 }
 
 /**

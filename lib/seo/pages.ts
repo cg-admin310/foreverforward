@@ -54,16 +54,16 @@ export const PAGES: Record<string, PageSeo> = {
     image: DEFAULT_IMAGE,
   },
   "/experiences/story-time-with-sprig": {
-    title: "Story Time with Sprig for Grades 1 to 3",
+    title: "Story Time with Sprig for Ages 7 to 10",
     description:
       "An interactive story time kids step into, with reading, math and coloring. About two hours. We bring it to schools and organizations in Los Angeles.",
-    image: DEFAULT_IMAGE,
+    image: share("experience-story"),
   },
   "/experiences/escape-room-tower": {
     title: "Escape Room Tower: School Escape Rooms",
     description:
       "Escape rooms built on reading, math, science and history, for 4th grade and up. Pick one or have one made for your lesson. We bring it and run it in LA.",
-    image: DEFAULT_IMAGE,
+    image: share("experience-tower"),
   },
   "/work-with-us": {
     title: "Work With Us: Tutors, Trainers, Case Workers",
@@ -216,7 +216,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/projects": {
     title: "Free projects for middle schoolers",
     description:
-      "Grow lettuce in a jar with no dirt, test a paper bridge, map your Wi-Fi, price a day out and more. Nine hands-on projects with every step. Free to use.",
+      "Grow lettuce in a jar with no dirt, test a paper bridge, build a speaker with no battery and more. Hands-on projects with every step. Free.",
     image: "/images/lula/center.jpg",
   },
   "/lula/rewards": {
@@ -288,7 +288,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/little": {
     title: "Free learning games for kindergarten to 5th grade",
     description:
-      "Meet the Full Sync crew, play six games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
+      "Meet the Full Sync crew, play games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
     image: "/images/lula/center.jpg",
   },
   "/lula/little/robot-factory": {
@@ -342,7 +342,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/little/deck/games": {
     title: "Free games and projects for 3rd to 5th grade",
     description:
-      "Five games with 49 levels: coding, logic, decimals, secret codes and online tricks. Plus a comic maker, six things to build and puzzles to print.",
+      "Seven games with 69 levels: coding, logic, decimals, word parts, planning and online tricks. Plus a comic maker, 12 things to build and puzzles to print.",
     image: "/images/lula/deck/bot-route.webp",
   },
   "/lula/little/deck/make/comic": {

@@ -6,7 +6,7 @@ import { PressPc } from "@/components/lula/home/pc";
 import { LittlesMark } from "@/components/lula/logos";
 import { PlayerLineup } from "@/components/lula/player-lineup";
 import { TEEN_CLASSES } from "@/lib/data/learning-network";
-import { PROJECT_POINTS } from "@/lib/lula/catalog";
+import { PROJECT_POINTS, PROJECTS } from "@/lib/lula/catalog";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula");
@@ -18,7 +18,7 @@ const wide = "mx-auto max-w-7xl px-4 sm:px-6";
 const PLACES = [
   { href: "/lula/center?go=valley", t: "Fix-it jobs", d: "The Center goes dark if nobody fixes it. Fly out to the valley with your SOLO.", art: "solar-gardens", big: true },
   { href: "/lula/arcade", t: "Nova’s Arcade", d: "Play the games. Then go in the back and build your own.", art: "nova-arcade" },
-  { href: "/lula/projects", t: "Projects", d: "Nine things to build with your hands. No kit to buy.", art: "campus-day" },
+  { href: "/lula/projects", t: "Projects", d: `${PROJECTS.length} things to make with your hands. No kit to buy.`, art: "campus-day" },
   { href: "/lula/courses", t: "Courses", d: "How AI works. Where your paycheck goes. Four short lessons each.", art: "tram-stop" },
 ];
 
@@ -153,7 +153,7 @@ export default function LulaHome() {
               { href: "/lula/wonder", t: "Find out for real", d: "Can somebody your age change a law? What are your odds on a mystery box?" },
               { href: "/lula/makers", t: "They built it, you run it", d: "Seven Black inventors. Swap a cartridge, land a capsule, find a lost phone." },
               { href: "/lula/explore", t: "Take it apart", d: "Open up a rocket, a drone and an electric car." },
-              { href: "/lula/projects", t: "Make it real", d: "Nine projects you do with your hands." },
+              { href: "/lula/projects", t: "Make it real", d: `${PROJECTS.length} projects you do with your hands.` },
               { href: "/lula/reports", t: "Read a book", d: "Tell us what you thought. Somebody here reads every report." },
             ].map((x) => (
               <li key={x.href} className="border-b-2 border-[#0b1230]">

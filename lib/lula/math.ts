@@ -66,7 +66,12 @@ export function questions(seed: number, count: number): Question[] {
   return Array.from({ length: count }, () => {
     const q = pick(make)();
     const wrong = [...new Set(q.wrong)].filter((w) => w !== q.right).slice(0, 2);
-    for (let n = 1; wrong.length < 2; n++) if (String(90 + n) !== q.right) wrong.push(String(90 + n));
+    // A spare wrong answer has to look like it could be right, so it stays close to the real one.
+    const [pct, near] = [q.right.endsWith("%"), Number(q.right.replace("−", "-").replace("%", ""))];
+    for (let n = 1; wrong.length < 2; n++) {
+      const w = `${minus(near + n * (pct ? 5 : 2))}${pct ? "%" : ""}`;
+      if (w !== q.right && !wrong.includes(w)) wrong.push(w);
+    }
     const right = int(0, 2) as 0 | 1 | 2;
     const options = [...wrong];
     options.splice(right, 0, q.right);

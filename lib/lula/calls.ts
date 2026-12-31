@@ -1,7 +1,7 @@
 "use client";
 
 // Calling friends over, and going to them. A call goes through the database
-// (migration 050), so it only reaches friends, wherever in LULA's world they
+// (migration 051), so it only reaches friends, wherever in LULA's world they
 // are. Whoever says yes lands right beside the friend, not where they were
 // when they called.
 

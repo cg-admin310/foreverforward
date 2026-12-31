@@ -6,6 +6,7 @@ import { startPath } from "@/lib/signup";
 import { getOrgBySlug, getViewer } from "@/lib/network/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadStartChecklist } from "@/lib/network/partner-start";
+import { loadSyllabus } from "@/lib/network/syllabus";
 import { renderParentLetter, renderPartnerFlyer, type PartnerKitLang } from "@/lib/network/pdf-partner";
 
 export async function GET(req: Request, { params }: { params: Promise<{ org: string; doc: string }> }) {
@@ -37,15 +38,18 @@ export async function GET(req: Request, { params }: { params: Promise<{ org: str
   const { data: courseRows } = ids.length
     ? await db.from("net_courses").select("id, tagline, est_minutes").in("id", ids)
     : { data: [] as { id: string; tagline: string | null; est_minutes: number | null }[] };
-  const courses = list.courses.map((c) => {
+  const courses = await Promise.all(list.courses.map(async (c) => {
+    // The flyer says "taught as a class", so it shows class time, as the syllabus does.
+    const classMinutes = (await loadSyllabus(db, { courseId: c.courseId }))?.course.ledMinutes;
     const row = (courseRows ?? []).find((r) => r.id === c.courseId);
+    const minutes = classMinutes ?? (row?.est_minutes as number | null | undefined);
     return {
       title: c.title,
       tagline: (row?.tagline as string | null) ?? "",
       forTeens: c.forTeens,
-      hours: row?.est_minutes ? Math.round(((row.est_minutes as number) / 60) * 2) / 2 : null,
+      hours: minutes ? Math.round((minutes / 60) * 2) / 2 : null,
     };
-  });
+  }));
 
   const input = {
     orgName: org.name,

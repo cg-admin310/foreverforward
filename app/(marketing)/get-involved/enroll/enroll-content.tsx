@@ -1272,14 +1272,15 @@ export function EnrollContent({
                   >
                     what&apos;s coming up
                   </Link>{" "}
-                  or browse the{" "}
+                  or {selectedProgram?.formKind === "youth" ? "play on" : "browse the"}{" "}
                   <Link
-                    href="/network#upcoming"
+                    href={selectedProgram?.formKind === "youth" ? "/lula" : "/network#upcoming"}
                     className="text-[var(--ff-accent)] font-semibold underline-offset-2 hover:underline"
                   >
-                    open classes in the Learning Network
+                    {selectedProgram?.formKind === "youth" ? "LULA, our free learning site for kids and teens" : "classes in the Learning Network"}
                   </Link>
                   .
+                  {selectedProgram?.formKind === "youth" && " Signing up another child? Fill in the form again with the same email. We keep them together."}
                 </p>
 
                 <div className="mt-8 bg-white ff-light rounded-2xl p-6 sm:p-7 border border-[#CBD2E3] text-left max-w-md mx-auto">

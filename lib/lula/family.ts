@@ -12,7 +12,7 @@
 //    voice (all 13 and up, each with a switch that starts off).
 //    Sky Deck kids, 3rd to 5th grade, get rooms of their own with other Sky
 //    Deck kids. Set phrases only, ever. The two sides never share a room
-//    (migration 052).
+//    (migration 053).
 // Two teens in a room have set phrases. Once both say yes to being friends, and
 // both parents' switches are on, they can type and talk.
 
@@ -51,7 +51,7 @@ export const SWITCHES: { id: Switch; name: string; about: string; talk: boolean 
 
 export const DECK_ROOMS = { name: "Play with other Sky Deck kids", about: "In a room, with a code from someone they know. Only 3rd to 5th graders, never the middle or high school side. Set phrases only: no typing and no voice." };
 
-/** Which side somebody may meet people on, going by age and grade. The database checks it again (migration 052). */
+/** Which side somebody may meet people on, going by age and grade. The database checks it again (migration 053). */
 export function meetSide(age: number | null, grade: number): "teen" | "deck" | null {
   if (age === null) return null;
   if (grade > 5) return age >= 13 && age < 18 ? "teen" : null;
