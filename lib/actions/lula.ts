@@ -18,20 +18,36 @@ import type { Wallet } from "@/lib/lula/wallet";
 type Result<T> = { success: true; data: T } | { success: false; error: string };
 const no = (error: string) => ({ success: false as const, error });
 
-/** Keeps the save, and answers with the account's own count of the points. */
-export async function saveProgress(input: LulaSave): Promise<(Wallet & { learned: number }) | null> {
+/** Only acknowledge a save written for the player who started it. */
+export async function saveProgress(input: LulaSave, memberId: string): Promise<LulaSave | null> {
   const player = await getLulaPlayer();
-  if (!player) return null;
+  if (!player || memberId !== player.memberId) return null;
   const mine = cleanSave(input);
-  const save = player.save ? mergeSaves(mine, player.save) : mine;
-  const news = whatsNew(player.save, save);
-  if (news.length) after(() => logActivity(player.memberId, news));
   const db = createAdminClient();
-  const { data } = await db.rpc("lula_wallet_save", { p_member: player.memberId, p_earned: mine.earned, p_spent: mine.spent }).maybeSingle();
-  const wallet = data as Wallet | null;
-  const learned = Math.max(Math.min(save.learned, Date.now()), (await lastCredited(db, [player.memberId]))(player.memberId));
-  await db.from("lula_progress").upsert({ member_id: player.memberId, save: { ...save, ...(wallet ?? {}), learned } });
-  return wallet && { ...wallet, learned };
+  const credited = (await lastCredited(db, [memberId]))(memberId);
+  // updated_at is maintained by the database. If another device wrote first,
+  // read its new totals and retry instead of replacing that device's progress.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { data: row, error } = await db.from("lula_progress").select("save,updated_at").eq("member_id", memberId).maybeSingle();
+    if (error) return null;
+    const previous = row ? cleanSave(row.save) : null;
+    const merged = previous ? mergeSaves(mine, previous) : mine;
+    const { data, error: walletError } = await db.rpc("lula_wallet_save", {
+      p_member: memberId, p_earned: merged.earned, p_spent: mine.spent,
+    }).maybeSingle();
+    if (walletError || !data) return null;
+    const save = cleanSave({ ...merged, ...(data as Wallet), learned: Math.max(Math.min(merged.learned, Date.now()), credited) });
+    const result = row
+      ? await db.from("lula_progress").update({ save }).eq("member_id", memberId).eq("updated_at", row.updated_at).select("member_id").maybeSingle()
+      : await db.from("lula_progress").insert({ member_id: memberId, save }).select("member_id").maybeSingle();
+    if (result.error?.code === "23505") continue;
+    if (result.error) return null;
+    if (!result.data) continue;
+    const news = whatsNew(previous, save);
+    if (news.length) after(() => logActivity(memberId, news));
+    return save;
+  }
+  return null;
 }
 
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

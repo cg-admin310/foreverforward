@@ -1,6 +1,7 @@
 // The shape of a player's save, and the rules for reading one we don't trust
 // (an old version, an edited one, or one sent from a browser).
 
+import { cleanReaders, mergeReaders, type Readers } from "./readers";
 import { BUCKETS, NO_POINTS, type Points } from "./buckets";
 import { START_POINTS, type Wallet } from "./wallet";
 import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, START_DRONE, type DroneLook } from "./drone";
@@ -36,6 +37,7 @@ export interface LulaSave extends Wallet {
   /** Outpost jobs: how many times each one is finished. */
   jobs: Record<string, number>;
   /** Completed reads by mode and best first answers per book. */
+  readers: Readers;
   reading: Record<string, number>;
   /** Games: how many times each one was played to the end. */
   plays: Record<string, number>;
@@ -58,7 +60,7 @@ export interface LulaSave extends Wallet {
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, reading: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, readers: {}, reading: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -107,6 +109,7 @@ export function cleanSave(input: unknown): LulaSave {
     learned: int(s.learned, 9_999_999_999_999),
     made: s.made === true,
     jobs: Object.fromEntries(Object.entries(rec(s.jobs)).filter(([k]) => (JOB_IDS as string[]).includes(k)).map(([k, v]) => [k, int(v, 9999)])),
+    readers: cleanReaders(s.readers),
     reading: Object.fromEntries(Object.entries(rec(s.reading)).filter(([k]) => /^(me|sprig|best):[a-z0-9-]{1,32}$/.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 99999)])),
     plays: Object.fromEntries(Object.entries(rec(s.plays)).filter(([k]) => ID.test(k)).slice(0, 160).map(([k, v]) => [k, int(v, 99_999)])),
     checks: Object.fromEntries(
@@ -139,10 +142,14 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   for (const [k, v] of Object.entries(a.steps)) steps[k] = [...new Set([...(steps[k] ?? []), ...v])];
   const jobs = { ...a.jobs };
   for (const [k, v] of Object.entries(b.jobs)) jobs[k] = Math.max(jobs[k] ?? 0, v);
-  const reading = { ...a.reading };
-  for (const [k, v] of Object.entries(b.reading ?? {})) reading[k] = Math.max(reading[k] ?? 0, v);
+  const { readers, total, unpaid } = mergeReaders(a.readers, b.readers);
+  const reading: Record<string, number> = {};
+  for (const k of new Set([...Object.keys(a.reading ?? {}), ...Object.keys(b.reading ?? {})])) {
+    reading[k] = total(k, a.reading?.[k], b.reading?.[k]);
+  }
   const plays = { ...a.plays };
   for (const [k, v] of Object.entries(b.plays)) plays[k] = Math.max(plays[k] ?? 0, v);
+  if (plays["story-nook"]) plays["story-nook"] = total("plays", a.plays["story-nook"], b.plays["story-nook"]);
   const checks = { ...b.checks };
   // The first "before" score is the honest one; the best "after" counts.
   for (const [k, [x, y]] of Object.entries(a.checks)) checks[k] = [checks[k] && checks[k][0] >= 0 ? checks[k][0] : x, Math.max(y, checks[k]?.[1] ?? -1)];
@@ -152,7 +159,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   return cleanSave({
     // The account's planet is the one they know.
     land: b.land || a.land,
-    points: Object.fromEntries(BUCKETS.map((k) => [k.id, Math.max(a.points[k.id], b.points[k.id])])),
+    points: Object.fromEntries(BUCKETS.map((k) => [k.id, k.id === "words" ? total("points", a.points.words, b.points.words) : Math.max(a.points[k.id], b.points[k.id])])),
     best,
     done: [...a.done, ...b.done],
     steps,
@@ -164,6 +171,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     learned: Math.max(a.learned, b.learned),
     made: a.made || b.made,
     jobs,
+    readers,
     reading,
     plays,
     checks,
@@ -173,7 +181,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     club: a.club || b.club,
     sky: a.sky || b.sky,
     skills: mergeSkills(a.skills, b.skills),
-    earned: Math.max(a.earned, b.earned),
+    earned: Math.max(a.earned, b.earned + unpaid),
     spent: Math.max(a.spent, b.spent),
     credits: Math.max(a.credits, b.credits),
     held: b.held,

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { hush, say } from "@/lib/lula/little/say";
 import { littleGame, POINTS_EACH } from "@/lib/lula/little/games";
 import { book, LIBRARY, STORY_GAME, type Book } from "@/lib/lula/little/library";
-import { award, updateLula, countPlay, saveBest } from "@/lib/lula/progress";
+import { award, finishReading, countPlay, saveBest, useSaveStatus, syncNow } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { Dots } from "./play";
@@ -45,16 +45,12 @@ export function BookPlayer({ id }: { id: string }) {
     const n = right + (first ? 1 : 0);
     setRight(n);
     if (ask! < b.asks.length - 1) return setAsk(ask! + 1);
-    award(littleGame(STORY_GAME)!.bucket, n * POINTS_EACH + 5);
-    countPlay(STORY_GAME);
-    saveBest(STORY_GAME, n);
-    if (b.practice && who) {
-      const key = who + ":" + id;
-      const best = "best:" + id;
-      updateLula(s => ({ ...s, reading: { ...s.reading,
-        [key]: (s.reading[key] ?? 0) + 1,
-        [best]: Math.max(s.reading[best] ?? 0, n),
-      } }));
+    const points = n * POINTS_EACH + 5;
+    if (b.practice && who) finishReading(id, who, n, points);
+    else {
+      award(littleGame(STORY_GAME)!.bucket, points);
+      countPlay(STORY_GAME);
+      saveBest(STORY_GAME, n);
     }
     sfx.win();
     say("The end! A flower grew.");
@@ -86,6 +82,7 @@ export function BookPlayer({ id }: { id: string }) {
               <h1 className="mt-4 text-5xl sm:text-6xl">The end!</h1>
               <p className="mt-2 text-2xl">A new flower grew at the Library.</p>
               {b.practice && <p className="mt-3 text-xl font-bold">+{right * POINTS_EACH + 5} planet points • {right} of {b.asks.length} right on the first try</p>}
+              {b.practice && <ReadingSaved />}
               {b.practice && <p className="mx-auto mt-4 max-w-lg text-xl">{b.practice}</p>}
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link href={`/lula/little/library/${next.id}`} className="little-btn">Next: {next.title}</Link>
@@ -106,6 +103,16 @@ export function BookPlayer({ id }: { id: string }) {
       </div>
     </div>
   );
+}
+
+function ReadingSaved() {
+  const status = useSaveStatus();
+  return <p role="status" className="mt-3 text-lg">
+    {status === "guest" ? "Reading as a guest. Sign in before reading to save to your account."
+      : status === "saving" ? "Saving to your account…"
+      : status === "saved" ? "Saved to your account."
+      : <>We’ll try to save again. <button type="button" className="font-bold underline" onClick={() => void syncNow()}>Try now</button></>}
+  </p>;
 }
 
 const Sprig = ({ className }: { className?: string }) => <Image src="/images/lula/solo/sprig.webp" alt="" width={420} height={420} unoptimized className={cn("object-contain", className)} />;
