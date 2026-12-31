@@ -1,21 +1,24 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Look } from "@/lib/lula/catalog";
 import { DRONE_GLOWS, type DroneLook } from "@/lib/lula/drone";
 import { fly, newFlight } from "@/lib/lula/flight";
-import type { Friend, Pose } from "@/lib/lula/room";
+import { nameColor, nameSize, nameWidth, stepAside, type Friend, type Pose } from "@/lib/lula/room";
+import { guess } from "@/lib/lula/pace";
 import { botAt, DOWN_SECS, FIGHT_R, REACH, SHIELD, type Bot } from "@/lib/lula/outpost/bots";
 import { FIND_R, FINDS } from "@/lib/lula/outpost/finds";
 import type { JobId } from "@/lib/lula/outpost/jobs";
 import { BOARD, CEILING, CENTER_DOOR, floorAt, jobSpot, move, roofAt, SOLIDS, START, WATER, WORK_R } from "@/lib/lula/outpost/world";
 import { sfx } from "@/lib/lula/sound";
+import { Arrival, justCame, settled } from "@/components/lula/center/calls";
 import { Character } from "@/components/lula/center/character";
 import type { Controls } from "@/components/lula/center/controls";
+import { PANEL_SIDE } from "@/components/lula/center/panel";
 import { Sign } from "@/components/lula/sign";
-import { DronePal } from "./drone";
+import { SoloUnit } from "@/components/lula/solo-unit";
 import { Buildings, FindLights, KayaSky, Land, Plants } from "./land";
 import { RogueBody } from "./rogue";
 
@@ -49,37 +52,46 @@ function off(x: number, z: number): [number, number] {
   return l > 0.1 ? [(x - s[0]) / l, (z - s[1]) / l] : [0, 1];
 }
 
-function FriendBody({ friend, poses, line }: { friend: Friend; poses: React.RefObject<Map<string, Pose>>; line?: string }) {
+function FriendBody({ friend, poses, mate, line }: { friend: Friend; poses: React.RefObject<Map<string, Pose>>; line?: string; mate: boolean }) {
   const g = useRef<THREE.Group>(null);
   const label = useRef<THREE.Group>(null);
   const pal = useRef<THREE.Group>(null);
   const walking = useRef(false);
   const flying = useRef(false);
   const up = useRef(0);
+  const spot = useRef({ x: 0, y: 0, z: 0, r: 0 });
+  /** They just got here. */
+  const lit = useRef(false);
   useFrame(({ camera, clock }, dt) => {
     const p = poses.current.get(friend.id);
     const b = g.current!;
+    const was = b.visible;
     b.visible = !!p;
     if (!p) return;
     walking.current = p.walking;
     flying.current = !!p.fly;
-    const k = Math.hypot(p.x - b.position.x, p.z - b.position.z) > 25 ? 1 : Math.min(1, dt * 8);
-    b.position.x += (p.x - b.position.x) * k;
-    b.position.z += (p.z - b.position.z) * k;
-    up.current += ((p.y ?? 0) - up.current) * k;
+    const to = guess(p, (performance.now() - (p.at ?? 0)) / 1000, spot.current);
+    const far = Math.hypot(to.x - b.position.x, to.z - b.position.z) > 25;
+    if ((!was || far) && settled()) lit.current = true;
+    const k = !was || far ? 1 : Math.min(1, dt * 8);
+    b.position.x += (to.x - b.position.x) * k;
+    b.position.z += (to.z - b.position.z) * k;
+    up.current += (to.y - up.current) * k;
     b.position.y = floor(b.position.x, b.position.z) + up.current;
-    b.rotation.y = turnTo(b.rotation.y, p.r, k);
+    b.rotation.y = turnTo(b.rotation.y, to.r, k);
+    label.current!.scale.setScalar(nameSize(camera.position.distanceTo(b.position)));
     label.current!.quaternion.copy(b.quaternion).invert().multiply(camera.quaternion);
-    pal.current!.position.y = 2.3 + Math.sin(clock.elapsedTime * 2.4) * 0.12;
+    pal.current!.position.y = 2.2 + Math.sin(clock.elapsedTime * 2.4) * 0.12;
   });
   return (
     <group ref={g} visible={false}>
-      <Character look={friend.look} walking={walking} pack flying={flying} />
-      <group ref={pal} position={[0.95, 2.3, -0.2]}>
-        <DronePal look={friend.drone} />
+      <Arrival onRef={lit} />
+      <Character look={friend.look} walking={walking} armor flying={flying} />
+      <group ref={pal} position={[0.75, 2.2, -0.15]}>
+        <SoloUnit look={friend.drone} />
       </group>
       <group ref={label} position={[0, 2.9, 0]}>
-        <Sign text={friend.name} width={2.6} height={0.42} color="#FFFFFF" background="#0A1533" size={0.66} />
+        <Sign text={friend.name} width={nameWidth(friend.name)} height={0.42} color={nameColor(mate)} background="#0A1533" size={0.66} />
         {line && <Sign text={line} width={2.6} height={0.56} background="#FFFFFF" size={0.6} position={[0, 0.6, 0]} />}
       </group>
     </group>
@@ -107,17 +119,20 @@ interface Props {
   seen: string[];
   compass: React.RefObject<HTMLDivElement | null>;
   onNear: (n: Near) => void;
+  /** Handles of the friends who are here. */
+  mates: string[];
   onMove: (p: Pose) => void;
   onHit: (bot: number, left: number) => void;
   onShield: (n: number) => void;
   onFight: (on: boolean) => void;
-  /** The jet pack touched down. */
+  /** They touched down. */
   onLand: () => void;
   paused: boolean;
 }
 
 function World(p: Props) {
   const { controls } = p;
+  useEffect(justCame, []);
   const { camera, size } = useThree();
   const me = useRef<THREE.Group>(null);
   const pal = useRef<THREE.Group>(null);
@@ -129,12 +144,12 @@ function World(p: Props) {
   const bubble = useRef<THREE.Mesh>(null);
   const walking = useRef(false);
   const flying = useRef(false);
+  const lit = useRef(false);
   const st = useRef({
     flight: newFlight(),
-
+    fresh: true,
     near: null as Near,
     fighting: false,
-    sent: { t: 0, x: 999, z: 999, s: 0 },
     cool: 0,
     boltTill: 0,
     look: new THREE.Vector3(0, 1.6, 0),
@@ -153,13 +168,17 @@ function World(p: Props) {
     const now = clock.elapsedTime;
     let snap = false;
     if (c.jump) {
+      justCame();
       b.position.set(c.jump.x, 0, c.jump.z);
       b.rotation.y = c.jump.face;
       // eslint-disable-next-line react-hooks/immutability -- controls are changed in place, many times a second
       c.yaw = c.jump.face;
+      if (c.jump.glow) lit.current = true;
+      const up = c.jump.up ?? 0;
       c.jump = null;
       snap = true;
-      s.flight = newFlight();
+      s.fresh = true;
+      s.flight = { ...newFlight(), up };
     }
     /* Moving. Steering turns the camera a little, so keys alone can take you anywhere. */
     const m = p.frozen ? 0 : Math.min(1, Math.hypot(c.x, c.y));
@@ -175,6 +194,11 @@ function World(p: Props) {
     if (!air.clear) {
       const [ox, oz] = off(b.position.x, b.position.z);
       [b.position.x, b.position.z] = [b.position.x + ox * 7 * dt, b.position.z + oz * 7 * dt];
+    }
+    if (go || c.fly) s.fresh = false;
+    if (s.fresh) {
+      const [dx, dz] = stepAside(p.poses.current, b.position.x, b.position.z, b.rotation.y, dt);
+      [b.position.x, b.position.z] = move(b.position.x, b.position.z, dx, dz);
     }
     if (go) {
       c.yaw -= c.x * dt * (inAir ? 1.4 : 1.1);
@@ -192,9 +216,10 @@ function World(p: Props) {
     const tall = size.height > size.width;
     if (p.mirror) {
       const r = b.rotation.y;
-      const back = tall ? 6.4 : 3.8;
+      const below = size.width < PANEL_SIDE;
+      const back = below ? 6.4 : tall ? 5.6 : 3.8;
       v.want.set(x + Math.sin(r) * back, y + 1.8, z + Math.cos(r) * back);
-      if (tall) v.aim.set(x, y + 0.2, z);
+      if (below) v.aim.set(x, y + 0.2, z);
       else v.aim.set(x + Math.cos(r) * 1.3, y + 1.3, z - Math.sin(r) * 1.3);
     } else {
       const d = (tall ? 9 : 7.2) + (inAir ? 2.6 : 0);
@@ -208,10 +233,12 @@ function World(p: Props) {
     camera.lookAt(s.look);
     label.current!.quaternion.copy(b.quaternion).invert().multiply(camera.quaternion);
 
-    /* The drone keeps to your shoulder. */
+    /* The SOLO keeps to your shoulder. */
     const d = pal.current!;
     const r = b.rotation.y;
-    v.a.set(x + Math.cos(r) * -1.05 - Math.sin(r) * 0.2, y + 2.15 + Math.sin(now * 2.4) * 0.12, z + Math.sin(r) * 1.05 - Math.cos(r) * 0.2);
+    // While you pick, it comes up front on the panel's side, so it stays in view.
+    const [side, ahead, high] = p.mirror ? [0.72, 0.15, 1.85] : [-0.75, -0.15, 2.25];
+    v.a.set(x + Math.cos(r) * side + Math.sin(r) * ahead, y + high + Math.sin(now * 2.4) * 0.12, z - Math.sin(r) * side + Math.cos(r) * ahead);
     d.position.lerp(v.a, snap ? 1 : Math.min(1, dt * 5));
     d.rotation.y = turnTo(d.rotation.y, r + Math.sin(now * 0.7) * 0.3, Math.min(1, dt * 5));
 
@@ -344,20 +371,15 @@ function World(p: Props) {
       p.onNear(here);
     }
     const mode = inAir ? 2 : go ? 1 : 0;
-    const rising = Math.abs(f0.v) > 0.4;
-    s.sent.t += dt;
-    const moved = Math.abs(x - s.sent.x) + Math.abs(z - s.sent.z) > 0.05 || s.sent.s !== mode || (inAir && rising);
-    if (s.sent.t > 2 || (moved && s.sent.t > 0.12)) {
-      s.sent = { t: 0, x, z, s: mode };
-      p.onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: mode === 1, fly: inAir, y: f0.up });
-    }
+    p.onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: mode === 1, fly: inAir, y: f0.up });
   });
 
   const spot = p.jobId ? jobSpot(p.jobId) : null;
   return (
     <>
       <group ref={me} position={[START.x, 0, START.z]} rotation={[0, START.face, 0]}>
-        <Character look={p.look} walking={walking} pack flying={flying} />
+        <Arrival onRef={lit} />
+        <Character look={p.look} walking={walking} armor flying={flying} />
         <mesh ref={bubble} position={[0, 1.1, 0]} visible={false}>
           <sphereGeometry args={[1.35, 20, 14]} />
           <meshBasicMaterial color="#8FF5E2" transparent opacity={0.4} depthWrite={false} toneMapped={false} />
@@ -367,7 +389,7 @@ function World(p: Props) {
         </group>
       </group>
       <group ref={pal} position={[START.x, 3, START.z]}>
-        <DronePal look={p.drone} />
+        <SoloUnit look={p.drone} />
       </group>
       <mesh ref={bolt} visible={false}>
         <boxGeometry args={[0.13, 0.13, 1]} />
@@ -412,7 +434,7 @@ export function OutpostScene(p: Props) {
       <Buildings />
       <FindLights seen={p.seen} />
       {p.friends.map((f) => (
-        <FriendBody key={f.id} friend={f} poses={p.poses} line={p.lines[f.id]} />
+        <FriendBody key={f.id} friend={f} mate={p.mates.includes(f.handle)} poses={p.poses} line={p.lines[f.id]} />
       ))}
       <World {...p} />
     </Canvas>

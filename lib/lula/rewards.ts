@@ -1,7 +1,7 @@
 // Real rewards: things companies donate to Forever Forward for kids to earn.
 // Shared by the pages, the game's Reward Center and the server.
 
-import type { Slot } from "./catalog";
+import { WARDROBE, type Slot } from "./catalog";
 import type { School } from "./school";
 
 export const KINDS = { shoes: "Shoes", clothes: "Clothes", bags: "Backpacks", hats: "Hats", tickets: "Tickets", cards: "Gift cards", tech: "Tech", books: "Books", art: "Art", sports: "Sports", care: "Self care", deals: "Discounts", other: "Other" } as const;
@@ -45,6 +45,11 @@ export interface Reward {
   sizes: string[];
   left: number;
   digital: boolean;
+  /** How it can get to you. */
+  ships: boolean;
+  pickup: boolean;
+  /** How many one kid can get. */
+  each: number;
   /** When it first went on the shelf. */
   at: string;
 }
@@ -53,16 +58,32 @@ export const wearOf = (w: string): { slot: Slot; i: number } | null => {
   const [slot, i] = w.split(":");
   return i === undefined ? null : { slot: slot as Slot, i: Number(i) };
 };
+/** The avatar's copy of a real thing. It comes free with the real one. */
+export const twin = (w: string) => {
+  const at = wearOf(w);
+  const item = at && WARDROBE[at.slot]?.[at.i];
+  return item ? { ...at, name: item.name } : null;
+};
+/** Why a kid can't ask yet: no family account we've talked with, or their parent has real-life prizes off. */
+export type CanAsk = "yes" | "family" | "off";
 export interface Order {
   id: string;
+  /** Which reward it was. */
+  of?: string;
   title: string;
   size: string;
   points: number;
   status: OrderStatus;
+  /** What the kid would like, until a parent answers. Then it's what the parent picked. */
   how: How | null;
   note: string;
+  /** The avatar's copy that comes with it, like "top:8". */
+  wear?: string;
   at: string;
 }
+
+/** Whether this kid can ask for this one. "got" means they already have all they can. */
+export const canAskFor = (r: Reward, mine: { canAsk: CanAsk; orders: Order[] } | null): CanAsk | "got" => (mine && mine.orders.filter((o) => o.of === r.id && o.status !== "no").length >= r.each ? "got" : (mine?.canAsk ?? "family"));
 
 /* Products a company offers us */
 

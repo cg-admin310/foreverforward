@@ -292,7 +292,12 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 .range::-webkit-slider-thumb { appearance: none; margin-top: -11px; height: 32px; width: 32px; border-radius: 50%; border: 5px solid #fff; background: #0b1230; }
 .range::-moz-range-thumb { height: 24px; width: 24px; border-radius: 50%; border: 5px solid #fff; background: #0b1230; }
 .lineup { --tall: clamp(17rem, 31vw, 27rem); }
-@media (min-width: 1024px) { .lineup button + button { margin-left: -0.6rem; } }
+@media (min-width: 1024px) {
+  .lineup button + button { margin-left: -0.6rem; }
+  /* Twelve is too many for one row. */
+  .lineup { --tall: clamp(15rem, 25vw, 21rem); flex-wrap: wrap; row-gap: 2.5rem; }
+  .lineup button { flex: 0 0 calc(100% / 6); margin-left: 0; }
+}
 .little-lift { transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
 .little-lift:hover { transform: translateY(-6px); }
 .sync-row { --kid: clamp(12rem, 42vw, 27rem); display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; justify-items: center; }
@@ -342,6 +347,14 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 .look-panel-pic { display: grid; place-items: center; background: #fff; }
 .look-panel-pic img { max-height: 36rem; }
 @media (max-width: 767px) { .look-panel-pic img { max-height: 16rem; } }
+/* A real thing beside the one your avatar wears. */
+.irl-pair { display: grid; grid-template-rows: 1fr 1fr; }
+.irl-pair figure { position: relative; min-height: 15rem; overflow: hidden; background: #fff; }
+.irl-pair .irl-avatar { background: radial-gradient(ellipse 70% 60% at 50% 45%, #3a4fa8, #0b1230); }
+.irl-pair .irl-avatar > div, .irl-pair img { position: absolute !important; inset: 0; }
+.irl-pair figcaption { position: absolute; left: 0; bottom: 0; background: #0b1230; color: #fff; padding: 0.4rem 0.9rem; font-weight: 800; }
+.irl-pair .irl-avatar figcaption { background: var(--gold); color: #0b1230; }
+@media (max-width: 767px) { .irl-pair { grid-template: none / 1fr 1fr; } .irl-pair figure { min-height: 12rem; } }
 
 /* Littles: a prize wall. */
 .prize-room { background: linear-gradient(#bfe9f7, #fff6de 46rem); }

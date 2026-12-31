@@ -19,6 +19,10 @@ export interface GameInfo {
   price?: number;
   /** Friends can play it at the same time, on the same layout. */
   together?: boolean;
+  /** You play for time. Scores are kept as skyline.ts keeps them. */
+  timed?: boolean;
+  /** It starts on the plaza, not at a cabinet in the game room. */
+  outside?: boolean;
 }
 
 export const GAMES: GameInfo[] = [
@@ -31,6 +35,7 @@ export const GAMES: GameInfo[] = [
   { id: "reset", name: "Reset", bucket: "mind", line: "Two minutes to slow down and name what's going on.", skill: "Breathing and naming feelings", minutes: "2 min", how: ["Breathe with the circle.", "Name how you feel. Nobody sees it, and it isn't saved.", "Get one thing to try."] },
   { id: "hover-dash", name: "Hover Dash", bucket: "mind", line: "Jump, duck and don't stop. It only gets faster.", skill: "Just for fun", minutes: "As long as you last", how: ["Jump rocks and duck under robots: up and down arrows, or the buttons.", "Grab gems. Every ten in a row gives you a shield.", "Three hits and it's over."], fun: true, price: 20, together: true },
   { id: "stack-up", name: "Stack Up", bucket: "math", line: "Drop each floor right on top. Miss, and the tower gets thinner.", skill: "Just for fun", minutes: "2 min", how: ["Tap or press space to drop each floor.", "Whatever hangs over gets cut off.", "Land it dead on and the tower grows back a little."], fun: true, price: 15, together: true },
+  { id: "skyline-run", name: "Skyline Run", bucket: "mind", line: "Vault across the rooftops, then fly over the city. Or fly first, and land running.", skill: "Just for fun", minutes: "About a minute", how: ["On the roofs: steer with the arrows, Space to vault, down arrow to slide.", "In the air: the arrows fly you every way. Go through the rings to speed up.", "Gold chips fill your boost. Hold Shift to use it."], fun: true, together: true, timed: true, outside: true },
 ];
 /** Games friends can play together. Rooms send a game by its place in this list, so only add to the end. */
 export const TOGETHER = GAMES.filter((g) => g.together).map((g) => g.id);
@@ -71,8 +76,10 @@ export interface Look {
   shoes: number;
   extra: number;
   jet: number;
+  /** Which 3D teen they are, counting from 1 in PLAYERS. 0 is the figure they build themselves. */
+  teen: number;
 }
-export const START_LOOK: Look = { skin: 3, hair: 0, top: 0, bottom: 0, shoes: 0, extra: 0, jet: 0 };
+export const START_LOOK: Look = { skin: 3, hair: 0, top: 0, bottom: 0, shoes: 0, extra: 0, jet: 0, teen: 0 };
 /** The parts the mall sells. */
 export type Slot = "top" | "bottom" | "shoes" | "extra" | "jet";
 
@@ -80,7 +87,7 @@ export const SKIN = ["#F0C9A4", "#D9A06B", "#B97A48", "#94582F", "#6E3F22", "#4A
 export const HAIR = ["Short fade", "Afro", "Two puffs", "Locs", "Long braids", "High top", "Hijab", "Straight"] as const;
 
 /** What's drawn on a top. */
-export type Print = "stripe" | "zip" | "star" | "ff" | "lula" | "split" | "number";
+export type Print = "stripe" | "zip" | "star" | "ff" | "lula" | "split" | "number" | "letter";
 export interface Wear {
   name: string;
   color: string;
@@ -90,6 +97,10 @@ export interface Wear {
   /** The print's color. */
   ink?: string;
   hood?: boolean;
+  /** Sleeves in another color. */
+  sleeve?: string;
+  /** Big pockets on the legs. */
+  pocket?: boolean;
 }
 export const TOPS: Wear[] = [
   { name: "Gold tee", color: "#F2A93B", price: 0 },
@@ -104,6 +115,8 @@ export const TOPS: Wear[] = [
   { name: "Forever Forward hoodie", color: "#20242F", price: 250, print: "ff", ink: "#FFC93C", hood: true },
   { name: "Star tee", color: "#FFFFFF", price: 100, print: "star", ink: "#FF6B4A" },
   { name: "Striped rugby", color: "#19A78E", price: 140, print: "stripe", ink: "#FFF6DC" },
+  { name: "LULA heavyweight hoodie", color: "#1B2A55", price: 280, print: "lula", ink: "#F2A93B", hood: true },
+  { name: "LULA varsity jacket", color: "#1F4A38", price: 350, print: "letter", ink: "#F2A93B", sleeve: "#F3E9D2" },
 ];
 export const BOTTOMS: Wear[] = [
   { name: "Dark jeans", color: "#263A6B", price: 0 },
@@ -112,6 +125,7 @@ export const BOTTOMS: Wear[] = [
   { name: "Lab whites", color: "#E7ECF7", price: 100 },
   { name: "Coral shorts", color: "#FF6B4A", price: 80 },
   { name: "Violet track pants", color: "#7D5CC6", price: 120 },
+  { name: "Cargo joggers", color: "#B8945F", price: 160, pocket: true },
 ];
 export const SHOES: Wear[] = [
   { name: "White", color: "#FFFFFF", price: 0 },
@@ -120,6 +134,9 @@ export const SHOES: Wear[] = [
   { name: "Gold", color: "#F2A93B", price: 160 },
   { name: "Sky", color: "#6F9BFF", price: 90 },
   { name: "Midnight", color: "#161B2E", price: 120 },
+  { name: "Red high-tops", color: "#C8202F", price: 220 },
+  { name: "Silver runners", color: "#BFC7D2", price: 200 },
+  { name: "Lavender platforms", color: "#B9A2E8", price: 200 },
 ];
 export const EXTRAS: { name: string; price: number }[] = [
   { name: "Nothing extra", price: 0 },
@@ -130,14 +147,17 @@ export const EXTRAS: { name: string; price: number }[] = [
   { name: "Helmet", price: 0 },
   { name: "Shades", price: 110 },
   { name: "Scarf", price: 80 },
+  { name: "Navy snapback", price: 130 },
+  { name: "Rust beanie", price: 110 },
+  { name: "Explorer backpack", price: 180 },
 ];
-/** Everybody has a jet pack. These are its colors. */
+/** What comes out of your armor's boots when you fly. They were jet packs once, so the slot is still "jet". */
 export const JETS: Wear[] = [
-  { name: "Silver", color: "#C4CEE8", price: 0, ink: "#5CF2D6" },
-  { name: "Coral", color: "#FF6B4A", price: 120, ink: "#FFC93C" },
-  { name: "Teal", color: "#19C3A6", price: 120, ink: "#FFF6DC" },
-  { name: "Gold", color: "#F2A93B", price: 250, ink: "#FF5A3C" },
-  { name: "Midnight", color: "#161B2E", price: 250, ink: "#B79CFF" },
+  { name: "Silver", color: "#C4CEE8", price: 0 },
+  { name: "Coral", color: "#FF6B4A", price: 120 },
+  { name: "Teal", color: "#19C3A6", price: 120 },
+  { name: "Gold", color: "#FFB52E", price: 250 },
+  { name: "Midnight", color: "#6F7BFF", price: 250 },
 ];
 export const WARDROBE: Record<Slot, { name: string; price: number; color?: string }[]> = { top: TOPS, bottom: BOTTOMS, shoes: SHOES, extra: EXTRAS, jet: JETS };
 /** Theirs if it's free, bought, or already on. */

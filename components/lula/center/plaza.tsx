@@ -203,6 +203,28 @@ function MuseumFront() {
   );
 }
 
+/** Where Skyline Run starts: a gate, and the boost arrows from the course. */
+function StartGate() {
+  return (
+    <group position={[9.5, 0, -1.5]} rotation={[0, -0.75, 0]}>
+      {[-2.5, 2.5].map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <Box at={[0, 2.1, 0]} size={[0.5, 4.2, 0.5]} color="#0F1E45" />
+          <Box at={[0, 2.1, 0.27]} size={[0.16, 4, 0.05]} color="#5CF2E0" glow />
+        </group>
+      ))}
+      <Box at={[0, 4.5, 0]} size={[5.9, 1.1, 0.6]} color="#0F1E45" />
+      <Sign text="SKYLINE RUN" width={5.4} height={0.9} color="#FFC93C" size={0.72} position={[0, 4.5, 0.32]} />
+      {[0, 1, 2].flatMap((k) => [-1, 1].map((d) => (
+        <mesh key={`${k}${d}`} position={[d * 0.42, 0.03, 1 - k * 0.85]} rotation={[0, d * -0.65, 0]}>
+          <boxGeometry args={[1.1, 0.03, 0.24]} />
+          <meshBasicMaterial color="#5CF2E0" toneMapped={false} />
+        </mesh>
+      )))}
+    </group>
+  );
+}
+
 /** The town around the plaza: what you see once you're over the roofs. */
 function City() {
   const { towers, windows } = useMemo(() => {
@@ -296,6 +318,7 @@ export function Plaza() {
       <Grounds />
       <City />
       <Fountain />
+      <StartGate />
       <group position={[0, 0, -24]}>
         <TheaterFront />
       </group>

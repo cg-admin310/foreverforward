@@ -6,14 +6,15 @@
 
 import { useSyncExternalStore } from "react";
 import type { BucketId } from "./buckets";
-import { NAME_A, NAME_B, type Slot } from "./catalog";
-import { DRONE_NAMES } from "./drone";
+import { NAME_A, NAME_B, type Look, type Slot } from "./catalog";
+import { DRONE_BODIES, DRONE_NAMES } from "./drone";
 import { packBot, type Robot } from "./little/factory";
 import { packHouse, type House } from "./little/club";
 import { packShop, type Shop } from "./little/store";
 import { noteSkill, type SkillId } from "./little/skills";
 import { THINGS } from "./planet";
-import { BASES, PLAYERS, SUITS, wears } from "./players";
+import { BASES, everyday, PLAYERS } from "./players";
+import type { Order } from "./rewards";
 import { cleanSave, EMPTY_SAVE, mergeSaves, type LulaSave } from "./save";
 import { balance, DAILY_MAX, today, type Wallet } from "./wallet";
 
@@ -33,9 +34,9 @@ function newPlayer(): LulaSave {
   return {
     ...EMPTY_SAVE,
     hero,
-    look: { ...EMPTY_SAVE.look, ...BASES[hero].look },
+    look: { ...EMPTY_SAVE.look, ...BASES[hero].look, teen: hero + 1 },
     name: [any(NAME_A.length), any(NAME_B.length)],
-    drone: { body: any(2), color: any(4), glow: any(2), prop: 0, topper: any(3), name: any(DRONE_NAMES.length) },
+    drone: { body: any(DRONE_BODIES.length), color: 0, glow: 0, name: any(DRONE_NAMES.length) },
   };
 }
 function read(k = key()): LulaSave {
@@ -120,23 +121,24 @@ export function pay(price: number): boolean {
   if (price > 0) updateLula((s) => ({ ...s, spent: s.spent + price }));
   return true;
 }
+/** Puts something on. Clothes go on the figure they build themselves; everybody has a flight trail. */
+export const wear = (look: Look, slot: Slot, i: number): Look => ({ ...look, [slot]: i, teen: slot === "jet" ? look.teen : 0 });
 /** Buys something from the mall and puts it on. */
 export function buy(slot: Slot, i: number, price: number): boolean {
   if (!pay(price)) return false;
-  updateLula((s) => ({ ...s, owned: [...s.owned, `${slot}:${i}`], look: { ...s.look, [slot]: i }, styled: Date.now() }));
+  updateLula((s) => ({ ...s, owned: [...s.owned, `${slot}:${i}`], look: wear(s.look, slot, i), styled: Date.now() }));
   return true;
 }
 
-/** Plays as somebody else. The figure in the 3D worlds dresses to match. */
-export function pickHero(i: number) {
-  if (PLAYERS[i] && wears(get().owned, i)) updateLula((s) => ({ ...s, hero: i, look: { ...s.look, ...PLAYERS[i].look }, styled: Date.now() }));
+/** The avatar's copy of every real thing a grown-up said yes to. Safe to run any number of times. */
+export function unwrap(orders: Pick<Order, "status" | "wear">[]) {
+  const given = orders.filter((o) => o.wear && (o.status === "yes" || o.status === "sent" || o.status === "done")).map((o) => o.wear!);
+  if (given.some((w) => !get().owned.includes(w))) updateLula((s) => ({ ...s, owned: [...s.owned, ...given] }));
 }
-/** Buys a suit and puts it on. */
-export function buySuit(i: number): boolean {
-  if (!SUITS[i] || get().owned.includes(`suit:${i}`) || !pay(SUITS[i].price)) return false;
-  updateLula((s) => ({ ...s, owned: [...s.owned, `suit:${i}`] }));
-  pickHero(BASES.length + i);
-  return true;
+
+/** Plays as somebody else, everywhere, the 3D worlds too. */
+export function pickHero(i: number) {
+  if (PLAYERS[i] && everyday(i) === i) updateLula((s) => ({ ...s, hero: i, look: { ...s.look, ...PLAYERS[i].look, teen: i + 1 }, styled: Date.now() }));
 }
 
 /** Buys something for the planet. It moves in right away and stays. */

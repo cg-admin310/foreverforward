@@ -5,15 +5,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Bookmark, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { setGoal, useGoal } from "@/lib/lula/goal";
-import { SUITS } from "@/lib/lula/players";
-import { FRESH_DAYS, type Kind, type Reward } from "@/lib/lula/rewards";
+import { MORE } from "@/lib/lula/players";
+import { canAskFor, FRESH_DAYS, type Kind, type Reward } from "@/lib/lula/rewards";
 import { DAILY_MAX, WAYS } from "@/lib/lula/wallet";
 import { Count, Credits, fmt, Orders, usePoints, type Mine } from "./parts";
-import { AskBox, RewardPicture, useReward } from "./shelf";
+import { RewardModal } from "./modal";
+import { RewardPicture } from "./shelf";
 
 const ROOMS: { id: string; name: string; line: string; kinds: Kind[] }[] = [
   { id: "shoes", name: "Shoes", line: "New, in the box, in your size.", kinds: ["shoes"] },
@@ -82,47 +83,6 @@ function Saving({ r, have, hasAccount, onOpen }: { r: Reward; have: number; hasA
         </div>
       </div>
     </section>
-  );
-}
-
-function Panel({ r, canAsk, onAsked, onClose }: { r: Reward; canAsk: boolean; onAsked: () => void; onClose: () => void }) {
-  const box = useRef<HTMLDialogElement>(null);
-  const a = useReward(r, "teen", onAsked);
-  useEffect(() => {
-    const el = box.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
-  return (
-    <dialog ref={box} aria-labelledby="look-title" className="look-panel" onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="grid md:grid-cols-[1.1fr_1fr]">
-        <div className="look-panel-pic">
-          <RewardPicture r={r} className="w-full !p-6" />
-        </div>
-        <div className="flex flex-col p-6 sm:p-9">
-          <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-12 w-12 place-items-center rounded-full bg-[#0b1230] !text-white">
-            <X className="h-6 w-6" aria-hidden />
-          </button>
-          <h2 id="look-title" className="lula-shout pr-14 text-4xl sm:text-5xl">
-            {r.title}
-          </h2>
-          <p className="mt-3 text-3xl font-extrabold tabular-nums">{fmt(r.points)} points</p>
-          {r.about && <p className="mt-4 text-lg leading-relaxed">{r.about}</p>}
-          <p className="mt-3 font-medium text-[#4A5677]">
-            {r.left < 6 ? `${r.left} left` : "In stock"}
-            {r.sizes.some(Boolean) && `. Sizes ${r.sizes.join(", ")}`}
-            {r.from && `. Given by ${r.from}`}
-          </p>
-          <div className="mt-6 flex flex-1 flex-col text-lg">
-            <AskBox a={a} canAsk={canAsk} />
-          </div>
-          <button type="button" aria-pressed={a.pinned} onClick={a.pin} className="mt-4 flex min-h-12 items-center gap-2 self-start font-bold underline-offset-4 hover:underline">
-            <Bookmark className="h-6 w-6" fill={a.pinned ? "currentColor" : "none"} aria-hidden />
-            {a.pinned ? "You're saving for this" : "Save up for this"}
-          </button>
-        </div>
-      </div>
-    </dialog>
   );
 }
 
@@ -233,19 +193,15 @@ export function TeenRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mi
           <div className="grid items-end gap-8 lg:grid-cols-[1fr_1.3fr]">
             <div className="lg:self-center">
               <h2 className="lula-shout text-4xl sm:text-5xl">Yours today</h2>
-              <p className="mt-4 max-w-md text-lg font-medium leading-relaxed">Your points work inside LULA too. Suit up your player, or add a lighthouse to your planet.</p>
+              <p className="mt-4 max-w-md text-lg font-medium leading-relaxed">Your points work inside LULA too. Get clothes and a flight trail at the mall, or add a lighthouse to your planet.</p>
               <p className="mt-6 flex flex-wrap gap-3">
-                <Link href="/lula/me" className="lula-btn">See the suits</Link>
+                <Link href="/lula/center" className="lula-btn">Go to the mall</Link>
                 <Link href="/lula/base" className="lula-btn lula-btn-quiet">Shop for my planet</Link>
               </p>
             </div>
             <ul className="-mb-6 grid grid-cols-4 items-end sm:-mb-9">
-              {SUITS.map((s) => (
+              {MORE.map((s) => (
                 <li key={s.id} className="text-center">
-                  <p className="mb-3 font-bold">
-                    {s.name}
-                    <span className="block font-medium">{s.price}</span>
-                  </p>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/images/lula/players/${s.id}.webp`} alt="" width={s.w} height={s.h} className="mx-auto h-44 w-auto max-w-none object-cover object-top sm:h-72" style={{ aspectRatio: `${s.w} / ${Math.round(s.h * 0.8)}` }} />
                 </li>
@@ -272,13 +228,15 @@ export function TeenRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mi
           <section>
             <h2 className="lula-shout text-3xl sm:text-4xl">Your grown-up says yes first</h2>
             <p className="mt-5 text-lg leading-relaxed">
-              {mine?.canAsk
+              {mine?.canAsk === "yes"
                 ? "When you pick something, your parent or guardian gets an email. If they say yes, we ship it, hand it over at an event, or email it to them if it's a ticket or a code."
-                : mine
+                : mine?.canAsk === "off"
+                  ? "Real-life prizes are off for you. Your parent or guardian can switch them on from their family page, under Rewards. Your points are saved."
+                  : mine
                   ? "To get something, your parent or guardian needs an account that we've talked with. Your points are saved until then."
                   : "You're playing without an account. To get something, a parent or guardian sets one up with you, and your points come along."}
             </p>
-            {!mine?.canAsk && (
+            {mine?.canAsk !== "yes" && (
               <Link href="/lula/family" className="lula-btn mt-5">
                 Show a grown-up
               </Link>
@@ -293,7 +251,7 @@ export function TeenRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mi
           </Link>
         </p>
       </div>
-      {open && <Panel key={open.id} r={open} canAsk={!!mine?.canAsk} onAsked={() => router.refresh()} onClose={() => setOpen(null)} />}
+      {open && <RewardModal key={open.id} r={open} canAsk={canAskFor(open, mine)} onAsked={() => router.refresh()} onClose={() => setOpen(null)} />}
     </div>
   );
 }

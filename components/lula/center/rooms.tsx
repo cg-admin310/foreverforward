@@ -15,7 +15,8 @@ import { drawShow, HOUSES, onNow, type Show } from "@/lib/lula/shows";
 import { ART_WALL, MAKER_WALL, SEATS, THEATERS, type Cabinet, type Hang, type TheaterId } from "@/lib/lula/world";
 import { Sign } from "@/components/lula/sign";
 import { Box, Doorway, Floor, Room, type V3 } from "./build";
-import { Character, JetPack } from "./character";
+import { Character } from "./character";
+import { Flame } from "./flames";
 
 const Lights = ({ sky = "#FFFFFF", ground = "#6A6F92", power = 2.4 }: { sky?: string; ground?: string; power?: number }) => (
   <>
@@ -206,15 +207,15 @@ export function MallRoom({ rewards }: { rewards: Reward[] }) {
       {store("REWARD CENTER", [0, 0, -11.8], 0, 7.6, "#FFC93C")}
       {store("SHOES", [9.5, 0, -11.85], 0, 11, "#DDE8FF")}
       {store("EXTRAS", [-19.4, 0, 1], Math.PI / 2, 11, "#EBDDFF")}
-      {store("JET PACKS", [19.4, 0, 1], -Math.PI / 2, 11, "#DDF7EC")}
+      {store("FLIGHT TRAILS", [19.4, 0, 1], -Math.PI / 2, 11, "#DDF7EC")}
 
       <Rack at={[-12, 0, -10.6]} items={TOPS.slice(1, 6)} />
-      <Rack at={[-7.4, 0, -10.6]} items={TOPS.slice(8, 12)} />
+      <Rack at={[-7.4, 0, -10.6]} items={TOPS.slice(8, 14)} />
       <Model at={[-13.6, 0, -8.4]} turn={0.4} look={{ skin: 4, hair: 4, top: 9, bottom: 2, shoes: 3 }} />
-      <Model at={[-5.6, 0, -8.6]} turn={-0.3} look={{ skin: 1, hair: 7, top: 11, bottom: 4, shoes: 0 }} />
+      <Model at={[-5.6, 0, -8.6]} turn={-0.3} look={{ skin: 4, hair: 0, top: 13, bottom: 6, shoes: 6, extra: 8 }} />
 
-      {[0, 1].map((row) => (
-        <group key={row} position={[9.5, 0.7 + row * 1.1, -10.8]}>
+      {[0, 1, 2].map((row) => (
+        <group key={row} position={[9.5, 0.6 + row * 1, -10.8]}>
           <Box at={[0, 0, 0]} size={[8.6, 0.1, 1]} color="#FFFFFF" />
           {SHOES.slice(row * 3, row * 3 + 3).flatMap((s, i) =>
             [-0.22, 0.22].map((x) => (
@@ -243,9 +244,15 @@ export function MallRoom({ rewards }: { rewards: Reward[] }) {
       {JETS.map((_, i) => (
         <group key={i} position={[18.2, 0, 1 + (i - 2) * 2]} rotation={[0, Math.PI / 2, 0]}>
           <Box at={[0, 0.35, -0.3]} size={[1, 0.7, 0.9]} color="#0F1E45" />
-          <group scale={1.35} position={[0, 0, 0.1]}>
-            <JetPack jet={i} />
-          </group>
+          {[-0.2, 0.2].map((x) => (
+            <group key={x} position={[x, 2, 0.1]}>
+              <mesh position={[0, 0.08, 0]}>
+                <cylinderGeometry args={[0.1, 0.14, 0.2, 14]} />
+                <meshLambertMaterial color="#F3F5FA" />
+              </mesh>
+              <Flame trail={i} size={1.9} />
+            </group>
+          ))}
         </group>
       ))}
 

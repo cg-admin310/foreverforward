@@ -341,7 +341,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/grown-ups": {
     title: "LULA for parents and educators",
     description:
-      "How LULA keeps kids safe: no account to play, no ads, no typed chat, and friends or voice only when you switch them on. Plus what each game practices.",
+      "How LULA keeps kids safe: no account to play, no ads, and friends, messages or voice only when you switch them on. Plus what each game practices.",
     image: "/images/lula/center.jpg",
   },
   "/lula/family": {

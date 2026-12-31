@@ -22,7 +22,9 @@ export interface LulaPlayer {
   grade: number | null;
   /** "ok" when they may meet friends in a room. Otherwise, what's missing. */
   meet: Meet;
-  /** And their parent switched voice on: may talk out loud in a room. */
+  /** And their parent switched messages on: may type to friends. */
+  canType: boolean;
+  /** And their parent switched voice on: may talk out loud with friends. */
   canTalk: boolean;
   /** A kid whose parent set them up, or an active LULA member: may follow and cheer. */
   isMember: boolean;
@@ -40,6 +42,8 @@ interface Link {
   grade: number;
   games: boolean;
   friends: boolean;
+  /** Missing until migration 046 has run. */
+  messages?: boolean;
   voice: boolean;
   parent: { verified_at: string | null; checked_at: string | null };
 }
@@ -51,7 +55,7 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   const id = viewer.member.id;
   const [{ data: rows }, { data: kidRow }] = await Promise.all([
     db.from("net_org_members").select("role, status, org:net_orgs!inner(slug, status)").eq("member_id", id).in("org.slug", LULA_ORGS),
-    db.from("lula_kids").select("school, grade, games, friends, voice, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
+    db.from("lula_kids").select("*, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
   ]);
   const standings = (rows ?? []) as unknown as { role: string; status: string; org: { slug: string; status: string } }[];
   const active = standings.filter((s) => s.status === "active" && s.org.status === "active");
@@ -73,6 +77,7 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
     school,
     grade: link?.grade ?? null,
     meet,
+    canType: meet === "ok" && !!link!.messages,
     canTalk: meet === "ok" && link!.voice,
     isMember: true,
     canSend: school !== "elementary" && (link ? link.games : active.length > 0),

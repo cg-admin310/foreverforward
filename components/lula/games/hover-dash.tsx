@@ -3,7 +3,7 @@
 // Hover Dash: an endless run across Tessel. Three hearts, one good time.
 
 import { useEffect, useRef } from "react";
-import { DRONE_COLORS } from "@/lib/lula/drone";
+import { droneColor } from "@/lib/lula/drone";
 import { rng } from "@/lib/lula/math";
 import { useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
@@ -222,7 +222,7 @@ export default function HoverDash({ onDone, race }: GameProps) {
         c.beginPath();
         c.arc(x + s * 0.02, f - s * (1.1 * k + 0.27), s * 0.26, Math.PI, 0);
         c.fill();
-        c.fillStyle = DRONE_COLORS[drone.color].color;
+        c.fillStyle = droneColor(drone);
         c.beginPath();
         c.arc(x - s * 0.95, f - s * (1.6 + Math.sin(t * 3) * 0.1), s * 0.2, 0, 7);
         c.fill();

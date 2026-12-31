@@ -18,10 +18,10 @@ const ABOUT: Record<School, string> = {
 const RULES = [
   ["No account needed to play", "Without one, points and outfits stay in your kid's own browser. We don't ask for a name, an age or an email."],
   ["You hold the switches", "A kid can't make their own account. You make yours first, then theirs, and you can switch things off, change the password or delete it any time."],
-  ["No ads, nothing to buy", "Outfits, suits, arcade games and rewards come from points, and points come from learning. SOLO parts open up as kids finish fix-it jobs. Nobody can pay for any of it."],
+  ["No ads, nothing to buy", "Outfits, arcade games and rewards come from points, and points come from learning. SOLO parts open up as kids finish fix-it jobs. Nobody can pay for any of it."],
   ["Kids can't post pictures or video", "There's no way for a kid to upload a photo, a video or a file anywhere in LULA. Only educators post videos, and we watch each one first."],
-  ["No typed chat", "In a room, kids send set phrases like \"Good game\". They can't type to each other."],
-  ["Friends and voice are off until you say yes", "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."],
+  ["Set phrases first, typing only between friends", "In a room, kids send set phrases like \"Good game\". Two teens can type only after both say yes to being friends, and you and the other parent have both switched messages on."],
+  ["Friends, messages and voice are off until you say yes", "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."],
   ["Rooms are by code only", "Rooms need a code from a friend at the same school level, hold eight players at most, and close after four hours. Only kids 13 to 17 whose parent or guardian said yes can open or join one. Adults can't."],
   ["We play every game first", "Kids can build games and send them in. A game is made of tiles and rules, so it can't hold a picture, a link or code. Somebody at Forever Forward plays it before it opens, and it carries a made-up player name, never a real one."],
   ["Educators go through you", "There's no way for an educator and a kid to message each other here. You ask, and we set it up with you. We read and watch everything they post before it goes up."],
@@ -73,8 +73,8 @@ export default function GrownUpsPage() {
       </section>
 
       <section id="loop" className="mt-14 max-w-3xl scroll-mt-32">
-        <h2 className="lula-shout text-3xl sm:text-4xl">You see it all</h2>
-        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Your family page lists what your kid played, finished, made and scored, which educators they follow, and when they met friends. Educators can write home to you there. We email you a summary each Sunday, and right away if your kid reports a problem. Kids know you can see it, because we tell them.</p>
+        <h2 className="lula-shout text-3xl sm:text-4xl">You see how it&apos;s going</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Your family page lists what your kid played, finished, made and scored, which educators they follow, and who their friends here are. It doesn&apos;t show what friends type to each other. Educators can write home to you there. We email you a summary each Sunday, and right away if your kid reports a problem. Kids know you can see it, because we tell them.</p>
       </section>
 
       <section id="points" className="mt-14 max-w-3xl scroll-mt-32">
@@ -103,13 +103,23 @@ export default function GrownUpsPage() {
       <section id="planet" className="mt-14 max-w-3xl scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">Their planet</h2>
         <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Every kid grows a small planet. Math adds crystals, words add flowers, science adds trees, talking things out adds little homes, and looking after your mind adds clouds. After a week without learning here it slowly starts to wilt. Points and everything they grew stay put, and one lesson or learning game brings it back, so a break is always fine.</p>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">You see each of your kids&apos; planets at the top of your family page.</p>
+      </section>
+
+      <section id="invite" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Bring in another adult</h2>
+        <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
+          <p>The parent who makes a kid&apos;s account can invite other adults by email: another parent, a grandparent, a coach. Most people just follow along. They see the planet, what the kid did and what they&apos;re learning, and they can&apos;t change anything or see friends.</p>
+          <p>You can also invite somebody as another parent or guardian. After we&apos;ve talked with them, they can change switches, answer rewards and set up tutoring too. You can remove anyone, any time, and it stops right away.</p>
+        </div>
       </section>
 
       <section id="voice" className="mt-14 max-w-3xl scroll-mt-32">
-        <h2 className="lula-shout text-3xl sm:text-4xl">Voice with friends</h2>
+        <h2 className="lula-shout text-3xl sm:text-4xl">Messages and voice with friends</h2>
         <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
-          <p>Friends in the same room can talk while they fix things. It&apos;s for ages 13 to 17, and only when you&apos;ve switched it on from your account. Switch it off any time.</p>
-          <p>The mic starts off every time, and anyone can mute the room, leave, or report someone in two taps. We get reports right away. We don&apos;t record or listen in, so please talk with your teen about who they play with, and about keeping their name, school and address to themselves.</p>
+          <p>Teens who are friends here can type to each other, and talk out loud when they&apos;re in the same room. It&apos;s for ages 13 to 17, and it only works while both parents or guardians have it switched on. You can switch either one off any time, see who your kid&apos;s friends are, and remove one for good.</p>
+          <p>Messages with links, phone numbers, addresses, other apps or slurs are stopped before they send. The check isn&apos;t perfect. Messages go away after 30 days. We don&apos;t show them to you or read them ourselves unless one of the teens reports a problem, and then we get their last 40. Kids know that, because we tell them.</p>
+          <p>The mic starts off every time, and anyone can mute, block, or report someone in a few taps. We get reports right away. We don&apos;t record or listen in, so please talk with your teen about who they play with, and about keeping their name, school and address to themselves.</p>
         </div>
       </section>
 

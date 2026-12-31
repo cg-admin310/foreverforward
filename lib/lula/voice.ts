@@ -1,9 +1,11 @@
 "use client";
 
-// Talking out loud with friends in a room. Who may: a teen who can already be
-// in the room, and whose parent or guardian switched voice on.
-// The database checks that again before this channel opens.
+// Talking out loud with friends. Who may: two teens in the same room who both
+// said yes to being friends, and whose parents or guardians both switched voice
+// on. The database checks that again before each channel opens.
 //
+// - Each pair of friends has its own channel, so somebody in the room who isn't
+//   your friend can't hear you and can't join in.
 // - Your mic stays off until you press Talk, and turns off when you leave.
 // - Sound goes between the players' browsers, scrambled. It's never recorded
 //   and never reaches our servers.
@@ -18,35 +20,47 @@ import { whileAllowed } from "@/lib/lula/allowed";
 import { voicePass } from "@/lib/actions/lula";
 
 export type VoiceStatus = "off" | "joining" | "on" | "failed";
+interface Call {
+  /** Opens and closes channels to match who your friends here are. */
+  match: (pairs: string[]) => void;
+  /** Works out who can hear whom, and tells friends which place you're in. */
+  sort: () => void;
+  stop: () => void;
+}
 interface Peer {
+  who: string;
   pc: RTCPeerConnection;
   audio: HTMLAudioElement;
   mic: RTCRtpSender;
-  polite: boolean;
   making: boolean;
 }
 
-/** `place`: a theater's name while you're in one, or empty everywhere else. */
-export function useVoice(code: string | null, place = "") {
+/** `place`: a theater's name while you're in one, or empty everywhere else. `pairs`: the friendships you may talk in. */
+export function useVoice(code: string | null, place: string, pairs: string[]) {
   const [status, setStatus] = useState<VoiceStatus>("off");
   const [error, setError] = useState<string | null>(null);
   const [talking, setTalking] = useState(false);
   const [count, setCount] = useState(0);
   const [hushed, setHushed] = useState(false);
-  const stop = useRef<() => void>(() => {});
+  const call = useRef<Call | null>(null);
   const mic = useRef<MediaStreamTrack | null>(null);
-  const peers = useRef(new Map<string, Peer>());
   const placeRef = useRef(place);
+  const pairsRef = useRef(pairs);
   const hushRef = useRef(false);
-  const tell = useRef<() => void>(() => {});
+  const turn = useRef(0);
   useEffect(() => {
     placeRef.current = place;
-    tell.current();
+    call.current?.sort();
   }, [place]);
+  useEffect(() => {
+    pairsRef.current = pairs;
+    call.current?.match(pairs);
+  }, [pairs]);
 
   const leave = useCallback(() => {
-    stop.current();
-    stop.current = () => {};
+    turn.current++;
+    call.current?.stop();
+    call.current = null;
     setStatus("off");
     setTalking(false);
     setCount(0);
@@ -56,130 +70,156 @@ export function useVoice(code: string | null, place = "") {
 
   const join = useCallback(async () => {
     if (!code) return;
+    const mine = ++turn.current;
+    const gone = () => mine !== turn.current;
     setError(null);
     setStatus("joining");
     const fail = (e: string) => {
-      stop.current();
-      stop.current = () => {};
       setStatus("failed");
       setError(e);
     };
     const pass = await voicePass(code).catch(() => null);
+    if (gone()) return;
     if (!pass) return fail("Voice didn't connect. Check your internet.");
     if (!pass.success) return fail(pass.error);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
     } catch {
-      return fail("Your browser didn't allow the microphone.");
+      return gone() ? undefined : fail("Your browser didn't allow the microphone.");
     }
     const track = stream.getAudioTracks()[0];
     track.enabled = false;
-    mic.current = track;
     const db = createClient();
-    const id = crypto.randomUUID();
-    const map = peers.current;
-    let dead = false;
-    const ch = db.channel(`lulavoice:${code}`, { config: { private: true, presence: { key: id }, broadcast: { self: false } } });
-    const drop = (who: string) => {
-      const p = map.get(who);
-      if (!p) return;
-      p.pc.close();
-      p.audio.srcObject = null;
-      map.delete(who);
-    };
-    // Who can hear whom. Runs whenever anybody moves between places.
-    const sort = () => {
-      const all = ch.presenceState() as unknown as Record<string, { v?: unknown }[]>;
-      let near = 0;
-      for (const [who, p] of map) {
-        const rows = all[who];
-        const same = !!rows?.length && String(rows[rows.length - 1].v ?? "") === placeRef.current;
-        if (same) near++;
-        p.audio.muted = hushRef.current || !same;
-        const want = same ? track : null;
-        if (p.mic.track !== want) void p.mic.replaceTrack(want).catch(() => {});
-      }
-      setCount(near);
-    };
-    const send = (to: string, data: object) => void ch.send({ type: "broadcast", event: "sig", payload: { i: id, to, ...data } });
-    const peer = (who: string): Peer => {
-      const have = map.get(who);
-      if (have) return have;
-      const pc = new RTCPeerConnection({ iceServers: pass.data.ice, iceTransportPolicy: pass.data.relayOnly ? "relay" : "all" });
-      const audio = new Audio();
-      audio.autoplay = true;
-      const p: Peer = { pc, audio, mic: pc.addTrack(track, stream), polite: id < who, making: false };
-      map.set(who, p);
-      sort();
-      pc.ontrack = (e) => {
-        // Sound only, whatever the other side tries to send.
-        if (e.track.kind !== "audio") return;
-        audio.srcObject = new MediaStream([e.track]);
-        void audio.play().catch(() => {});
-      };
-      pc.onicecandidate = (e) => e.candidate && send(who, { c: e.candidate.toJSON() });
-      pc.onnegotiationneeded = async () => {
-        try {
-          p.making = true;
-          await pc.setLocalDescription();
-          send(who, { d: pc.localDescription?.toJSON() });
-        } catch {
-        } finally {
-          p.making = false;
-        }
-      };
-      pc.onconnectionstatechange = () => pc.connectionState === "failed" && pc.restartIce();
-      return p;
-    };
-    ch.on("presence", { event: "sync" }, () => {
-      const here = Object.keys(ch.presenceState()).filter((k) => k !== id).slice(0, 7);
-      for (const who of map.keys()) if (!here.includes(who)) drop(who);
-      // One side starts, so two calls don't cross.
-      for (const who of here) if (id > who) peer(who);
-      sort();
-    });
-    ch.on("broadcast", { event: "sig" }, async ({ payload: m }) => {
-      if (m.to !== id || typeof m.i !== "string" || !(m.i in ch.presenceState())) return;
-      const p = peer(m.i);
-      try {
-        if (m.d) {
-          if (typeof m.d.sdp !== "string" || /^m=(video|application)/m.test(m.d.sdp)) return;
-          const clash = m.d.type === "offer" && (p.making || p.pc.signalingState !== "stable");
-          if (clash && !p.polite) return;
-          await p.pc.setRemoteDescription(m.d);
-          if (m.d.type === "offer") {
-            await p.pc.setLocalDescription();
-            send(m.i, { d: p.pc.localDescription?.toJSON() });
-          }
-        } else if (m.c) await p.pc.addIceCandidate(m.c);
-      } catch {
-        // A late or doubled message. The connection settles on its own.
-      }
-    });
-    const stopAsking = whileAllowed(db, "lula_in_voice", `lulavoice:${code}`, () => fail("Voice is off now. Your parent or guardian has the switch, or the room closed."));
-    stop.current = () => {
-      dead = true;
-      tell.current = () => {};
-      stopAsking();
-      for (const who of [...map.keys()]) drop(who);
-      stream.getTracks().forEach((t) => t.stop());
-      mic.current = null;
-      void db.removeChannel(ch);
-    };
     await db.realtime.setAuth();
-    if (dead) return;
-    ch.subscribe((s) => {
-      if (dead) return;
-      if (s === "SUBSCRIBED") {
-        setStatus("on");
-        void ch.track({ v: placeRef.current });
-        tell.current = () => {
-          void ch.track({ v: placeRef.current });
-          sort();
+    if (gone()) return stream.getTracks().forEach((t) => t.stop());
+    mic.current = track;
+
+    const lines = new Map<string, { sort: () => boolean; close: () => void }>();
+    const tally = () => setCount([...lines.values()].filter((l) => l.sort()).length);
+
+    /** Tells each friend which place you're in now. */
+    const moved = new Map<string, () => void>();
+
+    /** One friend, on a channel only the two of you can open. */
+    const open = (pair: string) => {
+      const id = crypto.randomUUID();
+      const topic = `lulatalk:${pair}`;
+      const ch = db.channel(topic, { config: { private: true, presence: { key: id }, broadcast: { self: false } } });
+      let peer: Peer | null = null;
+      let live = false;
+      const hang = () => {
+        peer?.pc.close();
+        if (peer) peer.audio.srcObject = null;
+        peer = null;
+      };
+      const send = (data: object) => void ch.send({ type: "broadcast", event: "sig", payload: { i: id, to: peer?.who, ...data } });
+      /** True when they can hear you and you can hear them. */
+      const sort = () => {
+        if (!peer) return false;
+        const rows = (ch.presenceState() as unknown as Record<string, { v?: unknown }[]>)[peer.who];
+        const same = !!rows?.length && String(rows[rows.length - 1].v ?? "") === placeRef.current;
+        peer.audio.muted = hushRef.current || !same;
+        const want = same ? track : null;
+        if (peer.mic.track !== want) void peer.mic.replaceTrack(want).catch(() => {});
+        return same;
+      };
+      const dial = (who: string): Peer => {
+        if (peer?.who === who) return peer;
+        hang();
+        const pc = new RTCPeerConnection({ iceServers: pass.data.ice, iceTransportPolicy: pass.data.relayOnly ? "relay" : "all" });
+        const audio = new Audio();
+        audio.autoplay = true;
+        const p: Peer = { who, pc, audio, mic: pc.addTrack(track, stream), making: false };
+        peer = p;
+        pc.ontrack = (e) => {
+          // Sound only, whatever the other side tries to send.
+          if (e.track.kind !== "audio") return;
+          audio.srcObject = new MediaStream([e.track]);
+          void audio.play().catch(() => {});
         };
-      } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") fail("Voice didn't connect. Try again.");
-    });
+        pc.onicecandidate = (e) => e.candidate && peer === p && send({ c: e.candidate.toJSON() });
+        pc.onnegotiationneeded = async () => {
+          try {
+            p.making = true;
+            await pc.setLocalDescription();
+            if (peer === p) send({ d: pc.localDescription?.toJSON() });
+          } catch {
+          } finally {
+            p.making = false;
+          }
+        };
+        pc.onconnectionstatechange = () => pc.connectionState === "failed" && pc.restartIce();
+        return p;
+      };
+      ch.on("presence", { event: "sync" }, () => {
+        // A friend with two tabs open is still one friend.
+        const here = Object.keys(ch.presenceState()).filter((k) => k !== id).sort();
+        if (peer && !here.includes(peer.who)) hang();
+        // One side starts, so two calls don't cross.
+        if (!peer && here.length && id > here[0]) dial(here[0]);
+        tally();
+      });
+      ch.on("broadcast", { event: "sig" }, async ({ payload: m }) => {
+        if (m.to !== id || typeof m.i !== "string" || !(m.i in ch.presenceState())) return;
+        const p = dial(m.i);
+        tally();
+        try {
+          if (m.d) {
+            if (typeof m.d.sdp !== "string" || /^m=(video|application)/m.test(m.d.sdp)) return;
+            const clash = m.d.type === "offer" && (p.making || p.pc.signalingState !== "stable");
+            if (clash && id > p.who) return;
+            await p.pc.setRemoteDescription(m.d);
+            if (m.d.type === "offer") {
+              await p.pc.setLocalDescription();
+              send({ d: p.pc.localDescription?.toJSON() });
+            }
+          } else if (m.c) await p.pc.addIceCandidate(m.c);
+        } catch {
+          // A late or doubled message. The connection settles on its own.
+        }
+      });
+      const close = () => {
+        if (lines.get(pair) !== line) return;
+        lines.delete(pair);
+        moved.delete(pair);
+        live = false;
+        stopAsking();
+        hang();
+        void db.removeChannel(ch);
+        tally();
+      };
+      const line = { close, sort };
+      // Not friends any more, a switch went off, or somebody left the room.
+      const stopAsking = whileAllowed(db, "lula_in_talk", topic, close);
+      lines.set(pair, line);
+      ch.subscribe((s) => {
+        if (lines.get(pair) !== line) return;
+        live = s === "SUBSCRIBED";
+        if (live) void ch.track({ v: placeRef.current });
+        // It opens again the next time the friends list comes in.
+        else close();
+      });
+      moved.set(pair, () => void (live && ch.track({ v: placeRef.current })));
+    };
+    const match = (now: string[]) => {
+      for (const [pair, l] of [...lines]) if (!now.includes(pair)) l.close();
+      for (const pair of now.slice(0, 7)) if (!lines.has(pair)) open(pair);
+    };
+    call.current = {
+      match,
+      sort: () => {
+        moved.forEach((tell) => tell());
+        tally();
+      },
+      stop: () => {
+        for (const l of [...lines.values()]) l.close();
+        stream.getTracks().forEach((t) => t.stop());
+        mic.current = null;
+      },
+    };
+    setStatus("on");
+    match(pairsRef.current);
   }, [code]);
 
   const talk = useCallback((on: boolean) => {
@@ -190,8 +230,7 @@ export function useVoice(code: string | null, place = "") {
   const hush = useCallback((on: boolean) => {
     hushRef.current = on;
     setHushed(on);
-    if (on) for (const p of peers.current.values()) p.audio.muted = true;
-    else tell.current();
+    call.current?.sort();
   }, []);
   return { status, error, talking, count, hushed, join, leave, talk, hush };
 }

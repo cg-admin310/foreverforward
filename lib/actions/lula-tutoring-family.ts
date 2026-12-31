@@ -16,6 +16,7 @@ import { getLulaPlayer } from "@/lib/lula/server";
 import { dropFromPlans, emailOf, first, SESSION_COLS, toSession } from "@/lib/lula/tutoring";
 import { whenText, type Place } from "@/lib/lula/tutoring-shared";
 import { getTutorFeed } from "@/lib/lula/tutors";
+import { managedKids } from "@/lib/lula/adults";
 import { getViewer } from "@/lib/network/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -32,7 +33,9 @@ async function parent() {
   const db = createAdminClient();
   const { data } = await db.from("lula_parents").select("verified_at, verified_email, checked_at, kids:lula_kids(kid_id, school, member:members!inner(full_name))").eq("member_id", viewer.member.id).maybeSingle();
   if (!data?.verified_at || data.verified_email !== login.email.toLowerCase()) return null;
-  const kids = (data.kids as unknown as { kid_id: string; school: School; member: { full_name: string | null } }[]).map((k) => ({ id: k.kid_id, school: k.school, name: first(k.member.full_name, "Your kid") }));
+  const also = await managedKids(db, viewer.member.id, !!data.checked_at);
+  const { data: more } = also.length ? await db.from("lula_kids").select("kid_id, school, member:members!inner(full_name)").in("kid_id", also) : { data: null };
+  const kids = ([...(data.kids ?? []), ...(more ?? [])] as unknown as { kid_id: string; school: School; member: { full_name: string | null } }[]).map((k) => ({ id: k.kid_id, school: k.school, name: first(k.member.full_name, "Your kid") }));
   return { db, email: login.email.toLowerCase(), talked: !!data.checked_at, kids };
 }
 

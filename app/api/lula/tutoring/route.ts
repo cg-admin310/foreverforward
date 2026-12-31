@@ -3,6 +3,7 @@
 //  - reminds the family and the tutor the day before a session
 //  - asks a tutor about a clock left running, or a session never started
 // Each email is claimed in the database first, so two runs can't both send it.
+//  - lets go of messages between friends after 30 days
 // ?dry=1 counts and sends nothing.
 
 import * as mail from "@/lib/email/lula-tutoring";
@@ -36,6 +37,8 @@ export async function GET(req: Request) {
     const { data, error } = await db.rpc("lula_close_month", { p_month: last });
     if (error) console.error("Closing the month failed:", error.message);
     out.closed = (data as number | null) ?? 0;
+    const swept = await db.rpc("lula_messages_sweep");
+    if (swept.error) console.error("Clearing old messages failed:", swept.error.message);
   }
   const { data: months } = await db.from("lula_pay").select("id, tutor_id, month, minutes, cents").is("emailed_at", null).is("settled_at", null).limit(100);
   for (const p of months ?? []) {

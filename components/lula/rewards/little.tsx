@@ -11,7 +11,7 @@ import { SayButton } from "@/components/lula/little/say-button";
 import { setGoal, useGoal } from "@/lib/lula/goal";
 import { COOL } from "@/lib/lula/little/full-sync";
 import { say } from "@/lib/lula/little/say";
-import type { Reward } from "@/lib/lula/rewards";
+import { canAskFor, type CanAsk, type Reward } from "@/lib/lula/rewards";
 import { sfx } from "@/lib/lula/sound";
 import { Count, Credits, fmt, Orders, usePoints, type Mine } from "./parts";
 import { AskBox, RewardPicture, useReward } from "./shelf";
@@ -58,7 +58,7 @@ function Path({ r, have }: { r: Reward; have: number }) {
   );
 }
 
-function Prize({ r, canAsk, onAsked }: { r: Reward; canAsk: boolean; onAsked: () => void }) {
+function Prize({ r, canAsk, onAsked }: { r: Reward; canAsk: CanAsk | "got"; onAsked: () => void }) {
   const a = useReward(r, "little", onAsked);
   return (
     <li id={`prize-${r.id}`} className="prize" data-ready={a.need <= 0 || undefined}>
@@ -74,7 +74,7 @@ function Prize({ r, canAsk, onAsked }: { r: Reward; canAsk: boolean; onAsked: ()
       <div className="mt-auto flex flex-col text-lg">
         <AskBox a={a} canAsk={canAsk} />
       </div>
-      {a.need > 0 && (
+      {a.need > 0 && canAsk !== "got" && (
         <button
           type="button"
           aria-pressed={a.pinned}
@@ -144,7 +144,7 @@ export function LittleRewards({ rewards, mine, signedIn }: { rewards: Reward[]; 
             </div>
             <ul className="prize-shelf">
               {s.list.map((r) => (
-                <Prize key={r.id} r={r} canAsk={!!mine?.canAsk} onAsked={() => router.refresh()} />
+                <Prize key={r.id} r={r} canAsk={canAskFor(r, mine)} onAsked={() => router.refresh()} />
               ))}
             </ul>
           </section>
@@ -167,12 +167,12 @@ export function LittleRewards({ rewards, mine, signedIn }: { rewards: Reward[]; 
           <div className="flex-1 basis-80">
             <h2 className="text-3xl">Grown-ups say yes first</h2>
             <p className="mt-2 text-lg leading-relaxed">
-              {mine?.canAsk
+              {mine?.canAsk === "yes"
                 ? "When your child picks a prize, you get an email. If you say yes, we ship it, hand it over at an event, or email you the ticket or code."
                 : "Prizes are free, and points can't be bought. A parent or guardian sets up an account and talks with us, and then a child can ask for one."}
             </p>
           </div>
-          {!mine?.canAsk && (
+          {mine?.canAsk !== "yes" && (
             <Link href="/lula/family" className="little-btn little-btn-gold">
               Show my grown-up
             </Link>

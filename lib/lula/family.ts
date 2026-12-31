@@ -8,8 +8,10 @@
 //    is 13 or older gets a sign-in, points that follow them, following
 //    educators, and sending in games (if the parent switches that on).
 // 3. Forever Forward has also talked with that parent once: accounts for kids
-//    under 13, classes with educators, meeting friends and voice (friends and
-//    voice are 13 and up, each with a switch that starts off).
+//    under 13, classes with educators, meeting friends, messages and
+//    voice (all 13 and up, each with a switch that starts off).
+// Two teens in a room have set phrases. Once both say yes to being friends, and
+// both parents' switches are on, they can type and talk.
 
 export const KID_MIN_AGE = 4;
 /**
@@ -19,6 +21,10 @@ export const KID_MIN_AGE = 4;
 export const TALK_FIRST_UNDER = 13;
 export const KID_MAX_AGE = 17;
 export const MAX_KIDS = 6;
+/** Other grown-ups on one kid's account, besides the parent who made it. */
+export const MAX_ADULTS = 5;
+/** How long an invite works. */
+export const INVITE_DAYS = 14;
 
 export const USERNAME = /^[a-z0-9]{4,20}$/;
 export const cleanUsername = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20);
@@ -31,12 +37,13 @@ export const isKidEmail = (email: string) => email.endsWith(KID_DOMAIN);
 /** What someone typed on the sign-in page, as the address their login uses. */
 export const loginEmail = (typed: string) => (typed.includes("@") ? typed.trim().toLowerCase() : kidEmail(cleanUsername(typed)));
 
-export type Switch = "games" | "friends" | "voice";
+export type Switch = "games" | "friends" | "messages" | "voice";
 /** Elementary has no arcade and no rooms, so it has no switches. */
 export const SWITCHES: { id: Switch; name: string; about: string; talk: boolean }[] = [
   { id: "games", name: "Send in games they build", about: "We play each one first. It goes in the arcade under a made-up player name.", talk: false },
-  { id: "friends", name: "Meet friends in rooms", about: "With a code from someone they know. Set phrases only, eight players at most.", talk: true },
-  { id: "voice", name: "Talk out loud in rooms", about: "The mic starts off. Nothing is recorded.", talk: true },
+  { id: "friends", name: "Meet friends in rooms", about: "With a code from someone they know. Set phrases only, until they both say yes to being friends.", talk: true },
+  { id: "messages", name: "Type to friends", about: "Only to friends who also said yes, and whose parent switched this on too.", talk: true },
+  { id: "voice", name: "Talk out loud with friends", about: "Only friends in the same room. The mic starts off. Nothing is recorded.", talk: true },
 ];
 
 /** Why a player can't meet friends yet, or "ok". */

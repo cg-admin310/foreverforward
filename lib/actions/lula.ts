@@ -63,18 +63,25 @@ export async function joinRoom(input: string, opened?: unknown): Promise<Result<
   if (data === "full") return no("That room is full. Eight is the limit.");
   if (data !== "ok") return no("No open room has that code. Check it with your friend. Rooms close after 4 hours.");
   after(async () => {
-    const { count } = await createAdminClient().from("lula_room_members").select("member_id", { count: "exact", head: true }).eq("code", code);
+    const { count } = await createAdminClient().from("lula_room_members").select("member_id", { count: "exact", head: true }).eq("code", code).is("left_at", null);
     const others = (count ?? 1) - 1;
     await logActivity(player.memberId, [{ kind: "friends", line: opened === true ? "Opened a room for friends" : `Joined a friend's room${others > 0 ? ` with ${others} other player${others === 1 ? "" : "s"}` : ""}` }]);
   });
   return { success: true, data: code };
 }
 
+/** Gives your place back, so somebody else can have it. */
+export async function leaveRoom(code: string): Promise<void> {
+  const player = await getLulaPlayer();
+  if (!player || typeof code !== "string") return;
+  await createAdminClient().from("lula_room_members").update({ left_at: new Date().toISOString() }).eq("code", code).eq("member_id", player.memberId).is("left_at", null);
+}
+
 /* Voice */
 
 /** Is this player in this open room right now? */
 async function inRoom(code: string, memberId: string) {
-  const { data } = await createAdminClient().from("lula_room_members").select("code, room:lula_rooms!inner(expires_at)").eq("code", code).eq("member_id", memberId).maybeSingle();
+  const { data } = await createAdminClient().from("lula_room_members").select("code, room:lula_rooms!inner(expires_at)").eq("code", code).eq("member_id", memberId).is("left_at", null).maybeSingle();
   const room = data?.room as unknown as { expires_at: string } | null;
   return !!room && new Date(room.expires_at) > new Date();
 }
@@ -86,7 +93,7 @@ export async function voicePass(code: string): Promise<Result<{ ice: RTCIceServe
   if (!player || wait) return wait ?? no(MEET_TEXT.account);
   if (!player.canTalk) return no("Voice is off for you. Your parent or guardian can switch it on from their account.");
   if (typeof code !== "string" || !(await inRoom(code, player.memberId))) return no("Join the room first.");
-  after(() => logActivity(player.memberId, [{ kind: "friends", line: "Joined voice in a room" }]));
+  after(() => logActivity(player.memberId, [{ kind: "friends", line: "Joined voice with friends" }]));
   const { LULA_TURN_KEY_ID: key, LULA_TURN_KEY_TOKEN: token } = process.env;
   if (!key || !token) {
     // On a developer's own machine, two local browsers can reach each other directly.
@@ -106,15 +113,15 @@ export async function voicePass(code: string): Promise<Result<{ ice: RTCIceServe
 
 const REASONS = { mean: "Being mean", private: "Asking for private information", unsafe: "Made them feel unsafe", other: "Something else" } as const;
 
-export async function reportRoom(code: string, reason: keyof typeof REASONS, about: string): Promise<Result<null>> {
+export async function reportRoom(code: string, reason: keyof typeof REASONS, about: string, handle?: string): Promise<Result<null>> {
   const player = await getLulaPlayer();
   if (!player || typeof code !== "string" || !(await inRoom(code, player.memberId))) return no("We couldn't find that room. Please tell a grown-up you trust.");
   if (!(reason in REASONS)) return no("Pick what happened.");
   const db = createAdminClient();
-  const { data: members } = await db.from("lula_room_members").select("member_id").eq("code", code);
-  // `about` is a player name from our own lists, or "Everyone".
+  const { data: members } = await db.from("lula_room_members").select("member_id, handle").eq("code", code);
+  // Two players can have the same name, so the account comes from the handle. `about` is a player name from our own lists, or "Everyone".
   const who = String(about).replace(/[^A-Za-z ]/g, "").slice(0, 40) || "Someone in the room";
-  const { error } = await db.from("lula_reports").insert({ room_code: code, reporter_id: player.memberId, members: (members ?? []).map((m) => m.member_id), about: who, reason });
+  const { error } = await db.from("lula_reports").insert({ room_code: code, reporter_id: player.memberId, members: (members ?? []).map((m) => m.member_id), about: who, about_id: members?.find((m) => m.handle === handle)?.member_id ?? null, reason });
   if (error) return no("That didn't send. Please tell a grown-up you trust.");
   after(async () => {
     await logActivity(player.memberId, [{ kind: "friends", line: `Told us about a problem in a room: ${REASONS[reason].toLowerCase()}` }]);

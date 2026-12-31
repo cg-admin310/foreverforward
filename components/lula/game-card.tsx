@@ -19,7 +19,7 @@ export function GameFace({ game: g, extra }: { game: GameInfo; extra?: React.Rea
         <span className="lula-shout text-3xl">{g.name}</span>
         <span className="mt-2 flex-1 leading-snug text-[var(--soft)]">{g.line}</span>
         <span className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 font-bold">
-          <span>{g.price ? `${g.price} points to play` : b.name}</span>
+          <span>{g.price ? `${g.price} points to play` : g.fun ? "Free to play" : b.name}</span>
           <span className="pr-1 text-sm text-[var(--soft)]">
             {g.minutes}
             {extra}

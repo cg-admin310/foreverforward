@@ -15,6 +15,7 @@ import { award, countPlay, pay, saveBest, useLula } from "@/lib/lula/progress";
 import { sfx, useMuted } from "@/lib/lula/sound";
 import { balance, MADE_PRICE } from "@/lib/lula/wallet";
 import { GameArt } from "./game-art";
+import { clock, timeOf, type Part } from "@/lib/lula/skyline";
 import type { GameProps, Race } from "./games/types";
 
 const wait = () => <p className="flex h-full min-h-60 items-center justify-center text-lg font-semibold text-[var(--soft)]">Loading…</p>;
@@ -29,16 +30,17 @@ const PLAY: Record<string, React.ComponentType<GameProps>> = {
   reset: load(() => import("./games/reset")),
   "hover-dash": load(() => import("./games/hover-dash")),
   "stack-up": load(() => import("./games/stack-up")),
+  "skyline-run": load(() => import("./games/skyline-run")),
 };
 
 const MadeGame = dynamic(() => import("./games/made"), { ssr: false, loading: wait });
 
 /** `made` is a game a player built, in place of one of ours. */
-export function GameStage({ id, onExit, race, standings, made }: { id: string; onExit?: () => void; race?: Race; standings?: React.ReactNode; made?: ArcadeGame }) {
+export function GameStage({ id, onExit, race, standings, made, first }: { /** Goes right into it. */ first?: Part; id: string; onExit?: () => void; race?: Race; standings?: React.ReactNode; made?: ArcadeGame }) {
   const info: GameInfo = made ? { id, name: made.title, bucket: "mind", line: made.how || "Reach the flag.", how: ["Run and jump to the flag.", "Watch out for anything that moves.", "Fall, and you go right back to the start."], skill: `Made by ${made.credit}`, minutes: "Play as long as you like", fun: true, price: MADE_PRICE } : findGame(id)!;
   const b = bucket(info.bucket);
   const Game = PLAY[id];
-  const [run, setRun] = useState(race ? 1 : 0);
+  const [run, setRun] = useState(race || first ? 1 : 0);
   const [done, setDone] = useState<(Parameters<GameProps["onDone"]>[0] & { best: boolean }) | null>(null);
   const [big, setBig] = useState(false);
   const [muted, toggleMute] = useMuted();
@@ -81,7 +83,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
 
   const icon = "flex h-11 w-11 items-center justify-center rounded-lg hover:bg-[var(--panel)]";
   return (
-    <div ref={box} className={cn("lula flex flex-col bg-[var(--ink)]", full ? "fixed inset-0 z-50 h-dvh" : "h-[calc(100dvh-8rem)] min-h-[34rem] md:h-[calc(100dvh-4rem)]")} style={{ minHeight: full ? 0 : undefined }}>
+    <div ref={box} className={cn("lula flex flex-col bg-[var(--ink)]", full ? "fixed inset-0 z-50 h-dvh" : "h-[calc(100dvh-8rem)] md:h-[calc(100dvh-4rem)]")} style={{ minHeight: full ? 0 : "28rem" }}>
       <div className="flex h-14 shrink-0 items-center gap-1 px-3 sm:px-5" style={{ borderBottom: `4px solid ${b.color}` }}>
         <p className="lula-shout mr-auto truncate text-lg">{info.name}</p>
         {price > 0 && <p className="mr-2 text-sm font-bold tabular-nums text-[var(--gold)]">{balance(save).toLocaleString("en-US")} points</p>}
@@ -108,7 +110,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
         {done ? (
           <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center px-5 py-10 text-center" aria-live="polite">
             <p className="lula-pop lula-shout text-6xl sm:text-8xl" style={{ color: b.color }}>
-              {info.fun ? done.score : `+${done.points}`}
+              {done.big ?? (info.fun ? done.score : `+${done.points}`)}
             </p>
             {!info.fun && (
               <p className="mt-2 text-xl font-bold">
@@ -172,7 +174,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
             <p className="mt-5 text-2xl font-semibold leading-snug">{info.line}</p>
             <p className="mt-3 text-lg text-[var(--soft)]">
               {info.skill}. {info.minutes}.
-              {top > 0 && <strong className="text-[var(--gold)]"> Your best: {top}.</strong>}
+              {top > 0 && <strong className="text-[var(--gold)]"> Your best: {info.timed ? clock(timeOf(top)) : top}.</strong>}
             </p>
             <ol className="mt-6 grid gap-2.5 text-lg">
               {info.how.map((h, i) => (
@@ -204,6 +206,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
           <Game
             key={run}
             race={race}
+            first={first}
             onDone={(r) => {
               const best = saveBest(id, r.score);
               countPlay(id);

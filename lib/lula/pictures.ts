@@ -12,5 +12,6 @@ const PAINTED: string[] = [
   "launch-window",
   "say-it-straight",
   "reset",
+  "skyline-run",
 ];
 export const gamePicture = (id: string) => (PAINTED.includes(id) ? `/images/lula/games/${id}.webp` : null);

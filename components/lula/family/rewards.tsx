@@ -4,8 +4,9 @@
 
 import { useState } from "react";
 import { answerReward, type FamilyRewards } from "@/lib/actions/lula-rewards";
-import type { FamilyKid } from "@/lib/actions/lula-family";
-import { REPORT_REPLIES, type How } from "@/lib/lula/rewards";
+import { setPrizes, type FamilyKid } from "@/lib/actions/lula-family";
+import { REPORT_REPLIES, twin, type How } from "@/lib/lula/rewards";
+import { cn } from "@/lib/utils";
 import { useRun } from "@/components/lula/use-run";
 import { box } from "./fields";
 
@@ -13,7 +14,7 @@ type FamilyOrder = FamilyRewards["orders"][number];
 
 function Ask({ o, kid }: { o: FamilyOrder; kid: string }) {
   const { busy, run, note } = useRun();
-  const [how, setHow] = useState<How>(o.digital ? "digital" : o.ships ? "ship" : "pickup");
+  const [how, setHow] = useState<How>(o.digital ? "digital" : o.how === "pickup" && o.pickup ? "pickup" : o.ships ? "ship" : "pickup");
   const [to, setTo] = useState("");
   return (
     <form
@@ -27,10 +28,10 @@ function Ask({ o, kid }: { o: FamilyOrder; kid: string }) {
         {kid} asked for: {o.title}
         {o.size && `, size ${o.size}`}
       </p>
-      <p className="mt-1 text-[var(--soft)]">{o.points.toLocaleString("en-US")} points, which they earned. It costs you nothing.</p>
+      <p className="mt-1 text-[var(--soft)]">{o.points.toLocaleString("en-US")} points, which they earned. It costs you nothing.{twin(o.wear ?? "") && " Their avatar gets a matching one when you say yes."}</p>
       {o.digital && <p className="mt-3 text-lg">It&apos;s digital, so we email it to you, not to them.</p>}
       <fieldset className="mt-4" hidden={o.digital}>
-        <legend className="font-semibold">How should they get it?</legend>
+        <legend className="font-semibold">{o.how ? `${kid} would like ${o.how === "ship" ? "it shipped home" : "to pick it up at an event"}. You decide.` : "How should they get it?"}</legend>
         <div className="mt-1 flex flex-wrap gap-x-6">
           {o.ships && (
             <label className="flex min-h-11 items-center gap-2.5">
@@ -64,20 +65,55 @@ function Ask({ o, kid }: { o: FamilyOrder; kid: string }) {
   );
 }
 
+/** The parent's own yes to real things. Off, the kid can still look and save up. */
+function Prizes({ kid }: { kid: FamilyKid }) {
+  const { busy, run, note } = useRun();
+  const [tapped, setTapped] = useState<boolean | null>(null);
+  const on = tapped ?? kid.prizes;
+  return (
+    <div className="mt-5 max-w-2xl rounded-xl bg-[var(--deep)] px-5">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={busy}
+        onClick={async () => {
+          setTapped(!on);
+          if (!(await run(() => setPrizes(kid.id, !on), "Saved."))) setTapped(null);
+        }}
+        className="flex w-full items-center gap-4 py-4 text-left"
+      >
+        <span className="flex-1">
+          <span className="block text-lg font-bold">Real-life prizes</span>
+          <span className="block leading-snug text-[var(--soft)]">
+            {on ? `${kid.name} can ask. Nothing moves until you say yes to that one, and only you type an address.` : `${kid.name} can look and save up, but can't ask for anything real.`}
+            {on && !kid.talked && " Starts after we've talked with you."}
+          </span>
+        </span>
+        <span aria-hidden className={cn("relative h-8 w-14 shrink-0 rounded-full transition-colors", on ? "bg-[#45F0A0]" : "bg-[var(--line)]")}>
+          <span className={cn("absolute left-1 top-1 h-6 w-6 rounded-full bg-white transition-transform", on && "translate-x-6")} />
+        </span>
+      </button>
+      {note}
+    </div>
+  );
+}
+
 const TEXT = { asked: "Waiting on you", yes: "We're packing it", sent: "", done: "Delivered", no: "Called off" };
 export function KidRewards({ kid, data }: { kid: FamilyKid; data: FamilyRewards }) {
   const orders = data.orders.filter((o) => o.kid === kid.id);
   const reports = data.reports.filter((r) => r.kid === kid.id);
   const past = orders.filter((o) => o.status !== "asked").slice(0, 6);
   return (
-    <div className="mt-8">
+    <div>
       <h3 className="text-xl font-extrabold">Rewards</h3>
       <p className="mt-1 text-lg">
-        {kid.name} has {data.points[kid.id].toLocaleString("en-US")} points to spend.{" "}
+        {kid.name} has {(data.points[kid.id] ?? 0).toLocaleString("en-US")} points to spend.{" "}
         <a href={kid.school === "elementary" ? "/lula/little/rewards" : "/lula/rewards"} className="font-semibold underline underline-offset-4">
           See what they can trade for
         </a>
       </p>
+      <Prizes kid={kid} />
       {orders
         .filter((o) => o.status === "asked")
         .map((o) => (

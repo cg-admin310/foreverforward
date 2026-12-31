@@ -1,4 +1,4 @@
-// How a jet pack flies. The Outpost and the Center's plaza both use it.
+// How flying works. The Outpost and the Center's plaza both use it.
 //
 // It can't go much higher than the rooftops, it can't land on one, and letting
 // go of everything just hovers. There's no fuel and no way to get hurt.

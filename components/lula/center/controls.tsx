@@ -14,7 +14,7 @@ export interface Controls extends FlightKeys {
   /** Where the camera looks from. */
   yaw: number;
   /** Set to send the player somewhere. */
-  jump: { x: number; z: number; face: number } | null;
+  jump: { x: number; z: number; face: number; /** How high, when it's to a friend who's flying. */ up?: number; /** Going to a friend: it lights up. */ glow?: boolean } | null;
 }
 export const newControls = (): Controls => ({ x: 0, y: 0, yaw: Math.PI, jump: null, fly: false, lift: 0 });
 
@@ -23,7 +23,12 @@ const MOVE: Record<string, [number, number]> = { w: [0, 1], arrowup: [0, 1], s: 
 /** `act` runs on E. `more` handles any other key, pressed and let go. */
 export function useKeys(controlsRef: React.RefObject<Controls>, frozen: boolean, act: () => void, more?: (key: string, down: boolean) => boolean | void) {
   const moreRef = useRef(more);
-  useEffect(() => void (moreRef.current = more));
+  // What E does changes with every gold ring you walk over. Keys you're holding have to survive that.
+  const actRef = useRef(act);
+  useEffect(() => {
+    moreRef.current = more;
+    actRef.current = act;
+  });
   useEffect(() => {
     const c = controlsRef.current;
     c.x = c.y = 0;
@@ -43,7 +48,7 @@ export function useKeys(controlsRef: React.RefObject<Controls>, frozen: boolean,
         e.preventDefault();
         held.add(k);
         apply();
-      } else if (k === "e" && !e.repeat) act();
+      } else if (k === "e" && !e.repeat) actRef.current();
       else if (moreRef.current?.(k, true)) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
@@ -65,7 +70,7 @@ export function useKeys(controlsRef: React.RefObject<Controls>, frozen: boolean,
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
     };
-  }, [controlsRef, frozen, act]);
+  }, [controlsRef, frozen]);
 }
 
 export function lookAround(e: React.PointerEvent<HTMLElement>, controls: React.RefObject<Controls>) {
@@ -118,7 +123,7 @@ export function Stick({ controlsRef }: { controlsRef: React.RefObject<Controls> 
 }
 
 /**
- * The jet pack's keys and state. J or B turns it on and off, Space takes off
+ * Flying's keys and state. J or B starts and stops it, Space takes off
  * and climbs, Shift or X comes down. Touch the ground and it switches off.
  */
 export function useJet(controlsRef: React.RefObject<Controls>, can = true) {
@@ -152,7 +157,7 @@ export function useJet(controlsRef: React.RefObject<Controls>, can = true) {
   return { on, set, key };
 }
 
-/** Jet pack on and off, with up and down while you're flying. */
+/** Takes off and lands, with up and down while you're flying. */
 export function JetButtons({ controls, jet }: { controls: React.RefObject<Controls>; jet: ReturnType<typeof useJet> }) {
   const hold = (lift: 1 | -1) => ({
     onPointerDown: () => void (controls.current.lift = lift),
@@ -175,7 +180,7 @@ export function JetButtons({ controls, jet }: { controls: React.RefObject<Contro
         </>
       )}
       <button type="button" aria-pressed={jet.on} onClick={() => jet.set(!jet.on)} className={cn("min-h-14 rounded-2xl bg-[var(--deep)] px-4 text-sm font-extrabold", jet.on && "bg-white text-[var(--ink)]")}>
-        {jet.on ? "Land" : "Jet pack"}
+        {jet.on ? "Land" : "Fly"}
       </button>
     </div>
   );

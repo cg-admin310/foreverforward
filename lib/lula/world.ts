@@ -39,7 +39,7 @@ const out = (z: number, x = 0): Spot => ({ id: "door:plaza", verb: "Back to the 
 
 /* The plaza */
 export const EDGE = 40;
-/** As high as a jet pack goes here: just over the rooftops. */
+/** As high as you can fly here: just over the rooftops. */
 export const CEILING = 19;
 export const TREES: [number, number][] = [[-15, -15], [15, -15], [-15, 15], [15, 15], [-26, -22], [26, -22], [-26, 22], [26, 22]];
 export const BENCHES: [number, number, number][] = [[-9, -9, Math.PI / 4], [9, -9, -Math.PI / 4], [-9, 9, -Math.PI / 4], [9, 9, Math.PI / 4]];
@@ -54,7 +54,7 @@ export interface Cabinet {
   z: number;
   face: number;
 }
-export const CABINETS: Cabinet[] = GAMES.map((g, i) => ({ id: g.id, x: -12 + i * 3, z: -9, face: N }));
+export const CABINETS: Cabinet[] = GAMES.filter((g) => !g.outside).map((g, i) => ({ id: g.id, x: -12 + i * 3, z: -9, face: N }));
 /** Where cabinets for player-made games go. */
 export const MADE_SPOTS: Omit<Cabinet, "id">[] = [-5, -1.5, 2, 5.5].flatMap((z) => [{ x: -14.4, z, face: W }, { x: 14.4, z, face: E }]);
 export const cabSpot = (c: Cabinet, verb: string): Spot => ({ id: `cab:${c.id}`, verb, x: c.x - Math.sin(c.face) * 1.9, z: c.z - Math.cos(c.face) * 1.9, r: 1.5, face: c.face });
@@ -96,6 +96,7 @@ export const PLANS: Record<Area, Plan> = {
       { id: "door:arcade", verb: "Walk into the arcade", x: 21, z: 0, r: 3.6, face: E },
       { id: "door:mall", verb: "Walk into the mall", x: 0, z: 21, r: 3.6, face: S },
       { id: "door:museum", verb: "Walk into the museum", x: -21, z: 0, r: 3.6, face: W },
+      { id: "race", verb: "Skyline Run", x: 9.5, z: -1.5, r: 2.8, face: E },
     ],
   },
   arcade: {
@@ -127,7 +128,7 @@ export const PLANS: Record<Area, Plan> = {
       { id: "shop:top", verb: "Try on tops and pants", x: -9.5, z: -7, r: 2.8, face: N },
       { id: "shop:shoes", verb: "Try on shoes", x: 9.5, z: -7, r: 2.8, face: N },
       { id: "shop:extra", verb: "Try on extras", x: -14.4, z: 1, r: 2.6, face: W },
-      { id: "shop:jet", verb: "See the jet packs", x: 14.4, z: 1, r: 2.6, face: E },
+      { id: "shop:jet", verb: "See the flight trails", x: 14.4, z: 1, r: 2.6, face: E },
     ],
   },
   theater: {
@@ -155,11 +156,18 @@ export const PLANS: Record<Area, Plan> = {
   },
 };
 export const museumSpots = (makers: string[], art: string[]): Spot[] => [...makers.map((id, i) => hung(MAKER_WALL[i], `maker:${id}`)), ...art.map((id, i) => hung(ART_WALL[i], `art:${id}`))];
-/** Where you stand on the plaza after walking out of a place. */
+/** Where you stand on the plaza after walking out of a place: a few steps out, so the camera behind you has room. */
 export const doorstep = (from: Area) => {
   const s = PLANS.plaza.spots.find((x) => x.id === `door:${from}`);
-  return s ? { x: s.x, z: s.z, face: s.face + Math.PI } : PLANS.plaza.start;
+  return s ? { x: s.x - Math.sin(s.face) * 4.5, z: s.z - Math.cos(s.face) * 4.5, face: s.face + Math.PI } : PLANS.plaza.start;
 };
+/** How far back the camera can go, up to `d`, before it would be inside a building. */
+export function room(area: Area, x: number, z: number, y: number, dx: number, dz: number, d: number): number {
+  const inside = (t: number) => PLANS[area].solid.some(([cx, cz, w, dd, h]) => y < h && Math.abs(x + dx * t - cx) < w + 1 && Math.abs(z + dz * t - cz) < dd + 1);
+  let t = 2.5;
+  while (t < d && !inside(t)) t += 0.25;
+  return Math.min(t, d);
+}
 /** Where you come in, depending on where you were. */
 export function enter(to: Area, from: Area) {
   if (to === "plaza") return doorstep(from);
@@ -181,7 +189,7 @@ export function walk(area: Area, x: number, z: number, dx: number, dz: number, y
   if (!hits(p, area === "plaza", x, nz, y)) z = nz;
   return [x, z];
 }
-/** The top of whatever is under you, so a jet pack can't sink into a roof. */
+/** The top of whatever is under you, so nobody can sink into a roof. */
 export function roof(area: Area, x: number, z: number): number {
   let top = 0;
   for (const [cx, cz, w, d, h] of PLANS[area].solid) if (Math.abs(x - cx) < w + R && Math.abs(z - cz) < d + R) top = Math.max(top, h);

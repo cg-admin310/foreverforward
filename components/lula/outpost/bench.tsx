@@ -16,7 +16,7 @@ import type { Bench as BenchData, Job, Option, Prop, Step } from "@/lib/lula/out
 import { BOT_NAMES } from "@/lib/lula/outpost/bots";
 import { sfx } from "@/lib/lula/sound";
 import { Sign } from "@/components/lula/sign";
-import { DronePal } from "./drone";
+import { SoloUnit } from "@/components/lula/solo-unit";
 import { RogueBody } from "./rogue";
 
 type V3 = [number, number, number];
@@ -203,8 +203,8 @@ function Friend({ look }: { look: DroneLook }) {
   const g = useRef<THREE.Group>(null);
   useFrame(({ clock }) => void g.current!.position.set(-3.1 + Math.sin(clock.elapsedTime * 0.6) * 0.3, 3.2 + Math.sin(clock.elapsedTime * 2) * 0.12, 1.4));
   return (
-    <group ref={g} rotation={[0.15, 0.7, 0]} scale={1.7}>
-      <DronePal look={look} />
+    <group ref={g} rotation={[0.15, 0.7, 0]} scale={2.7}>
+      <SoloUnit look={look} />
     </group>
   );
 }
@@ -390,8 +390,10 @@ export interface BenchProps {
   onStep: (n: number) => void;
   onDone: () => void;
   onQuit: () => void;
+  /** Asks friends to come help. Missing when there's nobody to ask. */
+  onCall?: () => void;
 }
-export function Bench({ job, seed, step, crew, drone, onStep, onDone, onQuit }: BenchProps) {
+export function Bench({ job, seed, step, crew, drone, onStep, onDone, onQuit, onCall }: BenchProps) {
   const bench = useMemo(() => job.make(rng(seed)), [job, seed]);
   const total = bench.steps.length;
   return (
@@ -404,6 +406,11 @@ export function Bench({ job, seed, step, crew, drone, onStep, onDone, onQuit }: 
         <p className="ml-auto text-sm font-bold text-[var(--soft)] sm:ml-0">
           {crew > 0 ? `Crew of ${crew + 1}` : `Step ${Math.min(total, step + 1)} of ${total}`}
         </p>
+        {onCall && (
+          <button type="button" onClick={onCall} className="min-h-11 whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 text-sm font-bold">
+            Call friends
+          </button>
+        )}
         <button type="button" onClick={onQuit} aria-label="Step away from the bench" className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-[var(--panel)]">
           <X className="h-6 w-6" />
         </button>

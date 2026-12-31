@@ -3,8 +3,8 @@
 
 import { BUCKETS, NO_POINTS, type Points } from "./buckets";
 import { START_POINTS, type Wallet } from "./wallet";
-import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, START_DRONE, type DroneLook } from "./drone";
-import { BASES, PLAYERS, wears } from "./players";
+import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, START_DRONE, type DroneLook } from "./drone";
+import { BASES, everyday, PLAYERS, teenOf } from "./players";
 import { JOB_IDS } from "./outpost/jobs";
 import { cleanBots } from "./little/factory";
 import { cleanHouse } from "./little/club";
@@ -64,7 +64,19 @@ export function cleanSave(input: unknown): LulaSave {
   const drone = rec(s.drone);
   const name = Array.isArray(s.name) ? s.name : [];
   const owned = Array.isArray(s.owned) ? [...new Set(s.owned.filter((d): d is string => typeof d === "string" && /^(top|bottom|shoes|extra|jet|world|suit):\d{1,2}$/.test(d)))].slice(0, 200) : [];
-  const hero = int(s.hero, PLAYERS.length - 1);
+  const picked = int(s.hero, PLAYERS.length - 1);
+  // Older saves had no player, so their name picks one.
+  const hero = s.hero === undefined ? int(name[0], 999) % BASES.length : everyday(picked);
+  const kit = {
+    skin: int(look.skin, SKIN.length - 1),
+    hair: int(look.hair, HAIR.length - 1),
+    top: int(look.top, TOPS.length - 1),
+    bottom: int(look.bottom, BOTTOMS.length - 1),
+    shoes: int(look.shoes, SHOES.length - 1),
+    extra: int(look.extra, EXTRAS.length - 1),
+    jet: int(look.jet, JETS.length - 1),
+  };
+  const teen = int(look.teen, PLAYERS.length);
   return {
     points: Object.fromEntries(BUCKETS.map((b) => [b.id, int(points[b.id], 1_000_000)])) as Points,
     best: Object.fromEntries(Object.entries(rec(s.best)).filter(([k]) => ID.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 1_000_000)])),
@@ -72,27 +84,14 @@ export function cleanSave(input: unknown): LulaSave {
     steps: Object.fromEntries(
       Object.entries(rec(s.steps)).filter(([k]) => ID.test(k)).slice(0, 40).map(([k, v]) => [k, Array.isArray(v) ? [...new Set(v.map((n) => int(n, 20)))].slice(0, 20) : []])
     ),
-    look: s.look
-      ? {
-          skin: int(look.skin, SKIN.length - 1),
-          hair: int(look.hair, HAIR.length - 1),
-          top: int(look.top, TOPS.length - 1),
-          bottom: int(look.bottom, BOTTOMS.length - 1),
-          shoes: int(look.shoes, SHOES.length - 1),
-          extra: int(look.extra, EXTRAS.length - 1),
-          jet: int(look.jet, JETS.length - 1),
-        }
-      : START_LOOK,
-    // A suit has to be theirs. Older saves had no player, so their name picks one.
-    hero: s.hero === undefined ? int(name[0], 999) % BASES.length : wears(owned, hero) ? hero : 0,
+    look: s.look ? { ...kit, teen: look.teen === undefined ? teenOf(kit, picked) && hero + 1 : teen && everyday(teen - 1) + 1 } : START_LOOK,
+    hero,
     name: [int(name[0], NAME_A.length - 1), int(name[1], NAME_B.length - 1)],
     drone: s.drone
       ? {
           body: int(drone.body, DRONE_BODIES.length - 1),
           color: int(drone.color, DRONE_COLORS.length - 1),
           glow: int(drone.glow, DRONE_GLOWS.length - 1),
-          prop: int(drone.prop, DRONE_PROPS.length - 1),
-          topper: int(drone.topper, DRONE_TOPPERS.length - 1),
           name: int(drone.name, DRONE_NAMES.length - 1),
         }
       : START_DRONE,

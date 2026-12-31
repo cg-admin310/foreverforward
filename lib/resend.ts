@@ -49,6 +49,11 @@ export async function sendEmail(options: SendEmailOptions): Promise<{
   if ([options.to].flat().some((to) => to.trim().toLowerCase().endsWith(".invalid"))) {
     return { success: false, error: "This person has no email" };
   }
+  // Test mode never sends real email. It hands it to the stand-in on this computer.
+  if (process.env.LULA_SAMPLE === "1" && (await import("@/lib/lula/sample/mode")).SAMPLE) {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/_resend/emails`, { method: "POST", body: JSON.stringify({ to: options.to, subject: options.subject, html: options.html, text: options.text ?? htmlToText(options.html) }) }).catch(() => null);
+    return r?.ok ? { success: true } : { success: false, error: "No test mailbox running" };
+  }
   if (!resend) {
     console.error("Resend not configured - email not sent");
     return { success: false, error: "Email service not configured" };
