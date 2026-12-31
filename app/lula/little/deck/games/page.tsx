@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Printer } from "lucide-react";
+import { CityDoor } from "@/components/lula/little/deck/city-door";
 import { ComicDoor } from "@/components/lula/little/deck/comic-door";
 import { GameCards } from "@/components/lula/little/deck/game-cards";
 import { BuildArt } from "@/components/lula/little/deck/icons";
@@ -11,7 +12,7 @@ import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula/little/deck/games");
 const wide = "mx-auto max-w-7xl px-4 sm:px-6";
-const JUMP: [string, string][] = [["#games", "Games"], ["#comic", "Comic studio"], ["#builds", "Build lab"], ["#print", "Puzzles to print"]];
+const JUMP: [string, string][] = [["#games", "Games"], ["#city", "The city"], ["#comic", "Comic studio"], ["#builds", "Build lab"], ["#print", "Puzzles to print"]];
 
 /** Games and things to make, all on one page. */
 export default function PlayAndMakePage() {
@@ -19,10 +20,11 @@ export default function PlayAndMakePage() {
     <div className="deck">
       <div className={`${wide} pt-10 sm:pt-14`}>
         <h1 className="text-5xl sm:text-7xl">Play and make</h1>
-        <p className="mt-3 max-w-2xl text-xl text-[#cfd8f5]">No clock and no lives. Get stuck, try something, try something else.</p>
+        <p className="mt-3 max-w-2xl text-xl text-[#cfd8f5]">Get stuck, try something, try something else.</p>
         <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2.5">{JUMP.map(([h, t]) => <a key={h} href={h} className="bot-add">{t}</a>)}</nav>
         <section id="games" className="scroll-mt-20 pt-8" aria-label="Games"><GameCards /></section>
       </div>
+      <div className={`${wide} pt-14 sm:pt-20`}><CityDoor /></div>
       <div id="comic" className={`${wide} scroll-mt-16 pt-14 sm:pt-20`}>
         <h2 className="mb-7 text-4xl sm:text-6xl">Make a comic</h2>
         <ComicDoor wide />

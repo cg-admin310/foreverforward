@@ -1,7 +1,7 @@
 "use server";
 
 // Friends, and what they type to each other. The rules live in the database
-// (migration 047): friends only, ages 13 to 17, one school, and both parents'
+// (migration 047): friends only, ages 13 to 17 (Sky Deck kids have set phrases only, migration 052), one school, and both parents'
 // switches on, and typing open on LULA (051). Every message is also checked against words.ts first.
 
 import { after } from "next/server";
@@ -155,6 +155,8 @@ export async function callFriends(code: string, ids: string[], place: string, jo
   const p = await teen();
   if (!p) return no(MEET_TEXT.account);
   if (typeof code !== "string" || !Array.isArray(ids) || !ids.length || ids.length > 50 || !ids.every(isId) || typeof place !== "string" || !Object.hasOwn(WHERE, place)) return no(AGAIN);
+  // The valley and the game room are on the teens' side.
+  if (p.group === "deck" && (place === "outpost" || place === "cabinets")) return no(AGAIN);
   const on = job && place === "outpost" && (JOB_IDS as string[]).includes(job.job) && Number.isSafeInteger(job.seed) && Number.isSafeInteger(job.at) ? job : null;
   const { data, error } = await createAdminClient().rpc("lula_call_friends", { p_member: p.memberId, p_code: code, p_pairs: ids, p_place: place, p_job: on?.job ?? "", p_seed: on?.seed ?? 0, p_began: on?.at ?? 0 });
   if (error) return no(AGAIN);

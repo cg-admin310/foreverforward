@@ -19,7 +19,7 @@ import { adultInvited, adultJoined, confirmParentEmail, parentChecked, permissio
 import { getAuthUser } from "@/lib/auth";
 import { alertStaff, deliver } from "@/lib/email/notify";
 import { BUCKETS, levelOf, totalPoints } from "@/lib/lula/buckets";
-import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, INVITE_DAYS, MAX_ADULTS, MAX_KIDS, SWITCHES, TALK_FIRST_UNDER, USERNAME, type Switch } from "@/lib/lula/family";
+import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, INVITE_DAYS, meetSide, DECK_ROOMS, MAX_ADULTS, MAX_KIDS, SWITCHES, TALK_FIRST_UNDER, USERNAME, type Switch } from "@/lib/lula/family";
 import { getOpen } from "@/lib/lula/open";
 import type { Open } from "@/lib/lula/open-names";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
@@ -32,7 +32,7 @@ import { parentOf } from "@/lib/lula/parents";
 import { getLulaPlayer } from "@/lib/lula/server";
 import { getOrgBySlug, getViewer } from "@/lib/network/access";
 import { findOrCreateMemberAccount } from "@/lib/network/accounts";
-import { ADULT_AGE, ageOn, MIN_AGE } from "@/lib/network/safety";
+import { ADULT_AGE, ageOn } from "@/lib/network/safety";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 
 type Result<T = null> = { success: true; data: T } | { success: false; error: string };
@@ -102,6 +102,8 @@ export interface FamilyKid {
   prizes: boolean;
   /** 13 to 17: friends and voice can be switched on. */
   teen: boolean;
+  /** In Sky Deck and old enough: rooms with other Sky Deck kids can be switched on. */
+  deck: boolean;
   level: number;
   points: { name: string; color: string; n: number }[];
   jobs: number;
@@ -253,7 +255,8 @@ export async function loadFamily(): Promise<Family | null> {
         })),
         switches: { games: l.games, friends: l.friends, messages: !!l.messages, voice: l.voice },
         prizes: !!l.prizes,
-        teen: age !== null && age >= MIN_AGE && age < ADULT_AGE && l.school !== "elementary",
+        teen: meetSide(age, l.grade) === "teen",
+        deck: meetSide(age, l.grade) === "deck",
         level: levelOf(totalPoints(save.points)).level,
         points: BUCKETS.map((b) => ({ name: b.name, color: b.color, n: save.points[b.id] })),
         jobs: jobsDone(save),
@@ -362,9 +365,12 @@ const NewKid = z.object({
   agree: z.literal(true, "Check the box to give your permission."),
 });
 /** Nobody can say a new yes to something that's closed on LULA. A yes from before stays theirs to keep or take back. */
-const whileClosed = (s: z.infer<typeof Switches>, open: Open, had: { messages?: boolean; voice?: boolean } = {}) => ({ ...s, messages: s.messages && (open.messages || !!had.messages), voice: s.voice && (open.voice || !!had.voice) });
-const allowed = (s: z.infer<typeof Switches>, teen: boolean, school: School) => ({ games: school !== "elementary" && s.games, friends: teen && s.friends, messages: teen && s.friends && s.messages, voice: teen && s.friends && s.voice });
-const saidYes = (s: Record<Switch, boolean>, first?: string) => [...(first ? [first] : []), ...SWITCHES.filter((x) => s[x.id]).map((x) => x.name)];
+const whileClosed = (s: z.infer<typeof Switches>, open: Open, side: Side, had: { friends?: boolean; messages?: boolean; voice?: boolean } = {}) => ({ ...s, friends: s.friends && (side !== "deck" || open.deck || !!had.friends), messages: s.messages && (open.messages || !!had.messages), voice: s.voice && (open.voice || !!had.voice) });
+type Side = ReturnType<typeof meetSide>;
+/** Sky Deck kids can have rooms, and never typing or voice. */
+const allowed = (s: z.infer<typeof Switches>, side: Side, school: School, teen = side === "teen") => ({ games: school !== "elementary" && s.games, friends: side !== null && s.friends, messages: teen && s.friends && s.messages, voice: teen && s.friends && s.voice });
+const named = (x: (typeof SWITCHES)[number], side: Side) => (x.id === "friends" && side === "deck" ? DECK_ROOMS.name : x.name);
+const saidYes = (s: Record<Switch, boolean>, side: Side, first?: string) => [...(first ? [first] : []), ...SWITCHES.filter((x) => s[x.id]).map((x) => named(x, side))];
 
 async function verified() {
   const p = await me();
@@ -413,7 +419,8 @@ export async function addKid(input: unknown): Promise<Result> {
   if (taken) return no("Somebody has that sign-in name. Try another.");
   const made = await findOrCreateMemberAccount(p.db, { email: kidEmail(username), fullName: k.name, password: k.password });
   if (!made.memberId || !made.created) return no("Somebody has that sign-in name. Try another.");
-  const s = allowed(whileClosed(k.switches, await getOpen()), age >= MIN_AGE && schoolOf(k.grade) !== "elementary", schoolOf(k.grade));
+  const side = meetSide(age, k.grade);
+  const s = allowed(whileClosed(k.switches, await getOpen(), side), side, schoolOf(k.grade));
   const { error } = await p.db.from("members").update({ kind: "youth", date_of_birth: k.birthDate, guardian_name: p.name, guardian_email: p.email }).eq("id", made.memberId);
   const linked = error ? null : await p.db.from("lula_kids").insert({ kid_id: made.memberId, parent_id: p.id, username, grade: k.grade, ...s });
   if (!linked || linked.error || !(await joinClasses(p.db, p, made.memberId, schoolOf(k.grade)))) {
@@ -421,7 +428,7 @@ export async function addKid(input: unknown): Promise<Result> {
     await p.db.auth.admin.deleteUser(made.memberId);
     return no(AGAIN);
   }
-  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: FIRST(k.name), what: saidYes(s, "A LULA account") }), { tag: "lula-permission" }));
+  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: FIRST(k.name), what: saidYes(s, side, "A LULA account") }), { tag: "lula-permission" }));
   tellStaff(p);
   refresh();
   return ok;
@@ -452,7 +459,7 @@ async function mine(kidId: string, only?: "own") {
   if (!own && (only || !p.row.checked_at || !(await sharedKids(p.db, p.id)).some((s) => s.kid === kidId && s.can === "manage"))) return null;
   const m = data.member as unknown as { full_name: string | null; email: string; date_of_birth: string | null };
   const age = m.date_of_birth ? ageOn(m.date_of_birth) : null;
-  return { p, own, kid: data, email: m.email, name: FIRST(m.full_name), teen: age !== null && age >= MIN_AGE && age < ADULT_AGE && data.school !== "elementary" };
+  return { p, own, kid: data, email: m.email, name: FIRST(m.full_name), side: meetSide(age, data.grade) };
 }
 const NOT_YOURS = "We couldn't find that kid on your account.";
 
@@ -460,12 +467,12 @@ export async function setSwitches(kidId: string, input: unknown): Promise<Result
   const k = await mine(kidId);
   const r = Switches.safeParse(input);
   if (!k || !r.success) return no(NOT_YOURS);
-  const s = allowed(whileClosed(r.data, await getOpen(), k.kid), k.teen, k.kid.school);
+  const s = allowed(whileClosed(r.data, await getOpen(), k.side, k.kid), k.side, k.kid.school);
   const { error } = await k.p.db.from("lula_kids").update(s).eq("kid_id", kidId);
   if (error) return no(AGAIN);
   // Switching friends off also takes them out of any room they're in.
   if (!s.friends) await k.p.db.from("lula_room_members").delete().eq("member_id", kidId);
-  const fresh = SWITCHES.filter((x) => s[x.id] && !k.kid[x.id]).map((x) => x.name);
+  const fresh = SWITCHES.filter((x) => s[x.id] && !k.kid[x.id]).map((x) => named(x, k.side));
   if (fresh.length)
     after(async () => {
       await deliver(k.p.email, permissionChanged({ name: k.p.name, kid: k.name, what: fresh }), { tag: "lula-permission" });
@@ -511,7 +518,9 @@ export async function setGrade(kidId: string, grade: number): Promise<Result> {
   if (!Grade.safeParse(grade).success) return no("Pick their grade.");
   const school = schoolOf(grade);
   const young = school === "elementary";
-  const { error } = await k.p.db.from("lula_kids").update({ grade, ...(young ? { games: false, friends: false, messages: false, voice: false } : {}) }).eq("kid_id", kidId).eq("parent_id", k.p.id);
+  // A yes to rooms on one side isn't a yes on the other, so it starts over.
+  const crossed = young !== (k.kid.school === "elementary");
+  const { error } = await k.p.db.from("lula_kids").update({ grade, ...(young ? { games: false, messages: false, voice: false } : {}), ...(crossed || grade < 3 ? { friends: false, messages: false, voice: false } : {}) }).eq("kid_id", kidId).eq("parent_id", k.p.id);
   if (error) return no(AGAIN);
   if (school !== k.kid.school) {
     await k.p.db.from("lula_room_members").delete().eq("member_id", kidId);

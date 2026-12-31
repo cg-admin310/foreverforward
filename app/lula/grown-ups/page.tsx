@@ -13,7 +13,7 @@ import { pageMetadata } from "@/lib/seo/pages";
 export const metadata = pageMetadata("/lula/grown-ups");
 
 const ABOUT: Record<School, string> = {
-  elementary: "LULA Littles: the Full Sync crew and their game, six short games on Paper Hill, and short classes. Paper Hill and the classes read out loud and aren't timed. The Full Sync game has a heat meter, and if it fills up, kids just try again. No rooms, no voice, no arcade.",
+  elementary: "LULA Littles: the Full Sync crew and their game, six short games on Paper Hill, and short classes. Paper Hill and the classes read out loud and aren't timed. The Full Sync game has a heat meter, and if it fills up, kids just try again. Sky Deck, for 3rd to 5th grade, adds harder games and a 3D city to run, fly and race in. No typing and no voice.",
   middle: "The Center: a 3D world where they fix real-world tech, play and build arcade games, and take courses on AI, game making and close reading.",
   high: "The same Center, with their own classmates and educators, and courses on paychecks, credit and arguing with data.",
 };
@@ -30,6 +30,7 @@ const rules = (o: Open) => [
   !o.messages ? ["Set phrases, no typing", "In a room, kids send set phrases like \"Good game\". Typing to each other is closed for everyone right now."] : ["Set phrases first, typing only between friends", "In a room, kids send set phrases like \"Good game\". Two teens can type only after both say yes to being friends, and you and the other parent have both switched messages on."],
   o.messages || o.voice ? [`F${talkList(o).slice(1)} are off until you say yes`, "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."] : ["Meeting friends is off until you say yes", "It has its own switch in your account, for ages 13 to 17. It starts working after we've talked with you once, so we know it's really you."],
   ["Rooms are by code only", "Rooms need a code from a friend at the same school level, hold eight players at most, and close after four hours. Only kids 13 to 17 whose parent or guardian said yes can open or join one. Adults can't."],
+  ...(o.deck ? [["3rd to 5th grade has its own rooms", "Sky Deck kids ages 7 to 12 can play together after you say yes and we've talked with you. Everyone in the room is a Sky Deck kid. Nobody from the middle or high school side can get in, and our database checks that every time. No typing and no voice, only set phrases."]] : []),
   ["We play every game first", "Kids can build games and send them in. A game is made of tiles and rules, so it can't hold a picture, a link or code. Somebody at Forever Forward plays it before it opens, and it carries a made-up player name, never a real one."],
   ["Educators go through you", "There's no way for an educator and a kid to message each other here. You ask, and we set it up with you. We read and watch everything they post before it goes up."],
   ["Feelings stay private", "What a kid picks in Reset isn't saved or sent anywhere."],

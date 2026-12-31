@@ -16,6 +16,7 @@ import { MEET_TEXT, type Meet } from "@/lib/lula/family";
 import type { Pal } from "@/lib/actions/lula-chat";
 import type { Voice } from "@/lib/lula/voice";
 import { WHERE } from "@/lib/lula/world";
+import { useDeck } from "./side";
 
 export function useRoomCode(): [string | null, (c: string | null) => void] {
   const [code, setCode] = useState<string | null>(null);
@@ -174,6 +175,7 @@ function Conversation({ pal, ...rest }: { pal: Pal | undefined; pals: PalsHook; 
 export const Waiting = ({ n }: { n: number }) => (n ? <span className="rounded-full bg-[var(--gold)] px-2 text-[var(--ink)]">{n} new</span> : null);
 
 export function FriendsPanel({ meet: atFirst, canTalk, code, setCode, status, friends, here, voice, pals: every, nudge }: { meet: Meet; canTalk: boolean; code: string | null; setCode: (c: string | null) => void; status: RoomStatus; friends: Friend[]; here: string; voice: Voice; pals: PalsHook; nudge: (h: string) => void }) {
+  const deck = useDeck();
   // The same names here as over their heads.
   const pals = { ...every, list: every.list.map((p) => ({ ...p, name: friends.find((f) => f.handle && f.handle === p.handle)?.name ?? p.name })) };
   const [typed, setTyped] = useState("");
@@ -225,7 +227,7 @@ export function FriendsPanel({ meet: atFirst, canTalk, code, setCode, status, fr
             </li>
           ))}
         </ul>
-        {status !== "ended" && <VoiceBox voice={voice} canTalk={pals.canTalk ?? canTalk} pals={pals} here={handles} />}
+        {status !== "ended" && !deck && <VoiceBox voice={voice} canTalk={pals.canTalk ?? canTalk} pals={pals} here={handles} />}
         <div className="mt-6">
           <FriendList pals={pals} here={handles} nudge={nudge} onOpen={setOpen} />
         </div>
@@ -235,7 +237,7 @@ export function FriendsPanel({ meet: atFirst, canTalk, code, setCode, status, fr
           </button>
           <Report code={code} friends={friends} onSent={voice.leave} />
         </div>
-        <p className="mt-5 text-sm leading-relaxed text-[var(--soft)]">The room follows you everywhere in the Center. It closes after 4 hours.</p>
+        <p className="mt-5 text-sm leading-relaxed text-[var(--soft)]">The room follows you everywhere in {deck ? "the city" : "the Center"}.{deck && " Everybody here is a Sky Deck kid."} It closes after 4 hours.</p>
       </div>
     );
   return (
@@ -265,7 +267,7 @@ export function FriendsPanel({ meet: atFirst, canTalk, code, setCode, status, fr
           {error}
         </p>
       )}
-      <p className="text-sm leading-relaxed text-[var(--soft)]">Friends see your player name, your look and your SOLO. Never your real name.</p>
+      <p className="text-sm leading-relaxed text-[var(--soft)]">Friends see your player name, your look and your SOLO. Never your real name.{deck && " Only Sky Deck kids can join your room."}</p>
       <FriendList pals={pals} here={handles} nudge={nudge} onOpen={setOpen} />
     </div>
   );

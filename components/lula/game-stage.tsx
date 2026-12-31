@@ -16,6 +16,8 @@ import { GROWS } from "@/lib/lula/planet";
 import { award, countPlay, pay, saveBest, useLula } from "@/lib/lula/progress";
 import { sfx, useMuted } from "@/lib/lula/sound";
 import { balance, MADE_PRICE } from "@/lib/lula/wallet";
+import { DECK } from "@/lib/lula/little/deck/deck";
+import { useDeck } from "./center/side";
 import { GameArt } from "./game-art";
 import { clock, timeOf, type Part } from "@/lib/lula/skyline";
 import type { GameProps, Race } from "./games/types";
@@ -49,6 +51,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
   const [big, setBig] = useState(false);
   const [muted, toggleMute] = useMuted();
   const save = useLula();
+  const deck = useDeck();
   const { best } = save;
   const price = info.price ?? 0;
   const top = best[made ? `m:${made.id.slice(0, 36)}` : id] ?? 0;
@@ -104,7 +107,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
             <X className="h-6 w-6" />
           </button>
         ) : (
-          <Link href="/lula/arcade" className={icon} aria-label="All games">
+          <Link href={deck ? `${DECK}/games` : "/lula/arcade"} className={icon} aria-label="All games">
             <X className="h-6 w-6" />
           </Link>
         )}
@@ -144,8 +147,8 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
             {standings}
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               {!race && short && (
-                <Link href="/lula/center?go=valley" className="lula-btn">
-                  Earn more with a fix-it job
+                <Link href={deck ? `${DECK}/games` : "/lula/center?go=valley"} className="lula-btn">
+                  {deck ? "Earn more in a Sky Deck game" : "Earn more with a fix-it job"}
                 </Link>
               )}
               {!race && !short && (
@@ -158,8 +161,8 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
                   {info.outside ? "Back to the plaza" : "Back to the arcade"}
                 </button>
               ) : (
-                <Link href="/lula/arcade" className="lula-btn lula-btn-quiet">
-                  Pick another game
+                <Link href={deck ? `${DECK}/city` : "/lula/arcade"} className="lula-btn lula-btn-quiet">
+                  {deck ? "Go to the city" : "Pick another game"}
                 </Link>
               )}
             </div>

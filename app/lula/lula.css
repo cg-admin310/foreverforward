@@ -1359,3 +1359,9 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
   .wea-cells i { height: 1.3rem; min-width: 1.15rem; font-size: 0.78rem; }
   .wea-uses { display: none; }
 }
+
+/* The town, from Sky Deck. Dark, like the rest of Sky Deck, inside a page that isn't. */
+.lula.little .town, .lula.little .town .lula { --panel: #22316a; --deep: #0a1230; --line: #34499a; --soft: #cfd8f5; --ink: #0e1838; --ff-ring: #ffc542; background: #0e1838; color: #fff; font-family: var(--font-lexend), sans-serif; }
+.little .town .lula-btn-quiet { --face: #22316a; --edge: #0a1230; color: #fff; }
+.little .town .text-\[\#FFB3A1\] { color: #ffb3a1; }
+.little .town :focus-visible { outline-color: #ffc542; }

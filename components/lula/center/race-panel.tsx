@@ -13,7 +13,7 @@ const WAYS: { id: Part; name: string; line: string }[] = [
   { id: "fly", name: "Fly, then run", line: "Start in the air and land running." },
 ];
 
-export function RacePanel({ id, friends, busy, onAlone, onTogether, onFriends }: { id: string; friends: number; busy: boolean; onAlone: (first: Part) => void; onTogether: (first: Part) => void; onFriends: () => void }) {
+export function RacePanel({ id, friends, busy, onAlone, onTogether, onFriends }: { id: string; friends: number; busy: boolean; onAlone: (first: Part) => void; onTogether: (first: Part) => void; /** Left out while rooms are closed. */ onFriends?: () => void }) {
   const [way, setWay] = useState<Part>("run");
   const best = useLula().best[id];
   const skyline = id === "skyline-run";
@@ -38,7 +38,7 @@ export function RacePanel({ id, friends, busy, onAlone, onTogether, onFriends }:
           {skyline ? "Chase the runaway drone" : best > 0 ? "Race your best run" : "Run it alone"}
         </button>
       </div>
-      {friends === 0 && (
+      {friends === 0 && onFriends && (
         <p className="leading-relaxed text-[var(--soft)]">
           Want to race a friend? <button type="button" className="min-h-11 font-bold text-white underline underline-offset-4" onClick={onFriends}>Open a room</button> and come back to this spot.
         </p>

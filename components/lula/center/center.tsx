@@ -5,6 +5,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Megaphone, MessageCircle, Users, Volume2, VolumeX, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ import { arcadeGames } from "@/lib/actions/lula-games";
 import { myRewards, rewardShelves } from "@/lib/actions/lula-rewards";
 import { ART } from "@/lib/lula/art";
 import { game, GAMES, PHRASES, playerName, TOGETHER } from "@/lib/lula/catalog";
+import { DECK } from "@/lib/lula/little/deck/deck";
 import type { Meet } from "@/lib/lula/family";
 import type { ArcadeGame } from "@/lib/lula/maker";
 import { questions } from "@/lib/lula/math";
@@ -41,6 +43,7 @@ import { usePals, useWhoIsHere } from "@/lib/lula/pals";
 import type { Live } from "./midway";
 import { Panel } from "./panel";
 import { RacePanel } from "./race-panel";
+import { useDeck } from "./side";
 import type { CabInfo } from "./rooms";
 import type { Hand } from "./scene";
 import { Store, STORES, type Trying } from "./shop";
@@ -154,6 +157,9 @@ function ReadAlong({ list }: { list: Show[] }) {
 
 export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Meet; canTalk: boolean; /** Real-life prizes are open on LULA. */ prizes: boolean; start: Area; videos: Show[] }) {
   const save = useLula();
+  const deck = useDeck();
+  const router = useRouter();
+  const places = deck ? PLACES.filter((a) => a !== "cabinets") : PLACES;
   const have = balance(save);
   const [entered, setEntered] = useState(false);
   const [area, setArea] = useState<Area>(start);
@@ -212,15 +218,17 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const spots = useMemo<Spot[]>(() => {
     if (area === "cabinets") return [...PLANS.cabinets.spots, ...cabs.map((c) => cabSpot(c, c.price ? `Play for ${pts(c.price)}` : "Play free"))];
     if (area === "museum") return [...PLANS.museum.spots, ...museumSpots(EXHIBITS.map((e) => e.id), ART.map((a) => a.id))];
+    // The game room is the teens'. That door goes to Sky Deck's own games.
+    if (deck) return PLANS[area].spots.map((s) => (s.id === "door:cabinets" ? { ...s, verb: "Go to the Sky Deck games" } : s));
     return PLANS[area].spots;
-  }, [area, cabs]);
+  }, [area, cabs, deck]);
   const near = here?.id ?? null;
   const nearCab = near?.startsWith("cab:") ? cabs.find((c) => near === `cab:${c.id}`) : undefined;
 
   useEffect(() => {
     if (area === "cabinets") arcadeGames().then(setMade, () => {});
-    if (area === "mall") rewardShelves().then(setRewards, () => {});
-  }, [area]);
+    if (area === "mall") rewardShelves(deck).then(setRewards, () => {});
+  }, [area, deck]);
   // Coming in, and at the mall: anything a grown-up said yes to is ready to wear.
   const shopping = area === "mall";
   const checkMine = useCallback(
@@ -241,6 +249,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
       setPanel(null);
       setTrying(null);
       if (to === area) return;
+      if (deck && to === "cabinets") return router.push(`${DECK}/games`);
       moving.current = true;
       setVeil(true);
       setJet(false);
@@ -258,7 +267,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
         }, 260);
       }, 240);
     },
-    [area, setJet]
+    [area, setJet, deck, router]
   );
   const calls = useCalls({
     pals,
@@ -438,7 +447,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const house = isTheater(area) ? area : null;
   return (
     <div className="relative h-[calc(100dvh-8rem)] min-h-[30rem] select-none overflow-hidden bg-[var(--deep)] md:h-[calc(100dvh-4rem)]">
-      <h1 className="sr-only">The LULA Center</h1>
+      <h1 className="sr-only">{deck ? "Eastbank, the city" : "The LULA Center"}</h1>
       <div
         className={cn("absolute inset-0 touch-none", live && "cursor-crosshair")}
         onPointerDown={(e) => {
@@ -500,7 +509,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
 
       {!entered && !calls.going && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto bg-[#0A1533]/70 px-5 py-6 text-center">
-          <p className="lula-shout text-5xl sm:text-7xl">{start === "plaza" ? "The LULA Center" : AREA_NAMES[start]}</p>
+          <p className="lula-shout text-5xl sm:text-7xl">{start === "plaza" ? (deck ? "Eastbank" : "The LULA Center") : AREA_NAMES[start]}</p>
           <p className="mt-4 max-w-md text-lg">
             You&apos;re <strong className="text-[var(--gold)]">{playerName(save.name)}</strong>, with <strong className="text-[var(--gold)]">{pts(have)}</strong> to spend. Walk through any door that glows.
           </p>
@@ -523,7 +532,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
                 <button type="button" className={chip} onClick={() => setPanel("look")} hidden={seat !== null}>
                   Your look
                 </button>
-                <Link href="/lula/center?go=valley" className={chip} hidden={seat !== null}>
+                <Link href="/lula/center?go=valley" className={chip} hidden={seat !== null || deck}>
                   <Wrench className="h-5 w-5" aria-hidden /> Fix-it jobs
                 </Link>
               </div>
@@ -608,7 +617,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
           {panel === "map" && (
             <Panel title="Go to" onClose={close}>
               <div className="grid gap-2">
-                {PLACES.map((a) => (
+                {places.map((a) => (
                   <Fragment key={a}>
                   <button type="button" className={cn("min-h-14 rounded-xl bg-[var(--panel)] px-4 text-left text-lg font-bold", a === area && "bg-[var(--gold)] text-[var(--ink)]")} aria-current={a === area || undefined} onClick={() => go(a)}>
                     {AREA_NAMES[a]} {crowd(a)}
@@ -631,8 +640,8 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
                     {r.name}: {{ "street-dash": "race on foot", "sky-dash": "race in the air" }[r.id] ?? "race over the city"}
                   </button>
                 ))}
-                <Link href="/lula/center?go=valley" className="flex min-h-14 items-center rounded-xl bg-[var(--panel)] px-4 text-lg font-bold">
-                  The valley, where things need fixing
+                <Link href={deck ? `${DECK}/games` : "/lula/center?go=valley"} className="flex min-h-14 items-center rounded-xl bg-[var(--panel)] px-4 text-lg font-bold">
+                  {deck ? "Sky Deck games" : "The valley, where things need fixing"}
                 </Link>
               </div>
             </Panel>
@@ -661,12 +670,12 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
               <Shelf rewards={rewards} narrow onOpen={setIrl} />
               {canAsk === "closed" && <p className="mt-4 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">Asking for these is closed for everyone right now. Your points don&apos;t expire.</p>}
               {canAsk === "family" && rewards.length > 0 && <p className="mt-4 leading-relaxed text-[var(--soft)]">To get one, you need a LULA account and a grown-up we&apos;ve talked with.</p>}
-              <Link href="/lula/rewards" className="mt-5 inline-block min-h-11 font-bold underline underline-offset-4">
+              <Link href={deck ? "/lula/little/rewards" : "/lula/rewards"} className="mt-5 inline-block min-h-11 font-bold underline underline-offset-4">
                 How rewards work
               </Link>
             </Panel>
           )}
-          {irl && <RewardModal key={irl.id} r={irl} canAsk={canAskFor(irl, mine, prizes)} onAsked={() => (checkMine(), void rewardShelves().then(setRewards, () => {}))} onClose={() => setIrl(null)} />}
+          {irl && <RewardModal key={irl.id} r={irl} canAsk={canAskFor(irl, mine, prizes)} onAsked={() => (checkMine(), void rewardShelves(deck).then(setRewards, () => {}))} onClose={() => setIrl(null)} />}
           {track && (
             <Panel title={track.name} onClose={close}>
               <RacePanel
@@ -683,7 +692,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
                   setInvite({ from: "You", seed, game: track.id, left: RACE_IN, going: true });
                   setPanel(null);
                 }}
-                onFriends={() => setPanel("friends")}
+                onFriends={(pals.meet ?? meet) === "closed" ? undefined : () => setPanel("friends")}
               />
             </Panel>
           )}
@@ -757,8 +766,8 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
                   <p className="text-lg font-semibold">
                     This one takes {station.price} points, and you have {have}.
                   </p>
-                  <Link href="/lula/center?go=valley" className="lula-btn mt-3">
-                    Earn more with a fix-it job
+                  <Link href={deck ? `${DECK}/games` : "/lula/center?go=valley"} className="lula-btn mt-3">
+                    {deck ? "Earn more in a Sky Deck game" : "Earn more with a fix-it job"}
                   </Link>
                 </div>
               )}

@@ -6,6 +6,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { Bookmark, X } from "lucide-react";
+import { useDeck } from "@/components/lula/center/side";
 import { owns } from "@/lib/lula/catalog";
 import { useLula, wear } from "@/lib/lula/progress";
 import { twin, type CanAsk, type Reward } from "@/lib/lula/rewards";
@@ -19,7 +20,7 @@ export function RewardModal({ r, canAsk, onAsked, onClose }: { r: Reward; canAsk
   // A backpack shows best from behind.
   const turn = useRef(r.wear === "extra:10" ? 2.6 : 0.35);
   const save = useLula();
-  const a = useReward(r, "teen", onAsked);
+  const a = useReward(r, useDeck() ? "little" : "teen", onAsked);
   const pair = twin(r.wear);
   useEffect(() => {
     const el = box.current!;

@@ -47,7 +47,7 @@ export async function openRoom(): Promise<Result<string>> {
   const { count } = await db.from("lula_rooms").select("code", { count: "exact", head: true }).eq("created_by", player.memberId).gte("created_at", hourAgo);
   if ((count ?? 0) >= 6) return no("That's a lot of rooms. Use one you already made, or wait a bit.");
   const code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
-  const { error } = await db.from("lula_rooms").insert({ code, created_by: player.memberId, school: player.school });
+  const { error } = await db.from("lula_rooms").insert({ code, created_by: player.memberId, school: player.group });
   if (error) return no("The room didn't open. Try again.");
   return joinRoom(code, true);
 }
@@ -60,7 +60,7 @@ export async function joinRoom(input: string, opened?: unknown): Promise<Result<
   if (code.length !== 6) return no("Room codes have 6 letters and numbers.");
   const { data, error } = await createAdminClient().rpc("lula_join_room", { p_code: code, p_member: player.memberId });
   if (error) return no("Couldn't join. Try again.");
-  if (data === "school") return no("That room is for a different school. Middle and high school each have their own.");
+  if (data === "school") return no(player.group === "deck" ? "That room isn't a Sky Deck room. You can only join rooms other Sky Deck kids opened." : "That room is for a different school. Middle and high school each have their own.");
   if (data === "full") return no("That room is full. Eight is the limit.");
   if (data !== "ok") return no("No open room has that code. Check it with your friend. Rooms close after 4 hours.");
   after(async () => {
@@ -92,6 +92,7 @@ export async function voicePass(code: string): Promise<Result<{ ice: RTCIceServe
   const player = await getLulaPlayer();
   const wait = notYet(player);
   if (!player || wait) return wait ?? no(MEET_TEXT.account);
+  if (player.group === "deck") return no("There's no voice in Sky Deck.");
   if (!(await getOpen()).voice) return no("Voice is closed for everyone right now.");
   if (!player.canTalk) return no("Voice is off for you. Your parent or guardian can switch it on from their account.");
   if (typeof code !== "string" || !(await inRoom(code, player.memberId))) return no("Join the room first.");

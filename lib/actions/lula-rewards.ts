@@ -34,10 +34,10 @@ const refresh = () => {
 const ORDER_COLS = "id, title, size, points, status, how, note, at:asked_at";
 const REPORT_COLS = "id, book, author, about, moment, think, status, reply, at:created_at";
 
-/** The shelves, for the Reward Center inside the game. */
-export async function rewardShelves(): Promise<Reward[]> {
+/** The shelves, for the Reward Center inside the game. A visitor in Sky Deck sees the Littles' shelf. */
+export async function rewardShelves(deck?: unknown): Promise<Reward[]> {
   const player = await getLulaPlayer();
-  return getShelves(player?.school ?? "teen");
+  return getShelves(player?.school ?? (deck === true ? "little" : "teen"));
 }
 
 /** A kid's own requests, and points Forever Forward added. */

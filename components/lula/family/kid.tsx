@@ -165,16 +165,16 @@ function Safety({ k, on }: { k: FamilyKid; on: Open }) {
     setTapped(s);
     if (!(await run(() => setSwitches(k.id, s), "Saved."))) setTapped(null);
   };
-  if (k.school === "elementary") return <p className="max-w-2xl text-lg leading-relaxed">{k.name} plays in LULA Littles. There are no rooms, no messages, no voice and no arcade there, so there&apos;s nothing to switch on. Other players never see {k.name}&apos;s real name.</p>;
+  if (k.school === "elementary" && !k.deck) return <p className="max-w-2xl text-lg leading-relaxed">{k.name} plays in LULA Littles. There&apos;s no typing, no voice and nobody to meet there, so there&apos;s nothing to switch on. Other players never see {k.name}&apos;s real name.</p>;
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div>
         <h3 className="text-xl font-extrabold">What&apos;s switched on</h3>
-        <SwitchList value={tapped ?? k.switches} teen={k.teen} checked={k.talked} open={on} busy={busy} onChange={change} />
+        <SwitchList value={tapped ?? k.switches} teen={k.teen} deck={k.deck} checked={k.talked} open={on} busy={busy} onChange={change} />
         {note}
       </div>
       <div>
-        {k.teen && (
+        {(k.teen || k.deck) && (
           <>
             <h3 className="text-xl font-extrabold">Their friends here</h3>
             {k.friends.length ? (
@@ -186,7 +186,7 @@ function Safety({ k, on }: { k: FamilyKid; on: Open }) {
                       type="button"
                       className={link}
                       disabled={busy}
-                      onClick={() => window.confirm(`Remove ${f.name}? They and ${k.name} won't be able to message or talk, or be friends here again.`) && void run(() => endKidFriend(k.id, f.id), "Removed.")}
+                      onClick={() => window.confirm(`Remove ${f.name}? They and ${k.name} won't be able to ${k.deck ? "" : "message or talk, or "}be friends here again.`) && void run(() => endKidFriend(k.id, f.id), "Removed.")}
                     >
                       Remove
                     </button>
@@ -198,11 +198,13 @@ function Safety({ k, on }: { k: FamilyKid; on: Open }) {
             )}
           </>
         )}
-        <h3 className={cn("text-xl font-extrabold", k.teen && "mt-8")}>Good to know</h3>
+        <h3 className={cn("text-xl font-extrabold", (k.teen || k.deck) && "mt-8")}>Good to know</h3>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-lg leading-snug marker:text-[var(--gold)]">
           <li>Other players see a made-up name, never a real one.</li>
           {k.teen && <li>You see who their friends are, not what they type. Staff read messages only when somebody reports a problem.</li>}
-          {k.teen && <li>If {k.name} reports a problem, we email you.</li>}
+          {k.deck && <li>Friends here send set phrases like &quot;Good game&quot;. They can&apos;t type or talk to each other.</li>}
+          {k.deck && <li>Everybody in the room is in 3rd to 5th grade, and their own parent said yes. The middle and high school side can&apos;t get in.</li>}
+          {(k.teen || k.deck) && <li>If {k.name} reports a problem, we email you.</li>}
         </ul>
       </div>
     </div>

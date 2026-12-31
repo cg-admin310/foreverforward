@@ -21,6 +21,7 @@ export async function Levels() {
             {l.what.map((w) => (
               <li key={w}>{w}</li>
             ))}
+            {l === LEVELS[2] && open.deck && <li>Rooms for 3rd to 5th graders, with each other only</li>}
             {l === LEVELS[2] && talk && <li>{talk[0].toUpperCase() + talk.slice(1)} with friends, ages 13 to 17</li>}
           </ul>
         </li>

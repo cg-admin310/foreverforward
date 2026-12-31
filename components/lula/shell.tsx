@@ -52,6 +52,7 @@ const BIG_LINKS = [
   { href: `${DECK}/mystery`, label: "Mystery" },
   { href: `${DECK}/games`, label: "Play and make", also: `${DECK}/make` },
   { href: `${DECK}/library`, label: "Library", also: "/lula/little/library" },
+  { href: `${DECK}/city`, label: "City" },
   { href: "/lula/little/planet", label: "My planet" },
   { href: "/lula/little/rewards", label: "Rewards", also: "/lula/reports" },
   { href: "/lula/little/teachers", label: "Teachers" },

@@ -10,6 +10,9 @@
 // 3. Forever Forward has also talked with that parent once: accounts for kids
 //    under 13, classes with educators, meeting friends, messages and
 //    voice (all 13 and up, each with a switch that starts off).
+//    Sky Deck kids, 3rd to 5th grade, get rooms of their own with other Sky
+//    Deck kids. Set phrases only, ever. The two sides never share a room
+//    (migration 052).
 // Two teens in a room have set phrases. Once both say yes to being friends, and
 // both parents' switches are on, they can type and talk.
 
@@ -38,7 +41,7 @@ export const isKidEmail = (email: string) => email.endsWith(KID_DOMAIN);
 export const loginEmail = (typed: string) => (typed.includes("@") ? typed.trim().toLowerCase() : kidEmail(cleanUsername(typed)));
 
 export type Switch = "games" | "friends" | "messages" | "voice";
-/** Elementary has no arcade and no rooms, so it has no switches. */
+/** Kindergarten to 2nd grade has none of these. Sky Deck has only the rooms one, in its own words. */
 export const SWITCHES: { id: Switch; name: string; about: string; talk: boolean }[] = [
   { id: "games", name: "Send in games they build", about: "We play each one first. It goes in the arcade under a made-up player name.", talk: false },
   { id: "friends", name: "Meet friends in rooms", about: "With a code from someone they know. Set phrases only, until they both say yes to being friends.", talk: true },
@@ -46,11 +49,22 @@ export const SWITCHES: { id: Switch; name: string; about: string; talk: boolean 
   { id: "voice", name: "Talk out loud with friends", about: "Only friends in the same room. The mic starts off. Nothing is recorded.", talk: true },
 ];
 
+export const DECK_ROOMS = { name: "Play with other Sky Deck kids", about: "In a room, with a code from someone they know. Only 3rd to 5th graders, never the middle or high school side. Set phrases only: no typing and no voice." };
+
+/** Which side somebody may meet people on, going by age and grade. The database checks it again (migration 052). */
+export function meetSide(age: number | null, grade: number): "teen" | "deck" | null {
+  if (age === null) return null;
+  if (grade > 5) return age >= 13 && age < 18 ? "teen" : null;
+  return grade >= 3 && age >= 7 && age < 13 ? "deck" : null;
+}
+
 /** Why a player can't meet friends yet, or "ok". */
-export type Meet = "ok" | "account" | "age" | "off" | "talk";
+export type Meet = "ok" | "account" | "age" | "young" | "closed" | "off" | "talk";
 export const MEET_TEXT: Record<Exclude<Meet, "ok">, string> = {
   account: "To meet friends here, you need an account. A parent or guardian sets it up.",
   age: "Meeting friends is for middle and high schoolers ages 13 to 17.",
+  young: "Playing together in Sky Deck is for 3rd to 5th graders ages 7 to 12.",
+  closed: "Playing together isn't open in Sky Deck yet. You can still run, fly and race on your own.",
   off: "Meeting friends is switched off for you. Your parent or guardian can switch it on from their account.",
   talk: "Almost there. Forever Forward needs to talk with your parent or guardian once before you can meet friends.",
 };

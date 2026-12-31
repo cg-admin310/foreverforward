@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { addKid, answerInvite, confirmEmail, connectKid, resendConfirm, setWeekly, type Family } from "@/lib/actions/lula-family";
 import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
-import { cleanUsername, MAX_KIDS, TALK_FIRST_UNDER } from "@/lib/lula/family";
+import { cleanUsername, MAX_KIDS, meetSide, TALK_FIRST_UNDER } from "@/lib/lula/family";
 import { schoolInfo, schoolOf } from "@/lib/lula/school";
 import { useRun } from "@/components/lula/use-run";
 import type { Open } from "@/lib/lula/open-names";
@@ -49,6 +49,7 @@ function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /*
   const [birthDate, setBirthDate] = useState("");
   const [grade, setGrade] = useState<number | "">("");
   const young = grade !== "" && schoolOf(grade) === "elementary";
+  const deck = grade !== "" && birthDate !== "" && meetSide(Math.floor(ageFrom(birthDate)), grade) === "deck";
   const [username, setUsername] = useState("");
   const [s, setS] = useState<Switches>(START);
   const { busy, run, note } = useRun();
@@ -105,16 +106,17 @@ function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /*
         </label>
       </div>
       {young ? (
-        <p className="mt-7 text-lg leading-relaxed text-[var(--soft)]">Elementary kids play in LULA Littles, a side made just for them. There are no rooms, no voice and no arcade there, so there&apos;s nothing to switch on.</p>
-      ) : (
+        <p className="mt-7 text-lg leading-relaxed text-[var(--soft)]">Elementary kids play in LULA Littles, a side made just for them. No typing, no voice.{deck ? "" : " There's nothing to switch on."}</p>
+      ) : null}
+      {(!young || deck) && (
         <>
       <h3 className="mt-7 text-xl font-extrabold">What can they do?</h3>
-      <SwitchList value={s} onChange={setS} teen={!birthDate || teenish(birthDate)} checked={checked} open={lula} busy={busy} />
+      <SwitchList value={s} onChange={setS} teen={!birthDate || teenish(birthDate)} deck={deck} checked={checked} open={lula} busy={busy} />
         </>
       )}
       <label className="mt-6 flex items-start gap-3 leading-snug">
         <input name="agree" type="checkbox" required className="mt-0.5 h-6 w-6 shrink-0 accent-[#FFC93C]" />
-        <span>I give my permission for this account{young ? "" : " and for what I switched on above"}. I can change it or delete the account any time.</span>
+        <span>I give my permission for this account{young && !deck ? "" : " and for what I switched on above"}. I can change it or delete the account any time.</span>
       </label>
       {note}
       <div className="mt-6 flex flex-wrap items-center gap-6">

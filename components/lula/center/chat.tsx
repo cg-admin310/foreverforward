@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { answerFriend, askFriend, endFriend, readMessages, reportFriend, sendMessage, type Message, type Pal } from "@/lib/actions/lula-chat";
 import type { PalsHook } from "@/lib/lula/pals";
 import type { Friend } from "@/lib/lula/room";
+import { useDeck } from "./side";
 import { cleanMessage, MAX_MESSAGE, sounding, stopMessage } from "@/lib/lula/words";
 
 const LOST = "That didn't work. Check your connection.";
@@ -99,6 +100,7 @@ export function Asking({ pals, nudge }: { pals: PalsHook; nudge: (h: string) => 
 /** Your friends. `onOpen` starts a conversation. */
 export function FriendList({ pals, here, nudge, onOpen }: { pals: PalsHook; /** Handles of who's in the room right now. */ here: string[]; nudge: (h: string) => void; onOpen: (id: string) => void }) {
   const { busy, run, alert } = useRun(pals, nudge);
+  const deck = useDeck();
   const of = (k: Pal["kind"]) => pals.list.filter((p) => p.kind === k);
   const friends = of("friends");
   const blocked = of("blocked");
@@ -120,7 +122,7 @@ export function FriendList({ pals, here, nudge, onOpen }: { pals: PalsHook; /** 
           ))}
         </ul>
       ) : (
-        <p className="mt-1 leading-relaxed text-[var(--soft)]">Nobody yet. Get in a room together, then press Add friend. Once you&apos;re friends, you can type and talk.</p>
+        <p className="mt-1 leading-relaxed text-[var(--soft)]">Nobody yet. Get in a room together, then press Add friend. {deck ? "Once you're friends, you can call each other over." : "Once you're friends, you can type and talk."}</p>
       )}
       {of("sent").map((p) => (
         <p key={p.id} className="mt-2 flex items-center justify-between gap-3 text-[var(--soft)]">
@@ -157,6 +159,7 @@ export function Chat({ pal, gone, pals, nudge, onBack }: { pal: Pal; gone: boole
   const [more, setMore] = useState<"" | "menu" | "report" | "sent">("");
   const end = useRef<HTMLDivElement>(null);
   const turn = useRef(0);
+  const deck = useDeck();
   const { id, canType, handle } = pal;
   const { refresh, tick } = pals;
 
@@ -259,9 +262,9 @@ export function Chat({ pal, gone, pals, nudge, onBack }: { pal: Pal; gone: boole
       )}
       </div>
       {gone ? (
-        <p className="mt-3 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">You two aren&apos;t friends right now, so you can&apos;t type or talk.</p>
+        <p className="mt-3 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">You two aren&apos;t friends right now, {deck ? "so you can't call each other over." : "so you can't type or talk."}</p>
       ) : !canType ? (
-        <p className="mt-3 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">{pals.open?.messages === false ? "Typing is closed for everyone right now." : pals.canType ? "You two can't type yet. Both of you need a parent or guardian to switch messages on." : "You two can't type yet. Your parent or guardian can switch messages on from their account."} You still have the set phrases when you&apos;re in a room.</p>
+        <p className="mt-3 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">{deck ? "Send each other set phrases, race, or call each other over." : pals.open?.messages === false ? "Typing is closed for everyone right now." : pals.canType ? "You two can't type yet. Both of you need a parent or guardian to switch messages on." : "You two can't type yet. Your parent or guardian can switch messages on from their account."}{!deck && " You still have the set phrases when you're in a room."}</p>
       ) : (
         <>
           <ul className="mt-3 flex flex-1 flex-col justify-end gap-2" aria-live="polite" aria-label={`Messages with ${pal.name}`}>

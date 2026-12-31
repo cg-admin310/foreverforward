@@ -16,6 +16,7 @@ import { PLAYERS } from "@/lib/lula/players";
 import { StandIn } from "./stand-in";
 import { inkPaint, teenPaint, type Line } from "./teen-paint";
 import { Flame } from "./flames";
+import { KID, useDeck } from "./side";
 
 /** Goes up when the models change, so nobody keeps an old copy. */
 const MADE = 3;
@@ -101,6 +102,8 @@ export function Teen({ look, armor, ...moves }: Moves & { look: Look; armor?: bo
 }
 
 function Outfit({ id, armored, trail = 0, suit, start, walking, flying, sitting, reach, act }: Moves & { id: string; armored?: boolean; trail?: number; suit: React.RefObject<Suit>; start: number }) {
+  const small = useDeck();
+  const size = small ? KID.size : 1;
   const gltf = useLoader(GLTFLoader, file(id, "glb"), read);
   const picture = useLoader(THREE.TextureLoader, file(id, "webp"));
   const root = useRef<THREE.Group>(null);
@@ -188,7 +191,7 @@ function Outfit({ id, armored, trail = 0, suit, start, walking, flying, sitting,
     const [walkFor, runFor] = [loops.walk.getClip().duration, loops.run.getClip().duration];
     // One stride covers this much ground, so the feet keep up with whatever the speed is.
     // Racing speed takes longer strides, not a blur of feet.
-    const stride = THREE.MathUtils.lerp(PACE.walk * walkFor, PACE.run * runFor, run) * Math.max(1, s.speed / 9);
+    const stride = THREE.MathUtils.lerp(PACE.walk * walkFor, PACE.run * runFor, run) * Math.max(1, s.speed / 9) * size;
     s.step = (s.step + (s.speed * dt) / stride) % 1;
     s.t += dt;
     // Only what shows gets moved. Both show for the half second it takes to change.
@@ -208,6 +211,7 @@ function Outfit({ id, armored, trail = 0, suit, start, walking, flying, sitting,
       sit: [s.sit, s.t % loops.sit.getClip().duration],
     });
     kid.mixer.update(0);
+    if (small) kid.bones.head.scale.setScalar(KID.head);
     /** Turns a bone around the player's own left-to-right line. */
     const swing = (bone: THREE.Object3D, by: number) => {
       bone.parent!.getWorldQuaternion(tmp.a);
@@ -220,6 +224,8 @@ function Outfit({ id, armored, trail = 0, suit, start, walking, flying, sitting,
     if (r > 0.001) swing(kid.arm, -r * 2.4);
     if (a) for (const [name, list] of Object.entries(POSES)) if (a[name as keyof Act] > 0.01) for (const [b, by] of list) swing(kid.bones[b], by * a[name as keyof Act]);
     lean.current!.rotation.x = s.tip;
+    // Shorter legs, same seat.
+    lean.current!.position.y = s.sit * (1 - size) * 0.55;
     // Far away the ink line is about as thin as a dot, so skip drawing it.
     showAll(kid.lines, far < 18 * 18);
     if (!armored) return;
@@ -232,7 +238,7 @@ function Outfit({ id, armored, trail = 0, suit, start, walking, flying, sitting,
     });
   });
   return (
-    <group ref={root}>
+    <group ref={root} scale={size}>
       <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
         <circleGeometry args={[0.42, 20]} />
         <meshBasicMaterial color="#050B1E" transparent opacity={0.35} depthWrite={false} />

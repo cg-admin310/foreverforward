@@ -12,6 +12,7 @@ import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, type DroneLook } 
 import { pickHero, restyle, useLula } from "@/lib/lula/progress";
 import { PICKS, playerPicture } from "@/lib/lula/players";
 import { jobsDone } from "@/lib/lula/save";
+import { useDeck } from "./side";
 
 /** The twelve teens they can be. */
 function Avatars() {
@@ -105,6 +106,7 @@ function Me({ onMall }: { onMall?: () => void }) {
 
 function Drone() {
   const save = useLula();
+  const deck = useDeck();
   const done = jobsDone(save);
   const set = (k: keyof DroneLook, v: number) => restyle((s) => ({ drone: { ...s.drone, [k]: v } }));
   const row = (label: string, k: keyof DroneLook, items: { name: string; needs: number; color?: string }[]) => (
@@ -114,6 +116,8 @@ function Drone() {
         {items.map((it, i) => {
           const shut = it.needs > done;
           const on = save.drone[k] === i;
+          // Fix-it jobs are on the teens' side, so Sky Deck isn't shown what they open.
+          if (shut && deck) return null;
           const say = shut ? `${it.name}, opens after ${it.needs} job${it.needs === 1 ? "" : "s"}` : it.name;
           return it.color ? (
             <button key={it.name} type="button" disabled={shut} aria-pressed={on} aria-label={say} title={say} onClick={() => set(k, i)} className={cn("relative h-12 w-12 rounded-xl border-4 border-transparent", on && "border-[var(--gold)]")} style={{ background: it.color }}>
@@ -161,7 +165,7 @@ function Drone() {
       </fieldset>
       {row("Color", "color", DRONE_COLORS.map((c, i) => (i ? c : { ...c, color: DRONE_BODIES[save.drone.body].color })))}
       {row("Lights", "glow", DRONE_GLOWS)}
-      <p className="text-sm text-[var(--soft)]">You&apos;ve finished {done} of 10 fix-it jobs at the Center. New colors open as you finish more.</p>
+      <p hidden={deck} className="text-sm text-[var(--soft)]">You&apos;ve finished {done} of 10 fix-it jobs at the Center. New colors open as you finish more.</p>
     </div>
   );
 }

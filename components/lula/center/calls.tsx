@@ -12,8 +12,10 @@ import { job as findJob } from "@/lib/lula/outpost/jobs";
 import type { PalsHook } from "@/lib/lula/pals";
 import type { Friend } from "@/lib/lula/room";
 import { WHERE } from "@/lib/lula/world";
+import { useDeck } from "./side";
 
 export function CallPanel({ calls, pals, friends, here, job }: { calls: CallsHook; pals: PalsHook; /** Players in the same place as you. */ friends: Friend[]; here: string; job?: string }) {
+  const deck = useDeck();
   const mates = pals.list.filter((p) => p.kind === "friends").map((p) => ({ ...p, by: !roomy(here) && !!p.handle && friends.some((f) => f.handle === p.handle) }));
   const free = mates.filter((p) => !p.by && !calls.called.includes(p.id)).map((p) => p.id);
   return (
@@ -50,7 +52,7 @@ export function CallPanel({ calls, pals, friends, here, job }: { calls: CallsHoo
           {calls.error}
         </p>
       )}
-      <p className="mt-4 text-sm leading-relaxed text-[var(--soft)]">Friends playing in the Center or the valley see it within about 20 seconds. If you&apos;re not in a room yet, this opens one.</p>
+      <p className="mt-4 text-sm leading-relaxed text-[var(--soft)]">Friends playing in {deck ? "the city" : "the Center or the valley"} see it within about 20 seconds. If you&apos;re not in a room yet, this opens one.</p>
     </div>
   );
 }

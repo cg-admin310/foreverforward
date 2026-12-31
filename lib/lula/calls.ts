@@ -81,7 +81,7 @@ export function useCalls({ pals, room, code, setCode, here, busy: playing, job, 
   job: CrewJob | null;
   /** You're in the right place. Stand by them, if we know where they are. */
   arrive: (at: Pose | null, job: CrewJob | null) => void;
-  /** Somewhere else on this page. False when it takes another page. */
+  /** Somewhere else on this page. False when it takes another page, which only the teens' side has. */
   travel: (place: string) => boolean;
 }): CallsHook {
   const router = useRouter();
