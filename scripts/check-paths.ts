@@ -48,7 +48,7 @@ for (const k of CLASSES) {
     if (new Set(l.options).size !== 3) bad.push(`class ${k.id}, ${l.t}: same option twice`);
     if (!l.pages.length || !l.why || !l.go) bad.push(`class ${k.id}, ${l.t}: something is empty`);
     for (const pg of l.pages) {
-      if (!pg.pic && !pg.solo) bad.push(`class ${k.id}, ${l.t}: a page with no picture`);
+      if (!pg.pic && !pg.solo && !pg.show) bad.push(`class ${k.id}, ${l.t}: a page with no picture`);
       if (pg.pic && !(PICS as readonly string[]).includes(pg.pic)) bad.push(`class ${k.id}, ${l.t}: no picture called ${pg.pic}`);
       if (pg.say.split(/[.!?]/).some((x) => x.trim().split(/\s+/).length > 19)) bad.push(`class ${k.id}, ${l.t}: a sentence is too long for a little kid: ${pg.say}`);
     }
