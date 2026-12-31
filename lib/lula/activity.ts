@@ -11,6 +11,7 @@ import { bookKey, BOOKS } from "./little/deck/books";
 import { CASES } from "./little/deck/cases";
 import { buildKey, COMIC_KEY, deckGame } from "./little/deck/deck";
 import { KNOW, knowKey } from "./little/deck/know";
+import { caseKey, CLUB, PLANS as MYSTERIES } from "./little/club";
 import { FACTORY, NAMES, openBot, order, ORDERS, jobKey } from "./little/factory";
 import { littleGame } from "./little/games";
 import { CALLS, callKey, RESCUE } from "./little/rescue";
@@ -39,7 +40,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   const out: Activity[] = [];
   for (const [id, n] of Object.entries(now.plays)) {
     const more = n - (old.plays[id] ?? 0);
-    const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : id === RESCUE.id ? RESCUE : id === STORE.id ? STORE : undefined);
+    const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : id === RESCUE.id ? RESCUE : id === STORE.id ? STORE : id === CLUB.id ? CLUB : undefined);
     const w = wonderOfKey(id);
     if (more > 0 && w) out.push({ kind: "learn", line: `Found out: ${w.q} (${w.skill.toLowerCase()})` });
     if (more > 0 && g) out.push({ kind: "play", line: `Played ${g.name}${times(more)} (${"skill" in g ? g.skill.toLowerCase() : ""})`.replace(" ()", "") });
@@ -65,6 +66,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   for (const o of ORDERS) if (fresh(jobKey(o))) out.push({ kind: "learn", line: `Built a robot that finished a job: ${order(o.id)!.title}` });
   for (const c of CALLS) if (fresh(callKey(c))) out.push({ kind: "learn", line: `Planned a rescue, step by step: ${c.title}` });
   for (const p of PLANS) if (fresh(dayKey(p))) out.push({ kind: "learn", line: `Ran a store for the day: ${p.title}` });
+  for (const p of MYSTERIES) if (fresh(caseKey(p))) out.push({ kind: "learn", line: `Solved a mystery: ${p.title}` });
   const shop = openShop(now.store);
   if (shop && !old.store) out.push({ kind: "make", line: `Opened a store called ${shopName(shop)}` });
   const had = new Set(old.bots.map((b) => openBot(b)?.name));

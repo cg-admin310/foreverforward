@@ -4,6 +4,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { CLUB } from "@/lib/lula/little/club";
 import { FACTORY } from "@/lib/lula/little/factory";
 import { COOL } from "@/lib/lula/little/full-sync";
 import { LITTLE } from "@/lib/lula/little/games";
@@ -23,6 +24,7 @@ const BIG = [
   { ...FACTORY, art: "/images/lula/factory/door.webp", line: "Build it. Test it. Fix it. Keep it.", go: "Build a robot", again: "Build another robot" },
   { ...RESCUE, art: "/images/lula/rescue/door.webp", line: "Plan the way. Fly it. Bring everybody home.", go: "Start a rescue", again: "Find another robot" },
   { ...STORE, art: "/images/lula/store/door.webp", line: "Name it. Open it. Run it.", go: "Open my store", again: "Back to my store" },
+  { ...CLUB, art: "/images/lula/club/door.webp", line: "Find the clues. Say how you know.", go: "Solve a case", again: "Solve another case" },
 ];
 const BED = 6;
 /** Stories live in the Library now. */
@@ -58,7 +60,7 @@ export function PlayCards() {
   const { plays } = useLula();
   return (
     <>
-      <ul className="mb-4 grid gap-4 sm:mb-6 sm:gap-6 md:grid-cols-3">
+      <ul className="mb-4 grid gap-4 sm:mb-6 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
         {BIG.map((g) => (
         <li key={g.id}>
           <Link href={g.href} className="fac-door little-card">

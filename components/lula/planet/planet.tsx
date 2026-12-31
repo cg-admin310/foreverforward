@@ -257,9 +257,10 @@ export function LushWorld({ life, lush = 0.6, still }: { /** 0 to 1. Read every 
 const Robots = lazy(() => import("./robots"));
 const Riders = lazy(() => import("./riders"));
 const CornerStore = lazy(() => import("./corner-store"));
+const Clubhouse = lazy(() => import("./clubhouse"));
 const NOTHING: string[] = [];
 
-export function Planet({ points, credits, health, turn, still, owned = NOTHING, bots = NOTHING, found = NOTHING, store = "", days = 0, pokes = 0 }: { points: Points; credits: number; health: number; turn?: React.RefObject<number>; still?: boolean; owned?: string[]; /** Robots from the factory. */ bots?: string[]; /** Robots Mango brought home. */ found?: string[]; /** Their store, and how many days they ran it. */ store?: string; days?: number; pokes?: number }) {
+export function Planet({ points, credits, health, turn, still, owned = NOTHING, bots = NOTHING, found = NOTHING, store = "", days = 0, club = "", cases = 0, pokes = 0 }: { points: Points; credits: number; health: number; turn?: React.RefObject<number>; still?: boolean; owned?: string[]; /** Robots from the factory. */ bots?: string[]; /** Robots Mango brought home. */ found?: string[]; /** Their store, and how many days they ran it. */ store?: string; days?: number; /** Their detective club, and how many cases they solved. */ club?: string; cases?: number; pokes?: number }) {
   const world = useRef<THREE.Group>(null);
   const sky = useRef<THREE.Group>(null);
   const all = useRef<THREE.Group>(null);
@@ -322,6 +323,11 @@ export function Planet({ points, credits, health, turn, still, owned = NOTHING, 
             {store && (
               <Suspense fallback={null}>
                 <CornerStore store={store} r={r} still={!!still} visits={days} />
+              </Suspense>
+            )}
+            {club && (
+              <Suspense fallback={null}>
+                <Clubhouse club={club} r={r} still={!!still} cases={cases} />
               </Suspense>
             )}
             <group scale={r}>

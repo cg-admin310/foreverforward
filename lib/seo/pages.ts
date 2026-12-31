@@ -266,6 +266,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Run your own store. Read the list, add the prices, count coins, make change and order for tomorrow. Free for 1st and 2nd grade, read out loud, no sign-in.",
     image: "/images/lula/store/share.webp",
   },
+  "/lula/little/detective-club": {
+    title: "Nari's Detective Club: free 3D reading mysteries, grades 1 and 2",
+    description:
+      "Search for clues, read the notes, check who's right and say how you know. Free 3D mysteries for 1st and 2nd grade, read out loud, no sign-in.",
+    image: "/images/lula/club/share.webp",
+  },
   "/lula/little/deck": {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
     description:

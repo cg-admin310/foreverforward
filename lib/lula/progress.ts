@@ -9,6 +9,7 @@ import type { BucketId } from "./buckets";
 import { NAME_A, NAME_B, type Slot } from "./catalog";
 import { DRONE_NAMES } from "./drone";
 import { packBot, type Robot } from "./little/factory";
+import { packHouse, type House } from "./little/club";
 import { packShop, type Shop } from "./little/store";
 import { noteSkill, type SkillId } from "./little/skills";
 import { THINGS } from "./planet";
@@ -163,6 +164,8 @@ export function saveCheck(course: string, when: 0 | 1, score: number) {
 export const keepBot = (r: Robot) => updateLula((s) => ({ ...s, bots: [...s.bots, packBot(r)] }));
 /** Paints and names their store. */
 export const keepShop = (s: Shop) => updateLula((old) => ({ ...old, store: packShop(s) }));
+/** Paints their detective club and picks its badge. */
+export const keepHouse = (h: House) => updateLula((old) => ({ ...old, club: packHouse(h) }));
 /** Notes what a kid did on their own, and what took another try. */
 export const noteSkills = (seen: [SkillId, boolean][]) => updateLula((s) => ({ ...s, skills: seen.reduce((all, [id, alone]) => noteSkill(all, id, alone), s.skills) }));
 

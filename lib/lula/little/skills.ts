@@ -19,6 +19,16 @@ export const SKILLS = {
   change: { name: "Making change", did: "Took away the price and gave back the rest" },
   afford: { name: "Spending only what you have", did: "Picked things that fit inside a customer's money" },
   plan: { name: "Planning ahead", did: "Read tomorrow's orders and brought in enough" },
+  details: { name: "Looking closely", did: "Found every clue in the picture" },
+  where: { name: "Reading place words", did: "Read on, under, in, behind or next to, and found the right spot" },
+  order: { name: "Putting events in order", did: "Told a story from first to last" },
+  check: { name: "Checking if it's true", did: "Compared what somebody said with what the picture shows" },
+  infer: { name: "Figuring out what a clue means", did: "Used clues to work out something nobody said" },
+  evidence: { name: "Saying how you know", did: "Picked the clue that proves the answer, not a guess" },
+  rule: { name: "Ruling things out", did: "Used a clue to decide who it couldn't be" },
+  time: { name: "Reading a clock", did: "Read a clock and compared it with when friends came and went" },
+  fact: { name: "Telling a fact from a guess", did: "Sorted what we can check from what we can't" },
+  kind: { name: "Fixing a mix-up kindly", did: "Chose words that were honest and kind" },
   fix: { name: "Finding a problem and fixing it", did: "Saw what went wrong, changed that part and tried again" },
 } as const;
 export type SkillId = keyof typeof SKILLS;
