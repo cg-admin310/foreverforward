@@ -236,6 +236,12 @@ export const PAGES: Record<string, PageSeo> = {
       "How AI works, making a game, reading a paycheck, arguing with data. Short self-paced courses aligned to Common Core and CSTA, with a check before and after.",
     image: "/images/lula/center.jpg",
   },
+  "/lula/makers": {
+    title: "Black inventors: run what they built",
+    description:
+      "Swap a game cartridge, find a lost phone with satellites, land a capsule. Seven working inventions by Black inventors and engineers, free for teens.",
+    image: "/images/lula/center.jpg",
+  },
   "/lula/wonder": {
     title: "What are you wondering? Questions kids ask",
     description:

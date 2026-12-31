@@ -13,6 +13,7 @@ import { STORE } from "./little/store";
 import { levelIn, SKILLS, type SkillId, type SkillLevel } from "./little/skills";
 import { mood, type Mood } from "./planet";
 import { jobsDone, type LulaSave } from "./save";
+import { EXHIBITS, makerKey } from "./museum";
 import { wonderKey, WONDERS } from "./wonder";
 
 export interface RecordCourse {
@@ -61,7 +62,7 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
   });
   return {
     courses: [...classes, ...own].sort((a, b) => Number(b.done) - Number(a.done)),
-    games: [...GAMES.filter((g) => !g.fun), ...LITTLE, { ...COOL, bucket: "science" as const }, FACTORY, RESCUE, STORE, CLUB, ...WONDERS.map((w) => ({ id: wonderKey(w.id), name: w.q, skill: w.skill, bucket: w.bucket }))]
+    games: [...GAMES.filter((g) => !g.fun), ...LITTLE, { ...COOL, bucket: "science" as const }, FACTORY, RESCUE, STORE, CLUB, ...WONDERS.map((w) => ({ id: wonderKey(w.id), name: w.q, skill: w.skill, bucket: w.bucket })), ...EXHIBITS.map((e) => ({ id: makerKey(e.id), name: `${e.name}: ${e.title}`, skill: e.skill, bucket: e.bucket }))]
       .map((g) => ({ name: g.name, skill: g.skill, bucket: g.bucket, plays: save.plays[g.id] ?? 0 }))
       .filter((g) => g.plays > 0)
       .sort((a, b) => b.plays - a.plays),

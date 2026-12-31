@@ -15,9 +15,10 @@ const ONE = { title: "You work the sign!", line: "The sign only says STOP and GO
 const TWO = { title: "Now add his new part.", line: `Get ${NEED} cars across from each side. Stop everybody first. Wait for the middle to be empty. Then let the other side go.` };
 const STORY = "This really happened a lot. About 100 years ago in Cleveland, Ohio, a man named Garrett Morgan saw a crash where two roads met. His dad had been enslaved. Garrett grew up free, and he grew up to be an inventor. So he went to work on a better sign.";
 
-function Car({ x, y, down, color, stop }: { x: number; y: number; down: boolean; color: string; stop: boolean }) {
+function Car({ x, y, down, color, stop, night }: { x: number; y: number; down: boolean; color: string; stop: boolean; night: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${down ? 90 : 0})`}>
+      {night && <path d="M17 -7 62 -18V18L17 7Z" fill="#fff1b8" opacity="0.2" />}
       <rect x="-19" y="-12" width="38" height="24" rx="8" fill={color} />
       <rect x="-9" y="-9" width="17" height="18" rx="5" fill="#FFFDF5" opacity="0.85" />
       <circle cx="17" cy="-7" r="3" fill="#FFF1B8" />
@@ -34,6 +35,40 @@ function Sign({ x, y, on }: { x: number; y: number; on: boolean }) {
         {on ? "GO" : "STOP"}
       </text>
     </g>
+  );
+}
+
+/** The crossing itself, drawn from above. */
+export function Roads({ c, night = false }: { c: Crossing; night?: boolean }) {
+  return (
+    <svg viewBox="0 0 340 340" className="block w-full" role="img" aria-label={c.bump ? "Two cars stopped nose to nose in the middle of the crossing" : `Two roads that cross. ${c.go === "h" ? "Cars from the left are going" : c.go === "v" ? "Cars from the top are going" : `Everybody is stopped. The middle is ${isClear(c) ? "empty" : "not empty yet"}`}.`}>
+      {night ? (
+        <>
+          <path d="M0 0H340V340H0Z" fill="#151d47" />
+          {[[14, 16, 104, 92], [226, 22, 98, 78], [18, 232, 96, 92], [228, 232, 98, 96]].map(([x, y, w, h], b) => (
+            <g key={b}>
+              <rect x={x} y={y} width={w} height={h} rx="5" fill="#222d66" />
+              {Array.from({ length: 12 }, (_, k) => (
+                <rect key={k} x={x + 12 + (k % 4) * 21} y={y + 13 + Math.floor(k / 4) * 25} width="12" height="13" fill={(k * 7 + b * 5) % 3 ? "#ffcf6b" : "#33407f"} />
+              ))}
+            </g>
+          ))}
+        </>
+      ) : (
+        [[50, 55], [280, 60], [60, 285], [285, 285]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="30" fill="#6BA648" />)
+      )}
+      <path d={`M0 ${MID}H340M${MID} 0V340`} stroke={night ? "#0a0f28" : "#5B6478"} strokeWidth="62" />
+      <path d={`M0 ${MID + 24}H125M215 ${MID + 24}H340M0 ${MID - 24}H125M215 ${MID - 24}H340M${MID + 24} 0V125M${MID + 24} 215V340M${MID - 24} 0V125M${MID - 24} 215V340`} stroke="#F8E8A8" strokeWidth="2.5" strokeDasharray="10 9" />
+      <path d={`M${LINE + 28} ${MID - 27}v54M${MID - 27} ${LINE + 28}h54`} stroke="#fff" strokeWidth="5" />
+      {c.h.map((x, i) => (
+        <Car night={night} key={`h${i + c.through.h}`} x={x} y={MID} down={false} color={PAINT[(i + c.through.h) % 5]} stop={c.bump && Math.abs(x - MID) < 32} />
+      ))}
+      {c.v.map((y, i) => (
+        <Car night={night} key={`v${i + c.through.v}`} x={MID} y={y} down color={PAINT[(i + c.through.v + 2) % 5]} stop={c.bump && Math.abs(y - MID) < 32} />
+      ))}
+      <Sign x={96} y={120} on={c.go === "h"} />
+      <Sign x={236} y={106} on={c.go === "v"} />
+    </svg>
   );
 }
 
@@ -84,22 +119,7 @@ export function CrossingTry({ onDone }: { onDone: () => void }) {
     <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
       <div>
       <div className="little-card mx-auto w-full max-w-lg overflow-hidden lg:max-w-none" style={{ background: "#A5CF78" }}>
-        <svg viewBox="0 0 340 340" className="block w-full" role="img" aria-label={c.bump ? "Two cars stopped nose to nose in the middle of the crossing" : `Two roads that cross. ${c.go === "h" ? "Cars from the left are going" : c.go === "v" ? "Cars from the top are going" : `Everybody is stopped. The middle is ${clear ? "empty" : "not empty yet"}`}.`}>
-          {[[50, 55], [280, 60], [60, 285], [285, 285]].map(([x, y]) => (
-            <circle key={x + y} cx={x} cy={y} r="30" fill="#6BA648" />
-          ))}
-          <path d={`M0 ${MID}H340M${MID} 0V340`} stroke="#5B6478" strokeWidth="62" />
-          <path d={`M0 ${MID + 24}H125M215 ${MID + 24}H340M0 ${MID - 24}H125M215 ${MID - 24}H340M${MID + 24} 0V125M${MID + 24} 215V340M${MID - 24} 0V125M${MID - 24} 215V340`} stroke="#F8E8A8" strokeWidth="2.5" strokeDasharray="10 9" />
-          <path d={`M${LINE + 28} ${MID - 27}v54M${MID - 27} ${LINE + 28}h54`} stroke="#fff" strokeWidth="5" />
-          {c.h.map((x, i) => (
-            <Car key={`h${i + c.through.h}`} x={x} y={MID} down={false} color={PAINT[(i + c.through.h) % 5]} stop={c.bump && Math.abs(x - MID) < 32} />
-          ))}
-          {c.v.map((y, i) => (
-            <Car key={`v${i + c.through.v}`} x={MID} y={y} down color={PAINT[(i + c.through.v + 2) % 5]} stop={c.bump && Math.abs(y - MID) < 32} />
-          ))}
-          <Sign x={96} y={120} on={c.go === "h"} />
-          <Sign x={236} y={106} on={c.go === "v"} />
-        </svg>
+        <Roads c={c} />
       </div>
         {!seen && !won && (
           <div className="mx-auto max-w-lg lg:max-w-none">

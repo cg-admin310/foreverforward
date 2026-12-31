@@ -151,6 +151,7 @@ export default function LulaHome() {
           <ul className="border-t-2 border-[#0b1230]">
             {[
               { href: "/lula/wonder", t: "Find out for real", d: "Can somebody your age change a law? What are your odds on a mystery box?" },
+              { href: "/lula/makers", t: "They built it, you run it", d: "Seven Black inventors. Swap a cartridge, land a capsule, find a lost phone." },
               { href: "/lula/explore", t: "Take it apart", d: "Open up a rocket, a drone and an electric car." },
               { href: "/lula/projects", t: "Make it real", d: "Nine projects you do with your hands." },
               { href: "/lula/reports", t: "Read a book", d: "Tell us what you thought. Somebody here reads every report." },
