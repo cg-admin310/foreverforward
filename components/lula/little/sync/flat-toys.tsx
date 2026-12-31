@@ -1,4 +1,5 @@
 "use client";
+import { finishSyncTask } from "@/lib/lula/little/sync-learning";
 
 // The four job games drawn flat, for computers that can't run 3D.
 
@@ -50,6 +51,7 @@ export function FlatWires() {
               setWay([...way, i]);
               if (way.length < HOUSES.length - 1) return sfx.right();
               sfx.win();
+              finishSyncTask("wires","Flat");
               say("The whole block is online!");
             }}
           >
@@ -75,6 +77,7 @@ const TRICKS = [
   { id: "skim", name: "Skim", fake: "Skin", at: 1, why: "That says skin, not Skim!" },
 ];
 export function FlatCopycat() {
+  const [firsts,setFirsts] = useState(0);
   const [round, setRound] = useState(0);
   const [got, setGot] = useState<number | null>(null);
   const [miss, setMiss] = useState<number | null>(null);
@@ -90,6 +93,10 @@ export function FlatCopycat() {
               onClick={() => {
                 if (got !== null) return;
                 if (i === r.at) {
+                  const score = firsts + Number(miss===null);
+                  const last = round===TRICKS.length-1;
+                  if(last) finishSyncTask("copycat","Flat",{right:score,of:TRICKS.length});
+                  setFirsts(last ? 0 : score);
                   setGot(i);
                   setMiss(null);
                   sfx.win();
@@ -159,7 +166,7 @@ export function FlatCloud() {
         );
       })}
       {full && step === "send" && <Done label="Uh-oh, juice!" again={() => (setStep("splash"), sfx.wrong())}>All three are safe up there.</Done>}
-      {step === "splash" && <Done label="Bring them back" again={() => (setStep("back"), sfx.win(), say("Nothing got lost. That's why people back things up."))}>The tablet got soaked!</Done>}
+      {step === "splash" && <Done label="Bring them back" again={() => (setStep("back"), finishSyncTask("cloud","Flat"), sfx.win(), say("Nothing got lost. That's why people back things up."))}>The tablet got soaked!</Done>}
       {step === "back" && <Done again={() => (setStep("send"), setUp([]))}>New tablet, and nothing got lost.</Done>}
     </div>
   );
@@ -187,6 +194,7 @@ const PARTS = [
 ];
 export function FlatRobot() {
   const [on, setOn] = useState([0, 1, 2]);
+  const [changed,setChanged] = useState(false);
   const [dance, setDance] = useState(0);
   return (
     <div className="toy flex items-center justify-center gap-4 bg-[#ffe9b0] pb-2">
@@ -197,6 +205,7 @@ export function FlatRobot() {
             type="button"
             aria-label={`Swap the ${p.name}. Now showing number ${on[i] + 1} of 3`}
             onClick={() => {
+              setChanged(true);
               setOn(on.map((v, k) => (k === i ? (v + 1) % 3 : v)));
               sfx.tick();
             }}
@@ -207,7 +216,7 @@ export function FlatRobot() {
           </button>
         ))}
       </div>
-      <button type="button" className="little-btn little-btn-plain" onClick={() => (setDance(dance + 1), sfx.win())}>
+      <button type="button" className="little-btn little-btn-plain" onClick={() => { if(changed) finishSyncTask("robot","Flat"); setChanged(false); setDance(dance + 1); sfx.win(); }}>
         Make it dance
       </button>
     </div>

@@ -14,7 +14,7 @@ import { game as findGame, type GameInfo } from "@/lib/lula/catalog";
 import type { ArcadeGame } from "@/lib/lula/maker";
 import { gamePicture } from "@/lib/lula/pictures";
 import { GROWS } from "@/lib/lula/planet";
-import { award, countPlay, pay, saveBest, useLula } from "@/lib/lula/progress";
+import { arcadeFinish, award, countPlay, pay, saveBest, useLula } from "@/lib/lula/progress";
 import { sfx, useMuted } from "@/lib/lula/sound";
 import { balance, MADE_PRICE } from "@/lib/lula/wallet";
 import { DECK } from "@/lib/lula/little/deck/deck";
@@ -223,7 +223,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
             </div>
           </div>
         ) : made ? (
-          <MadeGame key={run} id={made.id} onReady={() => pay(price)} onDone={(r) => setDone({ ...r, points: 0, best: saveBest(`m:${made.id.slice(0, 36)}`, r.score) })} />
+          <MadeGame key={run} id={made.id} onReady={() => pay(price)} onDone={(r) => { arcadeFinish("Community game"); setDone({ ...r, points: 0, best: saveBest(`m:${made.id.slice(0, 36)}`, r.score) }); }} />
         ) : (
           <Game
             key={run}
@@ -233,7 +233,8 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
               const best = saveBest(id, r.score);
               countPlay(id);
               const points = info.fun ? 0 : Math.min(60, r.points);
-              if (!info.fun) award(info.bucket, points, { title: info.name, skill: info.skill });
+              if (info.fun) arcadeFinish(info.name);
+              else award(info.bucket, points, { title: info.name, skill: info.skill, ...r.check });
               sfx.win();
               setDone({ ...r, points, best });
             }}

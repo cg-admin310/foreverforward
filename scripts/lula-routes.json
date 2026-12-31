@@ -1,0 +1,129 @@
+{
+  "other": [
+    ".",
+    "[...lost]",
+    "base",
+    "courses",
+    "courses/[slug]",
+    "educators",
+    "educators/[slug]",
+    "educators/feed",
+    "family",
+    "grown-ups",
+    "learn",
+    "little",
+    "little/deck",
+    "little/deck/games",
+    "little/deck/library",
+    "little/deck/make",
+    "little/deck/mystery",
+    "little/library",
+    "little/planet",
+    "little/rewards",
+    "little/teachers",
+    "little/teachers/[slug]",
+    "makers",
+    "me",
+    "reports",
+    "rewards",
+    "sign-in",
+    "studio",
+    "studio/course",
+    "studio/hours",
+    "studio/hours/receipt/[id]",
+    "studio/lessons",
+    "studio/me",
+    "studio/post",
+    "studio/students",
+    "studio/students/[kid]",
+    "test",
+    "wonder"
+  ],
+  "center/center": [
+    "center",
+    "little/deck/city"
+  ],
+  "explore/explorer": [
+    "explore"
+  ],
+  "academy/course": [
+    "learn/[course]"
+  ],
+  "little/play": [
+    "little/[game]"
+  ],
+  "little/lesson": [
+    "little/activities/[id]"
+  ],
+  "little/color-in": [
+    "little/activities/color/[id]"
+  ],
+  "little/together-cards": [
+    "little/activities"
+  ],
+  "little/workbook": [
+    "little/activities/workbook/[id]"
+  ],
+  "game-stage": [
+    "little/deck/city/[race]",
+    "play/[game]"
+  ],
+  "little/deck/frame": [
+    "little/deck/games/[game]"
+  ],
+  "little/deck/know": [
+    "little/deck/know"
+  ],
+  "little/deck/book-reader": [
+    "little/deck/library/[id]"
+  ],
+  "little/deck/build-lab": [
+    "little/deck/make/[build]"
+  ],
+  "little/deck/comic": [
+    "little/deck/make/comic"
+  ],
+  "little/deck/mystery": [
+    "little/deck/mystery/[case]"
+  ],
+  "little/club/club": [
+    "little/detective-club"
+  ],
+  "little/store/store": [
+    "little/first-store"
+  ],
+  "little/bessie/fly": [
+    "little/fly-with-bessie"
+  ],
+  "little/cool-game": [
+    "little/full-sync/keep-it-cool"
+  ],
+  "little/sync/trip": [
+    "little/full-sync"
+  ],
+  "little/book-player": [
+    "little/library/[id]"
+  ],
+  "little/rescue/rescue": [
+    "little/mango-rescue"
+  ],
+  "little/factory/factory": [
+    "little/robot-factory"
+  ],
+  "little/weather/weather": [
+    "little/weather-machine"
+  ],
+  "wonder/wonder": [
+    "little/wonder/[id]",
+    "wonder/[id]"
+  ],
+  "makers/machine": [
+    "makers/[id]"
+  ],
+  "projects": [
+    "projects"
+  ],
+  "make/maker": [
+    "arcade"
+  ]
+}

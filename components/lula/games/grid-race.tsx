@@ -336,7 +336,7 @@ export default function GridRace({ onDone, race }: GameProps) {
           }}
           onEnd={() => {
             const { right, dist, gate } = live.current;
-            onDone({ score: Math.round(dist), points: Math.min(60, right * 5 + 5), note: `${right} of ${gate} right, ${Math.round(dist)} meters.`, missed: missed.current.map((g) => ({ ask: g.ask, answer: g.options[g.right], how: g.how })) });
+            onDone({ check: { right, of:gate, mode:"Gates", level:PACES[pace].name }, score: Math.round(dist), points: Math.min(60, right * 5 + 5), note: `${right} of ${gate} right, ${Math.round(dist)} meters.`, missed: missed.current.map((g) => ({ ask: g.ask, answer: g.options[g.right], how: g.how })) });
           }}
         />
       </Canvas>

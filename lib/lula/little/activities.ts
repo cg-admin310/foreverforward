@@ -81,8 +81,14 @@ export const COLORS = [
 
 export type Band = "k2" | "g35";
 export const BANDS: Record<Band, string> = { k2: "Kindergarten to 2nd", g35: "3rd to 5th" };
+export const subjects = {
+  maze:["mind","Planning a route"], "word-hunt":["words","Word recognition"],
+  numbers:["math","Arithmetic"], next:["math","Patterns"], robot:["science","Programming steps"],
+  trace:["words","Handwriting"], code:["words","Decoding letters"], story:["words","Story writing"],
+  solo:["science","Engineering design"], plant:["science","Plant observations"], color:["mind","Creative focus"]
+} as const satisfies Record<string,readonly [BucketId,string]>;
 export interface Sheet {
-  id: string;
+  id: Exclude<keyof typeof subjects, "color">;
   name: string;
   line: string;
   pic: PicId;

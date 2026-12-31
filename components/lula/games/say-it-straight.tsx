@@ -35,7 +35,7 @@ export default function SayItStraight({ onDone }: GameProps) {
       return;
     }
     const straight = first.filter((k) => k === "straight").length;
-    onDone({ score: straight * 100 + (first.length - straight) * 40, points: straight * 10 + (first.length - straight) * 5, note: `You said it straight the first time in ${straight} of ${CHATS.length} chats.` });
+    onDone({ check: { right:straight, of:CHATS.length, mode:"First tries" }, score: straight * 100 + (first.length - straight) * 40, points: straight * 10 + (first.length - straight) * 5, note: `You said it straight the first time in ${straight} of ${CHATS.length} chats.` });
   }
 
   return (

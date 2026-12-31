@@ -42,7 +42,7 @@ export default function FoodWeb({ onDone }: GameProps) {
   }
   const reset = (to: number) => (setPast([PLACES[to].start]), setLeft(MOVE_LIMIT));
   function next() {
-    if (n + 1 === PLACES.length) return onDone({ score: got.current, points: got.current, note: `You kept ${saved.current} of ${PLACES.length} places alive for ${SEASONS} seasons.` });
+    if (n + 1 === PLACES.length) return onDone({ check: { right:saved.current, of:PLACES.length, mode:"Habitats sustained" }, score: got.current, points: got.current, note: `You kept ${saved.current} of ${PLACES.length} places alive for ${SEASONS} seasons.` });
     setN(n + 1);
     setTries(1);
     reset(n + 1);

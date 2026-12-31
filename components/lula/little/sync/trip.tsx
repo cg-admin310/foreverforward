@@ -3,6 +3,8 @@
 // The box around the whole Full Sync page. It keeps the 3D world pinned behind
 // the words, tells it where everything is, and hands the page a SOLO to fly.
 
+import { useLula } from "@/lib/lula/progress";
+import { bucket } from "@/lib/lula/buckets";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useCalm, useCanDraw } from "@/components/lula/stage-box";
@@ -12,6 +14,23 @@ import type { Places } from "./world";
 
 const World = dynamic(() => import("./world"), { ssr: false });
 const Buddy = dynamic(() => import("./buddy"), { ssr: false });
+
+function TaskNotice() {
+  const history = useLula().history;
+  const [visible,show] = useState(false);
+  useEffect(()=>{
+    let timer: ReturnType<typeof setTimeout>;
+    const notify = ()=>{ show(true); clearTimeout(timer); timer=setTimeout(()=>show(false),3500); };
+    window.addEventListener("lula-sync-finish",notify);
+    return ()=>{clearTimeout(timer);window.removeEventListener("lula-sync-finish",notify);};
+  },[]);
+  const last = history.at(-1);
+  return <div role="status" className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center">
+    {visible && last?.page?.startsWith("fullsync-") && <span className="rounded-full bg-[#101d38] px-5 py-3 font-bold text-white">
+      {bucket(last.subject).name} · {last.points ? "+"+last.points+" planet points" : "Practice recorded"}
+    </span>}
+  </div>;
+}
 
 export function Trip({ children }: { children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
@@ -47,6 +66,7 @@ export function Trip({ children }: { children: React.ReactNode }) {
       <div aria-hidden className="sync-world">
         <OrFlat onBreak={() => sync.set({ live: false })}>{can && <World box={box} places={places} still={calm} awake={near && !playing} />}</OrFlat>
       </div>
+      <TaskNotice />
       {children}
       <OrFlat>{can && !calm && near && !playing && <Buddy />}</OrFlat>
     </div>

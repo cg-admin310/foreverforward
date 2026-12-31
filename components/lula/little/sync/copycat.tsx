@@ -1,4 +1,5 @@
 "use client";
+import { finishSyncTask } from "@/lib/lula/little/sync-learning";
 
 // Spot the copycat: three things a security analyst really checks. Is the name
 // spelled right? Is the web address right? Is it asking for something it
@@ -23,6 +24,7 @@ const ROUNDS: { solo: SoloId; ask: string; tags: string[]; fake: number; why: st
 
 export function Copycat({ flat }: { flat: React.ReactNode }) {
   const { can, calm, awake, ready, boxRef, onReady, later } = useToy();
+  const [firsts,setFirsts] = useState(0);
   const [round, setRound] = useState(0);
   const [pick, setPick] = useState<{ i: number; key: number } | null>(null);
   const [clear, setClear] = useState<number[]>([]);
@@ -43,6 +45,9 @@ export function Copycat({ flat }: { flat: React.ReactNode }) {
         setClear((c) => [...c, i]);
         return sfx.right();
       }
+      const score = firsts + Number(clear.length===0);
+      if (last) finishSyncTask("copycat","3D",{right:score,of:ROUNDS.length});
+      setFirsts(last ? 0 : score);
       setCaught(true);
       sfx.win();
       say(`Caught it! ${r.why}`);

@@ -43,13 +43,13 @@ export function useLevel(game: GameId) {
       setWon(false);
       setRound((r) => r + 1);
     },
-    win: () => {
+    win: (hints = 0) => {
       if (won) return;
       setHeld(at);
       setWon(true);
       sfx.win();
       countPlay(game);
-      award(g.bucket, doneOnce(levelKey(game, at)) ? LEVEL_POINTS : 0, { title: g.name, skill: g.skill, level:"Level "+(at+1) });
+      award(g.bucket, doneOnce(levelKey(game, at)) ? LEVEL_POINTS : 0, { title: g.name, skill: g.skill, hints, level:"Level "+(at+1) });
     },
   };
 }

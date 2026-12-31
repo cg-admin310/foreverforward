@@ -1,4 +1,5 @@
 "use client";
+import { finishSyncTask } from "@/lib/lula/little/sync-learning";
 
 // Things to do with a grown-up. The doing happens off the screen; the page
 // holds the pictures, the questions, and a high five that takes two people.
@@ -9,7 +10,7 @@ import { say } from "@/lib/lula/little/say";
 import { sfx } from "@/lib/lula/sound";
 import { SayButton } from "@/components/lula/little/say-button";
 
-function Card({ title, what, color, art, children }: { title: string; what: string; color: string; art: React.ReactNode; children: React.ReactNode }) {
+function Card({ task, title, what, color, art, children }: { task:"warm"|"fan"|"teach"; title: string; what: string; color: string; art: React.ReactNode; children: React.ReactNode }) {
   const [did, setDid] = useState(false);
   return (
     <li className="duo" style={{ "--c": color } as React.CSSProperties} data-did={did}>
@@ -24,9 +25,10 @@ function Card({ title, what, color, art, children }: { title: string; what: stri
         <button
           type="button"
           aria-pressed={did}
-          className="duo-did"
+          className="duo-did" disabled={did}
           onClick={() => {
-            if (did) return setDid(false);
+            if (did) return;
+            finishSyncTask(task,"Together");
             setDid(true);
             sfx.win();
           }}
@@ -53,7 +55,7 @@ function WarmSide() {
   const out = at ?? 2;
   return (
     <Card
-      title="Find the warm side"
+      task="warm" title="Find the warm side"
       what="Turn on a computer or a game console. Hold your hands near it, but don't touch. Where's the warm air?"
       color="#ff7a59"
       art={
@@ -135,7 +137,7 @@ function PaperFan() {
   const made = n >= FOLDS;
   return (
     <Card
-      title="Make a paper fan"
+      task="fan" title="Make a paper fan"
       what="Get a sheet of paper. Fold a skinny strip, flip it over, and fold it back. Keep going!"
       color="#ffb92e"
       art={
@@ -229,7 +231,7 @@ function Teacher() {
   const now = TURNS[Math.min(turn, 1)];
   return (
     <Card
-      title="Be the teacher"
+      task="teach" title="Be the teacher"
       what="Teach your grown-up something for one minute. Then trade places!"
       color="#3d8fe0"
       art={
@@ -288,8 +290,8 @@ function Asks() {
         <p>{ask}</p>
       </div>
       <div className="flex items-center justify-center gap-3">
-        <button type="button" className="little-btn little-btn-gold !text-xl" onClick={() => (setN((n + 1) % ASKS.length), sfx.tick())}>
-          Next card
+        <button type="button" className="little-btn little-btn-gold !text-xl" onClick={() => { if(n===ASKS.length-1) finishSyncTask("ask","Together"); setN((n+1)%ASKS.length); sfx.tick(); }}>
+          {n===ASKS.length-1 ? "We took turns!" : "Next card"}
         </button>
         <SayButton text={`${who === "kid" ? "Kid asks" : "Grown-up asks"}. ${ask}`} label="Hear this card" />
       </div>
@@ -331,6 +333,7 @@ function HighFive() {
     if (down !== null && down !== side) {
       setDown(null);
       setClap(true);
+      if (many===0) finishSyncTask("five","Together");
       setMany(many + 1);
       sfx.win();
       wait.current = setTimeout(() => setClap(false), 1300);

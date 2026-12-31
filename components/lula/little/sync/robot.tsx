@@ -1,4 +1,5 @@
 "use client";
+import { finishSyncTask } from "@/lib/lula/little/sync-learning";
 
 // Build a robot: pick a head, a body and a way to get around, line up the steps,
 // then run them. The robot does them in order, every time. That's a program.
@@ -61,6 +62,7 @@ export function Robot({ flat }: { flat: React.ReactNode }) {
     later(calm ? 600 : code.length * BEAT, () => {
       setNow(null);
       setRan(true);
+      finishSyncTask("robot","3D");
       sfx.win();
       say("It did every step, in order. You just wrote a program!");
     });

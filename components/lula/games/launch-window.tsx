@@ -91,7 +91,7 @@ export default function LaunchWindow({ onDone }: GameProps) {
     raf.current = requestAnimationFrame(step);
   }
   function next() {
-    if (n + 1 === WORLDS.length) return onDone({ score: total.current * 10, points: Math.min(60, total.current + 5), note: `You landed on ${landed.current} of ${WORLDS.length} worlds.` });
+    if (n + 1 === WORLDS.length) return onDone({ check: { right:landed.current, of:WORLDS.length, mode:"Worlds reached" }, score: total.current * 10, points: Math.min(60, total.current + 5), note: `You landed on ${landed.current} of ${WORLDS.length} worlds.` });
     setN(n + 1);
     setPods(PODS);
     setTrails([]);

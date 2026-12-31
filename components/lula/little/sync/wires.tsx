@@ -1,4 +1,5 @@
 "use client";
+import { finishSyncTask } from "@/lib/lula/little/sync-learning";
 
 // Get the block online: run the cables, send a message, then find the outage.
 // It's a network engineer's whole job, small. The lights already work. What's
@@ -49,6 +50,7 @@ export function Wires({ flat }: { flat: React.ReactNode }) {
       later(1900, () => setFresh((f) => (f === i ? null : f)));
       if (on.length < PLACES.length - 1) return sfx.right();
       sfx.win();
+      finishSyncTask("wires","3D");
       return say("The whole block is online! Tap a place to send a message.");
     }
     if (loose !== null) {
@@ -58,6 +60,7 @@ export function Wires({ flat }: { flat: React.ReactNode }) {
       }
       setLoose(null);
       setFixed(true);
+      finishSyncTask("repair","3D");
       sfx.win();
       return say("Back online! You built a network, you used it, and you fixed it.");
     }

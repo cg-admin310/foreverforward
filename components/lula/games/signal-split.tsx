@@ -44,7 +44,7 @@ export default function SignalSplit({ onDone }: GameProps) {
   }, [lost, words, hunt]);
 
   const next = useCallback(() => {
-    if (round + 1 === ROUNDS) return onDone({ score: score.current, points: clean.current * 7, note: `You cleared ${clean.current} of ${ROUNDS} signals.`, missed: missed.current });
+    if (round + 1 === ROUNDS) return onDone({ check: { right:clean.current, of:ROUNDS, mode:"Signals cleared" }, score: score.current, points: clean.current * 7, note: `You cleared ${clean.current} of ${ROUNDS} signals.`, missed: missed.current });
     setRound(round + 1);
     setCaught([]);
     setBad(null);

@@ -99,6 +99,8 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
   const last = b.choose ? !c.pick : i === b.chapters.length - 1;
   /** Which word Sprig is helping with: its place in the chapter. */
   const [on, setOn] = useState(-1);
+  const [firsts,setFirsts] = useState(0);
+  const [helps,setHelps] = useState(0);
   const [asked, setAsked] = useState(0);
   const [over, setOver] = useState(false);
   const words = useMemo(() => {
@@ -111,6 +113,7 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
   const help = useCallback((n: number) => {
     const w = bare(flat[n]?.w ?? "");
     if (!w) return;
+    setHelps(x=>x+1);
     setOn(n);
     say(w, true);
   }, [flat]);
@@ -127,8 +130,8 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
     help(n);
     page.current?.querySelector(`[data-n="${n}"]`)?.scrollIntoView({ block: "nearest" });
   };
-  const finish = () => {
-    award("words", doneOnce(chapterKey(b.id, i)) ? 10 : 0, { title: b.title, skill: "Reading", level:"Chapter "+(i+1) });
+  const finish = (right:number) => {
+    award("words", doneOnce(chapterKey(b.id, i)) ? 10 : 0, { title: b.title, skill: "Reading comprehension", level:"Grades 3–5 · Chapter "+(i+1), mode:"First tries", right, of:c.asks?.length, hints:helps });
     if (last && doneOnce(bookKey(b.id))) award("words", 20, { title: b.title, skill: "Book finished", mode:"Bonus" });
     if (last) sfx.win();
     setOver(true);
@@ -172,7 +175,11 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
           </div>
         </div>
       ) : (
-        ask && <Question key={asked} a={ask} last={asked === c.asks!.length - 1} onNext={() => (asked < c.asks!.length - 1 ? setAsked(asked + 1) : finish())} />
+        ask && <Question key={asked} a={ask} last={asked === c.asks!.length - 1} onNext={first => {
+          const score = firsts + Number(first);
+          if (asked < c.asks!.length - 1) { setFirsts(score); setAsked(asked + 1); }
+          else finish(score);
+        }} />
       )}
       {word && (
         <div className="sprig-help lula-pop" key={on} role="status">
@@ -186,7 +193,7 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
   );
 }
 
-function Question({ a, last, onNext }: { a: Ask; last: boolean; onNext: () => void }) {
+function Question({ a, last, onNext }: { a: Ask; last: boolean; onNext: (first:boolean) => void }) {
   const [out, setOut] = useState<string[]>([]);
   const [got, setGot] = useState(false);
   return (
@@ -195,7 +202,7 @@ function Question({ a, last, onNext }: { a: Ask; last: boolean; onNext: () => vo
       <ul className="mt-4 grid gap-2.5">
         {mix(a.options).map((o) => <li key={o.t}><button type="button" disabled={got || out.includes(o.t)} onClick={() => (o.right ? (sfx.right(), setGot(true)) : (sfx.wrong(), setOut([...out, o.t])))} className={cn("case-pick", got && o.right && "is-right")}>{o.t}</button></li>)}
       </ul>
-      {got ? <><p className="lula-pop mt-4 text-xl">{a.why}</p><button type="button" className="deck-btn deck-btn-navy mt-5" onClick={onNext}>{last ? "Done" : "Next question"}</button></> : out.length > 0 && <p className="mt-4 text-lg font-semibold">Not that one. It&apos;s fine to scroll up and look.</p>}
+      {got ? <><p className="lula-pop mt-4 text-xl">{a.why}</p><button type="button" className="deck-btn deck-btn-navy mt-5" onClick={()=>onNext(out.length===0)}>{last ? "Done" : "Next question"}</button></> : out.length > 0 && <p className="mt-4 text-lg font-semibold">Not that one. It&apos;s fine to scroll up and look.</p>}
     </section>
   );
 }

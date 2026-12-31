@@ -31,7 +31,7 @@ export function BotRoute() {
         onWin={(n) => {
           setBlocks(n);
           if (n <= v.par) doneOnce(parKey(l.at));
-          l.win();
+          l.win(Number(hint===l.id));
         }}
       />
       <div className="mt-5">

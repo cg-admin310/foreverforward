@@ -147,7 +147,7 @@ export default function OnBeat({ onDone }: GameProps) {
                   if (q + 1 < verse.questions.length) {
                     setQ(q + 1);
                     setPicked(null);
-                  } else onDone({ score: tight * 30 + close * 15 + right.current * 100, points: tight * 2 + close + right.current * 14, note: `${tight} beats right on time, and ${right.current} of ${verse.questions.length} on what it means.` });
+                  } else onDone({ check: { right:right.current, of:verse.questions.length, mode:"Comprehension", level:"Verse "+(VERSES.indexOf(verse)+1) }, score: tight * 30 + close * 15 + right.current * 100, points: tight * 2 + close + right.current * 14, note: `${tight} beats right on time, and ${right.current} of ${verse.questions.length} on what it means.` });
                 }}
               >
                 {q + 1 < verse.questions.length ? "Next" : "See your score"}

@@ -11,10 +11,10 @@ import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { Oops } from "./frame";
 
-const know = (id: KnowId) => {
+const know = (id: KnowId, result?:{right:number;of:number;mode:string}) => {
   const task = KNOW.find(k=>k.id===id)!;
   const subject = { locker:"mind", schedule:"math", email:"words", project:"mind", chat:"talk", ask:"talk" } as const;
-  if (doneOnce(knowKey(id))) award(subject[id], 15, { title: task.name, skill: task.done });
+  award(subject[id], doneOnce(knowKey(id)) ? 15 : 0, { title: task.name, skill: task.done, ...result });
   sfx.win();
 };
 const mix = (list: string[]) => list.map((t, i) => ({ t, right: i === 0 })).sort((a, b) => ((a.t.length * 7) % 11) - ((b.t.length * 7) % 11));
@@ -66,6 +66,7 @@ export function KnowAll() {
 
 function Quiz({ id, list, onRight }: { id: KnowId; list: KnowQ[]; onRight?: (n: number) => void }) {
   const [i, setI] = useState(0);
+  const [firsts,setFirsts] = useState(0);
   const [out, setOut] = useState<string[]>([]);
   const [got, setGot] = useState(false);
   const [over, setOver] = useState(false);
@@ -77,9 +78,9 @@ function Quiz({ id, list, onRight }: { id: KnowId; list: KnowQ[]; onRight?: (n: 
       <p className="text-lg font-semibold">{i + 1} of {list.length}</p>
       <h3 className="mt-1 text-2xl leading-snug sm:text-3xl">{q.q}</h3>
       <ul className="mt-4 grid gap-2.5">
-        {mix(q.options).map((o) => <li key={o.t}><button type="button" disabled={got || out.includes(o.t)} onClick={() => (o.right ? (sfx.right(), setGot(true), onRight?.(i + 1)) : (sfx.wrong(), setOut([...out, o.t])))} className={cn("case-pick", got && o.right && "is-right")}>{o.t}</button></li>)}
+        {mix(q.options).map((o) => <li key={o.t}><button type="button" disabled={got || out.includes(o.t)} onClick={() => (o.right ? (sfx.right(), setFirsts(n=>n+Number(!out.length)), setGot(true), onRight?.(i + 1)) : (sfx.wrong(), setOut([...out, o.t])))} className={cn("case-pick", got && o.right && "is-right")}>{o.t}</button></li>)}
       </ul>
-      {got ? <><p className="lula-pop mt-4 text-xl">{q.right}</p><button type="button" className="deck-btn deck-btn-navy mt-5" onClick={() => { if (i + 1 < list.length) { setI(i + 1); setOut([]); setGot(false); } else { know(id); setOver(true); } }}>{i + 1 < list.length ? "Next" : "Done"}</button></> : out.length > 0 && <p className="mt-4 text-lg font-semibold">{q.nudge}</p>}
+      {got ? <><p className="lula-pop mt-4 text-xl">{q.right}</p><button type="button" className="deck-btn deck-btn-navy mt-5" onClick={() => { if (i + 1 < list.length) { setI(i + 1); setOut([]); setGot(false); } else { know(id,{right:firsts, of:list.length,mode:"First tries"}); setFirsts(0); setOver(true); } }}>{i + 1 < list.length ? "Next" : "Done"}</button></> : out.length > 0 && <p className="mt-4 text-lg font-semibold">{q.nudge}</p>}
     </div>
   );
 }

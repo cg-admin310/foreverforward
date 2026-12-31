@@ -16,8 +16,9 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
   const [subject,setSubject]=useState("");
   const [now]=useState(()=>Date.now());
   const [limit,setLimit]=useState(8);
-  const all = record.history.filter(a=>!subject || a.subject===subject);
+  const all = record.history.filter(a=>a.mode!=="Arcade" && (!subject || a.subject===subject));
   const start = days ? now-days*86400000 : 0;
+  const arcade = record.history.filter(a=>a.mode==="Arcade" && a.at>=start);
   const rows = all.filter(a=>a.at>=start);
   const previous = all.filter(a=>a.at<start && a.at>=2*start-now);
   const seconds = rows.reduce((sum,a)=>sum+(a.seconds??0),0);
@@ -57,10 +58,16 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
       <summary className="cursor-pointer font-bold">Activity history ({rows.length})</summary>
       {[...rows].reverse().slice(0,limit).map(a=><div className="border-b py-2" key={a.id}>
         <strong>{a.title}</strong> · {bucket(a.subject).name} · +{a.points}
-        <p className="text-sm">{date(a)} · {context(a)}{a.page && a.page.split("-").at(-1)!=="1" ? " · Page "+a.page.split("-").at(-1) : ""} · {score(a)}{a.seconds ? " · "+a.seconds+"s active":""}{a.hints && a.skill==="Reading comprehension" ? " · "+a.hints+" audio taps":""}</p>
+        <p className="text-sm">{date(a)} · {context(a)}{a.page && /-\d+$/.test(a.page) && a.page.split("-").at(-1)!=="1" ? " · Page "+a.page.split("-").at(-1) : ""} · {score(a)}{a.seconds ? " · "+a.seconds+"s active":""}{a.hints && a.skill==="Reading comprehension" ? " · "+a.hints+" audio taps":""}</p>
       </div>)}
       {rows.length>limit && <button className="py-2 underline" onClick={()=>setLimit(n=>n+20)}>Show more</button>}
     </details>
+    {!subject && arcade.length>0 && <details className="my-4">
+      <summary className="cursor-pointer font-bold">Arcade play ({arcade.length})</summary>
+      <p>Just for fun. These games are separate from schoolwork and earn no points.</p>
+      {[...arcade].reverse().slice(0,limit).map(a=><p key={a.id}>{date(a)} · {a.title}</p>)}
+      {arcade.length>limit && <button className="underline" onClick={()=>setLimit(n=>n+20)}>Show more games</button>}
+    </details>}
     <p className="text-sm">Dates use UTC. History keeps the latest 600 entries from when tracking began. Paper reviews are self-reported. A book check measures understanding of the story.</p>
   </section>;
 }

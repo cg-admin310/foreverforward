@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check:lula",
+    "check:lula": "tsx scripts/check-lula-coverage.ts && tsx scripts/check-learning.ts && tsx scripts/check-reading-sync.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

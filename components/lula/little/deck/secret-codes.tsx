@@ -106,7 +106,7 @@ function Crack({ l }: { l: Level }) {
       onSubmit={(e) => {
         e.preventDefault();
         const wrong = letters.filter((c, i) => mine[i] !== c).length;
-        if (!wrong) return l.win();
+        if (!wrong) return l.win(Number(hint));
         sfx.wrong();
         setSaid(mine.some((c) => !c) ? "There are still some empty boxes." : wrong === 1 ? "So close! One letter is off." : `${wrong} letters are off. Check the ones you guessed.`);
       }}

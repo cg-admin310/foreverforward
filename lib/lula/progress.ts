@@ -196,6 +196,11 @@ function logWork(s: LulaSave, subject: BucketId, points: number, work: Work) {
   return [...s.history, entry].slice(-600);
 }
 
+// Paid games are visible as play time only. No changes to learning, planet or wallet.
+export function arcadeFinish(title: string) {
+  updateLula(s => ({...s, history:logWork(s,"mind",0,{title,skill:"Recreation",mode:"Arcade"})}));
+}
+
 export function award(bucket: BucketId, points: number, work: Work) {
   const device = readerId();
   const key = bucket === "words" ? "points" : bucket;

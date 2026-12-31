@@ -1,4 +1,5 @@
 "use client";
+import { finishSyncTask } from "@/lib/lula/little/sync-learning";
 
 // Ten computer parts float around the page. Tap one to keep it and hear what it
 // does. Find all ten and they put themselves together at the bottom of the page.
@@ -30,6 +31,7 @@ export function PartSpot({ n, className }: { n: number; className: string }) {
         sync.set({ found: next });
         callSolo();
         if (next.length === ALL) {
+          finishSyncTask("parts","Hunt");
           sfx.win();
           say("That's all ten parts! Watch this.");
           setTimeout(() => {

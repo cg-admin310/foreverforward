@@ -98,7 +98,7 @@ function Lesson({ lesson, bucketId, course, onDone }: { lesson: AcademyLesson; b
           <Asked
             ask={lesson.ask}
             onDone={() => {
-              if (doneOnce(`l:${course}:${lesson.id}`)) award(bucketId, LESSON_POINTS, { title: lesson.title, skill: "Lesson" });
+              award(bucketId, doneOnce(`l:${course}:${lesson.id}`) ? LESSON_POINTS : 0, { title: lesson.title, skill: "Lesson" });
               sfx.win();
               onDone();
             }}

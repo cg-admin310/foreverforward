@@ -1,27 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { bucket, type BucketId } from "@/lib/lula/buckets";
+import { bucket } from "@/lib/lula/buckets";
 import { GROWS } from "@/lib/lula/planet";
 import { award, syncNow, useLula, useSaveStatus } from "@/lib/lula/progress";
 import { COUNT, numbers, patterns, secret, wordHunt } from "@/lib/lula/little/sheets";
-import { BANDS, type Band, type Sheet } from "@/lib/lula/little/activities";
+import { BANDS, subjects, type Band, type Sheet } from "@/lib/lula/little/activities";
 
-export const subjects: Record<string,[BucketId,string]> = {
-  maze:["mind","Planning a route"], "word-hunt":["words","Word recognition"],
-  numbers:["math","Arithmetic"], next:["math","Patterns"], robot:["science","Programming steps"],
-  trace:["words","Handwriting"], code:["words","Decoding letters"], story:["words","Story writing"],
-  solo:["science","Engineering design"], plant:["science","Plant observations"], color:["mind","Creative focus"]
-};
+
 export function CheckWork({sheet,band,seed,peek,painted}:{
-  sheet:Pick<Sheet,"name"|"id">; band?:Band; seed:number; peek?:boolean; painted?:()=>boolean
+  sheet:{name:string;id:string}; band?:Band; seed:number; peek?:boolean; painted?:()=>boolean
 }) {
   const [done,setDone] = useState("");
   const [paper,setPaper] = useState(false);
   const [error,setError] = useState("");
   const status = useSaveStatus();
   const history = useLula().history;
-  const id = painted ? "color" : sheet.id;
+  const id = painted ? "color" : sheet.id as Sheet["id"];
   const [subject,skill] = subjects[id];
   const page = [id,sheet.id,band,seed].join("-");
   const used = history.some(a=>a.page===page && a.points>0 && Math.floor(a.at/86400000)===Math.floor(Date.now()/86400000));

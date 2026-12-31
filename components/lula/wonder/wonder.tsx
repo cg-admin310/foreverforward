@@ -57,7 +57,7 @@ export function WonderPlay({ id }: { id: string }) {
     const n = doneOnce(wonderKey(w.id)) ? WONDER_POINTS : AGAIN_POINTS;
     const grew = countPlants(points[w.bucket] + n) > countPlants(points[w.bucket]);
     countPlay(wonderKey(w.id));
-    award(w.bucket, n, { title: w.q, skill: w.skill });
+    award(w.bucket, n, { title: w.q, skill: w.skill, mode:"First try", right:Number(used===null), of:1 });
     setPaid({ points: n, grew });
   }
 

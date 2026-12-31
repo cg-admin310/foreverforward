@@ -67,7 +67,7 @@ export function Mystery({ id }: { id: string }) {
               </section>
             )}
             {at.is === "place" && <Visit key={at.id} p={k.places.find((x) => x.id === at.id)!} solo={solo.name} onDone={() => (setBeen((b) => (b.includes(at.id) ? b : [...b, at.id])), go({ is: "map" }))} />}
-            {at.is === "solve" && <Solve k={k} clues={clues} onBack={() => go({ is: "map" })} onDone={() => { if (doneOnce(k.key)) award("words", 60, { title: k.title, skill: "Reading clues" }); sfx.win(); setAt({ is: "end" }); }} />}
+            {at.is === "solve" && <Solve k={k} clues={clues} onBack={() => go({ is: "map" })} onDone={() => { award("words", doneOnce(k.key) ? 60 : 0, { title: k.title, skill: "Reading clues" }); sfx.win(); setAt({ is: "end" }); }} />}
             {at.is === "end" && (
               <Page c={k.end} solo={solo.name}>
                 <div className="w-full">

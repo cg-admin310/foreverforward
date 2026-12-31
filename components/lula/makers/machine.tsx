@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { useRef, useCallback, useState } from "react";
 import type { MakerId } from "@/lib/lula/museum";
 import { maker, makerKey, MAKER_POINTS } from "@/lib/lula/museum";
 import { award, countPlay, doneOnce } from "@/lib/lula/progress";
@@ -23,14 +23,15 @@ export function MakerMachine({ id }: { id: MakerId }) {
   const e = maker(id)!;
   const [won, setWon] = useState<number | null>(null);
   const Run = MACHINES[id];
+  const completed = useRef(false);
   const win = useCallback(() => {
+    if (completed.current) return;
+    completed.current = true;
     const first = doneOnce(makerKey(id));
-    if (first) {
-      countPlay(makerKey(id));
-      award(e.bucket, MAKER_POINTS, { title: e.title, skill: e.skill });
-    }
+    countPlay(makerKey(id));
+    award(e.bucket, first ? MAKER_POINTS : 0, { title: e.title, skill: e.skill });
     setWon((was) => was ?? (first ? MAKER_POINTS : 0));
-  }, [id, e.bucket]);
+  }, [id, e.bucket, e.title, e.skill]);
   return (
     <div>
       <Run onWin={win} />

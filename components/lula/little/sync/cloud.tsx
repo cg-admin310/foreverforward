@@ -1,4 +1,5 @@
 "use client";
+import { finishSyncTask } from "@/lib/lula/little/sync-learning";
 
 // Save it to the cloud: the cloud is buildings full of computers, and a good one
 // keeps more than one copy. Spill the juice, lose a data center, and it's all
@@ -38,6 +39,7 @@ export function Cloud({ flat }: { flat: React.ReactNode }) {
     }
     setFrom(i);
     setStep("back");
+    finishSyncTask("cloud","3D");
     sfx.win();
     say("Got it all back! That's why cloud engineers keep more than one copy.");
   };

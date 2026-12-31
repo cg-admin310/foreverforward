@@ -17,7 +17,7 @@ export function Explorer() {
   const [on, setOn] = useState<string | null>(null);
   const [apart, setApart] = useState(0);
   const [seen, setSeen] = useState<Record<string, string[]>>({});
-  const [quiz, setQuiz] = useState<{ n: number; picked: number | null } | null>(null);
+  const [quiz, setQuiz] = useState<{ n: number; picked: number | null; right:number } | null>(null);
   const [allDials, setAllDials] = useState(fresh);
   const [ranAt, setRanAt] = useState<number | null>(null);
   const [verdict, setVerdict] = useState<{ ok: boolean; text: string } | null>(null);
@@ -207,9 +207,11 @@ export function Explorer() {
                           type="button"
                           className="lula-btn mt-4"
                           onClick={() => {
-                            if (quiz.n + 1 < machine.quiz.length) return setQuiz({ n: quiz.n + 1, picked: null });
-                            if (doneOnce(`x:${machine.id}`)) {
-                              award("science", 40, { title: machine.name, skill: "Machine quiz" });
+                            const right = quiz.right + Number(quiz.picked===q.right);
+                            if (quiz.n + 1 < machine.quiz.length) return setQuiz({ n: quiz.n + 1, picked: null, right });
+                            const first = doneOnce(`x:${machine.id}`);
+                            award("science",first ? 40 : 0, {title:machine.name,skill:"Machine quiz",right,of:machine.quiz.length});
+                            if (first) {
                               sfx.win();
                             }
                             setQuiz(null);
@@ -231,7 +233,7 @@ export function Explorer() {
                 )}
               </div>
               {!quiz && !finished && (
-                <button type="button" className="lula-btn mt-2" disabled={mine.length < machine.parts.length} onClick={() => setQuiz({ n: 0, picked: null })}>
+                <button type="button" className="lula-btn mt-2" disabled={mine.length < machine.parts.length} onClick={() => setQuiz({ n: 0, picked: null, right:0 })}>
                   {mine.length < machine.parts.length ? `${mine.length} of ${machine.parts.length} pieces found` : "Two questions, 40 points"}
                 </button>
               )}

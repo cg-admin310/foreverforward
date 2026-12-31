@@ -5,7 +5,7 @@ import type { Part } from "@/lib/lula/skyline";
 
 export interface GameProps {
   /** The game's over. `points` go in the bucket (60 at most, none for fun games); `score` is what you try to beat. */
-  onDone: (r: { score: number; points: number; note: string; missed?: Missed[]; big?: string }) => void;
+  onDone: (r: { score: number; points: number; note: string; check?: { right: number; of: number; mode: string; level?: string }; missed?: Missed[]; big?: string }) => void;
   race?: Race;
   /** Skyline Run: start on your feet or in the air. */
   first?: Part;

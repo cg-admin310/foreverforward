@@ -74,7 +74,7 @@ export default function BankShot({ onDone }: GameProps) {
     raf.current = requestAnimationFrame(step);
   }
   function next() {
-    if (n + 1 === TABLES.length) return onDone({ score: got.current, points: got.current, note: `You cleared ${made.current} of ${TABLES.length} tables.` });
+    if (n + 1 === TABLES.length) return onDone({ check: { right:made.current, of:TABLES.length, mode:"Tables cleared" }, score: got.current, points: got.current, note: `You cleared ${made.current} of ${TABLES.length} tables.` });
     setN(n + 1);
     setLeft(TRIES);
     setOld([]);

@@ -19,7 +19,7 @@ import type { ArcadeGame } from "@/lib/lula/maker";
 import { questions } from "@/lib/lula/math";
 import { MIDWAY, midway, newGame, type Input, type MidwayGame } from "@/lib/lula/midway";
 import { EXHIBITS } from "@/lib/lula/museum";
-import { pay, saveBest, unwrap, useLula, wear } from "@/lib/lula/progress";
+import { arcadeFinish, pay, saveBest, unwrap, useLula, wear } from "@/lib/lula/progress";
 import { canAskFor, type Reward } from "@/lib/lula/rewards";
 import { useRoom } from "@/lib/lula/room";
 import { clock as raceClock, seedFor, type Part } from "@/lib/lula/skyline";
@@ -339,6 +339,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
     setHud({ score: g.score, status: g.status, going: g.beat > 0 });
     if (!g.over) return;
     sfx.win();
+    arcadeFinish(midway(live.id)!.name);
     sendScore(MIDWAY.findIndex((m) => m.id === live.id), g.score);
     setEnded({ id: live.id, score: g.score, note: g.note, best: saveBest(`w:${live.id}`, g.score) });
     setLive(null);

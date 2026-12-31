@@ -70,7 +70,7 @@ export default function EyesOn({ onDone }: GameProps) {
     else sfx.wrong();
   }
   function next() {
-    if (n + 1 === ROUNDS.length) return onDone({ score: score.current, points: got.current, note: `You kept track of ${score.current} of ${ROUNDS.reduce((a, r) => a + r[0], 0)}. Tired eyes? Look at something far away for a bit.` });
+    if (n + 1 === ROUNDS.length) return onDone({ check: { right:score.current, of:ROUNDS.reduce((a,r)=>a+r[0],0), mode:"Targets tracked" }, score: score.current, points: got.current, note: `You kept track of ${score.current} of ${ROUNDS.reduce((a, r) => a + r[0], 0)}. Tired eyes? Look at something far away for a bit.` });
     setN(n + 1);
     setBalls(deal(ROUNDS[n + 1][1], ROUNDS[n + 1][2]));
     setPicked([]);
