@@ -25,6 +25,11 @@ export function Rescue() {
   const save = useLula();
   const [grade, setGrade] = useState<Grade>(1);
   const [play, setPlay] = useState<{ mission: Mission; key: number } | null>(null);
+  // They picked this mission from down the page. Start back at the top, so they see who's talking.
+  const run = play?.key;
+  useEffect(() => {
+    if (run) scrollTo(0, 0);
+  }, [run]);
   useEffect(() => {
     // Remembered on this device only. The server can't know it, so it's read after the page is up.
     // eslint-disable-next-line react-hooks/set-state-in-effect
