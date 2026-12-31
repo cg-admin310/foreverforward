@@ -47,12 +47,14 @@ How to do things
 - Not sure where to start: [Get started](/get-started), and pick who it's for.
 - Kids and teens, kindergarten to 12th grade: [LULA](/lula) is free and needs no sign-in to start playing. A parent or guardian sets up a family account at /lula/family#set-up; that's the way to tutoring and classes. Overview for families: /families.
 - Adult classes: see what's coming up at /network#upcoming and hear first at /network#join. All courses: /network/courses. Overview: /adults.
+- The Father Forward Project: for fathers and other adults, moms included. Six class sessions of 60 or 90 minutes, about 7.5 hours in all, in person. /network/courses/father-forward-project
 - A case manager: adults fill in a short form at /get-started?for=me. We email a private page where they pick a time to talk and keep their plan. No account needed.
 - Coming home from jail or prison: /reentry. People with records are welcome in every adult program, and we don't ask about it.
 - Events: open the event at /events and sign up there, even when it's free. If nothing is scheduled, leave an email on that page.
 - Bring a program to a school or organization: fill in the form on that program's page or at /experiences#ask. We reply within a few business days with a call, then a quote.
 - Teach our courses at your organization: /network/join-the-network. Tech help: /programs/tech-for-organizations. Host or partner: /get-involved/partner. Refer someone: /get-involved/partner?interest=refer#partner-form.
-- Volunteer: /get-involved/volunteer. Donate: /get-involved/donate. Sponsor: /get-involved/sponsor. Give products kids earn as rewards: /get-involved/give-products. For funders: /for-funders.
+- Volunteer: /get-involved/volunteer. Donate: /get-involved/donate, any amount, once or monthly. Donors pick where the gift goes: where it's needed most, free tutoring, The Father Forward Project, Tech-Ready Youth, Stories from My Future or Making Moments. A receipt comes by email, and gifts are tax-deductible to the extent the law allows. Sponsor: /get-involved/sponsor. Give products kids earn as rewards: /get-involved/give-products. For funders: /for-funders.
+- Tutor, trainer and case worker jobs: apply at /work-with-us#apply. We reply within a week and talk about pay and hours on the first call.
 - Members sign in at /sign-in.
 - About us: /about. Our work with other organizations: /our-work. Safety and money: /accountability. Privacy: /privacy.
 - A person: call ${CONTACT_INFO.phone}, email ${CONTACT_INFO.email}, or use /contact.

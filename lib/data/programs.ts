@@ -318,7 +318,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     seoTitle: "Future Tech Lab: a teen tech program in LA",
     audience: "youth",
     duration: "8 weeks",
-    format: "Hybrid",
+    format: "In person",
     icon: "robot",
     heroImage: "/images/future/pillar-future-tech.jpg",
     heroDescription:
@@ -362,7 +362,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       },
       {
         q: "What age is this for?",
-        a: "Ages 16 and up, after school and Saturdays, so it fits around school. Ages 13 to 15 can join a Tech Ready Youth class in the Learning Network.",
+        a: "Ages 16 and up, after school and Saturdays, so it fits around school. Ages 13 to 15 can join Tech Ready Youth, a class in LULA.",
       },
     ],
     eventsEyebrow: "The Experiences",

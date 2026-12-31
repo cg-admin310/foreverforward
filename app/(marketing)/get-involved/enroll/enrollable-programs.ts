@@ -112,7 +112,7 @@ export const enrollablePrograms: EnrollableProgram[] = [
     audience: "youth",
     blurb: "Robots, AI, 3D printing and satellites, ending with a gaming tournament. Ages 16 and up.",
     duration: "8 weeks",
-    format: "Hybrid",
+    format: "In person",
     icon: "robot",
     programType: "tech_ready_youth",
     formKind: "youth",

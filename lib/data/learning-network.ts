@@ -396,7 +396,7 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     who: "Anyone finishing a career course",
     length: "3 class sessions",
     promise: "A resume a hiring manager marked up, an interview practiced out loud, a job scam you can spot, and your first 90 days planned.",
-    why: "You can't practise an interview alone.",
+    why: "You can't practice an interview alone.",
   },
   {
     name: "Try the Job",

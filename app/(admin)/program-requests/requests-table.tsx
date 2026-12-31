@@ -18,6 +18,7 @@ const DETAIL_FIELDS: [string, string][] = [
   ["itExperience", "IT experience"],
   ["schoolName", "School"],
   ["gradeLevel", "Grade"],
+  ["otherChildren", "Also signed up"],
   ["parentGuardianName", "Guardian"],
   ["parentGuardianPhone", "Guardian phone"],
   ["parentGuardianEmail", "Guardian email"],
@@ -163,7 +164,7 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
                      return (
                        <div key={key} className="text-sm">
                          <span className="text-[var(--ff-subtle)]">{label}: </span>
-                         <span className="text-[#0F1E45]">{String(v)}</span>
+                         <span className="text-[#0F1E45]">{Array.isArray(v) ? v.join(" | ") : String(v)}</span>
                        </div>
                      );
                    })}

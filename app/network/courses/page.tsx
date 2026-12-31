@@ -13,7 +13,7 @@ import { CourseCard } from "@/components/network/course-card";
 import { CourseCatalog } from "@/components/network/course-catalog";
 import { FourWays } from "@/components/network/four-ways";
 import { LENS_NAMES, NetworkFooter, NetworkHeader } from "@/components/network/public-chrome";
-import { publicSyllabusSlugsForOfferings } from "@/components/network/syllabus/data";
+import { getPublicSyllabus, publicSyllabusSlugsForOfferings } from "@/components/network/syllabus/data";
 import { COMING_COURSES, adultCatalog, isTeenClass } from "@/lib/data/learning-network";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -38,7 +38,7 @@ const SIGNATURE: DirectoryCourse[] = [
     audience: "Fathers and other adults",
     delivery: "instructor_led",
     priceCents: 0,
-    estMinutes: 265,
+    estMinutes: 450,
   },
 ];
 const SIGNATURE_SYLLABI = new Set(["father-forward-project"]);
@@ -49,7 +49,13 @@ export default async function CoursesPage() {
   // The teen classes are listed in LULA instead.
   const hostCourses = directory.courses.filter((c) => c.isHost && !isTeenClass(c.courseSlug));
   const loaded = hostCourses.length > 0;
-  const courses = (loaded ? hostCourses : SIGNATURE).map((c) => ({ ...c, delivery: "instructor_led" }));
+  // These run as classes, so the card shows class time (the same hours as the syllabus), not online time.
+  const courses = await Promise.all(
+    (loaded ? hostCourses : SIGNATURE).map(async (c) => {
+      const classMinutes = loaded ? (await getPublicSyllabus(c.courseSlug))?.syllabus.course.ledMinutes : null;
+      return { ...c, delivery: "instructor_led", estMinutes: classMinutes ?? c.estMinutes };
+    })
+  );
   const syllabi = loaded ? await publicSyllabusSlugsForOfferings(courses.map((c) => c.offeringId)) : new Map<string, string>();
   const syllabusFor = (c: DirectoryCourse) =>
     syllabi.get(c.offeringId) ?? (!loaded && SIGNATURE_SYLLABI.has(c.courseSlug) ? c.courseSlug : undefined);

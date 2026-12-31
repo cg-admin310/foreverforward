@@ -173,7 +173,7 @@ export const UMBRELLAS: Record<string, UmbrellaDetail> = {
     seoTitle: "Tech programs for LA kids and teens",
     heroImage: "/images/future/pillar-future-tech.jpg",
     heroDescription:
-      "Hands-on tech programs for kids and teens in Los Angeles, with a door for each age, from first-time storytellers to teens building robots. Stories from My Future (6 to 12) turns imagination into a story and a 3D-printed hero. Tech Ready Youth (13 to 18) is a class in the Learning Network. Future Tech Lab (16 and up) puts real technology in their hands, with mentors beside them.",
+      "Hands-on tech programs for kids and teens in Los Angeles, with a door for each age, from first-time storytellers to teens building robots. Stories from My Future (6 to 12) turns imagination into a story and a 3D-printed hero. Tech Ready Youth (13 to 18) is a class in LULA. Future Tech Lab (16 and up) puts real technology in their hands, with mentors beside them.",
     outcomes: [
       "Projects they built themselves",
       "Straight talk from people who work in tech",

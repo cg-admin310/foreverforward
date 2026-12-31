@@ -40,7 +40,8 @@ export function inline(text: string): React.ReactNode {
     if (/^\*\*[^*]+\*\*$/.test(part)) {
       return (
         <strong key={i} className="font-semibold text-[var(--md-strong,#0F1E45)]">
-          {part.slice(2, -2)}
+          {/* A bold link is still a link. */}
+          {inline(part.slice(2, -2))}
         </strong>
       );
     }

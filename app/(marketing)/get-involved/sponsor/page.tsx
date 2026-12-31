@@ -103,7 +103,7 @@ export default async function SponsorPage({ searchParams }: { searchParams: Prom
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
             Our classes are free for the people in them, and sponsors are the reason. A class opens when it&apos;s
-            funded, starting with fathers and young people from neighborhoods like LA. Fund one seat, a class of
+            funded, starting with fathers and young people here in Los Angeles. Fund one seat, a class of
             about 12 fathers or 15 teens, or a night for families. Put your name on it if you like, and get a report on
             what it made happen.
           </p>

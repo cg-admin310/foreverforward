@@ -32,7 +32,7 @@ export const FATHER_FORWARD: SigCourse = {
   title: "The Father Forward Project",
   tagline: "Career. Leadership. Brotherhood.",
   summary:
-    "Learn the technology running your house and your job, see what IT work really asks and pays, and build a plan for your career, your family and your money, with another man checking in on you every week.",
+    "Learn the technology running your house and your job, see what IT work really asks and pays, and build a plan for your career, your family and your money, with someone from your class checking in on you every week.",
   audience: "Fathers and other adults",
   est_minutes: 420,
   stage_theme: "ember",
