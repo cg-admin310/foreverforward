@@ -33,6 +33,8 @@ const PLAY: Record<string, React.ComponentType<GameProps>> = {
   "hover-dash": load(() => import("./games/hover-dash")),
   "stack-up": load(() => import("./games/stack-up")),
   "skyline-run": load(() => import("./games/skyline-run")),
+  "street-dash": load(() => import("./games/street-dash")),
+  "sky-dash": load(() => import("./games/sky-dash")),
 };
 
 const MadeGame = dynamic(() => import("./games/made"), { ssr: false, loading: wait });
@@ -42,7 +44,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
   const info: GameInfo = made ? { id, name: made.title, bucket: "mind", line: made.how || "Reach the flag.", how: ["Run and jump to the flag.", "Watch out for anything that moves.", "Fall, and you go right back to the start."], skill: `Made by ${made.credit}`, minutes: "Play as long as you like", fun: true, price: MADE_PRICE } : findGame(id)!;
   const b = bucket(info.bucket);
   const Game = PLAY[id];
-  const [run, setRun] = useState(race || first ? 1 : 0);
+  const [run, setRun] = useState(race || first || (onExit && info.outside) ? 1 : 0);
   const [done, setDone] = useState<(Parameters<GameProps["onDone"]>[0] & { best: boolean }) | null>(null);
   const [big, setBig] = useState(false);
   const [muted, toggleMute] = useMuted();
@@ -153,7 +155,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
               )}
               {onExit ? (
                 <button type="button" className={cn("lula-btn", !race && "lula-btn-quiet")} onClick={onExit}>
-                  Back to the arcade
+                  {info.outside ? "Back to the plaza" : "Back to the arcade"}
                 </button>
               ) : (
                 <Link href="/lula/arcade" className="lula-btn lula-btn-quiet">
@@ -166,8 +168,8 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
           <div className={cn("mx-auto grid min-h-full max-w-6xl items-center gap-x-12 gap-y-6 px-5 py-6 sm:py-10", !made && "lg:grid-cols-[1.1fr_1fr]")}>
             {!made && (
               <div className="lula-pop aspect-[20/11] w-full overflow-hidden rounded-3xl border-[10px] max-lg:max-w-[17rem] lg:order-2" style={{ background: b.color, borderColor: b.color }}>
-                {/* The race has a picture, and no drawing. */}
-                {id === "skyline-run" ? <Image src={gamePicture(id)!} alt="" width={800} height={450} unoptimized className="h-full w-full object-cover" /> : <GameArt id={id} />}
+                {/* The races have pictures, and no drawings. */}
+                {info.outside ? <Image src={gamePicture(id)!} alt="" width={800} height={450} unoptimized className="h-full w-full object-cover" /> : <GameArt id={id} />}
               </div>
             )}
             <div className="flex flex-col">

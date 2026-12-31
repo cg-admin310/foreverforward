@@ -1,16 +1,20 @@
 "use client";
 
-// Outside: the plaza, the sky and the four buildings.
+// Outside: the plaza in the middle of Eastbank, and the four big places on it. The
+// streets around it are in district.tsx.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { TOPS } from "@/lib/lula/catalog";
 import { health } from "@/lib/lula/planet";
 import { useLula } from "@/lib/lula/progress";
-import { BENCHES, TREES } from "@/lib/lula/world";
+import { HUBS } from "@/lib/lula/district";
+import { BENCHES, RACES } from "@/lib/lula/world";
+import { GOLD, TEAL } from "@/components/lula/city-kit";
 import { Planet } from "@/components/lula/planet/planet";
 import { Sign } from "@/components/lula/sign";
-import { Box, DOUBLE, type V3 } from "./build";
+import { type V3 } from "./build";
+import { District, type Yard } from "./district";
 
 /** The middle of the plaza: your own planet, just as it's doing today. */
 function Fountain() {
@@ -18,10 +22,6 @@ function Fountain() {
   const [now] = useState(() => Date.now());
   return (
     <group>
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[3, 3.3, 0.5, 40]} />
-        <meshLambertMaterial color="#F3F5FA" />
-      </mesh>
       <group position={[0, 3.9, 0]} scale={1.75}>
         <Planet seed={land} points={points} credits={credits} health={health(learned, now)} sun={[-18, 26, 14]} />
       </group>
@@ -29,262 +29,213 @@ function Fountain() {
   );
 }
 
-function Grounds() {
-  const bulbs = useMemo(() => {
-    const out: V3[] = [];
-    for (let k = 0; k < 4; k++) {
-      const a = Math.PI / 4 + (k * Math.PI) / 2;
-      const b = a + Math.PI / 2;
-      for (let i = 0; i < 18; i++) {
-        const t = i / 18;
-        out.push([(Math.sin(a) * (1 - t) + Math.sin(b) * t) * 24, 9 - Math.sin(t * Math.PI) * 2.2, (Math.cos(a) * (1 - t) + Math.cos(b) * t) * 24]);
-      }
+const PEARL = "#FBF3E8";
+const NAVY = "#16264F";
+const at = (y: Yard, id: keyof typeof HUBS, turn: number) => {
+  const b = HUBS[id];
+  // Where the front door is: 24 meters from the fountain.
+  const [x, z] = [Math.sign(b.x) * (b.x ? 24 : 0), Math.sign(b.z) * (b.z ? 24 : 0)];
+  return y.stand(x, z, turn);
+};
+/** A doorway of light, with a ring of it around you as you go in. */
+function door(y: Yard, light: string, trim: string) {
+  y.put("slab", [0, 2.5, -0.1], [8, 5, 1.2], PEARL);
+  y.put("glow", [0, 2.25, 0.52], [5.8, 4.4, 0.06], light);
+  for (const x of [-1.45, 0, 1.45]) y.put("box", [x, 2.25, 0.58], [0.08, 4.4, 0.05], NAVY);
+  for (const x of [-3.3, 3.3]) y.put("glow", [x, 2.4, 0.54], [0.18, 4.5, 0.08], trim);
+  y.put("slab", [0, 5.05, 1], [9.2, 0.4, 3.4], PEARL);
+  y.put("glow", [0, 4.84, 2.5], [7.8, 0.08, 0.12], trim);
+}
+/** Glass and decks with soft corners: the body all four share. Front at z = 0, going back. */
+function body(y: Yard, w: number, d: number, h: number, floors: number, deck: string, lines: string) {
+  const tall = h / floors;
+  for (let i = 0; i < floors; i++) {
+    y.put("curve", [0, tall * (i + 0.5), -d / 2], [w - 1.2, tall, d - 1.2], ["#FFFFFF", "#FFEFD8", "#DDF4FF"][i % 3]);
+    y.put("slab", [0, tall * (i + 1) - 0.5, -d / 2], [w, 1, d], deck);
+    y.put("slab", [0, tall * (i + 1) - 1.04, -d / 2], [w - 0.3, 0.12, d - 0.3], lines);
+  }
+}
+/** The four big places. */
+function hubs(y: Yard) {
+  /* The theater: a shell of fins that opens like a curtain */
+  at(y, "theater", 0);
+  body(y, 32, 20, 13, 3, "#8E2A4C", GOLD);
+  for (let i = -10; i <= 10; i++) {
+    const k = Math.abs(i) / 10;
+    if (Math.abs(i) < 5) continue;
+    const h = 8.5 + k * 6.5;
+    y.put("slab", [i * 1.52, h / 2, 0.1 + (1 - k) * 0.9], [0.42, h, 1.7], i % 2 ? "#C23B63" : "#FFD98A", [0, i * 0.045, 0]);
+  }
+  door(y, "#FFD98A", GOLD);
+  y.put("slab", [0, 9.4, 0.5], [12.4, 5.2, 0.9], NAVY);
+  for (const h of [6.95, 11.85]) y.put("glow", [0, h, 0.98], [11, 0.12, 0.08], GOLD);
+  for (let i = 0; i < 4; i++) y.put("dome", [-11 + i * 7.3, 13, -10], [2.8, 2.2, 2.8]);
+
+  /* The arcade: a dark drum wrapped in lines of light */
+  at(y, "arcade", -Math.PI / 2);
+  y.put("slab", [0, 5.2, -10], [27, 10.4, 19.4], "#1E2F6B");
+  y.put("slab", [0, 10.7, -10], [28, 0.7, 20], PEARL);
+  for (let i = 0; i < 6; i++) y.put("slab", [0, 1.4 + i * 1.6, -10], [27.2 + (i % 2) * 0.1, 0.14, 19.6], ["#5CF2E0", "#FFC93C", "#FF6B4A"][i % 3]);
+  for (const s of [-1, 1])
+    for (let i = 0; i < 24; i++) {
+      // Little blocks of light, falling into place.
+      const [c, r] = [i % 6, Math.floor(i / 6)];
+      if ((c * 7 + r * 5 + (s > 0 ? 2 : 0)) % 4 === 0) continue;
+      y.put("slab", [s * 9 + (c - 2.5) * 1.1, 2.1 + r * 1.25, -0.22], [0.86, 0.96, 0.24], ["#5CF2E0", "#FFC93C", "#FF6B4A", "#8E7BFF"][(c + r * 3) % 4]);
     }
-    return out;
-  }, []);
+  door(y, "#8FF5E2", TEAL);
+  y.put("slab", [0, 8.1, 0], [15, 3, 0.8], NAVY);
+  for (const h of [6.75, 9.45]) y.put("glow", [0, h, 0.42], [13.6, 0.1, 0.08], TEAL);
+
+  // Up top: a garden, and rings of light around a play-anything dome.
+  y.put("dome", [0, 11, -10], [5.4, 3.6, 5.4]);
+  y.put("slab", [0, 11.05, -10], [24, 0.1, 16], "#7FAF62");
+  for (const [r, h] of [[5.6, 11.4], [4.6, 13.2]] as const) y.put("hoop", [0, h, -10], [r, r, 3], TEAL, [Math.PI / 2, 0, 0]);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) (y.tree(s * 10, 11, -4 - i * 5.5, 1, i % 2 ? "#9A74E0" : undefined), y.bush(s * 7.4, 11, -5 - i * 5, 0.9));
+
+  /* The mall: a glass street with a roof you can see the trees through */
+  at(y, "mall", Math.PI);
+  body(y, 36, 32, 12, 3, PEARL, TEAL);
+  y.put("vault", [0, 12, -16], [8.2, 5.2, 30.5]);
+  for (let z = -1; z > -32; z -= 3) y.put("hoop", [0, 12, z], [8.2, 5.2, 7], PEARL);
+  for (let z = -5; z > -28; z -= 5.4) for (const s of [-1, 1]) (y.tree(s * 3.1, 12, z, 1.05, s > 0 ? "#C9A6F0" : undefined), y.bush(s * 5.6, 12, z + 2, 0.9));
+  for (const s of [-1, 1]) {
+    // Windows two floors tall, with something turning slowly in each: see Windows.
+    y.put("slab", [s * 11.4, 4, 0.1], [10.2, 7.4, 1.2], NAVY);
+    y.put("glow", [s * 11.4, 4, 0.72], [9, 6.4, 0.05], "#E6FFFB");
+    for (const h of [0.9, 7.1]) y.put("glow", [s * 11.4, h, 0.76], [9.2, 0.1, 0.05], TEAL);
+    y.panels(s * 13.5 - 2.4, 12, -8, 3);
+    for (let i = 0; i < 6; i++) y.bush(s * (12 + (i % 3) * 2.2), 12, -14 - Math.floor(i / 3) * 7, 1.3);
+  }
+  // The big arch over the door.
+  for (const [r, c] of [[8.4, PEARL], [7.7, TEAL], [9, PEARL]] as const) y.put("hoop", [0, 5.2, 1.1], [r, r * 0.86, r === 7.7 ? 2.4 : 9], c);
+  door(y, "#FFFFFF", TEAL);
+  y.put("slab", [0, 8.4, 0.9], [13.4, 2.9, 0.7], NAVY);
+
+  /* The museum: a round hall under a dome, with a ring of light around it */
+  at(y, "museum", Math.PI / 2);
+  body(y, 28, 22, 9, 2, PEARL, "#BFA8FF");
+  y.put("lip", [0, 5.2, -10], [7.4, 10.4, 7.4], PEARL);
+  y.put("dome", [0, 10.4, -10], [6.8, 3.6, 6.8]);
+  y.put("hoop", [0, 11, -10], [8.6, 8.6, 5], "#BFA8FF", [Math.PI / 2 - 0.12, 0, 0]);
+  for (let i = 0; i < 9; i++) {
+    if (Math.abs(i - 4) < 2) continue;
+    y.put("slab", [(i - 4) * 3.1, 4.1, 1.5], [0.7, 8.2, 1], "#FFFFFF", [0, 0, (i - 4) * -0.03]);
+  }
+  y.put("slab", [0, 8.35, 0.9], [27.6, 0.6, 3.2], PEARL);
+  door(y, "#FFE9C4", "#BFA8FF");
+  y.put("slab", [0, 6.7, 0.7], [9.4, 1.9, 0.6], NAVY);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) y.bush(s * (9 + i * 2.4), 9, -4 - i * 3, 1.1);
+
+  /* The plaza itself */
+  y.stand();
+  for (const [r, h, c] of [[3.5, 0.24, PEARL], [3.15, 0.5, "#E8DDF2"]] as const) y.put("lip", [0, h, 0], [r, h * 2, r], c);
+  y.put("lip", [0, 0.3, 0], [3.56, 0.1, 3.56], TEAL);
+  for (const [x, z, r] of BENCHES) {
+    y.stand(x, z, r);
+    y.put("slab", [0, 0.48, 0], [2.8, 0.16, 0.85], PEARL);
+    y.put("slab", [0, 0.36, 0], [2.6, 0.08, 0.7], TEAL);
+    y.put("slab", [0, 0.18, 0], [1.5, 0.34, 0.5], NAVY);
+  }
+  y.stand();
+  // Lines of light from the fountain to each door, and lawns in the corners.
+  for (let k = 0; k < 4; k++) {
+    y.stand(0, 0, (k * Math.PI) / 2);
+    for (let z = 6; z < 21; z += 1.5) y.put("glow", [0, 0.03, z], [0.2, 0.03, 0.9], GOLD);
+    for (const x of [-32, 32]) y.put("slab", [x, 0.03, 32], [13, 0.12, 13], "#79AD5A");
+  }
+  y.stand();
+}
+
+/** Rings on the plaza floor, and names on the buildings. */
+function Plate() {
   return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[110, 48]} />
-        <meshLambertMaterial color="#2C6E5C" />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
-        <circleGeometry args={[24, 64]} />
-        <meshLambertMaterial color="#8E97C4" />
-      </mesh>
-      {[[9, 9.4, "#FFC93C"], [14, 14.3, "#C4CEE8"], [23.4, 24, "#5F6AA3"]].map(([a, b, c]) => (
-        <mesh key={a} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
-          <ringGeometry args={[a as number, b as number, 72]} />
-          <meshLambertMaterial color={c as string} />
+    <>
+      {[[8.6, 9.1, GOLD], [14.6, 14.8, TEAL], [21.6, 22.3, "#FBF3E8"]].map(([a, b, c]) => (
+        <mesh key={a} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+          <ringGeometry args={[a as number, b as number, 96]} />
+          <meshBasicMaterial color={c as string} toneMapped={false} />
         </mesh>
       ))}
-      {TREES.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position={[0, 1.5, 0]}>
-            <cylinderGeometry args={[0.22, 0.32, 3, 7]} />
-            <meshLambertMaterial color="#5B3E33" />
-          </mesh>
-          {[[0, 4, 0, 1.9], [0.9, 3.4, 0.4, 1.2], [-0.8, 3.5, -0.5, 1.3]].map(([a, b, c, r], k) => (
-            <mesh key={k} position={[a, b, c]}>
-              <icosahedronGeometry args={[r, 1]} />
-              <meshLambertMaterial color={(i + k) % 3 ? "#7D5CC6" : "#9474D8"} flatShading />
-            </mesh>
-          ))}
-        </group>
-      ))}
-      {BENCHES.map(([x, z, r], i) => (
-        <group key={i} position={[x, 0, z]} rotation={[0, r, 0]}>
-          <Box at={[0, 0.5, 0]} size={[2.6, 0.14, 0.8]} color="#FFC93C" />
-          <Box at={[-1, 0.22, 0]} size={[0.15, 0.45, 0.7]} color="#0F1E45" />
-          <Box at={[1, 0.22, 0]} size={[0.15, 0.45, 0.7]} color="#0F1E45" />
-        </group>
-      ))}
-      {[0, 1, 2, 3].map((k) => {
-        const a = Math.PI / 4 + (k * Math.PI) / 2;
-        return <Box key={k} at={[Math.sin(a) * 24, 4.5, Math.cos(a) * 24]} size={[0.22, 9, 0.22]} color="#0F1E45" />;
-      })}
-      {bulbs.map((p, i) => (
-        <mesh key={i} position={p}>
-          <sphereGeometry args={[0.16, 8, 6]} />
-          <meshBasicMaterial color="#FFE3A3" toneMapped={false} />
-        </mesh>
-      ))}
-    </group>
+      <group position={[0, 0, -24]}>
+        <Sign text="THEATER" width={11.6} height={3} color="#FFC93C" size={0.86} position={[0, 10, 0.98]} />
+        <Sign text="Four screens, always on" width={9} height={0.9} color="#FFFFFF" size={0.72} position={[0, 7.9, 0.98]} />
+      </group>
+      <group position={[24, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <Sign text="ARCADE" width={13.4} height={2.4} color="#FFFFFF" size={0.94} position={[0, 8.1, 0.44]} />
+      </group>
+      <group position={[0, 0, 24]} rotation={[0, Math.PI, 0]}>
+        <Sign text="THE MALL" width={12} height={1.9} color="#FFFFFF" size={0.92} position={[0, 8.8, 1.28]} />
+        <Sign text="and the Reward Center" width={9} height={0.8} color="#5CF2E0" size={0.8} position={[0, 7.5, 1.28]} />
+      </group>
+      <group position={[-24, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <Sign text="MUSEUM" width={8.4} height={1.6} color="#FFFFFF" size={0.92} position={[0, 6.7, 1.03]} />
+      </group>
+    </>
   );
 }
 
-/** The front of each building is at z = 0 here, facing +z. */
-const Entry = ({ color, frame }: { color: string; frame: string }) => (
-  <group>
-    <Box at={[0, 2.2, 0.1]} size={[6.6, 4.4, 0.5]} color={frame} />
-    <Box at={[0, 2, 0.32]} size={[5.6, 4, 0.12]} color={color} glow />
-    {[-1.4, 0, 1.4].map((x) => (
-      <Box key={x} at={[x, 2, 0.4]} size={[0.09, 4, 0.06]} color={frame} />
-    ))}
-  </group>
-);
-function TheaterFront() {
-  return (
-    <group>
-      <Box at={[0, 7, -6]} size={[28, 14, 12]} color="#8E2A41" />
-      <Box at={[0, 14.1, -6]} size={[29, 0.6, 13]} color="#5E1A2C" />
-      {[-11, 11].map((x) => (
-        <Box key={x} at={[x, 7, 0.5]} size={[2.4, 14, 1]} color="#A8324D" />
-      ))}
-      <Entry color="#FFD98A" frame="#4A1526" />
-      <Box at={[0, 5.6, 1.6]} size={[15, 1.9, 3.4]} color="#FFF6DC" />
-      <Sign text="FOUR SCREENS, ALWAYS ON" width={13.6} height={1.2} size={0.62} position={[0, 5.6, 3.32]} />
-      {Array.from({ length: 24 }, (_, i) => (
-        <mesh key={i} position={[-7.2 + i * 0.626, 4.55, 3.32]}>
-          <sphereGeometry args={[0.12, 8, 6]} />
-          <meshBasicMaterial color={i % 2 ? "#FFC93C" : "#FFFFFF"} toneMapped={false} />
-        </mesh>
-      ))}
-      <Sign text="THEATER" width={16} height={3} color="#FFC93C" size={0.9} position={[0, 10.2, 0.6]} />
-    </group>
+/** In the mall's front windows: a shoe and headphones as big as a car, turning slowly. */
+function Windows() {
+  const all = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    all.current!.children.forEach((g, i) => {
+      g.rotation.y = t * 0.5 + i * 2;
+      g.position.y = 4 + Math.sin(t * 0.9 + i) * 0.18;
+    });
+  });
+  const part = (p: V3, s: V3, c: string, r: V3 = [0, 0, 0]) => (
+    <mesh position={p} scale={s} rotation={r}>
+      <sphereGeometry args={[1, 20, 14]} />
+      <meshLambertMaterial color={c} />
+    </mesh>
   );
-}
-function ArcadeFront() {
   return (
-    <group>
-      <Box at={[0, 5.5, -6]} size={[26, 11, 12]} color="#24407F" />
-      {[1.2, 2.2, 3.2].map((k, i) => (
-        <Box key={k} at={[0, 11.2 - k * 0.62, 0.06]} size={[26, 0.16, 0.12]} color={["#FF6B4A", "#FFC93C", "#5CF2D6"][i]} glow />
-      ))}
-      {[-9, 9].map((x) => (
-        <Box key={x} at={[x, 4, 0.1]} size={[5, 5, 0.2]} color="#101E4A" />
-      ))}
-      {[-9, 9].flatMap((x) =>
-        [0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Box key={`${x}${i}`} at={[x - 1.5 + (i % 4), 5 - Math.floor(i / 4) * 1.8 + (i % 2) * 0.4, 0.24]} size={[0.6, 0.6, 0.1]} color={["#5CF2D6", "#FF8FC0", "#FFC93C", "#FF6B4A"][(i + (x > 0 ? 1 : 0)) % 4]} glow />)
-      )}
-      <Entry color="#8FF5E2" frame="#0F1E45" />
-      <Sign text="ARCADE" width={13} height={2.8} color="#FFFFFF" size={0.92} position={[0, 7, 0.4]} />
-      <group position={[0, 11, -5]}>
-        <Box at={[0, 0.5, 0]} size={[5, 1, 5]} color="#0F1E45" />
-        <mesh position={[0, 2.4, 0]} rotation={[0, 0, -0.25]}>
-          <cylinderGeometry args={[0.28, 0.34, 3.4, 14]} />
-          <meshLambertMaterial color="#C4CEE8" />
+    <group ref={all}>
+      <group position={[11.4, 4, 22.4]}>
+        {part([0, -0.7, 0], [2, 0.34, 0.8], "#FFFFFF")}
+        {part([0.45, -0.15, 0], [1.45, 0.62, 0.7], "#FF6B4A")}
+        {part([-0.85, 0.45, 0], [0.8, 1, 0.62], "#24365C")}
+        {part([-0.2, 0.2, 0], [0.95, 0.3, 0.74], "#FFC93C", [0, 0, -0.5])}
+      </group>
+      <group position={[-11.4, 4, 22.4]}>
+        <mesh position={[0, 0.1, 0]}>
+          <torusGeometry args={[1.5, 0.2, 14, 40, Math.PI]} />
+          <meshLambertMaterial color="#6F4FD6" />
         </mesh>
-        <mesh position={[0.45, 4.4, 0]}>
-          <sphereGeometry args={[1.05, 24, 18]} />
-          <meshLambertMaterial color="#FF4B3A" />
-        </mesh>
+        {part([-1.5, -0.35, 0], [0.42, 0.85, 0.72], "#24365C")}
+        {part([1.5, -0.35, 0], [0.42, 0.85, 0.72], "#24365C")}
+        {part([-1.78, -0.35, 0], [0.24, 0.6, 0.5], "#FFC93C")}
+        {part([1.78, -0.35, 0], [0.24, 0.6, 0.5], "#FFC93C")}
       </group>
     </group>
   );
 }
-function MallFront() {
+
+/** Where races start. The gate stands in the open, and its arrows point the way in. */
+function Gate({ spot, turn, text, color }: { spot: [number, number]; turn: number; text: string; color: string }) {
+  const chase = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => chase.current!.children.forEach((c, i) => c.scale.setScalar(0.8 + 0.3 * Math.max(0, Math.sin(clock.elapsedTime * 4 - Math.floor(i / 2) * 0.9)))));
   return (
-    <group>
-      <Box at={[0, 6, -6]} size={[28, 12, 12]} color="#19A78E" />
-      <Box at={[0, 12.1, -6]} size={[29, 0.5, 13]} color="#F3F5FA" />
-      {[-9, 9].map((x, s) => (
-        <group key={x} position={[x, 0, 0]}>
-          <Box at={[0, 2.4, 0.06]} size={[7.4, 4.2, 0.2]} color="#0F1E45" />
-          <Box at={[0, 2.4, 0.18]} size={[6.8, 3.7, 0.1]} color="#DDF3FF" glow />
-          {[-2, 0, 2].map((k, i) => (
-            <group key={k} position={[k, 0.7, 0.45]}>
-              <mesh position={[0, 1.45, 0]}>
-                <capsuleGeometry args={[0.36, 0.6, 4, 12]} />
-                <meshLambertMaterial color={TOPS[(i + s * 3 + 1) % TOPS.length].color} />
-              </mesh>
-              <Box at={[0, 0.5, 0]} size={[0.1, 1, 0.1]} color="#0F1E45" />
-              <Box at={[0, 0, 0]} size={[0.8, 0.1, 0.5]} color="#0F1E45" />
-            </group>
-          ))}
-        </group>
-      ))}
-      <Entry color="#FFFFFF" frame="#0F1E45" />
-      <Sign text="THE MALL" width={14} height={2.6} color="#FFFFFF" size={0.92} position={[0, 8.6, 0.1]} />
-      <Sign text="and the Reward Center" width={9} height={1} color="#0F1E45" size={0.8} position={[0, 6.4, 0.1]} />
-    </group>
-  );
-}
-function MuseumFront() {
-  const roof = useMemo(() => new THREE.Shape([new THREE.Vector2(-13.6, 0), new THREE.Vector2(13.6, 0), new THREE.Vector2(0, 3.6)]), []);
-  return (
-    <group>
-      <Box at={[0, 4.6, -6]} size={[26, 9.2, 12]} color="#F3F5FA" />
-      <Box at={[0, 9.4, -5.4]} size={[27.2, 0.7, 13.4]} color="#DDE4F4" />
-      <mesh position={[0, 9.7, 0.4]}>
-        <extrudeGeometry args={[roof, { depth: 0.8, bevelEnabled: false }]} />
-        <meshLambertMaterial color="#C9D5EE" />
+    <group position={[spot[0], 0, spot[1]]} rotation={[0, turn, 0]}>
+      <mesh position={[0, 0.4, 0]}>
+        <torusGeometry args={[2.9, 0.26, 12, 48, Math.PI]} />
+        <meshLambertMaterial color="#FBF3E8" />
       </mesh>
-      {[-11.4, -7.6, -4.4, 4.4, 7.6, 11.4].map((x) => (
-        <mesh key={x} position={[x, 4.6, 0.8]}>
-          <cylinderGeometry args={[0.5, 0.58, 9, 18]} />
-          <meshLambertMaterial color="#FFFFFF" />
-        </mesh>
-      ))}
-      <Box at={[0, 0.09, 1.2]} size={[24, 0.18, 2.4]} color="#DDE4F4" />
-      <Entry color="#FFE9C4" frame="#24407F" />
-      <Sign text="MUSEUM" width={7.6} height={1.7} color="#0F1E45" size={0.9} position={[0, 6.4, 0.12]} />
-    </group>
-  );
-}
-
-/** Where Skyline Run starts: a gate, and the boost arrows from the course. */
-function StartGate() {
-  return (
-    <group position={[9.5, 0, -1.5]} rotation={[0, -0.75, 0]}>
-      {[-2.5, 2.5].map((x) => (
-        <group key={x} position={[x, 0, 0]}>
-          <Box at={[0, 2.1, 0]} size={[0.5, 4.2, 0.5]} color="#0F1E45" />
-          <Box at={[0, 2.1, 0.27]} size={[0.16, 4, 0.05]} color="#5CF2E0" glow />
-        </group>
-      ))}
-      <Box at={[0, 4.5, 0]} size={[5.9, 1.1, 0.6]} color="#0F1E45" />
-      <Sign text="SKYLINE RUN" width={5.4} height={0.9} color="#FFC93C" size={0.72} position={[0, 4.5, 0.32]} />
-      {[0, 1, 2].flatMap((k) => [-1, 1].map((d) => (
-        <mesh key={`${k}${d}`} position={[d * 0.42, 0.03, 1 - k * 0.85]} rotation={[0, d * -0.65, 0]}>
-          <boxGeometry args={[1.1, 0.03, 0.24]} />
-          <meshBasicMaterial color="#5CF2E0" toneMapped={false} />
-        </mesh>
-      )))}
-    </group>
-  );
-}
-
-/** The town around the plaza: what you see once you're over the roofs. */
-function City() {
-  const { towers, windows } = useMemo(() => {
-    const at = (n: number) => {
-      const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const towers: { m: THREE.Matrix4; c: THREE.Color }[] = [];
-    const windows: { m: THREE.Matrix4; c: THREE.Color }[] = [];
-    const face = new THREE.Object3D();
-    const walls = ["#33418A", "#4A3F8F", "#28356F", "#5B4694", "#3B5290"];
-    const lights = ["#FFD879", "#FFC93C", "#9FE8D6", "#FFB38A"];
-    let n = 0;
-    // Three rings, short in front and tall behind.
-    for (const [r, count, low, high] of [[66, 30, 4, 8], [80, 34, 7, 13], [96, 40, 10, 19]]) {
-      for (let i = 0; i < count; i++) {
-        n++;
-        const a = ((i + at(n) * 0.45) / count) * Math.PI * 2;
-        const w = 6 + at(n + 0.3) * 4.5;
-        const h = low + at(n + 0.6) * (high - low);
-        face.position.set(Math.sin(a) * r, h / 2, Math.cos(a) * r);
-        face.rotation.set(0, a, 0);
-        face.scale.set(w, h, w);
-        face.updateMatrix();
-        towers.push({ m: face.matrix.clone(), c: new THREE.Color(walls[n % walls.length]) });
-        const cols = Math.floor(w / 1.7);
-        for (let y = 1.6; y < h - 0.9; y += 1.8)
-          for (let k = 0; k < cols; k++) {
-            if (at(n * 9.7 + y * 3.1 + k * 17.3) < 0.45) continue;
-            const x = (k - (cols - 1) / 2) * 1.6;
-            const d = r - w / 2 - 0.06;
-            face.position.set(Math.sin(a) * d + Math.cos(a) * x, y, Math.cos(a) * d - Math.sin(a) * x);
-            face.rotation.set(0, a + Math.PI, 0);
-            face.scale.set(0.8, 0.95, 1);
-            face.updateMatrix();
-            windows.push({ m: face.matrix.clone(), c: new THREE.Color(lights[Math.floor(at(n + k + y) * lights.length)]) });
-          }
-      }
-    }
-    return { towers, windows };
-  }, []);
-  const fill = (list: { m: THREE.Matrix4; c: THREE.Color }[]) => (mesh: THREE.InstancedMesh | null) => {
-    if (!mesh) return;
-    list.forEach((o, i) => {
-      mesh.setMatrixAt(i, o.m);
-      mesh.setColorAt(i, o.c);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  };
-  return (
-    <group>
-      <instancedMesh ref={fill(towers)} args={[undefined, undefined, towers.length]} frustumCulled={false}>
-        <boxGeometry />
-        <meshLambertMaterial />
-      </instancedMesh>
-      <instancedMesh ref={fill(windows)} args={[undefined, undefined, windows.length]} frustumCulled={false}>
-        <planeGeometry />
-        <meshBasicMaterial toneMapped={false} />
-      </instancedMesh>
+      <mesh position={[0, 0.4, 0.16]}>
+        <torusGeometry args={[2.72, 0.07, 8, 48, Math.PI]} />
+        <meshBasicMaterial color={color} toneMapped={false} />
+      </mesh>
+      <Sign text={text} width={4.6} height={0.95} color="#FFFFFF" background="#16264F" size={0.68} position={[0, 3.7, 0.36]} />
+      <group ref={chase}>
+        {[0, 1, 2].flatMap((k) => [-1, 1].map((d) => (
+          <mesh key={`${k}${d}`} position={[d * 0.42, 0.04, 1.2 - k * 0.9]} rotation={[0, d * -0.65, 0]}>
+            <boxGeometry args={[1.1, 0.03, 0.24]} />
+            <meshBasicMaterial color={color} toneMapped={false} />
+          </mesh>
+        )))}
+      </group>
     </group>
   );
 }
@@ -309,28 +260,24 @@ export const Sky = ({ top = [0.09, 0.15, 0.4] }: { top?: V3 }) => {
   );
 };
 
+/** Everything that's always there, whether you're walking or racing. */
+export function Town() {
+  return (
+    <>
+      <District extra={hubs} />
+      <Fountain />
+      <Plate />
+      <Windows />
+    </>
+  );
+}
 export function Plaza() {
   return (
     <>
-      <Sky />
-      <hemisphereLight args={["#D9D2FF", "#4B4A7C", 2.1]} />
-      <directionalLight position={[-18, 26, 14]} intensity={1.7} color="#FFD2A6" />
-      <Grounds />
-      <City />
-      <Fountain />
-      <StartGate />
-      <group position={[0, 0, -24]}>
-        <TheaterFront />
-      </group>
-      <group position={[24, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-        <ArcadeFront />
-      </group>
-      <group position={[0, 0, 24]} rotation={[0, Math.PI, 0]}>
-        <MallFront />
-      </group>
-      <group position={[-24, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <MuseumFront />
-      </group>
+      <Town />
+      {RACES.map((r) => (
+        <Gate key={r.id} spot={[r.x, r.z]} turn={r.face + Math.PI} text={r.name.toUpperCase()} color={r.color} />
+      ))}
     </>
   );
 }

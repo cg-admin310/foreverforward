@@ -13,9 +13,9 @@ import type { Look } from "@/lib/lula/catalog";
 import type { DroneLook } from "@/lib/lula/drone";
 import { chase, newChased, type Chased } from "@/lib/lula/pace";
 import { nameSize } from "@/lib/lula/room";
-import { FALL_FOR, place, SLIDE_FOR, type Course, type Runner } from "@/lib/lula/skyline";
+import { FALL_FOR, floorAt, place, ROLL_FOR, SLIDE_FOR, type Course, type Runner } from "@/lib/lula/skyline";
 import type { Race, RacePose } from "../types";
-import { TEAL } from "./city";
+import { TEAL } from "@/components/lula/city-kit";
 
 /** Where a body is and what it's doing, however we found out. */
 export interface Motion {
@@ -28,9 +28,10 @@ export interface Motion {
   mode: Mode;
 }
 /** Sent to friends by number, so only add to the end. */
-const MODES = ["run", "fly", "slide", "vault", "air", "done", "fall"] as const;
+const MODES = ["run", "fly", "slide", "vault", "air", "done", "fall", "wallLeft", "wallRight", "rollLeft", "rollRight"] as const;
 export type Mode = (typeof MODES)[number];
-export const modeOf = (p: Runner): Mode => (p.fall < FALL_FOR ? "fall" : p.part === "fly" ? "fly" : p.vault < 0.62 && p.air ? "vault" : p.air ? "air" : p.slide < SLIDE_FOR ? "slide" : p.done && p.speed < 1 ? "done" : "run");
+export const modeAt = (n: number): Mode => MODES[n] ?? "run";
+export const modeOf = (p: Runner): Mode => (p.fall < FALL_FOR ? "fall" : p.part === "fly" ? (p.roll < ROLL_FOR ? (p.rollTo > 0 ? "rollRight" : "rollLeft") : "fly") : p.wall ? (p.wall.u > 0 ? "wallRight" : "wallLeft") : p.vault < 0.62 && p.air ? "vault" : p.air ? "air" : p.slide < SLIDE_FOR ? "slide" : p.done && p.speed < 1 ? "done" : "run");
 export const poseOf = (p: Runner, wait = 0): RacePose => ({ u: p.u, h: p.h, m: MODES.indexOf(modeOf(p)), t: p.done ? p.t : -Math.max(0, wait) });
 
 const near = THREE.MathUtils.damp;
@@ -46,7 +47,7 @@ export function Body({ course, look, solo, name, read, paused }: { course: Cours
   const walking = useRef(false);
   const flying = useRef(false);
   const act = useRef(noAct());
-  const lag = useRef({ x: 0, y: 0, spin: 0 });
+  const lag = useRef({ x: 0, y: 0, spin: 0, wall: 0, roll: 9, to: 1 });
   const at = useMemo(() => ({ x: 0, z: 0, yaw: 0 }), []);
   const gaps = useMemo(() => course.things.filter((t) => t.kind === "gap"), [course]);
   useFrame(({ camera, clock }, raw) => {
@@ -57,8 +58,9 @@ export function Body({ course, look, solo, name, read, paused }: { course: Cours
     if (!m) return;
     const { mode } = m;
     place(course, m.s, m.u, at);
-    g.position.set(at.x, m.h, at.z);
-    const fly = mode === "fly";
+    g.position.set(at.x, m.h + floorAt(course, m.s), at.z);
+    const rolling = mode === "rollLeft" || mode === "rollRight";
+    const fly = mode === "fly" || rolling;
     walking.current = !paused && !fly && mode !== "done";
     flying.current = fly;
     const a = act.current;
@@ -73,8 +75,10 @@ export function Body({ course, look, solo, name, read, paused }: { course: Cours
     const t = tilt.current!;
     // A tuck and a spin on the way back up.
     const l = lag.current;
-    set(l, { spin: mode === "fall" ? l.spin + dt * 6.6 : 0 });
-    t.rotation.set(a.dive * (1.28 - m.vh * 0.03) - a.slide * 0.98 + a.vault * 0.42 + l.spin, -a.slide * 0.75, m.vu * (fly ? 0.042 : 0.014) - a.vault * 0.55);
+    if (rolling && l.roll > ROLL_FOR) set(l, { roll: 0, to: mode === "rollRight" ? 1 : -1 });
+    set(l, { spin: mode === "fall" ? l.spin + dt * 6.6 : 0, roll: l.roll + dt, wall: near(l.wall, mode === "wallLeft" ? 1 : mode === "wallRight" ? -1 : 0, 13, dt) });
+    const spin = l.roll < ROLL_FOR ? l.to * Math.PI * 2 * (l.roll / ROLL_FOR) : 0;
+    t.rotation.set(a.dive * (1.28 - m.vh * 0.03) - a.slide * 0.98 + a.vault * 0.42 + l.spin, spin - a.slide * 0.75, (spin ? 0 : m.vu * (fly ? 0.042 : 0.014)) - a.vault * 0.55 + l.wall * 0.5);
     t.position.y = 1.05 - a.slide * 0.62 + a.vault * 0.25;
     const now = clock.elapsedTime;
     set(l, { x: near(l.x, -m.vu * 0.05, 5, dt), y: near(l.y, -m.vh * 0.05, 5, dt) });
@@ -115,7 +119,7 @@ export function Rival({ course, race, id, name, look, solo }: { course: Course; 
   const read = (dt: number): Motion | null => {
     const f = race.rivals().find((r) => r.id === id);
     if (!f?.pose) return null;
-    const mode = MODES[f.pose.m] ?? "run";
+    const mode = modeAt(f.pose.m);
     const n = (now.current ??= { ...newChased(f.dist, f.pose.u, f.pose.h), mode });
     chase(n, f.dist, f.pose, dt);
     n.mode = mode;
@@ -201,7 +205,7 @@ export function Goods({ course, me }: { course: Course; me: React.RefObject<Runn
       o.scale.setScalar(seen ? 1 : 0);
       if (seen) {
         place(course, t.s, t.u, at);
-        o.position.set(at.x, t.h, at.z);
+        o.position.set(at.x, t.h + floorAt(course, t.s), at.z);
         o.rotation.set(0, clock.elapsedTime * 2.6 + t.s, 0);
       }
       o.updateMatrix();
@@ -223,7 +227,7 @@ export function Goods({ course, me }: { course: Course; me: React.RefObject<Runn
         <meshBasicMaterial color="#FFC93C" toneMapped={false} />
       </instancedMesh>
       {rings.map((t, i) => (
-        <group key={t.s} ref={(g) => void (hoops.current[i] = g)} position={[spots[i].x, t.h + 0.9, spots[i].z]} rotation={[0, spots[i].yaw, 0]}>
+        <group key={t.s} ref={(g) => void (hoops.current[i] = g)} position={[spots[i].x, t.h + 0.9 + floorAt(course, t.s), spots[i].z]} rotation={[0, spots[i].yaw, 0]}>
           <mesh>
             <torusGeometry args={[t.w, 0.15, 10, 48]} />
             <meshBasicMaterial color={TEAL} toneMapped={false} />

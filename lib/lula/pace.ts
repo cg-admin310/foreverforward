@@ -13,6 +13,8 @@ export interface Pose {
   fly?: boolean;
   y?: number;
   sit?: boolean;
+  /** Vaulting, sliding, rolling: a number from parkour.ts. */
+  act?: number;
   /** Meters a second over the ground, how fast that turns, and meters a second up. */
   go?: number;
   turn?: number;
@@ -61,7 +63,7 @@ export function newPacer() {
       const far = Math.hypot(dx, dz);
       const go = dt > 0 && dt < 0.5 ? far / dt : 0;
       // Faster than anyone moves means they were put somewhere else.
-      const moving = go > 0.4 && go < 20;
+      const moving = go > 0.4 && go < 40;
       const dir = moving ? Math.atan2(dx, dz) : null;
       const w = dir !== null && was && was.dir !== null ? wrap(dir - was.dir) / dt : 0;
       const up = dt > 0 && dt < 0.5 ? ((p.y ?? 0) - (was!.p.y ?? 0)) / dt : 0;
@@ -71,7 +73,7 @@ export function newPacer() {
       if (!sent) return send();
       const age = now - sent.t;
       if (age < SOON) return null;
-      if (someone || p.walking !== sent.p.walking || !!p.fly !== !!sent.p.fly || !!p.sit !== !!sent.p.sit) return send();
+      if (someone || p.walking !== sent.p.walking || !!p.fly !== !!sent.p.fly || !!p.sit !== !!sent.p.sit || (p.act ?? 0) !== (sent.p.act ?? 0)) return send();
       guess(sent.p, age / 1000, at);
       const off = Math.hypot(at.x - p.x, at.z - p.z) + Math.abs(at.y - (p.y ?? 0));
       // A sharp turn can't wait its turn.

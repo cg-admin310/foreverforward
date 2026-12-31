@@ -178,7 +178,7 @@ export function useRoom(code: string | null, zone: string, edge: number, me: { n
     sort.current = sync;
     ch.on("presence", { event: "sync" }, sync);
     ch.on("broadcast", { event: "p" }, ({ payload: p }) => {
-      if (from(p)?.at === zoneRef.current) poses.current.set(p.i, { x: num(p.x, -edge, edge), z: num(p.z, -edge, edge), r: num(p.r, -10, 10), walking: p.w === 1, fly: p.w === 2, sit: p.w === 3, y: num(p.y, 0, 60), go: num(p.g ?? 0, 0, 20), turn: num(p.q ?? 0, -3, 3), up: num(p.v ?? 0, -25, 25), dir: num(p.a ?? p.r, -10, 10), at: performance.now() });
+      if (from(p)?.at === zoneRef.current) poses.current.set(p.i, { x: num(p.x, -edge, edge), z: num(p.z, -edge, edge), r: num(p.r, -10, 10), walking: p.w === 1, fly: p.w === 2, sit: p.w === 3, y: num(p.y, 0, 60), act: Math.floor(num(p.k ?? 0, 0, 30)), go: num(p.g ?? 0, 0, 40), turn: num(p.q ?? 0, -3, 3), up: num(p.v ?? 0, -25, 25), dir: num(p.a ?? p.r, -10, 10), at: performance.now() });
     });
     ch.on("broadcast", { event: "say" }, ({ payload: p }) => {
       const f = sent(p);
@@ -295,7 +295,7 @@ export function useRoom(code: string | null, zone: string, edge: number, me: { n
       const s = pacer.current.next(p, performance.now(), known.current.length, fresh);
       if (!s) return;
       near.current.fresh = false;
-      sendRef.current("p", { x: +s.x.toFixed(2), z: +s.z.toFixed(2), r: +s.r.toFixed(2), w: s.sit ? 3 : s.fly ? 2 : s.walking ? 1 : 0, y: +(s.y ?? 0).toFixed(1), g: +s.go!.toFixed(1), q: +s.turn!.toFixed(2), v: +s.up!.toFixed(1), a: +s.dir!.toFixed(2) });
+      sendRef.current("p", { x: +s.x.toFixed(2), z: +s.z.toFixed(2), r: +s.r.toFixed(2), w: s.sit ? 3 : s.fly ? 2 : s.walking ? 1 : 0, y: +(s.y ?? 0).toFixed(1), g: +s.go!.toFixed(1), q: +s.turn!.toFixed(2), v: +s.up!.toFixed(1), a: +s.dir!.toFixed(2), ...(s.act ? { k: s.act } : {}) });
     }, []),
     score: useCallback((g: number, s: number) => sendRef.current("score", { g, s }), []),
     nudge: useCallback((h: string | null) => void (h && sendRef.current("nudge", { h })), []),

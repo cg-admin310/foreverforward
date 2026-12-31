@@ -2,27 +2,33 @@
 
 // The Center in 3D: whichever place you're in, you, and the friends in it with you.
 
+import { useSharp } from "@/components/lula/use-sharp";
 import { useMemo, useRef } from "react";
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Look } from "@/lib/lula/catalog";
 import type { DroneLook } from "@/lib/lula/drone";
-import { fly, newFlight } from "@/lib/lula/flight";
 import { Bowling, SKY, TABLE, type Input } from "@/lib/lula/midway";
 import type { Reward } from "@/lib/lula/rewards";
 import { nameColor, nameSize, nameWidth, stepAside, type Friend, type Pose } from "@/lib/lula/room";
 import { guess } from "@/lib/lula/pace";
+import { actOf, move, newMover, SPEED, type Beat } from "@/lib/lula/parkour";
+import { sfx } from "@/lib/lula/sound";
 import type { Show } from "@/lib/lula/shows";
-import { CEILING, isTheater, near, PLANS, roof, room, SEATS, STATIONS, TREES, walk, type Area, type Spot, type TheaterId } from "@/lib/lula/world";
+import { isTheater, near, PLANS, room, SEATS, STATIONS, walk, type Area, type Spot, type TheaterId } from "@/lib/lula/world";
 import { Sign } from "@/components/lula/sign";
 import { SoloUnit } from "@/components/lula/solo-unit";
 import { Arrival, justCame, settled } from "./calls";
 import { Character } from "./character";
+import { Lively } from "./lively";
 import type { Controls } from "./controls";
 import { ArcadeRoom, CAMS, type Live } from "./midway";
 import { PANEL_SIDE } from "./panel";
 import { Plaza } from "./plaza";
-import { Auditorium, CabinetRoom, Lobby, MallRoom, MuseumRoom, type CabInfo } from "./rooms";
+import { MallRoom } from "./mall";
+import { MuseumRoom } from "./museum";
+import { Auditorium, CabinetRoom, Lobby, type CabInfo } from "./rooms";
 
 /** walk: behind you. front, back: a look at yourself, for the mall. */
 export type View = "walk" | "front" | "back";
@@ -59,6 +65,8 @@ export interface SceneProps {
   mates: string[];
   onMove: (p: Pose) => void;
   onLand: () => void;
+  /** Jumped off something high enough, or toward the river: armor on. */
+  onFly: () => void;
   onTick: () => void;
 }
 
@@ -88,6 +96,7 @@ function FriendBody({ friend, poses, mate, line, armor, posing }: { posing: bool
   const flying = useRef(false);
   const sitting = useRef(false);
   const spot = useRef({ x: 0, y: 0, z: 0, r: 0 });
+  const doing = useRef(0);
   /** They just got here. */
   const lit = useRef(false);
   /** Here, but in the way of the camera. */
@@ -101,6 +110,7 @@ function FriendBody({ friend, poses, mate, line, armor, posing }: { posing: bool
     walking.current = p.walking;
     flying.current = !!p.fly;
     sitting.current = !!p.sit;
+    doing.current = p.act ?? 0;
     const to = guess(p, (performance.now() - (p.at ?? 0)) / 1000, spot.current);
     const far = Math.hypot(to.x - b.position.x, to.z - b.position.z) > 8;
     if ((!was || far) && settled()) lit.current = true;
@@ -117,7 +127,7 @@ function FriendBody({ friend, poses, mate, line, armor, posing }: { posing: bool
   return (
     <group ref={g} visible={false}>
       <Arrival onRef={lit} />
-      <Character look={friend.look} walking={walking} flying={flying} sitting={sitting} armor={armor} />
+      {armor ? <Lively doing={doing} look={friend.look} walking={walking} flying={flying} sitting={sitting} armor /> : <Character look={friend.look} walking={walking} flying={flying} sitting={sitting} />}
       {armor && <Pal look={friend.drone} high={2.1} />}
       <group ref={label} position={[0, 2.75, 0]}>
         <Sign text={friend.name} width={nameWidth(friend.name)} height={0.42} color={nameColor(mate)} background="#0A1533" size={0.66} />
@@ -161,14 +171,7 @@ function Aim({ live, hand, reachRef }: { live: Live; hand: React.RefObject<Hand>
   return null;
 }
 
-/** Which way gets you off the roof you're coming down on: toward the plaza, or away from a tree. */
-function off(x: number, z: number): [number, number] {
-  const tree = TREES.find(([a, b]) => Math.hypot(x - a, z - b) < 1.4);
-  const [dx, dz] = tree ? [x - tree[0], z - tree[1]] : Math.hypot(x, z) < 6 ? [x, z] : Math.abs(x) > Math.abs(z) ? [-x, 0] : [0, -z];
-  const l = Math.hypot(dx, dz);
-  return l > 0.05 ? [dx / l, dz / l] : [0, 1];
-}
-
+const SOUND: Partial<Record<Beat, () => void>> = { jump: sfx.off, vault: sfx.snap, slide: sfx.off, wall: sfx.off, kick: sfx.hop, climb: sfx.snap, takeoff: sfx.hop, landed: sfx.snap, roll: sfx.off };
 function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
   const { area, controls, view, seat, live, spots, reachRef } = p;
   const g = useRef<THREE.Group>(null);
@@ -177,8 +180,10 @@ function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
   const flying = useRef(false);
   const sitting = useRef(false);
   const lit = useRef(false);
-  const st = useRef({ area: null as Area | null, at: null as string | null, fresh: true, flight: newFlight(), look: new THREE.Vector3(0, 1.6, 0) });
+  const doing = useRef(0);
+  const st = useRef({ area: null as Area | null, at: null as string | null, fresh: true, me: newMover(0, 0, Math.PI), fov: 55, look: new THREE.Vector3(0, 1.6, 0) });
   const { camera, size } = useThree();
+  const calm = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const v = useMemo(() => ({ want: new THREE.Vector3(), aim: new THREE.Vector3() }), []);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05);
@@ -196,7 +201,7 @@ function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
       // eslint-disable-next-line react-hooks/immutability -- controls are changed in place, many times a second
       c.yaw = c.jump.face;
       if (c.jump.glow) lit.current = true;
-      s.flight = { ...newFlight(), up: c.jump.up ?? 0 };
+      s.me = newMover(c.jump.x, c.jump.z, c.jump.face, c.jump.up ?? 0);
       c.jump = null;
       snap = true;
     }
@@ -204,38 +209,50 @@ function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
     const outside = area === "plaza";
     const still = p.frozen || seat !== null || !!live;
     const m = still ? 0 : Math.min(1, Math.hypot(c.x, c.y));
-    const f = s.flight;
+    const q = s.me;
     let inAir = false;
-    if (outside) {
-      const top = roof(area, b.position.x, b.position.z);
-      const air = fly(f, c, f.up >= top ? top : 0, CEILING, dt, p.frozen);
-      if (air.landed) p.onLand();
-      if (!air.clear) {
-        const [ox, oz] = off(b.position.x, b.position.z);
-        [b.position.x, b.position.z] = [b.position.x + ox * 7 * dt, b.position.z + oz * 7 * dt];
-      }
-      inAir = f.up > 0.05;
-    } else if (f.up || f.v) s.flight = newFlight();
     // Trying on a trail, they float a little so it shows.
     const trying = view === "back";
-    flying.current = trying || (outside && c.fly && inAir);
     walking.current = m > 0.12;
-    if (walking.current || c.fly || seat !== null || live) s.fresh = false;
+    if (walking.current || c.fly || c.hop || seat !== null || live) s.fresh = false;
     if (s.fresh) {
       const [dx, dz] = stepAside(p.poses.current, b.position.x, b.position.z, b.rotation.y, dt);
       [b.position.x, b.position.z] = walk(area, b.position.x, b.position.z, dx, dz);
+      [q.x, q.z] = [b.position.x, b.position.z];
     }
-    if (walking.current) {
-      // Steering turns the camera a little, so keys alone can take you anywhere.
-      c.yaw -= c.x * dt * 1.1;
-      const dir = c.yaw + Math.atan2(-c.x, c.y);
-      const speed = m * (inAir ? 13 : outside ? 7.5 : 5.5) * dt;
-      const [x, z] = walk(area, b.position.x, b.position.z, Math.sin(dir) * speed, Math.cos(dir) * speed, s.flight.up);
-      b.position.x = x;
-      b.position.z = z;
-      b.rotation.y = turnTo(b.rotation.y, dir, Math.min(1, dt * 12));
+    const speed = Math.hypot(q.vx, q.vz);
+    // Steering turns the camera a little, so keys alone can take you anywhere.
+    if (walking.current) c.yaw -= c.x * dt * (outside ? 1.1 + Math.min(0.7, speed * 0.03) : 1.1);
+    const dir = c.yaw + Math.atan2(-c.x, c.y);
+    if (outside) {
+      // Choppy computers take small steps, so nobody runs through a wall.
+      const n = Math.max(1, Math.ceil(dt / 0.017));
+      const wish = { x: Math.sin(dir) * (walking.current ? m : 0), z: Math.cos(dir) * (walking.current ? m : 0), run: c.run, hop: c.hop && !still, fly: c.fly, lift: still ? 0 : c.lift, roll: still ? 0 : c.roll };
+      [c.hop, c.roll] = [false, 0];
+      for (let i = 0; i < n; i++) {
+        for (const e of move(q, wish, dt / n)) {
+          SOUND[e]?.();
+          if (e === "takeoff") (wish.fly = true, p.onFly());
+          if (e === "landed") (wish.fly = false, p.onLand());
+        }
+        [wish.hop, wish.roll] = [false, 0];
+      }
+      inAir = q.mode !== "ground";
+      b.position.set(q.x, q.y, q.z);
+      b.rotation.y = q.r;
+      doing.current = actOf(q);
+    } else {
+      c.hop = false;
+      if (walking.current) {
+        const go = m * (c.run ? 8 : 5.5) * dt;
+        const [x, z] = walk(area, b.position.x, b.position.z, Math.sin(dir) * go, Math.cos(dir) * go);
+        b.position.x = x;
+        b.position.z = z;
+        b.rotation.y = turnTo(b.rotation.y, dir, Math.min(1, dt * 12));
+      }
+      b.position.y = trying ? THREE.MathUtils.lerp(b.position.y, 0.6, Math.min(1, dt * 5)) : 0;
     }
-    b.position.y = trying ? THREE.MathUtils.lerp(b.position.y, 0.6, Math.min(1, dt * 5)) : s.flight.up;
+    flying.current = trying || (outside && q.mode === "fly");
     sitting.current = seat !== null;
     if (seat !== null) {
       b.position.set(SEATS[seat].x, SEATS[seat].y, SEATS[seat].z);
@@ -274,15 +291,23 @@ function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
       if (below) aim.set(x, 0.1, z);
       else aim.set(x + Math.cos(r) * over, trying ? 1.6 : 1.2, z - Math.sin(r) * over);
     } else {
-      const full = (tall ? 8.5 : 7) - (outside ? 0 : 1);
-      const d = outside ? room(area, x, z, y + 3.9, -Math.sin(c.yaw), -Math.cos(c.yaw), full) : full;
-      want.set(x - Math.sin(c.yaw) * d, y + 3.9, z - Math.cos(c.yaw) * d);
-      aim.set(x + Math.sin(c.yaw) * 2, y + (outside ? 1.7 : 1.9), z + Math.cos(c.yaw) * 2);
+      // Faster is a little farther back.
+      const full = (tall ? 8.5 : 7) - (outside ? 0 : 1) + (outside ? Math.min(1.6, speed * 0.05) : 0);
+      const big = !isTheater(area);
+      const d = big ? room(area, x, z, y + (outside ? 3.4 : 2.7), -Math.sin(c.yaw), -Math.cos(c.yaw), full) : full;
+      want.set(x - Math.sin(c.yaw) * d, y + (outside ? 3.4 : big ? 2.7 : 3.9), z - Math.cos(c.yaw) * d);
+      // Stay inside the big halls: their walls are solid from the back.
+      if (big && !outside) want.set(THREE.MathUtils.clamp(want.x, -PLANS[area].w - 0.4, PLANS[area].w + 0.4), want.y, THREE.MathUtils.clamp(want.z, -PLANS[area].d - 0.4, PLANS[area].d + 0.4));
+      aim.set(x + Math.sin(c.yaw) * 2, y + (outside ? 1.7 : big ? 2.3 : 1.9), z + Math.cos(c.yaw) * 2);
     }
-    const k = snap ? 1 : Math.min(1, dt * 7);
+    const k = snap ? 1 : 1 - Math.exp(-dt * (outside && view === "walk" ? 11 : 7));
     camera.position.lerp(want, k);
     s.look.lerp(aim, k);
     camera.lookAt(s.look);
+    s.fov = THREE.MathUtils.damp(s.fov, 55 + (outside && view === "walk" && !calm ? Math.max(0, Math.min(15, (speed - SPEED.jog) * 0.85)) : 0), 4, dt);
+    const cam = camera as THREE.PerspectiveCamera;
+    // eslint-disable-next-line react-hooks/immutability -- the camera isn't React's
+    if (Math.abs(cam.fov - s.fov) > 0.05) (Object.assign(cam, { fov: s.fov }), cam.updateProjectionMatrix());
     label.current!.quaternion.copy(b.quaternion).invert().multiply(camera.quaternion);
 
     const here = still || inAir ? null : near(spots, x, z);
@@ -291,12 +316,12 @@ function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
       p.onNear(here);
     }
     const mode = seat !== null ? 3 : flying.current ? 2 : walking.current ? 1 : 0;
-    p.onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: mode === 1, fly: mode === 2, sit: mode === 3, y });
+    p.onMove({ x, z, r: Math.atan2(Math.sin(b.rotation.y), Math.cos(b.rotation.y)), walking: mode === 1, fly: mode === 2, sit: mode === 3, y, act: outside ? doing.current : 0 });
   });
   return (
     <group ref={g} position={[PLANS[area].start.x, 0, PLANS[area].start.z]} rotation={[0, Math.PI, 0]}>
       <Arrival onRef={lit} />
-      <Character look={p.look} walking={walking} flying={flying} sitting={sitting} reach={reachRef} armor={view === "back" ? "show" : area === "plaza"} />
+      {area === "plaza" ? <Lively doing={doing} look={p.look} walking={walking} flying={flying} sitting={sitting} reach={reachRef} armor /> : <Character look={p.look} walking={walking} flying={flying} sitting={sitting} reach={reachRef} armor={view === "back" && "show"} />}
       {(area === "plaza" || view === "front") && !live && <Pal look={p.solo} posing={view === "front"} />}
       <group ref={label} position={[0, 3, 0]}>
         {p.lines.me && <Sign text={p.lines.me} width={2.3} height={0.5} background="#FFFFFF" size={0.6} />}
@@ -308,8 +333,10 @@ function Player(p: SceneProps & { reachRef: React.RefObject<number> }) {
 export function CenterScene(p: SceneProps) {
   const { area, live } = p;
   const reachRef = useRef(0);
+  const { sharp, soften, sharpen } = useSharp(1.75);
   return (
-    <Canvas flat dpr={[1, 1.75]} frameloop={p.paused ? "never" : "always"} camera={{ fov: 55, near: 0.1, far: 400, position: [0, 4, 16] }} aria-hidden>
+    <Canvas flat shadows dpr={sharp} frameloop={p.paused ? "never" : "always"} camera={{ fov: 55, near: 0.1, far: 900, position: [0, 4, 16] }} aria-hidden>
+      <PerformanceMonitor bounds={() => [32, 52]} flipflops={3} onDecline={soften} onFallback={soften} onIncline={sharpen} />
       {area === "plaza" && <Plaza />}
       {area === "arcade" && <ArcadeRoom live={live} near={p.near} onTick={p.onTick} />}
       {area === "cabinets" && <CabinetRoom cabs={p.cabs} near={p.near} />}

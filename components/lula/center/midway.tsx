@@ -9,7 +9,9 @@ import * as THREE from "three";
 import { Bowling, GREEN, Hockey, HOOP, Hoops, LANE, MIDWAY, newGame, PinDown, RACK, Skeet, SKY, SWEET, TABLE, type Game, type Input, type MidwayGame } from "@/lib/lula/midway";
 import { STATIONS } from "@/lib/lula/world";
 import { Sign } from "@/components/lula/sign";
-import { Box, Doorway, Floor, Room, type V3 } from "./build";
+import { Box, Doorway, Floor, type V3 } from "./build";
+import type { Yard } from "./district";
+import { Built, Hall, shell, Shine } from "./hall";
 
 export interface Live {
   id: MidwayGame["id"];
@@ -403,13 +405,17 @@ function Driver({ live, onTick }: { live: Live; onTick: () => void }) {
   return null;
 }
 
+const hall = (y: Yard) => {
+  shell(y, 20.7, 11.1, 9, "#26357A", "#5CF2D6");
+  // Ribbons of light between the games.
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 3; k++) y.put("glow", [(i - 2.5) * 8 + (k - 1) * 0.5, 3.4, -11.9], [0.12, 5.4 - Math.abs(k - 1) * 1.6, 0.06], ["#FF6B4A", "#FFC93C", "#5CF2D6", "#FF8FC0", "#5AA9FF", "#8E7BFF"][i]);
+};
+const PATHS = [...MIDWAY.map((g): [number, number] => [STATIONS[g.id].x, STATIONS[g.id].z + 1.2]), [19.6, 5] as [number, number]];
 export function ArcadeRoom({ live, near, onTick }: { live: Live | null; near: string | null; onTick: () => void }) {
   return (
-    <>
-      <color attach="background" args={["#0A1230"]} />
-      <hemisphereLight args={["#DCE3FF", "#4A3F7A", 2.3]} />
-      <directionalLight position={[6, 14, 10]} intensity={1.2} />
-      <Room w={21.6} d={12} h={8} wall="#24316E" side="#1D2A63" floor="#1A2452" trim="#5CF2D6" />
+    <Hall>
+      <Built make={hall} />
+      <Shine w={21.7} d={12.1} paths={PATHS} stone="#2A3778" light="#5CF2D6" roof={9} ring={3} />
       {Array.from({ length: 22 }, (_, i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, i * 1.3]} position={[((i * 37) % 40) - 20, 0.012, 1.5 + ((i * 53) % 90) / 10]}>
           {i % 3 ? <ringGeometry args={[0.3, 0.42, i % 2 ? 3 : 24]} /> : <planeGeometry args={[0.9, 0.14]} />}
@@ -435,7 +441,7 @@ export function ArcadeRoom({ live, near, onTick }: { live: Live | null; near: st
         ))}
       </group>
       {live && <Driver key={live.id} live={live} onTick={onTick} />}
-    </>
+    </Hall>
   );
 }
 

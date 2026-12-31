@@ -25,7 +25,7 @@ import { CLIPS, HOUSES, onNow, SHORTS, SKY_SHOW, WORDS, type Show } from "@/lib/
 import { sfx } from "@/lib/lula/sound";
 import { useVoice } from "@/lib/lula/voice";
 import { balance, MADE_PRICE } from "@/lib/lula/wallet";
-import { AREA_NAMES, CABINETS, cabSpot, EDGE, enter, isTheater, MADE_SPOTS, museumSpots, PLANS, SEATS, THEATERS, walk, type Area, type Spot, type TheaterId } from "@/lib/lula/world";
+import { AREA_NAMES, CABINETS, cabSpot, EDGE, enter, isTheater, MADE_SPOTS, museumSpots, PLANS, RACES, SEATS, THEATERS, walk, type Area, type Spot, type TheaterId } from "@/lib/lula/world";
 import { GameArt } from "@/components/lula/game-art";
 import { GameStage } from "@/components/lula/game-stage";
 import type { Race } from "@/components/lula/games/types";
@@ -188,7 +188,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const [invite, setInvite] = useState<{ from: string; seed: number; game: string; left: number; going: boolean } | null>(null);
   const [racing, setRacing] = useState<{ seed: number; game: string } | null>(null);
   const controls = useRef(newControls());
-  const jet = useJet(controls, area === "plaza");
+  const jet = useJet(controls, area === "plaza", true);
   const setJet = jet.set;
   const myDist = useRef({ dist: 0, time: 0 });
 
@@ -287,6 +287,8 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
     setTrying(null);
   };
   const act = useCallback(() => {
+    // In the air, E is a barrel roll.
+    if (controls.current.fly) return void (controls.current.roll = 1);
     if (!here) return;
     const [kind, what] = [here.id.split(":")[0], here.id.slice(here.id.indexOf(":") + 1)];
     if (kind === "door") go(what as Area);
@@ -375,14 +377,17 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const frozen = !entered || veil || calls.going !== null || panel !== null || seat !== null || playing !== null || racing !== null || live !== null || ended !== null;
   useKeys(controls, frozen, act, jet.key);
   useEffect(() => {
-    if (frozen) controls.current.lift = 0;
+    if (frozen) [controls.current.lift, controls.current.run, controls.current.hop] = [0, false, false];
   }, [frozen]);
 
   // The start of a race, counted down on each player's own clock.
   const counting = invite !== null;
   // The city is a big download, so it comes while the countdown runs.
   const next = invite?.game;
-  useEffect(() => void (next === "skyline-run" && import("@/components/lula/games/skyline-run")), [next]);
+  useEffect(() => {
+    if (next === "skyline-run") void import("@/components/lula/games/skyline-run");
+    if (next === "street-dash" || next === "sky-dash") void import("@/components/lula/games/street-dash");
+  }, [next]);
   useEffect(() => {
     if (!counting) return;
     const id = setInterval(() => setInvite((v) => v && { ...v, left: v.left - 1 }), 1000);
@@ -423,6 +428,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
     const n = everyone.filter((f) => f.at === a).length;
     return n > 0 && <span className="ml-1 whitespace-nowrap text-base font-semibold opacity-80">{n} here</span>;
   };
+  const track = panel?.startsWith("race:") ? RACES.find((r) => panel === `race:${r.id}`) : undefined;
   const store = panel?.startsWith("shop:") ? panel.slice(5) : null;
   const station = midway(ended?.id ?? (panel?.startsWith("play:") ? panel.slice(5) : ""));
   const board = station ? [...scores.filter((s) => MIDWAY[s.game].id === station.id), ...(save.best[`w:${station.id}`] ? [{ game: 0, name: "Your best", score: save.best[`w:${station.id}`] }] : [])].sort((a, b) => b.score - a.score).slice(0, 5) : [];
@@ -473,6 +479,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
           onNear={setHere}
           onMove={room.move}
           onLand={() => setJet(false)}
+          onFly={() => setJet(true)}
           onTick={tick}
         />
       </div>
@@ -497,8 +504,8 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
           <p className="mt-4 max-w-md text-lg">
             You&apos;re <strong className="text-[var(--gold)]">{playerName(save.name)}</strong>, with <strong className="text-[var(--gold)]">{pts(have)}</strong> to spend. Walk through any door that glows.
           </p>
-          <p className="mt-3 max-w-md text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look, E to use things. On the plaza, Space puts on your armor and takes off. Shift comes down.</p>
-          <p className="mt-3 hidden max-w-md text-[15px] [@media(pointer:coarse)]:block">Left thumb moves you. Drag anywhere else to look around. The buttons on the right fly and use things.</p>
+          <p className="mt-3 max-w-md text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look, E to use things. Outside, hold Shift to sprint and press Space to jump. Run at walls and rails to climb, vault and slide. Press Space again in the air to put on your armor and fly. Q and E roll.</p>
+          <p className="mt-3 hidden max-w-md text-[15px] [@media(pointer:coarse)]:block">Left thumb moves you. Push it to the edge to sprint. Drag anywhere else to look around. The buttons on the right jump, fly and use things.</p>
           <button type="button" className="lula-btn mt-7 text-lg" onClick={() => setEntered(true)} autoFocus>
             Walk in
           </button>
@@ -544,7 +551,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
                   <Stick controlsRef={controls} />
                   {area === "plaza" && (
                     <div className="absolute bottom-5 right-5 z-10">
-                      <JetButtons controls={controls} jet={jet} />
+                      <JetButtons controls={controls} jet={jet} parkour />
                     </div>
                   )}
                   {here && (
@@ -617,9 +624,13 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
                   )}
                   </Fragment>
                 ))}
-                <button type="button" className="min-h-14 rounded-xl bg-[var(--panel)] px-4 text-left text-lg font-bold" onClick={() => setPanel("race")}>
-                  Skyline Run: race over the city
-                </button>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a drawing, already small */}
+                <img src="/images/lula/district-map.svg" alt="A map of Eastbank. The plaza is in the middle, with the theater, arcade, mall and museum around it. The river and the park are to the west. The two race tracks loop around town." width={400} height={400} className="h-auto w-full rounded-xl" />
+                {RACES.map((r) => (
+                  <button key={r.id} type="button" className="min-h-14 rounded-xl bg-[var(--panel)] px-4 text-left text-lg font-bold" onClick={() => setPanel(`race:${r.id}`)}>
+                    {r.name}: {{ "street-dash": "race on foot", "sky-dash": "race in the air" }[r.id] ?? "race over the city"}
+                  </button>
+                ))}
                 <Link href="/lula/center?go=valley" className="flex min-h-14 items-center rounded-xl bg-[var(--panel)] px-4 text-lg font-bold">
                   The valley, where things need fixing
                 </Link>
@@ -656,19 +667,20 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
             </Panel>
           )}
           {irl && <RewardModal key={irl.id} r={irl} canAsk={canAskFor(irl, mine, prizes)} onAsked={() => (checkMine(), void rewardShelves().then(setRewards, () => {}))} onClose={() => setIrl(null)} />}
-          {panel === "race" && (
-            <Panel title="Skyline Run" onClose={close}>
+          {track && (
+            <Panel title={track.name} onClose={close}>
               <RacePanel
+                id={track.id}
                 friends={together ? everyone.length : 0}
                 busy={invite !== null}
                 onAlone={(first) => {
                   setPanel(null);
-                  setPlaying({ id: "skyline-run", first });
+                  setPlaying({ id: track.id, first });
                 }}
                 onTogether={(first) => {
                   const seed = seedFor(first, newSeed());
-                  room.race(seed, TOGETHER.indexOf("skyline-run"));
-                  setInvite({ from: "You", seed, game: "skyline-run", left: RACE_IN, going: true });
+                  room.race(seed, TOGETHER.indexOf(track.id));
+                  setInvite({ from: "You", seed, game: track.id, left: RACE_IN, going: true });
                   setPanel(null);
                 }}
                 onFriends={() => setPanel("friends")}
@@ -685,8 +697,8 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
               <ReadAlong list={shows[house]} />
             </Panel>
           )}
-          {(panel?.startsWith("art:") || panel?.startsWith("maker:")) && (
-            <Panel title={panel.startsWith("art:") ? "Art from math" : "The Makers"} onClose={close}>
+          {(panel?.startsWith("art:") || panel?.startsWith("maker:") || panel?.startsWith("old:")) && (
+            <Panel title={panel.startsWith("art:") ? "Art from math" : panel.startsWith("old:") ? "Things from before" : "The Makers"} onClose={close}>
               <Closer key={panel} id={panel} />
             </Panel>
           )}
