@@ -1125,6 +1125,850 @@ function Orbit() {
   );
 }
 
+/* A seed waking up, a plant chasing light, a garden in a jar */
+type GrowAt =
+  | "seed"
+  | "wet"
+  | "root"
+  | "sprout"
+  | "sun"
+  | "pale"
+  | "lean"
+  | "jar"
+  | "jars"
+  | "air";
+const leafAt = (x: number, y: number, r: number, fill: string, s = 1) => (
+  <ellipse
+    cx={x}
+    cy={y}
+    rx={15 * s}
+    ry={7 * s}
+    fill={fill}
+    transform={`rotate(${r} ${x} ${y})`}
+  />
+);
+function Jar({ x, labels }: { x: number; labels?: boolean }) {
+  return (
+    <g>
+      <rect
+        x={x - 28}
+        y="70"
+        width="56"
+        height="90"
+        rx="9"
+        fill="#EEF9FC"
+        stroke="#8FC3D2"
+        strokeWidth="3"
+      />
+      <path
+        d={`M${x - 25} 96h50v54a8 8 0 0 1-8 8h-34a8 8 0 0 1-8-8z`}
+        fill={C.blue}
+        opacity="0.55"
+      />
+      {[-12, 0, 12].map((dx, i) => (
+        <path
+          key={i}
+          className="art-growdown"
+          style={{ animationDelay: `${0.3 + i * 0.2}s` }}
+          d={`M${x + dx} 72c-5 14 6 22 0 34s4 18-1 ${24 + i * 4}`}
+          stroke="#FFF6DC"
+          strokeWidth="3.5"
+          fill="none"
+          strokeLinecap="round"
+        />
+      ))}
+      <rect x={x - 31} y="64" width="62" height="9" rx="4" fill="#8FC3D2" />
+      <g className="art-pop" style={{ animationDelay: "0.5s" }}>
+        {leafAt(x - 16, 54, -50, C.green, 1.3)}
+        {leafAt(x + 16, 54, 50, C.green, 1.3)}
+        {leafAt(x, 46, 90, C.leaf, 1.5)}
+        {leafAt(x - 8, 56, -70, C.leaf, 1.1)}
+        {leafAt(x + 8, 56, 70, C.leaf, 1.1)}
+      </g>
+      {labels && (
+        <>
+          <path
+            d={`M${x + 34} 84h26M${x + 34} 128h26`}
+            stroke={C.navy}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <T x={x + 66} y={89} size={15} anchor="start">
+            air
+          </T>
+          <T x={x + 66} y={133} size={15} anchor="start">
+            water
+          </T>
+        </>
+      )}
+    </g>
+  );
+}
+function Grow({ at }: { at: GrowAt }) {
+  if (at === "jar" || at === "air" || at === "jars")
+    return (
+      <>
+        <rect width={W} height={H} fill="#D6EEF7" />
+        {at === "jars" ? (
+          <>
+            <circle cx="262" cy="34" r="20" fill={C.gold} />
+            <path d="M0 160h300v20H0z" fill={C.gray} />
+            <path d="M0 152h300v10H0z" fill="#7C8598" />
+            {[70, 150, 230].map((x) => (
+              <Jar key={x} x={x} />
+            ))}
+          </>
+        ) : (
+          <>
+            <path d="M0 160h300v20H0z" fill={C.tan} />
+            <Jar x={at === "air" ? 112 : 150} labels={at === "air"} />
+          </>
+        )}
+      </>
+    );
+  if (at === "pale" || at === "lean") {
+    const pale = at === "pale";
+    return (
+      <>
+        <rect width={W} height={H} fill={pale ? "#4B5270" : "#F7E7C9"} />
+        {!pale && (
+          <>
+            <rect x="206" y="18" width="78" height="92" rx="6" fill="#fff" />
+            <rect x="212" y="24" width="66" height="80" fill="#BFE6F2" />
+            <circle cx="252" cy="52" r="17" fill={C.gold} />
+            <path d="M245 24v80M212 64h66" stroke="#fff" strokeWidth="4" />
+          </>
+        )}
+        <path d="M0 158h300v22H0z" fill={pale ? "#353B55" : C.tan} />
+        <path d="M96 118h56l-8 42h-40z" fill={C.red} />
+        <path d="M92 112h64v10H92z" fill="#B63F31" />
+        <g className="art-growup">
+          {pale ? (
+            <>
+              <path
+                d="M124 114c-4-30 22-40 14-66s14-30 20-36"
+                stroke="#E9E6A6"
+                strokeWidth="4"
+                fill="none"
+                strokeLinecap="round"
+              />
+              {leafAt(164, 12, -30, "#E3E08F", 0.7)}
+              {leafAt(132, 50, 200, "#E3E08F", 0.6)}
+              {leafAt(146, 80, 10, "#E3E08F", 0.6)}
+            </>
+          ) : (
+            <>
+              <path
+                d="M124 114c0-30 14-48 44-58"
+                stroke={C.green}
+                strokeWidth="6"
+                fill="none"
+                strokeLinecap="round"
+              />
+              {leafAt(178, 50, -20, C.leaf, 1.3)}
+              {leafAt(160, 72, 30, C.green, 1.1)}
+              {leafAt(140, 70, 200, C.leaf, 1.1)}
+              {leafAt(132, 94, 20, C.green, 1)}
+            </>
+          )}
+        </g>
+      </>
+    );
+  }
+  const fat = at !== "seed";
+  const up = at === "sprout" || at === "sun";
+  return (
+    <>
+      <rect width={W} height="100" fill="#D6EEF7" />
+      <rect y="98" width={W} height="82" fill={C.brown} />
+      <path d="M0 94c50-6 250-6 300 0v10H0z" fill={C.leaf} />
+      {[
+        [40, 130],
+        [84, 160],
+        [222, 124],
+        [262, 156],
+        [200, 166],
+        [58, 112],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="3.5" fill="#6E4428" />
+      ))}
+      {at === "sun" && (
+        <>
+          <g className="art-spin" style={{ transformOrigin: "50px 38px" }}>
+            <path
+              d="m50 8 6 14 13-8-1 15 15 1-9 12 9 12-15 1 1 15-13-8-6 14-6-14-13 8 1-15-15-1 9-12-9-12 15-1-1-15 13 8z"
+              fill={C.orange}
+            />
+          </g>
+          <circle cx="50" cy="38" r="19" fill={C.gold} />
+          <path
+            className="art-flow"
+            d="M76 44l48 12M72 54l56 22"
+            stroke={C.gold}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray="6 8"
+          />
+        </>
+      )}
+      {at === "wet" &&
+        [0, 1, 2].map((i) => (
+          <path
+            key={i}
+            className="art-fall"
+            style={{ animationDelay: `${i * 0.3}s` }}
+            d={`M${128 + i * 22} 44c5 6 6 9 6 11a6 6 0 0 1-12 0c0-2 1-5 6-11z`}
+            fill={C.blue}
+          />
+        ))}
+      {(at === "root" || up) && (
+        <path
+          className="art-growdown"
+          d="M150 142c-8 10 6 16-2 26-3 4-2 8 0 12"
+          stroke="#FFF6DC"
+          strokeWidth="5"
+          fill="none"
+          strokeLinecap="round"
+        />
+      )}
+      {up && (
+        <g className="art-growup" style={{ animationDelay: "0.9s" }}>
+          <path
+            d={`M150 126V${at === "sun" ? 52 : 66}`}
+            stroke={C.green}
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          {leafAt(
+            134,
+            at === "sun" ? 50 : 64,
+            200,
+            C.leaf,
+            at === "sun" ? 1.5 : 1.1,
+          )}
+          {leafAt(
+            166,
+            at === "sun" ? 50 : 64,
+            -20,
+            C.green,
+            at === "sun" ? 1.5 : 1.1,
+          )}
+          {at === "sun" && leafAt(164, 84, -10, C.leaf, 1.1)}
+          {at === "sun" && leafAt(136, 96, 190, C.green, 1.1)}
+        </g>
+      )}
+      <ellipse
+        className={at === "wet" ? "art-puff" : undefined}
+        style={{ transformOrigin: "150px 134px" }}
+        cx="150"
+        cy="134"
+        rx={fat ? 18 : 13}
+        ry={fat ? 13 : 9}
+        fill="#D9A866"
+      />
+      <path
+        d={fat ? "M150 122l-4 7 6 5-5 7 3 6" : "M142 134c5-4 11-4 16 0"}
+        stroke={C.brown}
+        strokeWidth="2.5"
+        fill="none"
+        strokeLinecap="round"
+      />
+      {at === "seed" && (
+        <T x={186} y={124} size={15} fill="#F3E6C8">
+          z z z
+        </T>
+      )}
+    </>
+  );
+}
+
+/* A computer getting hot, and the fan that cools it */
+type PcAt = "rub" | "hot" | "slow" | "warm" | "fan" | "far" | "center" | "job";
+const heat = (x: number, y: number, d: number) => (
+  <path
+    key={`${x}-${y}`}
+    className="art-heat"
+    style={{ animationDelay: `${d}s` }}
+    d={`M${x} ${y}c-6-6 6-10 0-16s6-10 0-16`}
+    stroke={C.red}
+    strokeWidth="4"
+    fill="none"
+    strokeLinecap="round"
+  />
+);
+const Rack = ({ x, d }: { x: number; d: number }) => (
+  <g>
+    <rect x={x} y="30" width="54" height="122" rx="6" fill={C.navy} />
+    {[0, 1, 2, 3, 4].map((i) => (
+      <g key={i}>
+        <rect
+          x={x + 6}
+          y={38 + i * 22}
+          width="42"
+          height="16"
+          rx="3"
+          fill="#3A4A85"
+        />
+        <circle
+          className="art-blink"
+          style={{ animationDelay: `${d + i * 0.23}s` }}
+          cx={x + 14}
+          cy={46 + i * 22}
+          r="3.5"
+          fill={i % 2 ? C.gold : "#7BE08A"}
+        />
+        <path
+          d={`M${x + 24} ${46 + i * 22}h18`}
+          stroke="#6878B8"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </g>
+    ))}
+  </g>
+);
+function Laptop({
+  hot,
+  children,
+}: {
+  hot?: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <g>
+      <rect x="94" y="42" width="112" height="76" rx="9" fill={C.navy} />
+      <rect x="101" y="49" width="98" height="62" rx="4" fill="#33437F" />
+      <path d="M78 118h144l12 16H66z" fill="#C9CFDA" />
+      <path
+        d="M132 124h36"
+        stroke={C.gray}
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      {children ?? (
+        <g>
+          <path
+            d="M136 62v36M146 62v36M156 62v36M166 62v36M132 68h36M132 80h36M132 92h36"
+            stroke={C.gold}
+            strokeWidth="2.5"
+          />
+          <rect
+            x="136"
+            y="66"
+            width="28"
+            height="28"
+            rx="4"
+            fill={hot ? C.red : C.sky}
+          />
+        </g>
+      )}
+    </g>
+  );
+}
+function Machine({ at }: { at: PcAt }) {
+  if (at === "rub")
+    return (
+      <>
+        <rect width={W} height={H} fill="#FFE9C9" />
+        {[118, 150, 182].map((x, i) => heat(x, 58, i * 0.4))}
+        <P id="mitten" x={72} y={62} s={96} />
+        <g className="art-rub">
+          <g transform="translate(300 0) scale(-1 1)">
+            <P id="mitten" x={72} y={74} s={96} />
+          </g>
+        </g>
+      </>
+    );
+  if (at === "fan")
+    return (
+      <>
+        <rect width={W} height={H} fill="#E9EEF5" />
+        <rect x="92" y="26" width="116" height="128" rx="14" fill="#C9CFDA" />
+        <circle cx="150" cy="90" r="48" fill={C.navy} />
+        <g className="art-fan">
+          {[0, 90, 180, 270].map((r) => (
+            <path
+              key={r}
+              d="M150 90c-6-22 4-40 22-40 4 16-4 32-22 40z"
+              fill={C.sky}
+              transform={`rotate(${r} 150 90)`}
+            />
+          ))}
+        </g>
+        <circle cx="150" cy="90" r="9" fill={C.gold} />
+        {[58, 90, 122].map((y, i) => (
+          <g key={y}>
+            <path
+              className="art-flow"
+              d={`M14 ${y}h56`}
+              stroke={C.blue}
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray="8 12"
+              style={{
+                animationDirection: "reverse",
+                animationDelay: `${i * 0.2}s`,
+              }}
+            />
+            <path
+              d={`M66 ${y - 8}l10 8-10 8`}
+              stroke={C.blue}
+              strokeWidth="5"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              className="art-flow"
+              d={`M222 ${y}h56`}
+              stroke={C.red}
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray="8 12"
+              style={{
+                animationDirection: "reverse",
+                animationDelay: `${i * 0.2}s`,
+              }}
+            />
+            <path
+              d={`M274 ${y - 8}l10 8-10 8`}
+              stroke={C.red}
+              strokeWidth="5"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        ))}
+        <T x={46} y={168} size={14} fill="#2B7FA0">
+          cool air in
+        </T>
+        <T x={250} y={168} size={14} fill={C.red}>
+          warm air out
+        </T>
+      </>
+    );
+  if (at === "far")
+    return (
+      <>
+        <rect width={W} height={H} fill="#D6EEF7" />
+        <path d="M0 150c60-10 240-10 300 0v30H0z" fill={C.leaf} />
+        <P id="house" x={8} y={70} s={84} />
+        <rect x="214" y="52" width="72" height="100" rx="5" fill={C.gray} />
+        {[0, 1, 2, 3].map((r) =>
+          [0, 1, 2].map((c) => (
+            <rect
+              key={`${r}${c}`}
+              className="art-blink"
+              style={{ animationDelay: `${(r + c) * 0.25}s` }}
+              x={222 + c * 20}
+              y={62 + r * 20}
+              width="14"
+              height="10"
+              rx="2"
+              fill={C.gold}
+            />
+          )),
+        )}
+        <path
+          className="art-flow"
+          d="M232 60C200 6 100 6 60 84"
+          stroke={C.navy}
+          strokeWidth="4"
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray="4 10"
+        />
+        <g className="art-bob">
+          <circle cx="146" cy="34" r="19" fill={C.red} />
+          <path d="M140 24v20l17-10z" fill="#fff" />
+        </g>
+      </>
+    );
+  if (at === "center" || at === "job")
+    return (
+      <>
+        <rect width={W} height={H} fill="#DCE4F0" />
+        <path d="M0 152h300v28H0z" fill="#B9C3D6" />
+        {(at === "job" ? [14, 78, 142] : [24, 90, 156, 222]).map((x, i) => (
+          <Rack key={x} x={x} d={i * 0.3} />
+        ))}
+        {at === "job" && (
+          <Child
+            x={250}
+            k={{ skin: 2, shirt: C.green, hair: "puffs", up: true }}
+          />
+        )}
+      </>
+    );
+  return (
+    <>
+      <rect width={W} height={H} fill={at === "hot" ? "#FFE9C9" : "#E9EEF5"} />
+      <path
+        d="M0 150h300v30H0z"
+        fill={at === "hot" ? "#F1CFA0" : "#CBD3E0"}
+        opacity="0.7"
+      />
+      {at === "warm" && (
+        <ellipse
+          className="art-puff"
+          style={{ transformOrigin: "150px 84px" }}
+          cx="150"
+          cy="84"
+          rx="108"
+          ry="68"
+          fill={C.red}
+          opacity="0.28"
+        />
+      )}
+      {at === "hot" && [124, 150, 176].map((x, i) => heat(x, 36, i * 0.4))}
+      {at === "hot" && (
+        <path
+          d="M22 96l22-6-8 12 24-6M278 96l-22-6 8 12-24-6"
+          stroke={C.gold}
+          strokeWidth="5"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      <Laptop hot={at !== "slow"}>
+        {at === "slow" ? (
+          <P id="turtle" x={122} y={52} s={56} className="art-bob" />
+        ) : undefined}
+      </Laptop>
+      {at === "slow" && (
+        <>
+          <rect
+            x="246"
+            y="30"
+            width="16"
+            height="92"
+            rx="8"
+            fill="#fff"
+            stroke={C.navy}
+            strokeWidth="2.5"
+          />
+          <rect x="250" y="44" width="8" height="78" rx="4" fill={C.red} />
+          <circle
+            cx="254"
+            cy="128"
+            r="14"
+            fill={C.red}
+            stroke={C.navy}
+            strokeWidth="2.5"
+          />
+          <T x={254} y={164} size={14} fill={C.red}>
+            too hot
+          </T>
+        </>
+      )}
+    </>
+  );
+}
+
+/* A robot following its steps on a grid. F is forward, L and R are turns, ? is a missing step. */
+const CELL = 36;
+const cx = (c: number) => 32 + c * CELL;
+const cy = (r: number) => 30 + r * CELL;
+const ARROW = {
+  F: "M0 9V-9m-6 6 6-6 6 6",
+  R: "M-6 9V0a5 5 0 0 1 5-5h7m-5-5 5 5-5 5",
+  L: "M6 9V0a5 5 0 0 0-5-5h-7m5-5-5 5 5 5",
+};
+function Robot({
+  robot,
+  goal,
+  wall,
+  bug,
+}: {
+  robot: string;
+  goal?: [number, number];
+  wall?: [number, number];
+  bug?: number;
+}) {
+  const steps = robot.split("");
+  const dirs = [
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+  ];
+  let c = 0,
+    r = 0,
+    d = 0;
+  const pts: [number, number][] = [[0, 0]];
+  for (const s of steps) {
+    if (s === "?") break;
+    if (s === "L") d = (d + 3) % 4;
+    else if (s === "R") d = (d + 1) % 4;
+    else {
+      // A wall stops it where it stands.
+      if (wall && c + dirs[d][0] === wall[0] && r + dirs[d][1] === wall[1])
+        break;
+      c += dirs[d][0];
+      r += dirs[d][1];
+      pts.push([c, r]);
+    }
+  }
+  const path = `M${pts.map(([a, b]) => `${cx(a)} ${cy(b)}`).join("L")}${pts.length === 1 ? `L${cx(0)} ${cy(0)}` : ""}`;
+  const n = steps.length;
+  const two = n > 3;
+  const hs = two ? 15 : 17;
+  const won = !!goal && goal[0] === c && goal[1] === r;
+  return (
+    <>
+      <rect width={W} height={H} fill="#EAF4F8" />
+      <g transform="translate(-6 8) scale(1.22)">
+        <rect
+          x="14"
+          y="12"
+          width={CELL * 5}
+          height={CELL * 3}
+          rx="8"
+          fill="#fff"
+        />
+        {[1, 2, 3, 4].map((i) => (
+          <path
+            key={`v${i}`}
+            d={`M${14 + i * CELL} 12v${CELL * 3}`}
+            stroke="#CFE2EA"
+            strokeWidth="2"
+          />
+        ))}
+        {[1, 2].map((i) => (
+          <path
+            key={`h${i}`}
+            d={`M14 ${12 + i * CELL}h${CELL * 5}`}
+            stroke="#CFE2EA"
+            strokeWidth="2"
+          />
+        ))}
+        {wall && (
+          <g>
+            <rect
+              x={cx(wall[0]) - 16}
+              y={cy(wall[1]) - 16}
+              width="32"
+              height="32"
+              rx="4"
+              fill={C.brown}
+            />
+            <path
+              d={`M${cx(wall[0]) - 16} ${cy(wall[1]) - 5}h32M${cx(wall[0]) - 16} ${cy(wall[1]) + 6}h32M${cx(wall[0])} ${cy(wall[1]) - 16}v11M${cx(wall[0]) - 8} ${cy(wall[1]) - 5}v11M${cx(wall[0]) + 8} ${cy(wall[1]) - 5}v11M${cx(wall[0])} ${cy(wall[1]) + 6}v10`}
+              stroke={C.tan}
+              strokeWidth="2"
+            />
+          </g>
+        )}
+        {goal && (
+          <P
+            id="star"
+            x={cx(goal[0]) - 14}
+            y={cy(goal[1]) - 14}
+            s={28}
+            className="art-bob"
+          />
+        )}
+        <path
+          d={path}
+          stroke={C.blue}
+          strokeWidth="4"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="2 9"
+        />
+        <g className="art-drive" style={{ offsetPath: `path("${path}")` }}>
+          <path
+            d="M0-13v-7"
+            stroke={C.navy}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle cx="0" cy="-21" r="3.5" fill={C.red} />
+          <rect x="-13" y="-13" width="26" height="24" rx="7" fill={C.plum} />
+          <circle cx="-5" cy="-3" r="4" fill="#fff" />
+          <circle cx="5" cy="-3" r="4" fill="#fff" />
+          <circle cx="-5" cy="-3" r="1.8" fill={C.navy} />
+          <circle cx="5" cy="-3" r="1.8" fill={C.navy} />
+          <path
+            d={steps.includes("?") || wall ? "M-5 6h10" : "M-5 4c3 4 7 4 10 0"}
+            stroke="#fff"
+            strokeWidth="2.2"
+            fill="none"
+            strokeLinecap="round"
+          />
+          {(steps.includes("?") || wall) && (
+            <text
+              x="16"
+              y="-14"
+              fontSize="20"
+              fontWeight="800"
+              fill={C.red}
+              className="art-pop"
+              style={{ animationDelay: "3s" }}
+            >
+              {wall ? "!" : "?"}
+            </text>
+          )}
+        </g>
+        {won && (
+          <P
+            id="star"
+            x={cx(c) + 6}
+            y={cy(r) - 34}
+            s={22}
+            className="art-pop"
+            delay={3}
+          />
+        )}
+      </g>
+      {steps.map((s, i) => {
+        const col = two ? i % 2 : 0;
+        const row = two ? Math.floor(i / 2) : i;
+        const x = (two ? 250 : 264) + col * 34;
+        const y = 40 + row * 46;
+        const missing = s === "?";
+        return (
+          <g
+            key={i}
+            className="art-pop"
+            style={{ animationDelay: `${i * 0.2}s` }}
+          >
+            <rect
+              x={x - hs}
+              y={y - hs}
+              width={hs * 2}
+              height={hs * 2}
+              rx="9"
+              fill={i === bug ? "#FBD0D0" : missing ? "none" : C.gold}
+              stroke={missing || i === bug ? C.red : C.navy}
+              strokeWidth="2.5"
+              strokeDasharray={missing ? "5 4" : undefined}
+            />
+            {missing ? (
+              <T x={x} y={y + 7} size={20} fill={C.red}>
+                ?
+              </T>
+            ) : (
+              <path
+                d={ARROW[s as "F" | "L" | "R"]}
+                transform={`translate(${x} ${y})`}
+                stroke={C.navy}
+                strokeWidth="3.5"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            )}
+            <circle cx={x - hs + 2} cy={y - hs + 2} r="8" fill={C.navy} />
+            <T x={x - hs + 2} y={y - hs + 5.5} size={10} fill="#fff">
+              {i + 1}
+            </T>
+            {i === bug && <P id="ladybug" x={x + 4} y={y + 2} s={20} />}
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+/* Socks then shoes, or the silly way round */
+const SOCK = "M10 0h20v28c0 4 2 6 8 8 8 3 8 14-2 14H18c-6 0-8-4-8-10z";
+const SHOE = "M4 22c0-10 4-14 12-14h8l8 10c10 2 18 4 18 12v6H4z";
+function Wear({ way }: { way: "right" | "wrong" }) {
+  const num = (x: number, n: number) => (
+    <>
+      <circle cx={x} cy="26" r="13" fill={C.navy} />
+      <T x={x} y={32} size={16} fill="#fff">
+        {n}
+      </T>
+    </>
+  );
+  return way === "right" ? (
+    <>
+      <rect width={W} height={H} fill="#FFF3D6" />
+      {num(78, 1)}
+      {num(214, 2)}
+      <g className="art-pop" transform="translate(48 50) scale(1.5)">
+        <path d={SOCK} fill={C.pink} />
+        <path d="M10 0h20v8H10z" fill={C.plum} />
+      </g>
+      <path
+        d="M120 96h28m-10-9 10 9-10 9"
+        stroke={C.navy}
+        strokeWidth="4"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <g
+        className="art-pop"
+        style={{ animationDelay: "0.4s" }}
+        transform="translate(166 62) scale(1.7)"
+      >
+        <path d={SHOE} fill={C.red} />
+        <path d="M4 36h46v6H4z" fill={C.navy} />
+        <path
+          d="M22 14l6 6M27 11l6 6"
+          stroke="#fff"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </g>
+      <T x={78} y={160} size={16}>
+        socks
+      </T>
+      <T x={214} y={160} size={16}>
+        shoes
+      </T>
+    </>
+  ) : (
+    <>
+      <rect width={W} height={H} fill="#FFF3D6" />
+      <g transform="translate(92 62) scale(2)">
+        <path d={SHOE} fill={C.red} />
+        <path d="M4 36h46v6H4z" fill={C.navy} />
+      </g>
+      <g
+        className="art-pop"
+        style={{ animationDelay: "0.5s" }}
+        transform="translate(98 14) scale(2.6)"
+        opacity="0.85"
+      >
+        <path d={SOCK} fill={C.pink} />
+        <path d="M10 0h20v8H10z" fill={C.plum} />
+      </g>
+      <T x={238} y={60} size={22} fill={C.red}>
+        oops!
+      </T>
+    </>
+  );
+}
+
+const GROW_LABEL: Record<GrowAt, string> = {
+  seed: "A seed asleep in the soil",
+  wet: "Water falling on a seed",
+  root: "A root growing down from a seed",
+  sprout: "A sprout with a root and two leaves",
+  sun: "A plant catching light from the sun",
+  pale: "A pale, stretched plant in the dark",
+  lean: "A plant leaning toward a sunny window",
+  jar: "Lettuce growing in a jar of water",
+  jars: "Three jars of lettuce on a rooftop",
+  air: "A jar with air at the top and water below",
+};
+const PC_LABEL: Record<PcAt, string> = {
+  rub: "Two hands rubbing together and getting warm",
+  hot: "A computer getting hot",
+  slow: "A hot computer going slow, like a turtle",
+  warm: "Warm air sitting around a computer",
+  fan: "A fan pulling cool air in and pushing warm air out",
+  far: "A video coming to a house from a building far away",
+  center: "Rows of computers in a data center",
+  job: "A kid looking after rows of computers",
+};
 const LABEL = (s: Exclude<Show, string>): string => {
   if ("coins" in s) return `${s.coins.join(", ")}`;
   if ("clock" in s)
@@ -1136,6 +1980,13 @@ const LABEL = (s: Exclude<Show, string>): string => {
   if ("row" in s) return s.words?.join(", ") ?? "";
   if ("word" in s) return s.word.join(", ").replace(/[[\]]/g, "");
   if ("ruler" in s) return `A pencil that is ${s.ruler} inches long on a ruler`;
+  if ("grow" in s) return GROW_LABEL[s.grow];
+  if ("pc" in s) return PC_LABEL[s.pc];
+  if ("robot" in s) return `A robot with ${s.robot.length} steps to follow`;
+  if ("wear" in s)
+    return s.wear === "right"
+      ? "Socks first, then shoes"
+      : "A sock pulled over a shoe";
   return "";
 };
 
@@ -1169,7 +2020,11 @@ export function ClassArt({
     "kids" in art ||
     "orbit" in art ||
     "cycle" in art ||
-    "roll" in art;
+    "roll" in art ||
+    "grow" in art ||
+    "pc" in art ||
+    "robot" in art ||
+    "wear" in art;
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -1191,6 +2046,10 @@ export function ClassArt({
       {"kids" in art && <Kids {...art} />}
       {"place" in art && <Place {...art} />}
       {"orbit" in art && <Orbit />}
+      {"grow" in art && <Grow at={art.grow} />}
+      {"pc" in art && <Machine at={art.pc} />}
+      {"robot" in art && <Robot {...art} />}
+      {"wear" in art && <Wear way={art.wear} />}
     </svg>
   );
 }

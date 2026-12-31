@@ -1402,7 +1402,20 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
 @keyframes art-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 .art-orbit { offset-path: ellipse(112px 62px at 150px 90px); offset-rotate: auto; animation: art-orbit 7s linear infinite; }
 @keyframes art-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.art-growup { transform-box: fill-box; transform-origin: bottom; animation: art-growy 1.4s 0.3s ease-out both; }
+.art-growdown { transform-box: fill-box; transform-origin: top; animation: art-growy 1.2s 0.3s ease-out both; }
+@keyframes art-growy { from { transform: scaleY(0); } }
+.art-fan { transform-box: fill-box; transform-origin: center; animation: art-spin 0.8s linear infinite; }
+.art-blink { animation: art-blink 1.3s steps(2, jump-none) infinite; }
+@keyframes art-blink { to { opacity: 0.25; } }
+.art-heat { animation: art-heat 1.6s ease-out infinite; }
+@keyframes art-heat { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+.art-rub { animation: art-rub 0.35s ease-in-out infinite alternate; }
+@keyframes art-rub { to { transform: translate(-10px, -12px); } }
+.art-drive { offset-rotate: 0deg; offset-distance: 100%; animation: art-drive 2.4s 0.6s ease-in-out both; }
+@keyframes art-drive { from { offset-distance: 0%; } }
 @media (prefers-reduced-motion: reduce) {
+  .art-growup, .art-growdown, .art-fan, .art-blink, .art-heat, .art-rub, .art-drive { animation: none; }
   .art-pop, .art-hand, .art-roll, .art-slide, .art-rise, .art-fall, .art-flow, .art-puff, .art-spin, .art-twinkle, .art-bob, .art-bounce, .art-swing { animation: none; }
   .art-orbit { animation: none; offset-distance: 12%; }
   .art-rise { opacity: 0.8; }
