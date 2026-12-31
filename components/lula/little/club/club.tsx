@@ -194,6 +194,8 @@ function Solve({ it, count, next, onLeave, onNext }: { it: Case; count: number; 
   const step = it.steps[at] as Step | undefined;
   const over = at >= it.steps.length;
   const props = PLACES[it.place].props;
+  // They picked this case from down the page. Start back at the top, with Nari.
+  useEffect(() => scrollTo(0, 0), []);
   const speak = useCallback((text: string, who?: string) => (setLine({ text, who }), say(text)), []);
 
   function go(to: number, first = "") {
@@ -304,16 +306,18 @@ function Solve({ it, count, next, onLeave, onNext }: { it: Case; count: number; 
     speak(it.bye + (isNew ? (count < PALS.length ? ` And ${PALS[count].name} wants to join your club!` : " Look what's on your shelf now!") : ""));
   }
 
-  const clues: Clue[] = [...notebook(it, at), ...(step?.do === "look" ? found.map((i) => step.clues[i]) : [])];
+  // Before they start, nothing is behind them yet, so no clue shows.
+  const past = it.steps.slice(0, Math.max(0, at));
+  const clues: Clue[] = [...notebook(it, past.length), ...(step?.do === "look" ? found.map((i) => step.clues[i]) : [])];
   const total = it.steps.reduce((n, s) => n + (s.do === "look" ? s.clues.length : 0), 0);
-  const inIt = stillIn(it, at);
+  const inIt = stillIn(it, past.length);
   // Once they know who, that friend steps up.
-  const known = over || it.steps.slice(0, at).some((s) => s.do === "who") || (inIt.length === 1 && it.pals.length > 1);
+  const known = over || past.some((s) => s.do === "who") || (inIt.length === 1 && it.pals.length > 1);
   const place = step ? step.do === "look" || step.do === "find" || step.do === "sort" || step.do === "order" || (step.do === "pick" && (it.items.length > 0 || step.skill === "time")) : at < 0;
   const letters = step?.do === "find" && !!step.targets[0].what;
   const sit = step?.do === "find" ? (letters ? "items" : "props") : step?.do === "look" ? "props" : step?.do === "ask" || step?.do === "who" || step?.do === "rule" ? "pals" : "none";
   const items = step?.do === "find" ? [...step.targets, ...it.items, ...(!letters && found.length && it.prize ? [{ what: it.id === "facts" ? "drum" : "letter", prop: step.right, rel: "by" as const }] : [])] : it.items;
-  const old = it.steps.slice(0, at).flatMap((s) => (s.do === "look" ? s.clues : []));
+  const old = past.flatMap((s) => (s.do === "look" ? s.clues : []));
   const hidden = step?.do === "look" ? step.clues : old;
   const lines = it.steps.slice(0, at + 1).findLast((s) => s.do === "ask");
   const showTime = it.clock && (step?.do === "who" || step?.do === "ask" || step?.do === "pick");
