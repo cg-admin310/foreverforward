@@ -76,7 +76,7 @@ export function cleanSave(input: unknown): LulaSave {
     best: Object.fromEntries(Object.entries(rec(s.best)).filter(([k]) => ID.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 1_000_000)])),
     done: Array.isArray(s.done) ? [...new Set(s.done.filter((d): d is string => typeof d === "string" && ID.test(d)))].slice(0, 400) : [],
     steps: Object.fromEntries(
-      Object.entries(rec(s.steps)).filter(([k]) => ID.test(k)).slice(0, 40).map(([k, v]) => [k, Array.isArray(v) ? [...new Set(v.map((n) => int(n, 20)))].slice(0, 20) : []])
+      Object.entries(rec(s.steps)).filter(([k]) => ID.test(k)).slice(0, 80).map(([k, v]) => [k, Array.isArray(v) ? [...new Set(v.map((n) => int(n, 20)))].slice(0, 20) : []])
     ),
     look: s.look
       ? {

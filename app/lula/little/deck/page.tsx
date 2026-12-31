@@ -46,7 +46,7 @@ export default function DeckPage() {
         <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
             <ComicDoor />
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-              {BUILDS.map((b) => (
+              {[6, 7, 8, 0, 1, 2].map((i) => BUILDS[i]).map((b) => (
                 <li key={b.id}>
                   <Link href={`${DECK}/make/${b.id}`} className="build-card" style={{ background: b.color }}>
                     <BuildArt icon={b.icon} className="h-24 w-24 sm:h-28 sm:w-28" />
@@ -54,6 +54,7 @@ export default function DeckPage() {
                   </Link>
                 </li>
               ))}
+              <li className="col-span-full"><Link href={`${DECK}/games#builds`} className="bot-add w-full justify-center">All {BUILDS.length} things to build</Link></li>
             </ul>
           </div>
         </div>
