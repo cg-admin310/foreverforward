@@ -1,3 +1,4 @@
+import { ReadingRecord } from "./reading-record";
 import Link from "next/link";
 import { LIBRARY, SHELVES, type Book } from "@/lib/lula/little/library";
 import { PaperScene } from "./scene";
@@ -10,6 +11,7 @@ export function BookCard({ b, big }: { b: Book; big?: boolean }) {
         <span className={`flex min-h-[2.4em] items-center px-1 pt-3 font-[family-name:var(--font-pop)] font-bold leading-tight ${b.color === "#f2b93b" ? "text-[#101d38]" : "!text-white"} ${big ? "text-3xl sm:text-4xl" : "text-2xl"}`}>{b.title}</span>
       </span>
       <span className="mt-4 block text-lg leading-snug sm:text-xl">{b.about}</span>
+      {b.practice && <ReadingRecord id={b.id} questions={b.asks.length} pages={b.pages.length} words={b.pages.join(" ").trim().split(/\s+/).length} />}
     </Link>
   );
 }

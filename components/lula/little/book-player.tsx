@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { hush, say } from "@/lib/lula/little/say";
 import { littleGame, POINTS_EACH } from "@/lib/lula/little/games";
 import { book, LIBRARY, STORY_GAME, type Book } from "@/lib/lula/little/library";
-import { award, countPlay, saveBest } from "@/lib/lula/progress";
+import { award, updateLula, countPlay, saveBest } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { Dots } from "./play";
@@ -48,6 +48,14 @@ export function BookPlayer({ id }: { id: string }) {
     award(littleGame(STORY_GAME)!.bucket, n * POINTS_EACH + 5);
     countPlay(STORY_GAME);
     saveBest(STORY_GAME, n);
+    if (b.practice && who) {
+      const key = who + ":" + id;
+      const best = "best:" + id;
+      updateLula(s => ({ ...s, reading: { ...s.reading,
+        [key]: (s.reading[key] ?? 0) + 1,
+        [best]: Math.max(s.reading[best] ?? 0, n),
+      } }));
+    }
     sfx.win();
     say("The end! A flower grew.");
     setDone(true);
@@ -77,6 +85,8 @@ export function BookPlayer({ id }: { id: string }) {
               </div>
               <h1 className="mt-4 text-5xl sm:text-6xl">The end!</h1>
               <p className="mt-2 text-2xl">A new flower grew at the Library.</p>
+              {b.practice && <p className="mt-3 text-xl font-bold">+{right * POINTS_EACH + 5} planet points • {right} of {b.asks.length} right on the first try</p>}
+              {b.practice && <p className="mx-auto mt-4 max-w-lg text-xl">{b.practice}</p>}
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link href={`/lula/little/library/${next.id}`} className="little-btn">Next: {next.title}</Link>
                 <button type="button" className="little-btn little-btn-plain" onClick={() => (setWho(null), setDone(false))}>Read it again</button>
@@ -125,6 +135,7 @@ function Cover({ b, level, setLevel, onOpen }: { b: Book; level: Level; setLevel
           <button type="button" className="little-btn little-btn-gold" onClick={() => onOpen("sprig")}>Sprig reads it</button>
           <button type="button" className="little-btn" onClick={() => onOpen("me")}>I&apos;ll read it</button>
         </div>
+        {b.practice && <p className="mt-4 text-xl">Finish for 5 planet points. Get {POINTS_EACH} more for each answer you get right on the first try.</p>}
         <p className="mt-4 text-lg">{b.pages.length} pages. Stuck on a word? Tap it.</p>
       </div>
     </div>

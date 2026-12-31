@@ -35,6 +35,8 @@ export interface LulaSave extends Wallet {
   made: boolean;
   /** Outpost jobs: how many times each one is finished. */
   jobs: Record<string, number>;
+  /** Completed reads by mode and best first answers per book. */
+  reading: Record<string, number>;
   /** Games: how many times each one was played to the end. */
   plays: Record<string, number>;
   /** Course id -> [before, after], out of 100. -1 means not taken. */
@@ -56,7 +58,7 @@ export interface LulaSave extends Wallet {
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, reading: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -105,6 +107,7 @@ export function cleanSave(input: unknown): LulaSave {
     learned: int(s.learned, 9_999_999_999_999),
     made: s.made === true,
     jobs: Object.fromEntries(Object.entries(rec(s.jobs)).filter(([k]) => (JOB_IDS as string[]).includes(k)).map(([k, v]) => [k, int(v, 9999)])),
+    reading: Object.fromEntries(Object.entries(rec(s.reading)).filter(([k]) => /^(me|sprig|best):[a-z0-9-]{1,32}$/.test(k)).slice(0, 120).map(([k, v]) => [k, int(v, 99999)])),
     plays: Object.fromEntries(Object.entries(rec(s.plays)).filter(([k]) => ID.test(k)).slice(0, 160).map(([k, v]) => [k, int(v, 99_999)])),
     checks: Object.fromEntries(
       Object.entries(rec(s.checks)).filter(([k, v]) => ID.test(k) && Array.isArray(v)).slice(0, 40).map(([k, v]) => {
@@ -136,6 +139,8 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   for (const [k, v] of Object.entries(a.steps)) steps[k] = [...new Set([...(steps[k] ?? []), ...v])];
   const jobs = { ...a.jobs };
   for (const [k, v] of Object.entries(b.jobs)) jobs[k] = Math.max(jobs[k] ?? 0, v);
+  const reading = { ...a.reading };
+  for (const [k, v] of Object.entries(b.reading ?? {})) reading[k] = Math.max(reading[k] ?? 0, v);
   const plays = { ...a.plays };
   for (const [k, v] of Object.entries(b.plays)) plays[k] = Math.max(plays[k] ?? 0, v);
   const checks = { ...b.checks };
@@ -159,6 +164,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     learned: Math.max(a.learned, b.learned),
     made: a.made || b.made,
     jobs,
+    reading,
     plays,
     checks,
     owned: [...a.owned, ...b.owned],

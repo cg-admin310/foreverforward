@@ -2,13 +2,15 @@
 // app; the short ones have been here since Story Nook.
 // In asks, the right answer goes first. The page shuffles them.
 
+import { READING_TOGETHER } from "./reading-together";
 import { STORIES, type Story } from "./games";
 
 /** What a finished story counts as. The old name of the place, so nobody loses a flower. */
 export const STORY_GAME = "story-nook";
-export type Shelf = "big" | "k2" | "g35";
+export type Shelf = "first" | "second" | "big" | "k2" | "g35";
 export interface Book extends Story {
   shelf: Shelf;
+  practice?: string;
   /** What it's about, for the cover and for choosing. */
   about: string;
   cover: string;
@@ -20,6 +22,8 @@ export interface Book extends Story {
   long?: string[];
 }
 export const SHELVES: { id: Shelf; name: string; line: string }[] = [
+  { id: "first", name: "Reading together · Grade 1", line: "Try a short story. Read it again with a friend." },
+  { id: "second", name: "Reading together · Grade 2", line: "Try a longer story. Give each person a voice." },
   { id: "big", name: "Sprig's big adventures", line: "Longer stories. Take your time." },
   { id: "k2", name: "Quick stories", line: "Short and easy to follow." },
 ];
@@ -30,6 +34,7 @@ const short = (id: string, more: Omit<Book, keyof Story | "shelf">): Book => {
 };
 
 export const LIBRARY: Book[] = [
+  ...READING_TOGETHER,
   {
     id: "cloud-whale", title: "Maya and the Cloud Whale", pic: "whale", band: 1, shelf: "big", color: "#7a3fd0",
     about: "There's a whale in the clouds, and she needs help.",
