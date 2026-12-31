@@ -13,6 +13,7 @@ import { BOOKS } from "@/lib/lula/little/deck/books";
 import { CASES } from "@/lib/lula/little/deck/cases";
 import { DECK, DECK_GAMES } from "@/lib/lula/little/deck/deck";
 import { LITTLE } from "@/lib/lula/little/games";
+import { EXHIBITS, makerHref } from "@/lib/lula/museum";
 import { wonderHref, WONDERS } from "@/lib/lula/wonder";
 
 // Rebuilt hourly, so new events show up and a database hiccup at build time
@@ -55,6 +56,8 @@ const staticRoutes = [
   ...TEEN_CLASSES.map((c) => `/lula/courses/${c.slug}`),
   "/lula/grown-ups",
   "/lula/family",
+  "/lula/makers",
+  ...EXHIBITS.map(makerHref),
   "/lula/wonder",
   ...WONDERS.map(wonderHref),
   "/lula/little",

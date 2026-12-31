@@ -16,6 +16,7 @@ import { FACTORY, NAMES, openBot, order, ORDERS, jobKey } from "./little/factory
 import { littleGame } from "./little/games";
 import { CALLS, callKey, RESCUE } from "./little/rescue";
 import { dayKey, openShop, PLANS, shopName, STORE } from "./little/store";
+import { EXHIBITS, makerKey } from "./museum";
 import { JOBS } from "./outpost/jobs";
 import type { LulaSave } from "./save";
 import { wonderOfKey } from "./wonder";
@@ -60,6 +61,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   const fresh = (key: string) => now.done.includes(key) && !old.done.includes(key);
   for (const b of BUILDS) if (fresh(buildKey(b.id))) out.push({ kind: "make", line: `Built and tested something: ${b.name}` });
   if (fresh(COMIC_KEY)) out.push({ kind: "make", line: "Finished a comic" });
+  for (const e of EXHIBITS) if (fresh(makerKey(e.id))) out.push({ kind: "learn", line: `Got an invention working: ${e.name}, ${e.title.toLowerCase()} (${e.skill.toLowerCase()})` });
   for (const c of CASES) if (fresh(c.key)) out.push({ kind: "learn", line: `Read and solved a mystery: ${c.title}` });
   for (const b of BOOKS) if (fresh(bookKey(b.id))) out.push({ kind: "learn", line: `Finished a book: ${b.title}` });
   for (const k of KNOW) if (fresh(knowKey(k.id))) out.push({ kind: "learn", line: `Got ready for middle school: ${k.name.toLowerCase()}` });
