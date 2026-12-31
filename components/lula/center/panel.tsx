@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
+/** From this width up, panels open at the side and not at the bottom. */
+export const PANEL_SIDE = 640;
+
 export function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {

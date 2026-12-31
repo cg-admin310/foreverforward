@@ -7,6 +7,7 @@
 
 import { weekAtLula } from "@/lib/email/lula";
 import { deliver } from "@/lib/email/notify";
+import { sharedKids } from "@/lib/lula/adults";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
   for (let from = 0; ; from += 50) {
     const { data: parents, error } = await db
       .from("lula_parents")
-      .select("member_id, verified_email, member:members!inner(full_name), kids:lula_kids(kid_id, member:members!inner(full_name))")
+      .select("member_id, verified_email, checked_at, member:members!inner(full_name), kids:lula_kids(kid_id, member:members!inner(full_name))")
       .eq("weekly", true)
       .not("verified_at", "is", null)
       .order("member_id")
@@ -33,10 +34,15 @@ export async function GET(req: Request) {
     if (error) return Response.json({ error: error.message }, { status: 500 });
     if (!parents?.length) break;
     for (const p of parents) {
-      const kids = p.kids as unknown as { kid_id: string; member: { full_name: string | null } }[];
+      const own = p.kids as unknown as { kid_id: string; member: { full_name: string | null } }[];
+      const also = (await sharedKids(db, p.member_id)).filter((s) => !own.some((k) => k.kid_id === s.kid));
+      const { data: names } = also.length ? await db.from("members").select("id, full_name").in("id", also.map((s) => s.kid)) : { data: null };
+      const kids = [...own.map((k) => ({ ...k, all: true })), ...also.map((s) => ({ kid_id: s.kid, member: { full_name: names?.find((n) => n.id === s.kid)?.full_name ?? null }, all: s.can === "manage" && !!p.checked_at }))];
       const weeks = await Promise.all(
         kids.map(async (k) => {
-          const { data, count } = await db.from("lula_activity").select("line", { count: "exact" }).eq("kid_id", k.kid_id).gte("at", since).order("at", { ascending: false }).limit(60);
+          const week = db.from("lula_activity").select("line", { count: "exact" }).eq("kid_id", k.kid_id).gte("at", since);
+          // Who they meet stays with their parents.
+          const { data, count } = await (k.all ? week : week.neq("kind", "friends")).order("at", { ascending: false }).limit(60);
           const lines = [...new Set((data ?? []).map((d) => d.line as string))];
           return { name: k.member.full_name?.trim().split(/\s+/)[0] || "Your kid", lines: lines.slice(0, SHOW), more: Math.max(0, (count ?? 0) - Math.min(SHOW, lines.length)) };
         })

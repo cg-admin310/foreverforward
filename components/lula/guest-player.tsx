@@ -7,7 +7,7 @@ export function GuestPlayer() {
     <div className="paper-room pb-16 pt-10 sm:pt-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h1 className="lula-shout text-5xl sm:text-7xl">Pick your player</h1>
-        <p className="mb-7 mt-3 max-w-xl text-lg font-medium">Eight everyday looks, four suits you earn. Switch any time.</p>
+        <p className="mb-7 mt-3 max-w-xl text-lg font-medium">Twelve players. Switch any time.</p>
       </div>
       <PlayerLineup home />
       <p className="mx-auto mt-10 max-w-7xl px-4 text-lg sm:px-6">

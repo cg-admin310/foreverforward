@@ -66,7 +66,7 @@ export function ground(x: number, z: number): number {
   return y;
 }
 
-/** As high as a jet pack goes: a little over the tallest roof. Off the ground, not off the sea. */
+/** As high as you can fly: a little over the tallest roof. Off the ground, not off the sea. */
 export const CEILING = 21;
 /** Round things you can't walk through, but can fly over: x, z, radius, height off the ground. */
 const TOPS: Partial<Record<Site["id"], number>> = { cable: 7.2, printer: 9.4, solar: 4, aqua: 7, server: 7, ev: 6, dish: 14, arm: 10, panel: 10.5, drone: 15 };

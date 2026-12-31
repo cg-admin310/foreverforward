@@ -1,13 +1,13 @@
 "use client";
 
-// The 3D half of player select: your player drops in on a jet pack, lands on
+// The 3D half of player select: your player drops in, lands on
 // the stage, and spins to show off whatever you just changed.
 
 import { useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Character } from "@/components/lula/center/character";
-import { DronePal } from "@/components/lula/outpost/drone";
+import { SoloUnit } from "@/components/lula/solo-unit";
 import type { Look } from "@/lib/lula/catalog";
 import type { DroneLook } from "@/lib/lula/drone";
 
@@ -36,7 +36,7 @@ function Player({ look, turn, still }: { look: Look; turn: React.RefObject<numbe
   });
   return (
     <group ref={root}>
-      <Character look={look} walking={walking} flying={flying} pack />
+      <Character look={look} walking={walking} flying={flying} />
     </group>
   );
 }
@@ -65,8 +65,8 @@ function Pal({ look, turn, still, alone }: { look: DroneLook; turn: React.RefObj
     }
   });
   return (
-    <group ref={root} scale={alone ? 1.9 : 0.62}>
-      <DronePal look={look} />
+    <group ref={root} scale={alone ? 3 : 1}>
+      <SoloUnit look={look} />
     </group>
   );
 }
@@ -83,7 +83,7 @@ function Aim() {
 
 export default function PlayerStage({ look, drone, show, turn, still, awake }: { look: Look; drone?: DroneLook; show: "player" | "drone"; turn: React.RefObject<number>; still: boolean; awake: boolean }) {
   return (
-    <Canvas flat dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: 28, near: 0.1, far: 40, position: [0, 1.55, 6.1] }} aria-hidden>
+    <Canvas flat resize={{ offsetSize: true }} dpr={[1, 1.75]} frameloop={!awake ? "never" : still ? "demand" : "always"} camera={{ fov: 28, near: 0.1, far: 40, position: [0, 1.55, 6.1] }} aria-hidden>
       <Aim />
       <ambientLight intensity={1.5} />
       <directionalLight position={[2.5, 5, 5]} intensity={2.1} />

@@ -8,33 +8,33 @@ import type { How } from "@/lib/lula/rewards";
 const FAMILY = emailUrl("/lula/family");
 const REASON = "You're getting this because someone set up a LULA parent or guardian account with this email at 4everforward.net.";
 
-export function confirmParentEmail(r: { name: string; token: string }): RenderedEmail {
+export function confirmParentEmail(r: { name: string; token: string; invited?: boolean }): RenderedEmail {
   return renderEmail({
     subject: "Confirm your email for LULA",
-    preview: "One tap, then you can set up your kid's account.",
+    preview: "One tap, and your family page opens.",
     eyebrow: "LULA",
     heading: "Is this you?",
     blocks: [
       { kind: "p", text: hi(r.name) },
-      { kind: "p", text: "Someone used this email to set up a parent or guardian account on LULA, the middle school side of Forever Forward. If it was you, confirm it below. The link works for 24 hours." },
-      { kind: "callout", text: "If it wasn't you, do nothing. No kid's account can be added until this email is confirmed." },
+      { kind: "p", text: "Someone used this email to set up a grown-up's account on LULA, where kids learn and build at Forever Forward. If it was you, confirm it below. The link works for 24 hours." },
+      { kind: "callout", text: "If it wasn't you, do nothing. The account can't add or see any kid until this email is confirmed." },
     ],
-    button: { label: "Confirm my email", href: `${FAMILY}?confirm=${r.token}` },
+    button: { label: "Confirm my email", href: `${FAMILY}?confirm=${r.token}${r.invited ? "&invited=1" : ""}` },
     reason: REASON,
   });
 }
 
 /** Sent every time they say yes to something, so a yes they didn't give gets noticed. */
-export function permissionChanged(r: { name: string; kid: string; what: string[] }): RenderedEmail {
+export function permissionChanged(r: { name: string; kid: string; what: string[]; /** Another parent or guardian who said yes. */ by?: string }): RenderedEmail {
   return renderEmail({
-    subject: `LULA: what you said yes to for ${r.kid}`,
-    preview: "If this wasn't you, tell us right away.",
+    subject: `LULA: what ${r.by ?? "you"} said yes to for ${r.kid}`,
+    preview: r.by ? "You can change it any time." : "If this wasn't you, tell us right away.",
     eyebrow: "LULA",
-    heading: `For ${r.kid}, you said yes to:`,
+    heading: `For ${r.kid}, ${r.by ?? "you"} said yes to:`,
     blocks: [
       { kind: "p", text: hi(r.name) },
       { kind: "steps", items: r.what },
-      { kind: "callout", text: "If this wasn't you, reply to this email right away and we'll turn everything off." },
+      { kind: "callout", text: r.by ? `${r.by} is a parent or guardian on ${r.kid}'s account because you invited them. You can switch this off, or remove them, from your page.` : "If this wasn't you, reply to this email right away and we'll turn everything off." },
     ],
     button: { label: "Change or undo it", href: FAMILY },
     after: [{ kind: "p", text: "You can switch things off or delete the account any time from your page." }],
@@ -42,16 +42,20 @@ export function permissionChanged(r: { name: string; kid: string; what: string[]
   });
 }
 
-export function parentChecked(r: { name: string; kids: { name: string; username: string }[] }): RenderedEmail {
+export function parentChecked(r: { name: string; kids: { name: string; username: string }[]; /** Kids another parent shared with them. */ second?: string; open: { messages: boolean; voice: boolean } }): RenderedEmail {
+  // Only what's open on LULA today.
+  const talk = ["friends", ...(r.open.messages ? ["messages"] : []), ...(r.open.voice ? ["voice"] : [])];
+  const list = talk.length > 1 ? `${talk.slice(0, -1).join(", ")} and ${talk.at(-1)}` : talk[0];
   return renderEmail({
     subject: "You're all set on LULA",
-    preview: "Classes are open, and friends and voice follow your switches.",
+    preview: r.kids.length ? `Classes are open, and ${list} follow your switches.` : "You can change things from your family page now.",
     eyebrow: "LULA",
     heading: "Thanks for talking with us.",
     blocks: [
       { kind: "p", text: hi(r.name) },
       ...r.kids.map((k) => ({ kind: "p" as const, text: `${k.name}'s account is approved. They sign in at 4everforward.net/lula/sign-in as ${k.username}, with the password you picked. First they make their player and their drone.` })),
-      { kind: "p", text: "Your kid can now open classes with our educators. Meeting friends and voice work too, if you've switched them on." },
+      ...(r.second ? [{ kind: "p" as const, text: `You can now change what's switched on, answer rewards and set up tutoring for ${r.second}.` }] : []),
+      ...(r.second && !r.kids.length ? [] : [{ kind: "p" as const, text: `Your kid can now open classes with our educators. ${talk.length > 1 ? `Meeting ${list} work too, if you've switched them on.` : "Meeting friends in rooms works too, if you've switched it on."}` }]),
     ],
     button: { label: "Open my family page", href: FAMILY },
     reason: REASON,
@@ -66,8 +70,8 @@ export function kidReported(r: { name: string; kid: string; what: string }): Ren
     heading: `${r.kid} spoke up.`,
     blocks: [
       { kind: "p", text: hi(r.name) },
-      { kind: "p", text: `${r.kid} was in a room with other players and reported a problem: ${r.what.toLowerCase()}. Someone at Forever Forward is looking into it.` },
-      { kind: "p", text: "It's a good time to ask them about it. You can switch friends or voice off from your page, and they'll leave the room within a minute." },
+      { kind: "p", text: `${r.kid} was with other players and reported a problem: ${r.what.toLowerCase()}. Someone at Forever Forward is looking into it.` },
+      { kind: "p", text: "It's a good time to ask them about it. You can switch friends, messages or voice off from your page." },
     ],
     button: { label: "Open my family page", href: FAMILY },
     after: [{ kind: "p", text: "Reply to this email to talk with us." }],
@@ -139,6 +143,44 @@ export function rewardSent(r: { name: string; kid: string; title: string; how: H
     blocks: [{ kind: "p", text: hi(r.name) }, { kind: "p", text: `${r.title}, for ${r.kid}.` }, ...(r.note ? [{ kind: "callout" as const, text: r.note }] : [])],
     button: { label: "Open my family page", href: FAMILY },
     after: [{ kind: "p", text: "Reply to this email if something's wrong with it, or if it doesn't show up." }],
+    reason: REASON,
+  });
+}
+
+/* Other grown-ups */
+
+/** To someone who may never have heard of us, at an address a parent typed. So it leaves out the kid's name. */
+export function adultInvited(r: { name: string; from: string; kids: number; can: "see" | "manage"; days: number }): RenderedEmail {
+  const kids = r.kids > 1 ? "their kids" : "their kid";
+  return renderEmail({
+    subject: `${r.from} invited you to stay involved on LULA`,
+    preview: "See what they're learning, and watch their planet grow.",
+    eyebrow: "LULA",
+    heading: `${r.from} wants you in on this.`,
+    blocks: [
+      { kind: "p", text: `Hi ${r.name},` },
+      { kind: "p", text: `LULA is where kids learn, build and play at Forever Forward. ${r.from} invited you to ${r.can === "manage" ? `be another parent or guardian for ${kids}` : `follow along with ${kids}`}.` },
+      { kind: "steps", items: ["Set up your own free account with this email, or sign in if you have one", "Confirm your email", "Say yes on your family page"] },
+      { kind: "callout", text: "Don't know them? Ignore this and nothing happens. Forwarding it won't work for anyone else." },
+    ],
+    button: { label: "See the invite", href: `${FAMILY}?invited=1` },
+    after: [{ kind: "p", text: `The invite works for ${r.days} days.` }],
+    reason: `You're getting this because ${r.from} typed in this email at 4everforward.net.`,
+  });
+}
+/** To the parent who sent the invite. */
+export function adultJoined(r: { name: string; adult: string; kid: string; can: "see" | "manage" }): RenderedEmail {
+  return renderEmail({
+    subject: `${r.adult} said yes for ${r.kid}`,
+    preview: "They can follow along now.",
+    eyebrow: "LULA",
+    heading: `${r.adult} is following ${r.kid}'s planet.`,
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "p", text: r.can === "manage" ? "They can follow along now. Once we've talked with them, they can change what's switched on too." : "They can see how things are going. They can't change anything, and they can't see friends." },
+      { kind: "callout", text: "Didn't mean to? Remove them from your page and it stops right away." },
+    ],
+    button: { label: "Open my family page", href: FAMILY },
     reason: REASON,
   });
 }

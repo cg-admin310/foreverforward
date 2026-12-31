@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DeckBooks } from "@/components/lula/little/deck/book-shelf-big";
 import { CaseFiles, OpenCase } from "@/components/lula/little/deck/case-files";
+import { CityDoor } from "@/components/lula/little/deck/city-door";
 import { ComicDoor } from "@/components/lula/little/deck/comic-door";
 import { GameCards, KeepGoing } from "@/components/lula/little/deck/game-cards";
 import { BuildArt } from "@/components/lula/little/deck/icons";
@@ -35,6 +36,10 @@ export default function DeckPage() {
           <OpenCase h="h2" />
           <CaseFiles rest />
         </div>
+      </section>
+
+      <section className="py-14 sm:py-20" aria-labelledby="city">
+        <div className={wide}><CityDoor /></div>
       </section>
 
       <section className="bg-[#22316a]/50 pt-14 sm:pt-20" aria-labelledby="play">

@@ -4,10 +4,11 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { getViewer } from "@/lib/network/access";
-import { ADULT_AGE, ageOn, MIN_AGE } from "@/lib/network/safety";
+import { ageOn } from "@/lib/network/safety";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { TALK_FIRST_UNDER, type Meet } from "./family";
+import { meetSide, TALK_FIRST_UNDER, type Meet } from "./family";
 import { BAND_COOKIE } from "./little/deck/deck";
+import { getOpen } from "./open";
 import { LULA_ORGS, SCHOOL_COOKIE, SCHOOLS, asSchool, schoolOfOrg, type School } from "./school";
 import { SAMPLE, SAMPLE_SIGNED_IN } from "./sample/mode";
 import { cleanSave, type LulaSave } from "./save";
@@ -22,7 +23,11 @@ export interface LulaPlayer {
   grade: number | null;
   /** "ok" when they may meet friends in a room. Otherwise, what's missing. */
   meet: Meet;
-  /** And their parent switched voice on: may talk out loud in a room. */
+  /** Who a room they open is for. Sky Deck and the teens never share one. */
+  group: "middle" | "high" | "deck" | null;
+  /** And their parent switched messages on, and typing is open on LULA: may type to friends. */
+  canType: boolean;
+  /** And their parent switched voice on, and voice is open on LULA: may talk out loud with friends. */
   canTalk: boolean;
   /** A kid whose parent set them up, or an active LULA member: may follow and cheer. */
   isMember: boolean;
@@ -40,6 +45,8 @@ interface Link {
   grade: number;
   games: boolean;
   friends: boolean;
+  /** Missing until migration 048 has run. */
+  messages?: boolean;
   voice: boolean;
   parent: { verified_at: string | null; checked_at: string | null };
 }
@@ -49,9 +56,10 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   if (!viewer || !viewer.member.is_active) return null;
   const db = createAdminClient();
   const id = viewer.member.id;
-  const [{ data: rows }, { data: kidRow }] = await Promise.all([
+  const [{ data: rows }, { data: kidRow }, open] = await Promise.all([
     db.from("net_org_members").select("role, status, org:net_orgs!inner(slug, status)").eq("member_id", id).in("org.slug", LULA_ORGS),
-    db.from("lula_kids").select("school, grade, games, friends, voice, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
+    db.from("lula_kids").select("*, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
+    getOpen(),
   ]);
   const standings = (rows ?? []) as unknown as { role: string; status: string; org: { slug: string; status: string } }[];
   const active = standings.filter((s) => s.status === "active" && s.org.status === "active");
@@ -65,15 +73,19 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   const school = link?.school ?? (teaches.length ? null : schoolOfOrg(active[0]?.org.slug ?? ""));
   const inClasses = viewer.isStaff || active.some((s) => !link || schoolOfOrg(s.org.slug) === link.school);
   const { data: row } = await db.from("lula_progress").select("save").eq("member_id", id).maybeSingle();
+  const side = link ? meetSide(age, link.grade) : null;
+  const teen = side === "teen";
   // The database checks the same things again before a room or voice opens.
-  const meet: Meet = !link ? "account" : age === null || age < MIN_AGE || age >= ADULT_AGE || school === "elementary" ? "age" : !link.friends ? "off" : !talked || !inClasses ? "talk" : "ok";
+  const meet: Meet = !link ? "account" : !side ? (school === "elementary" ? "young" : "age") : side === "deck" && !open.deck ? "closed" : !link.friends ? "off" : !talked || !inClasses ? "talk" : "ok";
   return {
     memberId: id,
     save: row ? cleanSave(row.save) : null,
     school,
     grade: link?.grade ?? null,
     meet,
-    canTalk: meet === "ok" && link!.voice,
+    group: side === "deck" ? "deck" : teen && link!.school !== "elementary" ? link!.school : null,
+    canType: teen && meet === "ok" && open.messages && !!link!.messages,
+    canTalk: teen && meet === "ok" && open.voice && link!.voice,
     isMember: true,
     canSend: school !== "elementary" && (link ? link.games : active.length > 0),
     inClasses,

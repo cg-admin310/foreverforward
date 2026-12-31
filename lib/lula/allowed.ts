@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * already going. A failed check changes nothing: only a clear no does.
  * Returns a function that stops asking.
  */
-export function whileAllowed(db: SupabaseClient, fn: "lula_in_room" | "lula_in_voice", topic: string, onNo: () => void): () => void {
+export function whileAllowed(db: SupabaseClient, fn: "lula_in_room" | "lula_in_talk", topic: string, onNo: () => void): () => void {
   const t = setInterval(async () => {
     const { data, error } = await db.rpc(fn, { p_topic: topic });
     if (!error && data === false) {

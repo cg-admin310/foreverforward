@@ -1,6 +1,6 @@
 "use client";
 
-// A kid's own page. The first time, they make their player and their drone.
+// A kid's own page. The first time, they make their player and pick their SOLO.
 // After that it's what they've earned, finished and played.
 
 import Link from "next/link";
@@ -21,7 +21,7 @@ import { CourseRecord, GameRecord, SkillRecord } from "./track-record";
 type Step = "player" | "drone";
 const SAY: Record<Step, { title: string; line: string }> = {
   player: { title: "Make your player", line: "Tap the arrows to change how you look. You can change it again any time." },
-  drone: { title: "Build your SOLO", line: "Pick a name, a shape and a color." },
+  drone: { title: "Pick your SOLO", line: "Choose one, then give it a name and a color." },
 };
 const card = "rounded-2xl bg-[var(--panel)] p-5 sm:p-7";
 const stage = "paper-room overflow-hidden rounded-2xl";
@@ -45,7 +45,7 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
           <h1 ref={title} tabIndex={-1} className="lula-shout text-5xl outline-none sm:text-7xl">
             Pick your player
           </h1>
-          <p className="mb-7 mt-3 max-w-xl text-lg font-medium">Eight everyday looks, four suits you earn. Switch any time.</p>
+          <p className="mb-7 mt-3 max-w-xl text-lg font-medium">Twelve players. Switch any time.</p>
         </div>
         <PlayerLineup />
         <div className="mx-auto mt-8 flex max-w-7xl flex-wrap items-end gap-6 px-4 sm:px-6">
@@ -79,7 +79,7 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
             {step === "player" ? playerName(save.name) : droneName(save.drone)}
           </p>
           {step === "player" ? <PlayerPicks /> : <DronePicks />}
-          {step === "drone" && !little && <p className="mt-3 text-sm text-[var(--soft)]">More parts open as you fix things at the Center.</p>}
+          {step === "drone" && !little && <p className="mt-3 text-sm text-[var(--soft)]">More colors open as you fix things at the Center.</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             {step === "player" ? (
               <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => setStep("drone")}>
@@ -177,7 +177,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
           </section>
         )}
       </div>
-      <p className="mt-8 text-[var(--soft)]">Your grown-up can see your courses, games, points, what you can do and how your planet is doing. So can a tutor your grown-up said yes to.</p>
+      <p className="mt-8 text-[var(--soft)]">Your grown-up, and anyone they invite, can see your courses, games, points, what you can do and how your planet is doing. So can a tutor your grown-up said yes to.</p>
     </div>
   );
 }

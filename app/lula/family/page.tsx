@@ -12,25 +12,34 @@ import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula/family");
 
-export default async function FamilyPage({ searchParams }: { searchParams: Promise<{ confirm?: string }> }) {
-  const { confirm } = await searchParams;
+export default async function FamilyPage({ searchParams }: { searchParams: Promise<{ confirm?: string; invited?: string }> }) {
+  const { confirm, invited } = await searchParams;
   const token = typeof confirm === "string" && /^[\w-]{20,64}$/.test(confirm) ? confirm : null;
   const [family, viewer, player, tutoring, rewards] = await Promise.all([loadFamily(), getViewer().catch(() => null), getLulaPlayer(), loadFamilyTutoring(), loadFamilyRewards()]);
-  if (!viewer && token) redirect(`/lula/sign-in?confirm=${token}`);
+  if (!viewer && token) redirect(`/lula/sign-in?confirm=${token}${invited ? "&invited=1" : ""}`);
   if (family)
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="lula-shout text-5xl sm:text-7xl">Your family.</h1>
-        <div className="mt-8">
-          <FamilyHome family={family} token={token} tutoring={tutoring} rewards={rewards} />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <h1 className="lula-shout text-4xl sm:text-6xl">Your family.</h1>
+        <div className="mt-6">
+          <FamilyHome family={family} token={token} invited={!!invited} tutoring={tutoring} rewards={rewards} />
         </div>
       </div>
     );
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      {invited ? (
+        <>
+          <h1 className="lula-shout text-5xl sm:text-7xl">You&apos;re invited.</h1>
+          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-[var(--soft)]">A parent wants you to stay involved with their kid on LULA. Set up your own account with the email the invite came to. Your invite will be waiting on your page.</p>
+        </>
+      ) : (
+        <>
       <h1 className="lula-shout text-5xl sm:text-7xl"><span className="whitespace-nowrap">Grown-ups</span> go first.</h1>
       <p className="mt-5 max-w-2xl text-xl leading-relaxed text-[var(--soft)]">Most of LULA is open to every kid. The rest needs a parent or guardian to say yes, from their own account.</p>
       <Levels />
+        </>
+      )}
       {player && !player.canTeach ? (
         <p className="mt-12 rounded-2xl bg-[var(--panel)] p-6 text-lg">You&apos;re signed in with a kid&apos;s account. A parent or guardian should sign out first, then set up their own.</p>
       ) : (
@@ -38,14 +47,14 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
           <h2 className="lula-shout text-3xl sm:text-4xl">Set up your account</h2>
           {!viewer && (
             <p className="mt-3 text-lg text-[var(--soft)]">
-              For parents and guardians. Already have one?{" "}
+              {invited ? "It's free." : "For parents and guardians."} Already have one?{" "}
               <Link href="/lula/sign-in" className="font-semibold text-white underline underline-offset-4">
                 Sign in
               </Link>
             </p>
           )}
           <div className="mt-6">
-            <ParentSetup signedInAs={viewer ? { name: viewer.member.full_name ?? "", email: viewer.member.email } : null} />
+            <ParentSetup invited={!!invited} signedInAs={viewer ? { name: viewer.member.full_name ?? "", email: viewer.member.email } : null} />
           </div>
         </section>
       )}

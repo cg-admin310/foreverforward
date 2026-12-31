@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { dropRequest, type myRewards } from "@/lib/actions/lula-rewards";
-import { syncNow, updateLula, useLula } from "@/lib/lula/progress";
+import { syncNow, unwrap, updateLula, useLula } from "@/lib/lula/progress";
 import { orderStep, orderText, type Order } from "@/lib/lula/rewards";
 import { balance, CREDIT_NAMES } from "@/lib/lula/wallet";
 import { useRun } from "@/components/lula/use-run";
@@ -27,6 +27,7 @@ export function usePoints(mine: Mine) {
   useEffect(() => {
     if (held !== undefined) updateLula((s) => (s.held === held ? s : { ...s, held }));
   }, [held]);
+  useEffect(() => void (mine && unwrap(mine.orders)), [mine]);
   return balance(save);
 }
 

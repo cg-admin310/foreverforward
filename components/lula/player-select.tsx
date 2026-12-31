@@ -6,7 +6,7 @@
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HAIR, NAME_A, NAME_B, owns, SKIN, WARDROBE, type Look, type Slot } from "@/lib/lula/catalog";
-import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, DRONE_PROPS, DRONE_TOPPERS, type DroneLook } from "@/lib/lula/drone";
+import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_NAMES, type DroneLook } from "@/lib/lula/drone";
 import { restyle, useLula } from "@/lib/lula/progress";
 import { jobsDone } from "@/lib/lula/save";
 import { StageBox } from "./stage-box";
@@ -24,7 +24,9 @@ const ROWS: { k: keyof Look; label: string }[] = [
 
 /** The spotlit stage. Drag to turn your player around. */
 export function PlayerView({ show = "player" }: { show?: "player" | "drone" }) {
-  const { look, drone, made } = useLula();
+  const { look: worn, drone, made } = useLula();
+  // The younger kids build theirs, so show the one they're building.
+  const look = { ...worn, teen: 0 };
   return (
     <StageBox label={show === "drone" ? "Your SOLO, hovering over a lit stage" : "Your player, standing on a lit stage"} scene={PlayerStage} with={{ look, drone: show === "drone" || made ? drone : undefined, show }} />
   );
@@ -75,7 +77,7 @@ export function PlayerPicks() {
   const step = (k: keyof Look, by: number) => {
     const all = choices(k);
     const at = all.findIndex((c) => c.i === save.look[k]);
-    restyle((s) => ({ look: { ...s.look, [k]: all[around(at, by, all.length)].i } }));
+    restyle((s) => ({ look: { ...s.look, [k]: all[around(at, by, all.length)].i, teen: 0 } }));
   };
   return (
     <div className="space-y-1.5">
@@ -91,13 +93,11 @@ export function PlayerPicks() {
 
 const DRONE_ROWS: { k: keyof DroneLook; label: string; items: { name: string; needs?: number }[] }[] = [
   { k: "name", label: "Name", items: DRONE_NAMES.map((name) => ({ name })) },
-  { k: "body", label: "Body", items: DRONE_BODIES },
+  { k: "body", label: "SOLO", items: [...DRONE_BODIES] },
   { k: "color", label: "Color", items: DRONE_COLORS },
   { k: "glow", label: "Lights", items: DRONE_GLOWS },
-  { k: "prop", label: "Flies with", items: DRONE_PROPS },
-  { k: "topper", label: "On top", items: DRONE_TOPPERS },
 ];
-/** Arrows for the drone. Parts that open with Outpost jobs show up once they're open. */
+/** Arrows for the SOLO. Colors that open with Outpost jobs show up once they're open. */
 export function DronePicks() {
   const save = useLula();
   const jobs = jobsDone(save);

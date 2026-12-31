@@ -507,7 +507,13 @@ export default function PrivacyPage() {
                 they did on LULA, which we delete after a year. No email or phone number is
                 asked for. The parent or guardian can see that list and any
                 note an educator writes home, get it by email each week, switch
-                things off, or delete the account at any time.
+                things off, or delete the account at any time. They can also
+                invite another adult by email. We keep that adult&apos;s name
+                and email, and they see nothing until they confirm the address
+                and say yes. An adult invited to follow along sees how the kid
+                is doing, but not who their friends are. One invited as another
+                parent or guardian can also change things after we&apos;ve
+                talked with them. The first parent can remove them at any time.
               </p>
               <p className={p}>
                 With their parent or guardian&apos;s okay, a kid can join a
@@ -516,13 +522,23 @@ export default function PrivacyPage() {
                 where the player is standing and phrases picked from a set
                 list. We keep a record of who opened and joined each room, and
                 of any report a player sends us, so we can look into a safety
-                concern. There is no typed chat, and players can&apos;t upload
-                photos or video.
+                concern. Players can&apos;t upload photos or video.
               </p>
               <p className={p}>
-                Voice in a LULA room is off until a parent or guardian switches
+                Two members ages 13 to 17 can type messages to each other
+                after both agree to be friends, and only while a parent or
+                guardian of each has messages switched on. We keep who is
+                friends with whom. We check each message automatically for
+                things like links, phone numbers and slurs, and delete
+                messages after 30 days. Our staff read them only when a member
+                reports a problem. A report keeps a copy of up to 40 recent
+                messages.
+              </p>
+              <p className={p}>
+                Voice on LULA is only for friends in the same room, and it is
+                off until a parent or guardian of each switches
                 it on. The sound goes
-                between the players in the room through a relay service, so
+                between those friends through a relay service, so
                 players can&apos;t see each other&apos;s internet address. We
                 don&apos;t record it or listen to it. When a member sends in a
                 game they built, we keep the game and show it with their made-up

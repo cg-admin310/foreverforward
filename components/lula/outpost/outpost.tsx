@@ -6,16 +6,16 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, MessageCircle, Shield, Users, Zap } from "lucide-react";
+import { ArrowUp, Megaphone, MessageCircle, Shield, Users, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PHRASES, playerName } from "@/lib/lula/catalog";
-import { DRONE_BODIES, DRONE_COLORS, DRONE_GLOWS, DRONE_PROPS, DRONE_TOPPERS, droneName } from "@/lib/lula/drone";
+import { DRONE_COLORS, DRONE_GLOWS, droneName } from "@/lib/lula/drone";
 import { bucket } from "@/lib/lula/buckets";
 import { rng } from "@/lib/lula/math";
 import { botsFor, SHIELD, type Bot } from "@/lib/lula/outpost/bots";
 import { FINDS } from "@/lib/lula/outpost/finds";
 import { job as findJob, JOBS, rankOf, type Job, type JobId } from "@/lib/lula/outpost/jobs";
-import { jobSpot, LAND, PLANET, site } from "@/lib/lula/outpost/world";
+import { jobSpot, LAND, move, PLANET, site } from "@/lib/lula/outpost/world";
 import { award, doneOnce, finishJob, useLula } from "@/lib/lula/progress";
 import { useRoom, type CrewJob } from "@/lib/lula/room";
 import { jobsDone } from "@/lib/lula/save";
@@ -24,7 +24,10 @@ import type { Meet } from "@/lib/lula/family";
 import { useVoice } from "@/lib/lula/voice";
 import { Closet } from "@/components/lula/center/closet";
 import { JetButtons, lookAround, newControls, Stick, useJet, useKeys } from "@/components/lula/center/controls";
-import { FriendsPanel, Phrases, TalkButton, useRoomCode } from "@/components/lula/center/friends";
+import { FriendsPanel, Phrases, TalkButton, useRoomCode, Waiting } from "@/components/lula/center/friends";
+import { CallCard, CallPanel } from "@/components/lula/center/calls";
+import { beside, useCalls } from "@/lib/lula/calls";
+import { usePals, useWhoIsHere } from "@/lib/lula/pals";
 import { Panel } from "@/components/lula/center/panel";
 import { Bench } from "./bench";
 import { Briefing } from "./briefing";
@@ -58,7 +61,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
   const router = useRouter();
   const [entered, setEntered] = useState(false);
   const [near, setNear] = useState<Near>(null);
-  const [panel, setPanel] = useState<"jobs" | "closet" | "friends" | "say" | "find" | null>(null);
+  const [panel, setPanel] = useState<"jobs" | "closet" | "friends" | "call" | "say" | "find" | null>(null);
   const [brief, setBrief] = useState<{ job: Job; join: CrewJob | null } | null>(null);
   const [mission, setMission] = useState<Mission | null>(null);
   const [calm, setCalm] = useState<boolean[]>([]);
@@ -70,13 +73,15 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
   const [offer, setOffer] = useState<{ from: string; job: CrewJob } | null>(null);
   const [lines, setLines] = useState<Record<string, string>>({});
   const [code, setCode] = useRoomCode();
-  const voice = useVoice(code);
+  const pals = usePals(meet === "ok", code);
+  const voice = useVoice(code, "", pals.talkers, pals.canTalk);
   const controls = useRef<Ride>({ ...newControls(), zap: false });
   const jet = useJet(controls);
   const setJet = jet.set;
   const fight = useRef<Fight | null>(null);
   const compass = useRef<HTMLDivElement>(null);
   const paid = useRef(new Set<number>());
+  const over = useRef<(s: string) => void>(() => {});
 
   const bubble = useCallback((id: string, k: number) => {
     setLines((l) => ({ ...l, [id]: PHRASES[k] }));
@@ -93,10 +98,10 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
       const now = before + (first ? 1 : 0);
       finishJob(m.job.id);
       award(m.job.bucket, points);
-      const parts = [...DRONE_BODIES, ...DRONE_COLORS, ...DRONE_GLOWS, ...DRONE_PROPS, ...DRONE_TOPPERS].filter((p) => p.needs > before && p.needs <= now).map((p) => p.name);
+      const parts = [...DRONE_COLORS, ...DRONE_GLOWS].filter((p) => p.needs > before && p.needs <= now).map((p) => p.name);
       const jobs = JOBS.filter((j) => j.needs > before && j.needs <= now).map((j) => j.name);
       sfx.win();
-      setResult({ job: m.job, points, first, rank: rankOf(now).name !== rankOf(before).name ? rankOf(now).name : null, opened: [...jobs.map((n) => `Job: ${n}`), ...parts.map((n) => `SOLO part: ${n}`)] });
+      setResult({ job: m.job, points, first, rank: rankOf(now).name !== rankOf(before).name ? rankOf(now).name : null, opened: [...jobs.map((n) => `Job: ${n}`), ...parts.map((n) => `SOLO color: ${n}`)] });
       setBench(false);
       setMission(null);
       setFighting(false);
@@ -105,12 +110,22 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
     [save]
   );
 
-  const room = useRoom(code, "outpost", LAND, { name: save.name, look: save.look, drone: save.drone }, {
+  const room = useRoom(code, "outpost", LAND, { name: save.name, look: save.look, drone: save.drone, handle: pals.me, blocked: pals.blocked, mates: pals.mates }, {
     say: bubble,
+    nudge: pals.poke,
     race: () => {},
     job: (from, j) => !paid.current.has(j.seed) && mission?.seed !== j.seed && setOffer({ from, job: j }),
     step: (seed, n) => {
+      // They finished before you got through the briefing.
+      if (brief?.join?.seed === seed && n >= brief.job.make(rng(seed)).steps.length) {
+        paid.current.add(seed);
+        setBrief(null);
+        over.current("They just finished that job. Catch the next one.");
+        return;
+      }
       if (!mission || mission.seed !== seed) return;
+      // Somebody's on it with you now.
+      if (!mission.crew) setMission({ ...mission, crew: true });
       if (n >= mission.steps) finish(mission);
       else setStep((s) => Math.max(s, n));
     },
@@ -121,6 +136,43 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
       if (left === 0) setCalm((c) => c.map((x, i) => x || i === b));
     },
   });
+  useWhoIsHere(pals.poke, room.everyone);
+  const myJob = useMemo<CrewJob | null>(() => mission && { job: mission.job.id, seed: mission.seed, at: mission.at }, [mission]);
+  const calls = useCalls({
+    pals,
+    room,
+    code,
+    setCode,
+    here: "outpost",
+    busy: bench,
+    job: myJob,
+    travel: () => false,
+    arrive: (at, join) => {
+      const on = join && findJob(join.job);
+      setEntered(true);
+      setPanel(null);
+      setResult(null);
+      setOffer(null);
+      setBench(false);
+      if (join?.seed !== mission?.seed) {
+        setMission(null);
+        setCalm([]);
+        fight.current = null;
+      }
+      if (on && mission?.seed !== join.seed && !paid.current.has(join.seed)) setBrief({ job: on, join });
+      if (at) {
+        setJet(!!at.fly);
+        controls.current.jump = beside(at, move);
+      } else if (on) {
+        const s = jobSpot(on.id);
+        controls.current.jump = { x: s.x - Math.sin(s.face) * 3, z: s.z - Math.cos(s.face) * 3, face: s.face, glow: true };
+      }
+      sfx.right();
+    },
+  });
+  const { tell } = calls;
+  useEffect(() => void (over.current = tell), [tell]);
+  const hasMates = pals.list.some((p) => p.kind === "friends");
   const together = room.status === "in" && room.friends.length > 0;
 
   // Someone who joins late, or misses a message, catches up within a few seconds.
@@ -148,11 +200,12 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
     setOffer(null);
     setPanel(null);
     setJet(true);
+    if (join) sendStep(seed, 0);
     if (!join && together) room.job({ job: job.id, seed, at });
   }
 
   const clear = mission !== null && calm.length > 0 && calm.every(Boolean);
-  const frozen = !entered || panel !== null || brief !== null || bench || result !== null;
+  const frozen = !entered || calls.going !== null || panel !== null || brief !== null || bench || result !== null;
   const find = near?.startsWith("find:") ? FINDS.find((f) => near === `find:${f.id}`) : undefined;
   const act = useCallback(() => {
     if (near === "board") setPanel("jobs");
@@ -198,6 +251,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
           friends={room.friends}
           poses={room.poses}
           lines={lines}
+          mates={pals.mates}
           target={target}
           jobId={mission?.job.id ?? null}
           fightRef={fight}
@@ -216,7 +270,8 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
         />
       </div>
 
-      {!entered && (
+      <div aria-hidden className={cn("pointer-events-none absolute inset-0 z-[35] bg-[var(--deep)] transition-opacity duration-200", calls.going ? "opacity-100" : "opacity-0")} />
+      {!entered && !calls.going && (
         <div className="tessel-intro absolute inset-0 z-30 flex flex-col items-center overflow-y-auto px-5 py-6 text-center" data-school={high ? "high" : "middle"}>
           <p className="mb-3 mt-auto font-bold tracking-wider text-[var(--gold)]">{high ? "HIGH SCHOOL" : "MIDDLE SCHOOL"} · AFTER THE LAST TRAM</p>
           <p className="lula-shout text-5xl sm:text-7xl">Out in the valley</p>
@@ -240,13 +295,13 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
         <>
           {panel === null && brief === null && (
             <>
-              <div className="absolute left-3 top-3 z-10 max-w-[60%] space-y-2">
+              <div className="absolute left-3 top-3 z-10 max-w-[52%] space-y-2 sm:max-w-[60%]">
                 {mission ? (
                   <div className="rounded-xl bg-[var(--deep)] p-3 pr-4">
                     <p className="font-extrabold leading-tight">{mission.job.name}</p>
                     <div ref={compass} className="mt-1.5 flex items-center gap-2 text-lg font-bold text-[var(--gold)]">
                       <ArrowUp className="h-6 w-6" aria-hidden />
-                      <span className="tabular-nums" />
+                      <span className="whitespace-nowrap tabular-nums" />
                       <span className="text-sm text-[var(--soft)]">{site(mission.job.id).name}</span>
                     </div>
                     <p className="mt-1 text-sm font-semibold" aria-live="polite">
@@ -283,7 +338,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
                 )}
               </div>
               <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1.5">
-                <div className="flex gap-1.5">
+                <div className="flex flex-col-reverse items-end gap-1.5 sm:flex-row">
                   {room.status === "in" && (
                     <button type="button" className={cn(chip, "inline-flex items-center gap-2")} onClick={() => setPanel("say")}>
                       <MessageCircle className="h-5 w-5" aria-hidden /> Say
@@ -291,9 +346,14 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
                   )}
                   <button type="button" className={cn(chip, "inline-flex items-center gap-2")} onClick={() => setPanel("friends")}>
                     <Users className="h-5 w-5" aria-hidden />
-                    {room.status === "in" ? `${room.everyone.length + 1} here` : "Friends"}
+                    {room.status === "in" ? `${room.everyone.length + 1} here` : "Friends"} <Waiting n={pals.waiting} />
                   </button>
                 </div>
+                {hasMates && (
+                  <button type="button" className={cn(chip, "inline-flex items-center gap-2")} aria-label="Call friends over" onClick={() => setPanel("call")}>
+                    <Megaphone className="h-5 w-5" aria-hidden /> Call<span className="-ml-1 hidden sm:inline">friends over</span>
+                  </button>
+                )}
                 <TalkButton voice={voice} />
               </div>
               {fighting && (
@@ -348,9 +408,14 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
               <Phrases onPick={(k) => (room.say(k), bubble("me", k), setPanel(null))} />
             </Panel>
           )}
+          {panel === "call" && (
+            <Panel title="Call friends over" onClose={() => setPanel(null)}>
+              <CallPanel calls={calls} pals={pals} friends={room.friends} here="outpost" job={mission?.job.name} />
+            </Panel>
+          )}
           {panel === "friends" && (
             <Panel title="Friends" onClose={() => setPanel(null)}>
-              <FriendsPanel meet={meet} canTalk={canTalk} code={code} setCode={setCode} status={room.status} friends={room.everyone} here="outpost" voice={voice} />
+              <FriendsPanel meet={meet} canTalk={canTalk} code={code} setCode={setCode} status={room.status} friends={room.everyone} here="outpost" voice={voice} pals={pals} nudge={room.nudge} />
             </Panel>
           )}
           {panel === "find" && find && (
@@ -367,7 +432,8 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
         </>
       )}
 
-      {offer && !bench && !mission && (
+      {!bench && <CallCard calls={calls} cost={mission ? `You'd leave your job: ${mission.job.name}.` : undefined} />}
+      {offer && !bench && !mission && !calls.incoming && !calls.going && (
         <div role="status" className="fixed inset-x-4 top-20 z-[60] mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-[var(--ink)]">
           <p className="text-lg font-bold leading-snug">
             {offer.from} took a job: {findJob(offer.job.job)!.name}
@@ -393,6 +459,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
           onStep={(n) => (setStep((s) => Math.max(s, n)), sendStep(mission.seed, n))}
           onDone={() => (sendStep(mission.seed, mission.steps), finish(mission))}
           onQuit={() => setBench(false)}
+          onCall={hasMates ? () => (setBench(false), setPanel("call")) : undefined}
         />
       )}
 

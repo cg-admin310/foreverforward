@@ -333,6 +333,12 @@ export const PAGES: Record<string, PageSeo> = {
       "The bigger kids' side of LULA Littles. Program a robot, crack codes, solve a mystery, make a comic and test what you build. Free for 3rd to 5th grade.",
     image: "/images/lula/deck/deck-hero.webp",
   },
+  "/lula/little/deck/city": {
+    title: "Run and fly a 3D city, a free game for grades 3 to 5",
+    description:
+      "Vault walls, run rooftops and fly over a 3D city, then race through it on foot or in the air. Free for 3rd to 5th grade, with no ads and no sign-in.",
+    image: "/images/lula/center.jpg",
+  },
   "/lula/little/deck/games": {
     title: "Free games and projects for 3rd to 5th grade",
     description:
@@ -396,7 +402,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/grown-ups": {
     title: "LULA for parents and educators",
     description:
-      "How LULA keeps kids safe: no account to play, no ads, no typed chat, and friends or voice only when you switch them on. Plus what each game practices.",
+      "How LULA keeps kids safe: no account to play, no ads, and friends, messages or voice only when you switch them on. Plus what each game practices.",
     image: "/images/lula/center.jpg",
   },
   "/lula/family": {

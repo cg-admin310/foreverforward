@@ -16,7 +16,7 @@ const wide = "mx-auto max-w-7xl px-4 sm:px-6";
 
 /** Everywhere a teen can go, with a picture where there is one. */
 const PLACES = [
-  { href: "/lula/center?go=valley", t: "Fix-it jobs", d: "The Center goes dark if nobody fixes it. Fly out to the valley with your SOLO, a drone you build yourself.", art: "solar-gardens", big: true },
+  { href: "/lula/center?go=valley", t: "Fix-it jobs", d: "The Center goes dark if nobody fixes it. Fly out to the valley with your SOLO.", art: "solar-gardens", big: true },
   { href: "/lula/arcade", t: "Nova’s Arcade", d: "Play the games. Then go in the back and build your own.", art: "nova-arcade" },
   { href: "/lula/projects", t: "Projects", d: `${PROJECTS.length} things to make with your hands. No kit to buy.`, art: "campus-day" },
   { href: "/lula/courses", t: "Courses", d: "How AI works. Where your paycheck goes. Four short lessons each.", art: "tram-stop" },
@@ -73,7 +73,7 @@ export default function LulaHome() {
       <section className="paper-room py-16 sm:py-24" aria-labelledby="player">
         <div className={wide}>
           <h2 id="player" className="lula-shout text-5xl sm:text-7xl">Pick your player</h2>
-          <p className="mb-7 mt-4 max-w-xl text-lg font-medium">Eight ways to walk in. Four suits you earn.</p>
+          <p className="mb-7 mt-4 max-w-xl text-lg font-medium">Twelve ways to walk in. Switch any time.</p>
         </div>
         <PlayerLineup home />
       </section>
@@ -131,7 +131,7 @@ export default function LulaHome() {
         <div className={`${wide} lg:flex lg:min-h-[46rem] lg:items-center`}>
           <div className="py-10 lg:max-w-[23rem] lg:py-32">
             <h2 id="center" className="lula-shout text-5xl sm:text-6xl">Meet at The Center</h2>
-            <p className="mt-5 text-lg font-medium leading-relaxed sm:text-xl">Strap on a jet pack and drop in. Bowl, shop, catch a show, or find out who invented the stuff in your pocket.</p>
+            <p className="mt-5 text-lg font-medium leading-relaxed sm:text-xl">Put on your armor and fly in. Bowl, shop, catch a show, or find out who invented the stuff in your pocket.</p>
             <Link href="/lula/center" className="lula-btn mt-7 !min-h-14 text-lg">
               Fly in
             </Link>
@@ -143,7 +143,7 @@ export default function LulaHome() {
         <div className={`${wide} grid gap-x-16 gap-y-10 lg:grid-cols-[1.25fr_1fr] lg:items-center`}>
           <div>
             <h2 id="real" className="lula-shout text-5xl sm:text-8xl">Points you can’t buy</h2>
-            <p className="mt-6 max-w-xl text-xl font-medium leading-relaxed">You earn them by learning, and that’s the only way. Not even your parents can pay for them. Spend them on suits, games and your planet. When somebody donates something real, it goes in the Reward Center.</p>
+            <p className="mt-6 max-w-xl text-xl font-medium leading-relaxed">You earn them by learning, and that’s the only way. Not even your parents can pay for them. Spend them on clothes, games and your planet. When somebody donates something real, it goes in the Reward Center.</p>
             <Link href="/lula/rewards" className="lula-btn mt-7 !min-h-14 text-lg">
               See the Reward Center
             </Link>

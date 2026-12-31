@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ART, type Piece } from "@/lib/lula/art";
-import { maker } from "@/lib/lula/museum";
+import { BEFORE, maker } from "@/lib/lula/museum";
 import { MakerMachine } from "@/components/lula/makers/machine";
 import type { BucketId } from "@/lib/lula/buckets";
 import { award, doneOnce, useLula } from "@/lib/lula/progress";
@@ -38,7 +38,7 @@ function Knob({ p }: { p: Piece }) {
   );
 }
 
-/** `id` is a museum spot: "maker:..." or "art:...". */
+/** `id` is a museum spot: "maker:...", "art:..." or "old:...". */
 export function Closer({ id }: { id: string }) {
   const [kind, name] = id.split(":");
   const a = kind === "art" ? ART.find((x) => x.id === name) : undefined;
@@ -51,6 +51,17 @@ export function Closer({ id }: { id: string }) {
         <p className="mt-2 text-lg leading-relaxed">{a.story}</p>
         <p className="mt-4 border-t-4 border-[var(--gold)] pt-3 text-lg font-semibold">{a.think}</p>
         <Seen id={`a:${a.id}`} bucket="math" />
+      </div>
+    );
+  const old = kind === "old" ? BEFORE.find((x) => x.id === name) : undefined;
+  if (old)
+    return (
+      <div key={id}>
+        <p className="text-lg font-bold text-[var(--gold)]">{old.name}</p>
+        <h3 className="mt-1 text-2xl font-extrabold leading-tight">{old.title}</h3>
+        <p className="mt-2 text-lg leading-relaxed">{old.story}</p>
+        <p className="mt-4 border-t-4 border-[var(--gold)] pt-3 text-lg font-semibold">{old.think}</p>
+        <Seen id={`old:${old.id}`} bucket="science" />
       </div>
     );
   if (!e) return null;

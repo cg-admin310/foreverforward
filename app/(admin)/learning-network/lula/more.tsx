@@ -10,6 +10,8 @@ import { reviewGame, type ReviewGame } from "@/lib/actions/lula-games";
 import { reviewVideo } from "@/lib/actions/lula-media";
 import { gradeName } from "@/lib/lula/school";
 import { checkParent, type FamilyRow } from "@/lib/actions/lula-family";
+import { setOpen, type loadOpen } from "@/lib/actions/lula-open";
+import { OPENABLE } from "@/lib/lula/open-names";
 import { handleReport, type RoomReport } from "@/lib/actions/lula-safety";
 import type { ReviewVideo } from "@/lib/actions/lula-tutors";
 import { bucket } from "@/lib/lula/buckets";
@@ -26,7 +28,7 @@ export function Reports({ reports, act, busy, card }: Shared & { reports: RoomRe
   if (!reports.length) return null;
   return (
     <section>
-      <h2 className="text-lg font-semibold">Reports from rooms</h2>
+      <h2 className="text-lg font-semibold">Reports from players</h2>
       <ul className="mt-3 space-y-3">
         {reports.map((r) => (
           <li key={r.id} className={card}>
@@ -36,9 +38,21 @@ export function Reports({ reports, act, busy, card }: Shared & { reports: RoomRe
                   {REASON[r.reason]} {r.handled && <span className="font-normal text-[var(--ff-muted)]">(done)</span>}
                 </p>
                 <p>
-                  {r.by} reported {r.about}, room {r.room}, {new Date(r.at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })}
+                  {r.by} reported {r.about}{r.aboutWho && ` (${r.aboutWho})`}{r.room ? `, room ${r.room}` : " in messages"}, {new Date(r.at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })}
                 </p>
-                <p className="text-sm text-[var(--ff-muted)]">In the room: {r.inRoom.join(", ") || "Nobody on record"}</p>
+                <p className="text-sm text-[var(--ff-muted)]">{r.room ? "In the room" : "The two of them"}: {r.inRoom.join(", ") || "Nobody on record"}</p>
+                {r.words.length > 0 && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer font-semibold">Read the {r.words.length} messages sent with it</summary>
+                    <ul className="mt-2 max-h-80 space-y-1.5 overflow-y-auto">
+                      {r.words.map((w, i) => (
+                        <li key={i}>
+                          <span className="font-semibold">{w.by}:</span> {w.body} <span className="text-sm text-[var(--ff-muted)]">{new Date(w.at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "short", timeStyle: "short" })}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
               {!r.handled && (
                 <Button disabled={busy} onClick={() => act(() => handleReport(r.id), "Marked done.")}>
@@ -144,8 +158,8 @@ export function GameReview({ games, ...shared }: Shared & { games: ReviewGame[] 
   );
 }
 
-/** They confirmed their email and added a kid, so they're waiting for us to talk with them. */
-export const needsTalk = (f: FamilyRow) => f.verified && f.note === null && f.kids.length > 0;
+/** They confirmed their email and added a kid, or another parent made them a second one, so they're waiting for us to talk with them. */
+export const needsTalk = (f: FamilyRow) => f.verified && f.note === null && (f.kids.length > 0 || f.shared.some((k) => k.can === "manage"));
 
 function OneFamily({ f, act, busy, card }: Shared & { f: FamilyRow }) {
   const [note, setNote] = useState("");
@@ -153,7 +167,7 @@ function OneFamily({ f, act, busy, card }: Shared & { f: FamilyRow }) {
     <li className={`${card} flex flex-wrap items-start justify-between gap-4`}>
       <div className="min-w-0">
         <p className="font-semibold">
-          {f.name} <span className="font-normal text-[var(--ff-muted)]">({f.note !== null ? "talked" : !f.verified ? "hasn't confirmed their email" : f.kids.length ? "waiting to talk" : "no kids added yet"})</span>
+          {f.name} <span className="font-normal text-[var(--ff-muted)]">({f.note !== null ? "talked" : !f.verified ? "hasn't confirmed their email" : needsTalk(f) ? "waiting to talk" : f.shared.length ? "following along" : "no kids added yet"})</span>
         </p>
         <p className="text-sm">
           <a href={`mailto:${f.email}`} className="underline underline-offset-2">{f.email}</a>
@@ -164,6 +178,9 @@ function OneFamily({ f, act, busy, card }: Shared & { f: FamilyRow }) {
             {k.name}, {gradeName(k.grade)}: {k.on.join(", ") || "nothing switched on"}
           </p>
         ))}
+        {f.shared.length > 0 && (
+          <p className="mt-1 text-sm">Invited by another parent: {f.shared.map((k) => `${k.name} (${k.can === "manage" ? "parent or guardian" : "follows along"})`).join(", ")}</p>
+        )}
         {f.note && <p className="mt-1 text-sm text-[var(--ff-muted)]">{f.note}</p>}
       </div>
       {f.note !== null ? (
@@ -189,11 +206,64 @@ function OneFamily({ f, act, busy, card }: Shared & { f: FamilyRow }) {
     </li>
   );
 }
+/** Our own switches. Closed beats every parent's switch, for every family at once. */
+export function OpenSwitches({ open, act, busy, card }: Shared & { open: Awaited<ReturnType<typeof loadOpen>> }) {
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">Open or closed for everyone</h2>
+      <p className="mt-1 text-sm text-[var(--ff-muted)]">Closed beats every parent&apos;s switch. New messages, calls and prize requests stop right away, and a call already going ends within about 30 seconds. Nothing is deleted, so parents&apos; answers are still there when you open it again. Any LULA reviewer can close one. Only a super admin can open one.</p>
+      {!open.rows ? (
+        <p className="mt-3">All of them are closed. Run migrations 052 and 053 to be able to open them.</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {OPENABLE.map((o) => {
+            const row = open.rows!.find((r) => r.what === o.id);
+            const on = !!row?.open;
+            return (
+              <li key={o.id} className={card}>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex-1 basis-72">
+                    <p className="font-semibold">
+                      {o.name}: {on ? "open" : "closed"}
+                    </p>
+                    <p>{on ? o.open : o.closed}</p>
+                    {row?.at && (
+                      <p className="mt-1 text-sm text-[var(--ff-muted)]">
+                        {on ? "Opened" : "Closed"} by {row.by || "staff"}, {new Date(row.at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })}
+                      </p>
+                    )}
+                  </div>
+                  {on ? (
+                    <Button variant="outline" disabled={busy} onClick={() => act(() => setOpen(o.id, false), `${o.name}: closed for everyone.`)}>
+                      Close it
+                    </Button>
+                  ) : (
+                    open.canOpen && (
+                      <Button
+                        disabled={busy}
+                        onClick={() => {
+                          if (window.confirm(`Open "${o.name}" for every family whose parent said yes? Only do this after the lawyer and the child safety reviewer have signed off.`)) void act(() => setOpen(o.id, true), `${o.name}: open.`);
+                        }}
+                      >
+                        Open it
+                      </Button>
+                    )
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function Families({ families, ...shared }: Shared & { families: FamilyRow[] }) {
   return (
     <section>
       <h2 className="text-lg font-semibold">Families</h2>
-      <p className="mt-1 text-sm text-[var(--ff-muted)]">Talk with each parent or guardian once and make sure it&apos;s really them. Classes, friends and voice stay closed for their kids until you do, and a kid under 13 can&apos;t use their account at all. Friends and voice also need the parent&apos;s own switch.</p>
+      <p className="mt-1 text-sm text-[var(--ff-muted)]">Talk with each parent or guardian once and make sure it&apos;s really them. Classes, friends, messages and voice stay closed for their kids until you do, and a kid under 13 can&apos;t use their account at all. Friends, messages and voice also need the parent&apos;s own switches.</p>
       <ul className="mt-3 space-y-3">
         {families.map((f) => (
           <OneFamily key={f.id} f={f} {...shared} />

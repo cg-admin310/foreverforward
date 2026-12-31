@@ -24,7 +24,7 @@ function Aim() {
   return null;
 }
 
-function Space({ still }: { still: boolean }) {
+export function Space({ still }: { still: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uTime: { value: 0 }, uNoise: { value: noiseTexture() } }, vertexShader: SPACE_V, fragmentShader: SPACE_F }), []);
   useEffect(() => () => mat.dispose(), [mat]);
   useFrame(({ clock }) => {

@@ -1,12 +1,16 @@
 "use client";
 
-// A player, built from simple shapes: six skin tones, eight hairstyles.
+// A player: one of the 3D teens, or the one you build yourself from simple
+// shapes, with six skin tones and eight hairstyles.
 
-import { useRef } from "react";
+import { Suspense, useDeferredValue, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { BOTTOMS, JETS, SHOES, SKIN, TOPS, type Look, type Wear } from "@/lib/lula/catalog";
+import { BOTTOMS, SHOES, SKIN, TOPS, type Look, type Wear } from "@/lib/lula/catalog";
 import { Sign } from "@/components/lula/sign";
+import { Flame } from "./flames";
+import { StandIn } from "./stand-in";
+import { Teen, type Act } from "./teen";
 
 const HAIR_COLOR = "#17110E";
 
@@ -100,6 +104,35 @@ function Hair({ style }: { style: number }) {
   }
 }
 
+/** Hats sit on top of the hair, however tall it is. */
+const PERCH: Record<number, [number, number, number]> = { 1: [0.3, -0.1, 1.24], 5: [0.36, -0.01, 1] };
+function Hat({ beanie, hair }: { beanie: boolean; hair: number }) {
+  const [y, z, size] = PERCH[hair] ?? [0.07, -0.01, 1.06];
+  const color = beanie ? "#B4532A" : "#1B2A55";
+  return (
+    <group position={[0, y, z]} scale={size}>
+      <mesh scale={[1, beanie ? 1.12 : 0.95, 1.03]}>
+        <sphereGeometry args={[0.325, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshLambertMaterial color={color} />
+      </mesh>
+      {beanie ? (
+        <mesh position={[0, 0.03, 0]}>
+          <cylinderGeometry args={[0.335, 0.34, 0.11, 24]} />
+          <meshLambertMaterial color="#9A4320" />
+        </mesh>
+      ) : (
+        <>
+          <mesh position={[0, 0.015, 0.36]} rotation={[0.08, 0, 0]} scale={[1, 1, 0.95]}>
+            <cylinderGeometry args={[0.24, 0.24, 0.025, 24]} />
+            <meshLambertMaterial color="#F2A93B" />
+          </mesh>
+          <Sign text="LULA" width={0.3} height={0.13} color="#F2A93B" size={0.92} position={[0, 0.14, 0.325]} />
+        </>
+      )}
+    </group>
+  );
+}
+
 const STAR = (() => {
   const s = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
@@ -112,7 +145,7 @@ const STAR = (() => {
 function Print({ wear }: { wear: Wear }) {
   const ink = wear.ink ?? "#FFFFFF";
   const front = 0.223;
-  const text = wear.print === "ff" ? "FF" : wear.print === "lula" ? "LULA" : wear.print === "number" ? "23" : null;
+  const text = wear.print === "ff" ? "FF" : wear.print === "lula" ? "LULA" : wear.print === "number" ? "23" : wear.print === "letter" ? "L" : null;
   return (
     <>
       {wear.hood && (
@@ -151,67 +184,37 @@ function Print({ wear }: { wear: Wear }) {
   );
 }
 
-/** The pack on your back. The flames show while you're flying. */
-export function JetPack({ jet, flying }: { jet: number; flying?: React.RefObject<boolean> }) {
-  const wear = JETS[jet] ?? JETS[0];
-  const fire = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    const g = fire.current!;
-    g.visible = !!flying?.current;
-    g.scale.y = 1 + Math.sin(clock.elapsedTime * 38) * 0.18;
-  });
-  return (
-    <group position={[0, 1.1, -0.34]}>
-      <mesh>
-        <boxGeometry args={[0.16, 0.4, 0.16]} />
-        <meshLambertMaterial color="#0F1E45" />
-      </mesh>
-      {[-0.16, 0.16].map((x) => (
-        <group key={x} position={[x, 0, 0]}>
-          <mesh>
-            <capsuleGeometry args={[0.115, 0.34, 6, 14]} />
-            <meshLambertMaterial color={wear.color} />
-          </mesh>
-          <mesh position={[0, 0.06, 0]}>
-            <cylinderGeometry args={[0.119, 0.119, 0.07, 16]} />
-            <meshBasicMaterial color={wear.ink} toneMapped={false} />
-          </mesh>
-          <mesh position={[0, -0.32, 0]}>
-            <cylinderGeometry args={[0.07, 0.105, 0.12, 14]} />
-            <meshLambertMaterial color="#39456E" />
-          </mesh>
-        </group>
-      ))}
-      <group ref={fire} position={[0, -0.38, 0]} visible={false}>
-        {[-0.16, 0.16].map((x) => (
-          <group key={x} position={[x, 0, 0]}>
-            <mesh position={[0, -0.26, 0]} rotation={[Math.PI, 0, 0]}>
-              <coneGeometry args={[0.095, 0.52, 12]} />
-              <meshBasicMaterial color="#FF8A3C" transparent opacity={0.8} depthWrite={false} toneMapped={false} />
-            </mesh>
-            <mesh position={[0, -0.14, 0]} rotation={[Math.PI, 0, 0]}>
-              <coneGeometry args={[0.055, 0.28, 10]} />
-              <meshBasicMaterial color="#FFF3B8" toneMapped={false} />
-            </mesh>
-          </group>
-        ))}
-      </group>
-    </group>
-  );
-}
-
 interface CharacterProps {
   look: Look;
   walking: React.RefObject<boolean>;
-  /** Give them a jet pack to wear. */
-  pack?: boolean;
+  /** They have armor. It goes on when they fly; "show" keeps it on. */
+  armor?: boolean | "show";
   flying?: React.RefObject<boolean>;
   sitting?: React.RefObject<boolean>;
   /** A throw or a swing: 0 is at rest, 1 is arm up and out. */
   reach?: React.RefObject<number>;
+  /** Racing moves. */
+  act?: React.RefObject<Act>;
 }
+export function Character(p: CharacterProps) {
+  // While somebody new loads, whoever was there stays put.
+  const look = useDeferredValue(p.look);
+  if (!p.look.teen) return <Figure {...p} />;
+  return (
+    <Suspense fallback={<Figure {...p} />}>
+      <StandIn key={look.teen} instead={<Figure {...p} />}>
+        {look.teen ? <Teen {...p} look={look} /> : <Figure {...p} />}
+      </StandIn>
+    </Suspense>
+  );
+}
+
+/** The figure you build puts on simple plates to fly: white, with your top's color on the edges. */
+const PLATE = "#F3F5FA";
+const wearAll = (list: (THREE.Object3D | null)[], on: boolean) => list.forEach((o) => o && (o.visible = on));
+
 /** Reads its refs every frame, so moving never re-renders the character. */
-export function Character({ look, walking, pack, flying, sitting, reach }: CharacterProps) {
+function Figure({ look, walking, armor, flying, sitting, reach, act }: CharacterProps) {
   const skin = SKIN[look.skin];
   const wear = TOPS[look.top];
   const top = wear.color;
@@ -221,13 +224,16 @@ export function Character({ look, walking, pack, flying, sitting, reach }: Chara
   const arms = useRef<(THREE.Group | null)[]>([]);
   const body = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
+  const plates = useRef<(THREE.Object3D | null)[]>([]);
   const swing = useRef(0);
   const air = useRef(0);
   const sit = useRef(0);
   const t = useRef(0);
   useFrame((_, dt) => {
     const up = !!flying?.current;
-    const go = walking.current && !up ? 1 : 0;
+    const m = act?.current;
+    const busy = m ? Math.min(1, m.jump + m.vault + m.slide) : 0;
+    const go = walking.current && !up && !busy ? 1 : 0;
     t.current += dt * (go ? 10 : 2);
     const k = Math.min(1, dt * 10);
     swing.current += (go - swing.current) * k;
@@ -235,16 +241,17 @@ export function Character({ look, walking, pack, flying, sitting, reach }: Chara
     sit.current += ((sitting?.current ? 1 : 0) - sit.current) * k;
     const s = Math.sin(t.current) * swing.current;
     const [a, q, r] = [air.current, sit.current, reach?.current ?? 0];
-    legs.current.forEach((l, i) => l && (l.rotation.x = (i ? -1 : 1) * s * 0.75 + a * (0.35 + (i ? 0.18 : 0) + Math.sin(t.current * 1.6 + i) * 0.06) - q * 1.5));
+    legs.current.forEach((l, i) => l && (l.rotation.x = (i ? -1 : 1) * s * 0.75 + a * (0.35 + (i ? 0.18 : 0) + Math.sin(t.current * 1.6 + i) * 0.06) * (1 - (m?.dive ?? 0)) - q * 1.5 - (m ? (m.jump * (i ? 1 : -0.4) + m.vault * 1.3 + m.slide * (i ? 0.8 : 1.4)) : 0)));
     arms.current.forEach((l, i) => {
       if (!l) return;
-      l.rotation.x = (i ? 1 : -1) * s * 0.65 - q * 0.7 - (i ? 0 : r * 2.6);
-      l.rotation.z = (i ? 0.12 : -0.12) * (1 + a * 3);
+      l.rotation.x = (i ? 1 : -1) * s * 0.65 - q * 0.7 - (i ? 0 : r * 2.6) - (i ? (m?.dive ?? 0) * 2.8 : 0);
+      l.rotation.z = (i ? 0.12 : -0.12) * (1 + a * 3 * (1 - (m?.dive ?? 0)));
     });
     const b = body.current!;
     b.position.y = Math.abs(Math.cos(t.current)) * 0.05 * swing.current + Math.sin(t.current) * 0.008 * (1 - swing.current) - q * 0.12;
     b.rotation.x = a * (walking.current ? 0.4 : 0.06);
-    shadow.current!.visible = a < 0.5;
+    shadow.current!.visible = a < 0.5 && !act;
+    wearAll(plates.current, armor === "show" || (!!armor && a > 0.25));
   });
   return (
     <group>
@@ -259,10 +266,39 @@ export function Character({ look, walking, pack, flying, sitting, reach }: Chara
               <capsuleGeometry args={[0.125, 0.44, 4, 10]} />
               <meshLambertMaterial color={pants} />
             </mesh>
+            {BOTTOMS[look.bottom].pocket && (
+              <mesh position={[i ? 0.115 : -0.115, -0.3, 0]}>
+                <boxGeometry args={[0.07, 0.2, 0.17]} />
+                <meshLambertMaterial color="#94733F" />
+              </mesh>
+            )}
             <mesh position={[0, -0.69, 0.06]}>
               <boxGeometry args={[0.23, 0.16, 0.4]} />
               <meshLambertMaterial color={shoe} />
             </mesh>
+            {armor && (
+              <group ref={(g) => void (plates.current[i] = g)} visible={false}>
+                <mesh position={[0, -0.18, 0]}>
+                  <cylinderGeometry args={[0.165, 0.145, 0.3, 14]} />
+                  <meshLambertMaterial color={PLATE} />
+                </mesh>
+                <mesh position={[0, -0.52, 0.01]}>
+                  <cylinderGeometry args={[0.15, 0.17, 0.32, 14]} />
+                  <meshLambertMaterial color={PLATE} />
+                </mesh>
+                <mesh position={[0, -0.35, 0.01]}>
+                  <cylinderGeometry args={[0.162, 0.162, 0.05, 14]} />
+                  <meshLambertMaterial color={top} />
+                </mesh>
+                <mesh position={[0, -0.7, 0.06]}>
+                  <boxGeometry args={[0.27, 0.19, 0.44]} />
+                  <meshLambertMaterial color={PLATE} />
+                </mesh>
+                <group position={[0, -0.78, 0]}>
+                  <Flame trail={look.jet} />
+                </group>
+              </group>
+            )}
           </group>
         ))}
         <mesh position={[0, 1.08, 0]} scale={[1, 1, 0.72]}>
@@ -270,13 +306,40 @@ export function Character({ look, walking, pack, flying, sitting, reach }: Chara
           <meshLambertMaterial color={top} />
         </mesh>
         <Print wear={wear} />
-        {pack && <JetPack jet={look.jet} flying={flying} />}
+        {armor && (
+          <group ref={(g) => void (plates.current[2] = g)} visible={false}>
+            <mesh position={[0, 1.2, 0.02]} scale={[1, 1, 0.8]}>
+              <capsuleGeometry args={[0.33, 0.14, 5, 18]} />
+              <meshLambertMaterial color={PLATE} />
+            </mesh>
+            <mesh position={[0, 0.86, 0]} scale={[1, 1, 0.8]}>
+              <cylinderGeometry args={[0.315, 0.315, 0.08, 20]} />
+              <meshLambertMaterial color={top} />
+            </mesh>
+            <mesh position={[0, 1.24, 0.285]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.07, 0.07, 0.03, 6]} />
+              <meshBasicMaterial color="#8FF5E2" toneMapped={false} />
+            </mesh>
+          </group>
+        )}
         {[-0.38, 0.38].map((x, i) => (
           <group key={x} ref={(g) => void (arms.current[i] = g)} position={[x, 1.32, 0]} rotation={[0, 0, x > 0 ? 0.12 : -0.12]}>
             <mesh position={[0, -0.19, 0]}>
               <capsuleGeometry args={[0.095, 0.28, 4, 10]} />
-              <meshLambertMaterial color={top} />
+              <meshLambertMaterial color={wear.sleeve ?? top} />
             </mesh>
+            {armor && (
+              <group ref={(g) => void (plates.current[3 + i] = g)} visible={false}>
+                <mesh position={[0, 0.01, 0]}>
+                  <sphereGeometry args={[0.135, 14, 10]} />
+                  <meshLambertMaterial color={PLATE} />
+                </mesh>
+                <mesh position={[0, -0.32, 0]}>
+                  <cylinderGeometry args={[0.115, 0.125, 0.16, 14]} />
+                  <meshLambertMaterial color={PLATE} />
+                </mesh>
+              </group>
+            )}
             <mesh position={[0, -0.45, 0]}>
               <sphereGeometry args={[0.1, 12, 10]} />
               <meshLambertMaterial color={skin} />
@@ -303,6 +366,7 @@ export function Character({ look, walking, pack, flying, sitting, reach }: Chara
             <meshBasicMaterial color="#3A1712" />
           </mesh>
           <Hair style={look.hair} />
+          {(look.extra === 8 || look.extra === 9) && <Hat beanie={look.extra === 9} hair={look.hair} />}
           {look.extra === 1 &&
             [-0.1, 0.1].map((x) => (
               <mesh key={x} position={[x, 0, 0.29]}>
@@ -355,6 +419,28 @@ export function Character({ look, walking, pack, flying, sitting, reach }: Chara
               <torusGeometry args={[0.31, 0.05, 8, 24]} />
               <meshLambertMaterial color="#FFC93C" />
             </mesh>
+          </group>
+        )}
+        {look.extra === 10 && (
+          <group>
+            <mesh position={[0, 1.12, -0.31]}>
+              <boxGeometry args={[0.44, 0.56, 0.22]} />
+              <meshLambertMaterial color="#7A5230" />
+            </mesh>
+            <mesh position={[0, 1.33, -0.32]}>
+              <boxGeometry args={[0.47, 0.16, 0.26]} />
+              <meshLambertMaterial color="#8E6238" />
+            </mesh>
+            <mesh position={[0, 0.99, -0.44]}>
+              <boxGeometry args={[0.28, 0.2, 0.07]} />
+              <meshLambertMaterial color="#8E6238" />
+            </mesh>
+            {[-0.17, 0.17].map((x) => (
+              <mesh key={x} position={[x, 1.2, 0.185]} rotation={[-0.12, 0, 0]}>
+                <boxGeometry args={[0.055, 0.42, 0.04]} />
+                <meshLambertMaterial color="#5E3D22" />
+              </mesh>
+            ))}
           </group>
         )}
         {look.extra === 3 && (

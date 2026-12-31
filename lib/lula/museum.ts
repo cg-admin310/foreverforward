@@ -48,3 +48,21 @@ export const makerHref = (e: Exhibit) => `/lula/makers/${e.id}`;
 /** The name it has in a save. */
 export const makerKey = (id: string) => `mk:${id}`;
 export const MAKER_POINTS = 40;
+
+/** Things from before: what people carried and plugged in back in the 2020s. Every fact here is a real one. */
+export interface Old {
+  id: string;
+  name: string;
+  title: string;
+  story: string;
+  think: string;
+}
+export const BEFORE: Old[] = [
+  { id: "phone", name: "Phone, 2026", title: "A computer in your pocket", story: "Almost everybody carried one of these. It was a phone, a camera, a map and a game machine in one flat box. It had far more computing power than the computer that guided the first people to the moon.", think: "If one thing did all that, what would you want the next one to do?" },
+  { id: "controller", name: "Game controller, 2026", title: "Two sticks and a lot of switches", story: "Each button is a switch. Press it and it closes a circuit, and the game gets the message before you can blink. The sticks measure how far you push, so a little push means walk and a big push means run.", think: "Which would be harder to build: a button or a stick? Why?" },
+  { id: "laptop", name: "Laptop, 2026", title: "It folded in half", story: "People typed on it with their fingers, one letter at a time. The layout of the letters came from typewriters in the 1870s, and people kept using it because they already knew it.", think: "What do you do a certain way only because everybody already does?" },
+  { id: "router", name: "Wi-Fi router, 2026", title: "Internet with no wire", story: "A cable brought the internet to the house. This box turned it into radio waves, so every phone and laptop in the house could share it. Thick walls made the signal weaker, so where you put it mattered.", think: "Where would you put one at your place so it reaches every room?" },
+  { id: "server", name: "Server, 2026", title: "Where the internet lived", story: "When you watched a video, a machine like this one sent it to you. Thousands of them stood in rows in buildings called data centers, and people worked day and night to keep them cool and running.", think: "Computers get hot when they work. How would you cool a whole room of them?" },
+];
+/** What the planet in the middle is doing, a step at a time. */
+export const GROW = ["A new planet. Cold, dry and red.", "Warm it up. Ice melts into water.", "Plant it. Green things make air.", "Now people can move in."];

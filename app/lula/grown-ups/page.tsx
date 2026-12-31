@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { AskForm } from "@/components/lula/ask-form";
 import { Levels } from "@/components/lula/family/levels";
+import { getOpen } from "@/lib/lula/open";
+import type { Open } from "@/lib/lula/open-names";
 import { GAMES } from "@/lib/lula/catalog";
 import { DAILY_MAX, START_POINTS } from "@/lib/lula/wallet";
 import { COOL as COOL_GAME } from "@/lib/lula/little/full-sync";
@@ -11,24 +13,31 @@ import { pageMetadata } from "@/lib/seo/pages";
 export const metadata = pageMetadata("/lula/grown-ups");
 
 const ABOUT: Record<School, string> = {
-  elementary: "LULA Littles: the Full Sync crew and their game, six short games on Paper Hill, and short classes. Paper Hill and the classes read out loud and aren't timed. The Full Sync game has a heat meter, and if it fills up, kids just try again. No rooms, no voice, no arcade.",
+  elementary: "LULA Littles: the Full Sync crew and their game, six short games on Paper Hill, and short classes. Paper Hill and the classes read out loud and aren't timed. The Full Sync game has a heat meter, and if it fills up, kids just try again. Sky Deck, for 3rd to 5th grade, adds harder games and a 3D city to run, fly and race in. No typing and no voice.",
   middle: "The Center: a 3D world where they fix real-world tech, play and build arcade games, and take courses on AI, game making and close reading.",
   high: "The same Center, with their own classmates and educators, and courses on paychecks, credit and arguing with data.",
 };
-const RULES = [
+/** "friends, messages and voice", with only what's open. */
+const talkList = (o: Open) => {
+  const l = ["friends", ...(o.messages ? ["messages"] : []), ...(o.voice ? ["voice"] : [])];
+  return l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : l[0];
+};
+const rules = (o: Open) => [
   ["No account needed to play", "Without one, points and outfits stay in your kid's own browser. We don't ask for a name, an age or an email."],
   ["You hold the switches", "A kid can't make their own account. You make yours first, then theirs, and you can switch things off, change the password or delete it any time."],
-  ["No ads, nothing to buy", "Outfits, suits, arcade games and rewards come from points, and points come from learning. SOLO parts open up as kids finish fix-it jobs. Nobody can pay for any of it."],
+  ["No ads, nothing to buy", "Outfits, arcade games and rewards come from points, and points come from learning. SOLO parts open up as kids finish fix-it jobs. Nobody can pay for any of it."],
   ["Kids can't post pictures or video", "There's no way for a kid to upload a photo, a video or a file anywhere in LULA. Only educators post videos, and we watch each one first."],
-  ["No typed chat", "In a room, kids send set phrases like \"Good game\". They can't type to each other."],
-  ["Friends and voice are off until you say yes", "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."],
+  !o.messages ? ["Set phrases, no typing", "In a room, kids send set phrases like \"Good game\". Typing to each other is closed for everyone right now."] : ["Set phrases first, typing only between friends", "In a room, kids send set phrases like \"Good game\". Two teens can type only after both say yes to being friends, and you and the other parent have both switched messages on."],
+  o.messages || o.voice ? [`F${talkList(o).slice(1)} are off until you say yes`, "Each has its own switch in your account, for ages 13 to 17. They start working after we've talked with you once, so we know it's really you."] : ["Meeting friends is off until you say yes", "It has its own switch in your account, for ages 13 to 17. It starts working after we've talked with you once, so we know it's really you."],
   ["Rooms are by code only", "Rooms need a code from a friend at the same school level, hold eight players at most, and close after four hours. Only kids 13 to 17 whose parent or guardian said yes can open or join one. Adults can't."],
+  ...(o.deck ? [["3rd to 5th grade has its own rooms", "Sky Deck kids ages 7 to 12 can play together after you say yes and we've talked with you. Everyone in the room is a Sky Deck kid. Nobody from the middle or high school side can get in, and our database checks that every time. No typing and no voice, only set phrases."]] : []),
   ["We play every game first", "Kids can build games and send them in. A game is made of tiles and rules, so it can't hold a picture, a link or code. Somebody at Forever Forward plays it before it opens, and it carries a made-up player name, never a real one."],
   ["Educators go through you", "There's no way for an educator and a kid to message each other here. You ask, and we set it up with you. We read and watch everything they post before it goes up."],
   ["Feelings stay private", "What a kid picks in Reset isn't saved or sent anywhere."],
-] as const;
+];
 
-export default function GrownUpsPage() {
+export default async function GrownUpsPage() {
+  const open = await getOpen();
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="lula-shout text-5xl sm:text-7xl">What your kid gets, and how we keep it safe.</h1>
@@ -37,7 +46,7 @@ export default function GrownUpsPage() {
       <section id="safe" className="mt-14 scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">How we keep it safe</h2>
         <dl className="mt-6">
-          {RULES.map(([t, d]) => (
+          {rules(open).map(([t, d]) => (
             <div key={t} className="grid gap-1 border-t border-[var(--line)] py-5 sm:grid-cols-[17rem_1fr] sm:gap-8">
               <dt className="text-lg font-bold">{t}</dt>
               <dd className="text-lg leading-relaxed text-[var(--soft)]">{d}</dd>
@@ -73,8 +82,8 @@ export default function GrownUpsPage() {
       </section>
 
       <section id="loop" className="mt-14 max-w-3xl scroll-mt-32">
-        <h2 className="lula-shout text-3xl sm:text-4xl">You see it all</h2>
-        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Your family page lists what your kid played, finished, made and scored, which educators they follow, and when they met friends. Educators can write home to you there. We email you a summary each Sunday, and right away if your kid reports a problem. Kids know you can see it, because we tell them.</p>
+        <h2 className="lula-shout text-3xl sm:text-4xl">You see how it&apos;s going</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Your family page lists what your kid played, finished, made and scored, which educators they follow, and who their friends here are.{open.messages && " It doesn't show what friends type to each other."} Educators can write home to you there. We email you a summary each Sunday, and right away if your kid reports a problem. Kids know you can see it, because we tell them.</p>
       </section>
 
       <section id="points" className="mt-14 max-w-3xl scroll-mt-32">
@@ -91,6 +100,7 @@ export default function GrownUpsPage() {
         <h2 className="lula-shout text-3xl sm:text-4xl">Some rewards are real</h2>
         <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
           <p>When somebody donates something to Forever Forward, it goes on the shelf, and kids can trade points for it. Some days the shelf is empty. It never costs families anything.</p>
+          {!open.prizes && <p className="font-semibold text-white">Asking for rewards is closed for everyone right now. Kids can still earn and save points. Here&apos;s how it works when it&apos;s open.</p>}
           <p>Your kid asks, and you decide. We email you, you say yes or no on your family page, and you choose whether we ship it or hand it over at an event. Only you can type an address, and we erase it once the reward arrives.</p>
           <p>
             <Link href="/lula/rewards" className="font-semibold text-white underline underline-offset-4">
@@ -103,15 +113,30 @@ export default function GrownUpsPage() {
       <section id="planet" className="mt-14 max-w-3xl scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">Their planet</h2>
         <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Every kid grows a small planet. Math adds crystals, words add flowers, science adds trees, talking things out adds little homes, and looking after your mind adds clouds. After a week without learning here it slowly starts to wilt. Points and everything they grew stay put, and one lesson or learning game brings it back, so a break is always fine.</p>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">You see each of your kids&apos; planets at the top of your family page.</p>
       </section>
 
-      <section id="voice" className="mt-14 max-w-3xl scroll-mt-32">
-        <h2 className="lula-shout text-3xl sm:text-4xl">Voice with friends</h2>
+      <section id="invite" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Bring in another adult</h2>
         <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
-          <p>Friends in the same room can talk while they fix things. It&apos;s for ages 13 to 17, and only when you&apos;ve switched it on from your account. Switch it off any time.</p>
-          <p>The mic starts off every time, and anyone can mute the room, leave, or report someone in two taps. We get reports right away. We don&apos;t record or listen in, so please talk with your teen about who they play with, and about keeping their name, school and address to themselves.</p>
+          <p>The parent who makes a kid&apos;s account can invite other adults by email: another parent, a grandparent, a coach. Most people just follow along. They see the planet, what the kid did and what they&apos;re learning, and they can&apos;t change anything or see friends.</p>
+          <p>You can also invite somebody as another parent or guardian. After we&apos;ve talked with them, they can change switches, answer rewards and set up tutoring too. You can remove anyone, any time, and it stops right away.</p>
         </div>
       </section>
+
+      {(open.messages || open.voice) && (
+        <section id="voice" className="mt-14 max-w-3xl scroll-mt-32">
+          <h2 className="lula-shout text-3xl sm:text-4xl">{open.messages && open.voice ? "Messages and voice" : open.messages ? "Messages" : "Voice"} with friends</h2>
+          <div className="mt-4 space-y-4 text-lg leading-relaxed text-[var(--soft)]">
+            <p>
+              Teens who are friends here can {[open.messages && "type to each other", open.voice && "talk out loud when they're in the same room"].filter(Boolean).join(", and ")}. It&apos;s for ages 13 to 17, and it only works while both parents or guardians have it switched on. You can switch it off any time, see who your kid&apos;s friends are, and remove one for good.
+            </p>
+            {open.messages && <p>Messages with links, phone numbers, addresses, other apps or slurs are stopped before they send. The check isn&apos;t perfect. Messages go away after 30 days. We don&apos;t show them to you or read them ourselves unless one of the teens reports a problem, and then we get their last 40. Kids know that, because we tell them.</p>}
+            {open.voice && <p>The mic starts off every time, and anyone can mute, block, or report someone in a few taps. We get reports right away. We don&apos;t record or listen in.</p>}
+            <p>Please talk with your teen about who they play with, and about keeping their name, school and address to themselves.</p>
+          </div>
+        </section>
+      )}
 
       <section className="mt-14">
         <h2 className="lula-shout text-3xl sm:text-4xl">What each game practices</h2>

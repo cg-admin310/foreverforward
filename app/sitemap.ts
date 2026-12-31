@@ -13,6 +13,7 @@ import { BUILDS } from "@/lib/lula/little/deck/builds";
 import { BOOKS } from "@/lib/lula/little/deck/books";
 import { CASES } from "@/lib/lula/little/deck/cases";
 import { DECK, DECK_GAMES } from "@/lib/lula/little/deck/deck";
+import { RACES } from "@/lib/lula/world";
 import { LITTLE } from "@/lib/lula/little/games";
 import { EXHIBITS, makerHref } from "@/lib/lula/museum";
 import { wonderHref, WONDERS } from "@/lib/lula/wonder";
@@ -76,6 +77,8 @@ const staticRoutes = [
   `${DECK}/library`,
   ...BOOKS.map((b) => `${DECK}/library/${b.id}`),
   `${DECK}/know`,
+  `${DECK}/city`,
+  ...RACES.map((r) => `${DECK}/city/${r.id}`),
   "/lula/little/robot-factory",
   "/lula/little/mango-rescue",
   "/lula/little/first-store",

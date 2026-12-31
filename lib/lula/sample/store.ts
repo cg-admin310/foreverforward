@@ -6,7 +6,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import type { DeskOrder, DeskPartner, DeskReward, RewardDesk } from "@/lib/actions/lula-reward-desk";
-import { kindArt, type How, type Kind, type Offer, type OfferIn, type OrderStatus, type Reward } from "../rewards";
+import { kindArt, type CanAsk, type How, type Kind, type Offer, type OfferIn, type OrderStatus, type Reward } from "../rewards";
 import { inSide, type School, type Side } from "../school";
 import type { TutorPost } from "../tutors";
 import { SAMPLE_REWARDS } from "./rewards";
@@ -32,7 +32,7 @@ function fresh(): Store {
   const from = { store: id(50), shoes: id(51), screen: id(52) };
   const rewards = SAMPLE_REWARDS.map((r, i): Shelf => {
     const digital = !r.bin;
-    return { id: id(100 + i), title: r.title, about: r.about, kind: r.kind, points: r.points, schools: r.schools, partner_id: from[r.from], wear: "", per_kid: r.each ?? 1, ships: !digital, pickup: !digital, digital, status: "open", stock: (typeof r.stock === "number" ? [["", r.stock] as const] : r.stock).map(([size, qty]) => ({ size, qty })), low_at: 3, bin: r.bin ?? "", value_cents: r.worth * 100, at: ago(r.days), photo: `/images/lula/rewards/sample/${r.pic}.webp` };
+    return { id: id(100 + i), title: r.title, about: r.about, kind: r.kind, points: r.points, schools: r.schools, partner_id: from[r.from], wear: r.wear ?? "", per_kid: r.each ?? 1, ships: !digital, pickup: !digital, digital, status: "open", stock: (typeof r.stock === "number" ? [["", r.stock] as const] : r.stock).map(([size, qty]) => ({ size, qty })), low_at: 3, bin: r.bin ?? "", value_cents: r.worth * 100, at: ago(r.days), photo: `/images/lula/rewards/sample/${r.pic}.webp` };
   });
   const ball = rewards.find((r) => r.title === "Basketball")!;
   const partner = (n: number, name: string, stage: DeskPartner["stage"]) => ({ id: id(n), name, contact: "Test contact", email: "", stage, note: "Pretend, for testing.", show_name: true });
@@ -40,7 +40,7 @@ function fresh(): Store {
     rewards,
     partners: [partner(50, "Test Neighborhood Store", "yes"), partner(51, "Test Shoe Shop", "yes"), partner(52, "Test Movie House", "yes")],
     orders: [
-      { id: id(70), reward: ball.id, number: 101, title: ball.title, size: "", points: 0, status: "yes", how: "ship", note: "", ship_to: "Test Family\n123 Example Street\nLos Angeles, CA 90000", at: ago(1) },
+      { id: id(70), wear: "", reward: ball.id, number: 101, title: ball.title, size: "", points: 0, status: "yes", how: "ship", note: "", ship_to: "Test Family\n123 Example Street\nLos Angeles, CA 90000", at: ago(1) },
     ],
     offers: [
       {
@@ -61,7 +61,7 @@ export const sampleReset = () => void (kept.lulaSample = fresh());
 
 const left = (r: Shelf) => r.stock.reduce((n, s) => n + s.qty, 0);
 const now = () => new Date().toISOString();
-const clean = ({ reward: _r, ship_to: _s, number: _n, ...o }: Held) => o;
+const clean = ({ reward, ship_to: _s, number: _n, ...o }: Held) => ({ ...o, of: reward });
 
 /* The kid */
 
@@ -72,12 +72,12 @@ export function sampleShelves(school: School | Side): Reward[] {
     .sort((a, b) => a.points - b.points)
     .map((r) => {
       const p = s.partners.find((x) => x.id === r.partner_id);
-      return { id: r.id, title: r.title, about: r.about, kind: r.kind, points: r.points, schools: r.schools, wear: r.wear, digital: r.digital, at: r.at, photo: r.photo, from: p?.show_name ? p.name : null, sizes: r.stock.filter((x) => x.qty > 0).map((x) => x.size), left: left(r) };
+      return { id: r.id, title: r.title, about: r.about, kind: r.kind, points: r.points, schools: r.schools, wear: r.wear, digital: r.digital, ships: r.ships, pickup: r.pickup, each: r.per_kid, at: r.at, photo: r.photo, from: p?.show_name ? p.name : null, sizes: r.stock.filter((x) => x.qty > 0).map((x) => x.size), left: left(r) };
     });
 }
 const mine = () => db().orders.filter((o) => o.points > 0);
-export const sampleMine = () => ({ orders: mine().map((o) => ({ ...clean(o), note: o.how === "digital" ? "" : o.note })), credits: [], canAsk: true, held: mine().filter((o) => o.status !== "no").reduce((n, o) => n + o.points, 0) });
-export function sampleAsk(rid: string, size: string): "ok" | "gone" | "limit" {
+export const sampleMine = () => ({ orders: mine().map((o) => ({ ...clean(o), note: o.how === "digital" ? "" : o.note })), credits: [], canAsk: "yes" as CanAsk, held: mine().filter((o) => o.status !== "no").reduce((n, o) => n + o.points, 0) });
+export function sampleAsk(rid: string, size: string, how: How | null): "ok" | "gone" | "limit" {
   const s = db();
   const r = s.rewards.find((x) => x.id === rid && x.status === "open");
   if (!r) return "gone";
@@ -85,7 +85,7 @@ export function sampleAsk(rid: string, size: string): "ok" | "gone" | "limit" {
   const spot = r.stock.find((x) => x.size === size && x.qty > 0);
   if (!spot) return "gone";
   spot.qty--;
-  s.orders.unshift({ id: randomUUID(), reward: rid, number: ++s.number, title: r.title, size, points: r.points, status: "asked", how: null, note: "", ship_to: "", at: now() });
+  s.orders.unshift({ id: randomUUID(), wear: r.wear, reward: rid, number: ++s.number, title: r.title, size, points: r.points, status: "asked", how: r.digital ? null : how, note: "", ship_to: "", at: now() });
   return "ok";
 }
 const change = (oid: string, from: OrderStatus[], to: Partial<Held>) => {

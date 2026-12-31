@@ -11,13 +11,15 @@ import { rewardAsked, rewardSent } from "@/lib/email/lula";
 import { alertStaff, deliver } from "@/lib/email/notify";
 import { logActivity } from "@/lib/lula/activity";
 import { CONTACT } from "@/lib/lula/contact";
+import { getOpen } from "@/lib/lula/open";
 import { parentOf } from "@/lib/lula/parents";
 import { getShelves } from "@/lib/lula/reward-shelf";
 import { SAMPLE } from "@/lib/lula/sample/mode";
 import * as sample from "@/lib/lula/sample/store";
-import { REPORT_MIN, type BookReport, type Order, type Reward } from "@/lib/lula/rewards";
+import { REPORT_MIN, type BookReport, type CanAsk, type Order, type Reward } from "@/lib/lula/rewards";
 import { getLulaPlayer } from "@/lib/lula/server";
 import { CREDIT_NAMES, type Wallet } from "@/lib/lula/wallet";
+import { managedKids } from "@/lib/lula/adults";
 import { getViewer } from "@/lib/network/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -32,45 +34,50 @@ const refresh = () => {
 const ORDER_COLS = "id, title, size, points, status, how, note, at:asked_at";
 const REPORT_COLS = "id, book, author, about, moment, think, status, reply, at:created_at";
 
-/** The shelves, for the Reward Center inside the game. */
-export async function rewardShelves(): Promise<Reward[]> {
+/** The shelves, for the Reward Center inside the game. A visitor in Sky Deck sees the Littles' shelf. */
+export async function rewardShelves(deck?: unknown): Promise<Reward[]> {
   const player = await getLulaPlayer();
-  return getShelves(player?.school ?? "teen");
+  return getShelves(player?.school ?? (deck === true ? "little" : "teen"));
 }
 
 /** A kid's own requests, and points Forever Forward added. */
-export async function myRewards(): Promise<{ orders: Order[]; credits: { kind: keyof typeof CREDIT_NAMES; points: number; at: string }[]; canAsk: boolean; /** Test mode only: what the pretend orders hold. */ held?: number } | null> {
-  if (SAMPLE) return sample.sampleMine();
+export async function myRewards(): Promise<{ orders: Order[]; credits: { kind: keyof typeof CREDIT_NAMES; points: number; at: string }[]; canAsk: CanAsk; /** Test mode only: what the pretend orders hold. */ held?: number } | null> {
   const player = await getLulaPlayer();
+  if (SAMPLE && !player) return sample.sampleMine();
   if (!player) return null;
   const db = createAdminClient();
-  const [{ data: orders }, { data: credits }, { data: kid }] = await Promise.all([
-    db.from("lula_orders").select(ORDER_COLS).eq("kid_id", player.memberId).order("asked_at", { ascending: false }).limit(30),
+  const [{ data: orders }, { data: credits }, { data: kid }, open] = await Promise.all([
+    db.from("lula_orders").select(`${ORDER_COLS}, of:reward_id, reward:lula_rewards(wear)`).eq("kid_id", player.memberId).order("asked_at", { ascending: false }).limit(100),
     db.from("lula_credits").select("kind, points, at").eq("member_id", player.memberId).order("at", { ascending: false }).limit(12),
-    db.from("lula_kids").select("parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", player.memberId).maybeSingle(),
+    db.from("lula_kids").select("*, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", player.memberId).maybeSingle(),
+    getOpen(),
   ]);
   const parent = kid?.parent as unknown as { verified_at: string | null; checked_at: string | null } | undefined;
   // A code or ticket is the parent's to use, so it never comes to the kid's screen.
-  return { orders: ((orders ?? []) as unknown as Order[]).map((o) => (o.how === "digital" ? { ...o, note: "" } : o)), credits: (credits ?? []) as { kind: keyof typeof CREDIT_NAMES; points: number; at: string }[], canAsk: !!parent?.verified_at && !!parent.checked_at };
+  return { orders: ((orders ?? []) as unknown as (Order & { reward: { wear: string } | null })[]).map(({ reward, ...o }) => ({ ...o, wear: reward?.wear ?? "", note: o.how === "digital" ? "" : o.note })), credits: (credits ?? []) as { kind: keyof typeof CREDIT_NAMES; points: number; at: string }[], canAsk: !open.prizes ? "closed" : !parent?.verified_at || !parent.checked_at ? "family" : (kid as { prizes?: boolean }).prizes ? "yes" : "off" };
 }
 
 const WHY_NOT: Record<string, string> = {
+  closed: "Real-life prizes are closed for everyone right now. Your points are still yours.",
+  off: "Real-life prizes are off for you. Your parent or guardian can switch them on from their family page.",
   family: "Real rewards need a parent or guardian account that we've talked with. Ask your grown-up to open their family page.",
   gone: "Somebody just got the last one. Your points are still yours.",
   limit: "You've already got one of these. Save up for something different.",
   points: "You need a few more points for this one.",
 };
-export async function askForReward(id: string, size: string): Promise<{ success: true; wallet: Wallet | null } | { success: false; error: string }> {
-  if (SAMPLE) {
-    const said = sample.sampleAsk(id, size);
+export async function askForReward(id: string, size: string, how: "ship" | "pickup" | null): Promise<{ success: true; wallet: Wallet | null } | { success: false; error: string }> {
+  const player = await getLulaPlayer();
+  // Test mode pretends for visitors. Somebody signed in to the test database gets the real rules.
+  if (SAMPLE && !player) {
+    const said = sample.sampleAsk(id, size, how);
     refresh();
     return said === "ok" ? { success: true, wallet: null } : no(WHY_NOT[said] ?? AGAIN);
   }
-  const player = await getLulaPlayer();
   if (!player) return no(WHY_NOT.family);
   if (!z.uuid().safeParse(id).success || typeof size !== "string" || size.length > 12) return no(AGAIN);
+  if (!(await getOpen()).prizes) return no(WHY_NOT.closed);
   const db = createAdminClient();
-  const { data, error } = await db.rpc("lula_ask_reward", { p_kid: player.memberId, p_reward: id, p_size: size });
+  const { data, error } = await db.rpc("lula_ask_reward", { p_kid: player.memberId, p_reward: id, p_size: size, p_how: how === "ship" || how === "pickup" ? how : null });
   if (error) return no(AGAIN);
   if (data !== "ok") return no(WHY_NOT[data as string] ?? AGAIN);
   const [{ data: reward }, { data: wallet }] = await Promise.all([db.from("lula_rewards").select("title, points").eq("id", id).maybeSingle(), db.rpc("lula_wallet", { p_member: player.memberId }).maybeSingle()]);
@@ -84,12 +91,12 @@ export async function askForReward(id: string, size: string): Promise<{ success:
 }
 /** A kid can change their mind until their parent answers. */
 export async function dropRequest(id: string): Promise<Result> {
-  if (SAMPLE) {
+  const player = await getLulaPlayer();
+  if (SAMPLE && !player) {
     const done = sample.sampleCancel(id, ["asked"]);
     refresh();
     return done ? ok : no("Your grown-up already answered this one.");
   }
-  const player = await getLulaPlayer();
   if (!player || !z.uuid().safeParse(id).success) return no(AGAIN);
   const db = createAdminClient();
   const { data: mine } = await db.from("lula_orders").select("id").eq("id", id).eq("kid_id", player.memberId).maybeSingle();
@@ -107,7 +114,7 @@ async function parent() {
   const db = createAdminClient();
   const { data } = await db.from("lula_parents").select("verified_at, verified_email, checked_at, kids:lula_kids(kid_id)").eq("member_id", viewer.member.id).maybeSingle();
   if (!data?.verified_at || !data.checked_at || data.verified_email !== login.email.toLowerCase()) return null;
-  return { db, name: viewer.member.full_name ?? "", kids: (data.kids as unknown as { kid_id: string }[]).map((k) => k.kid_id) };
+  return { db, name: viewer.member.full_name ?? "", kids: [...new Set([...(data.kids as unknown as { kid_id: string }[]).map((k) => k.kid_id), ...(await managedKids(db, viewer.member.id, true))])] };
 }
 export interface FamilyRewards {
   orders: (Order & { kid: string; ships: boolean; pickup: boolean; digital: boolean })[];
@@ -116,16 +123,16 @@ export interface FamilyRewards {
   points: Record<string, number>;
 }
 export async function loadFamilyRewards(): Promise<FamilyRewards | null> {
-  if (SAMPLE) return sample.sampleFamily();
   const p = await parent();
+  if (SAMPLE && !p) return sample.sampleFamily();
   if (!p?.kids.length) return null;
   const [{ data: orders }, { data: reports }, wallets] = await Promise.all([
-    p.db.from("lula_orders").select(`${ORDER_COLS}, kid:kid_id, reward:lula_rewards(ships, pickup, digital)`).in("kid_id", p.kids).order("asked_at", { ascending: false }).limit(60),
+    p.db.from("lula_orders").select(`${ORDER_COLS}, kid:kid_id, reward:lula_rewards(ships, pickup, digital, wear)`).in("kid_id", p.kids).order("asked_at", { ascending: false }).limit(60),
     p.db.from("lula_book_reports").select(`${REPORT_COLS}, kid:kid_id`).in("kid_id", p.kids).order("created_at", { ascending: false }).limit(60),
     Promise.all(p.kids.map((k) => p.db.rpc("lula_wallet", { p_member: k }).maybeSingle())),
   ]);
   return {
-    orders: ((orders ?? []) as unknown as (Order & { kid: string; reward: { ships: boolean; pickup: boolean; digital: boolean } })[]).map(({ reward, ...o }) => ({ ...o, ...reward })),
+    orders: ((orders ?? []) as unknown as (Order & { kid: string; reward: { ships: boolean; pickup: boolean; digital: boolean; wear: string } })[]).map(({ reward, ...o }) => ({ ...reward, ...o })),
     reports: (reports ?? []) as unknown as FamilyRewards["reports"],
     points: Object.fromEntries(p.kids.map((k, i) => {
       const w = wallets[i].data as Wallet | null;
@@ -140,12 +147,12 @@ export async function answerReward(input: unknown): Promise<Result> {
   if (!r.success) return no(AGAIN);
   const { id, how, to } = r.data;
   if (how === "ship" && to.length < 12) return no("Add the full address: name, street, city, state and ZIP.");
-  if (SAMPLE) {
+  const p = await parent();
+  if (SAMPLE && !p) {
     const done = sample.sampleAnswer(id, how, to);
     refresh();
     return done ? ok : no("That one was already answered.");
   }
-  const p = await parent();
   if (!p) return no("Sign in with your own account first.");
   const { data: order } = await p.db.from("lula_orders").select("number, title, size, kid_id, reward:lula_rewards(ships, pickup, digital)").eq("id", id).in("kid_id", p.kids).eq("status", "asked").maybeSingle();
   if (!order) return no("That one was already answered.");
@@ -154,6 +161,7 @@ export async function answerReward(input: unknown): Promise<Result> {
     refresh();
     return data ? ok : no(AGAIN);
   }
+  if (!(await getOpen()).prizes) return no("Real-life prizes are closed for everyone right now, so this one waits. Nothing was sent.");
   const reward = order.reward as unknown as { ships: boolean; pickup: boolean; digital: boolean };
   if (!{ ship: reward.ships, pickup: reward.pickup, digital: reward.digital }[how]) return no("That one can't be sent that way.");
   const { data, error } = await p.db.from("lula_orders").update({ status: "yes", how, ship_to: how === "ship" ? to : "", answered_at: new Date().toISOString() }).eq("id", id).eq("status", "asked").select("id").maybeSingle();
