@@ -149,13 +149,17 @@ export class Land {
   get club() {
     return this.once("club", () => this.flat([this.home, this.store]));
   }
+  /** For the weather garden, which is wider than the others. */
+  get garden() {
+    return this.once("garden", () => this.flat([this.home, this.store, this.club]));
+  }
   /** Where what a kid learned stands. It fills up outward from the first sprout, the way the green does. */
   stands(n: number) {
     return this.once(`stands${n}`, () => {
       const r = rng(77);
       const all = Array.from({ length: n * 4 }, (_, i) => {
         const at = spiral(i + 0.5, n * 4, 1, -1);
-        return { at, rank: at.distanceTo(this.home) + r() * 0.3, turn: r() * 6.28, h: this.height(at), seam: this.seam(at), near: Math.min(at.distanceTo(this.store), at.distanceTo(this.club), at.distanceTo(this.home)) };
+        return { at, rank: at.distanceTo(this.home) + r() * 0.3, turn: r() * 6.28, h: this.height(at), seam: this.seam(at), near: Math.min(at.distanceTo(this.store), at.distanceTo(this.club), at.distanceTo(this.home), at.distanceTo(this.garden) - 0.12) };
       }).sort((a, b) => a.rank - b.rank);
       const first = { at: this.home, rank: 0, turn: 1, h: this.height(this.home), seam: 0, near: 0 };
       const good = [first, ...all.filter((s) => s.h > 0.02 && s.h < 0.17 && s.seam < 0.1 && s.near > 0.17)];

@@ -11,6 +11,7 @@ import { CLUB, openHouse, solved } from "@/lib/lula/little/club";
 import { FACTORY, NAMES, openBot } from "@/lib/lula/little/factory";
 import { CALLS, RESCUE, saved } from "@/lib/lula/little/rescue";
 import { daysDone, openShop, shopName, STORE } from "@/lib/lula/little/store";
+import { finished, jobKey, WEATHER } from "@/lib/lula/little/weather";
 import { LITTLE } from "@/lib/lula/little/games";
 import { countPlants, GROWS, health, moons, mood, quietest, THINGS, thingsOn, type Mood } from "@/lib/lula/planet";
 import { useLula } from "@/lib/lula/progress";
@@ -46,10 +47,11 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
   const found = rescued.map((c) => c.id);
   const shop = openShop(save.store);
   const cases = solved(save.done).length;
+  const grown = finished(save.done);
   return (
-    <div className={cn("grid items-center gap-x-10", home ? "gap-y-5" : "gap-y-8 lg:grid-cols-[1.15fr_1fr]")}>
+    <div className={cn("grid gap-x-10", home ? "items-center" : "items-start", home ? "gap-y-5" : "gap-y-8 lg:grid-cols-[1.15fr_1fr]")}>
       <div className="lula-space relative h-[23rem] overflow-hidden rounded-2xl sm:h-[30rem] lg:h-[34rem]">
-        <StageBox label={`Your planet, glowing from the inside. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}${save.owned.some((o) => o.startsWith("world:")) ? `, and ${thingsOn(save.owned).map((i) => THINGS[i].name.toLowerCase()).join(", ")}` : ""}.`} onTap={hi} scene={PlanetStage} with={{ seed: save.land, points: save.points, credits: save.credits, health: h, owned: save.owned, bots: save.bots, found, store: save.store, days: daysDone(save.done), club: save.club, cases, pokes }} />
+        <StageBox label={`Your planet, glowing from the inside. ${SAY[m].title}. It has ${BUCKETS.map((b) => say(countPlants(save.points[b.id]), b.id)).join(", ")}${save.owned.some((o) => o.startsWith("world:")) ? `, and ${thingsOn(save.owned).map((i) => THINGS[i].name.toLowerCase()).join(", ")}` : ""}.`} onTap={hi} scene={PlanetStage} with={{ seed: save.land, points: save.points, credits: save.credits, health: h, owned: save.owned, bots: save.bots, found, store: save.store, days: daysDone(save.done), club: save.club, cases, weather: grown.map(jobKey), sky: save.sky, pokes }} />
         <button type="button" onClick={hi} className="absolute bottom-4 left-4 min-h-12 rounded-xl bg-[var(--panel)] px-4 font-bold hover:bg-[var(--line)]">
           Say hi
         </button>
@@ -64,6 +66,7 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
         {rescued.length > 0 && <p className="mt-3 text-lg font-semibold">{and(rescued.slice(-3).map((c) => c.robot))} {rescued.length === 1 ? "is" : "are"} out for a drive. You and Mango brought {rescued.length === CALLS.length ? "all ten robots" : rescued.length === 1 ? "one robot" : `${rescued.length} robots`} home.</p>}
         {shop && <p className="mt-3 text-lg font-semibold">{shopName(shop)} is open for business. That&apos;s your store!</p>}
         {openHouse(save.club) && <p className="mt-3 text-lg font-semibold">Your detective clubhouse is here{cases > 0 && `, with ${cases} ${cases === 1 ? "case" : "cases"} solved`}.</p>}
+        {grown.length > 0 && <p className="mt-3 text-lg font-semibold">Your weather garden has {and(grown.slice(-3).map((p) => p.gift))}.</p>}
         {little && (
           <div className="mt-4 flex flex-wrap gap-3">
           <Link href={FACTORY.href} className="little-btn little-btn-gold">
@@ -77,6 +80,9 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
           </Link>
           <Link href={CLUB.href} className="little-btn little-btn-plain">
             {cases ? "Solve another case" : "Solve a mystery"}
+          </Link>
+          <Link href={WEATHER.href} className="little-btn little-btn-plain">
+            {grown.length ? "Change the weather" : "Try the Weather Machine"}
           </Link>
           </div>
         )}

@@ -77,11 +77,13 @@ const Robots = lazy(() => import("./robots"));
 const Riders = lazy(() => import("./riders"));
 const CornerStore = lazy(() => import("./corner-store"));
 const Clubhouse = lazy(() => import("./clubhouse"));
+const WeatherGarden = lazy(() => import("./weather-garden").then((m) => ({ default: m.WeatherGarden })));
+const PlanetSky = lazy(() => import("./weather-garden").then((m) => ({ default: m.PlanetSky })));
 const NOTHING: string[] = [];
 
-export function Planet({ seed, points, credits, health, turn, still, owned = NOTHING, bots = NOTHING, found = NOTHING, store = "", days = 0, club = "", cases = 0, pokes = 0, sun, fine, hdr }: { /** Which planet it is. Every kid has their own number. */ seed: number; points: Points; credits: number; health: number; turn?: React.RefObject<number>; still?: boolean; owned?: string[]; /** Robots from the factory. */ bots?: string[]; /** Robots Mango brought home. */ found?: string[]; /** Their store, and how many days they ran it. */ store?: string; days?: number; /** Their detective club, and how many cases they solved. */ club?: string; cases?: number; pokes?: number; /** Which way the main light comes from. */ sun?: [number, number, number]; fine?: boolean; hdr?: boolean }) {
+export function Planet({ seed, points, credits, health, turn, still, owned = NOTHING, bots = NOTHING, found = NOTHING, store = "", days = 0, club = "", cases = 0, weather = NOTHING, sky = "", pokes = 0, sun, fine, hdr }: { /** Jobs finished at the Weather Machine, and the weather they picked. */ weather?: string[]; sky?: string; /** Which planet it is. Every kid has their own number. */ seed: number; points: Points; credits: number; health: number; turn?: React.RefObject<number>; still?: boolean; owned?: string[]; /** Robots from the factory. */ bots?: string[]; /** Robots Mango brought home. */ found?: string[]; /** Their store, and how many days they ran it. */ store?: string; days?: number; /** Their detective club, and how many cases they solved. */ club?: string; cases?: number; pokes?: number; /** Which way the main light comes from. */ sun?: [number, number, number]; fine?: boolean; hdr?: boolean }) {
   const world = useRef<THREE.Group>(null);
-  const sky = useRef<THREE.Group>(null);
+  const turning = useRef<THREE.Group>(null);
   const all = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const joy = useRef(0);
@@ -123,12 +125,17 @@ export function Planet({ seed, points, credits, health, turn, still, owned = NOT
     body.current!.position.y = Math.abs(Math.sin((1 - j) * 9)) * j * 0.2;
     // It turns slower when it's wilting.
     world.current!.rotation.y = (turn?.current ?? 0) + t * (0.04 + 0.06 * health);
-    sky.current!.rotation.y = t * 0.2;
+    turning.current!.rotation.y = t * 0.2;
     all.current!.position.y = Math.sin(t * 0.8) * 0.04;
   });
   return (
     <Here.Provider value={land}>
     <group ref={all}>
+      {sky && sky !== "clear" && (
+        <Suspense fallback={null}>
+          <PlanetSky sky={sky} r={r} still={!!still} />
+        </Suspense>
+      )}
       <group ref={body}>
         <group rotation={[0.28, 0, 0.12]}>
           <group ref={world}>
@@ -148,6 +155,11 @@ export function Planet({ seed, points, credits, health, turn, still, owned = NOT
                 <CornerStore store={store} r={r} still={!!still} visits={days} />
               </Suspense>
             )}
+            {weather.length > 0 && (
+              <Suspense fallback={null}>
+                <WeatherGarden done={weather} r={r} still={!!still} />
+              </Suspense>
+            )}
             {club && (
               <Suspense fallback={null}>
                 <Clubhouse club={club} r={r} still={!!still} cases={cases} />
@@ -160,7 +172,7 @@ export function Planet({ seed, points, credits, health, turn, still, owned = NOT
           <Around owned={owned} r={r * 1.1} still={!!still} />
         </group>
       </group>
-      <group ref={sky} rotation={[0.35, 0, 0]}>
+      <group ref={turning} rotation={[0.35, 0, 0]}>
         {Array.from({ length: moons(credits) }, (_, i) => (
           <mesh key={i} position={[Math.cos(i * 2.1) * 1.72, 0.25 - i * 0.2, Math.sin(i * 2.1) * 1.72]}>
             <icosahedronGeometry args={[0.13 - i * 0.022, 8]} />
