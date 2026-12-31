@@ -15,6 +15,7 @@
     "check:scenes": "tsx scripts/check-scenes.ts",
     "check:block": "tsx scripts/block/check.ts",
     "check:games": "tsx scripts/check-games.ts",
+    "check:paths": "tsx scripts/check-paths.ts",
     "check:finder": "tsx scripts/check-finder.ts",
     "check:seo": "tsx scripts/check-seo.ts"
   },

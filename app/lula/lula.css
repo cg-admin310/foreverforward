@@ -1349,3 +1349,21 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
   .wea-cells i { height: 1.3rem; min-width: 1.15rem; font-size: 0.78rem; }
   .wea-uses { display: none; }
 }
+
+/* Learning paths: one row per subject, with a dot for every step. */
+.path-row { border-left: 6px solid var(--c); background: var(--panel); padding: 1.4rem 1.25rem 1rem; }
+.path-head { display: grid; gap: 1.25rem 2.5rem; }
+@media (min-width: 900px) { .path-row { padding: 1.8rem 2rem 1.1rem; } .path-head { grid-template-columns: 1fr 20rem; align-items: start; } }
+.path-dots { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.path-dots li { height: 0.85rem; width: 1.9rem; border: 2px solid var(--c); border-radius: 99px; }
+.path-dots li.is-done { background: var(--c); }
+.path-dots li.is-next { border-color: #fff; }
+.path-more { margin-top: 1rem; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.path-steps { display: grid; gap: 0.25rem; padding-bottom: 0.5rem; }
+@media (min-width: 900px) { .path-steps { grid-template-columns: 1fr 1fr; column-gap: 2rem; } }
+.path-step { display: flex; align-items: flex-start; gap: 0.9rem; border-radius: 0.75rem; padding: 0.7rem 0.6rem; }
+.path-step:hover { background: rgb(255 255 255 / 0.06); }
+.path-num { display: flex; height: 2.25rem; width: 2.25rem; flex-shrink: 0; align-items: center; justify-content: center; border: 2px solid var(--c); border-radius: 99px; font-weight: 800; }
+.path-step.is-done .path-num { background: var(--c); color: #0b1230; }
+.up-next { margin-top: 2rem; width: 100%; border-left: 6px solid var(--gold); background: var(--panel); padding: 1.25rem 1.4rem 1.5rem; text-align: left; }
+.up-next-gold { margin-top: 1.25rem; border-left-color: var(--ink); background: rgb(11 18 48 / 0.1); }

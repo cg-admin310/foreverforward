@@ -4,6 +4,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { UpNext } from "./paths";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -141,6 +142,7 @@ export function GameStage({ id, onExit, race, standings, made }: { id: string; o
               </section>
             )}
             {standings}
+            {!race && !made && !info.fun && <UpNext kind="game" id={id} />}
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               {!race && short && (
                 <Link href="/lula/center?go=valley" className="lula-btn">

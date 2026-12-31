@@ -3,6 +3,7 @@
 // One course: check, lessons, check, and how far you came.
 
 import Link from "next/link";
+import { UpNext } from "@/components/lula/paths";
 import { useEffect, useRef, useState } from "react";
 import { Check as Tick, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -193,9 +194,10 @@ export function Course({ id }: { id: string }) {
               Send in your game
             </Link>
           )}
+          <UpNext kind="course" id={c.id} tone="gold" />
           {c.id !== MAKER_COURSE && (
-            <Link href="/lula/courses" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--ink)] px-5 font-bold text-white">
-              Pick the next course
+            <Link href="/lula/courses" className="mt-4 inline-flex min-h-12 items-center font-bold underline underline-offset-4">
+              See all the paths
             </Link>
           )}
         </div>

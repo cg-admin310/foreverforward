@@ -5,6 +5,7 @@
 // Standards are "aligned to", our own mapping. An educator should review it.
 
 import { HIGH } from "./academy-high";
+import { HIGH_MORE } from "./academy-high-more";
 import type { BucketId } from "./buckets";
 import type { School } from "./school";
 
@@ -320,7 +321,7 @@ const MIDDLE: Omit<AcademyCourse, "school">[] = [
     ],
   },
 ];
-export const ACADEMY: AcademyCourse[] = [...MIDDLE.map((c) => ({ ...c, school: "middle" as const })), ...HIGH];
+export const ACADEMY: AcademyCourse[] = [...MIDDLE.map((c) => ({ ...c, school: "middle" as const })), ...HIGH, ...HIGH_MORE];
 export const academyCourse = (id: string) => ACADEMY.find((c) => c.id === id);
 export const LESSON_POINTS = 30;
 export const COURSE_POINTS = 100;

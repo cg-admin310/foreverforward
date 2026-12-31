@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SchoolProvider } from "./school-context";
 import { BookOpen, Gamepad2, Gift, Globe, GraduationCap, House, Menu, Scissors, Search, Star, UserRound, Volume2, VolumeX, Wrench, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
@@ -173,7 +174,7 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
       </header>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <GoalStrip path={path} />
-        {lost ? null : children}
+        {lost ? null : <SchoolProvider value={player?.school ?? school}>{children}</SchoolProvider>}
       </main>
       <footer className="bg-[var(--deep)] px-4 py-8 text-sm text-[var(--soft)] sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3">
