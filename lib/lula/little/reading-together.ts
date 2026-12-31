@@ -195,7 +195,7 @@ export const READING_TOGETHER: Book[] = [
   },
   {
     id: "last-seat",
-    title: "The Last Seat",
+    title: "Room for One More",
     color: "#963b56",
     about: "One chair, two readers and a new idea.",
     practice: "Read the first and last questions with different feelings.",
