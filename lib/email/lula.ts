@@ -42,17 +42,20 @@ export function permissionChanged(r: { name: string; kid: string; what: string[]
   });
 }
 
-export function parentChecked(r: { name: string; kids: { name: string; username: string }[]; /** Kids another parent shared with them. */ second?: string }): RenderedEmail {
+export function parentChecked(r: { name: string; kids: { name: string; username: string }[]; /** Kids another parent shared with them. */ second?: string; open: { messages: boolean; voice: boolean } }): RenderedEmail {
+  // Only what's open on LULA today.
+  const talk = ["friends", ...(r.open.messages ? ["messages"] : []), ...(r.open.voice ? ["voice"] : [])];
+  const list = talk.length > 1 ? `${talk.slice(0, -1).join(", ")} and ${talk.at(-1)}` : talk[0];
   return renderEmail({
     subject: "You're all set on LULA",
-    preview: r.kids.length ? "Classes are open, and friends, messages and voice follow your switches." : "You can change things from your family page now.",
+    preview: r.kids.length ? `Classes are open, and ${list} follow your switches.` : "You can change things from your family page now.",
     eyebrow: "LULA",
     heading: "Thanks for talking with us.",
     blocks: [
       { kind: "p", text: hi(r.name) },
       ...r.kids.map((k) => ({ kind: "p" as const, text: `${k.name}'s account is approved. They sign in at 4everforward.net/lula/sign-in as ${k.username}, with the password you picked. First they make their player and their drone.` })),
       ...(r.second ? [{ kind: "p" as const, text: `You can now change what's switched on, answer rewards and set up tutoring for ${r.second}.` }] : []),
-      ...(r.second && !r.kids.length ? [] : [{ kind: "p" as const, text: "Your kid can now open classes with our educators. Meeting friends, messages and voice work too, if you've switched them on." }]),
+      ...(r.second && !r.kids.length ? [] : [{ kind: "p" as const, text: `Your kid can now open classes with our educators. ${talk.length > 1 ? `Meeting ${list} work too, if you've switched them on.` : "Meeting friends in rooms works too, if you've switched it on."}` }]),
     ],
     button: { label: "Open my family page", href: FAMILY },
     reason: REASON,

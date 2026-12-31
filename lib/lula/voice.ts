@@ -35,8 +35,8 @@ interface Peer {
   making: boolean;
 }
 
-/** `place`: a theater's name while you're in one, or empty everywhere else. `pairs`: the friendships you may talk in. */
-export function useVoice(code: string | null, place: string, pairs: string[]) {
+/** `place`: a theater's name while you're in one, or empty everywhere else. `pairs`: the friendships you may talk in. `may`: false once voice is switched off for them, which hangs up. */
+export function useVoice(code: string | null, place: string, pairs: string[], may: boolean | null) {
   const [status, setStatus] = useState<VoiceStatus>("off");
   const [error, setError] = useState<string | null>(null);
   const [talking, setTalking] = useState(false);
@@ -67,6 +67,9 @@ export function useVoice(code: string | null, place: string, pairs: string[]) {
   }, []);
   // Leaving the room, or the page, always hangs up.
   useEffect(() => leave, [code, leave]);
+  useEffect(() => {
+    if (may === false && call.current) leave();
+  }, [may, leave]);
 
   const join = useCallback(async () => {
     if (!code) return;

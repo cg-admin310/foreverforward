@@ -94,7 +94,7 @@ function Prize({ r, canAsk, onAsked }: { r: Reward; canAsk: CanAsk | "got"; onAs
   );
 }
 
-export function LittleRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mine: Mine; signedIn: boolean }) {
+export function LittleRewards({ rewards, mine, signedIn, open }: { /** Real-life prizes are open on LULA. */ open: boolean; rewards: Reward[]; mine: Mine; signedIn: boolean }) {
   const router = useRouter();
   const have = usePoints(mine);
   const goal = useGoal("little");
@@ -144,7 +144,7 @@ export function LittleRewards({ rewards, mine, signedIn }: { rewards: Reward[]; 
             </div>
             <ul className="prize-shelf">
               {s.list.map((r) => (
-                <Prize key={r.id} r={r} canAsk={canAskFor(r, mine)} onAsked={() => router.refresh()} />
+                <Prize key={r.id} r={r} canAsk={canAskFor(r, mine, open)} onAsked={() => router.refresh()} />
               ))}
             </ul>
           </section>
@@ -169,10 +169,12 @@ export function LittleRewards({ rewards, mine, signedIn }: { rewards: Reward[]; 
             <p className="mt-2 text-lg leading-relaxed">
               {mine?.canAsk === "yes"
                 ? "When your child picks a prize, you get an email. If you say yes, we ship it, hand it over at an event, or email you the ticket or code."
+                : !open
+                ? "Asking for prizes is closed for everyone right now. Your child can still learn, play and save up, and points don't expire."
                 : "Prizes are free, and points can't be bought. A parent or guardian sets up an account and talks with us, and then a child can ask for one."}
             </p>
           </div>
-          {mine?.canAsk !== "yes" && (
+          {open && mine?.canAsk !== "yes" && (
             <Link href="/lula/family" className="little-btn little-btn-gold">
               Show my grown-up
             </Link>

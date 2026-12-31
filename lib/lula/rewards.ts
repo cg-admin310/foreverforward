@@ -64,8 +64,8 @@ export const twin = (w: string) => {
   const item = at && WARDROBE[at.slot]?.[at.i];
   return item ? { ...at, name: item.name } : null;
 };
-/** Why a kid can't ask yet: no family account we've talked with, or their parent has real-life prizes off. */
-export type CanAsk = "yes" | "family" | "off";
+/** Why a kid can't ask yet: no family account we've talked with, their parent has real-life prizes off, or they're closed for everyone. */
+export type CanAsk = "yes" | "family" | "off" | "closed";
 export interface Order {
   id: string;
   /** Which reward it was. */
@@ -82,8 +82,8 @@ export interface Order {
   at: string;
 }
 
-/** Whether this kid can ask for this one. "got" means they already have all they can. */
-export const canAskFor = (r: Reward, mine: { canAsk: CanAsk; orders: Order[] } | null): CanAsk | "got" => (mine && mine.orders.filter((o) => o.of === r.id && o.status !== "no").length >= r.each ? "got" : (mine?.canAsk ?? "family"));
+/** Whether this kid can ask for this one. "got" means they already have all they can. `open`: LULA has real-life prizes open. */
+export const canAskFor = (r: Reward, mine: { canAsk: CanAsk; orders: Order[] } | null, open: boolean): CanAsk | "got" => (mine && mine.orders.filter((o) => o.of === r.id && o.status !== "no").length >= r.each ? "got" : mine?.canAsk ?? (open ? "family" : "closed"));
 
 /* Products a company offers us */
 

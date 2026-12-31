@@ -43,7 +43,7 @@ export function usePals(on: boolean, code: string | null) {
   const calls = useMemo(() => pals?.calls ?? [], [pals]);
   const blocked = useMemo(() => list.flatMap((p) => (p.kind === "blocked" && p.handle ? [p.handle] : [])), [list]);
   const mates = useMemo(() => list.flatMap((p) => (p.kind === "friends" && p.handle ? [p.handle] : [])), [list]);
-  return { /** Handles in this room. */ blocked, mates, me: pals?.me ?? null, canType: !!pals?.canType, /** Null until the list first loads. */ canTalk: pals?.canTalk ?? null, meet: pals?.meet ?? null, asked, markAsked, tick, poke, list, calls, talkers, waiting: list.reduce((n, p) => n + p.unread + (p.kind === "asking" ? 1 : 0), 0), refresh };
+  return { /** Handles in this room. */ blocked, mates, me: pals?.me ?? null, /** What LULA has open. Null until the list first loads. */ open: pals?.open ?? null, canType: !!pals?.canType, /** Null until the list first loads. */ canTalk: pals?.canTalk ?? null, meet: pals?.meet ?? null, asked, markAsked, tick, poke, list, calls, talkers, waiting: list.reduce((n, p) => n + p.unread + (p.kind === "asking" ? 1 : 0), 0), refresh };
 }
 /** Somebody came in or left, so who you can add, type to and talk with may have changed. */
 export function useWhoIsHere(poke: () => void, everyone: { handle: string }[]) {

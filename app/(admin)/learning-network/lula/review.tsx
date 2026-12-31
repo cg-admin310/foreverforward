@@ -12,7 +12,8 @@ import type { RoomReport } from "@/lib/actions/lula-safety";
 import { reviewPost, reviewTutor, type ReviewPost, type ReviewVideo } from "@/lib/actions/lula-tutors";
 import { bucket } from "@/lib/lula/buckets";
 import type { Tutor } from "@/lib/lula/tutors";
-import { Families, needsTalk, GameReview, Reports, VideoReview } from "./more";
+import type { loadOpen } from "@/lib/actions/lula-open";
+import { Families, needsTalk, GameReview, OpenSwitches, Reports, VideoReview } from "./more";
 
 interface Props {
   tutors: Tutor[];
@@ -22,8 +23,9 @@ interface Props {
   families: FamilyRow[];
   reports: RoomReport[];
   ready: boolean;
+  open: Awaited<ReturnType<typeof loadOpen>>;
 }
-export function LulaReview({ tutors, posts, videos, games, families, reports, ready }: Props) {
+export function LulaReview({ tutors, posts, videos, games, families, reports, ready, open }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function act(run: () => Promise<{ success: true } | { success: false; error: string }>, done: string) {
@@ -62,6 +64,7 @@ export function LulaReview({ tutors, posts, videos, games, families, reports, re
         </Link>
       </div>
       <Reports reports={reports} {...shared} />
+      <OpenSwitches open={open} {...shared} />
       <Families families={families} {...shared} />
       <section>
         <h2 className="text-lg font-semibold">Profiles</h2>

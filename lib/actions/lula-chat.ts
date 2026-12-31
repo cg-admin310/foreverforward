@@ -2,7 +2,7 @@
 
 // Friends, and what they type to each other. The rules live in the database
 // (migration 047): friends only, ages 13 to 17, one school, and both parents'
-// switches on. Every message is also checked against words.ts first.
+// switches on, and typing open on LULA (051). Every message is also checked against words.ts first.
 
 import { after } from "next/server";
 import { alertStaff } from "@/lib/email/notify";
@@ -12,6 +12,8 @@ import type { Look } from "@/lib/lula/catalog";
 import type { DroneLook } from "@/lib/lula/drone";
 import { MEET_TEXT, type Meet } from "@/lib/lula/family";
 import { tellParent } from "@/lib/lula/parents";
+import { getOpen } from "@/lib/lula/open";
+import { CLOSED, type Open } from "@/lib/lula/open-names";
 import { cleanSave } from "@/lib/lula/save";
 import { getLulaPlayer } from "@/lib/lula/server";
 import { JOB_IDS } from "@/lib/lula/outpost/jobs";
@@ -44,6 +46,8 @@ export interface Pals {
   meet: Meet;
   /** Your own handle in this room. */
   me: string | null;
+  /** What LULA itself has open. Closed beats every parent's switch. */
+  open: Open;
   /** Your parent switched messages on. */
   canType: boolean;
   /** Your parent switched voice on. */
@@ -78,21 +82,22 @@ async function teen() {
 export async function loadPals(code: string | null): Promise<Pals | null> {
   const p = await getLulaPlayer();
   if (!p) return null;
-  if (p.meet !== "ok") return { meet: p.meet, me: null, canType: false, canTalk: false, list: [], calls: [] };
+  if (p.meet !== "ok") return { meet: p.meet, me: null, open: CLOSED, canType: false, canTalk: false, list: [], calls: [] };
   const room = typeof code === "string" && /^[A-HJ-NP-Z2-9]{6}$/.test(code) ? code : "";
   const db = createAdminClient();
-  const [{ data, error }, mine, calls] = await Promise.all([db.rpc("lula_friend_list", { p_member: p.memberId, p_code: room }), // This also says you're still here, which holds your place in a full room.
-    room ? db.from("lula_room_members").update({ seen_at: new Date().toISOString() }).eq("code", room).eq("member_id", p.memberId).is("left_at", null).select("handle").maybeSingle() : null, db.rpc("lula_calls_for", { p_member: p.memberId })]);
+  const [{ data, error }, mine, calls, open] = await Promise.all([db.rpc("lula_friend_list", { p_member: p.memberId, p_code: room }), // This also says you're still here, which holds your place in a full room.
+    room ? db.from("lula_room_members").update({ seen_at: new Date().toISOString() }).eq("code", room).eq("member_id", p.memberId).is("left_at", null).select("handle").maybeSingle() : null, db.rpc("lula_calls_for", { p_member: p.memberId }), getOpen()]);
   if (error) return null;
   type Row = { id: string; kind: Pal["kind"]; save: unknown; handle: string | null; can_type: boolean; can_talk: boolean; unread: number };
   return {
     meet: "ok",
     me: (mine?.data?.handle as string | undefined) ?? null,
+    open,
     canType: p.canType,
     canTalk: p.canTalk,
     list: (data as Row[]).map((r) => {
       const s = cleanSave(r.save);
-      return { id: r.id, kind: r.kind, name: playerName(s.name), look: s.look, drone: s.drone, handle: r.handle, canType: r.can_type, canTalk: r.can_talk, unread: r.unread };
+      return { id: r.id, kind: r.kind, name: playerName(s.name), look: s.look, drone: s.drone, handle: r.handle, canType: r.can_type, canTalk: r.can_talk, unread: r.can_type ? r.unread : 0 };
     }),
     calls: ((calls.data ?? []) as { id: string; code: string; place: string; job: string; seed: number; began: number; at: string }[]).filter((c) => Object.hasOwn(WHERE, c.place)).map((c) => ({ id: c.id, code: c.code, place: c.place, at: c.at, job: (JOB_IDS as string[]).includes(c.job) ? { job: c.job, seed: Number(c.seed), at: Number(c.began) } : null })),
   };
@@ -169,6 +174,7 @@ export async function answerCall(id: string, yes: boolean): Promise<Result> {
 export async function sendMessage(id: string, text: string): Promise<Result> {
   const p = await teen();
   if (!p || !isId(id) || typeof text !== "string") return no(AGAIN);
+  if (!(await getOpen()).messages) return no("Typing is closed for everyone right now.");
   const body = cleanMessage(text.slice(0, 2000));
   const stop = stopMessage(body);
   if (stop) return no(stop);

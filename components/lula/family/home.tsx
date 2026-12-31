@@ -9,6 +9,7 @@ import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
 import { cleanUsername, MAX_KIDS, TALK_FIRST_UNDER } from "@/lib/lula/family";
 import { schoolInfo, schoolOf } from "@/lib/lula/school";
 import { useRun } from "@/components/lula/use-run";
+import type { Open } from "@/lib/lula/open-names";
 import { box, GradePick, link, SwitchList, type Switches } from "./fields";
 import { Kid, type Tab } from "./kid";
 import { FamilySky } from "./sky";
@@ -43,7 +44,7 @@ function teenish(d: string) {
   const age = ageFrom(d);
   return age >= 13 && age < 18;
 }
-function AddKid({ checked, first }: { checked: boolean; first: boolean }) {
+function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /** What LULA itself has open. */ lula: Open }) {
   const [open, setOpen] = useState(first);
   const [birthDate, setBirthDate] = useState("");
   const [grade, setGrade] = useState<number | "">("");
@@ -108,7 +109,7 @@ function AddKid({ checked, first }: { checked: boolean; first: boolean }) {
       ) : (
         <>
       <h3 className="mt-7 text-xl font-extrabold">What can they do?</h3>
-      <SwitchList value={s} onChange={setS} teen={!birthDate || teenish(birthDate)} checked={checked} busy={busy} />
+      <SwitchList value={s} onChange={setS} teen={!birthDate || teenish(birthDate)} checked={checked} open={lula} busy={busy} />
         </>
       )}
       <label className="mt-6 flex items-start gap-3 leading-snug">
@@ -151,7 +152,7 @@ export function FamilyHome({ family, token, invited, tutoring, rewards }: { fami
   const needs: Need[] = kids
     .filter((k) => k.role !== "see")
     .flatMap((k) => [
-      ...(rewards?.orders ?? []).filter((o) => o.kid === k.id && o.status === "asked").map((o) => ({ key: o.id, text: `${k.name} asked for a reward: ${o.title}`, button: "Answer", go: () => open(k.id, "rewards") })),
+      ...(family.open.prizes ? rewards?.orders ?? [] : []).filter((o) => o.kid === k.id && o.status === "asked").map((o) => ({ key: o.id, text: `${k.name} asked for a reward: ${o.title}`, button: "Answer", go: () => open(k.id, "rewards") })),
       ...(tutoring?.kids[k.id]?.tutors ?? []).filter((t) => t.status === "invited").map((t) => ({ key: t.id, text: `${t.name} would like to tutor ${k.name}`, button: "Answer", go: () => open(k.id, "learning") })),
     ]);
   return (
@@ -205,7 +206,7 @@ export function FamilyHome({ family, token, invited, tutoring, rewards }: { fami
       )}
       {!family.checked && own.length > 0 && (
         <p className="rounded-2xl border-2 border-[var(--gold)] p-5 text-lg leading-relaxed">
-          <strong>We&apos;ll reach out to talk with you.</strong>{" It's one short conversation, so we know it's really you."} Classes with educators, meeting friends, messages, voice, and accounts for kids under 13 start after that.
+          <strong>We&apos;ll reach out to talk with you.</strong>{" It's one short conversation, so we know it's really you."} Classes with educators, meeting friends{family.open.messages && ", messages"}{family.open.voice && ", voice"}, and accounts for kids under 13 start after that.
         </p>
       )}
       {note}
@@ -213,7 +214,7 @@ export function FamilyHome({ family, token, invited, tutoring, rewards }: { fami
         <>
           <FamilySky kids={kids} picked={at} onPick={(i) => setWho(kids[i].id)} />
           <div ref={panel} className="scroll-mt-20">
-            <Kid key={kid.id} k={kid} others={own.filter((k) => k.id !== kid.id)} tab={tab} setTab={setTab} tutoring={tutoring} rewards={rewards} />
+            <Kid key={kid.id} k={kid} on={family.open} others={own.filter((k) => k.id !== kid.id)} tab={tab} setTab={setTab} tutoring={tutoring} rewards={rewards} />
           </div>
         </>
       )}
@@ -225,7 +226,7 @@ export function FamilyHome({ family, token, invited, tutoring, rewards }: { fami
           </p>
         </section>
       )}
-      {own.length < MAX_KIDS && <AddKid checked={family.checked} first={!invited && !kids.length && !family.asking.length && !family.invites.length} />}
+      {own.length < MAX_KIDS && <AddKid lula={family.open} checked={family.checked} first={!invited && !kids.length && !family.asking.length && !family.invites.length} />}
       {!invited && !kids.length && !family.invites.length && (
         <p className="text-[var(--soft)]">
           Here because a parent invited you? Invites only show up for the email they were sent to. You&apos;re signed in as <strong className="break-words text-white">{family.email}</strong>.

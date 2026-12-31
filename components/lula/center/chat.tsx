@@ -261,7 +261,7 @@ export function Chat({ pal, gone, pals, nudge, onBack }: { pal: Pal; gone: boole
       {gone ? (
         <p className="mt-3 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">You two aren&apos;t friends right now, so you can&apos;t type or talk.</p>
       ) : !canType ? (
-        <p className="mt-3 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">You two can&apos;t type yet. {pals.canType ? "Both of you need a parent or guardian to switch messages on." : "Your parent or guardian can switch messages on from their account."} You still have the set phrases when you&apos;re in a room.</p>
+        <p className="mt-3 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">{pals.open?.messages === false ? "Typing is closed for everyone right now." : pals.canType ? "You two can't type yet. Both of you need a parent or guardian to switch messages on." : "You two can't type yet. Your parent or guardian can switch messages on from their account."} You still have the set phrases when you&apos;re in a room.</p>
       ) : (
         <>
           <ul className="mt-3 flex flex-1 flex-col justify-end gap-2" aria-live="polite" aria-label={`Messages with ${pal.name}`}>

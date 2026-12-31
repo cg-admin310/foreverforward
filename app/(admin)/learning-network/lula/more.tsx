@@ -10,6 +10,8 @@ import { reviewGame, type ReviewGame } from "@/lib/actions/lula-games";
 import { reviewVideo } from "@/lib/actions/lula-media";
 import { gradeName } from "@/lib/lula/school";
 import { checkParent, type FamilyRow } from "@/lib/actions/lula-family";
+import { setOpen, type loadOpen } from "@/lib/actions/lula-open";
+import { OPENABLE } from "@/lib/lula/open-names";
 import { handleReport, type RoomReport } from "@/lib/actions/lula-safety";
 import type { ReviewVideo } from "@/lib/actions/lula-tutors";
 import { bucket } from "@/lib/lula/buckets";
@@ -204,6 +206,59 @@ function OneFamily({ f, act, busy, card }: Shared & { f: FamilyRow }) {
     </li>
   );
 }
+/** Our own switches. Closed beats every parent's switch, for every family at once. */
+export function OpenSwitches({ open, act, busy, card }: Shared & { open: Awaited<ReturnType<typeof loadOpen>> }) {
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">Open or closed for everyone</h2>
+      <p className="mt-1 text-sm text-[var(--ff-muted)]">Closed beats every parent&apos;s switch. New messages, calls and prize requests stop right away, and a call already going ends within about 30 seconds. Nothing is deleted, so parents&apos; answers are still there when you open it again. Any LULA reviewer can close one. Only a super admin can open one.</p>
+      {!open.rows ? (
+        <p className="mt-3">All three are closed. Run migration 051 to be able to open them.</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {OPENABLE.map((o) => {
+            const row = open.rows!.find((r) => r.what === o.id);
+            const on = !!row?.open;
+            return (
+              <li key={o.id} className={card}>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex-1 basis-72">
+                    <p className="font-semibold">
+                      {o.name}: {on ? "open" : "closed"}
+                    </p>
+                    <p>{on ? o.open : o.closed}</p>
+                    {row?.at && (
+                      <p className="mt-1 text-sm text-[var(--ff-muted)]">
+                        {on ? "Opened" : "Closed"} by {row.by || "staff"}, {new Date(row.at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })}
+                      </p>
+                    )}
+                  </div>
+                  {on ? (
+                    <Button variant="outline" disabled={busy} onClick={() => act(() => setOpen(o.id, false), `${o.name}: closed for everyone.`)}>
+                      Close it
+                    </Button>
+                  ) : (
+                    open.canOpen && (
+                      <Button
+                        disabled={busy}
+                        onClick={() => {
+                          if (window.confirm(`Open "${o.name}" for every family whose parent said yes? Only do this after the lawyer and the child safety reviewer have signed off.`)) void act(() => setOpen(o.id, true), `${o.name}: open.`);
+                        }}
+                      >
+                        Open it
+                      </Button>
+                    )
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function Families({ families, ...shared }: Shared & { families: FamilyRow[] }) {
   return (
     <section>

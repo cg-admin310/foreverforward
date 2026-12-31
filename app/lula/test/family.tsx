@@ -9,5 +9,5 @@ import { balance } from "@/lib/lula/wallet";
 /** The real family page's rewards box, with the pretend kid in it. */
 export function TestFamily({ data, kid }: { data: FamilyRewards; kid: string }) {
   const have = balance(useLula());
-  return <KidRewards kid={{ id: kid, name: "Test kid" } as FamilyKid} data={{ ...data, points: { [kid]: have } }} />;
+  return <KidRewards kid={{ id: kid, name: "Test kid" } as FamilyKid} open={{ messages: true, voice: true, prizes: true }} data={{ ...data, points: { [kid]: have } }} />;
 }

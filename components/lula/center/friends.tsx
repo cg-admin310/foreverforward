@@ -49,6 +49,7 @@ export function TalkButton({ voice }: { voice: Voice }) {
 }
 
 function VoiceBox({ voice, canTalk, pals, here }: { voice: Voice; canTalk: boolean; pals: PalsHook; here: string[] }) {
+  if (pals.open?.voice === false) return <p className="mt-6 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">Voice is closed for everyone right now. You still have the set phrases.</p>;
   if (!canTalk)
     return (
       <p className="mt-6 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">

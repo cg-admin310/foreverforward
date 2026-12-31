@@ -115,6 +115,8 @@ export function AskBox({ a, canAsk, bar = true }: { a: ReturnType<typeof useRewa
               <span className="block h-full rounded-full bg-[#ffb92e]" style={{ width: `${(100 * have) / r.points}%` }} />
             </span>}
           </p>
+        ) : canAsk === "closed" ? (
+          <p className="font-semibold">You have enough! Asking is closed for everyone right now. Your points are still yours.</p>
         ) : canAsk === "off" ? (
           <p className="font-semibold">You have enough! Real-life prizes are off for you right now. Your parent or guardian can switch them on from their family page, under Rewards.</p>
         ) : canAsk === "family" ? (

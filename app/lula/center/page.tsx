@@ -1,6 +1,7 @@
 import { Needs3D } from "@/components/lula/needs-3d";
 import { LulaCenter } from "@/components/lula/center/center";
 import { Outpost } from "@/components/lula/outpost/outpost";
+import { getOpen } from "@/lib/lula/open";
 import { getLulaPlayer, getSchool } from "@/lib/lula/server";
 import type { Show } from "@/lib/lula/shows";
 import { getTutorFeed } from "@/lib/lula/tutors";
@@ -25,7 +26,7 @@ export default async function CenterPage({ searchParams }: { searchParams: Promi
   const start = typeof go === "string" && Object.hasOwn(PLANS, go) ? (go as Area) : "plaza";
   return (
     <Needs3D>
-      <LulaCenter key={start} meet={player?.meet ?? "account"} canTalk={!!player?.canTalk} start={start} videos={videos} />
+      <LulaCenter key={start} prizes={(await getOpen()).prizes} meet={player?.meet ?? "account"} canTalk={!!player?.canTalk} start={start} videos={videos} />
     </Needs3D>
   );
 }

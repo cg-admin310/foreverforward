@@ -15,6 +15,7 @@ import { CourseRecord, GameRecord, SkillRecord } from "@/components/lula/track-r
 import { cn } from "@/lib/utils";
 import { KidAdults } from "./adults";
 import { box, GradePick, link, SwitchList, type Switches } from "./fields";
+import type { Open } from "@/lib/lula/open-names";
 import { KidRewards } from "./rewards";
 import { KidTutors } from "./tutoring";
 
@@ -156,7 +157,7 @@ function Learning({ k, tutoring }: { k: FamilyKid; tutoring: FamilyTutoring | nu
   );
 }
 
-function Safety({ k }: { k: FamilyKid }) {
+function Safety({ k, on }: { k: FamilyKid; on: Open }) {
   const { busy, run, note } = useRun();
   // What they just tapped, shown right away while it saves.
   const [tapped, setTapped] = useState<Switches | null>(null);
@@ -169,7 +170,7 @@ function Safety({ k }: { k: FamilyKid }) {
     <div className="grid gap-8 lg:grid-cols-2">
       <div>
         <h3 className="text-xl font-extrabold">What&apos;s switched on</h3>
-        <SwitchList value={tapped ?? k.switches} teen={k.teen} checked={k.talked} busy={busy} onChange={change} />
+        <SwitchList value={tapped ?? k.switches} teen={k.teen} checked={k.talked} open={on} busy={busy} onChange={change} />
         {note}
       </div>
       <div>
@@ -275,7 +276,7 @@ function Settings({ k }: { k: FamilyKid }) {
   );
 }
 
-export function Kid({ k, others, tab, setTab, tutoring, rewards }: { k: FamilyKid; others: FamilyKid[]; tab: Tab; setTab: (t: Tab) => void; tutoring: FamilyTutoring | null; rewards: FamilyRewards | null }) {
+export function Kid({ k, on, others, tab, setTab, tutoring, rewards }: { k: FamilyKid; /** What LULA itself has open. */ on: Open; others: FamilyKid[]; tab: Tab; setTab: (t: Tab) => void; tutoring: FamilyTutoring | null; rewards: FamilyRewards | null }) {
   const tabs = TABS.filter((t) => (!t.parent || k.role !== "see") && (t.id !== "rewards" || rewards));
   const open = tabs.some((t) => t.id === tab) ? tab : "home";
   return (
@@ -304,8 +305,8 @@ export function Kid({ k, others, tab, setTab, tutoring, rewards }: { k: FamilyKi
         )}
         {open === "home" && <Home k={k} />}
         {open === "learning" && <Learning k={k} tutoring={tutoring} />}
-        {open === "rewards" && rewards && <KidRewards kid={k} data={rewards} />}
-        {open === "safety" && <Safety k={k} />}
+        {open === "rewards" && rewards && <KidRewards kid={k} data={rewards} open={on} />}
+        {open === "safety" && <Safety k={k} on={on} />}
         {open === "adults" && <KidAdults kid={k} others={others} />}
         {open === "settings" && <Settings k={k} />}
       </div>

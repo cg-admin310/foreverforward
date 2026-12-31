@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logActivity, whatsNew } from "@/lib/lula/activity";
 import { tellParent } from "@/lib/lula/parents";
 import { MEET_TEXT } from "@/lib/lula/family";
+import { getOpen } from "@/lib/lula/open";
 import { getLulaPlayer, type LulaPlayer } from "@/lib/lula/server";
 import { cleanSave, mergeSaves, type LulaSave } from "@/lib/lula/save";
 import { lastCredited } from "@/lib/lula/credited";
@@ -91,6 +92,7 @@ export async function voicePass(code: string): Promise<Result<{ ice: RTCIceServe
   const player = await getLulaPlayer();
   const wait = notYet(player);
   if (!player || wait) return wait ?? no(MEET_TEXT.account);
+  if (!(await getOpen()).voice) return no("Voice is closed for everyone right now.");
   if (!player.canTalk) return no("Voice is off for you. Your parent or guardian can switch it on from their account.");
   if (typeof code !== "string" || !(await inRoom(code, player.memberId))) return no("Join the room first.");
   after(() => logActivity(player.memberId, [{ kind: "friends", line: "Joined voice with friends" }]));

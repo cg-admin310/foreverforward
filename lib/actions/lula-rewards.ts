@@ -11,6 +11,7 @@ import { rewardAsked, rewardSent } from "@/lib/email/lula";
 import { alertStaff, deliver } from "@/lib/email/notify";
 import { logActivity } from "@/lib/lula/activity";
 import { CONTACT } from "@/lib/lula/contact";
+import { getOpen } from "@/lib/lula/open";
 import { parentOf } from "@/lib/lula/parents";
 import { getShelves } from "@/lib/lula/reward-shelf";
 import { SAMPLE } from "@/lib/lula/sample/mode";
@@ -45,17 +46,19 @@ export async function myRewards(): Promise<{ orders: Order[]; credits: { kind: k
   if (SAMPLE && !player) return sample.sampleMine();
   if (!player) return null;
   const db = createAdminClient();
-  const [{ data: orders }, { data: credits }, { data: kid }] = await Promise.all([
+  const [{ data: orders }, { data: credits }, { data: kid }, open] = await Promise.all([
     db.from("lula_orders").select(`${ORDER_COLS}, of:reward_id, reward:lula_rewards(wear)`).eq("kid_id", player.memberId).order("asked_at", { ascending: false }).limit(100),
     db.from("lula_credits").select("kind, points, at").eq("member_id", player.memberId).order("at", { ascending: false }).limit(12),
     db.from("lula_kids").select("*, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", player.memberId).maybeSingle(),
+    getOpen(),
   ]);
   const parent = kid?.parent as unknown as { verified_at: string | null; checked_at: string | null } | undefined;
   // A code or ticket is the parent's to use, so it never comes to the kid's screen.
-  return { orders: ((orders ?? []) as unknown as (Order & { reward: { wear: string } | null })[]).map(({ reward, ...o }) => ({ ...o, wear: reward?.wear ?? "", note: o.how === "digital" ? "" : o.note })), credits: (credits ?? []) as { kind: keyof typeof CREDIT_NAMES; points: number; at: string }[], canAsk: !parent?.verified_at || !parent.checked_at ? "family" : (kid as { prizes?: boolean }).prizes ? "yes" : "off" };
+  return { orders: ((orders ?? []) as unknown as (Order & { reward: { wear: string } | null })[]).map(({ reward, ...o }) => ({ ...o, wear: reward?.wear ?? "", note: o.how === "digital" ? "" : o.note })), credits: (credits ?? []) as { kind: keyof typeof CREDIT_NAMES; points: number; at: string }[], canAsk: !open.prizes ? "closed" : !parent?.verified_at || !parent.checked_at ? "family" : (kid as { prizes?: boolean }).prizes ? "yes" : "off" };
 }
 
 const WHY_NOT: Record<string, string> = {
+  closed: "Real-life prizes are closed for everyone right now. Your points are still yours.",
   off: "Real-life prizes are off for you. Your parent or guardian can switch them on from their family page.",
   family: "Real rewards need a parent or guardian account that we've talked with. Ask your grown-up to open their family page.",
   gone: "Somebody just got the last one. Your points are still yours.",
@@ -72,6 +75,7 @@ export async function askForReward(id: string, size: string, how: "ship" | "pick
   }
   if (!player) return no(WHY_NOT.family);
   if (!z.uuid().safeParse(id).success || typeof size !== "string" || size.length > 12) return no(AGAIN);
+  if (!(await getOpen()).prizes) return no(WHY_NOT.closed);
   const db = createAdminClient();
   const { data, error } = await db.rpc("lula_ask_reward", { p_kid: player.memberId, p_reward: id, p_size: size, p_how: how === "ship" || how === "pickup" ? how : null });
   if (error) return no(AGAIN);
@@ -157,6 +161,7 @@ export async function answerReward(input: unknown): Promise<Result> {
     refresh();
     return data ? ok : no(AGAIN);
   }
+  if (!(await getOpen()).prizes) return no("Real-life prizes are closed for everyone right now, so this one waits. Nothing was sent.");
   const reward = order.reward as unknown as { ships: boolean; pickup: boolean; digital: boolean };
   if (!{ ship: reward.ships, pickup: reward.pickup, digital: reward.digital }[how]) return no("That one can't be sent that way.");
   const { data, error } = await p.db.from("lula_orders").update({ status: "yes", how, ship_to: how === "ship" ? to : "", answered_at: new Date().toISOString() }).eq("id", id).eq("status", "asked").select("id").maybeSingle();

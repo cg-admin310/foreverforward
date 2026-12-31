@@ -74,7 +74,7 @@ export function Outpost({ meet, canTalk, high }: { high: boolean; meet: Meet; ca
   const [lines, setLines] = useState<Record<string, string>>({});
   const [code, setCode] = useRoomCode();
   const pals = usePals(meet === "ok", code);
-  const voice = useVoice(code, "", pals.talkers);
+  const voice = useVoice(code, "", pals.talkers, pals.canTalk);
   const controls = useRef<Ride>({ ...newControls(), zap: false });
   const jet = useJet(controls);
   const setJet = jet.set;

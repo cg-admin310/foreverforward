@@ -107,7 +107,7 @@ function Tile({ r, have, big, saving, onOpen }: { r: Reward; have: number; big: 
   );
 }
 
-export function TeenRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mine: Mine; signedIn: boolean }) {
+export function TeenRewards({ rewards, mine, signedIn, open: prizes }: { /** Real-life prizes are open on LULA. */ open: boolean; rewards: Reward[]; mine: Mine; signedIn: boolean }) {
   const router = useRouter();
   const have = usePoints(mine);
   const goal = useGoal();
@@ -230,13 +230,15 @@ export function TeenRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mi
             <p className="mt-5 text-lg leading-relaxed">
               {mine?.canAsk === "yes"
                 ? "When you pick something, your parent or guardian gets an email. If they say yes, we ship it, hand it over at an event, or email it to them if it's a ticket or a code."
+                : !prizes
+                ? "Asking for rewards is closed for everyone right now. Your points don't expire, so keep saving."
                 : mine?.canAsk === "off"
                   ? "Real-life prizes are off for you. Your parent or guardian can switch them on from their family page, under Rewards. Your points are saved."
                   : mine
                   ? "To get something, your parent or guardian needs an account that we've talked with. Your points are saved until then."
                   : "You're playing without an account. To get something, a parent or guardian sets one up with you, and your points come along."}
             </p>
-            {mine?.canAsk !== "yes" && (
+            {prizes && mine?.canAsk !== "yes" && (
               <Link href="/lula/family" className="lula-btn mt-5">
                 Show a grown-up
               </Link>
@@ -251,7 +253,7 @@ export function TeenRewards({ rewards, mine, signedIn }: { rewards: Reward[]; mi
           </Link>
         </p>
       </div>
-      {open && <RewardModal key={open.id} r={open} canAsk={canAskFor(open, mine)} onAsked={() => router.refresh()} onClose={() => setOpen(null)} />}
+      {open && <RewardModal key={open.id} r={open} canAsk={canAskFor(open, mine, prizes)} onAsked={() => router.refresh()} onClose={() => setOpen(null)} />}
     </div>
   );
 }

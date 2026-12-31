@@ -152,7 +152,7 @@ function ReadAlong({ list }: { list: Show[] }) {
   );
 }
 
-export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTalk: boolean; start: Area; videos: Show[] }) {
+export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Meet; canTalk: boolean; /** Real-life prizes are open on LULA. */ prizes: boolean; start: Area; videos: Show[] }) {
   const save = useLula();
   const have = balance(save);
   const [entered, setEntered] = useState(false);
@@ -168,7 +168,7 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
   const [rewards, setRewards] = useState<Reward[]>([]);
   /** What they asked for before, and whether they can ask for more. */
   const [mine, setMine] = useState<Awaited<ReturnType<typeof myRewards>>>(null);
-  const canAsk = mine?.canAsk ?? "family";
+  const canAsk = mine?.canAsk ?? (prizes ? "family" : "closed");
   /** The real thing they're looking at up close. */
   const [irl, setIrl] = useState<Reward | null>(null);
 
@@ -183,7 +183,7 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
   const [code, setCode] = useRoomCode();
   // In a theater, you only hear the people in that theater.
   const pals = usePals(meet === "ok", code);
-  const voice = useVoice(code, isTheater(area) ? area : "", pals.talkers);
+  const voice = useVoice(code, isTheater(area) ? area : "", pals.talkers, pals.canTalk);
   const [lines, setLines] = useState<Record<string, string>>({});
   const [invite, setInvite] = useState<{ from: string; seed: number; game: string; left: number; going: boolean } | null>(null);
   const [racing, setRacing] = useState<{ seed: number; game: string } | null>(null);
@@ -637,7 +637,7 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
                 id={store}
                 trying={trying}
                 setTrying={setTrying}
-                rewards={rewards}
+                rewards={canAsk === "closed" ? [] : rewards}
                 onReal={setIrl}
               />
             </Panel>
@@ -648,13 +648,14 @@ export function LulaCenter({ meet, canTalk, start, videos }: { meet: Meet; canTa
                 This is where points turn into real things, when somebody donates them. You have <strong className="text-[var(--gold)]">{pts(have)}</strong>.
               </p>
               <Shelf rewards={rewards} narrow onOpen={setIrl} />
+              {canAsk === "closed" && <p className="mt-4 rounded-xl bg-[var(--panel)] p-4 leading-relaxed">Asking for these is closed for everyone right now. Your points don&apos;t expire.</p>}
               {canAsk === "family" && rewards.length > 0 && <p className="mt-4 leading-relaxed text-[var(--soft)]">To get one, you need a LULA account and a grown-up we&apos;ve talked with.</p>}
               <Link href="/lula/rewards" className="mt-5 inline-block min-h-11 font-bold underline underline-offset-4">
                 How rewards work
               </Link>
             </Panel>
           )}
-          {irl && <RewardModal key={irl.id} r={irl} canAsk={canAskFor(irl, mine)} onAsked={() => (checkMine(), void rewardShelves().then(setRewards, () => {}))} onClose={() => setIrl(null)} />}
+          {irl && <RewardModal key={irl.id} r={irl} canAsk={canAskFor(irl, mine, prizes)} onAsked={() => (checkMine(), void rewardShelves().then(setRewards, () => {}))} onClose={() => setIrl(null)} />}
           {panel === "race" && (
             <Panel title="Skyline Run" onClose={close}>
               <RacePanel

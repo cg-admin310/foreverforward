@@ -1,12 +1,16 @@
 // What's open to everyone, and what takes a grown-up.
 
+import { getOpen } from "@/lib/lula/open";
+
 const LEVELS = [
   { name: "Open to every kid", color: "#FBF1E3", how: "No account. Just play.", what: ["LULA Littles, for kindergarten to 5th grade", "The Center and the arcade, for middle and high school", "Our own courses, and every project", "Educators' videos"] },
   { name: "With your account", color: "#FFB92E", how: "You make yours and confirm your email. Then you make your kid's, if they're 13 or older.", what: ["Their own player, points and SOLO (a robot buddy), on any device", "Following educators", "Sending games in to the arcade", "You see what they play, learn and make"] },
-  { name: "After we talk", color: "#FBF1E3", how: "One short conversation, so we know it's really you.", what: ["Accounts for kids under 13", "Classes with educators from their own school", "Meeting friends in rooms, ages 13 to 17", "Typing and talking with friends, ages 13 to 17"] },
+  { name: "After we talk", color: "#FBF1E3", how: "One short conversation, so we know it's really you.", what: ["Accounts for kids under 13", "Classes with educators from their own school", "Meeting friends in rooms, ages 13 to 17"] },
 ];
 
-export function Levels() {
+export async function Levels() {
+  const open = await getOpen();
+  const talk = [open.messages && "typing", open.voice && "talking"].filter(Boolean).join(" and ");
   return (
     <ol className="mt-10 grid gap-5 md:grid-cols-3">
       {LEVELS.map((l) => (
@@ -17,6 +21,7 @@ export function Levels() {
             {l.what.map((w) => (
               <li key={w}>{w}</li>
             ))}
+            {l === LEVELS[2] && talk && <li>{talk[0].toUpperCase() + talk.slice(1)} with friends, ages 13 to 17</li>}
           </ul>
         </li>
       ))}

@@ -20,6 +20,8 @@ import { getAuthUser } from "@/lib/auth";
 import { alertStaff, deliver } from "@/lib/email/notify";
 import { BUCKETS, levelOf, totalPoints } from "@/lib/lula/buckets";
 import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, INVITE_DAYS, MAX_ADULTS, MAX_KIDS, SWITCHES, TALK_FIRST_UNDER, USERNAME, type Switch } from "@/lib/lula/family";
+import { getOpen } from "@/lib/lula/open";
+import type { Open } from "@/lib/lula/open-names";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
 import { trackRecord, type TrackRecord } from "@/lib/lula/record";
 import { cleanSave, jobsDone } from "@/lib/lula/save";
@@ -116,6 +118,8 @@ export interface Family {
   verified: boolean;
   checked: boolean;
   weekly: boolean;
+  /** What LULA itself has open. Closed beats every switch here. */
+  open: Open;
   kids: FamilyKid[];
   /** Teens who listed this email as their parent or guardian and aren't attached yet. */
   asking: { id: string; name: string }[];
@@ -190,7 +194,7 @@ export async function loadFamily(): Promise<Family | null> {
   ]);
   const links = [...(made ?? []), ...(more ?? [])];
   const ids = links.map((l) => l.kid_id as string);
-  const [saves, games, activity, notes, classes, asking, credited, friends, invites, adults] = await Promise.all([
+  const [saves, games, activity, notes, classes, asking, credited, friends, invites, adults, open] = await Promise.all([
     ids.length ? p.db.from("lula_progress").select("member_id, save").in("member_id", ids) : null,
     ids.length ? p.db.from("lula_games").select("member_id, title, status").in("member_id", ids).neq("status", "removed").order("created_at", { ascending: false }).limit(60) : null,
     // Per kid, so one busy kid can't push another off the page.
@@ -202,12 +206,14 @@ export async function loadFamily(): Promise<Family | null> {
     friendsOf(p.db, ids),
     p.row.verified_at ? invitesFor(p.db, p.email) : [],
     adultsOf(p.db, (made ?? []).map((l) => l.kid_id as string)),
+    getOpen(),
   ]);
   return {
     name: p.name,
     email: p.email,
     verified: !!p.row.verified_at,
     checked: !!p.row.checked_at,
+    open,
     asking,
     invites,
     weekly: p.row.weekly,
@@ -355,6 +361,8 @@ const NewKid = z.object({
   switches: Switches,
   agree: z.literal(true, "Check the box to give your permission."),
 });
+/** Nobody can say a new yes to something that's closed on LULA. A yes from before stays theirs to keep or take back. */
+const whileClosed = (s: z.infer<typeof Switches>, open: Open, had: { messages?: boolean; voice?: boolean } = {}) => ({ ...s, messages: s.messages && (open.messages || !!had.messages), voice: s.voice && (open.voice || !!had.voice) });
 const allowed = (s: z.infer<typeof Switches>, teen: boolean, school: School) => ({ games: school !== "elementary" && s.games, friends: teen && s.friends, messages: teen && s.friends && s.messages, voice: teen && s.friends && s.voice });
 const saidYes = (s: Record<Switch, boolean>, first?: string) => [...(first ? [first] : []), ...SWITCHES.filter((x) => s[x.id]).map((x) => x.name)];
 
@@ -405,7 +413,7 @@ export async function addKid(input: unknown): Promise<Result> {
   if (taken) return no("Somebody has that sign-in name. Try another.");
   const made = await findOrCreateMemberAccount(p.db, { email: kidEmail(username), fullName: k.name, password: k.password });
   if (!made.memberId || !made.created) return no("Somebody has that sign-in name. Try another.");
-  const s = allowed(k.switches, age >= MIN_AGE && schoolOf(k.grade) !== "elementary", schoolOf(k.grade));
+  const s = allowed(whileClosed(k.switches, await getOpen()), age >= MIN_AGE && schoolOf(k.grade) !== "elementary", schoolOf(k.grade));
   const { error } = await p.db.from("members").update({ kind: "youth", date_of_birth: k.birthDate, guardian_name: p.name, guardian_email: p.email }).eq("id", made.memberId);
   const linked = error ? null : await p.db.from("lula_kids").insert({ kid_id: made.memberId, parent_id: p.id, username, grade: k.grade, ...s });
   if (!linked || linked.error || !(await joinClasses(p.db, p, made.memberId, schoolOf(k.grade)))) {
@@ -452,7 +460,7 @@ export async function setSwitches(kidId: string, input: unknown): Promise<Result
   const k = await mine(kidId);
   const r = Switches.safeParse(input);
   if (!k || !r.success) return no(NOT_YOURS);
-  const s = allowed(r.data, k.teen, k.kid.school);
+  const s = allowed(whileClosed(r.data, await getOpen(), k.kid), k.teen, k.kid.school);
   const { error } = await k.p.db.from("lula_kids").update(s).eq("kid_id", kidId);
   if (error) return no(AGAIN);
   // Switching friends off also takes them out of any room they're in.
@@ -473,6 +481,7 @@ export async function setSwitches(kidId: string, input: unknown): Promise<Result
 export async function setPrizes(kidId: string, on: boolean): Promise<Result> {
   const k = await mine(kidId);
   if (!k || typeof on !== "boolean") return no(NOT_YOURS);
+  if (on && !(await getOpen()).prizes) return no("Real-life prizes are closed for everyone right now.");
   const { error } = await k.p.db.from("lula_kids").update({ prizes: on }).eq("kid_id", kidId);
   if (error) return no(AGAIN);
   if (on && !k.kid.prizes)
@@ -692,7 +701,8 @@ export async function checkParent(parentId: string, note: string | null): Promis
   const also = (await sharedKids(db, parentId)).filter((k) => k.can === "manage").map((k) => k.kid);
   const { data: named } = also.length ? await db.from("members").select("full_name").in("id", also) : { data: null };
   const second = named?.length ? named.map((x) => FIRST(x.full_name)).join(" and ") : undefined;
-  if (note !== null) after(() => deliver(m.email, parentChecked({ name: m.full_name ?? "", second, kids: kids.flatMap((k) => (k.username ? [{ name: FIRST(k.member.full_name), username: k.username }] : [])) }), { tag: "lula-checked" }));
+  const open = await getOpen();
+  if (note !== null) after(() => deliver(m.email, parentChecked({ name: m.full_name ?? "", second, open, kids: kids.flatMap((k) => (k.username ? [{ name: FIRST(k.member.full_name), username: k.username }] : [])) }), { tag: "lula-checked" }));
   refresh();
   return ok;
 }

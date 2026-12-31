@@ -8,6 +8,7 @@ import { ADULT_AGE, ageOn, MIN_AGE } from "@/lib/network/safety";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TALK_FIRST_UNDER, type Meet } from "./family";
 import { BAND_COOKIE } from "./little/deck/deck";
+import { getOpen } from "./open";
 import { LULA_ORGS, SCHOOL_COOKIE, SCHOOLS, asSchool, schoolOfOrg, type School } from "./school";
 import { SAMPLE, SAMPLE_SIGNED_IN } from "./sample/mode";
 import { cleanSave, type LulaSave } from "./save";
@@ -22,9 +23,9 @@ export interface LulaPlayer {
   grade: number | null;
   /** "ok" when they may meet friends in a room. Otherwise, what's missing. */
   meet: Meet;
-  /** And their parent switched messages on: may type to friends. */
+  /** And their parent switched messages on, and typing is open on LULA: may type to friends. */
   canType: boolean;
-  /** And their parent switched voice on: may talk out loud with friends. */
+  /** And their parent switched voice on, and voice is open on LULA: may talk out loud with friends. */
   canTalk: boolean;
   /** A kid whose parent set them up, or an active LULA member: may follow and cheer. */
   isMember: boolean;
@@ -53,9 +54,10 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   if (!viewer || !viewer.member.is_active) return null;
   const db = createAdminClient();
   const id = viewer.member.id;
-  const [{ data: rows }, { data: kidRow }] = await Promise.all([
+  const [{ data: rows }, { data: kidRow }, open] = await Promise.all([
     db.from("net_org_members").select("role, status, org:net_orgs!inner(slug, status)").eq("member_id", id).in("org.slug", LULA_ORGS),
     db.from("lula_kids").select("*, parent:lula_parents!inner(verified_at, checked_at)").eq("kid_id", id).maybeSingle(),
+    getOpen(),
   ]);
   const standings = (rows ?? []) as unknown as { role: string; status: string; org: { slug: string; status: string } }[];
   const active = standings.filter((s) => s.status === "active" && s.org.status === "active");
@@ -77,8 +79,8 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
     school,
     grade: link?.grade ?? null,
     meet,
-    canType: meet === "ok" && !!link!.messages,
-    canTalk: meet === "ok" && link!.voice,
+    canType: meet === "ok" && open.messages && !!link!.messages,
+    canTalk: meet === "ok" && open.voice && link!.voice,
     isMember: true,
     canSend: school !== "elementary" && (link ? link.games : active.length > 0),
     inClasses,
