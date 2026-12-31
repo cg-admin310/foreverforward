@@ -236,6 +236,12 @@ export const PAGES: Record<string, PageSeo> = {
       "How AI works, making a game, reading a paycheck, arguing with data. Short self-paced courses aligned to Common Core and CSTA, with a check before and after.",
     image: "/images/lula/center.jpg",
   },
+  "/lula/wonder": {
+    title: "What are you wondering? Questions kids ask",
+    description:
+      "Can somebody my age change anything? What are my real odds? Can I afford to move out? Guess, try it and find out. Free for middle and high school.",
+    image: "/images/lula/center.jpg",
+  },
   "/lula/little": {
     title: "Free learning games for kindergarten to 5th grade",
     description:

@@ -33,7 +33,9 @@
   text-transform: uppercase;
   text-wrap-style: balance;
 }
-.lula :focus-visible {
+/* A heading we move to so it gets read out isn't something to press. */
+.lula [tabindex="-1"]:focus-visible { outline: none; }
+.lula :focus-visible:not([tabindex="-1"]) {
   outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
