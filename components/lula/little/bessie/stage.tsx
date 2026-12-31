@@ -390,7 +390,7 @@ function Show({ open, flying, trick, steer, onIn, onTrick, still }: ShowView & {
       }
       const pts = tail.current;
       const spots = ribbon.current.getAttribute("position") as THREE.BufferAttribute;
-      for (let i = 0; i < TAIL; i++) {
+      for (let i = 0; i < TAIL && pts.length; i++) {
         const j = Math.min(i, pts.length - 1);
         const [a, b] = [pts[Math.max(0, j - 1)], pts[Math.min(pts.length - 1, j + 1)]];
         const here = pts[j];
