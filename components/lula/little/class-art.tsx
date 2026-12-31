@@ -771,17 +771,42 @@ function Child({ x, k }: { x: number; k: Kid }) {
       />
       <circle cx={x - 7} cy={y - 87} r="2.6" fill={C.navy} />
       <circle cx={x + 7} cy={y - 87} r="2.6" fill={C.navy} />
-      <path
-        d={
-          k.sad
-            ? `M${x - 7} ${y - 76}c4-5 10-5 14 0`
-            : `M${x - 8} ${y - 80}c4 7 12 7 16 0`
-        }
-        stroke={C.navy}
-        strokeWidth="2.6"
-        fill="none"
-        strokeLinecap="round"
-      />
+      {k.scared ? (
+        <ellipse cx={x} cy={y - 77} rx="4" ry="5" fill={C.navy} />
+      ) : (
+        <path
+          d={
+            k.mad
+              ? `M${x - 6} ${y - 76}h12`
+              : k.sad
+                ? `M${x - 7} ${y - 76}c4-5 10-5 14 0`
+                : `M${x - 8} ${y - 80}c4 7 12 7 16 0`
+          }
+          stroke={C.navy}
+          strokeWidth="2.6"
+          fill="none"
+          strokeLinecap="round"
+        />
+      )}
+      {(k.mad || k.scared) && (
+        <path
+          d={
+            k.mad
+              ? `M${x - 12} ${y - 95}l8 4M${x + 12} ${y - 95}l-8 4`
+              : `M${x - 11} ${y - 93}l7-3M${x + 11} ${y - 93}l-7-3`
+          }
+          stroke={C.navy}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+      )}
+      {k.cry && (
+        <path
+          className="art-fall"
+          d={`M${x + 9} ${y - 84}c3 4 4 6 4 7a4 4 0 0 1-8 0c0-1 1-3 4-7z`}
+          fill={C.blue}
+        />
+      )}
       {k.wear === "suit" && (
         <circle
           cx={x}
@@ -807,7 +832,8 @@ function Kids({
 }) {
   const n = kids.length;
   const gap = n > 2 ? 78 : prop ? 150 : 96;
-  const x0 = W / 2 - ((n - 1) * gap) / 2;
+  // One kid with a thing stands beside it, not on it.
+  const x0 = n === 1 && prop ? 84 : W / 2 - ((n - 1) * gap) / 2;
   const block = (x: number, y: number, c: string, r = 0) => (
     <rect
       x={x}

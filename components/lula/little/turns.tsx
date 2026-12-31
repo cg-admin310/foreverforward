@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { frogRound, pickRound, pizzaRound, shuffle, wordRound, type Step } from "@/lib/lula/little/games";
 import { say } from "@/lib/lula/little/say";
 import { sfx } from "@/lib/lula/sound";
+import { ClassArt } from "./class-art";
 import { Face, Pic } from "./pics";
 import { SayButton } from "./say-button";
 
@@ -224,10 +225,15 @@ export function Picks({ id, step, used, last, onNext }: TurnProps) {
   });
   const [out, setOut] = useState<string[]>([]);
   const t = useTries();
-  const plain = !r.options.some((o) => o.pic || o.face);
+  const plain = !r.options.some((o) => o.pic || o.face || o.show);
   return (
     <div>
-      {(r.pic || r.face) && <div className="mb-4 flex justify-center">{r.pic ? <Pic id={r.pic} className="h-28 w-28 sm:h-36 sm:w-36" /> : <Face mood={r.face!} className="h-28 w-28 sm:h-36 sm:w-36" />}</div>}
+      {r.show && (
+        <div className="mb-4 flex justify-center">
+          <ClassArt art={r.show} className="h-36 max-w-full sm:h-48" />
+        </div>
+      )}
+      {!r.show && (r.pic || r.face) && <div className="mb-4 flex justify-center">{r.pic ? <Pic id={r.pic} className="h-28 w-28 sm:h-36 sm:w-36" /> : <Face mood={r.face!} className="h-28 w-28 sm:h-36 sm:w-36" />}</div>}
       <Ask text={r.say} />
       <ul className={cn("mx-auto mt-7 grid gap-3 sm:gap-5", plain ? "max-w-2xl" : "grid-cols-3")}>
         {r.shown.map((o) => (
@@ -242,6 +248,7 @@ export function Picks({ id, step, used, last, onNext }: TurnProps) {
               }}
               className={cn("little-card flex h-full w-full items-center p-3 text-lg font-bold leading-tight sm:p-5 sm:text-2xl", plain ? "min-h-16 pr-20 text-left sm:pr-24" : "flex-col justify-between gap-3 pb-16 text-center sm:pb-20", out.includes(o.text) && "opacity-40", t.good && o.right && "bg-[#F9E0A0]")}
             >
+              {o.show && <ClassArt art={o.show} className="h-24 max-w-full sm:h-32" />}
               {o.pic && <Pic id={o.pic} className="h-20 w-20 sm:h-32 sm:w-32" />}
               {o.face && <Face mood={o.face} className="h-20 w-20 sm:h-32 sm:w-32" />}
               <span>{o.text}</span>

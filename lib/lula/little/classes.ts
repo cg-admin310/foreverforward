@@ -17,6 +17,10 @@ export interface Kid {
   /** Arms up. */
   up?: boolean;
   sad?: boolean;
+  mad?: boolean;
+  scared?: boolean;
+  /** A tear. */
+  cry?: boolean;
 }
 /** What a page or an answer shows. A plain name is one of the paper pictures; the rest are drawn to order. */
 export type Show =
