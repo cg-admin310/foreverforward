@@ -1439,3 +1439,26 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
   .art-orbit { animation: none; offset-distance: 12%; }
   .art-rise { opacity: 0.8; }
 }
+
+/* Reading games: the letter, the story train and the cave. */
+.mail-letter { padding: 0.8rem 0.9rem 0.8rem 1.3rem; border-radius: 0.6rem; color: #101d38; font-size: 1.25rem; line-height: 1.4; background: linear-gradient(90deg, #e98a4b 0 8px, transparent 8px), #fffdf5; box-shadow: 0 5px 0 #d9c08f; }
+.train { padding-bottom: 8px; border-bottom: 6px dashed #8a5a3b; }
+.cave { border-radius: 2rem; background: radial-gradient(ellipse 80% 70% at 25% 40%, #35457d, #18214a 75%); }
+.cave-pic { filter: brightness(0.72); transition: filter 0.4s; }
+.cave-lit .cave-pic { filter: none; }
+.cave-line { width: 100%; min-height: 60px; padding: 0.6rem 1rem; border-radius: 1rem; background: #2b3a70; color: #fffdf5; text-align: left; font-size: 1.3rem; font-weight: 700; line-height: 1.35; }
+.cave-line:is(:hover, :focus-visible):not(:disabled) { background: #ffe9a8; color: #101d38; }
+.little .cave-line:focus-visible { outline-color: #ffd36b; }
+.cave-line.cave-no { background: none; color: #a9b4dc; }
+.cave-line.cave-found { background: #ffd95e; color: #101d38; box-shadow: 0 0 34px 6px #ffd95eaa; }
+@media (min-width: 640px) { .mail-letter, .cave-line { font-size: 1.6rem; } .mail-letter { padding: 1.25rem 1.25rem 1.25rem 1.75rem; line-height: 1.55; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mail-hop { animation: mail-hop 0.5s ease-in-out 3; }
+  .train-go > div { animation: train-go 2.6s ease-in-out; }
+  .train { overflow: hidden; }
+  .train-go .train-puff { animation: train-puff 0.6s ease-out 5; }
+}
+@keyframes mail-hop { 50% { transform: translateY(-18px) rotate(3deg); } }
+/* The engine is on the left, so the train leaves that way and comes back around. */
+@keyframes train-go { 45% { transform: translateX(-110%); } 46% { transform: translateX(110%); } }
+@keyframes train-puff { to { transform: translate(14px, -10px) scale(1.4); opacity: 0; } }

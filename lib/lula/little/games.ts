@@ -13,8 +13,15 @@ export interface LittleGame {
   /** For grown-ups. */
   skill: string;
   color: string;
+  /** For 1st and 2nd grade only. The two starts are the two grades, and it stays on the one they pick. */
+  early?: true;
+  /** How many turns, when it isn't the usual six. */
+  turns?: number;
 }
 export const LITTLE: LittleGame[] = [
+  { id: "monster-mail", name: "Monster Mail", bucket: "words", line: "A monster sent you a letter. Can you make the monster?", skill: "Reading for details", color: "#8B6BB8", early: true, turns: 5 },
+  { id: "story-train", name: "Story Train", bucket: "words", line: "The story is all mixed up! Put it back in order.", skill: "Putting a story in order", color: "#D9503F", early: true, turns: 3 },
+  { id: "clue-cave", name: "Clue Cave", bucket: "words", line: "Who ate the cookies? Find the sentence that tells you!", skill: "Finding proof in a story", color: "#24315E", early: true, turns: 5 },
   { id: "frog-hop", name: "Frog Pond", bucket: "math", line: "Help the frog land on the right lily pad.", skill: "Adding, taking away, skip counting and times tables", color: "#3FA7C9" },
   { id: "cookie-words", name: "Word Bakery", bucket: "words", line: "Tap the cookies to spell the word.", skill: "Letter sounds and spelling", color: "#E98A4B" },
   { id: "pizza-party", name: "Pizza Porch", bucket: "math", line: "Put toppings on just the right slices.", skill: "Counting, equal parts and fractions", color: "#D9503F" },

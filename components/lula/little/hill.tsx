@@ -21,7 +21,7 @@ import { SayButton } from "./say-button";
 import { SCENES } from "./hill-scenes";
 import { Solo } from "./solo";
 
-const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "feelings-tree": "tree", "shape-shop": "quilt", "put-it-there": "house", "bird-band": "bird" };
+const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cookie", "pizza-party": "pizza", "bug-garden": "ladybug", "feelings-tree": "tree", "shape-shop": "quilt", "put-it-there": "house", "bird-band": "bird", "monster-mail": "book", "story-train": "book", "clue-cave": "book" };
 const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden" };
 const BIG = [
   { ...BESSIE, art: "/images/lula/bessie/door.webp", line: "Learn the words. Take the lesson. Fly the show.", go: "Learn to fly", again: "Fly again" },

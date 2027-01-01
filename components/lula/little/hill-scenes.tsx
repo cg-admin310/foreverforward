@@ -1,6 +1,7 @@
 // A small cut-paper picture for each place on Paper Hill that has no photo.
 // Each one shows what you do there, so the card makes sense before you can read it.
 
+import { MonsterArt } from "./monster";
 import { C } from "./pics";
 
 const Scene = ({ bg, children }: { bg: string; children: React.ReactNode }) => (
@@ -49,6 +50,34 @@ const Mini = ({ x, y, fill, mouth, brows }: { x: number; y: number; fill: string
 );
 
 export const SCENES: Record<string, React.ReactNode> = {
+  "monster-mail": (
+    <Scene bg="#CDB8E8">
+      <path d="M0 146h320v34H0z" fill="#A98BD0" />
+      <g transform="translate(24 14) scale(.78)"><MonsterArt m={{ color: "green", eyes: "3", top: "horns", skin: "spots" }} happy className="overflow-visible" /></g>
+      <g transform="translate(190 58) rotate(7)"><rect width="104" height="72" rx="8" fill={C.white} /><path d="M4 6l48 36L100 6" fill="none" stroke={C.orange} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /><path d="M52 58c-14-9-12-20-4-20 3 0 4 3 4 3s1-3 4-3c8 0 10 11-4 20z" fill={C.red} /></g>
+    </Scene>
+  ),
+  "story-train": (
+    <Scene bg="#BFE6EE">
+      <path d="M0 150h320v30H0z" fill={C.leaf} />
+      <path d="M0 148h320" stroke={C.brown} strokeWidth="6" strokeDasharray="14 8" />
+      <g fill={C.white}><circle cx="76" cy="26" r="13" /><circle cx="98" cy="16" r="10" /></g>
+      <path d="M66 46h18v34H66zM80 54" fill={C.navy} /><path d="M106 48h44v82h-44z" fill="#B23A2C" /><path d="M114 58h28v24h-28z" fill={C.sky} /><path d="M48 78a10 10 0 0 1 10-10h50v62H48z" fill={C.red} /><path d="M100 40h56v10h-56z" fill={C.navy} />
+      {[["#3FA7C9", 162, "1"], ["#8B6BB8", 240, "2"]].map(([fill, x, n]) => (
+        <g key={n} transform={`translate(${x} 72)`}><rect width="70" height="58" rx="8" fill={String(fill)} /><rect x="8" y="8" width="54" height="40" rx="4" fill={C.white} /><text x="35" y="39" textAnchor="middle" fontSize="30" fontWeight="800" fill={C.navy}>{n}</text></g>
+      ))}
+      {[68, 128, 180, 214, 258, 292].map((x) => <g key={x}><circle cx={x} cy="134" r="13" fill={C.navy} /><circle cx={x} cy="134" r="5" fill={C.gold} /></g>)}
+    </Scene>
+  ),
+  "clue-cave": (
+    <Scene bg="#18214A">
+      <path d="M0 0h320v44c-20 26-30-6-50 10s-34 18-52-6-44 22-66 0-40 14-62-2-60 22-90-6z" fill="#2B3A70" />
+      <path d="M62 128 300 58v112z" fill="#FFD95E" opacity=".9" />
+      <path d="M196 98h84M184 116h98M204 134h72" stroke={C.navy} strokeWidth="7" strokeLinecap="round" />
+      <path d="M22 112h38l16-10v52l-16-10H22a8 8 0 0 1-8-8v-16a8 8 0 0 1 8-8z" fill={C.red} />
+      <circle cx="42" cy="128" r="5" fill={C.white} />
+    </Scene>
+  ),
   "cookie-words": (
     <Scene bg="#F8DDB0">
       <path d="M0 132h320v48H0z" fill="#E7B877" />

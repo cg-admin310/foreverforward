@@ -7,16 +7,18 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hush, say } from "@/lib/lula/little/say";
 import { littleGame, nextStep, POINTS_EACH, ROUNDS, type LittleGame, type Step } from "@/lib/lula/little/games";
+import type { PicId } from "@/lib/lula/little/pics";
 import { award, countPlay, saveBest } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { Frog, Picks, Pizza, Words, type TurnProps } from "./turns";
 import { BirdBand, PutIt, ShapeShop } from "./more-turns";
+import { ClueCave, MonsterMail, StoryTrain } from "./reading-turns";
 import { Pic } from "./pics";
 import { Solo } from "./solo";
 import { SayButton } from "./say-button";
 import { Breathe } from "./story";
 
-const TURN: Record<string, React.ComponentType<TurnProps>> = { "frog-hop": Frog, "cookie-words": Words, "pizza-party": Pizza, "bug-garden": Picks, "feelings-tree": Picks, "shape-shop": ShapeShop, "put-it-there": PutIt, "bird-band": BirdBand };
+const TURN: Record<string, React.ComponentType<TurnProps>> = { "frog-hop": Frog, "cookie-words": Words, "pizza-party": Pizza, "bug-garden": Picks, "feelings-tree": Picks, "shape-shop": ShapeShop, "put-it-there": PutIt, "bird-band": BirdBand, "monster-mail": MonsterMail, "story-train": StoryTrain, "clue-cave": ClueCave };
 
 export function LittlePlay({ id }: { id: string }) {
   const g = littleGame(id)!;
@@ -25,9 +27,9 @@ export function LittlePlay({ id }: { id: string }) {
   const [calm, setCalm] = useState(false);
   useEffect(() => hush, []);
 
-  function finish(right: number, of: number) {
+  function finish(right: number, of: number, help: number) {
     const points = right * POINTS_EACH + 5;
-    award(g.bucket, points, { title: g.name, skill: g.skill, right, of, level:"Start "+start, mode:"First tries" });
+    award(g.bucket, points, { title: g.name, skill: g.skill, right, of, level: g.early ? "Grade " + start : "Start " + start, mode: "First tries", ...(help ? { hints: help } : {}) });
     countPlay(g.id);
     saveBest(g.id, right);
     sfx.win();
@@ -69,23 +71,26 @@ export function LittlePlay({ id }: { id: string }) {
         ) : start === null ? (
           <Start g={g} onStart={(s) => (sfx.tick(), setStart(s))} />
         ) : (
-          <Turns g={g} start={start} onDone={(n) => finish(n, ROUNDS)} />
+          <Turns g={g} start={start} onDone={(n, help) => finish(n, g.turns ?? ROUNDS, help)} />
         )}
       </div>
     </div>
   );
 }
 
+type StartCard = [step: Step, pic: PicId, name: string, about: string];
+const STARTS: StartCard[] = [[1, "sprout", "Start easy", "Kindergarten to 2nd grade"], [3, "tree", "Start harder", "3rd to 5th grade"]];
+const EARLY: StartCard[] = [[1, "sprout", "1st grade", "Short sentences"], [2, "flower", "2nd grade", "Longer sentences, trickier clues"]];
 function Start({ g, onStart }: { g: LittleGame; onStart: (s: Step) => void }) {
   return (
     <div className="text-center">
       <div className="flex items-center justify-center gap-3">
         <Solo className="h-24 w-24 shrink-0" />
         <h1 className="max-w-lg text-left text-3xl font-bold leading-tight sm:text-5xl">{g.line}</h1>
-        <SayButton text={`${g.line} Pick the little sprout to start easy, or the big tree to start harder.`} label="Hear it" />
+        <SayButton text={`${g.line} ${g.early ? "Pick the little sprout for first grade, or the flower for second grade." : "Pick the little sprout to start easy, or the big tree to start harder."}`} label="Hear it" />
       </div>
       <div className="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-4 sm:gap-6">
-        {([[1, "sprout", "Start easy", "Kindergarten to 2nd grade"], [3, "tree", "Start harder", "3rd to 5th grade"]] as const).map(([s, pic, name, about]) => (
+        {(g.early ? EARLY : STARTS).map(([s, pic, name, about]) => (
           <button key={s} type="button" className="little-card flex flex-col items-center p-4 sm:p-6" onClick={() => onStart(s)}>
             <Pic id={pic} className="h-28 w-28 sm:h-36 sm:w-36" />
             <span className="mt-3 text-2xl font-bold">{name}</span>
@@ -97,29 +102,32 @@ function Start({ g, onStart }: { g: LittleGame; onStart: (s: Step) => void }) {
   );
 }
 
-function Turns({ g, start, onDone }: { g: LittleGame; start: Step; onDone: (right: number) => void }) {
+function Turns({ g, start, onDone }: { g: LittleGame; start: Step; onDone: (right: number, help: number) => void }) {
   const [i, setI] = useState(0);
   const [step, setStep] = useState<Step>(start);
   const [streak, setStreak] = useState(0);
   const [right, setRight] = useState(0);
   const [used, setUsed] = useState<string[]>([]);
+  const [help, setHelp] = useState(0);
   const Turn = TURN[g.id];
+  const of = g.turns ?? ROUNDS;
   return (
     <>
-      <Dots at={i} of={ROUNDS} />
+      <Dots at={i} of={of} />
       <Turn
         key={i}
         id={g.id}
         step={step}
         used={used}
-        last={i === ROUNDS - 1}
-        onNext={(first, what) => {
+        last={i === of - 1}
+        onNext={(first, what, asked = 0) => {
           const s = first ? streak + 1 : 0;
           const n = right + (first ? 1 : 0);
-          if (i === ROUNDS - 1) return onDone(n);
+          if (i === of - 1) return onDone(n, help + asked);
+          setHelp(help + asked);
           setRight(n);
           setStreak(s);
-          setStep(nextStep(step, s, !first));
+          if (!g.early) setStep(nextStep(step, s, !first));
           setUsed([...used, what]);
           setI(i + 1);
         }}

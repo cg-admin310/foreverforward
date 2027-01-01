@@ -11,7 +11,7 @@ export const generateStaticParams = () => LITTLE.filter((g) => g.id !== STORY_GA
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = littleGame((await params).game);
   if (!g) return {};
-  return generateSiteMetadata({ title: `${g.name}, a free game for elementary kids`, description: `${g.line} ${g.skill}, for kindergarten to 5th grade. Read out loud, never timed, no sign-in.`, path: `/lula/little/${g.id}` });
+  return generateSiteMetadata({ title: `${g.name}, a free game for elementary kids`, description: `${g.line} ${g.skill}, for ${g.early ? "1st and 2nd grade. Never timed" : "kindergarten to 5th grade. Read out loud, never timed"}, no sign-in.`, path: `/lula/little/${g.id}` });
 }
 
 export default async function LittleGamePage({ params }: Props) {

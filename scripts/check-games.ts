@@ -7,10 +7,22 @@ import { broken, DAYS, fits, type Plan } from "../lib/lula/little/deck/fit";
 import { PARTS, WORD_JOBS } from "../lib/lula/little/deck/words";
 import { putRound, SHAPE_ROUNDS, tune } from "../lib/lula/little/more-games";
 import type { Step } from "../lib/lula/little/games";
+import { CLUES, LOOKS, mailRound, TRAINS, type Part } from "../lib/lula/little/reading-games";
+import { PICS } from "../lib/lula/little/pics";
 import { DECKS, deck, reach } from "../lib/lula/games/marble";
 
 let bad = 0;
 const check = (ok: boolean, what: string) => { if (!ok) bad++; console.log(`${ok ? "ok " : "BAD"} ${what}`); };
+
+for (const step of [1, 2] as Step[]) {
+  const mail = Array.from({ length: 400 }, () => mailRound(step, []));
+  check(mail.every((r) => r.lines.length === Object.keys(r.want).length && r.lines.every((l) => l.text && (LOOKS[l.part as Part] as readonly string[]).includes(r.want[l.part]!))), `Monster Mail, grade ${step}: every letter can be built`);
+  check(TRAINS.filter((t) => t.grade === step).length >= 5 && CLUES.filter((c) => c.grade === step).length >= 6, `Story Train and Clue Cave, grade ${step}: enough to replay`);
+}
+const drawn = (art: string) => art.split("|").slice(1).every((t) => (PICS as readonly string[]).includes(t.split(",")[0]));
+check(TRAINS.every((t) => t.cars.length === 4 && new Set(t.cars.map((c) => c[0])).size === 4 && t.cars.every((c) => drawn(c[1]))), "Story Train: four different cars, every picture exists");
+check(CLUES.every((c) => c.lines.length === 4 && c.lines[c.at] && drawn(c.art)), "Clue Cave: every question has its proof, every picture exists");
+check([1, 2].every((g) => [0, 1, 2, 3].every((at) => { const n = CLUES.filter((c) => c.grade === g && c.at === at).length; return n >= 1 && n <= 2; })), "Clue Cave: the proof moves around, so always tapping one spot doesn't win");
 
 for (const t of TABLES) {
   const win = Array.from({ length: 360 }, (_, d) => d).filter((d) => shoot(t, d).end === "in");

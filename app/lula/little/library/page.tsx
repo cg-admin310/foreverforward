@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Shelves } from "@/components/lula/little/book-shelf";
 import { Pic } from "@/components/lula/little/pics";
 import { SayButton } from "@/components/lula/little/say-button";
+import { SCENES } from "@/components/lula/little/hill-scenes";
+import { LITTLE } from "@/lib/lula/little/games";
 import { LIBRARY } from "@/lib/lula/little/library";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -28,6 +30,21 @@ export default function LibraryPage() {
       </section>
       <div className="bg-[#fffdf5] py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <section aria-labelledby="play" className="mb-14 sm:mb-20">
+            <h2 id="play" className="text-4xl sm:text-5xl">Read it. Play it.</h2>
+            <p className="mt-2 text-xl">Reading games for 1st and 2nd grade.</p>
+            <ul className="mt-6 grid gap-5 sm:grid-cols-3 sm:gap-7">
+              {LITTLE.filter((g) => g.early).map((g) => (
+                <li key={g.id}>
+                  <Link href={`/lula/little/${g.id}`} className="little-lift group flex h-full flex-col rounded-[1.8rem] bg-[#ffe9b8] p-3">
+                    <span className="block overflow-hidden rounded-2xl">{SCENES[g.id]}</span>
+                    <strong className="mt-3 px-2 text-2xl sm:text-3xl">{g.name}</strong>
+                    <span className="px-2 pb-2 pt-1 text-lg leading-snug">{g.line}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
           <Shelves />
         </div>
       </div>

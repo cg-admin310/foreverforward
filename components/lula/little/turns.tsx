@@ -17,16 +17,18 @@ export interface TurnProps {
   used: string[];
   last: boolean;
   /** `first`: right on the first try. `what`: so the same one doesn't come back. */
-  onNext: (first: boolean, what: string) => void;
+  /** `help`: how many times they asked to hear the words. */
+  onNext: (first: boolean, what: string, help?: number) => void;
 }
 
 /** The question, with a speaker. Read out loud once when it shows up. */
-export function Ask({ text }: { text: string }) {
-  useEffect(() => say(text), [text]);
+export function Ask({ text, also = "" }: { text: string; /** Said after it. */ also?: string }) {
+  const all = also ? `${text} ${also}` : text;
+  useEffect(() => say(all), [all]);
   return (
     <div className="flex items-center justify-center gap-4">
       <h1 className="max-w-2xl text-2xl font-bold leading-snug sm:text-4xl sm:leading-tight">{text}</h1>
-      <SayButton text={text} />
+      <SayButton text={all} />
     </div>
   );
 }
