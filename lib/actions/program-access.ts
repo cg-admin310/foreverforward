@@ -7,6 +7,8 @@ import { alertStaff, deliver } from "@/lib/email/notify";
 import { programSignupReceived } from "@/lib/email/messages";
 import { getProgramBySlug } from "@/lib/data/programs";
 import { emailUrl } from "@/lib/site";
+import { birthDateProblem, getEnrollableProgram } from "@/app/(marketing)/get-involved/enroll/enrollable-programs";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { welcomeAdult } from "@/lib/travis/client";
 
 /** Classes for adults. Signing up starts a case and sends their private page, where they can book a call. */
@@ -45,6 +47,13 @@ export async function createEnrollmentRequest(
   try {
     const email = input.email.trim().toLowerCase();
     if (!email || !input.program) return { success: false, error: "Missing email or program" };
+    if (input.source === "website" && !(await underLimit("signups"))) return { success: false, error: SLOW_DOWN };
+    // The form checks this first. This is for anything that gets around it.
+    const signup = input.source === "website" ? getEnrollableProgram(input.program) : undefined;
+    if (signup && signup.formKind !== "short") {
+      const problem = birthDateProblem(signup, String(input.details?.dateOfBirth ?? ""));
+      if (problem) return { success: false, error: problem };
+    }
     const db = createAdminClient();
 
     const { data: member } = await db

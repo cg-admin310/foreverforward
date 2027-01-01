@@ -9,7 +9,8 @@
 import { z } from "zod";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 import { after } from "next/server";
-import { alertStaff, deliver } from "@/lib/email/notify";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { alertStaff, deliver, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
 import { networkListJoined } from "@/lib/email/messages";
 import { FIRST_NOTICE_OPTIONS } from "@/lib/data/learning-network";
 
@@ -65,7 +66,9 @@ export async function joinNetworkList(
   const leadId = saved.data?.leadId;
   after(async () => {
     await Promise.all([
-      deliver(r.email, networkListJoined({ name: firstName, interests: labels }), { tag: "network-list" }),
+      deliver(r.email, networkListJoined({ name: firstName, interests: labels, unsubscribeUrl: unsubscribeUrl(r.email, "newsletter") }), { tag: "network-list", headers: unsubscribeHeaders(r.email, "newsletter") }),
+      // They asked to hear from us again, so an old opt-out no longer stops a class invitation.
+      createAdminClient().from("newsletter_subscribers").update({ unsubscribed_at: null }).eq("email", r.email.toLowerCase()),
       alertStaff({
         tag: "network-list",
         subject: `Learning Network list: ${r.name}`,

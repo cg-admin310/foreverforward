@@ -11,7 +11,7 @@ import type { Proposal, ProposalAddOn, TierId } from "@/lib/proposals/types";
 
 const label = "mb-1.5 block text-sm font-semibold text-white";
 const field =
-  "w-full rounded-xl border border-white/20 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/40 focus:border-[#FFC85C] focus:outline-none focus:ring-2 focus:ring-[#FFC85C]/40";
+  "w-full rounded-xl border border-white/20 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/70 focus:border-[#FFC85C] focus:outline-none focus:ring-2 focus:ring-[#FFC85C]/40";
 
 export function TalkForm({
   proposal: p,

@@ -8,17 +8,13 @@ import { uploadFromBase64, deleteFile, type BucketName } from "@/lib/supabase/st
 // ============================================================================
 
 export async function uploadEventImage(
-  base64Data: string,
-  filename: string,
-  contentType: string
+  base64Data: string
 ): Promise<{ success: boolean; url?: string; error?: string }> {
   await getStaffUser();
   try {
     const result = await uploadFromBase64(
       "event-images",
       base64Data,
-      filename,
-      contentType,
       "events" // folder
     );
 
@@ -39,8 +35,6 @@ export async function uploadEventImage(
 
 export async function uploadClientLogo(
   base64Data: string,
-  filename: string,
-  contentType: string,
   clientId: string
 ): Promise<{ success: boolean; url?: string; error?: string }> {
   await getStaffUser();
@@ -48,8 +42,6 @@ export async function uploadClientLogo(
     const result = await uploadFromBase64(
       "client-assets",
       base64Data,
-      filename,
-      contentType,
       `logos/${clientId}`
     );
 
@@ -70,8 +62,6 @@ export async function uploadClientLogo(
 
 export async function uploadDocument(
   base64Data: string,
-  filename: string,
-  contentType: string,
   folder: string // e.g., "proposals", "contracts", "certificates"
 ): Promise<{ success: boolean; url?: string; path?: string; error?: string }> {
   await getStaffUser();
@@ -79,8 +69,6 @@ export async function uploadDocument(
     const result = await uploadFromBase64(
       "documents",
       base64Data,
-      filename,
-      contentType,
       folder
     );
 

@@ -14,6 +14,7 @@ import type {
   SupportNeedType,
   ReadinessLevel,
 } from "@/types/database";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { classifyLead } from "@/lib/ai/classify-lead";
 import { after } from "next/server";
 import { EXPERIENCES } from "@/lib/data/experiences";
@@ -106,6 +107,9 @@ const FORM_TO_LEAD_TYPE: Record<FormType, LeadType> = {
   team_interest: "general",
 };
 
+/** The forms on the site today. */
+const PUBLIC_FORMS: FormType[] = ["program_assessment", "contact", "volunteer", "partner", "sponsorship", "network_member", "team_interest"];
+
 // Form types that create secondary records
 const CREATES_SECONDARY_RECORD: FormType[] = [
   "program_enrollment",
@@ -124,6 +128,9 @@ export async function routeFormSubmission(
   try {
     const adminClient = createAdminClient();
     const { formType, formData, utmParams } = input;
+    // Anyone can call this, so it takes only the forms the site has, at the size a person would type.
+    if (!PUBLIC_FORMS.includes(formType) || JSON.stringify(formData ?? null).length > 40_000) return { success: false, error: "That form didn't come through. Please try again." };
+    if (!(await underLimit("forms"))) return { success: false, error: SLOW_DOWN };
     const leadType = FORM_TO_LEAD_TYPE[formType];
 
     // Step 1: Prepare lead data based on form type

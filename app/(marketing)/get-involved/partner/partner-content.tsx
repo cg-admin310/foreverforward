@@ -9,6 +9,7 @@
  * confirmed partners are named here.
  */
 
+import { PrivacyLine } from "@/components/site/privacy-line";
 import { useState } from "react";
 import { EXPERIENCES } from "@/lib/data/experiences";
 import Link from "next/link";
@@ -720,6 +721,7 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
                   </>
                 )}
               </button>
+              <PrivacyLine className="text-center" />
               <p className="text-center text-xs text-[var(--ff-subtle)]">
                 501(c)(3) nonprofit. We usually reply within a few business days.
               </p>

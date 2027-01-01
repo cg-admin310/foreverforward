@@ -97,7 +97,7 @@ export function ImageField({
           <input
             ref={input}
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            accept="image/png,image/jpeg,image/webp"
             className="sr-only"
             tabIndex={-1}
             onChange={async (e) => {

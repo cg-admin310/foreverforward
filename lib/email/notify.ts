@@ -4,6 +4,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { sendEmail } from "@/lib/resend";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { CONTACT_INFO } from "@/lib/constants";
 import { emailUrl } from "@/lib/site";
 import { renderEmail, type Block, type RenderedEmail } from "@/lib/email/layout";
@@ -101,16 +102,29 @@ export function checkUnsubscribeToken(email: string, list: string, token: string
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
-export function unsubscribeUrl(email: string, list: "newsletter" | "reminders"): string {
+/** newsletter: everything that isn't about something they signed up for. reminders: weekly course reminders. lula: the weekly LULA email. */
+export type UnsubscribeList = "newsletter" | "reminders" | "lula";
+
+export function unsubscribeUrl(email: string, list: UnsubscribeList): string {
   const e = encodeURIComponent(email.trim().toLowerCase());
   return emailUrl(`/unsubscribe?list=${list}&e=${e}&t=${unsubscribeToken(email, list)}`);
 }
 
 /** Headers that give Gmail and Apple Mail their own one-click unsubscribe button. */
-export function unsubscribeHeaders(email: string, list: "newsletter" | "reminders"): Record<string, string> {
+export function unsubscribeHeaders(email: string, list: UnsubscribeList): Record<string, string> {
   const url = unsubscribeUrl(email, list);
   return {
     "List-Unsubscribe": `<${url.replace("/unsubscribe?", "/api/unsubscribe?")}>, <mailto:${CONTACT_INFO.email}?subject=unsubscribe>`,
     "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
   };
+}
+
+/** Did they unsubscribe from our updates? If we can't tell, we treat it as a yes and don't write. */
+export async function optedOut(email: string): Promise<boolean> {
+  const { data, error } = await createAdminClient()
+    .from("newsletter_subscribers")
+    .select("unsubscribed_at")
+    .eq("email", email.trim().toLowerCase())
+    .maybeSingle();
+  return !!error || !!data?.unsubscribed_at;
 }

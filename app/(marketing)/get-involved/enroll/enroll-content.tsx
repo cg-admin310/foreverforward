@@ -37,7 +37,9 @@ import {
 } from "@/components/forms/fields";
 import { createEnrollmentRequest } from "@/lib/actions/program-access";
 import { cn } from "@/lib/utils";
+import { PrivacyLine } from "@/components/site/privacy-line";
 import {
+  birthDateProblem,
   enrollablePrograms,
   getEnrollableProgram,
   type EnrollableProgram,
@@ -245,7 +247,7 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
               autoComplete: "tel",
               hint: "We'll call you with the next class dates and place.",
             }
-          : { label: "Phone", required: false, check: "phone", type: "tel", autoComplete: "tel", hint: "For a text reminder before it starts." },
+          : { label: "Phone", required: false, check: "phone", type: "tel", autoComplete: "tel", hint: "Optional. Add it if it's okay to text you a reminder. Message rates may apply." },
         zip: { label: "ZIP code", required: true, missing: "Enter your ZIP code", check: "zip", autoComplete: "postal-code", inputMode: "numeric" },
         notes: {
           label: "Anything we should know?",
@@ -339,6 +341,7 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
           label: `Your ${noun}'s date of birth`,
           required: true,
           missing: `Enter your ${noun}'s date of birth`,
+          hint: program.ages ? `So we know the program fits. It's for ages ${program.ageLimits ? `${program.ageLimits.min} to ${program.ageLimits.max}` : program.ages}.` : undefined,
           check: "pastDate",
           type: "date",
           autoComplete: "off",
@@ -410,7 +413,7 @@ const fieldId = (key: FieldKey) => `enroll-${key}`;
 
 type FieldErrors = Partial<Record<FieldKey, string>>;
 
-function validate(data: FormData, layout: FormLayout): FieldErrors {
+function validate(data: FormData, layout: FormLayout, program: EnrollableProgram): FieldErrors {
   const errors: FieldErrors = {};
   for (const key of fieldOrder(layout)) {
     const spec = layout.fields[key];
@@ -437,11 +440,8 @@ function validate(data: FormData, layout: FormLayout): FieldErrors {
         if (!/^\d{5}(-\d{4})?$/.test(value)) errors[key] = "Enter a 5-digit ZIP code";
         break;
       case "pastDate": {
-        const date = new Date(`${value}T00:00:00`);
-        const time = date.getTime();
-        if (Number.isNaN(time) || time > Date.now() || date.getFullYear() < 1900) {
-          errors[key] = "Enter a real date of birth, in the past";
-        }
+        const problem = birthDateProblem(program, value);
+        if (problem) errors[key] = problem;
         break;
       }
     }
@@ -574,7 +574,7 @@ export function EnrollContent({
       return;
     }
 
-    const found = validate(formData, layout);
+    const found = validate(formData, layout, selectedProgram);
     const firstInvalid = fieldOrder(layout).find((key) => found[key]);
     if (firstInvalid) {
       // Render aria-invalid and the error text before focus lands on the field.
@@ -1188,6 +1188,7 @@ export function EnrollContent({
                       {isSubmitting ? "Sending..." : isShort || isYouth ? "Save my spot" : "Submit application"}
                     </Button>
                   </div>
+                  <PrivacyLine>{isYouth ? `We only use this to sign your ${noun} up and reach you.` : "We only use this to sign you up and reach you."}</PrivacyLine>
                 </form>
               </motion.div>
             )}

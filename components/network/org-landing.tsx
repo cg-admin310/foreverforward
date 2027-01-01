@@ -15,6 +15,7 @@ import { NETWORK_BASE, orgPath } from "@/lib/network/constants";
 import { ffDisplay } from "@/lib/network/fonts";
 import { OrgMark } from "@/components/network/ui";
 import { CourseCard } from "@/components/network/course-card";
+import { CookieNotice } from "@/components/site/cookie-notice";
 import { LEARN_WAYS } from "@/components/network/public-chrome";
 
 const HOST_PHOTO = {
@@ -291,6 +292,7 @@ export function OrgLanding({
           </span>
         </div>
       </footer>
+      <CookieNotice />
     </div>
   );
 }

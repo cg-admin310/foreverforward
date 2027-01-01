@@ -23,7 +23,7 @@ export function WaitlistView({ waiting, told }: { waiting: TeenWaitlistRow[]; to
   async function copy() {
     try {
       await navigator.clipboard.writeText(chosen.map((p) => p.email).join(", "));
-      setNote({ text: `Copied ${chosen.length === 1 ? "1 email" : `${chosen.length} emails`}. Paste them in Bcc, so parents don't see each other's addresses.` });
+      setNote({ text: `Copied ${chosen.length === 1 ? "1 email" : `${chosen.length} emails`}. Paste them in Bcc, so parents don't see each other's addresses. Tell them they can reply to come off the list.` });
     } catch {
       setNote({ text: "Your browser blocked copying. Select the emails in the list and copy them by hand.", bad: true });
     }

@@ -303,7 +303,7 @@ export function ProposalPage({ proposal: p, url, preview }: { proposal: Proposal
                 <div className="mt-5 flex aspect-video items-center justify-center rounded-xl border border-dashed border-white/20 text-sm text-white/60">
                   Your video, up to about 90 seconds, with captions
                 </div>
-                <p className="mt-4 text-xs text-white/50">A preview. Nothing here goes live until you approve it.</p>
+                <p className="mt-4 text-xs text-white/70">A preview. Nothing here goes live until you approve it.</p>
               </div>
             </div>
           </div>
@@ -478,7 +478,7 @@ export function ProposalPage({ proposal: p, url, preview }: { proposal: Proposal
           </div>
           <TalkForm proposal={p} tier={tier} picked={picked} addOns={addOns} onTier={setTier} tiers={tiers} />
         </div>
-        <p className="mx-auto mt-16 max-w-6xl px-5 text-sm text-white/50 sm:px-6 lg:px-8">{notEndorsed(p.company)}</p>
+        <p className="mx-auto mt-16 max-w-6xl px-5 text-sm text-white/70 sm:px-6 lg:px-8">{notEndorsed(p.company)}</p>
       </section>
     </div>
   );

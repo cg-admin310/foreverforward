@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { alertStaff, deliver, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
 import { newsletterWelcome } from "@/lib/email/messages";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { TEEN_ASKED_LOG, TEEN_WAITING } from "@/lib/teen-waitlist";
 import type { NewsletterSubscriber, NewsletterSubscriberInsert } from "@/types/database";
 
@@ -53,7 +54,9 @@ export async function subscribeToNewsletter(
   rawEmail: string,
   source?: string
 ): Promise<ActionResult<NewsletterSubscriber>> {
-  const email = rawEmail.trim().toLowerCase();
+  const email = String(rawEmail ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { success: false, error: "Enter a full email address." };
+  if (!(await underLimit("newsletter"))) return { success: false, error: SLOW_DOWN };
   try {
     const adminClient = createAdminClient();
 
@@ -127,33 +130,5 @@ export async function subscribeToNewsletter(
   } catch (error) {
     console.error("Error in subscribeToNewsletter:", error);
     return { success: false, error: "Failed to subscribe" };
-  }
-}
-
-export async function unsubscribeFromNewsletter(
-  email: string,
-  reason?: string
-): Promise<ActionResult> {
-  try {
-    const adminClient = createAdminClient();
-
-    const { error } = await adminClient
-      .from("newsletter_subscribers")
-      .update({
-        is_active: false,
-        unsubscribed_at: new Date().toISOString(),
-        unsubscribe_reason: reason || null,
-      })
-      .eq("email", email);
-
-    if (error) {
-      console.error("Error unsubscribing:", error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true };
-  } catch (error) {
-    console.error("Error in unsubscribeFromNewsletter:", error);
-    return { success: false, error: "Failed to unsubscribe" };
   }
 }

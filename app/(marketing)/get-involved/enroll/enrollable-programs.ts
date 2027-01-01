@@ -3,6 +3,8 @@
 // can read it too.
 
 import { getUmbrellaBySlug, UMBRELLAS } from "@/lib/data/umbrellas";
+import { ageFrom } from "@/lib/age";
+import { CONTACT_INFO } from "@/lib/constants";
 import type { ProgramType } from "@/types/database";
 
 /**
@@ -30,6 +32,8 @@ export type EnrollableProgram = {
   participantNoun?: "child" | "teen";
   /** Youth programs only: the ages, shown in the parent or guardian note. */
   ages?: string;
+  /** Youth programs only: the youngest and oldest the form takes, and where to send anyone else. */
+  ageLimits?: { min: number; max: number; tooYoung: string; tooOld: string };
   /**
    * An instructor-led class with no dates set yet: the sign-up is a show of
    * interest, and we call with the next class dates and place.
@@ -118,6 +122,12 @@ export const enrollablePrograms: EnrollableProgram[] = [
     formKind: "youth",
     participantNoun: "teen",
     ages: "16 and up",
+    ageLimits: {
+      min: 16,
+      max: 19,
+      tooYoung: "Future Tech Lab is for ages 16 and up. Ages 13 to 15 can join Tech Ready Youth in LULA.",
+      tooOld: "This form is for teens 16 to 19.",
+    },
     track: "program",
   },
   {
@@ -165,9 +175,27 @@ export const enrollablePrograms: EnrollableProgram[] = [
     formKind: "youth",
     participantNoun: "child",
     ages: "6 to 12",
+    ageLimits: {
+      min: 6,
+      max: 12,
+      tooYoung: "Stories from My Future is for kids 6 to 12.",
+      tooOld: "Stories from My Future is for kids 6 to 12. Teens have their own classes in LULA.",
+    },
     track: "program",
   },
 ];
+
+/** What's wrong with a birth date for this program, in words for the person filling in the form. Null when it fits. */
+export function birthDateProblem(program: EnrollableProgram, born: string): string | null {
+  const age = ageFrom(born);
+  if (age === null) return "Enter a real date of birth, in the past";
+  const call = `Check the year, or call us at ${CONTACT_INFO.phone} and we'll help.`;
+  const limits = program.ageLimits;
+  if (limits && age < limits.min) return `${limits.tooYoung} ${call}`;
+  if (limits && age > limits.max) return `${limits.tooOld} ${call}`;
+  if (program.formKind === "adult" && age < 18) return `This form is for adults 18 and older. ${call}`;
+  return null;
+}
 
 export function getEnrollableProgram(slug: string): EnrollableProgram | undefined {
   return enrollablePrograms.find((p) => p.slug === slug);

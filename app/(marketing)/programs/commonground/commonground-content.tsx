@@ -155,7 +155,7 @@ function CgHero() {
         </motion.div>
 
         <motion.p
-          className="mt-6 text-sm text-white/45"
+          className="mt-6 text-sm text-white/70"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.9 }}
@@ -650,7 +650,7 @@ function CgCTA() {
               See all our programs
             </Link>
           </div>
-          <p className="mt-8 text-white/40 text-sm">
+          <p className="mt-8 text-white/70 text-sm">
             find-commonground.com · A Forever Forward partner
           </p>
         </motion.div>

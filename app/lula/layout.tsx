@@ -1,5 +1,6 @@
 import { Andika, Anybody, Fredoka, Kanit, Lexend } from "next/font/google";
 import "./lula.css";
+import { CookieNotice } from "@/components/site/cookie-notice";
 import { LulaShell } from "@/components/lula/shell";
 import { TestBar } from "@/components/lula/test-bar";
 import { SAMPLE } from "@/lib/lula/sample/mode";
@@ -24,6 +25,8 @@ export default async function LulaLayout({ children }: { children: React.ReactNo
   return (
     <LulaShell player={player} who={who} school={school} signedIn={signedIn} bigKid={bigKid} fontClass={[andika, anybody, kanit, lexend, fredoka].map((f) => f.variable).join(" ")}>
       {children}
+      {/* The front door and the grown-ups' pages, never over a game. */}
+      <CookieNotice only={["/lula", "/lula/family", "/lula/grown-ups"]} />
       {SAMPLE && <TestBar signedIn={signedIn} />}
     </LulaShell>
   );

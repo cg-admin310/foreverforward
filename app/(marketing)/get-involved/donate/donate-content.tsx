@@ -8,6 +8,7 @@
  * educator fund on the LULA tutoring desk (lib/actions/lula-fund.ts).
  */
 
+import { PrivacyLine } from "@/components/site/privacy-line";
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -600,33 +601,36 @@ export function DonateContent() {
                 3. Tell us where to send your receipt
               </p>
               <div className="grid sm:grid-cols-2 gap-4">
-                <Input
-                  type="text"
-                  aria-label="First name"
-                  autoComplete="given-name"
-                  placeholder="First Name"
-                  required
-                  value={donorFirstName}
-                  onChange={(e) => setDonorFirstName(e.target.value)}
-                />
-                <Input
-                  type="text"
-                  aria-label="Last name"
-                  autoComplete="family-name"
-                  placeholder="Last Name"
-                  value={donorLastName}
-                  onChange={(e) => setDonorLastName(e.target.value)}
-                />
+                <label className="block text-left">
+                  <span className="mb-1.5 block text-sm font-semibold text-[#0F1E45]">First name</span>
+                  <Input
+                    type="text"
+                    autoComplete="given-name"
+                    required
+                    value={donorFirstName}
+                    onChange={(e) => setDonorFirstName(e.target.value)}
+                  />
+                </label>
+                <label className="block text-left">
+                  <span className="mb-1.5 block text-sm font-semibold text-[#0F1E45]">Last name <span className="font-normal text-[var(--ff-muted)]">(optional)</span></span>
+                  <Input
+                    type="text"
+                    autoComplete="family-name"
+                    value={donorLastName}
+                    onChange={(e) => setDonorLastName(e.target.value)}
+                  />
+                </label>
               </div>
-              <Input
-                type="email"
-                aria-label="Email address"
-                autoComplete="email"
-                placeholder="Email Address"
-                required
-                value={donorEmail}
-                onChange={(e) => setDonorEmail(e.target.value)}
-              />
+              <label className="block text-left">
+                <span className="mb-1.5 block text-sm font-semibold text-[#0F1E45]">Email address</span>
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={donorEmail}
+                  onChange={(e) => setDonorEmail(e.target.value)}
+                />
+              </label>
             </div>
 
             <label className="mb-3 flex cursor-pointer items-start gap-3 text-sm text-[var(--ff-muted)]">
@@ -679,6 +683,7 @@ export function DonateContent() {
                 </>
               )}
             </Button>
+            <PrivacyLine className="text-center">We use this for your gift and your receipt.</PrivacyLine>
             </form>
             )}
 

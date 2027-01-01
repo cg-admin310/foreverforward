@@ -26,6 +26,8 @@ import { CtaBand, EASE, Eyebrow } from "@/components/marketing/blocks";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 import { cn } from "@/lib/utils";
 import { CONTACT_INFO } from "@/lib/constants";
+import { OutsideFrame } from "@/components/site/outside-frame";
+import { PrivacyLine } from "@/components/site/privacy-line";
 
 // Map embed built from the real street address (no hand-entered coordinates).
 const MAP_EMBED_URL = `https://www.google.com/maps?q=${encodeURIComponent(CONTACT_INFO.address)}&output=embed`;
@@ -442,6 +444,7 @@ export function ContactContentPremium() {
                         </>
                       )}
                     </Button>
+                    <PrivacyLine className="text-center" />
                   </div>
                 </form>
               )}
@@ -458,16 +461,12 @@ export function ContactContentPremium() {
               <div>
                 <h3 className="text-xl font-bold text-[#0F1E45] mb-4">Visit our office</h3>
                 <div className="aspect-video rounded-3xl overflow-hidden bg-[#ECEFF7] ff-light border border-[#D5DBEA] relative">
-                  <iframe
+                  <OutsideFrame
                     src={MAP_EMBED_URL}
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="absolute inset-0"
                     title={`Map of the Forever Forward office at ${CONTACT_INFO.address}`}
+                    from="Google Maps"
+                    button="Show the map"
+                    referrerPolicy="no-referrer-when-downgrade"
                   />
                 </div>
               </div>

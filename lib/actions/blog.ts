@@ -1,5 +1,6 @@
 "use server";
 
+import { searchText } from "@/lib/search-text";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -46,7 +47,7 @@ export async function getBlogPosts(options?: {
 
     if (options?.search) {
       query = query.or(
-        `title.ilike.%${options.search}%,excerpt.ilike.%${options.search}%`
+        `title.ilike.%${searchText(options.search)}%,excerpt.ilike.%${searchText(options.search)}%`
       );
     }
 

@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
             Privacy policy
           </h1>
-          <p className="text-white/70">Last updated: December 2, 2026</p>
+          <p className="text-white/70">Last updated: December 31, 2026</p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
       </section>
@@ -361,9 +361,14 @@ export default function PrivacyPage() {
               <p className={p}>
                 If you sign up for our newsletter or ask us to tell you when a
                 program or tool is ready, we use your email address for that.
-                You can unsubscribe at any time by replying to any email or
-                writing to {CONTACT_INFO.email}. Learning Network course
-                reminders can be turned off on your profile.
+                Every update, weekly course reminder and weekly LULA email has an
+                unsubscribe link that works without signing in. You can also
+                reply to any email or write to {CONTACT_INFO.email}. Course
+                reminders can be turned off on your profile, and the LULA email
+                on your family page. We still send emails about something you
+                signed up for, like a receipt or an appointment. If you give us
+                a phone number, we may call or text you about what you asked
+                for. Tell us to stop and we will.
               </p>
 
               <h2 className={h2}>Data Security</h2>
@@ -434,13 +439,16 @@ export default function PrivacyPage() {
                 ask.
               </p>
 
-              <h2 className={h2}>Cookies and Tracking</h2>
+              <h2 id="cookies" className={`${h2} scroll-mt-28`}>Cookies and Tracking</h2>
               <p className={p}>
                 We use cookies only to make the site work: to keep you signed
-                in to the Learning Network, to remember a class invite link you
-                opened, to remember which school level you picked on LULA, and to remember for a day that someone entered a birth
-                date under 13. Your browser also stores a journal entry you
-                haven&apos;t sent yet, and briefly holds error reports until they can be sent. We count page
+                in, to remember a class invite link you opened, to keep your
+                private page open for 12 hours, to remember which school and
+                grades you picked on LULA, and to remember for a day that someone entered a birth
+                date under 13. Your browser also stores settings and
+                progress on that device, like LULA points, a journal entry you
+                haven&apos;t sent yet, and that you closed the cookie note. It
+                briefly holds error reports until they can be sent. We count page
                 visits with Vercel Web Analytics, which doesn&apos;t use cookies,
                 doesn&apos;t follow you to other sites, and only gives us totals,
                 like how many people visited a page; private parts of links
@@ -448,11 +456,12 @@ export default function PrivacyPage() {
                 We don&apos;t use advertising trackers.
               </p>
               <p className={p}>
-                The map on our contact page comes from Google Maps, which may
-                set its own cookies under Google&apos;s privacy policy. You can
-                use the Directions link instead. You can control cookies in
-                your browser settings; turning them off will sign you out of
-                the Learning Network.
+                The map on our contact page comes from Google, and sponsor
+                videos come from YouTube or Vimeo. They load only when you tap
+                them, and those companies may then set their own cookies. When
+                you pay, Stripe sets cookies to take the payment and stop fraud.
+                You can control cookies in your browser settings; turning them
+                off will sign you out.
               </p>
               <h3 className={h3}>Do Not Track</h3>
               <p className={p}>

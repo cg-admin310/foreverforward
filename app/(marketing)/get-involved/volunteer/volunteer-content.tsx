@@ -7,6 +7,7 @@
  * "what it takes" strip, and the sign-up form (submission logic unchanged).
  */
 
+import { PrivacyLine } from "@/components/site/privacy-line";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -481,6 +482,7 @@ function VolunteerForm() {
                   </>
                 )}
               </button>
+              <PrivacyLine className="text-center">We only use this to place you as a volunteer.</PrivacyLine>
               <p className="text-center text-xs text-[var(--ff-subtle)]">
                 501(c)(3) nonprofit. Live Scan and mandated-reporter training for anyone working with young people, and we train
                 every volunteer before day one.

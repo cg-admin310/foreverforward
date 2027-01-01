@@ -37,7 +37,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateLeadStatus, deleteLead, convertLeadToParticipant, convertLeadToClient, updateLead } from "@/lib/actions/leads";
 import type { Lead, LeadStatus, ProgramAssessmentData, EnhancedITAssessmentData, BarrierType, SupportNeedType, ReadinessLevel, ProgramType, AILeadClassification } from "@/types/database";
 import { ScoreGauge, ValueDisplay, InsightCard, ServiceTagPills } from "@/components/admin/crm";
-import { triggerClassification } from "@/lib/ai/classify-lead";
+import { triggerClassification } from "@/lib/actions/lead-sort";
 
 interface Activity {
   id: string;

@@ -213,6 +213,12 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
           <Link href="/privacy" className="py-1.5 underline-offset-4 hover:underline">
             Privacy
           </Link>
+          <Link href="/terms" className="py-1.5 underline-offset-4 hover:underline">
+            Terms
+          </Link>
+          <Link href="/accessibility" className="py-1.5 underline-offset-4 hover:underline">
+            Accessibility
+          </Link>
           {player?.meet !== undefined && player.meet !== "account" && <span>Your grown-up, and anyone they invite, can see what you do here.</span>}
           <span>Need to talk? Call or text 988, any time.</span>
         </div>

@@ -4,6 +4,7 @@
 // opens. Saves a lead through joinNetworkList; it does not make an account.
 // On a course's own page it's `compact`: name, email and phone, for that course.
 
+import { PrivacyLine } from "@/components/site/privacy-line";
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -66,7 +67,7 @@ export function FirstNoticeForm({ initialInterest, compact = false }: { initialI
           <Field label="Email">
             <input className={inputClass} type="email" value={form.email} onChange={set("email")} required autoComplete="email" />
           </Field>
-          <Field label="Phone" hint="Optional. For a text when a class opens.">
+          <Field label="Phone" hint="Optional. Add it if it's okay to text you when a class opens. Message rates may apply.">
             <input className={inputClass} type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" maxLength={40} />
           </Field>
           {!compact && (
@@ -123,7 +124,7 @@ export function FirstNoticeForm({ initialInterest, compact = false }: { initialI
         <Button type="submit" size="lg" busy={busy} className="w-full">
           {compact ? "Tell me first" : "Join the network"}
         </Button>
-        <p className="text-center text-xs text-[#4A5677]">Free. No account needed. We only email about classes.</p>
+        <PrivacyLine className="text-center">Free. No account needed. We only email about classes.</PrivacyLine>
       </div>
     </form>
   );

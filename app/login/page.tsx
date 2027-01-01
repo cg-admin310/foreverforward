@@ -93,14 +93,14 @@ export default function LoginPage() {
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/70" />
                 <Input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="pl-10 bg-[#0F1E45] ff-dark border-[#33447A] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)]"
+                  className="pl-10 bg-[#0F1E45] ff-dark border-[#33447A] text-white placeholder:text-white/70 focus:border-[var(--ff-ring)]"
                 />
               </div>
             </div>
@@ -110,14 +110,14 @@ export default function LoginPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/70" />
                 <Input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="pl-10 bg-[#0F1E45] ff-dark border-[#33447A] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)]"
+                  className="pl-10 bg-[#0F1E45] ff-dark border-[#33447A] text-white placeholder:text-white/70 focus:border-[var(--ff-ring)]"
                 />
               </div>
             </div>
@@ -161,7 +161,7 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-6 pt-6 border-t border-[#33447A]">
-            <p className="text-center text-white/40 text-sm">
+            <p className="text-center text-white/70 text-sm">
               Need help?{" "}
               <Link href="/contact" className="text-[var(--ff-accent)] hover:underline">
                 Contact support
@@ -174,7 +174,7 @@ export default function LoginPage() {
         <p className="text-center mt-6">
           <Link
             href="/"
-            className="text-white/40 hover:text-white text-sm transition-colors"
+            className="text-white/70 hover:text-white text-sm transition-colors"
           >
             ← Back to website
           </Link>

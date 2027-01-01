@@ -6,6 +6,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { CookieNotice } from "@/components/site/cookie-notice";
 import { AskTravis } from "@/components/travis/ask-travis";
 import { LEARNING_LENSES, LEARNING_STYLES, orgPath } from "@/lib/network/constants";
 
@@ -109,6 +110,11 @@ export function NetworkFooter() {
             </Link>
           </li>
           <li>
+            <Link href="/accessibility" className="hover:text-white">
+              Accessibility
+            </Link>
+          </li>
+          <li>
             <Link href="/how-we-built-this" className="hover:text-white">
               How we built this
             </Link>
@@ -116,6 +122,7 @@ export function NetworkFooter() {
         </ul>
       </div>
       <AskTravis />
+      <CookieNotice />
     </footer>
   );
 }

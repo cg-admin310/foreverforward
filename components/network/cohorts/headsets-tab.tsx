@@ -1205,7 +1205,7 @@ function LiveView({
       ) : (
         <div className="mt-4 rounded-lg border border-dashed border-white/20 bg-white/[0.04] px-4 py-6 text-center text-sm text-white/70">
           {watchable.length > 0 ? "Pick a running job to watch its lab view here." : "When a job is running, press Watch to see its lab view here."}
-          <span className="mt-1 block text-xs text-white/50">Watching lasts 10 minutes at a time and stops when you leave this page.</span>
+          <span className="mt-1 block text-xs text-white/70">Watching lasts 10 minutes at a time and stops when you leave this page.</span>
           {watchable.length > 0 && (
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {watchable.map((t) => (

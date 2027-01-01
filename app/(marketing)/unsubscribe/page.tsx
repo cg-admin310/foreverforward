@@ -7,8 +7,9 @@ export const metadata: Metadata = {
 };
 
 const LISTS: Record<string, string> = {
-  newsletter: "Forever Forward updates (program dates and events)",
+  newsletter: "Forever Forward updates (classes, programs and events)",
   reminders: "weekly course reminders",
+  lula: "the weekly LULA email",
 };
 
 export default async function UnsubscribePage({

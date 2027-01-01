@@ -1,5 +1,6 @@
 "use server";
 
+import { searchText } from "@/lib/search-text";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -172,7 +173,7 @@ export async function getParticipants(options?: {
 
     if (options?.search) {
       query = query.or(
-        `first_name.ilike.%${options.search}%,last_name.ilike.%${options.search}%,email.ilike.%${options.search}%`
+        `first_name.ilike.%${searchText(options.search)}%,last_name.ilike.%${searchText(options.search)}%,email.ilike.%${searchText(options.search)}%`
       );
     }
 

@@ -6,7 +6,7 @@
 // GET /api/lula/week?dry=1   count who would get one, send nothing
 
 import { weekAtLula } from "@/lib/email/lula";
-import { deliver } from "@/lib/email/notify";
+import { deliver, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
 import { sharedKids } from "@/lib/lula/adults";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -52,7 +52,7 @@ export async function GET(req: Request) {
         quiet++;
         continue;
       }
-      if (dry || (await deliver(p.verified_email, weekAtLula({ name: (p.member as unknown as { full_name: string | null }).full_name ?? "", kids: busy }), { tag: "lula-week" }))) sent++;
+      if (dry || (await deliver(p.verified_email, weekAtLula({ name: (p.member as unknown as { full_name: string | null }).full_name ?? "", kids: busy, unsubscribeUrl: unsubscribeUrl(p.verified_email, "lula") }), { tag: "lula-week", headers: unsubscribeHeaders(p.verified_email, "lula") }))) sent++;
     }
   }
   return Response.json({ sent, quiet });

@@ -50,7 +50,7 @@ export const SAMPLES: [file: string, who: string, email: RenderedEmail][] = [
   ["partner-courses", "Person", partnerReceived({ firstName: "Jordan", organization: "Hub City Youth Center", partnershipType: "offer_courses" })],
   ["partner-host", "Person", partnerReceived({ firstName: "Jordan", organization: "Crenshaw Library", partnershipType: "host_session", preferredDates: "March, weekday evenings", groupSize: "20", ages: "14 to 18" })],
   ["program-signup", "Person", programSignupReceived({ name: "Jordan Lee", programName: "Father Forward", programUrl: "https://www.4everforward.net/programs/father-forward" })],
-  ["network-list", "Person", networkListJoined({ name: "Jordan", interests: ["Father Forward", "Money Moves"] })],
+  ["network-list", "Person", networkListJoined({ name: "Jordan", interests: ["Father Forward", "Money Moves"], unsubscribeUrl: "https://www.4everforward.net/unsubscribe" })],
   ["newsletter-welcome", "Person", newsletterWelcome({ source: "movies-on-the-menu", unsubscribeUrl: "https://www.4everforward.net/unsubscribe?list=newsletter&e=x&t=y" })],
   ["sponsor-packet", "Person", sponsorPacketRequested({ name: "Jordan Lee", organization: "Acme Co", grant: true })],
   ["proposal-talk", "Person", talkRequested({ name: "Jordan", organization: "Acme Co" })],

@@ -8,7 +8,31 @@ const PDF_FONTS = [
   "./node_modules/@fontsource/big-shoulders/files/big-shoulders-latin-{400,700,800}-normal.woff",
 ];
 
+// What a page may load, and from where. If someone ever slipped a script or a
+// form into a page, the browser still wouldn't fetch code from their site or
+// send them anyone's sign-in. Next's own inline scripts need 'unsafe-inline';
+// a nonce would be stricter, but it stops pages from being cached.
+// 'wasm-unsafe-eval' lets Keep It Cool's game engine run (WebAssembly only, not eval).
+const DB = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
+const DEV = process.env.NODE_ENV === "development";
+const CONTENT_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://js.stripe.com https://*.js.stripe.com${DEV ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:" + (DB.startsWith("http:") ? ` ${DB}` : ""),
+  "font-src 'self' data:",
+  `media-src 'self' blob: ${DB}`,
+  `connect-src 'self' blob: data: ${DB} ${DB.replace(/^http/, "ws")} https://api.stripe.com https://fonts.googleapis.com${DEV ? " ws:" : ""}`,
+  "frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   outputFileTracingIncludes: {
     "/api/network/**/*": PDF_FONTS,
     "/api/funders-summary": PDF_FONTS,
@@ -180,6 +204,18 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Every page: no guessing file types, no showing our pages inside someone
+      // else's site, and other sites only learn our domain, never the full address.
+      // Keep this first, so the stricter rules below win.
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: CONTENT_POLICY },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       // The home page neighborhood's pictures are versioned by folder (v1, v2, ...),
       // so a file never changes in place and browsers can keep it for a year.
       {

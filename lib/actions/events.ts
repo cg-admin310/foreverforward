@@ -1,5 +1,6 @@
 "use server";
 
+import { searchText } from "@/lib/search-text";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -1354,7 +1355,7 @@ export async function searchEventAttendees(
   await getStaffUser();
   try {
     const supabase = await createServerSupabaseClient();
-    const searchTerm = `%${query.toLowerCase()}%`;
+    const searchTerm = `%${searchText(query.toLowerCase())}%`;
 
     const { data, error } = await supabase
       .from("event_attendees")

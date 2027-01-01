@@ -1,6 +1,7 @@
 "use server";
 
 import { getStaffUser } from "@/lib/auth";
+import { fetchPage } from "@/lib/safe-fetch";
 import { AskError, askClaude } from "@/lib/ai/ask";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -32,21 +33,12 @@ async function fetchWebsiteContent(url: string): Promise<{
     // Ensure URL has protocol
     const fullUrl = url.startsWith("http") ? url : `https://${url}`;
 
-    const response = await fetch(fullUrl, {
+    const html = await fetchPage(fullUrl, {
       headers: {
-        "User-Agent":
-          "Mozilla/5.0 (compatible; ForeverForwardBot/1.0; +https://forever4ward.org)",
+        "User-Agent": "Mozilla/5.0 (compatible; ForeverForwardBot/1.0)",
         Accept: "text/html,application/xhtml+xml",
       },
-      // 10 second timeout
-      signal: AbortSignal.timeout(10000),
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const html = await response.text();
 
     // Extract title
     const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);

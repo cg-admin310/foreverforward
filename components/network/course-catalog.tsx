@@ -77,7 +77,7 @@ export function CourseCatalog({
         {FORMAT_TABS.map((t) => (
           <button key={t.id} type="button" aria-pressed={format === t.id} onClick={() => setFormat(t.id)} className={chip(format === t.id)}>
             {t.label}
-            <span className={`text-sm font-bold ${format === t.id ? "text-[#FFC85C]" : "text-[#6B7896]"}`}>{count(audience, t.id, subject)}</span>
+            <span className={`text-sm font-bold ${format === t.id ? "text-[#FFC85C]" : "text-[#5B6785]"}`}>{count(audience, t.id, subject)}</span>
           </button>
         ))}
       </div>
@@ -130,7 +130,7 @@ function CatalogCard({ c, audience }: { c: CatalogCourse; audience: "learner" | 
         <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${FORMAT_BADGE[c.format].className}`}>
           {FORMAT_BADGE[c.format].label}
         </span>
-        <span className="ml-auto text-xs font-semibold text-[#6B7896]">{subject}</span>
+        <span className="ml-auto text-xs font-semibold text-[#5B6785]">{subject}</span>
       </div>
       <h4 className="mt-4 font-[family-name:var(--font-ff-display)] text-[22px] font-extrabold leading-tight text-[#0F1E45]">{c.name}</h4>
       <p className="mt-3 text-[13px] font-bold uppercase tracking-wider text-[#2B4C9B]">You walk out with</p>
@@ -138,20 +138,20 @@ function CatalogCard({ c, audience }: { c: CatalogCourse; audience: "learner" | 
       <dl className="mt-4 space-y-1.5 border-t border-[#E4E9F4] pt-4 text-sm text-[#33405F]">
         <div className="flex gap-2">
           <dt>
-            <Users className="mt-0.5 h-4 w-4 text-[#6B7896]" aria-label="For" />
+            <Users className="mt-0.5 h-4 w-4 text-[#5B6785]" aria-label="For" />
           </dt>
           <dd>{c.who}</dd>
         </div>
         <div className="flex gap-2">
           <dt>
-            <Clock className="mt-0.5 h-4 w-4 text-[#6B7896]" aria-label="Length" />
+            <Clock className="mt-0.5 h-4 w-4 text-[#5B6785]" aria-label="Length" />
           </dt>
           <dd>{c.length}</dd>
         </div>
         {audience === "partner" && (
           <div className="flex gap-2">
             <dt>
-              <BookOpen className="mt-0.5 h-4 w-4 text-[#6B7896]" aria-label="For your organization" />
+              <BookOpen className="mt-0.5 h-4 w-4 text-[#5B6785]" aria-label="For your organization" />
             </dt>
             <dd>
               {led ? "We train your instructor to lead it." : "Hand it to your members. Your staff get helper notes."} {c.why}
@@ -187,7 +187,7 @@ function CatalogRow({ c }: { c: CatalogCourse }) {
         <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-[#F5F7FC] sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span className="block font-[family-name:var(--font-ff-display)] text-lg font-extrabold leading-tight text-[#0F1E45]">{c.name}</span>
-            <span className="text-xs font-semibold text-[#6B7896]">{subject}</span>
+            <span className="text-xs font-semibold text-[#5B6785]">{subject}</span>
           </span>
           <span className="col-span-2 row-start-2 truncate text-sm text-[#33405F] sm:col-span-1 sm:row-start-auto">{c.who}</span>
           <span className="hidden truncate text-sm text-[#33405F] sm:block">{c.length}</span>
@@ -195,7 +195,7 @@ function CatalogRow({ c }: { c: CatalogCourse }) {
             <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${FORMAT_BADGE[c.format].className}`}>
               {led ? "Class" : "Self-paced"}
             </span>
-            <ChevronDown className="h-4 w-4 text-[#6B7896] transition-transform group-open:rotate-180" aria-hidden />
+            <ChevronDown className="h-4 w-4 text-[#5B6785] transition-transform group-open:rotate-180" aria-hidden />
           </span>
         </summary>
         <div className="grid gap-4 bg-[#F5F7FC] px-5 pb-5 pt-1 sm:grid-cols-[1fr_auto] sm:items-end">

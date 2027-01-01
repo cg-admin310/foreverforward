@@ -10,7 +10,9 @@ import { SELF_SIGNUP_OPEN } from "@/lib/signup";
 function LoginInner() {
   const router = useRouter();
   const search = useSearchParams();
-  const next = search.get("next") || "/portal";
+  const asked = search.get("next") ?? "";
+  // Only a page on this site, so a made-up link can't send someone away after they sign in.
+  const next = /^\/portal(\/[\w/-]*)?$/.test(asked) ? asked : "/portal";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -64,25 +66,25 @@ function LoginInner() {
           )}
           <form onSubmit={submit} className="space-y-5">
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/70" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#0A1533] ff-dark border border-[#333] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)] focus:outline-none"
+                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#0A1533] ff-dark border border-[#333] text-white placeholder:text-white/70 focus:border-[var(--ff-ring)] focus:outline-none"
               />
             </div>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/70" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#0A1533] ff-dark border border-[#333] text-white placeholder:text-white/40 focus:border-[var(--ff-ring)] focus:outline-none"
+                className="w-full pl-10 pr-3 py-3 rounded-lg bg-[#0A1533] ff-dark border border-[#333] text-white placeholder:text-white/70 focus:border-[var(--ff-ring)] focus:outline-none"
               />
             </div>
             <button
@@ -94,7 +96,7 @@ function LoginInner() {
               {loading ? "Signing in…" : "Sign in"}
             </button>
           </form>
-          <p className="mt-6 text-center text-white/50 text-sm">
+          <p className="mt-6 text-center text-white/70 text-sm">
             {SELF_SIGNUP_OPEN ? (
               <>
                 New here?{" "}
@@ -114,7 +116,7 @@ function LoginInner() {
           </p>
         </div>
         <p className="text-center mt-6">
-          <Link href="/" className="text-white/40 hover:text-white text-sm">
+          <Link href="/" className="text-white/70 hover:text-white text-sm">
             ← Back to website
           </Link>
         </p>

@@ -96,6 +96,7 @@ export function generateEmailTemplate(data: {
   body: string;
   ctaText?: string;
   ctaUrl?: string;
+  unsubscribeUrl?: string;
 }): string {
   return renderEmail({
     subject: data.heading,
@@ -103,6 +104,7 @@ export function generateEmailTemplate(data: {
     heading: data.heading,
     blocks: [{ kind: "html", html: data.body }],
     button: data.ctaText && data.ctaUrl ? { label: data.ctaText, href: data.ctaUrl } : undefined,
+    unsubscribeUrl: data.unsubscribeUrl,
   }).html;
 }
 

@@ -147,9 +147,11 @@ export async function getDiscussion(orgId: string, postId: string): Promise<Acti
   return { success: true, data: post };
 }
 
-function cleanAttachments(input: Attachment[] | undefined): Attachment[] {
-  return (input ?? [])
-    .filter((a) => a && typeof a.url === "string" && /^https?:\/\//.test(a.url))
+/** Only files this member uploaded here: never a link to another site, or to somebody else's file. */
+function cleanAttachments(input: Attachment[] | undefined, orgId: string, memberId: string): Attachment[] {
+  const mine = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/network/${orgId}/${memberId}/`;
+  return (Array.isArray(input) ? input : [])
+    .filter((a) => a && typeof a.url === "string" && a.url.startsWith(mine) && /^[\w-]+\.\w+$/.test(a.url.slice(mine.length)))
     .slice(0, 6)
     .map((a) => ({ url: a.url, name: String(a.name ?? "File").slice(0, 120), type: String(a.type ?? "") }));
 }
@@ -165,7 +167,7 @@ export async function createPost(
     return { success: false, error: "In this group, only admins and instructors start posts. You can still reply." };
   }
   const body = input.body.trim();
-  const attachments = cleanAttachments(input.attachments);
+  const attachments = cleanAttachments(input.attachments, orgId, access.viewer.member.id);
   const title = input.title?.trim() ?? "";
   if (input.kind === "discussion" && title.length < 3) {
     return { success: false, error: "Give your discussion a title." };

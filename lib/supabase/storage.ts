@@ -1,5 +1,8 @@
-"use server";
+import "server-only";
+// File storage with the site's own key. Never mark this "use server": that would
+// let any visitor call it. Actions that use it check who is asking first.
 
+import { checkUpload } from "@/lib/uploads";
 import { createAdminClient } from "./admin";
 import { v4 as uuidv4 } from "uuid";
 
@@ -17,71 +20,16 @@ export interface UploadResult {
 }
 
 // ============================================================================
-// UPLOAD FILE
-// ============================================================================
-
-export async function uploadFile(
-  bucket: BucketName,
-  file: File,
-  folder?: string
-): Promise<UploadResult> {
-  try {
-    const adminClient = createAdminClient();
-
-    // Generate unique filename
-    const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
-    const uniqueName = `${uuidv4()}.${ext}`;
-    const path = folder ? `${folder}/${uniqueName}` : uniqueName;
-
-    // Convert File to ArrayBuffer for server-side upload
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    const { error } = await adminClient.storage
-      .from(bucket)
-      .upload(path, buffer, {
-        contentType: file.type,
-        cacheControl: "3600",
-        upsert: false,
-      });
-
-    if (error) {
-      console.error("Storage upload error:", error);
-      return { success: false, error: error.message };
-    }
-
-    // Get public URL for public buckets
-    const { data: urlData } = adminClient.storage.from(bucket).getPublicUrl(path);
-
-    return {
-      success: true,
-      url: urlData.publicUrl,
-      path,
-    };
-  } catch (error) {
-    console.error("Upload error:", error);
-    return { success: false, error: "Failed to upload file" };
-  }
-}
-
-// ============================================================================
 // UPLOAD FROM BASE64
 // ============================================================================
 
 export async function uploadFromBase64(
   bucket: BucketName,
   base64Data: string,
-  filename: string,
-  contentType: string,
   folder?: string
 ): Promise<UploadResult> {
   try {
     const adminClient = createAdminClient();
-
-    // Generate unique filename
-    const ext = filename.split(".").pop()?.toLowerCase() || "bin";
-    const uniqueName = `${uuidv4()}.${ext}`;
-    const path = folder ? `${folder}/${uniqueName}` : uniqueName;
 
     // Convert base64 to buffer
     const base64Content = base64Data.includes(",")
@@ -89,10 +37,17 @@ export async function uploadFromBase64(
       : base64Data;
     const buffer = Buffer.from(base64Content, "base64");
 
+    // The bytes decide what kind of file it is, not its name.
+    const file = checkUpload(buffer);
+    if (!file.ok) return { success: false, error: file.error };
+    if (folder && !/^[\w-]+(\/[\w-]+)*$/.test(folder)) return { success: false, error: "That folder name won't work" };
+    const uniqueName = `${uuidv4()}.${file.ext}`;
+    const path = folder ? `${folder}/${uniqueName}` : uniqueName;
+
     const { error } = await adminClient.storage
       .from(bucket)
       .upload(path, buffer, {
-        contentType,
+        contentType: file.type,
         cacheControl: "3600",
         upsert: false,
       });

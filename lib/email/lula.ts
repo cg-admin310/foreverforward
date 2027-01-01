@@ -95,7 +95,7 @@ export function educatorNote(r: { name: string; kid: string; from: string; body:
   });
 }
 
-export function weekAtLula(r: { name: string; kids: { name: string; lines: string[]; more: number }[] }): RenderedEmail {
+export function weekAtLula(r: { name: string; unsubscribeUrl: string; kids: { name: string; lines: string[]; more: number }[] }): RenderedEmail {
   const names = r.kids.map((k) => k.name);
   const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
   return renderEmail({
@@ -111,8 +111,8 @@ export function weekAtLula(r: { name: string; kids: { name: string; lines: strin
       ]),
     ],
     button: { label: "See everything", href: FAMILY },
-    after: [{ kind: "p", text: "Don't want this each week? Switch it off on your family page." }],
     reason: REASON,
+    unsubscribeUrl: r.unsubscribeUrl,
   });
 }
 

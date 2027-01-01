@@ -1,10 +1,13 @@
 "use server";
 
+import { searchText } from "@/lib/search-text";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendEmail, generateEmailTemplate } from "@/lib/resend";
+import { escapeHtml, sendEmail, generateEmailTemplate } from "@/lib/resend";
+import { optedOut, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
+import { CONTACT_INFO } from "@/lib/constants";
 import { Email, EmailInsert, EmailStatus } from "@/types/database";
 
 // =============================================================================
@@ -93,6 +96,23 @@ export async function createEmailDraft(data: {
 }
 
 // =============================================================================
+// UNSUBSCRIBE
+// =============================================================================
+
+/**
+ * People in our programs get mail about their program. Anyone else can say no:
+ * their emails carry an unsubscribe link, and we don't write once they use it.
+ */
+const canOptOut = (type?: string | null) => type !== "participant";
+/** Ready-made HTML skips our layout, so it gets the address and the link added at the end. */
+function withUnsubscribe(html: string, url?: string): string {
+  if (!url) return html;
+  const foot = `<p style="margin:24px 0 0 0;font-size:13px;line-height:1.6;color:#5B6785;">Forever Forward Foundation, ${CONTACT_INFO.address}<br>Don't want these? <a href="${url.replace(/&/g, "&amp;")}">Unsubscribe</a>.</p>`;
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => `${foot}</body>`) : html + foot;
+}
+const OPTED_OUT = "They unsubscribed from our emails, so this wasn't sent.";
+
+// =============================================================================
 // SEND EMAIL
 // =============================================================================
 
@@ -118,13 +138,18 @@ export async function sendEmailAction(
       return { success: false, error: "Email has already been sent" };
     }
 
+    const optional = canOptOut(email.recipient_type);
+    if (optional && (await optedOut(email.recipient_email))) return { success: false, error: OPTED_OUT };
+    const stop = optional ? unsubscribeUrl(email.recipient_email, "newsletter") : undefined;
+
     // Generate HTML from body (if it's plain text, wrap it in template)
     const isHtml = email.body.includes("<") && email.body.includes(">");
     const html = isHtml
-      ? email.body
+      ? withUnsubscribe(email.body, stop)
       : generateEmailTemplate({
+          unsubscribeUrl: stop,
           heading: email.subject,
-          body: `<p>${email.body.replace(/\n/g, "</p><p>")}</p>`,
+          body: `<p>${escapeHtml(email.body).replace(/\n/g, "</p><p>")}</p>`,
         });
 
     // Send via Resend
@@ -132,7 +157,8 @@ export async function sendEmailAction(
       to: email.recipient_email,
       subject: email.subject,
       html,
-      text: email.body.replace(/<[^>]*>/g, ""), // Strip HTML for text version
+      text: email.body.replace(/<[^>]*>/g, "") + (stop ? `\n\nForever Forward Foundation, ${CONTACT_INFO.address}\nUnsubscribe: ${stop}` : ""),
+      headers: optional ? unsubscribeHeaders(email.recipient_email, "newsletter") : undefined,
     });
 
     if (!result.success) {
@@ -191,13 +217,18 @@ export async function sendEmailDirect(data: {
   try {
     const adminClient = createAdminClient();
 
+    const optional = canOptOut(data.recipientType);
+    if (optional && (await optedOut(data.recipientEmail))) return { success: false, error: OPTED_OUT };
+    const stop = optional ? unsubscribeUrl(data.recipientEmail, "newsletter") : undefined;
+
     // Generate HTML from body
     const isHtml = data.body.includes("<") && data.body.includes(">");
     const html = isHtml
-      ? data.body
+      ? withUnsubscribe(data.body, stop)
       : generateEmailTemplate({
+          unsubscribeUrl: stop,
           heading: data.subject,
-          body: `<p>${data.body.replace(/\n/g, "</p><p>")}</p>`,
+          body: `<p>${escapeHtml(data.body).replace(/\n/g, "</p><p>")}</p>`,
         });
 
     // Send via Resend
@@ -205,7 +236,8 @@ export async function sendEmailDirect(data: {
       to: data.recipientEmail,
       subject: data.subject,
       html,
-      text: data.body.replace(/<[^>]*>/g, ""),
+      text: data.body.replace(/<[^>]*>/g, "") + (stop ? `\n\nForever Forward Foundation, ${CONTACT_INFO.address}\nUnsubscribe: ${stop}` : ""),
+      headers: optional ? unsubscribeHeaders(data.recipientEmail, "newsletter") : undefined,
     });
 
     // Determine status based on send result
@@ -355,7 +387,7 @@ export async function getEmails(options?: {
 
     if (options?.search) {
       query = query.or(
-        `subject.ilike.%${options.search}%,recipient_name.ilike.%${options.search}%,recipient_email.ilike.%${options.search}%`
+        `subject.ilike.%${searchText(options.search)}%,recipient_name.ilike.%${searchText(options.search)}%,recipient_email.ilike.%${searchText(options.search)}%`
       );
     }
 
@@ -485,7 +517,7 @@ export async function getRecipients(options?: {
     const recipients: RecipientOption[] = [];
 
     const searchFilter = options?.search
-      ? `first_name.ilike.%${options.search}%,last_name.ilike.%${options.search}%,email.ilike.%${options.search}%`
+      ? `first_name.ilike.%${searchText(options.search)}%,last_name.ilike.%${searchText(options.search)}%,email.ilike.%${searchText(options.search)}%`
       : null;
 
     // Get leads
@@ -542,7 +574,7 @@ export async function getRecipients(options?: {
     // Get clients
     if (!options?.type || options.type === "all" || options.type === "client") {
       const clientSearchFilter = options?.search
-        ? `organization_name.ilike.%${options.search}%,primary_contact_name.ilike.%${options.search}%,primary_contact_email.ilike.%${options.search}%`
+        ? `organization_name.ilike.%${searchText(options.search)}%,primary_contact_name.ilike.%${searchText(options.search)}%,primary_contact_email.ilike.%${searchText(options.search)}%`
         : null;
 
       let clientQuery = supabase

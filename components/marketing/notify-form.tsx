@@ -41,7 +41,7 @@ export function NotifyForm({
     const result = await subscribeToNewsletter(value.toLowerCase(), source);
     if (result.success) {
       setState("done");
-      setMessage("You're on the list. We'll email you when it's ready.");
+      setMessage("You're on the list. We'll email you when it's ready. Unsubscribe any time.");
       setEmail("");
     } else {
       setState("error");

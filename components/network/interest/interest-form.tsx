@@ -167,7 +167,8 @@ export function InterestForm({
         Get on the list
       </Button>
       <p className="text-xs leading-relaxed text-[var(--ff-subtle)]">
-        We only use this to contact you about classes. {forTeen ? "Your teen gets their own invitation once a class is set, and you'll be asked for your OK." : ""}
+        We only use this to contact you about classes. {forTeen ? "Your teen gets their own invitation once a class is set, and you'll be asked for your OK." : ""}{" "}
+        <a href="/privacy" className="underline underline-offset-4">Privacy policy</a>
       </p>
     </form>
   );

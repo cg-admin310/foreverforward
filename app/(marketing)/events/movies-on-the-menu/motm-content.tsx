@@ -381,7 +381,7 @@ function NowShowing() {
               <div className="mt-4 flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-white font-semibold text-lg leading-snug">{poster.title}</h3>
-                  <p className="mt-1 text-white/50 text-sm leading-relaxed">{poster.line}</p>
+                  <p className="mt-1 text-white/70 text-sm leading-relaxed">{poster.line}</p>
                 </div>
                 <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#F2A93B]/40 bg-[#F2A93B]/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase text-[#FFC85C]">
                   <CalendarClock className="h-3.5 w-3.5" />
@@ -397,7 +397,7 @@ function NowShowing() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-10 text-white/40 text-sm"
+          className="mt-10 text-white/70 text-sm"
         >
           We announce each movie with its date. Got a movie your crew loves?{" "}
           <Link href="/contact" className="text-[#FFC85C] hover:underline">

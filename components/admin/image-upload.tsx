@@ -45,7 +45,7 @@ export function ImageUpload({
       const reader = new FileReader();
       reader.onload = async () => {
         const base64 = reader.result as string;
-        const result = await uploadEventImage(base64, file.name, file.type);
+        const result = await uploadEventImage(base64);
 
         if (result.success && result.url) {
           onChange(result.url);

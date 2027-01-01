@@ -210,7 +210,7 @@ export function Composer({
                 className="sr-only"
                 tabIndex={-1}
                 onChange={(e) => pick(e.target.files)}
-                accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
+                accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.docx,.xlsx,.pptx,.txt"
               />
               <Button
                 variant="ghost"

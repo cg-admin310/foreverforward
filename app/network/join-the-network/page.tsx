@@ -200,7 +200,7 @@ export default async function JoinTheNetworkPage({
           <ol className="mx-auto grid max-w-6xl gap-px px-5 pb-12 pt-20 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative py-4 pr-6">
-                <span className={`${display} text-5xl font-extrabold leading-none text-[#F2A93B]`} aria-hidden>
+                <span className={`${display} text-5xl font-extrabold leading-none text-[#7A5F1A]`} aria-hidden>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <p className="mt-3 text-lg font-bold">{s.title}</p>
@@ -336,7 +336,7 @@ export default async function JoinTheNetworkPage({
                   >
                     <FileText className="h-5 w-5 shrink-0 text-[#2B4C9B]" aria-hidden />
                     <span className="flex-1">{l.title}</span>
-                    {l.pdf && <span className="text-xs font-bold text-[#6B7896]">PDF<span className="sr-only">, opens in a new tab</span></span>}
+                    {l.pdf && <span className="text-xs font-bold text-[#5B6785]">PDF<span className="sr-only">, opens in a new tab</span></span>}
                   </a>
                 </li>
               ))}
@@ -349,7 +349,7 @@ export default async function JoinTheNetworkPage({
                 <details key={t.title} className="group px-5">
                   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
                     {t.title}
-                    <Plus className="h-5 w-5 shrink-0 text-[#6B7896] transition-transform group-open:rotate-45" aria-hidden />
+                    <Plus className="h-5 w-5 shrink-0 text-[#5B6785] transition-transform group-open:rotate-45" aria-hidden />
                   </summary>
                   <div className="pb-5 text-[15px] leading-relaxed text-[#33405F]">{t.body}</div>
                 </details>
@@ -357,7 +357,7 @@ export default async function JoinTheNetworkPage({
               <details id="terms" className="group px-5">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
                   The partner terms, in plain words
-                  <Plus className="h-5 w-5 shrink-0 text-[#6B7896] transition-transform group-open:rotate-45" aria-hidden />
+                  <Plus className="h-5 w-5 shrink-0 text-[#5B6785] transition-transform group-open:rotate-45" aria-hidden />
                 </summary>
                 <dl className="space-y-4 pb-5">
                   {PARTNER_TERMS.map((t) => (

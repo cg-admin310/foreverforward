@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg } from "@/lib/network/access";
 import { canReplyIn } from "@/lib/network/constants";
+import { checkUpload } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
  * POST multipart/form-data { orgId, file }
  * Any active member of the org can attach a file (wall posts, logos, covers).
  * Files land in the public "network" bucket under the org's folder with a
- * random name, and the response is the attachment to store on the post.
+ * random name, in a folder for the member who sent it, and the response is the attachment to store on the post.
  */
 export async function POST(request: Request) {
   let form: FormData;
@@ -32,13 +33,15 @@ export async function POST(request: Request) {
     return Response.json({ error: "That file is over 4 MB. Try a smaller one." }, { status: 413 });
   }
 
-  const ext = (file.name.split(".").pop() ?? "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
-  const path = `${orgId}/${uuidv4()}.${ext || "bin"}`;
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const found = checkUpload(bytes);
+  if (!found.ok) return Response.json({ error: found.error }, { status: 400 });
+  const path = `${orgId}/${access.viewer.member.id}/${uuidv4()}.${found.ext}`;
   const db = createAdminClient();
   const { error } = await db.storage
     .from("network")
-    .upload(path, Buffer.from(await file.arrayBuffer()), {
-      contentType: file.type || "application/octet-stream",
+    .upload(path, bytes, {
+      contentType: found.type,
       cacheControl: "3600",
       upsert: false,
     });
@@ -50,5 +53,5 @@ export async function POST(request: Request) {
     );
   }
   const { data } = db.storage.from("network").getPublicUrl(path);
-  return Response.json({ url: data.publicUrl, name: file.name.slice(0, 120), type: file.type });
+  return Response.json({ url: data.publicUrl, name: file.name.slice(0, 120), type: found.type });
 }

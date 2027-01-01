@@ -1,4 +1,5 @@
-"use server";
+import "server-only";
+// Not "use server": anyone could call it then. Staff run it from lib/actions/lead-sort.ts.
 
 import { askClaude } from "@/lib/ai/ask";
 import OpenAI from "openai";
@@ -405,8 +406,3 @@ export async function classifyLeads(
 // MANUAL TRIGGER (FOR ADMIN UI)
 // ============================================================================
 
-export async function triggerClassification(
-  leadId: string
-): Promise<ActionResult<AILeadClassification>> {
-  return classifyLead(leadId);
-}

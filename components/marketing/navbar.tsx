@@ -798,7 +798,7 @@ export function Navbar() {
                                       )}
                                     >
                                       <span className="font-medium">{item.label}</span>
-                                      <span className="block text-sm text-white/50 mt-0.5">
+                                      <span className="block text-sm text-white/70 mt-0.5">
                                         {item.description}
                                       </span>
                                     </Link>
@@ -878,7 +878,7 @@ export function Navbar() {
                 exit="exit"
                 custom={navLinks.length + 2}
               >
-                <p className="text-white/50 text-sm">Need help?</p>
+                <p className="text-white/70 text-sm">Need help?</p>
                 <a
                   href="tel:+13239707083"
                   className="text-[var(--ff-accent)] font-semibold hover:underline"

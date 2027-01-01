@@ -1,12 +1,10 @@
 "use server";
 
-// Unsubscribe from the newsletter or from weekly course reminders. The link
+// Unsubscribe from our updates, weekly course reminders or the weekly LULA email. The link
 // in each email carries a signed token, so it only works for its own address.
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkUnsubscribeToken } from "@/lib/email/notify";
-
-export type UnsubscribeList = "newsletter" | "reminders";
 
 export async function unsubscribe(
   list: string,
@@ -14,7 +12,7 @@ export async function unsubscribe(
   token: string
 ): Promise<{ success: true } | { success: false; error: string }> {
   const email = rawEmail.trim().toLowerCase();
-  if ((list !== "newsletter" && list !== "reminders") || !email || !token) {
+  if ((list !== "newsletter" && list !== "reminders" && list !== "lula") || !email || !token) {
     return { success: false, error: "That link isn't complete. Reply to any of our emails and we'll take you off by hand." };
   }
   if (!checkUnsubscribeToken(email, list, token)) {
@@ -25,9 +23,11 @@ export async function unsubscribe(
     list === "newsletter"
       ? await db
           .from("newsletter_subscribers")
-          .update({ is_active: false, unsubscribed_at: new Date().toISOString(), unsubscribe_reason: "email link" })
-          .eq("email", email)
-      : await db.from("members").update({ learning_reminders: false }).eq("email", email);
+          // Also for someone who only ever filled in a form: the row is how we remember not to write.
+          .upsert({ email, is_active: false, unsubscribed_at: new Date().toISOString(), unsubscribe_reason: "email link" }, { onConflict: "email" })
+      : list === "lula"
+        ? await db.from("lula_parents").update({ weekly: false }).eq("verified_email", email)
+        : await db.from("members").update({ learning_reminders: false }).eq("email", email);
   if (error) return { success: false, error: "That didn't go through. Try again in a minute." };
   return { success: true };
 }

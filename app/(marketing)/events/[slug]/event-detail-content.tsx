@@ -1,5 +1,6 @@
 "use client";
 
+import { PrivacyLine } from "@/components/site/privacy-line";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -552,6 +553,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
               </>
             )}
           </Button>
+          <PrivacyLine className="text-center">We only use this for your registration.</PrivacyLine>
         </div>
       </form>
     </div>

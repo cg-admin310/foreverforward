@@ -20,6 +20,7 @@ import {
   Check,
   AlertCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -122,6 +123,8 @@ export function EmailsClient({
         setEmails((prev) =>
           prev.map((e) => (e.id === emailId ? result.data! : e))
         );
+      } else {
+        toast.error(result.error ?? "That didn't send");
       }
     });
   };
@@ -855,14 +858,12 @@ function ViewEmailModal({
 
           {/* Body */}
           <div className="p-4 border border-[#CBD2E3] rounded-lg">
-            <div
-              className="prose prose-sm max-w-none"
-              dangerouslySetInnerHTML={{
-                __html: email.body.includes("<")
-                  ? email.body
-                  : `<p>${email.body.replace(/\n/g, "</p><p>")}</p>`,
-              }}
-            />
+            {email.body.includes("<") ? (
+              // A sealed frame: nothing inside it can run or reach this page.
+              <iframe sandbox="" srcDoc={email.body} title="The email" className="h-96 w-full border-0" />
+            ) : (
+              <p className="whitespace-pre-wrap text-sm">{email.body}</p>
+            )}
           </div>
         </div>
 

@@ -237,7 +237,7 @@ export function programSignupReceived(r: {
 // Learning Network "hear first" list (/network)
 // ---------------------------------------------------------------------------
 
-export function networkListJoined(r: { name?: string; interests: string[] }): RenderedEmail {
+export function networkListJoined(r: { name?: string; interests: string[]; unsubscribeUrl: string }): RenderedEmail {
   return renderEmail({
     subject: "You'll hear first from the Learning Network",
     preview: "When enrollment opens for a course you picked, you'll be the first to know.",
@@ -260,6 +260,7 @@ export function networkListJoined(r: { name?: string; interests: string[] }): Re
     button: { label: "See every course", href: emailUrl("/network/courses") },
     after: [{ kind: "p", text: CALL }],
     reason: "You're getting this because you joined the Learning Network list at 4everforward.net.",
+    unsubscribeUrl: r.unsubscribeUrl,
   });
 }
 
