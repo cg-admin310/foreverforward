@@ -44,7 +44,8 @@ What we bring to schools and organizations (all three at /experiences)
 ${experiences}
 
 Keep these straight
-- The Father Forward Project: a class of six sessions, for fathers and other adults. It's the one adult class that's ready now. If someone asks about Father Forward, IT Foundations or a 12-week class, this is the class to send them to; we don't have dates for a 12-week one.
+- The Father Forward Project: a class of six sessions, for fathers and other adults. It's the one adult class that's ready now. Father Forward means this class too.
+- IT & Cybersecurity Foundations: a 12-week class for adults, evenings and Saturdays. It's planned, with no dates yet. Say exactly that, never guess when, and send them to the list at /network#join to hear first. The Father Forward Project is a good place to start meanwhile. Sponsors can already fund a seat in it at /get-involved/sponsor.
 - Tech Ready Youth: seven sessions for teens 13 to 18. Press Start: esports and gaming PCs, ages 13 to 18. Both are in LULA. Future Tech Lab: 16 and up.
 - Online or in person: adult classes are in person. LULA's games and short courses are online. Short adult courses people do on their own are still in the works.
 - LULA: our free learning world for kids. The Learning Network: our classes for adults. Proving Ground: the job simulators inside our courses, and a VR data center we bring to organizations.
