@@ -41,7 +41,6 @@ export interface Document {
   updated_at: string;
   sent_at?: string;
   signed_at?: string;
-  metadata?: Record<string, unknown>;
 }
 
 // ============================================================================
@@ -57,7 +56,7 @@ export async function generateProposal(
     includeWebsiteAnalysis?: boolean;
   }
 ): Promise<ActionResult<{ content: string; documentId?: string }>> {
-  await getStaffUser();
+  const staff = await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -104,10 +103,8 @@ export async function generateProposal(
         title: `IT Services Proposal - ${client.organization_name}`,
         content: proposalContent,
         status: "draft",
-        metadata: {
-          generated_at: new Date().toISOString(),
-          include_website_analysis: options?.includeWebsiteAnalysis,
-        },
+        ai_generated: true,
+        created_by: staff.id,
       })
       .select()
       .single();
@@ -131,6 +128,7 @@ export async function generateProposal(
     });
 
     revalidatePath(`/clients/${clientId}`);
+    revalidatePath("/documents");
 
     return {
       success: true,
@@ -157,7 +155,7 @@ export async function generateContract(
     additionalTerms?: string;
   }
 ): Promise<ActionResult<{ content: string; documentId?: string }>> {
-  await getStaffUser();
+  const staff = await getStaffUser();
   try {
     const adminClient = createAdminClient();
 
@@ -192,10 +190,8 @@ export async function generateContract(
         title: `IT Services Agreement - ${client.organization_name}`,
         content: contractContent,
         status: "draft",
-        metadata: {
-          generated_at: new Date().toISOString(),
-          contract_details: contractDetails,
-        },
+        ai_generated: true,
+        created_by: staff.id,
       })
       .select()
       .single();
@@ -218,6 +214,7 @@ export async function generateContract(
     });
 
     revalidatePath(`/clients/${clientId}`);
+    revalidatePath("/documents");
 
     return {
       success: true,

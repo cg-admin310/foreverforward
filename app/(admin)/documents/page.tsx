@@ -1,328 +1,98 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  Plus,
-  Search,
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  File,
-  FileCheck,
-  FilePen,
-  Award,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { RecordEmpty, RecordError, RecordPage, recordCard, recordTag } from "@/components/admin/record-page";
+import { getStaffUser } from "@/lib/auth";
+import { EVENT_TIMEZONE } from "@/lib/event-time";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-type DocumentType = "proposal" | "contract" | "assessment" | "certificate" | "qbr" | "invoice";
-type DocumentStatus = "draft" | "sent" | "signed" | "completed";
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Documents" };
 
-interface Document {
+const TYPES: Record<string, string> = {
+  proposal: "Proposal",
+  contract: "Contract",
+  certificate: "Certificate",
+  assessment: "Assessment",
+  qbr_report: "Quarterly review",
+  invoice: "Invoice",
+  other: "Other",
+};
+
+interface Row {
   id: string;
   title: string;
-  type: DocumentType;
-  status: DocumentStatus;
-  related_to: string;
-  related_type: "client" | "participant";
+  document_type: string;
+  status: string;
   created_at: string;
-  sent_at: string | null;
-  created_by: string;
+  client: { id: string; organization_name: string } | null;
+  participant: { id: string; first_name: string; last_name: string } | null;
 }
 
-const sampleDocuments: Document[] = [
-  {
-    id: "1",
-    title: "Managed IT Proposal - Hope Community Center",
-    type: "proposal",
-    status: "sent",
-    related_to: "Hope Community Center",
-    related_type: "client",
-    created_at: "2026-03-18",
-    sent_at: "2026-03-18",
-    created_by: "TJ Wilform",
-  },
-  {
-    id: "2",
-    title: "IT Assessment Report - Hope Community Center",
-    type: "assessment",
-    status: "completed",
-    related_to: "Hope Community Center",
-    related_type: "client",
-    created_at: "2026-03-15",
-    sent_at: "2026-03-15",
-    created_by: "TJ Wilform",
-  },
-  {
-    id: "3",
-    title: "Service Agreement - LA Youth Services",
-    type: "contract",
-    status: "signed",
-    related_to: "LA Youth Services",
-    related_type: "client",
-    created_at: "2026-01-10",
-    sent_at: "2026-01-10",
-    created_by: "TJ Wilform",
-  },
-  {
-    id: "4",
-    title: "Father Forward Completion Certificate - Marcus Johnson",
-    type: "certificate",
-    status: "draft",
-    related_to: "Marcus Johnson",
-    related_type: "participant",
-    created_at: "2026-03-22",
-    sent_at: null,
-    created_by: "TJ Wilform",
-  },
-  {
-    id: "5",
-    title: "Q1 2026 QBR - Watts Community Center",
-    type: "qbr",
-    status: "sent",
-    related_to: "Watts Community Center",
-    related_type: "client",
-    created_at: "2026-03-20",
-    sent_at: "2026-03-20",
-    created_by: "TJ Wilform",
-  },
-];
-
-const documentTypes = [
-  { value: "all", label: "All Types" },
-  { value: "proposal", label: "Proposals" },
-  { value: "contract", label: "Contracts" },
-  { value: "assessment", label: "Assessments" },
-  { value: "certificate", label: "Certificates" },
-  { value: "qbr", label: "QBR Reports" },
-];
-
-const statuses = [
-  { value: "all", label: "All Status" },
-  { value: "draft", label: "Draft" },
-  { value: "sent", label: "Sent" },
-  { value: "signed", label: "Signed" },
-  { value: "completed", label: "Completed" },
-];
-
-export default function DocumentsPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-
-  const filteredDocuments = sampleDocuments.filter((doc) => {
-    const matchesSearch = doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.related_to.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = typeFilter === "all" || doc.type === typeFilter;
-    const matchesStatus = statusFilter === "all" || doc.status === statusFilter;
-    return matchesSearch && matchesType && matchesStatus;
-  });
-
-  const getTypeIcon = (type: DocumentType) => {
-    switch (type) {
-      case "proposal":
-        return FilePen;
-      case "contract":
-        return FileCheck;
-      case "certificate":
-        return Award;
-      default:
-        return FileText;
-    }
-  };
-
-  const getTypeColor = (type: DocumentType) => {
-    switch (type) {
-      case "proposal":
-        return "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]";
-      case "contract":
-        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
-      case "assessment":
-        return "bg-blue-50 text-blue-600";
-      case "certificate":
-        return "bg-purple-50 text-purple-600";
-      case "qbr":
-        return "bg-orange-50 text-orange-600";
-      default:
-        return "bg-gray-100 text-gray-600";
-    }
-  };
-
-  const getStatusColor = (status: DocumentStatus) => {
-    switch (status) {
-      case "draft":
-        return "bg-gray-100 text-gray-700";
-      case "sent":
-        return "bg-blue-100 text-blue-700";
-      case "signed":
-        return "bg-green-100 text-green-700";
-      case "completed":
-        return "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]";
-      default:
-        return "bg-gray-100 text-gray-700";
-    }
-  };
+export default async function DocumentsPage() {
+  await getStaffUser();
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db
+    .from("documents")
+    .select(
+      "id, title, document_type, status, created_at, client:msp_clients(id, organization_name), participant:participants(id, first_name, last_name)"
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) console.error("Error loading documents:", error);
+  const rows = (data ?? []) as unknown as Row[];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0F1E45]">Documents</h1>
-          <p className="text-[var(--ff-muted)]">
-            Proposals, contracts and certificates
-          </p>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        {[
-          { label: "Total Documents", value: sampleDocuments.length, color: "text-[#0F1E45]" },
-          { label: "Drafts", value: sampleDocuments.filter((d) => d.status === "draft").length, color: "text-gray-600" },
-          { label: "Sent", value: sampleDocuments.filter((d) => d.status === "sent").length, color: "text-blue-600" },
-          { label: "Signed", value: sampleDocuments.filter((d) => d.status === "signed").length, color: "text-green-600" },
-          { label: "This Month", value: 4, color: "text-[var(--ff-accent)]" },
-        ].map((stat) => (
-          <div key={stat.label} className="bg-white ff-light rounded-xl p-4 border border-[#CBD2E3]">
-            <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
-            <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Filters */}
-      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
-        <div className="flex flex-col lg:flex-row gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ff-subtle)]" />
-            <Input
-              placeholder="Search documents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <div className="flex gap-3">
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-            >
-              {documentTypes.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
-            </select>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
-            >
-              {statuses.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Documents Table */}
-      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
-                  Document
-                </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
-                  Type
-                </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
-                  Related To
-                </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
-                  Status
-                </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
-                  Created
-                </th>
+    <RecordPage title="Documents" intro="Proposals, contracts and other files saved for clients and participants, newest first.">
+      {error ? (
+        <RecordError>The documents didn&apos;t load. Refresh the page to try again.</RecordError>
+      ) : rows.length === 0 ? (
+        <RecordEmpty title="No documents yet">
+          Open a client and choose Documents to write a proposal or contract. It will show up here.
+        </RecordEmpty>
+      ) : (
+        <div className={`${recordCard} overflow-x-auto`}>
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-[#CBD2E3] bg-[#F5F7FC] text-[var(--ff-muted)]">
+              <tr>
+                {["Document", "Type", "For", "Status", "Created"].map((h) => (
+                  <th key={h} scope="col" className="px-4 py-3 font-semibold">
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody>
-              {filteredDocuments.map((doc) => {
-                const TypeIcon = getTypeIcon(doc.type);
-                return (
-                  <motion.tr
-                    key={doc.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="border-b border-[#CBD2E3] hover:bg-[#F5F7FC]"
-                  >
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-lg ${getTypeColor(doc.type)}`}>
-                          <TypeIcon className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="font-medium text-sm text-[#0F1E45] max-w-xs truncate">
-                            {doc.title}
-                          </p>
-                          <p className="text-xs text-[var(--ff-subtle)]">by {doc.created_by}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full capitalize ${getTypeColor(doc.type)}`}>
-                        {doc.type}
-                      </span>
-                    </td>
-                    <td className="px-4 py-4">
-                      <p className="text-sm text-[var(--ff-muted)]">{doc.related_to}</p>
-                      <p className="text-xs text-[var(--ff-subtle)] capitalize">{doc.related_type}</p>
-                    </td>
-                    <td className="px-4 py-4">
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full capitalize ${getStatusColor(doc.status)}`}>
-                        {doc.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-4">
-                      <span className="text-sm text-[var(--ff-subtle)]">
-                        {new Date(doc.created_at).toLocaleDateString()}
-                      </span>
-                    </td>
-                  </motion.tr>
-                );
-              })}
+            <tbody className="divide-y divide-[#CBD2E3]">
+              {rows.map((row) => (
+                <tr key={row.id}>
+                  <td className="px-4 py-3 font-medium text-[#0F1E45]">{row.title}</td>
+                  <td className="px-4 py-3 text-[var(--ff-muted)]">{TYPES[row.document_type] ?? row.document_type}</td>
+                  <td className="px-4 py-3">
+                    {row.client ? (
+                      <Link href={`/clients/${row.client.id}`} className="text-[var(--ff-accent)] underline-offset-2 hover:underline">
+                        {row.client.organization_name}
+                      </Link>
+                    ) : row.participant ? (
+                      <Link
+                        href={`/program-management/participants/${row.participant.id}`}
+                        className="text-[var(--ff-accent)] underline-offset-2 hover:underline"
+                      >
+                        {row.participant.first_name} {row.participant.last_name}
+                      </Link>
+                    ) : (
+                      <span className="text-[var(--ff-subtle)]">Not linked</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`${recordTag} capitalize`}>{row.status}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-[var(--ff-muted)]">
+                    {new Date(row.created_at).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: EVENT_TIMEZONE })}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-
-        {/* Pagination */}
-        <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-between">
-          <p className="text-sm text-[var(--ff-subtle)]">
-            Showing {filteredDocuments.length} of {sampleDocuments.length} documents
-          </p>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
-              1
-            </span>
-            <Button variant="outline" size="sm" disabled>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
+      )}
+    </RecordPage>
   );
 }
