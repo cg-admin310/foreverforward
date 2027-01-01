@@ -5,10 +5,10 @@ import { NotifyForm } from "@/components/marketing/notify-form";
 import { CONTACT_INFO, MISSION, SOCIAL_LINKS } from "@/lib/constants";
 
 /**
- * The site footer. Kept short on purpose: the top menu already reaches every
- * page, so the footer holds only what people look for at the bottom of a
- * page (the main doors, how to reach us, the newsletter and the legal links).
- * Desktop: one band with four small link columns. Phones: eight key links,
+ * The site footer. Kept short on purpose: it holds what people look
+ * for at the bottom of a page (the main doors, how to reach us, the newsletter
+ * and the legal links), plus the pages the short top menu leaves out.
+ * Desktop: one band with four small link columns. Phones: twelve key links,
  * contact as three big buttons, then the newsletter.
  */
 
@@ -49,11 +49,12 @@ const LINK_GROUPS = [
       { label: "Volunteer", href: "/get-involved/volunteer" },
       { label: "Work with us", href: "/work-with-us" },
       { label: "For funders", href: "/for-funders" },
+      { label: "Accountability", href: "/accountability" },
     ],
   },
 ] as const;
 
-// Phones: the ten doors people tap most, in two columns.
+// Phones: the twelve doors people tap most, in two columns.
 const PHONE_LINKS = [
   { label: "LULA for kids", href: "/lula" },
   { label: "For parents", href: "/families" },
@@ -63,6 +64,8 @@ const PHONE_LINKS = [
   { label: "For organizations", href: "/experiences" },
   { label: "Work with us", href: "/work-with-us" },
   { label: "Coming home", href: "/reentry" },
+  { label: "For funders", href: "/for-funders" },
+  { label: "Accountability", href: "/accountability" },
   { label: "About us", href: "/about" },
   { label: "Sign in", href: "/sign-in" },
 ] as const;
@@ -71,7 +74,6 @@ const LEGAL_LINKS = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
   { label: "Accessibility", href: "/accessibility" },
-  { label: "Accountability", href: "/accountability" },
 ] as const;
 
 const SOCIALS = (["instagram", "linkedin", "facebook", "youtube"] as const).flatMap((key) => {
@@ -106,7 +108,7 @@ export function FooterPremium() {
             <p className="mt-4 hidden max-w-md text-sm leading-relaxed text-[#B8C2DC] md:mt-1 md:block">{MISSION.short}</p>
           </div>
 
-          {/* Links. Phones: eight doors in two columns. Wider: four short columns. */}
+          {/* Links. Phones: twelve doors in two columns. Wider: four short columns. */}
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-6 md:hidden">
               {PHONE_LINKS.map((l) => (

@@ -20,17 +20,6 @@ export const metadata: Metadata = pageMetadata("/");
 
 const FEATURED_WORK = ["a-new-day-foundation", "eves-garden-of-wellness", "carson-arts-foundation"];
 
-// The hero's "start here" doors: one click for each kind of visitor.
-const START_HERE = [
-  { label: "a parent", href: "/families" },
-  { label: "a teen", href: "/lula" },
-  { label: "a dad", href: "/network/courses/father-forward-project" },
-  { label: "coming home", href: "/reentry" },
-  { label: "with a school or organization", href: "/get-started?for=organization" },
-  { label: "a donor", href: "/get-involved/donate" },
-  { label: "a funder", href: "/for-funders" },
-] as const;
-
 const LINK = "font-semibold text-[#0F1E45] underline decoration-[#F2A93B] decoration-2 underline-offset-4 hover:decoration-[#0F1E45]";
 
 export default async function HomePage() {
@@ -79,22 +68,6 @@ export default async function HomePage() {
                   See all programs
                 </Link>
               </div>
-              {/* One click to the right door for each kind of visitor */}
-              <nav aria-label="Start here" className="mt-5">
-                <p className="text-sm font-semibold text-[#F5F7FC]">Or start here. I&apos;m&hellip;</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {START_HERE.map((s) => (
-                    <li key={s.href}>
-                      <Link
-                        href={s.href}
-                        className="inline-flex min-h-11 items-center rounded-full border border-[#B8C2DC]/50 px-4 text-sm font-semibold text-[#F5F7FC] hover:border-[#F2A93B] hover:text-[#FFC85C]"
-                      >
-                        {s.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
             </div>
           </div>
           <div className="mt-10 sm:mt-12">

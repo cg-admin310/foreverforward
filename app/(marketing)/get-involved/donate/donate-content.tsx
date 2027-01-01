@@ -180,7 +180,7 @@ const MAJOR_GIFTS: { title: string; text: string; href?: string; cta?: string }[
   },
 ];
 
-const OTHER_WAYS: { title: string; text: string; href?: string }[] = [
+const OTHER_WAYS: { title: string; text: string; href?: string; cta?: string }[] = [
   {
     title: "Corporate matching",
     text: "Many employers match gifts. One email to HR could double yours. What their form needs is at the bottom of this page.",
@@ -189,10 +189,13 @@ const OTHER_WAYS: { title: string; text: string; href?: string }[] = [
     title: "Your time",
     text: "Teach a session, mentor a learner or crew a family night.",
     href: "/get-involved/volunteer",
+    cta: "Volunteer with us",
   },
   {
     title: "In-kind donations",
     text: "Laptops, robotics kits, 3D printers, tools, skills. If it helps, we put it to work.",
+    href: "/get-involved/give-products",
+    cta: "Give products",
   },
   {
     title: "Planned giving",
@@ -920,7 +923,7 @@ export function DonateContent() {
                       href={item.href}
                       className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ff-accent)] hover:underline"
                     >
-                      Volunteer with us
+                      {item.cta}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   )}

@@ -32,6 +32,7 @@ const GET_STARTED_HREF = "/get-started";
 // The menu is grouped by who's visiting, not by which part of the site it is.
 // Kids and teens go to LULA. Young adults, adults and partner organizations go
 // to the Learning Network.
+// Kept short on purpose: "See it all" and the footer lead to the rest.
 const navLinks: NavLink[] = [
   {
     label: "About us",
@@ -48,9 +49,6 @@ const navLinks: NavLink[] = [
     intro: "Kindergarten to 12th grade, and the grown-ups raising them.",
     dropdown: [
       { href: "/lula", label: "LULA", description: "Games, worlds and courses for kids and teens" },
-      { href: "/lula/courses/tech-ready-youth", label: "Tech Ready Youth", description: "A hands-on class, ages 13 to 18" },
-      { href: "/programs/stories-from-my-future", label: "Stories from My Future", description: "Kids 6 to 12 write a story and 3D-print the hero" },
-      { href: "/programs/future-tech", label: "Future Tech", description: "AI, robots, 3D printing and space, every age" },
       { href: "/programs/marigold", label: "Marigold", description: "Free help reading your child's IEP" },
       { href: "/programs/commonground", label: "CommonGround", description: "A calmer co-parenting app" },
     ],
@@ -63,11 +61,8 @@ const navLinks: NavLink[] = [
     label: "Adult classes",
     intro: "Free classes for young adults and adults, and someone to help you plan.",
     dropdown: [
-      { href: "/network", label: "Learning Network", description: "Classes coming up, and how to hear first" },
       { href: "/network/courses/father-forward-project", label: "The Father Forward Project", description: "For fathers and other adults" },
-      { href: "/proving-ground", label: "Proving Ground", description: "Job simulators for tech and the trades" },
       { href: "/get-started?for=me", label: "Talk with a case manager", description: "Pick a time and start your plan" },
-      { href: "/reentry", label: "Coming home", description: "For people home from jail or prison" },
     ],
     footerLinks: [
       { href: "/adults", label: "See it all" },
@@ -78,15 +73,11 @@ const navLinks: NavLink[] = [
     label: "For organizations",
     intro: "For schools, nonprofits, churches, community groups and small businesses.",
     dropdown: [
-      { href: "/experiences/proving-ground", label: "Proving Ground at your place", description: "Data center training, 4 hours, up to 10 people" },
-      { href: "/experiences/story-time-with-sprig", label: "Story Time with Sprig", description: "A story kids 7 to 10 step into" },
-      { href: "/experiences/escape-room-tower", label: "Escape Room Tower", description: "Escape rooms from real lessons, 4th grade and up" },
       { href: "/network/join-the-network", label: "Teach our courses", description: "Join the Learning Network and get your team trained" },
-      { href: "/programs/tech-for-organizations", label: "Tech help", description: "IT and AI help, built with your team" },
       { href: "/get-involved/partner", label: "Partner with us", description: "Host a program, a session or an event" },
     ],
     footerLinks: [
-      { href: "/experiences", label: "How a visit works" },
+      { href: "/experiences", label: "Bring it to your site" },
       { href: "/our-work", label: "Our work" },
     ],
   },
@@ -96,10 +87,6 @@ const navLinks: NavLink[] = [
     dropdown: [
       { href: "/get-involved/donate", label: "Donate", description: "Any amount, any time" },
       { href: "/get-involved/sponsor", label: "Sponsor", description: "Fund a seat or a class" },
-      { href: "/get-involved/give-products", label: "Give products", description: "Things kids earn by learning" },
-      { href: "/get-involved/volunteer", label: "Volunteer", description: "Give your time" },
-      { href: "/for-funders", label: "For funders", description: "The payoff and the outcomes" },
-      { href: "/accountability", label: "Accountability", description: "How we run, spend and keep people safe" },
     ],
   },
   { href: "/events", label: "Events" },
@@ -258,9 +245,9 @@ export function Navbar() {
   // Desktop dropdown triggers and their wrappers, keyed by dropdown key.
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const dropdownRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  // True when the open dropdown was opened by mouse hover, so the click that
+  // The menu that was opened by mouse hover, so the click that
   // usually follows doesn't immediately toggle it shut.
-  const hoverOpenedRef = useRef(false);
+  const hoverOpenedRef = useRef<string | null>(null);
 
   // Scroll-based opacity for glassmorphism
   const { scrollY } = useScroll();
@@ -310,7 +297,7 @@ export function Navbar() {
       if (e.key !== "Escape") return;
       const wrapper = dropdownRefs.current[key];
       const focusWasInside = !!wrapper && wrapper.contains(document.activeElement);
-      hoverOpenedRef.current = false;
+      hoverOpenedRef.current = null;
       setOpenDropdown(null);
       if (focusWasInside) triggerRefs.current[key]?.focus();
     };
@@ -391,11 +378,11 @@ export function Navbar() {
   const toggleDropdown = (key: string, e: React.MouseEvent) => {
     // A mouse click on a menu that hover just opened keeps it open. Keyboard
     // activation (Enter/Space) reports detail 0 and always toggles.
-    if (e.detail > 0 && hoverOpenedRef.current && openDropdown === key) {
-      hoverOpenedRef.current = false;
+    if (e.detail > 0 && hoverOpenedRef.current === key && openDropdown === key) {
+      hoverOpenedRef.current = null;
       return;
     }
-    hoverOpenedRef.current = false;
+    hoverOpenedRef.current = null;
     setOpenDropdown(openDropdown === key ? null : key);
   };
 
@@ -405,19 +392,21 @@ export function Navbar() {
     },
     onPointerEnter: (e: React.PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      if (openDropdown !== key) hoverOpenedRef.current = true;
+      if (openDropdown !== key) hoverOpenedRef.current = key;
       setOpenDropdown(key);
     },
     onPointerLeave: (e: React.PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      hoverOpenedRef.current = false;
+      if (hoverOpenedRef.current === key) hoverOpenedRef.current = null;
       setOpenDropdown((current) => (current === key ? null : current));
     },
     // Close when keyboard focus moves somewhere outside this dropdown.
     onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
       const next = e.relatedTarget as Node | null;
       if (next && e.currentTarget.contains(next)) return;
-      hoverOpenedRef.current = false;
+      // Clicking from one menu to the next blurs the old one after hover has
+      // opened the new one, so only clear our own mark.
+      if (hoverOpenedRef.current === key) hoverOpenedRef.current = null;
       setOpenDropdown((current) => (current === key ? null : current));
     },
   });
