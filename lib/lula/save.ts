@@ -2,6 +2,7 @@
 // (an old version, an edited one, or one sent from a browser).
 
 import { laDay } from "./day";
+import { cleanGoals, mergeGoals, type Goals } from "./goals";
 import { historyOf, type Attempt } from "./learning";
 import { cleanReaders, mergeReaders, type Readers } from "./readers";
 import { BUCKETS, NO_POINTS, type Points } from "./buckets";
@@ -63,12 +64,14 @@ export interface LulaSave extends Wallet {
   words: Words;
   /** Books, games and lessons they've started, and how far they got. */
   starts: Starts;
+  /** The reward they're saving for. */
+  goals: Goals;
   /** What the wallet took in today, and which day that was. */
   dayEarned: number;
   day: number;
 }
 
-export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, history: [], readers: {}, reading: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, words: {}, starts: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
+export const EMPTY_SAVE: LulaSave = { land: 0, points: NO_POINTS, best: {}, done: [], steps: {}, look: START_LOOK, hero: 0, name: [0, 0], drone: START_DRONE, styled: 0, learned: 0, made: false, jobs: {}, history: [], readers: {}, reading: {}, plays: {}, checks: {}, owned: [], bots: [], store: "", club: "", sky: "", skills: {}, words: {}, starts: {}, goals: {}, earned: START_POINTS, credits: 0, spent: 0, held: 0, dayEarned: 0, day: 0 };
 
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const ID = /^[a-z0-9:-]{1,40}$/;
@@ -136,6 +139,7 @@ export function cleanSave(input: unknown): LulaSave {
     skills: cleanSkills(s.skills),
     words: cleanWords(s.words),
     starts: cleanStarts(s.starts),
+    goals: cleanGoals(s.goals),
     earned: typeof s.earned === "number" ? int(s.earned, 10_000_000) : START_POINTS,
     credits: int(s.credits, 10_000_000),
     spent: int(s.spent, 10_000_000),
@@ -221,6 +225,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
     skills: mergeSkills(a.skills, b.skills),
     words: mergeWords(a.words, b.words),
     starts: mergeStarts(a.starts, b.starts),
+    goals: mergeGoals(a.goals, b.goals),
     earned: Math.max(b.earned, Math.max(a.earned - paidBefore, b.earned + unpaid) - paidTwice),
     spent: Math.max(a.spent, b.spent),
     credits: Math.max(a.credits, b.credits),

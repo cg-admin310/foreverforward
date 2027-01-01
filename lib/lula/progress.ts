@@ -124,7 +124,7 @@ export function syncNow(): Promise<void> {
     // Preserve local edits during the request. Use the account for the wallet
     // and include only earnings/spending not represented in its response.
     const newer = s !== sent;
-    write(cleanSave({ ...s, history: merged.history, reading: merged.reading, readers: merged.readers, plays: merged.plays, words: merged.words, starts: merged.starts,
+    write(cleanSave({ ...s, history: merged.history, reading: merged.reading, readers: merged.readers, plays: merged.plays, words: merged.words, starts: merged.starts, goals: merged.goals,
       points: merged.points, best: merged.best, learned: merged.learned,
       credits: saved.credits, held: saved.held,
       earned: saved.earned + (newer ? Math.max(0, s.earned - sent.earned) : 0),

@@ -18,5 +18,5 @@ export default async function MePage() {
   if (!player.school) redirect("/lula");
   const { classes } = await kidProgress(createAdminClient(), player.memberId);
   // Titles and scores only. The answers they missed are for their tutor.
-  return <MyPage made={!!player.save?.made} little={player.school === "elementary"} classes={classes.map(({ title, before, after, percent, done }) => ({ title, before, after, percent, done }))} />;
+  return <MyPage made={!!player.save?.made} seen={!!player.save?.done.includes("first-look")} band={player.school !== "elementary" ? "teen" : (player.grade ?? 0) >= 3 ? "g35" : "k2"} classes={classes.map(({ title, before, after, percent, done }) => ({ title, before, after, percent, done }))} />;
 }

@@ -9,12 +9,14 @@ import { useEffect, useRef, useState } from "react";
 import { levelOf, totalPoints } from "@/lib/lula/buckets";
 import { playerName } from "@/lib/lula/catalog";
 import { droneName } from "@/lib/lula/drone";
-import { restyle, syncNow, useLula } from "@/lib/lula/progress";
+import { DECK } from "@/lib/lula/little/deck/deck";
+import { doneOnce, restyle, syncNow, useLula } from "@/lib/lula/progress";
 import { trackRecord, type RecordCourse } from "@/lib/lula/record";
 import { balance } from "@/lib/lula/wallet";
 import { SayButton } from "./little/say-button";
 import { MyPlanet } from "./planet/my-planet";
 import { HeroPicture, PlayerLineup } from "./player-lineup";
+import { FirstLook, type Band } from "./first-look";
 import { DronePicks, NamePicks, PlayerPicks, PlayerView } from "./player-select";
 import { LearningReport } from "@/components/lula/learning-report";
 import { CourseRecord, GameRecord, SkillRecord } from "./track-record";
@@ -54,7 +56,10 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
             <p className="mb-2 text-lg font-bold text-[#0b1230]">Your name in here</p>
             <NamePicks />
           </div>
-          <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => setStep("drone")}>
+          <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => {
+            void syncNow();
+            setStep("drone");
+          }}>
             Next: your SOLO
           </button>
         </div>
@@ -83,7 +88,10 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
           {step === "drone" && !little && <p className="mt-3 text-sm text-[var(--soft)]">More colors open as you fix things at the Center.</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             {step === "player" ? (
-              <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => setStep("drone")}>
+              <button type="button" className="lula-btn !min-h-14 text-lg" onClick={() => {
+            void syncNow();
+            setStep("drone");
+          }}>
                 Next: your SOLO
               </button>
             ) : (
@@ -114,10 +122,27 @@ function Maker({ first, little, onDone }: { first: boolean; little: boolean; onD
   );
 }
 
-export function MyPage({ made, little, classes }: { made: boolean; little: boolean; classes: RecordCourse[] }) {
+/** In their save once they've seen the quick look, or skipped it. */
+const SEEN = "first-look";
+
+export function MyPage({ made, seen, band, classes }: { made: boolean; seen: boolean; band: Band; classes: RecordCourse[] }) {
+  const little = band !== "teen";
   const save = useLula();
   const router = useRouter();
   const [making, setMaking] = useState(!made);
+  const [looking, setLooking] = useState(!made && !seen);
+  if (looking)
+    return (
+      <FirstLook
+        band={band}
+        first={!made}
+        onDone={() => {
+          if (doneOnce(SEEN)) void syncNow();
+          setLooking(false);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
   if (making)
     return (
       <Maker
@@ -125,7 +150,7 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
         little={little}
         onDone={() => {
           if (made) setMaking(false);
-          else router.push(little ? "/lula/little" : "/lula/base");
+          else router.push(band === "k2" ? "/lula/little" : band === "g35" ? DECK : "/lula/base");
         }}
       />
     );
@@ -149,6 +174,9 @@ export function MyPage({ made, little, classes }: { made: boolean; little: boole
           </p>
           <button type="button" className="lula-btn mt-6" onClick={() => setMaking(true)}>
             Change your player or SOLO
+          </button>
+          <button type="button" className="ml-5 mt-4 min-h-11 font-semibold underline underline-offset-4" onClick={() => setLooking(true)}>
+            See how it works
           </button>
         </div>
       </div>

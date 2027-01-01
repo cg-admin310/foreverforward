@@ -7,6 +7,8 @@ import { cleanSave, EMPTY_SAVE, mergeSaves } from "../lib/lula/save";
 import { cleanStarts, noteWord, wordId, wordLevel, type WordNote } from "../lib/lula/little/word-list";
 import { trackRecord } from "../lib/lula/record";
 import { LIBRARY } from "../lib/lula/little/library";
+import { DRONE_BODIES } from "../lib/lula/drone";
+import { SOLOS } from "../lib/lula/little/solo";
 import { randomUUID } from "node:crypto";
 
 const missed = (page: string, said: string, names = new Set<string>()) => {
@@ -80,4 +82,18 @@ const miss = { ...row, missed: "What does TJ tap?" };
 const won = { ...row, id: randomUUID(), at: 2000, right: 2 };
 assert.equal(missedLately(historyOf([miss])).length, 1);
 assert.equal(missedLately(historyOf([miss, won])).length, 0);
+
+// What a kid picks follows them: the newest reward goal and SOLO win both ways, and the first look stays seen.
+{
+  const goal = (points: number, at: number) => ({ little: { id: "kite", title: "Kite", points, at } });
+  const old = cleanSave({ ...EMPTY_SAVE, goals: goal(900, 1), drone: { body: 1, color: 0, glow: 0, name: 0 }, styled: 1 });
+  const now = cleanSave({ ...EMPTY_SAVE, goals: goal(0, 2), drone: { body: 3, color: 0, glow: 0, name: 0 }, styled: 2, done: ["first-look"] });
+  for (const m of [mergeSaves(old, now), mergeSaves(now, old)]) {
+    assert.equal(m.goals.little?.points, 0, "letting a goal go sticks");
+    assert.equal(m.drone.body, 3, "the newest SOLO wins");
+    assert.ok(m.done.includes("first-look"));
+  }
+  assert.deepEqual(cleanSave({ goals: { little: { id: 4 }, other: 1 } }).goals, {});
+  assert.deepEqual(DRONE_BODIES.map((d) => d.id), SOLOS.map((s) => s.id), "both SOLO pickers list them in the same order");
+}
 console.log(`Listening checks passed on ${pages} pages.`);
