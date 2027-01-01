@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { bucket } from "@/lib/lula/buckets";
+import { laDay } from "@/lib/lula/day";
 import { GROWS } from "@/lib/lula/planet";
 import { award, syncNow, useLula, useSaveStatus } from "@/lib/lula/progress";
 import { COUNT, numbers, patterns, secret, wordHunt } from "@/lib/lula/little/sheets";
@@ -14,12 +15,13 @@ export function CheckWork({sheet,band,seed,peek,painted}:{
   const [done,setDone] = useState("");
   const [paper,setPaper] = useState(false);
   const [error,setError] = useState("");
+  const [today] = useState(()=>laDay(Date.now()));
   const status = useSaveStatus();
   const history = useLula().history;
   const id = painted ? "color" : sheet.id as Sheet["id"];
   const [subject,skill] = subjects[id];
   const page = [id,sheet.id,band,seed].join("-");
-  const used = history.some(a=>a.page===page && a.points>0 && Math.floor(a.at/86400000)===Math.floor(Date.now()/86400000));
+  const used = history.some(a=>a.page===page && a.points>0 && laDay(a.at)===today);
   const answers = id==="numbers" ? numbers(seed,band!).map(q=>String(q.answer))
     : id==="next" ? patterns(seed,band!).flatMap(q=>q.next.map(String))
     : id==="code" ? [secret(seed).text] : [];
@@ -54,7 +56,7 @@ export function CheckWork({sheet,band,seed,peek,painted}:{
       <label><input type="checkbox" name="help"/> I had help doing this.</label>
       {error && <p role="alert">{error}</p>}
       <button className="little-btn justify-self-start">{!manual && of?"Check answers":"Record finished work"}</button>
-      <small>{used?"Another try will count as practice.":"Each page earns points once per day (UTC)."}</small>
+      <small>{used?"Another try will count as practice.":"Each page earns points once a day."}</small>
     </form>}
   </section>;
 }

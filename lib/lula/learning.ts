@@ -14,6 +14,26 @@ export interface Work {
   page?: string;
 }
 export type Attempt = Work & { id: string; at: number; subject: BucketId; points: number };
+/** How a book was read: on their own, read to them, or one chapter of a longer one. Null when it isn't a book. */
+export const bookWork = (a: Work): "alone" | "heard" | "chapter" | null =>
+  a.skill !== "Reading comprehension" ? null : a.mode === "Read by me" ? "alone" : a.mode === "Sprig read" ? "heard" : a.level?.includes("Chapter") ? "chapter" : null;
+/** Each book once, the latest first. */
+export function booksRead(rows: Attempt[]) {
+  const books = new Map<string, { title: string; at: number; alone: number; heard: number; chapters: Set<string>; best: number; of: number }>();
+  for (const a of rows) {
+    const how = bookWork(a);
+    if (!how) continue;
+    const b = books.get(a.title) ?? { title: a.title, at: a.at, alone: 0, heard: 0, chapters: new Set<string>(), best: 0, of: 0 };
+    if (how === "chapter") b.chapters.add(a.level!);
+    else {
+      b[how]++;
+      if (a.of) [b.best, b.of] = [Math.max(b.best, a.right!), a.of];
+    }
+    b.at = Math.max(b.at, a.at);
+    books.set(a.title, b);
+  }
+  return [...books.values()].sort((a, b) => b.at - a.at);
+}
 const limit = 600;
 const label = (x: unknown) => typeof x === "string" ? x.trim().slice(0, 96) : "";
 const valid = (x: unknown): x is number => typeof x === "number" && Number.isSafeInteger(x) && x >= 0 && x <= 10000;

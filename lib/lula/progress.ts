@@ -6,6 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { BucketId } from "./buckets";
+import { laDay } from "./day";
 import { NAME_A, NAME_B, type Look, type Slot } from "./catalog";
 import { DRONE_BODIES, DRONE_NAMES } from "./drone";
 import { packBot, type Robot } from "./little/factory";
@@ -206,7 +207,7 @@ export function award(bucket: BucketId, points: number, work: Work) {
   const key = bucket === "words" ? "points" : bucket;
   updateLula(s => {
     const repeat = work.page && s.history.some(a => a.page === work.page && a.points > 0 &&
-      Math.floor(a.at / 86400000) === Math.floor(Date.now() / 86400000));
+      laDay(a.at) === laDay(Date.now()));
     const n = repeat ? 0 : Math.max(0, Math.round(points));
     const next = withAward(s, bucket, n);
     const row = s.readers[device] ?? {};

@@ -17,6 +17,7 @@ import { Pic } from "./pics";
 import { Solo } from "./solo";
 import { SayButton } from "./say-button";
 import { Breathe } from "./story";
+import { useTop } from "./use-top";
 
 const TURN: Record<string, React.ComponentType<TurnProps>> = { "frog-hop": Frog, "cookie-words": Words, "pizza-party": Pizza, "bug-garden": Picks, "feelings-tree": Picks, "shape-shop": ShapeShop, "put-it-there": PutIt, "bird-band": BirdBand, "monster-mail": MonsterMail, "story-train": StoryTrain, "clue-cave": ClueCave };
 
@@ -111,8 +112,10 @@ function Turns({ g, start, onDone }: { g: LittleGame; start: Step; onDone: (righ
   const [help, setHelp] = useState(0);
   const Turn = TURN[g.id];
   const of = g.turns ?? ROUNDS;
+  const top = useTop<HTMLDivElement>(i);
   return (
     <>
+      <div ref={top} className="scroll-mt-24" />
       <Dots at={i} of={of} />
       <Turn
         key={i}

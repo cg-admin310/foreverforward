@@ -15,7 +15,10 @@ import { KNOW, knowKey } from "./little/deck/know";
 import { BESSIE, flightKey } from "./little/bessie";
 import { caseKey, CLUB, PLANS as MYSTERIES } from "./little/club";
 import { FACTORY, NAMES, openBot, order, ORDERS, jobKey } from "./little/factory";
+import { CLASSES, lessonKey } from "./little/classes";
 import { littleGame } from "./little/games";
+import { STORY_GAME } from "./little/library";
+import { bookWork } from "./learning";
 import { CALLS, callKey, RESCUE } from "./little/rescue";
 import { dayKey, openShop, PLANS, shopName, STORE } from "./little/store";
 import { jobKey as weatherKey, PLANS as SKY_JOBS, WEATHER } from "./little/weather";
@@ -38,11 +41,29 @@ export async function logActivity(kidId: string, rows: Activity[]): Promise<void
 
 const times = (n: number) => (n > 1 ? ` ${n} times` : "");
 
+const PAGES = ["Online answers", "Paper review", "Answer key opened", "Coloring"];
+/** Books and worksheets, from the finishes themselves, so a parent sees which one and how it went. */
+function finished(old: LulaSave, now: LulaSave): Activity[] {
+  const had = new Set(old.history.map((h) => h.id));
+  return now.history.filter((h) => !had.has(h.id)).flatMap((h): Activity[] => {
+    const notes = [h.of && `${h.right} of ${h.of} right`, h.mode === "Paper review" && "checked by a grown-up", h.mode === "Answer key opened" && "with the answers open"].filter(Boolean).join(", ");
+    const went = notes && ` (${notes})`;
+    const book = bookWork(h);
+    if (book && book !== "chapter") return [{ kind: "learn", line: `${book === "alone" ? "Read" : "Listened to"} a book: ${h.title}${h.of ? ` (${h.right} of ${h.of} right on the first try)` : ""}` }];
+    if (h.page && h.mode === "Coloring") return [{ kind: "make", line: `Colored a page: ${h.title}` }];
+    if (h.page && PAGES.includes(h.mode ?? "")) return [{ kind: "learn", line: `Finished a worksheet: ${h.title}${went}` }];
+    return [];
+  });
+}
+
 /** What's new between two saves. */
 export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   if (!old) return totalPoints(now.points) ? [{ kind: "play", line: `Signed in for the first time and brought ${totalPoints(now.points)} points along` }] : [{ kind: "play", line: "Signed in for the first time" }];
-  const out: Activity[] = [];
+  const out = finished(old, now);
+  const named = out.some((a) => a.line.includes(" a book: "));
   for (const [id, n] of Object.entries(now.plays)) {
+    // Named above, book by book.
+    if (id === STORY_GAME && named) continue;
     const more = n - (old.plays[id] ?? 0);
     const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : id === RESCUE.id ? RESCUE : id === STORE.id ? STORE : id === CLUB.id ? CLUB : id === BESSIE.id ? BESSIE : id === WEATHER.id ? WEATHER : undefined);
     const w = wonderOfKey(id);
@@ -62,6 +83,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   }
   for (const p of PROJECTS) if (now.done.includes(`p:${p.id}`) && !old.done.includes(`p:${p.id}`)) out.push({ kind: "make", line: `Finished a project: ${p.name}` });
   const fresh = (key: string) => now.done.includes(key) && !old.done.includes(key);
+  for (const c of CLASSES) c.lessons.forEach((l, i) => fresh(lessonKey(c.id, i)) && out.push({ kind: "learn", line: `Finished a lesson: ${l.t} (${c.name.toLowerCase()})` }));
   for (const t of TOGETHER) if (fresh(togetherKey(t.id))) out.push({ kind: "make", line: `Did a project with a grown-up: ${t.name}` });
   for (const b of BUILDS) if (fresh(buildKey(b.id))) out.push({ kind: "make", line: `Built and tested something: ${b.name}` });
   if (fresh(COMIC_KEY)) out.push({ kind: "make", line: "Finished a comic" });

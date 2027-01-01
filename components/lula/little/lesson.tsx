@@ -17,6 +17,7 @@ import { Pic } from "./pics";
 import { SayButton } from "./say-button";
 import { Solo } from "./solo";
 import { After, Ask, useTries } from "./turns";
+import { useTop } from "./use-top";
 
 export function LittleClassPage({ id }: { id: string }) {
   const c = littleClass(id)!;
@@ -68,8 +69,9 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
     if (step === "go") say(`Now you! ${l.go}`);
   }, [l, p, page, step]);
   const of = l.pages.length + 2;
+  const top = useTop<HTMLDivElement>(page);
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-4 py-5 sm:px-6 sm:py-8">
+    <div ref={top} className="scroll-mt-24 mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-4 py-5 sm:px-6 sm:py-8">
       <div className="flex items-center gap-4">
         <button type="button" className="little-btn little-btn-plain" onClick={() => (hush(), onLeave())}>
           Back

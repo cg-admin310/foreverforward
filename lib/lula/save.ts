@@ -1,6 +1,7 @@
 // The shape of a player's save, and the rules for reading one we don't trust
 // (an old version, an edited one, or one sent from a browser).
 
+import { laDay } from "./day";
 import { historyOf, type Attempt } from "./learning";
 import { cleanReaders, mergeReaders, type Readers } from "./readers";
 import { BUCKETS, NO_POINTS, type Points } from "./buckets";
@@ -149,7 +150,7 @@ export function mergeSaves(a: LulaSave, b: LulaSave): LulaSave {
   // The account (b) keeps the first daily reward for a printed or online page.
   // Two offline tries remain visible. Retain raw device counters so a replay
   // cannot submit the losing device's contribution as new work a second time.
-  const pageKey = (a: Attempt) => a.page + "/" + Math.floor(a.at / 86400000);
+  const pageKey = (a: Attempt) => a.page + "/" + laDay(a.at);
   const recorded = new Map((b.history ?? []).map(h=>[h.id,h]));
   const pages = new Set((b.history ?? []).filter(h=>h.page && h.points).map(pageKey));
   const excess = {...NO_POINTS};

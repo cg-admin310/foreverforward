@@ -17,6 +17,7 @@ import { Pic } from "./pics";
 import { SayButton } from "./say-button";
 import { PaperScene } from "./scene";
 import { Question } from "./story";
+import { useTop } from "./use-top";
 
 type Level = "easy" | "pages" | "long";
 const LEVELS: [Level, string][] = [["easy", "Shorter words"], ["pages", "Just right"], ["long", "Bigger words"]];
@@ -32,6 +33,7 @@ export function BookPlayer({ id }: { id: string }) {
   const [right, setRight] = useState(0);
   const [done, setDone] = useState(false);
   useEffect(() => hush, []);
+  const top = useTop<HTMLDivElement>(done ? "done" : ask);
   const pages = b[level] ?? b.pages;
 
   function open(w: Who) {
@@ -63,7 +65,7 @@ export function BookPlayer({ id }: { id: string }) {
   const next = shelf[(shelf.indexOf(b) + 1) % shelf.length];
 
   return (
-    <div className="story-room">
+    <div ref={top} className="story-room scroll-mt-24">
       <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-6xl flex-col px-4 py-5 sm:px-6 sm:py-8">
         <div className="flex items-center gap-4">
           <Link href="/lula/little/library" className="little-btn little-btn-plain shrink-0" onClick={hush}>

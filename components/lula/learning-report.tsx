@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { BUCKETS, bucket } from "@/lib/lula/buckets";
-import { trends, type Attempt } from "@/lib/lula/learning";
+import { laDate } from "@/lib/lula/day";
+import { booksRead, trends, type Attempt } from "@/lib/lula/learning";
 import { GROWS } from "@/lib/lula/planet";
 import type { TrackRecord } from "@/lib/lula/record";
 
-const date = (a:Attempt)=>new Date(a.at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+const date = (a:{at:number})=>laDate(a.at);
+const many = (n:number, one:string, more=one+"s")=>n+" "+(n===1 ? one : more);
 const context = (a:Attempt)=>[a.skill,a.level,a.mode,a.hints ? "With help" : ""].filter(Boolean).join(" · ");
 const count = (rows:Attempt[])=>rows.filter(a=>a.mode!=="Bonus" && a.mode!=="Second subject").length;
 const score = (a:Attempt)=>a.of ? a.right+" / "+a.of : "Practice";
@@ -23,6 +25,7 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
   const previous = all.filter(a=>a.at<start && a.at>=2*start-now);
   const seconds = rows.reduce((sum,a)=>sum+(a.seconds??0),0);
   const comparisons = trends(rows);
+  const books = booksRead(rows);
   const next = comparisons.filter(t=>t.last.right! / t.last.of! < .8).sort((a,b)=>a.last.right!/a.last.of!-b.last.right!/b.last.of!)[0];
   return <section className="my-5 min-w-0 break-words rounded-3xl bg-[#fffdf5] p-5 text-left text-[#101d38] sm:p-6">
     <h2 className="text-2xl font-extrabold">Learning over time</h2>
@@ -34,16 +37,23 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
         <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={0}>All saved activity</option>
       </select>
     </div>
-    <p className="text-xl font-bold">{count(rows)} finishes · {rows.reduce((n,a)=>n+a.points,0)} planet points</p>
+    <p className="text-xl font-bold">{many(count(rows),"finish","finishes")} · {rows.reduce((n,a)=>n+a.points,0)} planet points</p>
     {seconds>0 && <p>About {Math.max(1,Math.round(seconds/60))} min of screen activity recorded. Paper time and long pauses are excluded.</p>}
-    {!!days && <p>{count(previous)} finishes in the previous {days} days</p>}
+    {!!days && <p>{many(count(previous),"finish","finishes")} in the previous {days} days</p>}
     <ul className="my-4 grid gap-2">{BUCKETS.filter(b=>!subject||b.id===subject).map(b=>{
       const work=rows.filter(a=>a.subject===b.id);
       return <li key={b.id} className="rounded-lg border-l-8 bg-white px-3 py-2" style={{borderColor:b.color}}>
-        <strong>{b.name}</strong> · {work.filter(a=>a.mode!=="Bonus").length} activities · +{work.reduce((n,a)=>n+a.points,0)} points
+        <strong>{b.name}</strong> · {many(work.filter(a=>a.mode!=="Bonus").length,"activity","activities")} · +{work.reduce((n,a)=>n+a.points,0)} points
         <div className="text-sm">{record.points[b.id]} lifetime points toward {GROWS[b.id].many}</div>
       </li>;
     })}</ul>
+    {books.length>0 && <>
+      <h3 className="text-xl font-bold">Books read ({books.length})</h3>
+      <ul className="mb-4 mt-2 divide-y">{books.map(b=><li key={b.title} className="py-2">
+        <strong>{b.title}</strong>
+        <p className="text-sm">{[b.alone>0 && "Read alone "+many(b.alone,"time"), b.heard>0 && "Sprig read it "+many(b.heard,"time"), b.chapters.size>0 && many(b.chapters.size,"chapter"), b.of>0 && "Best score "+b.best+" of "+b.of, "Last read "+date(b)].filter(Boolean).join(" · ")}</p>
+      </li>)}</ul>
+    </>}
     <h3 className="text-xl font-bold">First and latest checks</h3>
     <p className="text-sm">We compare the same task, level and recorded help. Practice counts toward the planet. Only scored checks show a change in accuracy.</p>
     {next && <p className="my-3 rounded-xl bg-[#ffebba] p-3"><strong>Try next</strong> · Practice {next.last.title} again. Focus on {next.last.skill.toLowerCase()}.</p>}
@@ -68,6 +78,6 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
       {[...arcade].reverse().slice(0,limit).map(a=><p key={a.id}>{date(a)} · {a.title}</p>)}
       {arcade.length>limit && <button className="underline" onClick={()=>setLimit(n=>n+20)}>Show more games</button>}
     </details>}
-    <p className="text-sm">Dates use UTC. History keeps the latest 600 entries from when tracking began. Paper reviews are self-reported. A book check measures understanding of the story.</p>
+    <p className="text-sm">Dates are Los Angeles time. History keeps the latest 600 entries from when tracking began. Paper reviews are self-reported. A book check measures understanding of the story.</p>
   </section>;
 }

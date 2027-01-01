@@ -107,7 +107,7 @@ export function weekAtLula(r: { name: string; unsubscribeUrl: string; kids: { na
       { kind: "p", text: hi(r.name) },
       ...r.kids.flatMap((k) => [
         { kind: "p" as const, text: `${k.name}:` },
-        { kind: "steps" as const, items: [...k.lines, ...(k.more > 0 ? [`And ${k.more} more things`] : [])] },
+        { kind: "steps" as const, items: [...k.lines, ...(k.more > 0 ? [`And ${k.more} more ${k.more === 1 ? "thing" : "things"}`] : [])] },
       ]),
     ],
     button: { label: "See everything", href: FAMILY },

@@ -1,6 +1,7 @@
 // Isolated checks. Run with npx tsx scripts/check-learning.ts.
 import assert from "node:assert/strict";
-import { historyOf, trends, type Attempt } from "../lib/lula/learning";
+import { laDate, laDay } from "../lib/lula/day";
+import { booksRead, historyOf, trends, type Attempt } from "../lib/lula/learning";
 import { cleanSave, mergeSaves } from "../lib/lula/save";
 import { randomUUID } from "node:crypto";
 
@@ -35,4 +36,15 @@ for (const other of [entry({page:"numbers-2"}),entry({at:first.at+86400000})]) {
   assert.equal(result.points.math,20);
   assert.equal(result.earned,120);
 }
+// Los Angeles days: 9 PM on December 31 is still December 31, in winter and in summer.
+const night = Date.parse("2027-01-01T05:05:00Z");
+assert.equal(laDate(night),"Dec 31, 2026");
+assert.equal(laDay(Date.parse("2026-07-04T06:30:00Z")),"2026-07-03");
+const same = entry({at:Date.parse("2026-12-31T20:00:00Z")});
+assert.equal(mergeSaves(browser(entry({at:night})),browser(same)).points.math,10);
+assert.equal(mergeSaves(browser(entry({at:night+4*3600000})),browser(same)).points.math,20);
+const book = {title:"One Red Sock",skill:"Reading comprehension",subject:"words" as const,page:"",of:2};
+const [sock,long] = booksRead([entry({...book,mode:"Read by me",right:1,at:3}),entry({...book,mode:"Sprig read",right:2,at:4}),entry(),
+  entry({...book,title:"Long one",mode:"First tries",level:"Grades 3–5 · Chapter 1",at:1}),entry({...book,title:"Long one",mode:"First tries",level:"Grades 3–5 · Chapter 2",at:2})]);
+assert.deepEqual([sock.alone,sock.heard,sock.best,long.chapters.size],[1,1,2,2]);
 console.log("Learning checks passed for trends, assistance, grade, retention, validation and daily page rewards.");
