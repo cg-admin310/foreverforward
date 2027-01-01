@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CohortWithStats, CohortStats, createCohort, deleteCohort } from "@/lib/actions/cohorts";
+import { cohortStatus, cohortWeek, dayLabel } from "@/lib/day";
 import { getProgramDisplayName, PROGRAM_OPTIONS } from "@/lib/utils/programs";
 import { ProgramType } from "@/types/database";
 
@@ -79,32 +80,8 @@ export function CohortsClient({ cohorts, stats, startNew = false }: CohortsClien
   const filteredCohorts = cohorts.filter((cohort) => {
     if (statusFilter === "all") return true;
 
-    // Calculate status based on dates
-    const now = new Date();
-    const startDate = new Date(cohort.start_date);
-    const endDate = cohort.end_date ? new Date(cohort.end_date) : null;
-
-    let status: "active" | "upcoming" | "completed";
-    if (startDate > now) {
-      status = "upcoming";
-    } else if (endDate && endDate < now) {
-      status = "completed";
-    } else {
-      status = "active";
-    }
-
-    return status === statusFilter;
+    return cohortStatus(cohort) === statusFilter;
   });
-
-  const getCohortStatus = (cohort: CohortWithStats): "active" | "upcoming" | "completed" => {
-    const now = new Date();
-    const startDate = new Date(cohort.start_date);
-    const endDate = cohort.end_date ? new Date(cohort.end_date) : null;
-
-    if (startDate > now) return "upcoming";
-    if (endDate && endDate < now) return "completed";
-    return "active";
-  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -205,17 +182,6 @@ export function CohortsClient({ cohorts, stats, startNew = false }: CohortsClien
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  // Calculate current week for active cohorts
-  const getCurrentWeek = (cohort: CohortWithStats) => {
-    const now = new Date();
-    const startDate = new Date(cohort.start_date);
-    if (startDate > now) return 0;
-
-    const msPerWeek = 7 * 24 * 60 * 60 * 1000;
-    const weeksSinceStart = Math.floor((now.getTime() - startDate.getTime()) / msPerWeek) + 1;
-    return Math.min(weeksSinceStart, cohort.total_weeks || 8);
   };
 
   return (
@@ -328,10 +294,10 @@ export function CohortsClient({ cohorts, stats, startNew = false }: CohortsClien
           </div>
         ) : (
           filteredCohorts.map((cohort, index) => {
-            const status = getCohortStatus(cohort);
+            const status = cohortStatus(cohort);
             const StatusIcon = getStatusIcon(status);
-            const currentWeek = getCurrentWeek(cohort);
             const totalWeeks = cohort.total_weeks || 8;
+            const currentWeek = cohortWeek(cohort, totalWeeks);
 
             return (
               <motion.div
@@ -385,17 +351,10 @@ export function CohortsClient({ cohorts, stats, startNew = false }: CohortsClien
                   <div className="flex items-center gap-2 text-sm text-[var(--ff-subtle)] mb-3">
                     <Calendar className="h-4 w-4" />
                     <span>
-                      {new Date(cohort.start_date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      })}{" "}
+                      {dayLabel(cohort.start_date, { month: "short", day: "numeric" })}{" "}
                       -{" "}
                       {cohort.end_date
-                        ? new Date(cohort.end_date).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })
+                        ? dayLabel(cohort.end_date)
                         : "Ongoing"}
                     </span>
                   </div>

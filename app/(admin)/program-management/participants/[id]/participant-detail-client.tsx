@@ -18,6 +18,7 @@ import {
   Loader2,
   X,
 } from "lucide-react";
+import { dayLabel } from "@/lib/day";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -981,7 +982,7 @@ export function ParticipantDetailClient({
                   )}
                   {participant.google_it_cert_date && (
                     <p className="text-sm text-[var(--ff-subtle)] mt-2">
-                      Certified: {formatDate(participant.google_it_cert_date)}
+                      Certified: {dayLabel(participant.google_it_cert_date)}
                     </p>
                   )}
                 </div>

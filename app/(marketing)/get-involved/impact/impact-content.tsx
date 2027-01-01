@@ -1,5 +1,6 @@
 "use client";
 
+import { dayLabel } from "@/lib/day";
 import { motion } from "framer-motion";
 import {
   Heart,
@@ -214,8 +215,8 @@ export function ImpactContent({ metrics, allocation, tierStats }: ImpactContentP
               </div>
 
               <p className="mt-6 text-sm text-[var(--ff-subtle)]">
-                Based on allocation period: {new Date(allocation.period_start).toLocaleDateString()} -{" "}
-                {new Date(allocation.period_end).toLocaleDateString()}
+                Based on allocation period: {dayLabel(allocation.period_start)} -{" "}
+                {dayLabel(allocation.period_end)}
               </p>
             </motion.div>
 

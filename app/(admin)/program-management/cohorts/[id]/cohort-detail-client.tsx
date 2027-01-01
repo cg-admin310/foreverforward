@@ -19,6 +19,7 @@ import {
   Mail,
   BarChart3,
 } from "lucide-react";
+import { cohortStatus, cohortWeek, dayLabel } from "@/lib/day";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -61,28 +62,8 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
     total_weeks: cohort.total_weeks || 8,
   });
 
-  // Calculate cohort status
-  const getCohortStatus = (): "active" | "upcoming" | "completed" => {
-    const now = new Date();
-    const startDate = new Date(cohort.start_date);
-    const endDate = cohort.end_date ? new Date(cohort.end_date) : null;
-
-    if (startDate > now) return "upcoming";
-    if (endDate && endDate < now) return "completed";
-    return "active";
-  };
-
-  const status = getCohortStatus();
-
-  const getCurrentWeek = () => {
-    const now = new Date();
-    const startDate = new Date(cohort.start_date);
-    if (startDate > now) return 0;
-
-    const msPerWeek = 7 * 24 * 60 * 60 * 1000;
-    const weeksSinceStart = Math.floor((now.getTime() - startDate.getTime()) / msPerWeek) + 1;
-    return Math.min(weeksSinceStart, cohort.total_weeks || 8);
-  };
+  const status = cohortStatus(cohort);
+  const getCurrentWeek = () => cohortWeek(cohort, cohort.total_weeks || 8);
 
   const getStatusColor = (s: string) => {
     switch (s) {
@@ -289,18 +270,10 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                   <div>
                     <p className="text-sm text-[var(--ff-subtle)]">Duration</p>
                     <p className="font-medium text-[#0F1E45]">
-                      {new Date(cohort.start_date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}{" "}
+                      {dayLabel(cohort.start_date)}{" "}
                       -{" "}
                       {cohort.end_date
-                        ? new Date(cohort.end_date).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })
+                        ? dayLabel(cohort.end_date)
                         : "Ongoing"}
                     </p>
                   </div>

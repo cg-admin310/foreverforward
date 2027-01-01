@@ -25,6 +25,7 @@ import {
   CheckCircle2,
   Clock,
 } from "lucide-react";
+import { dayLabel } from "@/lib/day";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { exportGifts } from "@/lib/actions/donors";
@@ -375,7 +376,7 @@ export function DonationsClient({
             </div>
           )}
           <p className="text-xs text-[var(--ff-subtle)] mt-4 text-center">
-            {allocation ? `Period: ${formatDate(allocation.period_start)} - ${formatDate(allocation.period_end)}` : "Configure in settings"}
+            {allocation ? `Period: ${dayLabel(allocation.period_start)} - ${dayLabel(allocation.period_end)}` : "Configure in settings"}
           </p>
         </motion.div>
 

@@ -11,6 +11,7 @@ import {
   CheckCircle,
   Clock,
 } from "lucide-react";
+import { dayLabel } from "@/lib/day";
 import { Button } from "@/components/ui/button";
 import {
   getProgramsOverview,
@@ -238,11 +239,7 @@ export default async function ProgramsPage() {
                     </div>
                     <div className="flex items-center gap-1 text-sm text-[var(--ff-subtle)]">
                       <Calendar className="h-4 w-4" />
-                      {new Date(cohort.start_date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                      {dayLabel(cohort.start_date)}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

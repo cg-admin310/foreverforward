@@ -1,5 +1,6 @@
 "use server";
 
+import { cohortWeek as weekOfCohort, todayInLA } from "@/lib/day";
 import { searchText } from "@/lib/search-text";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
@@ -609,10 +610,7 @@ export async function getProgramsOverview(): Promise<ActionResult<ProgramOvervie
       // Calculate weeks into cohort
       let cohortWeek = null;
       if (activeCohort) {
-        const startDate = new Date(activeCohort.start_date);
-        const now = new Date();
-        const weeksDiff = Math.floor((now.getTime() - startDate.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
-        cohortWeek = Math.min(weeksDiff, 8);
+        cohortWeek = weekOfCohort(activeCohort, 8) || null;
       }
 
       return {
@@ -658,7 +656,7 @@ export async function getUpcomingCohorts(): Promise<ActionResult<UpcomingCohort[
     const { data, error } = await supabase
       .from("cohorts")
       .select("*")
-      .gte("start_date", new Date().toISOString())
+      .gte("start_date", todayInLA())
       .eq("is_accepting_applications", true)
       .order("start_date", { ascending: true })
       .limit(5);

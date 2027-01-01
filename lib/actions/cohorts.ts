@@ -1,5 +1,6 @@
 "use server";
 
+import { cohortStatus } from "@/lib/day";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -80,18 +81,7 @@ export async function getCohorts(options?: {
       const participants = cohort.participants as { id: string; status: string }[] || [];
 
       // Calculate status based on dates
-      let status: "active" | "upcoming" | "completed";
-      const startDate = new Date(cohort.start_date);
-      const endDate = cohort.end_date ? new Date(cohort.end_date) : null;
-      const nowDate = new Date();
-
-      if (startDate > nowDate) {
-        status = "upcoming";
-      } else if (endDate && endDate < nowDate) {
-        status = "completed";
-      } else {
-        status = "active";
-      }
+      const status = cohortStatus(cohort);
 
       // Apply status filter if specified
       if (options?.status && options.status !== "all" && status !== options.status) {
@@ -203,17 +193,14 @@ export async function getCohortStats(): Promise<ActionResult<CohortStats>> {
     let completedCohorts = 0;
     let totalEnrolled = 0;
 
-    const nowDate = new Date();
-
     for (const cohort of cohorts || []) {
-      const startDate = new Date(cohort.start_date);
-      const endDate = cohort.end_date ? new Date(cohort.end_date) : null;
+      const status = cohortStatus(cohort);
       const participantCount = (cohort.participants as { id: string }[] || []).length;
 
-      if (startDate > nowDate) {
+      if (status === "upcoming") {
         upcomingCohorts++;
         totalEnrolled += participantCount;
-      } else if (endDate && endDate < nowDate) {
+      } else if (status === "completed") {
         completedCohorts++;
       } else {
         activeCohorts++;
