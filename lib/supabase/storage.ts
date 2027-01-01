@@ -2,7 +2,7 @@ import "server-only";
 // File storage with the site's own key. Never mark this "use server": that would
 // let any visitor call it. Actions that use it check who is asking first.
 
-import { checkUpload } from "@/lib/uploads";
+import { readyToSave } from "@/lib/uploads";
 import { createAdminClient } from "./admin";
 import { v4 as uuidv4 } from "uuid";
 
@@ -38,7 +38,7 @@ export async function uploadFromBase64(
     const buffer = Buffer.from(base64Content, "base64");
 
     // The bytes decide what kind of file it is, not its name.
-    const file = checkUpload(buffer);
+    const file = await readyToSave(buffer);
     if (!file.ok) return { success: false, error: file.error };
     if (folder && !/^[\w-]+(\/[\w-]+)*$/.test(folder)) return { success: false, error: "That folder name won't work" };
     const uniqueName = `${uuidv4()}.${file.ext}`;
@@ -46,7 +46,7 @@ export async function uploadFromBase64(
 
     const { error } = await adminClient.storage
       .from(bucket)
-      .upload(path, buffer, {
+      .upload(path, file.bytes, {
         contentType: file.type,
         cacheControl: "3600",
         upsert: false,

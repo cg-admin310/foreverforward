@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg } from "@/lib/network/access";
 import { canReplyIn } from "@/lib/network/constants";
-import { checkUpload } from "@/lib/uploads";
+import { readyToSave } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -33,14 +33,13 @@ export async function POST(request: Request) {
     return Response.json({ error: "That file is over 4 MB. Try a smaller one." }, { status: 413 });
   }
 
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const found = checkUpload(bytes);
+  const found = await readyToSave(Buffer.from(await file.arrayBuffer()));
   if (!found.ok) return Response.json({ error: found.error }, { status: 400 });
   const path = `${orgId}/${access.viewer.member.id}/${uuidv4()}.${found.ext}`;
   const db = createAdminClient();
   const { error } = await db.storage
     .from("network")
-    .upload(path, bytes, {
+    .upload(path, found.bytes, {
       contentType: found.type,
       cacheControl: "3600",
       upsert: false,

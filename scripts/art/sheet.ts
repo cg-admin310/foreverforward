@@ -5,7 +5,7 @@
 // Two columns by default, each image 1000px wide at its own aspect, with its
 // file name under it. SHEET_COLS and SHEET_CELL (width in px) change that.
 
-import sharp from "sharp";
+import sharp, { type OverlayOptions } from "sharp";
 import path from "path";
 
 const [out, ...files] = process.argv.slice(2);
@@ -33,7 +33,7 @@ async function main() {
   const W = COLS * CELL_W + (COLS + 1) * GAP;
   const H = rowH.reduce((a, b) => a + b + GAP, GAP);
 
-  const layers: sharp.OverlayOptions[] = [];
+  const layers: OverlayOptions[] = [];
   let y = GAP;
   rows.forEach((r, ri) => {
     r.forEach((t, ci) => {

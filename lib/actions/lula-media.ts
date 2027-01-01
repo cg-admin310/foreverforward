@@ -12,7 +12,7 @@ import { z } from "zod";
 import { alertStaff } from "@/lib/email/notify";
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { CONTACT } from "@/lib/lula/contact";
-import { looksLike } from "@/lib/lula/media-check";
+import { cleanPhoto, looksLike } from "@/lib/lula/media-check";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
 import { getLulaPlayer } from "@/lib/lula/server";
 import { MAX_PHOTO, MAX_VIDEO, PHOTO_TYPES, VIDEO_TYPES } from "@/lib/lula/tutor-style";
@@ -49,7 +49,7 @@ export async function finishPhoto(path: string): Promise<Result> {
   if (!me) return no("Only LULA educators can do that.");
   if (typeof path !== "string" || !path.startsWith(`${me.memberId}/photo-`) || path.includes("..")) return no("That photo didn't upload.");
   const db = createAdminClient();
-  if (!(await looksLike(path, "photo", MAX_PHOTO))) {
+  if (!(await cleanPhoto(path, MAX_PHOTO))) {
     await db.storage.from(MEDIA).remove([path]);
     return no("That file isn't a photo we can use. Try a JPG or PNG under 5 MB.");
   }
@@ -96,7 +96,7 @@ export async function finishVideo(id: string): Promise<Result> {
   const { data: v } = await db.from("lula_videos").select("id, path, title, is_intro, tutor:lula_tutors(display_name)").eq("id", id).eq("tutor_id", me.memberId).eq("status", "uploading").maybeSingle();
   if (!v) return no("That video didn't upload.");
   const poster = `${me.memberId}/${id}.jpg`;
-  const [good, still] = await Promise.all([looksLike(v.path, "video", MAX_VIDEO), looksLike(poster, "photo", MAX_PHOTO)]);
+  const [good, still] = await Promise.all([looksLike(v.path, "video", MAX_VIDEO), cleanPhoto(poster, MAX_PHOTO)]);
   if (!good) {
     await db.storage.from(MEDIA).remove([v.path, poster]);
     await db.from("lula_videos").delete().eq("id", id);

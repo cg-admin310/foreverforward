@@ -2,6 +2,7 @@ import "server-only";
 // Looks at a file in private storage before anybody sees it.
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkUpload, redraw } from "@/lib/uploads";
 import { MEDIA } from "./tutors";
 
 /** Reads the first bytes, so a renamed file can't pass as a video or a photo. */
@@ -20,4 +21,18 @@ export async function looksLike(path: string, kind: "video" | "photo", max: numb
   const text = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
   if (kind === "video") return ["ftyp", "moov", "mdat", "wide"].includes(text(4, 8)) || (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3);
   return (b[0] === 0xff && b[1] === 0xd8) || text(1, 4) === "PNG" || (text(0, 4) === "RIFF" && text(8, 12) === "WEBP");
+}
+
+/** Checks a photo, then swaps it for a fresh drawing of it, with no location or anything else tucked inside. */
+export async function cleanPhoto(path: string, max: number): Promise<boolean> {
+  if (!(await looksLike(path, "photo", max))) return false;
+  const store = createAdminClient().storage.from(MEDIA);
+  const { data } = await store.download(path);
+  if (!data) return false;
+  const bytes = Buffer.from(await data.arrayBuffer());
+  const file = checkUpload(bytes);
+  const fresh = file.ok ? await redraw(bytes, file.type) : null;
+  if (!file.ok || !fresh) return false;
+  const { error } = await store.upload(path, fresh, { contentType: file.type, upsert: true });
+  return !error;
 }

@@ -218,7 +218,8 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Service Providers:</strong> We work with trusted
                   partners who help us operate our programs and services
-                  (payment processors, email services, AI services, etc.).
+                  (payment processors, email services, AI services, virus
+                  scanning, etc.).
                   These partners are contractually bound to protect your
                   information.
                 </li>
@@ -384,7 +385,9 @@ export default function PrivacyPage() {
               <p className={`${p} mt-4`}>
                 However, no method of transmission over the Internet is 100%
                 secure. While we strive to protect your information, we cannot
-                guarantee absolute security.
+                guarantee absolute security. Before we keep a document you upload, we may have a
+                virus-scanning service check it. We take hidden details, like
+                where it was taken, out of photos you upload.
               </p>
 
               <h2 className={h2}>Your Rights and Choices</h2>

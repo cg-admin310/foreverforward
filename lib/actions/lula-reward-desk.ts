@@ -10,7 +10,7 @@ import { z } from "zod";
 import { offerAccepted, rewardSent } from "@/lib/email/lula";
 import { deliver } from "@/lib/email/notify";
 import { logActivity } from "@/lib/lula/activity";
-import { looksLike } from "@/lib/lula/media-check";
+import { cleanPhoto } from "@/lib/lula/media-check";
 import { parentOf } from "@/lib/lula/parents";
 import { photoLinks } from "@/lib/lula/reward-shelf";
 import { KINDS, OFFER_HOW, REPORT_REPLIES, STAGES, type BookReport, type Kind, type Offer, type Order, type Stage } from "@/lib/lula/rewards";
@@ -198,7 +198,7 @@ export async function finishRewardPhoto(reward: string, path: string): Promise<R
   if (!(await getLulaReviewer())) return no(STAFF);
   if (!isId(reward) || typeof path !== "string" || !path.startsWith(`rewards/${reward}/`) || path.includes("..")) return no("That photo didn't upload.");
   const db = createAdminClient();
-  if (!(await looksLike(path, "photo", MAX_PHOTO))) {
+  if (!(await cleanPhoto(path, MAX_PHOTO))) {
     await db.storage.from(MEDIA).remove([path]);
     return no("That file isn't a photo we can use. Try a JPG or PNG under 5 MB.");
   }

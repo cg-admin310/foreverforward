@@ -2,7 +2,11 @@ import "server-only";
 // Looks inside every file before we keep it. A file's name and the type a
 // browser claims can both be made up, so the type comes from the bytes. Files
 // that can run something (macros, scripts in a PDF or an SVG) are turned away.
-// This is not a virus scanner: it has no list of known viruses.
+// Photos are then drawn again from scratch, so nothing hidden in one (or where
+// it was taken) is kept. Documents go to a virus scanner (lib/virus-scan.ts).
+
+import sharp from "sharp";
+import { scanForViruses } from "@/lib/virus-scan";
 
 export type Checked = { ok: true; type: string; ext: string } | { ok: false; error: string };
 
@@ -46,4 +50,36 @@ export function checkUpload(b: Buffer): Checked {
     return yes("text/plain", "txt");
   }
   return no("That kind of file isn't supported. Try an image, PDF or Office file.");
+}
+
+/** Draws a photo again, the right way up, with everything but the picture left out. Null if it isn't a picture we can read. */
+export async function redraw(b: Buffer, type: string): Promise<Buffer | null> {
+  const format = ({ "image/jpeg": "jpeg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" } as const)[type];
+  if (!format) return null;
+  try {
+    const moving = format === "gif" || format === "webp";
+    const quality = format === "jpeg" || format === "webp" ? { quality: 88 } : {};
+    return await sharp(b, { animated: moving, limitInputPixels: 120_000_000 }).autoOrient().toFormat(format, quality).toBuffer();
+  } catch {
+    return null;
+  }
+}
+
+export type Ready = { ok: true; type: string; ext: string; bytes: Buffer } | { ok: false; error: string };
+
+/** The one check every upload goes through. Save the `bytes` it gives back, never the ones that were sent. */
+export async function readyToSave(b: Buffer): Promise<Ready> {
+  const file = checkUpload(b);
+  if (!file.ok) return file;
+  if (file.type.startsWith("image/")) {
+    const bytes = await redraw(b, file.type);
+    return bytes ? { ...file, bytes } : { ok: false, error: "We couldn't read that picture. Save it as a JPG or PNG and try again." };
+  }
+  // Plain words can't carry a virus, so they don't use up a scan.
+  if (file.type !== "text/plain") {
+    const found = await scanForViruses(b, `file.${file.ext}`);
+    if (found === "infected") return { ok: false, error: "That file has a virus in it, so we didn't keep it. Run a virus scan on your device." };
+    if (found === "unsure") return { ok: false, error: "We couldn't check that file for viruses just now. Try again in a few minutes." };
+  }
+  return { ...file, bytes: b };
 }

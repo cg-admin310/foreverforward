@@ -20,7 +20,7 @@ const files = args.filter((a) => !a.startsWith("--"));
         ? img.jpeg({ quality: 86, mozjpeg: true })
         : format === "png"
           ? img.png()
-          : format === "avif" || format === "heif"
+          : format === "heif"
             ? img.avif({ quality: 58 })
             : img.webp({ quality: 82 });
     await out.withXmp(aiXmp(kind)).toFile(`${f}.tmp`);
