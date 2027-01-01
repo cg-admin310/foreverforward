@@ -11,7 +11,7 @@ import type { Step } from "../lib/lula/little/games";
 import { CLUES, LOOKS, mailRound, TRAINS, type Part } from "../lib/lula/little/reading-games";
 import { PICS } from "../lib/lula/little/pics";
 import { DECKS, deck, reach } from "../lib/lula/games/marble";
-import { build, canFinish, FAKES, fillOf, gentle, hearOf, LEVELS, PASSWORDS, popCount, popLine, problem, quiz, sizeOf, stones, STONES, vocabOf, type Grade, type Kind } from "../lib/lula/little/hop";
+import { build, canFinish, FAKES, fillOf, gentle, GRADES as HOP_GRADE_LIST, hearOf, LEVELS, linesOf, PASSWORDS, popCount, popLine, problem, quiz, sizeOf, stones, STONES, vocabOf, type Grade, type Kind } from "../lib/lula/little/hop";
 import { heardOn, wordsOn } from "../lib/lula/little/heard";
 import { build as track, LANES, predict, quiz as raceQuiz, RACES, row, sizeOf as raceSize, ZONE } from "../lib/lula/little/zoom";
 
@@ -91,10 +91,11 @@ DECKS.forEach((rows, n) => {
   check(rows.every((r) => r.length === d.w) && can.has(d.goal.join()) && d.gems.every((g) => can.has(g.join())), `Marble Deck ${n + 1}: the way out and every gem can be reached`);
 });
 
+const HOP_GRADES = HOP_GRADE_LIST.map((g) => g.id) as Grade[];
 // Hop Squad: every level can be finished with easy single jumps, and no gate can be jumped past,
 // even with a second jump and a spring.
 for (const l of LEVELS)
-  for (const g of [0, 1, 2] as Grade[]) {
+  for (const g of HOP_GRADES) {
     const c = build(l, g);
     const gates = c.gates.map((x) => x.type);
     const easy = FAKES.every((f) => canFinish(c, () => true, f));
@@ -113,35 +114,37 @@ for (const l of LEVELS)
       `Hop Squad, ${l.name}, grade ${g}: ${Math.round(c.end)} long, ${c.stars.length} stars, "${word}", ${gates.join(" ")}${skipped ? `, ${skipped} gates can be skipped` : ""}${easy ? "" : ", can't be finished"}${letters ? "" : ", letters are off"}${fits ? "" : ", questions don't fit"}`,
     );
   }
-check(new Set(LEVELS.flatMap((l) => [l.word[0][0], l.word[1][0], l.word[2][0]])).size === LEVELS.length * 3, "Hop Squad: every level has its own word");
+check(new Set(LEVELS.flatMap((l) => HOP_GRADES.map((g) => l.word[g][0]))).size === LEVELS.length * HOP_GRADES.length, "Hop Squad: every level has its own word");
 // Every question says which skill it practices, so a grown-up's list of what a child can do fills in.
 check(
-  LEVELS.every((l) => ([0, 1, 2] as Grade[]).every((g) => quiz(l, g).every((a) => !("asks" in a) || a.asks.every((q) => !!q.skill && q.skill in SKILLS)))),
+  LEVELS.every((l) => (HOP_GRADES).every((g) => quiz(l, g).every((a) => !("asks" in a) || a.asks.every((q) => !!q.skill && q.skill in SKILLS)))),
   "Hop Squad: every question names a skill on the list",
 );
-for (const k of [...new Set(LEVELS.flatMap((l) => [...l.math[0], ...l.math[1], ...l.math[2]]))] as Kind[]) {
+for (const k of [...new Set(LEVELS.flatMap((l) => HOP_GRADES.flatMap((g) => l.math[g])))] as Kind[]) {
+  // Only 3rd grade goes past 100.
+  const limit = LEVELS.some((l) => HOP_GRADES.some((g) => g < 3 && l.math[g].includes(k))) ? 100 : 1000;
   const all = Array.from({ length: 600 }, () => problem(k));
   const top = Math.max(...all.map((p) => p.answer as number));
-  check(all.every((p) => p.picks.length === 3 && new Set(p.picks).size === 3 && p.picks.filter((n) => n === p.answer).length === 1 && p.picks.every((n) => (n as number) >= 0 && Number.isInteger(n))) && top <= 100, `Hop Squad blocks, ${k}: ${all[0].ask} (${all[0].picks.join(" ")}), answers up to ${top}`);
+  check(all.every((p) => p.picks.length === 3 && new Set(p.picks).size === 3 && p.picks.filter((n) => n === p.answer).length === 1 && p.picks.every((n) => (n as number) >= 0 && Number.isInteger(n))) && top <= limit, `Hop Squad blocks, ${k}: ${all[0].ask} (${all[0].picks.join(" ")}), answers up to ${top}`);
 }
-for (const g of [0, 1, 2] as Grade[]) {
+for (const g of HOP_GRADES) {
   const list = vocabOf(g);
   const long = Math.max(...list.flatMap(([, ...w]) => w.slice(0, 3)).map((w) => w.length));
   // One right word, three different words to pick from, and the question never gives the word away.
   const good = list.every(([ask, right, wrong, other, yes]) => new Set([right, wrong, other]).size === 3 && !ask.toLowerCase().includes(right) && yes.toLowerCase().includes(right) && [right, wrong, other].every((w) => /^[a-z]+$/.test(w)));
   const most = Math.max(...LEVELS.map((l) => sizeOf(l).words));
-  check(good && new Set(list.map((v) => v[1])).size === list.length && list.length >= most * 4 && long <= (g === 2 ? 8 : 6), `Hop Squad words, grade ${g}: ${list.length} questions, words up to ${long} letters`);
+  check(good && new Set(list.map((v) => v[1])).size === list.length && list.length >= most * 4 && long <= (g >= 2 ? 8 : 6), `Hop Squad words, grade ${g}: ${list.length} questions, words up to ${long} letters`);
 }
-for (const g of [0, 1, 2] as Grade[]) {
-  const alike = hearOf(g).every((set) => set.length === 3 && new Set(set).size === 3 && set.every((w) => /^[a-z]+$/.test(w) && w.length <= (g === 2 ? 8 : 6)));
-  const fill = fillOf(g).every(([line, ...w]) => line.split("___").length === 2 && new Set(w).size === 3 && w.every((x) => /^[a-z]+$/.test(x) && x.length <= (g === 2 ? 8 : 6)));
+for (const g of HOP_GRADES) {
+  const alike = hearOf(g).every((set) => set.length === 3 && new Set(set).size === 3 && set.every((w) => /^[a-z]+$/.test(w) && w.length <= (g >= 2 ? 8 : 6)));
+  const fill = fillOf(g).every(([line, ...w]) => line.split("___").length === 2 && new Set(w).size === 3 && w.every((x) => /^[a-z]+$/.test(x) && x.length <= (g >= 2 ? 8 : 6)));
   check(alike && fill && hearOf(g).length >= 6 && fillOf(g).length >= 6, `Hop Squad, grade ${g}: ${hearOf(g).length} sets of words to hear, ${fillOf(g).length} sentences with a word missing`);
   // Sentences to build: every word is there once for each time it's said, and they start mixed up.
-  const lines = PASSWORDS[g === 2 ? 1 : 0].map((p) => popLine(p));
-  check(lines.every((p) => p.items.join(" ") === p.yes && [...p.slots].sort().join() === [...p.items].sort().join() && p.slots.join() !== p.items.join() && p.items.length <= 5), `Hop Squad bubbles, grade ${g}: ${lines.length} sentences to build`);
+  const lines = linesOf(g).map((p) => popLine(p));
+  check(lines.every((p) => p.items.join(" ") === p.yes && [...p.slots].sort().join() === [...p.items].sort().join() && p.slots.join() !== p.items.join() && p.items.length <= 5 && p.items.every((w) => w.length <= 7)) && lines.length >= 12, `Hop Squad bubbles, grade ${g}: ${lines.length} sentences to build`);
 }
 for (const l of LEVELS.filter((x) => x.count))
-  for (const g of [0, 1, 2] as Grade[]) {
+  for (const g of HOP_GRADES) {
     const count = l.count![g];
     const all = Array.from({ length: 100 }, () => popCount(count));
     // Five numbers in order, mixed up, with one more that isn't in the count.
@@ -149,7 +152,7 @@ for (const l of LEVELS.filter((x) => x.count))
     check(good, `Hop Squad bubbles, ${l.name}, grade ${g}: ${all[0].slots.join(" ")}`);
   }
 for (const l of LEVELS.filter((x) => x.count))
-  for (const g of [0, 1, 2] as Grade[]) {
+  for (const g of HOP_GRADES) {
     const count = l.count![g];
     const all = Array.from({ length: 200 }, () => stones(count));
     const good = all.every((s) => {
@@ -158,7 +161,7 @@ for (const l of LEVELS.filter((x) => x.count))
     });
     check(good, `Hop Squad stones, ${l.name}, grade ${g}: ${all[0].values.map((v, i) => (all[0].fake[i] ? `(${v})` : v)).join(" ")}`);
   }
-for (const g of [0, 1, 2] as Grade[]) {
+for (const g of HOP_GRADES) {
   const list = PASSWORDS[g];
   const sizes = list.map((p) => wordsOn(p).length);
   const heard = list.every((p) => wordsOn(p).every((w) => w.sound) && heardOn(wordsOn(p), p).every(Boolean) && p === p.toLowerCase() && !/[^a-z ]/.test(p));
@@ -168,7 +171,7 @@ for (const g of [0, 1, 2] as Grade[]) {
     const said = words.filter((w) => !["a", "an", "the"].includes(w.sound));
     return gentle(heardOn(words, said.map((w) => w.text).join(" ")), p).every(Boolean) && !gentle(heardOn(words, said.slice(1).map((w) => w.text).join(" ")), p).every(Boolean);
   });
-  check(heard && kind && new Set(list).size === list.length && list.length >= 20 && Math.min(...sizes) >= (g === 2 ? 5 : 3) && Math.max(...sizes) <= (g === 2 ? 8 : 5), `Hop Squad passwords, grade ${g}: ${list.length}, ${Math.min(...sizes)} to ${Math.max(...sizes)} words`);
+  check(heard && kind && new Set(list).size === list.length && list.length >= 20 && Math.min(...sizes) >= [3, 3, 5, 7][g] && Math.max(...sizes) <= [5, 5, 8, 9][g], `Hop Squad passwords, grade ${g}: ${list.length}, ${Math.min(...sizes)} to ${Math.max(...sizes)} words`);
 }
 
 // Zoom Crew: every race has a question for every stop, every question has one right lane,
@@ -191,7 +194,7 @@ for (const race of RACES) {
     clear && apart && way && fair && size.math >= 2 && size.words >= 1 && size.pits >= 1 && t.bolts.length >= 50 && race.story.split(" ").length <= 18,
     `Zoom Crew, ${race.name}: ${t.length} long, ${t.stops.length} questions, ${t.bolts.length} bolts, ${t.cones.length} cones, finish ${places.join("")}${clear ? "" : ", something sits on a question"}${way ? "" : ", cones block the road"}${fair ? "" : ", places are off"}`,
   );
-  for (const g of [0, 1, 2] as Grade[]) {
+  for (const g of HOP_GRADES) {
     let good = true;
     const seen = new Set<string>();
     for (let n = 0; n < 40; n++) {

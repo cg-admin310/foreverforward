@@ -334,15 +334,15 @@ export const PAGES: Record<string, PageSeo> = {
     image: "/images/lula/bessie/share.webp",
   },
   "/lula/little/hop-squad": {
-    title: "Hop Squad: a free 3D math and reading jumping game, K to 2nd grade",
+    title: "Hop Squad: a free 3D math and reading jumping game, K to 3rd grade",
     description:
-      "The Grump King zapped the ship. Run, jump, stomp grumps, pop word bubbles and read passwords out loud to win back nine star cells. Free, K to 2nd grade.",
+      "The Grump King zapped the ship. Run, jump, stomp grumps, pop word bubbles and read passwords out loud to win back nine star cells. Free, K to 3rd grade.",
     image: "/images/lula/hop/share.webp",
   },
   "/lula/little/zoom-crew": {
-    title: "Zoom Crew: a free 3D math and reading racing game, K to 2nd grade",
+    title: "Zoom Crew: a free 3D math and reading racing game, K to 3rd grade",
     description:
-      "Race a kart as a cheetah, a penguin or a bear. Right answers make you fast: pick the answer lane, take the right ramp and read the pit pass out loud. Free, K to 2nd grade.",
+      "Race a kart as a cheetah, a penguin or a bear. Right answers make you fast: pick the answer lane, take the right ramp and read the pit pass out loud. Free, K to 3rd grade.",
     image: "/images/lula/zoom/share.webp",
   },
   "/lula/little/deck": {

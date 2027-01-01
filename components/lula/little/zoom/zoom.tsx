@@ -1,6 +1,6 @@
 "use client";
 
-// Zoom Crew: a kart race for kindergarten to 2nd grade. Pick a racer, then win
+// Zoom Crew: a kart race for kindergarten to 3rd grade. Pick a racer, then win
 // three cups from Rook, the champion. Racing is the fun, and the work is what
 // makes you fast: pick the answer lane, take the answer ramp, drive into tokens
 // in order, read the pit pass out loud, and sprint past everybody at the end.
@@ -29,7 +29,10 @@ type Pick = { racer: RacerId | null; grade: Grade | null };
 const NO_3D = "This computer can't draw 3D. A phone or another computer will probably work.";
 const goldKey = (g: Grade, id: string) => `${raceKey(g, id)}:1st`;
 
-export function ZoomCrew({ mayListen }: { /** Their parent said yes to the browser's own speech service. */ mayListen: boolean }) {
+const BIG_HOME = "/lula/little/deck/games";
+
+export function ZoomCrew({ mayListen, big = false }: { /** Their parent said yes to the browser's own speech service. */ mayListen: boolean; /** On the 3rd to 5th grade side: starts at 3rd grade, and Back goes to their games. */ big?: boolean }) {
+  const home = big ? BIG_HOME : "/lula/little";
   const { done } = useLula();
   const [pick, setPick] = useState<Pick>({ racer: null, grade: null });
   const [changing, setChanging] = useState(false);
@@ -58,16 +61,19 @@ export function ZoomCrew({ mayListen }: { /** Their parent said yes to the brows
       {!pick.racer || pick.grade === null || changing ? (
         <Choose
           pick={pick}
-          onPick={(p) => {
+          home={home}
+          onPick={(picked) => {
+            // A 3rd to 5th grader isn't asked. They can still change it on the map.
+            const p = big && picked.racer && picked.grade === null ? { ...picked, grade: 3 as Grade } : picked;
             keep(p);
             if (p.racer && p.grade !== null) setChanging(false);
           }}
         />
       ) : (
-        <CupMap pick={pick} done={done} onPlay={(race) => (sfx.beep(), setRun({ race, key: 1 }))} onChange={() => setChanging(true)} onGrade={(grade) => keep({ ...pick, grade })} />
+        <CupMap pick={pick} done={done} home={home} onPlay={(race) => (sfx.beep(), setRun({ race, key: 1 }))} onChange={() => setChanging(true)} onGrade={(grade) => keep({ ...pick, grade })} />
       )}
       <p className="mx-auto max-w-3xl px-4 pb-14 pt-8 text-lg sm:px-6">
-        <strong>For the grown-up next to them:</strong> this practices adding, taking away, counting in order, reading words and reading a short sentence out loud. The car stops and waits at every question, so there is no rush. Stuck? The Help button stops everything and tells you how to coach the question. The pit crew listens with the speech tool already in the browser. Nothing is recorded or kept. With no microphone, kids hear the pit pass and tap its words in order.
+        <strong>For the grown-up next to them:</strong> this practices adding, taking away, counting in order, reading words and reading a short sentence out loud. 3rd grade adds multiplying, dividing and rounding. The car stops and waits at every question, so there is no rush. Stuck? The Help button stops everything and tells you how to coach the question. The pit crew listens with the speech tool already in the browser. Nothing is recorded or kept. With no microphone, kids hear the pit pass and tap its words in order.
       </p>
     </div>
   );
@@ -75,7 +81,7 @@ export function ZoomCrew({ mayListen }: { /** Their parent said yes to the brows
 
 /* Pick a racer and a grade */
 
-function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
+function Choose({ pick, home, onPick }: { pick: Pick; home: string; onPick: (p: Pick) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const room = useRef<{ stop: () => void; pick: (id: RacerId | null) => void } | null>(null);
   const [spots, setSpots] = useState([1 / 6, 1 / 2, 5 / 6]);
@@ -109,7 +115,7 @@ function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
         {can === false && <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-xl font-bold text-white">{NO_3D}</p>}
         {can && !ready && <p className="hop-loading">Opening the garage…</p>}
         <div className="hop-title">
-          <Link href="/lula/little" className="little-round" aria-label="Back to LULA Littles">
+          <Link href={home} className="little-round" aria-label={home === BIG_HOME ? "Back to the games" : "Back to LULA Littles"}>
             <ArrowLeft className="h-7 w-7" aria-hidden />
           </Link>
           <h1>{ZOOM.name}</h1>
@@ -129,7 +135,7 @@ function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
         ) : (
           <>
             <h2 className="text-3xl sm:text-4xl">What grade are you in?</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {GRADES.map((g) => (
                 <button key={g.id} type="button" className="little-btn little-btn-gold" disabled={can === false} onClick={() => (sfx.beep(), onPick({ ...pick, grade: g.id }))}>
                   {g.name}
@@ -145,7 +151,7 @@ function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
 
 /* The map: three cups, nine races */
 
-function CupMap({ pick, done, onPlay, onChange, onGrade }: { pick: Pick; done: readonly string[]; onPlay: (race: number) => void; onChange: () => void; onGrade: (g: Grade) => void }) {
+function CupMap({ pick, done, home, onPlay, onChange, onGrade }: { pick: Pick; done: readonly string[]; home: string; onPlay: (race: number) => void; onChange: () => void; onGrade: (g: Grade) => void }) {
   const grade = pick.grade!;
   const name = RACERS.find((r) => r.id === pick.racer)!.name;
   const raced = RACES.map((r) => done.includes(raceKey(grade, r.id)));
@@ -155,7 +161,7 @@ function CupMap({ pick, done, onPlay, onChange, onGrade }: { pick: Pick; done: r
   return (
     <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/lula/little" className="little-round" aria-label="Back to LULA Littles">
+        <Link href={home} className="little-round" aria-label={home === BIG_HOME ? "Back to the games" : "Back to LULA Littles"}>
           <ArrowLeft className="h-7 w-7" aria-hidden />
         </Link>
         <h1 className="text-4xl sm:text-5xl">{ZOOM.name}</h1>

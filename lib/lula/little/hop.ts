@@ -1,4 +1,4 @@
-// Hop Squad: a run-and-jump game for kindergarten, 1st and 2nd grade.
+// Hop Squad: a run-and-jump game for kindergarten to 3rd grade.
 //
 // The story: the Grump King zapped the squad's ship and its nine star cells
 // fell over three worlds. Each level wins one back, and every level brings
@@ -23,13 +23,14 @@ import { shuffle } from "./games";
 import { bare, wordsOn } from "./heard";
 import type { SkillId } from "./skills";
 
-export const HOP = { id: "hop-squad", name: "Hop Squad", href: "/lula/little/hop-squad", bucket: "math", skill: "Adding, taking away and skip counting" } as const;
+export const HOP = { id: "hop-squad", name: "Hop Squad", href: "/lula/little/hop-squad", bucket: "math", skill: "Adding, taking away, multiplying and skip counting" } as const;
 /** 0 is kindergarten. */
-export type Grade = 0 | 1 | 2;
+export type Grade = 0 | 1 | 2 | 3;
 export const GRADES: { id: Grade; name: string; short: string }[] = [
   { id: 0, name: "Kindergarten", short: "K" },
   { id: 1, name: "1st grade", short: "1st" },
   { id: 2, name: "2nd grade", short: "2nd" },
+  { id: 3, name: "3rd grade", short: "3rd" },
 ];
 /** How a level is named in reports. */
 export const levelName = (g: Grade, level: { name: string }) => `${g ? `Grade ${g}` : "Kindergarten"}, ${level.name}`;
@@ -66,7 +67,7 @@ export function reach(rise: number, again = false, jump = MOVE.jump): number {
 
 /* Number blocks */
 
-export type Kind = "after" | "one" | "add5" | "sub5" | "add10" | "sub10" | "miss10" | "ten" | "doubles" | "add20" | "sub20" | "three" | "addTens" | "subTens" | "add1" | "sub1" | "add2" | "groups";
+export type Kind = "after" | "one" | "add5" | "sub5" | "add10" | "sub10" | "miss10" | "ten" | "doubles" | "add20" | "sub20" | "three" | "addTens" | "subTens" | "add1" | "sub1" | "add2" | "groups" | "times2" | "times" | "timesBig" | "tensTimes" | "missTimes" | "share" | "shareBig" | "add3" | "sub3" | "round";
 export interface Problem {
   /** On the sign: "7 + 5 = ?" */
   ask: string;
@@ -91,12 +92,19 @@ function blocks(r: Rand, answer: number, traps: number[]): number[] {
   const wrong = [...new Set([...traps.slice(0, 1), ...close])].filter((n) => n >= 0 && n !== answer).slice(0, 2);
   return shuffle(r, [answer, ...wrong]);
 }
-const KIND_SKILL: Record<Kind, SkillId> = { after: "skip", one: "plus", add5: "plus", sub5: "minus", add10: "plus", sub10: "minus", miss10: "missing", ten: "tens", doubles: "plus", add20: "plus", sub20: "minus", three: "plus", addTens: "tens", subTens: "tens", add1: "tens", sub1: "tens", add2: "tens", groups: "groups" };
+const KIND_SKILL: Record<Kind, SkillId> = { after: "skip", one: "plus", add5: "plus", sub5: "minus", add10: "plus", sub10: "minus", miss10: "missing", ten: "tens", doubles: "plus", add20: "plus", sub20: "minus", three: "plus", addTens: "tens", subTens: "tens", add1: "tens", sub1: "tens", add2: "tens", groups: "groups", times2: "times", times: "times", timesBig: "times", tensTimes: "times", missTimes: "times", share: "share", shareBig: "share", add3: "hundreds", sub3: "hundreds", round: "round" };
 export const problem = (kind: Kind, r: Rand = Math.random): Problem => ({ ...sum(kind, r), skill: KIND_SKILL[kind] });
 function sum(kind: Kind, r: Rand): Problem {
   const make = (ask: string, say: string, answer: number, hint: string, traps: number[] = [], yes = `${say} is ${answer}.`): Problem => ({ ask, say, answer, hint, yes, picks: blocks(r, answer, traps) });
   const plus = (a: number, b: number, hint: string, traps: number[] = []) => make(`${a} + ${b} = ?`, `${a} plus ${b}`, a + b, hint, traps);
   const minus = (a: number, b: number, hint: string, traps: number[] = []) => make(`${a} − ${b} = ?`, `${a} take away ${b}`, a - b, hint, traps);
+  // 3rd grade: the wrong blocks are the mistakes somebody really makes, not just the numbers next door.
+  const own = (ask: string, say: string, answer: number, hint: string, wrongs: number[], yes = `${say} is ${answer}.`): Problem => {
+    const wrong = [...new Set(shuffle(r, wrongs))].filter((n) => n >= 0 && n !== answer).slice(0, 2);
+    return { ask, say, answer, hint, yes, picks: shuffle(r, [answer, ...wrong]) };
+  };
+  const times = (a: number, b: number, hint: string) => own(`${a} × ${b} = ?`, `${a} times ${b}`, a * b, hint, [a * b + a, a * b - a, a * b + b, a * b - b, a + b]);
+  const share = (d: number, q: number) => own(`${d * q} ÷ ${d} = ?`, `${d * q} divided by ${d}`, q, `How many ${d}s make ${d * q}? Count by ${d}s.`, [q + 1, q - 1, q + 2]);
   switch (kind) {
     case "after": {
       const a = int(r, 1, 16);
@@ -172,6 +180,46 @@ function sum(kind: Kind, r: Rand): Problem {
       const k = pick(r, [2, 5, 10]), n = int(r, 2, 4);
       return make(`${Array(n).fill(k).join(" + ")} = ?`, `${n} groups of ${k}`, n * k, `Count by ${k}s, ${n} times.`, [n + k]);
     }
+    case "times2": {
+      const n = int(r, 2, 9), k = pick(r, [2, 5, 10]);
+      return times(n, k, `${n} groups of ${k}. Count by ${k}s, ${n} times.`);
+    }
+    case "times": {
+      const a = pick(r, [3, 4, 6]), b = int(r, 2, 9);
+      return r() < 0.5 ? times(a, b, `Think of ${a} rows of ${b}. Add ${b}, ${a} times.`) : times(b, a, `Think of ${b} rows of ${a}. Add ${a}, ${b} times.`);
+    }
+    case "timesBig": {
+      const a = pick(r, [7, 8, 9]), b = int(r, 3, 9);
+      return times(a, b, `Break it up. ${a} × ${b} is ${a} × ${b - 1}, and one more ${a}.`);
+    }
+    case "tensTimes": {
+      const a = int(r, 2, 9), t = pick(r, [20, 30, 40, 50, 60]);
+      return own(`${a} × ${t} = ?`, `${a} times ${t}`, a * t, `${t} is ${t / 10} tens. What is ${a} × ${t / 10}? That many tens.`, [(a * t) / 10, a * t + 10, a * t - 10, a * t + t, a + t]);
+    }
+    case "missTimes": {
+      const a = int(r, 3, 9), b = int(r, 2, 9);
+      return own(`${a} × ? = ${a * b}`, `${a} times what number makes ${a * b}?`, b, `Count by ${a}s until you reach ${a * b}. How many counts?`, [b + 1, b - 1, b + 2], `${a} times ${b} makes ${a * b}.`);
+    }
+    case "share":
+      return share(pick(r, [2, 3, 4, 5, 10]), int(r, 2, 9));
+    case "shareBig":
+      return share(pick(r, [6, 7, 8, 9]), int(r, 2, 9));
+    case "add3": {
+      const a = int(r, 110, 690), b = int(r, 2, 29) * 10;
+      return own(`${a} + ${b} = ?`, `${a} plus ${b}`, a + b, "Add the hundreds. Then add the tens. The ones stay the same.", [a + b + 10, a + b - 10, a + b + 100, a + b - 100]);
+    }
+    case "sub3": {
+      const b = int(r, 2, 29) * 10, a = int(r, b + 110, 990);
+      return own(`${a} − ${b} = ?`, `${a} take away ${b}`, a - b, "Take away the hundreds. Then take away the tens. The ones stay the same.", [a - b + 10, a - b - 10, a - b + 100, a - b - 100]);
+    }
+    case "round": {
+      if (r() < 0.5) {
+        const n = int(r, 1, 9) * 10 + int(r, 1, 9), up = Math.ceil(n / 10) * 10, to = n % 10 >= 5 ? up : up - 10;
+        return own(`Round ${n} to the nearest 10`, `Round ${n} to the nearest ten.`, to, `Which two tens is ${n} between? Which one is closer? A 5 goes up.`, [to === up ? up - 10 : up, to + 20, to - 20], `${n} rounds to ${to}.`);
+      }
+      const n = int(r, 1, 8) * 100 + int(r, 11, 89), up = Math.ceil(n / 100) * 100, to = n % 100 >= 50 ? up : up - 100;
+      return own(`Round ${n} to the nearest 100`, `Round ${n} to the nearest hundred.`, to, `Which two hundreds is ${n} between? Which one is closer? A 50 goes up.`, [to === up ? up - 100 : up, Math.round(n / 10) * 10, to + 200], `${n} rounds to ${to}.`);
+    }
   }
 }
 
@@ -205,7 +253,7 @@ export function stones(c: Count, r: Rand = Math.random): Stones {
     const values = fake.map((f) => (f ? odd.pop()! : n++));
     return { ask: `Count up from ${c.from}`, say: `Count up from ${c.from}. Jump over the stones that don\u2019t fit.`, text: `Count up from ${c.from}`, values, fake, hint: "Each hop is 1 more.", yes: "You counted up!" };
   }
-  const off = c.by === 2 ? [1] : c.by === 5 ? [2, 3, 1, 4] : c.by === 10 ? [5, 1, 2] : [c.by / 10, c.by / 2];
+  const off = c.by === 2 ? [1] : c.by === 5 ? [2, 3, 1, 4] : c.by === 10 ? [5, 1, 2] : c.by < 10 ? [1, 2, c.by - 1] : c.by === 25 ? [5, 10, 15] : [c.by / 10, c.by / 2];
   const values: number[] = [], fake: boolean[] = [];
   let last = c.from - c.by;
   for (let i = 0; i < STONES; i++) {
@@ -218,7 +266,7 @@ export function stones(c: Count, r: Rand = Math.random): Stones {
 
 /* Password doors */
 
-/** Kindergarten: words to sound out. 1st grade: short words. 2nd grade: longer sentences. Words a speech tool knows, and no names. */
+/** Kindergarten: words to sound out. 1st grade: short words. 2nd grade: longer sentences. 3rd grade: bigger words. Words a speech tool knows, and no names. */
 export const PASSWORDS: Record<Grade, string[]> = {
   0: [
     "a red hen", "the big dog", "a hot sun", "my red bus", "the fat pig", "run and hop", "we can go", "a wet mop",
@@ -238,7 +286,23 @@ export const PASSWORDS: Record<Grade, string[]> = {
     "the robot painted the whole fence yellow", "we found a map behind the old clock", "the volcano shakes and the ground rumbles", "eleven astronauts float above the earth",
     "the clever fox hides behind the barn", "my sister built a castle out of sand", "the dragon guards a mountain of gold", "the thunder was louder than a drum",
   ],
+  3: [
+    "the curious explorer discovered a hidden waterfall", "an enormous whale splashed beside the little boat", "the mountain climbers reached the frozen summit at dawn", "lightning flashed across the dark and stormy sky",
+    "the young inventor built a machine that could fly", "a gentle breeze carried the kite above the trees", "the hungry caterpillar became a beautiful butterfly", "thousands of stars sparkled over the quiet desert",
+    "the detective searched for clues inside the library", "our spaceship landed safely on a distant planet", "the ancient castle stood high above the village", "a family of rabbits tunneled under the garden fence",
+    "the scientist mixed two liquids and watched them bubble", "brave firefighters rescued a kitten from the roof", "the orchestra practiced every evening before the concert", "a mysterious package arrived early this morning",
+    "the captain steered the ship through the heavy fog", "wolves howled together beneath the bright full moon", "the gardener planted tomatoes beside the wooden gate", "an eagle soared quietly over the rocky canyon",
+    "the children whispered so the baby could sleep", "giant turtles travel thousands of miles across the ocean", "the robot measured the distance between two planets", "a powerful engine pulled the train up the hill",
+  ],
 };
+/** 3rd grade builds its own sentences: five words, none longer than seven letters, so they fit a bubble and a road. */
+const BUILD: string[] = [
+  "the comet has a tail", "planets travel around the sun", "rivers flow toward the ocean", "a magnet pulls metal closer", "the desert gets little rain", "bridges connect two distant places",
+  "spiders have eight thin legs", "thunder follows a bright flash", "the library opens at nine", "owls hunt during the night", "our team won the trophy", "seeds need water and light",
+  "the pilot checked every engine", "whales breathe through a hole", "each season brings new weather", "a compass always points north",
+];
+/** Sentences to build are a little easier than the ones to read out loud. */
+export const linesOf = (g: Grade) => (g === 3 ? BUILD : PASSWORDS[g === 2 ? 1 : 0]);
 /** Little words a speech tool drops. They count as read when the word after them was heard. */
 export const SMALL = new Set(["a", "an", "the"]);
 export function gentle(got: boolean[], phrase: string): boolean[] {
@@ -292,6 +356,22 @@ const VOCAB: Record<Grade, [ask: string, right: string, wrong: string, other: st
     ["What is the opposite of float?", "sink", "drift", "glide", "The opposite of float is sink."],
     ["Which word means very hungry?", "starving", "stuffed", "thirsty", "Starving means very hungry."],
   ],
+  3: [
+    ["Which word means to look at closely?", "examine", "ignore", "imagine", "To examine is to look at closely."],
+    ["Which word means very surprised?", "amazed", "annoyed", "amused", "Amazed means very surprised."],
+    ["Which word means to make bigger?", "expand", "expect", "explain", "To expand is to make bigger."],
+    ["What is the opposite of ancient?", "modern", "mighty", "muddy", "The opposite of ancient is modern."],
+    ["Which word means hard to find?", "rare", "raw", "ripe", "Rare means hard to find."],
+    ["Which word means to guess what comes next?", "predict", "protect", "pretend", "To predict is to guess what comes next."],
+    ["What is the opposite of shallow?", "deep", "damp", "dull", "The opposite of shallow is deep."],
+    ["Which word means to stay alive?", "survive", "surround", "surprise", "To survive is to stay alive."],
+    ["Which word means a home for an animal?", "habitat", "harvest", "hallway", "A habitat is a home for an animal."],
+    ["Which word means to put in order?", "arrange", "arrive", "argue", "To arrange is to put in order."],
+    ["What is the opposite of generous?", "selfish", "sleepy", "silent", "The opposite of generous is selfish."],
+    ["Which word means to change a little?", "adjust", "admire", "adopt", "To adjust is to change a little."],
+    ["Which word means to heat before?", "preheat", "reheat", "overheat", "To preheat is to heat before."],
+    ["Which word means without fear?", "fearless", "fearful", "feared", "Fearless means without fear."],
+  ],
 };
 export const vocabOf = (g: Grade) => VOCAB[g];
 export function wordAsk([ask, right, wrong, other, yes]: (typeof VOCAB)[Grade][number], r: Rand): Problem {
@@ -303,6 +383,7 @@ const HEAR: Record<Grade, string[][]> = {
   0: [["cat", "cap", "can"], ["hot", "hop", "hog"], ["pig", "pin", "pit"], ["bed", "bad", "bud"], ["sun", "sit", "sat"], ["run", "rug", "rub"], ["map", "mop", "mad"], ["ten", "tan", "tin"]],
   1: [["ship", "shop", "chip"], ["rain", "ran", "train"], ["like", "lake", "lick"], ["then", "them", "when"], ["sheep", "sleep", "shape"], ["night", "light", "right"], ["jump", "just", "junk"], ["black", "block", "blank"]],
   2: [["through", "though", "thought"], ["quiet", "quite", "quit"], ["breath", "bread", "break"], ["caught", "could", "couch"], ["friend", "front", "fresh"], ["people", "purple", "pebble"], ["because", "before", "became"], ["strange", "strong", "string"]],
+  3: [["angel", "angle", "ankle"], ["breathe", "breath", "breeze"], ["college", "collage", "collect"], ["trail", "trial", "trailer"], ["diary", "dairy", "daisy"], ["picture", "pitcher", "pasture"], ["carton", "cartoon", "carrot"], ["statue", "status", "station"]],
 };
 /** Which word fits? The sentence, the word that makes sense, and two that look like it. */
 const FILL: Record<Grade, [line: string, right: string, wrong: string, other: string][]> = {
@@ -319,6 +400,11 @@ const FILL: Record<Grade, [line: string, right: string, wrong: string, other: st
     ["The rocket will ___ at noon.", "launch", "lunch", "laugh"], ["We ___ the mountain to the top.", "climbed", "cleaned", "clapped"], ["The puppy was ___ after the long walk.", "thirsty", "thirty", "thunder"],
     ["She whispered so it stayed a ___.", "secret", "second", "season"], ["The tadpole grew into a ___.", "frog", "fog", "from"], ["He was ___ of the dark cave.", "afraid", "afford", "after"],
     ["The knight wore heavy ___.", "armor", "arrow", "apron"], ["A ___ is a place with lots of sand.", "desert", "dessert", "dentist"],
+  ],
+  3: [
+    ["The explorer used a ___ to find north.", "compass", "compost", "company"], ["Please ___ the plants before they dry out.", "water", "waiter", "wander"], ["The crowd began to ___ when the show ended.", "applaud", "apply", "approach"],
+    ["A caterpillar will ___ into a butterfly.", "change", "chance", "charge"], ["We wore helmets to ___ our heads.", "protect", "predict", "project"], ["She solved the ___ by finding the last clue.", "mystery", "misty", "mister"],
+    ["The bridge will ___ the two sides of the river.", "connect", "collect", "correct"], ["Turn the music down so the room is ___.", "quiet", "quite", "quit"],
   ],
 };
 export const hearOf = (g: Grade) => HEAR[g];
@@ -357,7 +443,7 @@ function mixed(r: Rand, list: string[]) {
 }
 export function popCount(c: Count, r: Rand = Math.random): Pops {
   const items = Array.from({ length: 5 }, (_, i) => String(c.from + i * c.by));
-  const odd = c.by === 1 ? c.from + 7 : c.from + c.by * 2 + pick(r, c.by === 2 ? [1] : c.by === 5 ? [2, 3] : c.by === 10 ? [5, 1] : [c.by / 2]);
+  const odd = c.by === 1 ? c.from + 7 : c.from + c.by * 2 + pick(r, c.by === 2 ? [1] : c.by === 5 ? [2, 3] : c.by === 10 ? [5, 1] : c.by < 10 ? [1, c.by - 1] : c.by === 25 ? [10, 15] : [c.by / 2]);
   const ask = c.by === 1 ? `Count up from ${c.from}` : `Count by ${c.by}s from ${c.from}`;
   return { kind: "math", ask, say: `${ask}. Pop the numbers in order.`, text: ask, items, slots: mixed(r, [...items, String(odd)]), hint: `Start at ${c.from}. Each one is ${c.by} more.`, yes: c.by === 1 ? "You counted up!" : `You counted by ${c.by}s!` };
 }
@@ -427,80 +513,80 @@ export const LEVELS: Level[] = [
   {
     id: "first-hop", world: "hills", name: "First Hop",
     story: "The first star cell is on a green hill. Run, jump, and get it back!",
-    word: { 0: ["hop", "a little jump"], 1: ["hill", "land that goes up high"], 2: ["canyon", "a deep valley with steep sides"] },
-    math: { 0: ["after", "add5"], 1: ["add10", "add10"], 2: ["add20", "sub20"] },
-    skill: { 0: "Counting on, adding within 5", 1: "Adding within 10", 2: "Adding and taking away within 20" },
+    word: { 0: ["hop", "a little jump"], 1: ["hill", "land that goes up high"], 2: ["canyon", "a deep valley with steep sides"], 3: ["journey", "a long trip"] },
+    math: { 0: ["after", "add5"], 1: ["add10", "add10"], 2: ["add20", "sub20"], 3: ["times2", "add3"] },
+    skill: { 0: "Counting on, adding within 5", 1: "Adding within 10", 2: "Adding and taking away within 20", 3: "Multiplying by 2, 5 and 10, adding within 1,000" },
     bits: [run(9), gap(1.8), run(7), B, run(6), step(1), run(5), W, run(5), gap(2), run(4), D, run(5), step(-1), run(4), B, run(9)],
   },
   {
     id: "log-jump", world: "hills", name: "Log Jump",
     story: "A cell fell by the old stone bridge. Watch your step on the stones!",
-    word: { 0: ["log", "a big cut piece of a tree"], 1: ["jump", "to push off the ground into the air"], 2: ["ancient", "very, very old"] },
-    math: { 0: ["add5", "one"], 1: ["add10", "sub10"], 2: ["doubles", "three"] },
-    count: { 0: { by: 1, from: 1 }, 1: { by: 2, from: 2 }, 2: { by: 5, from: 30 } },
-    skill: { 0: "Adding within 5, one more, counting up from 1", 1: "Adding and taking away within 10, counting by 2s", 2: "Doubles, adding three numbers, counting by 5s" },
+    word: { 0: ["log", "a big cut piece of a tree"], 1: ["jump", "to push off the ground into the air"], 2: ["ancient", "very, very old"], 3: ["narrow", "not wide at all"] },
+    math: { 0: ["add5", "one"], 1: ["add10", "sub10"], 2: ["doubles", "three"], 3: ["times2", "sub3"] },
+    count: { 0: { by: 1, from: 1 }, 1: { by: 2, from: 2 }, 2: { by: 5, from: 30 }, 3: { by: 3, from: 3 } },
+    skill: { 0: "Adding within 5, one more, counting up from 1", 1: "Adding and taking away within 10, counting by 2s", 2: "Doubles, adding three numbers, counting by 5s", 3: "Multiplying by 2, 5 and 10, taking away within 1,000, counting by 3s" },
     bits: [run(8), SP, gap(2.4), run(6), BS, run(4), pads(2), run(4), S, run(5), W, run(6), step(1), run(4), D, run(5), B, run(9)],
   },
   {
     id: "grump-hill", world: "hills", name: "Grump Hill",
     story: "The Grump King is on the hill! Bump the right numbers to knock him out of his pod.",
-    word: { 0: ["mad", "how the Grump King feels"], 1: ["king", "a man who rules a land"], 2: ["clever", "smart and quick to think"] },
-    math: { 0: ["add5", "after", "one", "add5"], 1: ["sub10", "add10", "miss10", "sub10"], 2: ["add20", "sub20", "three", "add20"] },
-    skill: { 0: "Adding within 5, counting on, one more", 1: "Adding, taking away and missing numbers within 10", 2: "Adding and taking away within 20, three numbers" },
+    word: { 0: ["mad", "how the Grump King feels"], 1: ["king", "a man who rules a land"], 2: ["clever", "smart and quick to think"], 3: ["villain", "the bad one in a story"] },
+    math: { 0: ["add5", "after", "one", "add5"], 1: ["sub10", "add10", "miss10", "sub10"], 2: ["add20", "sub20", "three", "add20"], 3: ["times2", "share", "round", "times"] },
+    skill: { 0: "Adding within 5, counting on, one more", 1: "Adding, taking away and missing numbers within 10", 2: "Adding and taking away within 20, three numbers", 3: "Multiplying, dividing and rounding" },
     bits: [run(12), G, gap(2), run(4), B, run(10), G, step(1.2), run(5), D, run(5), pads(2), run(4), WS, run(11), G, SP, gap(2.4), run(8), K, run(9)],
   },
   {
     id: "hot-steps", world: "lava", name: "Hot Steps",
     story: "It is hot here! The next cell is past the rocks that move.",
-    word: { 0: ["hot", "very, very warm"], 1: ["rock", "a hard bit of stone"], 2: ["molten", "melted by great heat"] },
-    math: { 0: ["sub5", "add5"], 1: ["ten", "doubles"], 2: ["addTens", "subTens"] },
-    count: { 0: { by: 1, from: 6 }, 1: { by: 5, from: 5 }, 2: { by: 2, from: 46 } },
-    skill: { 0: "Adding and taking away within 5, counting up from 6", 1: "Tens and ones, doubles, counting by 5s", 2: "Adding and taking away tens, counting by 2s" },
+    word: { 0: ["hot", "very, very warm"], 1: ["rock", "a hard bit of stone"], 2: ["molten", "melted by great heat"], 3: ["scorch", "to burn the outside of a thing"] },
+    math: { 0: ["sub5", "add5"], 1: ["ten", "doubles"], 2: ["addTens", "subTens"], 3: ["times", "share"] },
+    count: { 0: { by: 1, from: 6 }, 1: { by: 5, from: 5 }, 2: { by: 2, from: 46 }, 3: { by: 4, from: 4 } },
+    skill: { 0: "Adding and taking away within 5, counting up from 6", 1: "Tens and ones, doubles, counting by 5s", 2: "Adding and taking away tens, counting by 2s", 3: "Multiplying and dividing, counting by 4s" },
     bits: [run(8), step(1), run(3), step(1), run(4), BS, run(4), R, run(4), PC, run(5), gap(2.4), run(3), gap(2.4), run(4), D, run(10), G, W, run(6), SP, gap(2.6), run(8), B, run(9)],
   },
   {
     id: "lava-leap", world: "lava", name: "Lava Leap",
     story: "The path will crumble under your feet. Keep moving and grab the cell!",
-    word: { 0: ["run", "to go fast on your feet"], 1: ["melt", "to turn soft and runny from heat"], 2: ["crumble", "to break into little bits"] },
-    math: { 0: ["add5", "sub5"], 1: ["add20", "doubles"], 2: ["add1", "groups"] },
-    count: { 0: { by: 10, from: 10 }, 1: { by: 10, from: 10 }, 2: { by: 10, from: 7 } },
-    skill: { 0: "Adding and taking away within 5, counting by 10s", 1: "Adding within 20, doubles, counting by 10s", 2: "Adding to a two-digit number, equal groups, counting by 10s from any number" },
+    word: { 0: ["run", "to go fast on your feet"], 1: ["melt", "to turn soft and runny from heat"], 2: ["crumble", "to break into little bits"], 3: ["erupt", "to burst out, like lava"] },
+    math: { 0: ["add5", "sub5"], 1: ["add20", "doubles"], 2: ["add1", "groups"], 3: ["times", "round"] },
+    count: { 0: { by: 10, from: 10 }, 1: { by: 10, from: 10 }, 2: { by: 10, from: 7 }, 3: { by: 6, from: 6 } },
+    skill: { 0: "Adding and taking away within 5, counting by 10s", 1: "Adding within 20, doubles, counting by 10s", 2: "Adding to a two-digit number, equal groups, counting by 10s from any number", 3: "Multiplying, rounding, counting by 6s" },
     bits: [run(7), fall(3), run(4), S, run(8), SP, gap(2.6), run(7), D, run(10), G, BS, run(4), fall(3), run(4), W, run(5), R, run(5), PL, run(3), B, run(9)],
   },
   {
     id: "rock-ride", world: "lava", name: "Rock Ride",
     story: "The Grump King is back, and he is mad. Send him flying again!",
-    word: { 0: ["zap", "a fast flash of power"], 1: ["ride", "to sit on a thing as it moves"], 2: ["furious", "very, very angry"] },
-    math: { 0: ["sub5", "one", "add5", "sub5"], 1: ["add20", "sub10", "miss10", "add20"], 2: ["addTens", "subTens", "add1", "groups"] },
-    count: { 0: { by: 1, from: 11 }, 1: { by: 2, from: 10 }, 2: { by: 10, from: 130 } },
-    skill: { 0: "Adding and taking away within 5, one more, counting up from 11", 1: "Adding within 20, missing numbers, counting by 2s", 2: "Adding and taking away tens, equal groups, counting by 10s past 100" },
+    word: { 0: ["zap", "a fast flash of power"], 1: ["ride", "to sit on a thing as it moves"], 2: ["furious", "very, very angry"], 3: ["rescue", "to save from danger"] },
+    math: { 0: ["sub5", "one", "add5", "sub5"], 1: ["add20", "sub10", "miss10", "add20"], 2: ["addTens", "subTens", "add1", "groups"], 3: ["times", "missTimes", "sub3", "share"] },
+    count: { 0: { by: 1, from: 11 }, 1: { by: 2, from: 10 }, 2: { by: 10, from: 130 }, 3: { by: 25, from: 25 } },
+    skill: { 0: "Adding and taking away within 5, one more, counting up from 11", 1: "Adding within 20, missing numbers, counting by 2s", 2: "Adding and taking away tens, equal groups, counting by 10s past 100", 3: "Multiplying, dividing, missing factors, taking away within 1,000, counting by 25s" },
     bits: [run(7), R, run(4), B, run(4), fall(2), run(3), R, run(4), WS, run(4), D, run(10), G, step(1.2), run(3), S, run(8), SP, gap(2.6), run(8), KS, run(9)],
   },
   {
     id: "star-gate", world: "dock", name: "Star Gate",
     story: "We are in space now. The star dock has three cells left.",
-    word: { 0: ["sky", "what is up above us"], 1: ["star", "a far-off sun that shines at night"], 2: ["orbit", "to travel around a planet"] },
-    math: { 0: ["add10", "sub5"], 1: ["sub20", "ten"], 2: ["add2", "sub1"] },
-    count: { 0: { by: 10, from: 30 }, 1: { by: 5, from: 25 }, 2: { by: 5, from: 75 } },
-    skill: { 0: "Adding within 10, taking away within 5, counting by 10s", 1: "Taking away within 20, tens and ones, counting by 5s", 2: "Two-digit adding and taking away, counting by 5s past 100" },
+    word: { 0: ["sky", "what is up above us"], 1: ["star", "a far-off sun that shines at night"], 2: ["orbit", "to travel around a planet"], 3: ["galaxy", "a giant group of stars"] },
+    math: { 0: ["add10", "sub5"], 1: ["sub20", "ten"], 2: ["add2", "sub1"], 3: ["timesBig", "add3"] },
+    count: { 0: { by: 10, from: 30 }, 1: { by: 5, from: 25 }, 2: { by: 5, from: 75 }, 3: { by: 7, from: 7 } },
+    skill: { 0: "Adding within 10, taking away within 5, counting by 10s", 1: "Taking away within 20, tens and ones, counting by 5s", 2: "Two-digit adding and taking away, counting by 5s past 100", 3: "Multiplying by 7, 8 and 9, adding within 1,000, counting by 7s" },
     bits: [run(7), pads(3), run(4), W, run(8), SP, gap(2.8), run(7), BS, run(3), step(1.3), run(3), gap(2.6), run(4), D, run(10), G, R, run(3), PC, run(4), fall(3), run(10), G, B, run(9)],
   },
   {
     id: "moon-hop", world: "dock", name: "Moon Hop",
     story: "So close! Hop across the moon pads to the next cell.",
-    word: { 0: ["jet", "a very fast plane"], 1: ["moon", "the big light in the night sky"], 2: ["crater", "a big hole made by a space rock"] },
-    math: { 0: ["add10", "after"], 1: ["three", "sub20"], 2: ["groups", "add2"] },
-    count: { 0: { by: 1, from: 14 }, 1: { by: 10, from: 4 }, 2: { by: 100, from: 100 } },
-    skill: { 0: "Adding within 10, counting on, counting up from 14", 1: "Adding three numbers, taking away within 20, ten more", 2: "Equal groups, two-digit adding, counting by 100s" },
+    word: { 0: ["jet", "a very fast plane"], 1: ["moon", "the big light in the night sky"], 2: ["crater", "a big hole made by a space rock"], 3: ["gravity", "the pull that keeps us on the ground"] },
+    math: { 0: ["add10", "after"], 1: ["three", "sub20"], 2: ["groups", "add2"], 3: ["shareBig", "tensTimes"] },
+    count: { 0: { by: 1, from: 14 }, 1: { by: 10, from: 4 }, 2: { by: 100, from: 100 }, 3: { by: 8, from: 8 } },
+    skill: { 0: "Adding within 10, counting on, counting up from 14", 1: "Adding three numbers, taking away within 20, ten more", 2: "Equal groups, two-digit adding, counting by 100s", 3: "Dividing by 6 to 9, multiplying by tens, counting by 8s" },
     bits: [run(6), R, run(3), R, run(4), S, run(11), G, pads(3), run(3), D, run(3), step(1.4), run(3), step(1.4), run(8), SP, gap(2.8), run(7), WS, run(3), fall(3), run(4), B, run(10), G, PL, run(4), BS, run(9)],
   },
   {
     id: "blast-off", world: "dock", name: "Blast Off",
     story: "This is it. Beat the Grump King, fix the ship, and fly home!",
-    word: { 0: ["win", "to come in first"], 1: ["ship", "a thing that flies in space or sails"], 2: ["launch", "to send a rocket up"] },
-    math: { 0: ["add10", "sub5", "one", "add10"], 1: ["add20", "sub20", "three", "add20"], 2: ["add2", "sub1", "addTens", "add2"] },
-    count: { 0: { by: 10, from: 50 }, 1: { by: 10, from: 37 }, 2: { by: 10, from: 95 } },
-    skill: { 0: "Adding within 10, taking away within 5, counting by 10s", 1: "Adding and taking away within 20, three numbers, counting by 10s from any number", 2: "Two-digit adding and taking away, counting by 10s past 100" },
+    word: { 0: ["win", "to come in first"], 1: ["ship", "a thing that flies in space or sails"], 2: ["launch", "to send a rocket up"], 3: ["voyage", "a long trip by sea or in space"] },
+    math: { 0: ["add10", "sub5", "one", "add10"], 1: ["add20", "sub20", "three", "add20"], 2: ["add2", "sub1", "addTens", "add2"], 3: ["timesBig", "shareBig", "missTimes", "tensTimes"] },
+    count: { 0: { by: 10, from: 50 }, 1: { by: 10, from: 37 }, 2: { by: 10, from: 95 }, 3: { by: 9, from: 9 } },
+    skill: { 0: "Adding within 10, taking away within 5, counting by 10s", 1: "Adding and taking away within 20, three numbers, counting by 10s from any number", 2: "Two-digit adding and taking away, counting by 10s past 100", 3: "Multiplying and dividing up to 9 times 9, missing factors, multiplying by tens, counting by 9s" },
     bits: [run(6), pads(2), run(3), R, run(3), BS, run(11), G, fall(3), run(3), S, run(8), SP, gap(2.8), run(7), W, run(4), D, run(11), G, step(1.4), run(3), R, run(4), PL, run(10), G, KM, run(9)],
   },
 ];
@@ -520,8 +606,7 @@ export type Ask = { type: "blocks" | "words" | "boss"; asks: Problem[] } | { typ
 /** `canSpeak` is whether this device can say a word out loud. Without it, nothing asks "which word do you hear?" */
 export function quiz(level: Level, g: Grade, r: Rand = Math.random, canSpeak = true): Ask[] {
   const kinds = level.math[g], codes = shuffle(r, PASSWORDS[g]), words = shuffle(r, VOCAB[g]), sets = shuffle(r, HEAR[g]), lines = shuffle(r, FILL[g]);
-  // Sentences to build are a little easier than the ones to read out loud.
-  const short = shuffle(r, PASSWORDS[g === 2 ? 1 : 0]).filter((p) => !codes.slice(0, 2).includes(p));
+  const short = shuffle(r, linesOf(g)).filter((p) => !codes.slice(0, 2).includes(p));
   let [m, d, v, b] = [0, 0, LEVELS.indexOf(level), 0];
   const next = () => problem(kinds[m++ % kinds.length], r);
   // Word questions take turns: what it means, which one you hear, which one fits.

@@ -29,8 +29,10 @@ const KEY = "lula:hop";
 type Pick = { hero: HeroId | null; grade: Grade | null };
 const NO_3D = "This computer can't draw 3D. A phone or another computer will probably work.";
 const NO_NAMES = new Set<string>();
+const BIG_HOME = "/lula/little/deck/games";
 
-export function HopSquad({ mayListen }: { /** Their parent said yes to the browser's own speech service. */ mayListen: boolean }) {
+export function HopSquad({ mayListen, big = false }: { /** Their parent said yes to the browser's own speech service. */ mayListen: boolean; /** On the 3rd to 5th grade side: starts at 3rd grade, and Back goes to their games. */ big?: boolean }) {
+  const home = big ? BIG_HOME : "/lula/little";
   const { done } = useLula();
   const [pick, setPick] = useState<Pick>({ hero: null, grade: null });
   const [changing, setChanging] = useState(false);
@@ -59,16 +61,19 @@ export function HopSquad({ mayListen }: { /** Their parent said yes to the brows
       {!pick.hero || pick.grade === null || changing ? (
         <Choose
           pick={pick}
-          onPick={(p) => {
+          home={home}
+          onPick={(picked) => {
+            // A 3rd to 5th grader isn't asked. They can still change it on the map.
+            const p = big && picked.hero && picked.grade === null ? { ...picked, grade: 3 as Grade } : picked;
             keep(p);
             if (p.hero && p.grade !== null) setChanging(false);
           }}
         />
       ) : (
-        <LevelMap pick={pick} done={done} onPlay={(level) => (sfx.beep(), setRun({ level, key: 1 }))} onChange={() => setChanging(true)} onGrade={(grade) => keep({ ...pick, grade })} />
+        <LevelMap pick={pick} done={done} home={home} onPlay={(level) => (sfx.beep(), setRun({ level, key: 1 }))} onChange={() => setChanging(true)} onGrade={(grade) => keep({ ...pick, grade })} />
       )}
       <p className="mx-auto max-w-3xl px-4 pb-14 pt-8 text-lg sm:px-6">
-        <strong>For the grown-up next to them:</strong> this practices counting, adding and taking away, what words mean, and reading a short sentence out loud. Stuck? The Help button in the game stops everything and tells you how to coach the question. Two falls in the same spot and a cloud carries them over. The doors listen with the speech tool already in the browser. Nothing is recorded or kept. With no microphone, kids hear the password and tap its words in order.
+        <strong>For the grown-up next to them:</strong> this practices counting, adding and taking away, what words mean, and reading a short sentence out loud. 3rd grade adds multiplying, dividing and rounding. Stuck? The Help button in the game stops everything and tells you how to coach the question. Two falls in the same spot and a cloud carries them over. The doors listen with the speech tool already in the browser. Nothing is recorded or kept. With no microphone, kids hear the password and tap its words in order.
       </p>
     </div>
   );
@@ -76,7 +81,7 @@ export function HopSquad({ mayListen }: { /** Their parent said yes to the brows
 
 /* Pick a hero and a grade */
 
-function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
+function Choose({ pick, home, onPick }: { pick: Pick; home: string; onPick: (p: Pick) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const room = useRef<{ stop: () => void; pick: (id: HeroId | null) => void } | null>(null);
   const [spots, setSpots] = useState([1 / 6, 1 / 2, 5 / 6]);
@@ -110,7 +115,7 @@ function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
         {can === false && <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-xl font-bold text-white">{NO_3D}</p>}
         {can && !ready && <p className="hop-loading">Getting the squad…</p>}
         <div className="hop-title">
-          <Link href="/lula/little" className="little-round" aria-label="Back to LULA Littles">
+          <Link href={home} className="little-round" aria-label={home === BIG_HOME ? "Back to the games" : "Back to LULA Littles"}>
             <ArrowLeft className="h-7 w-7" aria-hidden />
           </Link>
           <h1>{HOP.name}</h1>
@@ -130,7 +135,7 @@ function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
         ) : (
           <>
             <h2 className="text-3xl sm:text-4xl">What grade are you in?</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {GRADES.map((g) => (
                 <button key={g.id} type="button" className="little-btn little-btn-gold" disabled={can === false} onClick={() => (sfx.beep(), onPick({ ...pick, grade: g.id }))}>
                   {g.name}
@@ -146,7 +151,7 @@ function Choose({ pick, onPick }: { pick: Pick; onPick: (p: Pick) => void }) {
 
 /* The map: three worlds, nine star cells */
 
-function LevelMap({ pick, done, onPlay, onChange, onGrade }: { pick: Pick; done: readonly string[]; onPlay: (level: number) => void; onChange: () => void; onGrade: (g: Grade) => void }) {
+function LevelMap({ pick, done, home, onPlay, onChange, onGrade }: { pick: Pick; done: readonly string[]; home: string; onPlay: (level: number) => void; onChange: () => void; onGrade: (g: Grade) => void }) {
   const grade = pick.grade!;
   const name = HEROES.find((h) => h.id === pick.hero)!.name;
   const won = LEVELS.map((l) => done.includes(levelKey(grade, l.id)));
@@ -155,7 +160,7 @@ function LevelMap({ pick, done, onPlay, onChange, onGrade }: { pick: Pick; done:
   return (
     <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/lula/little" className="little-round" aria-label="Back to LULA Littles">
+        <Link href={home} className="little-round" aria-label={home === BIG_HOME ? "Back to the games" : "Back to LULA Littles"}>
           <ArrowLeft className="h-7 w-7" aria-hidden />
         </Link>
         <h1 className="text-4xl sm:text-5xl">{HOP.name}</h1>
@@ -440,6 +445,8 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
       t.heardOf += of;
       t.wordHelp += help;
       game.current?.open(at.gate);
+      // The card goes the moment the password is right. It never waits for the game to say they walked on.
+      setAt(null);
     },
     [at],
   );
@@ -703,6 +710,8 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
   const modeled = useRef(false);
   const noted = useRef(new Map<WordId, WordNote>());
   const opened = useRef(false);
+  /** It's open: this card is done, whatever else is going on. */
+  const [over, setOver] = useState(false);
 
   const told = useCallback(
     (got: boolean[], upTo: number, left: boolean) => {
@@ -727,8 +736,10 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
   useEffect(() => {
     if (!all || opened.current) return;
     opened.current = true;
+    ears.stop();
+    setOver(true);
     onOpen(ears.got.filter(Boolean).length, words.length, help);
-  }, [all, help, onOpen, words, ears.got]);
+  }, [all, help, onOpen, words, ears]);
   // With no microphone, the password is said and they find its words.
   useEffect(() => {
     if (tapping) say(phrase, true);
@@ -751,6 +762,7 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
     setPlaced(words.length);
     if (opened.current) return;
     opened.current = true;
+    setOver(true);
     onOpen(0, 0, help);
   };
   const hear = () => {
@@ -760,7 +772,7 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
     say(phrase, true);
   };
 
-  if (way === undefined) return null;
+  if (way === undefined || over) return null;
   if (tapping)
     return (
       <div className="hop-card hop-door" role="group" aria-label={pit ? "Pit pass" : "Password door"}>
