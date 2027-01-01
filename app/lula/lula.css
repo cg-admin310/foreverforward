@@ -1517,6 +1517,17 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
 .hop-card p { font-size: 1.15rem; line-height: 1.25; }
 .hop-ask { font: 700 clamp(2.1rem, 6vw, 3.4rem)/1.05 var(--font-pop), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hop-ask-words { font-size: clamp(1.5rem, 4.4vw, 2.2rem); white-space: normal; }
+/* Zoom Crew: it shares Hop Squad's cards and buttons, and adds these */
+.zoom-place { display: flex; align-items: center; gap: 0.3rem; border-radius: 99px; background: #fffdf5; padding: 0.3rem 1rem 0.35rem 0.7rem; color: #101d38; font: 700 1.35rem var(--font-pop), sans-serif; box-shadow: 0 4px 0 #101d3859; white-space: nowrap; }
+.zoom-place[data-first="true"] { background: #ffd23f; box-shadow: 0 0 18px #ffd23f; }
+.zoom-count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fffdf5; font: 700 clamp(6rem, 26vw, 13rem) var(--font-pop), sans-serif; -webkit-text-stroke: 10px #101d38; paint-order: stroke fill; pointer-events: none; animation: lula-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.zoom-go { margin-top: 0.45rem; border-radius: 99px; background: #2fbf5b; padding: 0.35rem 2.2rem 0.45rem; color: #fffdf5; font: 700 1.6rem var(--font-pop), sans-serif; box-shadow: 0 5px 0 #17803a; animation: zoom-pulse 0.9s ease-in-out infinite; }
+.zoom-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #17803a; }
+@keyframes zoom-pulse { 50% { scale: 1.08; } }
+.zoom-wins { display: flex; align-items: center; gap: 0.5rem; color: #ffd23f; font-size: 1.15rem; }
+.zoom-gold { color: #f2a30f; }
+@media (prefers-reduced-motion: reduce) { .zoom-go, .zoom-count { animation: none; } }
+@media (max-width: 640px) { .zoom-place { position: absolute; left: 0; top: 3.6rem; } .zoom-full { display: none; } }
 .hop-hearts { display: flex; align-items: center; justify-content: center; gap: 0.3rem; color: #d92d3a; font-weight: 700; }
 .hop-door { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: min(36rem, calc(100% - 1.6rem)); max-width: none; }
 .hop-letters { display: flex; gap: 0.25rem; }
@@ -1542,6 +1553,11 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
 .hop-mic:active { transform: translateY(3px); box-shadow: 0 2px 0 #b97d1b; }
 .hop-mic[data-on="true"] { background: #ff5a4f; color: #fffdf5; box-shadow: 0 5px 0 #a8302a; animation: hop-pulse 1s ease-in-out infinite; }
 @keyframes hop-pulse { 50% { scale: 1.06; } }
+.hop-streak { position: absolute; left: 50%; top: 38%; translate: -50% 0; display: flex; align-items: center; gap: 0.35rem; border-radius: 99px; background: #ff8a1f; padding: 0.35rem 1.3rem 0.5rem 1rem; color: #fffdf5; font: 700 clamp(1.5rem, 5vw, 2.1rem) var(--font-pop), sans-serif; box-shadow: 0 5px 0 #101d3859; white-space: nowrap; pointer-events: none; animation: hop-streak 2s ease-out forwards; }
+.hop-streak.zoom-pass { top: 50%; background: #fffdf5; color: #101d38; }
+@keyframes hop-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hop-streak { animation-name: hop-fade; } }
+@keyframes hop-streak { 0% { opacity: 0; scale: 0.5; } 12% { opacity: 1; scale: 1.12; } 22% { scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: -50% -1.5rem; } }
 .hop-note { min-height: 1.3em; }
 .hop-swap { font-weight: 700; text-decoration: underline; cursor: pointer; }
 .hop-tile { min-height: 52px; border-radius: 1rem; background: #ffb92e; padding: 0 1rem 0.1rem; font: 700 1.45rem var(--font-pop), sans-serif; box-shadow: 0 4px 0 #b97d1b; cursor: pointer; }

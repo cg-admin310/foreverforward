@@ -14,6 +14,7 @@ import type { PicId } from "@/lib/lula/little/pics";
 import { RESCUE } from "@/lib/lula/little/rescue";
 import { STORE } from "@/lib/lula/little/store";
 import { HOP } from "@/lib/lula/little/hop";
+import { ZOOM } from "@/lib/lula/little/zoom";
 import { WEATHER } from "@/lib/lula/little/weather";
 import { useLula } from "@/lib/lula/progress";
 import { LITTLE_WONDERS, wonderHref } from "@/lib/lula/wonder";
@@ -26,6 +27,7 @@ const SIGN: Record<string, PicId> = { "frog-hop": "frog", "cookie-words": "cooki
 const photos: Record<string,string> = { "frog-hop": "paper-hill", "bug-garden": "bug-garden" };
 const BIG = [
   { ...HOP, art: "/images/lula/hop/door.webp", line: "Run. Jump. Beat the Grump King.", go: "Start the run", again: "Keep running" },
+  { ...ZOOM, art: "/images/lula/zoom/door.webp", line: "Pick a lane. Hit the boost. Win the cup.", go: "Start racing", again: "Race again" },
   { ...BESSIE, art: "/images/lula/bessie/door.webp", line: "Learn the words. Take the lesson. Fly the show.", go: "Learn to fly", again: "Fly again" },
   { ...FACTORY, art: "/images/lula/factory/door.webp", line: "Build it. Test it. Fix it. Keep it.", go: "Build a robot", again: "Build another robot" },
   { ...RESCUE, art: "/images/lula/rescue/door.webp", line: "Plan the way. Fly it. Bring everybody home.", go: "Start a rescue", again: "Find another robot" },
@@ -68,8 +70,8 @@ export function PlayCards() {
   return (
     <>
       <ul className="mb-4 grid gap-4 sm:mb-6 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
-        {BIG.map((g, i) => (
-        <li key={g.id} className={i < 3 ? "xl:col-span-4" : "xl:col-span-3"}>
+        {BIG.map((g) => (
+        <li key={g.id} className="xl:col-span-3">
           <Link href={g.href} className="fac-door little-card">
             <Image src={g.art} width={1200} height={750} unoptimized alt="" />
             <span>

@@ -43,6 +43,8 @@ export interface Game {
   jump: () => void;
   /** The password was right: open this door. */
   open: (gate: number) => void;
+  /** Right answers in a row: sparks fly off the hero. */
+  hot: (on: boolean) => void;
   /** How many stars there are to find. */
   stars: number;
 }
@@ -141,6 +143,7 @@ export function play(canvas: HTMLCanvasElement, o: { level: Level; grade: Grade;
   st.scene.add(terrain(course, world), me.root);
   const aura = halo("#FFE45C", 3.1);
   aura.visible = false;
+  let [hot, ember] = [false, 0];
   const puff = cloud();
   const tip = halo("#FFFFFF", 3.4);
   tip.visible = false;
@@ -645,6 +648,10 @@ export function play(canvas: HTMLCanvasElement, o: { level: Level; grade: Grade;
         fx.burst(1, [hx - face * 0.2, hy + 0.2 + Math.random() * 0.7, 0.2], ["#FFE45C", "#FFFFFF", "#FFC93A"], { speed: 0.8, up: 0.6, pull: 1, size: 0.09, life: 0.5 });
       }
     }
+    if (hot && !win && wet <= 0 && (ember -= dt) < 0) {
+      ember = 0.07;
+      fx.burst(1, [hx - face * 0.25, hy + 0.1 + Math.random() * 0.5, 0.25], ["#FF8A3D", "#FFD23F", "#FF5C8A"], { speed: 0.7, up: 0.9, pull: 0.6, size: 0.1, life: 0.55 });
+    }
     aura.visible = power > 0 && wet <= 0 && !win && (power > 2 || Math.sin(t * 22) > 0);
     aura.position.set(hx, hy + 0.55, -0.5);
     aura.material.opacity = 0.6 + Math.sin(t * 9) * 0.15;
@@ -827,6 +834,7 @@ export function play(canvas: HTMLCanvasElement, o: { level: Level; grade: Grade;
       for (const b of live.blocks) b.shown = b.value === live.asks[live.round]?.answer;
       for (const s of live.stones) if (s.fake) s.view.dull();
     },
+    hot: (on) => void (hot = on),
     hold: (way, on) => void (touch[way] = on),
     jump: () => void (buffer = 0.14),
     open: (i) => {
@@ -888,13 +896,13 @@ export function lobby(canvas: HTMLCanvasElement, hooks: { onReady: () => void; o
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
   });
-  const sun = new THREE.DirectionalLight("#FFFFFF", 2.4);
+  const sun = new THREE.DirectionalLight("#FFFFFF", 1.9);
   sun.position.set(-3, 8, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -2, near: 1, far: 30 });
   sun.shadow.radius = 4;
-  st.scene.add(new THREE.HemisphereLight("#DCE8FF", "#4A5BC4", 1.2), sun);
+  st.scene.add(new THREE.HemisphereLight("#DCE8FF", "#4A5BC4", 0.95), sun);
   cast.forEach((c, i) => {
     const stand = part(new THREE.CylinderGeometry(0.85, 0.98, 0.3, 48), toy(["#2E7BFF", "#3CC85E", "#8A5CFF"][i], { roughness: 0.3 }), [c.p.root.position.x, 0.15, 0]);
     stand.receiveShadow = true;

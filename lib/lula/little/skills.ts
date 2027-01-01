@@ -37,6 +37,18 @@ export const SKILLS = {
   wind: { name: "What wind can move", did: "Chose a wind strong enough to carry something, but not too strong" },
   predict: { name: "Guessing first, then checking", did: "Said what the weather would do, then watched to find out" },
   fix: { name: "Finding a problem and fixing it", did: "Saw what went wrong, changed that part and tried again" },
+  // Hop Squad and Zoom Crew: each question in a run or a race is one of these.
+  plus: { name: "Adding", did: "Added two or three numbers and picked the answer" },
+  minus: { name: "Taking away", did: "Took one number away from another and picked the answer" },
+  missing: { name: "Finding the missing number", did: "Worked out what to add to reach a number" },
+  tens: { name: "Adding and taking away with tens and ones", did: "Added or took away with numbers up to 100" },
+  groups: { name: "Counting equal groups", did: "Found how many there are in groups of 2, 5 or 10" },
+  skip: { name: "Counting in order and skip counting", did: "Counted on by 1s, 2s, 5s, 10s or 100s without skipping one" },
+  meaning: { name: "Knowing what a word means", did: "Read three words and picked the one that matched a meaning" },
+  fits: { name: "Reading a sentence for sense", did: "Picked the word that makes a sentence make sense" },
+  hearword: { name: "Matching a word they hear to print", did: "Heard a word and found it among words that look alike" },
+  sentence: { name: "Building a sentence", did: "Put the words of a sentence in order" },
+  aloud: { name: "Reading out loud", did: "Read a short sentence out loud, and the game heard every word" },
 } as const;
 export type SkillId = keyof typeof SKILLS;
 /** How many times it came up, how many of those went right the first time, and how many in a row lately. */

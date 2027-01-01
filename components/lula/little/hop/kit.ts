@@ -23,8 +23,9 @@ export function studio(canvas: HTMLCanvasElement, frame: (dt: number, t: number)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   let sharp = Math.min(devicePixelRatio || 1, 1.75);
   renderer.setPixelRatio(sharp);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  // Colors stay the colors they were painted: this one doesn't fade bright paint toward white.
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.86;
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
   const room = new THREE.PMREMGenerator(renderer);
@@ -37,7 +38,8 @@ export function studio(canvas: HTMLCanvasElement, frame: (dt: number, t: number)
   try {
     fancy = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
     fancy.addPass(new RenderPass(scene, camera));
-    fancy.addPass(new UnrealBloomPass(new THREE.Vector2(2, 2), 0.36, 0.5, 0.98));
+    // Only things that give off light glow. White paint in the sun doesn't.
+    fancy.addPass(new UnrealBloomPass(new THREE.Vector2(2, 2), 0.2, 0.42, 1.12));
     fancy.addPass(new OutputPass());
   } catch {
     fancy = null;

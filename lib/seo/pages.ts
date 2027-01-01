@@ -339,6 +339,12 @@ export const PAGES: Record<string, PageSeo> = {
       "The Grump King zapped the ship. Run, jump, stomp grumps, pop word bubbles and read passwords out loud to win back nine star cells. Free, K to 2nd grade.",
     image: "/images/lula/hop/share.webp",
   },
+  "/lula/little/zoom-crew": {
+    title: "Zoom Crew: a free 3D math and reading racing game, K to 2nd grade",
+    description:
+      "Race a kart as a cheetah, a penguin or a bear. Right answers make you fast: pick the answer lane, take the right ramp and read the pit pass out loud. Free, K to 2nd grade.",
+    image: "/images/lula/zoom/share.webp",
+  },
   "/lula/little/deck": {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
     description:

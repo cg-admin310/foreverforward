@@ -88,6 +88,7 @@ const staticRoutes = [
   "/lula/little/weather-machine",
   "/lula/little/fly-with-bessie",
   "/lula/little/hop-squad",
+  "/lula/little/zoom-crew",
   "/lula/little/full-sync",
   "/lula/little/planet",
   "/lula/little/library",

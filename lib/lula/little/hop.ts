@@ -21,6 +21,7 @@
 
 import { shuffle } from "./games";
 import { bare, wordsOn } from "./heard";
+import type { SkillId } from "./skills";
 
 export const HOP = { id: "hop-squad", name: "Hop Squad", href: "/lula/little/hop-squad", bucket: "math", skill: "Adding, taking away and skip counting" } as const;
 /** 0 is kindergarten. */
@@ -81,6 +82,8 @@ export interface Problem {
   listen?: boolean;
   /** For the list of what was missed, when the sign alone wouldn't say enough. */
   note?: string;
+  /** What it practices, for the list of what they can do. */
+  skill?: SkillId;
 }
 /** The answer, one wrong answer somebody might really pick, and one that's close. */
 function blocks(r: Rand, answer: number, traps: number[]): number[] {
@@ -88,7 +91,9 @@ function blocks(r: Rand, answer: number, traps: number[]): number[] {
   const wrong = [...new Set([...traps.slice(0, 1), ...close])].filter((n) => n >= 0 && n !== answer).slice(0, 2);
   return shuffle(r, [answer, ...wrong]);
 }
-export function problem(kind: Kind, r: Rand = Math.random): Problem {
+const KIND_SKILL: Record<Kind, SkillId> = { after: "skip", one: "plus", add5: "plus", sub5: "minus", add10: "plus", sub10: "minus", miss10: "missing", ten: "tens", doubles: "plus", add20: "plus", sub20: "minus", three: "plus", addTens: "tens", subTens: "tens", add1: "tens", sub1: "tens", add2: "tens", groups: "groups" };
+export const problem = (kind: Kind, r: Rand = Math.random): Problem => ({ ...sum(kind, r), skill: KIND_SKILL[kind] });
+function sum(kind: Kind, r: Rand): Problem {
   const make = (ask: string, say: string, answer: number, hint: string, traps: number[] = [], yes = `${say} is ${answer}.`): Problem => ({ ask, say, answer, hint, yes, picks: blocks(r, answer, traps) });
   const plus = (a: number, b: number, hint: string, traps: number[] = []) => make(`${a} + ${b} = ?`, `${a} plus ${b}`, a + b, hint, traps);
   const minus = (a: number, b: number, hint: string, traps: number[] = []) => make(`${a} − ${b} = ?`, `${a} take away ${b}`, a - b, hint, traps);
@@ -289,8 +294,8 @@ const VOCAB: Record<Grade, [ask: string, right: string, wrong: string, other: st
   ],
 };
 export const vocabOf = (g: Grade) => VOCAB[g];
-function wordAsk([ask, right, wrong, other, yes]: (typeof VOCAB)[Grade][number], r: Rand): Problem {
-  return { ask, say: ask, answer: right, picks: shuffle(r, [right, wrong, other]), hint: "Not that one. Read each word again.", yes };
+export function wordAsk([ask, right, wrong, other, yes]: (typeof VOCAB)[Grade][number], r: Rand): Problem {
+  return { ask, say: ask, answer: right, picks: shuffle(r, [right, wrong, other]), hint: "Not that one. Read each word again.", yes, skill: "meaning" };
 }
 
 /** Which word do you hear? Three words that look alike. */
@@ -318,12 +323,12 @@ const FILL: Record<Grade, [line: string, right: string, wrong: string, other: st
 };
 export const hearOf = (g: Grade) => HEAR[g];
 export const fillOf = (g: Grade) => FILL[g];
-function hearAsk(set: string[], r: Rand): Problem {
+export function hearAsk(set: string[], r: Rand): Problem {
   const w = pick(r, set);
-  return { ask: "Which word do you hear?", say: `Find the word: ${w}.`, answer: w, picks: shuffle(r, set), hint: "Say it slowly. Look at the first sound and the last sound.", yes: `That word is ${w}.`, listen: true, note: `Find the word: ${w}` };
+  return { ask: "Which word do you hear?", say: `Find the word: ${w}.`, answer: w, picks: shuffle(r, set), hint: "Say it slowly. Look at the first sound and the last sound.", yes: `That word is ${w}.`, listen: true, note: `Find the word: ${w}`, skill: "hearword" };
 }
-function fillAsk([line, right, wrong, other]: (typeof FILL)[Grade][number], r: Rand): Problem {
-  return { ask: line, say: `${line.replace("___", "blank")} Which word fits?`, answer: right, picks: shuffle(r, [right, wrong, other]), hint: "Read it with each word. Which one makes sense?", yes: line.replace("___", right) };
+export function fillAsk([line, right, wrong, other]: (typeof FILL)[Grade][number], r: Rand): Problem {
+  return { ask: line, say: `${line.replace("___", "blank")} Which word fits?`, answer: right, picks: shuffle(r, [right, wrong, other]), hint: "Read it with each word. Which one makes sense?", yes: line.replace("___", right), skill: "fits" };
 }
 
 /* Bubbles to pop in order: the numbers of a count, or the words of a sentence */

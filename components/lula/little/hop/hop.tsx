@@ -17,7 +17,8 @@ import { useListen, useWay, type Way } from "@/lib/lula/little/listen";
 import { hush, say } from "@/lib/lula/little/say";
 import { wordId, type WordId, type WordNote } from "@/lib/lula/little/word-list";
 import { missedOf } from "@/lib/lula/learning";
-import { award, countPlay, doneOnce, markStart, noteWords, saveBest, useLula } from "@/lib/lula/progress";
+import { award, countPlay, doneOnce, markStart, noteSkills, noteWords, saveBest, useLula } from "@/lib/lula/progress";
+import type { SkillId } from "@/lib/lula/little/skills";
 import { sfx, useMuted } from "@/lib/lula/sound";
 import { useCalm, useCanDraw } from "@/components/lula/stage-box";
 import { SayButton } from "../say-button";
@@ -226,6 +227,11 @@ interface Tally {
   heardOf: number;
   wordHelp: number;
   solved: number;
+  /** Each thing they did, and whether it went right the first time with no help. */
+  seen: [SkillId, boolean][];
+  /** First tries in a row right now, and the most so far. */
+  row: number;
+  best: number;
 }
 
 function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { index: number; grade: Grade; hero: HeroId; mayListen: boolean; onLeave: () => void; onAgain: () => void; onNext: (() => void) | null }) {
@@ -258,10 +264,11 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
   const [answered, setAnswered] = useState(false);
   const [letters, setLetters] = useState<boolean[]>(() => [...word].map(() => false));
   const [power, setPower] = useState(false);
-  const [won, setWon] = useState<{ stars: number; first: number; vocab: number } | null>(null);
+  const [won, setWon] = useState<{ stars: number; first: number; vocab: number; best: number } | null>(null);
+  const [streak, setStreak] = useState(0);
   const [helping, setHelping] = useState(false);
   const [ride, setRide] = useState(false);
-  const tally = useRef<Tally>({ right: 0, missed: [], hints: 0, vocab: 0, vocabMissed: [], doors: 0, aloud: 0, heard: 0, heardOf: 0, wordHelp: 0, solved: 0 });
+  const tally = useRef<Tally>({ right: 0, missed: [], hints: 0, vocab: 0, vocabMissed: [], doors: 0, aloud: 0, heard: 0, heardOf: 0, wordHelp: 0, solved: 0, seen: [], row: 0, best: 0 });
   const helped = useCallback(
     (i: number) => {
       if (hinted.current === spot.current) return;
@@ -320,12 +327,18 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
           onAnswer: (i, round, first) => {
             const a = asks[i];
             if (a.type === "door") return;
+            t.row = first ? t.row + 1 : 0;
+            t.best = Math.max(t.best, t.row);
+            setStreak(t.row);
+            game.current?.hot(t.row >= 2);
             if (a.type === "stones") {
+              t.seen.push(["skip", first]);
               if (first) t.right++;
               else t.missed.push(a.stones.text);
               return say(a.stones.yes);
             }
             if (a.type === "pops") {
+              t.seen.push([a.pops.kind === "math" ? "skip" : "sentence", first]);
               if (a.pops.kind === "math") {
                 if (first) t.right++;
                 else t.missed.push(a.pops.text);
@@ -334,6 +347,7 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
               return say(a.pops.yes);
             }
             const p = a.asks[round];
+            if (p.skill) t.seen.push([p.skill, first]);
             if (a.type === "words") {
               if (first) t.vocab++;
               else t.vocabMissed.push(p.note ?? p.ask);
@@ -360,12 +374,13 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
               ...missedOf(t.vocabMissed),
             });
             markStart(`g:${HOP.id}`, 0, asks.length);
+            noteSkills(t.seen);
             countPlay(HOP.id);
             doneOnce(levelKey(grade, level.id));
             saveBest(HOP.id, got);
             music.current?.stop();
             say(onNext ? "You got the star cell!" : STORY.end);
-            setWon({ stars: got, first: t.right, vocab: t.vocab });
+            setWon({ stars: got, first: t.right, vocab: t.vocab, best: t.best });
           },
         },
       );
@@ -419,6 +434,8 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
       const t = tally.current;
       t.doors++;
       if (of) t.aloud++;
+      // Read out loud, or built from the words they heard.
+      t.seen.push([of ? "aloud" : "sentence", !help]);
       t.heard += heard;
       t.heardOf += of;
       t.wordHelp += help;
@@ -566,6 +583,12 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
         </>
       )}
 
+      {started && !won && streak >= 2 && (
+        <p key={streak} className="hop-streak" role="status">
+          <Zap className="h-7 w-7" fill="currentColor" aria-hidden />
+          {streak} in a row!
+        </p>
+      )}
       {ride && !won && (
         <p className="hop-ride" role="status">
           Hop on! Here is a ride.
@@ -631,6 +654,7 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
               <li className="hop-chip">
                 Words: {won.vocab} of {size.words} first try
               </li>
+              {won.best >= 2 && <li className="hop-chip">{won.best} in a row</li>}
             </ul>
             <div className="hop-word">
               <p>
@@ -664,7 +688,8 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
 
 /* A door: read the password out loud, or hear it and tap its words */
 
-function Password({ phrase, way, mayListen, onOpen }: { phrase: string; way: Way | null | undefined; mayListen: boolean; onOpen: (heard: number, of: number, help: number) => void }) {
+export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phrase: string; way: Way | null | undefined; mayListen: boolean; onOpen: (heard: number, of: number, help: number) => void; /** Zoom Crew uses the same card for its pit stop. */ pit?: boolean }) {
+  const [it, pass] = pit ? ["pit crew", "pit pass"] : ["door", "password"];
   const words = useMemo(() => wordsOn(phrase), [phrase]);
   const canHear = !!way && (way !== "service" || mayListen);
   const [byTap, setByTap] = useState(false);
@@ -738,7 +763,7 @@ function Password({ phrase, way, mayListen, onOpen }: { phrase: string; way: Way
   if (way === undefined) return null;
   if (tapping)
     return (
-      <div className="hop-card hop-door" role="group" aria-label="Password door">
+      <div className="hop-card hop-door" role="group" aria-label={pit ? "Pit pass" : "Password door"}>
         <p className="hop-label">
           <Lock className="h-5 w-5" aria-hidden /> Listen. Then tap the words in order.
         </p>
@@ -755,18 +780,18 @@ function Password({ phrase, way, mayListen, onOpen }: { phrase: string; way: Way
               {t.text}
             </button>
           ))}
-          <button type="button" className="little-round" aria-label="Hear the password again" onClick={() => say(phrase, true)}>
+          <button type="button" className="little-round" aria-label={`Hear the ${pass} again`} onClick={() => say(phrase, true)}>
             <Volume2 className="h-7 w-7" aria-hidden />
           </button>
         </div>
-        {way === "service" && !mayListen && !byTap && <p className="hop-note">Want the door to listen? Ask your grown-up to switch it on.</p>}
+        {way === "service" && !mayListen && !byTap && <p className="hop-note">Want the {it} to listen? Ask your grown-up to switch it on.</p>}
       </div>
     );
   const on = ears.state === "on";
   return (
-    <div className="hop-card hop-door" role="group" aria-label="Password door">
+    <div className="hop-card hop-door" role="group" aria-label={pit ? "Pit pass" : "Password door"}>
       <p className="hop-label">
-        <Lock className="h-5 w-5" aria-hidden /> Say the password
+        <Lock className="h-5 w-5" aria-hidden /> Say the {pass}
       </p>
       <p className="hop-words">
         {words.map((w, i) => (
@@ -780,12 +805,12 @@ function Password({ phrase, way, mayListen, onOpen }: { phrase: string; way: Way
           <Mic className="h-7 w-7" aria-hidden />
           {on ? "I'm listening!" : ears.state === "getting" ? "Getting ready…" : tries ? "Try again" : "Read it out loud"}
         </button>
-        <button type="button" className="little-round" aria-label="Hear the password" onClick={hear}>
+        <button type="button" className="little-round" aria-label={`Hear the ${pass}`} onClick={hear}>
           <Volume2 className="h-7 w-7" aria-hidden />
         </button>
       </div>
       <p className="hop-note" aria-live="polite">
-        {ears.trouble ?? (ears.state === "done" && !all ? "Almost! Say the words that aren't green yet." : ears.state === "getting" ? "The door is learning to listen. This can take a minute." : "")}
+        {ears.trouble ?? (ears.state === "done" && !all ? "Almost! Say the words that aren't green yet." : ears.state === "getting" ? `The ${it} is learning to listen. This can take a minute.` : "")}
       </p>
       {(tries >= 2 || ears.trouble) && (
         <button type="button" className="hop-swap" onClick={() => (ears.stop(), setByTap(true))}>

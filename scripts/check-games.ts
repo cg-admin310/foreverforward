@@ -1,4 +1,5 @@
 // Proves the newer LULA games can be won, and that doing nothing doesn't win them.
+import { SKILLS } from "../lib/lula/little/skills";
 import { DEALS, reply } from "../lib/lula/games/middle";
 import { DRAFTS, said, words } from "../lib/lula/games/trim-it";
 import { gone, MOVE_LIMIT, MOVES, PLACES, season, SEASONS, type Land } from "../lib/lula/games/food-web";
@@ -12,6 +13,7 @@ import { PICS } from "../lib/lula/little/pics";
 import { DECKS, deck, reach } from "../lib/lula/games/marble";
 import { build, canFinish, FAKES, fillOf, gentle, hearOf, LEVELS, PASSWORDS, popCount, popLine, problem, quiz, sizeOf, stones, STONES, vocabOf, type Grade, type Kind } from "../lib/lula/little/hop";
 import { heardOn, wordsOn } from "../lib/lula/little/heard";
+import { build as track, LANES, predict, quiz as raceQuiz, RACES, row, sizeOf as raceSize, ZONE } from "../lib/lula/little/zoom";
 
 let bad = 0;
 const check = (ok: boolean, what: string) => { if (!ok) bad++; console.log(`${ok ? "ok " : "BAD"} ${what}`); };
@@ -112,6 +114,11 @@ for (const l of LEVELS)
     );
   }
 check(new Set(LEVELS.flatMap((l) => [l.word[0][0], l.word[1][0], l.word[2][0]])).size === LEVELS.length * 3, "Hop Squad: every level has its own word");
+// Every question says which skill it practices, so a grown-up's list of what a child can do fills in.
+check(
+  LEVELS.every((l) => ([0, 1, 2] as Grade[]).every((g) => quiz(l, g).every((a) => !("asks" in a) || a.asks.every((q) => !!q.skill && q.skill in SKILLS)))),
+  "Hop Squad: every question names a skill on the list",
+);
 for (const k of [...new Set(LEVELS.flatMap((l) => [...l.math[0], ...l.math[1], ...l.math[2]]))] as Kind[]) {
   const all = Array.from({ length: 600 }, () => problem(k));
   const top = Math.max(...all.map((p) => p.answer as number));
@@ -162,6 +169,54 @@ for (const g of [0, 1, 2] as Grade[]) {
     return gentle(heardOn(words, said.map((w) => w.text).join(" ")), p).every(Boolean) && !gentle(heardOn(words, said.slice(1).map((w) => w.text).join(" ")), p).every(Boolean);
   });
   check(heard && kind && new Set(list).size === list.length && list.length >= 20 && Math.min(...sizes) >= (g === 2 ? 5 : 3) && Math.max(...sizes) <= (g === 2 ? 8 : 5), `Hop Squad passwords, grade ${g}: ${list.length}, ${Math.min(...sizes)} to ${Math.max(...sizes)} words`);
+}
+
+// Zoom Crew: every race has a question for every stop, every question has one right lane,
+// there is always a lane with no cone in it, nothing sits where a question is, and getting
+// more right on the first try never finishes lower.
+for (const race of RACES) {
+  const t = track(race);
+  const size = raceSize(race);
+  // Where each question starts and how far its road is kept clear.
+  const zones = t.stops.map((s) => [s.at - (s.type === "pick" ? ZONE.first : ZONE.see), s.at + (s.type === "pick" ? 5 * ZONE.row : s.type === "sprint" ? 2 * ZONE.rounds + 20 : s.how === "ramp" ? 30 : 12)]);
+  const clear = [...t.bolts, ...t.cones, ...t.pads, ...t.hops.map((at) => [at])].every(([at]) => at > 30 && at < t.length - 20 && zones.every(([from, to]) => at < from || at > to));
+  const apart = zones.every(([from], i) => !i || from >= zones[i - 1][1]);
+  const rows = new Map<number, number[]>();
+  for (const [at, lane] of t.cones) rows.set(at, [...(rows.get(at) ?? []), lane]);
+  // A cone row leaves a lane open, and no bolt leads into a cone.
+  const way = [...rows.values()].every((lanes) => new Set(lanes).size === lanes.length && lanes.length < LANES.length) && t.cones.every(([at, lane]) => !t.bolts.some(([b, l]) => l === lane && Math.abs(b - at) < 3));
+  const places = [0, 0.2, 0.4, 0.6, 0.8, 1].map((share) => predict(race, share));
+  const fair = places[5] === 1 && predict(race, 1, 0) === 1 && places[0] === 4 && places[3] >= 2 && places.every((p, i) => !i || p <= places[i - 1]);
+  check(
+    clear && apart && way && fair && size.math >= 2 && size.words >= 1 && size.pits >= 1 && t.bolts.length >= 50 && race.story.split(" ").length <= 18,
+    `Zoom Crew, ${race.name}: ${t.length} long, ${t.stops.length} questions, ${t.bolts.length} bolts, ${t.cones.length} cones, finish ${places.join("")}${clear ? "" : ", something sits on a question"}${way ? "" : ", cones block the road"}${fair ? "" : ", places are off"}`,
+  );
+  for (const g of [0, 1, 2] as Grade[]) {
+    let good = true;
+    const seen = new Set<string>();
+    for (let n = 0; n < 40; n++) {
+      const asks = raceQuiz(race, g, Math.random, n % 2 === 0);
+      good &&= asks.length === t.stops.length && asks.every((a, i) => a.type === t.stops[i].type);
+      for (const a of asks) {
+        seen.add(a.type);
+        if (a.type === "pit") good &&= a.phrase.split(" ").length >= 3;
+        else if (a.type === "pick") {
+          const { items, slots, kind } = a.pops;
+          good &&= items.length >= 3 && items.length <= 5 && (kind === "math" || new Set(items.map((w) => w.toLowerCase())).size >= 3) && items.every((it) => slots.includes(it) && it.length <= 7);
+          // Every row has the next one in it exactly once, beside two that aren't it.
+          for (let step = 0; step < items.length; step++) {
+            const deal = row(a.pops, step);
+            good &&= deal.length === 3 && new Set(deal).size === 3 && deal.filter((x) => x === items[step]).length === 1;
+          }
+        } else
+          for (const q of a.asks) {
+            const picks = q.picks.map(String);
+            good &&= picks.length === 3 && new Set(picks).size === 3 && picks.filter((x) => x === String(q.answer)).length === 1 && picks.every((x) => x.length <= 8) && !!q.hint && !!q.yes && !!q.skill && q.skill in SKILLS;
+          }
+      }
+    }
+    check(good, `Zoom Crew questions, ${race.name}, grade ${g}: ${[...seen].join(" ")}`);
+  }
 }
 console.log(bad ? `${bad} to fix` : "Every game can be won.");
 process.exit(bad ? 1 : 0);

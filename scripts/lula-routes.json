@@ -103,6 +103,9 @@
   "little/hop/hop": [
     "little/hop-squad"
   ],
+  "little/zoom/zoom": [
+    "little/zoom-crew"
+  ],
   "little/cool-game": [
     "little/full-sync/keep-it-cool"
   ],
