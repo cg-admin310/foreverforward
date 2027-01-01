@@ -68,14 +68,24 @@ const TROUBLE: Record<string, string> = {
   network: "I can't listen without the internet. You can still read it yourself.",
 };
 const LONGEST = 90_000;
+/** One past the last word that was heard. */
+const reached = (got: boolean[], words: PageWord[]) => got.findLastIndex((x, i) => x && !!words[i].sound) + 1;
 
-export function useListen(words: PageWord[], names: Set<string>, way: Way | null | undefined, onDone: (got: boolean[]) => void) {
+export function useListen(words: PageWord[], names: Set<string>, way: Way | null | undefined, onDone: (got: boolean[], upTo: number, left: boolean) => void) {
   const [state, setState] = useState<Listening>("off");
   const [got, setGot] = useState<boolean[]>(() => words.map((w) => !w.sound));
   const [trouble, setTrouble] = useState<string | null>(null);
   const ears = useRef<Ears | null>(null);
   const gone = useRef(false);
   const sure = useRef(got);
+  /** Words before this one have been reached. Later ones haven't been read yet, so they aren't missed. */
+  const [upTo, setUpTo] = useState(0);
+  /** They said they're done, so anything not heard was missed. */
+  const saidDone = useRef(false);
+  /** What's been heard so far, for when they turn the page first. */
+  const live = useRef<boolean[] | null>(null);
+  const tell = useRef(onDone);
+  useEffect(() => void (tell.current = onDone), [onDone]);
 
   // The mic goes off with the page, and when they switch to something else.
   useEffect(() => {
@@ -87,13 +97,17 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
       document.removeEventListener("visibilitychange", away);
       ears.current?.abort();
       ears.current = null;
+      // They turned the page or left while it was listening. What they read still counts.
+      if (live.current) tell.current(live.current, reached(live.current, words), true);
+      live.current = null;
     };
-  }, []);
+  }, [words]);
 
   const start = useCallback(async () => {
     const E = maker();
     if (!E || !way || ears.current) return;
     hush();
+    saidDone.current = false;
     setTrouble(null);
     if (way === "get") {
       setState("getting");
@@ -134,6 +148,7 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
         sure.current = firmGot;
         // Some browsers stop without ever being sure, so keep the last guess too.
         now = both(firmGot, heardOn(words, line(all), names));
+        live.current = now;
         setGot(now);
         if (firmGot.every(Boolean)) e.stop();
       };
@@ -143,6 +158,7 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
         clearTimeout(clock);
         if (ears.current === e) ears.current = null;
         if (gone.current) return;
+        live.current = null;
         if (wrong === "phrases-not-supported" && hints) return open(false);
         if (!heardAny) {
           setState("off");
@@ -150,8 +166,10 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
         }
         sure.current = now;
         setGot(now);
+        const end = saidDone.current ? words.length : reached(now, words);
+        setUpTo(end);
         setState("done");
-        onDone(now);
+        tell.current(now, end, false);
       };
       try {
         e.start();
@@ -164,7 +182,11 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
       }
     };
     open(true);
-  }, [way, words, names, onDone]);
+  }, [way, words, names]);
   const stop = useCallback(() => ears.current?.stop(), []);
-  return { state, got, trouble, start, stop };
+  const finish = useCallback(() => {
+    saidDone.current = true;
+    ears.current?.stop();
+  }, []);
+  return { state, got, upTo, trouble, start, stop, finish };
 }

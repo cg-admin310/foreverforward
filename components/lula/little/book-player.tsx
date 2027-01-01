@@ -7,12 +7,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mic, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { bare, namesIn, wordsOn } from "@/lib/lula/little/heard";
+import { missedOf } from "@/lib/lula/learning";
+import { bare, isName, namesIn, wordsOn } from "@/lib/lula/little/heard";
 import { useListen, useWay, type Way } from "@/lib/lula/little/listen";
 import { hush, say } from "@/lib/lula/little/say";
+import { wordId, type WordId, type WordNote } from "@/lib/lula/little/word-list";
 import { littleGame, POINTS_EACH } from "@/lib/lula/little/games";
 import { book, LIBRARY, STORY_GAME, type Book } from "@/lib/lula/little/library";
-import { award, finishReading, countPlay, saveBest, useSaveStatus, syncNow } from "@/lib/lula/progress";
+import { award, finishReading, countPlay, markStart, noteWords, saveBest, useSaveStatus, syncNow } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { Dots } from "./play";
@@ -21,6 +23,9 @@ import { SayButton } from "./say-button";
 import { PaperScene } from "./scene";
 import { Question } from "./story";
 import { useTop } from "./use-top";
+
+/** Every name in every book. In some books a name only starts sentences, so one book can't tell. */
+const NAMES = namesIn(LIBRARY.flatMap((b) => [...b.pages, ...(b.easy ?? []), ...(b.long ?? [])]));
 
 type Level = "easy" | "pages" | "long";
 const LEVELS: [Level, string][] = [["easy", "Shorter words"], ["pages", "Just right"], ["long", "Bigger words"]];
@@ -44,12 +49,34 @@ export function BookPlayer({ id, mayListen }: { id: string; /** Their parent sai
   const names = namesIn(pages);
   const way = useWay();
   const aloud = useRef<Record<number, Aloud>>({});
-  const onAloud = useCallback((p: number, a: Aloud) => void (aloud.current[p] = { ...a, tricky: aloud.current[p]?.tricky ?? a.tricky }), []);
+  const onAloud = (p: number, a: Aloud) => {
+    const had = aloud.current[p];
+    aloud.current[p] = { of: a.of, heard: Math.max(a.heard, had?.heard ?? 0), tricky: had?.tricky ?? a.tricky };
+  };
+  /** Words noted in this reading. Once one is tapped or missed, getting it right after that isn't "without help". */
+  const noted = useRef(new Map<WordId, WordNote>());
+  const onWords = (list: [string, WordNote][]) => {
+    const fresh = list.flatMap(([w, note]): [WordId, WordNote][] => {
+      const id = wordId("r", bare(w));
+      const had = noted.current.get(id);
+      if (isName(w, NAMES) || (had && (had !== "right" || note === "right"))) return [];
+      noted.current.set(id, note);
+      return [[id, note]];
+    });
+    noteWords(fresh);
+  };
+  const [missed, setMissed] = useState<string[]>([]);
+  const turn = (p: number) => {
+    if (p > page) markStart(`b:${id}`, p + 1, pages.length);
+    setPage(p);
+  };
 
   function open(w: Who) {
     sfx.tick();
     setHelps(0);
     aloud.current = {};
+    noted.current = new Map();
+    setMissed([]);
     setWho(w);
     setPage(0);
     setAsk(null);
@@ -59,9 +86,12 @@ export function BookPlayer({ id, mayListen }: { id: string; /** Their parent sai
   function answered(first: boolean) {
     const n = right + (first ? 1 : 0);
     setRight(n);
+    const wrong = first ? missed : [...missed, b.asks[ask!].say];
+    setMissed(wrong);
     if (ask! < b.asks.length - 1) return setAsk(ask! + 1);
     const points = n * POINTS_EACH + 5;
-    const work = {title:b.title, skill:"Reading comprehension", level:b.practice ? (b.shelf==="second"?"Grade 2":"Grade 1") : level, mode:who === "me" ? "Read by me" : "Sprig read", hints:helps, right:n, of:b.asks.length, ...readAloud(Object.values(aloud.current))};
+    const work = {title:b.title, skill:"Reading comprehension", level:b.practice ? (b.shelf==="second"?"Grade 2":"Grade 1") : level, mode:who === "me" ? "Read by me" : "Sprig read", hints:helps, right:n, of:b.asks.length, ...readAloud(Object.values(aloud.current), pages.length), ...missedOf(wrong)};
+    markStart(`b:${id}`, 0, pages.length);
     if (b.practice && who) finishReading(id, who, n, points, work);
     else {
       award(littleGame(STORY_GAME)!.bucket, points, work);
@@ -113,7 +143,7 @@ export function BookPlayer({ id, mayListen }: { id: string; /** Their parent sai
               <Question key={ask} a={b.asks[ask]} last={ask === b.asks.length - 1} onNext={answered} />
             </>
           ) : (
-            <Page key={`${page}${level}`} b={b} text={pages[page]} page={page} of={pages.length} who={who} way={way} mayListen={mayListen} names={names} onAloud={onAloud} onHelp={() => setHelps(h=>h+1)} onPage={setPage} onAsk={() => (setRight(0), setAsk(0))} />
+            <Page key={`${page}${level}`} b={b} text={pages[page]} page={page} of={pages.length} who={who} way={way} mayListen={mayListen} names={names} onAloud={onAloud} onWords={onWords} onHelp={() => setHelps(h=>h+1)} onPage={turn} onAsk={() => (setRight(0), setAsk(0))} />
           )}
         </div>
       </div>
@@ -122,11 +152,11 @@ export function BookPlayer({ id, mayListen }: { id: string; /** Their parent sai
 }
 
 /** What goes on the record: counts, and a few of the book's own words to practice. */
-function readAloud(pages: Aloud[]) {
+function readAloud(pages: Aloud[], all: number) {
   if (!pages.length) return {};
   const sum = (k: "of" | "heard") => pages.reduce((n, p) => n + p[k], 0);
   const tricky = [...new Set(pages.flatMap((p) => p.tricky.map((w) => w.toLowerCase())))].slice(0, 6).join(", ").slice(0, 96);
-  return { heard: sum("heard"), heardOf: sum("of"), ...(tricky ? { tricky } : {}) };
+  return { heard: sum("heard"), heardOf: sum("of"), aloud: pages.length, pages: all, ...(tricky ? { tricky } : {}) };
 }
 
 function ReadingSaved() {
@@ -173,25 +203,35 @@ function Cover({ b, level, setLevel, onOpen }: { b: Book; level: Level; setLevel
   );
 }
 
-function Page({ b, text, page, of, who, way, mayListen, names, onAloud, onHelp, onPage, onAsk }: { way: Way | null | undefined; mayListen: boolean; names: Set<string>; onAloud: (page: number, a: Aloud) => void; onHelp:()=>void; b: Book; text: string; page: number; of: number; who: Who; onPage: (p: number) => void; onAsk: () => void }) {
+function Page({ b, text, page, of, who, way, mayListen, names, onAloud, onWords, onHelp, onPage, onAsk }: { way: Way | null | undefined; mayListen: boolean; names: Set<string>; onAloud: (page: number, a: Aloud) => void; onWords: (list: [string, WordNote][]) => void; onHelp:()=>void; b: Book; text: string; page: number; of: number; who: Who; onPage: (p: number) => void; onAsk: () => void }) {
   // Where the voice is, in letters. Some devices don't say, and then nothing lights up.
   const [at, setAt] = useState(-1);
-  const read = () => { onHelp(); say(text, true, setAt); };
+  /** Sprig read the page first, so saying it back isn't reading it without help. */
+  const modeled = useRef(false);
+  const read = () => { modeled.current = true; onHelp(); say(text, true, setAt); };
   useEffect(() => {
     if (who === "sprig") say(text, true, setAt);
     return hush;
   }, [text, who]);
   const last = page === of - 1;
+  /** They tapped a word while it was listening, so the word is what they want to hear. */
+  const tapping = useRef(false);
   const words = useMemo(() => wordsOn(text), [text]);
-  const told = useCallback((got: boolean[]) => {
+  const told = useCallback((got: boolean[], upTo: number, left: boolean) => {
     const real = words.filter((w) => w.sound);
-    const missed = words.filter((_, i) => !got[i]);
-    onAloud(page, { of: real.length, heard: real.length - missed.length, tricky: missed.map((w) => bare(w.text)) });
-    if (!missed.length) sfx.win();
-    say(missed.length ? "Good reading! Try the words with dots." : "You read every word!");
-  }, [words, page, onAloud]);
+    const heard = words.filter((w, i) => w.sound && got[i]);
+    const missed = words.filter((_, i) => i < upTo && !got[i]);
+    if (!heard.length) return;
+    onAloud(page, { of: real.length, heard: heard.length, tricky: missed.map((w) => bare(w.text)) });
+    onWords([...missed.map((w): [string, WordNote] => [w.text, "miss"]), ...(modeled.current ? [] : heard.map((w): [string, WordNote] => [w.text, "right"]))]);
+    if (left || tapping.current) return void (tapping.current = false);
+    const all = heard.length === real.length;
+    if (all) sfx.win();
+    say(all ? "You read every word!" : missed.length ? "Good reading! Try the words with dots." : "Good reading! Keep going.");
+  }, [words, page, onAloud, onWords]);
   const ears = useListen(words, names, way, told);
-  const missing = ears.got.filter((x) => !x).length;
+  const missing = ears.got.filter((x, i) => !x && i < ears.upTo).length;
+  const all = ears.got.every(Boolean);
   return (
     <article className="little-book mx-auto grid w-full overflow-hidden lg:grid-cols-[1.35fr_1fr]">
       <PaperScene art={b.art[page]} cover className="h-full w-full max-lg:aspect-[5/3] lg:min-h-[30rem]" />
@@ -200,10 +240,10 @@ function Page({ b, text, page, of, who, way, mayListen, names, onAloud, onHelp, 
         <p className="flex-1 content-center text-[1.7rem] leading-relaxed sm:text-4xl sm:leading-relaxed">
           {words.map((m, i) => {
             const lit = at >= m.at && at < m.at + m.text.length;
-            const mark = ears.state === "off" || ears.state === "getting" ? null : ears.got[i] ? "is-heard" : ears.state === "done" ? "is-missed" : null;
+            const mark = ears.state === "off" || ears.state === "getting" ? null : ears.got[i] ? "is-heard" : ears.state === "done" && i < ears.upTo ? "is-missed" : null;
             return (
               <span key={m.at}>
-                <button type="button" aria-label={mark === "is-missed" ? `${m.text} (try this one)` : undefined} className={cn("story-word", mark, lit && "is-lit")} onClick={() => { onHelp(); ears.stop(); say(m.text.replace(/[^\w'-]/g, ""), true); }}>
+                <button type="button" aria-label={mark === "is-missed" ? `${m.text} (try this one)` : undefined} className={cn("story-word", mark, lit && "is-lit")} onClick={() => { onHelp(); if (mark !== "is-heard") onWords([[m.text, "help"]]); tapping.current = ears.state === "on"; ears.stop(); say(m.text.replace(/[^\w'-]/g, ""), true); }}>
                   {m.text}
                 </button>{" "}
               </span>
@@ -213,16 +253,16 @@ function Page({ b, text, page, of, who, way, mayListen, names, onAloud, onHelp, 
         {who === "me" && way && (way !== "service" || mayListen) && (
           <div className="mt-6">
             {ears.state === "on" ? (
-              <button type="button" className="little-btn ears-on w-full gap-3" onClick={ears.stop}>
+              <button type="button" className="little-btn ears-on w-full gap-3" onClick={ears.finish}>
                 <Square className="h-6 w-6 fill-current" aria-hidden /> I&apos;m done
               </button>
             ) : (
               <button type="button" className="little-btn little-btn-gold w-full gap-3" disabled={ears.state === "getting"} onClick={() => (setAt(-1), void ears.start())}>
-                <Mic className="h-7 w-7" aria-hidden /> {ears.state === "getting" ? "Getting ready…" : ears.state === "done" ? (missing ? "Try again" : "Read it again") : "Read it to Sprig"}
+                <Mic className="h-7 w-7" aria-hidden /> {ears.state === "getting" ? "Getting ready…" : ears.state === "done" ? (all ? "Read it again" : missing ? "Try again" : "Keep reading") : "Read it to Sprig"}
               </button>
             )}
             <p role="status" className="mt-3 min-h-8 text-center text-xl font-bold">
-              {ears.trouble ?? (ears.state === "on" ? "I'm listening. Read out loud!" : ears.state === "getting" ? "Sprig is learning to listen. This can take a minute." : ears.state === "done" ? (missing ? `Good reading! Tap ${missing === 1 ? "the word" : "the words"} with dots to hear ${missing === 1 ? "it" : "them"}.` : "You read every word!") : "")}
+              {ears.trouble ?? (ears.state === "on" ? "I'm listening. Read out loud!" : ears.state === "getting" ? "Sprig is learning to listen. This can take a minute." : ears.state === "done" ? (missing ? `Good reading! Tap ${missing === 1 ? "the word" : "the words"} with dots to hear ${missing === 1 ? "it" : "them"}.` : all ? "You read every word!" : "Good reading! Keep going.") : "")}
             </p>
           </div>
         )}

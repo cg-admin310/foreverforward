@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BUCKETS, bucket } from "@/lib/lula/buckets";
 import { laDate } from "@/lib/lula/day";
-import { booksRead, trends, type Attempt } from "@/lib/lula/learning";
+import { booksRead, missedLately, pagesRead, trends, type Attempt } from "@/lib/lula/learning";
 import { GROWS } from "@/lib/lula/planet";
 import type { TrackRecord } from "@/lib/lula/record";
 
@@ -13,7 +13,7 @@ const context = (a:Attempt)=>[a.skill,a.level,a.mode,a.hints ? "With help" : ""]
 const count = (rows:Attempt[])=>rows.filter(a=>a.mode!=="Bonus" && a.mode!=="Second subject").length;
 const score = (a:Attempt)=>a.of ? a.right+" / "+a.of : "Practice";
 
-export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"points">}) {
+export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"points"|"words"|"unfinished">}) {
   const [days,setDays]=useState(30);
   const [subject,setSubject]=useState("");
   const [now]=useState(()=>Date.now());
@@ -26,6 +26,7 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
   const seconds = rows.reduce((sum,a)=>sum+(a.seconds??0),0);
   const comparisons = trends(rows);
   const books = booksRead(rows);
+  const missed = missedLately(rows).slice(0,6);
   const next = comparisons.filter(t=>t.last.right! / t.last.of! < .8).sort((a,b)=>a.last.right!/a.last.of!-b.last.right!/b.last.of!)[0];
   return <section className="my-5 min-w-0 break-words rounded-3xl bg-[#fffdf5] p-5 text-left text-[#101d38] sm:p-6">
     <h2 className="text-2xl font-extrabold">Learning over time</h2>
@@ -52,9 +53,22 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
       <ul className="mb-4 mt-2 divide-y">{books.map(b=><li key={b.title} className="py-2">
         <strong>{b.title}</strong>
         <p className="text-sm">{[b.alone>0 && "Read alone "+many(b.alone,"time"), b.heard>0 && "Sprig read it "+many(b.heard,"time"), b.chapters.size>0 && many(b.chapters.size,"chapter"), b.of>0 && "Best score "+b.best+" of "+b.of, "Last read "+date(b)].filter(Boolean).join(" · ")}</p>
-        {b.aloud && <p className="text-sm">Read out loud: Sprig heard {b.aloud.heard} of {b.aloud.of} words.{b.aloud.tricky && <> Words to practice: <strong>{b.aloud.tricky}</strong>.</>}</p>}
+        {b.aloud && <p className="text-sm">{b.aloud.pages ? <>Read {b.aloud.pages} out loud. Sprig heard {b.aloud.heard} of {b.aloud.of} words on {b.aloud.pages.startsWith("1 of") ? "that page" : "those pages"}.</> : <>Read out loud: Sprig heard {b.aloud.heard} of {b.aloud.of} words.</>}{b.aloud.tricky && <> Words to practice: <strong>{b.aloud.tricky}</strong>.</>}</p>}
       </li>)}</ul>
       {books.some(b=>b.aloud) && <p className="mb-4 text-sm">Listening isn&apos;t perfect, and it mishears kids sometimes. Use the words to practice, not as a grade.</p>}
+    </>}
+    {(!subject || subject==="words") && <WordList words={record.words} />}
+    {missed.length>0 && <>
+      <h3 className="text-xl font-bold">Missed on the first try</h3>
+      <p className="text-sm">From the latest time they did each one. Getting it all right next time clears it.</p>
+      <ul className="mb-4 mt-2 divide-y">{missed.map(a=><li key={a.id} className="py-2">
+        <strong>{a.title}</strong> · {date(a)}
+        <ul className="ml-5 list-disc">{a.missed!.split("\n").map(q=><li key={q}>{q}</li>)}</ul>
+      </li>)}</ul>
+    </>}
+    {!subject && record.unfinished.length>0 && <>
+      <h3 className="text-xl font-bold">Started, not finished</h3>
+      <ul className="mb-4 mt-2 divide-y">{record.unfinished.map(u=><li key={u.title} className="py-2"><strong>{u.title}</strong><p className="text-sm">{u.where} · {date(u)}</p></li>)}</ul>
     </>}
     <h3 className="text-xl font-bold">First and latest checks</h3>
     <p className="text-sm">We compare the same task, level and recorded help. Practice counts toward the planet. Only scored checks show a change in accuracy.</p>
@@ -70,7 +84,7 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
       <summary className="cursor-pointer font-bold">Activity history ({rows.length})</summary>
       {[...rows].reverse().slice(0,limit).map(a=><div className="border-b py-2" key={a.id}>
         <strong>{a.title}</strong> · {bucket(a.subject).name} · +{a.points}
-        <p className="text-sm">{date(a)} · {context(a)}{a.page && /-\d+$/.test(a.page) && a.page.split("-").at(-1)!=="1" ? " · Page "+a.page.split("-").at(-1) : ""} · {score(a)}{a.seconds ? " · "+a.seconds+"s active":""}{a.hints && a.skill==="Reading comprehension" ? " · "+a.hints+" audio taps":""}</p>
+        <p className="text-sm">{date(a)} · {context(a)}{a.page && /-\d+$/.test(a.page) && a.page.split("-").at(-1)!=="1" ? " · Page "+a.page.split("-").at(-1) : ""} · {score(a)}{a.seconds ? " · "+a.seconds+"s active":""}{a.hints && a.skill==="Reading comprehension" ? " · "+a.hints+" audio taps":""}{pagesRead(a) ? " · "+pagesRead(a)+" out loud":""}</p>
       </div>)}
       {rows.length>limit && <button className="py-2 underline" onClick={()=>setLimit(n=>n+20)}>Show more</button>}
     </details>
@@ -80,6 +94,27 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
       {[...arcade].reverse().slice(0,limit).map(a=><p key={a.id}>{date(a)} · {a.title}</p>)}
       {arcade.length>limit && <button className="underline" onClick={()=>setLimit(n=>n+20)}>Show more games</button>}
     </details>}
-    <p className="text-sm">Dates are Los Angeles time. History keeps the latest 600 entries from when tracking began. Paper reviews are self-reported. A book check measures understanding of the story.</p>
+    <p className="text-sm">Dates are Los Angeles time. History keeps the latest 600 entries from when tracking began. Paper reviews are self-reported. A book check measures understanding of the story. &ldquo;Read alone&rdquo; means they chose to read it themselves.</p>
   </section>;
+}
+
+const LISTS = [["tricky","Needs practice","Tapped to hear it, or not read or spelled right yet."],["practicing","Getting there","Right without help on one day."],["sure","Right on different days","Right without help on two or more days, with no trouble since."]] as const;
+function WordList({words}:{words:TrackRecord["words"]}) {
+  const [open,setOpen]=useState<Record<string,boolean>>({});
+  if (!words.length) return null;
+  return <>
+    <h3 className="text-xl font-bold">Words</h3>
+    <p className="text-sm">Words from books and spelling games, all time. A tap counts as asking for help. Words read without listening or tapping aren&apos;t here, because we can&apos;t tell how they went.</p>
+    <dl className="mb-4 mt-2 grid gap-3">{LISTS.map(([level,name,about])=>{
+      const all=words.filter(w=>w.level===level);
+      const key=(w:typeof all[number])=>w.word+w.spelled;
+      return <div key={level} className="rounded-xl bg-white p-3">
+        <dt className="font-bold">{name} ({all.length}) <span className="block text-sm font-normal">{about}</span></dt>
+        {all.length>0 && <dd className="mt-2 flex flex-wrap gap-2">
+          {all.slice(0,open[level]?undefined:24).map(w=><span key={key(w)} className="rounded-lg border px-2 py-1"><strong>{w.word}</strong>{w.spelled && " (spelling)"}{level==="tricky" && w.help+w.missed>1 && <span className="text-sm"> · {w.help+w.missed} times</span>}</span>)}
+          {all.length>24 && !open[level] && <button type="button" className="px-2 py-1 underline" onClick={()=>setOpen({...open,[level]:true})}>Show all {all.length}</button>}
+        </dd>}
+      </div>;
+    })}</dl>
+  </>;
 }

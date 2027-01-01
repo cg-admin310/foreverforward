@@ -538,9 +538,9 @@ export default function PrivacyPage() {
                 makes the browser, such as Apple, Google or Microsoft, under
                 that company&apos;s own privacy policy. We keep that kind
                 switched off until a parent or guardian turns it on in their
-                account. For a kid with an account, we save how many of the
-                book&apos;s words were heard and a few to practice, never what
-                they said.
+                account. For a kid with an account, we save how each of the
+                book&apos;s own words went, such as read, missed or tapped for
+                help, and never anything else they said.
               </p>
               <p className={p}>
                 With their parent or guardian&apos;s okay, a kid can join a

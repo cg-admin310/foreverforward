@@ -8,7 +8,11 @@ import { COOL } from "./little/full-sync";
 import { CLUB } from "./little/club";
 import { FACTORY } from "./little/factory";
 import { DECK_GAMES } from "./little/deck/deck";
-import { LITTLE } from "./little/games";
+import { LITTLE, littleGame } from "./little/games";
+import { deckBook } from "./little/deck/books";
+import { book } from "./little/library";
+import { littleClass } from "./little/classes";
+import { wordLevel, type WordLevel } from "./little/word-list";
 import { BESSIE } from "./little/bessie";
 import { RESCUE } from "./little/rescue";
 import { STORE } from "./little/store";
@@ -44,7 +48,26 @@ export interface RecordSkill {
   came: number;
   alone: number;
 }
+export interface RecordWord {
+  word: string;
+  /** From a spelling game, not a book. */
+  spelled: boolean;
+  level: WordLevel;
+  help: number;
+  missed: number;
+  right: number;
+  at: number;
+}
+/** Something they started and haven't finished. */
+export interface RecordStart {
+  title: string;
+  where: string;
+  at: number;
+}
 export interface TrackRecord {
+  /** The latest first. */
+  words: RecordWord[];
+  unfinished: RecordStart[];
   history: LulaSave["history"];
   points: LulaSave["points"];
   courses: RecordCourse[];
@@ -58,6 +81,15 @@ export interface TrackRecord {
   planet: Mood;
 }
 
+function unfinished(save: LulaSave): RecordStart[] {
+  return Object.entries(save.starts).flatMap(([key, [at, reached, of]]): RecordStart[] => {
+    if (!reached) return [];
+    const [kind, id, n] = key.split(":");
+    const title = kind === "b" ? book(id)?.title : kind === "c" ? deckBook(id)?.title : kind === "g" ? littleGame(id)?.name : littleClass(id)?.lessons[Number(n)]?.t;
+    const where = kind === "c" ? `Read ${reached} of ${of} chapters` : kind === "g" ? `Finished ${reached} of ${of} turns` : `Got to page ${reached} of ${of}`;
+    return title ? [{ title, where, at }] : [];
+  }).sort((a, b) => b.at - a.at).slice(0, 12);
+}
 const score = (n: number) => (n >= 0 ? n : null);
 
 export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): TrackRecord {
@@ -68,6 +100,8 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
   return {
     courses: [...classes, ...own].sort((a, b) => Number(b.done) - Number(a.done)),
     history: save.history, points: save.points,
+    words: Object.entries(save.words).map(([id, c]) => ({ word: id.slice(2), spelled: id[0] === "s", level: wordLevel(c), help: c[0], missed: c[1], right: c[2], at: c[5] })).sort((a, b) => b.at - a.at || a.word.localeCompare(b.word)),
+    unfinished: unfinished(save),
     games: [...GAMES.filter((g) => !g.fun), ...LITTLE, ...DECK_GAMES, { ...COOL, bucket: "science" as const }, FACTORY, RESCUE, STORE, CLUB, WEATHER, BESSIE, ...WONDERS.map((w) => ({ id: wonderKey(w.id), name: w.q, skill: w.skill, bucket: w.bucket })), ...EXHIBITS.map((e) => ({ id: makerKey(e.id), name: `${e.name}: ${e.title}`, skill: e.skill, bucket: e.bucket }))]
       .map((g) => ({ name: g.name, skill: g.skill, bucket: g.bucket, plays: save.plays[g.id] ?? 0 }))
       .filter((g) => g.plays > 0)

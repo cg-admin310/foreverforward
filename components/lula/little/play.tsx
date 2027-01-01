@@ -8,7 +8,10 @@ import { useEffect, useState } from "react";
 import { hush, say } from "@/lib/lula/little/say";
 import { littleGame, nextStep, POINTS_EACH, ROUNDS, type LittleGame, type Step } from "@/lib/lula/little/games";
 import type { PicId } from "@/lib/lula/little/pics";
-import { award, countPlay, saveBest } from "@/lib/lula/progress";
+import { missedOf } from "@/lib/lula/learning";
+import { CLUES, TRAINS } from "@/lib/lula/little/reading-games";
+import { wordId } from "@/lib/lula/little/word-list";
+import { award, countPlay, markStart, noteWords, saveBest } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { Frog, Picks, Pizza, Words, type TurnProps } from "./turns";
 import { BirdBand, PutIt, ShapeShop } from "./more-turns";
@@ -21,6 +24,16 @@ import { useTop } from "./use-top";
 
 const TURN: Record<string, React.ComponentType<TurnProps>> = { "frog-hop": Frog, "cookie-words": Words, "pizza-party": Pizza, "bug-garden": Picks, "feelings-tree": Picks, "shape-shop": ShapeShop, "put-it-there": PutIt, "bird-band": BirdBand, "monster-mail": MonsterMail, "story-train": StoryTrain, "clue-cave": ClueCave };
 
+/** A turn in words, for the list of what was missed. Empty when it's a tune or something else you can't read. */
+function turnText(game: string, what: string): string {
+  if (game === "cookie-words") return `Spell ${what}`;
+  if (game === "bird-band") return "";
+  if (game === "monster-mail") return "Make the monster in the letter";
+  if (game === "story-train") return `Put this story in order: ${TRAINS.find((t) => t.id === what)?.name ?? ""}`;
+  if (game === "clue-cave") return CLUES.find((c) => c.id === what)?.ask ?? "";
+  return what;
+}
+
 export function LittlePlay({ id }: { id: string }) {
   const g = littleGame(id)!;
   const [start, setStart] = useState<Step | null>(null);
@@ -28,9 +41,10 @@ export function LittlePlay({ id }: { id: string }) {
   const [calm, setCalm] = useState(false);
   useEffect(() => hush, []);
 
-  function finish(right: number, of: number, help: number) {
+  function finish(right: number, of: number, help: number, missed: string[]) {
     const points = right * POINTS_EACH + 5;
-    award(g.bucket, points, { title: g.name, skill: g.skill, right, of, level: g.early ? "Grade " + start : "Start " + start, mode: "First tries", ...(help ? { hints: help } : {}) });
+    award(g.bucket, points, { title: g.name, skill: g.skill, right, of, level: g.early ? "Grade " + start : "Start " + start, mode: "First tries", ...(help ? { hints: help } : {}), ...missedOf(missed) });
+    markStart(`g:${g.id}`, 0, of);
     countPlay(g.id);
     saveBest(g.id, right);
     sfx.win();
@@ -72,7 +86,7 @@ export function LittlePlay({ id }: { id: string }) {
         ) : start === null ? (
           <Start g={g} onStart={(s) => (sfx.tick(), setStart(s))} />
         ) : (
-          <Turns g={g} start={start} onDone={(n, help) => finish(n, g.turns ?? ROUNDS, help)} />
+          <Turns g={g} start={start} onDone={(n, help, missed) => finish(n, g.turns ?? ROUNDS, help, missed)} />
         )}
       </div>
     </div>
@@ -103,13 +117,14 @@ function Start({ g, onStart }: { g: LittleGame; onStart: (s: Step) => void }) {
   );
 }
 
-function Turns({ g, start, onDone }: { g: LittleGame; start: Step; onDone: (right: number, help: number) => void }) {
+function Turns({ g, start, onDone }: { g: LittleGame; start: Step; onDone: (right: number, help: number, missed: string[]) => void }) {
   const [i, setI] = useState(0);
   const [step, setStep] = useState<Step>(start);
   const [streak, setStreak] = useState(0);
   const [right, setRight] = useState(0);
   const [used, setUsed] = useState<string[]>([]);
   const [help, setHelp] = useState(0);
+  const [missed, setMissed] = useState<string[]>([]);
   const Turn = TURN[g.id];
   const of = g.turns ?? ROUNDS;
   const top = useTop<HTMLDivElement>(i);
@@ -126,7 +141,13 @@ function Turns({ g, start, onDone }: { g: LittleGame; start: Step; onDone: (righ
         onNext={(first, what, asked = 0) => {
           const s = first ? streak + 1 : 0;
           const n = right + (first ? 1 : 0);
-          if (i === of - 1) return onDone(n, help + asked);
+          const text = first ? "" : turnText(g.id, what);
+          const all = text ? [...missed, text] : missed;
+          // Filling in one or three letters isn't spelling the whole word yet.
+          if (g.id === "cookie-words" && (!first || (step !== 1 && step !== 3))) noteWords([[wordId("s", what), first ? "right" : "miss"]]);
+          if (i === of - 1) return onDone(n, help + asked, all);
+          markStart(`g:${g.id}`, i + 1, of);
+          setMissed(all);
           setHelp(help + asked);
           setRight(n);
           setStreak(s);

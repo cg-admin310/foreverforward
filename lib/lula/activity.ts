@@ -18,7 +18,7 @@ import { FACTORY, NAMES, openBot, order, ORDERS, jobKey } from "./little/factory
 import { CLASSES, lessonKey } from "./little/classes";
 import { littleGame } from "./little/games";
 import { STORY_GAME } from "./little/library";
-import { bookWork } from "./learning";
+import { bookWork, pagesRead } from "./learning";
 import { CALLS, callKey, RESCUE } from "./little/rescue";
 import { dayKey, openShop, PLANS, shopName, STORE } from "./little/store";
 import { jobKey as weatherKey, PLANS as SKY_JOBS, WEATHER } from "./little/weather";
@@ -49,7 +49,7 @@ function finished(old: LulaSave, now: LulaSave): Activity[] {
     const notes = [h.of && `${h.right} of ${h.of} right`, h.mode === "Paper review" && "checked by a grown-up", h.mode === "Answer key opened" && "with the answers open"].filter(Boolean).join(", ");
     const went = notes && ` (${notes})`;
     const book = bookWork(h);
-    if (book && book !== "chapter") return [{ kind: "learn", line: `${book === "alone" ? "Read" : "Listened to"} a book: ${h.title}${h.of ? ` (${h.right} of ${h.of} right on the first try)` : ""}${h.heardOf ? `. Read out loud: ${h.heard} of ${h.heardOf} words heard` : ""}` }];
+    if (book && book !== "chapter") return [{ kind: "learn", line: `${book === "alone" ? "Read" : "Listened to"} a book: ${h.title}${h.of ? ` (${h.right} of ${h.of} right on the first try)` : ""}${h.heardOf ? `. Read out loud: ${pagesRead(h) && `${pagesRead(h)}, `}${h.heard} of ${h.heardOf} words heard` : ""}` }];
     if (h.page && h.mode === "Coloring") return [{ kind: "make", line: `Colored a page: ${h.title}` }];
     if (h.page && PAGES.includes(h.mode ?? "")) return [{ kind: "learn", line: `Finished a worksheet: ${h.title}${went}` }];
     return [];

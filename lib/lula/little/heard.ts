@@ -30,6 +30,11 @@ export function namesIn(pages: string[]): Set<string> {
   for (const p of pages) for (const m of p.matchAll(/[a-z,’'] ([A-Z][\w’']*)/g)) if (!/^I(['’]|$)/.test(m[1])) names.add(soundOf(m[1].replace(/['’]s$/, "")));
   return names;
 }
+/** Whether a word is somebody's name here. "Moon" can be one, but "moon" is a word to learn. */
+export const isName = (text: string, names: Set<string>) => {
+  const w = bare(text);
+  return /^\p{Lu}{2,}/u.test(w) || (/^\p{Lu}/u.test(w) && (names.has(soundOf(w)) || names.has(soundOf(w.replace(/['’]s$/, "")))));
+};
 const bones = (w: string) => w[0] + w.slice(1).replace(/[aeiouyhw]/g, "").replace(/(.)\1+/g, "$1").replace(/[ck]/g, "k").replace(/z/g, "s");
 
 /** The words on a page, in order. `sound` is empty for a dash on its own. */

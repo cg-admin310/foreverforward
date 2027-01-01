@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { CLASS_POINTS, lessonKey, littleClass, type LittleClass } from "@/lib/lula/little/classes";
 import { hush, say } from "@/lib/lula/little/say";
-import { award, doneOnce, useLula } from "@/lib/lula/progress";
+import { missedOf } from "@/lib/lula/learning";
+import { award, doneOnce, markStart, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { shuffle } from "@/lib/lula/little/games";
@@ -93,14 +94,14 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
               <p className="min-h-24 text-2xl leading-relaxed sm:text-3xl sm:leading-relaxed">{p.say}</p>
               <div className="mt-5 flex items-center justify-between gap-3">
                 <SayButton text={p.say} label="Read this page to me" />
-                <button type="button" className="little-btn" onClick={() => (sfx.tick(), setPage(page + 1))}>
+                <button type="button" className="little-btn" onClick={() => (sfx.tick(), markStart(`l:${c.id}:${i}`, page + 2, of), setPage(page + 1))}>
                   Next
                 </button>
               </div>
             </div>
           </article>
         )}
-        {step === "ask" && <Question l={l} onNext={correct => { setFirst(correct); setPage(page + 1); }} />}
+        {step === "ask" && <Question l={l} onNext={correct => { setFirst(correct); markStart(`l:${c.id}:${i}`, page + 2, of); setPage(page + 1); }} />}
         {step === "go" && (
           <div className="little-card p-6 text-center sm:p-10">
             <Solo className="mx-auto h-36 w-36 sm:h-48 sm:w-48" hop />
@@ -112,7 +113,8 @@ function Lesson({ c, i, onLeave, onNext }: { c: LittleClass; i: number; onLeave:
                 type="button"
                 className="little-btn little-btn-gold"
                 onClick={() => {
-                  award(c.bucket, doneOnce(lessonKey(c.id, i)) ? CLASS_POINTS : 0, { title:l.t, skill:c.name, mode:"First try", right:Number(first), of:1 });
+                  award(c.bucket, doneOnce(lessonKey(c.id, i)) ? CLASS_POINTS : 0, { title:l.t, skill:c.name, mode:"First try", right:Number(first), of:1, ...missedOf(first ? [] : [l.ask]) });
+                  markStart(`l:${c.id}:${i}`, 0, of);
                   sfx.win();
                   hush();
                   if (onNext) onNext();

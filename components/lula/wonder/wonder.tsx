@@ -9,6 +9,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hush, say } from "@/lib/lula/little/say";
 import { countPlants, GROWS } from "@/lib/lula/planet";
+import { missedOf } from "@/lib/lula/learning";
 import { award, countPlay, doneOnce, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { AGAIN_POINTS, LITTLE_WONDERS, TEEN_WONDERS, wonder, WONDER_POINTS, wonderHref, wonderKey } from "@/lib/lula/wonder";
@@ -57,7 +58,7 @@ export function WonderPlay({ id }: { id: string }) {
     const n = doneOnce(wonderKey(w.id)) ? WONDER_POINTS : AGAIN_POINTS;
     const grew = countPlants(points[w.bucket] + n) > countPlants(points[w.bucket]);
     countPlay(wonderKey(w.id));
-    award(w.bucket, n, { title: w.q, skill: w.skill, mode:"First try", right:Number(used===null), of:1 });
+    award(w.bucket, n, { title: w.q, skill: w.skill, mode:"First try", right:Number(used===null), of:1, ...missedOf(used===null ? [] : [w.use.ask]) });
     setPaid({ points: n, grew });
   }
 

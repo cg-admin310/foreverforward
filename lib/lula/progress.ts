@@ -14,6 +14,7 @@ import { packHouse, type House } from "./little/club";
 import type { SkyId } from "./little/weather";
 import { packShop, type Shop } from "./little/store";
 import { noteSkill, type SkillId } from "./little/skills";
+import { noteWord, type StartId, type WordId, type WordNote } from "./little/word-list";
 import { THINGS } from "./planet";
 import { BASES, everyday, PLAYERS } from "./players";
 import type { Order } from "./rewards";
@@ -123,7 +124,7 @@ export function syncNow(): Promise<void> {
     // Preserve local edits during the request. Use the account for the wallet
     // and include only earnings/spending not represented in its response.
     const newer = s !== sent;
-    write(cleanSave({ ...s, history: merged.history, reading: merged.reading, readers: merged.readers, plays: merged.plays,
+    write(cleanSave({ ...s, history: merged.history, reading: merged.reading, readers: merged.readers, plays: merged.plays, words: merged.words, starts: merged.starts,
       points: merged.points, best: merged.best, learned: merged.learned,
       credits: saved.credits, held: saved.held,
       earned: saved.earned + (newer ? Math.max(0, s.earned - sent.earned) : 0),
@@ -317,6 +318,16 @@ export const keepHouse = (h: House) => updateLula((old) => ({ ...old, club: pack
 export const pickSky = (sky: SkyId) => updateLula((old) => ({ ...old, sky }));
 /** Notes what a kid did on their own, and what took another try. */
 export const noteSkills = (seen: [SkillId, boolean][]) => updateLula((s) => ({ ...s, skills: seen.reduce((all, [id, alone]) => noteSkill(all, id, alone), s.skills) }));
+
+/** Notes words from a book or a spelling game: tapped, missed, or done without help. */
+export const noteWords = (seen: [WordId, WordNote][]) => {
+  if (seen.length) updateLula((s) => ({ ...s, words: seen.reduce((all, [id, note]) => noteWord(all, id, note, today(), Date.now()), s.words) }));
+};
+/** How far they are in something, so a grown-up can see what got left part way. `reached` is 0 when it's finished. */
+export function markStart(id: StartId, reached: number, of: number) {
+  if (!reached && !get().starts[id]) return;
+  updateLula((s) => ({ ...s, starts: { ...s.starts, [id]: [Date.now(), Math.min(reached, of), of] } }));
+}
 
 /** Saves a score. Returns true when it beats the last best. */
 export function saveBest(gameId: string, score: number): boolean {

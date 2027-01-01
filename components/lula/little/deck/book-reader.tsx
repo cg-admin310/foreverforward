@@ -10,7 +10,10 @@ import { ArrowLeft, ArrowRight, Check, Volume2, X } from "lucide-react";
 import { bookKey, BOOKS, chapterKey, deckBook, minutes, type Ask, type DeckBook } from "@/lib/lula/little/deck/books";
 import { DECK } from "@/lib/lula/little/deck/deck";
 import { hush, say } from "@/lib/lula/little/say";
-import { award, doneOnce, useLula } from "@/lib/lula/progress";
+import { missedOf } from "@/lib/lula/learning";
+import { isName, namesIn } from "@/lib/lula/little/heard";
+import { wordId } from "@/lib/lula/little/word-list";
+import { award, doneOnce, markStart, noteWords, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
 import { cn } from "@/lib/utils";
 import { DeckCover } from "./book-covers";
@@ -100,6 +103,9 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
   /** Which word Sprig is helping with: its place in the chapter. */
   const [on, setOn] = useState(-1);
   const [firsts,setFirsts] = useState(0);
+  const [missed,setMissed] = useState<string[]>([]);
+  const { done } = useLula();
+  const tapped = useRef(new Set<string>());
   const [helps,setHelps] = useState(0);
   const [asked, setAsked] = useState(0);
   const [over, setOver] = useState(false);
@@ -130,8 +136,17 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
     help(n);
     page.current?.querySelector(`[data-n="${n}"]`)?.scrollIntoView({ block: "nearest" });
   };
-  const finish = (right:number) => {
-    award("words", doneOnce(chapterKey(b.id, i)) ? 10 : 0, { title: b.title, skill: "Reading comprehension", level:"Grades 3–5 · Chapter "+(i+1), mode:"First tries", right, of:c.asks?.length, hints:helps });
+  /** A tap says they want this word. Walking past it with the arrow keys doesn't. */
+  const tap = (n: number) => {
+    const w = bare(flat[n]?.w ?? "");
+    if (w && !tapped.current.has(w) && !isName(w, namesIn(c.text))) noteWords([[wordId("r", w), "help"]]);
+    tapped.current.add(w);
+    help(n);
+  };
+  const finish = (right:number, wrong:string[]) => {
+    const read = b.chapters.filter((_, k) => k === i || done.includes(chapterKey(b.id, k))).length;
+    markStart(`c:${b.id}`, read === b.chapters.length ? 0 : read, b.chapters.length);
+    award("words", doneOnce(chapterKey(b.id, i)) ? 10 : 0, { title: b.title, skill: "Reading comprehension", level:"Grades 3–5 · Chapter "+(i+1), mode:"First tries", right, of:c.asks?.length, hints:helps, ...missedOf(wrong) });
     if (last && doneOnce(bookKey(b.id))) award("words", 20, { title: b.title, skill: "Book finished", mode:"Bonus" });
     if (last) sfx.win();
     setOver(true);
@@ -149,7 +164,7 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
       <div className="book-page">
         {!b.choose && b.chapters.length > 1 && <p className="text-lg font-bold text-[#a4501f]">Chapter {i + 1} of {b.chapters.length}</p>}
         <h1 className="mt-1 text-4xl sm:text-5xl">{c.t}</h1>
-        <div ref={page} role="group" tabIndex={0} aria-label="The story. Tap a word, or move with the arrow keys, to hear it." onKeyDown={keys} onClick={(e) => { const n = (e.target as HTMLElement).closest<HTMLElement>("[data-n]")?.dataset.n; if (n) help(Number(n)); }} className={cn("book-words mt-6", size)}>
+        <div ref={page} role="group" tabIndex={0} aria-label="The story. Tap a word, or move with the arrow keys, to hear it." onKeyDown={keys} onClick={(e) => { const n = (e.target as HTMLElement).closest<HTMLElement>("[data-n]")?.dataset.n; if (n) tap(Number(n)); }} className={cn("book-words mt-6", size)}>
           {words.map((p, k) => <p key={k}>{p.map(({ w, n }) => <span key={n}><span data-n={n} className={on === n ? "is-on" : undefined}>{w}</span> </span>)}</p>)}
         </div>
       </div>
@@ -177,8 +192,9 @@ function Chapter({ b, i, size, go }: { b: DeckBook; i: number; size: string; go:
       ) : (
         ask && <Question key={asked} a={ask} last={asked === c.asks!.length - 1} onNext={first => {
           const score = firsts + Number(first);
-          if (asked < c.asks!.length - 1) { setFirsts(score); setAsked(asked + 1); }
-          else finish(score);
+          const wrong = first ? missed : [...missed, ask.q];
+          if (asked < c.asks!.length - 1) { setFirsts(score); setMissed(wrong); setAsked(asked + 1); }
+          else finish(score, wrong);
         }} />
       )}
       {word && (

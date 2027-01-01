@@ -4,6 +4,7 @@ import { useState } from "react";
 import { bucket } from "@/lib/lula/buckets";
 import { laDay } from "@/lib/lula/day";
 import { GROWS } from "@/lib/lula/planet";
+import { missedOf } from "@/lib/lula/learning";
 import { award, syncNow, useLula, useSaveStatus } from "@/lib/lula/progress";
 import { COUNT, numbers, patterns, secret, wordHunt } from "@/lib/lula/little/sheets";
 import { BANDS, subjects, type Band, type Sheet } from "@/lib/lula/little/activities";
@@ -27,6 +28,8 @@ export function CheckWork({sheet,band,seed,peek,painted}:{
     : id==="code" ? [secret(seed).text] : [];
   const of = answers.length || (id==="word-hunt" ? wordHunt(seed,band!).words.length : ["maze","robot"].includes(id)?1:0);
   const manual = paper || (!answers.length && !painted);
+  const SIGN = {add:"+", times:"×", share:"÷"};
+  const asks = id==="numbers" ? numbers(seed,band!).map(q=>q.kind==="count" ? "Count to "+q.a : [q.a,SIGN[q.kind],q.b].join(" ")) : answers.map((_,i)=>"Answer "+(i+1));
   const tidy = (x:string)=>x.toLowerCase().replace(/\s/g,"");
   return <section className="rounded-3xl bg-white p-5 text-lg text-[#101d38] shadow-sm print:hidden">
     <h2 className="text-2xl font-bold">{sheet.name} · {bucket(subject).name}</h2>
@@ -36,10 +39,11 @@ export function CheckWork({sheet,band,seed,peek,painted}:{
       e.preventDefault();
       const data = new FormData(e.currentTarget);
       if (!manual && painted && !painted()) return setError("Color a shape first.");
-      const right = manual ? Number(data.get("score")) : answers.filter((v,i)=>tidy(String(data.get("a"+i)))===tidy(v)).length;
+      const good = answers.map((v,i)=>tidy(String(data.get("a"+i)))===tidy(v));
+      const right = manual ? Number(data.get("score")) : good.filter(Boolean).length;
       const points = used ? 0 : of ? 5+Math.round(10*right/of) : 10;
       award(subject,points,{title:sheet.name, skill, page, level:band?BANDS[band]:"", mode:manual?"Paper review":painted?"Coloring":peek?"Answer key opened":"Online answers",
-        ...(of?{right,of}:{}), ...(data.get("help")?{hints:1}:{})});
+        ...(of?{right,of}:{}), ...(data.get("help")?{hints:1}:{}), ...(manual || id==="code" ? {} : missedOf(asks.filter((_,i)=>!good[i])))});
       setDone((of?right+" of "+of+" correct. ":"Practice recorded. ")+(used?"This page already earned points today.":"+"+points+" planet points."));
       void syncNow();
     }}>
