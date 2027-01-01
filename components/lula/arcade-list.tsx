@@ -25,7 +25,7 @@ export function ArcadeList({ friends, busy, onPlay, onTogether, wide }: { friend
     if (wide)
       return (
         <li key={g.id}>
-          <button type="button" disabled={shut} onClick={() => onPlay(g.id)} className="lula-cut group flex h-full w-full flex-col bg-[var(--panel)] text-left disabled:opacity-60">
+          <button type="button" disabled={shut} onClick={() => onPlay(g.id)} className="lula-cut lula-card group flex h-full w-full flex-col text-left disabled:opacity-60">
             <GameFace game={g} />
           </button>
         </li>

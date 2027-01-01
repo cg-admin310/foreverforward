@@ -1776,7 +1776,7 @@ a.pod:hover { transform: scale(1.09); }
 @media (max-width: 767px) { .free-time { top: 4.6rem; bottom: auto; font-size: 1rem; } }
 
 /* ---------- Courses: the posters, the route, the night of questions ---------- */
-.course-hero { position: relative; isolation: isolate; overflow: hidden; background: #0b1230; }
+.course-hero { position: relative; isolation: isolate; overflow: hidden; }
 .course-hero > img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; object-position: 40% 0; mask-image: linear-gradient(#000 70%, transparent); }
 .course-hero-words { position: relative; margin: -3.5rem auto 0; max-width: 96rem; padding: 0 1rem 2.5rem; }
 @media (min-width: 640px) { .course-hero-words { padding-inline: 1.5rem; } }
@@ -1791,14 +1791,13 @@ a.pod:hover { transform: scale(1.09); }
 @media (min-width: 900px) { .course-wall { margin-top: -6rem; } }
 .posters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .posters[data-few] { grid-template-columns: 1fr; }
-.poster { position: relative; isolation: isolate; display: flex; height: 100%; aspect-ratio: 0.72; align-items: flex-end; overflow: hidden; background: #101634; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
-.posters[data-few] .poster { aspect-ratio: 0.9; }
+.poster { position: relative; isolation: isolate; display: flex; height: 100%; aspect-ratio: 0.72; align-items: flex-end; overflow: hidden; background: url(/images/lula/texture-crest.webp) right -2.5rem bottom -2.5rem / 12rem no-repeat, linear-gradient(200deg, color-mix(in srgb, var(--c) 34%, #1a2557) 30%, #141c48 72%, #0c1233); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+.posters[data-few] .poster { aspect-ratio: 0.74; }
 .poster > img { z-index: -2; object-fit: cover; object-position: 50% 0; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.poster::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #070b20 8%, #070b20e0 34%, transparent 66%); transition: background-color 0.35s; }
+.poster::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(0deg, transparent 4%, #0c1233b3 30%, #0c123399 42%, transparent 62%); transition: background-color 0.35s; }
 /* The whole drawing shows; the words sit below the faces. */
 .posters:not([data-few]) .poster { aspect-ratio: 0.64; }
-.posters:not([data-few]) .poster > img { height: 73% !important; }
-.posters:not([data-few]) .poster::after { background-image: linear-gradient(0deg, #070b20 28%, #070b20cc 38%, transparent 56%); transition: background-color 0.35s; }
+.poster > img { height: 76% !important; mask-image: linear-gradient(#000 60%, transparent); }
 .poster-words { display: flex; width: 100%; flex-direction: column; padding: 1rem 0.9rem 1.5rem; }
 .poster-tag { align-self: flex-start; padding: 0.1rem 0.6rem; background: var(--c); color: #0b1230; font-weight: 800; }
 .poster-name { margin-top: 0.5rem; font-size: clamp(1.25rem, 5.4vw, 2rem); overflow-wrap: break-word; }
@@ -1828,7 +1827,7 @@ a.pod:hover { transform: scale(1.09); }
 .route-tabs button:hover { background: color-mix(in srgb, var(--c) 30%, var(--panel)); }
 .route-tabs button[aria-pressed="true"] { background: var(--c); color: #0b1230; }
 .lula .route-tabs button:focus-visible { outline-offset: -5px; outline-color: #fff; }
-.route-stage { display: grid; background: var(--panel); border-top: 5px solid var(--c); animation: route-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.route-stage { display: grid; box-shadow: 0 26px 60px -18px #02041199; background: url(/images/lula/texture-crest.webp) right -4rem bottom -4rem / 26rem no-repeat, linear-gradient(150deg, color-mix(in srgb, var(--c) 20%, #202c62), #141c45 60%, #0f1638); border-top: 5px solid var(--c); animation: route-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes route-in { from { opacity: 0; transform: translateY(14px); } }
 .route-art { position: relative; isolation: isolate; display: flex; min-height: 31rem; align-items: flex-end; overflow: hidden; }
 .route-art > img { z-index: -2; object-fit: cover; object-position: 50% 0; }
@@ -1847,7 +1846,7 @@ a.pod:hover { transform: scale(1.09); }
 .is-next .route-dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 35%, transparent); }
 @media (min-width: 1000px) { .route-stage { grid-template-columns: 1.1fr 1fr; } .route-art { min-height: 42rem; } .route-words { padding: 2.5rem; } .route-list { padding: 2rem 2rem 2rem 2.2rem; align-self: center; } }
 
-.wonder-night { position: relative; isolation: isolate; overflow: hidden; background: #0a1a52; }
+.wonder-night { position: relative; isolation: isolate; overflow: hidden; background: url(/images/lula/texture-crest.webp) right -6rem top -5rem / 34rem no-repeat, linear-gradient(160deg, #15297a, #0a1a52 50%, #0a1238); }
 .wonder-night > img { display: block; width: 100%; height: auto; mask-image: linear-gradient(#000 75%, transparent); }
 .wonder-night > div { margin-top: -3rem; padding: 0 1rem 4rem; position: relative; }
 .wonder-lines { margin-top: 1.5rem; }
@@ -1856,9 +1855,16 @@ a.pod:hover { transform: scale(1.09); }
 .wonder-min { display: flex; flex-shrink: 0; align-items: center; gap: 0.3rem; font-weight: 800; }
 @media (min-width: 900px) { .wonder-night { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; } .wonder-night > img { height: 100%; min-height: 46rem; object-fit: cover; object-position: 50% 0; mask-image: linear-gradient(90deg, #000 70%, transparent); } .wonder-night > div { margin-top: 0; max-width: 54rem; padding: 4rem 2rem 4rem 1rem; } }
 
-.real-class { display: grid; height: 100%; overflow: hidden; background: var(--panel); clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
+.real-class { display: grid; height: 100%; overflow: hidden; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
 .real-pic { position: relative; display: block; aspect-ratio: 1.1; overflow: hidden; }
 .real-pic img { object-fit: cover; object-position: 50% 20%; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .real-class:hover .real-pic img { transform: scale(1.05); }
 @media (min-width: 640px) { .real-class { grid-template-columns: 1fr 1.1fr; } .real-pic { aspect-ratio: 0.9; } }
 @media (prefers-reduced-motion: reduce) { .course-hero > img, .route-stage { animation: none; } .poster > img, .real-pic img { transition: none; } }
+
+/* ---------- Depth on the teen side: a soft gradient, the LULA mark pressed in faintly, and a soft shadow ---------- */
+.lula:not(.little) { background: url(/images/lula/texture-lula.webp) center top / 46rem, linear-gradient(180deg, #0b1230, #141d4d 38rem, #0e1540 60%, #0a1029); }
+.lula-card { background: url(/images/lula/texture-crest.webp) right -3rem bottom -3rem / 15rem no-repeat, linear-gradient(155deg, #28357a, #18224c 55%, #10173a); }
+.lula-card:hover { filter: brightness(1.08); }
+/* The cards have cut corners, so the shadow goes on the thing that holds them. */
+.posters > li, li:has(> .lula-card) { filter: drop-shadow(0 16px 18px #02041180); }

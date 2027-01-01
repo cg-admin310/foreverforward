@@ -74,7 +74,7 @@ export default async function LulaCoursesPage() {
         <ul className="mt-9 grid gap-4 lg:grid-cols-2">
           {TEEN_CLASSES.map((c) => (
             <li key={c.slug}>
-              <Link href={`/lula/courses/${c.slug}`} className="real-class group">
+              <Link href={`/lula/courses/${c.slug}`} className="real-class lula-card group">
                 <span className="real-pic">
                   <Image src={courseCover(c.slug)} alt="" fill unoptimized sizes="(min-width: 1024px) 24rem, 100vw" />
                 </span>

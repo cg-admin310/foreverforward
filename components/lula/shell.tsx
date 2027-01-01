@@ -270,7 +270,7 @@ export function LulaShell({ player, who, teacher = false, family = false, school
           )}
           {!player?.school && !parent && (
             <Link href="/lula#schools" className="py-1.5 underline-offset-4 hover:underline">
-              Change school
+              Change grade level
             </Link>
           )}
           <Link href="/privacy" className="py-1.5 underline-offset-4 hover:underline">
