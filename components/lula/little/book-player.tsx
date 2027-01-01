@@ -5,7 +5,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Mic, Square } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { bare, namesIn, wordsOn } from "@/lib/lula/little/heard";
+import { useListen, useWay, type Way } from "@/lib/lula/little/listen";
 import { hush, say } from "@/lib/lula/little/say";
 import { littleGame, POINTS_EACH } from "@/lib/lula/little/games";
 import { book, LIBRARY, STORY_GAME, type Book } from "@/lib/lula/little/library";
@@ -23,7 +26,10 @@ type Level = "easy" | "pages" | "long";
 const LEVELS: [Level, string][] = [["easy", "Shorter words"], ["pages", "Just right"], ["long", "Bigger words"]];
 type Who = "sprig" | "me";
 
-export function BookPlayer({ id }: { id: string }) {
+/** One page read out loud: every word on it, which were heard, and which weren't the first time. */
+type Aloud = { of: number; heard: number; tricky: string[] };
+
+export function BookPlayer({ id, mayListen }: { id: string; /** Their parent said yes to the browser's own speech service. */ mayListen: boolean }) {
   const b = book(id)!;
   const [helps, setHelps] = useState(0);
   const [who, setWho] = useState<Who | null>(null);
@@ -35,10 +41,15 @@ export function BookPlayer({ id }: { id: string }) {
   useEffect(() => hush, []);
   const top = useTop<HTMLDivElement>(done ? "done" : ask);
   const pages = b[level] ?? b.pages;
+  const names = namesIn(pages);
+  const way = useWay();
+  const aloud = useRef<Record<number, Aloud>>({});
+  const onAloud = useCallback((p: number, a: Aloud) => void (aloud.current[p] = { ...a, tricky: aloud.current[p]?.tricky ?? a.tricky }), []);
 
   function open(w: Who) {
     sfx.tick();
     setHelps(0);
+    aloud.current = {};
     setWho(w);
     setPage(0);
     setAsk(null);
@@ -50,7 +61,7 @@ export function BookPlayer({ id }: { id: string }) {
     setRight(n);
     if (ask! < b.asks.length - 1) return setAsk(ask! + 1);
     const points = n * POINTS_EACH + 5;
-    const work = {title:b.title, skill:"Reading comprehension", level:b.practice ? (b.shelf==="second"?"Grade 2":"Grade 1") : level, mode:who === "me" ? "Read by me" : "Sprig read", hints:helps, right:n, of:b.asks.length};
+    const work = {title:b.title, skill:"Reading comprehension", level:b.practice ? (b.shelf==="second"?"Grade 2":"Grade 1") : level, mode:who === "me" ? "Read by me" : "Sprig read", hints:helps, right:n, of:b.asks.length, ...readAloud(Object.values(aloud.current))};
     if (b.practice && who) finishReading(id, who, n, points, work);
     else {
       award(littleGame(STORY_GAME)!.bucket, points, work);
@@ -102,12 +113,20 @@ export function BookPlayer({ id }: { id: string }) {
               <Question key={ask} a={b.asks[ask]} last={ask === b.asks.length - 1} onNext={answered} />
             </>
           ) : (
-            <Page key={`${page}${level}`} b={b} text={pages[page]} page={page} of={pages.length} who={who} onHelp={() => setHelps(h=>h+1)} onPage={setPage} onAsk={() => (setRight(0), setAsk(0))} />
+            <Page key={`${page}${level}`} b={b} text={pages[page]} page={page} of={pages.length} who={who} way={way} mayListen={mayListen} names={names} onAloud={onAloud} onHelp={() => setHelps(h=>h+1)} onPage={setPage} onAsk={() => (setRight(0), setAsk(0))} />
           )}
         </div>
       </div>
     </div>
   );
+}
+
+/** What goes on the record: counts, and a few of the book's own words to practice. */
+function readAloud(pages: Aloud[]) {
+  if (!pages.length) return {};
+  const sum = (k: "of" | "heard") => pages.reduce((n, p) => n + p[k], 0);
+  const tricky = [...new Set(pages.flatMap((p) => p.tricky.map((w) => w.toLowerCase())))].slice(0, 6).join(", ").slice(0, 96);
+  return { heard: sum("heard"), heardOf: sum("of"), ...(tricky ? { tricky } : {}) };
 }
 
 function ReadingSaved() {
@@ -154,7 +173,7 @@ function Cover({ b, level, setLevel, onOpen }: { b: Book; level: Level; setLevel
   );
 }
 
-function Page({ b, text, page, of, who, onHelp, onPage, onAsk }: { onHelp:()=>void; b: Book; text: string; page: number; of: number; who: Who; onPage: (p: number) => void; onAsk: () => void }) {
+function Page({ b, text, page, of, who, way, mayListen, names, onAloud, onHelp, onPage, onAsk }: { way: Way | null | undefined; mayListen: boolean; names: Set<string>; onAloud: (page: number, a: Aloud) => void; onHelp:()=>void; b: Book; text: string; page: number; of: number; who: Who; onPage: (p: number) => void; onAsk: () => void }) {
   // Where the voice is, in letters. Some devices don't say, and then nothing lights up.
   const [at, setAt] = useState(-1);
   const read = () => { onHelp(); say(text, true, setAt); };
@@ -163,25 +182,53 @@ function Page({ b, text, page, of, who, onHelp, onPage, onAsk }: { onHelp:()=>vo
     return hush;
   }, [text, who]);
   const last = page === of - 1;
+  const words = useMemo(() => wordsOn(text), [text]);
+  const told = useCallback((got: boolean[]) => {
+    const real = words.filter((w) => w.sound);
+    const missed = words.filter((_, i) => !got[i]);
+    onAloud(page, { of: real.length, heard: real.length - missed.length, tricky: missed.map((w) => bare(w.text)) });
+    if (!missed.length) sfx.win();
+    say(missed.length ? "Good reading! Try the words with dots." : "You read every word!");
+  }, [words, page, onAloud]);
+  const ears = useListen(words, names, way, told);
+  const missing = ears.got.filter((x) => !x).length;
   return (
     <article className="little-book mx-auto grid w-full overflow-hidden lg:grid-cols-[1.35fr_1fr]">
       <PaperScene art={b.art[page]} cover className="h-full w-full max-lg:aspect-[5/3] lg:min-h-[30rem]" />
       <div className="flex flex-col p-5 sm:p-8">
         <h1 className="sr-only">{b.title}</h1>
         <p className="flex-1 content-center text-[1.7rem] leading-relaxed sm:text-4xl sm:leading-relaxed">
-          {[...text.matchAll(/\S+/g)].map((m) => {
-            const lit = at >= m.index && at < m.index + m[0].length;
+          {words.map((m, i) => {
+            const lit = at >= m.at && at < m.at + m.text.length;
+            const mark = ears.state === "off" || ears.state === "getting" ? null : ears.got[i] ? "is-heard" : ears.state === "done" ? "is-missed" : null;
             return (
-              <span key={m.index}>
-                <button type="button" className={cn("story-word", lit && "is-lit")} onClick={() => { onHelp(); say(m[0].replace(/[^\w'-]/g, ""), true); }}>
-                  {m[0]}
+              <span key={m.at}>
+                <button type="button" aria-label={mark === "is-missed" ? `${m.text} (try this one)` : undefined} className={cn("story-word", mark, lit && "is-lit")} onClick={() => { onHelp(); ears.stop(); say(m.text.replace(/[^\w'-]/g, ""), true); }}>
+                  {m.text}
                 </button>{" "}
               </span>
             );
           })}
         </p>
+        {who === "me" && way && (way !== "service" || mayListen) && (
+          <div className="mt-6">
+            {ears.state === "on" ? (
+              <button type="button" className="little-btn ears-on w-full gap-3" onClick={ears.stop}>
+                <Square className="h-6 w-6 fill-current" aria-hidden /> I&apos;m done
+              </button>
+            ) : (
+              <button type="button" className="little-btn little-btn-gold w-full gap-3" disabled={ears.state === "getting"} onClick={() => (setAt(-1), void ears.start())}>
+                <Mic className="h-7 w-7" aria-hidden /> {ears.state === "getting" ? "Getting ready…" : ears.state === "done" ? (missing ? "Try again" : "Read it again") : "Read it to Sprig"}
+              </button>
+            )}
+            <p role="status" className="mt-3 min-h-8 text-center text-xl font-bold">
+              {ears.trouble ?? (ears.state === "on" ? "I'm listening. Read out loud!" : ears.state === "getting" ? "Sprig is learning to listen. This can take a minute." : ears.state === "done" ? (missing ? `Good reading! Tap ${missing === 1 ? "the word" : "the words"} with dots to hear ${missing === 1 ? "it" : "them"}.` : "You read every word!") : "")}
+            </p>
+          </div>
+        )}
+        {who === "me" && way === "service" && !mayListen && <p className="mt-6 text-center text-lg">Want Sprig to listen? Ask your grown-up to switch it on.</p>}
         <div className="mt-6 flex items-center justify-between">
-          <button type="button" onClick={read} className="flex min-h-14 items-center gap-2 text-lg font-bold">
+          <button type="button" disabled={ears.state === "on"} onClick={read} className="flex min-h-14 items-center gap-2 text-lg font-bold">
             <Sprig className="h-14 w-14" /> Read this page
           </button>
           <span className="text-lg font-bold tabular-nums">{page + 1} of {of}</span>

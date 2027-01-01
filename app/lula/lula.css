@@ -674,7 +674,12 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 .book-cover { position: relative; border-radius: 0.6rem 1.4rem 1.4rem 0.6rem; padding: 0.9rem 0.9rem 0.9rem 1.7rem; box-shadow: inset 0.8rem 0 0 rgb(0 0 0 / 0.17), 6px 7px 0 #fffdf5, 8px 10px 0 #cdb98c; }
 .story-word { border-radius: 0.4rem; padding: 0 0.08em; margin: 0 -0.08em; transition: background 0.12s; }
 .story-word:hover { background: #e7dcfb; }
+.story-word.is-heard { background: #c4f0cf; }
+.story-word.is-missed { text-decoration: underline dotted #a5531a 0.14em; text-underline-offset: 0.22em; }
 .story-word.is-lit { background: #ffd36b; }
+.little .ears-on { background: #0b6b3a; box-shadow: 0 5px 0 #064524; animation: ears 1.4s ease-in-out infinite; }
+@keyframes ears { 50% { outline: 6px solid #0b6b3a55; } }
+@media (prefers-reduced-motion: reduce) { .little .ears-on { animation: none; } }
 .activity-room { background: #ffe7bf; min-height: 100%; }
 .color-card img { transition: transform 0.2s; }
 .color-card:hover img { transform: scale(1.03); }

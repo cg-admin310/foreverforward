@@ -12,6 +12,11 @@ export interface Work {
   seconds?: number;
   hints?: number;
   page?: string;
+  /** Read out loud: how many of the book's words the device heard. Practice, never a score. */
+  heard?: number;
+  heardOf?: number;
+  /** Words from the book to practice, with commas. Never what the kid said. */
+  tricky?: string;
 }
 export type Attempt = Work & { id: string; at: number; subject: BucketId; points: number };
 /** How a book was read: on their own, read to them, or one chapter of a longer one. Null when it isn't a book. */
@@ -19,16 +24,18 @@ export const bookWork = (a: Work): "alone" | "heard" | "chapter" | null =>
   a.skill !== "Reading comprehension" ? null : a.mode === "Read by me" ? "alone" : a.mode === "Sprig read" ? "heard" : a.level?.includes("Chapter") ? "chapter" : null;
 /** Each book once, the latest first. */
 export function booksRead(rows: Attempt[]) {
-  const books = new Map<string, { title: string; at: number; alone: number; heard: number; chapters: Set<string>; best: number; of: number }>();
+  const books = new Map<string, { title: string; at: number; alone: number; heard: number; chapters: Set<string>; best: number; of: number; aloud: { heard: number; of: number; tricky: string } | null }>();
   for (const a of rows) {
     const how = bookWork(a);
     if (!how) continue;
-    const b = books.get(a.title) ?? { title: a.title, at: a.at, alone: 0, heard: 0, chapters: new Set<string>(), best: 0, of: 0 };
+    const b = books.get(a.title) ?? { title: a.title, at: a.at, alone: 0, heard: 0, chapters: new Set<string>(), best: 0, of: 0, aloud: null };
     if (how === "chapter") b.chapters.add(a.level!);
     else {
       b[how]++;
       if (a.of) [b.best, b.of] = [Math.max(b.best, a.right!), a.of];
     }
+    // The latest time they read it out loud.
+    if (a.heardOf && a.at >= b.at) b.aloud = { heard: a.heard ?? 0, of: a.heardOf, tricky: a.tricky ?? "" };
     b.at = Math.max(b.at, a.at);
     books.set(a.title, b);
   }
@@ -50,6 +57,8 @@ export function historyOf(input: unknown): Attempt[] {
       ...(valid(a.paid) && a.paid<=a.points ? {paid:a.paid} : {}),
       ...(valid(a.seconds) ? {seconds:a.seconds} : {}),
       ...(valid(a.hints) ? {hints:a.hints} : {}),
+      ...(valid(a.heard) && valid(a.heardOf) && a.heardOf > 0 && a.heard <= a.heardOf ? {heard:a.heard, heardOf:a.heardOf,
+        ...(typeof a.tricky === "string" && /^[\p{L}\p{N}’', -]{1,96}$/u.test(a.tricky) ? {tricky:a.tricky} : {})} : {}),
       ...(valid(a.right) && valid(a.of) && a.of > 0 && a.right <= a.of ? {right:a.right, of:a.of} : {}) });
   }
   return [...entries.values()].sort((a,b)=>a.at-b.at || a.id.localeCompare(b.id)).slice(-limit);

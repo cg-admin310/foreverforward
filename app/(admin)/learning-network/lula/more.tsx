@@ -263,7 +263,7 @@ export function Families({ families, ...shared }: Shared & { families: FamilyRow
   return (
     <section>
       <h2 className="text-lg font-semibold">Families</h2>
-      <p className="mt-1 text-sm text-[var(--ff-muted)]">Talk with each parent or guardian once and make sure it&apos;s really them. Classes, friends, messages and voice stay closed for their kids until you do, and a kid under 13 can&apos;t use their account at all. Friends, messages and voice also need the parent&apos;s own switches.</p>
+      <p className="mt-1 text-sm text-[var(--ff-muted)]">Talk with each parent or guardian once and make sure it&apos;s really them. Their kids can already sign in, play and learn. Classes, tutoring, prizes, friends, messages and voice stay closed until you do. Friends, messages and voice also need the parent&apos;s own switches.</p>
       <ul className="mt-3 space-y-3">
         {families.map((f) => (
           <OneFamily key={f.id} f={f} {...shared} />

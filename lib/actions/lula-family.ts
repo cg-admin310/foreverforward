@@ -19,7 +19,7 @@ import { adultInvited, adultJoined, confirmParentEmail, parentChecked, permissio
 import { getAuthUser } from "@/lib/auth";
 import { alertStaff, deliver } from "@/lib/email/notify";
 import { BUCKETS, levelOf, totalPoints } from "@/lib/lula/buckets";
-import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, INVITE_DAYS, meetSide, DECK_ROOMS, MAX_ADULTS, MAX_KIDS, SWITCHES, TALK_FIRST_UNDER, USERNAME, type Switch } from "@/lib/lula/family";
+import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, INVITE_DAYS, meetSide, DECK_ROOMS, MAX_ADULTS, MAX_KIDS, SWITCHES, USERNAME, type Switch } from "@/lib/lula/family";
 import { getOpen } from "@/lib/lula/open";
 import type { Open } from "@/lib/lula/open-names";
 import { getLulaReviewer } from "@/lib/lula/reviewer";
@@ -91,8 +91,6 @@ export interface FamilyKid {
   username: string | null;
   grade: number;
   school: School;
-  /** Under 13, and we haven't talked with their parent yet: the account does nothing. */
-  waiting: boolean;
   /** What they did, newest first. */
   activity: { kind: ActivityKind; line: string; at: string }[];
   /** From their educators. */
@@ -100,6 +98,8 @@ export interface FamilyKid {
   switches: Record<Switch, boolean>;
   /** Real-life prizes: they can ask, and a parent answers each one. */
   prizes: boolean;
+  /** Sprig may listen on devices that can't do it by themselves. */
+  listen: boolean;
   /** 13 to 17: friends and voice can be switched on. */
   teen: boolean;
   /** In Sky Deck and old enough: rooms with other Sky Deck kids can be switched on. */
@@ -242,7 +242,6 @@ export async function loadFamily(): Promise<Family | null> {
         username: all ? l.username : null,
         grade: l.grade,
         school: l.school,
-        waiting: !parent.checked_at && (age === null || age < TALK_FIRST_UNDER),
         activity: ((activity[i].data ?? []) as FamilyKid["activity"]).filter((a) => all || a.kind !== "friends"),
         notes: (notes?.data ?? []).filter((n) => n.kid_id === l.kid_id).map((n) => ({ from: n.from_name, body: n.body, at: n.created_at })),
         started: save.made,
@@ -255,6 +254,7 @@ export async function loadFamily(): Promise<Family | null> {
         })),
         switches: { games: l.games, friends: l.friends, messages: !!l.messages, voice: l.voice },
         prizes: !!l.prizes,
+        listen: !!l.listen,
         teen: meetSide(age, l.grade) === "teen",
         deck: meetSide(age, l.grade) === "deck",
         level: levelOf(totalPoints(save.points)).level,
@@ -362,6 +362,7 @@ const NewKid = z.object({
   username: z.string(),
   password: Password,
   switches: Switches,
+  listen: z.boolean().default(false),
   agree: z.literal(true, "Check the box to give your permission."),
 });
 /** Nobody can say a new yes to something that's closed on LULA. A yes from before stays theirs to keep or take back. */
@@ -397,7 +398,7 @@ async function joinClasses(db: AdminClient, p: { name: string; email: string; ro
 function tellStaff(p: { name: string; email: string; row: { phone: string; checked_at: string | null } }, second = false) {
   if (p.row.checked_at) return;
   after(() =>
-    alertStaff({ tag: "lula-family", subject: `LULA: ${p.name} wants to talk`, heading: "A LULA parent is ready to talk.", summary: second ? `${p.name} was invited as another parent or guardian. They can follow along now. They can change things after we've talked with them.` : `${p.name} set up a parent account and added a kid. Classes, friends, messages and voice stay off until we've talked with them, and so do accounts for kids under 13.`, rows: [["Email", p.email], ["Phone", p.row.phone]], adminPath: "/learning-network/lula", adminLabel: "Open LULA", replyTo: p.email, todo: "Call or write to them, make sure they're the parent or guardian, then mark it done." })
+    alertStaff({ tag: "lula-family", subject: `LULA: ${p.name} wants to talk`, heading: "A LULA parent is ready to talk.", summary: second ? `${p.name} was invited as another parent or guardian. They can follow along now. They can change things after we've talked with them.` : `${p.name} set up a parent account and added a kid. Their kid can sign in and start now. Classes, tutoring, prizes, friends, messages and voice stay off until we've talked with them.`, rows: [["Email", p.email], ["Phone", p.row.phone]], adminPath: "/learning-network/lula", adminLabel: "Open LULA", replyTo: p.email, todo: "Call or write to them, make sure they're the parent or guardian, then mark it done." })
   );
 }
 
@@ -422,13 +423,13 @@ export async function addKid(input: unknown): Promise<Result> {
   const side = meetSide(age, k.grade);
   const s = allowed(whileClosed(k.switches, await getOpen(), side), side, schoolOf(k.grade));
   const { error } = await p.db.from("members").update({ kind: "youth", date_of_birth: k.birthDate, guardian_name: p.name, guardian_email: p.email }).eq("id", made.memberId);
-  const linked = error ? null : await p.db.from("lula_kids").insert({ kid_id: made.memberId, parent_id: p.id, username, grade: k.grade, ...s });
+  const linked = error ? null : await p.db.from("lula_kids").insert({ kid_id: made.memberId, parent_id: p.id, username, grade: k.grade, ...s, ...(k.listen ? { listen: true } : {}) });
   if (!linked || linked.error || !(await joinClasses(p.db, p, made.memberId, schoolOf(k.grade)))) {
     // Don't leave half an account behind.
     await p.db.auth.admin.deleteUser(made.memberId);
     return no(AGAIN);
   }
-  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: FIRST(k.name), what: saidYes(s, side, "A LULA account") }), { tag: "lula-permission" }));
+  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: FIRST(k.name), what: [...saidYes(s, side, "A LULA account"), ...(k.listen ? [LISTEN_YES] : [])], account: true }), { tag: "lula-permission" }));
   tellStaff(p);
   refresh();
   return ok;
@@ -443,7 +444,7 @@ export async function connectKid(kidId: string, grade: number): Promise<Result> 
   if (!Grade.safeParse(grade).success) return no("Pick their grade.");
   const { error } = await p.db.from("lula_kids").insert({ kid_id: kid.id, parent_id: p.id, grade });
   if (error || !(await joinClasses(p.db, p, kid.id, schoolOf(grade)))) return no(AGAIN);
-  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: kid.name, what: ["A LULA account"] }), { tag: "lula-permission" }));
+  after(() => deliver(p.email, permissionChanged({ name: p.name, kid: kid.name, what: ["A LULA account"], account: true }), { tag: "lula-permission" }));
   tellStaff(p);
   refresh();
   return ok;
@@ -479,6 +480,23 @@ export async function setSwitches(kidId: string, input: unknown): Promise<Result
       // The parent who made the account always hears about a yes somebody else gave.
       const main = k.own ? null : await parentOf(kidId);
       if (main) await deliver(main.email, permissionChanged({ name: main.name, kid: k.name, what: fresh, by: k.p.name }), { tag: "lula-permission" });
+    });
+  refresh();
+  return ok;
+}
+
+const LISTEN_YES = "Sprig listening when they read out loud. On some devices the browser's maker, like Apple or Google, turns the sound into words";
+/** Listening to them read, on devices where the sound may go to the browser's maker. */
+export async function setListen(kidId: string, on: boolean): Promise<Result> {
+  const k = await mine(kidId);
+  if (!k || typeof on !== "boolean") return no(NOT_YOURS);
+  const { error } = await k.p.db.from("lula_kids").update({ listen: on }).eq("kid_id", kidId);
+  if (error) return no(AGAIN);
+  if (on && !k.kid.listen)
+    after(async () => {
+      await deliver(k.p.email, permissionChanged({ name: k.p.name, kid: k.name, what: [LISTEN_YES] }), { tag: "lula-permission" });
+      const main = k.own ? null : await parentOf(kidId);
+      if (main) await deliver(main.email, permissionChanged({ name: main.name, kid: k.name, what: [LISTEN_YES], by: k.p.name }), { tag: "lula-permission" });
     });
   refresh();
   return ok;

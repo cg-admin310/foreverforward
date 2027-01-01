@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AskForm } from "@/components/lula/ask-form";
 import { Levels } from "@/components/lula/family/levels";
 import { getOpen } from "@/lib/lula/open";
+import { getLulaWho } from "@/lib/lula/server";
 import type { Open } from "@/lib/lula/open-names";
 import { GAMES } from "@/lib/lula/catalog";
 import { DAILY_MAX, START_POINTS } from "@/lib/lula/wallet";
@@ -33,11 +34,12 @@ const rules = (o: Open) => [
   ...(o.deck ? [["3rd to 5th grade has its own rooms", "Sky Deck kids ages 7 to 12 can play together after you say yes and we've talked with you. Everyone in the room is a Sky Deck kid. Nobody from the middle or high school side can get in, and our database checks that every time. No typing and no voice, only set phrases."]] : []),
   ["We play every game first", "Kids can build games and send them in. A game is made of tiles and rules, so it can't hold a picture, a link or code. Somebody at Forever Forward plays it before it opens, and it carries a made-up player name, never a real one."],
   ["Educators go through you", "There's no way for an educator and a kid to message each other here. You ask, and we set it up with you. We read and watch everything they post before it goes up."],
+  ["Sprig can listen to them read", "In Littles books, a kid can read a page out loud and see which words were heard. The mic is on only while they read. We never get or keep the sound. Some computers listen by themselves. On devices that use the browser's maker for it, like Apple or Google, it stays off until you switch it on."],
   ["Feelings stay private", "What a kid picks in Reset isn't saved or sent anywhere."],
 ];
 
 export default async function GrownUpsPage() {
-  const open = await getOpen();
+  const [open, who] = await Promise.all([getOpen(), getLulaWho()]);
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="lula-shout text-5xl sm:text-7xl">What your kid gets, and how we keep it safe.</h1>
@@ -58,8 +60,8 @@ export default async function GrownUpsPage() {
       <section id="accounts" className="scroll-mt-32">
         <Levels />
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link href="/lula/family#set-up" className="lula-btn">
-            Set up your account
+          <Link href={who === "parent" ? "/lula/family" : "/lula/family#set-up"} className="lula-btn">
+            {who === "parent" ? "Open my family page" : "Set up your account"}
           </Link>
           <p className="text-lg text-[var(--soft)]">Free, for kindergarten through age 17.</p>
         </div>
@@ -102,11 +104,13 @@ export default async function GrownUpsPage() {
           <p>When somebody donates something to Forever Forward, it goes on the shelf, and kids can trade points for it. Some days the shelf is empty. It never costs families anything.</p>
           {!open.prizes && <p className="font-semibold text-white">Asking for rewards is closed for everyone right now. Kids can still earn and save points. Here&apos;s how it works when it&apos;s open.</p>}
           <p>Your kid asks, and you decide. We email you, you say yes or no on your family page, and you choose whether we ship it or hand it over at an event. Only you can type an address, and we erase it once the reward arrives.</p>
-          <p>
-            <Link href="/lula/rewards" className="font-semibold text-white underline underline-offset-4">
-              See how rewards work
-            </Link>
-          </p>
+          {who !== "parent" && (
+            <p>
+              <Link href="/lula/rewards" className="font-semibold text-white underline underline-offset-4">
+                See how rewards work
+              </Link>
+            </p>
+          )}
         </div>
       </section>
 

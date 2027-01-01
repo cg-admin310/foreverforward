@@ -507,10 +507,12 @@ export default function PrivacyPage() {
                 player name stay in that browser&apos;s own storage, and we
                 never receive them. An account needs a parent or guardian, who
                 makes their own first and then one for each kid, in
-                kindergarten through age 17. If the kid is under 13, the
-                account stays closed until we&apos;ve talked with the parent or
-                guardian and made sure it&apos;s them. Until then we keep only
-                what they typed in to set it up. From the parent or guardian we keep a name, an email, a
+                kindergarten through age 17. The parent or guardian confirms
+                their email and gives permission, and then the kid can sign in.
+                We email them what they agreed to and how to undo it. Classes
+                with educators, tutoring, prizes and meeting other kids stay
+                closed until we&apos;ve also talked with them and made sure
+                it&apos;s them. From the parent or guardian we keep a name, an email, a
                 phone number if they give one, when they agreed, and a short
                 note on how we made sure it&apos;s them. We check their date of
                 birth and don&apos;t keep it. For the kid we keep a first name
@@ -526,6 +528,19 @@ export default function PrivacyPage() {
                 is doing, but not who their friends are. One invited as another
                 parent or guardian can also change things after we&apos;ve
                 talked with them. The first parent can remove them at any time.
+              </p>
+              <p className={p}>
+                In LULA Littles, a kid can read a book page out loud and see
+                which words were heard. The microphone is on only after they
+                tap the button, and the browser asks first. We never receive,
+                record or keep the sound. Some browsers turn speech into words
+                on the device. Others may send the sound to the company that
+                makes the browser, such as Apple, Google or Microsoft, under
+                that company&apos;s own privacy policy. We keep that kind
+                switched off until a parent or guardian turns it on in their
+                account. For a kid with an account, we save how many of the
+                book&apos;s words were heard and a few to practice, never what
+                they said.
               </p>
               <p className={p}>
                 With their parent or guardian&apos;s okay, a kid can join a

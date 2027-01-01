@@ -5,11 +5,13 @@
 // 1. No account: the worlds, the games, the game maker, our own courses,
 //    projects and educators' videos.
 // 2. A parent or guardian has an account and confirmed their email: a kid who
-//    is 13 or older gets a sign-in, points that follow them, following
-//    educators, and sending in games (if the parent switches that on).
-// 3. Forever Forward has also talked with that parent once: accounts for kids
-//    under 13, classes with educators, meeting friends, messages and
-//    voice (all 13 and up, each with a switch that starts off).
+//    of any age gets a sign-in, points that follow them and following
+//    educators. 13 and up can send in games (if the parent switches that on).
+//    Each yes is emailed to the parent, with how to undo it.
+// 3. Forever Forward has also talked with that parent once: classes with
+//    educators, tutoring, real-life prizes, sending in games under 13, and
+//    meeting friends, messages and voice (13 and up, each with a switch that
+//    starts off).
 //    Sky Deck kids, 3rd to 5th grade, get rooms of their own with other Sky
 //    Deck kids. Set phrases only, ever. The two sides never share a room
 //    (migration 053).
@@ -18,8 +20,10 @@
 
 export const KID_MIN_AGE = 4;
 /**
- * Children's privacy law (COPPA) covers kids under this age. Their account does
- * nothing, and we keep nothing they do, until we've talked with their parent.
+ * Children's privacy law (COPPA) covers kids under this age. A parent's confirmed
+ * email and permission opens their account, because what they do stays between
+ * them, their grown-ups and us. Anything other people could see waits until
+ * we've talked with their parent.
  */
 export const TALK_FIRST_UNDER = 13;
 export const KID_MAX_AGE = 17;

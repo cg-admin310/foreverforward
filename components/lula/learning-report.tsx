@@ -52,7 +52,9 @@ export function LearningReport({record}:{record:Pick<TrackRecord,"history"|"poin
       <ul className="mb-4 mt-2 divide-y">{books.map(b=><li key={b.title} className="py-2">
         <strong>{b.title}</strong>
         <p className="text-sm">{[b.alone>0 && "Read alone "+many(b.alone,"time"), b.heard>0 && "Sprig read it "+many(b.heard,"time"), b.chapters.size>0 && many(b.chapters.size,"chapter"), b.of>0 && "Best score "+b.best+" of "+b.of, "Last read "+date(b)].filter(Boolean).join(" · ")}</p>
+        {b.aloud && <p className="text-sm">Read out loud: Sprig heard {b.aloud.heard} of {b.aloud.of} words.{b.aloud.tricky && <> Words to practice: <strong>{b.aloud.tricky}</strong>.</>}</p>}
       </li>)}</ul>
+      {books.some(b=>b.aloud) && <p className="mb-4 text-sm">Listening isn&apos;t perfect, and it mishears kids sometimes. Use the words to practice, not as a grade.</p>}
     </>}
     <h3 className="text-xl font-bold">First and latest checks</h3>
     <p className="text-sm">We compare the same task, level and recorded help. Practice counts toward the planet. Only scored checks show a change in accuracy.</p>

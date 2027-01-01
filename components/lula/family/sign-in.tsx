@@ -31,7 +31,7 @@ export function LulaSignIn({ next }: { next: string | null }) {
         if (to === "wait") {
           await signOutAndForget();
           setBusy(false);
-          return setError("Your account is almost ready. Forever Forward talks with your grown-up first. You can still play everything that's open.");
+          return setError("Your account isn't open right now. Ask your grown-up to check their family page, or write to hello@4everforward.net.");
         }
         window.location.assign(to);
       }}

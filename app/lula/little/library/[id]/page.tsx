@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BookPlayer } from "@/components/lula/little/book-player";
 import { book, LIBRARY } from "@/lib/lula/little/library";
+import { getLulaPlayer } from "@/lib/lula/server";
 import { generateSiteMetadata } from "@/lib/seo/metadata";
 
 type Props = { params: Promise<{ id: string }> };
@@ -17,5 +18,5 @@ export default async function BookPage({ params }: Props) {
   if (!b) notFound();
   // The longer ones moved to the big kids' Library.
   if (b.shelf === "g35") permanentRedirect(`/lula/little/deck/library/${b.id}`);
-  return <BookPlayer key={b.id} id={b.id} />;
+  return <BookPlayer key={b.id} id={b.id} mayListen={!!(await getLulaPlayer())?.listen} />;
 }

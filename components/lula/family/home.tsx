@@ -6,11 +6,11 @@ import { useRef, useState } from "react";
 import { addKid, answerInvite, confirmEmail, connectKid, resendConfirm, setWeekly, type Family } from "@/lib/actions/lula-family";
 import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
-import { cleanUsername, MAX_KIDS, meetSide, TALK_FIRST_UNDER } from "@/lib/lula/family";
+import { cleanUsername, MAX_KIDS, meetSide } from "@/lib/lula/family";
 import { schoolInfo, schoolOf } from "@/lib/lula/school";
 import { useRun } from "@/components/lula/use-run";
 import type { Open } from "@/lib/lula/open-names";
-import { box, GradePick, link, SwitchList, type Switches } from "./fields";
+import { box, GradePick, link, LISTEN, SwitchList, type Switches } from "./fields";
 import { Kid, type Tab } from "./kid";
 import { FamilySky } from "./sky";
 
@@ -68,7 +68,7 @@ function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /*
       onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        if (await run(() => addKid({ name: f.get("name"), birthDate, grade, username, password: f.get("password"), switches: s, agree: f.get("agree") === "on" }), !checked && ageFrom(birthDate) < TALK_FIRST_UNDER ? "Added. Their account opens after we talk with you." : `Done. They can sign in as ${username}.`)) {
+        if (await run(() => addKid({ name: f.get("name"), birthDate, grade, username, password: f.get("password"), switches: s, listen: f.get("listen") === "on", agree: f.get("agree") === "on" }), `Done. They can start now. Sign out first, then they sign in as ${username}.`)) {
           setOpen(false);
           setBirthDate("");
           setGrade("");
@@ -87,7 +87,7 @@ function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /*
         <label className="font-semibold">
           Date of birth
           <input type="date" required value={birthDate} onChange={(e) => setBirthDate(e.target.value)} autoComplete="off" className={box} />
-          <span className="mt-1 block text-sm font-normal text-[var(--soft)]">Kindergarten through age 17. {birthDate && ageFrom(birthDate) < TALK_FIRST_UNDER && !checked ? "Under 13, their account opens after we talk with you." : ""}</span>
+          <span className="mt-1 block text-sm font-normal text-[var(--soft)]">Kindergarten through age 17.</span>
         </label>
         <label className="font-semibold sm:col-span-2">
           Grade
@@ -114,9 +114,20 @@ function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /*
       <SwitchList value={s} onChange={setS} teen={!birthDate || teenish(birthDate)} deck={deck} checked={checked} open={lula} busy={busy} />
         </>
       )}
+      {grade !== "" && grade <= 2 && (
+        <label className="mt-6 flex items-start gap-3 leading-snug">
+          <input name="listen" type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 accent-[#FFC93C]" />
+          <span>
+            <strong>{LISTEN.name} (optional).</strong> {LISTEN.about}
+          </span>
+        </label>
+      )}
       <label className="mt-6 flex items-start gap-3 leading-snug">
         <input name="agree" type="checkbox" required className="mt-0.5 h-6 w-6 shrink-0 accent-[#FFC93C]" />
-        <span>I give my permission for this account{young && !deck ? "" : " and for what I switched on above"}. I can change it or delete the account any time.</span>
+        <span>
+          I&apos;m their parent or guardian. I give my permission for this account{young && !deck ? "" : ", for what I switched on above"} and for LULA to keep their name, birth date, grade and what they do here. I can change it or delete the account any time.{" "}
+          <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-4">Privacy<span className="sr-only"> (opens in a new tab)</span></a>
+        </span>
       </label>
       {note}
       <div className="mt-6 flex flex-wrap items-center gap-6">
@@ -207,8 +218,8 @@ export function FamilyHome({ family, token, invited, tutoring, rewards }: { fami
         </section>
       )}
       {!family.checked && own.length > 0 && (
-        <p className="rounded-2xl border-2 border-[var(--gold)] p-5 text-lg leading-relaxed">
-          <strong>We&apos;ll reach out to talk with you.</strong>{" It's one short conversation, so we know it's really you."} Classes with educators, meeting friends{family.open.messages && ", messages"}{family.open.voice && ", voice"}, and accounts for kids under 13 start after that.
+        <p className="rounded-2xl bg-[var(--panel)] p-5 text-lg leading-relaxed">
+          <strong>Your kids can play and learn now.</strong> Classes with educators, tutoring, prizes and meeting friends open after we&apos;ve talked with you once. We&apos;ll reach out.
         </p>
       )}
       {note}

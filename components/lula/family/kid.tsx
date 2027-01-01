@@ -4,7 +4,7 @@
 // safety, grown-ups and settings.
 
 import { useState } from "react";
-import { endKidFriend, newKidPassword, removeKid, setGrade, setSwitches, type FamilyKid } from "@/lib/actions/lula-family";
+import { endKidFriend, newKidPassword, removeKid, setGrade, setListen, setSwitches, type FamilyKid } from "@/lib/actions/lula-family";
 import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
 import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
@@ -15,7 +15,7 @@ import { LearningReport } from "@/components/lula/learning-report";
 import { CourseRecord, GameRecord, SkillRecord } from "@/components/lula/track-record";
 import { cn } from "@/lib/utils";
 import { KidAdults } from "./adults";
-import { box, GradePick, link, SwitchList, type Switches } from "./fields";
+import { box, GradePick, link, LISTEN, SwitchList, type Switches } from "./fields";
 import type { Open } from "@/lib/lula/open-names";
 import { KidRewards } from "./rewards";
 import { KidTutors } from "./tutoring";
@@ -167,7 +167,25 @@ function Safety({ k, on }: { k: FamilyKid; on: Open }) {
     setTapped(s);
     if (!(await run(() => setSwitches(k.id, s), "Saved."))) setTapped(null);
   };
-  if (k.school === "elementary" && !k.deck) return <p className="max-w-2xl text-lg leading-relaxed">{k.name} plays in LULA Littles. There&apos;s no typing, no voice and nobody to meet there, so there&apos;s nothing to switch on. Other players never see {k.name}&apos;s real name.</p>;
+  const [ears, setEars] = useState<boolean | null>(null);
+  const hear = async (v: boolean) => {
+    setEars(v);
+    if (!(await run(() => setListen(k.id, v), "Saved."))) setEars(null);
+  };
+  if (k.school === "elementary" && !k.deck)
+    return (
+      <div className="max-w-2xl text-lg leading-relaxed">
+        <p>{k.name} plays in LULA Littles. There&apos;s no typing, no voice chat and nobody to meet there. Other players never see {k.name}&apos;s real name.</p>
+        <label className="mt-6 flex items-start gap-4">
+          <input type="checkbox" className="mt-1 h-7 w-7 shrink-0 accent-[#45F0A0]" checked={ears ?? k.listen} disabled={busy} onChange={(e) => void hear(e.target.checked)} />
+          <span>
+            <strong className="block">{LISTEN.name}</strong>
+            <span className="text-[var(--soft)]">{LISTEN.about}</span>
+          </span>
+        </label>
+        {note}
+      </div>
+    );
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div>
@@ -300,11 +318,10 @@ export function Kid({ k, on, others, tab, setTab, tutoring, rewards }: { k: Fami
         ))}
       </nav>
       <div className="p-5 sm:p-8">
-        {k.waiting && <p className="mb-6 rounded-xl border-2 border-[var(--gold)] p-4 font-semibold">{k.name} is under 13, so their account opens after we talk with {k.from ?? "you"}.</p>}
         {k.soon && <p className="mb-6 rounded-xl border-2 border-[var(--gold)] p-4 font-semibold">You can follow along now. We&apos;ll reach out to talk with you once. After that you can change things for {k.name} too.</p>}
-        {!k.waiting && !k.started && k.username && (
+        {!k.started && k.username && (
           <p className="mb-6 rounded-xl border-2 border-[#45F0A0] p-4 text-lg">
-            <strong>{k.name} is approved.</strong> They sign in at <strong>4everforward.net/lula/sign-in</strong> as <strong>{k.username}</strong>. First they make their player and their SOLO, a robot buddy.
+            <strong>{k.name} can start now.</strong> Sign out of your account first. Then they sign in at <strong>4everforward.net/lula/sign-in</strong> as <strong>{k.username}</strong>. First they make their player and their SOLO, a robot buddy.
           </p>
         )}
         {open === "home" && <Home k={k} />}

@@ -31,6 +31,8 @@ export interface LulaPlayer {
   canTalk: boolean;
   /** A kid whose parent set them up, or an active LULA member: may follow and cheer. */
   isMember: boolean;
+  /** Their parent said the browser's maker may turn their reading into words (see little/listen.ts). */
+  listen: boolean;
   /** May send in games they make. */
   canSend: boolean;
   /** May open their school's class site. */
@@ -48,6 +50,8 @@ interface Link {
   /** Missing until migration 048 has run. */
   messages?: boolean;
   voice: boolean;
+  /** Missing until migration 055 has run. */
+  listen?: boolean;
   parent: { verified_at: string | null; checked_at: string | null };
 }
 /** The signed-in LULA member, or null (a guest, a parent, or someone from another part of the site). */
@@ -65,9 +69,9 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   const active = standings.filter((s) => s.status === "active" && s.org.status === "active");
   const link = kidRow as unknown as Link | null;
   const age = viewer.member.date_of_birth ? ageOn(viewer.member.date_of_birth) : null;
-  // Under 13, nothing works until we've talked with their parent or guardian.
+  // Their parent confirmed an email and gave permission. What other people can see takes a talk with us too.
   const talked = !!link?.parent.checked_at;
-  const kid = !!link?.parent.verified_at && !standings.some((s) => s.status === "disabled") && age !== null && (talked || age >= TALK_FIRST_UNDER);
+  const kid = !!link?.parent.verified_at && !standings.some((s) => s.status === "disabled") && age !== null;
   if (link ? !kid : !active.length && !viewer.isStaff) return null;
   const teaches = viewer.isStaff ? SCHOOLS.map((s) => s.id) : active.filter((s) => s.role === "admin" || s.role === "instructor").map((s) => schoolOfOrg(s.org.slug)!);
   const school = link?.school ?? (teaches.length ? null : schoolOfOrg(active[0]?.org.slug ?? ""));
@@ -89,7 +93,8 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
     canType: teen && meet === "ok" && open.messages && !!link!.messages,
     canTalk: teen && meet === "ok" && open.voice && link!.voice,
     isMember: true,
-    canSend: school !== "elementary" && (link ? link.games : active.length > 0),
+    listen: !!link?.listen,
+    canSend: school !== "elementary" && (link ? link.games && (talked || (age ?? 0) >= TALK_FIRST_UNDER) : active.length > 0),
     inClasses,
     teaches,
     canTeach: teaches.length > 0,

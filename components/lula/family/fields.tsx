@@ -48,6 +48,8 @@ export function SwitchList({ value, onChange, teen, deck = false, checked, open,
   );
 }
 
+export const LISTEN = { name: "Sprig listens when they read", about: "Your kid reads a book page out loud, and the words Sprig hears light up. Some computers do this by themselves. On other devices, like iPhones and iPads, the browser's maker, such as Apple or Google, may get the sound to turn it into words. That's what this is for. We never get or keep the sound." };
+
 export function GradePick({ value, onChange, disabled }: { value: number | ""; onChange: (g: number) => void; disabled?: boolean }) {
   return (
     <select required value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className={box}>

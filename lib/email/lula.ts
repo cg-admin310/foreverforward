@@ -25,7 +25,7 @@ export function confirmParentEmail(r: { name: string; token: string; invited?: b
 }
 
 /** Sent every time they say yes to something, so a yes they didn't give gets noticed. */
-export function permissionChanged(r: { name: string; kid: string; what: string[]; /** Another parent or guardian who said yes. */ by?: string }): RenderedEmail {
+export function permissionChanged(r: { name: string; kid: string; what: string[]; /** Another parent or guardian who said yes. */ by?: string; /** A new account, so they hear what we keep. */ account?: boolean }): RenderedEmail {
   return renderEmail({
     subject: `LULA: what ${r.by ?? "you"} said yes to for ${r.kid}`,
     preview: r.by ? "You can change it any time." : "If this wasn't you, tell us right away.",
@@ -34,6 +34,7 @@ export function permissionChanged(r: { name: string; kid: string; what: string[]
     blocks: [
       { kind: "p", text: hi(r.name) },
       { kind: "steps", items: r.what },
+      ...(r.account ? [{ kind: "p" as const, text: `We keep ${r.kid}'s first name, date of birth, grade and sign-in name, and what they do and earn on LULA. You, any adult you invite and our team can see it. We don't sell it or use it for ads.` }] : []),
       { kind: "callout", text: r.by ? `${r.by} is a parent or guardian on ${r.kid}'s account because you invited them. You can switch this off, or remove them, from your page.` : "If this wasn't you, reply to this email right away and we'll turn everything off." },
     ],
     button: { label: "Change or undo it", href: FAMILY },
@@ -53,7 +54,7 @@ export function parentChecked(r: { name: string; kids: { name: string; username:
     heading: "Thanks for talking with us.",
     blocks: [
       { kind: "p", text: hi(r.name) },
-      ...r.kids.map((k) => ({ kind: "p" as const, text: `${k.name}'s account is approved. They sign in at 4everforward.net/lula/sign-in as ${k.username}, with the password you picked. First they make their player and their drone.` })),
+      ...r.kids.map((k) => ({ kind: "p" as const, text: `${k.name} signs in at 4everforward.net/lula/sign-in as ${k.username}, with the password you picked.` })),
       ...(r.second ? [{ kind: "p" as const, text: `You can now change what's switched on, answer rewards and set up tutoring for ${r.second}.` }] : []),
       ...(r.second && !r.kids.length ? [] : [{ kind: "p" as const, text: `Your kid can now open classes with our educators. ${talk.length > 1 ? `Meeting ${list} work too, if you've switched them on.` : "Meeting friends in rooms works too, if you've switched it on."}` }]),
     ],
