@@ -96,6 +96,9 @@ function noise(at: number, len: number, gain: number, high: number) {
   track(s);
 }
 
+/** The two raw sounds, for a game that plays its own tune. Times are the audio clock's. */
+export const synth = { tone, noise };
+
 export const drum = {
   kick: (at: number) => tone(at, 150, 42, 0.28, 0.9),
   snare: (at: number) => (noise(at, 0.16, 0.45, 1400), tone(at, 210, 120, 0.1, 0.3, "triangle")),

@@ -97,6 +97,9 @@
   "little/bessie/fly": [
     "little/fly-with-bessie"
   ],
+  "little/hop/hop": [
+    "little/hop-squad"
+  ],
   "little/cool-game": [
     "little/full-sync/keep-it-cool"
   ],

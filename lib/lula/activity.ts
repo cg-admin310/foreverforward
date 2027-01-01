@@ -22,6 +22,7 @@ import { STORY_GAME } from "./little/library";
 import { bookWork, pagesRead } from "./learning";
 import { CALLS, callKey, RESCUE } from "./little/rescue";
 import { dayKey, openShop, PLANS, shopName, STORE } from "./little/store";
+import { GRADES, HOP, levelKey as hopKey, LEVELS as HOP_LEVELS } from "./little/hop";
 import { jobKey as weatherKey, PLANS as SKY_JOBS, WEATHER } from "./little/weather";
 import { EXHIBITS, makerKey } from "./museum";
 import { JOBS } from "./outpost/jobs";
@@ -73,7 +74,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
     // Named above, book by book.
     if (id === STORY_GAME && named) continue;
     const more = n - (old.plays[id] ?? 0);
-    const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : id === RESCUE.id ? RESCUE : id === STORE.id ? STORE : id === CLUB.id ? CLUB : id === BESSIE.id ? BESSIE : id === WEATHER.id ? WEATHER : undefined);
+    const g = game(id) ?? littleGame(id) ?? deckGame(id) ?? (id === COOL.id ? COOL : id === FACTORY.id ? FACTORY : id === RESCUE.id ? RESCUE : id === STORE.id ? STORE : id === CLUB.id ? CLUB : id === BESSIE.id ? BESSIE : id === WEATHER.id ? WEATHER : id === HOP.id ? HOP : undefined);
     const w = wonderOfKey(id);
     if (more > 0 && w) out.push({ kind: "learn", line: `Found out: ${w.q} (${w.skill.toLowerCase()})` });
     if (more > 0 && g) out.push({ kind: "play", line: `Played ${g.name}${times(more)} (${"skill" in g ? g.skill.toLowerCase() : ""})`.replace(" ()", "") });
@@ -104,6 +105,10 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   for (const p of PLANS) if (fresh(dayKey(p))) out.push({ kind: "learn", line: `Ran a store for the day: ${p.title}` });
   for (const p of MYSTERIES) if (fresh(caseKey(p))) out.push({ kind: "learn", line: `Solved a mystery: ${p.title}` });
   for (const p of SKY_JOBS) if (fresh(weatherKey(p))) out.push({ kind: "learn", line: `Tested the weather until it worked: ${p.title}` });
+  for (const g of GRADES) {
+    const won = HOP_LEVELS.filter((l) => fresh(hopKey(g.id, l.id)));
+    if (won.length) out.push({ kind: "learn", line: `Won ${won.length === 1 ? "a star cell" : `${won.length} star cells`} in ${HOP.name} with math and reading (${g.name}): ${won.map((l) => l.name).join(", ")}` });
+  }
   if (fresh(flightKey("k2")) || fresh(flightKey("35"))) out.push({ kind: "learn", line: "Learned four French flying words and the story of Bessie Coleman" });
   const shop = openShop(now.store);
   if (shop && !old.store) out.push({ kind: "make", line: `Opened a store called ${shopName(shop)}` });

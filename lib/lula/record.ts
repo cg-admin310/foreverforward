@@ -16,6 +16,7 @@ import { wordLevel, type WordLevel } from "./little/word-list";
 import { BESSIE } from "./little/bessie";
 import { RESCUE } from "./little/rescue";
 import { STORE } from "./little/store";
+import { HOP } from "./little/hop";
 import { WEATHER } from "./little/weather";
 import { levelIn, SKILLS, type SkillId, type SkillLevel } from "./little/skills";
 import { mood, type Mood } from "./planet";
@@ -104,7 +105,7 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
     tracks: save.tracks, history: save.history, points: save.points,
     words: Object.entries(save.words).map(([id, c]) => ({ word: id.slice(2), spelled: id[0] === "s", level: wordLevel(c), help: c[0], missed: c[1], right: c[2], at: c[5] })).sort((a, b) => b.at - a.at || a.word.localeCompare(b.word)),
     unfinished: unfinished(save),
-    games: [...GAMES.filter((g) => !g.fun), ...LITTLE, ...DECK_GAMES, { ...COOL, bucket: "science" as const }, FACTORY, RESCUE, STORE, CLUB, WEATHER, BESSIE, ...WONDERS.map((w) => ({ id: wonderKey(w.id), name: w.q, skill: w.skill, bucket: w.bucket })), ...EXHIBITS.map((e) => ({ id: makerKey(e.id), name: `${e.name}: ${e.title}`, skill: e.skill, bucket: e.bucket }))]
+    games: [...GAMES.filter((g) => !g.fun), ...LITTLE, ...DECK_GAMES, { ...COOL, bucket: "science" as const }, FACTORY, RESCUE, STORE, CLUB, WEATHER, BESSIE, HOP, ...WONDERS.map((w) => ({ id: wonderKey(w.id), name: w.q, skill: w.skill, bucket: w.bucket })), ...EXHIBITS.map((e) => ({ id: makerKey(e.id), name: `${e.name}: ${e.title}`, skill: e.skill, bucket: e.bucket }))]
       .map((g) => ({ name: g.name, skill: g.skill, bucket: g.bucket, plays: save.plays[g.id] ?? 0 }))
       .filter((g) => g.plays > 0)
       .sort((a, b) => b.plays - a.plays),

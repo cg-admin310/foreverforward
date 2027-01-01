@@ -333,6 +333,12 @@ export const PAGES: Record<string, PageSeo> = {
       "No flying school in America would teach her, so she learned French. Learn four French words, take the lesson, then fly the air show. Free, no sign-in.",
     image: "/images/lula/bessie/share.webp",
   },
+  "/lula/little/hop-squad": {
+    title: "Hop Squad: a free 3D math and reading jumping game, K to 2nd grade",
+    description:
+      "The Grump King zapped the ship. Run, jump, stomp grumps, pop word bubbles and read passwords out loud to win back nine star cells. Free, K to 2nd grade.",
+    image: "/images/lula/hop/share.webp",
+  },
   "/lula/little/deck": {
     title: "Sky Deck: free coding games and projects, grades 3 to 5",
     description:
