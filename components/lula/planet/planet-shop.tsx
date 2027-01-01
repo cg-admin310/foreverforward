@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { GIFTS } from "@/lib/lula/level";
 import { THINGS } from "@/lib/lula/planet";
 import { buyForPlanet, useLula } from "@/lib/lula/progress";
 import { sfx } from "@/lib/lula/sound";
@@ -36,7 +37,7 @@ export function PlanetShop() {
                 className={cn("flex h-full min-h-28 w-full flex-col rounded-2xl bg-[var(--panel)] p-4 text-left enabled:hover:bg-[var(--line)]", mine && "outline-2 -outline-offset-2 outline-[var(--coral)]")}
               >
                 <span className="text-lg font-bold leading-tight">{t.name}</span>
-                <span className="mt-1 flex-1 text-[15px] leading-snug text-[var(--soft)]">{t.about}</span>
+                <span className="mt-1 flex-1 text-[15px] leading-snug text-[var(--soft)]">{t.about}{!mine && `. Free at level ${GIFTS[i].level}`}</span>
                 <span className="mt-3 font-bold">{mine ? "On your planet" : short > 0 ? `${t.price} points, ${short} to go` : `Get it for ${t.price}`}</span>
               </button>
             </li>

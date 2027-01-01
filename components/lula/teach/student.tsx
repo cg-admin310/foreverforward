@@ -13,6 +13,7 @@ import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { MOOD_LINE } from "@/lib/lula/planet";
 import { gradeName } from "@/lib/lula/school";
 import { dayText, hoursText, THANKS, WENT, whenText, type Place } from "@/lib/lula/tutoring-shared";
+import { TrackReport } from "@/components/lula/tracks/report";
 import { LearningReport } from "@/components/lula/learning-report";
 import { CourseRecord, GameRecord, SkillRecord } from "@/components/lula/track-record";
 import { SessionForm, type Mode } from "./session-form";
@@ -150,6 +151,12 @@ export function StudentView({ page, places }: { page: StudentPage; places: Place
         )}
         {form && <SessionForm mode={form} kid={s.kid} data={{ students: [s], places }} onClose={(t) => (setForm(null), setSaid(t ?? null))} />}
         <Goal s={s} />
+        {Object.keys(p.record.tracks).length > 0 && (
+          <section className={card}>
+            <h2 className="mb-4 text-2xl font-extrabold">Daily tracks</h2>
+            <TrackReport tracks={p.record.tracks} name={s.name} />
+          </section>
+        )}
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <section className={card}>
             <h2 className="mb-4 text-2xl font-extrabold">Courses</h2>

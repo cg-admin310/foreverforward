@@ -134,6 +134,9 @@ export function TeenRewards({ rewards, mine, signedIn, open: prizes }: { /** Rea
                     <Count to={have} />
                   </span>
                   <span className="text-lg font-bold">points to spend</span>
+                  <Link href="/lula/me#points" className="flex min-h-11 items-center font-semibold underline underline-offset-4">
+                    Where they came from
+                  </Link>
                 </p>
               ) : (
                 <Link href="/lula/sign-in" className="lula-btn !min-h-14 text-lg">

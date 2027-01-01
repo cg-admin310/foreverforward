@@ -1,8 +1,10 @@
 // Points a player can spend. Learning adds them; the arcade, the mall and the
 // Reward Center use them. Money can't buy them, and no game pays them back out.
 //
-// Two counts are kept apart: bucket points only ever go up and make levels,
-// and the wallet is what's left to spend.
+// Three counts: subject points grow the planet, everything earned makes the
+// level (level.ts), and the wallet is what's left to spend.
+
+import { laDay } from "./day";
 
 /** Everybody starts with enough for a few games. */
 export const START_POINTS = 100;
@@ -24,6 +26,7 @@ export const balance = (w: Wallet) => Math.max(0, w.earned + w.credits - w.spent
 
 /** What learning pays, in one place, for the pages that explain it. */
 export const WAYS: { what: string; points: string; href: string; account?: boolean }[] = [
+  { what: "Get all three stars in a day", points: "30", href: "/lula/base" },
   { what: "Turn in a book report", points: "150", href: "/lula/reports", account: true },
   { what: "Show up for tutoring", points: "2 a minute, up to 120", href: "/lula/educators", account: true },
   { what: "Finish a class with an educator", points: "250, plus 30 a lesson", href: "/lula/courses", account: true },
@@ -34,8 +37,5 @@ export const WAYS: { what: string; points: string; href: string; account?: boole
 ];
 export const CREDIT_NAMES = { session: "Tutoring", lesson: "Class lessons", course: "Finished classes", report: "Book reports" } as const;
 
-/** The day, in the player's own time zone. */
-export const today = () => {
-  const d = new Date();
-  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-};
+/** The day in Los Angeles, the same one the account uses, so both start over at the same midnight. */
+export const today = () => Number(laDay(Date.now()).replaceAll("-", ""));

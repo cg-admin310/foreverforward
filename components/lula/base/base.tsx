@@ -16,6 +16,8 @@ import { useLula } from "@/lib/lula/progress";
 import { jobsDone } from "@/lib/lula/save";
 import { today } from "@/lib/lula/wallet";
 import { HeroPicture } from "@/components/lula/player-lineup";
+import { Today } from "@/components/lula/levels";
+import { TrackStrip } from "@/components/lula/tracks/strip";
 import { MyPlanet } from "@/components/lula/planet/my-planet";
 import { cn } from "@/lib/utils";
 
@@ -109,6 +111,7 @@ export function Base({ high }: { high: boolean }) {
               </section>
             </div>
           </div>
+          <div className="mt-6 space-y-6"><Today little={false} />{high && <TrackStrip little={false} />}</div>
         </div>
       </section>
 

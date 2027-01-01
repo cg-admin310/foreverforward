@@ -24,8 +24,25 @@ Choose the actual skill, even if the story or picture suggests another subject. 
 5. Put each worksheet ID in subjects and SHEETS in lib/lula/little/activities.ts. Add the printable artwork, matching answer generator or explicit paper review, and keep CheckWork connected. Use the same page number, grade and version online and on paper. Check blank, incorrect, correct and repeat submissions. Never grade creative work automatically.
 6. Use the existing account save and trackRecord. Verify LearningReport on My Page, family Learning and the assigned teacher's student page. Keep the existing permissions. History keeps the latest 600 entries. Sign in before starting for cross-device saves.
 
+## Daily tracks
+
+Tracks are short daily lessons in reading, spelling and math for 1st, 2nd and 9th grade, 30 to 180 days long. The content is in lib/lula/tracks (36 weeks for each subject and grade). track.ts has the saved part and plan.ts builds each day. A week is: learn it, practice it, use it, mix it with older work, check it.
+
+- One new day opens each calendar day. A missed day never costs anything. Extra practice doesn't move the track.
+- Anything missed comes back at the end of that day, then 1, 3 and 7 track days later.
+- Checks show no answers until they're over. The first and last check use different questions on the same skills, and only those two are compared. Days, weekly checks and extra practice stay out of first and latest comparisons.
+- Help, such as showing the word, never counts as right without help. If the mic filled in the letters, the kid gets one free look to fix what it heard.
+- Tap, type and tiles always work without the mic. The mic needs a parent's yes on devices that use the browser's maker.
+- The shape follows What Works Clearinghouse practice guides 1, 20, 21, 26 and 29 (ies.ed.gov/ncee/wwc). The lessons are our own and need an educator's review. Don't promise results or describe a track as a diagnosis.
+
+After any change to the lessons run `npm run check:tracks`. It builds every day and checks every answer.
+
 ## Release checks
 
 Run `npm run check:lula`, `npm run check:games` and TypeScript. The npm build runs the LULA check first. The route and source checks identify missing connections. They cannot judge subject accuracy, validate every child interaction, or replace browser tests.
 
 Use isolated data only. Test a fresh attempt, replay, same-page conflict, two devices, a second learner, an unrelated adult, and the authorized report. Verify real points, retained dates, assistance and first/latest results. Check mobile, keyboard, print and non-3D alternatives where applicable. Record which tests ran and what remains open in the LULA handoff.
+
+## Levels and daily stars
+
+Levels, daily stars and planet gifts live in `lib/lula/level.ts`. A level comes from everything earned, which the account guards, never from subject points. Award only through `award` or `finishReading`, so the day's limit, the three-a-day repeat rule and the stars all apply. Give each different activity its own title or level, since stars count different things. A missed day never takes anything away. Run `npm run check:levels` after changing anything that pays points.

@@ -7,6 +7,7 @@ import { CityDoor } from "@/components/lula/little/deck/city-door";
 import { ComicDoor } from "@/components/lula/little/deck/comic-door";
 import { GameCards, KeepGoing } from "@/components/lula/little/deck/game-cards";
 import { BuildArt } from "@/components/lula/little/deck/icons";
+import { Today } from "@/components/lula/levels";
 import { GradeTabs } from "@/components/lula/little/grade-tabs";
 import { BUILDS } from "@/lib/lula/little/deck/builds";
 import { DECK } from "@/lib/lula/little/deck/deck";
@@ -30,6 +31,8 @@ export default function DeckPage() {
           </div>
         </div>
       </section>
+
+      <div className={`${wide} py-8`}><Today little /></div>
 
       <section className="case-room" aria-labelledby="mystery">
         <div className={wide}>

@@ -7,6 +7,8 @@ import { Hill } from "@/components/lula/little/hill";
 import { SayButton } from "@/components/lula/little/say-button";
 import { Welcome } from "@/components/lula/little/welcome";
 import { MyPlanet } from "@/components/lula/planet/my-planet";
+import { Today } from "@/components/lula/levels";
+import { TrackStrip } from "@/components/lula/tracks/strip";
 import { SignInFirst } from "@/components/lula/sign-in-first";
 import { COOL } from "@/lib/lula/little/full-sync";
 import { LIBRARY } from "@/lib/lula/little/library";
@@ -49,6 +51,7 @@ export default async function LittlePage() {
         </div>
       </section>
       <Hill />
+      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 space-y-6"><Today little /><TrackStrip little /></div>
       <section className="story-room py-14 sm:py-20" aria-labelledby="library">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex items-end gap-4">

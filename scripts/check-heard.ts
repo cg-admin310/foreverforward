@@ -9,6 +9,7 @@ import { trackRecord } from "../lib/lula/record";
 import { LIBRARY } from "../lib/lula/little/library";
 import { DRONE_BODIES } from "../lib/lula/drone";
 import { SOLOS } from "../lib/lula/little/solo";
+import { lettersIn } from "../lib/lula/tracks/letters";
 import { randomUUID } from "node:crypto";
 
 const missed = (page: string, said: string, names = new Set<string>()) => {
@@ -96,4 +97,10 @@ assert.equal(missedLately(historyOf([miss, won])).length, 0);
   assert.deepEqual(cleanSave({ goals: { little: { id: 4 }, other: 1 } }).goals, {});
   assert.deepEqual(DRONE_BODIES.map((d) => d.id), SOLOS.map((s) => s.id), "both SOLO pickers list them in the same order");
 }
+// Spelling out loud: letters fill in, and saying the whole word doesn't.
+for (const [said, word, want] of [
+  ["see a tea", "cat", "cat"], ["C A T", "cat", "cat"], ["CAT", "cat", "cat"], ["cat C A T cat", "cat", "cat"], ["cat", "cat", ""], ["the cat", "cat", ""],
+  ["s h i p", "ship", "ship"], ["double u e", "we", "we"], ["W E", "we", "we"], ["b double e", "bee", "bee"], ["l e double t e r", "letter", "letter"],
+  ["K A T", "cat", "kat"], ["are you in", "run", "run"], ["r-u-n", "run", "run"], ["why e s", "yes", "yes"], ["", "cat", ""], ["n e c e s s a r y", "necessary", "necessary"], ["I don't know", "cat", ""],
+] as const) assert.equal(lettersIn(said, word), want, `"${said}"`);
 console.log(`Listening checks passed on ${pages} pages.`);

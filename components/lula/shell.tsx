@@ -9,7 +9,8 @@ import { SchoolProvider } from "./school-context";
 import { BookOpen, Gamepad2, Gift, Globe, GraduationCap, House, Menu, Scissors, Search, Star, UserRound, Volume2, VolumeX, Wrench, Users, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
-import { levelOf, totalPoints } from "@/lib/lula/buckets";
+import { levelOf, levelPoints } from "@/lib/lula/level";
+import { EarnedBar, useDay } from "./levels";
 import { balance } from "@/lib/lula/wallet";
 import { signOutAndForget } from "@/lib/network/sign-out";
 import { flushProgress, retryProgress, switchToAccount, switchToGuest, useLula } from "@/lib/lula/progress";
@@ -26,6 +27,7 @@ const LINKS = [
   { href: "/lula/center", label: "The Center" },
   { href: "/lula/arcade", label: "Arcade", also: "/lula/play" },
   { href: "/lula/courses", label: "Courses", also: "/lula/learn" },
+  { href: "/lula/tracks", label: "Tracks" },
   { href: "/lula/projects", label: "Projects", also: "/lula/explore" },
   { href: "/lula/educators", label: "Educators" },
   { href: "/lula/rewards", label: "Rewards", also: "/lula/reports" },
@@ -44,6 +46,7 @@ const LITTLE_LINKS = [
   { href: "/lula/little/library", label: "Library" },
   { href: "/lula/little/activities", label: "Activities" },
   { href: "/lula/little/planet", label: "My planet" },
+  { href: "/lula/little/tracks", label: "My tracks" },
   { href: "/lula/little/rewards", label: "Rewards", also: "/lula/reports" },
   { href: "/lula/little/teachers", label: "Teachers" },
 ];
@@ -82,7 +85,7 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
   const memberId = player?.memberId ?? null;
   useEffect(startActivityClock, [path, memberId]);
   useEffect(() => {
-    if (memberId) switchToAccount(memberId, player!.save, saveProgress);
+    if (memberId) switchToAccount(memberId, player!.save, saveProgress, !!player!.school || who === "parent");
     else switchToGuest();
     window.addEventListener("online", retryProgress);
     return () => window.removeEventListener("online", retryProgress);
@@ -112,9 +115,11 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
     if (side !== null) document.cookie = `${BAND_COOKIE}=${side ? "g35" : "k2"}; max-age=${180 * 86_400}; path=/lula; samesite=lax`;
   }, [side]);
   const home = big ? DECK : "/lula/little";
-  const links = parent ? PARENT_LINKS : big ? BIG_LINKS : little ? LITTLE_LINKS : LINKS;
-  const { level, into, need } = levelOf(totalPoints(save.points));
+  const links = parent ? PARENT_LINKS : big ? (player?.grade === 3 ? [...BIG_LINKS.slice(0, 5), { href: "/lula/little/tracks", label: "My tracks" }, ...BIG_LINKS.slice(5)] : BIG_LINKS) : little ? LITTLE_LINKS : school === "middle" ? LINKS.filter((l) => l.href !== "/lula/tracks") : LINKS;
+  const { level, into, need } = levelOf(levelPoints(save));
   const points = balance(save).toLocaleString("en-US");
+  // The real numbers are on the device. Show nothing until they load, never a made-up 100.
+  const known = !!useDay();
   const on = (l: { href: string; also?: string }) => (l.href === "/lula/little" || l.href === DECK ? path === l.href : path.startsWith(l.href)) || (!!l.also && path.startsWith(l.also));
   const [menu, setMenu] = useState<string | null>(null);
   // It closes itself when you get where you were going.
@@ -150,15 +155,15 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
               </Link>
             )}
           </nav>
-          {parent ? <span className="ml-auto" /> : path.startsWith(DECK) ? <SoundToggle /> : little ? <ReadToggle /> : <><SoundToggle /> <div className="flex items-center gap-2.5" hidden={!signedIn} aria-label={`Level ${level}. ${into} of ${need} points to the next level.`} role="img">
+          {parent ? <span className="ml-auto" /> : path.startsWith(DECK) ? <SoundToggle /> : little ? <ReadToggle /> : <><SoundToggle /> <div className={cn("flex items-center gap-2.5", !known && "invisible")} hidden={!signedIn} aria-label={`Level ${level}. ${into} of ${need} points to the next level.`} role="img">
             <span className="h-3.5 w-24 -skew-x-12 overflow-hidden bg-[var(--panel)] max-sm:hidden xl:max-2xl:hidden">
               <span className="block h-full bg-[var(--gold)] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
             </span>
             <span className={cn("whitespace-nowrap text-sm font-bold tabular-nums max-sm:hidden xl:max-2xl:hidden")}>Level {level}</span>
           </div></>}
-          <Link hidden={!signedIn} href={little ? "/lula/little/rewards" : "/lula/rewards"} aria-label={`${points} points to spend`} className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-extrabold tabular-nums", little ? "bg-[var(--panel)]" : "bg-[var(--gold)] text-[var(--ink)]")}>
+          <Link hidden={!signedIn} href={little ? "/lula/little/rewards" : "/lula/rewards"} aria-label={known ? `${points} points to spend` : "Your points"} className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-extrabold tabular-nums", little ? "bg-[var(--panel)]" : "bg-[var(--gold)] text-[var(--ink)]")}>
             <Star className="h-4 w-4 fill-current" aria-hidden />
-            {points}
+            <span className={cn(!known && "invisible")}>{points}</span>
           </Link>
           {who === "player" && player?.school && (
             <Link href="/lula/me" aria-current={path === "/lula/me" ? "page" : undefined} className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 text-sm font-bold hover:bg-[var(--line)]">
@@ -200,6 +205,7 @@ export function LulaShell({ player, who, school, signedIn, bigKid, fontClass, ch
         )}
       </header>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {!parent && <EarnedBar />}
         {!parent && <GoalStrip path={path} />}
         {lost ? null : <SchoolProvider value={player?.school ?? school}>{children}</SchoolProvider>}
       </main>

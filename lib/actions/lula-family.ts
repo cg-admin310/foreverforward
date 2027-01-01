@@ -18,7 +18,9 @@ import { z } from "zod";
 import { adultInvited, adultJoined, confirmParentEmail, parentChecked, permissionChanged } from "@/lib/email/lula";
 import { getAuthUser } from "@/lib/auth";
 import { alertStaff, deliver } from "@/lib/email/notify";
-import { BUCKETS, levelOf, totalPoints } from "@/lib/lula/buckets";
+import { BUCKETS } from "@/lib/lula/buckets";
+import { laDay } from "@/lib/lula/day";
+import { standing, type Standing } from "@/lib/lula/level";
 import { cleanUsername, isKidEmail, KID_MAX_AGE, KID_MIN_AGE, kidEmail, INVITE_DAYS, meetSide, DECK_ROOMS, MAX_ADULTS, MAX_KIDS, SWITCHES, USERNAME, type Switch } from "@/lib/lula/family";
 import { getOpen } from "@/lib/lula/open";
 import type { Open } from "@/lib/lula/open-names";
@@ -28,6 +30,7 @@ import { cleanSave, jobsDone } from "@/lib/lula/save";
 import { playerName } from "@/lib/lula/catalog";
 import type { ActivityKind } from "@/lib/lula/activity";
 import { LULA_ORGS, orgOf, schoolOf, type School } from "@/lib/lula/school";
+import { isTrackId, LENGTHS, levelOf as trackLevel, levelsFor, startTrack, trackName, type Length, type Track, type TrackId } from "@/lib/lula/tracks/track";
 import { parentOf } from "@/lib/lula/parents";
 import { getLulaPlayer } from "@/lib/lula/server";
 import { getOrgBySlug, getViewer } from "@/lib/network/access";
@@ -104,7 +107,7 @@ export interface FamilyKid {
   teen: boolean;
   /** In Sky Deck and old enough: rooms with other Sky Deck kids can be switched on. */
   deck: boolean;
-  level: number;
+  standing: Standing;
   points: { name: string; color: string; n: number }[];
   jobs: number;
   record: TrackRecord;
@@ -257,7 +260,7 @@ export async function loadFamily(): Promise<Family | null> {
         listen: !!l.listen,
         teen: meetSide(age, l.grade) === "teen",
         deck: meetSide(age, l.grade) === "deck",
-        level: levelOf(totalPoints(save.points)).level,
+        standing: standing(save, laDay(Date.now())),
         points: BUCKETS.map((b) => ({ name: b.name, color: b.color, n: save.points[b.id] })),
         jobs: jobsDone(save),
         games: (games?.data ?? []).filter((g) => g.member_id === l.kid_id).map((g) => ({ title: g.title, status: g.status })),
@@ -485,7 +488,7 @@ export async function setSwitches(kidId: string, input: unknown): Promise<Result
   return ok;
 }
 
-const LISTEN_YES = "Sprig listening when they read out loud. On some devices the browser's maker, like Apple or Google, turns the sound into words";
+const LISTEN_YES = "LULA listening when they read or spell out loud. On some devices the browser's maker, like Apple or Google, turns the sound into words";
 /** Listening to them read, on devices where the sound may go to the browser's maker. */
 export async function setListen(kidId: string, on: boolean): Promise<Result> {
   const k = await mine(kidId);
@@ -500,6 +503,40 @@ export async function setListen(kidId: string, on: boolean): Promise<Result> {
     });
   refresh();
   return ok;
+}
+
+/** Changes one track in a kid's save. If they're learning on another device right now, it reads again and retries. */
+async function setTrack(kidId: string, id: TrackId, change: (t: Track | undefined) => Track | null): Promise<Result> {
+  const k = await mine(kidId);
+  if (!k) return no(NOT_YOURS);
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { data: row, error } = await k.p.db.from("lula_progress").select("save,updated_at").eq("member_id", kidId).maybeSingle();
+    if (error) return no(AGAIN);
+    const had = cleanSave(row?.save);
+    const t = change(had.tracks[id]);
+    if (!t) return no("That track already changed. Refresh to see it.");
+    const save = cleanSave({ ...had, tracks: { ...had.tracks, [id]: t } });
+    const r = row
+      ? await k.p.db.from("lula_progress").update({ save }).eq("member_id", kidId).eq("updated_at", row.updated_at).select("member_id").maybeSingle()
+      : await k.p.db.from("lula_progress").insert({ member_id: kidId, save }).select("member_id").maybeSingle();
+    if (r.error && r.error.code !== "23505") return no(AGAIN);
+    if (r.data) {
+      refresh();
+      return ok;
+    }
+  }
+  return no(AGAIN);
+}
+export async function startKidTrack(kidId: string, id: TrackId, len: Length): Promise<Result> {
+  if (!isTrackId(id) || !LENGTHS.includes(len)) return no("Pick a track.");
+  const k = await mine(kidId);
+  if (!k) return no(NOT_YOURS);
+  if (!levelsFor(k.kid.grade, schoolOf(k.kid.grade)).includes(trackLevel(id).id)) return no(`The ${trackName(id)} track isn't for ${k.name}'s grade.`);
+  return setTrack(kidId, id, (t) => (t && !t.off && !t.after ? null : startTrack(t, len, "grown-up", Date.now())));
+}
+export async function stopKidTrack(kidId: string, id: TrackId): Promise<Result> {
+  if (!isTrackId(id)) return no("Pick a track.");
+  return setTrack(kidId, id, (t) => (t && !t.off ? { ...t, off: Date.now() } : null));
 }
 
 /** Real-life prizes, on or off. It takes the talk with us too, like everything that leaves the screen. */

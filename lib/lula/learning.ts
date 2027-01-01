@@ -25,10 +25,12 @@ export interface Work {
 }
 /** Questions for `missed`. */
 export const missedOf = (asks: string[]) => (asks.length ? { missed: [...new Set(asks)].slice(0, 6).map((q) => q.replace(/\s+/g, " ").trim().slice(0, 160)).join("\n") } : {});
+/** A track's days and weekly checks are reported on the track. Each one only happens once, so there's no later try to compare. */
+const onTrack = (a: Work) => a.mode === "Track day" || a.mode === "Track week" || a.mode === "Track practice";
 /** The latest try of each activity, when something in it was missed. Getting it all right later clears it. */
 export function missedLately(rows: Attempt[]) {
   const last = new Map<string, Attempt>();
-  for (const a of rows) if (a.of) last.set([a.subject, a.title, a.level].join("|"), a);
+  for (const a of rows) if (a.of && !onTrack(a) && a.mode !== "Track check") last.set([a.subject, a.title, a.level].join("|"), a);
   return [...last.values()].filter((a) => a.missed).sort((a, b) => b.at - a.at);
 }
 export type Attempt = Work & { id: string; at: number; subject: BucketId; points: number };
@@ -83,8 +85,9 @@ export function historyOf(input: unknown): Attempt[] {
 export function trends(rows: Attempt[]) {
   const groups = new Map<string,Attempt[]>();
   for (const a of rows) {
-    if (!a.of || a.right === undefined) continue;
-    const key = JSON.stringify([a.subject,a.skill,a.title,a.level,a.mode,!!a.hints,a.of]);
+    if (!a.of || a.right === undefined || onTrack(a)) continue;
+    // First and last check of the same track, side by side.
+    const key = a.mode === "Track check" && a.page ? a.page.slice(0, a.page.lastIndexOf(":")) : JSON.stringify([a.subject,a.skill,a.title,a.level,a.mode,!!a.hints,a.of]);
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key)!.push(a);
   }

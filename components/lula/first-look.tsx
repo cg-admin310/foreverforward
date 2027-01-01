@@ -32,16 +32,16 @@ const CARDS: Record<Band, Card[]> = {
   k2: [
     GROW,
     { title: "Go on missions", line: "Save lost robots. Solve mysteries. Stop the Seekers!", show: { art: `${ART}/rescue/door.webp`, alt: "A lost robot waiting between the trees" } },
-    { title: "Get cool stuff", line: "Finish things to earn points. Spend them on your planet!", show: "things" },
+    { title: "Get cool stuff", line: "You start with 100 points. Learn to earn more. Spend them on your planet!", show: "things" },
   ],
   g35: [
     GROW,
     { title: "Take on missions", line: "Solve mysteries, program robots and crack secret codes. Finish one and you earn points.", show: { art: `${ART}/deck/deck-hero.webp`, alt: "Three kids building a robot car on a deck above the city" } },
-    { title: "Fly into the City", line: "Race, look around and hit the mall. Your points buy clothes and flight trails.", show: { art: `${ART}/center-flight.webp`, alt: "A kid flying over the city plaza with a SOLO" } },
+    { title: "Fly into the City", line: "Race, look around and hit the mall. You start with 100 points for clothes and flight trails.", show: { art: `${ART}/center-flight.webp`, alt: "A kid flying over the city plaza with a SOLO" } },
   ],
   teen: [
     { ...GROW, line: "Everything you learn grows it. Tap one and see." },
-    { title: "Fly into the Center", line: "It has an arcade, a mall, a museum and a theater. Your points buy games, clothes and flight trails.", show: { art: `${ART}/center-flight.webp`, alt: "A player flying over the Center's plaza with a SOLO" } },
+    { title: "Fly into the Center", line: "It has an arcade, a mall, a museum and a theater. You start with 100 points for games, clothes and flight trails.", show: { art: `${ART}/center-flight.webp`, alt: "A player flying over the Center's plaza with a SOLO" } },
     { title: "Take on jobs", line: "Things break out in the valley. Fly out, fix them and earn points.", show: { art: `${ART}/high-outpost-small.webp`, alt: "Two players in work suits looking over the valley's solar panels" } },
   ],
 };

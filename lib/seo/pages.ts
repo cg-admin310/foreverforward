@@ -195,6 +195,12 @@ export const PAGES: Record<string, PageSeo> = {
       "Fix a new planet in 3D, play and build games, and take short courses. Free for elementary, middle and high school. No sign-in to play, no ads.",
     image: "/images/lula/outpost.jpg",
   },
+  "/lula/tracks": {
+    title: "9th grade reading, spelling and math, day by day",
+    description:
+      "Free daily tracks for 9th grade. Pick reading, spelling or math and go 30, 60, 90 or 180 days, one short lesson a day, with a check every week.",
+    image: "/images/lula/outpost.jpg",
+  },
   "/lula/arcade": {
     title: "The LULA arcade: free games for teens",
     description:
@@ -380,6 +386,12 @@ export const PAGES: Record<string, PageSeo> = {
     description:
       "Learning games, coloring pages to print or color on screen, workbook pages that change every time, and things to make at home with a grown-up. All free.",
     image: "/images/lula/paper-hill-small.webp",
+  },
+  "/lula/little/tracks": {
+    title: "Daily reading, spelling, math for grades 1 and 2",
+    description:
+      "Free daily tracks for 1st and 2nd grade. Pick 30, 60, 90 or 180 days of short lessons. Kids can spell out loud, and parents see how it's going.",
+    image: "/images/lula/codex-reading-small.webp",
   },
   "/lula/little/library": {
     title: "Story Time with Sprig: free read-along stories, K to 2",

@@ -6,11 +6,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { levelOf, totalPoints } from "@/lib/lula/buckets";
+import { levelOf, levelPoints, stageOf } from "@/lib/lula/level";
 import { playerName } from "@/lib/lula/catalog";
 import { droneName } from "@/lib/lula/drone";
 import { DECK } from "@/lib/lula/little/deck/deck";
-import { doneOnce, restyle, syncNow, useLula } from "@/lib/lula/progress";
+import { doneOnce, restyle, syncNow, useEarlierPlay, useLula } from "@/lib/lula/progress";
 import { trackRecord, type RecordCourse } from "@/lib/lula/record";
 import { balance } from "@/lib/lula/wallet";
 import { SayButton } from "./little/say-button";
@@ -19,6 +19,9 @@ import { HeroPicture, PlayerLineup } from "./player-lineup";
 import { FirstLook, type Band } from "./first-look";
 import { DronePicks, NamePicks, PlayerPicks, PlayerView } from "./player-select";
 import { LearningReport } from "@/components/lula/learning-report";
+import { PointsStory } from "./points-story";
+import { TrackReport } from "./tracks/report";
+import { WasItYou } from "./was-it-you";
 import { CourseRecord, GameRecord, SkillRecord } from "./track-record";
 
 type Step = "player" | "drone";
@@ -131,6 +134,8 @@ export function MyPage({ made, seen, band, classes }: { made: boolean; seen: boo
   const router = useRouter();
   const [making, setMaking] = useState(!made);
   const [looking, setLooking] = useState(!made && !seen);
+  const earlier = useEarlierPlay();
+  if (earlier) return <WasItYou points={earlier} little={little} />;
   if (looking)
     return (
       <FirstLook
@@ -154,7 +159,7 @@ export function MyPage({ made, seen, band, classes }: { made: boolean; seen: boo
         }}
       />
     );
-  const { level, into, need } = levelOf(totalPoints(save.points));
+  const { level, into, need } = levelOf(levelPoints(save));
   const record = trackRecord(save, classes);
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -165,12 +170,15 @@ export function MyPage({ made, seen, band, classes }: { made: boolean; seen: boo
         <div>
           <h1 className="lula-shout text-5xl sm:text-7xl">{playerName(save.name)}</h1>
           <p className="mt-3 text-lg">With {droneName(save.drone)}, your SOLO.</p>
-          <p className="mt-6 text-2xl font-extrabold">Level {level}</p>
+          <p className="mt-6 text-2xl font-extrabold">Level {level}: {stageOf(level)}</p>
           <div className="mt-2 h-4 overflow-hidden rounded-full bg-[var(--deep)]" aria-hidden>
             <span className="block h-full bg-[var(--gold)]" style={{ width: `${(100 * into) / need}%` }} />
           </div>
           <p className="mt-2 text-[var(--soft)]">
-            {(need - into).toLocaleString("en-US")} more points to level {level + 1}. You have {balance(save).toLocaleString("en-US")} points to spend.
+            {(need - into).toLocaleString("en-US")} more points to level {level + 1}. You have {balance(save).toLocaleString("en-US")} points to spend.{" "}
+            <a href="#points" className="font-semibold text-white underline underline-offset-4">
+              Where they came from
+            </a>
           </p>
           <button type="button" className="lula-btn mt-6" onClick={() => setMaking(true)}>
             Change your player or SOLO
@@ -184,6 +192,18 @@ export function MyPage({ made, seen, band, classes }: { made: boolean; seen: boo
         <h2 className="lula-shout mb-5 text-4xl sm:text-6xl">Your planet</h2>
         <MyPlanet little={little} />
       </section>
+      <div className="mt-12">
+        <PointsStory save={save} little={little} />
+      </div>
+      {Object.keys(save.tracks).length > 0 && (
+        <section className={`${card} mt-6`}>
+          <h2 className="mb-4 text-2xl font-extrabold">Your daily tracks</h2>
+          <TrackReport tracks={save.tracks} name="you" />
+          <Link href={little ? "/lula/little/tracks" : "/lula/tracks"} className="mt-5 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+            Go to your tracks
+          </Link>
+        </section>
+      )}
       <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
         <section className={card}>
           <h2 className="mb-4 text-2xl font-extrabold">Your courses</h2>

@@ -46,12 +46,12 @@ export function mergeWords(a: Words = {}, b: Words = {}): Words {
 /** A book, game or lesson: when, how far, and out of how many. How far is 0 once it's finished. */
 export type Start = [at: number, reached: number, of: number];
 export type Starts = Record<string, Start>;
-/** "b" is a Littles book, "c" a chapter book, "g" a game and "l" a lesson. */
-export type StartId = `${"b" | "c" | "g" | "l"}:${string}`;
+/** "b" is a Littles book, "c" a chapter book, "g" a game, "l" a lesson and "t" a day on a track. */
+export type StartId = `${"b" | "c" | "g" | "l" | "t"}:${string}`;
 export function cleanStarts(v: unknown): Starts {
   const good = pairs(v).filter((e): e is [string, Start] => {
     const n = e[1];
-    return /^[bcgl]:[a-z0-9:-]{1,40}$/.test(e[0]) && Array.isArray(n) && n.length === 3 && whole(n[0], 9_999_999_999_999) && whole(n[1], 99) && whole(n[2], 99) && n[1] <= n[2];
+    return /^[bcglt]:[a-z0-9:-]{1,40}$/.test(e[0]) && Array.isArray(n) && n.length === 3 && whole(n[0], 9_999_999_999_999) && whole(n[1], 99) && whole(n[2], 99) && n[1] <= n[2];
   });
   return Object.fromEntries(good.sort((a, b) => b[1][0] - a[1][0]).slice(0, 200));
 }

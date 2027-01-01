@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "npm run check:lula",
-    "check:lula": "tsx scripts/check-lula-coverage.ts && tsx scripts/check-learning.ts && tsx scripts/check-heard.ts && tsx scripts/check-reading-sync.ts",
+    "check:lula": "tsx scripts/check-lula-coverage.ts && tsx scripts/check-learning.ts && tsx scripts/check-heard.ts && tsx scripts/check-tracks.ts && tsx scripts/check-reading-sync.ts && tsx scripts/check-levels.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -17,6 +17,8 @@
     "check:scenes": "tsx scripts/check-scenes.ts",
     "check:block": "tsx scripts/block/check.ts",
     "check:games": "tsx scripts/check-games.ts",
+    "check:levels": "tsx scripts/check-levels.ts",
+    "check:tracks": "tsx scripts/check-tracks.ts",
     "check:paths": "tsx scripts/check-paths.ts",
     "check:finder": "tsx scripts/check-finder.ts",
     "check:seo": "tsx scripts/check-seo.ts"

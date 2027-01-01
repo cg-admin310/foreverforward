@@ -20,6 +20,7 @@ import { WEATHER } from "./little/weather";
 import { levelIn, SKILLS, type SkillId, type SkillLevel } from "./little/skills";
 import { mood, type Mood } from "./planet";
 import { jobsDone, type LulaSave } from "./save";
+import { isTrackId, trackName, type Tracks } from "./tracks/track";
 import { EXHIBITS, makerKey } from "./museum";
 import { wonderKey, WONDERS } from "./wonder";
 
@@ -68,6 +69,7 @@ export interface TrackRecord {
   /** The latest first. */
   words: RecordWord[];
   unfinished: RecordStart[];
+  tracks: Tracks;
   history: LulaSave["history"];
   points: LulaSave["points"];
   courses: RecordCourse[];
@@ -85,8 +87,8 @@ function unfinished(save: LulaSave): RecordStart[] {
   return Object.entries(save.starts).flatMap(([key, [at, reached, of]]): RecordStart[] => {
     if (!reached) return [];
     const [kind, id, n] = key.split(":");
-    const title = kind === "b" ? book(id)?.title : kind === "c" ? deckBook(id)?.title : kind === "g" ? littleGame(id)?.name : littleClass(id)?.lessons[Number(n)]?.t;
-    const where = kind === "c" ? `Read ${reached} of ${of} chapters` : kind === "g" ? `Finished ${reached} of ${of} turns` : `Got to page ${reached} of ${of}`;
+    const title = kind === "t" ? isTrackId(id) && `${trackName(id)} track` : kind === "b" ? book(id)?.title : kind === "c" ? deckBook(id)?.title : kind === "g" ? littleGame(id)?.name : littleClass(id)?.lessons[Number(n)]?.t;
+    const where = kind === "t" ? `Got to step ${reached} of ${of} that day` : kind === "c" ? `Read ${reached} of ${of} chapters` : kind === "g" ? `Finished ${reached} of ${of} turns` : `Got to page ${reached} of ${of}`;
     return title ? [{ title, where, at }] : [];
   }).sort((a, b) => b.at - a.at).slice(0, 12);
 }
@@ -99,7 +101,7 @@ export function trackRecord(save: LulaSave, classes: RecordCourse[] = []): Track
   });
   return {
     courses: [...classes, ...own].sort((a, b) => Number(b.done) - Number(a.done)),
-    history: save.history, points: save.points,
+    tracks: save.tracks, history: save.history, points: save.points,
     words: Object.entries(save.words).map(([id, c]) => ({ word: id.slice(2), spelled: id[0] === "s", level: wordLevel(c), help: c[0], missed: c[1], right: c[2], at: c[5] })).sort((a, b) => b.at - a.at || a.word.localeCompare(b.word)),
     unfinished: unfinished(save),
     games: [...GAMES.filter((g) => !g.fun), ...LITTLE, ...DECK_GAMES, { ...COOL, bucket: "science" as const }, FACTORY, RESCUE, STORE, CLUB, WEATHER, BESSIE, ...WONDERS.map((w) => ({ id: wonderKey(w.id), name: w.q, skill: w.skill, bucket: w.bucket })), ...EXHIBITS.map((e) => ({ id: makerKey(e.id), name: `${e.name}: ${e.title}`, skill: e.skill, bucket: e.bucket }))]

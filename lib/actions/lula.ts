@@ -11,6 +11,7 @@ import { tellParent } from "@/lib/lula/parents";
 import { MEET_TEXT } from "@/lib/lula/family";
 import { getOpen } from "@/lib/lula/open";
 import { getLulaPlayer, type LulaPlayer } from "@/lib/lula/server";
+import { giftsAt, levelOf, levelPoints } from "@/lib/lula/level";
 import { cleanSave, mergeSaves, type LulaSave } from "@/lib/lula/save";
 import { lastCredited } from "@/lib/lula/credited";
 import type { Wallet } from "@/lib/lula/wallet";
@@ -37,6 +38,7 @@ export async function saveProgress(input: LulaSave, memberId: string): Promise<L
     }).maybeSingle();
     if (walletError || !data) return null;
     const save = cleanSave({ ...merged, ...(data as Wallet), learned: Math.max(Math.min(merged.learned, Date.now()), credited) });
+    save.owned = [...new Set([...save.owned, ...giftsAt(levelOf(levelPoints(save)).level)])];
     const result = row
       ? await db.from("lula_progress").update({ save }).eq("member_id", memberId).eq("updated_at", row.updated_at).select("member_id").maybeSingle()
       : await db.from("lula_progress").insert({ member_id: memberId, save }).select("member_id").maybeSingle();

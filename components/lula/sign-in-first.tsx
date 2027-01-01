@@ -3,10 +3,14 @@ import { Lock } from "lucide-react";
 import { SayButton } from "@/components/lula/little/say-button";
 
 /** Your planet, your points and your progress are yours, so they wait behind your sign-in. */
-export function SignInFirst({ little = false, parent }: { little?: boolean; parent: boolean }) {
-  const title = parent ? "This belongs to your kid" : little ? "Your planet is waiting for you" : "Sign in to open your base";
+export function SignInFirst({ little = false, parent, what }: { little?: boolean; parent: boolean; /** What they came for, when it isn't their planet or base. */ what?: "track" }) {
+  const title = parent ? "This belongs to your kid" : what ? "Sign in to start a track" : little ? "Your planet is waiting for you" : "Sign in to open your base";
   const line = parent
-    ? "Planets and points stay in each kid's own account. You can see how they're doing on your family page."
+    ? what
+      ? "Kids do tracks from their own sign-in. You can start one for them, and see how it's going, on your family page."
+      : "Planets and points stay in each kid's own account. You can see how they're doing on your family page."
+    : what
+      ? "We save your place every day, so you need your own sign-in."
     : little
       ? "Only you can open it. Sign in to see your planet, your points and everything you finished."
       : "Your planet, your points and everything you've finished live here. Sign in and pick up where you left off.";

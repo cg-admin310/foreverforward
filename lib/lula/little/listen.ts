@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bare, both, heardOn, type PageWord } from "./heard";
+import { lettersIn } from "../tracks/letters";
 import { hush } from "./say";
 
 interface Alt { transcript: string }
@@ -189,4 +190,73 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
     ears.current?.stop();
   }, []);
   return { state, got, upTo, trouble, start, stop, finish };
+}
+
+/** Hears letters said one at a time. `onLetters` gets what it has so far, and the kid fixes it before it counts. */
+export function useLetters(word: string, way: Way | null | undefined, onLetters: (letters: string) => void) {
+  const [state, setState] = useState<Listening>("off");
+  const [trouble, setTrouble] = useState<string | null>(null);
+  const ears = useRef<Ears | null>(null);
+  const gone = useRef(false);
+  const tell = useRef(onLetters);
+  useEffect(() => void (tell.current = onLetters), [onLetters]);
+  useEffect(() => {
+    gone.current = false;
+    const away = () => document.hidden && ears.current?.stop();
+    document.addEventListener("visibilitychange", away);
+    return () => {
+      gone.current = true;
+      document.removeEventListener("visibilitychange", away);
+      ears.current?.abort();
+      ears.current = null;
+    };
+  }, [word]);
+  const start = async () => {
+    const E = maker();
+    if (!E || !way || ears.current) return;
+    hush();
+    setTrouble(null);
+    if (way === "get") {
+      setState("getting");
+      const ok = await E.install!(LOCAL).catch(() => false);
+      if (gone.current) return;
+      if (!ok) {
+        setState("off");
+        return setTrouble("I couldn't get ready to listen. You can put the letters in yourself.");
+      }
+    }
+    const e = new E();
+    ears.current = e;
+    e.lang = "en-US";
+    e.continuous = true;
+    e.interimResults = true;
+    e.maxAlternatives = 3;
+    if (way !== "service") e.processLocally = true;
+    let any = false, heard = "", wrong: string | null = null;
+    e.onresult = ({ results }) => {
+      any = true;
+      // Each stretch of talking, read the way that has the most letters in it.
+      heard = Array.from(results).map((r) => Array.from(r).map((alt) => lettersIn(alt.transcript, word)).reduce((a, b) => (b.length > a.length ? b : a), "")).join("");
+      if (heard) tell.current(heard.slice(0, 24));
+    };
+    e.onerror = ({ error }) => void (wrong = error);
+    const clock = setTimeout(() => e.stop(), 30_000);
+    e.onend = () => {
+      clearTimeout(clock);
+      if (ears.current === e) ears.current = null;
+      if (gone.current) return;
+      setState(heard ? "done" : "off");
+      if (!heard) setTrouble(any ? "I heard you, but not the letters. Say them one at a time, with a little stop between." : (TROUBLE[wrong === "service-not-allowed" ? "not-allowed" : (wrong ?? "no-speech")] ?? "I couldn't listen this time. You can put the letters in yourself.").replace("read it yourself", "put the letters in yourself"));
+    };
+    try {
+      e.start();
+      setState("on");
+    } catch {
+      clearTimeout(clock);
+      ears.current = null;
+      setState("off");
+      setTrouble("I couldn't listen this time. You can put the letters in yourself.");
+    }
+  };
+  return { state, trouble, start, stop: () => ears.current?.stop() };
 }

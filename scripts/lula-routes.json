@@ -37,7 +37,9 @@
     "studio/students",
     "studio/students/[kid]",
     "test",
-    "wonder"
+    "wonder",
+    "little/tracks",
+    "tracks"
   ],
   "center/center": [
     "center",
@@ -125,5 +127,9 @@
   ],
   "make/maker": [
     "arcade"
+  ],
+  "tracks/day": [
+    "little/tracks/[id]",
+    "tracks/[id]"
   ]
 }

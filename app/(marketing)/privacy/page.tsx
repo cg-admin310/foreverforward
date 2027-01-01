@@ -530,8 +530,8 @@ export default function PrivacyPage() {
                 talked with them. The first parent can remove them at any time.
               </p>
               <p className={p}>
-                In LULA Littles, a kid can read a book page out loud and see
-                which words were heard. The microphone is on only after they
+                In LULA, a kid can read out loud and see which words were
+                heard, or spell a word out loud and see the letters fill in. The microphone is on only after they
                 tap the button, and the browser asks first. We never receive,
                 record or keep the sound. Some browsers turn speech into words
                 on the device. Others may send the sound to the company that
@@ -539,8 +539,8 @@ export default function PrivacyPage() {
                 that company&apos;s own privacy policy. We keep that kind
                 switched off until a parent or guardian turns it on in their
                 account. For a kid with an account, we save how each of the
-                book&apos;s own words went, such as read, missed or tapped for
-                help, and never anything else they said.
+                lesson&apos;s own words went, such as read, spelled, missed or
+                tapped for help, and never anything else they said.
               </p>
               <p className={p}>
                 With their parent or guardian&apos;s okay, a kid can join a

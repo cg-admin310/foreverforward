@@ -1,3 +1,4 @@
+import { PAID_TIMES, STAR_BONUS } from "@/lib/lula/level";
 import Link from "next/link";
 import { AskForm } from "@/components/lula/ask-form";
 import { Levels } from "@/components/lula/family/levels";
@@ -34,7 +35,7 @@ const rules = (o: Open) => [
   ...(o.deck ? [["3rd to 5th grade has its own rooms", "Sky Deck kids ages 7 to 12 can play together after you say yes and we've talked with you. Everyone in the room is a Sky Deck kid. Nobody from the middle or high school side can get in, and our database checks that every time. No typing and no voice, only set phrases."]] : []),
   ["We play every game first", "Kids can build games and send them in. A game is made of tiles and rules, so it can't hold a picture, a link or code. Somebody at Forever Forward plays it before it opens, and it carries a made-up player name, never a real one."],
   ["Educators go through you", "There's no way for an educator and a kid to message each other here. You ask, and we set it up with you. We read and watch everything they post before it goes up."],
-  ["Sprig can listen to them read", "In Littles books, a kid can read a page out loud and see which words were heard. The mic is on only while they read. We never get or keep the sound. Some computers listen by themselves. On devices that use the browser's maker for it, like Apple or Google, it stays off until you switch it on."],
+  ["LULA can listen to them read and spell", "A kid can read a page out loud and see which words were heard, or spell a word out loud and see the letters. The mic is on only after they tap it. We never get or keep the sound. Some computers listen by themselves. On devices that use the browser's maker for it, like Apple or Google, it stays off until you switch it on."],
   ["Feelings stay private", "What a kid picks in Reset isn't saved or sent anywhere."],
 ];
 
@@ -94,6 +95,7 @@ export default async function GrownUpsPage() {
           <p>
             Lessons, book reports, tutoring, projects and fix-it jobs all pay points. Kids spend them on arcade games and outfits in the game. They start with {START_POINTS}, and games and activities they do on their own can add up to {DAILY_MAX} a day. Anything that teaches is always free to open.
           </p>
+          <p>Every point they earn fills their level, and spending never lowers it. Three different activities in a day earns three stars and {STAR_BONUS} extra points. The same activity only pays {PAID_TIMES} times a day. A missed day takes nothing away.</p>
           <p>Winning in the arcade never pays points, and nothing is random: every price is shown first. Videos don&apos;t play on their own, and the feed has an end.</p>
         </div>
       </section>

@@ -3,7 +3,10 @@
 // One kid on a grown-up's page, in tabs: home, learning, rewards,
 // safety, grown-ups and settings.
 
+import { Stars, Week } from "@/components/lula/levels";
+import { PAID_TIMES, STAR_BONUS, STARS } from "@/lib/lula/level";
 import { useState } from "react";
+import { DAILY_MAX, START_POINTS } from "@/lib/lula/wallet";
 import { endKidFriend, newKidPassword, removeKid, setGrade, setListen, setSwitches, type FamilyKid } from "@/lib/actions/lula-family";
 import type { FamilyRewards } from "@/lib/actions/lula-rewards";
 import type { FamilyTutoring } from "@/lib/actions/lula-tutoring-family";
@@ -18,6 +21,7 @@ import { KidAdults } from "./adults";
 import { box, GradePick, link, LISTEN, SwitchList, type Switches } from "./fields";
 import type { Open } from "@/lib/lula/open-names";
 import { KidRewards } from "./rewards";
+import { KidTracks } from "./tracks";
 import { KidTutors } from "./tutoring";
 
 export type Tab = "home" | "learning" | "rewards" | "safety" | "adults" | "settings";
@@ -80,18 +84,54 @@ function Feed({ k }: { k: FamilyKid }) {
 }
 
 const STATUS = { review: "waiting for us to play it", approved: "in the arcade", changes: "sent back with a note" };
+/** What their points mean, for a parent who has a minute. */
+function LevelCard({ k }: { k: FamilyKid }) {
+  const at = k.standing, days = at.week.filter(Boolean).length, left = STARS - at.stars;
+  return (
+    <section aria-label="Level and stars" className="grid gap-x-10 gap-y-6 rounded-xl bg-[var(--deep)] p-5 md:grid-cols-2">
+      <div>
+        <h3 className="text-xl font-extrabold">Level {at.level}: {at.stage}</h3>
+        <div className="mt-2 h-4 overflow-hidden rounded-full bg-[var(--panel)]" aria-hidden>
+          <span className="block h-full bg-[var(--gold)]" style={{ width: `${(100 * at.into) / at.need}%` }} />
+        </div>
+        <p className="mt-2 text-lg">{(at.need - at.into).toLocaleString("en-US")} points to level {at.level + 1}.{at.gift && ` Their next planet gift, at level ${at.gift.level}: ${at.gift.name.toLowerCase()}.`}</p>
+        <details className="mt-2">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold underline underline-offset-4">How points and levels work</summary>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>Finishing something that teaches earns points, up to {DAILY_MAX} a day. Tutoring, classes and book reports are on top of that.</li>
+            <li>Every point earned fills the level. Spending never lowers it.</li>
+            <li>Three different activities in a day earns three stars and {STAR_BONUS} extra points.</li>
+            <li>The same activity pays {PAID_TIMES} times a day, so they try new things.</li>
+            <li>They start with {START_POINTS} points as a gift. A missed day takes nothing away, and nobody can buy points.</li>
+            <li>Levels show how much they do. Checks and tracks, in Learning, show how well it&apos;s going.</li>
+          </ul>
+        </details>
+      </div>
+      <div>
+        <div className="flex flex-wrap items-center gap-4">
+          <h3 className="text-xl font-extrabold">Today</h3>
+          <Stars n={at.stars} />
+        </div>
+        <p className="mb-4 mt-2 text-lg">{left <= 0 ? `${k.name} got all three stars today. Ask which one was the best.` : at.stars ? `${left} more ${left === 1 ? "star" : "stars"} to go. A different book, game or lesson lights the next one.` : "No stars yet today. One book, game or lesson lights the first."}</p>
+        <Week week={at.week} now={at.now} />
+        <p className="mt-3 text-[var(--soft)]">Learned on {days} {days === 1 ? "day" : "days"} this week.</p>
+      </div>
+    </section>
+  );
+}
 function Home({ k }: { k: FamilyKid }) {
   const total = k.points.reduce((n, x) => n + x.n, 0);
   const most = Math.max(1, ...k.points.map((p) => p.n));
   const quiet = quietest(k.planet.points, BUCKETS.map((b) => b.id));
   return (
     <>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <LevelCard k={k} />
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <div>
           <h3 className="text-xl font-extrabold">Their planet</h3>
           <p className="mt-1 text-lg">{MOOD_LINE[k.record.planet]}</p>
           <p className="mt-1 text-[var(--soft)]">
-            {k.school === "elementary" ? `${total.toLocaleString("en-US")} points so far.` : `Level ${k.level}, with ${total.toLocaleString("en-US")} points and ${k.jobs} of 10 fix-it jobs done.`} Each subject grows something on it.
+            Each subject grows something on it{k.school === "elementary" ? "" : `. ${k.jobs} of 10 fix-it jobs done`}.
           </p>
           <dl className="mt-4 space-y-3">
             {BUCKETS.map((b, i) => {
@@ -142,6 +182,7 @@ function Home({ k }: { k: FamilyKid }) {
 function Learning({ k, tutoring }: { k: FamilyKid; tutoring: FamilyTutoring | null }) {
   return (
     <>
+      <KidTracks k={k} />
       <div className="grid gap-8 lg:grid-cols-2">
         <div>
           <h3 className="mb-3 text-xl font-extrabold">Courses</h3>
@@ -172,17 +213,20 @@ function Safety({ k, on }: { k: FamilyKid; on: Open }) {
     setEars(v);
     if (!(await run(() => setListen(k.id, v), "Saved."))) setEars(null);
   };
+  const ear = (
+    <label className="mt-6 flex items-start gap-4">
+      <input type="checkbox" className="mt-1 h-7 w-7 shrink-0 accent-[#45F0A0]" checked={ears ?? k.listen} disabled={busy} onChange={(e) => void hear(e.target.checked)} />
+      <span>
+        <strong className="block">{LISTEN.name}</strong>
+        <span className="text-[var(--soft)]">{LISTEN.about}</span>
+      </span>
+    </label>
+  );
   if (k.school === "elementary" && !k.deck)
     return (
       <div className="max-w-2xl text-lg leading-relaxed">
         <p>{k.name} plays in LULA Littles. There&apos;s no typing, no voice chat and nobody to meet there. Other players never see {k.name}&apos;s real name.</p>
-        <label className="mt-6 flex items-start gap-4">
-          <input type="checkbox" className="mt-1 h-7 w-7 shrink-0 accent-[#45F0A0]" checked={ears ?? k.listen} disabled={busy} onChange={(e) => void hear(e.target.checked)} />
-          <span>
-            <strong className="block">{LISTEN.name}</strong>
-            <span className="text-[var(--soft)]">{LISTEN.about}</span>
-          </span>
-        </label>
+        {ear}
         {note}
       </div>
     );
@@ -191,6 +235,7 @@ function Safety({ k, on }: { k: FamilyKid; on: Open }) {
       <div>
         <h3 className="text-xl font-extrabold">What&apos;s switched on</h3>
         <SwitchList value={tapped ?? k.switches} teen={k.teen} deck={k.deck} checked={k.talked} open={on} busy={busy} onChange={change} />
+        {(k.grade >= 9 || k.deck) && ear}
         {note}
       </div>
       <div>

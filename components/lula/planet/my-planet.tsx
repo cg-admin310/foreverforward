@@ -5,11 +5,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
-import { BUCKETS, levelOf, totalPoints, type BucketId } from "@/lib/lula/buckets";
+import { BUCKETS, type BucketId } from "@/lib/lula/buckets";
 import { GAMES } from "@/lib/lula/catalog";
 import { CLUB, openHouse, solved } from "@/lib/lula/little/club";
 import { FACTORY, NAMES, openBot } from "@/lib/lula/little/factory";
 import { CALLS, RESCUE, saved } from "@/lib/lula/little/rescue";
+import { useDay } from "@/components/lula/levels";
+import { levelOf, levelPoints } from "@/lib/lula/level";
 import { daysDone, openShop, shopName, STORE } from "@/lib/lula/little/store";
 import { finished, jobKey, WEATHER } from "@/lib/lula/little/weather";
 import { LITTLE } from "@/lib/lula/little/games";
@@ -33,6 +35,8 @@ const say = (n: number, id: BucketId) => `${n} ${n === 1 ? GROWS[id].one : GROWS
 const and = (names: string[]) => names.join(", ").replace(/, ([^,]*)$/, " and $1");
 export function MyPlanet({ little = false, home = false }: { little?: boolean; /** On the home base: a big planet, and the rest in short. */ home?: boolean }) {
   const save = useLula();
+  // What it says is on the device. Nothing shows until that loads.
+  const known = useDay() ? "" : "invisible";
   const [pokes, setPokes] = useState(0);
   const hi = () => (sfx.right(), setPokes((n) => n + 1));
   const [now] = useState(() => Date.now());
@@ -57,10 +61,10 @@ export function MyPlanet({ little = false, home = false }: { little?: boolean; /
         </button>
       </div>
       <div>
-        <h3 className="lula-shout text-3xl sm:text-4xl">{SAY[m].title}</h3>
-        <p className="mt-2 text-lg">{SAY[m].line}</p>
-        <p className="mt-1 font-semibold">
-          Level {levelOf(totalPoints(save.points)).level} planet{around > 0 && `, with ${around} ${around === 1 ? "moon" : "moons"}`}
+        <h3 className={cn("lula-shout text-3xl sm:text-4xl", known)}>{SAY[m].title}</h3>
+        <p className={cn("mt-2 text-lg", known)}>{SAY[m].line}</p>
+        <p className={cn("mt-1 font-semibold", known)}>
+          Level {levelOf(levelPoints(save)).level} planet{around > 0 && `, with ${around} ${around === 1 ? "moon" : "moons"}`}
         </p>
         {robots.length > 0 && <p className="mt-3 text-lg font-semibold">{and(robots)} {robots.length === 1 ? "lives" : "live"} here now. You built {robots.length === 1 ? "that robot" : "those robots"}!</p>}
         {rescued.length > 0 && <p className="mt-3 text-lg font-semibold">{and(rescued.slice(-3).map((c) => c.robot))} {rescued.length === 1 ? "is" : "are"} out for a drive. You and Mango brought {rescued.length === CALLS.length ? "all ten robots" : rescued.length === 1 ? "one robot" : `${rescued.length} robots`} home.</p>}

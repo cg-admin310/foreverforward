@@ -120,6 +120,9 @@ export function LittleRewards({ rewards, mine, signedIn, open }: { /** Real-life
                 <Count to={have} />
               </span>
               my points
+              <Link href="/lula/me#points" className="flex min-h-11 items-center text-lg font-bold underline underline-offset-4">
+                Where did I get them?
+              </Link>
             </p>
           ) : (
             <Link href="/lula/sign-in" className="little-btn little-btn-gold">

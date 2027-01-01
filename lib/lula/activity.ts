@@ -4,7 +4,8 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ACADEMY } from "./academy";
-import { BUCKETS, levelOf, totalPoints } from "./buckets";
+import { BUCKETS, totalPoints } from "./buckets";
+import { levelOf, levelPoints, STAR_PAGE } from "./level";
 import { game, PROJECTS } from "./catalog";
 import { TOGETHER, togetherKey } from "./little/activities";
 import { BUILDS } from "./little/deck/builds";
@@ -25,6 +26,7 @@ import { jobKey as weatherKey, PLANS as SKY_JOBS, WEATHER } from "./little/weath
 import { EXHIBITS, makerKey } from "./museum";
 import { JOBS } from "./outpost/jobs";
 import type { LulaSave } from "./save";
+import { TRACK_IDS, trackName } from "./tracks/track";
 import { wonderOfKey } from "./wonder";
 
 export type ActivityKind = "play" | "learn" | "make" | "friends" | "educator";
@@ -48,8 +50,10 @@ function finished(old: LulaSave, now: LulaSave): Activity[] {
   return now.history.filter((h) => !had.has(h.id)).flatMap((h): Activity[] => {
     const notes = [h.of && `${h.right} of ${h.of} right`, h.mode === "Paper review" && "checked by a grown-up", h.mode === "Answer key opened" && "with the answers open"].filter(Boolean).join(", ");
     const went = notes && ` (${notes})`;
+    if (h.mode?.startsWith("Track")) return [{ kind: "learn", line: `${h.mode === "Track check" ? `Took the ${h.level === "Last check" ? "last" : "first"} check on the ${h.title}` : h.mode === "Track practice" ? `Did extra practice on the ${h.title}: ${h.skill}` : `Finished ${h.level?.toLowerCase()} on the ${h.title}: ${h.skill}`}${h.of ? ` (${h.right} of ${h.of} right${h.mode === "Track day" || h.mode === "Track practice" ? " on the first try" : ""})` : ""}` }];
     const book = bookWork(h);
     if (book && book !== "chapter") return [{ kind: "learn", line: `${book === "alone" ? "Read" : "Listened to"} a book: ${h.title}${h.of ? ` (${h.right} of ${h.of} right on the first try)` : ""}${h.heardOf ? `. Read out loud: ${pagesRead(h) && `${pagesRead(h)}, `}${h.heard} of ${h.heardOf} words heard` : ""}` }];
+    if (h.page === STAR_PAGE && h.points) return [{ kind: "play", line: "Got all three stars for the day" }];
     if (h.page && h.mode === "Coloring") return [{ kind: "make", line: `Colored a page: ${h.title}` }];
     if (h.page && PAGES.includes(h.mode ?? "")) return [{ kind: "learn", line: `Finished a worksheet: ${h.title}${went}` }];
     return [];
@@ -61,6 +65,10 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   if (!old) return totalPoints(now.points) ? [{ kind: "play", line: `Signed in for the first time and brought ${totalPoints(now.points)} points along` }] : [{ kind: "play", line: "Signed in for the first time" }];
   const out = finished(old, now);
   const named = out.some((a) => a.line.includes(" a book: "));
+  for (const id of TRACK_IDS) {
+    const t = now.tracks[id];
+    if (t?.by === "kid" && t.at !== old.tracks[id]?.at && !t.off) out.push({ kind: "learn", line: `Started a ${t.len}-day ${trackName(id)} track` });
+  }
   for (const [id, n] of Object.entries(now.plays)) {
     // Named above, book by book.
     if (id === STORY_GAME && named) continue;
@@ -101,7 +109,7 @@ export function whatsNew(old: LulaSave | null, now: LulaSave): Activity[] {
   if (shop && !old.store) out.push({ kind: "make", line: `Opened a store called ${shopName(shop)}` });
   const had = new Set(old.bots.map((b) => openBot(b)?.name));
   for (const b of now.bots.map(openBot)) if (b && !had.has(b.name)) out.push({ kind: "make", line: `Built a robot and named it ${NAMES[b.name]}` });
-  const [was, is] = [levelOf(totalPoints(old.points)).level, levelOf(totalPoints(now.points)).level];
+  const [was, is] = [levelOf(levelPoints(old)).level, levelOf(levelPoints(now)).level];
   if (is > was) out.push({ kind: "play", line: `Reached level ${is}` });
   return out;
 }
