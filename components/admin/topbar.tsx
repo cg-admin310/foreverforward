@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -10,17 +10,21 @@ import {
   Menu,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { areaOf, ROLE_NAMES } from "@/lib/staff/areas";
 
 interface TopbarProps {
   user?: {
     email: string;
     full_name?: string | null;
   };
+  role?: string;
   onMenuClick?: () => void;
 }
 
-export function Topbar({ user, onMenuClick }: TopbarProps) {
+export function Topbar({ user, role, onMenuClick }: TopbarProps) {
   const router = useRouter();
+  // Where you are, for pages deep inside an area and for the phone, where the menu is closed.
+  const area = areaOf(usePathname());
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   const handleSignOut = async () => {
@@ -42,6 +46,12 @@ export function Topbar({ user, onMenuClick }: TopbarProps) {
         >
           <Menu className="h-5 w-5 text-[var(--ff-muted)]" />
         </button>
+        {area && (
+          <p className="text-sm font-semibold text-[var(--ff-muted)]">
+            {area.group ? <span className="max-sm:hidden">{area.group} / </span> : null}
+            <span className="text-[#0F1E45]">{area.name}</span>
+          </p>
+        )}
       </div>
 
       {/* Right side */}
@@ -71,6 +81,7 @@ export function Topbar({ user, onMenuClick }: TopbarProps) {
                   {user?.full_name || "User"}
                 </p>
                 <p className="text-sm text-[var(--ff-subtle)]">{user?.email}</p>
+                {role && <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">{ROLE_NAMES[role] ?? role}</p>}
               </div>
               <div className="p-2">
                 <Link
@@ -78,7 +89,7 @@ export function Topbar({ user, onMenuClick }: TopbarProps) {
                   className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors"
                 >
                   <Settings className="h-4 w-4" />
-                  Settings
+                  Settings and team
                 </Link>
                 <button
                   onClick={handleSignOut}

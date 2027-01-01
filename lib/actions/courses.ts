@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { slugify } from "@/lib/lms";
 import type {
   Course,
@@ -27,7 +27,7 @@ export interface CourseListRow extends Course {
 
 export async function listCourses(): Promise<ActionResult<CourseListRow[]>> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const { data: courses, error } = await db
       .from("courses")
@@ -71,7 +71,7 @@ export interface CourseDetail {
 
 export async function getCourse(id: string): Promise<ActionResult<CourseDetail>> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const { data: course, error } = await db.from("courses").select("*").eq("id", id).single();
     if (error || !course) return { success: false, error: "Course not found" };
@@ -107,7 +107,7 @@ export async function createCourse(input: {
   level?: CourseLevel;
 }): Promise<ActionResult<{ id: string }>> {
   try {
-    const staff = await getStaffUser();
+    const staff = await getStaffFor("/courses");
     const db = createAdminClient();
     const slug = await uniqueSlug(db, slugify(input.title || "course"));
     const { data, error } = await db
@@ -145,7 +145,7 @@ export async function updateCourse(
   }>
 ): Promise<ActionResult> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const { error } = await db.from("courses").update(patch).eq("id", id);
     if (error) return { success: false, error: error.message };
@@ -159,7 +159,7 @@ export async function updateCourse(
 
 export async function deleteCourse(id: string): Promise<ActionResult> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const { error } = await db.from("courses").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
@@ -185,7 +185,7 @@ export async function saveLesson(input: {
   image_prompt?: string | null;
 }): Promise<ActionResult<{ id: string }>> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const row = {
       course_id: input.course_id,
@@ -213,7 +213,7 @@ export async function saveLesson(input: {
 
 export async function deleteLesson(id: string, courseId: string): Promise<ActionResult> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const { error } = await db.from("course_lessons").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
@@ -238,7 +238,7 @@ export async function saveQuestion(input: {
   explanation?: string;
 }): Promise<ActionResult<{ id: string }>> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const row = {
       course_id: input.course_id,
@@ -267,7 +267,7 @@ export async function saveQuestion(input: {
 
 export async function deleteQuestion(id: string, courseId: string): Promise<ActionResult> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const { error } = await db.from("quiz_questions").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
@@ -287,7 +287,7 @@ export async function assignCourseToProgram(
   program: string
 ): Promise<ActionResult> {
   try {
-    const staff = await getStaffUser();
+    const staff = await getStaffFor("/courses");
     const db = createAdminClient();
     const { error } = await db
       .from("course_program_assignments")
@@ -310,7 +310,7 @@ export async function unassignCourse(
   courseId: string
 ): Promise<ActionResult> {
   try {
-    await getStaffUser();
+    await getStaffFor("/courses");
     const db = createAdminClient();
     const { error } = await db.from("course_program_assignments").delete().eq("id", assignmentId);
     if (error) return { success: false, error: error.message };

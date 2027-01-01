@@ -4,6 +4,7 @@ import { TutorFace } from "@/components/lula/educators/bits";
 import { SayButton } from "@/components/lula/little/say-button";
 import { bucket } from "@/lib/lula/buckets";
 import { gradeName } from "@/lib/lula/school";
+import { getLulaWho } from "@/lib/lula/server";
 import { getTutorFeed } from "@/lib/lula/tutors";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -11,7 +12,7 @@ export const metadata = pageMetadata("/lula/little/teachers");
 
 /** Littles only: a wall of faces, one row for each grade. */
 export default async function TeachersPage() {
-  const { tutors } = await getTutorFeed(undefined, "little");
+  const [{ tutors }, who] = await Promise.all([getTutorFeed(undefined, "little"), getLulaWho()]);
   const rows = [...new Set(tutors.map((t) => t.grade))].map((g) => ({ g, list: tutors.filter((t) => t.grade === g) }));
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
@@ -20,6 +21,14 @@ export default async function TeachersPage() {
         Tap a face to say hi. Each one has something fun to try!
         <SayButton text="Meet the teachers. Tap a face to say hi. Each one has something fun to try!" label="Read this to me" />
       </p>
+      {who === "parent" && (
+        <p className="mt-4 text-lg">
+          These teach kindergarten to 5th grade.{" "}
+          <Link href="/lula/educators" className="font-bold underline underline-offset-4">
+            See the educators for middle and high school
+          </Link>
+        </p>
+      )}
       {!tutors.length && <p className="little-card mt-8 p-6 text-xl">We&apos;re choosing our first teachers now. Each one gets a background check first.</p>}
       {rows.map(({ g, list }) => (
         <section key={g ?? "any"} className="mt-12">

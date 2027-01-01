@@ -1,7 +1,7 @@
 "use server";
 
 import { giftDate, netCash } from "@/lib/gifts";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -66,7 +66,7 @@ export interface BillingStats {
 export async function createStripeCustomerForClient(
   clientId: string
 ): Promise<ActionResult<string>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     // Use admin client to bypass RLS
     const adminClient = createAdminClient();
@@ -124,7 +124,7 @@ export async function createInvoice(data: {
   autoSend?: boolean;
   type?: "recurring" | "one-time";
 }): Promise<ActionResult<InvoiceDisplay>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     // Debug logging
     console.log("[createInvoice] Received data:", JSON.stringify(data, null, 2));
@@ -208,7 +208,7 @@ export async function createInvoice(data: {
 export async function sendInvoice(
   stripeInvoiceId: string
 ): Promise<ActionResult<InvoiceDisplay>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const invoice = await sendStripeInvoice(stripeInvoiceId);
 
@@ -255,7 +255,7 @@ export async function sendInvoice(
 export async function voidInvoice(
   stripeInvoiceId: string
 ): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     await voidStripeInvoice(stripeInvoiceId);
 
@@ -282,7 +282,7 @@ export async function getInvoices(options?: {
   limit?: number;
   status?: string;
 }): Promise<ActionResult<InvoiceDisplay[]>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -346,7 +346,7 @@ export async function getClientInvoices(
   clientId: string,
   limit = 10
 ): Promise<ActionResult<InvoiceDisplay[]>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -387,7 +387,7 @@ export async function getClientInvoices(
 // =============================================================================
 
 export async function getBillingStats(): Promise<ActionResult<BillingStats>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -464,7 +464,7 @@ export async function getBillingStats(): Promise<ActionResult<BillingStats>> {
 // =============================================================================
 
 export async function getClientsForBilling(): Promise<ActionResult<{ id: string; name: string; hasStripeCustomer: boolean }[]>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     // Use admin client to bypass RLS for internal server actions
     const adminClient = createAdminClient();
@@ -503,7 +503,7 @@ export async function getInvoicesFromDatabase(options?: {
   status?: string;
   clientId?: string;
 }): Promise<ActionResult<{ invoices: InvoiceDisplay[]; total: number }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -583,7 +583,7 @@ export async function getInvoicesFromDatabase(options?: {
 export async function syncStripeInvoicesToDatabase(
   clientId?: string
 ): Promise<ActionResult<{ synced: number }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
     const adminClient = createAdminClient();
@@ -719,7 +719,7 @@ export async function enableRecurringBilling(params: {
   monthlyAmount: number;
   description?: string;
 }): Promise<ActionResult<{ subscriptionId: string }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -790,7 +790,7 @@ export async function enableRecurringBilling(params: {
 }
 
 export async function disableRecurringBilling(clientId: string): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -848,7 +848,7 @@ export async function getRecurringBillingStatus(clientId: string): Promise<Actio
   nextInvoiceDate?: string;
   subscriptionId?: string;
 }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -894,7 +894,7 @@ export async function updateRecurringBillingAmount(params: {
   clientId: string;
   newAmount: number;
 }): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -940,7 +940,7 @@ export async function getClientPaymentPortalUrl(
   clientId: string,
   returnUrl?: string
 ): Promise<ActionResult<{ url: string }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -990,7 +990,7 @@ export async function updateInvoice(params: {
   notes?: string;
   internalNotes?: string;
 }): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1041,7 +1041,7 @@ export async function addInvoiceLineItem(params: {
   description: string;
   amount: number;
 }): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1100,7 +1100,7 @@ export async function removeInvoiceLineItem(params: {
   invoiceId: string;
   lineItemId: string;
 }): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1154,7 +1154,7 @@ export async function removeInvoiceLineItem(params: {
 // =============================================================================
 
 export async function sendInvoiceReminder(invoiceId: string): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1207,7 +1207,7 @@ export async function sendInvoiceReminder(invoiceId: string): Promise<ActionResu
 export async function sendBulkOverdueReminders(
   daysOverdue = 7
 ): Promise<ActionResult<{ sent: number; failed: number }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1274,7 +1274,7 @@ export async function getRevenueHistory(months = 12): Promise<ActionResult<{
   billing: { month: string; collected: number; outstanding: number }[];
   donations: { month: string; amount: number }[];
 }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1379,7 +1379,7 @@ export async function getClientBillingData(clientId: string): Promise<ActionResu
   stats: { totalBilled: number; totalPaid: number; outstanding: number };
   recurringStatus: { enabled: boolean; amount?: number; nextInvoice?: string };
 }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1475,7 +1475,7 @@ export async function exportInvoicesToCSV(options?: {
   status?: string;
   clientId?: string;
 }): Promise<ActionResult<string>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 
@@ -1564,7 +1564,7 @@ export async function getInvoiceDetail(invoiceId: string): Promise<ActionResult<
   client: { id: string; name: string; email: string };
   billingEvents: { eventType: string; description: string; createdAt: string }[];
 }>> {
-  await getStaffUser();
+  await getStaffFor("/billing");
   try {
     const adminClient = createAdminClient();
 

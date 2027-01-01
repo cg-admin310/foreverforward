@@ -2,6 +2,7 @@
 
 // A grown-up's page: what's waiting on them, their kids' planets, and one kid at a time.
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { addKid, answerInvite, confirmEmail, connectKid, resendConfirm, setWeekly, type Family } from "@/lib/actions/lula-family";
 import type { FamilyRewards } from "@/lib/actions/lula-rewards";
@@ -146,28 +147,45 @@ function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /*
 
 type Need = { key: string; text: string; button: string; go: () => void };
 
-export function FamilyHome({ family, token, invited, tutoring, rewards }: { family: Family; token: string | null; invited: boolean; tutoring: FamilyTutoring | null; rewards: FamilyRewards | null }) {
+const TAB_IDS: Tab[] = ["home", "learning", "rewards", "safety", "adults", "settings"];
+
+export function FamilyHome({ family, token, invited, tutoring, rewards, start }: { family: Family; token: string | null; invited: boolean; tutoring: FamilyTutoring | null; rewards: FamilyRewards | null; /** Which kid (1 is the first) and tab the address asks for, so a refresh or a saved link comes back to the same place. */ start?: { kid?: number; tab?: string } }) {
   const { busy, run, note } = useRun();
   const [asked, setAsked] = useState<Record<string, number>>({});
-  const [who, setWho] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("home");
+  const [who, setWho] = useState<string | null>(family.kids[(start?.kid ?? 1) - 1]?.id ?? null);
+  const [tab, setTab] = useState<Tab>(TAB_IDS.find((t) => t === start?.tab) ?? "home");
   const panel = useRef<HTMLDivElement>(null);
   if (!family.verified) return <Confirm email={family.email} token={token} invited={invited} />;
   const { kids } = family;
   const at = Math.max(0, kids.findIndex((k) => k.id === who));
   const kid = kids[at];
   const own = kids.filter((k) => k.role === "own");
-  const open = (id: string, t: Tab) => {
+  // The address keeps up, without a page load.
+  const show = (id: string, t: Tab) => {
     setWho(id);
     setTab(t);
+    const u = new URL(window.location.href);
+    u.searchParams.set("kid", String(kids.findIndex((k) => k.id === id) + 1));
+    u.searchParams.set("tab", t);
+    window.history.replaceState(null, "", u);
+  };
+  const open = (id: string, t: Tab) => {
+    show(id, t);
     panel.current?.scrollIntoView({ block: "start" });
   };
-  const needs: Need[] = kids
-    .filter((k) => k.role !== "see")
+  const mine = kids.filter((k) => k.role !== "see");
+  // An educator who wrote to this family by email, and isn't paired with any of their kids yet.
+  const offers: Need[] = (tutoring?.choices ?? [])
+    .filter((c) => tutoring!.invited.includes(c.id) && !mine.some((k) => tutoring!.kids[k.id]?.tutors.some((t) => t.tutor === c.id)))
+    .flatMap((c) => {
+      const k = mine.find((x) => c.schools.includes(x.school));
+      return k ? [{ key: `offer-${c.id}`, text: `${c.name} offered to tutor ${mine.filter((x) => c.schools.includes(x.school)).length > 1 ? "one of your kids" : k.name}`, button: "Answer", go: () => open(k.id, "learning") }] : [];
+    });
+  const needs: Need[] = [...offers, ...mine
     .flatMap((k) => [
       ...(family.open.prizes ? rewards?.orders ?? [] : []).filter((o) => o.kid === k.id && o.status === "asked").map((o) => ({ key: o.id, text: `${k.name} asked for a reward: ${o.title}`, button: "Answer", go: () => open(k.id, "rewards") })),
       ...(tutoring?.kids[k.id]?.tutors ?? []).filter((t) => t.status === "invited").map((t) => ({ key: t.id, text: `${t.name} would like to tutor ${k.name}`, button: "Answer", go: () => open(k.id, "learning") })),
-    ]);
+    ])];
   return (
     <div className="space-y-6">
       {family.invites.map((v) => (
@@ -225,9 +243,9 @@ export function FamilyHome({ family, token, invited, tutoring, rewards }: { fami
       {note}
       {kid && (
         <>
-          <FamilySky kids={kids} picked={at} onPick={(i) => setWho(kids[i].id)} />
+          <FamilySky kids={kids} picked={at} onPick={(i) => show(kids[i].id, tab)} />
           <div ref={panel} className="scroll-mt-20">
-            <Kid key={kid.id} k={kid} on={family.open} others={own.filter((k) => k.id !== kid.id)} tab={tab} setTab={setTab} tutoring={tutoring} rewards={rewards} />
+            <Kid key={kid.id} k={kid} on={family.open} others={own.filter((k) => k.id !== kid.id)} tab={tab} setTab={(t) => show(kid.id, t)} tutoring={tutoring} rewards={rewards} />
           </div>
         </>
       )}
@@ -263,6 +281,9 @@ export function FamilyHome({ family, token, invited, tutoring, rewards }: { fami
               </a>
               . A person answers.
             </span>
+            <Link href="/network/lula/forgot-password" className="mt-2 inline-block text-base font-semibold text-white underline underline-offset-4">
+              Change my password
+            </Link>
           </p>
         </section>
       )}

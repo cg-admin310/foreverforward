@@ -1,7 +1,7 @@
 "use server";
 
 import { searchText } from "@/lib/search-text";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { askClaude, AskError } from "@/lib/ai/ask";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -29,7 +29,7 @@ export async function getBlogPosts(options?: {
   offset?: number;
   search?: string;
 }): Promise<ActionResult<{ posts: BlogPost[]; total: number }>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -79,7 +79,7 @@ export async function getBlogPosts(options?: {
 // ============================================================================
 
 export async function getBlogCategories(): Promise<ActionResult<BlogCategory[]>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -110,7 +110,7 @@ export async function getBlogStats(): Promise<ActionResult<{
   scheduled: number;
   totalViews: number;
 }>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -154,7 +154,7 @@ export async function generateBlogDraft(input: {
   topic: string;
   category?: string;
 }): Promise<ActionResult<{ title: string; excerpt: string; content: string }>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   const topic = input.topic.trim().slice(0, 1000);
   if (topic.length < 8) return { success: false, error: "Say a bit more about what the post should cover." };
   if (!process.env.ANTHROPIC_API_KEY) return { success: false, error: "The AI writer isn't set up here. You can still write the post yourself." };
@@ -192,7 +192,7 @@ export async function createBlogPost(postData: {
   featuredImageUrl?: string;
   aiGenerated?: boolean;
 }): Promise<ActionResult<BlogPost>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -244,7 +244,7 @@ export async function updateBlogPost(
   id: string,
   updates: Partial<BlogPost>
 ): Promise<ActionResult<BlogPost>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -286,7 +286,7 @@ export async function updateBlogPost(
 // ============================================================================
 
 export async function deleteBlogPost(id: string): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -318,7 +318,7 @@ export async function getPublishedPosts(options?: {
   limit?: number;
   offset?: number;
 }): Promise<ActionResult<{ posts: BlogPost[]; total: number }>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const adminClient = createAdminClient();
 
@@ -360,7 +360,7 @@ export async function getPublishedPosts(options?: {
 // ============================================================================
 
 export async function getPostBySlug(slug: string): Promise<ActionResult<BlogPost>> {
-  await getStaffUser();
+  await getStaffFor("/blog-manager");
   try {
     const adminClient = createAdminClient();
 

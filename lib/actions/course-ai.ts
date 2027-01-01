@@ -3,7 +3,7 @@
 import { AskError, askClaude } from "@/lib/ai/ask";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { slugify } from "@/lib/lms";
 import {
   getCourseGeneratorSystemPrompt,
@@ -55,7 +55,7 @@ export async function generateCourse(
   input: CourseGenerationInput
 ): Promise<ActionResult<{ id: string }>> {
   try {
-    const staff = await getStaffUser();
+    const staff = await getStaffFor("/courses");
 
     if (!process.env.ANTHROPIC_API_KEY) {
       return { success: false, error: "AI is not configured (missing ANTHROPIC_API_KEY)." };

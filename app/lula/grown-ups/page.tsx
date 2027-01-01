@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AskForm } from "@/components/lula/ask-form";
 import { Levels } from "@/components/lula/family/levels";
 import { getOpen } from "@/lib/lula/open";
-import { getLulaWho } from "@/lib/lula/server";
+import { getLulaWho, hasFamily } from "@/lib/lula/server";
 import type { Open } from "@/lib/lula/open-names";
 import { GAMES } from "@/lib/lula/catalog";
 import { DAILY_MAX, START_POINTS } from "@/lib/lula/wallet";
@@ -40,7 +40,7 @@ const rules = (o: Open) => [
 ];
 
 export default async function GrownUpsPage() {
-  const [open, who] = await Promise.all([getOpen(), getLulaWho()]);
+  const [open, who, family] = await Promise.all([getOpen(), getLulaWho(), hasFamily()]);
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="lula-shout text-5xl sm:text-7xl">What your kid gets, and how we keep it safe.</h1>
@@ -61,8 +61,8 @@ export default async function GrownUpsPage() {
       <section id="accounts" className="scroll-mt-32">
         <Levels />
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link href={who === "parent" ? "/lula/family" : "/lula/family#set-up"} className="lula-btn">
-            {who === "parent" ? "Open my family page" : "Set up your account"}
+          <Link href={family ? "/lula/family" : "/lula/family#set-up"} className="lula-btn">
+            {family ? "Open my family page" : "Set up your account"}
           </Link>
           <p className="text-lg text-[var(--soft)]">Free, for kindergarten through age 17.</p>
         </div>

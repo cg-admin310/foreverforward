@@ -2,6 +2,7 @@
 
 import { getStaffUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { canOpen } from "@/lib/staff/areas";
 import type { ActionResult } from "./leads";
 
 // ============================================================================
@@ -31,7 +32,29 @@ const DEFAULT_METRICS: DashboardMetrics = {
 };
 
 export async function getDashboardMetrics(): Promise<ActionResult<DashboardMetrics>> {
-  await getStaffUser();
+  const staff = await getStaffUser();
+  const result = await countDashboardMetrics();
+  if (!result.data) return result;
+  // Each number belongs to an area. A role that can't open the area gets 0, not the figure.
+  const can = (area: string) => canOpen(staff.role, area);
+  const m = result.data;
+  return {
+    success: true,
+    data: {
+      ...m,
+      newLeads: can("/leads") ? m.newLeads : 0,
+      leadsChange: can("/leads") ? m.leadsChange : 0,
+      activeParticipants: can("/program-management") ? m.activeParticipants : 0,
+      participantsChange: can("/program-management") ? m.participantsChange : 0,
+      mspClients: can("/clients") ? m.mspClients : 0,
+      clientsChange: can("/clients") ? m.clientsChange : 0,
+      monthlyRevenue: can("/billing") ? m.monthlyRevenue : 0,
+      revenueChange: can("/billing") ? m.revenueChange : 0,
+    },
+  };
+}
+
+async function countDashboardMetrics(): Promise<ActionResult<DashboardMetrics>> {
   try {
     const supabase = createAdminClient();
 
@@ -174,7 +197,9 @@ export interface Activity {
 }
 
 export async function getRecentActivity(limit = 10): Promise<ActionResult<Activity[]>> {
-  await getStaffUser();
+  const staff = await getStaffUser();
+  // The log covers every area (payments, leads, cases), so it is for admins.
+  if (staff.role !== "super_admin") return { success: true, data: [] };
   try {
     const supabase = createAdminClient();
 
@@ -210,7 +235,8 @@ export interface UpcomingEvent {
 }
 
 export async function getUpcomingEvents(limit = 5): Promise<ActionResult<UpcomingEvent[]>> {
-  await getStaffUser();
+  const staff = await getStaffUser();
+  if (!canOpen(staff.role, "/events-admin")) return { success: true, data: [] };
   try {
     const supabase = createAdminClient();
 
@@ -248,7 +274,8 @@ export interface TravisAlert {
 }
 
 export async function getTravisAlerts(): Promise<ActionResult<TravisAlert[]>> {
-  await getStaffUser();
+  const staff = await getStaffUser();
+  if (!canOpen(staff.role, "/travis")) return { success: true, data: [] };
   try {
     const supabase = createAdminClient();
     const alerts: TravisAlert[] = [];

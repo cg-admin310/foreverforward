@@ -1,7 +1,15 @@
 "use server";
 
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { uploadFromBase64, deleteFile, type BucketName } from "@/lib/supabase/storage";
+
+/** Each bucket belongs to one staff area; only that area's roles can remove a file from it. */
+const BUCKET_AREA: Record<BucketName, string> = {
+  "event-images": "/events-admin",
+  "client-assets": "/clients",
+  documents: "/documents",
+  "participant-files": "/program-management",
+};
 
 // ============================================================================
 // UPLOAD EVENT IMAGE
@@ -10,7 +18,7 @@ import { uploadFromBase64, deleteFile, type BucketName } from "@/lib/supabase/st
 export async function uploadEventImage(
   base64Data: string
 ): Promise<{ success: boolean; url?: string; error?: string }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const result = await uploadFromBase64(
       "event-images",
@@ -37,7 +45,7 @@ export async function uploadClientLogo(
   base64Data: string,
   clientId: string
 ): Promise<{ success: boolean; url?: string; error?: string }> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const result = await uploadFromBase64(
       "client-assets",
@@ -64,7 +72,7 @@ export async function uploadDocument(
   base64Data: string,
   folder: string // e.g., "proposals", "contracts", "certificates"
 ): Promise<{ success: boolean; url?: string; path?: string; error?: string }> {
-  await getStaffUser();
+  await getStaffFor("/documents");
   try {
     const result = await uploadFromBase64(
       "documents",
@@ -91,7 +99,7 @@ export async function deleteUploadedFile(
   bucket: BucketName,
   path: string
 ): Promise<{ success: boolean; error?: string }> {
-  await getStaffUser();
+  await getStaffFor(BUCKET_AREA[bucket] ?? "/documents");
   try {
     const result = await deleteFile(bucket, path);
     return result;

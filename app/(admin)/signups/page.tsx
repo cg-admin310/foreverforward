@@ -2,7 +2,7 @@
 // counted from what the site already stores (no trackers). Pair it with page
 // visits from Vercel Web Analytics to see what converts.
 
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -123,7 +123,7 @@ async function loadCounts() {
 }
 
 export default async function SignupsPage() {
-  await getStaffUser();
+  await getStaffFor("/signups");
   const { leadRows, subRows, courseRows, failed } = await loadCounts();
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -8,6 +8,9 @@ import { Mail, Lock, LogIn, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { staffLanding } from "@/lib/actions/staff-home";
+
+const NOT_STAFF = "This sign-in is for Forever Forward staff, and that account isn't on the staff list.";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,6 +18,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  // Someone signed in elsewhere on the site who opened a staff page.
+  const [notStaff, setNotStaff] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
+    if (new URLSearchParams(window.location.search).get("not") === "staff") setNotStaff(true);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,7 +43,14 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      // Back to the page they were headed to, or the start page for their role.
+      const to = await staffLanding(new URLSearchParams(window.location.search).get("next"));
+      if (!to) {
+        setNotStaff(true);
+        setIsLoading(false);
+        return;
+      }
+      router.push(to);
       router.refresh();
     } catch {
       setError("An unexpected error occurred. Please try again.");
@@ -67,7 +83,7 @@ export default function LoginPage() {
               <span className="text-white">Forward</span>
             </h1>
           </Link>
-          <p className="text-white/60 mt-2">SuperAdmin Portal</p>
+          <p className="text-white/60 mt-2">Staff sign-in</p>
         </div>
 
         {/* Login Card */}
@@ -85,6 +101,19 @@ export default function LoginPage() {
               <AlertCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
               <p className="text-red-400 text-sm">{error}</p>
             </motion.div>
+          )}
+
+          {notStaff && (
+            <div role="alert" className="mb-6 rounded-lg border border-[#F2A93B]/40 bg-[#F2A93B]/10 p-4 text-sm text-white">
+              <p>{NOT_STAFF}</p>
+              <p className="mt-2">
+                Parents, kids, educators and learners:{" "}
+                <Link href="/sign-in" className="font-semibold text-[var(--ff-accent)] underline underline-offset-4">
+                  sign in here
+                </Link>
+                .
+              </p>
+            </div>
           )}
 
           <form method="post" onSubmit={handleSubmit} className="space-y-5">
@@ -162,9 +191,9 @@ export default function LoginPage() {
 
           <div className="mt-6 pt-6 border-t border-[#33447A]">
             <p className="text-center text-white/70 text-sm">
-              Need help?{" "}
-              <Link href="/contact" className="text-[var(--ff-accent)] hover:underline">
-                Contact support
+              Not staff?{" "}
+              <Link href="/sign-in" className="text-[var(--ff-accent)] hover:underline">
+                Use the main sign-in
               </Link>
             </p>
           </div>

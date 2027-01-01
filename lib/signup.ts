@@ -1,5 +1,4 @@
-// Whether people can make their own login (the portal sign-up form and an
-// organization's join page). While closed, staff, org admins and instructors
+// Whether people can make their own login (an organization's join page). While closed, staff, org admins and instructors
 // still add people, and those people get an invite or a password from them.
 
 export const SELF_SIGNUP_OPEN = false;

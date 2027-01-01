@@ -1,7 +1,7 @@
 "use server";
 
 import { searchText } from "@/lib/search-text";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -52,7 +52,7 @@ export async function createEmailDraft(data: {
   sequenceId?: string;
   sequencePosition?: number;
 }): Promise<ActionResult<Email>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 
@@ -119,7 +119,7 @@ const OPTED_OUT = "They unsubscribed from our emails, so this wasn't sent.";
 export async function sendEmailAction(
   emailId: string
 ): Promise<ActionResult<Email>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 
@@ -213,7 +213,7 @@ export async function sendEmailDirect(data: {
   body: string;
   aiGenerated?: boolean;
 }): Promise<ActionResult<Email>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 
@@ -300,7 +300,7 @@ export async function scheduleEmail(
   emailId: string,
   scheduledFor: Date
 ): Promise<ActionResult<Email>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 
@@ -332,7 +332,7 @@ export async function scheduleEmail(
 // =============================================================================
 
 export async function deleteEmail(emailId: string): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 
@@ -372,7 +372,7 @@ export async function getEmails(options?: {
   status?: EmailStatus | "all";
   search?: string;
 }): Promise<ActionResult<{ emails: Email[]; total: number }>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -421,7 +421,7 @@ export async function getEmails(options?: {
 // =============================================================================
 
 export async function getEmailById(id: string): Promise<ActionResult<Email>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -448,7 +448,7 @@ export async function getEmailById(id: string): Promise<ActionResult<Email>> {
 // =============================================================================
 
 export async function getEmailStats(): Promise<ActionResult<EmailStats>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -511,7 +511,7 @@ export async function getRecipients(options?: {
   search?: string;
   type?: "lead" | "participant" | "client" | "all";
 }): Promise<ActionResult<RecipientOption[]>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const supabase = await createServerSupabaseClient();
     const recipients: RecipientOption[] = [];
@@ -623,7 +623,7 @@ export async function updateEmail(
     recipientName: string;
   }>
 ): Promise<ActionResult<Email>> {
-  await getStaffUser();
+  await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 

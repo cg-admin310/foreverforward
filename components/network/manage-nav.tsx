@@ -45,11 +45,11 @@ export function ManageNav({ slug, isAdmin, xr = false }: { slug: string; isAdmin
       href: base,
       links: [
         { href: base, label: "Overview", exact: true },
+        { href: `${base}/start`, label: "Start here" },
         { href: `${base}/outcomes`, label: "Outcomes" },
         { href: `${base}/reports`, label: "Flagged posts" },
         { href: `${base}/sponsors`, label: "Sponsors" },
         { href: `${base}/settings`, label: "Site & branding" },
-        { href: `${base}/start`, label: "Start here" },
       ],
     });
   } else {
@@ -59,7 +59,9 @@ export function ManageNav({ slug, isAdmin, xr = false }: { slug: string; isAdmin
   const isOn = (l: NavLink) => (l.exact ? pathname === l.href : pathname === l.href || pathname.startsWith(`${l.href}/`));
   const groupOn = (g: NavGroup) =>
     g.links.length ? g.links.some(isOn) : g.href === base ? pathname === base : isOn({ href: g.href, label: g.label });
-  const current = groups.find(groupOn);
+  // One class, or one learner in it, sits under a course in the address but is part of Classes.
+  const inClass = /\/manage\/courses\/[^/]+\/classes(\/|$)/.test(pathname);
+  const current = inClass ? groups[0] : groups.find(groupOn);
 
   return (
     <div className="mb-8">

@@ -4,6 +4,7 @@ import { AskError, askClaude } from "@/lib/ai/ask";
 import OpenAI from "openai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOptionalStaffUser } from "@/lib/auth";
+import { canOpen } from "@/lib/staff/areas";
 import {
   generateTravisSystemPrompt,
   generateConversationContext,
@@ -94,7 +95,8 @@ async function callAI(
 export async function POST(request: NextRequest) {
   try {
     // Travis isn't live: staff only, since it reads participant records.
-    if (!(await getOptionalStaffUser())) {
+    const staff = await getOptionalStaffUser();
+    if (!staff || !canOpen(staff.role, "/travis")) {
       return NextResponse.json({ error: "Not allowed" }, { status: 403 });
     }
     // Validate at least one API key is configured
@@ -306,7 +308,8 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     // Travis isn't live: staff only, since it reads participant records.
-    if (!(await getOptionalStaffUser())) {
+    const staff = await getOptionalStaffUser();
+    if (!staff || !canOpen(staff.role, "/travis")) {
       return NextResponse.json({ error: "Not allowed" }, { status: 403 });
     }
     const { searchParams } = new URL(request.url);

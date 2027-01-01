@@ -13,7 +13,9 @@ export const dynamic = "force-dynamic";
 /** A partner's launch checklist: from joining the network to a first class. */
 export default async function StartHerePage({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
-  const { org } = await requireOrgTeacher(slug);
+  const { org, isAdmin } = await requireOrgTeacher(slug);
+  // Steps only an admin can do. An instructor sees who to ask instead of a button that turns them away.
+  const adminOnly = (href: string) => /^manage\/(settings|members|sponsors|outcomes|reports)/.test(href);
   const list = await loadStartChecklist(createAdminClient(), org);
   const percent = Math.round((list.done / Math.max(1, list.total)) * 100);
 
@@ -46,11 +48,14 @@ export default async function StartHerePage({ params }: { params: Promise<{ org:
                 </p>
                 <p className="mt-0.5 text-[15px] text-[var(--ff-muted)]">{step.detail}</p>
               </div>
-              {!step.done && (
-                <LinkButton href={orgPath(slug, step.href)} variant="outline" size="sm" className="shrink-0">
-                  {step.action}
-                </LinkButton>
-              )}
+              {!step.done &&
+                (isAdmin || !adminOnly(step.href) ? (
+                  <LinkButton href={orgPath(slug, step.href)} variant="outline" size="sm" className="shrink-0">
+                    {step.action}
+                  </LinkButton>
+                ) : (
+                  <span className="shrink-0 text-sm text-[var(--ff-muted)]">An admin does this</span>
+                ))}
             </li>
           ))}
         </ol>

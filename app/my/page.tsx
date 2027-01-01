@@ -47,7 +47,7 @@ export default async function MyPage() {
               Your page closes after a while to keep it private. The link in your last email from us opens it again. If the link has expired, ask for a new one and we&apos;ll send it.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <LinkButton href="/get-started">Send me a new link</LinkButton>
+              <LinkButton href="/get-started?for=me">Send me a new link</LinkButton>
               <LinkButton href="/contact" variant="outline">Contact us</LinkButton>
             </div>
           </Panel>

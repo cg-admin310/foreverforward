@@ -1,5 +1,5 @@
 import { RecordEmpty, RecordError, RecordPage, recordCard, recordTag } from "@/components/admin/record-page";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ interface Row {
 }
 
 export default async function WorkforcePage() {
-  const staff = await getStaffUser();
+  const staff = await getStaffFor("/workforce");
   const intro = "Graduates and technicians ready for client work.";
   if (staff.role !== "super_admin" && staff.role !== "sales_lead") {
     return (

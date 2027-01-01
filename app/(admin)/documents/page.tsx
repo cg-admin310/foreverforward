@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RecordEmpty, RecordError, RecordPage, recordCard, recordTag } from "@/components/admin/record-page";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { EVENT_TIMEZONE } from "@/lib/event-time";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -28,7 +28,7 @@ interface Row {
 }
 
 export default async function DocumentsPage() {
-  await getStaffUser();
+  await getStaffFor("/documents");
   const db = await createServerSupabaseClient();
   const { data, error } = await db
     .from("documents")

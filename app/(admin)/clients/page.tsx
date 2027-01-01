@@ -52,7 +52,7 @@ export default async function ClientsPage() {
           </p>
         </div>
         <Button asChild>
-          <Link href="/leads/new?type=msp">
+          <Link href="/clients/new">
             <Plus className="h-4 w-4 mr-2" />
             Add Client
           </Link>

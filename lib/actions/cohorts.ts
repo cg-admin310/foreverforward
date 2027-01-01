@@ -1,7 +1,7 @@
 "use server";
 
 import { cohortStatus } from "@/lib/day";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -40,7 +40,7 @@ export async function getCohorts(options?: {
   program?: ProgramType;
   limit?: number;
 }): Promise<ActionResult<CohortWithStats[]>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
     const now = new Date().toISOString();
@@ -115,7 +115,7 @@ export async function getCohorts(options?: {
 export async function getCohortById(
   id: string
 ): Promise<ActionResult<CohortWithStats>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -168,7 +168,7 @@ export async function getCohortById(
 // =============================================================================
 
 export async function getCohortStats(): Promise<ActionResult<CohortStats>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
     const now = new Date().toISOString();
@@ -243,7 +243,7 @@ export interface CreateCohortInput {
 export async function createCohort(
   data: CreateCohortInput
 ): Promise<ActionResult<Cohort>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const adminClient = createAdminClient();
 
@@ -287,7 +287,7 @@ export async function updateCohort(
   id: string,
   data: CohortUpdate
 ): Promise<ActionResult<Cohort>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const adminClient = createAdminClient();
 
@@ -320,7 +320,7 @@ export async function updateCohort(
 // =============================================================================
 
 export async function deleteCohort(id: string): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const adminClient = createAdminClient();
 
@@ -372,7 +372,7 @@ export async function getCohortParticipants(cohortId: string): Promise<
     }[]
   >
 > {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 

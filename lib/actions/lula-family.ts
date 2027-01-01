@@ -777,8 +777,10 @@ export async function isLulaParent(): Promise<boolean> {
 }
 
 /** Where to go right after signing in on LULA. A kid makes their player first. "wait": a kid's account that isn't open yet. */
-export async function afterSignIn(): Promise<"/lula/base" | "/lula" | "/lula/little/planet" | "/lula/me" | "/lula/family" | "wait"> {
+export async function afterSignIn(): Promise<"/lula/base" | "/lula" | "/lula/little/planet" | "/lula/me" | "/lula/family" | "/lula/studio" | "wait"> {
   const player = await getLulaPlayer();
+  // Educators and staff come to teach.
+  if (player?.canTeach && !player.school) return "/lula/studio";
   if (player) return player.school && !player.save?.made ? "/lula/me" : player.school === "elementary" ? "/lula/little/planet" : player.school ? "/lula/base" : "/lula";
   const viewer = await getViewer().catch(() => null);
   const { data } = viewer ? await createAdminClient().from("lula_kids").select("kid_id").eq("kid_id", viewer.member.id).maybeSingle() : { data: null };

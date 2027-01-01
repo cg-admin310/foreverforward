@@ -11,7 +11,7 @@ export const maxDuration = 120;
 
 export default async function StudioPage() {
   const me = await getLulaPlayer();
-  if (!me?.canTeach) redirect("/lula/sign-in");
+  if (!me?.canTeach) redirect("/lula/sign-in?next=/lula/studio");
   const [d, courses] = await Promise.all([loadTeaching(), myCourses()]);
   return (
     <>

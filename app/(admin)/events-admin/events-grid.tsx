@@ -279,7 +279,7 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        window.open(`/events/${event.id}`, "_blank");
+                        window.open(`/events/${event.slug}`, "_blank");
                       }}
                       className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
                     >

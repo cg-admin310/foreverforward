@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "My page", robots: { index: false } }
 
 export default async function MyPage() {
   const data = await loadStudio();
-  if (!data) redirect("/lula/sign-in");
+  if (!data) redirect("/lula/sign-in?next=/lula/studio/me");
   return (
     <>
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -20,6 +20,12 @@ export default async function MyPage() {
         )}
       </div>
       <Studio key={data.tutor?.status ?? "new"} tutor={data.tutor} videos={data.videos} />
+      <p className="mt-10 border-t border-[var(--line)] pt-6 text-lg text-[var(--soft)]">
+        Your sign-in:{" "}
+        <Link href="/network/lula/forgot-password" className="font-semibold text-white underline underline-offset-4">
+          change my password
+        </Link>
+      </p>
     </>
   );
 }

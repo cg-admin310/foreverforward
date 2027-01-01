@@ -2,7 +2,7 @@
 
 import { cohortWeek as weekOfCohort, todayInLA } from "@/lib/day";
 import { searchText } from "@/lib/search-text";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -60,7 +60,7 @@ export interface ParticipantFormInput {
 export async function createParticipant(
   input: ParticipantFormInput
 ): Promise<ActionResult<Participant>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const adminClient = createAdminClient();
 
@@ -147,7 +147,7 @@ export async function getParticipants(options?: {
   offset?: number;
   search?: string;
 }): Promise<ActionResult<{ participants: Participant[]; total: number }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -205,7 +205,7 @@ export async function getParticipants(options?: {
 // ============================================================================
 
 export async function getParticipant(id: string): Promise<ActionResult<Participant>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -235,7 +235,7 @@ export async function updateParticipant(
   id: string,
   updates: ParticipantUpdate
 ): Promise<ActionResult<Participant>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -278,7 +278,7 @@ export async function updateParticipantStatus(
   id: string,
   status: ParticipantStatus
 ): Promise<ActionResult<Participant>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -331,7 +331,7 @@ export async function updateParticipantProgress(
   week: number,
   percentage: number
 ): Promise<ActionResult<Participant>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -387,7 +387,7 @@ export async function addCheckin(
     followUpDate?: string;
   }
 ): Promise<ActionResult<Checkin>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -448,7 +448,7 @@ export async function addCheckin(
 export async function getParticipantCheckins(
   participantId: string
 ): Promise<ActionResult<{ checkins: Checkin[] }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -477,7 +477,7 @@ export async function getParticipantCheckins(
 export async function getParticipantActivities(
   participantId: string
 ): Promise<ActionResult<{ activities: unknown[] }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -508,7 +508,7 @@ export async function updateCertificationStatus(
   status: string,
   certDate?: string
 ): Promise<ActionResult<Participant>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -575,7 +575,7 @@ const programMeta: Record<ProgramType, { name: string; audience: string; color: 
 };
 
 export async function getProgramsOverview(): Promise<ActionResult<ProgramOverview[]>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -649,7 +649,7 @@ export interface UpcomingCohort {
 }
 
 export async function getUpcomingCohorts(): Promise<ActionResult<UpcomingCohort[]>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -710,7 +710,7 @@ export interface RecentApplication {
 }
 
 export async function getRecentApplications(limit = 5): Promise<ActionResult<RecentApplication[]>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -768,7 +768,7 @@ export async function getProgramStats(): Promise<ActionResult<{
   pendingApplications: number;
   thisMonthGraduates: number;
 }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -829,7 +829,7 @@ export async function getParticipantStats(): Promise<ActionResult<{
   byStatus: Record<string, number>;
   certificationRate: number;
 }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -876,7 +876,7 @@ export async function getParticipantStats(): Promise<ActionResult<{
 export async function getParticipantDocuments(
   participantId: string
 ): Promise<ActionResult<{ documents: import("@/types/database").Document[] }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -905,7 +905,7 @@ export async function getParticipantDocuments(
 export async function getTravisConversations(
   participantId: string
 ): Promise<ActionResult<{ conversations: import("@/types/database").TravisConversation[] }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -940,7 +940,7 @@ export async function getParticipantWithAllData(id: string): Promise<ActionResul
   cohort: import("@/types/database").Cohort | null;
   caseWorker: import("@/types/database").User | null;
 }>> {
-  await getStaffUser();
+  await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
 

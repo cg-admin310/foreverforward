@@ -1,6 +1,8 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { canOpen, homeFor } from "@/lib/staff/areas";
 import type { UserRole, Member } from "@/types/database";
 
 /** The authenticated Supabase auth user, or null. */
@@ -23,7 +25,7 @@ export interface StaffUser {
  * Requires an authenticated staff member (a row in `users`). Redirects to
  * /login otherwise. Reads the role with the service-role client (server-only).
  */
-export async function getStaffUser(): Promise<StaffUser> {
+export const getStaffUser = cache(async (): Promise<StaffUser> => {
   const user = await getAuthUser();
   if (!user) redirect("/login");
 
@@ -34,7 +36,8 @@ export async function getStaffUser(): Promise<StaffUser> {
     .eq("id", user.id)
     .single();
 
-  if (!data || data.is_active === false) redirect("/login");
+  // Signed in, but not as staff: the sign-in page says so instead of showing an empty form.
+  if (!data || data.is_active === false) redirect("/login?not=staff");
 
   return {
     id: data.id,
@@ -42,6 +45,19 @@ export async function getStaffUser(): Promise<StaffUser> {
     full_name: data.full_name,
     role: data.role as UserRole,
   };
+});
+
+/**
+ * Staff whose role includes this area, for the actions behind a staff page
+ * (the page itself is checked by its layout, lib/staff/guard.tsx). The area is
+ * a path from lib/staff/areas.ts. Anyone else is sent to their own home and
+ * the action stops there, so a save or delete can't be reached by calling it
+ * directly.
+ */
+export async function getStaffFor(area: string): Promise<StaffUser> {
+  const staff = await getStaffUser();
+  if (!canOpen(staff.role, area)) redirect(homeFor(staff.role));
+  return staff;
 }
 
 /** Staff user or null (no redirect) — for pages shared by staff + others. */
@@ -61,21 +77,6 @@ export async function getOptionalStaffUser(): Promise<StaffUser | null> {
     full_name: data.full_name,
     role: data.role as UserRole,
   };
-}
-
-/**
- * Requires an authenticated member (a row in `members`). Redirects to
- * /portal/login if not signed in, or home if signed in but not a member.
- */
-export async function getMemberUser(): Promise<Member> {
-  const user = await getAuthUser();
-  if (!user) redirect("/portal/login");
-
-  const admin = createAdminClient();
-  const { data } = await admin.from("members").select("*").eq("id", user.id).single();
-
-  if (!data) redirect("/");
-  return data as Member;
 }
 
 /** Member row or null (no redirect). */

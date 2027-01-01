@@ -5,7 +5,7 @@ import { TutorFace } from "@/components/lula/educators/bits";
 import { Discover } from "@/components/lula/educators/discover";
 import { Guess } from "@/components/lula/educators/post";
 import { EducatorTabs } from "@/components/lula/educators/top";
-import { getLulaPlayer } from "@/lib/lula/server";
+import { getLulaPlayer, getLulaWho } from "@/lib/lula/server";
 import { getTutorFeed } from "@/lib/lula/tutors";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -13,7 +13,7 @@ export const metadata = pageMetadata("/lula/educators");
 
 /** Teens only. Littles meet their teachers at /lula/little/teachers. */
 export default async function EducatorsPage() {
-  const player = await getLulaPlayer();
+  const [player, who] = await Promise.all([getLulaPlayer(), getLulaWho()]);
   if (player?.school === "elementary") redirect("/lula/little/teachers");
   const { tutors, posts } = await getTutorFeed(undefined, player?.school ?? "teen");
   // One question a day, the same one for everybody.
@@ -27,6 +27,14 @@ export default async function EducatorsPage() {
         <EducatorTabs now="find" studio={!!player?.canTeach} />
         <h1 className="lula-shout mt-8 text-[clamp(3rem,8.6vw,8.5rem)]">LULA Educators</h1>
         <p className="mt-4 max-w-2xl text-xl font-medium leading-relaxed sm:text-2xl">Real people who teach the way they&apos;d want to be taught. Look around, try what they post, and get a grown-up to set up a time.</p>
+        {who === "parent" && (
+          <p className="mt-5 text-lg">
+            These teach middle and high school.{" "}
+            <Link href="/lula/little/teachers" className="font-semibold underline underline-offset-4">
+              See the teachers for kindergarten to 5th grade
+            </Link>
+          </p>
+        )}
       </div>
       {today && asker && (
         <section className="edu-today" style={{ "--c": asker.color, "--b": asker.color2 } as React.CSSProperties} aria-labelledby="today">

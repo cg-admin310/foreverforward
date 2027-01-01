@@ -1,6 +1,6 @@
 "use server";
 
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type {
   EventTicketType,
@@ -20,7 +20,7 @@ export async function getEventTicketTypes(eventId: string): Promise<{
   data?: EventTicketType[];
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -49,7 +49,7 @@ export async function createTicketType(
   data?: EventTicketType;
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -79,7 +79,7 @@ export async function updateTicketType(
   data?: EventTicketType;
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -106,7 +106,7 @@ export async function deleteTicketType(id: string): Promise<{
   success: boolean;
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -136,7 +136,7 @@ export async function getEventAddons(eventId: string): Promise<{
   data?: EventAddon[];
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -165,7 +165,7 @@ export async function createAddon(
   data?: EventAddon;
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -195,7 +195,7 @@ export async function updateAddon(
   data?: EventAddon;
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -222,7 +222,7 @@ export async function deleteAddon(id: string): Promise<{
   success: boolean;
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -255,7 +255,7 @@ export async function getEventTicketsAndAddons(eventId: string): Promise<{
   };
   error?: string;
 }> {
-  await getStaffUser();
+  await getStaffFor("/events-admin");
   try {
     const supabase = await createServerSupabaseClient();
 

@@ -101,13 +101,24 @@ export const getLulaPlayer = cache(async (): Promise<LulaPlayer | null> => {
   };
 });
 
+/** Has their own family page (a row in lula_parents), even when they also teach. */
+export const hasFamily = cache(async (): Promise<boolean> => {
+  const viewer = await getViewer().catch(() => null);
+  if (!viewer) return false;
+  const { data } = await createAdminClient().from("lula_parents").select("member_id").eq("member_id", viewer.member.id).maybeSingle();
+  return !!data;
+});
+
 /** Who the header is talking to. */
 export const getLulaWho = cache(async (): Promise<"player" | "parent" | "guest"> => {
   if (await getLulaPlayer()) return "player";
-  const viewer = await getViewer().catch(() => null);
-  if (!viewer) return "guest";
-  const { data } = await createAdminClient().from("lula_parents").select("member_id").eq("member_id", viewer.member.id).maybeSingle();
-  return data ? "parent" : "guest";
+  return (await hasFamily()) ? "parent" : "guest";
+});
+
+/** An educator or staff member: signed in to teach, not to play. They start in the studio. */
+export const isTeacher = cache(async (): Promise<boolean> => {
+  const player = await getLulaPlayer();
+  return !!player?.canTeach && !player.school;
 });
 
 /** Planets, points and progress belong to an account. In test mode the test bar can pretend. */

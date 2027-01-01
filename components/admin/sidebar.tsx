@@ -2,209 +2,88 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  FileText,
-  Mail,
-  CreditCard,
-  Briefcase,
-  Calendar,
-  BookOpen,
-  Heart,
-  BarChart3,
-  Settings,
-  Bot,
-  FolderOpen,
-  ChevronLeft,
-  ChevronRight,
-  UserCheck,
-  ListChecks,
-  Network,
-  Contact,
-  Building2,
-  Users,
-  GraduationCap,
-  Rocket,
-  Clock,
-  Gift,
-} from "lucide-react";
+import { BarChart3, Bot, Building2, Calendar, ChevronLeft, ChevronRight, Clock, Contact, CreditCard, Gift, GraduationCap, Heart, Inbox, LayoutDashboard, LineChart, ListChecks, Network, Rocket, UserCheck, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { homeFor, menuFor, ROLE_NAMES } from "@/lib/staff/areas";
 
-interface NavItem {
-  name: string;
-  href: string;
-  icon: React.ElementType;
-  roles?: string[];
-  hidden?: boolean;
-}
+// The menu itself, and who sees each item, is in lib/staff/areas.ts.
+const ICONS: Record<string, React.ElementType> = {
+  "/dashboard": LayoutDashboard,
+  "/travis": Bot,
+  "/leads": Contact,
+  "/program-management/participants": Users,
+  "/program-management/cohorts": GraduationCap,
+  "/program-requests": UserCheck,
+  "/teen-waitlist": ListChecks,
+  "/learning-network/lula": Rocket,
+  "/learning-network/lula/tutoring": Clock,
+  "/learning-network/lula/rewards": Gift,
+  "/learning-network": Network,
+  "/learning-network/requests": Inbox,
+  "/learning-network/outcomes": LineChart,
+  "/clients": Building2,
+  "/billing": CreditCard,
+  "/signups": BarChart3,
+  "/donations": Heart,
+  "/events-admin": Calendar,
+};
 
-interface NavGroup {
-  title: string;
-  items: NavItem[];
-}
-
-const navigation: NavGroup[] = [
-  {
-    title: "Overview",
-    items: [
-      { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["super_admin", "sales_lead", "event_coordinator"] },
-      { name: "Cases and Travis", href: "/travis", icon: Bot, roles: ["super_admin", "case_worker"] },
-    ],
-  },
-  {
-    title: "People",
-    items: [
-      { name: "Leads", href: "/leads", icon: Contact, roles: ["super_admin", "sales_lead", "case_worker"] },
-      { name: "Participants", href: "/program-management/participants", icon: Users, roles: ["super_admin", "case_worker"] },
-      { name: "Cohorts", href: "/program-management/cohorts", icon: GraduationCap, roles: ["super_admin", "case_worker"] },
-      { name: "Client organizations", href: "/clients", icon: Building2, roles: ["super_admin", "sales_lead"] },
-    ],
-  },
-  {
-    title: "LULA",
-    items: [
-      { name: "LULA desk", href: "/learning-network/lula", icon: Rocket, roles: ["super_admin", "case_worker"] },
-      { name: "Tutoring", href: "/learning-network/lula/tutoring", icon: Clock, roles: ["super_admin", "case_worker"] },
-      { name: "Rewards", href: "/learning-network/lula/rewards", icon: Gift, roles: ["super_admin", "case_worker"] },
-    ],
-  },
-  {
-    title: "Learning",
-    items: [
-      { name: "Courses", href: "/courses", icon: BookOpen, roles: ["super_admin", "case_worker"] },
-      { name: "Program Requests", href: "/program-requests", icon: UserCheck, roles: ["super_admin", "case_worker"] },
-      { name: "Teen waiting list", href: "/teen-waitlist", icon: ListChecks, roles: ["super_admin", "case_worker"] },
-      { name: "Learning Network", href: "/learning-network", icon: Network, roles: ["super_admin", "case_worker"] },
-    ],
-  },
-  {
-    title: "Operations",
-    items: [
-      { name: "Documents", href: "/documents", icon: FileText, hidden: true },
-      { name: "Emails", href: "/emails", icon: Mail, hidden: true },
-    ],
-  },
-  {
-    title: "Finance",
-    items: [
-      { name: "Billing", href: "/billing", icon: CreditCard, roles: ["super_admin", "sales_lead"] },
-      { name: "Donations", href: "/donations", icon: Heart, roles: ["super_admin"] },
-    ],
-  },
-  {
-    title: "Resources",
-    items: [
-      { name: "Workforce", href: "/workforce", icon: Briefcase, roles: ["super_admin", "sales_lead"], hidden: true },
-      { name: "Events", href: "/events-admin", icon: Calendar, roles: ["super_admin", "event_coordinator"] },
-      { name: "Resources", href: "/resources", icon: FolderOpen, hidden: true },
-    ],
-  },
-  {
-    title: "Content",
-    items: [
-      { name: "Blog Manager", href: "/blog-manager", icon: BookOpen, roles: ["super_admin"], hidden: true },
-    ],
-  },
-  {
-    title: "Analytics",
-    items: [
-      { name: "Sign-ups", href: "/signups", icon: BarChart3, roles: ["super_admin", "sales_lead"] },
-      { name: "Reports", href: "/reports", icon: BarChart3, roles: ["super_admin", "sales_lead", "case_worker"], hidden: true },
-    ],
-  },
-  {
-    title: "System",
-    items: [
-      { name: "Settings", href: "/settings", icon: Settings, roles: ["super_admin"] },
-    ],
-  },
-];
-
-interface SidebarProps {
-  userRole?: string;
-}
-
-export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
+export function Sidebar({ userRole, collapsed = false, onToggle, onNavigate }: { userRole: string; collapsed?: boolean; onToggle?: () => void; /** A link was tapped: the phone menu closes. */ onNavigate?: () => void }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-
-  const filteredNavigation = navigation.map((group) => ({
-    ...group,
-    items: group.items.filter(
-      (item) => !item.hidden && (!item.roles || item.roles.includes(userRole))
-    ),
-  })).filter((group) => group.items.length > 0);
-
-  // Only the closest match lights up: /learning-network/lula is LULA, not Learning Network.
-  const current = filteredNavigation
-    .flatMap((group) => group.items.map((item) => item.href))
+  const groups = menuFor(userRole);
+  // Only the closest match lights up: /learning-network/lula is LULA, not Partner sites.
+  const current = groups
+    .flatMap((g) => g.items.map((i) => i.href))
     .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
     .sort((a, b) => b.length - a.length)[0];
+  const home = homeFor(userRole);
 
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 h-full bg-[#0F1E45] ff-dark border-r border-[#1B2D5C] z-50 transition-all duration-300",
-        collapsed ? "w-16" : "w-64"
-      )}
-    >
-      {/* Logo */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-[#1B2D5C]">
-        {!collapsed && (
-          <Link href={userRole === "case_worker" ? "/travis" : "/dashboard"} className="flex items-center gap-2">
-            <span className="text-xl font-bold">
-              <span className="text-[var(--ff-accent)]">FF</span>
-              <span className="text-white ml-1">Admin</span>
-            </span>
-          </Link>
-        )}
-        {collapsed && (
-          <Link href={userRole === "case_worker" ? "/travis" : "/dashboard"} className="mx-auto">
-            <span className="text-xl font-bold text-[var(--ff-accent)]">FF</span>
-          </Link>
-        )}
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className={cn(
-            "p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-[#1B2D5C] transition-colors",
-            collapsed && "mx-auto"
-          )}
-        >
+    <aside className={cn("fixed left-0 top-0 z-50 flex h-full flex-col border-r border-[#1B2D5C] bg-[#0F1E45] transition-all duration-300 ff-dark", collapsed ? "w-16" : "w-64")}>
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#1B2D5C] px-4">
+        <Link href={home} onClick={onNavigate} className={cn("min-w-0 leading-tight", collapsed && "mx-auto")} aria-label="Forever Forward staff, home">
           {collapsed ? (
-            <ChevronRight className="h-4 w-4" />
+            <span className="text-xl font-bold text-[var(--ff-accent)]">FF</span>
           ) : (
-            <ChevronLeft className="h-4 w-4" />
+            <>
+              <span className="block truncate text-[17px] font-bold">
+                <span className="text-[var(--ff-accent)]">Forever</span>
+                <span className="text-white">Forward</span>
+              </span>
+              <span className="block text-xs font-medium text-white/50">Staff · {ROLE_NAMES[userRole] ?? userRole}</span>
+            </>
           )}
-        </button>
+        </Link>
+        {onToggle && (
+          <button type="button" onClick={onToggle} aria-label={collapsed ? "Open the menu wider" : "Make the menu narrow"} className={cn("rounded-lg p-1.5 text-white/60 transition-colors hover:bg-[#1B2D5C] hover:text-white", collapsed && "hidden")}>
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
-      {/* Navigation */}
-      <nav className="p-3 space-y-6 overflow-y-auto h-[calc(100vh-4rem)]">
-        {filteredNavigation.map((group) => (
-          <div key={group.title}>
-            {!collapsed && (
-              <p className="px-3 mb-2 text-xs font-semibold text-white/40 uppercase tracking-wider">
-                {group.title}
-              </p>
-            )}
-            <ul className="space-y-1">
+      <nav aria-label="Staff" className="flex-1 space-y-5 overflow-y-auto p-3">
+        {collapsed && onToggle && (
+          <button type="button" onClick={onToggle} aria-label="Open the menu wider" className="mx-auto flex rounded-lg p-2 text-white/60 hover:bg-[#1B2D5C] hover:text-white">
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        )}
+        {groups.map((group) => (
+          <div key={group.title || "top"}>
+            {!collapsed && group.title && <p className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wider text-white/40">{group.title}</p>}
+            <ul className="space-y-0.5">
               {group.items.map((item) => {
+                const Icon = ICONS[item.href] ?? LayoutDashboard;
                 const isActive = item.href === current;
                 return (
-                  <li key={item.name}>
+                  <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={cn(
-                        "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
-                        isActive
-                          ? "bg-[#F2A93B] text-[#0F1E45]"
-                          : "text-white/70 hover:text-white hover:bg-[#1B2D5C]",
-                        collapsed && "justify-center px-2"
-                      )}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
                       title={collapsed ? item.name : undefined}
+                      className={cn("flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors", isActive ? "bg-[#F2A93B] text-[#0F1E45]" : "text-white/75 hover:bg-[#1B2D5C] hover:text-white", collapsed && "justify-center px-2")}
                     >
-                      <item.icon className={cn("h-5 w-5 shrink-0", isActive && "text-[#0F1E45]")} />
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden />
                       {!collapsed && <span>{item.name}</span>}
                     </Link>
                   </li>
@@ -213,6 +92,7 @@ export function Sidebar({ userRole = "super_admin" }: SidebarProps) {
             </ul>
           </div>
         ))}
+        {!groups.length && !collapsed && <p className="px-3 text-sm text-white/60">Nothing is set up for your role yet. Ask an admin.</p>}
       </nav>
     </aside>
   );

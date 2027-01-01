@@ -1,10 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { isStaffPath } from "@/lib/staff/areas";
 
 /**
- * Refreshes the auth session on every non-static request and gates the member
- * portal. Admin (SuperAdmin) route gating is handled in the (admin) layout,
- * which reads the staff role server-side.
+ * Refreshes the auth session on every non-static request. Staff pages check
+ * the staff role server-side, in the (admin) layout and each area's layout
+ * (lib/staff/guard.tsx); this only carries a signed-out visitor's destination
+ * through the sign-in page.
  *
  * Next 16 renamed the `middleware` file convention to `proxy`.
  */
@@ -27,22 +29,11 @@ export async function proxy(request: NextRequest) {
     return rewritten;
   }
 
-  const isPortal = path === "/portal" || path.startsWith("/portal/");
-  const isPortalAuth = path === "/portal/login" || path === "/portal/signup";
-
-  // Not signed in and trying to reach a gated portal page -> send to login.
-  if (isPortal && !isPortalAuth && !user) {
+  // Signed out and opening a staff page (often from an alert email): sign in, then come back to it.
+  if (!user && !onNetworkHost && request.method === "GET" && isStaffPath(path)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/portal/login";
-    url.search = `?next=${encodeURIComponent(path)}`;
-    return NextResponse.redirect(url);
-  }
-
-  // Already signed in and on a portal auth page -> send into the portal.
-  if (isPortalAuth && user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/portal";
-    url.search = "";
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
 

@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { getPublicSyllabus } from "@/components/network/syllabus/data";
 import { TEEN_CLASSES } from "@/lib/data/learning-network";
 import { isLulaOrg, orgOf } from "@/lib/lula/school";
-import { getLulaPlayer } from "@/lib/lula/server";
+import { getLulaPlayer, hasFamily } from "@/lib/lula/server";
 import { getOpenClasses } from "@/lib/network/open-classes";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -24,15 +24,17 @@ export default async function LulaClassPage({ params }: Props) {
   const { slug } = await params;
   const c = TEEN_CLASSES.find((x) => x.slug === slug);
   if (!c) notFound();
-  const [player, loaded, open] = await Promise.all([getLulaPlayer(), getPublicSyllabus(slug).catch(() => null), getOpenClasses("teens")]);
+  const [player, loaded, open, family] = await Promise.all([getLulaPlayer(), getPublicSyllabus(slug).catch(() => null), getOpenClasses("teens"), hasFamily()]);
+  // A grown-up reading it before signing a teen up. The course list is on the kids' side.
+  const grownUp = family && !player;
   // Classes partner organizations opened to the public. Ours fill from LULA accounts.
   const nearby = open.filter((x) => x.courseSlug === slug && !x.isHost && !isLulaOrg(x.orgSlug));
   const chapters = loaded?.syllabus.chapters.map((x) => x.title) ?? [];
   const inSchool = !!player?.school && player.inClasses;
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <Link href="/lula/courses" className="font-semibold text-[var(--soft)] underline underline-offset-4 hover:text-white">
-        All courses
+      <Link href={grownUp ? "/lula/family" : "/lula/courses"} className="font-semibold text-[var(--soft)] underline underline-offset-4 hover:text-white">
+        {grownUp ? "My family" : "All courses"}
       </Link>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
@@ -50,10 +52,10 @@ export default async function LulaClassPage({ params }: Props) {
               </div>
             ))}
           </dl>
-          <Link href={inSchool ? `/network/${orgOf(player!.school!)}/courses` : "/lula/family#set-up"} className="lula-btn mt-8">
-            {inSchool ? "Go to your classes" : "Set up a family account"}
+          <Link href={inSchool ? `/network/${orgOf(player!.school!)}/courses` : family ? "/lula/family" : "/lula/family#set-up"} className="lula-btn mt-8">
+            {inSchool ? "Go to your classes" : family ? "Open my family page" : "Set up a family account"}
           </Link>
-          {!inSchool && <p className="mt-3 text-[var(--soft)]">A parent or guardian does this part.</p>}
+          {!inSchool && !family && <p className="mt-3 text-[var(--soft)]">A parent or guardian does this part.</p>}
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[var(--panel)]">
           <Image src={c.image} alt="" fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />

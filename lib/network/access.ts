@@ -3,6 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import { getAuthUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { orgPath } from "@/lib/network/constants";
+import { canOpen } from "@/lib/staff/areas";
 import type { Member } from "@/types/database";
 import type { NetOrg, NetOrgMember, OrgRole, OrgMemberStatus } from "@/lib/network/types";
 import { withHostBrand } from "@/lib/network/constants";
@@ -10,9 +11,10 @@ import { withHostBrand } from "@/lib/network/constants";
 /**
  * Who is looking at the network right now.
  * - A network identity is a `members` row (shared with the existing portal).
- * - Forever Forward staff (`users`) are network super-admins: they act as an
- *   admin of every org. They get a members row on first visit so they can
- *   post and enroll like anyone else.
+ * - Forever Forward staff (`users`) whose role includes the Learning Network
+ *   are network super-admins: they act as an admin of every org. They get a
+ *   members row on first visit so they can post and enroll like anyone else.
+ *   Other staff roles (sales, events, technician) are ordinary visitors here.
  */
 export interface Viewer {
   member: Member;
@@ -26,9 +28,9 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   const [{ data: member }, { data: staff }] = await Promise.all([
     db.from("members").select("*").eq("id", user.id).maybeSingle(),
-    db.from("users").select("id, full_name, is_active").eq("id", user.id).maybeSingle(),
+    db.from("users").select("id, full_name, is_active, role").eq("id", user.id).maybeSingle(),
   ]);
-  const isStaff = !!staff && staff.is_active !== false;
+  const isStaff = !!staff && staff.is_active !== false && canOpen(staff.role, "/learning-network");
 
   if (member) return { member: member as Member, isStaff };
   if (!isStaff) return null;

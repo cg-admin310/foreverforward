@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/admin/sidebar";
 import { Topbar } from "@/components/admin/topbar";
+import { cn } from "@/lib/utils";
 
 export function AdminShell({
   user,
@@ -13,32 +15,38 @@ export function AdminShell({
   role: string;
   children: React.ReactNode;
 }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  // The phone menu is open only on the page it was opened from, so it closes itself when you get somewhere.
+  const [menuAt, setMenuAt] = useState<string | null>(null);
+  const mobileMenuOpen = menuAt === pathname;
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#F5F7FC] ff-light">
+      <a href="#staff-main" className="skip-link">
+        Skip to main content
+      </a>
       {/* Sidebar - Desktop */}
       <div className="hidden lg:block">
-        <Sidebar userRole={role} />
+        <Sidebar userRole={role} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       </div>
 
       {/* Sidebar - Mobile */}
       {mobileMenuOpen && (
         <>
-          <div
-            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-            onClick={() => setMobileMenuOpen(false)}
-          />
+          <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setMenuAt(null)} />
           <div className="fixed inset-y-0 left-0 z-50 lg:hidden">
-            <Sidebar userRole={role} />
+            <Sidebar userRole={role} onNavigate={() => setMenuAt(null)} />
           </div>
         </>
       )}
 
       {/* Main content */}
-      <div className="lg:pl-64 transition-all duration-300">
-        <Topbar user={user} onMenuClick={() => setMobileMenuOpen(true)} />
-        <main className="p-4 lg:p-6">{children}</main>
+      <div className={cn("transition-all duration-300", collapsed ? "lg:pl-16" : "lg:pl-64")}>
+        <Topbar user={user} role={role} onMenuClick={() => setMenuAt(pathname)} />
+        <main id="staff-main" tabIndex={-1} className="p-4 outline-none lg:p-6">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use server";
 
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { fetchPage } from "@/lib/safe-fetch";
 import { AskError, askClaude } from "@/lib/ai/ask";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -78,7 +78,7 @@ async function fetchWebsiteContent(url: string): Promise<{
 export async function analyzeClientWebsite(
   clientId: string
 ): Promise<ActionResult<ClientAnalysisResult>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const adminClient = createAdminClient();
 
@@ -156,7 +156,7 @@ export async function analyzeClientWebsite(
 export async function scrapeWebsite(
   url: string
 ): Promise<ActionResult<ClientWebsiteData>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const websiteData = await fetchWebsiteContent(url);
     return {

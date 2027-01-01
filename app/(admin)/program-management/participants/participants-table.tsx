@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { downloadCsv } from "@/lib/utils/csv";
 import type { Participant, ProgramType, ParticipantStatus } from "@/types/database";
 
 interface ParticipantsTableProps {
@@ -158,7 +159,18 @@ export function ParticipantsTable({
               <Search className="h-4 w-4 mr-2" />
               Search
             </Button>
-            <Button variant="outline" size="sm">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                downloadCsv(
+                  "participants",
+                  ["First name", "Last name", "Email", "Phone", "Program", "Status", "Progress %", "Added"],
+                  initialParticipants.map((p) => [p.first_name, p.last_name, p.email, p.phone, p.program, p.status, p.progress_percentage, p.created_at?.slice(0, 10)])
+                )
+              }
+            >
               <Download className="h-4 w-4 mr-2" />
               Export
             </Button>

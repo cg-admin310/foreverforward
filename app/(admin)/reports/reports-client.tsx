@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import {
   FileText,
   Download,
-  Calendar,
   Users,
   DollarSign,
   TrendingUp,
@@ -14,7 +13,6 @@ import {
   Heart,
   Ticket,
   BarChart3,
-  RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -114,25 +112,6 @@ export function ReportsClient({
   const [selectedReport, setSelectedReport] = useState<ReportType>(
     (reportTypes.find((r) => r.id === startWith)?.id ?? "program_outcomes") as ReportType
   );
-  const [dateRange, setDateRange] = useState("all_time");
-  const [isGenerating, setIsGenerating] = useState(false);
-
-  const handleGenerate = () => {
-    setIsGenerating(true);
-    // In production, this would re-fetch data with the selected date range
-    setTimeout(() => setIsGenerating(false), 1500);
-  };
-
-  const handleExportPDF = () => {
-    // In production, this would generate a PDF of the current report
-    alert("PDF export coming soon!");
-  };
-
-  const handleExportCSV = () => {
-    // In production, this would export data as CSV
-    alert("CSV export coming soon!");
-  };
-
   const renderReportContent = () => {
     switch (selectedReport) {
       case "program_outcomes":
@@ -573,22 +552,12 @@ export function ReportsClient({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#0F1E45]">Reports</h1>
-          <p className="text-[var(--ff-muted)]">Generate and export organizational reports</p>
+          <p className="text-[var(--ff-muted)]">All-time numbers from the records on file.</p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={handleGenerate} disabled={isGenerating}>
-            {isGenerating ? (
-              <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4 mr-2" />
-            )}
-            Refresh Data
-          </Button>
-          <Button onClick={handleExportPDF}>
-            <Download className="h-4 w-4 mr-2" />
-            Export PDF
-          </Button>
-        </div>
+        <Button onClick={() => window.print()} className="print:hidden">
+          <Download className="h-4 w-4 mr-2" />
+          Print or save as PDF
+        </Button>
       </div>
 
       {/* Report Type Selection */}
@@ -619,37 +588,6 @@ export function ReportsClient({
         ))}
       </div>
 
-      {/* Date Range Filter */}
-      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2 text-sm text-[var(--ff-subtle)]">
-            <Calendar className="h-4 w-4" />
-            <span>Date Range:</span>
-          </div>
-          <div className="flex gap-2">
-            {[
-              { value: "this_month", label: "This Month" },
-              { value: "last_month", label: "Last Month" },
-              { value: "this_quarter", label: "This Quarter" },
-              { value: "this_year", label: "This Year" },
-              { value: "all_time", label: "All Time" },
-            ].map((range) => (
-              <button
-                key={range.value}
-                onClick={() => setDateRange(range.value)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  dateRange === range.value
-                    ? "bg-[#F2A93B] text-[#0F1E45]"
-                    : "bg-white ff-light text-[var(--ff-muted)] border border-[#CBD2E3] hover:border-[#F2A93B]"
-                }`}
-              >
-                {range.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Report Content */}
       <motion.div
         key={selectedReport}
@@ -660,24 +598,6 @@ export function ReportsClient({
         {renderReportContent()}
       </motion.div>
 
-      {/* Export Options */}
-      <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-[var(--ff-subtle)]">Export as:</span>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={handleExportPDF}>
-                <FileText className="h-4 w-4 mr-1" />
-                PDF
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleExportCSV}>
-                <BarChart3 className="h-4 w-4 mr-1" />
-                CSV
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

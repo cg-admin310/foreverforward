@@ -10,7 +10,7 @@ import { signOutAndForget } from "@/lib/network/sign-out";
 import { createClient } from "@/lib/supabase/client";
 import { box } from "./fields";
 
-export function LulaSignIn({ next }: { next: string | null }) {
+export function LulaSignIn({ next, back = null }: { next: string | null; /** A studio or family page they were on their way to. Only used if it is theirs to open. */ back?: string | null }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
@@ -27,7 +27,8 @@ export function LulaSignIn({ next }: { next: string | null }) {
           return setError("Those don't match. Check both and try again.");
         }
         // A fresh page load, so nothing from before signing in sticks around.
-        const to = next ?? (await afterSignIn().catch(() => "/lula"));
+        const home = next ?? (await afterSignIn().catch(() => "/lula"));
+        const to = !next && back && (home === "/lula/studio" || (home === "/lula/family" && back.startsWith("/lula/family"))) ? back : home;
         if (to === "wait") {
           await signOutAndForget();
           setBusy(false);

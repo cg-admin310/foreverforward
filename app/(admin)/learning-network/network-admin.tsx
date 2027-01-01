@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BarChart3, Building2, CircleAlert, ExternalLink, FileText, Gamepad2, Plus, Inbox, Box, MessageSquare } from "lucide-react";
+import { Building2, ExternalLink, Plus } from "lucide-react";
 import { createOrg, setOrgStatus, type OrgRow } from "@/lib/actions/network/orgs";
 import { setOrgXr } from "@/lib/actions/network/xr";
 import { xrEnabled } from "@/lib/network/xr";
@@ -21,34 +21,6 @@ import {
   useConfirm,
 } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
-
-/** Staff pages, in two groups so the header row stays short. */
-const TOOL_GROUPS: {
-  id: string;
-  label: string;
-  links: { href: string; label: string; icon: React.ElementType; newTab?: boolean }[];
-}[] = [
-  {
-    id: "review",
-    label: "Review",
-    links: [
-      { href: "/learning-network/outcomes", label: "Outcomes", icon: BarChart3 },
-      { href: "/learning-network/requests", label: "Partner requests", icon: Inbox },
-      { href: "/learning-network/lula", label: "LULA tutors", icon: Gamepad2 },
-      { href: "/learning-network/feedback", label: "Step feedback", icon: MessageSquare },
-      { href: "/learning-network/errors", label: "Error log", icon: CircleAlert },
-    ],
-  },
-  {
-    id: "content",
-    label: "Content",
-    links: [
-      { href: "/learning-network/versions", label: "Lesson versions", icon: FileText },
-      { href: "/learning-network/scenes", label: "Scene gallery", icon: Box },
-      { href: NETWORK_BASE, label: "Network home", icon: ExternalLink, newTab: true },
-    ],
-  },
-];
 
 export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | null }) {
   const router = useRouter();
@@ -102,34 +74,24 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
       {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--ff-ink)]">Learning Network</h1>
+          <h1 className="text-2xl font-bold text-[var(--ff-ink)]">Partner sites</h1>
           <p className="mt-1 max-w-2xl text-[var(--ff-muted)]">
             Partner organizations get their own branded member site. You create it and hand it to their admin; they run
             it from there.
           </p>
         </div>
-        <Button onClick={() => setAdding((v) => !v)} variant={adding ? "outline" : "accent"} aria-expanded={adding}>
-          <Plus className="h-4 w-4" aria-hidden />
-          Add an organization
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <LinkButton href={NETWORK_BASE} variant="outline" target="_blank">
+            <ExternalLink className="h-4 w-4" aria-hidden />
+            See the public network
+            <span className="sr-only"> (opens in a new tab)</span>
+          </LinkButton>
+          <Button onClick={() => setAdding((v) => !v)} variant={adding ? "outline" : "accent"} aria-expanded={adding}>
+            <Plus className="h-4 w-4" aria-hidden />
+            Add an organization
+          </Button>
+        </div>
       </div>
-
-      <nav aria-label="Staff tools" className="flex flex-wrap gap-x-6 gap-y-3">
-        {TOOL_GROUPS.map((group) => (
-          <div key={group.label} role="group" aria-labelledby={`tools-${group.id}`} className="flex flex-wrap items-center gap-2">
-            <span id={`tools-${group.id}`} className="text-xs font-semibold uppercase tracking-wide text-[var(--ff-subtle)]">
-              {group.label}
-            </span>
-            {group.links.map(({ href, label, icon: Icon, newTab }) => (
-              <LinkButton key={href} href={href} variant="outline" size="sm" target={newTab ? "_blank" : undefined}>
-                <Icon className="h-4 w-4" aria-hidden />
-                {label}
-                {newTab && <span className="sr-only"> (opens in a new tab)</span>}
-              </LinkButton>
-            ))}
-          </div>
-        ))}
-      </nav>
 
       {error && <Notice>{error}</Notice>}
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}

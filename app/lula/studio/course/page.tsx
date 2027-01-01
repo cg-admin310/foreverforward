@@ -11,7 +11,7 @@ export const maxDuration = 300;
 
 export default async function MakeCoursePage() {
   const data = await loadStudio();
-  if (!data) redirect("/lula/sign-in");
+  if (!data) redirect("/lula/sign-in?next=/lula/studio/course");
   const t = data.tutor;
   return (
     <div>

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import type { MembershipStatus } from "@/types/database";
 
 type ActionResult<T = void> = { success: boolean; data?: T; error?: string };
@@ -27,7 +27,7 @@ export interface ProgramRequestRow {
 
 export async function listProgramRequests(): Promise<ActionResult<ProgramRequestRow[]>> {
   try {
-    await getStaffUser();
+    await getStaffFor("/program-requests");
     const db = createAdminClient();
     const { data, error } = await db
       .from("program_memberships")
@@ -72,7 +72,7 @@ export async function decideProgramRequest(
   adminNotes?: string
 ): Promise<ActionResult> {
   try {
-    const staff = await getStaffUser();
+    const staff = await getStaffFor("/program-requests");
     const db = createAdminClient();
     const { error } = await db
       .from("program_memberships")

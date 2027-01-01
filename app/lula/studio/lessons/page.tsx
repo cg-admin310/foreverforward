@@ -8,7 +8,7 @@ import { getLulaPlayer } from "@/lib/lula/server";
 export const metadata: Metadata = { title: "Your lessons", robots: { index: false } };
 
 export default async function LessonsPage() {
-  if (!(await getLulaPlayer())?.canTeach) redirect("/lula/sign-in");
+  if (!(await getLulaPlayer())?.canTeach) redirect("/lula/sign-in?next=/lula/studio/lessons");
   const courses = await myCourses();
   return (
     <>

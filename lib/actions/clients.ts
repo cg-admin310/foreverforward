@@ -1,7 +1,7 @@
 "use server";
 
 import { searchText } from "@/lib/search-text";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -48,7 +48,7 @@ export interface ClientFormInput {
 export async function createClient(
   input: ClientFormInput
 ): Promise<ActionResult<MspClient>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const adminClient = createAdminClient();
 
@@ -147,7 +147,7 @@ export async function getClients(options?: {
   offset?: number;
   search?: string;
 }): Promise<ActionResult<{ clients: MspClient[]; total: number }>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -199,7 +199,7 @@ export async function getClients(options?: {
 export async function getClientsByPipeline(): Promise<
   ActionResult<Record<PipelineStage, MspClient[]>>
 > {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     // Use admin client to bypass RLS for internal server actions
     const adminClient = createAdminClient();
@@ -242,7 +242,7 @@ export async function getClientsByPipeline(): Promise<
 // ============================================================================
 
 export async function getClient(id: string): Promise<ActionResult<MspClient>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -272,7 +272,7 @@ export async function updateClient(
   id: string,
   updates: MspClientUpdate
 ): Promise<ActionResult<MspClient>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -312,7 +312,7 @@ export async function updateClient(
 // ============================================================================
 
 export async function deleteClient(id: string): Promise<ActionResult> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -356,7 +356,7 @@ export async function updatePipelineStage(
   id: string,
   stage: PipelineStage
 ): Promise<ActionResult<MspClient>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -422,7 +422,7 @@ export async function assignTechnician(
   clientId: string,
   technicianId: string
 ): Promise<ActionResult<MspClient>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -478,7 +478,7 @@ export async function removeTechnician(
   clientId: string,
   technicianId: string
 ): Promise<ActionResult<MspClient>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -521,7 +521,7 @@ export async function removeTechnician(
 export async function getClientActivities(
   clientId: string
 ): Promise<ActionResult<{ activities: unknown[] }>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -554,7 +554,7 @@ export async function getClientStats(): Promise<ActionResult<{
   byStage: Record<string, number>;
   byPackage: Record<string, number>;
 }>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     // Use admin client to bypass RLS for internal server actions
     const adminClient = createAdminClient();
@@ -607,7 +607,7 @@ export async function getPipelineMetrics(): Promise<ActionResult<{
     overallWinRate: number;
   };
 }>> {
-  await getStaffUser();
+  await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 

@@ -157,7 +157,7 @@ export async function joinOrg(
       .eq("org_id", org.id)
       .eq("member_id", user.id)
       .limit(1);
-    if (!invited || invited.length === 0) return { success: false, error: SIGNUP_CLOSED_MESSAGE };
+    if (!invited || invited.length === 0) return { success: false, error: `You're signed in, but that account isn't part of ${org.name}. Ask your instructor to add you, or get on the list for the next class.` };
   }
 
   if (org.status !== "active") {

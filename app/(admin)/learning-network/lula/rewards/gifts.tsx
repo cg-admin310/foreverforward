@@ -181,9 +181,9 @@ function OfferCard({ o, rewards, act, busy }: { o: Offer; rewards: DeskReward[];
       )}
       {o.status === "in" && (
         <p className="mt-3 text-sm">
-          All counted.{" "}
-          <a href="/donations" className="font-semibold text-[var(--ff-secondary)] underline underline-offset-4">
-            Add the gift to Donations
+          All counted. An admin adds the gift in{" "}
+          <a href="/donations/record" className="font-semibold text-[var(--ff-secondary)] underline underline-offset-4">
+            Donations
           </a>{" "}
           so they get their written thank-you.
         </p>

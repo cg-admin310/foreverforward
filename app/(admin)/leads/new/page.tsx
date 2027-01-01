@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LeadForm } from "../lead-form";
 
-export default function NewLeadPage() {
+export default async function NewLeadPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const { type } = await searchParams;
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -26,7 +27,7 @@ export default function NewLeadPage() {
       </div>
 
       {/* Form */}
-      <LeadForm />
+      <LeadForm startType={typeof type === "string" ? type : undefined} />
     </div>
   );
 }

@@ -11,6 +11,8 @@ import type { Lead, LeadType, ProgramType } from "@/types/database";
 interface LeadFormProps {
   lead?: Lead;
   mode?: "create" | "edit";
+  /** The kind to start on for a new lead, from the button that opened the form. */
+  startType?: string;
 }
 
 const leadTypes: { value: LeadType; label: string }[] = [
@@ -52,7 +54,7 @@ const sources = [
   "Other",
 ];
 
-export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
+export function LeadForm({ lead, mode = "create", startType }: LeadFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +78,7 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
     phone: lead?.phone || "",
     organization: lead?.organization || "",
     title: lead?.title || "",
-    leadType: (lead?.lead_type as LeadType) || "program",
+    leadType: (lead?.lead_type as LeadType) || leadTypes.find((t) => t.value === startType)?.value || "program",
     programInterest: (lead?.program_interest as ProgramType) || "",
     serviceInterests: (lead?.service_interests as string[]) || [],
     source: lead?.source || "Website",

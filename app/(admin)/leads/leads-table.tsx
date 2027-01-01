@@ -14,7 +14,6 @@ import {
   UserPlus,
   CheckSquare,
   Square,
-  Zap,
   Bot,
   Target,
   AlertTriangle,
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { downloadCsv } from "@/lib/utils/csv";
 import type { Lead, ProgramType, ReadinessLevel } from "@/types/database";
 
 interface LeadsTableProps {
@@ -98,7 +98,6 @@ export function LeadsTable({
   const [assessmentFilter, setAssessmentFilter] = useState(currentAssessment || "all");
   const [readinessFilter, setReadinessFilter] = useState(currentReadiness || "all");
   const [selectedLeads, setSelectedLeads] = useState<Set<string>>(new Set());
-  const [isRunningBulkAI, setIsRunningBulkAI] = useState(false);
 
   const updateFilters = useCallback((updates: Record<string, string>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -164,27 +163,13 @@ export function LeadsTable({
     }
   };
 
-  const handleBulkClassify = async () => {
-    if (selectedLeads.size === 0) return;
-
-    setIsRunningBulkAI(true);
-    try {
-      // In a real implementation, this would call the bulk classify action
-      // For now, we'll just simulate the action
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      alert(`AI classification queued for ${selectedLeads.size} leads`);
-      setSelectedLeads(new Set());
-    } catch (error) {
-      console.error("Error running bulk classification:", error);
-    } finally {
-      setIsRunningBulkAI(false);
-    }
-  };
-
-  const handleExport = () => {
-    // In a real implementation, this would trigger a CSV/Excel export
-    alert("Export functionality coming soon");
-  };
+  // The leads on screen, with the filters that are on.
+  const handleExport = () =>
+    downloadCsv(
+      "leads",
+      ["First name", "Last name", "Email", "Phone", "Organization", "Type", "Status", "Source", "Added"],
+      filteredLeads.map((l) => [l.first_name, l.last_name, l.email, l.phone, l.organization, l.lead_type, l.status, l.source, l.created_at?.slice(0, 10)])
+    );
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -343,7 +328,7 @@ export function LeadsTable({
               ))}
             </select>
             <div className="flex-1" />
-            <Button variant="outline" size="sm" onClick={handleExport}>
+            <Button type="button" variant="outline" size="sm" onClick={handleExport}>
               <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
@@ -360,15 +345,6 @@ export function LeadsTable({
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleBulkClassify}
-              disabled={isRunningBulkAI}
-            >
-              <Zap className="h-4 w-4 mr-2" />
-              {isRunningBulkAI ? "Processing..." : "Run AI Classification"}
-            </Button>
             <Button
               size="sm"
               variant="ghost"

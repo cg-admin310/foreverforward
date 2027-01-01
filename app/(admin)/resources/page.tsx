@@ -1,5 +1,5 @@
 import { RecordEmpty, RecordError, RecordPage, recordCard, recordTag } from "@/components/admin/record-page";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffFor } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ interface Row {
 const webLink = (url: string | null) => (url && /^https?:\/\//i.test(url) ? url : null);
 
 export default async function ResourcesPage() {
-  await getStaffUser();
+  await getStaffFor("/resources");
   const db = await createServerSupabaseClient();
   const { data, error } = await db
     .from("resources")

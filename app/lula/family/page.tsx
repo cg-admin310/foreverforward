@@ -12,8 +12,8 @@ import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula/family");
 
-export default async function FamilyPage({ searchParams }: { searchParams: Promise<{ confirm?: string; invited?: string }> }) {
-  const { confirm, invited } = await searchParams;
+export default async function FamilyPage({ searchParams }: { searchParams: Promise<{ confirm?: string; invited?: string; kid?: string; tab?: string }> }) {
+  const { confirm, invited, kid, tab } = await searchParams;
   const token = typeof confirm === "string" && /^[\w-]{20,64}$/.test(confirm) ? confirm : null;
   const [family, viewer, player, tutoring, rewards] = await Promise.all([loadFamily(), getViewer().catch(() => null), getLulaPlayer(), loadFamilyTutoring(), loadFamilyRewards()]);
   if (!viewer && token) redirect(`/lula/sign-in?confirm=${token}${invited ? "&invited=1" : ""}`);
@@ -22,7 +22,7 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <h1 className="lula-shout text-4xl sm:text-6xl">Your family.</h1>
         <div className="mt-6">
-          <FamilyHome family={family} token={token} invited={!!invited} tutoring={tutoring} rewards={rewards} />
+          <FamilyHome family={family} token={token} invited={!!invited} tutoring={tutoring} rewards={rewards} start={{ kid: Number(kid) || undefined, tab: typeof tab === "string" ? tab : undefined }} />
         </div>
       </div>
     );
