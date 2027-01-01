@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import {
   Users,
   Search,
-  Plus,
   Briefcase,
   Award,
   Clock,
@@ -16,7 +15,6 @@ import {
   Calendar,
   Building2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface WorkforceProfile {
@@ -126,10 +124,6 @@ export default function WorkforcePage() {
             Manage program graduates and technician assignments
           </p>
         </div>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Technician
-        </Button>
       </div>
 
       {/* Stats */}
@@ -308,9 +302,6 @@ export default function WorkforcePage() {
                   <Clock className="h-4 w-4" />
                   <span>{worker.hours_logged} hrs logged</span>
                 </div>
-                {worker.status === "available" && (
-                  <Button size="sm">Assign</Button>
-                )}
               </div>
             </div>
           </motion.div>

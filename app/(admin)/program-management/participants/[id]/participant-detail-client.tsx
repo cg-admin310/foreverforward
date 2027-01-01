@@ -329,7 +329,7 @@ export function ParticipantDetailClient({
         </div>
         <div className="flex justify-between mt-2 text-xs text-[var(--ff-subtle)]">
           <span>Enrolled: {formatDate(participant.enrolled_at)}</span>
-          {cohort && <span>Cohort End: {formatDate(cohort.end_date)}</span>}
+          {cohort?.end_date && <span>Cohort End: {dayLabel(cohort.end_date)}</span>}
         </div>
       </div>
 
@@ -998,9 +998,6 @@ export function ParticipantDetailClient({
             >
               <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
                 <h2 className="font-semibold text-[#0F1E45]">Documents</h2>
-                <Button variant="outline" size="sm">
-                  Upload Document
-                </Button>
               </div>
               <div className="divide-y divide-[#CBD2E3]">
                 {documents.length > 0 ? (
@@ -1017,9 +1014,6 @@ export function ParticipantDetailClient({
                           </p>
                         </div>
                       </div>
-                      <Button variant="ghost" size="sm">
-                        View
-                      </Button>
                     </div>
                   ))
                 ) : (
@@ -1128,34 +1122,6 @@ export function ParticipantDetailClient({
                   {travisConversations.length}
                 </span>
               </div>
-            </div>
-          </motion.div>
-
-          {/* Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4"
-          >
-            <h3 className="font-semibold text-[#0F1E45] mb-3">Quick Actions</h3>
-            <div className="space-y-2">
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
-                <Mail className="h-4 w-4" />
-                Send Email
-              </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
-                <Phone className="h-4 w-4" />
-                Call Participant
-              </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
-                <Award className="h-4 w-4" />
-                Generate Certificate
-              </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
-                <FileText className="h-4 w-4" />
-                Generate Progress Report
-              </button>
             </div>
           </motion.div>
         </div>

@@ -676,14 +676,6 @@ export function ReportsClient({
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm">
-              Schedule Report
-            </Button>
-            <Button variant="outline" size="sm">
-              Email Report
-            </Button>
-          </div>
         </div>
       </div>
     </div>

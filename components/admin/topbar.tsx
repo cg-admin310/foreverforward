@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ChevronDown,
-  User,
   Settings,
   LogOut,
   Menu,
@@ -74,13 +73,6 @@ export function Topbar({ user, onMenuClick }: TopbarProps) {
                 <p className="text-sm text-[var(--ff-subtle)]">{user?.email}</p>
               </div>
               <div className="p-2">
-                <Link
-                  href="/settings/profile"
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors"
-                >
-                  <User className="h-4 w-4" />
-                  Profile
-                </Link>
                 <Link
                   href="/settings"
                   className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors"

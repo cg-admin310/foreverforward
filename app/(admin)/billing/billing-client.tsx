@@ -25,6 +25,7 @@ import {
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { dayLabel } from "@/lib/day";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { createInvoice, sendInvoice, exportInvoicesToCSV, InvoiceDisplay, BillingStats } from "@/lib/actions/billing";
@@ -208,7 +209,7 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
   // Use real revenue history if provided, otherwise fall back to mock data
   const revenueData = revenueHistory && revenueHistory.length > 0
     ? revenueHistory.slice(-6).map((item) => ({
-        month: new Date(item.month + "-01").toLocaleDateString("en-US", { month: "short" }),
+        month: dayLabel(`${item.month}-01`, { month: "short" }),
         revenue: item.collected,
         outstanding: item.outstanding,
       }))

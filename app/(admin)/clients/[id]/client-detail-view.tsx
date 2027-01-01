@@ -10,7 +10,6 @@ import {
   User,
   Mail,
   Phone,
-  Calendar,
   Edit,
   FileText,
   DollarSign,
@@ -32,12 +31,12 @@ import {
   TrendingUp,
   Heart,
   Ticket,
-  UserPlus,
   CheckSquare,
   Square,
   Crown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { dayLabel } from "@/lib/day";
 import { Textarea } from "@/components/ui/textarea";
 import {
   updateClient,
@@ -1061,17 +1060,10 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
               <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="font-semibold text-[#0F1E45]">Additional Contacts</h2>
-                  <Button variant="outline" size="sm">
-                    <UserPlus className="h-4 w-4 mr-2" />
-                    Add Contact
-                  </Button>
                 </div>
                 <div className="text-center py-8">
                   <Users className="h-10 w-10 text-[#CBD2E3] mx-auto mb-3" />
                   <p className="text-sm text-[var(--ff-subtle)]">No additional contacts added</p>
-                  <p className="text-xs text-[var(--ff-subtle)] mt-1">
-                    Add technical contacts, billing contacts, and other stakeholders
-                  </p>
                 </div>
               </div>
 
@@ -1095,10 +1087,6 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                       <span className="text-sm text-[var(--ff-muted)]">Call Contact</span>
                     </a>
                   )}
-                  <button className="flex items-center gap-2 p-3 bg-white ff-light rounded-lg hover:shadow-sm transition-all">
-                    <Calendar className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm text-[var(--ff-muted)]">Schedule Call</span>
-                  </button>
                 </div>
               </div>
             </motion.div>
@@ -1490,10 +1478,6 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 <h2 className="font-semibold text-[#0F1E45]">
                   Assigned Workforce
                 </h2>
-                <Button variant="outline" size="sm">
-                  <Users className="h-4 w-4 mr-2" />
-                  Assign Technician
-                </Button>
               </div>
               <div className="p-8 text-center">
                 <Wrench className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
@@ -1576,14 +1560,6 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 <Mail className="h-4 w-4" />
                 Send Email
               </a>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
-                <Calendar className="h-4 w-4" />
-                Schedule Meeting
-              </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#ECEFF7] transition-colors">
-                <FileText className="h-4 w-4" />
-                Generate Proposal
-              </button>
             </div>
           </motion.div>
 
@@ -1683,7 +1659,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                 <div className="flex justify-between">
                   <span className="text-[var(--ff-subtle)]">Contract start</span>
                   <span className="text-[#0F1E45]">
-                    {formatDate(client.contract_start_date)}
+                    {dayLabel(client.contract_start_date)}
                   </span>
                 </div>
               )}

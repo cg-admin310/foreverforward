@@ -4,17 +4,13 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   FolderOpen,
-  Plus,
   Search,
   Building2,
   MapPin,
   Phone,
   Globe,
-  Edit,
-  Trash2,
   ExternalLink,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface Resource {
@@ -151,10 +147,6 @@ export default function ResourcesPage() {
             Community resources and partner organizations
           </p>
         </div>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Resource
-        </Button>
       </div>
 
       {/* Stats */}
@@ -296,16 +288,6 @@ export default function ResourcesPage() {
               <p className="text-sm text-[var(--ff-muted)]">{resource.eligibility}</p>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2 pt-3 border-t border-[#CBD2E3]">
-              <Button variant="outline" size="sm" className="flex-1">
-                <Edit className="h-4 w-4 mr-1" />
-                Edit
-              </Button>
-              <button className="p-2 rounded-lg hover:bg-red-50 transition-colors">
-                <Trash2 className="h-4 w-4 text-red-500" />
-              </button>
-            </div>
           </motion.div>
         ))}
       </div>

@@ -7,10 +7,6 @@ import {
   Plus,
   Search,
   FileText,
-  Download,
-  Eye,
-  Send,
-  Bot,
   ChevronLeft,
   ChevronRight,
   Filter,
@@ -116,7 +112,6 @@ export default function DocumentsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
 
   const filteredDocuments = sampleDocuments.filter((doc) => {
     const matchesSearch = doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -178,13 +173,9 @@ export default function DocumentsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#0F1E45]">Documents</h1>
           <p className="text-[var(--ff-muted)]">
-            Generate and manage AI-powered documents
+            Proposals, contracts and certificates
           </p>
         </div>
-        <Button onClick={() => setShowGenerateModal(true)}>
-          <Bot className="h-4 w-4 mr-2" />
-          Generate Document
-        </Button>
       </div>
 
       {/* Stats */}
@@ -200,26 +191,6 @@ export default function DocumentsPage() {
             <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
             <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
           </div>
-        ))}
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: "New Proposal", icon: FilePen, color: "bg-[#FEF4E2] ff-light text-[var(--ff-accent)]" },
-          { label: "New Contract", icon: FileCheck, color: "bg-[#E8EEFB] ff-light text-[var(--ff-secondary)]" },
-          { label: "New Assessment", icon: FileText, color: "bg-blue-50 text-blue-600" },
-          { label: "New Certificate", icon: Award, color: "bg-purple-50 text-purple-600" },
-        ].map((action) => (
-          <button
-            key={action.label}
-            className="flex items-center gap-3 p-4 bg-white ff-light rounded-xl border border-[#CBD2E3] hover:border-[#F2A93B] hover:shadow-md transition-all"
-          >
-            <div className={`p-2 rounded-lg ${action.color}`}>
-              <action.icon className="h-5 w-5" />
-            </div>
-            <span className="font-medium text-[#0F1E45]">{action.label}</span>
-          </button>
         ))}
       </div>
 
@@ -283,9 +254,6 @@ export default function DocumentsPage() {
                 <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                   Created
                 </th>
-                <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
-                  Actions
-                </th>
               </tr>
             </thead>
             <tbody>
@@ -330,21 +298,6 @@ export default function DocumentsPage() {
                         {new Date(doc.created_at).toLocaleDateString()}
                       </span>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-1">
-                        <button className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors" title="Preview">
-                          <Eye className="h-4 w-4 text-[var(--ff-subtle)]" />
-                        </button>
-                        <button className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors" title="Download">
-                          <Download className="h-4 w-4 text-[var(--ff-subtle)]" />
-                        </button>
-                        {doc.status === "draft" && (
-                          <button className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors" title="Send">
-                            <Send className="h-4 w-4 text-[var(--ff-subtle)]" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
                   </motion.tr>
                 );
               })}
@@ -370,72 +323,6 @@ export default function DocumentsPage() {
           </div>
         </div>
       </div>
-
-      {/* Generate Modal */}
-      {showGenerateModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white ff-light rounded-xl max-w-lg w-full p-6"
-          >
-            <div className="flex items-center gap-2 mb-6">
-              <Bot className="h-6 w-6 text-[var(--ff-accent)]" />
-              <h2 className="text-xl font-bold text-[#0F1E45]">Generate Document</h2>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
-                  Document Type
-                </label>
-                <select className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]">
-                  <option>Select type...</option>
-                  <option value="proposal">Proposal</option>
-                  <option value="contract">Contract</option>
-                  <option value="assessment">Assessment Report</option>
-                  <option value="certificate">Certificate</option>
-                  <option value="qbr">QBR Report</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
-                  Related To
-                </label>
-                <select className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]">
-                  <option>Select client or participant...</option>
-                  <option value="client-1">Hope Community Center (Client)</option>
-                  <option value="client-2">LA Youth Services (Client)</option>
-                  <option value="participant-1">Marcus Johnson (Participant)</option>
-                </select>
-              </div>
-
-              <div className="p-4 bg-[#FEF4E2] ff-light rounded-lg">
-                <div className="flex items-start gap-2">
-                  <Bot className="h-5 w-5 text-[var(--ff-accent)] mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-[#0F1E45]">AI-Powered Generation</p>
-                    <p className="text-xs text-[var(--ff-muted)] mt-1">
-                      Claude will generate a customized document based on the selected type and CRM data. You can review and edit before saving.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-3 mt-6">
-              <Button variant="outline" className="flex-1" onClick={() => setShowGenerateModal(false)}>
-                Cancel
-              </Button>
-              <Button className="flex-1">
-                <Bot className="h-4 w-4 mr-2" />
-                Generate
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      )}
     </div>
   );
 }

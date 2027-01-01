@@ -13,7 +13,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Calendar,
   MousePointer,
   X,
   Loader2,
@@ -161,10 +160,6 @@ export function EmailsClient({
           </p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline">
-            <Calendar className="h-4 w-4 mr-2" />
-            Sequences
-          </Button>
           <Button onClick={() => setShowComposeModal(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Compose Email

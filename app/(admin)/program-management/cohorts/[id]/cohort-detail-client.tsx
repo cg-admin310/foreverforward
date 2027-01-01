@@ -11,13 +11,10 @@ import {
   Edit,
   Save,
   X,
-  GraduationCap,
   Clock,
   CheckCircle,
   Play,
   User,
-  Mail,
-  BarChart3,
 } from "lucide-react";
 import { cohortStatus, cohortWeek, dayLabel } from "@/lib/day";
 import { Button } from "@/components/ui/button";
@@ -426,9 +423,6 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                                 View
                               </Button>
                             </Link>
-                            <button className="p-2 rounded-lg hover:bg-[#ECEFF7]">
-                              <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
-                            </button>
                           </div>
                         </td>
                       </tr>
@@ -491,20 +485,6 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                   Add Participants
                 </Button>
               </Link>
-              <Button variant="outline" className="w-full justify-start">
-                <Mail className="h-4 w-4 mr-2" />
-                Email Cohort
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <BarChart3 className="h-4 w-4 mr-2" />
-                View Reports
-              </Button>
-              {status === "completed" && (
-                <Button variant="outline" className="w-full justify-start">
-                  <GraduationCap className="h-4 w-4 mr-2" />
-                  Generate Certificates
-                </Button>
-              )}
             </div>
           </motion.div>
         </div>

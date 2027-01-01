@@ -13,13 +13,7 @@ import {
   Globe,
   Database,
   Palette,
-  Save,
-  Plus,
-  Trash2,
-  Edit,
-  CheckCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type SettingsTab = "profile" | "team" | "notifications" | "api" | "organization";
@@ -78,12 +72,6 @@ const tabs = [
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
-  const [saved, setSaved] = useState(false);
-
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
-  };
 
   const getRoleColor = (role: string) => {
     switch (role) {
@@ -110,10 +98,6 @@ export default function SettingsPage() {
             <div className="flex items-center gap-6">
               <div className="w-20 h-20 rounded-full bg-[#FEF4E2] ff-light flex items-center justify-center text-[var(--ff-accent)] text-2xl font-bold">
                 TJ
-              </div>
-              <div>
-                <Button variant="outline" size="sm">Change Photo</Button>
-                <p className="text-xs text-[var(--ff-subtle)] mt-2">JPG, PNG or GIF. Max 2MB.</p>
               </div>
             </div>
 
@@ -170,10 +154,6 @@ export default function SettingsPage() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <p className="text-[var(--ff-muted)]">Manage team members and their access levels.</p>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Invite Member
-              </Button>
             </div>
 
             <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] overflow-hidden">
@@ -184,7 +164,6 @@ export default function SettingsPage() {
                     <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Role</th>
                     <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Status</th>
                     <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Last Active</th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -217,18 +196,6 @@ export default function SettingsPage() {
                         <span className="text-sm text-[var(--ff-subtle)]">
                           {new Date(member.last_active).toLocaleDateString()}
                         </span>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-1">
-                          <button className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors">
-                            <Edit className="h-4 w-4 text-[var(--ff-subtle)]" />
-                          </button>
-                          {member.role !== "super_admin" && (
-                            <button className="p-2 rounded-lg hover:bg-red-50 transition-colors">
-                              <Trash2 className="h-4 w-4 text-red-500" />
-                            </button>
-                          )}
-                        </div>
                       </td>
                     </tr>
                   ))}
@@ -289,10 +256,6 @@ export default function SettingsPage() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <p className="text-[var(--ff-muted)]">Manage API keys for integrations.</p>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Create API Key
-              </Button>
             </div>
 
             <div className="space-y-4">
@@ -307,10 +270,6 @@ export default function SettingsPage() {
                       <code className="text-sm text-[var(--ff-subtle)] bg-[#F5F7FC] ff-light px-2 py-1 rounded mt-1 inline-block">
                         {key.prefix}••••••••••••
                       </code>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm">Reveal</Button>
-                      <Button variant="outline" size="sm">Revoke</Button>
                     </div>
                   </div>
                   <div className="flex items-center gap-4 mt-3 text-xs text-[var(--ff-subtle)]">
@@ -390,9 +349,6 @@ export default function SettingsPage() {
                         </p>
                       </div>
                     </div>
-                    <Button variant="outline" size="sm">
-                      {integration.status === "Connected" ? "Manage" : "Connect"}
-                    </Button>
                   </div>
                 ))}
               </div>
@@ -410,19 +366,6 @@ export default function SettingsPage() {
           <h1 className="text-2xl font-bold text-[#0F1E45]">Settings</h1>
           <p className="text-[var(--ff-muted)]">Manage your account and organization settings</p>
         </div>
-        <Button onClick={handleSave}>
-          {saved ? (
-            <>
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Saved!
-            </>
-          ) : (
-            <>
-              <Save className="h-4 w-4 mr-2" />
-              Save Changes
-            </>
-          )}
-        </Button>
       </div>
 
       {/* Tabs */}
