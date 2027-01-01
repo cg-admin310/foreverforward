@@ -1,52 +1,76 @@
 "use client";
 
-// A parent's side of the daily tracks: start one, see how it's going, stop it.
+// A parent's side of the daily tracks, on each kid's page: today, and the record.
 
-import { useState } from "react";
-import { startKidTrack, stopKidTrack, type FamilyKid } from "@/lib/actions/lula-family";
-import { AREAS, LENGTHS, LEVELS, levelsFor, live, trackName, type Area, type Length, type Level, type TrackId } from "@/lib/lula/tracks/track";
+import Link from "next/link";
+import { stopKidTrack, type FamilyKid } from "@/lib/actions/lula-family";
+import { weekName } from "@/lib/lula/tracks/plan";
+import { helpHref, levelsFor, live, phaseOf, PICK, TRACK_IDS, trackName, weekNow, type Track, type TrackId } from "@/lib/lula/tracks/track";
+import { today } from "@/lib/lula/wallet";
 import { TrackReport } from "@/components/lula/tracks/report";
 import { useRun } from "@/components/lula/use-run";
-import { box, link } from "./fields";
+import { link } from "./fields";
+
+const line = "font-semibold underline underline-offset-4";
+/** Where one track stands, in a few words. */
+function stands(t: Track) {
+  const phase = phaseOf(t, today());
+  return phase === "find" ? "Starts with a quick look to find the right place" : phase === "before" ? "Ready for the first check" : phase === "after" ? "Every day done. The last check is ready" : phase === "rest" ? `Day ${t.days.length} of ${t.len}, done today` : `Day ${t.days.length + 1} of ${t.len} is ready`;
+}
+/** What a kid is on right now, with the way to help next to it. */
+export function TracksNow({ k }: { k: FamilyKid }) {
+  const on = TRACK_IDS.filter((id) => live(k.record.tracks[id]));
+  const fits = levelsFor(k.grade, k.school).length > 0;
+  if (!on.length) return <p className="text-lg">{fits ? <>{k.name} isn&apos;t on a track. {k.role !== "see" && <Link href={`${PICK}?for=${k.id}#pick`} className={line}>Pick one</Link>}</> : "Tracks are for kindergarten to 3rd grade and high school right now."}</p>;
+  return (
+    <ul className="divide-y divide-[var(--line)]">
+      {on.map((id) => {
+        const t = k.record.tracks[id]!, week = weekNow(t);
+        return (
+          <li key={id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
+            <div>
+              <p className="text-lg font-bold first-letter:uppercase">{trackName(id)}</p>
+              <p className="text-[var(--soft)]" suppressHydrationWarning>{stands(t)}{week !== null && <>. This week: <span className="font-semibold text-white">{weekName(id, week)}</span></>}</p>
+            </div>
+            <Link href={week === null ? `${PICK}/${id}` : helpHref(id, week)} className={`inline-flex min-h-11 items-center ${line}`}>{week === null ? "See this track" : "How to help"}</Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function StopTrack({ kid, name, id }: { kid: string; name: string; id: TrackId }) {
+  const { busy, run, note } = useRun();
+  return <><button type="button" className={`${link} mt-2`} disabled={busy} onClick={() => window.confirm(`Stop the ${trackName(id)} track? What ${name} finished stays in the record.`) && void run(() => stopKidTrack(kid, id), "Stopped.")}>Stop this track</button>{note}</>;
+}
 
 export function KidTracks({ k }: { k: FamilyKid }) {
-  const { busy, run, note } = useRun();
-  const levels = levelsFor(k.grade, k.school);
-  const [area, setArea] = useState<Area>("reading");
-  const [level, setLevel] = useState<Level>(levels[0] ?? "1");
-  const [len, setLen] = useState<Length>(30);
-  const can = k.role !== "see";
-  const id: TrackId = `${area}-${level}`;
-  const going = live(k.record.tracks[id]);
+  const can = k.role !== "see", fits = levelsFor(k.grade, k.school).length > 0;
   return (
     <section className="mb-10" aria-labelledby="tracks">
-      <h3 id="tracks" className="text-xl font-extrabold">Daily tracks</h3>
-      <p className="mb-4 mt-1 max-w-3xl text-[var(--soft)]">One short lesson a day in reading, spelling or math, with a check every fifth day. What {k.name} misses comes back a day, 3 days and 7 days later. Skipping a day is fine.</p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="max-w-2xl">
+          <h3 id="tracks" className="text-xl font-extrabold">Daily tracks</h3>
+          <p className="mt-1 text-[var(--soft)]">One short lesson a day, with a check every fifth day. What {k.name} misses comes back later. Skipping a day is fine.</p>
+        </div>
+        {can && fits && <Link href={`${PICK}?for=${k.id}#pick`} className="lula-btn">Pick a track</Link>}
+      </div>
       <TrackReport
         tracks={k.record.tracks}
         name={k.name}
-        tools={can ? (x, t) => live(t) && (
-          <button type="button" className={`${link} mt-2`} disabled={busy} onClick={() => window.confirm(`Stop the ${trackName(x)} track? What ${k.name} finished stays in the record.`) && void run(() => stopKidTrack(k.id, x), "Stopped.")}>Stop this track</button>
-        ) : undefined}
+        help
+        tools={(id, t) => {
+          const week = weekNow(t);
+          return (
+            <div className="flex flex-wrap items-start gap-x-6">
+              {week !== null && <Link href={helpHref(id, week)} className={`${link} mt-2 inline-flex items-center`}>How to help this week</Link>}
+              {can && live(t) && <div><StopTrack kid={k.id} name={k.name} id={id} /></div>}
+            </div>
+          );
+        }}
       />
-      {can && (levels.length ? (
-        <form method="post" className="mt-5 rounded-2xl bg-[var(--deep)] p-5" onSubmit={(e) => { e.preventDefault(); void run(() => startKidTrack(k.id, id, len), `Ready. It's waiting for ${k.name} ${k.school === "elementary" ? "on My Planet" : "under Tracks"}.`); }}>
-          <p className="text-lg font-bold">Start a track for {k.name}</p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-3">
-            <label className="font-semibold">Subject
-              <select className={box} value={area} onChange={(e) => setArea(e.target.value as Area)}>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-            </label>
-            <label className="font-semibold">Level
-              <select className={box} value={level} onChange={(e) => setLevel(e.target.value as Level)}>{levels.map((l) => <option key={l} value={l}>{LEVELS.find((x) => x.id === l)!.name}</option>)}</select>
-            </label>
-            <label className="font-semibold">How long
-              <select className={box} value={len} onChange={(e) => setLen(Number(e.target.value) as Length)}>{LENGTHS.map((n) => <option key={n} value={n}>{n} days</option>)}</select>
-            </label>
-          </div>
-          <button type="submit" className="lula-btn mt-4" disabled={busy || going}>{going ? "Already on this one" : "Start it"}</button>
-        </form>
-      ) : <p className="mt-3 text-[var(--soft)]">Tracks are for 1st, 2nd and 9th grade right now.</p>)}
-      {note}
+      {!fits && <p className="mt-3 text-[var(--soft)]">Tracks are for kindergarten to 3rd grade and high school right now.</p>}
     </section>
   );
 }

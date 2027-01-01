@@ -9,6 +9,7 @@ import { READING_1 } from "../lib/lula/tracks/reading-1";
 import { READING_2 } from "../lib/lula/tracks/reading-2";
 import { READING_9 } from "../lib/lula/tracks/reading-9";
 import { SPELLING_9 } from "../lib/lula/tracks/spelling-9";
+import { WEEKS, weekHelp } from "../lib/lula/tracks/help";
 import { bigCheck, dayPlan, dueName, extra, fact, findStart, graded, same, stepFor, type Lesson, type Step } from "../lib/lula/tracks/plan";
 import { cleanTracks, LENGTHS, lastStart, mergeTracks, noteDue, phaseOf, startTrack, TRACK_IDS, type Track } from "../lib/lula/tracks/track";
 
@@ -114,6 +115,25 @@ for (const [name, units] of [["1", READING_1], ["2", READING_2]] as const) {
 assert.equal(READING_9.length, 36); assert.equal(SPELLING_9.length, 36);
 READING_9.forEach((u, i) => { ok(u.vocab.length === 4 && u.asks.length === 5, `reading-9 week ${i + 1}`); u.asks.forEach((a) => ok(a.right && a.wrong.length === 3, `reading-9 week ${i + 1}: ${a.q}`)); u.vocab.forEach((v) => ok(v.parts.replaceAll("·", "") === v.word && v.line?.split("_").length === 2, `reading-9 week ${i + 1}: ${v.word} ${v.parts} ${v.line}`)); });
 SPELLING_9.forEach((u, i) => { ok(u.words.length === 8, `spelling-9 week ${i + 1}: ${u.words.length}`); u.words.forEach((w) => ok(w.means && w.miss !== w.word, `spelling-9: ${w.word}`)); });
+
+// Every week has help for the grown-up, and its problems work out too.
+for (const id of TRACK_IDS) {
+  if (only && !id.startsWith(only)) continue;
+  const ideas = new Set<string>();
+  for (let w = 0; w < WEEKS; w++) {
+    const h = weekHelp(id, w), at = `${id} help, week ${w + 1}`;
+    for (const part of [h.idea, h.stuck, h.home]) { ok(part?.length > 30 && /[.?!"]$/.test(part), `${at}: unfinished: ${part}`); ok(!/—|undefined/.test(part ?? ""), `${at}: ${part}`); }
+    ideas.add(h.idea);
+    ok(h.days.length === 5 && new Set(h.days).size === 5, `${at}: needs five days`);
+    ok(!!(h.tries ?? h.words ?? h.vocab)?.length, `${at}: nothing to practice`);
+    if (id.startsWith("math")) {
+      ok(h.worked!.length === 2 && h.tries!.length >= 3, `${at}: ${h.worked!.length} worked and ${h.tries!.length} to try`);
+      for (const p of [...h.worked!, ...h.tries!]) { ok(p.answer && p.why.length && !/undefined|NaN/.test(JSON.stringify(p)), `${at}: ${p.ask}`); math(p.ask, p.answer, at); }
+    }
+    for (const word of h.words ?? []) if (id === "spelling-9") ok(word.note, `${at}: ${word.word} has no meaning`);
+  }
+  ok(ideas.size === WEEKS, `${id}: ${ideas.size} different refreshers`);
+}
 
 // Saving: a newer start wins, the one further along wins, and a stop stays.
 const a = { ...startTrack(undefined, 30, "kid", 100), from: 0, before: [3, 10] as [number, number], days: [today] };

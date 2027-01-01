@@ -12,7 +12,7 @@ export function SignInFirst({ little = false, parent, what, back }: { little?: b
       : "That was your free time for today. An account is free, and a parent or guardian sets it up with you. Then you can play any time."
     : parent
     ? what
-      ? "Kids do tracks from their own sign-in. You can start one for them, and see how it's going, on your family page."
+      ? "Kids do tracks from their own sign-in. You can pick one for them, and see how it's going, under Tracks."
       : "Planets and points stay in each kid's own account. You can see how they're doing on your family page."
     : what
       ? "We save your place every day, so you need your own sign-in."
@@ -36,8 +36,8 @@ export function SignInFirst({ little = false, parent, what, back }: { little?: b
           </p>
           <p className="mt-6 flex flex-wrap gap-3">
             {time && <Link href="/lula/family#set-up" className={button}>Sign up free</Link>}
-            <Link href={parent ? "/lula/family" : back ? `/lula/sign-in?to=${back}` : "/lula/sign-in"} className={time ? plain : button}>
-              {parent ? "My family" : "Sign in"}
+            <Link href={parent ? (what ? "/lula/family/tracks" : "/lula/family") : back ? `/lula/sign-in?to=${back}` : "/lula/sign-in"} className={time ? plain : button}>
+              {parent ? (what ? "See the tracks" : "My family") : "Sign in"}
             </Link>
             {!parent && !time && (
               <Link href="/lula/family" className={plain}>

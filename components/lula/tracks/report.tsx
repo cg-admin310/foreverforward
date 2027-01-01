@@ -1,15 +1,16 @@
 // How a kid's tracks are going, for their grown-ups and their educator.
 
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { laDate } from "@/lib/lula/day";
 import { dueName, weekName } from "@/lib/lula/tracks/plan";
-import { TRACK_IDS, trackName, WEEK, weekOf, type Score, type Track, type TrackId, type Tracks } from "@/lib/lula/tracks/track";
+import { helpHref, TRACK_IDS, trackName, WEEK, weekOf, type Score, type Track, type TrackId, type Tracks } from "@/lib/lula/tracks/track";
 
 const of = ([r, n]: Score) => `${r} of ${n}`;
 /** 20270104 -> "Jan 4, 2027" */
 const on = (d: number) => laDate(Date.UTC(Math.floor(d / 10000), (Math.floor(d / 100) % 100) - 1, d % 100, 20));
 
-function One({ id, t, name, children }: { id: TrackId; t: Track; name: string; children?: React.ReactNode }) {
+function One({ id, t, name, help, children }: { id: TrackId; t: Track; name: string; help: boolean; children?: React.ReactNode }) {
   const done = t.days.length, last = t.days.at(-1);
   const weeks = Array.from({ length: Math.ceil(t.len / WEEK) }, (_, w) => weekOf(t, w * WEEK)).filter((w) => t.weeks[w]);
   const low = weeks.filter((w) => t.weeks[w][0] / t.weeks[w][1] < 0.75);
@@ -43,7 +44,7 @@ function One({ id, t, name, children }: { id: TrackId; t: Track; name: string; c
           </ul>
         </details>
       )}
-      {low.length > 0 && <p className="mt-3">Worth another look together: <strong>{low.slice(-3).map((w) => weekName(id, w)).join(", ")}</strong>.</p>}
+      {low.length > 0 && <p className="mt-3">Worth another look together: {low.slice(-3).map((w, i) => <span key={w}>{i > 0 && ", "}{help ? <Link href={helpHref(id, w)} className="inline-block py-1 font-bold underline underline-offset-4">{weekName(id, w)}</Link> : <strong>{weekName(id, w)}</strong>}</span>)}.</p>}
       {back.length > 0 && !t.off && !t.after && <p className="mt-3">Missed, and coming back in the next lessons: <strong>{back.slice(0, 12).join(", ")}</strong>{back.length > 12 ? ` and ${back.length - 12} more` : ""}.</p>}
       {t.past.length > 0 && <p className="mt-3 text-[var(--soft)]">Before this: {t.past.slice(0, 4).map((p) => `${p.days} of ${p.len} days${p.before && p.after ? `, ${of(p.before)} to ${of(p.after)}` : ""}`).join("; ")}.</p>}
       {children}
@@ -51,8 +52,8 @@ function One({ id, t, name, children }: { id: TrackId; t: Track; name: string; c
   );
 }
 
-export function TrackReport({ tracks, name, tools }: { tracks: Tracks; name: string; /** Buttons under each one, for a parent. */ tools?: (id: TrackId, t: Track) => React.ReactNode }) {
+export function TrackReport({ tracks, name, help = false, tools }: { tracks: Tracks; name: string; /** Link the skills to the parent help. */ help?: boolean; /** Buttons under each one, for a parent. */ tools?: (id: TrackId, t: Track) => React.ReactNode }) {
   const ids = TRACK_IDS.filter((id) => tracks[id]).sort((a, b) => Number(!!tracks[a]!.off || !!tracks[a]!.after) - Number(!!tracks[b]!.off || !!tracks[b]!.after) || tracks[b]!.at - tracks[a]!.at);
   if (!ids.length) return <p className="text-lg text-[var(--soft)]">{name} isn&apos;t on a track yet.</p>;
-  return <ul className="grid gap-4 lg:grid-cols-2">{ids.map((id) => <One key={id} id={id} name={name} t={tracks[id]!}>{tools?.(id, tracks[id]!)}</One>)}</ul>;
+  return <ul className="grid gap-4 lg:grid-cols-2">{ids.map((id) => <One key={id} id={id} help={help} name={name} t={tracks[id]!}>{tools?.(id, tracks[id]!)}</One>)}</ul>;
 }

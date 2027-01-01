@@ -88,6 +88,13 @@ export const live = (t: Track | undefined): t is Track => !!t && !t.off && !t.af
 /** The week in the whole set, 0 to 35, that a day of this track belongs to. */
 export const weekOf = (t: Pick<Track, "from">, day: number) => Math.max(0, t.from) * (STAGE / WEEK) + Math.floor(day / WEEK);
 
+/** The week they're in, or null before day 1 and after the last day. */
+export const weekNow = (t: Track | undefined): number | null => (live(t) && t.from >= 0 && t.before && t.days.length < t.len ? weekOf(t, t.days.length) : null);
+/** Every track, for a grown-up. Little kids only ever see the ones picked for them. */
+export const PICK = "/lula/family/tracks";
+/** How a grown-up can help with one week. */
+export const helpHref = (id: TrackId, week: number) => `${PICK}/${id}/${week + 1}`;
+
 /* Coming back to what they missed */
 
 const WAIT = [1, 3, 7];

@@ -534,6 +534,16 @@ export async function startKidTrack(kidId: string, id: TrackId, len: Length): Pr
   if (!levelsFor(k.kid.grade, schoolOf(k.kid.grade)).includes(trackLevel(id).id)) return no(`The ${trackName(id)} track isn't for ${k.name}'s grade.`);
   return setTrack(kidId, id, (t) => (t && !t.off && !t.after ? null : startTrack(t, len, "grown-up", Date.now())));
 }
+/** One track for a few kids at once. If one of them can't have it, the rest still do, and we say who. */
+export async function assignTrack(kidIds: string[], id: TrackId, len: Length): Promise<Result> {
+  if (!Array.isArray(kidIds) || !kidIds.length || kidIds.length > 30 || !kidIds.every((k) => typeof k === "string")) return no("Pick a kid first.");
+  const said: string[] = [];
+  for (const kid of new Set(kidIds)) {
+    const r = await startKidTrack(kid, id, len);
+    if (!r.success) said.push(r.error);
+  }
+  return said.length ? no(said.length < kidIds.length ? `The rest are set. ${said.join(" ")}` : said.join(" ")) : ok;
+}
 export async function stopKidTrack(kidId: string, id: TrackId): Promise<Result> {
   if (!isTrackId(id)) return no("Pick a track.");
   return setTrack(kidId, id, (t) => (t && !t.off ? { ...t, off: Date.now() } : null));

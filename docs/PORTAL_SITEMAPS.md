@@ -61,9 +61,12 @@ Pages that work but are not in the menu (open by address, still checked by role)
 
 Signs in at `/lula/sign-in`, lands on `/lula/family`.
 
-Menu: My family, Educators, How LULA works.
+Menu: My family, Tracks, Educators, How LULA works.
 
 - `/lula/family` – one page, pick a child at the top. Tabs per child: Home, Learning, Rewards, Safety, Grown-ups, Settings. The address keeps the child and tab (`?kid=2&tab=learning`), so a refresh or a saved link comes back to the same place.
+- `/lula/family/tracks` – every daily track, and how each kid is doing. Little kids only see what's picked here
+- `/lula/family/tracks/<track>` – give a track, follow progress, all 36 weeks
+- `/lula/family/tracks/<track>/<week>` – help for the parent: refresher, stuck, no-screen, extra problems
 - `/lula/educators`, `/lula/educators/<name>` – tutors for older kids
 - `/lula/little/teachers`, `/lula/little/teachers/<name>` – teachers for Littles (linked both ways with the page above)
 - `/lula/rewards`, `/lula/little/rewards` – what the kids can earn

@@ -28,6 +28,8 @@ Choose the actual skill, even if the story or picture suggests another subject. 
 
 Tracks are short daily lessons in reading, spelling and math for 1st, 2nd and 9th grade, 30 to 180 days long. The content is in lib/lula/tracks (36 weeks for each subject and grade). track.ts has the saved part and plan.ts builds each day. A week is: learn it, practice it, use it, mix it with older work, check it.
 
+- Littles don't pick tracks. A parent picks at /lula/family/tracks, and the child sees only those, as My lessons. Teens can pick their own, and a parent can pick for them too.
+- Every week comes with help for the parent: a refresher, what to do when the kid is stuck, a no-screen activity and extra problems. It lives in lib/lula/tracks/help and is only read on the server. If you change or add a week, update its help.
 - One new day opens each calendar day. A missed day never costs anything. Extra practice doesn't move the track.
 - Anything missed comes back at the end of that day, then 1, 3 and 7 track days later.
 - Checks show no answers until they're over. The first and last check use different questions on the same skills, and only those two are compared. Days, weekly checks and extra practice stay out of first and latest comparisons.
@@ -35,7 +37,7 @@ Tracks are short daily lessons in reading, spelling and math for 1st, 2nd and 9t
 - Tap, type and tiles always work without the mic. The mic needs a parent's yes on devices that use the browser's maker.
 - The shape follows What Works Clearinghouse practice guides 1, 20, 21, 26 and 29 (ies.ed.gov/ncee/wwc). The lessons are our own and need an educator's review. Don't promise results or describe a track as a diagnosis.
 
-After any change to the lessons run `npm run check:tracks`. It builds every day and checks every answer.
+After any change to the lessons run `npm run check:tracks`. It builds every day, checks every answer and makes sure every week has parent help.
 
 ## Release checks
 

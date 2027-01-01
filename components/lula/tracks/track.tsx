@@ -19,9 +19,9 @@ const never = () => () => {};
 /** False while the server draws the page, so a day never flashes the wrong lesson. */
 export const useHere = () => useSyncExternalStore(never, () => true, () => false);
 export const of = ([r, n]: Score) => `${r} of ${n}`;
-const LONG: Record<Length, string> = { 30: "About 6 school weeks", 60: "About 12 school weeks", 90: "About 18 school weeks", 180: "A whole school year" };
+export const LONG: Record<Length, string> = { 30: "About 6 school weeks", 60: "About 12 school weeks", 90: "About 18 school weeks", 180: "A whole school year" };
 
-export function Lengths({ little, onPick }: { little: boolean; onPick: (n: Length) => void }) {
+export function Lengths({ onPick }: { onPick: (n: Length) => void }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {LENGTHS.map((n) => (
@@ -30,7 +30,6 @@ export function Lengths({ little, onPick }: { little: boolean; onPick: (n: Lengt
           <span className="mt-1 block text-sm font-semibold">{LONG[n]}</span>
         </button>
       ))}
-      {little && <p className="col-span-full text-lg">Not sure? Pick 30. You can do another one after.</p>}
     </div>
   );
 }
@@ -97,7 +96,8 @@ export function TrackPage({ id, little, mayListen, back }: { id: TrackId; little
   const day = t?.days.length ?? 0;
   const finished = t ? Math.floor(day / WEEK) : 0;
   const say =
-    !t || phase === "off" || phase === "done" ? "How long do you want to go? It's one short lesson a day. Miss a day? It waits for you."
+    little && (!t || phase === "off" || phase === "done") ? (phase === "done" ? "Your grown-up can pick what's next." : "Your grown-up picks your lessons. Ask them for this one.")
+      : !t || phase === "off" || phase === "done" ? "How long do you want to go? It's one short lesson a day. Miss a day? It waits for you."
       : phase === "find" ? "First, a quick look to find the right place to start."
         : phase === "before" ? "You're in the right place. Ten questions, then day 1."
           : phase === "day" ? (isCheckDay(day) ? "Today is a check. No hints, just what you know." : `Today: ${weekName(id, weekOf(t, day))}.`)
@@ -108,7 +108,7 @@ export function TrackPage({ id, little, mayListen, back }: { id: TrackId; little
   return (
     <div className="trk">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-        <Link href={back} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">All tracks</Link>
+        <Link href={back} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">{little ? "My lessons" : "All tracks"}</Link>
         <div className="mt-2 flex items-start gap-4">
           <h1 className={cn("flex-1 text-4xl sm:text-6xl", !little && "lula-shout")}>{name}</h1>
           {little && <SayButton text={`${name}. ${say}`} label="Read this to me" />}
@@ -125,8 +125,8 @@ export function TrackPage({ id, little, mayListen, back }: { id: TrackId; little
         )}
         <div className="trk-card mt-6 p-5 sm:p-7">
           {t && day > 0 && <p className="text-lg font-bold text-[var(--soft)]">{day} of {t.len} days done</p>}
-          <p className="mt-1 text-2xl font-bold leading-snug first-letter:uppercase">{phase === "done" ? "Ready for the next one? " : ""}{say}</p>
-          <div className="mt-5">{go ? <button type="button" className={btn(little)} onClick={go.to}>{go.text}</button> : phase !== "rest" && <Lengths little={little} onPick={start} />}</div>
+          <p className="mt-1 text-2xl font-bold leading-snug first-letter:uppercase">{phase === "done" && !little ? "Ready for the next one? " : ""}{say}</p>
+          <div className="mt-5">{go ? <button type="button" className={btn(little)} onClick={go.to}>{go.text}</button> : phase !== "rest" && !little && <Lengths onPick={start} />}</div>
           {phase === "rest" && finished === 0 && <p className="text-lg">Your first stones are on the trail.</p>}
         </div>
         {t && finished > 0 && phase !== "off" && (

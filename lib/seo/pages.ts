@@ -393,10 +393,10 @@ export const PAGES: Record<string, PageSeo> = {
       "Learning games, coloring pages to print or color on screen, workbook pages that change every time, and things to make at home with a grown-up. All free.",
     image: "/images/lula/paper-hill-small.webp",
   },
-  "/lula/little/tracks": {
-    title: "Daily reading, spelling, math for grades 1 and 2",
+  "/lula/family/tracks": {
+    title: "Daily reading, spelling and math, picked by you",
     description:
-      "Free daily tracks for 1st and 2nd grade. Pick 30, 60, 90 or 180 days of short lessons. Kids can spell out loud, and parents see how it's going.",
+      "Parents pick 30 to 180 days of short lessons for 1st, 2nd or 9th grade, follow along, and get a quick refresher each week on how to help. Free.",
     image: "/images/lula/codex-reading-small.webp",
   },
   "/lula/little/library": {

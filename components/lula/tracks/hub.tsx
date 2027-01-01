@@ -1,13 +1,14 @@
 "use client";
 
-// Every track a kid can take: reading, spelling and math.
+// Teens see every track and pick their own. Little kids see only the ones
+// their grown-up picked.
 
 import Link from "next/link";
 import { BookOpen, Calculator, SpellCheck } from "lucide-react";
 import { SayButton } from "@/components/lula/little/say-button";
 import { useLula } from "@/lib/lula/progress";
 import { weekName } from "@/lib/lula/tracks/plan";
-import { AREAS, LEVELS, phaseOf, weekOf, type Area, type Level, type TrackId } from "@/lib/lula/tracks/track";
+import { AREAS, LEVELS, live, phaseOf, weekOf, type Area, type Level, type TrackId } from "@/lib/lula/tracks/track";
 import { today } from "@/lib/lula/wallet";
 import { cn } from "@/lib/utils";
 import { useHere } from "./track";
@@ -20,26 +21,37 @@ const LINE: Record<Area, [little: string, teen: string]> = {
   math: ["See it, solve it, beat your best.", "The skills algebra stands on, and then algebra."],
 };
 
+const NONE = "No lessons to do right now. Your grown-up can pick one for you.";
+
 export function Hub({ little, levels }: { little: boolean; levels: Level[] }) {
   const save = useLula();
   const here = useHere();
   const base = little ? "/lula/little/tracks" : "/lula/tracks";
-  const line = little ? "Do one short lesson every day and watch your trail grow." : "One short lesson a day. What you miss comes back until you've got it.";
+  const line = little ? "Your grown-up picked these for you. Do one short lesson a day." : "One short lesson a day. What you miss comes back until you've got it.";
+  const list = (l: Level) => AREAS.filter((a) => !little || (here && live(save.tracks[`${a.id}-${l}`])));
+  const shown = little ? levels.filter((l) => list(l).length) : levels;
+  const title = little ? "My lessons" : "Tracks";
   const waiting = here ? levels.flatMap((l) => AREAS.map((a): TrackId => `${a.id}-${l}`)).filter((id) => { const t = save.tracks[id]; return t && !["rest", "done", "off"].includes(phaseOf(t, today())); }) : [];
   return (
     <div className="trk mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-14">
-      <h1 className={cn("text-5xl sm:text-7xl", !little && "lula-shout")}>{little ? "My tracks" : "Tracks"}</h1>
-      <p className="mt-3 flex max-w-2xl items-center gap-4 text-xl sm:text-2xl">
+      <h1 className={cn("text-5xl sm:text-7xl", !little && "lula-shout")}>{title}</h1>
+      <p className={cn("mt-3 flex max-w-2xl items-center gap-4 text-xl sm:text-2xl", little && !shown.length && "hidden")}>
         <span>{line}</span>
-        {little && <SayButton text={`My tracks. ${line}`} label="Read this to me" />}
+        {little && shown.length > 0 && <SayButton text={`${title}. ${line}`} label="Read this to me" />}
       </p>
       {waiting.length > 0 && <p className="mt-4 text-xl font-bold">{waiting.length === 1 ? "One is" : `${waiting.length} are`} ready for you today.</p>}
-      {levels.length === 0 && <p className="trk-card mt-8 max-w-2xl p-6 text-xl">Tracks are for 1st, 2nd and 9th grade right now. <Link href="/lula/courses" className="font-bold underline underline-offset-4">Try a course</Link> instead.</p>}
-      {levels.map((l) => (
+      {little && here && shown.length === 0 && (
+        <div className="trk-card mt-8 max-w-2xl p-6 sm:p-8">
+          <p className="flex items-center gap-4 text-2xl font-bold"><span className="flex-1">{NONE}</span><SayButton text={NONE} label="Read this to me" /></p>
+          <Link href="/lula/little/library" className="little-btn mt-5">Read a story</Link>
+        </div>
+      )}
+      {!little && levels.length === 0 && <p className="trk-card mt-8 max-w-2xl p-6 text-xl">Tracks are for 1st, 2nd and 9th grade right now. <Link href="/lula/courses" className="font-bold underline underline-offset-4">Try a course</Link> instead.</p>}
+      {shown.map((l) => (
         <section key={l} className="mt-10" aria-labelledby={`g${l}`}>
-          {levels.length > 1 && <h2 id={`g${l}`} className="mb-4 text-3xl font-bold sm:text-4xl">{LEVELS.find((x) => x.id === l)!.name}</h2>}
+          {shown.length > 1 && <h2 id={`g${l}`} className="mb-4 text-3xl font-bold sm:text-4xl">{LEVELS.find((x) => x.id === l)!.name}</h2>}
           <ul className="grid gap-5 md:grid-cols-3">
-            {AREAS.map((a) => {
+            {list(l).map((a) => {
               const id: TrackId = `${a.id}-${l}`, t = here ? save.tracks[id] : undefined, Icon = ICON[a.id];
               const phase = t && phaseOf(t, today()), going = t && phase !== "off" && phase !== "done";
               return (

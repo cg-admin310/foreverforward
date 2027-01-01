@@ -55,7 +55,7 @@ const staticRoutes = [
   "/lula/explore",
   "/lula/projects",
   "/lula/tracks",
-  "/lula/little/tracks",
+  "/lula/family/tracks",
   "/lula/rewards",
   "/lula/reports",
   "/lula/educators",

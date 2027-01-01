@@ -34,8 +34,8 @@ export function stepName(s: Step): string {
 /** The same, short enough to list for a kid: just the word, where there is one. */
 export const shortName = (s: Step): string => (s.k === "spell" ? s.word : s.k === "pick" && s.word ? s.word : stepName(s));
 
-const LOW: Record<"1" | "2", WordUnit[]> = { "1": READING_1, "2": READING_2 };
-const MATH: Record<Level, MathUnit[]> = { "1": MATH_1, "2": MATH_2, "9": MATH_9 };
+export const LOW: Record<"1" | "2", WordUnit[]> = { "1": READING_1, "2": READING_2 };
+export const MATH: Record<Level, MathUnit[]> = { "1": MATH_1, "2": MATH_2, "9": MATH_9 };
 const split = (id: TrackId) => [areaOf(id).id, levelOf(id).id] as [Area, Level];
 export const weekName = (id: TrackId, week: number): string => {
   const [area, level] = split(id);

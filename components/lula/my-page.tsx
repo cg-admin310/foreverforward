@@ -200,7 +200,7 @@ export function MyPage({ made, seen, band, classes }: { made: boolean; seen: boo
           <h2 className="mb-4 text-2xl font-extrabold">Your daily tracks</h2>
           <TrackReport tracks={save.tracks} name="you" />
           <Link href={little ? "/lula/little/tracks" : "/lula/tracks"} className="mt-5 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-            Go to your tracks
+            {little ? "Go to my lessons" : "Go to your tracks"}
           </Link>
         </section>
       )}

@@ -6,7 +6,7 @@ import { startActivityClock } from "@/lib/lula/progress";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SchoolProvider } from "./school-context";
-import { BookOpen, Building2, Clock, Gamepad2, Gift, Globe, GraduationCap, House, Megaphone, Menu, Presentation, Scissors, Star, UserRound, Volume2, VolumeX, Wrench, Users, X, Zap } from "lucide-react";
+import { BookOpen, Building2, Clock, Gamepad2, Gift, Globe, GraduationCap, House, Megaphone, Menu, Presentation, Route, Scissors, Star, UserRound, Volume2, VolumeX, Wrench, Users, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
 import { levelOf, levelPoints } from "@/lib/lula/level";
@@ -18,6 +18,7 @@ import { BAND_COOKIE, DECK } from "@/lib/lula/little/deck/deck";
 import { useReading } from "@/lib/lula/little/say";
 import { SCHOOL_COOKIE, type School } from "@/lib/lula/school";
 import { useMuted } from "@/lib/lula/sound";
+import { PICK } from "@/lib/lula/tracks/track";
 import type { LulaPlayer } from "@/lib/lula/server";
 import { FreeTime } from "./free-time";
 import { LittlesLogo, PoweredBy } from "./logos";
@@ -75,12 +76,13 @@ const FOR_LITTLE = ["/lula/little", ...SHARED, "/lula/grown-ups", "/lula/family"
 /** A grown-up's side. They follow their kids from here; the games and worlds are for the kids' own sign-ins. */
 const PARENT_LINKS = [
   { href: "/lula/family", label: "My family" },
+  { href: PICK, label: "Tracks" },
   { href: "/lula/educators", label: "Educators", also: "/lula/little/teachers" },
   { href: "/lula/grown-ups", label: "How LULA works" },
 ];
-const PARENT_DOCK = [Users, GraduationCap, BookOpen];
-/** "/lula/courses/": what one class is about, so a parent can read it before signing a teen up. */
-const FOR_PARENT = [...PARENT_LINKS.map((l) => l.href), "/lula/courses/", "/lula/sign-in", "/lula/little/teachers", "/lula/rewards", "/lula/little/rewards"];
+const PARENT_DOCK = [Users, Route, GraduationCap, BookOpen];
+/** "/lula/courses/": what one class is about, so a parent can read it before signing a teen up. Old links to a kid's lessons go to Tracks. */
+const FOR_PARENT = [...PARENT_LINKS.map((l) => l.href), "/lula/courses/", "/lula/sign-in", "/lula/little/teachers", "/lula/rewards", "/lula/little/rewards", "/lula/little/tracks"];
 
 /** An educator's side: their students, lessons, hours and page. The kids' world is one tap away. */
 const STUDIO = "/lula/studio";
@@ -141,7 +143,7 @@ export function LulaShell({ player, who, teacher = false, family = false, school
   const points = balance(save).toLocaleString("en-US");
   // The real numbers are on the device. Show nothing until they load, never a made-up 100.
   const known = !!useDay();
-  const on = (l: Tab) => (l.href === "/lula/little" || l.href === DECK || l.href === STUDIO ? path === l.href : path.startsWith(l.href)) || [l.also ?? []].flat().some((a) => path.startsWith(a));
+  const on = (l: Tab) => (l.href === "/lula/little" || l.href === DECK || l.href === STUDIO || (parent && l.href === FAMILY.href) ? path === l.href : path.startsWith(l.href)) || [l.also ?? []].flat().some((a) => path.startsWith(a));
   const [menu, setMenu] = useState<string | null>(null);
   // It closes itself when you get where you were going.
   const open = menu === path;
@@ -152,7 +154,7 @@ export function LulaShell({ player, who, teacher = false, family = false, school
     document.cookie = `${SCHOOL_COOKIE}=elementary; max-age=${180 * 86_400}; path=/lula; samesite=lax`;
     router.refresh();
   }, [newLittle, router]);
-  const dock = parent ? PARENT_DOCK.map((icon, i) => ({ ...PARENT_LINKS[i], icon })) : desk ? STUDIO_DOCK.map((icon, i) => ({ ...STUDIO_LINKS[i], icon })) : big || little ? [
+  const dock = parent ? PARENT_DOCK.map((icon, i) => ({ ...PARENT_LINKS[i], label: i === 3 ? "How it works" : PARENT_LINKS[i].label, icon })) : desk ? STUDIO_DOCK.map((icon, i) => ({ ...STUDIO_LINKS[i], icon })) : big || little ? [
     // Five fit under a thumb. Signed in, their planet takes the home spot on Sky Deck and the last one on Paper Hill.
     ...(signedIn ? [{ ...MY_PLANET, icon: Globe }] : []),
     ...(big ? BIG_DOCK.map((icon, i) => ({ ...BIG_LINKS[i], icon })).slice(signedIn ? 1 : 0) : LITTLE_DOCK.map((icon, i) => ({ ...LITTLE_DOCK_LINKS[i], icon })).slice(0, signedIn ? 3 : 4)),

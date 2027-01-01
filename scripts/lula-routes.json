@@ -39,6 +39,9 @@
     "test",
     "wonder",
     "little/tracks",
+    "family/tracks",
+    "family/tracks/[id]",
+    "family/tracks/[id]/[week]",
     "tracks"
   ],
   "center/center": [

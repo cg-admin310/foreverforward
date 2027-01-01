@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { TrackPage } from "@/components/lula/tracks/track";
 import { getLulaPlayer, isSignedIn } from "@/lib/lula/server";
-import { isTrackId, trackName } from "@/lib/lula/tracks/track";
+import { isTrackId, PICK, trackName } from "@/lib/lula/tracks/track";
 import { generateSiteMetadata } from "@/lib/seo/metadata";
 import "../../../tracks.css";
 
@@ -13,6 +13,6 @@ export async function generateMetadata({ params }: Props) {
 export default async function LittleTrackPage({ params }: Props) {
   const { id } = await params;
   if (!isTrackId(id) || id.endsWith("9")) notFound();
-  if (!(await isSignedIn())) redirect("/lula/little/tracks");
+  if (!(await isSignedIn())) redirect(`${PICK}/${id}`);
   return <TrackPage key={id} id={id} little mayListen={!!(await getLulaPlayer())?.listen} back="/lula/little/tracks" />;
 }

@@ -91,7 +91,8 @@ export default async function GrownUpsPage() {
 
       <section id="tracks" className="mt-14 max-w-3xl scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">Daily tracks, for extra practice</h2>
-        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Pick reading, spelling or math, and how long: 30, 60, 90 or 180 days. Your kid gets one short lesson a day and a check every week. Tracks are made for 1st, 2nd and 9th grade right now. They&apos;re free, and they only show up after your kid signs in: on My Planet in Littles, and under Tracks for teens. You can start one and see how it&apos;s going on your family page.</p>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">You pick reading, spelling or math, and how long: 30, 60, 90 or 180 days. Your kid gets one short lesson a day and a check every week. Tracks are made for 1st, 2nd and 9th grade right now. They&apos;re free. Little kids only see the ones you pick, on My Planet. Teens can pick their own, too. Every week comes with a quick refresher for you, so you can help.</p>
+        <Link href="/lula/family/tracks" className="mt-3 inline-flex min-h-11 items-center text-lg font-bold underline underline-offset-4">See the tracks</Link>
       </section>
 
       <section id="points" className="mt-14 max-w-3xl scroll-mt-32">

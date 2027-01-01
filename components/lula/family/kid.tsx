@@ -21,7 +21,7 @@ import { KidAdults } from "./adults";
 import { box, GradePick, link, LISTEN, SwitchList, type Switches } from "./fields";
 import type { Open } from "@/lib/lula/open-names";
 import { KidRewards } from "./rewards";
-import { KidTracks } from "./tracks";
+import { KidTracks, TracksNow } from "./tracks";
 import { KidTutors } from "./tutoring";
 
 export type Tab = "home" | "learning" | "rewards" | "safety" | "adults" | "settings";
@@ -125,6 +125,10 @@ function Home({ k }: { k: FamilyKid }) {
   const quiet = quietest(k.planet.points, BUCKETS.map((b) => b.id));
   return (
     <>
+      <section aria-labelledby="now" className="mb-8">
+        <h3 id="now" className="text-xl font-extrabold">Daily tracks</h3>
+        <div className="mt-1"><TracksNow k={k} /></div>
+      </section>
       <LevelCard k={k} />
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <div>
