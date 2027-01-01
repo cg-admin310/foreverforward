@@ -94,6 +94,8 @@ const reportTypes: ReportConfig[] = [
 ];
 
 interface ReportsClientProps {
+  /** The report to open first, from a link. */
+  startWith?: string;
   programOutcomes: ProgramOutcomesReport | null;
   financialSummary: FinancialSummaryReport | null;
   mspService: MspServiceReport | null;
@@ -102,13 +104,16 @@ interface ReportsClientProps {
 }
 
 export function ReportsClient({
+  startWith,
   programOutcomes,
   financialSummary,
   mspService,
   donationSummary,
   eventAttendance,
 }: ReportsClientProps) {
-  const [selectedReport, setSelectedReport] = useState<ReportType>("program_outcomes");
+  const [selectedReport, setSelectedReport] = useState<ReportType>(
+    (reportTypes.find((r) => r.id === startWith)?.id ?? "program_outcomes") as ReportType
+  );
   const [dateRange, setDateRange] = useState("all_time");
   const [isGenerating, setIsGenerating] = useState(false);
 

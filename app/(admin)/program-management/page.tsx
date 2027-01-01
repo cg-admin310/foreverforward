@@ -214,7 +214,7 @@ export default async function ProgramsPage() {
           <div className="p-4 border-b border-[#CBD2E3] flex items-center justify-between">
             <h2 className="font-semibold text-[#0F1E45]">Upcoming Cohorts</h2>
             <Button variant="outline" size="sm" asChild>
-              <Link href="/program-management/cohorts/new">
+              <Link href="/program-management/cohorts?new=1">
                 <Plus className="h-4 w-4 mr-1" />
                 New Cohort
               </Link>
@@ -224,7 +224,7 @@ export default async function ProgramsPage() {
             {upcomingCohorts.length === 0 ? (
               <div className="p-8 text-center text-[var(--ff-subtle)]">
                 <p>No upcoming cohorts scheduled</p>
-                <Link href="/program-management/cohorts/new" className="text-sm text-[var(--ff-accent)] hover:underline">
+                <Link href="/program-management/cohorts?new=1" className="text-sm text-[var(--ff-accent)] hover:underline">
                   Schedule a cohort
                 </Link>
               </div>

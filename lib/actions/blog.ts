@@ -3,6 +3,7 @@
 import { searchText } from "@/lib/search-text";
 import { getStaffUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { askClaude, AskError } from "@/lib/ai/ask";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BlogPost, BlogCategory } from "@/types/database";
@@ -133,6 +134,43 @@ export async function getBlogStats(): Promise<ActionResult<{
   } catch (error) {
     console.error("Error in getBlogStats:", error);
     return { success: false, error: "Failed to fetch blog stats" };
+  }
+}
+
+// ============================================================================
+// WRITE A DRAFT WITH AI
+// ============================================================================
+
+const DRAFT_RULES = `You write first drafts of blog posts for Forever Forward, a Los Angeles nonprofit with free tech classes, programs for kids and teens, and family events. A staff member checks and edits every draft.
+
+- Plain, warm words and short sentences. About 400 to 600 words.
+- Never make up people, quotes, numbers, results, dates, prices or partners. Where a real detail would help, leave a note in square brackets, like [add a story from a parent].
+- Say Los Angeles or LA, never South LA.
+- Write the post in Markdown, without repeating the title at the top.
+
+Answer with only this JSON: {"title": "...", "excerpt": "one or two sentences", "content": "..."}`;
+
+export async function generateBlogDraft(input: {
+  topic: string;
+  category?: string;
+}): Promise<ActionResult<{ title: string; excerpt: string; content: string }>> {
+  await getStaffUser();
+  const topic = input.topic.trim().slice(0, 1000);
+  if (topic.length < 8) return { success: false, error: "Say a bit more about what the post should cover." };
+  if (!process.env.ANTHROPIC_API_KEY) return { success: false, error: "The AI writer isn't set up here. You can still write the post yourself." };
+
+  try {
+    const { text } = await askClaude({
+      system: DRAFT_RULES,
+      prompt: `What the post should cover: ${topic}${input.category ? `\nCategory: ${input.category.slice(0, 100)}` : ""}`,
+    });
+    const draft = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    if (![draft.title, draft.excerpt, draft.content].every((x) => typeof x === "string" && x.trim())) throw new Error("Incomplete draft");
+    return { success: true, data: { title: draft.title, excerpt: draft.excerpt, content: draft.content } };
+  } catch (error) {
+    if (error instanceof AskError) return { success: false, error: error.message };
+    console.error("Error writing a blog draft:", error);
+    return { success: false, error: "The AI couldn't write that draft. Try again in a minute." };
   }
 }
 

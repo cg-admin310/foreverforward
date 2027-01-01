@@ -10,14 +10,15 @@ import {
   Film,
   Utensils,
   ArrowLeft,
-  Share2,
-  CalendarPlus,
   Navigation,
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getEventWithDetails } from "@/lib/actions/events";
 import { EventDetailContent } from "./event-detail-content";
+import { EventButtons } from "./event-buttons";
+import { googleCalendarUrl } from "@/lib/event-calendar";
+import { SITE_URL } from "@/lib/site";
 import { eventZone } from "@/lib/event-time";
 import { eventJsonLd, eventMetadata } from "@/lib/seo/event";
 
@@ -319,17 +320,16 @@ export default async function EventPage({ params }: EventPageProps) {
                 </div>
               )}
 
-              {/* Share Button */}
-              <div className="flex items-center gap-4">
-                <Button variant="outline" size="sm" className={isMoviesOnMenu ? 'border-white/20 text-white hover:bg-white/10' : ''}>
-                  <Share2 className="h-4 w-4 mr-2" />
-                  Share event
-                </Button>
-                <Button variant="outline" size="sm" className={isMoviesOnMenu ? 'border-white/20 text-white hover:bg-white/10' : ''}>
-                  <CalendarPlus className="h-4 w-4 mr-2" />
-                  Add to calendar
-                </Button>
-              </div>
+              <EventButtons
+                title={event.title}
+                url={`${SITE_URL}/events/${event.slug}`}
+                calendar={
+                  isPastEvent || event.is_cancelled
+                    ? undefined
+                    : { google: googleCalendarUrl(event), file: `/events/${event.slug}/calendar` }
+                }
+                onDark={isMoviesOnMenu}
+              />
             </div>
           </div>
         </div>

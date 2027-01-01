@@ -6,7 +6,12 @@ export const metadata = {
   description: "Manage program cohorts and track participant progress",
 };
 
-export default async function CohortsPage() {
+export default async function CohortsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ new?: string }>;
+}) {
+  const startNew = (await searchParams).new === "1";
   // Fetch cohorts and stats in parallel
   const [cohortsResult, statsResult] = await Promise.all([
     getCohorts({ status: "all" }),
@@ -23,5 +28,5 @@ export default async function CohortsPage() {
         totalEnrolled: 0,
       };
 
-  return <CohortsClient cohorts={cohorts} stats={stats} />;
+  return <CohortsClient cohorts={cohorts} stats={stats} startNew={startNew} />;
 }

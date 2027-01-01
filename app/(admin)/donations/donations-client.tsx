@@ -207,9 +207,9 @@ export function DonationsClient({
             {isExporting ? "Exporting..." : "Export gifts"}
           </Button>
           <Button asChild variant="outline">
-            <Link className="inline-flex items-center" href="/dashboard/impact">
+            <Link className="inline-flex items-center" href="/reports?report=program_outcomes">
               <BarChart3 className="h-4 w-4 mr-2" />
-              Impact Dashboard
+              Impact report
             </Link>
           </Button>
           <Button asChild variant="outline">
@@ -702,7 +702,7 @@ export function DonationsClient({
                 ))}
               </div>
               <Link
-                href="/dashboard/impact"
+                href="/reports?report=program_outcomes"
                 className="inline-flex items-center gap-1 mt-4 text-sm text-[var(--ff-accent)] hover:underline"
               >
                 View Full Impact Report

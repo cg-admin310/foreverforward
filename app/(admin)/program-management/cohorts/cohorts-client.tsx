@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -49,13 +49,20 @@ import { ProgramType } from "@/types/database";
 interface CohortsClientProps {
   cohorts: CohortWithStats[];
   stats: CohortStats;
+  /** Open the new cohort form right away (the New Cohort button elsewhere links here). */
+  startNew?: boolean;
 }
 
-export function CohortsClient({ cohorts, stats }: CohortsClientProps) {
+export function CohortsClient({ cohorts, stats, startNew = false }: CohortsClientProps) {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "upcoming" | "completed">("all");
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(startNew);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // Drop ?new=1 from the address, so a reload doesn't open the form again.
+  useEffect(() => {
+    if (startNew) window.history.replaceState(null, "", "/program-management/cohorts");
+  }, [startNew]);
   const [selectedCohort, setSelectedCohort] = useState<CohortWithStats | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
