@@ -38,11 +38,14 @@ const push = (signedIn: string) => async (input: LulaSave, member: string) => {
 };
 
 async function main() {
-  // The store keeps its state in the module, so each device gets its own copy.
-  let copies = 0;
+  // The store keeps its state in the module, so each device loads its own copy. Newer Node ignores "?device=2" and shares one.
+  const file = require.resolve("../lib/lula/progress.ts");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const load = () => { delete require.cache[file]; return require(file) as typeof import("../lib/lula/progress"); };
+  assert.notEqual(load().updateLula, load().updateLula, "two devices must not share one copy");
   const device = async () => {
     const mine = new Map<string, string>();
-    const m = (await import(`../lib/lula/progress.ts?device=${++copies}`)) as typeof import("../lib/lula/progress");
+    const m = load();
     const on = <T,>(f: () => T) => { disk = mine; return f(); };
     const enter = (who: string, ask = true) => on(() => m.switchToAccount(who, accounts.get(who)?.save ?? null, push(who), ask));
     const look = () => { let s!: LulaSave; on(() => m.updateLula((x) => (s = x))); return s; };
