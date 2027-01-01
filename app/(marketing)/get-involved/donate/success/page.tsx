@@ -1,25 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle2, Heart, ArrowRight, Mail, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+/** On its own because reading the address waits for scripts, and the thank-you shouldn't. */
+function Reference() {
+  const id = useSearchParams().get("donation_id");
+  return id ? <p className="text-[var(--ff-subtle)] text-xs mt-4">Donation Reference: {id}</p> : null;
+}
+
 export default function DonationSuccessPage() {
-  const searchParams = useSearchParams();
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Short delay to show the celebration animation
-    const timer = setTimeout(() => setIsLoading(false), 500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const sessionId = searchParams.get("session_id");
-  const donationId = searchParams.get("donation_id");
-
   return (
     <>
       {/* Hero Section */}
@@ -278,11 +272,9 @@ export default function DonationSuccessPage() {
             allowed by law.
           </p>
           <p className="text-[var(--ff-subtle)] text-sm mt-2">EIN: 87-0944016</p>
-          {donationId && (
-            <p className="text-[var(--ff-subtle)] text-xs mt-4">
-              Donation Reference: {donationId}
-            </p>
-          )}
+          <Suspense fallback={null}>
+            <Reference />
+          </Suspense>
         </div>
       </section>
     </>

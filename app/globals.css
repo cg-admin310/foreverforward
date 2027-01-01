@@ -1148,3 +1148,13 @@
     transform: translateY(0);
   }
 }
+
+/* Words a slow page hasn't revealed yet (components/site/early-show.tsx). */
+[data-early-show] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-early-show] { transition: none; }
+}

@@ -9,7 +9,7 @@
  */
 
 import { PrivacyLine } from "@/components/site/privacy-line";
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -204,8 +204,19 @@ const OTHER_WAYS: { title: string; text: string; href?: string }[] = [
  * Page
  * ------------------------------------------------------------------------- */
 
+/**
+ * Picks the fund from ?fund= (e.g. sponsor links pass making-moments). On its
+ * own because reading the address waits for scripts, and the page shouldn't.
+ */
+function FundFromLink({ onFund }: { onFund: (fund: DonationFundId) => void }) {
+  const requested = useSearchParams().get("fund");
+  useEffect(() => {
+    if (requested && DONATION_FUNDS.some((f) => f.id === requested)) onFund(requested as DonationFundId);
+  }, [requested, onFund]);
+  return null;
+}
+
 export function DonateContent() {
-  const searchParams = useSearchParams();
   const [donationType, setDonationType] = useState<"one_time" | "monthly">("one_time");
   const [selectedAmount, setSelectedAmount] = useState<number | null>(200);
   const [customAmount, setCustomAmount] = useState("");
@@ -219,14 +230,6 @@ export function DonateContent() {
   const [company, setCompany] = useState("");
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [fund, setFund] = useState<DonationFundId>("general");
-
-  // Preselect a fund from ?fund= (e.g. sponsor links pass making-moments)
-  useEffect(() => {
-    const requested = searchParams.get("fund");
-    if (requested && DONATION_FUNDS.some((f) => f.id === requested)) {
-      setFund(requested as DonationFundId);
-    }
-  }, [searchParams]);
 
   // Scroll to top on mount
   useEffect(() => {
@@ -292,6 +295,9 @@ export function DonateContent() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <FundFromLink onFund={setFund} />
+      </Suspense>
       {/* 1. Hero — light, human, the ask */}
       <section className="relative overflow-hidden bg-[#F5F7FC] ff-light bg-warm-glow">
         <div className="absolute inset-0 bg-dots opacity-60" aria-hidden />

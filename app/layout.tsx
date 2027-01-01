@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteAnalytics } from "@/components/site-analytics";
+import { EarlyShow } from "@/components/site/early-show";
 import { EarlySubmit } from "@/components/site/early-submit";
 import { Archivo, Geist_Mono, Public_Sans } from "next/font/google";
 import "./globals.css";
@@ -87,6 +88,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <EarlySubmit />
+        <EarlyShow />
         {children}
         <Toaster position="top-right" />
         {/* Page visits, cookie-free and without ad trackers (Vercel Web Analytics). */}
