@@ -1,5 +1,6 @@
 "use client";
 
+import { cloneElement, isValidElement, type ReactElement } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ const buttonVariants = cva(
 interface ButtonProps
   extends ButtonPrimitive.Props,
     VariantProps<typeof buttonVariants> {
+  /** The one thing inside (a link, say) becomes the button, instead of sitting inside one. */
   asChild?: boolean;
 }
 
@@ -59,8 +61,18 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  asChild = false,
   ...props
 }: ButtonProps) {
+  if (asChild && isValidElement(props.children)) {
+    const { children, ...rest } = props;
+    const child = children as ReactElement<{ className?: string }>;
+    return cloneElement(child, {
+      "data-slot": "button",
+      ...rest,
+      className: cn(buttonVariants({ variant, size }), className as string | undefined, child.props.className),
+    } as Partial<{ className?: string }>);
+  }
   return (
     <ButtonPrimitive
       data-slot="button"

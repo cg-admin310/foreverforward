@@ -309,11 +309,13 @@ export default async function EventPage({ params }: EventPageProps) {
                       <span className="text-2xl font-bold text-[var(--ff-secondary)]">Free Event</span>
                     )}
                   </div>
-                  <Button asChild={false} size="lg" className="w-full" disabled={isSoldOut}>
-                    <a href="#register">
-                      {isSoldOut ? 'Sold Out' : 'Get Tickets'}
-                    </a>
-                  </Button>
+                  {isSoldOut ? (
+                    <Button size="lg" className="w-full" disabled>Sold Out</Button>
+                  ) : (
+                    <Button asChild size="lg" className="w-full">
+                      <a href="#register">Get Tickets</a>
+                    </Button>
+                  )}
                 </div>
               )}
 

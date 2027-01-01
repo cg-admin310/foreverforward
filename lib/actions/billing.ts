@@ -648,7 +648,8 @@ export async function syncStripeInvoicesToDatabase(
       }
     }
 
-    revalidatePath("/billing");
+    // The billing page calls this as it loads, so it always shows what was just
+    // saved. Next doesn't allow revalidatePath there.
     return { success: true, data: { synced } };
   } catch (error) {
     console.error("Error in syncStripeInvoicesToDatabase:", error);
