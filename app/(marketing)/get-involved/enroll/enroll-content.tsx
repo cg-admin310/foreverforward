@@ -1149,7 +1149,7 @@ export function EnrollContent({
 
                 <ErrorSummary errors={errorItems} className="mt-6" />
 
-                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-8">
+                <form method="post" onSubmit={handleSubmit} noValidate className="mt-6 space-y-8">
                   {layout.sections.map((section) => (
                     <FormSection
                       key={section.title}

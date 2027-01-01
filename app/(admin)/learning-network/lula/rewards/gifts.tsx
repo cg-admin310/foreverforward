@@ -21,7 +21,7 @@ function CountIn({ item, digital, rewards, act, busy, onDone }: { item: Offer["i
   const [d, setD] = useState({ reward: "", points: suggest(item.value_cents), schools: SCHOOLS.map((s) => s.id) as School[], open: true, bin: "" });
   const same = rewards.filter((r) => r.digital === digital && r.status !== "closed");
   return (
-    <form
+    <form method="post"
       className="mt-3 space-y-4 rounded-lg bg-[#F5F7FC] p-4"
       onSubmit={async (e) => {
         e.preventDefault();

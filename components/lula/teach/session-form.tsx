@@ -33,7 +33,7 @@ export function SessionForm({ mode, data, from, kid, onClose }: { mode: Mode; da
   const say = SAY[mode];
   const base = { kids, minutes, place, bucket: area };
   return (
-    <form
+    <form method="post"
       className="max-w-3xl space-y-5 rounded-2xl bg-[var(--panel)] p-5 sm:p-7"
       onSubmit={async (e) => {
         e.preventDefault();

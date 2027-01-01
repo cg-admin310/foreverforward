@@ -151,7 +151,7 @@ function Maker({ onLeave }: { onLeave: () => void }) {
                   <button type="button" className="deck-btn deck-btn-navy mt-4" onClick={() => setStep("draw")}>Back to making maps</button>
                 </div>
               ) : (
-                <form
+                <form method="post"
                   className="deck-won"
                   onSubmit={(e) => {
                     e.preventDefault();

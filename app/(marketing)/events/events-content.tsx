@@ -771,7 +771,7 @@ export function EventsContent({
                   onBack={() => setClientSecret(null)}
                 />
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form method="post" onSubmit={handleSubmit} className="space-y-5">
                   {/* Ticket Types Selection */}
                   {hasTicketTypes ? (
                     <div>

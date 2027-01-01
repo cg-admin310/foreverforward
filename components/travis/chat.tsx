@@ -135,7 +135,7 @@ export function TravisChat({
           {error && <p className="rounded-lg bg-[#FDECEA] px-3 py-2 text-sm text-[#8C1D18]">{error}</p>}
         </div>
       </div>
-      <form
+      <form method="post"
         onSubmit={(e) => {
           e.preventDefault();
           send(draft);

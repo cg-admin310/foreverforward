@@ -60,7 +60,7 @@ export function Guess({ answer, color, big }: { answer: string; color: string; b
           </p>
         </div>
       ) : (
-        <form
+        <form method="post"
           className="flex flex-wrap gap-3"
           onSubmit={(e) => {
             e.preventDefault();

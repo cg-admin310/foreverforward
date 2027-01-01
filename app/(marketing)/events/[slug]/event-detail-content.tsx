@@ -227,7 +227,7 @@ export function EventDetailContent({ event, eventTypeLabel }: EventDetailContent
 
   return (
     <div className="bg-white ff-light rounded-2xl border border-[#CBD2E3] overflow-hidden">
-      <form onSubmit={handleSubmit} className="p-6 lg:p-8 space-y-6">
+      <form method="post" onSubmit={handleSubmit} className="p-6 lg:p-8 space-y-6">
         {/* Ticket Types Selection */}
         {hasTicketTypes ? (
           <div>

@@ -667,7 +667,7 @@ function DeviceCard({
                 : `Not seen for ${ago(d.unseenSeconds)}. Check it's on, the simulator is open and it has Wi-Fi.`}
             </p>
             {pairing ? (
-              <form
+              <form method="post"
                 className="flex gap-2"
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -718,7 +718,7 @@ function DeviceCard({
         {!t && (
           <div className="border-t border-[var(--ff-line-soft)] pt-3">
             {ready.length > 0 ? (
-              <form
+              <form method="post"
                 className="flex flex-wrap items-end gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -829,7 +829,7 @@ function AssignPanel({
             : "Nobody is ready for a headset yet: learners sign the agreement first."}
         </p>
       ) : (
-        <form
+        <form method="post"
           className="mt-4 space-y-3"
           onSubmit={async (e) => {
             e.preventDefault();

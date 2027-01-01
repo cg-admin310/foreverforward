@@ -12,7 +12,7 @@ export function AskForm({ about, little, subject = "", tutor = "", times = [] }:
   const [error, setError] = useState<string | null>(null);
   if (state === "sent") return <p role="status" className="rounded-2xl bg-[var(--panel)] p-6 text-lg font-semibold">Got it. Someone from Forever Forward will write back to you.</p>;
   return (
-    <form
+    <form method="post"
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={async (e) => {
         e.preventDefault();

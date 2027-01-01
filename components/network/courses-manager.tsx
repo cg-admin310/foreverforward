@@ -306,7 +306,7 @@ function OfferingForm({ orgId, course, onSaved }: { orgId: string; course: Manag
   );
 
   return (
-    <form onSubmit={submit} className="space-y-4 border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
+    <form method="post" onSubmit={submit} className="space-y-4 border-t border-[#D5DBEA] bg-[#F0F3FA] ff-light p-4 sm:p-5">
       {error && <Notice>{error}</Notice>}
       <fieldset>
         <legend className="mb-2 text-sm font-medium">How will members take it?</legend>
@@ -521,7 +521,7 @@ function NewCourseForm({ orgId, slug }: { orgId: string; slug: string }) {
 
   return (
     <Panel className="p-5">
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <form method="post" onSubmit={submit} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         {error && (
           <div className="sm:col-span-3">
             <Notice>{error}</Notice>

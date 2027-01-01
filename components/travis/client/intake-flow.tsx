@@ -113,7 +113,7 @@ export function IntakeFlow({ via, answers, setAnswers, sent, onSent, onClose, on
       </div>
       <div className="mt-1 flex"><ProgressBar percent={Math.round((100 * at) / INTAKE.length)} /></div>
 
-      <form className="mt-8" onSubmit={(e) => { e.preventDefault(); next(); }}>
+      <form method="post" className="mt-8" onSubmit={(e) => { e.preventDefault(); next(); }}>
         <h2 ref={heading} tabIndex={-1} id="intake-q" className="text-2xl font-bold leading-snug tracking-tight outline-none sm:text-[28px]">{q.label}</h2>
         <p id="intake-why" className="mt-2 text-[var(--ff-muted)]">{q.why}</p>
         <div className="mt-5">

@@ -450,7 +450,7 @@ export function Maker() {
           </p>
         )}
         {mine?.ready === "yes" && (
-          <form
+          <form method="post"
             className="mt-6 grid max-w-2xl gap-4"
             onSubmit={(e) => {
               e.preventDefault();

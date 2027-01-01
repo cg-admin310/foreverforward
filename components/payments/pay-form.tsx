@@ -109,7 +109,7 @@ function Fields({ payLabel, note, onBack }: PayFormProps) {
   };
 
   return (
-    <form onSubmit={pay} className="space-y-6">
+    <form method="post" onSubmit={pay} className="space-y-6">
       {back}
       <div>
         <h3 className="mb-3 font-semibold text-[#0F1E45]">Name and address</h3>

@@ -57,7 +57,7 @@ export function FirstNoticeForm({ initialInterest, compact = false }: { initialI
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl bg-white ff-light p-6 text-[#0F1E45] shadow-xl sm:p-7">
+    <form method="post" onSubmit={submit} className="rounded-2xl bg-white ff-light p-6 text-[#0F1E45] shadow-xl sm:p-7">
       <div className="space-y-4">
         {error && <Notice>{error}</Notice>}
         <div className={cn("grid gap-4", !compact && "sm:grid-cols-2")}>

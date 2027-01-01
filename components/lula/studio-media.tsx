@@ -110,7 +110,7 @@ export function Videos({ videos, ready }: { videos: TutorVideo[]; ready: boolean
     <section>
       <h2 className="lula-shout text-3xl">New video</h2>
       <p className="mt-2 text-[var(--soft)]">One idea, under two minutes. Only you on camera, never a kid. Up to 50 MB.</p>
-      <form
+      <form method="post"
         ref={form}
         className="mt-6 space-y-5"
         onSubmit={(e) => {

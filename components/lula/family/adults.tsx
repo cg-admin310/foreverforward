@@ -25,7 +25,7 @@ function InviteForm({ kid, others, done }: { kid: FamilyKid; others: FamilyKid[]
   const [can, setCan] = useState<"see" | "manage">("see");
   const [kids, setKids] = useState([kid.id]);
   return (
-    <form
+    <form method="post"
       className="mt-5 max-w-2xl rounded-xl bg-[var(--deep)] p-5"
       onSubmit={async (e) => {
         e.preventDefault();

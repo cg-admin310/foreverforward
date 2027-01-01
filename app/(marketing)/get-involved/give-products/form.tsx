@@ -51,7 +51,7 @@ export function GiveProductsForm({ test }: { test: boolean }) {
       </div>
     );
   return (
-    <form
+    <form method="post"
       className="space-y-9 rounded-3xl bg-white p-6 shadow-sm sm:p-9"
       onSubmit={async (e) => {
         e.preventDefault();

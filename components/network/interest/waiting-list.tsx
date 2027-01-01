@@ -139,7 +139,7 @@ function AddPanel({
   };
 
   return (
-    <form onSubmit={add} className="mt-3 grid gap-3 rounded-lg bg-[#F5F7FC] p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+    <form method="post" onSubmit={add} className="mt-3 grid gap-3 rounded-lg bg-[#F5F7FC] p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
       <Field label="Class">
         <select className={inputClass} value={classId} onChange={(e) => setClassId(e.target.value)}>
           {classes.map((c) => (

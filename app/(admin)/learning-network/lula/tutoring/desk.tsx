@@ -188,7 +188,7 @@ function Fund({ d, act, busy }: Shared) {
       </div>
       {d.admin && (
         <div className="grid gap-3 lg:grid-cols-2">
-          <form
+          <form method="post"
             className={card}
             onSubmit={(e) => {
               e.preventDefault();
@@ -204,7 +204,7 @@ function Fund({ d, act, busy }: Shared) {
               Save the rate
             </Button>
           </form>
-          <form
+          <form method="post"
             className={card}
             onSubmit={async (e) => {
               e.preventDefault();
@@ -259,7 +259,7 @@ function Match({ d, act, busy }: Shared) {
   const can = d.tutors.filter((t) => t.status === "approved" && (!school || t.schools.includes(school)));
   return (
     <Section title="Match a kid with a tutor" about="Their parent gets an email and says yes or no.">
-      <form
+      <form method="post"
         className={`${card} grid items-end gap-3 sm:grid-cols-[1fr_1fr_10rem_auto]`}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -327,7 +327,7 @@ function TutorRow({ t, d, act, busy }: Shared & { t: FundTutor }) {
         </span>
         {t.status === "approved" && !t.link && !t.place && <span className="ml-2 text-sm font-semibold text-[#A3271A]">Needs a meeting spot</span>}
       </summary>
-      <form
+      <form method="post"
         className="mt-4 grid items-end gap-3 sm:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();

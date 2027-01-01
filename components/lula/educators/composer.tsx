@@ -32,7 +32,7 @@ export function Composer({ tutor, sample }: { tutor: Tutor; sample?: boolean }) 
   const puzzle = kind.id === "challenge";
   return (
     <div className="grid items-start gap-8 lg:grid-cols-2">
-      <form
+      <form method="post"
         className="space-y-5"
         onSubmit={async (e) => {
           e.preventDefault();

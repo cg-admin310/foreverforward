@@ -49,7 +49,7 @@ export function Studio({ tutor, videos }: { tutor: Tutor | null; videos: TutorVi
         <h2 className="lula-shout text-3xl">Your profile</h2>
         <p className="mt-2 text-[var(--soft)]">{STATUS[tutor?.status ?? "draft"]}</p>
         <PhotoBox tutor={tutor} />
-        <form
+        <form method="post"
           className="mt-6 space-y-5"
           onSubmit={(e) => {
             e.preventDefault();

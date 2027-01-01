@@ -100,7 +100,7 @@ export function FinishJoining({ orgSlug, orgName, message }: { orgSlug: string; 
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form method="post" onSubmit={submit} className="space-y-4">
       <p className="text-[15px] text-[#26345F]">One more step to get in{orgName ? ` to ${orgName}` : ""}.</p>
       <Notice tone={error ? "bad" : "warn"}>{error ?? asking}</Notice>
       <AgeFields
@@ -187,7 +187,7 @@ export function AuthCard({
   if (details) return <FinishJoining orgSlug={org.slug} orgName={org.name} message={details} />;
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form method="post" onSubmit={submit} className="space-y-4">
       {error && <Notice>{error}</Notice>}
       {mode === "join" && (
         <Field label="Your name">

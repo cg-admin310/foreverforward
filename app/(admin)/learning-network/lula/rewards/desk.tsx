@@ -88,7 +88,7 @@ function RewardForm({ from, partners, onDone, act, busy }: { from: Draft; partne
   const [d, setD] = useState<Draft>(from);
   const set = (x: Partial<Draft>) => setD({ ...d, ...x });
   return (
-    <form
+    <form method="post"
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -198,7 +198,7 @@ function CodesForm({ r, act, busy }: { r: DeskReward } & Shared) {
   const [codes, setCodes] = useState("");
   const [why, setWhy] = useState("donated");
   return (
-    <form
+    <form method="post"
       className="mt-3 space-y-3 border-t border-[#E3E8F3] pt-3"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -228,7 +228,7 @@ function CodesForm({ r, act, busy }: { r: DeskReward } & Shared) {
 function StockForm({ r, partners, act, busy }: { r: DeskReward; partners: DeskPartner[] } & Shared) {
   const [m, setM] = useState({ size: "", qty: 1, why: "donated", partner: r.partner_id ?? "", note: "" });
   return (
-    <form
+    <form method="post"
       className="mt-3 grid items-end gap-3 border-t border-[#E3E8F3] pt-3 sm:grid-cols-3"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -317,7 +317,7 @@ function RewardRow({ r, partners, act, busy }: { r: DeskReward; partners: DeskPa
 function PartnerForm({ from, onDone, act, busy }: { from: Omit<DeskPartner, "id" | "given"> & { id: string | null }; onDone: () => void } & Shared) {
   const [d, setD] = useState(from);
   return (
-    <form
+    <form method="post"
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={async (e) => {
         e.preventDefault();

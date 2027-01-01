@@ -12,7 +12,7 @@ export function ParentSetup({ signedInAs, invited = false }: { /** They came fro
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <form
+    <form method="post"
       className="grid gap-5 sm:grid-cols-2"
       onSubmit={async (e) => {
         e.preventDefault();

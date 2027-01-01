@@ -68,7 +68,7 @@ export function PracticeView({ orgId, practice: p, memberName }: { orgId: string
             <p className="text-sm text-[var(--ff-muted)]">
               Before you&apos;re given a headset, read each point and tick it, then type your name to sign.
             </p>
-            <form onSubmit={sign} className="mt-4 space-y-4">
+            <form method="post" onSubmit={sign} className="mt-4 space-y-4">
               <ul className="space-y-2.5">
                 {XR_AGREEMENT_POINTS.map((point, i) => (
                   <li key={point}>

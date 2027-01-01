@@ -45,7 +45,7 @@ export function GetStartedForm() {
   }
 
   return (
-    <form
+    <form method="post"
       noValidate
       className="space-y-5"
       onSubmit={async (e) => {

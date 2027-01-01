@@ -63,7 +63,7 @@ function ReportButton({ orgId, target, small = false }: { orgId: string; target:
     );
   }
   return (
-    <form onSubmit={send} className="mt-2 flex w-full flex-wrap items-center gap-2 rounded-lg border border-[#D5DBEA] bg-white ff-light p-2">
+    <form method="post" onSubmit={send} className="mt-2 flex w-full flex-wrap items-center gap-2 rounded-lg border border-[#D5DBEA] bg-white ff-light p-2">
       <input
         className={cn(inputClass, "min-w-0 flex-1 py-1.5 text-sm")}
         value={reason}
@@ -160,7 +160,7 @@ export function Composer({
   const discussion = kind === "discussion";
   return (
     <Panel className="p-4 sm:p-5">
-      <form onSubmit={submit}>
+      <form method="post" onSubmit={submit}>
         <div className="flex gap-3">
           <Avatar name={me.name} />
           <div className="min-w-0 flex-1 space-y-3">
@@ -344,7 +344,7 @@ export function Replies({
       ))}
       {error && <Notice>{error}</Notice>}
       {me.canReply !== false && (
-        <form onSubmit={send} className="flex items-center gap-2.5">
+        <form method="post" onSubmit={send} className="flex items-center gap-2.5">
           <Avatar name={me.name} size={28} />
           <input
             className={cn(inputClass, "py-2")}

@@ -48,7 +48,7 @@ function Shell({ onSubmit, busy, sent, wrong, button, done, after, trap, childre
     );
   }
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5 rounded-2xl border border-[#CBD2E3] bg-white p-5 ff-light sm:grid-cols-2 sm:p-8">
+    <form method="post" onSubmit={onSubmit} noValidate className="grid gap-5 rounded-2xl border border-[#CBD2E3] bg-white p-5 ff-light sm:grid-cols-2 sm:p-8">
       {children}
       {/* Left empty by people; bots fill it. */}
       <div className="hidden" aria-hidden>

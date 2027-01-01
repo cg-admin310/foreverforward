@@ -258,7 +258,7 @@ function EventForm({
 
   return (
     <Panel className="p-5">
-      <form onSubmit={submit} className="space-y-3.5">
+      <form method="post" onSubmit={submit} className="space-y-3.5">
         <h2 className="font-semibold">New event</h2>
         {error && <Notice>{error}</Notice>}
         <Field label="What's happening?">

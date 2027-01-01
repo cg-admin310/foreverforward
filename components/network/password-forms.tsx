@@ -47,7 +47,7 @@ export function ForgotPasswordForm({ orgSlug }: { orgSlug: string }) {
     );
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form method="post" onSubmit={submit} className="space-y-4">
       {error && <Notice>{error}</Notice>}
       <Field label="Email">
         <input className={inputClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
@@ -173,7 +173,7 @@ export function ResetPasswordForm({ orgSlug }: { orgSlug: string }) {
     );
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form method="post" onSubmit={submit} className="space-y-4">
       {error && <Notice>{error}</Notice>}
       <Field label="New password" hint="At least 8 characters.">
         <input className={inputClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={8} required />

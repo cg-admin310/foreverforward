@@ -439,7 +439,7 @@ export function ClassCodeField({
   };
 
   return (
-    <form onSubmit={submit} className="text-sm">
+    <form method="post" onSubmit={submit} className="text-sm">
       <label htmlFor={`class-code-${tone}`} className={cn("block", t.muted)}>
         {enrolled ? "In a class? Enter its code to join it. Your progress comes with you." : "Have a class code?"}
       </label>

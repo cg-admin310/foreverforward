@@ -53,7 +53,7 @@ export function ActionForm({
   });
 
   return (
-    <form
+    <form method="post"
       className="rounded-xl border border-[#F2A93B] bg-[#FFFBF3] p-4"
       onSubmit={async (e) => {
         e.preventDefault();

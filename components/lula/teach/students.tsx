@@ -16,7 +16,7 @@ function Invite() {
   const { busy, run, note } = useRun();
   const [email, setEmail] = useState("");
   return (
-    <form
+    <form method="post"
       className={card}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -42,7 +42,7 @@ function Offer({ kids }: { kids: Teaching["inClass"] }) {
   const [kid, setKid] = useState(kids[0].id);
   const [area, setArea] = useState<BucketId>("math");
   return (
-    <form
+    <form method="post"
       className={card}
       onSubmit={(e) => {
         e.preventDefault();

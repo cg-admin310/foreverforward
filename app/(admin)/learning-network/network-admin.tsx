@@ -275,7 +275,7 @@ function NewOrgForm({ onCreated }: { onCreated: (message: string, tone?: "good" 
 
   return (
     <Panel className="p-5 sm:p-6">
-      <form onSubmit={submit} className="space-y-6">
+      <form method="post" onSubmit={submit} className="space-y-6">
         {error && <Notice>{error}</Notice>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Organization name">

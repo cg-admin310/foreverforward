@@ -275,7 +275,7 @@ export function LeadsTable({
     <>
       {/* Filters */}
       <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
-        <form onSubmit={handleSearch} className="space-y-4">
+        <form method="post" onSubmit={handleSearch} className="space-y-4">
           {/* Search and Primary Filters */}
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1 relative">

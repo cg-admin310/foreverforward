@@ -49,7 +49,7 @@ export function Reports({ list, school, canSend }: { list: BookReport[]; school:
   return (
     <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
       {canSend ? (
-        <form
+        <form method="post"
           id="report"
           className="space-y-6 scroll-mt-32 rounded-2xl bg-[var(--panel)] p-5 sm:p-8"
           onSubmit={async (e) => {

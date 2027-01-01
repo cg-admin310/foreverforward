@@ -35,7 +35,7 @@ export function PacketReplyForm({ packetKey, picks, total, lines }: { packetKey:
   }
 
   return (
-    <form
+    <form method="post"
       noValidate
       className="space-y-5 rounded-2xl border border-white/15 bg-white/[0.03] p-6 sm:p-8"
       onSubmit={async (e) => {

@@ -153,7 +153,7 @@ export function CourseMaker({ voice, into, subjects, teaches }: { voice: string;
   }
 
   return (
-    <form
+    <form method="post"
       className="max-w-3xl"
       onSubmit={(e) => {
         e.preventDefault();

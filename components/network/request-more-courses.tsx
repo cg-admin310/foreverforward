@@ -64,7 +64,7 @@ export function RequestMoreCourses({ orgId }: { orgId: string }) {
             </Button>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-5">
+          <form method="post" onSubmit={submit} className="space-y-5">
             {error && <Notice>{error}</Notice>}
             <fieldset>
               <legend className="text-sm font-semibold">Which courses?</legend>

@@ -363,7 +363,7 @@ function AddMemberForm({ orgId, onDone }: { orgId: string; onDone: () => void })
 
   return (
     <Panel className="p-5">
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <form method="post" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         {error && (
           <div className="sm:col-span-2">
             <Notice>{error}</Notice>

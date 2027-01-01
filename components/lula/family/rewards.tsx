@@ -18,7 +18,7 @@ function Ask({ o, kid, open }: { o: FamilyOrder; kid: string; open: boolean }) {
   const [how, setHow] = useState<How>(o.digital ? "digital" : o.how === "pickup" && o.pickup ? "pickup" : o.ships ? "ship" : "pickup");
   const [to, setTo] = useState("");
   return (
-    <form
+    <form method="post"
       className="mt-4 rounded-xl border-2 border-[var(--gold)] p-5"
       onSubmit={(e) => {
         e.preventDefault();

@@ -24,7 +24,7 @@ function Goal({ s }: { s: StudentPage["student"] }) {
   const [goal, setGoal] = useState(s.goal);
   const [area, setArea] = useState<BucketId>(s.bucket);
   return (
-    <form
+    <form method="post"
       className={card}
       onSubmit={(e) => {
         e.preventDefault();
@@ -60,7 +60,7 @@ function Home({ kid, name }: { kid: string; name: string }) {
   const { busy, run, note } = useRun();
   const [body, setBody] = useState("");
   return (
-    <form
+    <form method="post"
       className={card}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -86,7 +86,7 @@ function Give({ kid, courses }: { kid: string; courses: StudentPage["courses"] }
   const course = picked || courses[0]?.id || "";
   if (!courses.length) return note;
   return (
-    <form
+    <form method="post"
       className="mt-5"
       onSubmit={(e) => {
         e.preventDefault();

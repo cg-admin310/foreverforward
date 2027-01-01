@@ -429,7 +429,7 @@ export function DonateContent() {
                 />
               </>
             ) : (
-            <form onSubmit={handleDonate}>
+            <form method="post" onSubmit={handleDonate}>
             {/* Step 1: Direct your gift — every fund */}
             <div className="mb-8">
               <p className="text-sm font-semibold text-[#0F1E45] mb-1">

@@ -51,7 +51,7 @@ export function NotifyForm({
 
   const errorId = `${id}-msg`;
   return (
-    <form onSubmit={onSubmit} noValidate className="w-full max-w-md">
+    <form method="post" onSubmit={onSubmit} noValidate className="w-full max-w-md">
       <label htmlFor={`${id}-email`} className={cn("block text-sm font-semibold", light ? "text-white" : "text-[#0F1E45]")}>
         {label}
       </label>

@@ -33,7 +33,7 @@ function Ask({ kid, data }: { kid: FamilyKid; data: FamilyTutoring }) {
     );
   const picked = choices.find((c) => c.id === tutor);
   return (
-    <form
+    <form method="post"
       className="mt-4 max-w-2xl space-y-5 rounded-xl bg-[var(--deep)] p-5"
       onSubmit={async (e) => {
         e.preventDefault();

@@ -43,7 +43,7 @@ export function ProgramFinder() {
       </h2>
       <p className="mt-2 max-w-2xl text-[var(--ff-muted)]">Tell us who you are and what you&apos;re after. We&apos;ll point you to what fits.</p>
 
-      <form
+      <form method="post"
         className="mt-5"
         onSubmit={(e) => {
           e.preventDefault();

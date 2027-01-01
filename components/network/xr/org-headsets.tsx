@@ -212,7 +212,7 @@ function PairPanel({
         this is once per headset. If one shows a code again (after a restart), pair it as the headset it replaces: it keeps its
         name, stays with its learner, and a running job carries on.
       </p>
-      <form
+      <form method="post"
         className="mt-3 space-y-2"
         onSubmit={async (e) => {
           e.preventDefault();

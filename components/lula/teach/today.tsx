@@ -67,7 +67,7 @@ function Live({ s, link: video, onDone }: { s: Session; link: string; onDone: (t
           )}
         </div>
       ) : (
-        <form
+        <form method="post"
           className="mt-6 max-w-3xl space-y-6"
           onSubmit={async (e) => {
             e.preventDefault();

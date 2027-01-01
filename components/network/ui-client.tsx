@@ -348,7 +348,7 @@ export function PromptDialog({
   });
   return (
     <dialog ref={ref} aria-modal="true" aria-labelledby={titleId} {...backdropProps} className={DIALOG_BASE}>
-      <form
+      <form method="post"
         className="p-5"
         onSubmit={(e) => {
           e.preventDefault();

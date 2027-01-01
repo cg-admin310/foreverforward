@@ -63,7 +63,7 @@ function AddKid({ checked, first, lula }: { checked: boolean; first: boolean; /*
       </div>
     );
   return (
-    <form
+    <form method="post"
       className={card}
       onSubmit={async (e) => {
         e.preventDefault();

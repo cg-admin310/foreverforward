@@ -206,7 +206,7 @@ export function DemographicsCard({
         <li>You can change or remove them any time.</li>
       </ul>
 
-      <form onSubmit={save} className="mt-5 space-y-5">
+      <form method="post" onSubmit={save} className="mt-5 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Zip code" hint="Where you live. 5 digits.">
             <input

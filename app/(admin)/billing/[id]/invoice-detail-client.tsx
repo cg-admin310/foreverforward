@@ -525,7 +525,7 @@ function AddLineItemModal({
       <div className="bg-white ff-light rounded-xl w-full max-w-md p-6">
         <h2 className="text-lg font-semibold text-brand-black mb-4">Add Line Item</h2>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Description

@@ -102,7 +102,7 @@ function Crack({ l }: { l: Level }) {
   let n = -1;
   const words = m.text.split(" ").map((w) => [...w].map((ch) => ({ ch, i: ++n })));
   return (
-    <form
+    <form method="post"
       onSubmit={(e) => {
         e.preventDefault();
         const wrong = letters.filter((c, i) => mine[i] !== c).length;

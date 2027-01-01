@@ -50,7 +50,7 @@ function BookingForm({ onSaved }: { onSaved: () => void }) {
   const setHour = (i: number, change: Partial<BookingSettings["hours"][number]>) => set({ hours: b.hours.map((h, j) => (j === i ? { ...h, ...change } : h)) });
 
   return (
-    <form
+    <form method="post"
       className="space-y-6"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -144,7 +144,7 @@ export function AddPersonDialog({ open, onClose, onAdded }: { open: boolean; onC
       <DialogContent className={wide}>
         <DialogTitle className="text-lg font-semibold">Add a person</DialogTitle>
         <DialogDescription>This starts their case and puts it on your list.</DialogDescription>
-        <form
+        <form method="post"
           className="space-y-4"
           onSubmit={async (e) => {
             e.preventDefault();

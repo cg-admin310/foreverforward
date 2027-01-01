@@ -284,7 +284,7 @@ export function Chat({ pal, gone, pals, nudge, onBack }: { pal: Pal; gone: boole
               </p>
             </div>
           )}
-          <form
+          <form method="post"
             className="sticky bottom-0 mt-3 bg-[var(--deep)] pb-1 pt-2"
             onSubmit={(e) => {
               e.preventDefault();

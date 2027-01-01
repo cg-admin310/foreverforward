@@ -34,7 +34,7 @@ export function ContactForm({ id, hasEmail, start: initial }: { id: string; hasE
   const set = (k: keyof Start, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
-    <form
+    <form method="post"
       className="mt-3"
       onSubmit={(e) => {
         e.preventDefault();

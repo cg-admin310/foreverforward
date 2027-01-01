@@ -67,7 +67,7 @@ export function SponsorRequestForm({ initial, initialRole = "" }: { initial: str
   }
 
   return (
-    <form onSubmit={submit} className="mt-10 space-y-7" noValidate>
+    <form method="post" onSubmit={submit} className="mt-10 space-y-7" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="sp-name" className={label}>

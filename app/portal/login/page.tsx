@@ -64,7 +64,7 @@ function LoginInner() {
               <p className="text-red-400 text-sm">{error}</p>
             </div>
           )}
-          <form onSubmit={submit} className="space-y-5">
+          <form method="post" onSubmit={submit} className="space-y-5">
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/70" />
               <input

@@ -30,7 +30,7 @@ export function CheckWork({sheet,band,seed,peek,painted}:{
     <h2 className="text-2xl font-bold">{sheet.name} · {bucket(subject).name}</h2>
     <p>{skill} · Grows {GROWS[subject].many}</p>
     {done ? <p role="status" className="mt-3 font-bold">{done} {status==="guest"?"Saved on this device only.":status==="saved"?"Saved to your account.":status==="retry"?"Waiting to sync.":"Saving…"}</p> :
-    <form className="mt-3 grid gap-3" onSubmit={e=>{
+    <form method="post" className="mt-3 grid gap-3" onSubmit={e=>{
       e.preventDefault();
       const data = new FormData(e.currentTarget);
       if (!manual && painted && !painted()) return setError("Color a shape first.");

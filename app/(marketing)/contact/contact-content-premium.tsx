@@ -306,7 +306,7 @@ export function ContactContentPremium() {
                   </p>
                 </motion.div>
               ) : (
-                <form
+                <form method="post"
                   onSubmit={handleSubmit}
                   className="bg-[#F5F7FC] ff-light rounded-3xl p-6 sm:p-8 border border-[#D5DBEA]"
                 >

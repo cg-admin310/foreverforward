@@ -81,7 +81,7 @@ export function SignupForm() {
               <p className="text-white text-sm">{error}</p>
             </div>
           )}
-          <form onSubmit={submit} className="space-y-5">
+          <form method="post" onSubmit={submit} className="space-y-5">
             <fieldset>
               <legend className="block text-sm font-medium text-white mb-2">
                 Are you 18 or older? <span className="text-xs font-normal text-white/70">(required)</span>

@@ -35,7 +35,7 @@ export function ProfileForm({ initial }: { initial: LearnerProfile }) {
 
   return (
     <Panel className="p-5 sm:p-7">
-      <form onSubmit={submit} className="space-y-7">
+      <form method="post" onSubmit={submit} className="space-y-7">
         <fieldset>
           <legend className="mb-3 font-semibold">How should lessons read?</legend>
           <div className="grid gap-2 sm:grid-cols-2">

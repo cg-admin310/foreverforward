@@ -131,7 +131,7 @@ function Trip({ l, v }: { l: Level; v: MailLevel }) {
         <p className="mt-2 text-lg">From <strong className="text-[#4fd8c4]">{m.pads[0].name}</strong> to <strong className="text-[#ff9d76]">{m.pads[m.to].name}</strong>{m.via !== undefined && <>, stopping at <strong className="text-[#ffc542]">{m.pads[m.via].name}</strong></>}.</p>
         <p className="mt-4 min-h-14 rounded-2xl bg-[#1a2752] p-4 text-lg font-semibold" aria-live="polite">{legs ? `${parts.join(" + ")} = ?` : path.length > 1 ? path.map((p) => m.pads[p].name).join(", ") : "Tap a pad that's joined to yours."}</p>
         {!l.won && (
-          <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={(e) => (e.preventDefault(), send())}>
+          <form method="post" className="mt-4 flex flex-wrap items-end gap-3" onSubmit={(e) => (e.preventDefault(), send())}>
             <label className="text-lg font-semibold">
               My route takes
               <input value={typed} disabled={!there} onChange={(e) => setTyped(e.target.value)} inputMode={v.kind === "whole" ? "numeric" : "text"} autoComplete="off" placeholder={there ? (v.kind === "half" || v.kind === "quarter" ? "like 7 1/2" : "minutes") : "get there first"} className="deck-input mt-1 block w-48" />

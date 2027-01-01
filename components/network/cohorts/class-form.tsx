@@ -88,7 +88,7 @@ export function ClassForm({
   );
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form method="post" onSubmit={submit} className="space-y-4">
       {error && <Notice>{error}</Notice>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Class name" hint="Members see this, like “Spring evenings” or “Lincoln High, period 3”.">

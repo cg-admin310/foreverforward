@@ -49,7 +49,7 @@ export function BirthDateGate() {
     <Panel className="max-w-md p-6">
       <h2 className="text-lg font-semibold">First, your birth date.</h2>
       <p className="mt-1.5 text-[15px] text-[var(--ff-muted)]">This page is for adults in our programs, so we need it on file once.</p>
-      <form
+      <form method="post"
         className="mt-4 space-y-4"
         onSubmit={async (e) => {
           e.preventDefault();

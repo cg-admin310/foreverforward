@@ -181,7 +181,7 @@ export function SettingsForm({ org }: { org: NetOrg }) {
   const preview = orgThemeVars({ primary_color: primary, accent_color: accent }) as React.CSSProperties;
 
   return (
-    <form onSubmit={save} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <form method="post" onSubmit={save} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-6">
         <Panel className="space-y-5 p-5 sm:p-6">
           <h2 className="text-lg font-bold tracking-tight">Your brand</h2>

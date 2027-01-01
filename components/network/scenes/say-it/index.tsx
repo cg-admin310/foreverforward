@@ -248,7 +248,7 @@ function Talk({ setting, brand, palette, onEvent }: SceneProps & { setting: SayS
     );
   } else if (turn && typing) {
     actions = (
-      <form
+      <form method="post"
         className="w-[min(40rem,calc(100vw_-_3rem))] max-w-full p-1"
         onSubmit={(e) => {
           e.preventDefault();

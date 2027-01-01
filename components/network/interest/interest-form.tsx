@@ -68,7 +68,7 @@ export function InterestForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form method="post" onSubmit={submit} className="space-y-5">
       {error && <Notice>{error}</Notice>}
 
       <fieldset>

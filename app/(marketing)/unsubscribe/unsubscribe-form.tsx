@@ -21,7 +21,7 @@ export function UnsubscribeForm({ list, email, token, what }: { list: string; em
   }
 
   return (
-    <form
+    <form method="post"
       onSubmit={(ev) => {
         ev.preventDefault();
         setError(null);

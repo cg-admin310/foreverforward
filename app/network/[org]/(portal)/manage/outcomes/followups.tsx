@@ -85,7 +85,7 @@ function FollowupForm({
   };
 
   return (
-    <form onSubmit={save} className="mt-3 space-y-3 rounded-lg border border-[#D5DBEA] bg-[#FAF9F5] p-4">
+    <form method="post" onSubmit={save} className="mt-3 space-y-3 rounded-lg border border-[#D5DBEA] bg-[#FAF9F5] p-4">
       <p className="text-sm font-semibold">{checkpoint}-day follow-up</p>
       {learner.adult ? (
         <p className="text-sm text-[var(--ff-muted)]">Ask the learner, or use what you already know from your program.</p>

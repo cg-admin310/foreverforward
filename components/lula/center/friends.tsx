@@ -246,7 +246,7 @@ export function FriendsPanel({ meet: atFirst, canTalk, code, setCode, status, fr
       <button type="button" className="lula-btn w-full" disabled={busy} onClick={() => enter(openRoom)}>
         Open a room
       </button>
-      <form
+      <form method="post"
         onSubmit={(e) => {
           e.preventDefault();
           void enter(() => joinRoom(typed));

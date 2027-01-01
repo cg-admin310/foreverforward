@@ -14,7 +14,7 @@ export function LulaSignIn({ next }: { next: string | null }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <form
+    <form method="post"
       className="space-y-5"
       onSubmit={async (e) => {
         e.preventDefault();

@@ -45,7 +45,7 @@ export function RecordForm({ today }: { today: string }) {
     );
 
   return (
-    <form
+    <form method="post"
       className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();

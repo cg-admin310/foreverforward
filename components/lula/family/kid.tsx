@@ -226,7 +226,7 @@ function Settings({ k }: { k: FamilyKid }) {
             <p className="mt-1 text-lg leading-relaxed">
               {k.name} signs in at <strong>4everforward.net/lula/sign-in</strong> as <strong>{k.username}</strong>.
             </p>
-            <form
+            <form method="post"
               className="mt-4 max-w-md"
               onSubmit={async (e) => {
                 e.preventDefault();

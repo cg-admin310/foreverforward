@@ -204,7 +204,7 @@ export function QRScannerDialog({
           {/* Manual Entry */}
           <div className="space-y-2">
             <p className="text-sm text-[var(--ff-subtle)]">Or enter QR token manually:</p>
-            <form onSubmit={handleManualSubmit} className="flex gap-2">
+            <form method="post" onSubmit={handleManualSubmit} className="flex gap-2">
               <Input
                 value={manualToken}
                 onChange={(e) => setManualToken(e.target.value.toUpperCase())}
