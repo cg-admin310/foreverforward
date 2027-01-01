@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   UserCheck,
+  ListChecks,
   Network,
   Contact,
   Building2,
@@ -73,6 +74,7 @@ const navigation: NavGroup[] = [
     items: [
       { name: "Courses", href: "/courses", icon: BookOpen, roles: ["super_admin", "case_worker"] },
       { name: "Program Requests", href: "/program-requests", icon: UserCheck, roles: ["super_admin", "case_worker"] },
+      { name: "Teen waiting list", href: "/teen-waitlist", icon: ListChecks, roles: ["super_admin", "case_worker"] },
       { name: "Learning Network", href: "/learning-network", icon: Network, roles: ["super_admin", "case_worker"] },
     ],
   },
