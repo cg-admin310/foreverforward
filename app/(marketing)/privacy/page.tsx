@@ -300,7 +300,8 @@ export default function PrivacyPage() {
 
               <h2 className={h2}>Travis</h2>
               <p className={p}>
-                Travis is an AI assistant that works in three places. (A
+                Travis is an AI assistant that works in three places, and Sprig
+                is its helper in LULA. (A
                 phone line is{" "}
                 <Link href="/about/travis" className={link}>
                   still in development
@@ -310,11 +311,21 @@ export default function PrivacyPage() {
               <ul className={list}>
                 <li>
                   <strong>On our public pages:</strong> &ldquo;Ask Travis&rdquo;
-                  answers questions about Forever Forward. What you type goes to
-                  our AI provider, Anthropic, to write the answer. We don&apos;t
+                  answers questions about Forever Forward. What you type, and
+                  which page you&apos;re on, goes to our AI provider, Anthropic, to
+                  write the answer. We don&apos;t
                   save the chat, and nobody on our team reads it. It&apos;s gone
                   when you close or reload the page. Please don&apos;t type private
                   details. In an emergency, call 911, or call or text 988.
+                </li>
+                <li>
+                  <strong>In LULA:</strong> &ldquo;Ask Sprig&rdquo; answers
+                  parents&rsquo; and guardians&rsquo; questions the same way: what you
+                  type, and which page you&apos;re on, goes to Anthropic to write
+                  the answer, and we don&apos;t save it. Sprig knows whether
+                  you&apos;re signed in with a parent account, and can&apos;t see
+                  your kids, their work or their messages. It&apos;s for grown-ups,
+                  so a kid&apos;s sign-in can&apos;t use it.
                 </li>
                 <li>
                   <strong>For our case managers:</strong> Travis reads the cases

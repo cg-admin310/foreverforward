@@ -123,7 +123,7 @@ export async function runTravis(opts: {
 }
 
 /** A streaming response of newline-delimited events, with errors said plainly. */
-export function travisResponse(work: (emit: (e: TravisEvent) => void) => Promise<void>): Response {
+export function travisResponse(work: (emit: (e: TravisEvent) => void) => Promise<void>, name = "Travis"): Response {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -142,7 +142,7 @@ export function travisResponse(work: (emit: (e: TravisEvent) => void) => Promise
       } catch (err) {
         console.error("Travis failed:", err);
         const busy = err instanceof Anthropic.RateLimitError || (err instanceof Anthropic.APIError && (err.status ?? 0) >= 500);
-        emit({ t: "error", d: busy ? "Travis is busy right now. Try again in a minute." : "Travis couldn't finish that. Try again, or keep going without it." });
+        emit({ t: "error", d: busy ? `${name} is busy right now. Try again in a minute.` : `${name} couldn't finish that. Try again in a minute.` });
       }
       if (open) controller.close();
     },

@@ -204,7 +204,7 @@ export default function AccountabilityPage() {
                   calls and notes. A person approves each one before it goes
                   anywhere. Adults in our programs can ask it questions too. On
                   our public pages it answers questions about Forever Forward,
-                  and that chat isn&apos;t saved. A phone line is still in
+                  and that chat isn&apos;t saved. Sprig does the same for parents in LULA. A phone line is still in
                   development.
                 </li>
                 <li>

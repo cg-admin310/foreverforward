@@ -20,6 +20,7 @@ import { SCHOOL_COOKIE, type School } from "@/lib/lula/school";
 import { useMuted } from "@/lib/lula/sound";
 import { PICK } from "@/lib/lula/tracks/track";
 import type { LulaPlayer } from "@/lib/lula/server";
+import { ASK_SPRIG, AskSprig, openSprig, sprigIsHere } from "./ask-sprig";
 import { FreeTime } from "./free-time";
 import { LittlesLogo, PoweredBy } from "./logos";
 import { GoalStrip } from "./rewards/goal-strip";
@@ -144,6 +145,9 @@ export function LulaShell({ player, who, teacher = false, family = false, school
   // The real numbers are on the device. Show nothing until they load, never a made-up 100.
   const known = !!useDay();
   const on = (l: Tab) => (l.href === "/lula/little" || l.href === DECK || l.href === STUDIO || (parent && l.href === FAMILY.href) ? path === l.href : path.startsWith(l.href)) || [l.also ?? []].flat().some((a) => path.startsWith(a));
+  // Sprig's help desk is for grown-ups, never for a kid who's signed in.
+  const sprig = parent || (teacher && family) || !signedIn;
+  const sprigHere = sprig && (parent || sprigIsHere(path));
   const [menu, setMenu] = useState<string | null>(null);
   // It closes itself when you get where you were going.
   const open = menu === path;
@@ -259,6 +263,19 @@ export function LulaShell({ player, who, teacher = false, family = false, school
           <Link href="/lula/grown-ups" className="py-1.5 underline-offset-4 hover:underline">
             For grown-ups
           </Link>
+          {sprig && (
+            <Link
+              href={ASK_SPRIG}
+              className="py-1.5 underline-offset-4 hover:underline"
+              onClick={(e) => {
+                if (!sprigHere) return;
+                e.preventDefault();
+                openSprig();
+              }}
+            >
+              Grown-ups: ask Sprig
+            </Link>
+          )}
           {who !== "guest" && (
             <button
               type="button"
@@ -294,6 +311,7 @@ export function LulaShell({ player, who, teacher = false, family = false, school
           </Link>
         ))}
       </nav>
+      {sprig && <AskSprig here={sprigHere} family={family} />}
     </div>
   );
 }

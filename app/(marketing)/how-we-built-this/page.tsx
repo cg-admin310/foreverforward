@@ -109,6 +109,10 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           and the adults in our programs.
         </li>
         <li>
+          <strong>Sprig</strong>{" "}does the same for parents in LULA. That chat isn&apos;t saved either, and Sprig can&apos;t see any kid&apos;s
+          account.
+        </li>
+        <li>
           <strong>Messages from our forms</strong>{" "}are sorted by AI so they reach the right person. Notes from people who want to work here go straight to a person.
         </li>
         <li>

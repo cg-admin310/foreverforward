@@ -19,7 +19,7 @@ const ASK = [
 ];
 
 const TODAY = [
-  { title: "On this site", body: "Answers questions about our programs, classes and events, and sends you to the right page. We don't save that chat." },
+  { title: "On this site", body: "Answers questions about our programs, classes and events, and sends you to the right page. Short answers, and more if you ask. We don't save that chat." },
   { title: "For people in our programs", body: "Adults can go through their intake with Travis, book time with their case manager and keep up with their next steps." },
   { title: "For our case managers", body: "Looks up case details and drafts notes, emails and appointments. A person approves each one before it goes out." },
 ];
@@ -66,6 +66,9 @@ export default function TravisPage() {
             <div>
               <h2 className={H2}>Ground rules</h2>
               <Link href="/privacy" className={`${TEXT_LINK} mt-4 inline-block`}>How we handle your information</Link>
+              <p className="mt-6 leading-relaxed text-[#4A5677]">
+                Have a kid on LULA? Sprig, a small robot, is the helper for parents there. <Link href="/lula/grown-ups#ask-sprig" className={TEXT_LINK}>Ask Sprig</Link>
+              </p>
             </div>
             <CheckList items={RULES} className="text-lg" />
           </div>

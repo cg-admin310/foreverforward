@@ -1,7 +1,7 @@
 import type { TravisEvent } from "@/lib/travis/types";
 
 /** Posts to a Travis chat route and hands each event to `on` as it arrives. */
-export async function streamTravis(url: string, body: object, on: (e: TravisEvent) => void): Promise<void> {
+export async function streamTravis(url: string, body: object, on: (e: TravisEvent) => void, name = "Travis"): Promise<void> {
   let res: Response;
   try {
     res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -10,7 +10,7 @@ export async function streamTravis(url: string, body: object, on: (e: TravisEven
   }
   if (!res.ok || !res.body) {
     const j = (await res.json().catch(() => null)) as { error?: string } | null;
-    return on({ t: "error", d: j?.error ?? "Travis couldn't answer. Try again." });
+    return on({ t: "error", d: j?.error ?? `${name} couldn't answer. Try again.` });
   }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
@@ -34,5 +34,5 @@ export async function streamTravis(url: string, body: object, on: (e: TravisEven
   } catch {
     // fall through to the message below
   }
-  if (!finished) on({ t: "error", d: "The connection dropped before Travis finished. Try again." });
+  if (!finished) on({ t: "error", d: `The connection dropped before ${name} finished. Try again.` });
 }

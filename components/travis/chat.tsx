@@ -27,6 +27,7 @@ export function TravisChat({
   below,
   sendHistory = false,
   maxLength = 5000,
+  name = "Travis",
 }: {
   ref?: Ref<TravisChatHandle>;
   /** Put in the box to start with. They still press send. */
@@ -44,6 +45,8 @@ export function TravisChat({
   /** Send the conversation along, for a chat the server doesn't keep. */
   sendHistory?: boolean;
   maxLength?: number;
+  /** Who they're talking with. */
+  name?: string;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [draft, setDraft] = useState(startWith);
@@ -83,7 +86,7 @@ export function TravisChat({
         }
       }
       onEvent?.(e);
-    });
+    }, name);
     setStatus(null);
     setBusy(false);
     box.current?.focus();
@@ -93,7 +96,7 @@ export function TravisChat({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" role="log" aria-label="Chat with Travis">
+      <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" role="log" aria-label={`Chat with ${name}`}>
         {messages.length === 0 && (
           <div>
             <div className="text-[15px] leading-relaxed text-[#0F1E45]">{intro}</div>
@@ -143,7 +146,7 @@ export function TravisChat({
         className="flex items-end gap-2 border-t border-[#CBD2E3] p-3"
       >
         <label className="sr-only" htmlFor="travis-message">
-          Message Travis
+          Message {name}
         </label>
         <textarea
           id="travis-message"
