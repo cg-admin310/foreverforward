@@ -317,10 +317,6 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 /* ---------- Site 10: the Reward Center ---------- */
 
 /* Teens: the course list, one wide row each. */
-.course-row { display: grid; align-items: center; gap: 1rem 2.5rem; background: var(--c); margin-bottom: 0.75rem; padding: 1.6rem 1.4rem 1.8rem; color: #0b1230; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); transition: padding 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
-.course-n { font-size: 5rem; line-height: 0.8; }
-.course-lessons { display: flex; flex-direction: column; font-size: 1.05rem; font-weight: 500; line-height: 1.5; }
-@media (min-width: 900px) { .course-row { grid-template-columns: 6rem 1fr 18rem; padding: 2.2rem 2.4rem 2.6rem; } .course-row:hover { padding-left: 4rem; } .course-n { font-size: 8rem; } }
 
 /* Teens: a lookbook. Big pictures on white, few words, one panel. */
 .reward-count { color: var(--gold); }
@@ -1394,20 +1390,6 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
 .little .town :focus-visible { outline-color: #ffc542; }
 
 /* Learning paths: one row per subject, with a dot for every step. */
-.path-row { border-left: 6px solid var(--c); background: var(--panel); padding: 1.4rem 1.25rem 1rem; }
-.path-head { display: grid; gap: 1.25rem 2.5rem; }
-@media (min-width: 900px) { .path-row { padding: 1.8rem 2rem 1.1rem; } .path-head { grid-template-columns: 1fr 20rem; align-items: start; } }
-.path-dots { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.path-dots li { height: 0.85rem; width: 1.9rem; border: 2px solid var(--c); border-radius: 99px; }
-.path-dots li.is-done { background: var(--c); }
-.path-dots li.is-next { border-color: #fff; }
-.path-more { margin-top: 1rem; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.path-steps { display: grid; gap: 0.25rem; padding-bottom: 0.5rem; }
-@media (min-width: 900px) { .path-steps { grid-template-columns: 1fr 1fr; column-gap: 2rem; } }
-.path-step { display: flex; align-items: flex-start; gap: 0.9rem; border-radius: 0.75rem; padding: 0.7rem 0.6rem; }
-.path-step:hover { background: rgb(255 255 255 / 0.06); }
-.path-num { display: flex; height: 2.25rem; width: 2.25rem; flex-shrink: 0; align-items: center; justify-content: center; border: 2px solid var(--c); border-radius: 99px; font-weight: 800; }
-.path-step.is-done .path-num { background: var(--c); color: #0b1230; }
 .up-next { margin-top: 2rem; width: 100%; border-left: 6px solid var(--gold); background: var(--panel); padding: 1.25rem 1.4rem 1.5rem; text-align: left; }
 .up-next-gold { margin-top: 1.25rem; border-left-color: var(--ink); background: rgb(11 18 48 / 0.1); }
 
@@ -1776,3 +1758,91 @@ a.pod:hover { transform: scale(1.09); }
 .free-time { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 46; display: flex; width: max-content; max-width: calc(100vw - 1.5rem); transform: translateX(-50%); align-items: center; gap: 0.9rem; border: 3px solid #101d38; border-radius: 999px; background: #ffb92e; padding: 0.35rem 0.4rem 0.35rem 1.2rem; color: #101d38; font-weight: 700; font-size: 1.1rem; line-height: 1.1; }
 .free-time a { display: inline-flex; min-height: 44px; flex: none; align-items: center; border-radius: 999px; background: #101d38; padding: 0 1.1rem; color: #fff; }
 @media (max-width: 767px) { .free-time { top: 4.6rem; bottom: auto; font-size: 1rem; } }
+
+/* ---------- Courses: the posters, the route, the night of questions ---------- */
+.course-hero { position: relative; isolation: isolate; overflow: hidden; background: #0b1230; }
+.course-hero > img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; object-position: 40% 0; mask-image: linear-gradient(#000 70%, transparent); }
+.course-hero-words { position: relative; margin: -3.5rem auto 0; max-width: 96rem; padding: 0 1rem 2.5rem; }
+@media (min-width: 640px) { .course-hero-words { padding-inline: 1.5rem; } }
+@media (min-width: 900px) {
+  .course-hero > img { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 70%; height: 100%; aspect-ratio: auto; object-position: 50% 12%; mask-image: linear-gradient(90deg, transparent, #000 38%), linear-gradient(#000 62%, transparent); mask-composite: intersect; animation: course-push 24s ease-in-out infinite alternate; transform-origin: 62% 30%; }
+  .course-hero-words { margin-top: 0; padding-block: 6.5rem 11rem; }
+  .course-hero-words h1 { max-width: 8ch; }
+}
+@keyframes course-push { to { transform: scale(1.07); } }
+.course-wall { position: relative; margin-inline: auto; max-width: 96rem; padding: 0 1rem 3rem; }
+@media (min-width: 640px) { .course-wall { padding-inline: 1.5rem; } }
+@media (min-width: 900px) { .course-wall { margin-top: -6rem; } }
+.posters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.posters[data-few] { grid-template-columns: 1fr; }
+.poster { position: relative; isolation: isolate; display: flex; height: 100%; aspect-ratio: 0.72; align-items: flex-end; overflow: hidden; background: #101634; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+.posters[data-few] .poster { aspect-ratio: 0.9; }
+.poster > img { z-index: -2; object-fit: cover; object-position: 50% 0; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.poster::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #070b20 8%, #070b20e0 34%, transparent 66%); transition: background-color 0.35s; }
+/* The whole drawing shows; the words sit below the faces. */
+.posters:not([data-few]) .poster { aspect-ratio: 0.64; }
+.posters:not([data-few]) .poster > img { height: 73% !important; }
+.posters:not([data-few]) .poster::after { background-image: linear-gradient(0deg, #070b20 28%, #070b20cc 38%, transparent 56%); transition: background-color 0.35s; }
+.poster-words { display: flex; width: 100%; flex-direction: column; padding: 1rem 0.9rem 1.5rem; }
+.poster-tag { align-self: flex-start; padding: 0.1rem 0.6rem; background: var(--c); color: #0b1230; font-weight: 800; }
+.poster-name { margin-top: 0.5rem; font-size: clamp(1.25rem, 5.4vw, 2rem); overflow-wrap: break-word; }
+.posters[data-few] .poster-name { font-size: clamp(2.2rem, 10vw, 3.4rem); }
+.poster-line { margin-top: 0.6rem; font-size: 1.1rem; font-weight: 500; line-height: 1.35; }
+.posters:not([data-few]) .poster-line { display: none; }
+.poster-more { display: none; }
+.poster-foot { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; font-weight: 800; line-height: 1.2; }
+@media (max-width: 699px) { .posters:not([data-few]) .poster-foot { font-size: 0.95rem; justify-content: space-between; } .posters:not([data-few]) .poster-foot svg { display: none; } }
+.lula .poster:focus-visible { outline: 4px solid #fff; outline-offset: -8px; }
+@media (min-width: 700px) { .posters[data-few] { grid-template-columns: repeat(3, minmax(0, 1fr)); } .posters[data-few] .poster { aspect-ratio: 0.72; } .posters[data-few] .poster-name { font-size: clamp(1.8rem, 3.5vw, 3.4rem); } .poster-words { padding: 1.3rem 1.4rem 1.7rem; } .posters[data-few] .poster-line { font-size: clamp(1rem, 1.35vw, 1.2rem); } }
+@media (min-width: 1100px) { .posters { gap: 1rem; } .posters:not([data-few]) { grid-template-columns: repeat(5, minmax(0, 1fr)); } .posters:not([data-few]) .poster-name { font-size: clamp(1.45rem, 1.95vw, 1.95rem); } }
+/* With a mouse, a poster opens up and shows its lessons. */
+@media (hover: hover) and (min-width: 1100px) {
+  .poster:hover > img, .poster:focus-visible > img { transform: scale(1.06); }
+  .posters .poster:hover::after, .posters .poster:focus-visible::after { background-color: #070b20b8; }
+  .poster-more { display: grid; grid-template-rows: 0fr; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s, margin 0.45s; }
+  .poster:hover .poster-more, .poster:focus-visible .poster-more { max-height: 14rem; margin-top: 0.8rem; opacity: 1; }
+  .poster-more > span { display: flex; justify-content: space-between; gap: 0.8rem; border-top: 1px solid #ffffff38; padding: 0.4rem 0; font-weight: 600; line-height: 1.25; }
+  .poster-more i { flex-shrink: 0; font-style: normal; color: var(--c); }
+  .poster-more .is-done { text-decoration: line-through; text-decoration-color: var(--c); text-decoration-thickness: 2px; }
+}
+
+.route { margin-top: 2rem; }
+.route-tabs { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }
+.route-tabs button { flex: 1 0 auto; min-height: 3.5rem; padding: 0 1.3rem; background: var(--panel); font-size: 1.15rem; font-weight: 800; box-shadow: inset 0 -5px 0 var(--c); transition: background 0.2s, color 0.2s; }
+.route-tabs button:hover { background: color-mix(in srgb, var(--c) 30%, var(--panel)); }
+.route-tabs button[aria-pressed="true"] { background: var(--c); color: #0b1230; }
+.lula .route-tabs button:focus-visible { outline-offset: -5px; outline-color: #fff; }
+.route-stage { display: grid; background: var(--panel); border-top: 5px solid var(--c); animation: route-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes route-in { from { opacity: 0; transform: translateY(14px); } }
+.route-art { position: relative; isolation: isolate; display: flex; min-height: 31rem; align-items: flex-end; overflow: hidden; }
+.route-art > img { z-index: -2; object-fit: cover; object-position: 50% 0; }
+.route-art::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #070b20 12%, #070b20d9 40%, transparent 70%); }
+.route-words { padding: 1.5rem; }
+.route-words .lula-btn { padding-block: 0.7rem 0.85rem; line-height: 1.25; }
+.route-list { padding: 1.5rem 1rem; }
+.route-list ol { margin-top: 0.75rem; }
+.route-list li { position: relative; }
+.route-list li + li::before { content: ""; position: absolute; left: 1.9rem; top: -0.9rem; height: 1.8rem; width: 4px; background: color-mix(in srgb, var(--c) 45%, transparent); }
+.route-list li a { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.55rem; }
+.route-list li a:hover { background: #ffffff12; }
+.route-list strong { display: block; font-size: 1.15rem; line-height: 1.25; }
+.route-dot { z-index: 1; display: grid; height: 2.9rem; width: 2.9rem; flex-shrink: 0; place-items: center; border: 3px solid var(--c); border-radius: 50%; background: var(--panel); font-weight: 900; }
+.is-done .route-dot, .is-next .route-dot { background: var(--c); color: #0b1230; }
+.is-next .route-dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 35%, transparent); }
+@media (min-width: 1000px) { .route-stage { grid-template-columns: 1.1fr 1fr; } .route-art { min-height: 42rem; } .route-words { padding: 2.5rem; } .route-list { padding: 2rem 2rem 2rem 2.2rem; align-self: center; } }
+
+.wonder-night { position: relative; isolation: isolate; overflow: hidden; background: #0a1a52; }
+.wonder-night > img { display: block; width: 100%; height: auto; mask-image: linear-gradient(#000 75%, transparent); }
+.wonder-night > div { margin-top: -3rem; padding: 0 1rem 4rem; position: relative; }
+.wonder-lines { margin-top: 1.5rem; }
+.wonder-lines a { display: flex; min-height: 4.5rem; align-items: center; justify-content: space-between; gap: 1.5rem; border-top: 2px solid #ffffff33; padding: 1.1rem 0; transition: padding 0.3s cubic-bezier(0.2, 1, 0.3, 1), color 0.2s; }
+.wonder-lines a:hover { padding-left: 1rem; color: var(--gold); }
+.wonder-min { display: flex; flex-shrink: 0; align-items: center; gap: 0.3rem; font-weight: 800; }
+@media (min-width: 900px) { .wonder-night { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; } .wonder-night > img { height: 100%; min-height: 46rem; object-fit: cover; object-position: 50% 0; mask-image: linear-gradient(90deg, #000 70%, transparent); } .wonder-night > div { margin-top: 0; max-width: 54rem; padding: 4rem 2rem 4rem 1rem; } }
+
+.real-class { display: grid; height: 100%; overflow: hidden; background: var(--panel); clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
+.real-pic { position: relative; display: block; aspect-ratio: 1.1; overflow: hidden; }
+.real-pic img { object-fit: cover; object-position: 50% 20%; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.real-class:hover .real-pic img { transform: scale(1.05); }
+@media (min-width: 640px) { .real-class { grid-template-columns: 1fr 1.1fr; } .real-pic { aspect-ratio: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .course-hero > img, .route-stage { animation: none; } .poster > img, .real-pic img { transition: none; } }

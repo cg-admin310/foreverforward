@@ -17,7 +17,7 @@ const wide = "mx-auto max-w-7xl px-4 sm:px-6";
 /** Everywhere a teen can go, with a picture where there is one. */
 const PLACES = [
   { href: "/lula/center?go=valley", t: "Fix-it jobs", d: "The Center goes dark if nobody fixes it. Fly out to the valley with your SOLO.", art: "solar-gardens", big: true },
-  { href: "/lula/arcade", t: "LULA Arcade", d: "Play the games. Then go in the back and build your own.", art: "nova-arcade" },
+  { href: "/lula/arcade", t: "LULA Arcade", d: "Play the games. Then go in the back and build your own.", art: "lula-arcade" },
   { href: "/lula/projects", t: "Projects", d: `${PROJECTS.length} things to make with your hands. No kit to buy.`, art: "campus-day" },
   { href: "/lula/courses", t: "Courses", d: "How AI works. Where your paycheck goes. Four short lessons each.", art: "tram-stop" },
 ];
@@ -35,7 +35,7 @@ export default function LulaHome() {
         <div className="mt-9 grid gap-4 px-4 sm:px-6 lg:mx-auto lg:max-w-[96rem] lg:grid-cols-[1.45fr_1fr]">
           <div className="door p-6 sm:p-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/lula/nova-arcade.webp" alt="" className="object-[22%_30%] lg:object-[70%_30%]" />
+            <img src="/images/lula/high-outpost.webp" alt="" className="object-[46%_0%] lg:object-[32%_0%]" />
             <span aria-hidden className="absolute inset-0 -z-[1] bg-[linear-gradient(0deg,#070b20_6%,#070b20b0_38%,transparent_70%)]" />
             <h3 className="lula-shout text-5xl sm:text-7xl">LULA</h3>
             <p className="mt-3 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">6th to 12th grade. An open world to fix, an arcade where you build the games, a base of your own, and classes where you build the real thing.</p>

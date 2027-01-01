@@ -32,3 +32,21 @@ export function WonderList({ first }: { first: School | null }) {
     </ul>
   );
 }
+
+/** The same questions as big lines beside a picture, for the courses page. */
+export function WonderLines({ first }: { first: School | null }) {
+  const { done } = useLula();
+  const list = [...TEEN_WONDERS].sort((a, b) => Number(b.school === first) - Number(a.school === first));
+  return (
+    <ul className="wonder-lines">
+      {list.map((w) => (
+        <li key={w.id}>
+          <Link href={wonderHref(w)}>
+            <span className="lula-shout text-2xl sm:text-4xl">{w.q}</span>
+            <span className="wonder-min">{done.includes(wonderKey(w.id)) ? <><Check className="h-5 w-5" strokeWidth={3} aria-hidden /> You know this</> : `${w.minutes} min`}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

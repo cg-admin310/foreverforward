@@ -1,6 +1,6 @@
 // The players: twelve teens in regular clothes, all free. Each one is a 3D model in public/models/teens, and that's who walks
 // around the Center and the Outpost. The first pictures are cut from the concept
-// sheets in Franchise/lula_world/Tessel_13_03; the last four are of the models.
+// sheets in Franchise/lula_world: the first eight from Tessel_13_03, the last four from Tessel_13_01.
 
 import type { Look } from "./catalog";
 
@@ -39,10 +39,10 @@ export const SUITS: Suit[] = [
 ];
 /** The four who own the suits, in their everyday clothes. */
 export const MORE: PlayerPick[] = [
-  { id: "base-9", model: "skim", about: "Soft curls, navy jacket over a teal hoodie, white shoulder pads", w: 263, h: 621, look: { skin: 3, hair: 1, top: 3, bottom: 2, shoes: 0 } },
-  { id: "base-10", model: "pip", about: "Tapered curls and round glasses, gold work shirt, navy pants with knee pads", w: 299, h: 663, look: { skin: 4, hair: 1, top: 0, bottom: 0, shoes: 0 } },
-  { id: "base-11", model: "sprig", about: "Long braids with gold cuffs, mint anorak, green cargos", w: 272, h: 643, look: { skin: 3, hair: 4, top: 6, bottom: 2, shoes: 0 } },
-  { id: "base-12", model: "comet", about: "Beret and a long bob, black bomber, striped wide pants", w: 257, h: 638, look: { skin: 2, hair: 7, top: 3, bottom: 2, shoes: 0 } },
+  { id: "base-9", model: "skim", about: "Soft curls, navy jacket over a teal hoodie, white shoulder pads", w: 217, h: 621, look: { skin: 3, hair: 1, top: 3, bottom: 2, shoes: 0 } },
+  { id: "base-10", model: "pip", about: "Tapered curls and round glasses, gold work shirt, navy pants with knee pads", w: 262, h: 663, look: { skin: 4, hair: 1, top: 0, bottom: 0, shoes: 0 } },
+  { id: "base-11", model: "sprig", about: "Long braids with gold cuffs, mint anorak, green cargos", w: 228, h: 643, look: { skin: 3, hair: 4, top: 6, bottom: 2, shoes: 0 } },
+  { id: "base-12", model: "comet", about: "Knit beanie and a long bob, black bomber, striped wide pants, a video camera", w: 267, h: 638, look: { skin: 2, hair: 7, top: 3, bottom: 2, shoes: 0 } },
 ];
 /** 0 to 7 are everyday looks, 8 to 11 the suits, 12 to 15 more everyday looks. Saved by number, so only add to the end. */
 export const PLAYERS: PlayerPick[] = [...BASES, ...SUITS, ...MORE];
