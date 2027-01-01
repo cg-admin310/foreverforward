@@ -17,7 +17,7 @@ const wide = "mx-auto max-w-7xl px-4 sm:px-6";
 /** Everywhere a teen can go, with a picture where there is one. */
 const PLACES = [
   { href: "/lula/center?go=valley", t: "Fix-it jobs", d: "The Center goes dark if nobody fixes it. Fly out to the valley with your SOLO.", art: "solar-gardens", big: true },
-  { href: "/lula/arcade", t: "Nova’s Arcade", d: "Play the games. Then go in the back and build your own.", art: "nova-arcade" },
+  { href: "/lula/arcade", t: "LULA Arcade", d: "Play the games. Then go in the back and build your own.", art: "nova-arcade" },
   { href: "/lula/projects", t: "Projects", d: `${PROJECTS.length} things to make with your hands. No kit to buy.`, art: "campus-day" },
   { href: "/lula/courses", t: "Courses", d: "How AI works. Where your paycheck goes. Four short lessons each.", art: "tram-stop" },
 ];

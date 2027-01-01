@@ -97,7 +97,7 @@ export function ComicMaker() {
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6">
         <div className="print:hidden">
           <div className="flex flex-wrap items-center gap-4">
-            <Link href={`${DECK}/games#comic`} className="deck-round" aria-label="Back to Play and make"><ArrowLeft className="h-5 w-5" aria-hidden /></Link>
+            <Link href={`${DECK}/games#comic`} className="deck-round" aria-label="Back to Activities"><ArrowLeft className="h-5 w-5" aria-hidden /></Link>
             <h1 className="text-3xl sm:text-5xl">Comic studio</h1>
             <button type="button" className="deck-btn deck-btn-line ml-auto !min-h-12 !text-base" onClick={() => setIdea((i) => ((i ?? Math.floor(Math.random() * IDEAS.length)) + 1) % IDEAS.length)}><Shuffle className="h-5 w-5" aria-hidden /> Give me an idea</button>
           </div>

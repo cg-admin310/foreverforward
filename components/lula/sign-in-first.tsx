@@ -3,9 +3,14 @@ import { Lock } from "lucide-react";
 import { SayButton } from "@/components/lula/little/say-button";
 
 /** Your planet, your points and your progress are yours, so they wait behind your sign-in. */
-export function SignInFirst({ little = false, parent, what }: { little?: boolean; parent: boolean; /** What they came for, when it isn't their planet or base. */ what?: "track" }) {
-  const title = parent ? "This belongs to your kid" : what ? "Sign in to start a track" : little ? "Your planet is waiting for you" : "Sign in to open your base";
-  const line = parent
+export function SignInFirst({ little = false, parent, what, back }: { little?: boolean; parent: boolean; /** What they came for, when it isn't their planet or base. "time": their free turn is over. */ what?: "track" | "time"; /** The page to come back to. */ back?: string }) {
+  const time = what === "time";
+  const title = time ? "Want to keep going?" : parent ? "This belongs to your kid" : what ? "Sign in to start a track" : little ? "Your planet is waiting for you" : "Sign in to open your base";
+  const line = time
+    ? little
+      ? "That was your free turn for today. Get your grown-up to sign you up. It's free! Then you can play any time."
+      : "That was your free time for today. An account is free, and a parent or guardian sets it up with you. Then you can play any time."
+    : parent
     ? what
       ? "Kids do tracks from their own sign-in. You can start one for them, and see how it's going, on your family page."
       : "Planets and points stay in each kid's own account. You can see how they're doing on your family page."
@@ -30,16 +35,17 @@ export function SignInFirst({ little = false, parent, what }: { little?: boolean
             {little && <SayButton text={`${title}. ${line}`} label="Read this to me" />}
           </p>
           <p className="mt-6 flex flex-wrap gap-3">
-            <Link href={parent ? "/lula/family" : "/lula/sign-in"} className={button}>
+            {time && <Link href="/lula/family#set-up" className={button}>Sign up free</Link>}
+            <Link href={parent ? "/lula/family" : back ? `/lula/sign-in?to=${back}` : "/lula/sign-in"} className={time ? plain : button}>
               {parent ? "My family" : "Sign in"}
             </Link>
-            {!parent && (
+            {!parent && !time && (
               <Link href="/lula/family" className={plain}>
                 {little ? "Get my grown-up" : "Get an account"}
               </Link>
             )}
           </p>
-          {!parent && <p className="mt-5 text-lg">{little ? "No account yet? You can still play, color and read." : "No account yet? The arcade, the courses and The Center are still open to you."}</p>}
+          {!parent && <p className="mt-5 text-lg">{time ? "What you finished comes with you when you sign up on this device." : little ? "No account yet? You get a free turn every day to play, color and read." : "No account yet? You get some free time every day in the arcade, the courses and The Center."}</p>}
         </div>
       </div>
     </div>

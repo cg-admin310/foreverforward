@@ -17,7 +17,7 @@ const PLAY: Record<GameId, React.ComponentType> = { "bot-route": BotRoute, "ligh
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = deckGame((await params).game);
-  return g ? generateSiteMetadata({ title: `${g.name}: a free game for grades 3 to 5`, description: `${g.line} ${g.levels} levels. ${g.skill}. Free, never timed, no sign-in.`, path: `${DECK}/games/${g.id}`, image: `/images/lula/deck/${PAINTED.includes(g.id) ? g.id : "deck-hero"}.webp` }) : {};
+  return g ? generateSiteMetadata({ title: `${g.name}: a free game for grades 3 to 5`, description: `${g.line} ${g.levels} levels. ${g.skill}. Free, and never timed. Try it with no sign-in.`, path: `${DECK}/games/${g.id}`, image: `/images/lula/deck/${PAINTED.includes(g.id) ? g.id : "deck-hero"}.webp` }) : {};
 }
 export default async function DeckGamePage({ params }: Props) {
   const g = deckGame((await params).game);

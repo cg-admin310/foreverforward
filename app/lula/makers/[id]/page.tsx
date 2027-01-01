@@ -11,7 +11,7 @@ export const generateStaticParams = () => EXHIBITS.map((e) => ({ id: e.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = maker((await params).id);
   if (!e) return {};
-  return generateSiteMetadata({ title: `${e.name}: ${e.title}`, description: `Run ${e.name}'s idea yourself, then read the true story. ${e.skill}. Free for middle and high school, no sign-in.`, path: makerHref(e) });
+  return generateSiteMetadata({ title: `${e.name}: ${e.title}`, description: `Run ${e.name}'s idea yourself, then read the true story. ${e.skill}. Free for middle and high school. Try it with no sign-in.`, path: makerHref(e) });
 }
 
 export default async function MakerPage({ params }: Props) {

@@ -52,7 +52,7 @@ export function CallPanel({ calls, pals, friends, here, job }: { calls: CallsHoo
           {calls.error}
         </p>
       )}
-      <p className="mt-4 text-sm leading-relaxed text-[var(--soft)]">Friends playing in {deck ? "the city" : "the Center or the valley"} see it within about 20 seconds. If you&apos;re not in a room yet, this opens one.</p>
+      <p className="mt-4 text-sm leading-relaxed text-[var(--soft)]">Friends playing in {deck ? "LULA Center" : "the Center or the valley"} see it within about 20 seconds. If you&apos;re not in a room yet, this opens one.</p>
     </div>
   );
 }

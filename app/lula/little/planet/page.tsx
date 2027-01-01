@@ -1,24 +1,22 @@
-import { MyPlanet } from "@/components/lula/planet/my-planet";
+import { PlanetHome } from "@/components/lula/planet/planet-home";
 import { SignInFirst } from "@/components/lula/sign-in-first";
-import { getLulaWho, isSignedIn } from "@/lib/lula/server";
+import { getLulaPlayer, getLulaWho, isBigKid, isSignedIn } from "@/lib/lula/server";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula/little/planet");
 
+/** A kid's own dashboard. It's only in the menu once they're signed in. */
 export default async function LittlePlanetPage() {
-  const open = await isSignedIn();
+  if (await isSignedIn()) {
+    const [big, player] = await Promise.all([isBigKid(), getLulaPlayer()]);
+    // Tracks are 1st and 2nd grade work. A 3rd grader can use them to catch up.
+    return <PlanetHome big={big} tracks={(player?.grade ?? 0) <= 3} />;
+  }
   return (
     <div className="day-sky">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="text-5xl sm:text-7xl">My planet</h1>
-        {open ? (
-          <>
-            <p className="mb-8 mt-3 max-w-2xl text-xl">There&apos;s a light inside it. Tap it to say hi! When you learn something, it grows.</p>
-            <MyPlanet little />
-          </>
-        ) : (
-          <SignInFirst little parent={(await getLulaWho()) === "parent"} />
-        )}
+        <h1 className="text-5xl sm:text-7xl">My Planet</h1>
+        <SignInFirst little parent={(await getLulaWho()) === "parent"} />
       </div>
     </div>
   );

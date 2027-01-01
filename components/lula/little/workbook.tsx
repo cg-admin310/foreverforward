@@ -27,7 +27,7 @@ export function Workbook({ id, big }: { id: string; /** Start on 3rd to 5th grad
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
         <div className="print:hidden">
           <Link href={big ? "/lula/little/deck/games#print" : "/lula/little/activities#workbook"} className="little-btn little-btn-plain">
-            {big ? "Back to Play and make" : "All activities"}
+            {big ? "Back to Activities" : "All activities"}
           </Link>
           <h1 className="mt-6 text-5xl sm:text-6xl">{s ? s.name : "The whole workbook"}</h1>
           <p className="mt-2 text-xl">{s ? `${s.line} ${s.who === "us" ? `This one is ${WHO.us.toLowerCase()}.` : ""}` : `${pages.length} pages, ready to print. Every time you make a new one, the puzzles change.`}</p>

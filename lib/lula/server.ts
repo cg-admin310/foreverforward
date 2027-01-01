@@ -1,5 +1,5 @@
 import "server-only";
-// Who's playing, and what they may do. Playing needs no account at all.
+// Who's playing, and what they may do. Without an account, kids get a free turn each day (free-time.ts).
 
 import { cookies } from "next/headers";
 import { cache } from "react";

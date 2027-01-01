@@ -4,12 +4,10 @@ import { ArrowRight } from "lucide-react";
 import { DeckBooks } from "@/components/lula/little/deck/book-shelf-big";
 import { CaseFiles, OpenCase } from "@/components/lula/little/deck/case-files";
 import { CityDoor } from "@/components/lula/little/deck/city-door";
-import { ComicDoor } from "@/components/lula/little/deck/comic-door";
-import { GameCards, KeepGoing } from "@/components/lula/little/deck/game-cards";
-import { BuildArt } from "@/components/lula/little/deck/icons";
+import { KeepGoing } from "@/components/lula/little/deck/game-cards";
+import { GameReel } from "@/components/lula/little/deck/game-reel";
 import { Today } from "@/components/lula/levels";
 import { GradeTabs } from "@/components/lula/little/grade-tabs";
-import { BUILDS } from "@/lib/lula/little/deck/builds";
 import { DECK } from "@/lib/lula/little/deck/deck";
 import { pageMetadata } from "@/lib/seo/pages";
 
@@ -20,7 +18,16 @@ export default function DeckPage() {
   return (
     <div className="deck">
       <section className="deck-hero">
-        <Image src="/images/lula/deck/deck-hero.webp" alt="Three kids on a deck high over the city: one throws a paper plane, one follows a map and one fixes a robot car" width={1672} height={941} unoptimized priority className="deck-hero-art" />
+        {/* Three layers: the sky, what flies through it, and everything on the deck in front. */}
+        {/* eslint-disable @next/next/no-img-element */}
+        <div className="deck-hero-art">
+          <Image src="/images/lula/deck/deck-hero-sky.webp" alt="" width={1672} height={941} unoptimized priority />
+          <span aria-hidden className="sky-cross is-airship"><img src="/images/lula/deck/sky/airship.webp" alt="" /></span>
+          <span aria-hidden className="sky-cross is-drone"><img src="/images/lula/deck/sky/drone.webp" alt="" /></span>
+          <span aria-hidden className="deck-throw"><img src="/images/lula/deck/sky/plane.webp" alt="" /></span>
+          <Image src="/images/lula/deck/deck-hero-front.webp" alt="Three kids on a deck high over the city: one throws a paper plane, one follows a map and one fixes a robot car" width={1672} height={941} unoptimized priority className="absolute inset-0" />
+        </div>
+        {/* eslint-enable @next/next/no-img-element */}
         <div className={`${wide} deck-hero-words`}>
           <GradeTabs big />
           <h1 className="max-w-2xl text-5xl sm:text-7xl">Sky Deck</h1>
@@ -41,32 +48,17 @@ export default function DeckPage() {
         </div>
       </section>
 
-      <section className="py-14 sm:py-20" aria-labelledby="city">
-        <div className={wide}><CityDoor /></div>
+      <section className="reel-room" aria-labelledby="play">
+        <div className={wide}>
+          <div className="sync-in mb-8 flex flex-wrap items-end justify-between gap-5">
+            <h2 id="play" className="text-5xl sm:text-7xl">Play a game</h2>
+            <Link href={`${DECK}/games`} className="deck-btn">See all activities <ArrowRight className="h-5 w-5" aria-hidden /></Link>
+          </div>
+          <GameReel />
+        </div>
       </section>
 
-      <section className="bg-[#22316a]/50 pt-14 sm:pt-20" aria-labelledby="play">
-        <div className={wide}>
-          <h2 id="play" className="mb-7 text-4xl sm:text-6xl">Play and make</h2>
-          <GameCards />
-        </div>
-        <div className={`${wide} pb-14 pt-6 sm:pb-20`}>
-        <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-            <ComicDoor />
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-              {[6, 7, 8, 0, 1, 2].map((i) => BUILDS[i]).map((b) => (
-                <li key={b.id}>
-                  <Link href={`${DECK}/make/${b.id}`} className="build-card" style={{ background: b.color }}>
-                    <BuildArt icon={b.icon} className="h-24 w-24 sm:h-28 sm:w-28" />
-                    <span className="font-[family-name:var(--font-pop)] text-xl font-bold leading-tight">{b.name}</span>
-                  </Link>
-                </li>
-              ))}
-              <li className="col-span-full"><Link href={`${DECK}/games#builds`} className="bot-add w-full justify-center">All {BUILDS.length} things to build</Link></li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <CityDoor />
 
       <section className="bg-[#fff6de] py-14 text-[#101d38] sm:py-20" aria-labelledby="read">
         <div className={wide}>
@@ -86,6 +78,14 @@ export default function DeckPage() {
           </div>
           <Image src="/images/lula/deck/know-before-you-go.webp" alt="A boy tries a locker while his friend laughs at an upside-down map" width={1280} height={720} unoptimized className="w-full rounded-[1.8rem]" />
         </div>
+      </section>
+
+      <section className={`${wide} py-12 text-lg leading-relaxed`} aria-labelledby="grown">
+        <h2 id="grown" className="text-2xl">For the grown-up</h2>
+        <p className="mt-2 max-w-3xl">
+          Sky Deck is free, with no ads. An account keeps your kid&apos;s planet and points, and opens LULA Center. 3rd graders who want to catch up can also do daily tracks: one short reading, spelling or math lesson a day. Those show up on My Planet once your kid signs in.{" "}
+          <Link href="/lula/grown-ups#tracks" className="font-bold underline underline-offset-4">How tracks work</Link>
+        </p>
       </section>
     </div>
   );

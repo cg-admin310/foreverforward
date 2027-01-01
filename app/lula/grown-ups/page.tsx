@@ -25,7 +25,7 @@ const talkList = (o: Open) => {
   return l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : l[0];
 };
 const rules = (o: Open) => [
-  ["No account needed to play", "Without one, points and outfits stay in your kid's own browser. We don't ask for a name, an age or an email."],
+  ["Try it first, then make a free account", "Without an account, kids get five minutes a day to try the games, stories and lessons. 3rd to 5th graders also get 90 seconds to look around LULA Center. Points and the time they used stay in their own browser, and we don't ask for a name, an age or an email. To keep going, you set up a free account."],
   ["You hold the switches", "A kid can't make their own account. You make yours first, then theirs, and you can switch things off, change the password or delete it any time."],
   ["No ads, nothing to buy", "Outfits, arcade games and rewards come from points, and points come from learning. SOLO parts open up as kids finish fix-it jobs. Nobody can pay for any of it."],
   ["Kids can't post pictures or video", "There's no way for a kid to upload a photo, a video or a file anywhere in LULA. Only educators post videos, and we watch each one first."],
@@ -87,6 +87,11 @@ export default async function GrownUpsPage() {
       <section id="loop" className="mt-14 max-w-3xl scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">You see how it&apos;s going</h2>
         <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Your family page lists what your kid played, finished, made and scored, which educators they follow, and who their friends here are.{open.messages && " It doesn't show what friends type to each other."} Educators can write home to you there. We email you a summary each Sunday, and right away if your kid reports a problem. Kids know you can see it, because we tell them.</p>
+      </section>
+
+      <section id="tracks" className="mt-14 max-w-3xl scroll-mt-32">
+        <h2 className="lula-shout text-3xl sm:text-4xl">Daily tracks, for extra practice</h2>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Pick reading, spelling or math, and how long: 30, 60, 90 or 180 days. Your kid gets one short lesson a day and a check every week. Tracks are made for 1st, 2nd and 9th grade right now. They&apos;re free, and they only show up after your kid signs in: on My Planet in Littles, and under Tracks for teens. You can start one and see how it&apos;s going on your family page.</p>
       </section>
 
       <section id="points" className="mt-14 max-w-3xl scroll-mt-32">

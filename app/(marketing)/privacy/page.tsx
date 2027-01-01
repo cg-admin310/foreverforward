@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
             Privacy policy
           </h1>
-          <p className="text-white/70">Last updated: December 31, 2026</p>
+          <p className="text-white/70">Last updated: January 1, 2027</p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F2A93B]" />
       </section>
@@ -449,7 +449,8 @@ export default function PrivacyPage() {
                 private page open for 12 hours, to remember which school and
                 grades you picked on LULA, and to remember for a day that someone entered a birth
                 date under 13. Your browser also stores settings and
-                progress on that device, like LULA points, a journal entry you
+                progress on that device, like LULA points, how much free time a
+                visitor has used on LULA today, a journal entry you
                 haven&apos;t sent yet, and that you closed the cookie note. It
                 briefly holds error reports until they can be sent. We count page
                 visits with Vercel Web Analytics, which doesn&apos;t use cookies,
@@ -502,10 +503,13 @@ export default function PrivacyPage() {
                 involvement. They don&apos;t create accounts for it.
               </p>
               <p className={p}>
-                <strong>LULA</strong> (4everforward.net/lula) can be played
-                without an account at any age. Points, outfits and the made-up
-                player name stay in that browser&apos;s own storage, and we
-                never receive them. An account needs a parent or guardian, who
+                <strong>LULA</strong> (4everforward.net/lula) can be tried
+                without an account at any age, for a few minutes a day. To
+                keep playing, a kid needs a free account. Without one, points,
+                outfits, the made-up player name and how much of that time was
+                used stay in that browser&apos;s own storage, and we
+                don&apos;t receive them. The first time a kid signs in on the
+                same browser, we ask if that play was theirs. If they say yes, it moves into their account. An account needs a parent or guardian, who
                 makes their own first and then one for each kid, in
                 kindergarten through age 17. The parent or guardian confirms
                 their email and gives permission, and then the kid can sign in.

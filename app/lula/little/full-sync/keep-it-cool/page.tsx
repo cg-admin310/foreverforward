@@ -3,7 +3,7 @@ import { CoolFrame } from "@/components/lula/little/cool-game";
 import { COOL_BACK } from "@/lib/lula/little/full-sync";
 import { generateSiteMetadata } from "@/lib/seo/metadata";
 
-export const metadata = generateSiteMetadata({ title: "Keep It Cool, a free Full Sync game", description: "Pick a SOLO, fly the aisles of a data center and free the fans so the servers stay cool. No sign-in and no ads.", path: "/lula/little/full-sync/keep-it-cool" });
+export const metadata = generateSiteMetadata({ title: "Keep It Cool, a free Full Sync game", description: "Pick a SOLO, fly the aisles of a data center and free the fans so the servers stay cool. Try it with no sign-in. No ads.", path: "/lula/little/full-sync/keep-it-cool" });
 
 export default function KeepItCoolPage() {
   return (

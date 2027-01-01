@@ -24,6 +24,7 @@ export function TrackStrip({ little }: { little: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[2rem] bg-[#ffb92e] p-5 text-[#101d38] sm:p-7">
       <div className="min-w-56 flex-1">
+        {little && <p className="text-lg font-bold">My tracks</p>}
         <h2 className={cn("text-3xl first-letter:uppercase sm:text-4xl", !little && "lula-shout")}>{title}</h2>
         <p className="mt-2 text-lg font-semibold sm:text-xl">{line}</p>
       </div>

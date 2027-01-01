@@ -2,7 +2,7 @@
 // actions and the staff side.
 //
 // What opens when:
-// 1. No account: the worlds, the games, the game maker, our own courses,
+// 1. No account: a free turn each day (free-time.ts) in the worlds, the games, the game maker, our own courses,
 //    projects and educators' videos.
 // 2. A parent or guardian has an account and confirmed their email: a kid who
 //    of any age gets a sign-in, points that follow them and following

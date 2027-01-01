@@ -192,7 +192,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula": {
     title: "LULA: free learning games and courses for kids",
     description:
-      "Fix a new planet in 3D, play and build games, and take short courses. Free for elementary, middle and high school. No sign-in to play, no ads.",
+      "Fix a new planet in 3D, play and build games, and take short courses. Free for elementary, middle and high school. Free to try with no sign-in, no ads.",
     image: "/images/lula/outpost.jpg",
   },
   "/lula/tracks": {
@@ -294,43 +294,43 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/little": {
     title: "Free learning games for kindergarten to 5th grade",
     description:
-      "Meet the Full Sync crew, play games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. No sign-in and no ads.",
+      "Meet the Full Sync crew, play games on Paper Hill and take short classes that read out loud. Free for kindergarten to 5th grade. Try it with no sign-in. No ads.",
     image: "/images/lula/center.jpg",
   },
   "/lula/little/robot-factory": {
     title: "Build a robot: a free 3D game for 1st and 2nd grade",
     description:
-      "Pick the wheels, arm and batteries, load it up and test it on a real 3D road. If it gets stuck, fix it. Free for 1st and 2nd grade, read out loud, no sign-in.",
+      "Pick the wheels, arm and batteries, load it up and test it on a real 3D road. If it gets stuck, fix it. Free for 1st and 2nd grade, read out loud. Try it with no sign-in.",
     image: "/images/lula/factory/share.webp",
   },
   "/lula/little/mango-rescue": {
     title: "Mango's Rescue Mission: a free first coding game, grades 1 and 2",
     description:
-      "Lay out the steps and watch Mango fly them in 3D. If the plan goes wrong, find the step and fix it. Free for 1st and 2nd grade, read out loud, no sign-in.",
+      "Lay out the steps and watch Mango fly them in 3D. If the plan goes wrong, find the step and fix it. Free for 1st and 2nd grade, read out loud. Try it with no sign-in.",
     image: "/images/lula/rescue/share.webp",
   },
   "/lula/little/first-store": {
     title: "My First Store: a free 3D money game for 1st and 2nd grade",
     description:
-      "Run your own store. Read the list, add the prices, count coins, make change and order for tomorrow. Free for 1st and 2nd grade, read out loud, no sign-in.",
+      "Run your own store. Read the list, add the prices, count coins, make change and order for tomorrow. Free for 1st and 2nd grade, read out loud. Try it with no sign-in.",
     image: "/images/lula/store/share.webp",
   },
   "/lula/little/detective-club": {
     title: "Nari's Detective Club: free 3D reading mysteries, grades 1 and 2",
     description:
-      "Search for clues, read the notes, check who's right and say how you know. Free 3D mysteries for 1st and 2nd grade, read out loud, no sign-in.",
+      "Search for clues, read the notes, check who's right and say how you know. Free 3D mysteries for 1st and 2nd grade, read out loud. Try it with no sign-in.",
     image: "/images/lula/club/share.webp",
   },
   "/lula/little/weather-machine": {
     title: "Weather Machine: a free 3D weather science game, grades 1 and 2",
     description:
-      "Set the sun, rain, wind and temperature, then watch what a day does. Guess, test, and change one thing. Free for 1st and 2nd grade, read out loud, no sign-in.",
+      "Set the sun, rain, wind and temperature, then watch what a day does. Guess, test, and change one thing. Free for 1st and 2nd grade, read out loud. Try it with no sign-in.",
     image: "/images/lula/weather/share.webp",
   },
   "/lula/little/fly-with-bessie": {
     title: "Fly with Bessie: a free 3D Bessie Coleman game, K to 5th grade",
     description:
-      "No flying school in America would teach her, so she learned French. Learn four French words, take the lesson, then fly the air show. Free, no sign-in.",
+      "No flying school in America would teach her, so she learned French. Learn four French words, take the lesson, then fly the air show. Free. Try it with no sign-in.",
     image: "/images/lula/bessie/share.webp",
   },
   "/lula/little/hop-squad": {
@@ -346,21 +346,21 @@ export const PAGES: Record<string, PageSeo> = {
     image: "/images/lula/deck/deck-hero.webp",
   },
   "/lula/little/deck/city": {
-    title: "Run and fly a 3D city, a free game for grades 3 to 5",
+    title: "LULA Center: run and fly a 3D town, grades 3 to 5",
     description:
-      "Vault walls, run rooftops and fly over a 3D city, then race through it on foot or in the air. Free for 3rd to 5th grade, with no ads and no sign-in.",
+      "Vault walls, run rooftops and fly over a 3D town, then race through it. Look around first, then sign in with a free account to play. For 3rd to 5th grade, no ads.",
     image: "/images/lula/center.jpg",
   },
   "/lula/little/deck/games": {
-    title: "Free games and projects for 3rd to 5th grade",
+    title: "Activities: free games and projects, grades 3 to 5",
     description:
-      "Seven games with 69 levels: coding, logic, decimals, word parts, planning and online tricks. Plus a comic maker, 12 things to build and puzzles to print.",
+      "Seven games with 69 levels, mysteries to solve, a comic maker, 12 things to build and puzzles to print. Free for 3rd to 5th grade, no ads. Try it with no sign-in.",
     image: "/images/lula/deck/bot-route.webp",
   },
   "/lula/little/deck/make/comic": {
     title: "Free comic maker for kids",
     description:
-      "Make a four panel comic with LULA characters: pick a place, drag people in, make them talk and print it. It stays on your device. Free, no sign-in.",
+      "Make a four panel comic with LULA characters: pick a place, drag people in, make them talk and print it. It stays on your device. Free. Try it with no sign-in.",
     image: "/images/lula/deck/comic-studio.webp",
   },
   "/lula/little/deck/mystery": {
@@ -384,7 +384,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/little/full-sync": {
     title: "Full Sync in LULA Littles: meet the crew",
     description:
-      "Meet Zai, Nari, Omarian and Kairon, tap to turn on their armor, and play the free Full Sync game. For kindergarten to 5th grade. No sign-in and no ads.",
+      "Meet Zai, Nari, Omarian and Kairon, tap to turn on their armor, and play the free Full Sync game. For kindergarten to 5th grade. Try it with no sign-in. No ads.",
     image: "/images/lula/full-sync-flight.webp",
   },
   "/lula/little/activities": {
@@ -420,7 +420,7 @@ export const PAGES: Record<string, PageSeo> = {
   "/lula/grown-ups": {
     title: "LULA for parents and educators",
     description:
-      "How LULA keeps kids safe: no account to play, no ads, and friends, messages or voice only when you switch them on. Plus what each game practices.",
+      "How LULA keeps kids safe: a short free try, then a free account you set up, no ads, and friends, messages or voice only when you switch them on. Plus what each game practices.",
     image: "/images/lula/center.jpg",
   },
   "/lula/family": {

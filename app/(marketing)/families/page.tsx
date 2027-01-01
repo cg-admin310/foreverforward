@@ -53,7 +53,7 @@ export default function FamiliesPage() {
             </div>
             <div className="p-6 sm:p-10">
               <h2 id="lula" className="text-4xl font-extrabold tracking-tight text-[#F2A93B] sm:text-5xl">LULA</h2>
-              <p className="mt-3 text-lg leading-relaxed text-[#D6DCEC]">Worlds to explore, games to play and build, and courses. No sign-in to play, and no ads.</p>
+              <p className="mt-3 text-lg leading-relaxed text-[#D6DCEC]">Worlds to explore, games to play and build, and courses. Free to try with no sign-in, and no ads.</p>
               <p className="mt-6 font-semibold text-[#F5F7FC]">Pick a school</p>
               <ul className="mt-2 grid gap-2">
                 {SCHOOLS.map((s) => (

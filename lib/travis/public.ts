@@ -45,7 +45,7 @@ ${roles}
 
 How to do things
 - Not sure where to start: [Get started](/get-started), and pick who it's for.
-- Kids and teens, kindergarten to 12th grade: [LULA](/lula) is free and needs no sign-in to start playing. A parent or guardian sets up a family account at /lula/family#set-up; that's the way to tutoring and classes. Overview for families: /families.
+- Kids and teens, kindergarten to 12th grade: [LULA](/lula) is free. Kids can try it for five minutes a day without signing in; after that they need a free account. A parent or guardian sets up a family account at /lula/family#set-up; that's the way to tutoring and classes. Overview for families: /families.
 - Adult classes: see what's coming up at /network#upcoming and hear first at /network#join. All courses: /network/courses. Overview: /adults.
 - The Father Forward Project: for fathers and other adults, moms included. Six class sessions of 60 or 90 minutes, about 7.5 hours in all, in person. /network/courses/father-forward-project
 - A case manager: adults fill in a short form at /get-started?for=me. They leave an email or a phone number. With an email, we send a private page where they pick a time to talk and keep their plan. With only a phone number, we call them. No account needed.

@@ -30,7 +30,7 @@ export function KidTracks({ k }: { k: FamilyKid }) {
         ) : undefined}
       />
       {can && (levels.length ? (
-        <form method="post" className="mt-5 rounded-2xl bg-[var(--deep)] p-5" onSubmit={(e) => { e.preventDefault(); void run(() => startKidTrack(k.id, id, len), `Ready. It's waiting for ${k.name} under ${k.school === "elementary" ? "My tracks" : "Tracks"}.`); }}>
+        <form method="post" className="mt-5 rounded-2xl bg-[var(--deep)] p-5" onSubmit={(e) => { e.preventDefault(); void run(() => startKidTrack(k.id, id, len), `Ready. It's waiting for ${k.name} ${k.school === "elementary" ? "on My Planet" : "under Tracks"}.`); }}>
           <p className="text-lg font-bold">Start a track for {k.name}</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-3">
             <label className="font-semibold">Subject

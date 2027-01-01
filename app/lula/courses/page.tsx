@@ -64,7 +64,7 @@ export default async function LulaCoursesPage() {
                   {c.lessons.map((l) => (
                     <span key={l.id}>{l.title}</span>
                   ))}
-                  <strong className="mt-2 block">{c.lessons.length} lessons, no sign-in</strong>
+                  <strong className="mt-2 block">{c.lessons.length} lessons, free</strong>
                 </span>
               </Link>
             </li>

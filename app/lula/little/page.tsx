@@ -8,7 +8,6 @@ import { SayButton } from "@/components/lula/little/say-button";
 import { Welcome } from "@/components/lula/little/welcome";
 import { MyPlanet } from "@/components/lula/planet/my-planet";
 import { Today } from "@/components/lula/levels";
-import { TrackStrip } from "@/components/lula/tracks/strip";
 import { SignInFirst } from "@/components/lula/sign-in-first";
 import { COOL } from "@/lib/lula/little/full-sync";
 import { LIBRARY } from "@/lib/lula/little/library";
@@ -51,7 +50,7 @@ export default async function LittlePage() {
         </div>
       </section>
       <Hill />
-      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 space-y-6"><Today little /><TrackStrip little /></div>
+      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16"><Today little /></div>
       <section className="story-room py-14 sm:py-20" aria-labelledby="library">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex items-end gap-4">
@@ -96,7 +95,11 @@ export default async function LittlePage() {
       <section className="mx-auto max-w-7xl px-4 py-12 text-lg leading-relaxed sm:px-6">
         <h2 className="text-2xl">For the grown-up next to them</h2>
         <p className="mt-2 max-w-3xl">
-          Everything here is free, for kindergarten to 5th grade. Games, stories and lessons read out loud, Paper Hill is never timed, and a wrong answer just means another try. No ads. Kids can play, read and color without signing in. An account keeps their planet and their points.{" "}
+          Everything here is free, for kindergarten to 5th grade. Games, stories and lessons read out loud, Paper Hill is never timed, and a wrong answer just means another try. No ads. Kids can try it for five minutes a day without signing in. To keep going, set up a free account. It also keeps their planet and their points.
+        </p>
+        <p className="mt-3 max-w-3xl">
+          <b>Want more practice?</b> Daily tracks are free too. Pick reading, spelling or math, and your kid gets one short lesson a day for 30, 60, 90 or 180 days. They&apos;re made for 1st and 2nd grade, and they show up on My Planet once your kid signs in.{" "}
+          <Link href="/lula/grown-ups#tracks" className="font-bold underline underline-offset-4">How tracks work</Link>{" · "}
           <Link href="/lula/grown-ups" className="font-bold underline underline-offset-4">
             How LULA works
           </Link>

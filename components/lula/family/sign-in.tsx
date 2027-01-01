@@ -10,7 +10,7 @@ import { signOutAndForget } from "@/lib/network/sign-out";
 import { createClient } from "@/lib/supabase/client";
 import { box } from "./fields";
 
-export function LulaSignIn({ next, back = null }: { next: string | null; /** A studio or family page they were on their way to. Only used if it is theirs to open. */ back?: string | null }) {
+export function LulaSignIn({ next, back = null }: { next: string | null; /** Where they were on their way to: a kid's page, or a grown-up's. Only used if it is theirs to open. */ back?: string | null }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
@@ -28,7 +28,10 @@ export function LulaSignIn({ next, back = null }: { next: string | null; /** A s
         }
         // A fresh page load, so nothing from before signing in sticks around.
         const home = next ?? (await afterSignIn().catch(() => "/lula"));
-        const to = !next && back && (home === "/lula/studio" || (home === "/lula/family" && back.startsWith("/lula/family"))) ? back : home;
+        // Back to the page they came from, only when it is theirs: a grown-up's own pages, or the side a kid plays on.
+        const desk = !!back && /^\/lula\/(studio|family)(\/|$)/.test(back);
+        const theirs = desk ? home === "/lula/studio" || (home === "/lula/family" && back!.startsWith("/lula/family")) : home === (back?.startsWith("/lula/little") ? "/lula/little/planet" : "/lula/base");
+        const to = !next && back && theirs ? back : home;
         if (to === "wait") {
           await signOutAndForget();
           setBusy(false);

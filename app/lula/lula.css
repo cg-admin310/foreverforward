@@ -195,13 +195,18 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 }
 
 /* The elementary front door and the SOLO picker. */
-.little-welcome { background: linear-gradient(90deg, #fff6de 0%, #fff6dee0 30%, #fff6de00 56%), url(/images/lula/elementary-arrival.webp) 70% 30% / cover; padding-top: 2.5rem; }
+.little-welcome { background: linear-gradient(90deg, #fff6de 0%, #fff6dee0 30%, #fff6de00 56%), url(/images/lula/welcome-back.webp) 70% 30% / cover; position: relative; isolation: isolate; overflow: hidden; padding-top: 2.5rem; }
+/* The robot is its own layer, lined up with the picture, so it can hover. */
+.little-welcome::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/images/lula/welcome-solo.webp) 70% 30% / cover; will-change: transform; animation: solo-hover 5s ease-in-out infinite; }
+@keyframes solo-hover { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-9px); } }
 .solo-pick { display: block; min-width: 0; padding: 0.5rem 0.35rem 0.6rem; border-radius: 1.1rem; text-align: center; transition: transform 0.15s; }
 .solo-pick:hover { transform: translateY(-3px); }
 .solo-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 4px #101d38; }
 .little .little-btn-gold { background: #ffb92e; color: #101d38; box-shadow: 0 5px 0 #b97d1b; }
 @media (max-width: 760px) {
-  .little-welcome { background: linear-gradient(0deg, #fff6de 0 calc(100% - 52vw), #fff6de00 calc(100% - 36vw)), url(/images/lula/elementary-arrival-small.webp) top center / 100% auto no-repeat, #fff6de; padding-top: 50vw; }
+  .little-welcome { background: linear-gradient(0deg, #fff6de 0 calc(100% - 52vw), #fff6de00 calc(100% - 36vw)), url(/images/lula/welcome-back-small.webp) top center / 100% auto no-repeat, #fff6de; padding-top: 50vw; }
+  .little-welcome::before { background: url(/images/lula/welcome-solo-small.webp) top center / 100% auto no-repeat; animation-name: solo-hover-small; }
+  @keyframes solo-hover-small { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
 }
 
 /* Home base. */
@@ -717,12 +722,26 @@ button.little-card:active:not(:disabled) { transform: translateY(3px); }
 .deck :is(.deck-won, .case-page, .case-book, .know-list, .code-note) :focus-visible { outline-color: #101d38; }
 /* The whole picture, always. It is as wide as the page or as tall as the screen, whichever comes first, and its sky fades into the page. */
 .deck-hero { position: relative; background: #0e1838; }
-.deck-hero-art { display: block; width: 100%; height: auto; }
+.deck-hero-art { position: relative; width: 100%; aspect-ratio: 1672 / 941; overflow: hidden; }
+.deck-hero-art > img { display: block; width: 100%; height: 100%; }
+/* Far off: small, slow, and a little lost in the haze. */
+.deck-hero .deck-hero-art .is-airship { top: 17.5%; animation-duration: 110s; animation-delay: -45s; opacity: 0.72; }
+.deck-hero .deck-hero-art .is-airship img { width: 4.2%; filter: saturate(0.6) brightness(0.92) blur(0.4px); animation-duration: 11s; }
+.deck-hero .deck-hero-art .is-drone { top: 3%; animation-duration: 46s; animation-delay: -17s; }
+.deck-hero .deck-hero-art .is-drone img { width: 4%; animation-duration: 5s; }
+/* The boy's plane leaves his hand and gets smaller as it goes. */
+.deck-throw { position: absolute; inset: 0; will-change: transform, opacity; animation: deck-throw 10s linear infinite; transform-origin: 34% 30%; }
+.deck-throw img { position: absolute; left: 29%; top: 25%; width: 7.6%; will-change: transform; animation: throw-sway 4.4s ease-in-out infinite; }
+@keyframes throw-sway { 0%, 100% { transform: translateY(14%) scaleX(-1) rotate(1deg); } 50% { transform: translateY(-14%) scaleX(-1) rotate(8deg); } }
+@keyframes deck-throw { 0% { transform: translate(3%, 1%) scale(1); opacity: 0; } 6% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(-13%, -26%) scale(0.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .deck-throw { animation: none; } .deck-throw img { animation: none; transform: scaleX(-1) rotate(4deg); } }
 .deck-hero-words { padding-block: 1.4rem 2.6rem; }
 .deck-hero .deck-btn-line { background: #0e1838; }
 @media (min-width: 1180px) {
   .deck-hero { --tall: min(56.28vw, max(34rem, 100svh - 4.5rem)); height: var(--tall); overflow: hidden; background: linear-gradient(#19184f, #3b2c86 38%, #83509f 62%, #4a3f86 82%, #2b2a5e); }
-  .deck-hero-art { position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: none; mask-image: linear-gradient(90deg, transparent, #000 min(18rem, max(0px, (100vw - var(--tall) * 1.7768) * 4))); }
+  .deck-hero-art { position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: none; overflow: visible; }
+  /* The fade is on the still pictures only. On the whole box it made the browser redraw everything each frame. */
+  .deck-hero-art > img { mask-image: linear-gradient(90deg, transparent, #000 min(18rem, max(0px, (100vw - var(--tall) * 1.7768) * 4))); }
   .deck-hero-words { position: relative; display: flex; height: 100%; flex-direction: column; justify-content: center; padding-block: 0 20vh; }
   .deck-hero-words p { max-width: 25rem; }
 }
@@ -1561,3 +1580,199 @@ button.trick-line:hover { box-shadow: 0 0 0 3px #ff9d76; }
 .hop-chip { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 99px; background: #ffe7ad; padding: 0.2rem 1rem 0.3rem; }
 .hop-done { overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) { .hop-mic[data-on="true"], .hop-card, .hop-done, .hop-story, .hop-power, .hop-letters span[data-on="true"], .hop-world li button[data-next="true"] { animation: none; } }
+
+/* ---------- Sky Deck: Activities, LULA Center and the sign-in stop ---------- */
+.sky-map { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#14123f, #37297f 34%, #7c4a9f 62%, #d9799b 84%, #f2a987); color: #fff; }
+.sky-in { position: relative; z-index: 1; margin-inline: auto; width: 100%; aspect-ratio: 375 / 1080; }
+.sky-words { position: absolute; left: 1rem; top: 1.6rem; z-index: 3; }
+.sky-star { position: absolute; border-radius: 50%; background: #fff6de; animation: sky-twinkle 5s ease-in-out infinite; }
+.sky-moon { position: absolute; right: 7%; top: 5%; width: clamp(4rem, 9vw, 9rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 32%, #fff3dc, #d9c3ea 46%, #8f78c4 82%); opacity: 0.6; }
+.sky-cloud { position: absolute; left: -12%; width: 124%; height: 46%; }
+.sky-cloud.is-far { bottom: 2%; background: radial-gradient(38% 42% at 18% 80%, #ffd1c0b5, transparent), radial-gradient(34% 46% at 52% 88%, #ffc2c9b5, transparent), radial-gradient(40% 44% at 86% 74%, #ffd9b8a8, transparent); animation: sky-drift 26s ease-in-out infinite alternate; }
+.sky-cloud.is-near { bottom: -22%; background: radial-gradient(30% 46% at 12% 60%, #fff0e2, transparent), radial-gradient(28% 40% at 40% 70%, #ffe1d6, transparent), radial-gradient(30% 46% at 68% 62%, #fff0e2, transparent), radial-gradient(26% 42% at 94% 66%, #ffdfd2, transparent); animation: sky-drift 17s ease-in-out infinite alternate-reverse; }
+.sky-isle { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); z-index: 1; translate: calc(var(--px, 0) * var(--d) * -26px) calc(var(--py, 0) * var(--d) * -18px); transition: translate 0.5s ease-out; }
+.sky-isle.is-on { z-index: 2; }
+.sky-isle > a { display: block; border-radius: 40%; -webkit-tap-highlight-color: transparent; }
+.lula .sky-isle > a:focus-visible { outline: none; }
+.sky-isle > a:focus-visible .sky-sign { outline: 4px solid #ffc542; outline-offset: 3px; }
+.sky-bob { position: relative; display: block; animation: sky-bob calc(5.5s + var(--d) * 1s) ease-in-out var(--t) infinite; }
+.sky-bob > img { display: block; width: 100%; height: auto; transition: transform 0.5s cubic-bezier(0.2, 1.5, 0.4, 1), filter 0.4s; }
+.sky-isle.is-on .sky-bob > img { transform: scale(1.07) translateY(-2%); filter: brightness(1.12) drop-shadow(0 0 26px #ffd98a90); }
+.sky-isle > a:active .sky-bob > img { transform: scale(0.97); }
+.sky-sign { position: absolute; left: 50%; top: 82%; width: max-content; max-width: min(17rem, 128%); border-radius: 1.3rem 1.1rem 1.5rem 1.2rem; background: #101d38; padding: 0.35rem 1rem 0.5rem; text-align: center; transform: translateX(-50%); }
+.sky-sign b { display: block; font: 700 clamp(1.05rem, 1.75vw, 1.7rem) / 1.15 var(--font-pop), sans-serif; }
+.sky-sign small { display: none; font-size: clamp(0.95rem, 1.1vw, 1.1rem); font-weight: 500; line-height: 1.25; }
+.sky-isle.is-on .sky-sign { background: #ffb92e; color: #101d38; }
+.sky-robot { position: absolute; left: var(--mx); top: var(--my); z-index: 4; width: 17%; pointer-events: none; transition: left 1.1s cubic-bezier(0.5, 0, 0.2, 1), top 1.1s cubic-bezier(0.5, -0.5, 0.3, 1.3); }
+.sky-robot img { width: 100%; height: auto; animation: sky-hover 2.4s ease-in-out infinite; }
+.sky-lantern { display: none; width: 4%; pointer-events: none; transform-origin: 60% 0; animation: sky-sway 6s ease-in-out infinite; }
+.sky-lantern.is-b { width: 3%; animation-duration: 7.4s; animation-delay: -3s; }
+.sky-lantern img { width: 100%; height: auto; }
+/* Things that cross the whole sky. */
+.sky-cross { position: absolute; left: 0; width: 100%; pointer-events: none; will-change: transform; animation: sky-cross 30s linear infinite; }
+.sky-cross img { display: block; height: auto; will-change: transform; animation: sky-float 6s ease-in-out infinite; }
+@keyframes sky-float { 0%, 100% { transform: translateY(5%); } 50% { transform: translateY(-5%); } }
+.sky-cross.is-tram { top: 46%; animation-duration: 21s; animation-delay: -12s; }
+.sky-cross.is-tram img { width: clamp(4.5rem, 8vw, 8rem); }
+.sky-cross.is-drone { top: 17%; animation-duration: 34s; animation-delay: -6s; animation-direction: reverse; }
+.sky-cross.is-drone img { width: clamp(3.2rem, 5.5vw, 5.5rem); animation-duration: 4s; }
+.sky-cross.is-airship { top: 29%; animation-duration: 110s; animation-delay: -38s; opacity: 0.75; }
+.sky-cross.is-airship img { width: clamp(2.4rem, 3.6vw, 3.6rem); filter: saturate(0.65) blur(0.4px); animation-duration: 11s; }
+.sky-cross.is-plane { top: 70%; animation: sky-plane 15s cubic-bezier(0.4, 0.2, 0.6, 0.9) -4s infinite; }
+.sky-cross.is-plane img { width: clamp(3.4rem, 6vw, 6rem); animation: none; }
+@media (min-width: 768px) {
+  .sky-in { max-width: max(64rem, min(96rem, 168svh)); aspect-ratio: 16 / 9.3; }
+  .sky-words { left: 3%; top: 7%; }
+  .sky-isle { left: var(--x); top: var(--y); width: var(--w); }
+  .sky-isle.is-on .sky-sign small { display: block; }
+  .sky-robot { left: var(--x); top: var(--y); width: 8%; }
+  .sky-lantern { display: block; position: absolute; }
+}
+@keyframes sky-twinkle { 50% { opacity: 0.25; } }
+@keyframes sky-drift { to { transform: translateX(7%); } }
+@keyframes sky-bob { 50% { transform: translateY(-3.2%) rotate(0.7deg); } }
+@keyframes sky-hover { 50% { transform: translateY(-9%) rotate(-2deg); } }
+@keyframes sky-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg) translateY(-8%); } }
+@keyframes sky-cross { from { transform: translateX(-12%); } to { transform: translateX(104%); } }
+@keyframes sky-plane { from { transform: translate(-12%, 0) rotate(4deg); } 45% { transform: translate(40%, -13rem) rotate(-12deg); } 62% { transform: translate(58%, -11rem) rotate(8deg); } to { transform: translate(106%, -19rem) rotate(-8deg); } }
+.sky-map.is-still :is(i, span, img) { animation-play-state: paused; }
+
+.reel-room { background: radial-gradient(70% 60% at 50% 46%, #27407f, transparent), #0e1838; padding-block: 4rem 4.5rem; }
+.reel-screen { position: relative; }
+.reel-art { display: block; overflow: hidden; border: 10px solid #fffdf5; border-radius: 2.6rem 2rem 2.9rem 2.2rem; background: #1a2752; aspect-ratio: 16 / 10; box-shadow: 0 0 0 6px var(--c), 0 0 70px color-mix(in srgb, var(--c), transparent 62%); transition: box-shadow 0.5s; animation: reel-in 0.5s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.reel-art > * { object-fit: cover; animation: reel-pan 16s ease-in-out infinite alternate; }
+.reel-words { position: relative; margin: -2.4rem 0.8rem 0; border-radius: 1.9rem 2.3rem 1.8rem 2.1rem; background: #101d38; box-shadow: inset 0 0 0 4px var(--c); padding: 1.3rem 1.4rem 1.6rem; }
+.reel-dot { width: 1.15rem; height: 1.15rem; border-radius: 50%; background: #33457f; }
+.reel-dot.is-done { background: var(--c); }
+.reel-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem 0.5rem; margin-top: 2rem; }
+.reel-pick { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; font: 700 clamp(0.95rem, 1.3vw, 1.2rem) / 1.15 var(--font-pop), sans-serif; }
+.reel-hole { display: block; overflow: hidden; width: min(100%, 7.5rem); aspect-ratio: 1; border: 5px solid #33457f; animation: sync-wobble 9s ease-in-out var(--t) infinite; transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1), border-color 0.2s; }
+.reel-hole > * { object-fit: cover; }
+.reel-pick:hover .reel-hole { scale: 1.1; border-color: var(--c); }
+.reel-pick[aria-pressed="true"] { color: var(--c); }
+.reel-pick[aria-pressed="true"] .reel-hole { scale: 1.12; border-color: var(--c); }
+@media (min-width: 900px) {
+  .reel-art { width: 82%; margin-left: auto; aspect-ratio: 16 / 8.6; }
+  .reel-words { position: absolute; left: 0; bottom: 2.2rem; margin: 0; width: 26rem; padding: 1.7rem 1.9rem 2rem; }
+  .reel-row { grid-template-columns: repeat(7, 1fr); }
+}
+@keyframes reel-in { from { transform: translateX(60px) rotate(1.6deg) scale(0.96); opacity: 0; } }
+@keyframes reel-pan { from { transform: scale(1.02); } to { transform: scale(1.13) translate(-1.6%, 1.4%); } }
+
+.lab-room { overflow: hidden; background: linear-gradient(#4fd8c4, #9fe9d5); padding-block: 4rem 3rem; color: #101d38; }
+.belt-row { display: flex; gap: 1.6rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 1.2rem max(1rem, calc((100vw - 78rem) / 2)) 0; }
+.belt-row::-webkit-scrollbar { display: none; }
+.belt-row li { flex: none; width: min(76vw, 19rem); scroll-snap-align: center; }
+.belt-box { display: flex; height: 100%; min-height: 23rem; flex-direction: column; border-radius: 1.4rem 1.4rem 0.5rem 0.5rem; padding: 1.3rem; transform-origin: 50% 100%; transition: transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.belt-box:hover { transform: translateY(-10px) rotate(-1.5deg); }
+.belt-art { width: 10rem; height: 10rem; margin: 0 auto 1rem; transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.belt-box:hover .belt-art { transform: scale(1.12) rotate(5deg); }
+.belt-track { display: flex; justify-content: space-around; border-block: 9px solid #101d38; background: repeating-linear-gradient(90deg, #2c3f86 0 26px, #22316a 26px 52px); background-position-x: calc(var(--roll, 0) * -1px); padding-block: 7px; }
+.belt-track i { width: 2.6rem; aspect-ratio: 1; flex: none; border: 7px solid #101d38; border-radius: 50%; background: conic-gradient(#ffc542 0 25%, #fff6de 0 50%, #ffc542 0 75%, #fff6de 0); transform: rotate(calc(var(--roll, 0) * 1deg)); }
+
+.center-door { position: relative; isolation: isolate; display: flex; min-height: min(50rem, 94svh); align-items: flex-end; overflow: hidden; background: #0e1838; padding-block: 16rem 3rem; color: #fff; }
+.center-door-art { z-index: -1; object-fit: cover; animation: reel-pan 22s ease-in-out infinite alternate; }
+.center-door-words { max-width: 31rem; border-radius: 2.2rem 2.7rem 2rem 2.4rem; background: #101d38; padding: 1.6rem 1.8rem 2rem; }
+.center-races { display: flex; gap: 0.9rem; }
+.center-races li { flex: 1; animation: sky-bob 6s ease-in-out var(--t) infinite; }
+.center-races a { display: block; width: 100%; max-width: 12rem; text-align: center; font: 700 clamp(1rem, 1.5vw, 1.35rem) / 1.15 var(--font-pop), sans-serif; transition: transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.center-races a:hover { transform: scale(1.08) rotate(-2deg); }
+.center-races img { width: 100%; aspect-ratio: 1; border: 6px solid var(--c); border-radius: 50%; object-fit: cover; }
+.center-races span { display: block; margin: -1.3rem auto 0; position: relative; width: fit-content; border-radius: 99px; background: #101d38; padding: 0.4rem 0.9rem 0.5rem; }
+
+.sign-wall { position: absolute; inset: 0; z-index: 45; display: grid; place-items: center; overflow-y: auto; background: #0a1533b8; padding: 5rem 1rem 1.5rem; }
+.sign-wall-card { position: relative; width: min(100%, 35rem); border: 6px solid #ffb92e; border-radius: 2.6rem 2.2rem 2.8rem 2.3rem; background: #fffdf5; padding: 4.4rem 1.6rem 1.5rem; color: #101d38; text-align: center; font-family: var(--font-lexend), sans-serif; animation: lula-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.sign-wall-card h2 { font-family: var(--font-pop), sans-serif; font-weight: 700; line-height: 1.05; }
+.sign-wall-bot { position: absolute; left: 50%; top: -4.4rem; width: 10.5rem; height: auto; margin-left: -5.25rem; animation: sky-hover 2.4s ease-in-out infinite; }
+.lula .sign-wall-card :focus-visible { outline-color: #2c3f86; }
+.sign-wall-back { display: inline-flex; min-height: 48px; margin-top: 0.6rem; align-items: center; gap: 0.5rem; font-size: 1.1rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-map *, .sky-cross, .sky-cross img, .reel *, .center-door *, .sign-wall * { animation: none !important; }
+  .sky-robot, .sky-isle { transition: none; }
+  .sky-cross { transform: translateX(64%); }
+  .sky-cross.is-airship, .sky-cross.is-drone, .sky-cross.is-plane { display: none; }
+}
+
+/* ---------- Littles: My Planet ---------- */
+.my-world { position: relative; isolation: isolate; overflow: hidden; background: #050d2b; color: #fff; }
+.my-world-stage { position: relative; height: 25rem; }
+.my-world-in { position: relative; margin-inline: auto; max-width: 80rem; padding: 0 1rem 2rem; }
+.my-world-words { border-radius: 2.3rem 2rem 2.5rem 2.1rem; background: #101d38; padding: 1.4rem 1.3rem 1.7rem; }
+.my-world-level { display: grid; flex: none; width: 5.2rem; aspect-ratio: 1; place-content: center; border: 5px solid #ffb92e; background: #24306e; text-align: center; font: 700 2.2rem/1 var(--font-pop), sans-serif; animation: sync-wobble 8s ease-in-out infinite; }
+.my-world-level small { display: block; font-size: 0.95rem; }
+.my-world-fill { display: block; height: 100%; border-radius: 99px; background: repeating-linear-gradient(110deg, #ffb92e 0 18px, #ffd36b 18px 36px); background-size: 200% 100%; animation: fill-run 9s linear infinite; }
+.pods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 0.5rem; margin-top: 1.6rem; }
+.pods li { animation: sky-bob 6s ease-in-out var(--t) infinite; }
+.pod { display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+a.pod:hover { transform: scale(1.09); }
+.pod-glass { position: relative; display: grid; width: min(100%, 6.4rem); aspect-ratio: 1; place-items: center; border: 4px solid var(--c); border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 50% 112%, var(--c), transparent 46%), #17265a; }
+.pod-glass::after { content: ""; position: absolute; left: 17%; top: 13%; width: 24%; height: 15%; border-radius: 50%; background: #ffffff70; transform: rotate(-32deg); }
+.pod-glass svg { width: 64%; height: 64%; transform-origin: 50% 100%; animation: pod-sway 4.5s ease-in-out var(--t) infinite; }
+.pod-glass.is-empty svg { opacity: 0.32; scale: 0.6; }
+.pod-name { position: relative; margin-top: -0.5rem; border-radius: 1.1rem; background: #101d38; padding: 0.25rem 0.7rem 0.4rem; line-height: 1.2; }
+.pod-name b { display: block; font: 700 1.1rem/1.2 var(--font-pop), sans-serif; }
+.pod-name small { font-size: 0.95rem; color: #cfd8f5; }
+.my-world :focus-visible { outline-color: #ffc542; }
+@media (min-width: 1024px) {
+  .my-world-stage { position: absolute; inset: 0 0 0 30%; height: auto; mask-image: linear-gradient(90deg, transparent, #000 22%); }
+  .my-world-in { display: flex; min-height: max(44rem, calc(100svh - 4rem)); flex-direction: column; justify-content: space-between; gap: 2rem; padding: 3rem 1.5rem 2rem; pointer-events: none; }
+  .my-world-in :is(a, button) { pointer-events: auto; }
+  .my-world-words { width: 33rem; padding: 1.8rem 2rem 2.1rem; }
+  .pods { display: flex; justify-content: space-between; margin-top: 0; }
+  .pods li { width: 10.5rem; }
+  .pod-glass { width: 7.4rem; }
+}
+.quests { display: grid; gap: 1.8rem; margin-top: 1.8rem; }
+.quest { position: relative; display: block; transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.quest-art { display: block; overflow: hidden; aspect-ratio: 16 / 11; border: 9px solid #fffdf5; border-radius: 2.4rem 1.9rem 2.6rem 2rem; background: #24306e; }
+.quest-art > * { transition: transform 0.6s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.quest:hover .quest-art > * { transform: scale(1.07); }
+.quest-book { display: block; margin: 7% auto 0; width: 52%; }
+.quest-words { position: relative; display: block; width: calc(100% - 3.5rem); margin: -2.6rem 0 0 0.9rem; border-radius: 1.5rem 1.3rem 1.7rem 1.4rem; background: #101d38; padding: 0.8rem 1.3rem 1rem; color: #fff; }
+.quest-words small { display: block; font-size: 1.05rem; font-weight: 600; color: #ffd36b; }
+.quest-words b { display: block; font: 700 clamp(1.4rem, 2.2vw, 1.9rem)/1.1 var(--font-pop), sans-serif; }
+.quest-go { position: absolute; right: 0; bottom: 0.9rem; display: grid; width: 4rem; aspect-ratio: 1; place-items: center; background: #ffb92e; color: #101d38; animation: sync-wobble 6s ease-in-out infinite; transition: scale 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.quest:hover .quest-go { scale: 1.16; }
+@media (min-width: 900px) {
+  .quests { grid-template-columns: 1.15fr 1fr 1.05fr; align-items: start; }
+  .quests li:nth-child(2) { margin-top: 3.2rem; }
+  .quests li:nth-child(3) { margin-top: 1rem; }
+  .quest:hover { transform: translateY(-8px) rotate(-1deg); }
+}
+@keyframes pod-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes fill-run { to { background-position-x: -200%; } }
+@media (prefers-reduced-motion: reduce) { .my-world *, .quest-go { animation: none !important; } }
+@media (max-width: 1023px) {
+  .pods { display: flex; flex-wrap: wrap; justify-content: center; }
+  .pods li { width: calc(33.3% - 0.5rem); }
+}
+@media (max-width: 767px) {
+  /* The painting sits on top, and the words overlap its foot, so the kid stays in view. */
+  .center-door { min-height: 0; padding-block: 21rem 2.5rem; }
+  .center-door .center-door-art { height: 25rem !important; object-position: 41% 50%; }
+}
+
+/* ---------- Littles, K to 2nd: a bit of life, always gentle ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .solo-pick img { animation: solo-nod 5.5s ease-in-out infinite; }
+  .solo-pick:nth-child(2) img { animation-delay: -1.4s; }
+  .solo-pick:nth-child(3) img { animation-delay: -2.9s; }
+  .solo-pick:nth-child(4) img { animation-delay: -4.1s; }
+  .fac-door { --s: 18s; }
+  .fac-door > span { position: relative; background: #101d38; }
+  .fac-door > img { will-change: transform; animation: door-look var(--s) ease-in-out infinite; }
+  li:nth-child(even) > .fac-door { --s: 23s; }
+  .little-lift > svg.paper, .little-card > svg.paper, .little-card > span > svg.paper { transform-origin: 50% 92%; animation: paper-sway 5s ease-in-out infinite; }
+  li:nth-child(even) > :is(.little-lift, .little-card) svg.paper { animation-delay: -2.3s; }
+  li:nth-child(3n) > :is(.little-lift, .little-card) svg.paper { animation-duration: 6.4s; }
+}
+@keyframes solo-nod { 0%, 100% { transform: translateY(2px) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes door-look { 0%, 100% { transform: scale(1.01); } 50% { transform: scale(1.09) translate(-1.5%, -1%); } }
+@keyframes paper-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .little-welcome::before { animation: none; } }
+
+/* The last minute of a visitor's free turn. Above the phone menu, out of the way of the page. */
+.free-time { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 46; display: flex; width: max-content; max-width: calc(100vw - 1.5rem); transform: translateX(-50%); align-items: center; gap: 0.9rem; border: 3px solid #101d38; border-radius: 999px; background: #ffb92e; padding: 0.35rem 0.4rem 0.35rem 1.2rem; color: #101d38; font-weight: 700; font-size: 1.1rem; line-height: 1.1; }
+.free-time a { display: inline-flex; min-height: 44px; flex: none; align-items: center; border-radius: 999px; background: #101d38; padding: 0 1.1rem; color: #fff; }
+@media (max-width: 767px) { .free-time { top: 4.6rem; bottom: auto; font-size: 1rem; } }

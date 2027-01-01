@@ -6,7 +6,7 @@ import { startActivityClock } from "@/lib/lula/progress";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SchoolProvider } from "./school-context";
-import { BookOpen, Clock, Gamepad2, Gift, Globe, GraduationCap, House, Megaphone, Menu, Presentation, Scissors, Search, Star, UserRound, Volume2, VolumeX, Wrench, Users, X, Zap } from "lucide-react";
+import { BookOpen, Building2, Clock, Gamepad2, Gift, Globe, GraduationCap, House, Megaphone, Menu, Presentation, Scissors, Star, UserRound, Volume2, VolumeX, Wrench, Users, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
 import { levelOf, levelPoints } from "@/lib/lula/level";
@@ -19,6 +19,7 @@ import { useReading } from "@/lib/lula/little/say";
 import { SCHOOL_COOKIE, type School } from "@/lib/lula/school";
 import { useMuted } from "@/lib/lula/sound";
 import type { LulaPlayer } from "@/lib/lula/server";
+import { FreeTime } from "./free-time";
 import { LittlesLogo, PoweredBy } from "./logos";
 import { GoalStrip } from "./rewards/goal-strip";
 
@@ -32,6 +33,8 @@ const LINKS = [
   { href: "/lula/educators", label: "Educators" },
   { href: "/lula/rewards", label: "Rewards", also: "/lula/reports" },
 ];
+/** These belong to one kid, so they show up once that kid signs in. */
+const OWN = ["/lula/base", "/lula/tracks"];
 /** The five a thumb can reach on a phone. Everything else is in the menu. */
 const DOCK = [
   { href: "/lula/base", label: "Base", icon: House },
@@ -41,28 +44,28 @@ const DOCK = [
   { href: "/lula/rewards", label: "Rewards", also: "/lula/reports", icon: Gift },
 ];
 
-const LITTLE_LINKS = [
+type Tab = { href: string; label: string; also?: string | string[] };
+/** A kid's own dashboard. First in the menu, and only there once they sign in. */
+const MY_PLANET: Tab = { href: "/lula/little/planet", label: "My Planet", also: "/lula/little/tracks" };
+const LITTLE_LINKS: Tab[] = [
   { href: "/lula/little", label: "Home" },
   { href: "/lula/little/library", label: "Library" },
   { href: "/lula/little/activities", label: "Activities" },
-  { href: "/lula/little/planet", label: "My planet" },
-  { href: "/lula/little/tracks", label: "My tracks" },
   { href: "/lula/little/rewards", label: "Rewards", also: "/lula/reports" },
   { href: "/lula/little/teachers", label: "Teachers" },
 ];
-const LITTLE_DOCK = [House, BookOpen, Scissors, Globe];
+const LITTLE_DOCK = [House, BookOpen, Scissors, Star];
+const LITTLE_DOCK_LINKS = [...LITTLE_LINKS.slice(0, 3), LITTLE_LINKS.find((l) => l.label === "Rewards")!];
 /** 3rd to 5th grade. Same planet, rewards and teachers, harder things to do. */
-const BIG_LINKS = [
+const BIG_LINKS: Tab[] = [
   { href: DECK, label: "Sky Deck" },
-  { href: `${DECK}/mystery`, label: "Mystery" },
-  { href: `${DECK}/games`, label: "Play and make", also: `${DECK}/make` },
+  { href: `${DECK}/games`, label: "Activities", also: [`${DECK}/make`, `${DECK}/mystery`, "/lula/little/activities"] },
   { href: `${DECK}/library`, label: "Library", also: "/lula/little/library" },
-  { href: `${DECK}/city`, label: "City" },
-  { href: "/lula/little/planet", label: "My planet" },
+  { href: `${DECK}/city`, label: "LULA Center" },
   { href: "/lula/little/rewards", label: "Rewards", also: "/lula/reports" },
   { href: "/lula/little/teachers", label: "Teachers" },
 ];
-const BIG_DOCK = [House, Search, Gamepad2, BookOpen];
+const BIG_DOCK = [House, Gamepad2, BookOpen, Building2];
 /** Always last, in its own button. */
 const FULL_SYNC = { href: "/lula/little/full-sync", label: "Full Sync" };
 /** The only two pages both sides use. Classes, rewards and educators are separate places. */
@@ -132,12 +135,13 @@ export function LulaShell({ player, who, teacher = false, family = false, school
     if (side !== null) document.cookie = `${BAND_COOKIE}=${side ? "g35" : "k2"}; max-age=${180 * 86_400}; path=/lula; samesite=lax`;
   }, [side]);
   const home = big ? DECK : "/lula/little";
-  const links = parent ? PARENT_LINKS : desk ? [...STUDIO_LINKS, ...(family ? [FAMILY] : [])] : big ? (player?.grade === 3 ? [...BIG_LINKS.slice(0, 5), { href: "/lula/little/tracks", label: "My tracks" }, ...BIG_LINKS.slice(5)] : BIG_LINKS) : little ? LITTLE_LINKS : school === "middle" ? LINKS.filter((l) => l.href !== "/lula/tracks") : LINKS;
+  const mine = signedIn ? [MY_PLANET] : [];
+  const links: Tab[] = parent ? PARENT_LINKS : desk ? [...STUDIO_LINKS, ...(family ? [FAMILY] : [])] : big ? [...mine, ...BIG_LINKS] : little ? [...mine, ...LITTLE_LINKS] : LINKS.filter((l) => (signedIn || !OWN.includes(l.href)) && (school !== "middle" || l.href !== "/lula/tracks"));
   const { level, into, need } = levelOf(levelPoints(save));
   const points = balance(save).toLocaleString("en-US");
   // The real numbers are on the device. Show nothing until they load, never a made-up 100.
   const known = !!useDay();
-  const on = (l: { href: string; also?: string }) => (l.href === "/lula/little" || l.href === DECK || l.href === STUDIO ? path === l.href : path.startsWith(l.href)) || (!!l.also && path.startsWith(l.also));
+  const on = (l: Tab) => (l.href === "/lula/little" || l.href === DECK || l.href === STUDIO ? path === l.href : path.startsWith(l.href)) || [l.also ?? []].flat().some((a) => path.startsWith(a));
   const [menu, setMenu] = useState<string | null>(null);
   // It closes itself when you get where you were going.
   const open = menu === path;
@@ -148,7 +152,12 @@ export function LulaShell({ player, who, teacher = false, family = false, school
     document.cookie = `${SCHOOL_COOKIE}=elementary; max-age=${180 * 86_400}; path=/lula; samesite=lax`;
     router.refresh();
   }, [newLittle, router]);
-  const dock = parent ? PARENT_DOCK.map((icon, i) => ({ ...PARENT_LINKS[i], icon })) : desk ? STUDIO_DOCK.map((icon, i) => ({ ...STUDIO_LINKS[i], icon })) : big ? [...BIG_DOCK.map((icon, i) => ({ ...BIG_LINKS[i], label: i === 2 ? "Play" : BIG_LINKS[i].label, icon })), { ...FULL_SYNC, icon: Zap }] : little ? [...LITTLE_DOCK.map((icon, i) => ({ ...LITTLE_LINKS[i], icon })), { ...FULL_SYNC, icon: Zap }] : DOCK;
+  const dock = parent ? PARENT_DOCK.map((icon, i) => ({ ...PARENT_LINKS[i], icon })) : desk ? STUDIO_DOCK.map((icon, i) => ({ ...STUDIO_LINKS[i], icon })) : big || little ? [
+    // Five fit under a thumb. Signed in, their planet takes the home spot on Sky Deck and the last one on Paper Hill.
+    ...(signedIn ? [{ ...MY_PLANET, icon: Globe }] : []),
+    ...(big ? BIG_DOCK.map((icon, i) => ({ ...BIG_LINKS[i], icon })).slice(signedIn ? 1 : 0) : LITTLE_DOCK.map((icon, i) => ({ ...LITTLE_DOCK_LINKS[i], icon })).slice(0, signedIn ? 3 : 4)),
+    { ...FULL_SYNC, icon: Zap },
+  ].map((l) => (l.label === "LULA Center" ? { ...l, label: "Center" } : l)) : signedIn ? DOCK : [{ href: "/lula/center", label: "Center", icon: Building2 }, ...DOCK.slice(1)];
 
   return (
     <div className={cn("lula flex flex-col", fontClass, little && "little", big && "big")}>
@@ -235,7 +244,7 @@ export function LulaShell({ player, who, teacher = false, family = false, school
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {!grown && <EarnedBar />}
         {!grown && <GoalStrip path={path} />}
-        {lost ? null : <SchoolProvider value={player?.school ?? school}>{children}</SchoolProvider>}
+        {lost ? null : <SchoolProvider value={player?.school ?? school}><FreeTime guest={who === "guest" && !signedIn} little={little} path={path}>{children}</FreeTime></SchoolProvider>}
       </main>
       <footer className="bg-[var(--deep)] px-4 py-8 text-sm text-[var(--soft)] sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3">

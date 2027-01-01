@@ -176,7 +176,7 @@ export function GameStage({ id, onExit, race, standings, made, first }: { /** Go
                 </button>
               ) : (
                 <Link href={deck ? `${DECK}/city` : "/lula/arcade"} className="lula-btn lula-btn-quiet">
-                  {deck ? "Go to the city" : "Pick another game"}
+                  {deck ? "Go to LULA Center" : "Pick another game"}
                 </Link>
               )}
             </div>

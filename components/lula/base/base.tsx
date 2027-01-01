@@ -27,7 +27,7 @@ const PLACES = [
   { t: "The mall", d: "Spend points on your look", href: "/lula/center?go=mall", x: 20, y: 52 },
   { t: "Museum", d: "People who built what you use", href: "/lula/center?go=museum", x: 80, y: 24 },
   { t: "Theater", d: "Four screens", href: "/lula/center?go=theater", x: 88, y: 62 },
-  { t: "Nova’s Arcade", d: "Play games, or build your own", href: "/lula/arcade", x: 28, y: 84 },
+  { t: "LULA Arcade", d: "Play games, or build your own", href: "/lula/arcade", x: 28, y: 84 },
   { t: "Fix-it jobs", d: "Fly out to the valley and fix things", href: "/lula/center?go=valley", x: 13, y: 22 },
 ];
 

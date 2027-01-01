@@ -16,6 +16,7 @@ import { game, GAMES, PHRASES, playerName, TOGETHER } from "@/lib/lula/catalog";
 import { DECK } from "@/lib/lula/little/deck/deck";
 import type { Meet } from "@/lib/lula/family";
 import type { ArcadeGame } from "@/lib/lula/maker";
+import { useLookAround } from "@/lib/lula/look-around";
 import { questions } from "@/lib/lula/math";
 import { MIDWAY, midway, newGame, type Input, type MidwayGame } from "@/lib/lula/midway";
 import { EXHIBITS } from "@/lib/lula/museum";
@@ -46,6 +47,7 @@ import { RacePanel } from "./race-panel";
 import { useDeck } from "./side";
 import type { CabInfo } from "./rooms";
 import type { Hand } from "./scene";
+import { SignWall } from "./sign-wall";
 import { Store, STORES, type Trying } from "./shop";
 
 const CenterScene = dynamic(() => import("./scene").then((m) => m.CenterScene), {
@@ -155,7 +157,7 @@ function ReadAlong({ list }: { list: Show[] }) {
   );
 }
 
-export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Meet; canTalk: boolean; /** Real-life prizes are open on LULA. */ prizes: boolean; start: Area; videos: Show[] }) {
+export function LulaCenter({ guest = false, meet, canTalk, prizes, start, videos }: { /** Not signed in: a short look around, and nothing opens. */ guest?: boolean; meet: Meet; canTalk: boolean; /** Real-life prizes are open on LULA. */ prizes: boolean; start: Area; videos: Show[] }) {
   const save = useLula();
   const deck = useDeck();
   const router = useRouter();
@@ -165,7 +167,10 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const [area, setArea] = useState<Area>(start);
   const [veil, setVeil] = useState(false);
   const [here, setHere] = useState<Spot | null>(null);
-  const [panel, setPanel] = useState<PanelId>(null);
+  const [panel, openPanel] = useState<PanelId>(null);
+  /** A visitor just tried to use something. */
+  const [asked, setAsked] = useState(false);
+  const setPanel = useCallback((p: PanelId) => (guest && p !== null ? setAsked(true) : openPanel(p)), [guest, setAsked]);
   const [seat, setSeat] = useState<number | null>(null);
   const [sound, setSound] = useState(false);
   const [trying, setTrying] = useState<Trying | null>(null);
@@ -246,6 +251,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const go = useCallback(
     (to: Area) => {
       if (moving.current) return;
+      if (guest) return setAsked(true);
       setPanel(null);
       setTrying(null);
       if (to === area) return;
@@ -267,7 +273,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
         }, 260);
       }, 240);
     },
-    [area, setJet, deck, router]
+    [area, setJet, setPanel, setAsked, deck, guest, router]
   );
   const calls = useCalls({
     pals,
@@ -299,6 +305,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
     // In the air, E is a barrel roll.
     if (controls.current.fly) return void (controls.current.roll = 1);
     if (!here) return;
+    if (guest) return setAsked(true);
     const [kind, what] = [here.id.split(":")[0], here.id.slice(here.id.indexOf(":") + 1)];
     if (kind === "door") go(what as Area);
     else if (kind === "seat") setSeat(Number(what));
@@ -306,7 +313,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
       const g = made.find((m) => m.id === what);
       setPlaying(g ? { id: "made", made: g } : { id: what });
     } else setPanel(here.id);
-  }, [here, go, made]);
+  }, [here, go, made, guest, setPanel, setAsked]);
   const stand = () => {
     if (seat === null) return;
     const s = SEATS[seat];
@@ -384,7 +391,9 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const onPress = (e: React.PointerEvent<HTMLElement>) => (e.pointerType === "mouse" || live?.id === "hoops") as boolean;
 
   // Walking is off while a panel or a game has the keys.
-  const frozen = !entered || veil || calls.going !== null || panel !== null || seat !== null || playing !== null || racing !== null || live !== null || ended !== null;
+  const left = useLookAround(guest, entered && !asked);
+  const wall = guest && (asked || left === 0);
+  const frozen = wall || !entered || veil || calls.going !== null || panel !== null || seat !== null || playing !== null || racing !== null || live !== null || ended !== null;
   useKeys(controls, frozen, act, jet.key);
   useEffect(() => {
     if (frozen) [controls.current.lift, controls.current.run, controls.current.hop] = [0, false, false];
@@ -448,7 +457,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
   const house = isTheater(area) ? area : null;
   return (
     <div className="relative h-[calc(100dvh-8rem)] min-h-[30rem] select-none overflow-hidden bg-[var(--deep)] md:h-[calc(100dvh-4rem)]">
-      <h1 className="sr-only">{deck ? "Eastbank, the city" : "The LULA Center"}</h1>
+      <h1 className="sr-only">{deck ? "LULA Center" : "The LULA Center"}</h1>
       <div
         className={cn("absolute inset-0 touch-none", live && "cursor-crosshair")}
         onPointerDown={(e) => {
@@ -508,12 +517,12 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
         {entered && AREA_NAMES[area]}
       </p>
 
-      {!entered && !calls.going && (
+      {!entered && !wall && !calls.going && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto bg-[#0A1533]/70 px-5 py-6 text-center">
-          <p className="lula-shout text-5xl sm:text-7xl">{start === "plaza" ? (deck ? "Eastbank" : "The LULA Center") : AREA_NAMES[start]}</p>
-          <p className="mt-4 max-w-md text-lg">
+          <p className="lula-shout text-5xl sm:text-7xl">{start === "plaza" ? (deck ? "LULA Center" : "The LULA Center") : AREA_NAMES[start]}</p>
+          {guest ? <p className="mt-4 max-w-md text-xl font-semibold">Look around for {left} seconds. Run, climb and fly! Sign in to race, shop and go inside.</p> : <p className="mt-4 max-w-md text-lg">
             You&apos;re <strong className="text-[var(--gold)]">{playerName(save.name)}</strong>, with <strong className="text-[var(--gold)]">{pts(have)}</strong> to spend. Walk through any door that glows.
-          </p>
+          </p>}
           <p className="mt-3 max-w-md text-[15px] [@media(pointer:coarse)]:hidden">Arrow keys or WASD to move, drag to look, E to use things. Outside, hold Shift to sprint and press Space to jump. Run at walls and rails to climb, vault and slide. Press Space again in the air to put on your armor and fly. Q and E roll.</p>
           <p className="mt-3 hidden max-w-md text-[15px] [@media(pointer:coarse)]:block">Left thumb moves you. Push it to the edge to sprint. Drag anywhere else to look around. The buttons on the right jump, fly and use things.</p>
           <button type="button" className="lula-btn mt-7 text-lg" onClick={() => setEntered(true)} autoFocus>
@@ -530,6 +539,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
                 <button type="button" className={chip} onClick={() => setPanel("map")}>
                   <MapPin className="h-5 w-5" aria-hidden /> {AREA_NAMES[area]}
                 </button>
+                {guest && <span role="timer" className={cn(chip, "tabular-nums", left <= 15 && "!bg-[var(--gold)] text-[var(--ink)]")}>{left} seconds left</span>}
                 <button type="button" className={chip} onClick={() => setPanel("look")} hidden={seat !== null}>
                   Your look
                 </button>
@@ -812,6 +822,7 @@ export function LulaCenter({ meet, canTalk, prizes, start, videos }: { meet: Mee
         </>
       )}
 
+      {wall && <SignWall title={left ? "That part needs a sign-in" : "Want to keep playing?"} left={left} onBack={left ? () => setAsked(false) : undefined} />}
       <CallCard calls={calls} />
       {invite && (
         <div role="status" className="fixed inset-x-4 top-20 z-[60] mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-[var(--ink)]">

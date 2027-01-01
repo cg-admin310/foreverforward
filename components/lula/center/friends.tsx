@@ -197,7 +197,7 @@ export function FriendsPanel({ meet: atFirst, canTalk, code, setCode, status, fr
     return (
       <div className="space-y-4 text-lg leading-relaxed">
         <p>{MEET_TEXT[meet]}</p>
-        <p>Everything else here is yours to explore, no account needed.</p>
+        <p>Everything else here is yours to explore.</p>
         {meet === "account" && (
           <Link href="/lula/family" className="lula-btn">
             Show a grown-up
@@ -237,7 +237,7 @@ export function FriendsPanel({ meet: atFirst, canTalk, code, setCode, status, fr
           </button>
           <Report code={code} friends={friends} onSent={voice.leave} />
         </div>
-        <p className="mt-5 text-sm leading-relaxed text-[var(--soft)]">The room follows you everywhere in {deck ? "the city" : "the Center"}.{deck && " Everybody here is a Sky Deck kid."} It closes after 4 hours.</p>
+        <p className="mt-5 text-sm leading-relaxed text-[var(--soft)]">The room follows you everywhere in {deck ? "LULA Center" : "the Center"}.{deck && " Everybody here is a Sky Deck kid."} It closes after 4 hours.</p>
       </div>
     );
   return (

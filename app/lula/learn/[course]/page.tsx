@@ -10,7 +10,7 @@ export const generateStaticParams = () => ACADEMY.map((c) => ({ course: c.id }))
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = academyCourse((await params).course);
   if (!c) return {};
-  return generateSiteMetadata({ title: `${c.name}, a free LULA course`, description: `Four short lessons for ${c.school} school, each written three ways, with a check before and after. Free, no sign-in.`, path: `/lula/learn/${c.id}` });
+  return generateSiteMetadata({ title: `${c.name}, a free LULA course`, description: `Four short lessons for ${c.school} school, each written three ways, with a check before and after. Free. Try it with no sign-in.`, path: `/lula/learn/${c.id}` });
 }
 
 export default async function AcademyPage({ params }: Props) {

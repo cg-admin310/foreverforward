@@ -37,7 +37,7 @@ const CARDS: Record<Band, Card[]> = {
   g35: [
     GROW,
     { title: "Take on missions", line: "Solve mysteries, program robots and crack secret codes. Finish one and you earn points.", show: { art: `${ART}/deck/deck-hero.webp`, alt: "Three kids building a robot car on a deck above the city" } },
-    { title: "Fly into the City", line: "Race, look around and hit the mall. You start with 100 points for clothes and flight trails.", show: { art: `${ART}/center-flight.webp`, alt: "A kid flying over the city plaza with a SOLO" } },
+    { title: "Fly into LULA Center", line: "Race, look around and hit the mall. You start with 100 points for clothes and flight trails.", show: { art: `${ART}/center-flight.webp`, alt: "A kid flying over the city plaza with a SOLO" } },
   ],
   teen: [
     { ...GROW, line: "Everything you learn grows it. Tap one and see." },

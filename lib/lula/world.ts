@@ -10,7 +10,7 @@ export const THEATERS = ["t1", "t2", "t3", "t4"] as const;
 export type TheaterId = (typeof THEATERS)[number];
 export type Area = "plaza" | "arcade" | "cabinets" | "mall" | "theater" | "museum" | TheaterId;
 export const isTheater = (a: string): a is TheaterId => (THEATERS as readonly string[]).includes(a);
-export const AREA_NAMES: Record<Area, string> = { plaza: "The plaza", arcade: "The arcade", cabinets: "The game room", mall: "The mall", theater: "The theater", museum: "The museum", t1: "Theater 1", t2: "Theater 2", t3: "Theater 3", t4: "Theater 4" };
+export const AREA_NAMES: Record<Area, string> = { plaza: "The plaza", arcade: "LULA Arcade", cabinets: "The game room", mall: "The mall", theater: "The theater", museum: "The museum", t1: "Theater 1", t2: "Theater 2", t3: "Theater 3", t4: "Theater 4" };
 /** "Kind Otter is ..." */
 export const WHERE: Record<string, string> = { plaza: "on the plaza", arcade: "in the arcade", cabinets: "in the game room", mall: "at the mall", theater: "in the theater lobby", museum: "at the museum", t1: "in Theater 1", t2: "in Theater 2", t3: "in Theater 3", t4: "in Theater 4", outpost: "in the valley" };
 

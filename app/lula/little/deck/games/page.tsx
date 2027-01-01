@@ -1,57 +1,46 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Printer } from "lucide-react";
+import { ArrowRight, Printer } from "lucide-react";
+import { BuildBelt } from "@/components/lula/little/deck/build-belt";
+import { OpenCase } from "@/components/lula/little/deck/case-files";
 import { CityDoor } from "@/components/lula/little/deck/city-door";
 import { ComicDoor } from "@/components/lula/little/deck/comic-door";
-import { GameCards } from "@/components/lula/little/deck/game-cards";
-import { BuildArt } from "@/components/lula/little/deck/icons";
+import { GameReel } from "@/components/lula/little/deck/game-reel";
+import { SkyMap } from "@/components/lula/little/deck/sky-map";
 import { SHEETS, WHOLE } from "@/lib/lula/little/activities";
-import { BUILDS } from "@/lib/lula/little/deck/builds";
 import { DECK } from "@/lib/lula/little/deck/deck";
 import { pageMetadata } from "@/lib/seo/pages";
 
 export const metadata = pageMetadata("/lula/little/deck/games");
 const wide = "mx-auto max-w-7xl px-4 sm:px-6";
-const JUMP: [string, string][] = [["#games", "Games"], ["#city", "The city"], ["#comic", "Comic studio"], ["#builds", "Build lab"], ["#print", "Puzzles to print"]];
 
-/** Games and things to make, all on one page. */
-export default function PlayAndMakePage() {
+/** Activities: everything there is to do on Sky Deck, mysteries included. */
+export default function ActivitiesPage() {
   return (
     <div className="deck">
-      <div className={`${wide} pt-10 sm:pt-14`}>
-        <h1 className="text-5xl sm:text-7xl">Play and make</h1>
-        <p className="mt-3 max-w-2xl text-xl text-[#cfd8f5]">Get stuck, try something, try something else.</p>
-        <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2.5">{JUMP.map(([h, t]) => <a key={h} href={h} className="bot-add">{t}</a>)}</nav>
-        <section id="games" className="scroll-mt-20 pt-8" aria-label="Games"><GameCards /></section>
-      </div>
-      <div className={`${wide} pt-14 sm:pt-20`}><CityDoor /></div>
-      <div id="comic" className={`${wide} scroll-mt-16 pt-14 sm:pt-20`}>
-        <h2 className="mb-7 text-4xl sm:text-6xl">Make a comic</h2>
+      <SkyMap />
+      <section id="games" className="reel-room scroll-mt-16" aria-labelledby="games-t">
+        <div className={wide}>
+          <h2 id="games-t" className="sync-in mb-8 text-5xl sm:text-7xl">Play a game</h2>
+          <GameReel />
+        </div>
+      </section>
+      <section className="case-room" aria-label="Mystery Room">
+        <div className={`${wide} sync-in`}>
+          <OpenCase h="h2" />
+          <Link href={`${DECK}/mystery`} className="deck-btn deck-btn-navy mt-7">See every case <ArrowRight className="h-5 w-5" aria-hidden /></Link>
+        </div>
+      </section>
+      <section id="builds" className="lab-room scroll-mt-16" aria-labelledby="builds-t">
+        <div className={`${wide} sync-in mb-8`}>
+          <h2 id="builds-t" className="text-5xl sm:text-7xl">The Build Lab</h2>
+          <p className="mt-3 max-w-2xl text-xl sm:text-2xl">Grab one off the belt. Build it, test it, then change one thing.</p>
+        </div>
+        <BuildBelt />
+      </section>
+      <CityDoor />
+      <div id="comic" className={`${wide} sync-in scroll-mt-16 py-14 sm:py-20`}>
         <ComicDoor wide />
       </div>
-      <section id="builds" className={`${wide} scroll-mt-16 py-14 sm:py-20`} aria-labelledby="builds-t">
-        <div className="mb-8 grid items-center gap-x-10 gap-y-6 lg:grid-cols-2">
-          <div className="max-lg:order-last">
-        <h2 id="builds-t" className="text-4xl sm:text-6xl">The build lab</h2>
-        <p className="mt-3 max-w-2xl text-xl text-[#cfd8f5]">Build it, test it, change one thing, test it again. Write down your numbers and we&apos;ll draw the chart.</p>
-          </div>
-          <Image src="/images/lula/deck/build-lab.webp" alt="Three kids build a cardboard hand that picks up a cup" width={1280} height={720} unoptimized className="w-full rounded-[1.8rem]" />
-        </div>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {BUILDS.map((b) => (
-            <li key={b.id}>
-              <Link href={`${DECK}/make/${b.id}`} className="build-card build-card-big" style={{ background: b.color }}>
-                <BuildArt icon={b.icon} className="h-32 w-32 shrink-0" />
-                <span>
-                  <span className="block font-[family-name:var(--font-pop)] text-3xl font-bold leading-tight">{b.name}</span>
-                  <span className="mt-1.5 block text-lg leading-snug">{b.line}</span>
-                  <span className="mt-2 block text-base font-bold">{b.mins}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
       <section className="bg-[#22316a] py-14 sm:py-20" aria-labelledby="print">
         <div className={wide}>
           <h2 id="print" className="text-4xl sm:text-5xl">Puzzles to print</h2>

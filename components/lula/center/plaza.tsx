@@ -162,7 +162,7 @@ function Plate() {
         <Sign text="Four screens, always on" width={9} height={0.9} color="#FFFFFF" size={0.72} position={[0, 7.9, 0.98]} />
       </group>
       <group position={[24, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-        <Sign text="ARCADE" width={13.4} height={2.4} color="#FFFFFF" size={0.94} position={[0, 8.1, 0.44]} />
+        <Sign text="LULA ARCADE" width={13.4} height={2.4} color="#FFFFFF" size={0.94} position={[0, 8.1, 0.44]} />
       </group>
       <group position={[0, 0, 24]} rotation={[0, Math.PI, 0]}>
         <Sign text="THE MALL" width={12} height={1.9} color="#FFFFFF" size={0.92} position={[0, 8.8, 1.28]} />
