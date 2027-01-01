@@ -344,6 +344,10 @@ export async function convertLeadToParticipant(
       return { success: false, error: "Only program leads can be converted to participants" };
     }
 
+    if (!lead.email) {
+      return { success: false, error: "Add an email for them first, then convert." };
+    }
+
     // Create participant
     const { data: participant, error: participantError } = await adminClient
       .from("participants")

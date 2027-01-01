@@ -30,12 +30,12 @@ const STEPS: Record<Kind, { title: string; body: string }[]> = {
     { title: "Come as you are", body: "No experience, no laptop needed. Bring a friend, a kid or a grandparent." },
   ],
   youth: [
-    { title: "A parent or guardian fills in the form", body: "Or you fill it in together. It's for ages 16 and up, and it takes about five minutes." },
+    { title: "A parent or guardian fills in the form", body: "Or you fill it in together. It's for ages 16 and up, and it takes about a minute." },
     { title: "Get a call from a real person", body: "Someone from Forever Forward calls within a week to answer questions and share the next start date and place." },
     { title: "Start building", body: "Robots, AI and 3D printing, in person, after school and on Saturdays." },
   ],
   kids: [
-    { title: "A parent or guardian fills in the form", body: "For kids 6 to 12. It takes about five minutes." },
+    { title: "A parent or guardian fills in the form", body: "For kids 6 to 12. It takes about a minute." },
     { title: "Pick a workshop", body: "We contact you within a week with upcoming workshop dates, at community events or as a private session." },
     { title: "Write it, print it, take it home", body: "Your kid writes a story with a mentor and an AI partner, then takes home a 3D-printed hero." },
   ],

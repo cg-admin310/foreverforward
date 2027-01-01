@@ -12,9 +12,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Check, Download, Mail, Users } from "lucide-react";
+import { ArrowUpRight, Bell, Check, Download, Mail, Users } from "lucide-react";
 import { ffDisplay } from "@/lib/network/fonts";
-import { isTeenClass } from "@/lib/data/learning-network";
+import { FIRST_NOTICE_OPTIONS, isTeenClass } from "@/lib/data/learning-network";
+import { getOpenClasses } from "@/lib/network/open-classes";
+import { FirstNoticeForm } from "@/components/network/first-notice-form";
 import { SITE_URL } from "@/lib/site";
 import {
   aboutHours,
@@ -121,13 +123,23 @@ function SectionTitle({ id, children, sub }: { id: string; children: React.React
 // check and, for under-18s, the parent-consent email.
 const FIND_A_CLASS = "/network#upcoming";
 
-function StartFree({ look, teenHref }: { look: StageLook; teenHref: string | null }) {
+// With no class open yet, the button goes to the short form on this page
+// instead of a list with nothing in it.
+const TELL_ME = "tell-me";
+
+function StartFree({ look, teenHref, notify = false }: { look: StageLook; teenHref: string | null; notify?: boolean }) {
+  const cls = "inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90";
+  const style = { background: look.signal, color: look.stage };
+  if (notify) {
+    return (
+      <a href={`#${TELL_ME}`} className={cls} style={style}>
+        <Bell className="h-5 w-5" aria-hidden />
+        Tell me when it opens
+      </a>
+    );
+  }
   return (
-    <Link
-      href={teenHref ?? FIND_A_CLASS}
-      className="inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-lg font-bold hover:opacity-90"
-      style={{ background: look.signal, color: look.stage }}
-    >
+    <Link href={teenHref ?? FIND_A_CLASS} className={cls} style={style}>
       {teenHref ? "See it in LULA" : "Find a class"}
       <ArrowUpRight className="h-5 w-5" aria-hidden />
     </Link>
@@ -171,6 +183,11 @@ export default async function SyllabusPage({ params }: Props) {
   const forTeens = !careers;
   // Teens and their parents sign up in LULA. This page stays as the full syllabus, for organizations.
   const teenHref = isTeenClass(course.slug) ? `/lula/courses/${course.slug}` : null;
+  // An adult course people can ask to hear about, with no class open right now.
+  const notify =
+    !teenHref &&
+    FIRST_NOTICE_OPTIONS.some((o) => o.id === course.slug) &&
+    !(await getOpenClasses("adults")).some((c) => c.courseSlug === course.slug);
   const learnerNote = forTeens
     ? "Free for teens 13 to 18, taught in person as a class. Under 18? A parent or guardian says yes before the first class."
     : "Free for everyone in the class. Taught in person by a trained instructor, at a partner organization or by Forever Forward.";
@@ -253,7 +270,7 @@ export default async function SyllabusPage({ params }: Props) {
                 </p>
               )}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
-                <StartFree look={look} teenHref={teenHref} />
+                <StartFree look={look} teenHref={teenHref} notify={notify} />
                 {course.shared && (
                   <a
                     href="#bring"
@@ -524,15 +541,21 @@ export default async function SyllabusPage({ params }: Props) {
         </section>
 
         {/* Ready to join, before the parts organizations and funders read */}
-        <section aria-label="Join a class" className="flex flex-col gap-5 rounded-3xl p-7 print:hidden sm:flex-row sm:items-center sm:justify-between sm:p-10" style={{ background: look.stage, color: look.onStage }}>
+        <section id={TELL_ME} aria-label="Join a class" className="flex scroll-mt-24 flex-col gap-5 rounded-3xl p-7 print:hidden sm:flex-row sm:items-center sm:justify-between sm:p-10" style={{ background: look.stage, color: look.onStage }}>
           <div>
-            <p className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>{teenHref ? "Ready to join?" : "Save your seat."}</p>
+            <p className={`${display} text-4xl font-extrabold leading-none tracking-tight`}>{teenHref ? "Ready to join?" : notify ? "Hear when it opens." : "Save your seat."}</p>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed" style={{ color: look.mutedOnStage }}>
               {learnerNote}
               {careers ? " People with records are welcome, and we don't ask." : ""}
             </p>
           </div>
-          <StartFree look={look} teenHref={teenHref} />
+          {notify ? (
+            <div className="w-full sm:max-w-sm">
+              <FirstNoticeForm initialInterest={course.slug} compact />
+            </div>
+          ) : (
+            <StartFree look={look} teenHref={teenHref} />
+          )}
         </section>
 
         {/* How we measure it */}

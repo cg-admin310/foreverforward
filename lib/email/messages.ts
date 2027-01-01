@@ -273,6 +273,7 @@ const SOURCE_TOPIC: Record<string, string> = {
   "the-dad-reset": "when The Dad Reset has dates",
   "crown-work": "when Crown Work has dates",
   "movies-on-the-menu": "when the next Movies on the Menu is set",
+  "teen-classes": "when the next teen class opens",
   footer: "about program dates and events",
 };
 

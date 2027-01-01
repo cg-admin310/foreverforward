@@ -2,7 +2,7 @@
 
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { deliver, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
+import { alertStaff, deliver, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
 import { newsletterWelcome } from "@/lib/email/messages";
 import type { NewsletterSubscriber, NewsletterSubscriberInsert } from "@/types/database";
 
@@ -22,6 +22,28 @@ function welcome(email: string, source?: string) {
   );
 }
 
+// Forms that promise an email about one thing. What someone asked for is kept in
+// `interests`, so it isn't lost when they're already on the list.
+const INTERESTS = new Set(["travis", "events", "the-dad-reset", "crown-work", "movies-on-the-menu", "teen-classes"]);
+
+/** Nobody else hears that a parent is waiting for a teen class, so tell the team. */
+function tellStaff(email: string, source?: string) {
+  if (source !== "teen-classes") return;
+  after(() =>
+    alertStaff({
+      tag: "teen-classes",
+      subject: "Teen classes: a parent wants to hear first",
+      heading: "A parent wants to hear about teen classes",
+      summary: "Someone asked on the Families page for an email when the next teen class opens.",
+      rows: [["Email", email]],
+      adminPath: "/signups",
+      adminLabel: "Open sign-ups",
+      replyTo: email,
+      todo: "When a teen class has dates, email them.",
+    }).then(() => undefined)
+  );
+}
+
 export async function subscribeToNewsletter(
   rawEmail: string,
   source?: string
@@ -33,18 +55,29 @@ export async function subscribeToNewsletter(
     // Check if already subscribed
     const { data: existing } = await adminClient
       .from("newsletter_subscribers")
-      .select("id, is_active")
+      .select("id, is_active, interests")
       .eq("email", email)
       .single();
 
+    const interest = source && INTERESTS.has(source) ? source : null;
+
     if (existing) {
+      const had: string[] = existing.interests ?? [];
+      const isNew = !!interest && !had.includes(interest);
+      const interests = isNew ? [...had, interest] : had;
       if (existing.is_active) {
+        if (isNew) {
+          const { error } = await adminClient.from("newsletter_subscribers").update({ interests }).eq("id", existing.id);
+          if (error) return { success: false, error: error.message };
+          welcome(email, source);
+          tellStaff(email, source);
+        }
         return { success: true, data: existing as NewsletterSubscriber };
       }
       // Reactivate subscription
       const { data, error } = await adminClient
         .from("newsletter_subscribers")
-        .update({ is_active: true, unsubscribed_at: null })
+        .update({ is_active: true, unsubscribed_at: null, interests: interests.length ? interests : null })
         .eq("id", existing.id)
         .select()
         .single();
@@ -54,6 +87,7 @@ export async function subscribeToNewsletter(
       }
 
       welcome(email, source);
+      if (isNew) tellStaff(email, source);
       return { success: true, data };
     }
 
@@ -63,7 +97,7 @@ export async function subscribeToNewsletter(
       source: source || "website",
       is_active: true,
       confirmed: false,
-      interests: null,
+      interests: interest ? [interest] : null,
       first_name: null,
       last_name: null,
       confirmed_at: null,
@@ -83,6 +117,7 @@ export async function subscribeToNewsletter(
     }
 
     welcome(email, source);
+    tellStaff(email, source);
     return { success: true, data };
   } catch (error) {
     console.error("Error in subscribeToNewsletter:", error);

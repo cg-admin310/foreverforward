@@ -199,6 +199,8 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       const result = await convertLeadToParticipant(lead.id);
       if (result.success && result.data) {
         router.push(`/program-management/participants/${result.data.participantId}`);
+      } else {
+        alert(result.error ?? "That didn't convert. Try again.");
       }
     } catch (error) {
       console.error("Error converting to participant:", error);
@@ -643,9 +645,13 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                     </div>
                     <div>
                       <p className="text-xs text-[var(--ff-subtle)]">Email</p>
-                      <a href={`mailto:${lead.email}`} className="text-sm text-[#0F1E45] hover:text-[var(--ff-accent)] transition-colors">
-                        {lead.email}
-                      </a>
+                      {lead.email ? (
+                        <a href={`mailto:${lead.email}`} className="text-sm text-[#0F1E45] hover:text-[var(--ff-accent)] transition-colors">
+                          {lead.email}
+                        </a>
+                      ) : (
+                        <p className="text-sm text-[#0F1E45]">None given. Call them.</p>
+                      )}
                     </div>
                   </div>
                   {lead.phone && (
@@ -1212,13 +1218,15 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                   Call Lead
                 </a>
               )}
-              <a
-                href={`mailto:${lead.email}`}
-                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#FEF4E2] hover:text-[var(--ff-accent)] transition-colors"
-              >
-                <Mail className="h-4 w-4" />
-                Send Email
-              </a>
+              {lead.email && (
+                <a
+                  href={`mailto:${lead.email}`}
+                  className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[var(--ff-muted)] hover:bg-[#FEF4E2] hover:text-[var(--ff-accent)] transition-colors"
+                >
+                  <Mail className="h-4 w-4" />
+                  Send Email
+                </a>
+              )}
               <button
                 onClick={() => {
                   setActiveTab("overview");

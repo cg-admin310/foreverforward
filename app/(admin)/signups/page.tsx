@@ -42,6 +42,8 @@ const SOURCE: Record<string, string> = {
   footer: "Footer (every page)",
   events: "Events page",
   travis: "Travis page",
+  get_started: "Get started, phone only",
+  "teen-classes": "Families page, teen classes",
   "crown-work": "Crown Work page",
   website: "Website (no page recorded)",
 };

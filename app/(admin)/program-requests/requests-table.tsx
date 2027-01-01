@@ -19,6 +19,7 @@ const DETAIL_FIELDS: [string, string][] = [
   ["schoolName", "School"],
   ["gradeLevel", "Grade"],
   ["otherChildren", "Also signed up"],
+  ["earlierAnswers", "From an earlier sign-up"],
   ["parentGuardianName", "Guardian"],
   ["parentGuardianPhone", "Guardian phone"],
   ["parentGuardianEmail", "Guardian email"],
@@ -112,7 +113,11 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
                   </p>
                 )}
                 {r.message && (
-                  <p className="mt-1 text-sm text-[var(--ff-muted)] italic">&ldquo;{r.message}&rdquo;</p>
+                  <p className="mt-1 whitespace-pre-line text-sm text-[var(--ff-muted)] italic">
+                    {/* With brothers and sisters on one request, say whose note it is. */}
+                    {Array.isArray(r.details?.otherChildren) && typeof r.details?.firstName === "string" ? `${r.details.firstName}: ` : ""}
+                    &ldquo;{r.message}&rdquo;
+                  </p>
                 )}
                 {r.details && Object.keys(r.details).length > 0 && (
                   <button

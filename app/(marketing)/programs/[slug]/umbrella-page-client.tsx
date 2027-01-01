@@ -401,7 +401,7 @@ function UmbrellaCTA({ umbrella }: { umbrella: UmbrellaDetail }) {
       <CtaBand
         eyebrow={umbrella.kicker}
         title={`Ready for ${umbrella.name}? Pick your program.`}
-        body="Tell us you're interested and we'll reach out with the next date. Not sure which one fits? Take the fit quiz and we'll point you to it."
+        body="Tell us you're interested and we'll reach out with the next date."
         primary={{ href: `/get-involved/enroll?program=${umbrella.slug}`, label: "I'm interested" }}
         secondary={{ href: "/get-started", label: "Not sure? Start here" }}
       />

@@ -2,6 +2,7 @@
 
 // "Join the network" on /network: a short form to hear first when enrollment
 // opens. Saves a lead through joinNetworkList; it does not make an account.
+// On a course's own page it's `compact`: name, email and phone, for that course.
 
 import { useState } from "react";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { FIRST_NOTICE_OPTIONS } from "@/lib/data/learning-network";
 import { Button, Field, Notice, inputClass } from "@/components/network/ui";
 import { cn } from "@/lib/utils";
 
-export function FirstNoticeForm({ initialInterest }: { initialInterest?: string }) {
+export function FirstNoticeForm({ initialInterest, compact = false }: { initialInterest?: string; compact?: boolean }) {
   const [interests, setInterests] = useState<string[]>(
     initialInterest && FIRST_NOTICE_OPTIONS.some((o) => o.id === initialInterest) ? [initialInterest] : []
   );
@@ -58,7 +59,7 @@ export function FirstNoticeForm({ initialInterest }: { initialInterest?: string 
     <form onSubmit={submit} className="rounded-2xl bg-white ff-light p-6 text-[#0F1E45] shadow-xl sm:p-7">
       <div className="space-y-4">
         {error && <Notice>{error}</Notice>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className={cn("grid gap-4", !compact && "sm:grid-cols-2")}>
           <Field label="Your name">
             <input className={inputClass} value={form.name} onChange={set("name")} required autoComplete="name" maxLength={120} />
           </Field>
@@ -68,11 +69,14 @@ export function FirstNoticeForm({ initialInterest }: { initialInterest?: string 
           <Field label="Phone" hint="Optional. For a text when a class opens.">
             <input className={inputClass} type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" maxLength={40} />
           </Field>
-          <Field label="ZIP code" hint="Optional. So we know what's near you.">
-            <input className={inputClass} inputMode="numeric" value={form.zip} onChange={set("zip")} autoComplete="postal-code" maxLength={10} />
-          </Field>
+          {!compact && (
+            <Field label="ZIP code" hint="Optional. So we know what's near you.">
+              <input className={inputClass} inputMode="numeric" value={form.zip} onChange={set("zip")} autoComplete="postal-code" maxLength={10} />
+            </Field>
+          )}
         </div>
 
+        {!compact && (
         <fieldset>
           <legend className="text-sm font-semibold">Tell me first about</legend>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -99,11 +103,14 @@ export function FirstNoticeForm({ initialInterest }: { initialInterest?: string 
             })}
           </div>
         </fieldset>
+        )}
 
-        <p className="text-sm text-[#4A5677]">
-          For young adults and adults. Signing up a kid or a teen?{" "}
-          <Link href="/families" className="font-semibold text-[#0F1E45] underline underline-offset-4">Start with LULA</Link>.
-        </p>
+        {!compact && (
+          <p className="text-sm text-[#4A5677]">
+            For young adults and adults. Signing up a kid or a teen?{" "}
+            <Link href="/families" className="font-semibold text-[#0F1E45] underline underline-offset-4">Start with LULA</Link>.
+          </p>
+        )}
 
         {/* People never see this field; bots fill it in. */}
         <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -114,7 +121,7 @@ export function FirstNoticeForm({ initialInterest }: { initialInterest?: string 
         </div>
 
         <Button type="submit" size="lg" busy={busy} className="w-full">
-          Join the network
+          {compact ? "Tell me first" : "Join the network"}
         </Button>
         <p className="text-center text-xs text-[#4A5677]">Free. No account needed. We only email about classes.</p>
       </div>

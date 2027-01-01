@@ -106,7 +106,7 @@ const FUND_CARDS: Record<DonationFundId, { icon: FFIconName; who: string; blurb:
   },
   "father-forward": {
     icon: "briefcase",
-    who: "Mothers, fathers, any adult ready",
+    who: "Fathers and other adults",
     blurb: "A class that walks adults into IT careers, plus the trade courses coming next to the Learning Network.",
     includes: "Father Forward · IT careers · Trade courses to come",
   },

@@ -494,7 +494,7 @@ export function LeadsTable({
                               )}
                               <p className="text-xs text-[var(--ff-subtle)] flex items-center gap-1">
                                 <Mail className="h-3 w-3" />
-                                {lead.email}
+                                {lead.email || lead.phone || "No email"}
                               </p>
                             </div>
                           </div>

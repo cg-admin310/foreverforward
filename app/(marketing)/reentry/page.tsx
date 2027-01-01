@@ -81,7 +81,7 @@ export default function ReentryPage() {
 
       <ClosingAsk
         title="Tell us what you want next."
-        body="We'll email you a private page where you can pick a time to talk and keep your plan in one place. No account needed."
+        body="Leave an email or a phone number, and we'll set up a time to talk. No account needed."
         action={{ href: "/get-started?for=me", label: "Start my plan" }}
         other={{ href: "tel:+13239707083", label: "Call (323) 970-7083" }}
       />

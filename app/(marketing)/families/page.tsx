@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { NotifyForm } from "@/components/marketing/notify-form";
 import { DoorsHero, LinkRows, PhotoDoor } from "@/components/site/doors";
 import { TEEN_CLASSES } from "@/lib/data/learning-network";
 import { SCHOOLS } from "@/lib/lula/school";
@@ -84,7 +85,10 @@ export default function FamiliesPage() {
               </li>
             ))}
           </ul>
-          <h2 className={`${H2} mt-16`}>In the neighborhood</h2>
+          <div className="mt-8">
+            <NotifyForm source="teen-classes" label="Parents: get an email when the next class opens" button="Tell me first" />
+          </div>
+          <h2 className={`${H2} mt-8`}>In the neighborhood</h2>
           <ul className="mt-8 grid gap-5 md:grid-cols-2">
             {IN_PERSON.map((c) => (
               <li key={c.href}>

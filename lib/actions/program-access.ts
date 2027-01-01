@@ -55,7 +55,7 @@ export async function createEnrollmentRequest(
 
     const { data: existing } = await db
       .from("program_memberships")
-      .select("id, status, member_id, full_name, details")
+      .select("id, status, member_id, full_name, details, message")
       .eq("email", email)
       .eq("program", input.program)
       .maybeSingle();
@@ -63,16 +63,18 @@ export async function createEnrollmentRequest(
     if (existing) {
       // Don't downgrade an existing decision; refresh identity + application info.
       // A parent signing up a second child keeps the first one on the request.
-      const kids = keepOtherChildren(existing.details as Record<string, unknown> | null, input);
-      await db
+      const kept = mergeRequest(existing.details as Record<string, unknown> | null, existing.message, input);
+      const { error } = await db
         .from("program_memberships")
         .update({
-          full_name: kids.fullName ?? undefined,
+          full_name: kept.fullName ?? undefined,
           phone: input.phone ?? undefined,
-          details: kids.details ?? undefined,
+          details: kept.details ?? undefined,
+          message: kept.message ?? null,
           member_id: existing.member_id ?? member?.id ?? null,
         })
         .eq("id", existing.id);
+      if (error) return { success: false, error: error.message };
       revalidatePath("/program-requests");
       const emailSent = await sendEnrollmentConfirmation(email, input);
       return { success: true, data: { emailSent } };
@@ -98,39 +100,114 @@ export async function createEnrollmentRequest(
   }
 }
 
-const childName = (d: Record<string, unknown>) => [d.firstName, d.lastName].filter((x) => typeof x === "string" && x).join(" ").replace(/,/g, "").replace(/\s+/g, " ").trim();
+type Details = Record<string, unknown>;
+const text = (d: Details, k: string) => (typeof d[k] === "string" ? (d[k] as string).trim() : "");
+const childName = (d: Details) => [text(d, "firstName"), text(d, "lastName")].join(" ").replace(/,/g, "").replace(/\s+/g, " ").trim();
 
 /** One child's own answers on a line: "Maya Lee, born 2016-04-02, grade 3". What the family shares stays on the request. */
-function childLine(d: Record<string, unknown>): string {
-  const text = (k: string) => (typeof d[k] === "string" ? (d[k] as string).trim().slice(0, 300) : "");
+function childLine(d: Details, note?: string | null): string {
+  const part = (label: string, v: string) => v && `${label} ${v.slice(0, 300)}`;
   return [
     childName(d),
-    text("dateOfBirth") && `born ${text("dateOfBirth")}`,
-    text("gradeLevel") && `grade ${text("gradeLevel")}`,
-    text("schoolName") && `school: ${text("schoolName")}`,
-    text("goals") && `hopes for: ${text("goals")}`,
-    text("barriers") && `could get in the way: ${text("barriers")}`,
+    part("born", text(d, "dateOfBirth")),
+    part("grade", text(d, "gradeLevel")),
+    part("school:", text(d, "schoolName")),
+    part("hopes for:", text(d, "goals")),
+    part("could get in the way:", text(d, "barriers")),
+    note?.trim() && `note: ${note.trim().slice(0, 1000)}`,
   ]
     .filter(Boolean)
     .join(", ");
 }
 
+const lineName = (line: string) => line.split(", ")[0];
+const lineBorn = (line: string) => line.match(/^[^,]*, born (\d{4}-\d{2}-\d{2})/)?.[1] ?? "";
+
+/**
+ * Is this the same child? The full names match, or one form left off the last
+ * name ("Maya" and "Maya Lee") and the birth dates don't disagree.
+ */
+function sameChild(a: { name: string; born: string }, b: { name: string; born: string }) {
+  const [x, y] = [a.name.toLowerCase(), b.name.toLowerCase()];
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const startsWith = x.startsWith(`${y} `) || y.startsWith(`${x} `);
+  return startsWith && (!a.born || !b.born || a.born === b.born);
+}
+
+/** Both notes when they differ, oldest first. */
+function joinNotes(before?: string | null, now?: string) {
+  const [a, b] = [before?.trim() ?? "", now?.trim() ?? ""];
+  if (!a || !b) return a || b || undefined;
+  if (a.includes(b)) return a;
+  return b.includes(a) ? b : `${a}\n${b}`;
+}
+
+// Answers the whole family shares. The short youth form doesn't ask for these,
+// so an older, longer application is the only place they live.
+const HOME = ["address", "city", "state"];
+const FAMILY = ["emergencyContactName", "emergencyContactPhone", "howDidYouHear", "referralAgency", "referralName", "referralEmail"];
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
 /**
  * Requests are one per email and program, so brothers and sisters share one.
- * The child just signed up is the main one; the others are listed under
- * `otherChildren`. Signing the same child up again just updates them.
+ * The child just signed up is the main one, and `message` is that child's note;
+ * the others are listed with theirs under `otherChildren`. Signing up again
+ * never throws an answer away: what the new form didn't ask is kept, and what
+ * it replaced goes in `earlierAnswers`.
  */
-function keepOtherChildren(before: Record<string, unknown> | null, input: EnrollmentInput) {
+function mergeRequest(before: Details | null, noteBefore: string | null, input: EnrollmentInput) {
   const now = input.details;
-  if (!now || now.formKind !== "youth" || !before || before.formKind !== "youth") return { fullName: input.fullName, details: now };
-  const name = childName(now);
-  const isNow = (line: string) => line.split(", ")[0].toLowerCase() === name.toLowerCase();
-  const listed = Array.isArray(before.otherChildren) ? before.otherChildren.filter((x): x is string => typeof x === "string") : [];
-  const others = [...listed, childLine(before)].filter((line) => line && !isNow(line)).slice(-10);
-  if (!others.length) return { fullName: input.fullName, details: now };
+  const note = joinNotes(noteBefore, input.message);
+  const wasYouth = !!before && (!before.formKind || before.formKind === "youth");
+  if (!now || now.formKind !== "youth" || !before || !wasYouth) return { fullName: input.fullName, details: now, message: note };
+
+  const me = { name: childName(now), born: text(now, "dateOfBirth") };
+  const main = { name: childName(before), born: text(before, "dateOfBirth") };
+  const again = sameChild(me, main);
+  const earlier = strings(before.earlierAnswers);
+  const answered = Object.fromEntries(Object.entries(now).filter(([, v]) => v !== "" && v !== undefined));
+
+  let details: Details;
+  if (again) {
+    details = { ...before, ...answered };
+    if (main.born && me.born && main.born !== me.born) earlier.push(`${me.name}, born ${main.born}`);
+  } else {
+    details = { ...answered };
+    for (const k of FAMILY) if (!text(details, k) && text(before, k)) details[k] = before[k];
+  }
+
+  // A home address goes with its ZIP code. If the ZIP changed, they moved.
+  const moved = !!text(now, "zip") && !!text(before, "zip") && text(now, "zip") !== text(before, "zip");
+  if (!text(now, "address") && text(before, "address")) {
+    for (const k of HOME) {
+      if (moved) delete details[k];
+      else if (text(before, k)) details[k] = before[k];
+    }
+    if (moved) earlier.push(`Address before: ${[...HOME, "zip"].map((k) => text(before, k)).filter(Boolean).join(", ")}`);
+  }
+
+  const others: string[] = [];
+  for (const line of [...strings(before.otherChildren), again ? "" : childLine(before, noteBefore)]) {
+    if (!lineName(line)) continue;
+    if (!sameChild(me, { name: lineName(line), born: lineBorn(line) })) {
+      others.push(line);
+      continue;
+    }
+    // This child was listed before and is the main one again.
+    earlier.push(line);
+    const last = lineName(line).slice(text(now, "firstName").length).trim();
+    if (!text(details, "lastName") && last && lineName(line).toLowerCase().startsWith(`${me.name.toLowerCase()} `)) details.lastName = last;
+  }
+
+  delete details.otherChildren;
+  delete details.earlierAnswers;
+  if (others.length) details.otherChildren = others;
+  if (earlier.length) details.earlierAnswers = [...new Set(earlier)];
   return {
-    fullName: [name, ...others.map((line) => line.split(", ")[0])].join(", "),
-    details: { ...now, otherChildren: others },
+    fullName: [childName(details) || input.fullName, ...others.map(lineName)].filter(Boolean).join(", "),
+    details,
+    message: again ? note : input.message,
   };
 }
 

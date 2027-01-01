@@ -177,17 +177,6 @@ const HEAR_OPTIONS: Option[] = [
   ["other", "Other"],
 ];
 
-function ordinal(n: number): string {
-  const suffix = n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th";
-  return `${n}${suffix}`;
-}
-
-const GRADE_OPTIONS: Option[] = [
-  ["K", "Kindergarten"],
-  ...Array.from({ length: 12 }, (_, i): Option => [String(i + 1), `${ordinal(i + 1)} grade`]),
-  ["not-in-school", "Not in school right now"],
-];
-
 type Check = "email" | "phone" | "zip" | "pastDate";
 
 type FieldSpec = {
@@ -282,13 +271,9 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
   const goalFields: Partial<Record<FieldKey, FieldSpec>> = {
     howDidYouHear: { label: "How did you hear about us?", required: true, missing: "Choose how you heard about us", options: HEAR_OPTIONS },
     goals: {
-      label: isYouth
-        ? `What does your ${noun} hope to get out of it?`
-        : "What do you hope to achieve through this program?",
+      label: "What do you hope to achieve through this program?",
       required: true,
-      missing: isYouth
-        ? `Tell us what your ${noun} hopes to get out of it`
-        : "Tell us what you hope to achieve",
+      missing: "Tell us what you hope to achieve",
       hint: "A sentence or two is plenty. No wrong answers here.",
       rows: 3,
     },
@@ -321,14 +306,14 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
     {
       title: "Emergency contact",
       icon: "spark",
-      intro: isYouth
-        ? "Someone besides you we can call if we can't reach you."
-        : "Someone we can call if we can't reach you.",
+      intro: "Someone we can call if we can't reach you.",
       rows: [["emergencyContactName", "emergencyContactPhone"]],
     },
     REFERRAL_SECTION,
   ];
 
+  // Youth programs: only what we need to reach the family. The rest we ask
+  // on the phone, once there's a date to offer.
   if (isYouth) {
     return {
       sections: [
@@ -336,26 +321,20 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
           title: "You (parent or guardian)",
           icon: "crew",
           intro: "We'll contact you, not your " + noun + ".",
-          rows: [["parentGuardianName"], ["email", "phone"]],
+          rows: [["parentGuardianName"], ["email", "phone"], ["zip"]],
         },
         {
           title: `Your ${noun}`,
           icon: "compass",
-          rows: [["firstName", "lastName"], ["dateOfBirth"], ["schoolName", "gradeLevel"]],
+          rows: [["firstName", "dateOfBirth"], ["notes"]],
         },
-        {
-          title: "Home address",
-          icon: "network",
-          rows: [["address"], ["city"], ["state", "zip"]],
-        },
-        ...closingSections,
       ],
       fields: {
         parentGuardianName: { label: "Your full name", required: true, missing: "Enter your full name", autoComplete: "name" },
         email: { label: "Your email", required: true, missing: "Enter your email address", check: "email", type: "email", autoComplete: "email" },
         phone: { label: "Your phone", required: true, missing: "Enter your phone number", check: "phone", type: "tel", autoComplete: "tel" },
+        zip: { label: "ZIP code", required: true, missing: "Enter your ZIP code", check: "zip", autoComplete: "postal-code", inputMode: "numeric" },
         firstName: { label: `Your ${noun}'s first name`, required: true, missing: `Enter your ${noun}'s first name`, autoComplete: "off" },
-        lastName: { label: `Your ${noun}'s last name`, required: true, missing: `Enter your ${noun}'s last name`, autoComplete: "off" },
         dateOfBirth: {
           label: `Your ${noun}'s date of birth`,
           required: true,
@@ -364,11 +343,7 @@ function getFormLayout(program: EnrollableProgram): FormLayout {
           type: "date",
           autoComplete: "off",
         },
-        schoolName: { label: "School", required: false, autoComplete: "off" },
-        gradeLevel: { label: "Grade", required: false, options: GRADE_OPTIONS },
-        ...addressFields,
-        ...goalFields,
-        ...REFERRAL_FIELDS,
+        notes: { label: "Anything we should know?", required: false, rows: 2 },
       },
     };
   }
@@ -671,6 +646,13 @@ export function EnrollContent({
             ...referral,
           };
 
+    // The youth form asks for less, so leave out what it never asked.
+    if (kind === "youth") {
+      for (const key of Object.keys(details)) if (details[key] === "") delete details[key];
+      // "CA" is only the address form's starting value.
+      delete details.state;
+    }
+
     try {
       const result = await createEnrollmentRequest({
         email: trimmed.email,
@@ -679,7 +661,7 @@ export function EnrollContent({
         program: selectedProgram.slug,
         source: "website",
         phone: trimmed.phone || undefined,
-        message: (kind === "short" ? trimmed.notes : trimmed.goals) || undefined,
+        message: (kind === "adult" ? trimmed.goals : trimmed.notes) || undefined,
         details,
       });
 
@@ -769,12 +751,12 @@ export function EnrollContent({
     "Our team reads what you sent, every word",
     isClassInterest
       ? "We call you with the next class dates and place"
-      : isShort
+      : isShort || isYouth
         ? "We get in touch with the date, time, and place"
         : "We set up a quick call (more conversation than interview)",
     isClassInterest
       ? null
-      : isShort
+      : isShort || isYouth
         ? "You show up and build something"
         : "You get your acceptance and next steps",
   ].filter((item): item is string => Boolean(item));
@@ -1154,31 +1136,14 @@ export function EnrollContent({
                 </div>
 
                 {isYouth && (
-                  <div className="mt-4 rounded-2xl bg-white ff-light border border-[#CBD2E3] p-5 text-sm text-[var(--ff-muted)] space-y-2">
-                    <p className="font-semibold text-[#0F1E45]">
-                      A parent or guardian fills in this form.
-                    </p>
-                    <p>
-                      Fill it in yourself, or sit down and do it together with your {noun}.
-                      {selectedProgram.ages
-                        ? ` This one is for ages ${selectedProgram.ages}.`
-                        : ""}
-                    </p>
-                    <p>
-                      Have a teen, 13 to 18?{" "}
-                      <Link
-                        href="/lula/courses/tech-ready-youth"
-                        className="font-semibold text-[var(--ff-accent)] underline underline-offset-2"
-                      >
-                        See what they&apos;d build in Tech Ready Youth
-                      </Link>
-                      .
-                    </p>
-                  </div>
+                  <p className="mt-4 text-sm font-semibold text-[#0F1E45]">
+                    A parent or guardian fills this in.
+                    {selectedProgram.ages ? ` For ages ${selectedProgram.ages}.` : ""}
+                  </p>
                 )}
 
                 <p className="mt-6 text-sm text-[var(--ff-muted)]">
-                  {isShort ? "This is a short sign-up. " : ""}
+                  {isShort || isYouth ? "This is a short sign-up. " : ""}
                   All fields are required unless marked optional.
                 </p>
 
@@ -1220,7 +1185,7 @@ export function EnrollContent({
                       Back
                     </Button>
                     <Button type="submit" size="lg" disabled={isSubmitting}>
-                      {isSubmitting ? "Sending..." : isShort ? "Save my spot" : "Submit application"}
+                      {isSubmitting ? "Sending..." : isShort || isYouth ? "Save my spot" : "Submit application"}
                     </Button>
                   </div>
                 </form>

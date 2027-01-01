@@ -51,8 +51,9 @@ export default async function LulaClassPage({ params }: Props) {
             ))}
           </dl>
           <Link href={inSchool ? `/network/${orgOf(player!.school!)}/courses` : "/lula/family#set-up"} className="lula-btn mt-8">
-            {inSchool ? "Go to your classes" : "Show a parent or guardian"}
+            {inSchool ? "Go to your classes" : "Set up a family account"}
           </Link>
+          {!inSchool && <p className="mt-3 text-[var(--soft)]">A parent or guardian does this part.</p>}
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[var(--panel)]">
           <Image src={c.image} alt="" fill priority sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />

@@ -64,7 +64,7 @@ export default function AdultsPage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
           <h2 id="plan" className="max-w-2xl text-3xl font-extrabold tracking-tight text-[#F5F7FC] sm:text-4xl">Not sure which way to go? Talk with a case manager.</h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#B8C2DC]">
-            Tell us a little about you, and we&apos;ll email you a private page. Pick a time to talk, and keep your plan and your next steps in one place.
+            Leave an email or a phone number, and we&apos;ll set up a time to talk.
           </p>
           <Link href="/get-started?for=me" className="mt-7 inline-flex min-h-12 items-center rounded-xl bg-[#F2A93B] px-6 font-semibold text-[#0F1E45] hover:bg-[#FFC85C]">
             Start my plan

@@ -783,7 +783,7 @@ function ProgramCTA({ program }: { program: ProgramDetail }) {
       <CtaBand
         eyebrow={`${AUDIENCE_LABELS[program.audience]} · ${program.atAGlance.cost}`}
         title={`Ready for ${program.name}? Tell us, and we'll reach out with the next date.`}
-        body="Not sure this is the right fit? Take the fit quiz and we'll point you to the program that is."
+        body="Questions? Ask Travis, or call (323) 970-7083."
         primary={{ href: `/get-involved/enroll?program=${program.slug}`, label: "I'm interested" }}
         secondary={{ href: "/get-started", label: "Not sure? Start here" }}
       />

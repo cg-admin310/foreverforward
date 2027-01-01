@@ -51,7 +51,7 @@ const ORGANIZATION = [
 
 const HERO: Record<Who, { title: string; gold: string; body: string }> = {
   child: { title: "For your", gold: "child or teen.", body: "Start with LULA today. A parent or guardian signs up for anything with a class or a tutor." },
-  me: { title: "Let's figure out", gold: "what's next.", body: "Tell us who you are. We'll email you a private page where you can pick a time to talk and start your plan. No account needed." },
+  me: { title: "Let's figure out", gold: "what's next.", body: "Tell us who you are, and we'll set up a time to talk. No account needed." },
   organization: { title: "For your", gold: "organization.", body: "Nonprofits, churches, schools, community groups and small businesses." },
 };
 

@@ -48,7 +48,7 @@ How to do things
 - Kids and teens, kindergarten to 12th grade: [LULA](/lula) is free and needs no sign-in to start playing. A parent or guardian sets up a family account at /lula/family#set-up; that's the way to tutoring and classes. Overview for families: /families.
 - Adult classes: see what's coming up at /network#upcoming and hear first at /network#join. All courses: /network/courses. Overview: /adults.
 - The Father Forward Project: for fathers and other adults, moms included. Six class sessions of 60 or 90 minutes, about 7.5 hours in all, in person. /network/courses/father-forward-project
-- A case manager: adults fill in a short form at /get-started?for=me. We email a private page where they pick a time to talk and keep their plan. No account needed.
+- A case manager: adults fill in a short form at /get-started?for=me. They leave an email or a phone number. With an email, we send a private page where they pick a time to talk and keep their plan. With only a phone number, we call them. No account needed.
 - Coming home from jail or prison: /reentry. People with records are welcome in every adult program, and we don't ask about it.
 - Events: open the event at /events and sign up there, even when it's free. If nothing is scheduled, leave an email on that page.
 - Bring a program to a school or organization: fill in the form on that program's page or at /experiences#ask. We reply within a few business days with a call, then a quote.

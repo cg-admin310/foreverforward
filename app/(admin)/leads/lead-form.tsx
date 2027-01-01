@@ -185,13 +185,13 @@ export function LeadForm({ lead, mode = "create" }: LeadFormProps) {
           </div>
           <div>
             <label className="block text-sm font-medium text-[var(--ff-muted)] mb-1">
-              Email <span className="text-red-500">*</span>
+              Email {!formData.phone && <span className="text-red-500">*</span>}
             </label>
             <Input
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              required
+              required={!formData.phone}
               placeholder="email@example.com"
             />
           </div>

@@ -26,7 +26,7 @@ const START_HERE = [
   { label: "a teen", href: "/lula" },
   { label: "a dad", href: "/network/courses/father-forward-project" },
   { label: "coming home", href: "/reentry" },
-  { label: "with a school or organization", href: "/experiences" },
+  { label: "with a school or organization", href: "/get-started?for=organization" },
   { label: "a donor", href: "/get-involved/donate" },
   { label: "a funder", href: "/for-funders" },
 ] as const;

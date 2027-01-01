@@ -493,6 +493,8 @@ export async function getRecipients(options?: {
       let leadQuery = supabase
         .from("leads")
         .select("id, first_name, last_name, email, organization")
+        // Some people leave only a phone number.
+        .neq("email", "")
         .limit(50);
 
       if (searchFilter) {
