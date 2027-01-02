@@ -39,7 +39,6 @@ const navLinks: NavLink[] = [
     dropdown: [
       { href: "/about", label: "Our story", description: "Who we are, how we started, and why" },
       { href: "/programs", label: "All programs", description: "Everything we run, on one page" },
-      { href: "/about/travis", label: "Meet Travis", description: "Ask our AI helper about anything here" },
       { href: "/work-with-us", label: "Work with us", description: "LULA Educators, trainers and case workers" },
       { href: "/contact", label: "Contact", description: "Call, email or visit" },
     ],
