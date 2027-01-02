@@ -15,36 +15,114 @@ export interface Studio {
   renderer: THREE.WebGLRenderer;
   /** How much farther back the camera sits on a narrow screen. */
   back: (wide?: number) => number;
+  /** A card is covering the picture: draw a few times a second, and leave the computer free to listen. */
+  rest: (on: boolean) => void;
   stop: () => void;
 }
 
-/** Starts drawing. `frame` runs before every picture. On a slow computer it drops sharpness, then the glow, then shadows, by itself. */
+// How hard the picture is to draw, best first. `sharp` is the most pixels per
+// screen dot, `px` the most pixels in all (millions). Measured on a laptop with
+// built-in graphics: pixels cost the most, then smooth edges, then the glow.
+// Shadows are cheap, and they show where a jump will land, so they go last.
+const DRAW = [
+  { sharp: 1.75, px: 2.6, glow: true, smooth: true, shade: true },
+  { sharp: 1.5, px: 2, glow: false, smooth: true, shade: true },
+  { sharp: 1.5, px: 1.5, glow: false, smooth: false, shade: true },
+  { sharp: 1.25, px: 1, glow: false, smooth: false, shade: true },
+  { sharp: 1, px: 0.7, glow: false, smooth: false, shade: true },
+  { sharp: 1, px: 0.5, glow: false, smooth: false, shade: false },
+  { sharp: 0.75, px: 0.36, glow: false, smooth: false, shade: false },
+];
+/** Graphics built into a laptop, a Chromebook or a phone. They start lower and never see the slow part. */
+const WEAK = /intel|mali|adreno|powervr|videocore|swiftshader|llvmpipe|softpipe|basic render/i;
+const KEPT = "lula:draw";
+/** A picture this slow is a missed one, on a screen that shows 60 a second and on one that shows 30. */
+const [LATE, LATE_30] = [0.0217, 0.045];
+
+/** Starts drawing. `frame` runs before every picture. It starts at what this computer can draw, and steps down within a second if that's still too much. */
 export function studio(canvas: HTMLCanvasElement, frame: (dt: number, t: number) => void): Studio {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  let sharp = Math.min(devicePixelRatio || 1, 1.75);
-  renderer.setPixelRatio(sharp);
+  // Smooth edges come from the glow's own picture, so they can be dropped. Built into the canvas, they can't, and they halve a laptop's speed.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   // Colors stay the colors they were painted: this one doesn't fade bright paint toward white.
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 0.86;
-  renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
   const room = new THREE.PMREMGenerator(renderer);
   scene.environment = room.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.38;
   room.dispose();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 300);
+
+  let tier = 0;
+  try {
+    // Where the last level ended up, or a first guess from the graphics chip.
+    const kept = sessionStorage.getItem(KEPT);
+    const gl = renderer.getContext();
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const chip = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "");
+    tier = kept !== null ? Number(kept) : WEAK.test(chip) ? 3 : matchMedia("(pointer: coarse)").matches ? 1 : 0;
+  } catch {}
+  tier = Math.min(DRAW.length - 1, Math.max(0, Math.round(tier) || 0));
+  renderer.shadowMap.enabled = DRAW[tier].shade;
+
   // Bright things glow: stars, lava, lamps. The picture is drawn once, then the glow is added on top.
   let fancy: EffectComposer | null = null;
-  try {
-    fancy = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
-    fancy.addPass(new RenderPass(scene, camera));
-    // Only things that give off light glow. White paint in the sun doesn't.
-    fancy.addPass(new UnrealBloomPass(new THREE.Vector2(2, 2), 0.2, 0.42, 1.12));
-    fancy.addPass(new OutputPass());
-  } catch {
-    fancy = null;
-  }
-  let [raf, last, t, w, h, frames, slow] = [0, performance.now(), 0, 0, 0, 0, 0];
+  let bloom: UnrealBloomPass | null = null;
+  let [raf, last, t, w, h] = [0, performance.now(), 0, 0, 0];
+  const set = () => {
+    const d = DRAW[tier];
+    try {
+      if (!d.smooth && fancy) {
+        fancy.passes.forEach((p) => p.dispose());
+        fancy.dispose();
+        fancy = bloom = null;
+      } else if (d.smooth && !fancy) {
+        fancy = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
+        fancy.addPass(new RenderPass(scene, camera));
+        // Only things that give off light glow. White paint in the sun doesn't.
+        if (d.glow) fancy.addPass((bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.2, 0.42, 1.12)));
+        fancy.addPass(new OutputPass());
+      } else if (!d.glow && fancy && bloom) {
+        fancy.removePass(bloom);
+        bloom.dispose();
+        bloom = null;
+      }
+    } catch {
+      fancy = bloom = null;
+    }
+    if (!d.shade && renderer.shadowMap.enabled) {
+      renderer.shadowMap.enabled = false;
+      scene.traverse((o) => {
+        const l = o as THREE.DirectionalLight;
+        if (l.isDirectionalLight) l.castShadow = false;
+      });
+    }
+    // Measure again, so the new sharpness takes.
+    [w, h] = [0, 0];
+    canvas.dataset.draw = String(tier);
+    try {
+      sessionStorage.setItem(KEPT, String(tier));
+    } catch {}
+  };
+  set();
+
+  // Watching for slow pictures: the middle one of each stretch, so one hiccup doesn't count.
+  const times: number[] = [];
+  let [sum, wait, quick, check, checked, thirty, resting, skip] = [0, 0.8, 0, 0, false, false, false, 0];
+  const watch = (real: number) => {
+    if ((wait -= real) > 0) return;
+    times.push(real);
+    if ((sum += real) < 0.7 || times.length < 6) return;
+    const mid = times.sort((a, b) => a - b)[times.length >> 1];
+    const late = thirty ? LATE_30 : LATE;
+    [times.length, sum] = [0, 0];
+    if (mid <= late || tier >= DRAW.length - 1) return;
+    // Some screens and battery savers only show 30 a second. Skip drawing for a moment to see which this is, so we don't blur the picture for nothing.
+    if (!thirty && !checked && quick < 4 && mid < LATE_30) return void ([checked, check, quick] = [true, 8, 0]);
+    tier = Math.min(DRAW.length - 1, tier + (mid > late * 2.2 ? 2 : 1));
+    set();
+    wait = 0.45;
+  };
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
     const real = (now - last) / 1000;
@@ -54,35 +132,27 @@ export function studio(canvas: HTMLCanvasElement, frame: (dt: number, t: number)
     const [cw, ch] = [canvas.clientWidth, canvas.clientHeight];
     if (cw !== w || ch !== h) {
       [w, h] = [cw, ch];
+      const sharp = Math.max(0.5, Math.min(devicePixelRatio || 1, DRAW[tier].sharp, Math.sqrt((DRAW[tier].px * 1e6) / Math.max(1, w * h))));
+      renderer.setPixelRatio(sharp);
       renderer.setSize(w, h, false);
-      fancy?.setPixelRatio(Math.max(1, sharp));
+      fancy?.setPixelRatio(sharp);
       fancy?.setSize(w, h);
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
     }
-    // After the first second, count slow pictures. Too many and it gets easier to draw.
-    if (++frames > 60 && real < 0.25 && sharp > 0) {
-      slow = real > 0.03 ? slow + 1 : Math.max(0, slow - 0.25);
-      if (slow > 50) {
-        slow = 0;
-        if (sharp > 1) renderer.setPixelRatio((sharp = 1));
-        else if (fancy) {
-          fancy.dispose();
-          fancy = null;
-        } else if (renderer.shadowMap.enabled) {
-          renderer.shadowMap.enabled = false;
-          scene.traverse((o) => {
-            const l = o as THREE.DirectionalLight;
-            if (l.isDirectionalLight) l.castShadow = false;
-          });
-          sharp = 0;
-        }
-        [w, h] = [0, 0];
-      }
-    }
     frame(dt, t);
+    if (real < 0.021) quick++;
+    if (check > 0) {
+      // Nothing is drawn, so this is how fast the screen itself goes.
+      if (!--check) [thirty, wait] = [quick < 2, 0.2];
+      return;
+    }
+    if (resting && ++skip % 4) return;
     if (fancy) fancy.render(dt);
     else renderer.render(scene, camera);
+    // They looked away, or a card is up: not a slow picture.
+    if (real > 0.25 || resting) [times.length, sum, wait] = [0, 0, 0.3];
+    else watch(real);
   };
   raf = requestAnimationFrame(loop);
   return {
@@ -90,6 +160,7 @@ export function studio(canvas: HTMLCanvasElement, frame: (dt: number, t: number)
     camera,
     renderer,
     back: (wide = 1.3) => Math.max(1, wide / camera.aspect),
+    rest: (on) => void (resting = on),
     stop: () => {
       cancelAnimationFrame(raf);
       scene.traverse((o) => {
@@ -102,6 +173,7 @@ export function studio(canvas: HTMLCanvasElement, frame: (dt: number, t: number)
       });
       scene.environment?.dispose();
       (scene.background as THREE.Texture | null)?.dispose?.();
+      fancy?.passes.forEach((p) => p.dispose());
       fancy?.dispose();
       renderer.dispose();
     },

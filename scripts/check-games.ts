@@ -12,7 +12,7 @@ import { CLUES, LOOKS, mailRound, TRAINS, type Part } from "../lib/lula/little/r
 import { PICS } from "../lib/lula/little/pics";
 import { DECKS, deck, reach } from "../lib/lula/games/marble";
 import { build, canFinish, FAKES, fillOf, gentle, GRADES as HOP_GRADE_LIST, hearOf, LEVELS, linesOf, PASSWORDS, popCount, popLine, problem, quiz, sizeOf, stones, STONES, vocabOf, type Grade, type Kind } from "../lib/lula/little/hop";
-import { heardOn, wordsOn } from "../lib/lula/little/heard";
+import { heardOn, near, wordsOn } from "../lib/lula/little/heard";
 import { build as track, LANES, predict, quiz as raceQuiz, RACES, row, sizeOf as raceSize, ZONE } from "../lib/lula/little/zoom";
 
 let bad = 0;
@@ -161,6 +161,13 @@ for (const l of LEVELS.filter((x) => x.count))
     });
     check(good, `Hop Squad stones, ${l.name}, grade ${g}: ${all[0].values.map((v, i) => (all[0].fake[i] ? `(${v})` : v)).join(" ")}`);
   }
+check(
+  [["kite", "kit"], ["jumped", "jump"], ["carried", "carry"], ["rabbits", "rabbit"], ["tunneled", "tunnel"], ["gentle", "gentile"], ["butterfly", "butterflies"], ["breeze", "breezy"]].every(([a, b]) => near(a, b) && near(b, a)) &&
+    [["cat", "dog"], ["up", "us"], ["hot", "hop"], ["big", "bug"], ["fence", "fans"], ["moon", "soon"], ["garden", "family"], ["the", "a"]].every(([a, b]) => !near(a, b) && !near(b, a)) &&
+    heardOn(wordsOn("a family of rabbits tunneled under the garden fence"), "a family of rabbit tunnel under the garden fence", new Set(), true).every(Boolean) &&
+    !heardOn(wordsOn("a family of rabbits tunneled under the garden fence"), "a family of rabbit tunnel under the garden fence").every(Boolean),
+  "Hop Squad passwords: a close word opens the door, a different word doesn't",
+);
 for (const g of HOP_GRADES) {
   const list = PASSWORDS[g];
   const sizes = list.map((p) => wordsOn(p).length);
@@ -169,7 +176,8 @@ for (const g of HOP_GRADES) {
   const kind = list.every((p) => {
     const words = wordsOn(p);
     const said = words.filter((w) => !["a", "an", "the"].includes(w.sound));
-    return gentle(heardOn(words, said.map((w) => w.text).join(" ")), p).every(Boolean) && !gentle(heardOn(words, said.slice(1).map((w) => w.text).join(" ")), p).every(Boolean);
+    // The door listens loosely, and a missing word still keeps it shut.
+    return gentle(heardOn(words, said.map((w) => w.text).join(" ")), p).every(Boolean) && !gentle(heardOn(words, said.slice(1).map((w) => w.text).join(" ")), p).every(Boolean) && !gentle(heardOn(words, said.slice(1).map((w) => w.text).join(" "), new Set(), true), p).every(Boolean);
   });
   check(heard && kind && new Set(list).size === list.length && list.length >= 20 && Math.min(...sizes) >= [3, 3, 5, 7][g] && Math.max(...sizes) <= [5, 5, 8, 9][g], `Hop Squad passwords, grade ${g}: ${list.length}, ${Math.min(...sizes)} to ${Math.max(...sizes)} words`);
 }

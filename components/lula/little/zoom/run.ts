@@ -35,6 +35,8 @@ export interface Game {
   /** Start the countdown. */
   go: () => void;
   pause: (on: boolean) => void;
+  /** A card covers the picture: draw less, so the computer can listen. */
+  rest: (on: boolean) => void;
   /** Light up the answer, for a grown-up who asked. */
   reveal: (stop: number) => void;
   steer: (dir: -1 | 1) => void;
@@ -501,6 +503,7 @@ export function play(canvas: HTMLCanvasElement, o: { race: Race; grade: Grade; r
       }
     },
     pause: (on) => void (held = on),
+    rest: (on) => st.rest(on),
     hot: (on) => void (hot = on),
     reveal: (i) => {
       const live = stops[i];

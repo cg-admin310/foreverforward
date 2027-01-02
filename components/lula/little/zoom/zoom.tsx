@@ -421,6 +421,9 @@ function Race({ index, grade, racer, mayListen, onLeave, onAgain, onNext }: { in
     game.current?.reveal(at.stop);
     help(false);
   };
+  // While the pit pass is up, the game draws less and the computer gets to listen.
+  const pit = started && !won && count === null && at !== null && asks[at.stop].type === "pit";
+  useEffect(() => game.current?.rest(pit || helping), [pit, helping]);
   const opened = useCallback(
     (heard: number, of: number, helpedBy: number) => {
       if (at === null) return;
@@ -512,7 +515,7 @@ function Race({ index, grade, racer, mayListen, onLeave, onAgain, onNext }: { in
         </p>
       )}
       {started && count !== null && !won && (
-        <p className="zoom-count" key={count} role="status">
+        <p className="zoom-count" key={`count${count}`} role="status">
           {count || "GO!"}
         </p>
       )}
@@ -555,7 +558,7 @@ function Race({ index, grade, racer, mayListen, onLeave, onAgain, onNext }: { in
           <p>{hint ? ask.pops.hint : ask.pops.kind === "math" ? "Drive into the numbers in order. Go is faster." : "Listen. Then drive into the words in order."}</p>
         </div>
       )}
-      {racing && ask?.type === "pit" && <Password key={at!.stop} pit phrase={ask.phrase} way={way} mayListen={mayListen} onOpen={opened} />}
+      {racing && ask?.type === "pit" && <Password key={`pit${at!.stop}`} pit phrase={ask.phrase} way={way} mayListen={mayListen} onOpen={opened} />}
 
       {racing && (
         <>

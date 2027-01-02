@@ -433,6 +433,9 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
     help(false);
   };
   const hold = useCallback((dir: "left" | "right", on: boolean) => game.current?.hold(dir, on), []);
+  // While the password card is up, the game draws less and the computer gets to listen.
+  const door = started && !won && at !== null && asks[at.gate].type === "door";
+  useEffect(() => game.current?.rest(door || helping), [door, helping]);
   const opened = useCallback(
     (heard: number, of: number, help: number) => {
       if (at === null) return;
@@ -570,7 +573,7 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
           <p>{hint ? ask.stones.hint : "Walk on the stones that fit. Jump over the rest."}</p>
         </div>
       )}
-      {started && !won && ask?.type === "door" && <Password key={at!.gate} phrase={ask.phrase} way={way} mayListen={mayListen} onOpen={opened} />}
+      {started && !won && ask?.type === "door" && <Password key={`door${at!.gate}`} phrase={ask.phrase} way={way} mayListen={mayListen} onOpen={opened} />}
 
       {started && !won && (
         <>
@@ -591,7 +594,7 @@ function Play({ index, grade, hero, mayListen, onLeave, onAgain, onNext }: { ind
       )}
 
       {started && !won && streak >= 2 && (
-        <p key={streak} className="hop-streak" role="status">
+        <p key={`streak${streak}`} className="hop-streak" role="status">
           <Zap className="h-7 w-7" fill="currentColor" aria-hidden />
           {streak} in a row!
         </p>
@@ -714,10 +717,11 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
   const [over, setOver] = useState(false);
 
   const told = useCallback(
-    (got: boolean[], upTo: number, left: boolean) => {
+    (got: boolean[], upTo: number, left: boolean, exact: boolean[]) => {
       const fair = gentle(got, phrase);
       const fresh = words.flatMap((w, i): [WordId, WordNote][] => {
-        const note: WordNote | null = got[i] ? (modeled.current ? null : "right") : i < upTo && !fair[i] && !SMALL.has(w.sound) ? "miss" : null;
+        // A close word opens the door, but only a word heard exactly goes down as read right.
+        const note: WordNote | null = exact[i] ? (modeled.current ? null : "right") : got[i] ? null : i < upTo && !fair[i] && !SMALL.has(w.sound) ? "miss" : null;
         const id = wordId("r", bare(w.text));
         const had = noted.current.get(id);
         if (!note || (had && (had !== "right" || note === "right"))) return [];
@@ -729,7 +733,7 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
     },
     [words, phrase],
   );
-  const ears = useListen(words, NO_NAMES, canHear ? way : null, told);
+  const ears = useListen(words, NO_NAMES, canHear ? way : null, told, true);
   const got = useMemo(() => gentle(ears.got, phrase), [ears.got, phrase]);
   const all = got.every(Boolean);
   const tapping = byTap || (way !== undefined && !canHear);
@@ -740,6 +744,16 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
     setOver(true);
     onOpen(ears.got.filter(Boolean).length, words.length, help);
   }, [all, help, onOpen, words, ears]);
+  // It stopped by itself part way through, which it does when a reader goes slowly. Keep listening once, so they don't have to find the button again.
+  const again = useRef(0);
+  const quit = useRef(false);
+  const { state: hearing, start: listen } = ears;
+  useEffect(() => {
+    if (hearing !== "done" || all || quit.current || again.current) return;
+    again.current = 1;
+    const soon = setTimeout(() => void listen(), 250);
+    return () => clearTimeout(soon);
+  }, [hearing, all, listen]);
   // With no microphone, the password is said and they find its words.
   useEffect(() => {
     if (tapping) say(phrase, true);
@@ -768,6 +782,7 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
   const hear = () => {
     modeled.current = true;
     setHelp((h) => h + 1);
+    quit.current = true;
     ears.stop();
     say(phrase, true);
   };
@@ -813,7 +828,7 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
         ))}
       </p>
       <div className="flex items-center justify-center gap-3">
-        <button type="button" className="hop-mic" data-on={on} onClick={() => (on ? ears.finish() : void ears.start())}>
+        <button type="button" className="hop-mic" data-on={on} onClick={() => ((quit.current = on), on ? ears.finish() : ((again.current = 0), void ears.start()))}>
           <Mic className="h-7 w-7" aria-hidden />
           {on ? "I'm listening!" : ears.state === "getting" ? "Getting ready…" : tries ? "Try again" : "Read it out loud"}
         </button>
@@ -824,8 +839,8 @@ export function Password({ phrase, way, mayListen, onOpen, pit = false }: { phra
       <p className="hop-note" aria-live="polite">
         {ears.trouble ?? (ears.state === "done" && !all ? "Almost! Say the words that aren't green yet." : ears.state === "getting" ? `The ${it} is learning to listen. This can take a minute.` : "")}
       </p>
-      {(tries >= 2 || ears.trouble) && (
-        <button type="button" className="hop-swap" onClick={() => (ears.stop(), setByTap(true))}>
+      {(tries >= 1 || ears.trouble) && (
+        <button type="button" className="hop-swap" onClick={() => ((quit.current = true), ears.stop(), setByTap(true))}>
           Tap the words instead
         </button>
       )}

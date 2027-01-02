@@ -72,13 +72,15 @@ const LONGEST = 90_000;
 /** One past the last word that was heard. */
 const reached = (got: boolean[], words: PageWord[]) => got.findLastIndex((x, i) => x && !!words[i].sound) + 1;
 
-export function useListen(words: PageWord[], names: Set<string>, way: Way | null | undefined, onDone: (got: boolean[], upTo: number, left: boolean) => void) {
+/** `loose` is for a game's password: a close word counts as heard. `exact` is still only the words it heard exactly, for the record. */
+export function useListen(words: PageWord[], names: Set<string>, way: Way | null | undefined, onDone: (got: boolean[], upTo: number, left: boolean, exact: boolean[]) => void, loose = false) {
   const [state, setState] = useState<Listening>("off");
   const [got, setGot] = useState<boolean[]>(() => words.map((w) => !w.sound));
   const [trouble, setTrouble] = useState<string | null>(null);
   const ears = useRef<Ears | null>(null);
   const gone = useRef(false);
   const sure = useRef(got);
+  const exact = useRef(got);
   /** Words before this one have been reached. Later ones haven't been read yet, so they aren't missed. */
   const [upTo, setUpTo] = useState(0);
   /** They said they're done, so anything not heard was missed. */
@@ -99,10 +101,10 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
       ears.current?.abort();
       ears.current = null;
       // They turned the page or left while it was listening. What they read still counts.
-      if (live.current) tell.current(live.current, reached(live.current, words), true);
+      if (live.current) tell.current(live.current, reached(live.current, words), true, loose ? exact.current : live.current);
       live.current = null;
     };
-  }, [words]);
+  }, [words, loose]);
 
   const start = useCallback(async () => {
     const E = maker();
@@ -143,12 +145,17 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
         heardAny = true;
         const line = (rows: Result[]) => rows.map((r) => r[0]?.transcript ?? "").join(" ");
         const firm = all.filter((r) => r.isFinal);
-        let firmGot = both(before, heardOn(words, line(firm), names));
+        const on = (said: string) => {
+          // What it heard word for word, kept apart from what was close enough.
+          if (loose) exact.current = both(exact.current, heardOn(words, said, names));
+          return heardOn(words, said, names, loose);
+        };
+        let firmGot = both(before, on(line(firm)));
         // Its second and third guesses count too. Kids' voices are hard for it.
-        firm.forEach((r, i) => Array.from(r).slice(1).forEach((alt) => (firmGot = both(firmGot, heardOn(words, [line(firm.slice(0, i)), alt.transcript, line(firm.slice(i + 1))].join(" "), names)))));
+        firm.forEach((r, i) => Array.from(r).slice(1).forEach((alt) => (firmGot = both(firmGot, on([line(firm.slice(0, i)), alt.transcript, line(firm.slice(i + 1))].join(" "))))));
         sure.current = firmGot;
         // Some browsers stop without ever being sure, so keep the last guess too.
-        now = both(firmGot, heardOn(words, line(all), names));
+        now = both(firmGot, on(line(all)));
         live.current = now;
         setGot(now);
         if (firmGot.every(Boolean)) e.stop();
@@ -170,7 +177,7 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
         const end = saidDone.current ? words.length : reached(now, words);
         setUpTo(end);
         setState("done");
-        tell.current(now, end, false);
+        tell.current(now, end, false, loose ? exact.current : now);
       };
       try {
         e.start();
@@ -183,7 +190,7 @@ export function useListen(words: PageWord[], names: Set<string>, way: Way | null
       }
     };
     open(true);
-  }, [way, words, names]);
+  }, [way, words, names, loose]);
   const stop = useCallback(() => ears.current?.stop(), []);
   const finish = useCallback(() => {
     saidDone.current = true;

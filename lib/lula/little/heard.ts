@@ -37,6 +37,32 @@ export const isName = (text: string, names: Set<string>) => {
 };
 const bones = (w: string) => w[0] + w.slice(1).replace(/[aeiouyhw]/g, "").replace(/(.)\1+/g, "$1").replace(/[ck]/g, "k").replace(/z/g, "s");
 
+/**
+ * Close enough for a game's password. Speech tools mishear kids more often than
+ * kids misread, and a door that won't open teaches nothing: "kit" for "kite",
+ * "jump" for "jumped", "carry" for "carried". Short words have to be right.
+ */
+export function near(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+  if (s.length < 3 || s[0] !== l[0]) return false;
+  let same = 0;
+  while (same < s.length && s[same] === l[same]) same++;
+  // The same start with another ending.
+  if (same >= Math.min(4, s.length) && s.length - same <= 2 && l.length - same <= 3) return true;
+  if (s.length >= 4 && bones(s) === bones(l)) return true;
+  // One slip in a word of four letters or more, two in a long one.
+  const most = l.length >= 7 ? 2 : l.length >= 4 ? 1 : 0;
+  if (l.length - s.length > most) return false;
+  let row = Array.from({ length: l.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= s.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= l.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (s[i - 1] === l[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[l.length] <= most;
+}
+
 /** The words on a page, in order. `sound` is empty for a dash on its own. */
 export const wordsOn = (text: string) => [...text.matchAll(/\S+/g)].map((m) => ({ text: m[0], at: m.index, sound: soundOf(m[0]) }));
 export type PageWord = ReturnType<typeof wordsOn>[number];
@@ -44,13 +70,13 @@ export type PageWord = ReturnType<typeof wordsOn>[number];
 /**
  * Lines up what was said with the page, in order, and says which words were heard.
  * Extra words, starting over and skipped words are all fine. "Bath tub" matches
- * "bathtub", both ways round.
+ * "bathtub", both ways round. `loose` is for a game: close enough counts.
  */
-export function heardOn(words: PageWord[], said: string, names: Set<string> = new Set()): boolean[] {
+export function heardOn(words: PageWord[], said: string, names: Set<string> = new Set(), loose = false): boolean[] {
   const w = words.map((x) => x.sound);
   const s = spoken(said);
   // Names get extra room, and so does "Mango's".
-  const same = (a: string, b: string) => a === b || ((names.has(a) || names.has(a.replace(/s$/, ""))) && bones(a) === bones(b));
+  const same = (a: string, b: string) => a === b || ((names.has(a) || names.has(a.replace(/s$/, ""))) && bones(a) === bones(b)) || (loose && near(a, b));
   const best: number[][] = Array.from({ length: w.length + 1 }, () => new Array<number>(s.length + 1).fill(0));
   const fit = (i: number, j: number): [number, number, number][] => {
     const moves: [number, number, number][] = [[1, 0, 0], [0, 1, 0]];

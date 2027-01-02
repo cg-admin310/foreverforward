@@ -37,6 +37,8 @@ export interface Game {
   go: () => void;
   /** Everything stops while a grown-up helps. */
   pause: (on: boolean) => void;
+  /** A card covers the picture: draw less, so the computer can listen. */
+  rest: (on: boolean) => void;
   /** A grown-up asked for the answer: the right block lights up, or the wrong stones go grey. It no longer counts as a first try. */
   reveal: (gate: number) => void;
   hold: (way: "left" | "right", on: boolean) => void;
@@ -826,6 +828,7 @@ export function play(canvas: HTMLCanvasElement, o: { level: Level; grade: Grade;
     },
     go: () => void ([going, buffer] = [true, 0]),
     pause: (on) => void ([held, buffer] = [on, 0]),
+    rest: (on) => st.rest(on),
     reveal: (i) => {
       const live = gates[i];
       if (!live || live.solved) return;
