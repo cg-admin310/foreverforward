@@ -216,3 +216,15 @@ export const WHERE_IT_GOES: { title: string; body: string }[] = [
 ];
 
 export const PACKET_STATUS = "We haven't run a funded class yet. Your gift can open the first one.";
+
+/** The questions a giver asks before saying yes, on a packet and on the giving list. */
+export function answers(ein: string): { q: string; a: string }[] {
+  return [
+    { q: "Is my gift tax-deductible?", a: `Forever Forward Foundation is a 501(c)(3) nonprofit, EIN ${ein}. Every gift gets a receipt, deductible to the extent the law allows. Paying for your own child's or family member's seat is generally not a deductible gift; ask your tax adviser.` },
+    { q: "Do I have to give one of these amounts?", a: "No. They're suggested gifts, so you can see what things cost. Any amount helps, and you can give online right now." },
+    { q: "Has a funded class run yet?", a: PACKET_STATUS },
+    { q: "Who works with young people?", a: "Our staff and trained mentors, always supervised. Everyone who works with anyone under 18 completes a Live Scan background check and mandated-reporter training first." },
+    { q: "What do you share about the learners?", a: "Only numbers, with no names. Journals in the course are private, and nothing that identifies a learner is shared without their OK, or a parent's for teens." },
+    { q: "What if a class doesn't fill?", a: "We hold your gift for the next class of the same kind, or put it where you choose. You'll hear from us either way." },
+  ];
+}

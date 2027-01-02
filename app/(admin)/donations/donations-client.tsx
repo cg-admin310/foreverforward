@@ -198,6 +198,12 @@ export function DonationsClient({
             </Link>
           </Button>
           <Button asChild variant="outline">
+            <Link className="inline-flex items-center" href="/donations/giving-list">
+              <Gift className="h-4 w-4 mr-2" />
+              Giving list
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link className="inline-flex items-center" href="/donations/donors">
               <Users className="h-4 w-4 mr-2" />
               Donor list

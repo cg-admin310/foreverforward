@@ -14,7 +14,7 @@ import { PRIMARY, PasteBlock, SECONDARY, SectionHead, SlimBar, StraightAnswers, 
 import { TryALab } from "./try-a-lab";
 import { CONTACT_INFO } from "@/lib/constants";
 import { SPONSOR_OPTIONS } from "@/lib/data/sponsorship";
-import { PACKET_STATUS, WHERE_IT_GOES, fundFor, roleCopy } from "@/lib/proposals/packet-copy";
+import { PACKET_STATUS, WHERE_IT_GOES, answers, fundFor, roleCopy } from "@/lib/proposals/packet-copy";
 import type { PacketAmounts, PacketRequest } from "@/lib/proposals/types";
 
 const RECOGNITION = [
@@ -25,17 +25,6 @@ const RECOGNITION = [
   { title: "The report", body: "When a class ends: attendance, hours, the skill gain from the first check to the last, and who finished." },
   { title: "Credit your way", body: "Your name in public, a quiet thank-you, or no mention at all." },
 ];
-
-function answers(ein: string): { q: string; a: string }[] {
-  return [
-    { q: "Is my gift tax-deductible?", a: `Forever Forward Foundation is a 501(c)(3) nonprofit, EIN ${ein}. Every gift gets a receipt, deductible to the extent the law allows. Paying for your own child's or family member's seat is generally not a deductible gift; ask your tax adviser.` },
-    { q: "Do I have to give one of these amounts?", a: "No. They're suggested gifts, so you can see what things cost. Any amount helps, and you can give online right now." },
-    { q: "Has a funded class run yet?", a: PACKET_STATUS },
-    { q: "Who works with young people?", a: "Our staff and trained mentors, always supervised. Everyone who works with anyone under 18 completes a Live Scan background check and mandated-reporter training first." },
-    { q: "What do you share about the learners?", a: "Only numbers, with no names. Journals in the course are private, and nothing that identifies a learner is shared without their OK, or a parent's for teens." },
-    { q: "What if a class doesn't fill?", a: "We hold your gift for the next class of the same kind, or put it where you choose. You'll hear from us either way." },
-  ];
-}
 
 export function PacketPage({ packet: k, amounts, url, preview }: { packet: PacketRequest; amounts: PacketAmounts; url: string; preview: boolean }) {
   const copy = roleCopy(k.role);
