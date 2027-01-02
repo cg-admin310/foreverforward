@@ -8,7 +8,8 @@
  */
 
 import { PrivacyLine } from "@/components/site/privacy-line";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Trap } from "@/components/forms/trap";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -230,6 +231,7 @@ function VolunteerForm() {
     experience: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const trap = useRef<HTMLInputElement>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -247,6 +249,7 @@ function VolunteerForm() {
       const result = await routeFormSubmission({
         formType: "volunteer",
         formData: {
+          fax_number: trap.current?.value || undefined,
           firstName,
           lastName,
           email: formData.email,
@@ -465,6 +468,7 @@ function VolunteerForm() {
                   {error}
                 </p>
               )}
+              <Trap ref={trap} />
               <button
                 type="submit"
                 disabled={isSubmitting}

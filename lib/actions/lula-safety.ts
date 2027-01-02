@@ -15,7 +15,8 @@ export interface RoomReport {
   about: string;
   /** The account it's about, when they picked one player in a room. */
   aboutWho: string | null;
-  reason: "mean" | "private" | "unsafe" | "other";
+  /** "worry": nobody reported it. The site noticed words that sound like someone may be hurting. */
+  reason: "mean" | "private" | "unsafe" | "other" | "worry";
   by: string;
   inRoom: string[];
   at: string;

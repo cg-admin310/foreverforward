@@ -146,7 +146,8 @@ function extractJSON(content: string): Record<string, unknown> {
       }
     }
 
-    console.error("Failed to parse AI response as JSON:", content.slice(0, 500));
+    // The reply can repeat what a visitor typed, so only its size goes in the log.
+    console.error(`Failed to parse AI response as JSON (${content.length} characters).`);
     throw new Error("Failed to parse AI response");
   }
 }

@@ -107,6 +107,9 @@ const FORM_TO_LEAD_TYPE: Record<FormType, LeadType> = {
   team_interest: "general",
 };
 
+/** Fields that are never long: names, a phone number, an organization. */
+const SHORT_FIELDS = new Set(["firstName", "lastName", "first_name", "last_name", "email", "phone", "organization", "organizationName", "title", "topic", "subject"]);
+
 /** The forms on the site today. */
 const PUBLIC_FORMS: FormType[] = ["program_assessment", "contact", "volunteer", "partner", "sponsorship", "network_member", "team_interest"];
 
@@ -127,11 +130,22 @@ export async function routeFormSubmission(
 ): Promise<ActionResult<LeadRoutingResult>> {
   try {
     const adminClient = createAdminClient();
-    const { formType, formData, utmParams } = input;
+    const { formType, utmParams } = input;
     // Anyone can call this, so it takes only the forms the site has, at the size a person would type.
-    if (!PUBLIC_FORMS.includes(formType) || JSON.stringify(formData ?? null).length > 40_000) return { success: false, error: "That form didn't come through. Please try again." };
-    if (!(await underLimit("forms"))) return { success: false, error: SLOW_DOWN };
+    if (!PUBLIC_FORMS.includes(formType) || JSON.stringify(input.formData ?? null).length > 40_000) return { success: false, error: "That form didn't come through. Please try again." };
     const leadType = FORM_TO_LEAD_TYPE[formType];
+    // The hidden field only bots fill in. They are told yes and nothing is saved, sent or scored.
+    if (typeof input.formData?.fax_number === "string" && input.formData.fax_number.trim()) return { success: true, data: { leadId: "", leadType, nextSteps: [] } };
+    if (!(await underLimit("forms"))) return { success: false, error: SLOW_DOWN };
+    // Every typed value is cut to a size a person would type, here, because the forms' own checks can be skipped.
+    const formData: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(input.formData ?? {})) {
+      if (k === "fax_number") continue;
+      formData[k] = typeof v === "string" ? v.slice(0, SHORT_FIELDS.has(k) ? 200 : 5000) : v;
+    }
+    const typedEmail = typeof formData.email === "string" ? formData.email.trim() : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) return { success: false, error: "Enter a full email address, like name@example.com." };
+    formData.email = typedEmail;
 
     // Step 1: Prepare lead data based on form type
     const leadData = withoutUnsetAssessment(prepareLeadData(formType, formData, utmParams));
@@ -159,7 +173,10 @@ export async function routeFormSubmission(
     // Never for people who want to work here: a person reads those, not AI.
     let aiClassification: AILeadClassification | undefined;
     try {
-      const classificationResult = formType === "team_interest" ? { success: false as const, data: undefined } : await classifyLead(lead.id);
+      // Each score costs money, so one visitor gets five in ten minutes. After that the lead is still saved
+      // and emailed to staff, and anyone on staff can score it from the lead's page.
+      const score = formType !== "team_interest" && (await underLimit("forms-ai", 5));
+      const classificationResult = score ? await classifyLead(lead.id) : { success: false as const, data: undefined };
       if (classificationResult.success && classificationResult.data) {
         aiClassification = classificationResult.data;
       }

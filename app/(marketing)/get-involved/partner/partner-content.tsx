@@ -10,7 +10,8 @@
  */
 
 import { PrivacyLine } from "@/components/site/privacy-line";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Trap } from "@/components/forms/trap";
 import { EXPERIENCES } from "@/lib/data/experiences";
 import Link from "next/link";
 import Image from "next/image";
@@ -430,6 +431,7 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
   });
   const isScheduled = SCHEDULED_TYPES.has(formData.partnershipType);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const trap = useRef<HTMLInputElement>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -447,6 +449,7 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
       const result = await routeFormSubmission({
         formType: "partner",
         formData: {
+          fax_number: trap.current?.value || undefined,
           firstName,
           lastName,
           email: formData.email,
@@ -704,6 +707,7 @@ function PartnerForm({ initialType = "" }: { initialType?: string }) {
                   {error}
                 </p>
               )}
+              <Trap ref={trap} />
               <button
                 type="submit"
                 disabled={isSubmitting}

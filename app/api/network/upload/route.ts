@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg } from "@/lib/network/access";
-import { canReplyIn } from "@/lib/network/constants";
+import { canReplyIn, POST_FILE_PATH, POST_FILES } from "@/lib/network/constants";
 import { readyToSave } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +11,9 @@ const MAX_BYTES = 4 * 1024 * 1024;
 /**
  * POST multipart/form-data { orgId, file }
  * Any active member of the org can attach a file (wall posts, logos, covers).
- * Files land in the public "network" bucket under the org's folder with a
- * random name, in a folder for the member who sent it, and the response is the attachment to store on the post.
+ * A file for a post (`use: "post"`) lands in the private "network-posts" place, and only people in the
+ * group can open it, through the site. Logos and covers land in the public "network" bucket, because
+ * they show on public pages. Either way: the org's folder, a folder for the member who sent it, a random name.
  */
 export async function POST(request: Request) {
   let form: FormData;
@@ -37,13 +38,15 @@ export async function POST(request: Request) {
   if (!found.ok) return Response.json({ error: found.error }, { status: 400 });
   const path = `${orgId}/${access.viewer.member.id}/${uuidv4()}.${found.ext}`;
   const db = createAdminClient();
-  const { error } = await db.storage
-    .from("network")
-    .upload(path, found.bytes, {
-      contentType: found.type,
-      cacheControl: "3600",
-      upsert: false,
-    });
+  const put = (bucket: string) => db.storage.from(bucket).upload(path, found.bytes, { contentType: found.type, cacheControl: "3600", upsert: false });
+  const forPost = form.get("use") === "post";
+  let { error } = await put(forPost ? POST_FILES : "network");
+  let hidden = forPost && !error;
+  // Until database file 057 is run there is no private place yet, so the file goes where it always did.
+  if (forPost && error && /bucket/i.test(error.message)) {
+    ({ error } = await put("network"));
+    hidden = false;
+  }
   if (error) {
     const unsupported = /mime|type/i.test(error.message);
     return Response.json(
@@ -51,6 +54,6 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-  const { data } = db.storage.from("network").getPublicUrl(path);
-  return Response.json({ url: data.publicUrl, name: file.name.slice(0, 120), type: found.type });
+  const url = hidden ? `${POST_FILE_PATH}${path}` : db.storage.from("network").getPublicUrl(path).data.publicUrl;
+  return Response.json({ url, name: file.name.slice(0, 120), type: found.type });
 }

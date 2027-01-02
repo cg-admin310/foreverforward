@@ -8,6 +8,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { offerReceived } from "@/lib/email/lula";
 import { alertStaff, deliver } from "@/lib/email/notify";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 import { CONDITIONS, KINDS, MAX_OFFER_ITEMS, OFFER_HOW, type Kind, type OfferHow } from "@/lib/lula/rewards";
 import { SAMPLE } from "@/lib/lula/sample/mode";
@@ -49,6 +50,7 @@ export async function offerProducts(input: unknown): Promise<{ success: true } |
   if (!r.success) return { success: false, error: r.error.issues[0]?.message ?? "Check the form and try again." };
   const { items, agree: _agree, company_fax, ...o } = r.data;
   if (company_fax) return { success: true };
+  if (!(await underLimit("offers", 5))) return { success: false, error: SLOW_DOWN };
   if (SAMPLE) {
     sampleOffer({ ...o, items });
     revalidatePath("/lula", "layout");

@@ -2,13 +2,13 @@
 // it arrived, what we heard, what happens next and by when, and where to go
 // meanwhile. The timing matches what each form promises on the page.
 
-import { renderEmail, type Block, type RenderedEmail } from "@/lib/email/layout";
+import { renderEmail, typed, type Block, type RenderedEmail } from "@/lib/email/layout";
 import { CONTACT_INFO } from "@/lib/constants";
 import { emailUrl } from "@/lib/site";
 import { EXPERIENCES } from "@/lib/data/experiences";
 
 const hi = (name?: string | null) => {
-  const first = (name ?? "").trim().split(/\s+/)[0];
+  const first = typed(name, 40).split(" ")[0];
   return first ? `Hi ${first},` : "Hi,";
 };
 
@@ -18,7 +18,10 @@ const CALL = `Need us sooner? Call or text **${CONTACT_INFO.phone}**, or just re
 // Contact form
 // ---------------------------------------------------------------------------
 
+// What they wrote is not sent back. Anyone can type anyone's address into the form, and the message
+// would reach that person under our name. Staff still get the whole message.
 export function contactReceived(r: { firstName?: string; topic?: string; subject?: string; message?: string }): RenderedEmail {
+  const topic = typed(r.topic, 60);
   return renderEmail({
     subject: "We got your message",
     preview: "A real person on our team will get back to you, usually within a few business days.",
@@ -30,15 +33,7 @@ export function contactReceived(r: { firstName?: string; topic?: string; subject
         kind: "p",
         text: "Your message landed in our inbox. A real person on our team reads every one and will get back to you, usually within a few business days.",
       },
-      {
-        kind: "details",
-        title: "What you sent",
-        rows: [
-          ...(r.topic ? ([["Topic", r.topic]] as [string, string][]) : []),
-          ...(r.subject ? ([["Subject", r.subject]] as [string, string][]) : []),
-        ],
-      },
-      ...(r.message?.trim() ? [{ kind: "quote" as const, text: r.message.trim() }] : []),
+      ...(topic ? [{ kind: "details" as const, title: "What you sent", rows: [["Topic", topic]] as [string, string][] }] : []),
       { kind: "p", text: CALL },
     ],
     button: { label: "See our programs", href: emailUrl("/programs") },
@@ -51,7 +46,8 @@ export function contactReceived(r: { firstName?: string; topic?: string; subject
 // ---------------------------------------------------------------------------
 
 export function volunteerReceived(r: { firstName?: string; roles?: string[]; availability?: string }): RenderedEmail {
-  const roles = (r.roles ?? []).filter(Boolean);
+  const roles = (r.roles ?? []).map((x) => typed(x, 60)).filter(Boolean).slice(0, 8);
+  r = { ...r, availability: typed(r.availability, 60) };
   return renderEmail({
     subject: "Thanks for offering to volunteer",
     preview: "We'll read your application and reach out within a week.",
@@ -99,7 +95,7 @@ export function teamReceived(r: { firstName?: string; role: string; youth: boole
     heading: "Thank you for reaching out.",
     blocks: [
       { kind: "p", text: hi(r.firstName) },
-      { kind: "p", text: `We got your note about working with Forever Forward as a **${r.role}**. A person on our team reads every one.` },
+      { kind: "p", text: `We got your note about working with Forever Forward${typed(r.role, 60) ? ` as a **${typed(r.role, 60)}**` : ""}. A person on our team reads every one.` },
       {
         kind: "steps",
         title: "What happens next",
@@ -143,6 +139,7 @@ export function partnerReceived(r: {
   groupSize?: string;
   ages?: string;
 }): RenderedEmail {
+  r = { ...r, organization: typed(r.organization), preferredDates: typed(r.preferredDates), groupSize: typed(r.groupSize, 40), ages: typed(r.ages, 40) };
   const scheduled = r.partnershipType === "host_session" || r.partnershipType === "instructor_class" || EXPERIENCES.some((e) => e.id === r.partnershipType);
   const courses = r.partnershipType === "offer_courses";
   const rows: [string, string][] = [
@@ -380,6 +377,7 @@ export function newsletterWelcome(r: { source?: string; unsubscribeUrl: string }
 // ---------------------------------------------------------------------------
 
 export function sponsorPacketRequested(r: { name?: string; organization?: string; grant: boolean }): RenderedEmail {
+  r = { ...r, organization: typed(r.organization) };
   return renderEmail({
     subject: "Your sponsorship packet is on its way",
     preview: "We email the packet within two business days.",
@@ -412,6 +410,7 @@ export function sponsorPacketRequested(r: { name?: string; organization?: string
 // ---------------------------------------------------------------------------
 
 export function talkRequested(r: { name?: string; organization?: string }): RenderedEmail {
+  r = { ...r, organization: typed(r.organization) };
   return renderEmail({
     subject: "Thanks, we'll be in touch to set up a time",
     preview: "We'll reach out within a few business days to set up a time to talk.",

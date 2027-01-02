@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Trap } from "@/components/forms/trap";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -140,6 +141,7 @@ export function ContactContentPremium() {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const trap = useRef<HTMLInputElement>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -152,6 +154,7 @@ export function ContactContentPremium() {
       const result = await routeFormSubmission({
         formType: "contact",
         formData: {
+          fax_number: trap.current?.value || undefined,
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email,
@@ -434,6 +437,7 @@ export function ContactContentPremium() {
                         {error}
                       </p>
                     )}
+                    <Trap ref={trap} />
                     <Button type="submit" disabled={isSubmitting} className="w-full h-12" size="lg">
                       {isSubmitting ? (
                         "Sending..."

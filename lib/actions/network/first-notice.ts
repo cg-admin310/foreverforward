@@ -9,7 +9,6 @@
 import { z } from "zod";
 import { routeFormSubmission } from "@/lib/actions/lead-routing";
 import { after } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { alertStaff, deliver, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/notify";
 import { networkListJoined } from "@/lib/email/messages";
 import { FIRST_NOTICE_OPTIONS } from "@/lib/data/learning-network";
@@ -42,7 +41,8 @@ export async function joinNetworkList(
   if (r.website) return { success: true };
 
   const [firstName, ...rest] = r.name.split(/\s+/);
-  const labels = r.interests.map((id) => FIRST_NOTICE_OPTIONS.find((o) => o.id === id)?.label ?? id);
+  // Only the courses on our own list. The labels go in an email to a typed address.
+  const labels = r.interests.flatMap((id) => FIRST_NOTICE_OPTIONS.find((o) => o.id === id)?.label ?? []);
 
   const saved = await routeFormSubmission({
     formType: "network_member",
@@ -67,8 +67,7 @@ export async function joinNetworkList(
   after(async () => {
     await Promise.all([
       deliver(r.email, networkListJoined({ name: firstName, interests: labels, unsubscribeUrl: unsubscribeUrl(r.email, "newsletter") }), { tag: "network-list", headers: unsubscribeHeaders(r.email, "newsletter") }),
-      // They asked to hear from us again, so an old opt-out no longer stops a class invitation.
-      createAdminClient().from("newsletter_subscribers").update({ unsubscribed_at: null }).eq("email", r.email.toLowerCase()),
+      // An old opt-out stays. Anyone can type anyone's address into this form, so it can't undo a person's "stop".
       alertStaff({
         tag: "network-list",
         subject: `Learning Network list: ${r.name}`,

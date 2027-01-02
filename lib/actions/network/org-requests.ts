@@ -5,6 +5,7 @@
 // admin invited, through the same createOrg staff already use.
 
 import { EMAIL_SITE_URL } from "@/lib/site";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeStaff, NOT_ALLOWED } from "@/lib/network/access";
@@ -38,6 +39,8 @@ export async function submitOrgRequest(input: OrgRequestInput): Promise<ActionRe
   const expected = Number.isFinite(input.expectedLearners) ? Math.max(0, Math.min(100000, Math.round(input.expectedLearners!))) : null;
 
   if (input.website) return { success: true }; // the hidden field only bots fill in
+  // The daily limit below counts the typed email, so a script could change it each time. This one counts the visitor.
+  if (!(await underLimit("net-org-request", 5))) return { success: false, error: SLOW_DOWN };
   if (orgName.length < 2) return { success: false, error: "Enter your organization's name." };
   if (contactName.length < 2) return { success: false, error: "Enter your name." };
   if (!EMAIL.test(contactEmail)) return { success: false, error: "Enter an email address we can reach you at." };

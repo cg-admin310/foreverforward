@@ -89,6 +89,7 @@ async function uploadFile(orgId: string, file: File): Promise<{ attachment?: Att
   const form = new FormData();
   form.append("orgId", orgId);
   form.append("file", file);
+  form.append("use", "post");
   try {
     const res = await fetch("/api/network/upload", { method: "POST", body: form });
     const data = (await res.json()) as Attachment & { error?: string };

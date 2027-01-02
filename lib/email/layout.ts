@@ -57,6 +57,17 @@ export interface RenderedEmail {
   text: string;
 }
 
+/**
+ * Words a visitor typed, on their way into an email that goes to an address the same visitor typed.
+ * Anyone can type anyone's address, so these emails must not carry a stranger's pitch or link under
+ * our name. Anything that looks like a link or an address comes back empty, and the rest is cut short.
+ */
+export function typed(v: string | null | undefined, max = 80): string {
+  const s = String(v ?? "").replace(/\s+/g, " ").trim();
+  if (!s || /https?:|www\.|\/\/|@|[\w-]+\.[a-z]{2,}(?:\/|\b)/i.test(s)) return "";
+  return s.slice(0, max);
+}
+
 export function escapeHtml(s: string): string {
   return s.replace(
     /[&<>"']/g,

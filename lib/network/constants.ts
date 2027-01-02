@@ -262,3 +262,7 @@ export function shortName(full: string): string {
  * to an educator.
  */
 export const canReplyIn = (orgSlug: string, canTeach: boolean) => canTeach || !(orgSlug === "lula" || orgSlug.startsWith("lula-"));
+
+/** The private place for files attached to posts (database file 057), and the address the site hands them out at. */
+export const POST_FILES = "network-posts";
+export const POST_FILE_PATH = "/api/network/file/";

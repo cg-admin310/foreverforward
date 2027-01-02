@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createDonationCheckout, resolveFund } from "@/lib/stripe";
 import { createPendingGift } from "@/lib/donation-records";
 import { donorKey } from "@/lib/gifts";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 
 // =============================================================================
 // VALIDATION SCHEMA
@@ -27,6 +28,8 @@ const checkoutSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    // Each try makes a waiting gift row and a payment page, so one visitor gets twenty in ten minutes.
+    if (!(await underLimit("give", 20))) return NextResponse.json({ error: SLOW_DOWN }, { status: 429 });
     const body = await request.json();
 
     // Validate input

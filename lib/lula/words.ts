@@ -6,7 +6,7 @@
 export const MAX_MESSAGE = 240;
 
 const DIGIT = "zero|oh|one|two|three|four|five|six|seven|eight|nine";
-const LINK = /https?:|www\.|\b[a-z0-9-]{2,}\s*(\.|\(dot\)|\sdot\s)\s*(com|net|org|gg|me|io|co|tv|app|ly)\b/i;
+const LINK = /https?:|www\.|\b[a-z0-9-]{2,}\s*(\.|\(dot\)|\sdot\s)\s*(com|net|org|gg|me|io|co|tv|app|ly)\b|\b[a-z0-9-]{2,}\.(xyz|info|link|site|club|dev|cc|biz|edu|gov)\b|\byoutu\.be\b|\b[a-z0-9-]{2,}\.[a-z]{2,}\/\S/i;
 const EMAIL = /\S+\s*(@|\(at\)|\sat\s)\s*(gmail|yahoo|hotmail|outlook|icloud|proton|aol)\b|\S@\S/i;
 const HANDLE = /(^|\s)@\w{2,}/;
 const APPS = /\b(instagram|insta|snapchat|tiktok|tik tok|discord|whatsapp|telegram|kik|facetime|facebook|messenger|signal app|wechat|roblox|onlyfans)\b|\b(my|ur|your|add|got|on|have)\s+(me\s+on\s+)?(snap|ig)\b/i;
@@ -27,6 +27,23 @@ const HURT = /\b(kill(ing)? my ?self|end my life|want(ed)? to die|wanna die|suic
 
 export const cleanMessage = (s: string) => s.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u00ad]+/g, "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
 export const sounding = (s: string) => HURT.test(plain(s).replace(/[’‘]/g, "'"));
+
+const swapLetters = (s: string) => s.replace(/[013457 8@$!|]/g, (c) => SWAP[c] ?? c);
+const unspell = (s: string) => s.replace(/\b(?:[a-z][\s.*_-]+){2,}[a-z]\b/g, (m) => m.replace(/[^a-z]/g, ""));
+
+/** Slurs, sexual words, or telling someone to hurt themselves, at any length. For the places adults write too. */
+export function meanWords(body: string): boolean {
+  const s = plain(body);
+  const swapped = swapLetters(s);
+  return MEAN_RE.test(s) || MEAN_RE.test(swapped) || MEAN_RE.test(unspell(swapped));
+}
+
+/** A link, an email, a username, another app, a phone number or a street address, at any length. */
+export function contactIn(body: string): boolean {
+  const s = plain(body);
+  const digits = s.replace(/[\s().,+_*/\\-]/g, "");
+  return LINK.test(s) || EMAIL.test(s) || HANDLE.test(s) || APPS.test(s) || /\d{7,}/.test(digits) || PHONE_WORDS.test(s) || ADDRESS.test(s);
+}
 
 /** Null when it can go. Otherwise, what to tell them. */
 export function stopMessage(body: string): string | null {

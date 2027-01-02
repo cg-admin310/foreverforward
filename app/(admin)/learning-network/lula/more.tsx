@@ -22,7 +22,7 @@ interface Shared {
   busy: boolean;
   card: string;
 }
-const REASON = { mean: "Being mean", private: "Asking for private information", unsafe: "Made them feel unsafe", other: "Something else" };
+const REASON = { mean: "Being mean", private: "Asking for private information", unsafe: "Made them feel unsafe", other: "Something else", worry: "Someone may be hurting" };
 
 export function Reports({ reports, act, busy, card }: Shared & { reports: RoomReport[] }) {
   if (!reports.length) return null;
@@ -37,7 +37,12 @@ export function Reports({ reports, act, busy, card }: Shared & { reports: RoomRe
                 <p className="font-semibold">
                   {REASON[r.reason]} {r.handled && <span className="font-normal text-[var(--ff-muted)]">(done)</span>}
                 </p>
-                <p>
+                {r.reason === "worry" && (
+                  <p>
+                    Nobody reported this. {r.by} typed words to a friend that sound like someone may be hurting. Both of them were shown who to call. The message itself isn&apos;t kept here. A person should decide what to do next.
+                  </p>
+                )}
+                <p className={r.reason === "worry" ? "hidden" : undefined}>
                   {r.by} reported {r.about}{r.aboutWho && ` (${r.aboutWho})`}{r.room ? `, room ${r.room}` : " in messages"}, {new Date(r.at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })}
                 </p>
                 <p className="text-sm text-[var(--ff-muted)]">{r.room ? "In the room" : "The two of them"}: {r.inRoom.join(", ") || "Nobody on record"}</p>

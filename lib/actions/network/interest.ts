@@ -10,6 +10,7 @@
 // see them in Manage > Classes, and the class's instructor on the class page.
 
 import { EMAIL_SITE_URL } from "@/lib/site";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, getOrgBySlug, NOT_ALLOWED } from "@/lib/network/access";
@@ -129,6 +130,8 @@ async function upcomingClasses(db: AdminClient, offeringIds: string[]): Promise<
 
 export async function submitInterest(input: InterestInput): Promise<ActionResult> {
   if (input.website) return { success: true }; // the hidden field only bots fill in
+  // The daily limit below counts the typed email, so a script could change it each time. This one counts the visitor.
+  if (!(await underLimit("net-interest", 10))) return { success: false, error: SLOW_DOWN };
   const org = await getOrgBySlug(clean(input.orgSlug, 80));
   if (!org || org.status !== "active") return { success: false, error: "This organization isn't taking names right now." };
 

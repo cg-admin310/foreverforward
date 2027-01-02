@@ -29,7 +29,11 @@ type EnrollmentInput = {
   message?: string;
   phone?: string;
   details?: Record<string, unknown>;
+  /** A hidden field on the form. Only bots fill it in. */
+  trap?: string;
 };
+
+const cut = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
 /**
  * Creates (or updates) a program membership request keyed by email. This is the
@@ -42,15 +46,31 @@ type EnrollmentInput = {
  * failed), so the page only promises an email when there is one.
  */
 export async function createEnrollmentRequest(
-  input: EnrollmentInput
+  raw: EnrollmentInput
 ): Promise<ActionResult<{ emailSent: boolean }>> {
   try {
-    const email = input.email.trim().toLowerCase();
-    if (!email || !input.program) return { success: false, error: "Missing email or program" };
-    if (input.source === "website" && !(await underLimit("signups"))) return { success: false, error: SLOW_DOWN };
+    // Anyone on the internet can call this, with anything. So: only the website's own form, only the
+    // programs on its list, one speed limit for everyone, and every typed value cut to a sensible size.
+    const email = String(raw?.email ?? "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { success: false, error: "Enter a full email address, like name@example.com." };
+    // The hidden field only bots fill in. They are told yes and nothing is saved or sent.
+    if (typeof raw.trap === "string" && raw.trap.trim()) return { success: true, data: { emailSent: false } };
+    if (!(await underLimit("signups"))) return { success: false, error: SLOW_DOWN };
+    const signup = getEnrollableProgram(String(raw.program ?? ""));
+    if (!signup) return { success: false, error: "Pick a program from the list." };
+    if (JSON.stringify(raw.details ?? null).length > 20_000) return { success: false, error: "That form didn't come through. Please try again." };
+    const input: EnrollmentInput = {
+      email,
+      program: signup.slug,
+      source: "website",
+      fullName: cut(raw.fullName, 120),
+      contactName: cut(raw.contactName, 120),
+      phone: cut(raw.phone, 40),
+      message: cut(raw.message, 2000),
+      details: raw.details && typeof raw.details === "object" && !Array.isArray(raw.details) ? raw.details : undefined,
+    };
     // The form checks this first. This is for anything that gets around it.
-    const signup = input.source === "website" ? getEnrollableProgram(input.program) : undefined;
-    if (signup && signup.formKind !== "short") {
+    if (signup.formKind !== "short") {
       const problem = birthDateProblem(signup, String(input.details?.dateOfBirth ?? ""));
       if (problem) return { success: false, error: problem };
     }
@@ -252,9 +272,8 @@ async function sendEnrollmentConfirmation(
     const found = getProgramBySlug(input.program);
     // The lookup is a plain object; ignore inherited keys like "constructor".
     const program = found && typeof found.slug === "string" ? found : undefined;
-    const detailName =
-      typeof input.details?.programName === "string" ? input.details.programName : undefined;
-    const programName = program?.name ?? detailName ?? "a Forever Forward program";
+    // The name comes from the site's own lists, never from what was typed: it goes in an email to a typed address.
+    const programName = program?.name ?? getEnrollableProgram(input.program)?.name ?? "a Forever Forward program";
     const programUrl = emailUrl(program ? `/programs/${program.slug}` : "/programs");
     const greetName = (input.contactName || input.fullName || "").trim();
 
@@ -320,15 +339,3 @@ function detailRows(details?: Record<string, unknown>): [string, string][] {
     .slice(0, 20);
 }
 
-/** Links any email-keyed membership rows to a member id (called at signup). */
-export async function claimMembershipsForMember(
-  memberId: string,
-  email: string
-): Promise<void> {
-  const db = createAdminClient();
-  await db
-    .from("program_memberships")
-    .update({ member_id: memberId })
-    .eq("email", email.trim().toLowerCase())
-    .is("member_id", null);
-}

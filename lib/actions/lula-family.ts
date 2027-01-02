@@ -35,6 +35,7 @@ import { parentOf } from "@/lib/lula/parents";
 import { getLulaPlayer } from "@/lib/lula/server";
 import { getOrgBySlug, getViewer } from "@/lib/network/access";
 import { findOrCreateMemberAccount } from "@/lib/network/accounts";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { ADULT_AGE, ageOn } from "@/lib/network/safety";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 
@@ -315,6 +316,8 @@ export async function setUpParent(input: unknown): Promise<Result<{ emailed: boo
     if (kid || (known !== null && known < ADULT_AGE)) return no("This account belongs to a kid. A parent or guardian needs to use their own.");
   } else {
     if (!z.email().safeParse(a.email).success || a.email.toLowerCase().endsWith(".invalid")) return no("Enter an email you can check right now.");
+    // One visitor first, so a single script can't use up the whole site's hour and lock every family out.
+    if (!(await underLimit("lula-signup", 5))) return no(SLOW_DOWN);
     // A flood of new accounts means a script, not families.
     const { count } = await db.from("lula_parents").select("member_id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
     if ((count ?? 0) >= 60) return no("A lot of people are signing up right now. Try again in an hour.");

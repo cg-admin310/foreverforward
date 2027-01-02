@@ -1,9 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { alertStaff } from "@/lib/email/notify";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { authorizeOrg, NOT_ALLOWED } from "@/lib/network/access";
-import { canReplyIn, orgPath, shortName } from "@/lib/network/constants";
+import { ADULT_AGE, ageOn } from "@/lib/network/safety";
+import { contactIn, meanWords } from "@/lib/lula/words";
+import { canReplyIn, orgPath, POST_FILE_PATH, POST_FILES, shortName } from "@/lib/network/constants";
 import { canRunClass } from "@/lib/network/cohorts";
 import type { ActionResult, Attachment, NetEvent } from "@/lib/network/types";
 
@@ -149,12 +153,39 @@ export async function getDiscussion(orgId: string, postId: string): Promise<Acti
 
 /** Only files this member uploaded here: never a link to another site, or to somebody else's file. */
 function cleanAttachments(input: Attachment[] | undefined, orgId: string, memberId: string): Attachment[] {
-  const mine = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/network/${orgId}/${memberId}/`;
+  // New files sit in the private place and are handed out by the site. Older ones are in the public bucket.
+  const folders = [`${POST_FILE_PATH}${orgId}/${memberId}/`, `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/network/${orgId}/${memberId}/`];
+  const mine = (url: string) => folders.some((f) => url.startsWith(f) && /^[\w-]+\.\w+$/.test(url.slice(f.length)));
   return (Array.isArray(input) ? input : [])
-    .filter((a) => a && typeof a.url === "string" && a.url.startsWith(mine) && /^[\w-]+\.\w+$/.test(a.url.slice(mine.length)))
+    .filter((a) => a && typeof a.url === "string" && mine(a.url))
     .slice(0, 6)
     .map((a) => ({ url: a.url, name: String(a.name ?? "File").slice(0, 120), type: String(a.type ?? "") }));
 }
+
+/* --------------------------------------------------------------------------
+ * What a post or a reply can't hold, and how fast one person can write
+ * ------------------------------------------------------------------------ */
+
+type Author = { id: string; date_of_birth: string | null };
+
+/** Null when it can go. Otherwise, what to tell them. It's a net with holes, so Report stays the backstop. */
+function wordsProblem(text: string, author: Author, leader: boolean): string | null {
+  if (meanWords(text)) return "Those words don't go through here. Try saying it another way.";
+  // Someone under 18, or with no birth date on file, doesn't hand out ways to reach them. Leaders still post links.
+  const age = author.date_of_birth ? ageOn(author.date_of_birth) : null;
+  if (!leader && (age === null || age < ADULT_AGE) && contactIn(text)) {
+    return "Links, phone numbers, emails and other apps don't go through here. Ask your instructor to share it.";
+  }
+  return null;
+}
+
+/** One person, ten minutes: 5 posts or 20 replies. A script could write hundreds. */
+async function tooFast(db: AdminClient, table: "net_posts" | "net_comments", authorId: string, max: number): Promise<boolean> {
+  const since = new Date(Date.now() - 600_000).toISOString();
+  const { count, error } = await db.from(table).select("id", { count: "exact", head: true }).eq("author_id", authorId).gte("created_at", since);
+  return !error && (count ?? 0) >= max;
+}
+const WAIT = "That's a lot at once. Give it a few minutes, then try again.";
 
 export async function createPost(
   orgId: string,
@@ -174,8 +205,11 @@ export async function createPost(
   }
   if (!body && attachments.length === 0) return { success: false, error: "Write something first." };
   if (body.length > 8000) return { success: false, error: "That's a bit long. Trim it under 8,000 characters." };
+  const problem = wordsProblem(`${title}\n${body}`, access.viewer.member, access.canTeach);
+  if (problem) return { success: false, error: problem };
 
   const db = createAdminClient();
+  if (!access.canTeach && (await tooFast(db, "net_posts", access.viewer.member.id, 5))) return { success: false, error: WAIT };
   const { data, error } = await db
     .from("net_posts")
     .insert({
@@ -213,6 +247,10 @@ export async function deletePost(orgId: string, postId: string): Promise<ActionR
     .map((a) => (a.url.includes(marker) ? decodeURIComponent(a.url.split(marker)[1] ?? "") : ""))
     .filter((p) => p.startsWith(`${orgId}/`));
   if (paths.length) await db.storage.from("network").remove(paths);
+  const hidden = ((post.attachments ?? []) as Attachment[])
+    .map((a) => (a.url.startsWith(POST_FILE_PATH) ? decodeURIComponent(a.url.slice(POST_FILE_PATH.length)) : ""))
+    .filter((p) => p.startsWith(`${orgId}/`) && !p.includes(".."));
+  if (hidden.length) await db.storage.from(POST_FILES).remove(hidden);
   revalidatePath(orgPath(access.org.slug), "layout");
   return { success: true };
 }
@@ -235,7 +273,10 @@ export async function addComment(
   if (!access || !canReplyIn(access.org.slug, access.canTeach)) return NOT_ALLOWED;
   const text = body.trim();
   if (!text) return { success: false, error: "Write a reply first." };
+  const problem = wordsProblem(text, access.viewer.member, access.canTeach);
+  if (problem) return { success: false, error: problem };
   const db = createAdminClient();
+  if (!access.canTeach && (await tooFast(db, "net_comments", access.viewer.member.id, 20))) return { success: false, error: WAIT };
   const { data: post } = await db
     .from("net_posts")
     .select("id")
@@ -473,6 +514,19 @@ export async function reportContent(
   });
   if (error) return { success: false, error: error.message };
   revalidatePath(orgPath(access.org.slug, "manage/reports"));
+  // The group's own admins see it on their reports page. Forever Forward hears about it too, without the words.
+  after(() =>
+    alertStaff({
+      tag: "network-report",
+      subject: `Learning Network: something was reported in ${shortName(access.org.name)}`,
+      heading: "A member reported a post or a reply.",
+      summary: "It is waiting on the group's reports page. What was written is not in this email.",
+      rows: [["Group", access.org.name], ["What", target.postId ? "A post" : "A reply"]],
+      adminPath: orgPath(access.org.slug, "manage/reports"),
+      adminLabel: "Open the reports page",
+      todo: "Check that the group's admin has looked at it. If nobody has, look at it yourself.",
+    }).then(() => undefined)
+  );
   return { success: true };
 }
 

@@ -36,6 +36,16 @@ export interface RecipientOption {
   organization?: string;
 }
 
+// An email belongs to whoever wrote it. Staff change or send their own; a super
+// admin can do it for anyone. Emails saved before owners were recorded have no
+// owner, so only a super admin can touch those. This matches who can see them.
+const NOT_YOURS = "That email isn't yours to change. Ask whoever wrote it, or an admin.";
+async function mayTouch(db: ReturnType<typeof createAdminClient>, emailId: string, staff: { id: string; role: string }): Promise<boolean> {
+  if (staff.role === "super_admin") return true;
+  const { data } = await db.from("emails").select("created_by").eq("id", emailId).maybeSingle();
+  return !!data && data.created_by === staff.id;
+}
+
 // =============================================================================
 // CREATE EMAIL (DRAFT)
 // =============================================================================
@@ -52,7 +62,7 @@ export async function createEmailDraft(data: {
   sequenceId?: string;
   sequencePosition?: number;
 }): Promise<ActionResult<Email>> {
-  await getStaffFor("/emails");
+  const staff = await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 
@@ -73,7 +83,7 @@ export async function createEmailDraft(data: {
       clicked_at: null,
       sequence_id: data.sequenceId || null,
       sequence_position: data.sequencePosition || null,
-      created_by: null,
+      created_by: staff.id,
     };
 
     const { data: email, error } = await adminClient
@@ -119,9 +129,10 @@ const OPTED_OUT = "They unsubscribed from our emails, so this wasn't sent.";
 export async function sendEmailAction(
   emailId: string
 ): Promise<ActionResult<Email>> {
-  await getStaffFor("/emails");
+  const staff = await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
+    if (!(await mayTouch(adminClient, emailId, staff))) return { success: false, error: NOT_YOURS };
 
     // Get the email
     const { data: email, error: fetchError } = await adminClient
@@ -213,7 +224,7 @@ export async function sendEmailDirect(data: {
   body: string;
   aiGenerated?: boolean;
 }): Promise<ActionResult<Email>> {
-  await getStaffFor("/emails");
+  const staff = await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
 
@@ -261,7 +272,7 @@ export async function sendEmailDirect(data: {
       clicked_at: null,
       sequence_id: null,
       sequence_position: null,
-      created_by: null,
+      created_by: staff.id,
     };
 
     const { data: email, error } = await adminClient
@@ -300,9 +311,10 @@ export async function scheduleEmail(
   emailId: string,
   scheduledFor: Date
 ): Promise<ActionResult<Email>> {
-  await getStaffFor("/emails");
+  const staff = await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
+    if (!(await mayTouch(adminClient, emailId, staff))) return { success: false, error: NOT_YOURS };
 
     const { data: email, error } = await adminClient
       .from("emails")
@@ -332,9 +344,10 @@ export async function scheduleEmail(
 // =============================================================================
 
 export async function deleteEmail(emailId: string): Promise<ActionResult> {
-  await getStaffFor("/emails");
+  const staff = await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
+    if (!(await mayTouch(adminClient, emailId, staff))) return { success: false, error: NOT_YOURS };
 
     // Only allow deleting drafts or scheduled emails
     const { data: email } = await adminClient
@@ -624,9 +637,10 @@ export async function updateEmail(
     recipientName: string;
   }>
 ): Promise<ActionResult<Email>> {
-  await getStaffFor("/emails");
+  const staff = await getStaffFor("/emails");
   try {
     const adminClient = createAdminClient();
+    if (!(await mayTouch(adminClient, id, staff))) return { success: false, error: NOT_YOURS };
 
     const updateData: Record<string, unknown> = {};
     if (data.subject !== undefined) updateData.subject = data.subject;

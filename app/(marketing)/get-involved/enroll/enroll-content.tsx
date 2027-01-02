@@ -19,6 +19,7 @@
  */
 
 import { useRef, useState } from "react";
+import { Trap } from "@/components/forms/trap";
 import { OpenClassesList } from "@/components/network/open-classes-list";
 import type { OpenClass } from "@/lib/network/open-classes";
 import { flushSync } from "react-dom";
@@ -503,6 +504,7 @@ export function EnrollContent({
   const [programError, setProgramError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const trap = useRef<HTMLInputElement>(null);
   const [emailSent, setEmailSent] = useState(false);
   const [showAllPrograms, setShowAllPrograms] = useState(false);
 
@@ -660,6 +662,7 @@ export function EnrollContent({
         contactName: kind === "youth" ? trimmed.parentGuardianName : undefined,
         program: selectedProgram.slug,
         source: "website",
+        trap: trap.current?.value || undefined,
         phone: trimmed.phone || undefined,
         message: (kind === "adult" ? trimmed.goals : trimmed.notes) || undefined,
         details,
@@ -1184,6 +1187,7 @@ export function EnrollContent({
                       <ArrowLeft className="mr-2 h-4 w-4" aria-hidden />
                       Back
                     </Button>
+                    <Trap ref={trap} />
                     <Button type="submit" size="lg" disabled={isSubmitting}>
                       {isSubmitting ? "Sending..." : isShort || isYouth ? "Save my spot" : "Submit application"}
                     </Button>

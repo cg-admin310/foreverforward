@@ -1,6 +1,6 @@
 // The emails that go out once a case manager approves them.
 
-import { escapeHtml, renderEmail, type Block, type RenderedEmail } from "@/lib/email/layout";
+import { escapeHtml, renderEmail, typed, type Block, type RenderedEmail } from "@/lib/email/layout";
 import { whenLA } from "@/lib/travis/labels";
 import type { AppointmentPayload } from "@/lib/travis/types";
 
@@ -37,7 +37,8 @@ export function clientLinkEmail(r: { firstName: string; staffName: string | null
     eyebrow: intake ? "Path Forward intake" : "Let's talk",
     heading: intake ? (r.nudge ? "Ready when you are." : "Tell us where you're headed.") : "When's a good time?",
     blocks: [
-      { kind: "p", text: `Hi ${r.firstName},` },
+      // The first name can come straight from a public form, so it is never allowed to be a link.
+      { kind: "p", text: typed(r.firstName, 40) ? `Hi ${typed(r.firstName, 40)},` : "Hi," },
       ...paragraphs.map((text) => ({ kind: "p" as const, text })),
       {
         kind: "p",

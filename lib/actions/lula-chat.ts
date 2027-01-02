@@ -19,7 +19,7 @@ import { getLulaPlayer } from "@/lib/lula/server";
 import { JOB_IDS } from "@/lib/lula/outpost/jobs";
 import type { CrewJob } from "@/lib/lula/room";
 import { WHERE } from "@/lib/lula/world";
-import { cleanMessage, stopMessage } from "@/lib/lula/words";
+import { cleanMessage, sounding, stopMessage } from "@/lib/lula/words";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Result = { success: true } | { success: false; error: string };
@@ -173,6 +173,37 @@ export async function answerCall(id: string, yes: boolean): Promise<Result> {
   return ok;
 }
 
+/**
+ * Words that sound like someone may be hurting. The kids are shown who to call. This tells staff too,
+ * so an adult knows: once a day for each kid, on the LULA desk and by email. Staff are told who, never
+ * what was typed, because staff only read messages a player reports. No parent is emailed by the site.
+ * The words can be about home, so a person decides that.
+ */
+async function tellStaffOfWorry(memberId: string, pair: string): Promise<void> {
+  try {
+    const db = createAdminClient();
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const { data: told } = await db.from("lula_reports").select("id").eq("reporter_id", memberId).eq("reason", "worry").gte("created_at", since).limit(1);
+    if (told?.length) return;
+    const { data: f } = await db.from("lula_friends").select("a, b").eq("id", pair).maybeSingle();
+    // Before database file 057 the desk can't hold this kind of report. The email still goes.
+    const { error } = await db.from("lula_reports").insert({ room_code: "", reporter_id: memberId, members: f ? [f.a, f.b] : [memberId], about: "their own message", reason: "worry" });
+    if (error && error.code !== "23514") console.error("Saving a worry for the LULA desk failed:", error.message);
+    await alertStaff({
+      tag: "lula-worry",
+      subject: "LULA: a player may be hurting",
+      heading: "A LULA player typed words that sound like someone may be hurting.",
+      summary: "Nobody reported it. The site noticed the words in a message to a friend, and showed both of them who to call. What they typed is not in this email.",
+      rows: [["When", new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })]],
+      adminPath: "/learning-network/lula#reports",
+      adminLabel: "Open the LULA desk",
+      todo: error ? "Look at who this is on the LULA desk today. A person should decide whether to reach the family." : "Open the report on the LULA desk today. A person should decide whether to reach the family.",
+    });
+  } catch (err) {
+    console.error("Telling staff about a worry failed:", err);
+  }
+}
+
 export async function sendMessage(id: string, text: string): Promise<Result> {
   const p = await teen();
   if (!p || !isId(id) || typeof text !== "string") return no(AGAIN);
@@ -182,6 +213,7 @@ export async function sendMessage(id: string, text: string): Promise<Result> {
   if (stop) return no(stop);
   const { data, error } = await createAdminClient().rpc("lula_message_send", { p_member: p.memberId, p_pair: id, p_body: body });
   if (error) return no("That didn't send. Try again.");
+  if (data === "ok" && sounding(body)) after(() => tellStaffOfWorry(p.memberId, id));
   return data === "ok" ? ok : no(data === "fast" ? "Slow down a little. Try again in a few seconds." : "You can't message them right now.");
 }
 

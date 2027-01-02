@@ -1,6 +1,6 @@
 // Emails to a parent or guardian about their LULA account.
 
-import { renderEmail, type RenderedEmail } from "@/lib/email/layout";
+import { renderEmail, typed, type RenderedEmail } from "@/lib/email/layout";
 import { hi } from "@/lib/email/messages";
 import { emailUrl } from "@/lib/site";
 import type { How } from "@/lib/lula/rewards";
@@ -197,8 +197,9 @@ export function offerReceived(r: { contact: string; org: string; items: { title:
     heading: "Kids are going to earn this.",
     blocks: [
       { kind: "p", text: hi(r.contact) },
-      { kind: "p", text: `Thank you for offering products from ${r.org}. Here's what we have down:` },
-      { kind: "details", rows: r.items.map((i): [string, string] => [i.title, String(i.qty)]) },
+      // Anyone can type anyone's address into the offer form, so typed words that look like a link are left out.
+      { kind: "p", text: `Thank you for offering products${typed(r.org) ? ` from ${typed(r.org)}` : ""}. Here's what we have down:` },
+      { kind: "details", rows: r.items.map((i): [string, string] => [typed(i.title, 60) || "A product", String(i.qty)]) },
       { kind: "callout", text: "Please hold off on sending anything yet. Someone from Forever Forward will write back to say yes and work out how it gets here." },
     ],
     reason: GIVER,

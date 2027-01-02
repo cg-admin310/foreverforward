@@ -52,8 +52,11 @@ function tellStaff(id: string, email: string, source?: string) {
 
 export async function subscribeToNewsletter(
   rawEmail: string,
-  source?: string
+  source?: string,
+  /** A hidden field on the form. Only bots fill it in. */
+  trap?: string
 ): Promise<ActionResult<NewsletterSubscriber>> {
+  if (typeof trap === "string" && trap.trim()) return { success: true };
   const email = String(rawEmail ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { success: false, error: "Enter a full email address." };
   if (!(await underLimit("newsletter"))) return { success: false, error: SLOW_DOWN };

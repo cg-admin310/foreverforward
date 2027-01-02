@@ -4,6 +4,7 @@
 //  - asks a tutor about a clock left running, or a session never started
 // Each email is claimed in the database first, so two runs can't both send it.
 //  - lets go of messages between friends after 30 days
+//  - lets go of the messages kept with a report, 90 days after staff marked it done
 // ?dry=1 counts and sends nothing.
 
 import * as mail from "@/lib/email/lula-tutoring";
@@ -16,6 +17,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
 const HOUR = 3_600_000;
+/** How long a finished report keeps its copy of the messages. */
+const REPORT_WORDS_DAYS = 90;
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -39,6 +42,9 @@ export async function GET(req: Request) {
     out.closed = (data as number | null) ?? 0;
     const swept = await db.rpc("lula_messages_sweep");
     if (swept.error) console.error("Clearing old messages failed:", swept.error.message);
+    // The report stays: who, when and why. Only its copy of what was typed goes.
+    const let_go = await db.from("lula_reports").update({ words: [] }).lt("handled_at", iso(now - REPORT_WORDS_DAYS * 24 * HOUR)).neq("words", "[]");
+    if (let_go.error) console.error("Clearing old report messages failed:", let_go.error.message);
   }
   const { data: months } = await db.from("lula_pay").select("id, tutor_id, month, minutes, cents").is("emailed_at", null).is("settled_at", null).limit(100);
   for (const p of months ?? []) {

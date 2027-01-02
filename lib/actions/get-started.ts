@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { alertStaff } from "@/lib/email/notify";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { welcomeAdult } from "@/lib/travis/client";
 
@@ -50,6 +51,7 @@ export async function getStarted(input: GetStartedInput): Promise<{ success: tru
   const d = r.data;
   // The hidden field only bots fill in.
   if (d.website) return { success: true };
+  if (!(await underLimit("get-started", 10))) return { success: false, error: SLOW_DOWN };
   if (!d.email) {
     if (!d.phone) return { success: false, error: "Enter an email or a phone number, so we can reach you.", field: "email" };
     if (digits(d.phone).length !== 10) return { success: false, error: "Enter a 10-digit phone number, including the area code.", field: "phone" };

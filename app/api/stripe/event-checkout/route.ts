@@ -5,6 +5,7 @@ import { z } from "zod";
 import { randomUUID } from "crypto";
 import { createEventTicketCheckout, createEventCheckoutWithLineItems } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SLOW_DOWN, underLimit } from "@/lib/rate-limit";
 
 // =============================================================================
 // HELPER FUNCTIONS
@@ -88,6 +89,8 @@ interface LineItem {
 
 export async function POST(request: NextRequest) {
   try {
+    // Signing up takes a real seat and sends an email, so one visitor gets ten tries in ten minutes.
+    if (!(await underLimit("event-signup", 10))) return NextResponse.json({ error: SLOW_DOWN }, { status: 429 });
     const body = await request.json();
 
     // Validate input

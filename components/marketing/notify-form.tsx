@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { Trap } from "@/components/forms/trap";
 import { subscribeToNewsletter } from "@/lib/actions/newsletter";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ export function NotifyForm({
   inline?: boolean;
 }) {
   const id = useId();
+  const trap = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -38,7 +40,7 @@ export function NotifyForm({
     }
     setState("sending");
     setMessage("");
-    const result = await subscribeToNewsletter(value.toLowerCase(), source);
+    const result = await subscribeToNewsletter(value.toLowerCase(), source, trap.current?.value || undefined);
     if (result.success) {
       setState("done");
       setMessage("You're on the list. We'll email you when it's ready. Unsubscribe any time.");
@@ -72,6 +74,7 @@ export function NotifyForm({
               : "border-[#0F1E45]/40 bg-white ff-light text-[#0F1E45] placeholder:text-[var(--ff-subtle)]"
           )}
         />
+        <Trap ref={trap} />
         <button
           type="submit"
           disabled={state === "sending"}
