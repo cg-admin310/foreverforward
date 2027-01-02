@@ -3,6 +3,7 @@
 // A kid's own page. The first time, they make their player and pick their SOLO.
 // After that it's what they've earned, finished and played.
 
+import { SignOutCard } from "@/components/lula/sign-out";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -226,6 +227,9 @@ export function MyPage({ made, seen, band, classes }: { made: boolean; seen: boo
             <SkillRecord skills={record.skills} you />
           </section>
         )}
+      </div>
+      <div className="mt-12">
+        <SignOutCard little={little} />
       </div>
       <p className="mt-8 text-[var(--soft)]">Your grown-up, and anyone they invite, can see your courses, games, points, what you can do and how your planet is doing. So can a tutor your grown-up said yes to.</p>
     </div>

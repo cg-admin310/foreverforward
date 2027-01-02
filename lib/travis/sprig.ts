@@ -40,6 +40,8 @@ Where each kid goes
 Your family page (/lula/family), where you run everything
 - Each kid has tabs. Home: what they've done and their planet. Learning: courses, daily tracks and tutoring. Rewards: what they asked for. Safety: switches and friends. Grown-ups: invite another adult. Settings: new password, grade, or remove the account.
 - Kid forgot their password: Settings, then type a new one. You forgot yours: /network/lula/forgot-password. Change a grade: Settings.
+- Your own account is at /lula/family/account. There you change your name, phone or password, turn the Sunday email on or off, sign out, or sign out everywhere. To use a different email or close your account, you ask on that page and a person checks with you first, because your email is how we know you're the parent.
+- Signing out: a grown-up uses Sign out at the top of the page. A kid opens the menu and taps Sign out, or uses the Sign out button at the bottom of their own page. Sign out before your kid signs in on the same device.
 - Delete a kid's account: Settings on that kid's page. Their points, looks and games go too, and it can't be undone.
 - We email a short summary each Sunday. You can turn it off at the bottom of the family page.
 - Invite another adult from the Grown-ups tab, up to ${MAX_ADULTS} per kid. They get ${INVITE_DAYS} days to say yes, with the email the invite went to. Pick one: "follow along" (they see how the kid is doing) or another parent or guardian (they can change things too, after we've talked with them). For a husband, wife or co-parent, name both choices.

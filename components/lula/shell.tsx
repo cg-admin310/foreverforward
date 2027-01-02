@@ -6,14 +6,14 @@ import { startActivityClock } from "@/lib/lula/progress";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SchoolProvider } from "./school-context";
-import { BookOpen, Building2, Clock, Gamepad2, Gift, Globe, GraduationCap, House, Megaphone, Menu, Presentation, Route, Scissors, Star, UserRound, Volume2, VolumeX, Wrench, Users, X, Zap } from "lucide-react";
+import { BookOpen, Building2, Clock, Gamepad2, Gift, Globe, GraduationCap, House, LogOut, Megaphone, Menu, Presentation, Route, Scissors, Star, UserRound, Volume2, VolumeX, Wrench, Users, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveProgress } from "@/lib/actions/lula";
 import { levelOf, levelPoints } from "@/lib/lula/level";
 import { EarnedBar, useDay } from "./levels";
 import { balance } from "@/lib/lula/wallet";
-import { signOutAndForget } from "@/lib/network/sign-out";
-import { flushProgress, retryProgress, switchToAccount, switchToGuest, useLula } from "@/lib/lula/progress";
+import { leaveLula } from "@/lib/lula/leave";
+import { retryProgress, switchToAccount, switchToGuest, useLula } from "@/lib/lula/progress";
 import { BAND_COOKIE, DECK } from "@/lib/lula/little/deck/deck";
 import { useReading } from "@/lib/lula/little/say";
 import { SCHOOL_COOKIE, type School } from "@/lib/lula/school";
@@ -74,14 +74,17 @@ const FULL_SYNC = { href: "/lula/little/full-sync", label: "Full Sync" };
 const SHARED = ["/lula/me", "/lula/reports"];
 /** Where an elementary kid with an account can go. Everything else brings them home to the hill. */
 const FOR_LITTLE = ["/lula/little", ...SHARED, "/lula/grown-ups", "/lula/family", "/lula/sign-in"];
+/** The grown-up's own account: name, password, email, signing out, closing it. */
+const ACCOUNT = "/lula/family/account";
 /** A grown-up's side. They follow their kids from here; the games and worlds are for the kids' own sign-ins. */
 const PARENT_LINKS = [
   { href: "/lula/family", label: "My family" },
   { href: PICK, label: "Tracks" },
   { href: "/lula/educators", label: "Educators", also: "/lula/little/teachers" },
   { href: "/lula/grown-ups", label: "How LULA works" },
+  { href: ACCOUNT, label: "Account" },
 ];
-const PARENT_DOCK = [Users, Route, GraduationCap, BookOpen];
+const PARENT_DOCK = [Users, Route, GraduationCap, BookOpen, UserRound];
 /** "/lula/courses/": what one class is about, so a parent can read it before signing a teen up. Old links to a kid's lessons go to Tracks. */
 const FOR_PARENT = [...PARENT_LINKS.map((l) => l.href), "/lula/courses/", "/lula/sign-in", "/lula/little/teachers", "/lula/rewards", "/lula/little/rewards", "/lula/little/tracks"];
 
@@ -122,12 +125,8 @@ export function LulaShell({ player, who, teacher = false, family = false, school
   useEffect(() => {
     if (lost) router.replace(parent ? "/lula/family" : bigKid ? DECK : "/lula/little");
   }, [lost, router, bigKid, parent]);
-  const leave = async () => {
-    await flushProgress();
-    await signOutAndForget();
-    // A kid usually signs in next.
-    window.location.assign(parent || teacher ? "/lula/sign-in" : "/lula");
-  };
+  // A kid usually signs in next.
+  const leave = () => leaveLula(parent || teacher ? "/lula/sign-in" : "/lula");
   const little = lostKid || path.startsWith("/lula/little") || (!parent && school === "elementary" && SHARED.some((p) => path.startsWith(p)));
   // The two home pages say which side they're on. Everywhere else in Littles keeps it.
   const side = path.startsWith(DECK) ? true : path === "/lula/little" ? false : null;
@@ -139,12 +138,12 @@ export function LulaShell({ player, who, teacher = false, family = false, school
   }, [side]);
   const home = big ? DECK : "/lula/little";
   const mine = signedIn ? [MY_PLANET] : [];
-  const links: Tab[] = parent ? PARENT_LINKS : desk ? [...STUDIO_LINKS, ...(family ? [FAMILY] : [])] : big ? [...mine, ...BIG_LINKS] : little ? [...mine, ...LITTLE_LINKS] : LINKS.filter((l) => (signedIn || !OWN.includes(l.href)) && (school !== "middle" || l.href !== "/lula/tracks"));
+  const links: Tab[] = parent ? PARENT_LINKS : desk ? [...STUDIO_LINKS, ...(family ? [FAMILY, { href: ACCOUNT, label: "Account" }] : [])] : big ? [...mine, ...BIG_LINKS] : little ? [...mine, ...LITTLE_LINKS] : LINKS.filter((l) => (signedIn || !OWN.includes(l.href)) && (school !== "middle" || l.href !== "/lula/tracks"));
   const { level, into, need } = levelOf(levelPoints(save));
   const points = balance(save).toLocaleString("en-US");
   // The real numbers are on the device. Show nothing until they load, never a made-up 100.
   const known = !!useDay();
-  const on = (l: Tab) => (l.href === "/lula/little" || l.href === DECK || l.href === STUDIO || (parent && l.href === FAMILY.href) ? path === l.href : path.startsWith(l.href)) || [l.also ?? []].flat().some((a) => path.startsWith(a));
+  const on = (l: Tab) => !(l.href === FAMILY.href && path.startsWith(ACCOUNT)) && (l.href === "/lula/little" || l.href === DECK || l.href === STUDIO || (parent && l.href === FAMILY.href) ? path === l.href : path.startsWith(l.href)) || [l.also ?? []].flat().some((a) => path.startsWith(a));
   // Sprig's help desk is for grown-ups, never for a kid who's signed in.
   const sprig = parent || (teacher && family) || !signedIn;
   const sprigHere = sprig && (parent || sprigIsHere(path));
@@ -193,7 +192,8 @@ export function LulaShell({ player, who, teacher = false, family = false, school
               <span className="max-sm:sr-only">See what kids see</span>
             </Link>
           ) : parent ? <span className="ml-auto" /> : path.startsWith(DECK) ? <SoundToggle /> : little ? <ReadToggle /> : <><SoundToggle /> <div className={cn("flex items-center gap-2.5", !known && "invisible")} hidden={!signedIn} aria-label={`Level ${level}. ${into} of ${need} points to the next level.`} role="img">
-            <span className="h-3.5 w-24 -skew-x-12 overflow-hidden bg-[var(--panel)] max-sm:hidden xl:max-2xl:hidden">
+            {/* Signed in, the bar gives half its room to Sign out. */}
+            <span className={cn("h-3.5 w-24 -skew-x-12 overflow-hidden bg-[var(--panel)] max-sm:hidden xl:max-2xl:hidden", who === "player" && !grown && "2xl:w-12")}>
               <span className="block h-full bg-[var(--gold)] transition-[width] duration-700" style={{ width: `${(100 * into) / need}%` }} />
             </span>
             <span className={cn("whitespace-nowrap text-sm font-bold tabular-nums max-sm:hidden xl:max-2xl:hidden")}>Level {level}</span>
@@ -209,9 +209,10 @@ export function LulaShell({ player, who, teacher = false, family = false, school
             <span className={cn(!known && "invisible")}>{points}</span>
           </Link>
           {who === "player" && player?.school && (
-            <Link href="/lula/me" aria-current={path === "/lula/me" ? "page" : undefined} className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 text-sm font-bold hover:bg-[var(--line)]">
+            <Link href="/lula/me" title="My page" aria-current={path === "/lula/me" ? "page" : undefined} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 text-sm font-bold hover:bg-[var(--line)]">
               <UserRound className="h-4 w-4" aria-hidden />
-              <span className="max-sm:sr-only">My page</span>
+              {/* The Littles bar is full on a wide screen, so the two account buttons show their pictures only. */}
+              <span className={cn("max-sm:sr-only", little && "xl:sr-only")}>My page</span>
             </Link>
           )}
           {who === "guest" && (
@@ -222,6 +223,13 @@ export function LulaShell({ player, who, teacher = false, family = false, school
           {grown && (
             <button type="button" onClick={leave} className="min-h-11 whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 text-sm font-bold hover:bg-[var(--line)]">
               Sign out
+            </button>
+          )}
+          {/* A kid on a wide screen has no menu button, so Sign out sits up here. On smaller screens it is in the menu. */}
+          {who === "player" && !grown && (
+            <button type="button" onClick={leave} title="Sign out" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--panel)] px-3 text-sm font-bold hover:bg-[var(--line)] max-xl:hidden">
+              <LogOut className="h-4 w-4" aria-hidden />
+              <span className={cn(little && "sr-only")}>Sign out</span>
             </button>
           )}
           <button type="button" aria-expanded={open} aria-controls="lula-menu" aria-label="Menu" onClick={() => setMenu(open ? null : path)} className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--panel)]", parent ? "md:hidden" : desk ? "lg:hidden" : "xl:hidden")}>
@@ -238,6 +246,13 @@ export function LulaShell({ player, who, teacher = false, family = false, school
                   </Link>
                 </li>
               ))}
+              {who !== "guest" && (
+                <li>
+                  <button type="button" onClick={leave} className="flex min-h-14 w-full items-center gap-2.5 border-b border-[var(--line)] px-2 text-left text-xl font-bold">
+                    <LogOut className="h-5 w-5" aria-hidden /> Sign out
+                  </button>
+                </li>
+              )}
             </ul>
             {little && !grown && (
               <Link href={FULL_SYNC.href} className="sync-button mx-auto mt-4 flex w-full max-w-3xl !min-h-16 justify-center !text-2xl">

@@ -218,3 +218,16 @@ export function offerAccepted(r: { contact: string; org: string; how: string }):
     reason: GIVER,
   });
 }
+
+/** After their name or phone is changed. Short, so a change they didn't make stands out. */
+export function detailsChanged(r: { name: string; what: string[] }): RenderedEmail {
+  return renderEmail({
+    subject: "LULA: your account details changed",
+    preview: r.what.join(", "),
+    eyebrow: "LULA",
+    heading: "Your details changed.",
+    blocks: [{ kind: "p", text: hi(r.name) }, { kind: "steps", items: r.what }, { kind: "callout", text: "If this wasn't you, reply to this email right away, and change your password." }],
+    button: { label: "Open my account", href: emailUrl("/lula/family/account") },
+    reason: REASON,
+  });
+}

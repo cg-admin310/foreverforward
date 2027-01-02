@@ -1,4 +1,5 @@
 import { PlanetHome } from "@/components/lula/planet/planet-home";
+import { SignOutCard } from "@/components/lula/sign-out";
 import { SignInFirst } from "@/components/lula/sign-in-first";
 import { getLulaPlayer, getLulaWho, isBigKid, isSignedIn } from "@/lib/lula/server";
 import { pageMetadata } from "@/lib/seo/pages";
@@ -10,7 +11,16 @@ export default async function LittlePlanetPage() {
   if (await isSignedIn()) {
     const [big, player] = await Promise.all([isBigKid(), getLulaPlayer()]);
     // Tracks are 1st and 2nd grade work. A 3rd grader can use them to catch up.
-    return <PlanetHome big={big} tracks={(player?.grade ?? 0) <= 3} />;
+    return (
+      <>
+        <PlanetHome big={big} tracks={(player?.grade ?? 0) <= 3} />
+        {player && (
+          <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+            <SignOutCard little />
+          </div>
+        )}
+      </>
+    );
   }
   return (
     <div className="day-sky">

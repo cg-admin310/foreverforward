@@ -281,8 +281,8 @@ export function FamilyHome({ family, token, invited, tutoring, rewards, start }:
               </a>
               . A person answers.
             </span>
-            <Link href="/network/lula/forgot-password" className="mt-2 inline-block text-base font-semibold text-white underline underline-offset-4">
-              Change my password
+            <Link href="/lula/family/account" className="mt-2 inline-block text-base font-semibold text-white underline underline-offset-4">
+              Your account: name, password, email
             </Link>
           </p>
         </section>
