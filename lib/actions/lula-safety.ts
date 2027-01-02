@@ -27,7 +27,11 @@ export interface RoomReport {
 export async function loadReports(): Promise<RoomReport[]> {
   if (!(await getLulaReviewer())) return [];
   const db = createAdminClient();
-  const { data } = await db.from("lula_reports").select("*").order("created_at", { ascending: false }).limit(50);
+  // The ones nobody has handled come first, so an old one can't fall off the end of the list.
+  const { data, error } = await db.from("lula_reports").select("*").order("handled_at", { ascending: true, nullsFirst: true }).order("created_at", { ascending: false }).limit(50);
+  // A report is about a child's safety. If the list can't be read, say so loudly (the staff error page)
+  // instead of showing a desk with no reports on it. A database without the table yet just has none.
+  if (error && !["42P01", "PGRST205"].includes(error.code)) throw new Error(`LULA reports didn't load: ${error.message}`);
   const rows = data ?? [];
   const ids = [...new Set(rows.flatMap((r) => [r.reporter_id as string | null, r.about_id as string | null, ...((r.members ?? []) as string[])]).filter((x): x is string => !!x))];
   const { data: people } = ids.length ? await db.from("members").select("id, full_name").in("id", ids) : { data: [] };
@@ -38,7 +42,8 @@ export async function loadReports(): Promise<RoomReport[]> {
 
 export async function handleReport(id: string): Promise<Result> {
   if (!(await getLulaReviewer())) return no("Only Forever Forward staff can do that.");
-  const { error } = await createAdminClient().from("lula_reports").update({ handled_at: new Date().toISOString() }).eq("id", id);
+  const { data, error } = await createAdminClient().from("lula_reports").update({ handled_at: new Date().toISOString() }).eq("id", id).select("id");
   revalidatePath("/learning-network/lula");
-  return error ? no("That didn't save.") : { success: true };
+  if (error) return no("That didn't save.");
+  return data?.length ? { success: true } : no("That report isn't there any more. Load the page again.");
 }

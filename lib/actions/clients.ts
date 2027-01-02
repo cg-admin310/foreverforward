@@ -5,6 +5,7 @@ import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/staff/lists";
 import type {
   MspClient,
   MspClientInsert,
@@ -128,7 +129,7 @@ export async function createClient(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/clients");
+    revalidatePath("/clients");
     return { success: true, data };
   } catch (error) {
     console.error("Error in createClient:", error);
@@ -298,8 +299,8 @@ export async function updateClient(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/clients");
-    revalidatePath(`/dashboard/clients/${id}`);
+    revalidatePath("/clients");
+    revalidatePath(`/clients/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updateClient:", error);
@@ -311,33 +312,83 @@ export async function updateClient(
 // DELETE CLIENT
 // ============================================================================
 
-export async function deleteClient(id: string): Promise<ActionResult> {
+/** What deleting a client would take with it, and what stops it. Null counts could not be read. */
+export interface ClientDeleteCheck {
+  name: string;
+  documents: number;
+  history: number;
+  invoices: number;
+  unpaid: number;
+  repeating: boolean;
+  /** Why it can't be deleted right now. Empty when it can. */
+  blocks: string[];
+}
+
+async function checkClientDelete(id: string): Promise<ClientDeleteCheck | null> {
+  const db = createAdminClient();
+  const count = (table: string) => db.from(table).select("id", { count: "exact", head: true }).eq("client_id", id);
+  const [client, documents, history, invoices, unpaid] = await Promise.all([
+    db.from("msp_clients").select("organization_name, stripe_subscription_id").eq("id", id).maybeSingle(),
+    count("documents"),
+    count("activities"),
+    count("invoices"),
+    count("invoices").in("status", ["draft", "open"]),
+  ]);
+  if (client.error || !client.data || documents.error || history.error || invoices.error || unpaid.error) return null;
+
+  const repeating = !!client.data.stripe_subscription_id;
+  const blocks: string[] = [];
+  if (repeating) blocks.push("Repeating billing is on. Deleting the client here would not stop it. Turn it off on the Billing tab first.");
+  if ((unpaid.count ?? 0) > 0) {
+    blocks.push(`${unpaid.count} ${unpaid.count === 1 ? "invoice is" : "invoices are"} not paid yet. Void or collect ${unpaid.count === 1 ? "it" : "them"} first, or the bill would be left with no client name on it.`);
+  }
+  return {
+    name: client.data.organization_name,
+    documents: documents.count ?? 0,
+    history: history.count ?? 0,
+    invoices: invoices.count ?? 0,
+    unpaid: unpaid.count ?? 0,
+    repeating,
+    blocks,
+  };
+}
+
+export async function getClientDeleteCheck(id: string): Promise<ActionResult<ClientDeleteCheck>> {
   await getStaffFor("/clients");
+  const check = await checkClientDelete(id);
+  if (!check) return { success: false, error: "Couldn't check what is attached to this client. Try again." };
+  return { success: true, data: check };
+}
+
+export async function deleteClient(id: string): Promise<ActionResult> {
+  const staff = await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
-    // First get client info for activity log
-    const { data: client } = await supabase
-      .from("msp_clients")
-      .select("organization_name")
-      .eq("id", id)
-      .single();
+    const check = await checkClientDelete(id);
+    if (!check) {
+      return { success: false, error: "Couldn't check what is attached to this client, so it was not deleted. Try again." };
+    }
+    if (check.blocks.length) return { success: false, error: check.blocks.join(" ") };
 
-    const { error } = await supabase.from("msp_clients").delete().eq("id", id);
+    const { data: gone, error } = await supabase.from("msp_clients").delete().eq("id", id).select("id");
 
     if (error) {
       console.error("Error deleting client:", error);
       return { success: false, error: error.message };
+    }
+    if (!gone?.length) {
+      return { success: false, error: "The client was not deleted. Your role may not be allowed to delete clients. It is still here." };
     }
 
     // Log activity
     const adminClient = createAdminClient();
     await adminClient.from("activities").insert({
       activity_type: "client_deleted",
-      description: `Client deleted: ${client?.organization_name}`,
+      description: `Client deleted: ${check.name} (${check.documents} documents and ${check.history} history lines went with it)`,
       client_id: null,
       metadata: { deleted_client_id: id },
-      performed_by: null,
+      performed_by: staff.id,
     });
 
     revalidatePath("/clients");
@@ -405,8 +456,8 @@ export async function updatePipelineStage(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/clients");
-    revalidatePath(`/dashboard/clients/${id}`);
+    revalidatePath("/clients");
+    revalidatePath(`/clients/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updatePipelineStage:", error);
@@ -422,7 +473,7 @@ export async function assignTechnician(
   clientId: string,
   technicianId: string
 ): Promise<ActionResult<MspClient>> {
-  await getStaffFor("/clients");
+  const staff = await getStaffFor("/clients");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -435,7 +486,17 @@ export async function assignTechnician(
 
     const currentTechnicians = client?.assigned_technicians || [];
     if (currentTechnicians.includes(technicianId)) {
-      return { success: false, error: "Technician already assigned" };
+      return { success: false, error: "That person is already on this client." };
+    }
+
+    // Only someone in the workforce pool can be put on a client.
+    const { data: worker } = await createAdminClient()
+      .from("workforce")
+      .select("full_name, is_active")
+      .eq("id", technicianId)
+      .maybeSingle();
+    if (!worker || worker.is_active === false) {
+      return { success: false, error: "That person isn't in the workforce pool, so nothing was saved." };
     }
 
     const { data, error } = await supabase
@@ -456,13 +517,13 @@ export async function assignTechnician(
     const adminClient = createAdminClient();
     await adminClient.from("activities").insert({
       activity_type: "technician_assigned",
-      description: `Technician assigned to client`,
+      description: `${worker.full_name} put on this client`,
       client_id: clientId,
       metadata: { technician_id: technicianId },
-      performed_by: null,
+      performed_by: staff.id,
     });
 
-    revalidatePath(`/dashboard/clients/${clientId}`);
+    revalidatePath(`/clients/${clientId}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in assignTechnician:", error);
@@ -506,11 +567,102 @@ export async function removeTechnician(
       return { success: false, error: error.message };
     }
 
-    revalidatePath(`/dashboard/clients/${clientId}`);
+    revalidatePath(`/clients/${clientId}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in removeTechnician:", error);
     return { success: false, error: "Failed to remove technician" };
+  }
+}
+
+// ============================================================================
+// ONBOARDING CHECKLIST
+// ============================================================================
+
+/** Tick or untick one onboarding step. Kept as a line in the client's history, with who did it. */
+export async function setOnboardingStep(
+  clientId: string,
+  step: OnboardingStep,
+  done: boolean
+): Promise<ActionResult> {
+  const staff = await getStaffFor("/clients");
+  const item = ONBOARDING_STEPS.find((s) => s.key === step);
+  if (!item) return { success: false, error: "That isn't a step on the list." };
+  try {
+    const db = createAdminClient();
+    const { data: client, error: lookError } = await db.from("msp_clients").select("id").eq("id", clientId).maybeSingle();
+    if (lookError || !client) return { success: false, error: "That client wasn't found, so nothing was saved." };
+    const { error } = await db.from("activities").insert({
+      activity_type: "onboarding_step",
+      description: `Onboarding: ${item.label} ${done ? "ticked" : "unticked"}`,
+      client_id: clientId,
+      metadata: { step, done },
+      performed_by: staff.id,
+    });
+    if (error) {
+      console.error("Error saving onboarding step:", error);
+      return { success: false, error: "That tick didn't save. Try again." };
+    }
+    revalidatePath(`/clients/${clientId}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error in setOnboardingStep:", error);
+    return { success: false, error: "That tick didn't save. Try again." };
+  }
+}
+
+// ============================================================================
+// WORKFORCE ON A CLIENT
+// ============================================================================
+
+export interface ClientWorker {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  availability: string;
+  certifications: string[];
+}
+
+/** Who from the workforce pool is on this client, and who could be added. */
+export async function getClientWorkforce(
+  clientId: string
+): Promise<ActionResult<{ assigned: ClientWorker[]; pool: ClientWorker[] }>> {
+  await getStaffFor("/clients");
+  try {
+    const db = createAdminClient();
+    const [client, people] = await Promise.all([
+      db.from("msp_clients").select("assigned_technicians").eq("id", clientId).maybeSingle(),
+      db
+        .from("workforce")
+        .select("id, full_name, email, phone, availability_status, certifications, is_active")
+        .order("full_name")
+        .limit(500),
+    ]);
+    if (client.error || !client.data || people.error) {
+      return { success: false, error: "The workforce list didn't load. Try again." };
+    }
+    const on = new Set<string>(client.data.assigned_technicians ?? []);
+    const all = (people.data ?? []).map((p) => ({
+      id: p.id as string,
+      name: p.full_name as string,
+      email: (p.email as string | null) ?? null,
+      phone: (p.phone as string | null) ?? null,
+      availability: (p.availability_status as string) ?? "available",
+      certifications: (p.certifications as string[] | null) ?? [],
+      active: p.is_active !== false,
+    }));
+    const strip = ({ active: _active, ...w }: (typeof all)[number]): ClientWorker => w;
+    return {
+      success: true,
+      data: {
+        assigned: all.filter((w) => on.has(w.id)).map(strip),
+        pool: all.filter((w) => w.active && !on.has(w.id)).map(strip),
+      },
+    };
+  } catch (error) {
+    console.error("Error in getClientWorkforce:", error);
+    return { success: false, error: "The workforce list didn't load. Try again." };
   }
 }
 

@@ -197,8 +197,11 @@ export async function saveLesson(input: {
       image_prompt: input.image_prompt ?? null,
     };
     if (input.id) {
-      const { error } = await db.from("course_lessons").update(row).eq("id", input.id);
-      if (error) return { success: false, error: error.message };
+      // Change only what this save sent. The editor doesn't send the picture, and a missing field must not erase it.
+      const sent = Object.fromEntries(Object.entries(row).filter(([key]) => input[key as keyof typeof input] !== undefined));
+      const { data, error } = await db.from("course_lessons").update(sent).eq("id", input.id).select("id");
+      if (error) return { success: false, error: "The lesson didn't save. Try again." };
+      if (!data?.length) return { success: false, error: "That lesson isn't there any more. Load the page again." };
       revalidatePath(`/courses/${input.course_id}`);
       return { success: true, data: { id: input.id } };
     }

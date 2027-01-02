@@ -233,6 +233,74 @@ export function programSignupReceived(r: {
   });
 }
 
+/**
+ * The answer to a program request, sent when staff decide it and leave "Email them the answer" ticked.
+ * No prices, no dates and no reasons: staff follow up with those themselves.
+ */
+export function programDecision(r: {
+  name?: string;
+  programName: string;
+  programUrl: string;
+  decision: "approved" | "waitlisted" | "denied";
+  /** A parent or guardian filled in the form for a child. */
+  family?: boolean;
+}): RenderedEmail {
+  const whose = r.family ? "Your family's request" : "Your request";
+  const reason = "You're getting this because you signed up for a program at 4everforward.net.";
+  if (r.decision === "approved") {
+    return renderEmail({
+      subject: `You're approved for ${r.programName}`,
+      preview: "Good news from Forever Forward. Here is what happens next.",
+      eyebrow: "Good news",
+      heading: `You're approved for ${r.programName}.`,
+      blocks: [
+        { kind: "p", text: hi(r.name) },
+        { kind: "p", text: `${whose} to join **${r.programName}** is approved. We're glad to have you.` },
+        {
+          kind: "steps",
+          title: "What happens next",
+          items: [
+            "A real person from Forever Forward reaches out with dates, times and what to bring.",
+            "If anything has changed since you signed up, tell us then, or reply to this email now.",
+          ],
+        },
+      ],
+      button: { label: "Read about the program", href: r.programUrl },
+      after: [{ kind: "p", text: CALL }],
+      reason,
+    });
+  }
+  if (r.decision === "waitlisted") {
+    return renderEmail({
+      subject: `You're on the waiting list for ${r.programName}`,
+      preview: "We don't have a spot to offer yet. You don't need to sign up again.",
+      eyebrow: "Waiting list",
+      heading: `You're on the waiting list for ${r.programName}.`,
+      blocks: [
+        { kind: "p", text: hi(r.name) },
+        { kind: "p", text: `Thank you for signing up for **${r.programName}**. We don't have a spot to offer yet, so ${r.family ? "your family is" : "you are"} on our waiting list.` },
+        { kind: "callout", text: "You don't need to sign up again. We'll write to you as soon as a spot opens." },
+      ],
+      button: { label: "Read about the program", href: r.programUrl },
+      after: [{ kind: "p", text: CALL }],
+      reason,
+    });
+  }
+  return renderEmail({
+    subject: `About your request to join ${r.programName}`,
+    preview: "An answer from Forever Forward, and how to reach us.",
+    eyebrow: "Your request",
+    heading: `About your request to join ${r.programName}`,
+    blocks: [
+      { kind: "p", text: hi(r.name) },
+      { kind: "p", text: `Thank you for asking to join **${r.programName}**. We aren't able to offer ${r.family ? "your family" : "you"} a place in it right now.` },
+      { kind: "p", text: `If you'd like to talk it over, or hear about other programs that may fit, call or text **${CONTACT_INFO.phone}**, or just reply to this email. A real person will answer.` },
+    ],
+    button: { label: "See all our programs", href: emailUrl("/programs") },
+    reason,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Learning Network "hear first" list (/network)
 // ---------------------------------------------------------------------------

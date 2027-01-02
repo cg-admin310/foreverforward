@@ -10,8 +10,6 @@ import {
   Clock,
   Eye,
   Trash2,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   MousePointer,
   X,
@@ -41,7 +39,9 @@ import {
 interface EmailsClientProps {
   initialEmails: Email[];
   initialTotal: number;
-  stats: EmailStats;
+  /** Null when the numbers couldn't be read. */
+  stats: EmailStats | null;
+  listFailed: boolean;
 }
 
 // =============================================================================
@@ -52,6 +52,7 @@ export function EmailsClient({
   initialEmails,
   initialTotal,
   stats,
+  listFailed,
 }: EmailsClientProps) {
   const [emails, setEmails] = useState<Email[]>(initialEmails);
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,6 +136,8 @@ export function EmailsClient({
       const result = await deleteEmail(emailId);
       if (result.success) {
         setEmails((prev) => prev.filter((e) => e.id !== emailId));
+      } else {
+        toast.error(result.error ?? "That wasn't deleted. Try again.");
       }
     });
   };
@@ -154,9 +157,9 @@ export function EmailsClient({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F1E45]">Email Engine</h1>
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Emails</h1>
           <p className="text-[var(--ff-muted)]">
-            AI-powered email composition and campaign management
+            Write one email to a lead, a participant or a client. Everything written here is kept on this list.
           </p>
         </div>
         <div className="flex gap-3">
@@ -167,40 +170,25 @@ export function EmailsClient({
         </div>
       </div>
 
+      {(listFailed || !stats) && (
+        <p role="alert" className="rounded-xl border border-[#B42318]/30 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42318]">
+          {listFailed ? "The emails didn't load. Refresh the page to try again. Don't read the list below as empty." : "The numbers didn't load. Refresh the page to try again."}
+        </p>
+      )}
+
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 gap-4 max-w-xl">
         {[
           {
             label: "Sent This Month",
-            value: stats.sentThisMonth,
+            value: stats ? stats.sentThisMonth : "–",
             icon: Send,
             color: "text-[var(--ff-accent)]",
             bg: "bg-[#FEF4E2] ff-light",
           },
           {
-            label: "Open Rate",
-            value: `${stats.openRate}%`,
-            icon: Eye,
-            color: "text-[var(--ff-secondary)]",
-            bg: "bg-[#E8EEFB] ff-light",
-          },
-          {
-            label: "Click Rate",
-            value: `${stats.clickRate}%`,
-            icon: MousePointer,
-            color: "text-blue-600",
-            bg: "bg-blue-50",
-          },
-          {
-            label: "Scheduled",
-            value: stats.scheduled,
-            icon: Clock,
-            color: "text-purple-600",
-            bg: "bg-purple-50",
-          },
-          {
             label: "Drafts",
-            value: stats.drafts,
+            value: stats ? stats.drafts : "–",
             icon: Mail,
             color: "text-gray-600",
             bg: "bg-gray-100",
@@ -241,7 +229,7 @@ export function EmailsClient({
             />
           </div>
           <div className="flex gap-2 flex-wrap">
-            {(["all", "draft", "scheduled", "sent", "opened", "clicked"] as const).map(
+            {(["all", "draft", "sent"] as const).map(
               (status) => (
                 <button
                   key={status}
@@ -425,18 +413,8 @@ export function EmailsClient({
         <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-between">
           <p className="text-sm text-[var(--ff-subtle)]">
             Showing {filteredEmails.length} of {initialTotal} emails
+            {initialTotal > initialEmails.length && ". Only the newest 50 load here, and search only looks through those."}
           </p>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
-              1
-            </span>
-            <Button variant="outline" size="sm" disabled>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
         </div>
       </div>
 
@@ -490,17 +468,19 @@ function ComposeModal({
   const [useManual, setUseManual] = useState(false);
 
   useEffect(() => {
-    loadRecipients();
+    let gone = false;
+    getRecipients({})
+      .then((result) => {
+        if (gone) return;
+        if (result.success && result.data) setRecipients(result.data);
+        else setError("The list of people didn't load. You can still type an email address by hand.");
+      })
+      .catch(() => !gone && setError("The list of people didn't load. You can still type an email address by hand."))
+      .finally(() => !gone && setIsLoadingRecipients(false));
+    return () => {
+      gone = true;
+    };
   }, []);
-
-  const loadRecipients = async (search?: string) => {
-    setIsLoadingRecipients(true);
-    const result = await getRecipients({ search });
-    if (result.success && result.data) {
-      setRecipients(result.data);
-    }
-    setIsLoadingRecipients(false);
-  };
 
   const handleSend = async (asDraft: boolean = false) => {
     const recipientEmail = useManual ? manualEmail : selectedRecipient?.email;
@@ -709,10 +689,6 @@ function ComposeModal({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-sm font-medium text-[var(--ff-muted)]">Message</label>
-              <Button variant="outline" size="sm" disabled>
-                <Bot className="h-4 w-4 mr-2" />
-                Compose with AI
-              </Button>
             </div>
             <Textarea
               placeholder="Write your message..."
@@ -720,22 +696,6 @@ function ComposeModal({
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />
-          </div>
-
-          {/* AI Info */}
-          <div className="p-4 bg-[#FEF4E2] ff-light rounded-lg">
-            <div className="flex items-start gap-2">
-              <Bot className="h-5 w-5 text-[var(--ff-accent)] mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-[#0F1E45]">
-                  AI-Powered Composition
-                </p>
-                <p className="text-xs text-[var(--ff-muted)] mt-1">
-                  Click &quot;Compose with AI&quot; to have Claude draft an email based on
-                  the recipient&apos;s context, pipeline stage, and recent activities.
-                </p>
-              </div>
-            </div>
           </div>
         </div>
 

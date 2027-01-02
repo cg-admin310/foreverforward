@@ -1,4 +1,5 @@
 import { listProgramRequests } from "@/lib/actions/program-requests";
+import { LoadFailed } from "@/components/admin/record-page";
 import { RequestsTable } from "./requests-table";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export default async function ProgramRequestsPage() {
             : "Approve, waitlist, or deny."}
         </p>
       </div>
+      {!res.success && <LoadFailed what="The program requests" />}
       <RequestsTable requests={requests} />
     </div>
   );

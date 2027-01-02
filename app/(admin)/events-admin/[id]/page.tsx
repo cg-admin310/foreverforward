@@ -21,7 +21,7 @@ import {
   Heart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getEventById, getEventAttendees, getLiveEventDashboard } from "@/lib/actions/events";
+import { getEventById, getEventAttendees, getLiveEventDashboard, getEventTicketMoney } from "@/lib/actions/events";
 import { getEventTicketTypes, getEventAddons } from "@/lib/actions/event-tickets";
 import { eventZone } from "@/lib/event-time";
 import { DeleteEventButton } from "./delete-button";
@@ -34,12 +34,13 @@ interface PageProps {
 export default async function EventDetailPage({ params }: PageProps) {
   const { id } = await params;
 
-  const [eventResult, attendeesResult, ticketTypesResult, addonsResult, liveDashboardResult] = await Promise.all([
+  const [eventResult, attendeesResult, ticketTypesResult, addonsResult, liveDashboardResult, ticketMoney] = await Promise.all([
     getEventById(id),
     getEventAttendees(id),
     getEventTicketTypes(id),
     getEventAddons(id),
     getLiveEventDashboard(id),
+    getEventTicketMoney(id),
   ]);
 
   if (!eventResult.success || !eventResult.data) {
@@ -173,7 +174,12 @@ export default async function EventDetailPage({ params }: PageProps) {
                 Edit
               </Button>
             </Link>
-            <DeleteEventButton eventId={id} eventTitle={event.title} />
+            <DeleteEventButton
+              eventId={id}
+              eventTitle={event.title}
+              cancelled={!!event.is_cancelled}
+              signUps={attendeesResult.success ? attendees.length : null}
+            />
           </div>
         </div>
       </div>
@@ -412,11 +418,11 @@ export default async function EventDetailPage({ params }: PageProps) {
                   {event.capacity && ` / ${event.capacity}`}
                 </span>
               </div>
-              {event.ticket_price !== null && event.ticket_price > 0 && (
+              {(ticketMoney === null || ticketMoney > 0 || (event.ticket_price !== null && event.ticket_price > 0)) && (
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-[var(--ff-subtle)]">Revenue</span>
+                  <span className="text-sm text-[var(--ff-subtle)]">Paid, less refunds</span>
                   <span className="font-medium text-[var(--ff-secondary)]">
-                    ${((event.ticket_price || 0) * (event.tickets_sold || 0)).toLocaleString()}
+                    {ticketMoney === null ? "Didn't load" : `$${ticketMoney.toLocaleString()}`}
                   </span>
                 </div>
               )}

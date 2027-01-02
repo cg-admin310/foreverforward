@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -18,7 +20,7 @@ import {
   Loader2,
   X,
 } from "lucide-react";
-import { dayLabel } from "@/lib/day";
+import { dayLabel, programProgress } from "@/lib/day";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -39,7 +41,7 @@ import type {
   Cohort,
   User,
 } from "@/types/database";
-import { addCheckin, updateParticipant } from "@/lib/actions/participants";
+import { addCheckin, updateParticipant, moveCase } from "@/lib/actions/participants";
 import { PathForwardEditor, PathForwardPlan } from "@/components/admin/path-forward-editor";
 
 interface ParticipantDetailClientProps {
@@ -51,6 +53,8 @@ interface ParticipantDetailClientProps {
   cohort: Cohort | null;
   caseWorker: User | null;
   availableCohorts: Cohort[];
+  /** Who a case can be moved to. Empty unless an admin is looking. */
+  caseManagers: { id: string; name: string }[];
 }
 
 type TabType =
@@ -80,7 +84,27 @@ export function ParticipantDetailClient({
   cohort,
   caseWorker,
   availableCohorts,
+  caseManagers,
 }: ParticipantDetailClientProps) {
+  const router = useRouter();
+  const [moveTo, setMoveTo] = useState("");
+  const [moving, setMoving] = useState(false);
+  const handleMoveCase = async () => {
+    if (!moveTo) return;
+    const to = moveTo === "cohort" ? null : moveTo;
+    const toName = to ? caseManagers.find((m) => m.id === to)?.name ?? "them" : "the cohort's case manager";
+    if (!confirm(`Move ${participant.first_name}'s case to ${toName}? Follow-ups and flags for this person will show on their list from now on.`)) return;
+    setMoving(true);
+    const result = await moveCase(participant.id, to);
+    if (result.success) {
+      toast.success(`The case is now with ${toName}.`);
+      setMoveTo("");
+      router.refresh();
+    } else {
+      toast.error(result.error || "The case was not moved. Try again.");
+    }
+    setMoving(false);
+  };
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [newCheckinNotes, setNewCheckinNotes] = useState("");
   const [checkinType, setCheckinType] = useState("weekly");
@@ -89,12 +113,21 @@ export function ParticipantDetailClient({
   const [isSubmittingCheckin, setIsSubmittingCheckin] = useState(false);
   const [checkinError, setCheckinError] = useState<string | null>(null);
   const [localCheckins, setLocalCheckins] = useState<Checkin[]>(checkins);
+  // The newest check-in holds the follow-up. A new check-in with no date would quietly cancel it,
+  // so the date that is still open is carried into the form.
+  const openFollowUp = (list: Checkin[]) => (list[0]?.follow_up_needed && list[0].follow_up_date ? list[0].follow_up_date.slice(0, 10) : "");
+  const [followUpDate, setFollowUpDate] = useState(() => openFollowUp(checkins));
   const [showPathForwardEditor, setShowPathForwardEditor] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [editStatus, setEditStatus] = useState(participant.status);
   const [editCohortId, setEditCohortId] = useState(participant.cohort_id || "none");
   const [localParticipant, setLocalParticipant] = useState<Participant>(participant);
+  // Progress comes from the cohort's dates. The week saved on the person never changes.
+  const shownCohort = localParticipant.cohort_id
+    ? availableCohorts.find((c) => c.id === localParticipant.cohort_id) ?? (cohort?.id === localParticipant.cohort_id ? cohort : null)
+    : null;
+  const progress = programProgress(localParticipant.status, shownCohort);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -186,10 +219,13 @@ export function ParticipantDetailClient({
       notes: newCheckinNotes,
       moodRating,
       engagementRating,
+      followUpNeeded: !!followUpDate,
+      followUpDate: followUpDate || undefined,
     });
 
     if (result.success && result.data) {
       setLocalCheckins([result.data, ...localCheckins]);
+      setFollowUpDate(openFollowUp([result.data]));
       setNewCheckinNotes("");
       setCheckinType("weekly");
       setMoodRating(3);
@@ -317,19 +353,17 @@ export function ParticipantDetailClient({
       <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium text-[#0F1E45]">Program Progress</span>
-          <span className="text-sm text-[var(--ff-subtle)]">
-            Week {participant.current_week || 1} of 8
-          </span>
+          <span className="text-sm text-[var(--ff-subtle)]">{progress.label}</span>
         </div>
         <div className="h-3 bg-[#CBD2E3] rounded-full overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-[#F2A93B] to-[#2B4C9B] rounded-full transition-all"
-            style={{ width: `${participant.progress_percentage || 0}%` }}
+            style={{ width: `${progress.percent ?? 0}%` }}
           />
         </div>
         <div className="flex justify-between mt-2 text-xs text-[var(--ff-subtle)]">
           <span>Enrolled: {formatDate(participant.enrolled_at)}</span>
-          {cohort?.end_date && <span>Cohort End: {dayLabel(cohort.end_date)}</span>}
+          {shownCohort?.end_date && <span>Cohort End: {dayLabel(shownCohort.end_date)}</span>}
         </div>
       </div>
 
@@ -777,6 +811,28 @@ export function ParticipantDetailClient({
                       rows={4}
                     />
                   </div>
+                  <div>
+                    <Label htmlFor="checkin-followup">Follow up by (leave empty if none is needed)</Label>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <input
+                        id="checkin-followup"
+                        type="date"
+                        value={followUpDate}
+                        onChange={(e) => setFollowUpDate(e.target.value)}
+                        className="rounded-lg border border-[#CBD2E3] bg-white px-3 py-2 text-sm text-[#0F1E45]"
+                      />
+                      {followUpDate && (
+                        <button type="button" onClick={() => setFollowUpDate("")} className="text-sm font-medium text-[var(--ff-secondary)] underline">
+                          No follow-up needed
+                        </button>
+                      )}
+                    </div>
+                    {openFollowUp(localCheckins) && (
+                      <p className="mt-1 text-xs text-[var(--ff-subtle)]">
+                        A follow-up was already set for {dayLabel(openFollowUp(localCheckins))}. It stays unless you change the date or clear it.
+                      </p>
+                    )}
+                  </div>
                   {checkinError && (
                     <p className="text-sm text-red-600">{checkinError}</p>
                   )}
@@ -967,19 +1023,6 @@ export function ParticipantDetailClient({
                       {participant.google_it_cert_status?.replace("_", " ") || "Not Started"}
                     </span>
                   </div>
-                  {participant.google_it_cert_status === "in_progress" && (
-                    <div className="flex items-center gap-2 mt-2">
-                      <div className="flex-1 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#2B4C9B] rounded-full"
-                          style={{ width: `${participant.progress_percentage || 0}%` }}
-                        />
-                      </div>
-                      <span className="text-xs text-[var(--ff-subtle)]">
-                        {participant.progress_percentage || 0}%
-                      </span>
-                    </div>
-                  )}
                   {participant.google_it_cert_date && (
                     <p className="text-sm text-[var(--ff-subtle)] mt-2">
                       Certified: {dayLabel(participant.google_it_cert_date)}
@@ -1083,11 +1126,41 @@ export function ParticipantDetailClient({
                 </div>
                 <div>
                   <p className="text-sm font-medium text-[#0F1E45]">{caseWorker.full_name}</p>
-                  <p className="text-xs text-[var(--ff-subtle)]">Case Worker</p>
+                  <p className="text-xs text-[var(--ff-subtle)]">
+                    {participant.assigned_case_worker ? "This case was given to them" : "Their cohort's case manager"}
+                  </p>
                 </div>
               </div>
             ) : (
               <p className="text-sm text-[var(--ff-subtle)]">No case worker assigned</p>
+            )}
+            {caseManagers.length > 0 && (
+              <div className="mt-4 border-t border-[#CBD2E3] pt-3">
+                <label className="block text-xs font-medium text-[var(--ff-muted)]" htmlFor="move-case">
+                  Move this case to
+                </label>
+                <div className="mt-1 flex gap-2">
+                  <select
+                    id="move-case"
+                    value={moveTo}
+                    onChange={(e) => setMoveTo(e.target.value)}
+                    className="min-w-0 flex-1 rounded-lg border border-[#CBD2E3] bg-white px-2 py-1.5 text-sm text-[#0F1E45]"
+                  >
+                    <option value="">Pick a person</option>
+                    {caseManagers
+                      .filter((m) => m.id !== caseWorker?.id)
+                      .map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name}
+                        </option>
+                      ))}
+                    {participant.assigned_case_worker && <option value="cohort">The cohort&apos;s own case manager</option>}
+                  </select>
+                  <Button size="sm" variant="outline" disabled={!moveTo || moving} onClick={handleMoveCase}>
+                    {moving ? "Moving..." : "Move"}
+                  </Button>
+                </div>
+              </div>
             )}
           </motion.div>
 
@@ -1103,14 +1176,12 @@ export function ParticipantDetailClient({
               <div className="flex items-center justify-between">
                 <span className="text-sm text-[var(--ff-subtle)]">Progress</span>
                 <span className="text-sm font-semibold text-[var(--ff-secondary)]">
-                  {participant.progress_percentage || 0}%
+                  {progress.percent === null ? "–" : `${progress.percent}%`}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[var(--ff-subtle)]">Current Week</span>
-                <span className="text-sm font-semibold text-[#0F1E45]">
-                  {participant.current_week || 1} of 8
-                </span>
+                <span className="text-sm text-[var(--ff-subtle)]">Where they are</span>
+                <span className="text-sm font-semibold text-[#0F1E45]">{progress.label}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-[var(--ff-subtle)]">Check-ins</span>

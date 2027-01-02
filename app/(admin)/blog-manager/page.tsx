@@ -1,13 +1,11 @@
 export const dynamic = "force-dynamic";
 
-import {
-  Eye,
-  Edit,
-  Clock,
-  CheckCircle,
-} from "lucide-react";
+import { Edit, CheckCircle } from "lucide-react";
+import { RecordError } from "@/components/admin/record-page";
 import { getBlogPosts, getBlogCategories, getBlogStats } from "@/lib/actions/blog";
 import { BlogPostsView } from "./blog-posts-view";
+
+export const metadata = { title: "Blog drafts" };
 
 export default async function BlogManagerPage() {
   // Fetch data in parallel
@@ -19,46 +17,31 @@ export default async function BlogManagerPage() {
 
   const posts = postsResult.data?.posts || [];
   const categories = categoriesResult.data || [];
-  const stats = statsResult.data || {
-    published: 0,
-    drafts: 0,
-    scheduled: 0,
-    totalViews: 0,
-  };
+  // Null when the numbers couldn't be read, so they never show as 0.
+  const stats = statsResult.success ? statsResult.data ?? null : null;
 
   return (
     <div className="space-y-6">
       <BlogPostsView initialPosts={posts} categories={categories}>
+        {(!postsResult.success || !stats) && (
+          <RecordError>The posts didn&apos;t load. Refresh the page to try again. Don&apos;t read the list below as empty.</RecordError>
+        )}
         {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid max-w-xl grid-cols-2 gap-4">
           {[
             {
-              label: "Published",
-              value: stats.published,
+              label: "Marked ready",
+              value: stats ? stats.published : "–",
               icon: CheckCircle,
               color: "text-green-600",
               bg: "bg-green-50",
             },
             {
               label: "Drafts",
-              value: stats.drafts,
+              value: stats ? stats.drafts : "–",
               icon: Edit,
               color: "text-gray-600",
               bg: "bg-gray-50",
-            },
-            {
-              label: "Scheduled",
-              value: stats.scheduled,
-              icon: Clock,
-              color: "text-blue-600",
-              bg: "bg-blue-50",
-            },
-            {
-              label: "Total Views",
-              value: stats.totalViews.toLocaleString(),
-              icon: Eye,
-              color: "text-[var(--ff-accent)]",
-              bg: "bg-[#FEF4E2] ff-light",
             },
           ].map((stat) => (
             <div

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Bot, Building2, Calendar, ChevronLeft, ChevronRight, Clock, Contact, CreditCard, Gift, GraduationCap, Heart, Inbox, LayoutDashboard, LineChart, ListChecks, Network, Rocket, UserCheck, Users } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Building2, Calendar, ChevronLeft, ChevronRight, Clock, Contact, CreditCard, FileText, Gift, GraduationCap, HardHat, Heart, Inbox, LayoutDashboard, LifeBuoy, LineChart, ListChecks, Mail, Network, PenLine, PieChart, Rocket, UserCheck, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { homeFor, menuFor, ROLE_NAMES } from "@/lib/staff/areas";
 
@@ -26,9 +26,16 @@ const ICONS: Record<string, React.ElementType> = {
   "/signups": BarChart3,
   "/donations": Heart,
   "/events-admin": Calendar,
+  "/reports": PieChart,
+  "/resources": LifeBuoy,
+  "/emails": Mail,
+  "/documents": FileText,
+  "/workforce": HardHat,
+  "/courses": BookOpen,
+  "/blog-manager": PenLine,
 };
 
-export function Sidebar({ userRole, collapsed = false, onToggle, onNavigate }: { userRole: string; collapsed?: boolean; onToggle?: () => void; /** A link was tapped: the phone menu closes. */ onNavigate?: () => void }) {
+export function Sidebar({ userRole, badges = {}, collapsed = false, onToggle, onNavigate }: { userRole: string; /** What's waiting under each item. */ badges?: Record<string, { count: number; urgent: boolean }>; collapsed?: boolean; onToggle?: () => void; /** A link was tapped: the phone menu closes. */ onNavigate?: () => void }) {
   const pathname = usePathname();
   const groups = menuFor(userRole);
   // Only the closest match lights up: /learning-network/lula is LULA, not Partner sites.
@@ -74,17 +81,30 @@ export function Sidebar({ userRole, collapsed = false, onToggle, onNavigate }: {
               {group.items.map((item) => {
                 const Icon = ICONS[item.href] ?? LayoutDashboard;
                 const isActive = item.href === current;
+                const badge = badges[item.href];
+                const waitingWords = badge ? `${badge.count} waiting${badge.urgent ? ", some urgent" : ""}` : "";
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={onNavigate}
                       aria-current={isActive ? "page" : undefined}
-                      title={collapsed ? item.name : undefined}
-                      className={cn("flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors", isActive ? "bg-[#F2A93B] text-[#0F1E45]" : "text-white/75 hover:bg-[#1B2D5C] hover:text-white", collapsed && "justify-center px-2")}
+                      title={collapsed ? (badge ? `${item.name}: ${waitingWords}` : item.name) : undefined}
+                      className={cn("relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors", isActive ? "bg-[#F2A93B] text-[#0F1E45]" : "text-white/75 hover:bg-[#1B2D5C] hover:text-white", collapsed && "justify-center px-2")}
                     >
                       <Icon className="h-5 w-5 shrink-0" aria-hidden />
-                      {!collapsed && <span>{item.name}</span>}
+                      {!collapsed && <span className="min-w-0 flex-1">{item.name}</span>}
+                      {badge && !collapsed && (
+                        <span className={cn("flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums", badge.urgent ? "bg-[#C2362B] text-white" : isActive ? "bg-[#0F1E45] text-white" : "bg-white/15 text-white")}>
+                          <span aria-hidden>{badge.count > 99 ? "99+" : badge.count}</span>
+                          <span className="sr-only">{waitingWords}</span>
+                        </span>
+                      )}
+                      {badge && collapsed && (
+                        <span className={cn("absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0F1E45]", badge.urgent ? "bg-[#E5484D]" : "bg-[#F2A93B]")}>
+                          <span className="sr-only">{waitingWords}</span>
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

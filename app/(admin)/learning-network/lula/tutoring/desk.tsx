@@ -24,9 +24,9 @@ interface Shared {
   busy: boolean;
 }
 
-function Section({ title, about, children }: { title: string; about?: string; children: React.ReactNode }) {
+function Section({ id, title, about, children }: { /** So the Home page's waiting list can open this part. */ id?: string; title: string; about?: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-6">
       <h2 className="text-lg font-semibold">{title}</h2>
       {about && <p className={`mt-0.5 max-w-2xl ${muted}`}>{about}</p>}
       <div className="mt-3 space-y-3">{children}</div>
@@ -38,7 +38,7 @@ function ToCheck({ d, act, busy }: Shared) {
   const [mins, setMins] = useState<Record<string, number>>({});
   if (!d.toCheck.length) return null;
   return (
-    <Section title="Hours to check" about="Time added by hand, or that ran long. It counts toward pay once you say so.">
+    <Section id="hours" title="Hours to check" about="Time added by hand, or that ran long. It counts toward pay once you say so.">
       {d.toCheck.map((s) => (
         <div key={s.id} className={card}>
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -81,7 +81,7 @@ function Courses({ d, act, busy }: Shared) {
   const [note, setNote] = useState<Record<string, string>>({});
   if (!d.courses.length) return null;
   return (
-    <Section title="Courses to read" about="Read the lessons and both checks before you open one to kids.">
+    <Section id="courses" title="Courses to read" about="Read the lessons and both checks before you open one to kids.">
       {d.courses.map((c) => (
         <div key={c.id} className={card}>
           <Link href={`/network/${c.org}/manage/courses/${c.id}`} className="font-semibold underline underline-offset-4">
@@ -113,7 +113,7 @@ function Months({ d, act, busy }: Shared) {
   const open = d.months.filter((m) => !m.settledAt);
   if (!open.length) return null;
   return (
-    <Section title="Months to finish" about="Pay people the way you normally do, then mark it here. This page doesn't move money.">
+    <Section id="months" title="Months to finish" about="Pay people the way you normally do, then mark it here. This page doesn't move money.">
       {open.map((m) => (
         <div key={m.id} className={`${card} flex flex-wrap items-end justify-between gap-4`}>
           <div>

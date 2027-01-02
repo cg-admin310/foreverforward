@@ -728,12 +728,14 @@ export interface FamilyRow {
 export async function loadFamilies(): Promise<FamilyRow[]> {
   if (!(await getLulaReviewer())) return [];
   const db = createAdminClient();
-  const [{ data }, { data: also }] = await Promise.all([db
+  const [{ data, error }, { data: also }] = await Promise.all([db
     .from("lula_parents")
     .select("member_id, phone, verified_at, checked_at, check_note, member:members!inner(full_name, email), kids:lula_kids(*, member:members!inner(full_name))")
     .order("created_at", { ascending: false })
     .limit(300),
     db.from("lula_kid_adults").select("adult_id, can, kid_id").eq("status", "yes").limit(1000)]);
+  // A failed read must not look like "no families". A table that isn't set up yet is not a failure.
+  if (error && !["42P01", "PGRST205"].includes(error.code)) throw new Error(`LULA families didn't load: ${error.message}`);
   const { data: names } = also?.length ? await db.from("members").select("id, full_name").in("id", [...new Set(also.map((x) => x.kid_id as string))]) : { data: null };
   return (data ?? [])
     .map((p) => {

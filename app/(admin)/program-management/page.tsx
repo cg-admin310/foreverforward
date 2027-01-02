@@ -19,6 +19,7 @@ import {
   getRecentApplications,
   getUpcomingCohorts,
 } from "@/lib/actions/participants";
+import { LoadFailed } from "@/components/admin/record-page";
 
 export default async function ProgramsPage() {
   // Fetch all data in parallel
@@ -62,28 +63,28 @@ export default async function ProgramsPage() {
         {[
           {
             label: "Total Enrolled",
-            value: stats?.totalEnrolled || 0,
+            value: stats ? stats.totalEnrolled : "Didn't load",
             icon: Users,
             color: "text-[var(--ff-accent)]",
             bg: "bg-[#FEF4E2] ff-light",
           },
           {
             label: "Active Programs",
-            value: stats?.activePrograms || 0,
+            value: stats ? stats.activePrograms : "Didn't load",
             icon: GraduationCap,
             color: "text-[var(--ff-secondary)]",
             bg: "bg-[#E8EEFB] ff-light",
           },
           {
             label: "Pending Applications",
-            value: stats?.pendingApplications || 0,
+            value: stats ? stats.pendingApplications : "Didn't load",
             icon: Clock,
             color: "text-yellow-600",
             bg: "bg-yellow-50",
           },
           {
             label: "This Month Graduates",
-            value: stats?.thisMonthGraduates || 0,
+            value: stats ? stats.thisMonthGraduates : "Didn't load",
             icon: CheckCircle,
             color: "text-green-600",
             bg: "bg-green-50",
@@ -105,6 +106,8 @@ export default async function ProgramsPage() {
           </div>
         ))}
       </div>
+
+      {!programsResult.success && <LoadFailed what="The programs" />}
 
       {/* Programs Grid */}
       <div>

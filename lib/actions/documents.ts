@@ -316,12 +316,13 @@ export async function updateDocument(
       .update(updateData)
       .eq("id", documentId)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) {
       console.error("Error updating document:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: "The document didn't save. Try again." };
     }
+    if (!data) return { success: false, error: "The document didn't save. It may be gone, or your role can't change it." };
 
     revalidatePath(`/clients/${data.client_id}`);
     return { success: true, data: data as Document };
@@ -349,15 +350,18 @@ export async function deleteDocument(
       .eq("id", documentId)
       .single();
 
-    const { error } = await supabase
+    const { data: gone, error } = await supabase
       .from("documents")
       .delete()
-      .eq("id", documentId);
+      .eq("id", documentId)
+      .select("id");
 
     if (error) {
       console.error("Error deleting document:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: "The document was not deleted. Try again." };
     }
+    // The database can turn a delete away without an error. Then nothing was deleted.
+    if (!gone?.length) return { success: false, error: "The document was not deleted. It may already be gone, or your role can't delete it." };
 
     if (doc?.client_id) {
       revalidatePath(`/clients/${doc.client_id}`);

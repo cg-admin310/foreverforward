@@ -1,7 +1,7 @@
 import "server-only";
 import Link from "next/link";
 import { getStaffUser } from "@/lib/auth";
-import { areaOf, canOpen, homeFor, menuFor } from "./areas";
+import { areaOf, canOpen, homeFor } from "./areas";
 
 /**
  * The layout for one staff area. Someone whose role doesn't include it sees a
@@ -12,7 +12,7 @@ export function areaLayout(href: string) {
     const staff = await getStaffUser();
     if (canOpen(staff.role, href)) return children;
     const home = homeFor(staff.role);
-    const homeName = menuFor(staff.role)[0]?.items[0]?.name ?? "Home";
+    const homeName = areaOf(home)?.name ?? "Home";
     return (
       <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-[#CBD2E3] bg-white p-8 text-center ff-light">
         <h1 className="text-xl font-bold text-[#0F1E45]">{areaOf(href)?.name ?? "This page"} isn&apos;t part of your role</h1>

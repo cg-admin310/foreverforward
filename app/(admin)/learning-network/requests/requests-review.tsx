@@ -22,6 +22,8 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
   const [notice, setNotice] = useState<{ tone: "good" | "bad" | "warn"; text: string; link?: string } | null>(null);
 
   const decide = async (row: NetOrgRequest, decision: "approved" | "declined") => {
+    // Declining emails them right away, so make sure it was meant.
+    if (decision === "declined" && !window.confirm(`Decline ${row.org_name}? We email ${row.contact_email} right away to say so.`)) return;
     setBusy(row.id);
     setNotice(null);
     try {
@@ -36,6 +38,12 @@ export function RequestsReview({ rows, error }: { rows: NetOrgRequest[]; error: 
           text: res.data?.emailed
             ? `Declined ${row.org_name}. We emailed ${row.contact_email} to say so. Write to them if you want to say why.`
             : `Declined ${row.org_name}. The email to ${row.contact_email} didn't go out, so let them know yourself.`,
+        });
+      } else if (res.data?.stillNew) {
+        setNotice({
+          tone: "warn",
+          text: `${row.org_name} is live at ${orgPath(res.data?.slug ?? "")}, but this request didn't get marked approved, so it still shows as waiting. Don't approve it again: the site is already made. Tell an admin.${res.data.inviteLink ? ` The invite email didn't go out either. Send ${row.contact_name} this link to set their password:` : ""}`,
+          link: res.data.inviteLink,
         });
       } else if (res.data?.inviteLink) {
         setNotice({

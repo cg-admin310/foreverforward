@@ -64,7 +64,7 @@ export async function createEnrollmentRequest(
 
     const { data: existing } = await db
       .from("program_memberships")
-      .select("id, status, member_id, full_name, details, message")
+      .select("id, status, member_id, full_name, details, message, created_at, decided_at")
       .eq("email", email)
       .eq("program", input.program)
       .maybeSingle();
@@ -73,6 +73,23 @@ export async function createEnrollmentRequest(
       // Don't downgrade an existing decision; refresh identity + application info.
       // A parent signing up a second child keeps the first one on the request.
       const kept = mergeRequest(existing.details as Record<string, unknown> | null, existing.message, input);
+      // Someone who was told no and asks again is told "we got your request", so staff must see it
+      // again. It goes back to "to answer" as a request that came in today; the first date and the
+      // date of the no are kept on it. An approved or waitlisted request is left as it is.
+      const askedAgain =
+        existing.status === "denied"
+          ? {
+              status: "pending" as const,
+              created_at: new Date().toISOString(),
+              decided_at: null,
+              decided_by: null,
+              details: {
+                ...(kept.details ?? (existing.details as Record<string, unknown> | null) ?? {}),
+                first_asked_at: (existing.details as Record<string, unknown> | null)?.first_asked_at ?? existing.created_at,
+                asked_again_after_no: existing.decided_at ?? existing.created_at,
+              },
+            }
+          : {};
       const { error } = await db
         .from("program_memberships")
         .update({
@@ -81,6 +98,7 @@ export async function createEnrollmentRequest(
           details: kept.details ?? undefined,
           message: kept.message ?? null,
           member_id: existing.member_id ?? member?.id ?? null,
+          ...askedAgain,
         })
         .eq("id", existing.id);
       if (error) return { success: false, error: error.message };

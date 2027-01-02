@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   Donation,
@@ -8,7 +9,7 @@ import {
   DonorTier,
 } from "@/types/database";
 import { donorTier } from "@/lib/donor-tier";
-import { getDonorStaff, loadDonors, loadGifts, type Donor } from "@/lib/donors";
+import { getDonorStaff, loadDonors, loadGifts, loadStatementsSent, statementFor, type Donor } from "@/lib/donors";
 import { donorKey, giftDate, giftYear, netCash, usd } from "@/lib/gifts";
 
 // =============================================================================
@@ -59,7 +60,9 @@ export interface AllocationSummary {
 }
 
 interface PendingDonorAction {
-  type: "thank_you" | "impact_update" | "milestone" | "tier_upgrade";
+  type: "thank_you" | "impact_update" | "milestone" | "tier_upgrade" | "statement";
+  /** Where the row opens, when that isn't the donor's own page. */
+  href?: string;
   donorId?: string;
   donationId?: string;
   email: string;
@@ -267,11 +270,12 @@ export async function getPendingDonorActions(): Promise<ActionResult<PendingDono
       }
     }
 
-    // 2. Impact updates due (30-day update for recent donations)
+    // 2. Impact updates due: from 30 days after the gift until someone marks it done.
+    //    (It used to drop off the list by itself at day 40, done or not.) Six months back at most.
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     const fortyDaysAgo = new Date();
-    fortyDaysAgo.setDate(fortyDaysAgo.getDate() - 40);
+    fortyDaysAgo.setDate(fortyDaysAgo.getDate() - 180);
 
     const { data: needsImpactUpdate, error: impactError } = await supabase
       .from("donations")
@@ -282,7 +286,8 @@ export async function getPendingDonorActions(): Promise<ActionResult<PendingDono
       .eq("test_mode", false)
       .gte("created_at", fortyDaysAgo.toISOString())
       .lte("created_at", thirtyDaysAgo.toISOString())
-      .limit(10);
+      .order("created_at", { ascending: true })
+      .limit(50);
 
     if (impactError) console.error("Error fetching impact updates due:", impactError);
 
@@ -292,9 +297,39 @@ export async function getPendingDonorActions(): Promise<ActionResult<PendingDono
         donationId: donation.id,
         email: donation.donor_email,
         name: `${donation.donor_first_name} ${donation.donor_last_name}`,
-        description: `Send 30-day impact update for $${donation.amount} donation`,
+        description: `Tell them what their ${usd(Number(donation.amount))} gift did. Then press Done.`,
         dueDate: new Date(new Date(donation.created_at).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       });
+    }
+
+    // 2a. Monthly donors whose card was declined. Stripe retries, but a call or a note saves the gift.
+    for (const donor of donors) {
+      if (donor.plan?.status !== "past_due") continue;
+      actions.push({
+        type: "tier_upgrade",
+        donationId: donor.id,
+        email: donor.email,
+        name: donor.company || donor.name,
+        description: `Monthly gift of ${usd(Number(donor.plan.amount))}: their card was declined. Reach out.`,
+      });
+    }
+
+    // 2b. Last year's giving statements still to send. One row, opening the donor list for that year.
+    const lastYear = giftYear(new Date().toISOString()) - 1;
+    try {
+      const sent = await loadStatementsSent(lastYear);
+      const owed = donors.filter((d) => statementFor(d, lastYear) && !sent.has(d.email)).length;
+      if (owed > 0) {
+        actions.push({
+          type: "statement",
+          href: `/donations/donors?year=${lastYear}`,
+          email: "",
+          name: `${lastYear} giving statements`,
+          description: `${owed} ${owed === 1 ? "donor still needs" : "donors still need"} a ${lastYear} statement for their taxes`,
+        });
+      }
+    } catch (e) {
+      console.error("Error checking year-end statements:", e);
     }
 
     // 3. Monthly donor milestones (6 months, 1 year, 2 years...)
@@ -317,4 +352,22 @@ export async function getPendingDonorActions(): Promise<ActionResult<PendingDono
     console.error("Error in getPendingDonorActions:", error);
     return { success: false, error: "Failed to fetch pending actions" };
   }
+}
+
+/** Staff told the donor what their gift did. Takes the 30-day task off the list. */
+export async function markImpactUpdateSent(donationId: string): Promise<ActionResult> {
+  await getDonorStaff();
+  if (!/^[0-9a-f-]{36}$/i.test(donationId)) return { success: false, error: "That gift wasn't found." };
+  const { data, error } = await createAdminClient()
+    .from("donations")
+    .update({ impact_report_sent: true, impact_report_sent_at: new Date().toISOString() })
+    .eq("id", donationId)
+    .select("id");
+  if (error) {
+    console.error("Marking an impact update sent:", error);
+    return { success: false, error: "That didn't save. Try again." };
+  }
+  if (!data?.length) return { success: false, error: "That gift wasn't found." };
+  revalidatePath("/donations", "layout");
+  return { success: true };
 }

@@ -2,9 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Check, Clock, X, UserCheck, ChevronDown, ChevronUp } from "lucide-react";
 import { decideProgramRequest, type ProgramRequestRow } from "@/lib/actions/program-requests";
 import { lmsProgramLabel } from "@/lib/lms";
+import { dayLabel } from "@/lib/day";
 
 // Human labels for the application fields captured from the website form.
 const DETAIL_FIELDS: [string, string][] = [
@@ -46,6 +48,8 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
   const [pending, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // Ticked: the person gets the answer by email the moment a button is pressed.
+  const [emailThem, setEmailThem] = useState(true);
 
   const filtered = requests.filter((r) => filter === "all" || r.status === filter);
 
@@ -54,8 +58,19 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
     decision: "approved" | "waitlisted" | "denied"
   ) => {
     setBusyId(id);
-    await decideProgramRequest(id, decision);
-    setBusyId(null);
+    try {
+      const result = await decideProgramRequest(id, decision, undefined, emailThem);
+      const said = decision === "approved" ? "Approved." : decision === "waitlisted" ? "On the waiting list." : "Denied.";
+      const emailed = result.data?.emailed;
+      if (result.success && emailed === "failed") toast.warning(`${said} The email to them didn't go out. Call or write to them yourself.`, { duration: 12000 });
+      else if (result.success && emailThem && emailed === "no") toast.warning(`${said} There's no email address on this request, so nobody was emailed.`, { duration: 12000 });
+      else if (result.success) toast.success(emailed === "sent" ? `${said} We emailed them the answer.` : `${said} Nobody was emailed.`);
+      else toast.error(result.error ?? "That didn't save. Try again.");
+    } catch {
+      toast.error("That didn't go through. Check your connection and try again.");
+    } finally {
+      setBusyId(null);
+    }
     startTransition(() => router.refresh());
   };
 
@@ -75,6 +90,26 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
             {f}
           </button>
         ))}
+      </div>
+
+      <div className="border-b border-[#CBD2E3] bg-[#F5F7FC] ff-light p-4 text-sm text-[#0F1E45]">
+        <label className="flex items-start gap-2 font-semibold">
+          <input type="checkbox" checked={emailThem} onChange={(e) => setEmailThem(e.target.checked)} className="mt-1 h-4 w-4" />
+          <span>Email them the answer when I press Approve, Waitlist or Deny</span>
+        </label>
+        <p className="mt-1 pl-6 text-[var(--ff-subtle)]">
+          {emailThem
+            ? "The email goes out right away and can't be taken back. Untick this to decide quietly."
+            : "Nobody is emailed. Tell them yourself."}
+        </p>
+        <details className="mt-2 pl-6">
+          <summary className="cursor-pointer font-medium text-[var(--ff-secondary)]">What the emails say</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[var(--ff-subtle)]">
+            <li><strong className="text-[#0F1E45]">Approve:</strong> they&apos;re approved, and a real person will reach out with dates, times and what to bring.</li>
+            <li><strong className="text-[#0F1E45]">Waitlist:</strong> there&apos;s no spot yet, they&apos;re on the waiting list, and they don&apos;t need to sign up again.</li>
+            <li><strong className="text-[#0F1E45]">Deny:</strong> we can&apos;t offer a place right now, with an invitation to reply or call. It gives no reason.</li>
+          </ul>
+        </details>
       </div>
 
       {filtered.length === 0 ? (
@@ -107,6 +142,15 @@ export function RequestsTable({ requests }: { requests: ProgramRequestRow[] }) {
                     {r.source === "website" ? "Website" : "Portal"}
                   </span>
                 </p>
+                {typeof r.details?.asked_again_after_no === "string" && (
+                  <p className="mt-1 text-xs font-medium text-[#8A5A00]">
+                    Asked again after a no on {dayLabel(r.details.asked_again_after_no.slice(0, 10))}.
+                    {typeof r.details.first_asked_at === "string" && ` First asked ${dayLabel(r.details.first_asked_at.slice(0, 10))}.`}
+                  </p>
+                )}
+                {r.details?.decision_emailed === r.status && typeof r.details?.decision_emailed_at === "string" && (
+                  <p className="mt-1 text-xs text-[var(--ff-subtle)]">Told by email on {dayLabel(r.details.decision_emailed_at.slice(0, 10))}.</p>
+                )}
                 {r.status === "approved" && !r.hasLogin && (
                   <p className="mt-1 text-xs text-[var(--ff-accent)]">
                     Approved — access starts when they create a login with this email.

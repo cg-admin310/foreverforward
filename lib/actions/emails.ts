@@ -344,14 +344,14 @@ export async function deleteEmail(emailId: string): Promise<ActionResult> {
       .single();
 
     if (email && !["draft", "scheduled"].includes(email.status)) {
-      return { success: false, error: "Cannot delete sent emails" };
+      return { success: false, error: "An email that was sent stays on the list as a record. It can't be deleted." };
     }
 
     const { error } = await adminClient.from("emails").delete().eq("id", emailId);
 
     if (error) {
       console.error("Error deleting email:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: "That wasn't deleted. Try again." };
     }
 
     revalidatePath("/emails");
@@ -457,7 +457,7 @@ export async function getEmailStats(): Promise<ActionResult<EmailStats>> {
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
     // Sent this month
-    const { count: sentCount } = await supabase
+    const { count: sentCount, error: sentError } = await supabase
       .from("emails")
       .select("*", { count: "exact", head: true })
       .in("status", ["sent", "delivered", "opened", "clicked"])
@@ -482,10 +482,11 @@ export async function getEmailStats(): Promise<ActionResult<EmailStats>> {
       .eq("status", "scheduled");
 
     // Drafts count
-    const { count: draftsCount } = await supabase
+    const { count: draftsCount, error: draftsError } = await supabase
       .from("emails")
       .select("*", { count: "exact", head: true })
       .eq("status", "draft");
+    if (sentError || draftsError) return { success: false, error: "The email numbers didn't load." };
 
     return {
       success: true,

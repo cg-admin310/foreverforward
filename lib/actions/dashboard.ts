@@ -9,176 +9,60 @@ import type { ActionResult } from "./leads";
 // DASHBOARD METRICS
 // ============================================================================
 
+/** A number that could not be read is null, so the page can say so. It is never shown as 0. */
 export interface DashboardMetrics {
-  newLeads: number;
-  leadsChange: number;
-  activeParticipants: number;
-  participantsChange: number;
-  mspClients: number;
-  clientsChange: number;
-  monthlyRevenue: number;
-  revenueChange: number;
+  newLeads: number | null;
+  activeParticipants: number | null;
+  mspClients: number | null;
+  /** What active IT service clients are signed up to pay each month. Not money received. */
+  monthlyContracts: number | null;
 }
 
-const DEFAULT_METRICS: DashboardMetrics = {
-  newLeads: 0,
-  leadsChange: 0,
-  activeParticipants: 0,
-  participantsChange: 0,
-  mspClients: 0,
-  clientsChange: 0,
-  monthlyRevenue: 0,
-  revenueChange: 0,
-};
+/** Midnight on the 1st of this month in Los Angeles, where the work happens. */
+function monthStartLA(): string {
+  const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()).split("-");
+  for (const offset of ["-08:00", "-07:00"]) {
+    const at = new Date(`${y}-${m}-01T00:00:00${offset}`);
+    if (new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hourCycle: "h23" }).format(at) === "0") return at.toISOString();
+  }
+  return new Date(`${y}-${m}-01T00:00:00-08:00`).toISOString();
+}
 
 export async function getDashboardMetrics(): Promise<ActionResult<DashboardMetrics>> {
   const staff = await getStaffUser();
-  const result = await countDashboardMetrics();
-  if (!result.data) return result;
-  // Each number belongs to an area. A role that can't open the area gets 0, not the figure.
+  const db = createAdminClient();
+  // Each number belongs to an area. A role that can't open the area doesn't get the figure.
   const can = (area: string) => canOpen(staff.role, area);
-  const m = result.data;
-  return {
-    success: true,
-    data: {
-      ...m,
-      newLeads: can("/leads") ? m.newLeads : 0,
-      leadsChange: can("/leads") ? m.leadsChange : 0,
-      activeParticipants: can("/program-management") ? m.activeParticipants : 0,
-      participantsChange: can("/program-management") ? m.participantsChange : 0,
-      mspClients: can("/clients") ? m.mspClients : 0,
-      clientsChange: can("/clients") ? m.clientsChange : 0,
-      monthlyRevenue: can("/billing") ? m.monthlyRevenue : 0,
-      revenueChange: can("/billing") ? m.revenueChange : 0,
-    },
+  const count = async (area: string, table: string, where: (q: ReturnType<typeof head>) => PromiseLike<{ count: number | null; error: { message: string } | null }>): Promise<number | null> => {
+    if (!can(area)) return null;
+    try {
+      const { count: n, error } = await where(head(table));
+      if (error) console.error(`getDashboardMetrics: ${table}:`, error.message);
+      return error ? null : n ?? 0;
+    } catch (e) {
+      console.error(`getDashboardMetrics: ${table}:`, e);
+      return null;
+    }
   };
-}
-
-async function countDashboardMetrics(): Promise<ActionResult<DashboardMetrics>> {
-  try {
-    const supabase = createAdminClient();
-
-    // Calculate date ranges
-    const startOfMonth = new Date();
-    startOfMonth.setDate(1);
-    startOfMonth.setHours(0, 0, 0, 0);
-
-    const startOfLastMonth = new Date(startOfMonth);
-    startOfLastMonth.setMonth(startOfLastMonth.getMonth() - 1);
-
-    // Query 1: Leads this month
-    let newLeadsCount = 0;
+  const head = (table: string) => db.from(table).select("*", { count: "exact", head: true });
+  const contracts = async (): Promise<number | null> => {
+    if (!can("/billing")) return null;
     try {
-      const { count, error } = await supabase
-        .from("leads")
-        .select("*", { count: "exact", head: true })
-        .gte("created_at", startOfMonth.toISOString());
-
-      if (!error && count !== null) {
-        newLeadsCount = count;
-      } else if (error) {
-        console.error("getDashboardMetrics: leads query error:", error.message);
-      }
+      const { data, error } = await db.from("msp_clients").select("monthly_value").eq("pipeline_stage", "active");
+      if (error) console.error("getDashboardMetrics: contracts:", error.message);
+      return error ? null : (data ?? []).reduce((sum, c) => sum + (Number(c.monthly_value) || 0), 0);
     } catch (e) {
-      console.error("getDashboardMetrics: leads query exception:", e);
+      console.error("getDashboardMetrics: contracts:", e);
+      return null;
     }
-
-    // Query 2: Leads last month (for comparison)
-    let lastMonthLeads = 0;
-    try {
-      const { count, error } = await supabase
-        .from("leads")
-        .select("*", { count: "exact", head: true })
-        .gte("created_at", startOfLastMonth.toISOString())
-        .lt("created_at", startOfMonth.toISOString());
-
-      if (!error && count !== null) {
-        lastMonthLeads = count;
-      } else if (error) {
-        console.error("getDashboardMetrics: last month leads error:", error.message);
-      }
-    } catch (e) {
-      console.error("getDashboardMetrics: last month leads exception:", e);
-    }
-
-    // Query 3: Active participants
-    // Valid statuses: 'applicant', 'enrolled', 'active', 'on_hold', 'completed', 'withdrawn'
-    let activeParticipants = 0;
-    try {
-      const { count, error } = await supabase
-        .from("participants")
-        .select("*", { count: "exact", head: true })
-        .in("status", ["enrolled", "active"]);
-
-      if (!error && count !== null) {
-        activeParticipants = count;
-      } else if (error) {
-        console.error("getDashboardMetrics: participants error:", error.message);
-      }
-    } catch (e) {
-      console.error("getDashboardMetrics: participants exception:", e);
-    }
-
-    // Query 4: MSP clients (non-churned)
-    // Valid stages: 'new_lead', 'discovery', 'assessment', 'proposal', 'negotiation', 'contract', 'onboarding', 'active', 'churned'
-    let mspClients = 0;
-    try {
-      const { count, error } = await supabase
-        .from("msp_clients")
-        .select("*", { count: "exact", head: true })
-        .neq("pipeline_stage", "churned");
-
-      if (!error && count !== null) {
-        mspClients = count;
-      } else if (error) {
-        console.error("getDashboardMetrics: msp_clients count error:", error.message);
-      }
-    } catch (e) {
-      console.error("getDashboardMetrics: msp_clients count exception:", e);
-    }
-
-    // Query 5: Monthly revenue from active clients
-    let monthlyRevenue = 0;
-    try {
-      const { data, error } = await supabase
-        .from("msp_clients")
-        .select("monthly_value")
-        .eq("pipeline_stage", "active");
-
-      if (!error && data) {
-        monthlyRevenue = data.reduce((sum, c) => sum + (c.monthly_value || 0), 0);
-      } else if (error) {
-        console.error("getDashboardMetrics: revenue error:", error.message);
-      }
-    } catch (e) {
-      console.error("getDashboardMetrics: revenue exception:", e);
-    }
-
-    // Calculate leads change percentage
-    let leadsChange = 0;
-    if (lastMonthLeads > 0) {
-      leadsChange = Math.round(((newLeadsCount - lastMonthLeads) / lastMonthLeads) * 100);
-    } else if (newLeadsCount > 0) {
-      leadsChange = 100;
-    }
-
-    return {
-      success: true,
-      data: {
-        newLeads: newLeadsCount,
-        leadsChange,
-        activeParticipants,
-        participantsChange: 0, // Would need historical data
-        mspClients,
-        clientsChange: 0, // Would need historical data
-        monthlyRevenue,
-        revenueChange: 0, // Would need historical data
-      },
-    };
-  } catch (error) {
-    console.error("getDashboardMetrics: top-level exception:", error);
-    return { success: true, data: DEFAULT_METRICS };
-  }
+  };
+  const [newLeads, activeParticipants, mspClients, monthlyContracts] = await Promise.all([
+    count("/leads", "leads", (q) => q.gte("created_at", monthStartLA())),
+    count("/program-management", "participants", (q) => q.in("status", ["enrolled", "active"])),
+    count("/clients", "msp_clients", (q) => q.neq("pipeline_stage", "churned")),
+    contracts(),
+  ]);
+  return { success: true, data: { newLeads, activeParticipants, mspClients, monthlyContracts } };
 }
 
 // ============================================================================
@@ -211,13 +95,13 @@ export async function getRecentActivity(limit = 10): Promise<ActionResult<Activi
 
     if (error) {
       console.error("getRecentActivity: query error:", error.message);
-      return { success: true, data: [] };
+      return { success: false, error: "The activity log didn't load." };
     }
 
     return { success: true, data: data || [] };
   } catch (error) {
     console.error("getRecentActivity: exception:", error);
-    return { success: true, data: [] };
+    return { success: false, error: "The activity log didn't load." };
   }
 }
 
@@ -250,13 +134,13 @@ export async function getUpcomingEvents(limit = 5): Promise<ActionResult<Upcomin
 
     if (error) {
       console.error("getUpcomingEvents: query error:", error.message);
-      return { success: true, data: [] };
+      return { success: false, error: "The events didn't load." };
     }
 
     return { success: true, data: data || [] };
   } catch (error) {
     console.error("getUpcomingEvents: exception:", error);
-    return { success: true, data: [] };
+    return { success: false, error: "The events didn't load." };
   }
 }
 

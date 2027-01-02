@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   Plus,
@@ -28,6 +29,18 @@ import {
 import { ALL_LMS_PROGRAMS, lmsProgramLabel } from "@/lib/lms";
 import type { CourseLevel, CourseStatus } from "@/types/database";
 
+/** Run a save and say so if it didn't work. True when it did. */
+async function saved(run: () => Promise<{ success: boolean; error?: string }>): Promise<boolean> {
+  try {
+    const result = await run();
+    if (!result.success) toast.error(result.error ?? "That didn't save. Try again.");
+    return result.success;
+  } catch {
+    toast.error("That didn't go through. Check your connection and try again.");
+    return false;
+  }
+}
+
 export function CourseEditor({ detail }: { detail: CourseDetail }) {
   const router = useRouter();
   const { course, lessons, questions, assignments } = detail;
@@ -43,14 +56,15 @@ export function CourseEditor({ detail }: { detail: CourseDetail }) {
   const [savedMeta, setSavedMeta] = useState(false);
 
   const saveMeta = async () => {
-    await updateCourse(course.id, {
+    const ok = await saved(() => updateCourse(course.id, {
       title,
       summary,
       audience,
       level,
       estimated_minutes: minutes || null,
       pass_threshold: threshold,
-    });
+    }));
+    if (!ok) return;
     setSavedMeta(true);
     setTimeout(() => setSavedMeta(false), 1500);
     refresh();
@@ -58,14 +72,13 @@ export function CourseEditor({ detail }: { detail: CourseDetail }) {
 
   const togglePublish = async () => {
     const next: CourseStatus = course.status === "published" ? "draft" : "published";
-    await updateCourse(course.id, { status: next });
+    await saved(() => updateCourse(course.id, { status: next }));
     refresh();
   };
 
   const removeCourse = async () => {
     if (!confirm("Delete this course and everything in it? This cannot be undone.")) return;
-    await deleteCourse(course.id);
-    router.push("/courses");
+    if (await saved(() => deleteCourse(course.id))) router.push("/courses");
   };
 
   const unassignedPrograms = ALL_LMS_PROGRAMS.filter(
@@ -184,7 +197,7 @@ export function CourseEditor({ detail }: { detail: CourseDetail }) {
               {lmsProgramLabel(a.program)}
               <button
                 onClick={async () => {
-                  await unassignCourse(a.id, course.id);
+                  await saved(() => unassignCourse(a.id, course.id));
                   refresh();
                 }}
                 className="text-[var(--ff-accent)]/60 hover:text-red-500"
@@ -199,7 +212,7 @@ export function CourseEditor({ detail }: { detail: CourseDetail }) {
           <AddProgram
             programs={unassignedPrograms}
             onAdd={async (p) => {
-              await assignCourseToProgram(course.id, p);
+              await saved(() => assignCourseToProgram(course.id, p));
               refresh();
             }}
           />
@@ -358,14 +371,14 @@ function LessonRow({
             <button
               onClick={async () => {
                 setSaving(true);
-                await saveLesson({
+                await saved(() => saveLesson({
                   id: lesson.id,
                   course_id: lesson.course_id,
                   position: lesson.position,
                   title,
                   story_body: story,
                   workbook,
-                });
+                }));
                 setSaving(false);
                 onChange();
               }}
@@ -376,7 +389,7 @@ function LessonRow({
             <button
               onClick={async () => {
                 if (!confirm("Delete this lesson?")) return;
-                await deleteLesson(lesson.id, lesson.course_id);
+                await saved(() => deleteLesson(lesson.id, lesson.course_id));
                 onChange();
               }}
               className="text-red-500 hover:text-red-600"
@@ -404,7 +417,7 @@ function NewLesson({
     <button
       onClick={async () => {
         setAdding(true);
-        await saveLesson({ course_id: courseId, position: nextPos, title: "New lesson" });
+        await saved(() => saveLesson({ course_id: courseId, position: nextPos, title: "New lesson" }));
         setAdding(false);
         onChange();
       }}
@@ -472,7 +485,7 @@ function QuestionRow({
       <div className="flex items-center justify-between">
         <button
           onClick={async () => {
-            await saveQuestion({
+            await saved(() => saveQuestion({
               id: question.id,
               course_id: question.course_id,
               position: question.position,
@@ -480,7 +493,7 @@ function QuestionRow({
               options: options.filter((o) => o.trim() !== ""),
               correct_index: correct,
               explanation,
-            });
+            }));
             onChange();
           }}
           className="rounded-lg bg-[#0F1E45] ff-dark px-4 py-2 text-sm font-semibold text-[#FFC85C]"
@@ -490,7 +503,7 @@ function QuestionRow({
         <button
           onClick={async () => {
             if (!confirm("Delete this question?")) return;
-            await deleteQuestion(question.id, question.course_id);
+            await saved(() => deleteQuestion(question.id, question.course_id));
             onChange();
           }}
           className="text-red-500 hover:text-red-600"
@@ -514,13 +527,13 @@ function NewQuestion({
   return (
     <button
       onClick={async () => {
-        await saveQuestion({
+        await saved(() => saveQuestion({
           course_id: courseId,
           position: nextPos,
           prompt: "New question",
           options: ["", "", "", ""],
           correct_index: 0,
-        });
+        }));
         onChange();
       }}
       className="inline-flex items-center gap-2 rounded-lg border border-dashed border-[#F2A93B]/50 px-4 py-2.5 text-sm font-semibold text-[var(--ff-accent)] hover:bg-[#FEF4E2]"

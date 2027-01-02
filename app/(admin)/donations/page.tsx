@@ -55,7 +55,23 @@ export default async function DonationsPage() {
   const allocation = allocationResult.data || null;
   const pendingActions = actionsResult.data || [];
 
+  const failed = [
+    !statsResult.success && "the numbers at the top",
+    !donorsResult.success && "the donors",
+    !recentResult.success && "the recent gifts",
+    !tierStatsResult.success && "the giving levels",
+    !impactResult.success && "the impact numbers",
+    !allocationResult.success && "how gifts are split",
+    !actionsResult.success && "the things to do for donors",
+  ].filter((x): x is string => !!x);
+
   return (
+    <>
+      {failed.length > 0 && (
+        <p role="alert" className="mb-6 rounded-xl border border-[#B42318]/30 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42318]">
+          Some of this page didn&apos;t load: {failed.join(", ")}. Refresh to try again. Don&apos;t read those parts as empty or as $0.
+        </p>
+      )}
     <DonationsClient
       stats={stats}
       donors={donors}
@@ -66,5 +82,6 @@ export default async function DonationsPage() {
       pendingActions={pendingActions}
       testing={testMode()}
     />
+    </>
   );
 }

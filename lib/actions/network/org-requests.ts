@@ -192,17 +192,15 @@ function reachUsText(): string {
 export async function listOrgRequests(): Promise<ActionResult<NetOrgRequest[]>> {
   if (!(await authorizeStaff())) return NOT_ALLOWED;
   const db = createAdminClient();
-  const { data, error } = await db
-    .from("net_org_requests")
-    .select("*")
-    .order("status", { ascending: true })
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) return { success: false, error: error.message };
-  // "new" first, then the rest newest first.
-  const rows = (data ?? []) as NetOrgRequest[];
-  rows.sort((a, b) => Number(b.status === "new") - Number(a.status === "new") || b.created_at.localeCompare(a.created_at));
-  return { success: true, data: rows };
+  // Every request still waiting, oldest first, then the newest 200 that were answered.
+  // (One list cut at 200 would drop the waiting ones once enough had been answered.)
+  const [waiting, decided] = await Promise.all([
+    db.from("net_org_requests").select("*").eq("status", "new").order("created_at", { ascending: true }).limit(1000),
+    db.from("net_org_requests").select("*").neq("status", "new").order("created_at", { ascending: false }).limit(200),
+  ]);
+  const error = waiting.error ?? decided.error;
+  if (error) return { success: false, error: "The requests didn't load. Load the page again." };
+  return { success: true, data: [...(waiting.data ?? []), ...(decided.data ?? [])] as NetOrgRequest[] };
 }
 
 /**
@@ -213,7 +211,7 @@ export async function decideOrgRequest(
   id: string,
   decision: "approved" | "declined",
   options: { slug?: string } = {}
-): Promise<ActionResult<{ slug?: string; inviteLink?: string; emailed?: boolean }>> {
+): Promise<ActionResult<{ slug?: string; inviteLink?: string; emailed?: boolean; /** The site was made, but the request still shows as new. */ stillNew?: boolean }>> {
   const staff = await authorizeStaff();
   if (!staff) return NOT_ALLOWED;
   const db = createAdminClient();
@@ -241,13 +239,15 @@ export async function decideOrgRequest(
   if (!created.success || !created.data) return { success: false, error: created.error };
 
   const { data: org } = await db.from("net_orgs").select("id").eq("slug", created.data.slug).maybeSingle();
-  await db
-    .from("net_org_requests")
-    .update({ status: "approved", org_id: org?.id ?? null, ...stamp })
-    .eq("id", id);
+  const mark = () => db.from("net_org_requests").update({ status: "approved", org_id: org?.id ?? null, ...stamp }).eq("id", id);
+  // The site exists now. If the request itself doesn't get marked (tried twice), say so:
+  // approving it again would fail on the taken address.
+  let { error: markError } = await mark();
+  if (markError) ({ error: markError } = await mark());
+  if (markError) console.error("decideOrgRequest: site made, request not marked approved:", markError.message);
   revalidatePath("/learning-network/requests");
   revalidatePath("/learning-network");
-  return { success: true, data: { slug: created.data.slug, inviteLink: created.data.inviteLink } };
+  return { success: true, data: { slug: created.data.slug, inviteLink: created.data.inviteLink, stillNew: !!markError } };
 }
 
 /** A short, kind note to the requester. Best effort: false when it didn't go out. */

@@ -503,21 +503,27 @@ export async function createInvoice(
     });
   }
 
-  // Finalize the invoice (generates the PDF and invoice number)
-  const finalizedInvoice = await stripe.invoices.finalizeInvoice(invoice.id);
-
-  // Send the invoice if requested
-  if (autoSend) {
-    await stripe.invoices.sendInvoice(invoice.id);
+  // "Save Draft": leave it a draft. Stripe does not finalize or email a draft on its own
+  // (auto_advance is off unless asked for), so it can still be changed, and nothing goes to
+  // the client until someone presses Send. Read it back so the total includes the items just added.
+  if (!autoSend) {
+    return stripe.invoices.retrieve(invoice.id);
   }
 
-  return finalizedInvoice;
+  // "Create & Send": finalize (this makes the PDF and the invoice number), then email it.
+  await stripe.invoices.finalizeInvoice(invoice.id);
+  return stripe.invoices.sendInvoice(invoice.id);
 }
 
 /**
- * Sends an invoice to the customer
+ * Sends an invoice to the customer. A draft is finalized first (that gives it
+ * its number and PDF); one that is already finalized is just emailed.
  */
 export async function sendInvoice(invoiceId: string): Promise<Stripe.Invoice> {
+  const invoice = await stripe.invoices.retrieve(invoiceId);
+  if (invoice.status === "draft") {
+    await stripe.invoices.finalizeInvoice(invoiceId);
+  }
   return stripe.invoices.sendInvoice(invoiceId);
 }
 

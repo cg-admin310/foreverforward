@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getClientsByPipeline, getClientStats } from "@/lib/actions/clients";
+import { LoadFailed } from "@/components/admin/record-page";
 import { ClientsView } from "./clients-view";
 import type { PipelineStage, MspClient } from "@/types/database";
 
@@ -59,6 +60,8 @@ export default async function ClientsPage() {
         </Button>
       </div>
 
+      {!pipelineResult.success && <LoadFailed what="The clients" />}
+
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
@@ -71,9 +74,9 @@ export default async function ClientsPage() {
             bg: "bg-[#FEF4E2] ff-light",
           },
           {
-            label: "Monthly Recurring Revenue",
+            label: "Monthly contracts",
             value: `$${mrr.toLocaleString()}`,
-            subtext: "from active clients",
+            subtext: "active clients. Not money received.",
             icon: DollarSign,
             color: "text-[var(--ff-secondary)]",
             bg: "bg-[#E8EEFB] ff-light",
@@ -102,7 +105,9 @@ export default async function ClientsPage() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm text-[var(--ff-subtle)]">{stat.label}</p>
-                <p className="text-2xl font-bold text-[#0F1E45] mt-1">{stat.value}</p>
+                <p className={pipelineResult.success ? "text-2xl font-bold text-[#0F1E45] mt-1" : "text-base font-semibold text-[#B42318] mt-2"}>
+                  {pipelineResult.success ? stat.value : "Didn't load"}
+                </p>
                 <p className="text-xs text-[var(--ff-subtle)] mt-1">{stat.subtext}</p>
               </div>
               <div className={`p-2 rounded-lg ${stat.bg}`}>
@@ -114,7 +119,7 @@ export default async function ClientsPage() {
       </div>
 
       {/* Clients View (Client Component for interactivity) */}
-      <ClientsView initialClientsByStage={clientsByStage} />
+      {pipelineResult.success && <ClientsView initialClientsByStage={clientsByStage} />}
     </div>
   );
 }

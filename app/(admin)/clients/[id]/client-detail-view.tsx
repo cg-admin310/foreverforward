@@ -35,13 +35,22 @@ import {
   Square,
   Crown,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { dayLabel } from "@/lib/day";
+import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/staff/lists";
 import { Textarea } from "@/components/ui/textarea";
 import {
   updateClient,
   updatePipelineStage,
   deleteClient,
+  getClientDeleteCheck,
+  setOnboardingStep,
+  getClientWorkforce,
+  assignTechnician,
+  removeTechnician,
+  type ClientDeleteCheck,
+  type ClientWorker,
 } from "@/lib/actions/clients";
 import { analyzeClientWebsite } from "@/lib/actions/website-scraper";
 import { generateProposal, generateContract, getClientDocuments, type Document } from "@/lib/actions/documents";
@@ -55,7 +64,7 @@ import {
   InvoiceDisplay,
 } from "@/lib/actions/billing";
 import type { MspClient, PipelineStage } from "@/types/database";
-import { ScoreGauge, ContactCard, ServiceTagPills } from "@/components/admin/crm";
+import { ContactCard, ServiceTagPills } from "@/components/admin/crm";
 
 interface Activity {
   id: string;
@@ -91,32 +100,15 @@ const servicePackageLabels: Record<string, string> = {
 
 type TabType = "overview" | "contacts" | "documents" | "billing" | "workforce" | "activity";
 
-// Calculate health score based on various factors
-function calculateHealthScore(client: MspClient): number {
-  let score = 100;
-
-  // Decrease score for clients not in active stage
-  if (client.pipeline_stage !== "active") {
-    score -= 20;
+/** Which onboarding steps are ticked: the newest history line for each step wins. (History arrives newest first.) */
+function onboardingTicks(activities: Activity[]): Record<string, boolean> {
+  const ticks: Record<string, boolean> = {};
+  for (const a of activities) {
+    if (a.activity_type !== "onboarding_step") continue;
+    const step = a.metadata?.step;
+    if (typeof step === "string" && !(step in ticks)) ticks[step] = a.metadata?.done === true;
   }
-
-  // Decrease score if no monthly value set
-  if (!client.monthly_value || client.monthly_value === 0) {
-    score -= 15;
-  }
-
-  // Decrease score for missing contact info
-  if (!client.primary_contact_phone) {
-    score -= 10;
-  }
-
-  // Increase score for completed assessment
-  if (client.assessment_completed_at) {
-    score += 10;
-  }
-
-  // Ensure score stays within 0-100
-  return Math.max(0, Math.min(100, score));
+  return ticks;
 }
 
 export function ClientDetailView({ client, activities }: ClientDetailViewProps) {
@@ -127,6 +119,23 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
   const [isUpdatingStage, setIsUpdatingStage] = useState(false);
   const [isAddingNote, setIsAddingNote] = useState(false);
   const [newNote, setNewNote] = useState("");
+  const [deleteCheck, setDeleteCheck] = useState<ClientDeleteCheck | "loading" | "failed" | null>(null);
+  const [savingStep, setSavingStep] = useState<string | null>(null);
+  const [workforce, setWorkforce] = useState<{ assigned: ClientWorker[]; pool: ClientWorker[] } | "loading" | "failed" | null>(null);
+  const [pickWorker, setPickWorker] = useState("");
+  const [savingWorker, setSavingWorker] = useState(false);
+  // Days in the stage are counted from the day the client entered it.
+  const [now] = useState(() => Date.now());
+  const daysInStage = client.stage_entered_at
+    ? Math.max(0, Math.floor((now - new Date(client.stage_entered_at).getTime()) / 86_400_000))
+    : null;
+  const ticks = onboardingTicks(activities);
+  const onboardingItems: { id: string; label: string; done: boolean; step?: OnboardingStep }[] = [
+    { id: "assessment", label: "First assessment done", done: !!client.assessment_completed_at },
+    { id: "contract", label: "Contract stage passed", done: true },
+    ...ONBOARDING_STEPS.map((s) => ({ id: s.key, label: s.label, done: ticks[s.key] === true, step: s.key })),
+  ];
+  const onboardingDone = onboardingItems.filter((i) => i.done).length;
 
   // Document generation state
   const [isGeneratingProposal, setIsGeneratingProposal] = useState(false);
@@ -164,8 +173,53 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
     { key: "activity", label: "Activity" },
   ];
 
-  // Calculate health score
-  const healthScore = calculateHealthScore(client);
+  const openDeleteBox = async () => {
+    setShowDeleteConfirm(true);
+    setDeleteCheck("loading");
+    const result = await getClientDeleteCheck(client.id);
+    setDeleteCheck(result.success && result.data ? result.data : "failed");
+  };
+
+  const handleStep = async (step: OnboardingStep, done: boolean) => {
+    setSavingStep(step);
+    const result = await setOnboardingStep(client.id, step, done);
+    if (result.success) router.refresh();
+    else toast.error(result.error || "That tick didn't save. Try again.");
+    setSavingStep(null);
+  };
+
+  const loadWorkforce = async () => {
+    setWorkforce("loading");
+    const result = await getClientWorkforce(client.id);
+    setWorkforce(result.success && result.data ? result.data : "failed");
+  };
+
+  const handleAddWorker = async () => {
+    if (!pickWorker) return;
+    setSavingWorker(true);
+    const result = await assignTechnician(client.id, pickWorker);
+    if (result.success) {
+      toast.success("Added to this client.");
+      setPickWorker("");
+      await loadWorkforce();
+    } else {
+      toast.error(result.error || "That didn't save. Try again.");
+    }
+    setSavingWorker(false);
+  };
+
+  const handleRemoveWorker = async (worker: ClientWorker) => {
+    if (!confirm(`Take ${worker.name} off ${client.organization_name}? They stay in the workforce pool.`)) return;
+    setSavingWorker(true);
+    const result = await removeTechnician(client.id, worker.id);
+    if (result.success) {
+      toast.success(`${worker.name} is off this client.`);
+      await loadWorkforce();
+    } else {
+      toast.error(result.error || "That didn't save. Try again.");
+    }
+    setSavingWorker(false);
+  };
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -173,7 +227,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
     if (result.success) {
       router.push("/clients");
     } else {
-      alert(result.error || "Failed to delete client");
+      toast.error(result.error || "Failed to delete client");
       setIsDeleting(false);
       setShowDeleteConfirm(false);
     }
@@ -184,7 +238,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
     setIsUpdatingStage(true);
     const result = await updatePipelineStage(client.id, newStage);
     if (!result.success) {
-      alert(result.error || "Failed to update pipeline stage");
+      toast.error(result.error || "Failed to update pipeline stage");
     }
     setIsUpdatingStage(false);
     router.refresh();
@@ -209,23 +263,23 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       setNewNote("");
       router.refresh();
     } else {
-      alert(result.error || "Failed to add note");
+      toast.error(result.error || "Failed to add note");
     }
     setIsAddingNote(false);
   };
 
   const handleAnalyzeWebsite = async () => {
     if (!client.website) {
-      alert("Client has no website URL");
+      toast.error("Client has no website URL");
       return;
     }
     setIsAnalyzingWebsite(true);
     const result = await analyzeClientWebsite(client.id);
     if (result.success) {
-      alert("Website analyzed! Check notes for insights.");
+      toast.success("Website read. The notes have what it found.");
       router.refresh();
     } else {
-      alert(result.error || "Failed to analyze website");
+      toast.error(result.error || "Failed to analyze website");
     }
     setIsAnalyzingWebsite(false);
   };
@@ -240,17 +294,21 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       setGeneratedDocument(result.data.content);
       loadDocuments();
     } else {
-      alert(result.error || "Failed to generate proposal");
+      toast.error(result.error || "Failed to generate proposal");
     }
     setIsGeneratingProposal(false);
   };
 
   const handleGenerateContract = async () => {
+    if (!client.monthly_value || client.monthly_value <= 0) {
+      toast.error("Set the monthly amount for this client first (Edit). A contract can't be written with a guessed price.");
+      return;
+    }
     setIsGeneratingContract(true);
     setGeneratedDocument(null);
     const result = await generateContract(client.id, {
       servicePackage: client.service_package || "growth",
-      monthlyValue: client.monthly_value || 1500,
+      monthlyValue: client.monthly_value,
       contractTermMonths: 12,
       startDate: new Date().toISOString().split("T")[0],
       services: client.services || ["Managed IT"],
@@ -259,7 +317,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       setGeneratedDocument(result.data.content);
       loadDocuments();
     } else {
-      alert(result.error || "Failed to generate contract");
+      toast.error(result.error || "Failed to generate contract");
     }
     setIsGeneratingContract(false);
   };
@@ -289,12 +347,12 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       if (result.success) {
         loadBillingData();
       } else {
-        alert(result.error || "Failed to disable recurring billing");
+        toast.error(result.error || "Failed to disable recurring billing");
       }
     } else {
       const amount = client.monthly_value || 0;
       if (amount <= 0) {
-        alert("Please set a monthly value for this client first");
+        toast.error("Please set a monthly value for this client first");
         setIsTogglingRecurring(false);
         return;
       }
@@ -306,7 +364,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       if (result.success) {
         loadBillingData();
       } else {
-        alert(result.error || "Failed to enable recurring billing");
+        toast.error(result.error || "Failed to enable recurring billing");
       }
     }
     setIsTogglingRecurring(false);
@@ -314,7 +372,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
 
   const handleCreateInvoice = async () => {
     if (!invoiceAmount || !invoiceDescription) {
-      alert("Please fill in all fields");
+      toast.error("Please fill in all fields");
       return;
     }
     setIsCreatingInvoice(true);
@@ -324,23 +382,26 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       type: "one-time",
     });
     if (result.success) {
+      toast.success("Saved as a draft. Nothing was sent. Press Send on the invoice when it is ready.");
       setShowCreateInvoiceModal(false);
       setInvoiceAmount("");
       setInvoiceDescription("");
       loadBillingData();
     } else {
-      alert(result.error || "Failed to create invoice");
+      toast.error(result.error || "Failed to create invoice");
     }
     setIsCreatingInvoice(false);
   };
 
   const handleSendInvoice = async (stripeInvoiceId: string) => {
+    if (!confirm("Email this invoice to the client now? It can't be changed after it is sent.")) return;
     setIsSendingInvoice(stripeInvoiceId);
     const result = await sendInvoice(stripeInvoiceId);
     if (result.success) {
+      toast.success("Invoice sent.");
       loadBillingData();
     } else {
-      alert(result.error || "Failed to send invoice");
+      toast.error(result.error || "Failed to send invoice");
     }
     setIsSendingInvoice(null);
   };
@@ -351,7 +412,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
     if (result.success && result.data) {
       window.open(result.data.url, "_blank");
     } else {
-      alert(result.error || "Failed to open payment portal");
+      toast.error(result.error || "Failed to open payment portal");
     }
     setIsOpeningPortal(false);
   };
@@ -361,6 +422,9 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
     setActiveTab(tab);
     if (tab === "billing" && !billingData && !isLoadingBilling) {
       loadBillingData();
+    }
+    if (tab === "workforce" && workforce === null) {
+      loadWorkforce();
     }
   };
 
@@ -453,7 +517,8 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setShowDeleteConfirm(true)}
+              aria-label={`Delete ${client.organization_name}`}
+              onClick={openDeleteBox}
               className="text-red-600 hover:text-red-700 hover:bg-red-50"
             >
               <Trash2 className="h-4 w-4" />
@@ -465,11 +530,42 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       {/* Delete Confirmation */}
       {showDeleteConfirm && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-800 font-medium mb-2">Delete this client?</p>
-          <p className="text-red-600 text-sm mb-4">
-            This action cannot be undone. All client data will be permanently
-            removed.
-          </p>
+          <p className="text-red-800 font-medium mb-2">Delete {client.organization_name}?</p>
+          {deleteCheck === "loading" && <p className="text-red-700 text-sm mb-4">Checking what is attached to this client...</p>}
+          {deleteCheck === "failed" && (
+            <p className="text-red-700 text-sm mb-4">
+              Couldn&apos;t check what is attached to this client, so it can&apos;t be deleted right now. Close this and try again.
+            </p>
+          )}
+          {deleteCheck && typeof deleteCheck === "object" && (
+            <div className="text-red-700 text-sm mb-4 space-y-2">
+              {deleteCheck.blocks.length > 0 ? (
+                <>
+                  <p className="font-medium">It can&apos;t be deleted yet:</p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    {deleteCheck.blocks.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
+                  <p>If they have only stopped being a client, move them to the Churned stage instead. Nothing is lost that way.</p>
+                </>
+              ) : (
+                <>
+                  <p>This can&apos;t be undone. Deleting also erases:</p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>{deleteCheck.documents} {deleteCheck.documents === 1 ? "document" : "documents"} (proposals and contracts)</li>
+                    <li>{deleteCheck.history} {deleteCheck.history === 1 ? "line" : "lines"} of history and notes</li>
+                  </ul>
+                  {deleteCheck.invoices > 0 && (
+                    <p>
+                      {deleteCheck.invoices} paid or closed {deleteCheck.invoices === 1 ? "invoice stays" : "invoices stay"} in Billing, but with no client name.
+                    </p>
+                  )}
+                  <p>If they have only stopped being a client, move them to the Churned stage instead.</p>
+                </>
+              )}
+            </div>
+          )}
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -482,7 +578,7 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
             <Button
               size="sm"
               onClick={handleDelete}
-              disabled={isDeleting}
+              disabled={isDeleting || !deleteCheck || typeof deleteCheck !== "object" || deleteCheck.blocks.length > 0}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
               {isDeleting ? "Deleting..." : "Delete Client"}
@@ -495,10 +591,17 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Health Score */}
         <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-5 flex items-center gap-4">
-          <ScoreGauge score={healthScore} size="sm" />
+          <div className="p-2 rounded-lg bg-[#FEF4E2] ff-light">
+            <Clock className="h-4 w-4 text-[var(--ff-accent)]" />
+          </div>
           <div>
-            <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">Health Score</p>
-            <p className="text-sm text-[var(--ff-muted)] mt-1">Client relationship</p>
+            <p className="text-xs text-[var(--ff-subtle)] uppercase tracking-wide font-medium">In this stage</p>
+            <p className="text-2xl font-bold text-[#0F1E45]">
+              {daysInStage === null ? "–" : `${daysInStage} ${daysInStage === 1 ? "day" : "days"}`}
+            </p>
+            <p className="text-xs text-[var(--ff-subtle)] mt-1">
+              {pipelineStages[currentStageIndex]?.label ?? "Stage not set"}
+            </p>
           </div>
         </div>
 
@@ -951,47 +1054,61 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                       <h2 className="font-semibold text-[#0F1E45]">Onboarding Checklist</h2>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-[#2B4C9B]/10 text-[var(--ff-secondary)] text-xs font-semibold">
-                      In Progress
+                      {onboardingDone === onboardingItems.length ? "All done" : "In Progress"}
                     </span>
                   </div>
                   <div className="space-y-3">
-                    {[
-                      { id: "assessment", label: "Initial assessment completed", done: !!client.assessment_completed_at },
-                      { id: "contract", label: "Contract signed", done: client.pipeline_stage === "onboarding" || client.pipeline_stage === "active" },
-                      { id: "network_audit", label: "Network audit scheduled", done: false },
-                      { id: "user_accounts", label: "User accounts created", done: false },
-                      { id: "monitoring", label: "Monitoring agents deployed", done: false },
-                      { id: "documentation", label: "Documentation complete", done: false },
-                      { id: "training", label: "Training scheduled", done: false },
-                    ].map((item) => (
-                      <div
-                        key={item.id}
-                        className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
-                          item.done ? "bg-[#2B4C9B]/10" : "bg-white ff-light border border-[#CBD2E3]"
-                        }`}
-                      >
-                        {item.done ? (
-                          <CheckCircle className="h-5 w-5 text-[var(--ff-secondary)]" />
-                        ) : (
-                          <Square className="h-5 w-5 text-[#CBD2E3]" />
-                        )}
-                        <span className={`text-sm ${item.done ? "text-[var(--ff-secondary)] font-medium" : "text-[var(--ff-muted)]"}`}>
-                          {item.label}
-                        </span>
-                      </div>
-                    ))}
+                    {onboardingItems.map((item) => {
+                      const row = `flex w-full items-center gap-3 p-3 rounded-lg text-left transition-all ${
+                        item.done ? "bg-[#2B4C9B]/10" : "bg-white ff-light border border-[#CBD2E3]"
+                      }`;
+                      const inside = (
+                        <>
+                          {item.done ? (
+                            <CheckCircle className="h-5 w-5 shrink-0 text-[var(--ff-secondary)]" />
+                          ) : (
+                            <Square className="h-5 w-5 shrink-0 text-[var(--ff-subtle)]" />
+                          )}
+                          <span className={`text-sm ${item.done ? "text-[var(--ff-secondary)] font-medium" : "text-[var(--ff-muted)]"}`}>
+                            {item.label}
+                          </span>
+                        </>
+                      );
+                      const step = item.step;
+                      return step ? (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={item.done}
+                          disabled={savingStep !== null}
+                          onClick={() => handleStep(step, !item.done)}
+                          className={`${row} hover:border-[#2B4C9B] disabled:opacity-60`}
+                        >
+                          {inside}
+                          {savingStep === step && <span className="ml-auto text-xs text-[var(--ff-subtle)]">Saving...</span>}
+                        </button>
+                      ) : (
+                        <div key={item.id} className={row}>
+                          {inside}
+                        </div>
+                      );
+                    })}
+                    <p className="text-xs text-[var(--ff-subtle)]">
+                      Click a step to tick it or untick it. Each tick is saved in this client&apos;s history with your name.
+                    </p>
                   </div>
                   <div className="mt-4 pt-4 border-t border-[#CBD2E3]">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-[var(--ff-subtle)]">Onboarding Progress</span>
                       <span className="font-medium text-[var(--ff-secondary)]">
-                        {[!!client.assessment_completed_at, true].filter(Boolean).length} / 7 complete
+                        {onboardingDone} / {onboardingItems.length} complete
                       </span>
                     </div>
                     <div className="mt-2 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-[#2B4C9B] to-[#5B7FD1]"
-                        style={{ width: `${([!!client.assessment_completed_at, true].filter(Boolean).length / 7) * 100}%` }}
+                        style={{ width: `${(onboardingDone / onboardingItems.length) * 100}%` }}
                       />
                     </div>
                   </div>
@@ -1479,15 +1596,70 @@ export function ClientDetailView({ client, activities }: ClientDetailViewProps) 
                   Assigned Workforce
                 </h2>
               </div>
-              <div className="p-8 text-center">
-                <Wrench className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
-                <p className="text-sm text-[var(--ff-subtle)]">
-                  No technicians assigned yet
-                </p>
-                <p className="text-xs text-[var(--ff-subtle)] mt-1">
-                  Assign workforce pool members once the contract is signed
-                </p>
-              </div>
+              {(workforce === null || workforce === "loading") && (
+                <p className="p-8 text-center text-sm text-[var(--ff-subtle)]">Loading...</p>
+              )}
+              {workforce === "failed" && (
+                <div className="p-6 text-center">
+                  <p role="alert" className="text-sm text-[#B42318]">The workforce list didn&apos;t load. Don&apos;t read this as nobody assigned.</p>
+                  <Button variant="outline" size="sm" className="mt-3" onClick={loadWorkforce}>Try again</Button>
+                </div>
+              )}
+              {workforce && typeof workforce === "object" && (
+                <div>
+                  {workforce.assigned.length > 0 ? (
+                    <ul className="divide-y divide-[#CBD2E3]">
+                      {workforce.assigned.map((w) => (
+                        <li key={w.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-medium text-[#0F1E45]">{w.name}</p>
+                            <p className="text-xs text-[var(--ff-subtle)]">
+                              {[w.email, w.phone, w.certifications.join(", ")].filter(Boolean).join(" · ")}
+                            </p>
+                          </div>
+                          <Button variant="outline" size="sm" disabled={savingWorker} onClick={() => handleRemoveWorker(w)}>
+                            Take off this client
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="p-8 text-center">
+                      <Wrench className="h-8 w-8 text-[#CBD2E3] mx-auto mb-2" />
+                      <p className="text-sm text-[var(--ff-subtle)]">Nobody from the workforce pool is on this client yet.</p>
+                    </div>
+                  )}
+                  <div className="p-4 border-t border-[#CBD2E3]">
+                    {workforce.pool.length > 0 ? (
+                      <div className="flex flex-wrap items-end gap-3">
+                        <label className="text-sm text-[var(--ff-muted)]">
+                          <span className="block mb-1 font-medium text-[#0F1E45]">Add someone from the pool</span>
+                          <select
+                            value={pickWorker}
+                            onChange={(e) => setPickWorker(e.target.value)}
+                            className="min-w-[16rem] rounded-lg border border-[#CBD2E3] bg-white px-3 py-2 text-sm text-[#0F1E45]"
+                          >
+                            <option value="">Pick a person</option>
+                            {workforce.pool.map((w) => (
+                              <option key={w.id} value={w.id}>
+                                {w.name}{w.availability === "available" ? "" : w.availability === "assigned" ? " (assigned elsewhere)" : " (not available)"}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <Button size="sm" disabled={!pickWorker || savingWorker} onClick={handleAddWorker}>
+                          {savingWorker ? "Saving..." : "Add to this client"}
+                        </Button>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-[var(--ff-subtle)]">
+                        There is nobody else in the workforce pool.{" "}
+                        <Link href="/workforce" className="font-medium text-[var(--ff-secondary)] underline">Add people on the Workforce page.</Link>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </motion.div>
           )}
 

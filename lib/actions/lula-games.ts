@@ -88,7 +88,9 @@ export interface ReviewGame extends MyGame {
 }
 export async function loadGameReview(): Promise<ReviewGame[]> {
   if (!(await getLulaReviewer())) return [];
-  const { data } = await createAdminClient().from("lula_games").select(`${CARD}, status, note, plays, data`).neq("status", "removed").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await createAdminClient().from("lula_games").select(`${CARD}, status, note, plays, data`).neq("status", "removed").order("created_at", { ascending: false }).limit(100);
+  // A failed read must not look like "no games to check". A table that isn't set up yet is not a failure.
+  if (error && !["42P01", "PGRST205"].includes(error.code)) throw new Error(`LULA kid-made games didn't load: ${error.message}`);
   return (data ?? []).flatMap((g) => {
     const clean = cleanGame(g.data);
     return clean ? [{ ...(g as unknown as MyGame), data: clean }] : [];

@@ -303,11 +303,30 @@ export async function deleteEvent(id: string): Promise<ActionResult> {
   try {
     const supabase = await createServerSupabaseClient();
 
-    const { error } = await supabase.from("events").delete().eq("id", id);
+    // Deleting an event erases everyone signed up for it, with their payment record. Never do that by accident.
+    const { count, error: countError } = await createAdminClient()
+      .from("event_attendees")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", id);
+    if (countError) {
+      console.error("Error counting attendees:", countError);
+      return { success: false, error: "Couldn't check who is signed up, so the event was not deleted. Try again." };
+    }
+    if ((count ?? 0) > 0) {
+      return {
+        success: false,
+        error: `${count} ${count === 1 ? "sign-up is" : "sign-ups are"} on this event. Deleting it would erase them and their payment records. Cancel the event instead.`,
+      };
+    }
+
+    const { data: gone, error } = await supabase.from("events").delete().eq("id", id).select("id");
 
     if (error) {
       console.error("Error deleting event:", error);
       return { success: false, error: error.message };
+    }
+    if (!gone?.length) {
+      return { success: false, error: "The event was not deleted. Your role may not be allowed to delete events. It is still here." };
     }
 
     revalidatePath("/events-admin");
@@ -317,6 +336,83 @@ export async function deleteEvent(id: string): Promise<ActionResult> {
     console.error("Error in deleteEvent:", error);
     return { success: false, error: "Failed to delete event" };
   }
+}
+
+// ============================================================================
+// CANCEL OR BRING BACK AN EVENT (Admin)
+// ============================================================================
+
+/** Cancelling keeps the event and everyone signed up. It closes sign-ups. It emails and refunds nobody. */
+export async function setEventCancelled(id: string, cancelled: boolean): Promise<ActionResult> {
+  await getStaffFor("/events-admin");
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from("events")
+      .update({ is_cancelled: cancelled })
+      .eq("id", id)
+      .select("id");
+    if (error) {
+      console.error("Error cancelling event:", error);
+      return { success: false, error: "That didn't save. Try again." };
+    }
+    if (!data?.length) {
+      return { success: false, error: "That didn't save. Your role may not be allowed to change events." };
+    }
+    revalidatePath("/events-admin");
+    revalidatePath(`/events-admin/${id}`);
+    revalidatePath("/events");
+    return { success: true };
+  } catch (error) {
+    console.error("Error in setEventCancelled:", error);
+    return { success: false, error: "That didn't save. Try again." };
+  }
+}
+
+// ============================================================================
+// TICKET MONEY
+// ============================================================================
+
+/**
+ * Ticket money really taken, event by event: what each sign-up paid (ticket types and add-ons included),
+ * less what was given back. Null when it could not be read, so a page can say so instead of showing $0.
+ */
+async function ticketMoneyByEvent(): Promise<Map<string, number> | null> {
+  const db = createAdminClient();
+  const out = new Map<string, number>();
+  for (let from = 0; from < 50000; from += 1000) {
+    const { data, error } = await db
+      .from("event_attendees")
+      .select("event_id, total_paid, refund_amount")
+      .in("payment_status", ["paid", "refunded", "partial_refund"])
+      .order("id")
+      .range(from, from + 999);
+    if (error) {
+      console.error("Error reading ticket money:", error);
+      return null;
+    }
+    for (const a of data ?? []) {
+      out.set(a.event_id, (out.get(a.event_id) ?? 0) + (Number(a.total_paid) || 0) - (Number(a.refund_amount) || 0));
+    }
+    if (!data || data.length < 1000) return out;
+  }
+  return null;
+}
+
+/** One event's ticket money, for its own page. Null when it could not be read. */
+export async function getEventTicketMoney(id: string): Promise<number | null> {
+  await getStaffFor("/events-admin");
+  const { data, error } = await createAdminClient()
+    .from("event_attendees")
+    .select("total_paid, refund_amount")
+    .eq("event_id", id)
+    .in("payment_status", ["paid", "refunded", "partial_refund"])
+    .limit(5000);
+  if (error) {
+    console.error("Error reading an event's ticket money:", error);
+    return null;
+  }
+  return (data ?? []).reduce((sum, a) => sum + (Number(a.total_paid) || 0) - (Number(a.refund_amount) || 0), 0);
 }
 
 // ============================================================================
@@ -462,7 +558,7 @@ export async function updateEvent(
       return { success: false, error: error.message };
     }
 
-    revalidatePath("/dashboard/events-admin");
+    revalidatePath("/events-admin");
     revalidatePath("/events");
     return { success: true, data };
   } catch (error) {
@@ -507,7 +603,8 @@ export async function getEventAttendees(
 export async function getEventsStats(): Promise<ActionResult<{
   upcoming: number;
   totalRegistered: number;
-  totalRevenue: number;
+  /** Null when the ticket money could not be read. */
+  totalRevenue: number | null;
   avgAttendance: number;
 }>> {
   await getStaffFor("/events-admin");
@@ -531,13 +628,9 @@ export async function getEventsStats(): Promise<ActionResult<{
 
     const totalRegistered = events?.reduce((sum, e) => sum + (e.tickets_sold || 0), 0) || 0;
 
-    // Calculate revenue (ticket_price * tickets_sold for paid events)
-    const totalRevenue = events?.reduce((sum, e) => {
-      if (e.ticket_price && e.tickets_sold) {
-        return sum + (e.ticket_price * e.tickets_sold);
-      }
-      return sum;
-    }, 0) || 0;
+    // Money really taken for tickets, less refunds. Not price times tickets.
+    const money = await ticketMoneyByEvent();
+    const totalRevenue = money ? [...money.values()].reduce((sum, n) => sum + n, 0) : null;
 
     // Calculate average attendance rate for past events
     const pastEvents = events?.filter(
@@ -589,7 +682,8 @@ export interface AdminEventDisplay {
   is_published: boolean | null;
   is_cancelled: boolean | null;
   status: "upcoming" | "live" | "completed" | "cancelled";
-  revenue: number;
+  /** Ticket money taken, less refunds. Null when it could not be read. */
+  revenue: number | null;
 }
 
 export async function getAdminEventsDisplay(): Promise<ActionResult<AdminEventDisplay[]>> {
@@ -607,6 +701,8 @@ export async function getAdminEventsDisplay(): Promise<ActionResult<AdminEventDi
       console.error("Error fetching admin events:", error);
       return { success: false, error: error.message };
     }
+
+    const money = await ticketMoneyByEvent();
 
     const eventsDisplay: AdminEventDisplay[] = (data || []).map((e) => {
       const startDate = new Date(e.start_datetime);
@@ -642,7 +738,7 @@ export async function getAdminEventsDisplay(): Promise<ActionResult<AdminEventDi
         is_published: e.is_published,
         is_cancelled: e.is_cancelled,
         status,
-        revenue: (e.ticket_price || 0) * (e.tickets_sold || 0),
+        revenue: money ? money.get(e.id) ?? 0 : null,
       };
     });
 

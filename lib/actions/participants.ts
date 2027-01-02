@@ -1,6 +1,6 @@
 "use server";
 
-import { cohortWeek as weekOfCohort, todayInLA } from "@/lib/day";
+import { cohortWeek as weekOfCohort, todayInLA, programProgress, type CohortDates } from "@/lib/day";
 import { searchText } from "@/lib/search-text";
 import { getStaffFor } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
@@ -126,7 +126,7 @@ export async function createParticipant(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/programs/participants");
+    revalidatePath("/program-management/participants");
     return { success: true, data };
   } catch (error) {
     console.error("Error in createParticipant:", error);
@@ -228,6 +228,169 @@ export async function getParticipant(id: string): Promise<ActionResult<Participa
 }
 
 // ============================================================================
+// MOVING A CASE TO ANOTHER CASE MANAGER (admins)
+// ============================================================================
+
+/** Staff who can hold a case: active case managers and admins. Admins only. */
+export async function listCaseManagers(): Promise<{ id: string; name: string }[] | null> {
+  const staff = await getStaffFor("/program-management");
+  if (staff.role !== "super_admin") return [];
+  const { data, error } = await createAdminClient()
+    .from("users")
+    .select("id, full_name, role, is_active")
+    .in("role", ["case_worker", "super_admin"])
+    .eq("is_active", true)
+    .order("full_name");
+  if (error) {
+    console.error("Error listing case managers:", error);
+    return null;
+  }
+  return (data ?? []).map((u) => ({ id: u.id as string, name: (u.full_name as string) || "No name" }));
+}
+
+/** Give a person's case to another case manager, or back to their cohort's own (null). Admins only. */
+export async function moveCase(participantId: string, toStaffId: string | null): Promise<ActionResult<{ name: string | null }>> {
+  const staff = await getStaffFor("/program-management");
+  if (staff.role !== "super_admin") return { success: false, error: "Only an admin can move a case." };
+  try {
+    const db = createAdminClient();
+    let name: string | null = null;
+    if (toStaffId) {
+      const { data: to } = await db.from("users").select("full_name, role, is_active").eq("id", toStaffId).maybeSingle();
+      if (!to || to.is_active === false || !["case_worker", "super_admin"].includes(to.role)) {
+        return { success: false, error: "That person can't hold a case. Nothing was changed." };
+      }
+      name = to.full_name;
+    }
+    const { data, error } = await db
+      .from("participants")
+      .update({ assigned_case_worker: toStaffId })
+      .eq("id", participantId)
+      .select("id");
+    if (error || !data?.length) {
+      if (error) console.error("Error moving a case:", error);
+      return { success: false, error: "The case was not moved. Try again." };
+    }
+    await db.from("activities").insert({
+      activity_type: "case_moved",
+      description: name ? `Case moved to ${name}` : "Case given back to the cohort's case manager",
+      participant_id: participantId,
+      metadata: { to: toStaffId },
+      performed_by: staff.id,
+    });
+    revalidatePath("/program-management/participants");
+    revalidatePath(`/program-management/participants/${participantId}`);
+    revalidatePath("/travis");
+    return { success: true, data: { name } };
+  } catch (error) {
+    console.error("Error in moveCase:", error);
+    return { success: false, error: "The case was not moved. Try again." };
+  }
+}
+
+// ============================================================================
+// PROGRESS, AND THE EXPORT
+// ============================================================================
+
+/** The dates of the cohorts these people are in, keyed by cohort id. Null when they could not be read. */
+export async function getCohortDates(cohortIds: (string | null)[]): Promise<Record<string, CohortDates> | null> {
+  await getStaffFor("/program-management");
+  const ids = [...new Set(cohortIds.filter((id): id is string => !!id))];
+  if (!ids.length) return {};
+  const out: Record<string, CohortDates> = {};
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await createAdminClient()
+      .from("cohorts")
+      .select("id, start_date, end_date, total_weeks")
+      .in("id", ids.slice(i, i + 200));
+    if (error) {
+      console.error("Error reading cohort dates:", error);
+      return null;
+    }
+    for (const c of data ?? []) out[c.id] = { start_date: c.start_date, end_date: c.end_date, total_weeks: c.total_weeks };
+  }
+  return out;
+}
+
+/**
+ * Who holds each of these people's cases, by participant id: the person the case was given to,
+ * or else their cohort's case manager. Null when it could not be read.
+ */
+export async function getCaseHolders(
+  people: { id: string; assigned_case_worker: string | null; cohort_id: string | null }[]
+): Promise<Record<string, { name: string; viaCohort: boolean }> | null> {
+  await getStaffFor("/program-management");
+  const db = createAdminClient();
+  const cohortIds = [...new Set(people.filter((p) => !p.assigned_case_worker && p.cohort_id).map((p) => p.cohort_id as string))];
+  const cohortHolder: Record<string, string | null> = {};
+  if (cohortIds.length) {
+    const { data, error } = await db.from("cohorts").select("id, case_worker").in("id", cohortIds.slice(0, 500));
+    if (error) {
+      console.error("Error reading cohort case managers:", error);
+      return null;
+    }
+    for (const c of data ?? []) cohortHolder[c.id] = c.case_worker;
+  }
+  const holderOf = (p: (typeof people)[number]) => p.assigned_case_worker ?? (p.cohort_id ? cohortHolder[p.cohort_id] ?? null : null);
+  const staffIds = [...new Set(people.map(holderOf).filter((id): id is string => !!id))];
+  const names: Record<string, string> = {};
+  if (staffIds.length) {
+    const { data, error } = await db.from("users").select("id, full_name, email").in("id", staffIds.slice(0, 500));
+    if (error) {
+      console.error("Error reading case manager names:", error);
+      return null;
+    }
+    for (const u of data ?? []) names[u.id] = u.full_name || u.email || "No name";
+  }
+  const out: Record<string, { name: string; viaCohort: boolean }> = {};
+  for (const p of people) {
+    const holder = holderOf(p);
+    if (holder) out[p.id] = { name: names[holder] ?? "Someone no longer on staff", viaCohort: !p.assigned_case_worker };
+  }
+  return out;
+}
+
+/** Every participant that matches the filters (not only the page on screen), as rows for the spreadsheet file. */
+export async function exportParticipants(filters: {
+  program?: ProgramType;
+  status?: ParticipantStatus;
+  search?: string;
+}): Promise<ActionResult<{ rows: (string | number | null)[][]; cutOff: boolean }>> {
+  await getStaffFor("/program-management");
+  const FAILED = "The export didn't work. No file was made. Try again.";
+  const MOST = 20000;
+  const people: Participant[] = [];
+  let cutOff = true;
+  for (let offset = 0; offset < MOST; offset += 1000) {
+    const page = await getParticipants({ ...filters, limit: 1000, offset });
+    if (!page.success || !page.data) return { success: false, error: FAILED };
+    people.push(...page.data.participants);
+    if (page.data.participants.length < 1000) {
+      cutOff = false;
+      break;
+    }
+  }
+  const cohorts = await getCohortDates(people.map((p) => p.cohort_id));
+  if (!cohorts) return { success: false, error: FAILED };
+  return {
+    success: true,
+    data: {
+      cutOff,
+      rows: people.map((p) => [
+        p.first_name,
+        p.last_name,
+        p.email,
+        p.phone,
+        p.program,
+        p.status,
+        programProgress(p.status, p.cohort_id ? cohorts[p.cohort_id] : null).label,
+        p.created_at?.slice(0, 10) ?? null,
+      ]),
+    },
+  };
+}
+
+// ============================================================================
 // UPDATE PARTICIPANT
 // ============================================================================
 
@@ -238,6 +401,12 @@ export async function updateParticipant(
   await getStaffFor("/program-management");
   try {
     const supabase = await createServerSupabaseClient();
+
+    // The day someone finishes is what "graduates this month" counts. The edit box never set it.
+    if (updates.status === "completed" && !updates.completed_at) {
+      const { data: before } = await supabase.from("participants").select("completed_at").eq("id", id).maybeSingle();
+      if (!before?.completed_at) updates = { ...updates, completed_at: new Date().toISOString() };
+    }
 
     const { data, error } = await supabase
       .from("participants")
@@ -261,8 +430,8 @@ export async function updateParticipant(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/programs/participants");
-    revalidatePath(`/dashboard/programs/participants/${id}`);
+    revalidatePath("/program-management/participants");
+    revalidatePath(`/program-management/participants/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updateParticipant:", error);
@@ -313,8 +482,8 @@ export async function updateParticipantStatus(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/programs/participants");
-    revalidatePath(`/dashboard/programs/participants/${id}`);
+    revalidatePath("/program-management/participants");
+    revalidatePath(`/program-management/participants/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updateParticipantStatus:", error);
@@ -360,8 +529,8 @@ export async function updateParticipantProgress(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/programs/participants");
-    revalidatePath(`/dashboard/programs/participants/${id}`);
+    revalidatePath("/program-management/participants");
+    revalidatePath(`/program-management/participants/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updateParticipantProgress:", error);
@@ -433,7 +602,7 @@ export async function addCheckin(
       performed_by: user.id,
     });
 
-    revalidatePath(`/dashboard/programs/participants/${participantId}`);
+    revalidatePath(`/program-management/participants/${participantId}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in addCheckin:", error);
@@ -542,7 +711,7 @@ export async function updateCertificationStatus(
       performed_by: null,
     });
 
-    revalidatePath(`/dashboard/programs/participants/${id}`);
+    revalidatePath(`/program-management/participants/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updateCertificationStatus:", error);
@@ -773,15 +942,20 @@ export async function getProgramStats(): Promise<ActionResult<{
     const supabase = await createServerSupabaseClient();
 
     // Get all participants
-    const { data: participants } = await supabase
+    const { data: participants, error: peopleError } = await supabase
       .from("participants")
       .select("status, program, completed_at");
 
     // Get active cohorts count
-    const { data: cohorts } = await supabase
+    const { data: cohorts, error: cohortsError } = await supabase
       .from("cohorts")
       .select("id, program")
       .eq("is_active", true);
+
+    if (peopleError || cohortsError) {
+      console.error("Error in getProgramStats:", peopleError ?? cohortsError);
+      return { success: false, error: "Failed to fetch program stats" };
+    }
 
     const enrolled = participants?.filter((p) =>
       ["enrolled", "active", "in_progress"].includes(p.status)
@@ -792,14 +966,14 @@ export async function getProgramStats(): Promise<ActionResult<{
     // Count unique programs with active cohorts
     const uniquePrograms = new Set(cohorts?.map((c) => c.program) || []);
 
-    // Count graduates this month
-    const startOfMonth = new Date();
-    startOfMonth.setDate(1);
-    startOfMonth.setHours(0, 0, 0, 0);
+    // Count graduates this month, by the Los Angeles calendar
+    const laMonth = (when: string | Date) =>
+      new Date(when).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit" });
+    const thisMonth = laMonth(new Date());
 
     const thisMonthGraduates = participants?.filter((p) => {
       if (p.status !== "completed" || !p.completed_at) return false;
-      return new Date(p.completed_at) >= startOfMonth;
+      return laMonth(p.completed_at) === thisMonth;
     }).length || 0;
 
     return {
@@ -995,13 +1169,15 @@ export async function getParticipantWithAllData(id: string): Promise<ActionResul
       cohort = cohortData;
     }
 
-    // Fetch case worker if assigned
+    // Who holds the case: the person it was given to, or else the cohort's own case manager.
+    // (My cases already works this way; this page used to say "none" for the second kind.)
     let caseWorker = null;
-    if (participant.assigned_case_worker) {
+    const holder = participant.assigned_case_worker ?? cohort?.case_worker ?? null;
+    if (holder) {
       const { data: userData } = await supabase
         .from("users")
         .select("*")
-        .eq("id", participant.assigned_case_worker)
+        .eq("id", holder)
         .single();
       caseWorker = userData;
     }

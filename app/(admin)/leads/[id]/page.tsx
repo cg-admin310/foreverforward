@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
-import { getLead, getLeadActivities } from "@/lib/actions/leads";
+import { getLead, getLeadActivities, listLeadOwners } from "@/lib/actions/leads";
+import { getStaffUser } from "@/lib/auth";
+import { canOpen } from "@/lib/staff/areas";
 import { LeadDetailView } from "./lead-detail-view";
 
 interface PageProps {
@@ -11,9 +13,11 @@ interface PageProps {
 export default async function LeadDetailPage({ params }: PageProps) {
   const { id } = await params;
 
-  const [leadResult, activitiesResult] = await Promise.all([
+  const [leadResult, activitiesResult, staff, owners] = await Promise.all([
     getLead(id),
     getLeadActivities(id),
+    getStaffUser(),
+    listLeadOwners(),
   ]);
 
   if (!leadResult.success || !leadResult.data) {
@@ -23,6 +27,13 @@ export default async function LeadDetailPage({ params }: PageProps) {
   return (
     <LeadDetailView
       lead={leadResult.data}
+      meId={staff.id}
+      owners={owners}
+      can={{
+        remove: staff.role === "super_admin",
+        toParticipant: canOpen(staff.role, "/program-management/participants"),
+        toClient: canOpen(staff.role, "/clients"),
+      }}
       activities={(activitiesResult.data?.activities || []) as Array<{
         id: string;
         activity_type: string;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ChevronDown,
   Settings,
   LogOut,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { areaOf, ROLE_NAMES } from "@/lib/staff/areas";
+import { cn } from "@/lib/utils";
 
 interface TopbarProps {
   user?: {
@@ -18,13 +20,16 @@ interface TopbarProps {
     full_name?: string | null;
   };
   role?: string;
+  /** Everything waiting on this person. It links to Home, where the list is. */
+  waiting?: { count: number; urgent: boolean; unread: boolean };
   onMenuClick?: () => void;
 }
 
-export function Topbar({ user, role, onMenuClick }: TopbarProps) {
+export function Topbar({ user, role, waiting, onMenuClick }: TopbarProps) {
   const router = useRouter();
   // Where you are, for pages deep inside an area and for the phone, where the menu is closed.
-  const area = areaOf(usePathname());
+  const pathname = usePathname();
+  const area = areaOf(pathname);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   const handleSignOut = async () => {
@@ -56,6 +61,21 @@ export function Topbar({ user, role, onMenuClick }: TopbarProps) {
 
       {/* Right side */}
       <div className="flex items-center gap-2">
+        {waiting && (waiting.count > 0 || waiting.unread) && pathname !== "/dashboard" && (
+          <Link
+            href="/dashboard"
+            className={cn("inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors", waiting.urgent ? "bg-[#FDECEC] text-[#B42318] hover:bg-[#FBD9D9]" : "bg-[#FEF4E2] text-[#8A5A00] hover:bg-[#FCE7C2]")}
+          >
+            {waiting.urgent && <AlertTriangle className="h-4 w-4" aria-hidden />}
+            {waiting.count > 0 ? (
+              <>
+                <span className="tabular-nums">{waiting.count}</span> waiting<span className="max-sm:hidden"> on you</span>
+              </>
+            ) : (
+              "Couldn't check what's waiting"
+            )}
+          </Link>
+        )}
         {/* User menu */}
         <div className="relative">
           <button

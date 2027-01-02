@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { markImpactUpdateSent } from "@/lib/actions/donations";
 import { motion } from "framer-motion";
 import {
   Heart,
@@ -66,7 +69,8 @@ interface DonationStats {
 }
 
 interface PendingAction {
-  type: "thank_you" | "impact_update" | "milestone" | "tier_upgrade";
+  type: "thank_you" | "impact_update" | "milestone" | "tier_upgrade" | "statement";
+  href?: string;
   donorId?: string;
   donationId?: string;
   email: string;
@@ -143,6 +147,24 @@ export function DonationsClient({
   const [tierFilter, setTierFilter] = useState("all");
   const [isExporting, setIsExporting] = useState(false);
   const [showAllActions, setShowAllActions] = useState(false);
+  const router = useRouter();
+  const [markingDone, setMarkingDone] = useState<string | null>(null);
+  const handleImpactDone = async (donationId: string, name: string) => {
+    setMarkingDone(donationId);
+    try {
+      const result = await markImpactUpdateSent(donationId);
+      if (result.success) {
+        toast.success(`Marked done for ${name}.`);
+        router.refresh();
+      } else {
+        toast.error(result.error || "That didn't save. Try again.");
+      }
+    } catch {
+      toast.error("That didn't save. Refresh the page and try again.");
+    } finally {
+      setMarkingDone(null);
+    }
+  };
 
   const handleExport = async () => {
     setIsExporting(true);
@@ -406,24 +428,37 @@ export function DonationsClient({
                     impact_update: { icon: BarChart3, color: "text-blue-600", bg: "bg-blue-50" },
                     milestone: { icon: Award, color: "text-[var(--ff-accent)]", bg: "bg-[#FEF4E2] ff-light" },
                     tier_upgrade: { icon: TrendingUp, color: "text-[var(--ff-secondary)]", bg: "bg-[#E8EEFB] ff-light" },
+                    statement: { icon: BarChart3, color: "text-[var(--ff-secondary)]", bg: "bg-[#E8EEFB] ff-light" },
                   };
                   const config = actionIcons[action.type];
                   const IconComponent = config.icon;
 
                   return (
-                    <Link key={index} href={`/donations/donors/${action.donationId}`} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[#F5F7FC] transition-colors">
-                      <div className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}>
-                        <IconComponent className={`h-4 w-4 ${config.color}`} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[#0F1E45] truncate">
-                          {action.name}
-                        </p>
-                        <p className="text-xs text-[var(--ff-subtle)] truncate">
-                          {action.description}
-                        </p>
-                      </div>
-                    </Link>
+                    <div key={index}>
+                      <Link href={action.href ?? `/donations/donors/${action.donationId}`} className="flex min-w-0 items-start gap-3 p-2 rounded-lg hover:bg-[#F5F7FC] transition-colors">
+                        <div className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}>
+                          <IconComponent className={`h-4 w-4 ${config.color}`} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-[#0F1E45] truncate">
+                            {action.name}
+                          </p>
+                          <p className="text-xs text-[var(--ff-subtle)]">
+                            {action.description}
+                          </p>
+                        </div>
+                      </Link>
+                      {action.type === "impact_update" && action.donationId && (
+                        <button
+                          type="button"
+                          disabled={markingDone !== null}
+                          onClick={() => handleImpactDone(action.donationId!, action.name)}
+                          className="mb-1 ml-[3.25rem] rounded-lg border border-[#CBD2E3] bg-white px-2.5 py-1 text-xs font-medium text-[#0F1E45] hover:border-[#2B4C9B] disabled:opacity-60"
+                        >
+                          {markingDone === action.donationId ? "Saving..." : "Done"}
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>

@@ -16,7 +16,7 @@ import {
   Play,
   User,
 } from "lucide-react";
-import { cohortStatus, cohortWeek, dayLabel } from "@/lib/day";
+import { cohortStatus, cohortWeek, dayLabel, programProgress } from "@/lib/day";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,6 +45,8 @@ interface CohortDetailClientProps {
   cohort: CohortWithStats;
   participants: Participant[];
 }
+
+const STATUS_ICONS: Record<string, typeof Clock> = { active: Play, upcoming: Clock, completed: CheckCircle };
 
 export function CohortDetailClient({ cohort, participants }: CohortDetailClientProps) {
   const router = useRouter();
@@ -79,20 +81,7 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
     }
   };
 
-  const getStatusIcon = () => {
-    switch (status) {
-      case "active":
-        return Play;
-      case "upcoming":
-        return Clock;
-      case "completed":
-        return CheckCircle;
-      default:
-        return Clock;
-    }
-  };
-
-  const StatusIcon = getStatusIcon();
+  const StatusIcon = STATUS_ICONS[status] ?? Clock;
   const currentWeek = getCurrentWeek();
   const totalWeeks = cohort.total_weeks || 8;
 
@@ -404,17 +393,19 @@ export function CohortDetailClient({ cohort, participants }: CohortDetailClientP
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <div className="w-24 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-[#2B4C9B] rounded-full"
-                                style={{ width: `${participant.progress_percentage || 0}%` }}
-                              />
-                            </div>
-                            <span className="text-sm text-[var(--ff-subtle)]">
-                              {participant.progress_percentage || 0}%
-                            </span>
-                          </div>
+                          {(() => {
+                            const progress = programProgress(participant.status, cohort);
+                            return (
+                              <div className="flex items-center gap-2">
+                                {progress.percent !== null && (
+                                  <div className="w-24 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
+                                    <div className="h-full bg-[#2B4C9B] rounded-full" style={{ width: `${progress.percent}%` }} />
+                                  </div>
+                                )}
+                                <span className="text-sm text-[var(--ff-subtle)]">{progress.label}</span>
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">

@@ -4,6 +4,25 @@ import { getStaffFor } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { ProgramType } from "@/types/database";
 import { netCash } from "@/lib/gifts";
+import { reportsFor, type ReportId } from "@/lib/staff/reports";
+
+/** Each report is for the roles that own that part of the work. The database would hand anyone else zeros, which read as real. */
+async function mayRead(report: ReportId): Promise<boolean> {
+  const staff = await getStaffFor("/reports");
+  return reportsFor(staff.role).includes(report);
+}
+const NOT_YOURS = { success: false, error: "That report isn't one your role can open." };
+
+/** "2027-01" for a moment, by the Los Angeles calendar. */
+const laMonth = (when: string | Date) => new Date(when).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit" });
+/** The last six months, oldest first, as a key to sort rows into and a short name to show. Whole months, last day included. */
+function lastSixMonths(): { key: string; name: string }[] {
+  const [y, m] = laMonth(new Date()).split("-").map(Number);
+  return [5, 4, 3, 2, 1, 0].map((back) => {
+    const d = new Date(Date.UTC(y, m - 1 - back, 15));
+    return { key: d.toISOString().slice(0, 7), name: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }) };
+  });
+}
 
 // =============================================================================
 // TYPES
@@ -29,10 +48,6 @@ export interface ProgramOutcomesReport {
   totalEnrolled: number;
   totalCompleted: number;
   totalActive: number;
-  certificationsPassed: number;
-  certificationsFailed: number;
-  certificationsPending: number;
-  passRate: number;
 }
 
 export interface FinancialSummaryReport {
@@ -69,10 +84,13 @@ export interface DonationSummaryReport {
 
 export interface EventAttendanceReport {
   totalEvents: number;
+  /** Paid sign-ups (tickets). */
   totalAttendees: number;
+  /** People marked as checked in at the door. */
+  totalCheckedIn: number;
   totalRevenue: number;
   avgAttendance: number;
-  eventStats: { name: string; attendees: number; revenue: number; date: string }[];
+  eventStats: { name: string; attendees: number; checkedIn: number; revenue: number; date: string }[];
 }
 
 // =============================================================================
@@ -91,7 +109,7 @@ const PROGRAM_NAMES: Record<ProgramType, string> = {
 export async function getProgramOutcomesReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<ProgramOutcomesReport>> {
-  await getStaffFor("/reports");
+  if (!(await mayRead("program_outcomes"))) return NOT_YOURS;
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -157,14 +175,8 @@ export async function getProgramOutcomesReport(
       }))
       .sort((a, b) => b.enrolled - a.enrolled);
 
-    // For now, we'll use estimated certification data based on program completions
-    // In production, this would come from a certifications table
-    const certificationsPassed = Math.round(totalCompleted * 0.85);
-    const certificationsFailed = Math.round(totalCompleted * 0.10);
-    const certificationsPending = Math.round(totalActive * 0.3);
-    const passRate = certificationsPassed + certificationsFailed > 0
-      ? Math.round((certificationsPassed / (certificationsPassed + certificationsFailed)) * 100)
-      : 0;
+    // Certification results are not in this report: nothing records them yet, and the
+    // numbers that used to show here were guesses worked out from the completion counts.
 
     return {
       success: true,
@@ -173,10 +185,6 @@ export async function getProgramOutcomesReport(
         totalEnrolled,
         totalCompleted,
         totalActive,
-        certificationsPassed,
-        certificationsFailed,
-        certificationsPending,
-        passRate,
       },
     };
   } catch (error) {
@@ -192,7 +200,7 @@ export async function getProgramOutcomesReport(
 export async function getFinancialSummaryReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<FinancialSummaryReport>> {
-  await getStaffFor("/reports");
+  if (!(await mayRead("financial_summary"))) return NOT_YOURS;
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -214,6 +222,7 @@ export async function getFinancialSummaryReport(
 
     if (donationsError) {
       console.error("Error fetching donations:", donationsError);
+      return { success: false, error: "The gift records didn't load." };
     }
 
     // Get invoices for MSP revenue
@@ -231,6 +240,7 @@ export async function getFinancialSummaryReport(
 
     if (invoicesError) {
       console.error("Error fetching invoices:", invoicesError);
+      return { success: false, error: "The invoice records didn't load." };
     }
 
     // Get event ticket sales
@@ -249,6 +259,7 @@ export async function getFinancialSummaryReport(
 
     if (ticketsError) {
       console.error("Error fetching tickets:", ticketsError);
+      return { success: false, error: "The event ticket records didn't load." };
     }
 
     // Calculate totals
@@ -258,7 +269,7 @@ export async function getFinancialSummaryReport(
       .reduce((sum, i) => sum + (i.amount || 0), 0);
     const eventTotal = (tickets || []).reduce((sum, t) => sum + (t.total_paid || 0), 0);
     const outstanding = (invoices || [])
-      .filter((i) => i.status === "open" || i.status === "draft")
+      .filter((i) => i.status === "open") // sent and not paid; a draft has not been asked for yet
       .reduce((sum, i) => sum + (i.amount || 0), 0);
 
     // Donation metrics
@@ -268,34 +279,13 @@ export async function getFinancialSummaryReport(
         .map((d) => d.donor_email)
     ).size;
 
-    // Monthly trend (last 6 months)
-    const now = new Date();
-    const monthlyTrend: { month: string; amount: number }[] = [];
-
-    for (let i = 5; i >= 0; i--) {
-      const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
-      const monthName = monthDate.toLocaleDateString("en-US", { month: "short" });
-
-      const monthTotal =
-        (donations || [])
-          .filter((d) => {
-            const date = new Date(d.created_at);
-            return date >= monthDate && date <= monthEnd;
-          })
-          .reduce((sum, d) => sum + (d.amount || 0), 0) +
-        (invoices || [])
-          .filter((i) => {
-            if (i.paid_at) {
-              const date = new Date(i.paid_at);
-              return date >= monthDate && date <= monthEnd;
-            }
-            return false;
-          })
-          .reduce((sum, i) => sum + (i.amount || 0), 0);
-
-      monthlyTrend.push({ month: monthName, amount: monthTotal });
-    }
+    // Monthly trend (last 6 months): gifts by the day they came in, invoices by the day they were paid
+    const monthlyTrend = lastSixMonths().map(({ key, name }) => ({
+      month: name,
+      amount:
+        (donations || []).filter((d) => laMonth(d.created_at) === key).reduce((sum, d) => sum + (d.amount || 0), 0) +
+        (invoices || []).filter((i) => i.paid_at && laMonth(i.paid_at) === key).reduce((sum, i) => sum + (i.amount || 0), 0),
+    }));
 
     return {
       success: true,
@@ -323,7 +313,7 @@ export async function getFinancialSummaryReport(
 // =============================================================================
 
 export async function getMspServiceReport(): Promise<ActionResult<MspServiceReport>> {
-  await getStaffFor("/reports");
+  if (!(await mayRead("msp_service"))) return NOT_YOURS;
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -347,6 +337,7 @@ export async function getMspServiceReport(): Promise<ActionResult<MspServiceRepo
 
     if (leadsError) {
       console.error("Error fetching leads:", leadsError);
+      return { success: false, error: "The leads didn't load." };
     }
 
     const activeClients = (clients || []).filter((c) => c.pipeline_stage === "active").length;
@@ -390,7 +381,7 @@ export async function getMspServiceReport(): Promise<ActionResult<MspServiceRepo
 export async function getDonationSummaryReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<DonationSummaryReport>> {
-  await getStaffFor("/reports");
+  if (!(await mayRead("donation_summary"))) return NOT_YOURS;
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -424,25 +415,10 @@ export async function getDonationSummaryReport(
     const recurringEmails = new Set(recurringDonations.map((d) => d.donor_email));
 
     // Monthly breakdown (last 6 months)
-    const now = new Date();
-    const donationsByMonth: { month: string; amount: number; count: number }[] = [];
-
-    for (let i = 5; i >= 0; i--) {
-      const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
-      const monthName = monthDate.toLocaleDateString("en-US", { month: "short" });
-
-      const monthDonations = (donations || []).filter((d) => {
-        const date = new Date(d.created_at);
-        return date >= monthDate && date <= monthEnd;
-      });
-
-      donationsByMonth.push({
-        month: monthName,
-        amount: monthDonations.reduce((sum, d) => sum + (d.amount || 0), 0),
-        count: monthDonations.length,
-      });
-    }
+    const donationsByMonth = lastSixMonths().map(({ key, name }) => {
+      const inMonth = (donations || []).filter((d) => laMonth(d.created_at) === key);
+      return { month: name, amount: inMonth.reduce((sum, d) => sum + (d.amount || 0), 0), count: inMonth.length };
+    });
 
     // Top donors
     const donorTotals = new Map<string, { name: string; total: number; count: number }>();
@@ -483,7 +459,7 @@ export async function getDonationSummaryReport(
 export async function getEventAttendanceReport(
   dateRange?: { start: string; end: string }
 ): Promise<ActionResult<EventAttendanceReport>> {
-  await getStaffFor("/reports");
+  if (!(await mayRead("event_attendance"))) return NOT_YOURS;
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -498,7 +474,9 @@ export async function getEventAttendanceReport(
         event_attendees (
           id,
           total_paid,
-          payment_status
+          payment_status,
+          ticket_quantity,
+          checked_in
         )
       `)
       .order("start_datetime", { ascending: false });
@@ -517,13 +495,14 @@ export async function getEventAttendanceReport(
     }
 
     const eventStats = (events || []).map((event) => {
-      const attendees = ((event.event_attendees as { id: string; total_paid: number | null; payment_status: string | null }[]) || [])
-        .filter((a) => a.payment_status === "paid");
+      const everyone = (event.event_attendees as { id: string; total_paid: number | null; payment_status: string | null; ticket_quantity: number | null; checked_in: boolean | null }[]) || [];
+      const attendees = everyone.filter((a) => a.payment_status === "paid");
       const revenue = attendees.reduce((sum, a) => sum + (a.total_paid || 0), 0);
 
       return {
         name: event.title,
-        attendees: attendees.length,
+        attendees: attendees.reduce((sum, a) => sum + (a.ticket_quantity || 1), 0),
+        checkedIn: everyone.filter((a) => a.checked_in && a.payment_status !== "refunded").length,
         revenue,
         date: event.start_datetime,
       };
@@ -531,12 +510,14 @@ export async function getEventAttendanceReport(
 
     const totalAttendees = eventStats.reduce((sum, e) => sum + e.attendees, 0);
     const totalRevenue = eventStats.reduce((sum, e) => sum + e.revenue, 0);
+    const totalCheckedIn = eventStats.reduce((sum, e) => sum + e.checkedIn, 0);
 
     return {
       success: true,
       data: {
         totalEvents: eventStats.length,
         totalAttendees,
+        totalCheckedIn,
         totalRevenue,
         avgAttendance: eventStats.length > 0 ? Math.round(totalAttendees / eventStats.length) : 0,
         eventStats: eventStats.slice(0, 10),

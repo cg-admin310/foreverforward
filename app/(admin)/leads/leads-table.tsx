@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Search,
   Download,
-  MoreHorizontal,
   Mail,
   Phone,
   ChevronLeft,
@@ -21,8 +20,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import { downloadCsv } from "@/lib/utils/csv";
-import type { Lead, ProgramType, ReadinessLevel } from "@/types/database";
+import { dayLabel, todayInLA } from "@/lib/day";
+import { exportLeads, setLeadsStatus } from "@/lib/actions/leads";
+import type { Lead, LeadStatus, LeadType, ProgramType, ReadinessLevel } from "@/types/database";
 
 interface LeadsTableProps {
   initialLeads: Lead[];
@@ -35,6 +37,10 @@ interface LeadsTableProps {
   currentAssessment?: string;
   currentReadiness?: string;
   currentBarriers?: string;
+  currentOwner?: string;
+  currentDue?: string;
+  /** Staff id to name, for "With ..." under a lead. */
+  ownerNames: Record<string, string>;
 }
 
 const leadTypes = [
@@ -59,6 +65,12 @@ const assessmentFilters = [
   { value: "all", label: "All Assessments" },
   { value: "completed", label: "Has Assessment" },
   { value: "none", label: "No Assessment" },
+];
+
+const ownerFilters = [
+  { value: "all", label: "Anyone's" },
+  { value: "me", label: "Mine" },
+  { value: "none", label: "Nobody's yet" },
 ];
 
 const readinessFilters = [
@@ -88,7 +100,11 @@ export function LeadsTable({
   currentAssessment,
   currentReadiness,
   currentBarriers,
+  currentOwner,
+  currentDue,
+  ownerNames,
 }: LeadsTableProps) {
+  const today = todayInLA();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -97,7 +113,12 @@ export function LeadsTable({
   const [statusFilter, setStatusFilter] = useState(currentStatus || "all");
   const [assessmentFilter, setAssessmentFilter] = useState(currentAssessment || "all");
   const [readinessFilter, setReadinessFilter] = useState(currentReadiness || "all");
+  const [ownerFilter, setOwnerFilter] = useState(currentOwner || "all");
+  const [dueFilter, setDueFilter] = useState(currentDue === "1" ? "1" : "all");
   const [selectedLeads, setSelectedLeads] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
+  const [bulkStatus, setBulkStatus] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const updateFilters = useCallback((updates: Record<string, string>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -127,6 +148,8 @@ export function LeadsTable({
       status: statusFilter,
       assessment: assessmentFilter,
       readiness: readinessFilter,
+      owner: ownerFilter,
+      due: dueFilter,
       search: searchQuery,
     };
     newFilters[filterKey] = value;
@@ -137,6 +160,8 @@ export function LeadsTable({
       case "status": setStatusFilter(value); break;
       case "assessment": setAssessmentFilter(value); break;
       case "readiness": setReadinessFilter(value); break;
+      case "owner": setOwnerFilter(value); break;
+      case "due": setDueFilter(value); break;
     }
 
     updateFilters(newFilters);
@@ -163,13 +188,54 @@ export function LeadsTable({
     }
   };
 
-  // The leads on screen, with the filters that are on.
-  const handleExport = () =>
+  const saveFile = (rows: Lead[]) =>
     downloadCsv(
       "leads",
       ["First name", "Last name", "Email", "Phone", "Organization", "Type", "Status", "Source", "Added"],
-      filteredLeads.map((l) => [l.first_name, l.last_name, l.email, l.phone, l.organization, l.lead_type, l.status, l.source, l.created_at?.slice(0, 10)])
+      rows.map((l) => [l.first_name, l.last_name, l.email, l.phone, l.organization, l.lead_type, l.status, l.source, l.created_at?.slice(0, 10)])
     );
+
+  // Every lead that matches the filters, not only the 20 on this page.
+  const handleExport = async () => {
+    setExporting(true);
+    const result = await exportLeads({
+      type: currentType as LeadType | undefined,
+      status: currentStatus as LeadStatus | undefined,
+      search: currentSearch,
+      assessment: currentAssessment,
+      readiness: currentReadiness,
+      owner: currentOwner,
+      due: currentDue,
+    });
+    if (result.success && result.data) {
+      saveFile(result.data.leads);
+      if (result.data.cutOff) toast.warning(`The file has the newest ${result.data.leads.length.toLocaleString()} leads. There are more than that.`);
+      else toast.success(`${result.data.leads.length.toLocaleString()} ${result.data.leads.length === 1 ? "lead" : "leads"} in the file.`);
+    } else {
+      toast.error(result.error || "The export didn't work. No file was made. Try again.");
+    }
+    setExporting(false);
+  };
+
+  const handleExportSelected = () => saveFile(initialLeads.filter((l) => selectedLeads.has(l.id)));
+
+  const handleBulkStatus = async () => {
+    if (!bulkStatus) return;
+    const label = statuses.find((s) => s.value === bulkStatus)?.label ?? bulkStatus;
+    if (!confirm(`Mark ${selectedLeads.size} ${selectedLeads.size === 1 ? "lead" : "leads"} as ${label}?`)) return;
+    setBulkBusy(true);
+    const result = await setLeadsStatus([...selectedLeads], bulkStatus as LeadStatus);
+    if (result.success && result.data) {
+      if (result.data.missed) toast.warning(`${result.data.changed} changed. ${result.data.missed} did not save. Check them and try again.`);
+      else toast.success(`${result.data.changed} ${result.data.changed === 1 ? "lead" : "leads"} marked ${label}.`);
+      setSelectedLeads(new Set());
+      setBulkStatus("");
+      router.refresh();
+    } else {
+      toast.error(result.error || "That didn't save. Try again.");
+    }
+    setBulkBusy(false);
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -327,10 +393,31 @@ export function LeadsTable({
                 </option>
               ))}
             </select>
+            <select
+              aria-label="Whose leads"
+              value={ownerFilter}
+              onChange={(e) => handleFilterChange("owner", e.target.value)}
+              className="px-3 py-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
+            >
+              {ownerFilters.map((filter) => (
+                <option key={filter.value} value={filter.value}>
+                  {filter.label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Follow-ups"
+              value={dueFilter}
+              onChange={(e) => handleFilterChange("due", e.target.value)}
+              className="px-3 py-1.5 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
+            >
+              <option value="all">Any follow-up</option>
+              <option value="1">Follow-up due</option>
+            </select>
             <div className="flex-1" />
-            <Button type="button" variant="outline" size="sm" onClick={handleExport}>
+            <Button type="button" variant="outline" size="sm" onClick={handleExport} disabled={exporting}>
               <Download className="h-4 w-4 mr-2" />
-              Export
+              {exporting ? "Making the file..." : `Export all ${total.toLocaleString()}`}
             </Button>
           </div>
         </form>
@@ -344,7 +431,31 @@ export function LeadsTable({
               {selectedLeads.size} lead{selectedLeads.size !== 1 ? "s" : ""} selected
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-[#0F1E45]">
+              Mark as
+              <select
+                value={bulkStatus}
+                onChange={(e) => setBulkStatus(e.target.value)}
+                className="rounded-lg border border-[#CBD2E3] bg-white px-2 py-1.5 text-sm"
+              >
+                <option value="">Pick a status</option>
+                {statuses
+                  .filter((s) => s.value !== "all" && s.value !== "converted")
+                  .map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <Button size="sm" onClick={handleBulkStatus} disabled={!bulkStatus || bulkBusy}>
+              {bulkBusy ? "Saving..." : "Apply"}
+            </Button>
+            <Button size="sm" variant="outline" onClick={handleExportSelected}>
+              <Download className="h-4 w-4 mr-2" />
+              Export these
+            </Button>
             <Button
               size="sm"
               variant="ghost"
@@ -363,7 +474,7 @@ export function LeadsTable({
             <UserPlus className="h-12 w-12 mx-auto mb-4 text-[var(--ff-subtle)]" />
             <h3 className="text-lg font-semibold text-[#0F1E45] mb-2">No leads found</h3>
             <p className="text-[var(--ff-subtle)] mb-4">
-              {currentSearch || currentType || currentStatus || assessmentFilter !== "all" || readinessFilter !== "all"
+              {currentSearch || currentType || currentStatus || assessmentFilter !== "all" || readinessFilter !== "all" || ownerFilter !== "all" || dueFilter !== "all"
                 ? "Try adjusting your filters or search query"
                 : "Start by adding your first lead or wait for form submissions"}
             </p>
@@ -379,6 +490,8 @@ export function LeadsTable({
                   <tr className="bg-[#F5F7FC] ff-light border-b border-[#CBD2E3]">
                     <th className="w-10 px-4 py-3">
                       <button
+                        type="button"
+                        aria-label="Tick or untick every lead on this page"
                         onClick={toggleSelectAll}
                         className="text-[var(--ff-subtle)] hover:text-[#0F1E45] transition-colors"
                       >
@@ -418,9 +531,6 @@ export function LeadsTable({
                     </th>
                     <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
                       Created
-                    </th>
-                    <th className="text-left px-4 py-3 text-sm font-semibold text-[var(--ff-muted)]">
-                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -472,6 +582,15 @@ export function LeadsTable({
                                 <Mail className="h-3 w-3" />
                                 {lead.email || lead.phone || "No email"}
                               </p>
+                              {lead.follow_up_date && lead.status !== "converted" && lead.status !== "lost" && (
+                                <p className={`text-xs ${lead.follow_up_date <= today ? "font-semibold text-[#B42318]" : "text-[var(--ff-subtle)]"}`}>
+                                  {lead.follow_up_date < today ? "Follow-up was due " : lead.follow_up_date === today ? "Follow up today, " : "Follow up "}
+                                  {dayLabel(lead.follow_up_date, { month: "short", day: "numeric" })}
+                                </p>
+                              )}
+                              {lead.assigned_to && (
+                                <p className="text-xs text-[var(--ff-secondary)]">With {ownerNames[lead.assigned_to] ?? "someone no longer on staff"}</p>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -546,14 +665,7 @@ export function LeadsTable({
                             {new Date(lead.created_at).toLocaleDateString()}
                           </span>
                         </td>
-                        <td className="px-4 py-4">
-                          <button
-                            onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
-                          >
-                            <MoreHorizontal className="h-4 w-4 text-[var(--ff-subtle)]" />
-                          </button>
-                        </td>
+
                       </tr>
                     );
                   })}
@@ -564,7 +676,7 @@ export function LeadsTable({
             {/* Pagination */}
             <div className="p-4 border-t border-[#CBD2E3] flex items-center justify-between">
               <p className="text-sm text-[var(--ff-subtle)]">
-                Showing {filteredLeads.length} of {total} leads
+                Showing {filteredLeads.length} of {total.toLocaleString()} leads
               </p>
               <div className="flex items-center gap-2">
                 <Button

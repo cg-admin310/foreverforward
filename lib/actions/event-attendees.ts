@@ -494,7 +494,7 @@ export async function processFullRefund(
 
     if (updateError) {
       console.error("Error updating attendee after refund:", updateError);
-      return { success: false, error: "Refund processed but failed to update record" };
+      return { success: false, error: "The refund went through in Stripe, but this list didn't update. Don't refund it again. Tell an admin." };
     }
 
     revalidatePath(`/events-admin/${attendee.event_id}/attendees`);

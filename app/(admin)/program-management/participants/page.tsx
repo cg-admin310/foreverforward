@@ -2,7 +2,8 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { getParticipants, getParticipantStats } from "@/lib/actions/participants";
+import { getParticipants, getParticipantStats, getCohortDates, getCaseHolders } from "@/lib/actions/participants";
+import { LoadFailed } from "@/components/admin/record-page";
 import { ParticipantsTable } from "./participants-table";
 import type { ParticipantStatus, ProgramType } from "@/types/database";
 
@@ -34,6 +35,7 @@ export default async function ParticipantsPage({
   ]);
 
   const participants = participantsResult.data?.participants || [];
+  const [cohortDates, caseHolders] = await Promise.all([getCohortDates(participants.map((p) => p.cohort_id)), getCaseHolders(participants)]);
   const total = participantsResult.data?.total || 0;
   const stats = statsResult.data;
 
@@ -65,25 +67,25 @@ export default async function ParticipantsPage({
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          { label: "Total", value: stats?.total || 0, color: "text-[#0F1E45]" },
+          { label: "Total", value: stats ? stats.total : "Didn't load", color: "text-[#0F1E45]" },
           {
             label: "Active",
-            value: stats?.byStatus?.active || 0,
+            value: stats ? stats.byStatus?.active || 0 : "Didn't load",
             color: "text-green-600",
           },
           {
             label: "Enrolled",
-            value: stats?.byStatus?.enrolled || 0,
+            value: stats ? stats.byStatus?.enrolled || 0 : "Didn't load",
             color: "text-blue-600",
           },
           {
             label: "Completed",
-            value: stats?.completed || 0,
+            value: stats ? stats.completed : "Didn't load",
             color: "text-[var(--ff-secondary)]",
           },
           {
             label: "Applicants",
-            value: stats?.byStatus?.applicant || 0,
+            value: stats ? stats.byStatus?.applicant || 0 : "Didn't load",
             color: "text-[var(--ff-accent)]",
           },
         ].map((stat) => (
@@ -94,8 +96,12 @@ export default async function ParticipantsPage({
         ))}
       </div>
 
+      {!participantsResult.success && <LoadFailed what="The participants" />}
+
       {/* Participants Table (Client Component for interactivity) */}
-      <ParticipantsTable
+      {participantsResult.success && <ParticipantsTable
+        cohortDates={cohortDates}
+        caseHolders={caseHolders}
         initialParticipants={participants}
         total={total}
         currentPage={page}
@@ -103,7 +109,7 @@ export default async function ParticipantsPage({
         currentProgram={params.program}
         currentStatus={params.status}
         currentSearch={params.search}
-      />
+      />}
     </div>
   );
 }

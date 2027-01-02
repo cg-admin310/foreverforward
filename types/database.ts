@@ -218,6 +218,8 @@ export interface Lead {
   utm_campaign: string | null;
   ai_classification: AILeadClassification | null;
   assigned_to: string | null;
+  /** YYYY-MM-DD. Not there until database file 056 is run. */
+  follow_up_date?: string | null;
   notes: string | null;
   tags: string[] | null;
   created_at: string;

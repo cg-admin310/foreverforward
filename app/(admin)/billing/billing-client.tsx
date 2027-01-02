@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { dayLabel } from "@/lib/day";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { toast } from "sonner";
 import { createInvoice, sendInvoice, exportInvoicesToCSV, InvoiceDisplay, BillingStats } from "@/lib/actions/billing";
 
 type InvoiceStatus = "draft" | "open" | "paid" | "uncollectible" | "void";
@@ -43,9 +44,11 @@ interface BillingClientProps {
   invoices: InvoiceDisplay[];
   clients: { id: string; name: string; hasStripeCustomer: boolean }[];
   revenueHistory?: RevenueDataPoint[];
+  /** What could not be read, in plain words ("the invoices"). Empty when everything loaded. */
+  failed?: string[];
 }
 
-export function BillingClient({ stats, invoices, clients, revenueHistory }: BillingClientProps) {
+export function BillingClient({ stats, invoices, clients, revenueHistory, failed = [] }: BillingClientProps) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -147,6 +150,7 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
       const result = await createInvoice(invoiceData);
 
       if (result.success) {
+        toast.success(autoSend ? "Invoice made and sent to the client." : "Saved as a draft. Nothing was sent. Press Send when it is ready.");
         setShowInvoiceModal(false);
         setSelectedClient("");
         setInvoiceAmount("");
@@ -164,16 +168,18 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
   };
 
   const handleSendInvoice = async (stripeInvoiceId: string) => {
+    if (!confirm("Email this invoice to the client now? It can't be changed after it is sent.")) return;
     setIsSending(stripeInvoiceId);
     try {
       const result = await sendInvoice(stripeInvoiceId);
       if (result.success) {
+        toast.success("Sent to the client.");
         router.refresh();
       } else {
-        alert(result.error || "Failed to send invoice");
+        toast.error(result.error || "The invoice didn't send. Try again.");
       }
     } catch {
-      alert("Failed to send invoice");
+      toast.error("That didn't go through. Check your connection, then load the page again before you try again.");
     } finally {
       setIsSending(null);
     }
@@ -206,25 +212,21 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
     }
   };
 
-  // Use real revenue history if provided, otherwise fall back to mock data
-  const revenueData = revenueHistory && revenueHistory.length > 0
-    ? revenueHistory.slice(-6).map((item) => ({
-        month: dayLabel(`${item.month}-01`, { month: "short" }),
-        revenue: item.collected,
-        outstanding: item.outstanding,
-      }))
-    : [
-        { month: "Oct", revenue: Math.round(stats.mrr * 0.8), outstanding: 0 },
-        { month: "Nov", revenue: Math.round(stats.mrr * 0.85), outstanding: 0 },
-        { month: "Dec", revenue: Math.round(stats.mrr * 0.9), outstanding: 0 },
-        { month: "Jan", revenue: Math.round(stats.mrr * 0.95), outstanding: 0 },
-        { month: "Feb", revenue: Math.round(stats.mrr * 0.98), outstanding: 0 },
-        { month: "Mar", revenue: stats.mrr, outstanding: 0 },
-      ];
+  // Only what was really paid, month by month. No made-up bars when the months didn't load.
+  const revenueData = (revenueHistory ?? []).slice(-6).map((item) => ({
+    month: dayLabel(`${item.month}-01`, { month: "short" }),
+    revenue: item.collected,
+    outstanding: item.outstanding,
+  }));
   const maxRevenue = Math.max(...revenueData.map((d) => d.revenue + (d.outstanding || 0)), 1);
 
   return (
     <div className="space-y-6">
+      {failed.length > 0 && (
+        <p role="alert" className="rounded-xl border border-[#B42318]/30 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42318]">
+          Some of this page didn&apos;t load: {failed.join(", ")}. Refresh to try again. Don&apos;t read those parts as empty or as $0.
+        </p>
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -253,7 +255,7 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
-            label: "Monthly Recurring Revenue",
+            label: "Monthly contracts, active clients",
             value: `$${stats.mrr.toLocaleString()}`,
             icon: TrendingUp,
             color: "text-[var(--ff-secondary)]",
@@ -308,8 +310,11 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
         transition={{ delay: 0.4 }}
         className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6"
       >
-        <h2 className="font-semibold text-[#0F1E45] mb-4">Revenue Trend</h2>
-        <div className="h-48 flex items-end justify-between gap-4">
+        <h2 className="font-semibold text-[#0F1E45] mb-4">Invoices paid, last 6 months</h2>
+        {revenueData.length === 0 && (
+          <p className="text-sm text-[var(--ff-subtle)]">The months didn&apos;t load, so there is no chart to show.</p>
+        )}
+        <div className={revenueData.length === 0 ? "hidden" : "h-48 flex items-end justify-between gap-4"}>
           {revenueData.map((item) => (
             <div key={item.month} className="flex-1 flex flex-col items-center gap-2">
               <div className="relative w-full flex justify-center">
@@ -435,6 +440,9 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
                           <StatusIcon className="h-3 w-3" />
                           {invoice.status}
                         </span>
+                        {(invoice.status === "draft" || invoice.status === "open") && !invoice.sentAt && (
+                          <span className="ml-2 inline-flex rounded-full bg-[#FEF4E2] px-2 py-1 text-xs font-medium text-[#8A5A00]">Not sent</span>
+                        )}
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-1">
@@ -457,8 +465,9 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
                               <Eye className="h-4 w-4 text-[var(--ff-subtle)]" />
                             </a>
                           )}
-                          {invoice.status === "draft" && (
+                          {(invoice.status === "draft" || (invoice.status === "open" && !invoice.sentAt)) && (
                             <button
+                              aria-label={`Send invoice ${invoice.number ?? ""} to ${invoice.clientName}`}
                               onClick={() => handleSendInvoice(invoice.stripeInvoiceId)}
                               disabled={isSending === invoice.stripeInvoiceId}
                               className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors disabled:opacity-50"
@@ -497,17 +506,7 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
           <p className="text-sm text-[var(--ff-subtle)]">
             Showing {filteredInvoices.length} of {invoices.length} invoices
           </p>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="px-3 py-1 bg-[#F2A93B] text-[#0F1E45] rounded text-sm font-medium">
-              1
-            </span>
-            <Button variant="outline" size="sm" disabled>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+          {invoices.length >= 100 && <p className="text-sm font-medium text-[#8A5A00]">Only the newest 100 invoices load on this page. Use Export for all of them.</p>}
         </div>
       </div>
 
@@ -558,7 +557,7 @@ export function BillingClient({ stats, invoices, clients, revenueHistory }: Bill
                   onChange={(e) => setInvoiceType(e.target.value as "recurring" | "one-time")}
                   className="w-full px-3 py-2 rounded-lg border border-[#CBD2E3] bg-white ff-light text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ff-ring)]"
                 >
-                  <option value="recurring">Recurring (Monthly)</option>
+                  <option value="recurring">Monthly service (this one invoice; it does not repeat by itself)</option>
                   <option value="one-time">One-time</option>
                 </select>
               </div>

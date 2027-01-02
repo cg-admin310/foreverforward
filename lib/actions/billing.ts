@@ -168,13 +168,14 @@ export async function createInvoice(data: {
     });
 
     // Sync invoice to Supabase database
-    await adminClient.from("invoices").insert({
+    const { error: saveError } = await adminClient.from("invoices").insert({
       stripe_invoice_id: invoice.id,
       stripe_customer_id: stripeCustomerId,
       client_id: data.clientId,
       number: invoice.number,
       amount: (invoice.amount_due || invoice.total || 0) / 100,
       status: invoice.status === "draft" ? "draft" : "open",
+      sent_at: data.autoSend ? new Date().toISOString() : null,
       invoice_type: data.type || "one-time",
       description: data.items.map(i => i.description).join(", "),
       due_date: invoice.due_date ? new Date(invoice.due_date * 1000).toISOString() : null,
@@ -182,6 +183,12 @@ export async function createInvoice(data: {
       pdf_url: invoice.invoice_pdf || null,
       metadata: invoice.metadata || null,
     });
+    // The invoice exists in Stripe either way. If our own record of it didn't save, say so,
+    // so nobody makes it a second time.
+    if (saveError) {
+      console.error("[createInvoice] made in Stripe, not saved here:", saveError.message);
+      return { success: false, error: `The invoice was made in Stripe (${invoice.number ?? invoice.id})${data.autoSend ? " and sent" : ""}, but it didn't save to this list. Don't make it again. Tell an admin.` };
+    }
 
     // Transform to display format
     const displayInvoice = transformStripeInvoice(invoice, {
@@ -212,18 +219,25 @@ export async function sendInvoice(
   try {
     const invoice = await sendStripeInvoice(stripeInvoiceId);
 
-    // Update invoice status in Supabase
+    // Update invoice status in Supabase. Sending a draft also finalizes it, which is when
+    // Stripe gives it its number, due date and final amount.
     const adminClient = createAdminClient();
-    await adminClient
+    const { error: saveError } = await adminClient
       .from("invoices")
       .update({
-        status: "open",
+        status: invoice.status === "paid" ? "paid" : "open",
         sent_at: new Date().toISOString(),
         number: invoice.number,
+        amount: (invoice.amount_due || invoice.total || 0) / 100,
+        due_date: invoice.due_date ? new Date(invoice.due_date * 1000).toISOString() : null,
         hosted_invoice_url: invoice.hosted_invoice_url || null,
         pdf_url: invoice.invoice_pdf || null,
       })
       .eq("stripe_invoice_id", stripeInvoiceId);
+    if (saveError) {
+      console.error("[sendInvoice] sent in Stripe, not marked here:", saveError.message);
+      return { success: false, error: "The invoice was sent, but this list didn't update. Don't send it again. Load the page again in a minute." };
+    }
 
     // Get client info from metadata
     const clientId = invoice.metadata?.client_id || "";
@@ -403,46 +417,31 @@ export async function getBillingStats(): Promise<ActionResult<BillingStats>> {
 
     const mrr = clients?.reduce((sum, c) => sum + (c.monthly_value || 0), 0) || 0;
 
-    // Get invoice stats from Stripe
-    let collectedThisMonth = 0;
-    let outstanding = 0;
-    let overdue = 0;
-
+    // The money numbers come from our own invoice list (every client, past ones too), the same
+    // rows the table below shows. They used to be read from Stripe for active clients only, so
+    // an unpaid bill from a client who had left was missing from "outstanding".
+    const laMonth = (when: string | Date) =>
+      new Date(when).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit" });
+    const thisMonth = laMonth(new Date());
+    const twoMonthsAgo = new Date(Date.now() - 62 * 86_400_000).toISOString();
     const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    for (const client of clients || []) {
-      if (!client.stripe_customer_id) continue;
-
-      try {
-        const invoices = await stripe.invoices.list({
-          customer: client.stripe_customer_id,
-          limit: 100,
-        });
-
-        for (const invoice of invoices.data) {
-          // Collected this month
-          if (invoice.status === "paid" && invoice.status_transitions?.paid_at) {
-            const paidDate = new Date(invoice.status_transitions.paid_at * 1000);
-            if (paidDate >= startOfMonth) {
-              collectedThisMonth += (invoice.amount_paid || 0) / 100;
-            }
-          }
-
-          // Outstanding (open invoices)
-          if (invoice.status === "open") {
-            outstanding += (invoice.amount_due || 0) / 100;
-
-            // Check if overdue
-            if (invoice.due_date && new Date(invoice.due_date * 1000) < now) {
-              overdue += (invoice.amount_due || 0) / 100;
-            }
-          }
-        }
-      } catch (err) {
-        console.error(`Error fetching invoices for customer ${client.stripe_customer_id}:`, err);
-      }
+    const [paid, open] = await Promise.all([
+      createAdminClient().from("invoices").select("amount, paid_at").eq("status", "paid").gte("paid_at", twoMonthsAgo).limit(5000),
+      createAdminClient().from("invoices").select("amount, due_date").eq("status", "open").limit(5000),
+    ]);
+    if (paid.error || open.error) {
+      console.error("Error reading invoices for the billing numbers:", paid.error ?? open.error);
+      return { success: false, error: "Failed to fetch billing stats" };
     }
+
+    const collectedThisMonth = (paid.data ?? [])
+      .filter((i) => i.paid_at && laMonth(i.paid_at) === thisMonth)
+      .reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+    const outstanding = (open.data ?? []).reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+    const overdue = (open.data ?? [])
+      .filter((i) => i.due_date && new Date(i.due_date) < now)
+      .reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
 
     return {
       success: true,
@@ -1311,10 +1310,14 @@ export async function getRevenueHistory(months = 12): Promise<ActionResult<{
 
     if (!billingHistory || billingHistory.length === 0) {
       // Calculate from invoices
-      const { data: invoices } = await adminClient
+      const { data: invoices, error: invoicesError } = await adminClient
         .from("invoices")
         .select("amount, status, paid_at, created_at")
         .gte("created_at", startDate.toISOString());
+      if (invoicesError) {
+        console.error("Error reading invoices for the chart:", invoicesError);
+        return { success: false, error: "Failed to get revenue history" };
+      }
 
       const billingByMonth = new Map<string, { collected: number; outstanding: number }>();
       for (const inv of invoices || []) {

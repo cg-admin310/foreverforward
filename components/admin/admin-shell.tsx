@@ -6,13 +6,25 @@ import { Sidebar } from "@/components/admin/sidebar";
 import { Topbar } from "@/components/admin/topbar";
 import { cn } from "@/lib/utils";
 
+export interface WaitingTotal {
+  count: number;
+  urgent: boolean;
+  /** Some lists couldn't be read, so the count may be short. */
+  unread: boolean;
+}
+
 export function AdminShell({
   user,
   role,
+  badges = {},
+  waiting,
   children,
 }: {
   user: { email: string; full_name?: string | null };
   role: string;
+  /** What's waiting under each menu item, by its address. */
+  badges?: Record<string, { count: number; urgent: boolean }>;
+  waiting?: WaitingTotal;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -28,7 +40,7 @@ export function AdminShell({
       </a>
       {/* Sidebar - Desktop */}
       <div className="hidden lg:block">
-        <Sidebar userRole={role} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+        <Sidebar userRole={role} badges={badges} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       </div>
 
       {/* Sidebar - Mobile */}
@@ -36,14 +48,14 @@ export function AdminShell({
         <>
           <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setMenuAt(null)} />
           <div className="fixed inset-y-0 left-0 z-50 lg:hidden">
-            <Sidebar userRole={role} onNavigate={() => setMenuAt(null)} />
+            <Sidebar userRole={role} badges={badges} onNavigate={() => setMenuAt(null)} />
           </div>
         </>
       )}
 
       {/* Main content */}
       <div className={cn("transition-all duration-300", collapsed ? "lg:pl-16" : "lg:pl-64")}>
-        <Topbar user={user} role={role} onMenuClick={() => setMenuAt(pathname)} />
+        <Topbar user={user} role={role} waiting={waiting} onMenuClick={() => setMenuAt(pathname)} />
         <main id="staff-main" tabIndex={-1} className="p-4 outline-none lg:p-6">
           {children}
         </main>

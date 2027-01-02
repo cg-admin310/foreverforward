@@ -31,10 +31,26 @@ export function NetworkAdmin({ orgs, error }: { orgs: OrgRow[]; error: string | 
   const [confirm, confirmDialog] = useConfirm();
 
   const toggle = async (org: OrgRow) => {
+    const pausing = org.status === "active";
+    if (
+      pausing &&
+      !(await confirm({
+        title: `Pause ${org.name}?`,
+        body: "Their whole site closes to their learners and staff until you resume it. Nothing is deleted.",
+        confirmLabel: "Pause the site",
+        tone: "danger",
+      }))
+    )
+      return;
     setBusyId(org.id);
-    const res = await setOrgStatus(org.id, org.status === "active" ? "suspended" : "active");
-    setBusyId(null);
-    if (!res.success) setNotice({ tone: "bad", text: res.error ?? "Could not update the organization." });
+    try {
+      const res = await setOrgStatus(org.id, pausing ? "suspended" : "active");
+      if (!res.success) setNotice({ tone: "bad", text: res.error ?? "Could not update the organization." });
+    } catch {
+      setNotice({ tone: "bad", text: "That didn't go through. Check your connection and try again." });
+    } finally {
+      setBusyId(null);
+    }
     router.refresh();
   };
 

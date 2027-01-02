@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Sparkles, Plus } from "lucide-react";
 import { listCourses } from "@/lib/actions/courses";
+import { LoadFailed } from "@/components/admin/record-page";
 import { CoursesTable } from "./courses-table";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function CoursesPage() {
         </div>
       </div>
 
+      {!res.success && <LoadFailed what="The courses" />}
       <CoursesTable courses={courses} />
     </div>
   );

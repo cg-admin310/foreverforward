@@ -1,20 +1,15 @@
-import { RecordError, RecordPage, recordCard, recordTag } from "@/components/admin/record-page";
+import { RecordError, RecordPage, recordCard } from "@/components/admin/record-page";
 import { getStaffUser } from "@/lib/auth";
 import { CONTACT_INFO } from "@/lib/constants";
 import { EVENT_TIMEZONE } from "@/lib/event-time";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ROLE_NAMES, menuFor } from "@/lib/staff/areas";
 import type { UserRole } from "@/types/database";
+import { TeamDesk } from "./team-desk";
+import { MyName } from "./my-name";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
-
-const ROLES: Record<UserRole, string> = {
-  super_admin: "Admin",
-  case_worker: "Case worker",
-  sales_lead: "Sales lead",
-  technician: "Technician",
-  event_coordinator: "Event coordinator",
-};
 
 interface Member {
   id: string;
@@ -42,8 +37,8 @@ function Details({ title, rows }: { title: string; rows: [string, string][] }) {
   );
 }
 
-/** Everyone with a staff login, and when they last used it. Admins only. */
-async function loadTeam(): Promise<{ team: (Member & { lastSignIn: string | null })[]; failed: boolean }> {
+/** Everyone with a staff login, and when they last used it (undefined: that record didn't load). Admins only. */
+async function loadTeam(): Promise<{ team: (Member & { lastSignIn: string | null | undefined })[]; failed: boolean }> {
   const db = createAdminClient();
   const { data, error } = await db.from("users").select("id, full_name, email, role, is_active").order("full_name");
   if (error) {
@@ -52,8 +47,9 @@ async function loadTeam(): Promise<{ team: (Member & { lastSignIn: string | null
   }
   const team = await Promise.all(
     (data as Member[]).map(async (m) => {
-      const { data: login } = await db.auth.admin.getUserById(m.id);
-      return { ...m, lastSignIn: login?.user?.last_sign_in_at ?? null };
+      // One sign-in record that won't load must not take the whole list down.
+      const login = await db.auth.admin.getUserById(m.id).then((r) => (r.error ? null : r.data?.user ?? null), () => null);
+      return { ...m, lastSignIn: login ? login.last_sign_in_at ?? null : undefined };
     })
   );
   return { team, failed: false };
@@ -65,53 +61,34 @@ export default async function SettingsPage() {
   const { team, failed } = isAdmin ? await loadTeam() : { team: [], failed: false };
 
   return (
-    <RecordPage title="Settings" intro="Your account, the staff team and the details on file for Forever Forward.">
+    <RecordPage title="Settings" intro={isAdmin ? "Your account, the staff team and the details on file for Forever Forward. Add staff, change a role or turn a login off here." : "Your account and the details on file for Forever Forward."}>
       <Details
         title="Your account"
         rows={[
           ["Name", staff.full_name || "Not set"],
           ["Email", staff.email],
-          ["Role", ROLES[staff.role] ?? staff.role],
+          ["Role", ROLE_NAMES[staff.role] ?? staff.role],
         ]}
       />
+      <MyName name={staff.full_name || ""} />
 
-      {isAdmin && (
-        <section className="space-y-3">
-          <h2 className="font-semibold text-[#0F1E45]">Staff team</h2>
-          {failed ? (
+      {isAdmin &&
+        (failed ? (
+          <section className="space-y-3">
+            <h2 className="font-semibold text-[#0F1E45]">Staff team</h2>
             <RecordError>The staff list didn&apos;t load. Refresh the page to try again.</RecordError>
-          ) : (
-            <div className={`${recordCard} overflow-x-auto`}>
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#CBD2E3] bg-[#F5F7FC] text-[var(--ff-muted)]">
-                  <tr>
-                    {["Name", "Role", "Login", "Last signed in"].map((h) => (
-                      <th key={h} scope="col" className="px-4 py-3 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#CBD2E3]">
-                  {team.map((m) => (
-                    <tr key={m.id}>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-[#0F1E45]">{m.full_name || "No name set"}</p>
-                        <p className="text-xs text-[var(--ff-subtle)]">{m.email}</p>
-                      </td>
-                      <td className="px-4 py-3 text-[var(--ff-muted)]">{ROLES[m.role] ?? m.role}</td>
-                      <td className="px-4 py-3">
-                        <span className={recordTag}>{m.is_active === false ? "Turned off" : "On"}</span>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-[var(--ff-muted)]">{m.lastSignIn ? day(m.lastSignIn) : "Never"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
+          </section>
+        ) : (
+          <TeamDesk
+            meId={staff.id}
+            team={team.map((m) => ({ ...m, lastSignIn: m.lastSignIn === undefined ? null : m.lastSignIn ? day(m.lastSignIn) : "Never" }))}
+            roles={Object.entries(ROLE_NAMES).map(([key, name]) => ({
+              key,
+              name,
+              opens: menuFor(key).flatMap((g) => g.items.map((a) => a.name)),
+            }))}
+          />
+        ))}
 
       <Details
         title="Organization"

@@ -1,5 +1,6 @@
 "use client";
 
+import { CutOff } from "@/components/admin/record-page";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,18 +31,31 @@ export function LulaReview({ tutors, posts, videos, games, families, reports, re
   const [busy, setBusy] = useState(false);
   async function act(run: () => Promise<{ success: true } | { success: false; error: string }>, done: string) {
     setBusy(true);
-    const r = await run();
-    setBusy(false);
-    if (r.success) {
-      toast.success(done);
-      router.refresh();
-    } else toast.error(r.error);
+    try {
+      const r = await run();
+      if (r.success) {
+        toast.success(done);
+        router.refresh();
+      } else toast.error(r.error);
+    } catch {
+      // The connection dropped or the page is out of date. Without this the buttons stay grey until a reload.
+      toast.error("That didn't go through. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   }
   const waiting = [...tutors, ...posts, ...videos, ...games].filter((x) => x.status === "review").length + reports.filter((r) => !r.handled).length + families.filter(needsTalk).length;
   const card = "rounded-xl border border-[#CBD2E3] bg-white p-5 ff-light";
   const shared = { act, busy, card };
   return (
     <div className="max-w-4xl space-y-10 text-[#0F1E45]">
+      <CutOff
+        lists={[
+          { what: "families", shown: families.length, limit: 300 },
+          { what: "educators", shown: tutors.length, limit: 200 },
+          { what: "educator posts", shown: posts.length, limit: 200 },
+        ]}
+      />
       <div>
         <h1 className="text-2xl font-bold">LULA</h1>
         <p className="mt-1 text-[var(--ff-muted)]">
@@ -66,7 +80,7 @@ export function LulaReview({ tutors, posts, videos, games, families, reports, re
       <Reports reports={reports} {...shared} />
       <OpenSwitches open={open} {...shared} />
       <Families families={families} {...shared} />
-      <section>
+      <section id="profiles" className="scroll-mt-6">
         <h2 className="text-lg font-semibold">Profiles</h2>
         <ul className="mt-3 space-y-3">
           {tutors.map((t) => (
@@ -111,7 +125,7 @@ export function LulaReview({ tutors, posts, videos, games, families, reports, re
           {tutors.length === 0 && <li className="text-[var(--ff-muted)]">No profiles yet.</li>}
         </ul>
       </section>
-      <section>
+      <section id="posts" className="scroll-mt-6">
         <h2 className="text-lg font-semibold">Posts</h2>
         <ul className="mt-3 space-y-3">
           {posts.map((p) => (
@@ -131,7 +145,7 @@ export function LulaReview({ tutors, posts, videos, games, families, reports, re
                       Approve
                     </Button>
                   )}
-                  <Button variant="outline" disabled={busy} onClick={() => act(() => reviewPost(p.id, "removed"), "Removed.")}>
+                  <Button variant="outline" disabled={busy} onClick={() => window.confirm(`Remove "${p.title}"? It leaves this list and can't be brought back here.`) && void act(() => reviewPost(p.id, "removed"), "Removed.")}>
                     Remove
                   </Button>
                 </div>

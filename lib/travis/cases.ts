@@ -113,12 +113,12 @@ export async function getCaseload(db: AdminClient, staff: StaffUser): Promise<Ca
     const courses = ((enrollments ?? []) as E[]).filter((e) => members.get(p.id)?.includes(e.member_id));
 
     const attention: CaseRow["attention"] = [];
-    if (p.travis_escalation_flags?.length) attention.push({ level: "urgent", text: "Told Travis something a person should follow up on" });
+    if (p.travis_escalation_flags?.length) attention.push({ level: "urgent", key: "flag", text: "Told Travis something a person should follow up on" });
     // Only the newest check-in's follow-up still counts; a later one replaces it.
     const due = mine[0]?.follow_up_needed ? mine[0].follow_up_date : null;
-    if (due && due < today) attention.push({ level: "urgent", text: "Follow-up is overdue" });
+    if (due && due < today) attention.push({ level: "urgent", key: "followup", text: "Follow-up is overdue" });
     else if (due === today) attention.push({ level: "soon", text: "Follow-up is due today" });
-    if (past.length) attention.push({ level: "soon", text: "A past appointment has no outcome yet" });
+    if (past.length) attention.push({ level: "soon", key: "outcome", text: "A past appointment has no outcome yet" });
     if (caseManagerOf(p) === null) attention.push({ level: "soon", text: "No case manager yet" });
     const intake = ((intakes ?? []) as I[]).find((i) => i.participant_id === p.id);
     const sentAt = intake?.status === "submitted" ? intake.submitted_at : null;

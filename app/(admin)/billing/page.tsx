@@ -28,6 +28,12 @@ export default async function BillingPage() {
   const invoices = invoicesResult.data?.invoices || [];
   const clients = clientsResult.data || [];
   const revenueHistory = revenueResult.data?.billing || [];
+  const failed = [
+    !statsResult.success && "the four numbers at the top",
+    !invoicesResult.success && "the invoices",
+    !clientsResult.success && "the list of clients to bill",
+    !revenueResult.success && "the chart",
+  ].filter((x): x is string => !!x);
 
   return (
     <BillingClient
@@ -35,6 +41,7 @@ export default async function BillingPage() {
       invoices={invoices}
       clients={clients}
       revenueHistory={revenueHistory}
+      failed={failed}
     />
   );
 }

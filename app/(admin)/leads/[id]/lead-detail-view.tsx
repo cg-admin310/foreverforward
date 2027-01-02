@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   User,
@@ -34,7 +35,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { updateLeadStatus, deleteLead, convertLeadToParticipant, convertLeadToClient, updateLead } from "@/lib/actions/leads";
+import { updateLeadStatus, deleteLead, convertLeadToParticipant, convertLeadToClient, addLeadNote, assignLead, setLeadFollowUp, type LeadOwner } from "@/lib/actions/leads";
+import { dayLabel, todayInLA } from "@/lib/day";
 import type { Lead, LeadStatus, ProgramAssessmentData, EnhancedITAssessmentData, BarrierType, SupportNeedType, ReadinessLevel, ProgramType, AILeadClassification } from "@/types/database";
 import { ScoreGauge, ValueDisplay, InsightCard, ServiceTagPills } from "@/components/admin/crm";
 import { triggerClassification } from "@/lib/actions/lead-sort";
@@ -56,9 +58,16 @@ interface AIClassificationExtended extends Partial<AILeadClassification> {
 interface LeadDetailViewProps {
   lead: Lead;
   activities: Activity[];
+  /** What this person's role may do here. The server checks each one again. */
+  can: { remove: boolean; toParticipant: boolean; toClient: boolean };
+  meId: string;
+  /** Staff who can hold a lead. Null when that list didn't load. */
+  owners: LeadOwner[] | null;
 }
 
-export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
+const DROPPED = "That didn't go through. Check your connection and try again.";
+
+export function LeadDetailView({ lead, activities, can, meId, owners }: LeadDetailViewProps) {
   const router = useRouter();
   const [newNote, setNewNote] = useState("");
   const [activeTab, setActiveTab] = useState<"overview" | "assessment" | "activity">("overview");
@@ -163,9 +172,10 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       if (result.success) {
         setCurrentStatus(newStatus);
         router.refresh();
-      }
+      } else toast.error(result.error ?? "The status didn't save. Try again.");
     } catch (error) {
       console.error("Error updating status:", error);
+      toast.error(DROPPED);
     } finally {
       setIsUpdating(false);
     }
@@ -181,9 +191,10 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       const result = await deleteLead(lead.id);
       if (result.success) {
         router.push("/leads");
-      }
+      } else toast.error(result.error ?? "That didn't delete. Try again.");
     } catch (error) {
       console.error("Error deleting lead:", error);
+      toast.error(DROPPED);
     } finally {
       setIsDeleting(false);
     }
@@ -200,10 +211,11 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       if (result.success && result.data) {
         router.push(`/program-management/participants/${result.data.participantId}`);
       } else {
-        alert(result.error ?? "That didn't convert. Try again.");
+        toast.error(result.error ?? "That didn't convert. Try again.");
       }
     } catch (error) {
       console.error("Error converting to participant:", error);
+      toast.error(DROPPED);
     } finally {
       setIsConverting(false);
     }
@@ -219,11 +231,47 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
       const result = await convertLeadToClient(lead.id);
       if (result.success && result.data) {
         router.push(`/clients/${result.data.clientId}`);
-      }
+      } else toast.error(result.error ?? "That didn't convert. Try again.");
     } catch (error) {
       console.error("Error converting to client:", error);
+      toast.error(DROPPED);
     } finally {
       setIsConverting(false);
+    }
+  };
+
+  const [followUp, setFollowUp] = useState(lead.follow_up_date ?? "");
+  const today = todayInLA();
+  const handleFollowUp = async (day: string | null) => {
+    setIsUpdating(true);
+    try {
+      const result = await setLeadFollowUp(lead.id, day);
+      if (result.success) {
+        toast.success(day ? `Follow-up set for ${dayLabel(day)}.` : "Follow-up date cleared.");
+        if (!day) setFollowUp("");
+        router.refresh();
+      } else toast.error(result.error ?? "That didn't save. Try again.");
+    } catch {
+      toast.error(DROPPED);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const [giveTo, setGiveTo] = useState("");
+  const handleAssign = async (to: string | null) => {
+    setIsUpdating(true);
+    try {
+      const result = await assignLead(lead.id, to);
+      if (result.success) {
+        toast.success(to === null ? "Nobody has this lead now." : to === meId ? "This lead is yours now." : `This lead is now with ${result.data?.name ?? "them"}.`);
+        setGiveTo("");
+        router.refresh();
+      } else toast.error(result.error ?? "That didn't save. Try again.");
+    } catch {
+      toast.error(DROPPED);
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -232,19 +280,15 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
     setIsUpdating(true);
     try {
-      const existingNotes = lead.notes || "";
-      const timestamp = new Date().toLocaleString();
-      const updatedNotes = existingNotes
-        ? `${existingNotes}\n\n[${timestamp}]\n${newNote}`
-        : `[${timestamp}]\n${newNote}`;
-
-      const result = await updateLead(lead.id, { notes: updatedNotes });
+      // The server joins the note to the notes as they are now, so nobody's note is lost.
+      const result = await addLeadNote(lead.id, newNote);
       if (result.success) {
         setNewNote("");
         router.refresh();
-      }
+      } else toast.error(result.error ?? "The note didn't save. It is still in the box. Try again.");
     } catch (error) {
       console.error("Error adding note:", error);
+      toast.error(DROPPED);
     } finally {
       setIsUpdating(false);
     }
@@ -323,9 +367,11 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
         router.refresh();
       } else {
         console.error("Classification failed:", result.error);
+        toast.error(result.error ?? "The AI sort didn't run. Try again.");
       }
     } catch (error) {
       console.error("Error running classification:", error);
+      toast.error(DROPPED);
     } finally {
       setIsClassifying(false);
     }
@@ -437,13 +483,13 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
                 Edit
               </Link>
             </Button>
-            {lead.lead_type === "program" && currentStatus !== "converted" && (
+            {lead.lead_type === "program" && currentStatus !== "converted" && can.toParticipant && (
               <Button size="sm" onClick={handleConvertToParticipant} disabled={isConverting}>
                 <UserPlus className="h-4 w-4 mr-2" />
                 {isConverting ? "Converting..." : "Convert to Participant"}
               </Button>
             )}
-            {lead.lead_type === "msp" && currentStatus !== "converted" && (
+            {lead.lead_type === "msp" && currentStatus !== "converted" && can.toClient && (
               <Button size="sm" onClick={handleConvertToClient} disabled={isConverting}>
                 <Building2 className="h-4 w-4 mr-2" />
                 {isConverting ? "Converting..." : "Convert to Client"}
@@ -1205,6 +1251,83 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
 
         {/* Sidebar */}
         <div className="space-y-6">
+          {/* Who has this lead */}
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-2">Who has this lead</h3>
+            <p className="text-sm text-[#0F1E45]">
+              {!lead.assigned_to
+                ? "Nobody yet."
+                : lead.assigned_to === meId
+                  ? "You."
+                  : owners?.find((o) => o.id === lead.assigned_to)?.name ?? (owners ? "Someone who is no longer on staff." : "The name didn't load.")}
+            </p>
+            {lead.assigned_to !== meId && (
+              <Button size="sm" className="mt-3 w-full" disabled={isUpdating} onClick={() => handleAssign(meId)}>
+                Take this lead
+              </Button>
+            )}
+            {owners === null ? (
+              <p className="mt-3 text-xs text-[#B42318]">The staff list didn&apos;t load, so it can&apos;t be given to someone else right now. Refresh to try again.</p>
+            ) : (
+              <div className="mt-3 border-t border-[#CBD2E3] pt-3">
+                <label htmlFor="lead-owner" className="block text-xs font-medium text-[var(--ff-muted)]">
+                  Give it to
+                </label>
+                <div className="mt-1 flex gap-2">
+                  <select
+                    id="lead-owner"
+                    value={giveTo}
+                    onChange={(e) => setGiveTo(e.target.value)}
+                    className="min-w-0 flex-1 rounded-lg border border-[#CBD2E3] bg-white px-2 py-1.5 text-sm text-[#0F1E45]"
+                  >
+                    <option value="">Pick a person</option>
+                    {owners
+                      .filter((o) => o.active && o.id !== lead.assigned_to && o.id !== meId)
+                      .map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}
+                        </option>
+                      ))}
+                    {lead.assigned_to && <option value="nobody">Nobody</option>}
+                  </select>
+                  <Button size="sm" variant="outline" disabled={!giveTo || isUpdating} onClick={() => handleAssign(giveTo === "nobody" ? null : giveTo)}>
+                    Give
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* When to get back to them */}
+          <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
+            <h3 className="font-semibold text-[#0F1E45] mb-2">Follow up by</h3>
+            {lead.follow_up_date ? (
+              <p className={`text-sm ${lead.follow_up_date <= today ? "font-semibold text-[#B42318]" : "text-[#0F1E45]"}`}>
+                {dayLabel(lead.follow_up_date)}
+                {lead.follow_up_date < today ? ". This is past due." : lead.follow_up_date === today ? ". That's today." : ""}
+              </p>
+            ) : (
+              <p className="text-sm text-[var(--ff-subtle)]">No date set. Set one and it shows on Home when the day comes.</p>
+            )}
+            <div className="mt-3 space-y-2">
+              <input
+                type="date"
+                aria-label="Follow up by"
+                value={followUp}
+                onChange={(e) => setFollowUp(e.target.value)}
+                className="w-full rounded-lg border border-[#CBD2E3] bg-white px-2 py-1.5 text-sm text-[#0F1E45]"
+              />
+              <Button size="sm" variant="outline" className="w-full" disabled={!followUp || followUp === (lead.follow_up_date ?? "") || isUpdating} onClick={() => handleFollowUp(followUp)}>
+                Save date
+              </Button>
+            </div>
+            {lead.follow_up_date && (
+              <button type="button" disabled={isUpdating} onClick={() => handleFollowUp(null)} className="mt-2 text-sm font-medium text-[var(--ff-secondary)] underline disabled:opacity-60">
+                Done, clear the date
+              </button>
+            )}
+          </div>
+
           {/* Quick Actions */}
           <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
             <h3 className="font-semibold text-[#0F1E45] mb-3">Quick Actions</h3>
@@ -1297,8 +1420,8 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
             </div>
           )}
 
-          {/* Danger Zone */}
-          <div className="bg-white ff-light rounded-xl border border-red-200 p-4">
+          {/* Danger Zone: deleting a lead is for admins */}
+          {can.remove && <div className="bg-white ff-light rounded-xl border border-red-200 p-4">
             <h3 className="font-semibold text-red-600 mb-3">Danger Zone</h3>
             <Button
               variant="outline"
@@ -1310,7 +1433,7 @@ export function LeadDetailView({ lead, activities }: LeadDetailViewProps) {
               <Trash2 className="h-4 w-4 mr-2" />
               {isDeleting ? "Deleting..." : "Delete Lead"}
             </Button>
-          </div>
+          </div>}
         </div>
       </div>
     </div>

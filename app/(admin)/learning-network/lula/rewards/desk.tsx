@@ -3,6 +3,7 @@
 // The Reward Center from Forever Forward's side: orders to pack, reports to
 // read, what's on the shelves, and the partners who donate it.
 
+import { CutOff } from "@/components/admin/record-page";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
@@ -394,6 +395,12 @@ export function RewardDeskView({ d }: { d: RewardDesk }) {
   const [pack, sent, asked, past] = (["yes", "sent", "asked"] as const).map((x) => d.orders.filter((o) => o.status === x)).concat([d.orders.filter((o) => o.status === "done" || o.status === "no")]);
   return (
     <div className="max-w-5xl space-y-8 text-[#0F1E45]">
+      <CutOff
+        lists={[
+          { what: "reward orders", shown: d.orders.length, limit: 200 },
+          { what: "gift offers", shown: d.offers.length, limit: 200 },
+        ]}
+      />
       <div>
         <Link href="/learning-network/lula" className="text-sm font-semibold text-[var(--ff-secondary)] underline underline-offset-4">
           Back to LULA

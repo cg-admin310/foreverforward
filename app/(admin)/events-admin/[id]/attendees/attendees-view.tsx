@@ -18,6 +18,7 @@ import {
   FileText,
   CreditCard,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -166,6 +167,8 @@ export function AttendeesView({
             : a
         )
       );
+    } else {
+      toast.error("That check-in didn't save. They are NOT checked in. Try again.");
     }
     setIsLoading(null);
   };
@@ -182,6 +185,8 @@ export function AttendeesView({
             : a
         )
       );
+    } else {
+      toast.error("That check-out didn't save. Try again.");
     }
     setIsLoading(null);
   };
@@ -200,6 +205,8 @@ export function AttendeesView({
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
+    } else {
+      toast.error("The export didn't work. No file was made. Try again.");
     }
   };
 

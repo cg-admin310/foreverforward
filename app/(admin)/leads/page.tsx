@@ -5,7 +5,8 @@ import {
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getLeads, getLeadStats } from "@/lib/actions/leads";
+import { getLeads, getLeadStats, listLeadOwners } from "@/lib/actions/leads";
+import { LoadFailed } from "@/components/admin/record-page";
 import { LeadsTable } from "./leads-table";
 import type { LeadType, LeadStatus } from "@/types/database";
 
@@ -20,6 +21,8 @@ export default async function LeadsPage({
     assessment?: string;
     readiness?: string;
     barriers?: string;
+    owner?: string;
+    due?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -28,15 +31,20 @@ export default async function LeadsPage({
   const offset = (page - 1) * limit;
 
   // Fetch leads and stats in parallel
-  const [leadsResult, statsResult] = await Promise.all([
+  const [leadsResult, statsResult, owners] = await Promise.all([
     getLeads({
       type: params.type as LeadType | undefined,
       status: params.status as LeadStatus | undefined,
       search: params.search,
+      assessment: params.assessment,
+      readiness: params.readiness,
+      owner: params.owner,
+      due: params.due,
       limit,
       offset,
     }),
     getLeadStats(),
+    listLeadOwners(),
   ]);
 
   const leads = leadsResult.data?.leads || [];
@@ -66,11 +74,11 @@ export default async function LeadsPage({
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          { label: "Total Leads", value: stats?.total || 0, color: "text-[#0F1E45]" },
-          { label: "New", value: stats?.new || 0, color: "text-blue-600" },
-          { label: "Contacted", value: stats?.contacted || 0, color: "text-yellow-600" },
-          { label: "Qualified", value: stats?.qualified || 0, color: "text-green-600" },
-          { label: "Converted", value: stats?.converted || 0, color: "text-[var(--ff-secondary)]" },
+          { label: "Total Leads", value: stats ? stats.total : "Didn't load", color: "text-[#0F1E45]" },
+          { label: "New", value: stats ? stats.new : "Didn't load", color: "text-blue-600" },
+          { label: "Contacted", value: stats ? stats.contacted : "Didn't load", color: "text-yellow-600" },
+          { label: "Qualified", value: stats ? stats.qualified : "Didn't load", color: "text-green-600" },
+          { label: "Converted", value: stats ? stats.converted : "Didn't load", color: "text-[var(--ff-secondary)]" },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -82,8 +90,20 @@ export default async function LeadsPage({
         ))}
       </div>
 
+      {!leadsResult.success &&
+        (params.due === "1" && leadsResult.error?.startsWith("Follow-up dates aren't switched on") ? (
+          <p role="status" className="rounded-xl border border-[#F2A93B]/50 bg-[#FEF4E2] ff-light p-4 text-sm text-[#0F1E45]">
+            {leadsResult.error}{" "}
+            <Link href="/leads" className="font-semibold underline">
+              Show all leads
+            </Link>
+          </p>
+        ) : (
+          <LoadFailed what="The leads" />
+        ))}
+
       {/* Leads Table (Client Component for interactivity) */}
-      <LeadsTable
+      {leadsResult.success && <LeadsTable
         initialLeads={leads}
         total={total}
         currentPage={page}
@@ -93,8 +113,11 @@ export default async function LeadsPage({
         currentSearch={params.search}
         currentAssessment={params.assessment}
         currentReadiness={params.readiness}
+        currentOwner={params.owner}
+        currentDue={params.due}
+        ownerNames={Object.fromEntries((owners ?? []).map((o) => [o.id, o.name]))}
         currentBarriers={params.barriers}
-      />
+      />}
     </div>
   );
 }

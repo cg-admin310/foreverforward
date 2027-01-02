@@ -36,3 +36,26 @@ export function cohortWeek(cohort: Dated, totalWeeks: number, today = todayInLA(
   const days = Math.round((midnight(today) - midnight(cohort.start_date)) / DAY);
   return days < 0 ? 0 : Math.min(Math.floor(days / 7) + 1, totalWeeks);
 }
+
+export interface CohortDates extends Dated {
+  total_weeks?: number | null;
+}
+
+/**
+ * Where someone is in their program. It comes from their cohort's dates: the week and percent saved
+ * on the person were set once at sign-up and never changed, so they always read "Week 1, 0%".
+ */
+export function programProgress(
+  status: string | null | undefined,
+  cohort: CohortDates | null | undefined,
+  today = todayInLA()
+): { label: string; percent: number | null } {
+  if (status === "completed") return { label: "Completed", percent: 100 };
+  if (status === "withdrawn") return { label: "Withdrew", percent: null };
+  if (status === "applicant") return { label: "Applied", percent: null };
+  if (!cohort) return { label: "No cohort yet", percent: null };
+  const total = cohort.total_weeks || 8;
+  const week = cohortWeek(cohort, total, today);
+  if (week === 0) return { label: "Not started", percent: 0 };
+  return { label: `Week ${week} of ${total}`, percent: Math.round((week / total) * 100) };
+}

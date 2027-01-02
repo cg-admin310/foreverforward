@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -80,7 +81,8 @@ function StatusBadge({ status }: { status: string }) {
 export default function InvoiceDetailClient({ initialData }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [data, setData] = useState(initialData);
+  // Read straight from the page, so the status is right again after a send, a reminder or a void.
+  const data = initialData;
   const [showEditModal, setShowEditModal] = useState(false);
   const [showAddItemModal, setShowAddItemModal] = useState(false);
 
@@ -117,11 +119,12 @@ export default function InvoiceDetailClient({ initialData }: Props) {
 
   // Handle send invoice
   const handleSend = () => {
+    if (!confirm("Email this invoice to the client now? It can't be changed after it is sent.")) return;
     startTransition(async () => {
       const result = await sendInvoice(invoice.stripeInvoiceId);
-      if (result.success) {
-        router.refresh();
-      }
+      if (result.success) toast.success("Sent to the client.");
+      else toast.error(result.error ?? "The invoice didn't send. Try again.");
+      router.refresh();
     });
   };
 
@@ -129,9 +132,9 @@ export default function InvoiceDetailClient({ initialData }: Props) {
   const handleSendReminder = () => {
     startTransition(async () => {
       const result = await sendInvoiceReminder(invoice.id);
-      if (result.success) {
-        router.refresh();
-      }
+      if (result.success) toast.success("Reminder sent.");
+      else toast.error(result.error ?? "The reminder didn't send. Try again.");
+      router.refresh();
     });
   };
 
@@ -142,9 +145,9 @@ export default function InvoiceDetailClient({ initialData }: Props) {
     }
     startTransition(async () => {
       const result = await voidInvoice(invoice.stripeInvoiceId);
-      if (result.success) {
-        router.refresh();
-      }
+      if (result.success) toast.success("Voided.");
+      else toast.error(result.error ?? "The invoice wasn't voided. Try again.");
+      router.refresh();
     });
   };
 
@@ -159,7 +162,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
       if (result.success) {
         router.refresh();
         setShowAddItemModal(false);
-      }
+      } else toast.error(result.error ?? "The line didn't save. Try again.");
     });
   };
 
@@ -173,9 +176,8 @@ export default function InvoiceDetailClient({ initialData }: Props) {
         invoiceId: invoice.id,
         lineItemId,
       });
-      if (result.success) {
-        router.refresh();
-      }
+      if (result.success) router.refresh();
+      else toast.error(result.error ?? "The line wasn't removed. Try again.");
     });
   };
 
@@ -211,7 +213,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          {invoice.status === "draft" && (
+          {(invoice.status === "draft" || (invoice.status === "open" && !invoice.sentAt)) && (
             <button
               onClick={handleSend}
               disabled={isPending}
@@ -222,7 +224,7 @@ export default function InvoiceDetailClient({ initialData }: Props) {
             </button>
           )}
 
-          {invoice.status === "open" && (
+          {invoice.status === "open" && invoice.sentAt && (
             <button
               onClick={handleSendReminder}
               disabled={isPending}

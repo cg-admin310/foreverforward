@@ -2,6 +2,8 @@
 
 import { searchText } from "@/lib/search-text";
 import { getStaffFor } from "@/lib/auth";
+import { canOpen } from "@/lib/staff/areas";
+import { todayInLA } from "@/lib/day";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -10,6 +12,21 @@ import type { Lead, LeadInsert, LeadUpdate, LeadType, LeadStatus, ProgramType } 
 // ============================================================================
 // TYPES
 // ============================================================================
+
+const NOT_ALLOWED = "That lead isn't one your role can open, so nothing was saved.";
+
+/**
+ * Can this person open the lead? The database's own rules decide: sales and admins see
+ * every lead, case managers see program leads. Anyone who can open a lead may change it
+ * (status, notes, details); the change itself is then made with the service client,
+ * because the database's update rule alone would turn case managers away.
+ * Deleting stays with admins.
+ */
+async function canSeeLead(id: string): Promise<boolean> {
+  const supabase = await createServerSupabaseClient();
+  const { data } = await supabase.from("leads").select("id").eq("id", id).maybeSingle();
+  return !!data;
+}
 
 export interface ActionResult<T = void> {
   success: boolean;
@@ -102,7 +119,7 @@ export async function createLead(input: LeadFormInput): Promise<ActionResult<Lea
       performed_by: null, // System action
     });
 
-    revalidatePath("/dashboard/leads");
+    revalidatePath("/leads");
     return { success: true, data };
   } catch (error) {
     console.error("Error in createLead:", error);
@@ -114,14 +131,25 @@ export async function createLead(input: LeadFormInput): Promise<ActionResult<Lea
 // GET LEADS
 // ============================================================================
 
-export async function getLeads(options?: {
+export interface LeadFilters {
   type?: LeadType;
   status?: LeadStatus;
+  search?: string;
+  /** "completed": has an assessment. "none": has none. */
+  assessment?: string;
+  /** high, medium or low */
+  readiness?: string;
+  /** "me": leads this person holds. "none": leads nobody holds. */
+  owner?: string;
+  /** "1": only leads whose follow-up date is today or past, and that are still open. */
+  due?: string;
+}
+
+export async function getLeads(options?: LeadFilters & {
   limit?: number;
   offset?: number;
-  search?: string;
 }): Promise<ActionResult<{ leads: Lead[]; total: number }>> {
-  await getStaffFor("/leads");
+  const staff = await getStaffFor("/leads");
   try {
     const supabase = await createServerSupabaseClient();
 
@@ -144,6 +172,26 @@ export async function getLeads(options?: {
       );
     }
 
+    // These two used to be applied in the browser, to the 20 rows on screen only.
+    if (options?.assessment === "completed") {
+      query = query.or("assessment_data.not.is.null,assessment_completed_at.not.is.null");
+    } else if (options?.assessment === "none") {
+      query = query.is("assessment_data", null).is("assessment_completed_at", null);
+    }
+    if (options?.readiness === "high" || options?.readiness === "medium" || options?.readiness === "low") {
+      query = query.eq("readiness_level", options.readiness);
+    }
+
+    if (options?.due === "1") {
+      query = query.lte("follow_up_date", todayInLA()).in("status", ["new", "contacted", "qualified"]);
+    }
+
+    if (options?.owner === "me") {
+      query = query.eq("assigned_to", staff.id);
+    } else if (options?.owner === "none") {
+      query = query.is("assigned_to", null);
+    }
+
     if (options?.limit) {
       query = query.limit(options.limit);
     }
@@ -155,6 +203,8 @@ export async function getLeads(options?: {
     const { data, error, count } = await query;
 
     if (error) {
+      // The follow-up date column comes with database file 056. Until it is run, that one filter can't work.
+      if (options?.due === "1" && error.code === "42703") return { success: false, error: FOLLOW_UP_OFF };
       console.error("Error fetching leads:", error);
       return { success: false, error: error.message };
     }
@@ -201,34 +251,35 @@ export async function updateLead(
   id: string,
   updates: LeadUpdate
 ): Promise<ActionResult<Lead>> {
-  await getStaffFor("/leads");
+  const staff = await getStaffFor("/leads");
   try {
-    const supabase = await createServerSupabaseClient();
+    if (!(await canSeeLead(id))) return { success: false, error: NOT_ALLOWED };
+    const adminClient = createAdminClient();
 
-    const { data, error } = await supabase
+    const { data, error } = await adminClient
       .from("leads")
       .update(updates)
       .eq("id", id)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) {
       console.error("Error updating lead:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: "That didn't save. Try again." };
     }
+    if (!data) return { success: false, error: "That lead isn't there any more. Load the page again." };
 
     // Log activity
-    const adminClient = createAdminClient();
     await adminClient.from("activities").insert({
       activity_type: "lead_updated",
       description: `Lead updated: ${data.first_name} ${data.last_name}`,
       lead_id: id,
       metadata: { updates: Object.keys(updates) },
-      performed_by: null,
+      performed_by: staff.id,
     });
 
-    revalidatePath("/dashboard/leads");
-    revalidatePath(`/dashboard/leads/${id}`);
+    revalidatePath("/leads");
+    revalidatePath(`/leads/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updateLead:", error);
@@ -244,9 +295,10 @@ export async function updateLeadStatus(
   id: string,
   status: LeadStatus
 ): Promise<ActionResult<Lead>> {
-  await getStaffFor("/leads");
+  const staff = await getStaffFor("/leads");
   try {
-    const supabase = await createServerSupabaseClient();
+    if (!(await canSeeLead(id))) return { success: false, error: NOT_ALLOWED };
+    const adminClient = createAdminClient();
 
     const updateData: LeadUpdate = { status };
 
@@ -256,35 +308,211 @@ export async function updateLeadStatus(
       updateData.converted_at = new Date().toISOString();
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await adminClient
       .from("leads")
       .update(updateData)
       .eq("id", id)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) {
       console.error("Error updating lead status:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: "That didn't save. Try again." };
     }
+    if (!data) return { success: false, error: "That lead isn't there any more. Load the page again." };
 
     // Log activity
-    const adminClient = createAdminClient();
     await adminClient.from("activities").insert({
       activity_type: "status_change",
       description: `Lead status changed to ${status}`,
       lead_id: id,
       metadata: { new_status: status },
-      performed_by: null,
+      performed_by: staff.id,
     });
 
-    revalidatePath("/dashboard/leads");
-    revalidatePath(`/dashboard/leads/${id}`);
+    revalidatePath("/leads");
+    revalidatePath(`/leads/${id}`);
     return { success: true, data };
   } catch (error) {
     console.error("Error in updateLeadStatus:", error);
     return { success: false, error: "Failed to update lead status" };
   }
+}
+
+// ============================================================================
+// WHO HOLDS A LEAD, AND NOTES
+// ============================================================================
+
+export interface LeadOwner {
+  id: string;
+  name: string;
+  /** Can be given a lead now: the login is on. */
+  active: boolean;
+}
+
+/** Staff whose role can open leads. Null when the read failed. */
+export async function listLeadOwners(): Promise<LeadOwner[] | null> {
+  await getStaffFor("/leads");
+  const { data, error } = await createAdminClient().from("users").select("id, full_name, email, role, is_active").order("full_name");
+  if (error) {
+    console.error("Error listing lead owners:", error);
+    return null;
+  }
+  return (data ?? [])
+    .filter((u) => canOpen(u.role, "/leads"))
+    .map((u) => ({ id: u.id as string, name: (u.full_name as string) || (u.email as string) || "No name", active: u.is_active !== false }));
+}
+
+/** Give a lead to a person, or to nobody (null). Anyone who can open the lead may do it. */
+export async function assignLead(id: string, toStaffId: string | null): Promise<ActionResult<{ name: string | null }>> {
+  const staff = await getStaffFor("/leads");
+  try {
+    if (!(await canSeeLead(id))) return { success: false, error: NOT_ALLOWED };
+    const db = createAdminClient();
+    let name: string | null = null;
+    if (toStaffId) {
+      const { data: to } = await db.from("users").select("full_name, email, role, is_active").eq("id", toStaffId).maybeSingle();
+      if (!to || to.is_active === false || !canOpen(to.role, "/leads")) {
+        return { success: false, error: "That person can't hold a lead. Nothing was changed." };
+      }
+      name = to.full_name || to.email;
+    }
+    const { data, error } = await db.from("leads").update({ assigned_to: toStaffId }).eq("id", id).select("id");
+    if (error || !data?.length) {
+      if (error) console.error("Error giving a lead to someone:", error);
+      return { success: false, error: "That didn't save. Try again." };
+    }
+    await db.from("activities").insert({
+      activity_type: "lead_assigned",
+      description: name ? `Lead given to ${name}` : "Lead left with nobody",
+      lead_id: id,
+      metadata: { to: toStaffId },
+      performed_by: staff.id,
+    });
+    revalidatePath("/leads");
+    revalidatePath(`/leads/${id}`);
+    return { success: true, data: { name } };
+  } catch (error) {
+    console.error("Error in assignLead:", error);
+    return { success: false, error: "That didn't save. Try again." };
+  }
+}
+
+const FOLLOW_UP_OFF = "Follow-up dates aren't switched on yet. They need database file 056 to be run first.";
+
+/** Set the day to get back to a lead by, or clear it (null). Anyone who can open the lead may do it. */
+export async function setLeadFollowUp(id: string, day: string | null): Promise<ActionResult> {
+  const staff = await getStaffFor("/leads");
+  if (day !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)))) {
+    return { success: false, error: "Pick a real date." };
+  }
+  try {
+    if (!(await canSeeLead(id))) return { success: false, error: NOT_ALLOWED };
+    const db = createAdminClient();
+    const { data, error } = await db.from("leads").update({ follow_up_date: day }).eq("id", id).select("id");
+    if (error) {
+      // The column comes with database file 056. Until that is run, say so plainly.
+      if (["42703", "PGRST204"].includes(error.code)) {
+        return { success: false, error: `${FOLLOW_UP_OFF} Nothing was saved.` };
+      }
+      console.error("Error saving a lead's follow-up date:", error);
+      return { success: false, error: "That didn't save. Try again." };
+    }
+    if (!data?.length) return { success: false, error: "That lead isn't there any more. Load the page again." };
+    await db.from("activities").insert({
+      activity_type: "lead_updated",
+      description: day ? `Follow-up set for ${day}` : "Follow-up date cleared",
+      lead_id: id,
+      metadata: { updates: ["follow_up_date"], follow_up_date: day },
+      performed_by: staff.id,
+    });
+    revalidatePath("/leads");
+    revalidatePath(`/leads/${id}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error in setLeadFollowUp:", error);
+    return { success: false, error: "That didn't save. Try again." };
+  }
+}
+
+/**
+ * Add one note to a lead. The note is joined to the notes as they are in the database
+ * right now, not as they were when the page was opened, so two people writing on the
+ * same lead no longer wipe out each other's note.
+ */
+export async function addLeadNote(id: string, note: string): Promise<ActionResult> {
+  const staff = await getStaffFor("/leads");
+  const text = note.trim();
+  if (!text) return { success: false, error: "The note is empty." };
+  if (text.length > 4000) return { success: false, error: "That note is too long. Keep it under 4,000 letters." };
+  try {
+    if (!(await canSeeLead(id))) return { success: false, error: NOT_ALLOWED };
+    const db = createAdminClient();
+    const { data: now, error: readError } = await db.from("leads").select("notes").eq("id", id).maybeSingle();
+    if (readError) {
+      console.error("Error reading a lead's notes:", readError);
+      return { success: false, error: "The note didn't save. It is still in the box. Try again." };
+    }
+    if (!now) return { success: false, error: "That lead isn't there any more. Load the page again." };
+    const when = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" });
+    const who = staff.full_name || staff.email;
+    const entry = `[${when} · ${who}]\n${text}`;
+    const notes = now.notes ? `${now.notes}\n\n${entry}` : entry;
+    const { data, error } = await db.from("leads").update({ notes }).eq("id", id).select("id");
+    if (error || !data?.length) {
+      if (error) console.error("Error saving a lead note:", error);
+      return { success: false, error: "The note didn't save. It is still in the box. Try again." };
+    }
+    await db.from("activities").insert({
+      activity_type: "lead_updated",
+      description: "Note added",
+      lead_id: id,
+      metadata: { updates: ["notes"] },
+      performed_by: staff.id,
+    });
+    revalidatePath(`/leads/${id}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error in addLeadNote:", error);
+    return { success: false, error: "The note didn't save. It is still in the box. Try again." };
+  }
+}
+
+// ============================================================================
+// EXPORT, AND CHANGING SEVERAL LEADS AT ONCE
+// ============================================================================
+
+/** Every lead that matches the filters (not only the page on screen), for the spreadsheet file. */
+export async function exportLeads(filters: LeadFilters): Promise<ActionResult<{ leads: Lead[]; cutOff: boolean }>> {
+  await getStaffFor("/leads");
+  const MOST = 20000;
+  const leads: Lead[] = [];
+  for (let offset = 0; offset < MOST; offset += 1000) {
+    const page = await getLeads({ ...filters, limit: 1000, offset });
+    if (!page.success || !page.data) return { success: false, error: "The export didn't work. No file was made. Try again." };
+    leads.push(...page.data.leads);
+    if (page.data.leads.length < 1000) return { success: true, data: { leads, cutOff: false } };
+  }
+  return { success: true, data: { leads, cutOff: true } };
+}
+
+/** Set one status on the leads that were ticked. Each one is checked the same way as a single change. */
+export async function setLeadsStatus(
+  ids: string[],
+  status: LeadStatus
+): Promise<ActionResult<{ changed: number; missed: number }>> {
+  await getStaffFor("/leads");
+  if (!["new", "contacted", "qualified", "lost"].includes(status)) {
+    return { success: false, error: "Pick New, Contacted, Qualified or Lost. A lead becomes Converted on its own page." };
+  }
+  const list = [...new Set(ids)].slice(0, 200);
+  if (!list.length) return { success: false, error: "No leads were ticked." };
+  let changed = 0;
+  for (const id of list) {
+    const result = await updateLeadStatus(id, status);
+    if (result.success) changed++;
+  }
+  return { success: true, data: { changed, missed: list.length - changed } };
 }
 
 // ============================================================================
@@ -296,17 +524,20 @@ export async function deleteLead(id: string): Promise<ActionResult> {
   try {
     const supabase = await createServerSupabaseClient();
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("leads")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
     if (error) {
       console.error("Error deleting lead:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: "That didn't delete. Try again." };
     }
+    // The database lets only an admin delete a lead. A blocked delete removes nothing and gives no error.
+    if (!data?.length) return { success: false, error: "Only an admin can delete a lead. It is still here." };
 
-    revalidatePath("/dashboard/leads");
+    revalidatePath("/leads");
     return { success: true };
   } catch (error) {
     console.error("Error in deleteLead:", error);
@@ -326,8 +557,11 @@ export async function convertLeadToParticipant(
     barriers?: string;
   }
 ): Promise<ActionResult<{ participantId: string }>> {
-  await getStaffFor("/leads");
+  const staff = await getStaffFor("/leads");
   try {
+    // The new participant opens on a page for case managers and admins, so they are the ones who convert.
+    if (!canOpen(staff.role, "/program-management/participants")) return { success: false, error: "Making a lead a participant is for case managers and admins. Ask one of them." };
+    if (!(await canSeeLead(leadId))) return { success: false, error: NOT_ALLOWED };
     const adminClient = createAdminClient();
 
     // Get the lead
@@ -393,8 +627,8 @@ export async function convertLeadToParticipant(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/leads");
-    revalidatePath("/dashboard/programs/participants");
+    revalidatePath("/leads");
+    revalidatePath("/program-management/participants");
     return { success: true, data: { participantId: participant.id } };
   } catch (error) {
     console.error("Error in convertLeadToParticipant:", error);
@@ -417,8 +651,11 @@ export async function convertLeadToClient(
     monthly_value?: number;
   }
 ): Promise<ActionResult<{ clientId: string }>> {
-  await getStaffFor("/leads");
+  const staff = await getStaffFor("/leads");
   try {
+    // The new client opens on a page for the sales team and admins, so they are the ones who convert.
+    if (!canOpen(staff.role, "/clients")) return { success: false, error: "Making a lead an IT service client is for the sales team and admins. Ask one of them." };
+    if (!(await canSeeLead(leadId))) return { success: false, error: NOT_ALLOWED };
     const adminClient = createAdminClient();
 
     // Get the lead
@@ -481,8 +718,8 @@ export async function convertLeadToClient(
       performed_by: null,
     });
 
-    revalidatePath("/dashboard/leads");
-    revalidatePath("/dashboard/clients");
+    revalidatePath("/leads");
+    revalidatePath("/clients");
     return { success: true, data: { clientId: client.id } };
   } catch (error) {
     console.error("Error in convertLeadToClient:", error);
@@ -497,9 +734,10 @@ export async function convertLeadToClient(
 export async function getLeadActivities(leadId: string): Promise<ActionResult<{ activities: unknown[] }>> {
   await getStaffFor("/leads");
   try {
-    const supabase = await createServerSupabaseClient();
-
-    const { data, error } = await supabase
+    // Anyone who can open the lead can read its history. (The database's rule for the
+    // activity log alone would show case managers an empty history.)
+    if (!(await canSeeLead(leadId))) return { success: true, data: { activities: [] } };
+    const { data, error } = await createAdminClient()
       .from("activities")
       .select("*")
       .eq("lead_id", leadId)

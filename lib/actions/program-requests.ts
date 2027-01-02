@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStaffFor } from "@/lib/auth";
 import type { MembershipStatus } from "@/types/database";
+import { deliver } from "@/lib/email/notify";
+import { programDecision } from "@/lib/email/messages";
+import { getProgramBySlug } from "@/lib/data/programs";
+import { emailUrl } from "@/lib/site";
 
 type ActionResult<T = void> = { success: boolean; data?: T; error?: string };
 
@@ -66,33 +70,73 @@ export async function listProgramRequests(): Promise<ActionResult<ProgramRequest
   }
 }
 
+/** `emailed`: "sent", "failed" (the decision is saved, the email is not), or "no" (staff left the box unticked, or there is no address). */
 export async function decideProgramRequest(
   id: string,
   decision: Extract<MembershipStatus, "approved" | "waitlisted" | "denied">,
-  adminNotes?: string
-): Promise<ActionResult> {
+  adminNotes?: string,
+  emailThem = false
+): Promise<ActionResult<{ emailed: "sent" | "failed" | "no" }>> {
   try {
     const staff = await getStaffFor("/program-requests");
+    if (!["approved", "waitlisted", "denied"].includes(decision)) return { success: false, error: "Pick approve, waitlist or deny." };
     const db = createAdminClient();
-    const { error } = await db
+    const { data, error } = await db
       .from("program_memberships")
       .update({
         status: decision,
         decided_by: staff.id,
         decided_at: new Date().toISOString(),
-        admin_notes: adminNotes ?? null,
+        // Only written when a note is passed. It used to wipe the note on every decision.
+        ...(adminNotes === undefined ? {} : { admin_notes: adminNotes }),
       })
-      .eq("id", id);
-    if (error) return { success: false, error: error.message };
+      .eq("id", id)
+      .select("id, email, full_name, program, details, members ( full_name, email )");
+    if (error) return { success: false, error: "That didn't save. Try again." };
+    if (!data?.length) return { success: false, error: "That request isn't there any more. Load the page again." };
+
+    // The answer by email, only when staff left the box ticked. The decision is already saved either way.
+    let emailed: "sent" | "failed" | "no" = "no";
+    if (emailThem) {
+      const row = data[0];
+      const rel = row.members as unknown;
+      const m = (Array.isArray(rel) ? rel[0] : rel) as { full_name: string | null; email: string } | undefined;
+      const to = ((row.email as string | null) ?? m?.email ?? "").trim();
+      const details = (row.details ?? {}) as Record<string, unknown>;
+      const guardian = typeof details.parentGuardianName === "string" ? details.parentGuardianName.trim() : "";
+      const found = getProgramBySlug(row.program as string);
+      // The lookup is a plain object; ignore inherited keys like "constructor".
+      const program = found && typeof found.slug === "string" ? found : undefined;
+      const programName = program?.name ?? (typeof details.programName === "string" && details.programName.trim() ? details.programName.trim() : "a Forever Forward program");
+      if (to) {
+        const ok = await deliver(
+          to,
+          programDecision({
+            name: guardian || (row.full_name as string | null) || m?.full_name || "",
+            programName,
+            programUrl: emailUrl(program ? `/programs/${program.slug}` : "/programs"),
+            decision,
+            family: Boolean(guardian),
+          }),
+          { tag: "program-decision" }
+        );
+        emailed = ok ? "sent" : "failed";
+        if (ok) {
+          // Kept on the request, so the list can say the person was told and when.
+          await db.from("program_memberships").update({ details: { ...details, decision_emailed: decision, decision_emailed_at: new Date().toISOString() } }).eq("id", id);
+        }
+      }
+    }
 
     await db.from("activities").insert({
       activity_type: "program_membership_decision",
-      description: `Program request ${decision}`,
-      metadata: { membership_id: id, decision },
+      description: `Program request ${decision}${emailed === "sent" ? ", and they were emailed" : ""}`,
+      metadata: { membership_id: id, decision, emailed },
+      performed_by: staff.id,
     });
 
     revalidatePath("/program-requests");
-    return { success: true };
+    return { success: true, data: { emailed } };
   } catch {
     return { success: false, error: "Failed to update request" };
   }

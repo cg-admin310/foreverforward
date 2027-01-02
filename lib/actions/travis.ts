@@ -90,8 +90,8 @@ export async function clearChat(participantId: string | null): Promise<Result> {
   if (!s) return no("Only case managers can do that.");
   let q = s.db.from("travis_staff_messages").delete().eq("staff_id", s.staff.id);
   q = participantId ? q.eq("participant_id", participantId) : q.is("participant_id", null);
-  await q;
-  return ok;
+  const { error } = await q;
+  return error ? no("The chat didn't clear. Try again.") : ok;
 }
 
 export async function takeCase(id: string): Promise<Result> {
@@ -115,8 +115,11 @@ export async function resolveFlags(id: string, note: string): Promise<Result> {
   if (!p) return NOT_YOURS;
   const said = note.trim().slice(0, 1000);
   if (said.length < 5) return no("Write a line about how you followed up.");
-  await s.db.from("participants").update({ travis_escalation_flags: null }).eq("id", id);
+  // Only write "resolved" in the record once the flag is really cleared.
+  const { data, error } = await s.db.from("participants").update({ travis_escalation_flags: null }).eq("id", id).select("id");
+  if (error || !data?.length) return no("That didn't save, so the flag is still up. Try again.");
   await log(s.db, s.staff, id, "flag_resolved", `Followed up on a flag: ${said}`, { flags: p.travis_escalation_flags });
+  revalidatePath("/travis");
   return ok;
 }
 

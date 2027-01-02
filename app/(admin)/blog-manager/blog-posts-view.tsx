@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { BlogPost, BlogCategory } from "@/types/database";
 import { PostEditor } from "./post-editor";
+import { toast } from "sonner";
 import { deleteBlogPost, updateBlogPost } from "@/lib/actions/blog";
 
 interface BlogPostsViewProps {
@@ -65,9 +66,12 @@ export function BlogPostsView({ initialPosts, categories, children }: BlogPostsV
       const result = await updateBlogPost(postId, { status: "published" });
       if (result.success && result.data) {
         setPosts(posts.map((p) => (p.id === postId ? result.data! : p)));
+        toast.success("Marked ready. The public blog is off, so nobody outside staff can see it.");
+      } else {
+        toast.error("That didn't save. The post is still a draft. Try again.");
       }
-    } catch (error) {
-      console.error("Error publishing:", error);
+    } catch {
+      toast.error("That didn't go through. Check your connection and try again.");
     }
   };
 
@@ -78,9 +82,11 @@ export function BlogPostsView({ initialPosts, categories, children }: BlogPostsV
       const result = await deleteBlogPost(postId);
       if (result.success) {
         setPosts(posts.filter((p) => p.id !== postId));
+      } else {
+        toast.error("That wasn't deleted. The post is still here. Try again.");
       }
-    } catch (error) {
-      console.error("Error deleting:", error);
+    } catch {
+      toast.error("That didn't go through. Check your connection and try again.");
     }
   };
 
@@ -95,7 +101,7 @@ export function BlogPostsView({ initialPosts, categories, children }: BlogPostsV
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F1E45]">Blog Manager</h1>
+          <h1 className="text-2xl font-bold text-[#0F1E45]">Blog drafts</h1>
           <p className="text-[var(--ff-muted)]">
             The public blog is turned off, so posts are saved here for staff only.
           </p>

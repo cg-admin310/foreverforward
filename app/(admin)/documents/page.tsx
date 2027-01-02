@@ -49,6 +49,8 @@ export default async function DocumentsPage() {
           Open a client and choose Documents to write a proposal or contract. It will show up here.
         </RecordEmpty>
       ) : (
+        <>
+        {rows.length >= 200 && <p className="text-sm font-medium text-[#8A5A00]">Only the newest 200 documents load here. Open a client or a participant to see all of theirs.</p>}
         <div className={`${recordCard} overflow-x-auto`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#CBD2E3] bg-[#F5F7FC] text-[var(--ff-muted)]">
@@ -92,6 +94,7 @@ export default async function DocumentsPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </RecordPage>
   );

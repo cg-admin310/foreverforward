@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getParticipantWithAllData } from "@/lib/actions/participants";
+import { getParticipantWithAllData, listCaseManagers } from "@/lib/actions/participants";
 import { getCohorts } from "@/lib/actions/cohorts";
 import { ParticipantDetailClient } from "./participant-detail-client";
 
@@ -29,6 +29,8 @@ export default async function ParticipantDetailPage({ params }: PageProps) {
   // Fetch available cohorts for the participant's program
   const cohortsResult = await getCohorts({ program: participant.program });
   const availableCohorts = cohortsResult.success ? cohortsResult.data || [] : [];
+  // Empty unless an admin is looking: only an admin moves a case.
+  const caseManagers = (await listCaseManagers()) ?? [];
 
   return (
     <ParticipantDetailClient
@@ -40,6 +42,7 @@ export default async function ParticipantDetailPage({ params }: PageProps) {
       cohort={cohort}
       caseWorker={caseWorker}
       availableCohorts={availableCohorts}
+      caseManagers={caseManagers}
     />
   );
 }

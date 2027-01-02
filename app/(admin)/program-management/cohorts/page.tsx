@@ -1,4 +1,5 @@
 import { getCohorts, getCohortStats } from "@/lib/actions/cohorts";
+import { LoadFailed } from "@/components/admin/record-page";
 import { CohortsClient } from "./cohorts-client";
 
 export const metadata = {
@@ -28,5 +29,11 @@ export default async function CohortsPage({
         totalEnrolled: 0,
       };
 
-  return <CohortsClient cohorts={cohorts} stats={stats} startNew={startNew} />;
+  return (
+    <div className="space-y-6">
+      {!cohortsResult.success && <LoadFailed what="The cohorts" />}
+      {cohortsResult.success && !statsResult.success && <LoadFailed what="The numbers at the top" />}
+      <CohortsClient cohorts={cohorts} stats={stats} startNew={startNew} />
+    </div>
+  );
 }

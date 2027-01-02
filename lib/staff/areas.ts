@@ -17,15 +17,20 @@ export interface StaffArea {
 }
 
 export const STAFF_AREAS: StaffArea[] = [
-  // Case managers start on their cases; everyone else starts on Home.
-  { href: "/dashboard", name: "Home", roles: EVERYONE.filter((r) => r !== "case_worker"), group: "" },
+  // Everyone has Home, for what's waiting on them. Case managers still land on their cases (homeFor).
+  { href: "/dashboard", name: "Home", roles: EVERYONE, group: "" },
   { href: "/travis", name: "My cases", roles: CASES, group: "" },
+  // Each report shows only to the roles that own that work (lib/staff/reports.ts).
+  { href: "/reports", name: "Reports", roles: ["super_admin", "sales_lead", "case_worker", "event_coordinator"], group: "" },
 
   { href: "/leads", name: "Leads", roles: ["super_admin", "sales_lead", "case_worker"], group: "People" },
   { href: "/program-management/participants", name: "Participants", roles: CASES, group: "People" },
   { href: "/program-management/cohorts", name: "Cohorts", roles: CASES, group: "People" },
   { href: "/program-requests", name: "Program requests", roles: CASES, group: "People" },
   { href: "/teen-waitlist", name: "Teen waiting list", roles: CASES, group: "People" },
+  { href: "/resources", name: "Resources", roles: CASES, group: "People" },
+  { href: "/emails", name: "Emails", roles: ["super_admin", "case_worker", "sales_lead"], group: "People" },
+  { href: "/documents", name: "Documents", roles: ["super_admin", "case_worker", "sales_lead"], group: "People" },
 
   { href: "/learning-network/lula", name: "LULA desk", roles: CASES, group: "LULA" },
   { href: "/learning-network/lula/tutoring", name: "Tutoring", roles: CASES, group: "LULA" },
@@ -38,22 +43,19 @@ export const STAFF_AREAS: StaffArea[] = [
   { href: "/clients", name: "IT service clients", roles: SALES, group: "Business" },
   { href: "/billing", name: "Billing", roles: SALES, group: "Business" },
   { href: "/signups", name: "Sign-up numbers", roles: SALES, group: "Business" },
+  { href: "/workforce", name: "Workforce", roles: SALES, group: "Business" },
 
   { href: "/donations", name: "Donations", roles: ["super_admin"], group: "Giving and events" },
   { href: "/events-admin", name: "Events", roles: ["super_admin", "event_coordinator"], group: "Giving and events" },
+
+  // The courses on the old participant portal, and blog posts (the public blog is off, so these stay with staff).
+  { href: "/courses", name: "Old portal courses", roles: CASES, group: "More" },
+  { href: "/blog-manager", name: "Blog drafts", roles: ["super_admin"], group: "More" },
 
   // Everyone's own account. It lives in the menu under their name.
   { href: "/settings", name: "Settings", roles: EVERYONE },
   // The programs overview: reached from Participants and Cohorts.
   { href: "/program-management", name: "Programs", roles: CASES },
-  // Built and working, but not in the menu today.
-  { href: "/courses", name: "Old portal courses", roles: CASES },
-  { href: "/documents", name: "Documents", roles: ["super_admin", "case_worker", "sales_lead"] },
-  { href: "/emails", name: "Emails", roles: ["super_admin", "case_worker", "sales_lead"] },
-  { href: "/resources", name: "Resources", roles: CASES },
-  { href: "/workforce", name: "Workforce", roles: SALES },
-  { href: "/blog-manager", name: "Blog", roles: ["super_admin"] },
-  { href: "/reports", name: "Reports", roles: ["super_admin", "sales_lead", "case_worker"] },
 ];
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);

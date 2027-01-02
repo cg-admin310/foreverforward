@@ -220,9 +220,9 @@ export function EventsGrid({ initialEvents }: EventsGridProps) {
                         <p className="font-semibold text-[#0F1E45]">${event.ticket_price}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-[var(--ff-subtle)]">Revenue</p>
+                        <p className="text-xs text-[var(--ff-subtle)]">Paid, less refunds</p>
                         <p className="font-semibold text-[var(--ff-secondary)]">
-                          ${event.revenue.toLocaleString()}
+                          {event.revenue === null ? "Didn't load" : `$${event.revenue.toLocaleString()}`}
                         </p>
                       </div>
                     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -45,6 +46,8 @@ export function PaymentNotesDialog({
     if (result.success) {
       onUpdate(attendee.id, notes);
       onOpenChange(false);
+    } else {
+      toast.error("The note didn't save. Try again.");
     }
     setIsLoading(false);
   };

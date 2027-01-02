@@ -6,10 +6,8 @@ import {
   Search,
   LayoutGrid,
   List,
-  MoreHorizontal,
   Phone,
   Mail,
-  FileText,
   Building2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -33,6 +31,9 @@ const pipelineStages: { key: PipelineStage; label: string; color: string }[] = [
 export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
   const router = useRouter();
   const [viewMode, setViewMode] = useState<"kanban" | "list">("kanban");
+  // Days in a stage are counted from the day the client entered it. (The saved "days in stage" number is never updated.)
+  const [now] = useState(() => Date.now());
+  const daysIn = (c: { stage_entered_at?: string | null }) => (c.stage_entered_at ? Math.max(0, Math.floor((now - new Date(c.stage_entered_at).getTime()) / 86_400_000)) : null);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Flatten all clients for filtering
@@ -146,12 +147,6 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                           <h4 className="font-medium text-sm text-[#0F1E45] line-clamp-1">
                             {client.organization_name}
                           </h4>
-                          <button
-                            onClick={(e) => e.stopPropagation()}
-                            className="p-1 rounded hover:bg-[#ECEFF7]"
-                          >
-                            <MoreHorizontal className="h-4 w-4 text-[var(--ff-subtle)]" />
-                          </button>
                         </div>
                         <p className="text-xs text-[var(--ff-subtle)] mb-2">
                           {client.primary_contact_name}
@@ -173,13 +168,8 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                         </div>
                         <div className="flex items-center justify-between text-xs text-[var(--ff-subtle)]">
                           <span>
-                            {client.days_in_stage || 0}d in stage
+                            {daysIn(client) === null ? "New" : `${daysIn(client)}d in stage`}
                           </span>
-                          {client.account_manager && (
-                            <div className="w-5 h-5 rounded-full bg-[#F2A93B] flex items-center justify-center text-[#0F1E45] text-[10px] font-semibold">
-                              TJ
-                            </div>
-                          )}
                         </div>
                       </div>
                     ))}
@@ -285,32 +275,33 @@ export function ClientsView({ initialClientsByStage }: ClientsViewProps) {
                       </td>
                       <td className="px-4 py-4">
                         <span className="text-sm text-[var(--ff-subtle)]">
-                          {client.days_in_stage || 0} days
+                          {daysIn(client) === null ? "–" : `${daysIn(client)} ${daysIn(client) === 1 ? "day" : "days"}`}
                         </span>
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-2">
-                          <button
-                            onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
-                            title="Call"
-                          >
-                            <Phone className="h-4 w-4 text-[var(--ff-subtle)]" />
-                          </button>
-                          <button
-                            onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
-                            title="Email"
-                          >
-                            <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
-                          </button>
-                          <button
-                            onClick={(e) => e.stopPropagation()}
-                            className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
-                            title="Generate Proposal"
-                          >
-                            <FileText className="h-4 w-4 text-[var(--ff-subtle)]" />
-                          </button>
+                          {client.primary_contact_phone && (
+                            <a
+                              href={`tel:${client.primary_contact_phone}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
+                              aria-label={`Call ${client.primary_contact_name}`}
+                              title="Call"
+                            >
+                              <Phone className="h-4 w-4 text-[var(--ff-subtle)]" />
+                            </a>
+                          )}
+                          {client.primary_contact_email && (
+                            <a
+                              href={`mailto:${client.primary_contact_email}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="p-2 rounded-lg hover:bg-[#ECEFF7] transition-colors"
+                              aria-label={`Email ${client.primary_contact_name}`}
+                              title="Email"
+                            >
+                              <Mail className="h-4 w-4 text-[var(--ff-subtle)]" />
+                            </a>
+                          )}
                         </div>
                       </td>
                     </tr>

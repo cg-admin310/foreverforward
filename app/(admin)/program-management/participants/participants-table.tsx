@@ -13,11 +13,18 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import { downloadCsv } from "@/lib/utils/csv";
+import { programProgress, type CohortDates } from "@/lib/day";
+import { exportParticipants } from "@/lib/actions/participants";
 import type { Participant, ProgramType, ParticipantStatus } from "@/types/database";
 
 interface ParticipantsTableProps {
   initialParticipants: Participant[];
+  /** Cohort dates by cohort id, for the progress column. Null when they could not be read. */
+  cohortDates: Record<string, CohortDates> | null;
+  /** Who holds each case, by participant id. Null when that didn't load. */
+  caseHolders: Record<string, { name: string; viaCohort: boolean }> | null;
   total: number;
   currentPage: number;
   totalPages: number;
@@ -48,6 +55,8 @@ const statuses = [
 
 export function ParticipantsTable({
   initialParticipants,
+  cohortDates,
+  caseHolders,
   total,
   currentPage,
   totalPages,
@@ -61,6 +70,7 @@ export function ParticipantsTable({
   const [searchQuery, setSearchQuery] = useState(currentSearch || "");
   const [programFilter, setProgramFilter] = useState(currentProgram || "all");
   const [statusFilter, setStatusFilter] = useState(currentStatus || "all");
+  const [exporting, setExporting] = useState(false);
 
   const updateFilters = (updates: Record<string, string>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -163,16 +173,32 @@ export function ParticipantsTable({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() =>
-                downloadCsv(
-                  "participants",
-                  ["First name", "Last name", "Email", "Phone", "Program", "Status", "Progress %", "Added"],
-                  initialParticipants.map((p) => [p.first_name, p.last_name, p.email, p.phone, p.program, p.status, p.progress_percentage, p.created_at?.slice(0, 10)])
-                )
-              }
+              disabled={exporting}
+              onClick={async () => {
+                // Everyone who matches the filters, not only the 20 on this page.
+                setExporting(true);
+                const result = await exportParticipants({
+                  program: currentProgram as ProgramType | undefined,
+                  status: currentStatus as ParticipantStatus | undefined,
+                  search: currentSearch,
+                });
+                if (result.success && result.data) {
+                  downloadCsv(
+                    "participants",
+                    ["First name", "Last name", "Email", "Phone", "Program", "Status", "Progress", "Added"],
+                    result.data.rows
+                  );
+                  const n = result.data.rows.length.toLocaleString();
+                  if (result.data.cutOff) toast.warning(`The file has the newest ${n} people. There are more than that.`);
+                  else toast.success(`${n} ${result.data.rows.length === 1 ? "person" : "people"} in the file.`);
+                } else {
+                  toast.error(result.error || "The export didn't work. No file was made. Try again.");
+                }
+                setExporting(false);
+              }}
             >
               <Download className="h-4 w-4 mr-2" />
-              Export
+              {exporting ? "Making the file..." : `Export all ${total.toLocaleString()}`}
             </Button>
           </div>
         </form>
@@ -247,21 +273,25 @@ export function ParticipantsTable({
                         </span>
                       </td>
                       <td className="px-4 py-4">
-                        <div className="flex items-center gap-2">
-                          <div className="w-16 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-[#2B4C9B] rounded-full"
-                              style={{
-                                width: `${participant.progress_percentage || 0}%`,
-                              }}
-                            />
-                          </div>
-                          <span className="text-xs text-[var(--ff-subtle)]">
-                            {participant.current_week
-                              ? `Week ${participant.current_week}/8`
-                              : `${participant.progress_percentage || 0}%`}
-                          </span>
-                        </div>
+                        {(() => {
+                          if (!cohortDates && participant.cohort_id) {
+                            return <span className="text-xs text-[#B42318]">Didn&apos;t load</span>;
+                          }
+                          const progress = programProgress(
+                            participant.status,
+                            participant.cohort_id ? cohortDates?.[participant.cohort_id] : null
+                          );
+                          return (
+                            <div className="flex items-center gap-2">
+                              {progress.percent !== null && (
+                                <div className="w-16 h-2 bg-[#CBD2E3] rounded-full overflow-hidden">
+                                  <div className="h-full bg-[#2B4C9B] rounded-full" style={{ width: `${progress.percent}%` }} />
+                                </div>
+                              )}
+                              <span className="text-xs text-[var(--ff-subtle)]">{progress.label}</span>
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-4 py-4">
                         <span
@@ -273,12 +303,15 @@ export function ParticipantsTable({
                         </span>
                       </td>
                       <td className="px-4 py-4">
-                        {participant.assigned_case_worker ? (
+                        {!caseHolders ? (
+                          <span className="text-sm text-[#B42318]">Didn&apos;t load</span>
+                        ) : caseHolders[participant.id] ? (
                           <span className="text-sm text-[var(--ff-muted)]">
-                            Assigned
+                            {caseHolders[participant.id].name}
+                            {caseHolders[participant.id].viaCohort && <span className="block text-xs text-[var(--ff-subtle)]">through their cohort</span>}
                           </span>
                         ) : (
-                          <span className="text-sm text-[var(--ff-subtle)]">Unassigned</span>
+                          <span className="text-sm text-[var(--ff-subtle)]">Nobody yet</span>
                         )}
                       </td>
                       <td className="px-4 py-4">

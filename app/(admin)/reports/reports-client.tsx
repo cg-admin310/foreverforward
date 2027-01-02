@@ -28,8 +28,7 @@ type ReportType =
   | "financial_summary"
   | "msp_service"
   | "donation_summary"
-  | "event_attendance"
-  | "workforce_utilization";
+  | "event_attendance";
 
 interface ReportConfig {
   id: ReportType;
@@ -44,7 +43,7 @@ const reportTypes: ReportConfig[] = [
   {
     id: "program_outcomes",
     name: "Program Outcomes",
-    description: "Enrollment, completion rates, certifications, demographics",
+    description: "Enrollment and completion, program by program",
     icon: GraduationCap,
     color: "text-[var(--ff-secondary)]",
     bg: "bg-[#E8EEFB] ff-light",
@@ -52,15 +51,15 @@ const reportTypes: ReportConfig[] = [
   {
     id: "financial_summary",
     name: "Financial Summary",
-    description: "Revenue by source, monthly trends, outstanding receivables",
+    description: "Money in by source, month by month, and invoices not yet paid",
     icon: DollarSign,
     color: "text-green-600",
     bg: "bg-green-50",
   },
   {
     id: "msp_service",
-    name: "MSP Service Report",
-    description: "Clients served, revenue per client, SLA performance",
+    name: "IT Service Clients",
+    description: "Active clients, monthly contract value, leads in the pipeline",
     icon: Building2,
     color: "text-blue-600",
     bg: "bg-blue-50",
@@ -76,24 +75,18 @@ const reportTypes: ReportConfig[] = [
   {
     id: "event_attendance",
     name: "Event Attendance",
-    description: "Event stats, ticket sales, check-in rates",
+    description: "Paid sign-ups, who checked in, ticket money",
     icon: Ticket,
     color: "text-purple-600",
     bg: "bg-purple-50",
-  },
-  {
-    id: "workforce_utilization",
-    name: "Workforce Utilization",
-    description: "Technician assignments, hours logged, availability",
-    icon: Users,
-    color: "text-[var(--ff-accent)]",
-    bg: "bg-[#FEF4E2] ff-light",
   },
 ];
 
 interface ReportsClientProps {
   /** The report to open first, from a link. */
   startWith?: string;
+  /** The reports this person's role can open. */
+  mine: string[];
   programOutcomes: ProgramOutcomesReport | null;
   financialSummary: FinancialSummaryReport | null;
   mspService: MspServiceReport | null;
@@ -103,20 +96,22 @@ interface ReportsClientProps {
 
 export function ReportsClient({
   startWith,
+  mine,
   programOutcomes,
   financialSummary,
   mspService,
   donationSummary,
   eventAttendance,
 }: ReportsClientProps) {
+  const shown = reportTypes.filter((r) => mine.includes(r.id));
   const [selectedReport, setSelectedReport] = useState<ReportType>(
-    (reportTypes.find((r) => r.id === startWith)?.id ?? "program_outcomes") as ReportType
+    (shown.find((r) => r.id === startWith)?.id ?? shown[0]?.id ?? "program_outcomes") as ReportType
   );
   const renderReportContent = () => {
     switch (selectedReport) {
       case "program_outcomes":
         if (!programOutcomes) {
-          return <EmptyState message="No program data available" />;
+          return <EmptyState />;
         }
         return (
           <div className="space-y-6">
@@ -166,51 +161,34 @@ export function ReportsClient({
                 <p className="text-2xl font-bold text-[var(--ff-accent)]">{programOutcomes.totalActive}</p>
               </div>
               <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
-                <p className="text-sm text-[var(--ff-subtle)]">Certifications Passed</p>
+                <p className="text-sm text-[var(--ff-subtle)]">Completion Rate</p>
                 <p className="text-2xl font-bold text-[#0F1E45]">
-                  {programOutcomes.certificationsPassed}
+                  {programOutcomes.totalEnrolled > 0 ? `${Math.round((programOutcomes.totalCompleted / programOutcomes.totalEnrolled) * 100)}%` : "–"}
                 </p>
               </div>
             </div>
 
             {/* Certification Stats */}
             <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
-              <h3 className="font-semibold text-[#0F1E45] mb-4">Certification Performance</h3>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="text-center p-4 bg-green-50 rounded-lg">
-                  <p className="text-3xl font-bold text-green-600">{programOutcomes.certificationsPassed}</p>
-                  <p className="text-sm text-[var(--ff-subtle)]">Passed</p>
-                </div>
-                <div className="text-center p-4 bg-red-50 rounded-lg">
-                  <p className="text-3xl font-bold text-red-600">{programOutcomes.certificationsFailed}</p>
-                  <p className="text-sm text-[var(--ff-subtle)]">Failed</p>
-                </div>
-                <div className="text-center p-4 bg-yellow-50 rounded-lg">
-                  <p className="text-3xl font-bold text-yellow-600">{programOutcomes.certificationsPending}</p>
-                  <p className="text-sm text-[var(--ff-subtle)]">Pending</p>
-                </div>
-                <div className="text-center p-4 bg-[#FEF4E2] ff-light rounded-lg">
-                  <p className="text-3xl font-bold text-[var(--ff-accent)]">{programOutcomes.passRate}%</p>
-                  <p className="text-sm text-[var(--ff-subtle)]">Pass Rate</p>
-                </div>
-              </div>
+              <h3 className="font-semibold text-[#0F1E45] mb-2">Certification results</h3>
+              <p className="text-sm text-[var(--ff-muted)]">Not tracked yet. Nothing in the staff area records who passed or failed an exam, so there are no real numbers to show here.</p>
             </div>
           </div>
         );
 
       case "financial_summary":
         if (!financialSummary) {
-          return <EmptyState message="No financial data available" />;
+          return <EmptyState />;
         }
         return (
           <div className="space-y-6">
             {/* Revenue Overview */}
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { label: "MSP Revenue", value: financialSummary.revenue.msp, color: "text-blue-600" },
+                { label: "IT service invoices paid", value: financialSummary.revenue.msp, color: "text-blue-600" },
                 { label: "Donations", value: financialSummary.revenue.donations, color: "text-pink-600" },
                 { label: "Events", value: financialSummary.revenue.events, color: "text-purple-600" },
-                { label: "Total Revenue", value: financialSummary.revenue.total, color: "text-[var(--ff-accent)]" },
+                { label: "Total money in", value: financialSummary.revenue.total, color: "text-[var(--ff-accent)]" },
               ].map((item) => (
                 <motion.div
                   key={item.label}
@@ -232,7 +210,7 @@ export function ReportsClient({
               {financialSummary.revenue.total > 0 ? (
                 <div className="flex items-end justify-around h-48 gap-4">
                   {[
-                    { label: "MSP", value: financialSummary.revenue.msp, color: "bg-blue-500" },
+                    { label: "IT service", value: financialSummary.revenue.msp, color: "bg-blue-500" },
                     { label: "Donations", value: financialSummary.revenue.donations, color: "bg-pink-500" },
                     { label: "Events", value: financialSummary.revenue.events, color: "bg-purple-500" },
                   ].map((item) => {
@@ -263,7 +241,7 @@ export function ReportsClient({
 
             {/* Monthly Trend */}
             <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
-              <h3 className="font-semibold text-[#0F1E45] mb-4">Monthly Revenue Trend</h3>
+              <h3 className="font-semibold text-[#0F1E45] mb-4">Gifts and paid invoices, last 6 months</h3>
               {financialSummary.monthlyTrend.some((m) => m.amount > 0) ? (
                 <div className="flex items-end justify-around h-32 gap-4">
                   {financialSummary.monthlyTrend.map((month, i) => {
@@ -291,7 +269,7 @@ export function ReportsClient({
             {/* Outstanding & Donors */}
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="bg-[#FEF4E2] ff-light rounded-xl border border-[#F2A93B]/30 p-4">
-                <p className="text-sm text-[var(--ff-muted)]">Outstanding Receivables</p>
+                <p className="text-sm text-[var(--ff-muted)]">Invoices sent and not paid</p>
                 <p className="text-2xl font-bold text-[var(--ff-accent)]">
                   ${financialSummary.outstanding.toLocaleString()}
                 </p>
@@ -308,7 +286,7 @@ export function ReportsClient({
 
       case "msp_service":
         if (!mspService) {
-          return <EmptyState message="No MSP service data available" />;
+          return <EmptyState />;
         }
         return (
           <div className="space-y-6">
@@ -316,9 +294,9 @@ export function ReportsClient({
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 { label: "Active Clients", value: mspService.activeClients, icon: Building2, color: "text-blue-600", bg: "bg-blue-50" },
-                { label: "Monthly Recurring", value: `$${mspService.mrr.toLocaleString()}`, icon: DollarSign, color: "text-green-600", bg: "bg-green-50" },
-                { label: "Avg Revenue/Client", value: `$${mspService.avgRevenuePerClient.toLocaleString()}`, icon: TrendingUp, color: "text-[var(--ff-accent)]", bg: "bg-[#FEF4E2] ff-light" },
-                { label: "Pipeline Value", value: `$${mspService.pipelineValue.toLocaleString()}`, icon: BarChart3, color: "text-[var(--ff-secondary)]", bg: "bg-[#E8EEFB] ff-light" },
+                { label: "Monthly contracts", value: `$${mspService.mrr.toLocaleString()}`, icon: DollarSign, color: "text-green-600", bg: "bg-green-50" },
+                { label: "Avg contract per client", value: `$${mspService.avgRevenuePerClient.toLocaleString()}`, icon: TrendingUp, color: "text-[var(--ff-accent)]", bg: "bg-[#FEF4E2] ff-light" },
+                { label: "Open leads, estimated", value: `$${mspService.pipelineValue.toLocaleString()}`, icon: BarChart3, color: "text-[var(--ff-secondary)]", bg: "bg-[#E8EEFB] ff-light" },
               ].map((stat, index) => (
                 <motion.div
                   key={stat.label}
@@ -342,7 +320,7 @@ export function ReportsClient({
 
             {/* Client Revenue Breakdown */}
             <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-6">
-              <h3 className="font-semibold text-[#0F1E45] mb-4">Revenue by Client</h3>
+              <h3 className="font-semibold text-[#0F1E45] mb-4">Monthly contract by client (signed up to pay, not money received)</h3>
               {mspService.clientsByRevenue.length > 0 ? (
                 <div className="space-y-4">
                   {mspService.clientsByRevenue.map((client, i) => {
@@ -390,7 +368,7 @@ export function ReportsClient({
 
       case "donation_summary":
         if (!donationSummary) {
-          return <EmptyState message="No donation data available" />;
+          return <EmptyState />;
         }
         return (
           <div className="space-y-6">
@@ -472,7 +450,7 @@ export function ReportsClient({
 
       case "event_attendance":
         if (!eventAttendance) {
-          return <EmptyState message="No event data available" />;
+          return <EmptyState />;
         }
         return (
           <div className="space-y-6">
@@ -483,7 +461,7 @@ export function ReportsClient({
                 <p className="text-2xl font-bold text-[#0F1E45]">{eventAttendance.totalEvents}</p>
               </div>
               <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
-                <p className="text-sm text-[var(--ff-subtle)]">Total Attendees</p>
+                <p className="text-sm text-[var(--ff-subtle)]">Paid sign-ups</p>
                 <p className="text-2xl font-bold text-purple-600">{eventAttendance.totalAttendees}</p>
               </div>
               <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
@@ -491,8 +469,8 @@ export function ReportsClient({
                 <p className="text-2xl font-bold text-[var(--ff-accent)]">${eventAttendance.totalRevenue.toLocaleString()}</p>
               </div>
               <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-4">
-                <p className="text-sm text-[var(--ff-subtle)]">Avg Attendance</p>
-                <p className="text-2xl font-bold text-[var(--ff-secondary)]">{eventAttendance.avgAttendance}</p>
+                <p className="text-sm text-[var(--ff-subtle)]">Checked in at the door</p>
+                <p className="text-2xl font-bold text-[var(--ff-secondary)]">{eventAttendance.totalCheckedIn}</p>
               </div>
             </div>
 
@@ -516,7 +494,11 @@ export function ReportsClient({
                       <div className="flex items-center gap-6">
                         <div className="text-right">
                           <p className="text-sm font-semibold text-purple-600">{event.attendees}</p>
-                          <p className="text-xs text-[var(--ff-subtle)]">attendees</p>
+                          <p className="text-xs text-[var(--ff-subtle)]">paid sign-ups</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-semibold text-[var(--ff-secondary)]">{event.checkedIn}</p>
+                          <p className="text-xs text-[var(--ff-subtle)]">checked in</p>
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-semibold text-[var(--ff-accent)]">${event.revenue.toLocaleString()}</p>
@@ -537,10 +519,7 @@ export function ReportsClient({
         return (
           <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-12 text-center">
             <FileText className="h-12 w-12 text-[var(--ff-subtle)] mx-auto mb-4" />
-            <h3 className="font-semibold text-[#0F1E45] mb-2">Report Coming Soon</h3>
-            <p className="text-[var(--ff-subtle)]">
-              This report type is under development. Check back soon!
-            </p>
+            <h3 className="font-semibold text-[#0F1E45] mb-2">Pick a report above</h3>
           </div>
         );
     }
@@ -562,7 +541,7 @@ export function ReportsClient({
 
       {/* Report Type Selection */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {reportTypes.map((report, index) => (
+        {shown.map((report, index) => (
           <motion.button
             key={report.id}
             initial={{ opacity: 0, y: 20 }}
@@ -602,12 +581,13 @@ export function ReportsClient({
   );
 }
 
-function EmptyState({ message }: { message: string }) {
+/** A report is only missing when its records could not be read. Never show that as zeros. */
+function EmptyState() {
   return (
-    <div className="bg-white ff-light rounded-xl border border-[#CBD2E3] p-12 text-center">
-      <FileText className="h-12 w-12 text-[var(--ff-subtle)] mx-auto mb-4" />
-      <h3 className="font-semibold text-[#0F1E45] mb-2">No Data Yet</h3>
-      <p className="text-[var(--ff-subtle)]">{message}</p>
+    <div role="alert" className="ff-light rounded-xl border border-[#B42318]/30 bg-[#FEF3F2] p-12 text-center">
+      <FileText className="h-12 w-12 text-[#B42318] mx-auto mb-4" />
+      <h3 className="font-semibold text-[#0F1E45] mb-2">This report didn&apos;t load</h3>
+      <p className="text-[var(--ff-muted)]">The records couldn&apos;t be read just now. Refresh the page to try again. Don&apos;t read this as zero.</p>
     </div>
   );
 }

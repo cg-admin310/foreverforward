@@ -27,7 +27,7 @@ const REASON = { mean: "Being mean", private: "Asking for private information", 
 export function Reports({ reports, act, busy, card }: Shared & { reports: RoomReport[] }) {
   if (!reports.length) return null;
   return (
-    <section>
+    <section id="reports" className="scroll-mt-6">
       <h2 className="text-lg font-semibold">Reports from players</h2>
       <ul className="mt-3 space-y-3">
         {reports.map((r) => (
@@ -69,7 +69,7 @@ export function Reports({ reports, act, busy, card }: Shared & { reports: RoomRe
 
 export function VideoReview({ videos, act, busy, card }: Shared & { videos: ReviewVideo[] }) {
   return (
-    <section>
+    <section id="videos" className="scroll-mt-6">
       <h2 className="text-lg font-semibold">Videos</h2>
       <ul className="mt-3 space-y-3">
         {videos.map((v) => (
@@ -94,7 +94,7 @@ export function VideoReview({ videos, act, busy, card }: Shared & { videos: Revi
                       Approve
                     </Button>
                   )}
-                  <Button variant="outline" disabled={busy} onClick={() => act(() => reviewVideo(v.id, "removed"), "Taken down.")}>
+                  <Button variant="outline" disabled={busy} onClick={() => window.confirm(`Take down "${v.title}"? It leaves this list and can't be brought back here.`) && void act(() => reviewVideo(v.id, "removed"), "Taken down.")}>
                     Take down
                   </Button>
                 </div>
@@ -145,7 +145,7 @@ function OneGame({ g, act, busy, card }: Shared & { g: ReviewGame }) {
 }
 export function GameReview({ games, ...shared }: Shared & { games: ReviewGame[] }) {
   return (
-    <section>
+    <section id="games" className="scroll-mt-6">
       <h2 className="text-lg font-semibold">Games kids made</h2>
       <p className="mt-1 text-sm text-[var(--ff-muted)]">Play it, and check the name and the how-to-play line for anything private or unkind.</p>
       <ul className="mt-3 space-y-3">
@@ -188,7 +188,7 @@ function OneFamily({ f, act, busy, card }: Shared & { f: FamilyRow }) {
           variant="outline"
           disabled={busy}
           onClick={() => {
-            if (window.confirm(`Close classes, friends and voice for ${f.name}'s kids until you talk again?`)) void act(() => checkParent(f.id, null), "Closed until you talk again.");
+            if (window.confirm(`Close classes, friends and voice for ${f.name}'s kids until you talk again? This also erases the note about how you checked who they are${f.note ? `: "${f.note}"` : ""}.`)) void act(() => checkParent(f.id, null), "Closed until you talk again.");
           }}
         >
           Undo
@@ -261,7 +261,7 @@ export function OpenSwitches({ open, act, busy, card }: Shared & { open: Awaited
 
 export function Families({ families, ...shared }: Shared & { families: FamilyRow[] }) {
   return (
-    <section>
+    <section id="families" className="scroll-mt-6">
       <h2 className="text-lg font-semibold">Families</h2>
       <p className="mt-1 text-sm text-[var(--ff-muted)]">Talk with each parent or guardian once and make sure it&apos;s really them. Their kids can already sign in, play and learn. Classes, tutoring, prizes, friends, messages and voice stay closed until you do. Friends, messages and voice also need the parent&apos;s own switches.</p>
       <ul className="mt-3 space-y-3">

@@ -109,7 +109,8 @@ export interface CaseRow {
   lastContact: string | null;
   nextAppointment: string | null;
   /** Plain reasons this case needs a look, most serious first. */
-  attention: { level: "urgent" | "soon"; text: string }[];
+  /** `key` names the reason, for the staff waiting list (lib/staff/queue.ts). The words are for people. */
+  attention: { level: "urgent" | "soon"; text: string; key?: string }[];
 }
 
 export interface CaseCourse {

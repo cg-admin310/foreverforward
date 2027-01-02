@@ -118,6 +118,10 @@ export async function loadReview(): Promise<{ tutors: Tutor[]; posts: ReviewPost
     db.from("lula_tutor_posts").select(`${POST_COLS}, tutor:lula_tutors(display_name)`).neq("status", "removed").order("created_at", { ascending: false }).limit(200),
     db.from("lula_videos").select(`${VIDEO_COLS}, tutor:lula_tutors(display_name)`).in("status", ["review", "approved"]).order("created_at", { ascending: false }).limit(100),
   ]);
+  // A failed read must not look like "nothing to check", or like tables that were never set up.
+  for (const [what, r] of [["educators", t], ["educator posts", p], ["videos", v]] as const) {
+    if (r.error && !["42P01", "PGRST205"].includes(r.error.code)) throw new Error(`LULA ${what} didn't load: ${r.error.message}`);
+  }
   const tutors = (t.data ?? []) as unknown as Tutor[];
   const videos = (v.data ?? []) as unknown as ReviewVideo[];
   await withLinks(tutors, videos);
