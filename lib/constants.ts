@@ -325,7 +325,7 @@ export const DONATION_FUNDS = [
   },
   {
     id: "tutoring",
-    label: "Free Tutoring",
+    label: "LULA Fund",
     blurb: "Pays for tutoring hours, so kids in kindergarten through age 17 can work with an educator and their families pay nothing.",
   },
   {

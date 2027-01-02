@@ -170,9 +170,9 @@ export default async function GrownUpsPage() {
 
       <section id="give" className="mt-16 max-w-3xl scroll-mt-32">
         <h2 className="lula-shout text-3xl sm:text-4xl">Help pay for tutoring</h2>
-        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Tutoring is free for families because people give. Gifts to the tutoring fund pay educators for their hours with kids.</p>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">Tutoring is free for families because people give. Gifts to the LULA Fund pay educators for their hours with kids.</p>
         <Link href="/get-involved/donate?fund=tutoring" className="lula-btn mt-6">
-          Give to tutoring
+          Give to the LULA Fund
         </Link>
       </section>
 

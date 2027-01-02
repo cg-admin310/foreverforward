@@ -48,7 +48,7 @@ const FUND_DISPLAY: Record<string, { name: string; description: string }> = {
       "Supports Forever Forward wherever the need is greatest. 501(c)(3) nonprofit, EIN 87-0944016.",
   },
   tutoring: {
-    name: "Free Tutoring Fund",
+    name: "LULA Fund",
     description:
       "Tutoring hours for kids in kindergarten through age 17, free for their families. 501(c)(3), EIN 87-0944016.",
   },

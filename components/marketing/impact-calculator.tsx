@@ -27,7 +27,7 @@ const AREAS: { fund: DonationFundId; label: string; text: string }[] = [
   },
   {
     fund: "tutoring",
-    label: "Free tutoring",
+    label: "LULA Fund",
     text: "Pays educators for the hours they tutor kids, so families pay nothing.",
   },
   {
